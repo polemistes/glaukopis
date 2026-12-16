@@ -1328,6 +1328,11 @@ what follows a table, after steps 27b to 27e were done, with no other session bu
   of the run-in notes; found by step 27d's check that every letter stands within its room, in the third turn, which no step's own run
   threw); and two checks asked what cannot be: a formula made smaller to its room is as wide as the room by rounding, and a document of
   one page has it made again for nearly every change.
+- **The dice of the boxes then found two checks narrower than the engine**: a row of a table divided at the foot of a column begins again
+  whole in a narrower one (step 27b), which may be the next box of the same page and not only the next page; and of a table turned a
+  quarter whose part has no room across the page, the cells stand past it, as nothing upright is held to the foot. Which throw failed is
+  the one after the last whose counts a failed run printed. Throws on this computer and on GitHub came out alike, optimized or not, with
+  either Pandoc and without the computer's fonts.
 
 For the steps that come:
 

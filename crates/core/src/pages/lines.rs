@@ -696,9 +696,13 @@ impl Measured {
             return;
         }
         let wide = |from: usize, to: usize| self.sums[self.first_at(to)].width - self.sums[self.first_at(from)].width;
+        // But the first word has no other line to go to than the first, and is measured by that as it is set in.
+        let first = want.rooms.first().map_or(narrowest, |room| room.width) - self.indent(want.start, want);
+        let first = if first < self.ready.look.size * 0.5 { narrowest } else { narrowest.min(first) };
         let (mut words, mut from) = (Vec::new(), want.start);
         for end in ends.iter().filter(|end| !end.hyphen) {
-            if end.at > from && wide(from, end.at) > narrowest {
+            let room = if from == want.start { first } else { narrowest };
+            if end.at > from && wide(from, end.at) > room {
                 words.push(from..end.at);
             }
             from = from.max(end.next);

@@ -110,6 +110,13 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
         for (_, piece) in pieces {
             // The texts that have a line in this box, which may be the next of the same page.
             let mut here = std::collections::HashSet::new();
+            // The tables turned a quarter of which no part had room across the page, which then stand past it, as an
+            // upright one stands past the foot.
+            let past: std::collections::HashSet<usize> = (piece.filled.things.iter())
+                .filter(|put| piece.filled.is_turned(put))
+                .filter(|put| matches!(put.what, Stands::Table { height, .. } if height > piece.space.width + 0.01))
+                .map(|put| put.of.item())
+                .collect();
             for put in &piece.filled.things {
                 let Stands::Line(line) = put.what else { continue };
                 let text = &flow.text(put.of).unwrap().ready.text;
@@ -145,7 +152,12 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                         "{top} {foot} of {:?}: {here}",
                         piece.space
                     );
-                    assert!(put.x > -0.01 && put.x < piece.space.width, "{here}");
+                    assert!(
+                        put.x > -0.01 && (put.x < piece.space.width || past.contains(&put.of.item())),
+                        "{here}: at {} of a box {} wide, {line:?}",
+                        put.x,
+                        piece.space.width
+                    );
                     continue;
                 }
                 // A cell may be narrower than its text is set in by, where a table has too little room for all it has.
