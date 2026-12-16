@@ -646,9 +646,14 @@ package is made only where the owner has to test something before it goes on, or
   end is not the worse for it). GitHub runs `cargo test --workspace` and the rest of `tests.yml` on every push, and
   on every push to this branch `dice.yml` throws the long dice (`GLAUKOPIS_DICE=20`, the tests of `book_tests.rs`
   in a build that is optimized). Neither is run on the computer in a step. A step pushes what it has put together,
-  and is done when both runs of its last push have passed (`gh run list --branch typesetting`; `gh run watch`
-  waits for one): what fails is mended in the step. A session looks at both as it begins too, and mends what the
-  last step left failing before its own.
+  and is done when both runs of its last push have passed (`gh run list --branch typesetting`; `gh run watch
+  --interval 60` waits for one): what fails is mended in the step. A session looks at both as it begins too, and mends
+  what the last step left failing before its own.
+- **GitHub is asked seldom** (the owner, 2026-12-16, after several sessions were refused by GitHub for asking too
+  often): `gh` shares one allowance of requests an hour among all the sessions of the owner's account. A run is waited
+  for with `gh run watch --interval 60`, never with its default of every three seconds, or looked at with `gh run list`
+  every few minutes; nothing asks GitHub in a loop. A session that waits for another's push reads
+  `origin/typesetting` in this repository, which a push from any of its worktrees moves, and fetches nothing for it.
 - **At the end of the plan, and before a package the owner is to rely on**, everything is run on the computer as
   well, as a capped unit each after the other: `cargo test --workspace`, every script (`pnpm e2e`), and the long
   dice from a copy of the optimized test program (`cargo test --release --no-run`, the copy in `target/copies/`,

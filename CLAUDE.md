@@ -388,6 +388,12 @@ said about: what a session only remembers, the other computer never learns.
   irrelevant by what came after, and nothing of what is not being built;
   whoever builds from it has not heard the conversation, and reads every
   line as something to do (2026-12-10).
+- **GitHub is asked seldom** (2026-12-16, after sessions side by side were refused
+  by GitHub for asking too often): a run is waited for with `gh run watch
+  --interval 60`, never at its default of every three seconds, or looked at with
+  `gh run list` every few minutes; nothing asks GitHub in a loop. What another
+  session pushed from a worktree of this repository is seen in `origin/<branch>`
+  here without a fetch.
 - **Usage need not be saved any more** (2026-12-13: *You do not need to think
   of saving tokens anymore*, with as many agents as are of use): no estimate
   is asked for before a large build. Be efficient, and say while it runs when
