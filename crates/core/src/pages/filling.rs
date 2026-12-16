@@ -1489,6 +1489,7 @@ impl Maker<'_> {
                 let (later, pass) = (into.later || !sideways, under || into.pass);
                 let space = Space { across: Some(true), under, later, pass, ..usual };
                 let filled = self.fill(&state, &space);
+
                 if filled.last.is_none() {
                     if filled.next.rest() == state.rest() {
                         // Under a part of a table that goes on in the next box stands nothing.
@@ -1523,6 +1524,7 @@ impl Maker<'_> {
             }
             let then = Then { out: out.clone(), even: even.clone(), down, over, before: before.clone() };
             let mut band = self.columns(sheet, into, &rest, &state, (None, under, into.later), even);
+
             let across = self.comes_across(&band.next);
             if (across || self.ends(&band.next)) && (across || into.of.even) {
                 band = self.balanced(sheet, into, &rest, &state, (under, across || into.later), band);
@@ -1649,7 +1651,10 @@ impl Maker<'_> {
             out.height = out.height.max(room.y - rest.y + filled.height);
             out.pieces.push(Piece::new((room.x, room.y), space, filled));
             let next = &out.next;
-            let done = self.ends(next) && next.owed.is_none() && next.put_off.is_empty();
+            // A page that begins after a break has not ended in a column that passed on what came first: it goes on
+            // to the next column, which may not.
+            let ended = self.flow.is_done(&next.at) || (next.begins >= Begins::Page && next != from);
+            let done = ended && next.owed.is_none() && next.put_off.is_empty();
             if done || self.comes_across(next) {
                 break;
             }
