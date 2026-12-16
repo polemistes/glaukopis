@@ -30,8 +30,10 @@ impl Flow {
         }
         let mut beneath = [f64::NEG_INFINITY; 2];
         for (n, row) in rows.iter().enumerate() {
-            // The strips of a table are put as one, with the last of them.
-            if row.part.is_some() && rows[n + 1..].iter().any(|further| further.of == row.of) {
+            // The strips of a table are put as one, with the last of them: of the same table, and not of another of
+            // several things beside each other that are set under each other.
+            let same = |further: &Row| further.of == row.of && further.shot == row.shot;
+            if row.part.is_some() && rows[n + 1..].iter().any(same) {
                 continue;
             }
             self.put(row, space, &mut beneath, out);
