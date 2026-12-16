@@ -1961,8 +1961,8 @@ fn with_formulas(doc: &mut Document, dice: &mut Dice) {
         let tex = MAY_BREAK[dice.next(MAY_BREAK.len())].to_owned();
         let blocks = &mut doc.sections[section].blocks;
         if n % 3 == 2 {
-            let (id, numbered) = (format!("q{n}"), dice.next(2) == 0);
-            blocks.insert(block + 1, Block::Equation { id, tex, numbered, align: None });
+            let (id, label) = (format!("q{n}"), Some(if dice.next(2) == 0 { "equation" } else { "" }.to_owned()));
+            blocks.insert(block + 1, Block::Equation { id, tex, label, align: None });
         } else if let Block::Paragraph { content, .. } = &mut blocks[block] {
             content.extend([text(" so that "), Inline::Math { tex }, text(" holds")]);
         }

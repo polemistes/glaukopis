@@ -556,7 +556,7 @@ fn formulas_that_may_break() -> Document {
             Inline::Math { tex: inline.into() },
             text(", and flew."),
         ]),
-        Block::Equation { id: "q".into(), tex: display.into(), numbered: true, align: None },
+        Block::Equation { id: "q".into(), tex: display.into(), label: Some("equation".into()), align: None },
         prose(30, 2),
     ])
 }

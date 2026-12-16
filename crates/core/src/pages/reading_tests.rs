@@ -1037,7 +1037,7 @@ fn a_formula_that_may_break_is_read_in_its_parts() {
     if !pandoc() {
         return;
     }
-    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), numbered: true, align: None };
+    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), label: Some("equation".into()), align: None };
     let doc = of(vec![
         para(vec![text("So "), Inline::Math { tex: "a + b \\allowbreak = c \\allowbreak + d".into() }, text(".")]),
         equation("x^2 + y^2 \\allowbreak = \\frac{1 \\allowbreak + z}{2}"),
