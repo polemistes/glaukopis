@@ -192,6 +192,10 @@ try {
       font,
     );
   };
+  // From the files of the library back to the document, and its pages.
+  await owner.openProject('The Sea');
+  await owner.view('pages');
+  await drawn(owner);
   await owner.exec(`window.__glaukopisPages.design(arguments[0])`, { 'styles/text/font': RESTRICTED });
   const asks = await until('a message to ask of the restricted font', () => toasted(owner, RESTRICTED), 30000).catch(() => '');
   check('a message asks before a font whose maker does not let it be handed on is kept', /not to be handed on/.test(asks), asks);
@@ -235,12 +239,17 @@ try {
   await drawn(owner);
   await design(owner, { 'styles/text/font': 'Literata' });
   await sleep(3000);
+  // The font of the writer's own, in two files, and the restricted one; the large one was left out.
+  const still = await owner.exec(`return window.__glaukopisPages.carried()`);
+  check(
+    'a font no longer used is kept while the choice could be undone',
+    still.undo && still.fonts.length === 3 && still.fonts.includes('restricted.ttf'),
+    JSON.stringify(still),
+  );
   const carries = async () => (await infoOf(owner, 'The Sea')).fonts?.length ?? 0;
   await owner.close();
   owner = await App.launch({ width: 1280, height: 860, env: withFont, dataDir, keepData: true });
   await owner.installErrorHook();
-  // The font of the writer's own and the restricted one; the large one was left out.
-  check('a font no longer used is kept while the choice could be undone', (await carries()) === 3, String(await carries()));
   await owner.go(`#/project/${(await infoOf(owner, 'The Sea')).id}`);
   await owner.waitFor('[data-bar] [data-view]', 10000);
   await owner.view('pages');

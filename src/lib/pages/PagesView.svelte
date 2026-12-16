@@ -794,6 +794,8 @@
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
+      // The files of fonts the document carries, by their names, and whether there is something to undo.
+      carried: () => ({ fonts: project.fonts.map((font) => font.name), undo: project.canUndo }),
       // The letters of a text of the writer's, a sign for each thing that is no letter; and the words selected, as they are copied.
       letters: (place: TextPlace) => lettersAt(project, place),
       selected: () => selecting.copied(),
