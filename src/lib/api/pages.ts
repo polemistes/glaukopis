@@ -523,7 +523,16 @@ export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
   carries:
-    'text' | 'part' | 'element' | 'figure' | 'name' | 'notes' | 'words' | 'image' | 'nothing';
+    | 'text'
+    | 'part'
+    | 'element'
+    | 'figure'
+    | 'name'
+    | 'number'
+    | 'notes'
+    | 'words'
+    | 'image'
+    | 'nothing';
   /**
    * Which part, by its name; which element, or which picture, table or
    * formula (`figure`), by its id; which words, with their fields, `{page}`, as they

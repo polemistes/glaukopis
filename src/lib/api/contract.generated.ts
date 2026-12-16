@@ -270,6 +270,7 @@ export const readDone: ocr.ReadDone = {
   "imported": {
     "abstract": null,
     "authors": [],
+    "captions": [],
     "counts": {
       "cited": 0,
       "equations": 0,
@@ -332,6 +333,7 @@ export const making: ocr.Making = {
 export const shapedImport: imported.Imported = {
   "abstract": null,
   "authors": [],
+  "captions": [],
   "counts": {
     "cited": 0,
     "equations": 0,
@@ -1842,8 +1844,7 @@ export const template: templates.Template = {
     "styles": {
       "heading-1": {
         "after": 10,
-        "before": 28,
-        "begins": "text"
+        "before": 28
       }
     },
     "uses": {
@@ -4995,8 +4996,7 @@ export const designForType: templates.DesignForType = {
     "contents": {
       "lists": "names",
       "of": "",
-      "order": "document",
-      "upto": 3
+      "order": "document"
     },
     "fonts": {},
     "labels": {
@@ -5064,226 +5064,152 @@ export const designForType: templates.DesignForType = {
 
 export const partKinds: templates.PartKindEntry[] = [
   {
-    "basedOn": null,
-    "group": "front",
-    "id": "front-section",
-    "one": false,
-    "place": "front",
-    "style": "Front Section"
-  },
-  {
-    "basedOn": null,
-    "group": "back",
-    "id": "back-section",
-    "one": false,
-    "place": "back",
-    "style": "Back Section"
-  },
-  {
-    "basedOn": null,
-    "group": "front",
-    "id": "own-page",
-    "one": false,
-    "place": "front",
-    "style": "Own Page"
-  },
-  {
-    "basedOn": null,
     "group": "cover",
     "id": "cover",
-    "one": true,
     "place": "cover",
     "style": "Cover"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "abstract",
-    "one": true,
     "place": "front",
     "style": "Abstract"
   },
   {
-    "basedOn": "own-page",
     "group": "front",
     "id": "dedication",
-    "one": false,
     "place": "front",
     "style": "Dedication"
   },
   {
-    "basedOn": "own-page",
     "group": "front",
     "id": "epigraph",
-    "one": false,
     "place": "front",
     "style": "Epigraph Page"
   },
   {
-    "basedOn": "own-page",
     "group": "front",
     "id": "copyright",
-    "one": true,
     "place": "front",
     "style": "Copyright"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "foreword",
-    "one": false,
     "place": "front",
     "style": "Foreword"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "preface",
-    "one": false,
     "place": "front",
     "style": "Preface"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "cast",
-    "one": false,
     "place": "front",
     "style": "Cast"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "setting",
-    "one": false,
     "place": "front",
     "style": "Setting"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "standfirst",
-    "one": true,
     "place": "front",
     "style": "Standfirst"
   },
   {
-    "basedOn": "front-section",
     "group": "front",
     "id": "recipient",
-    "one": true,
     "place": "front",
     "style": "Recipient"
   },
   {
-    "basedOn": "back-section",
     "group": "back",
     "id": "acknowledgements",
-    "one": false,
     "place": "back",
     "style": "Acknowledgements"
   },
   {
-    "basedOn": "back-section",
     "group": "back",
     "id": "appendix",
-    "one": false,
     "place": "back",
     "style": "Appendix"
   },
   {
-    "basedOn": "back-section",
     "group": "back",
     "id": "afterword",
-    "one": false,
     "place": "back",
     "style": "Afterword"
   },
   {
-    "basedOn": "back-section",
     "group": "back",
     "id": "glossary",
-    "one": false,
     "place": "back",
     "style": "Glossary"
   },
   {
-    "basedOn": "back-section",
     "group": "back",
     "id": "about-the-author",
-    "one": true,
     "place": "back",
     "style": "About the Author"
   },
   {
-    "basedOn": "back-section",
     "group": "back",
     "id": "signature",
-    "one": true,
     "place": "back",
     "style": "Signature"
   },
   {
-    "basedOn": "cover",
     "group": "cover",
     "id": "blurb",
-    "one": true,
     "place": "cover",
     "style": "Blurb"
   },
   {
-    "basedOn": null,
     "group": "front",
     "id": "title-page",
-    "one": true,
     "place": "here",
     "style": "Title Page Text"
   },
   {
-    "basedOn": null,
     "group": "front",
     "id": "half-title",
-    "one": true,
     "place": "here",
     "style": "Half Title Text"
   },
   {
-    "basedOn": null,
     "group": "front",
     "id": "keywords",
-    "one": true,
     "place": "here",
     "style": "Keywords Text"
   },
   {
-    "basedOn": null,
     "group": "front",
     "id": "contents",
-    "one": false,
     "place": "here",
     "style": "Contents Text"
   },
   {
-    "basedOn": null,
     "group": "front",
     "id": "list-of-figures",
-    "one": true,
     "place": "here",
     "style": "List of Figures Text"
   },
   {
-    "basedOn": null,
     "group": "front",
     "id": "list-of-tables",
-    "one": true,
     "place": "here",
     "style": "List of Tables Text"
   },
   {
-    "basedOn": null,
     "group": "back",
     "id": "bibliography",
-    "one": true,
     "place": "here",
     "style": "Bibliography Text"
   }
@@ -7979,7 +7905,7 @@ export const pageMaps: pages.PageMap[] = [
         "y": 72.0
       },
       {
-        "carries": "picture",
+        "carries": "number",
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
@@ -8097,7 +8023,7 @@ export const pageMaps: pages.PageMap[] = [
     "facing": {
       "boxes": [
         {
-          "carries": "picture",
+          "carries": "number",
           "height": 500.0,
           "name": "text",
           "path": "pages/text/boxes/text",
@@ -9363,7 +9289,6 @@ export const pagesKnown: pages.SettingsKnown = {
         "notes",
         "name",
         "number",
-        "picture",
         "part",
         "element",
         "figure",
@@ -9474,8 +9399,7 @@ export const pagesKnown: pages.SettingsKnown = {
     "usual": {
       "lists": "names",
       "of": "",
-      "order": "document",
-      "upto": 3
+      "order": "document"
     }
   },
   "labels": {

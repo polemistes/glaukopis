@@ -604,6 +604,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                         Given { at: Spot { place: text_place.clone(), at: 0 }, lines: 1, why: Why::End },
                     ],
                     moved: true,
+                    waits: Vec::new(),
                 })
                 .into(),
             single: false,
@@ -828,7 +829,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             thing(Kind::Formula, 0.0, None),
             thing(Kind::Table, 0.0, None),
         ];
-        let boxes = ["text", "element", "part", "name", "picture", "notes", "words", "nothing"].map(|carries| MapBox {
+        let boxes = ["text", "element", "part", "name", "number", "notes", "words", "nothing"].map(|carries| MapBox {
             name: "text".into(),
             carries: carries.into(),
             said: (carries == "part").then(|| "Key terms".into()),
@@ -842,6 +843,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             height: 500.0,
             turn: if carries == "part" { 30.0 } else { 0.0 },
             things: if carries == "text" { things.clone() } else { Vec::new() },
+            waits: None,
         });
         let margins = Margins { inner: 48.0, outer: 72.0, top: 72.0, foot: 90.5 };
         vec![
