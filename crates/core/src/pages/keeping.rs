@@ -122,30 +122,21 @@ impl Maker<'_> {
         };
         // Each where it is to end is tried in its order, until one can be come to.
         for aim in aims {
-            match self.toward(number, from, even, &start, draft, aim) {
-                Ok(done) => return done,
-                Err(was) => draft = was,
+            if self.toward(number, from, even, &start, &mut draft, aim) {
+                break;
             }
         }
         draft
     }
 
     /// The page made again to end at one place, as far as paragraphs on it can
-    /// give a line; where that cannot be done, it is as it was, and remembers
-    /// where it was to end.
-    fn toward(
-        &self,
-        number: usize,
-        from: &State,
-        even: &mut Even,
-        start: &Even,
-        mut draft: Draft,
-        aim: Aim,
-    ) -> Result<Draft, Draft> {
+    /// give a line, and whether it does; where that cannot be done, it is as it
+    /// was, and remembers where it was to end.
+    fn toward(&self, number: usize, from: &State, even: &mut Even, start: &Even, draft: &mut Draft, aim: Aim) -> bool {
         draft.page.aimed = Some(aim);
         let ends = |page: &Page| place(&page.next.at).cmp(&(aim.item, aim.at));
         let more = match ends(&draft.page) {
-            Ordering::Equal => return Ok(draft),
+            Ordering::Equal => return true,
             // It ends before it is to: what is on it is to take fewer lines.
             Ordering::Less => -1,
             Ordering::Greater => 1,
@@ -172,7 +163,7 @@ impl Maker<'_> {
                 continue;
             }
             tried.page.aimed = Some(aim);
-            draft = tried;
+            *draft = tried;
             if now == Ordering::Equal {
                 break;
             }
@@ -180,11 +171,12 @@ impl Maker<'_> {
         self.flow.give(&[]);
         if ends(&draft.page) == Ordering::Equal {
             draft.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
-            return Ok(draft);
+            return true;
         }
         // It cannot be done: the page is as it would be.
         *even = was_even;
-        Err(was)
+        *draft = was;
+        false
     }
 
     /// The paragraphs that begin on a page in its running text and are
