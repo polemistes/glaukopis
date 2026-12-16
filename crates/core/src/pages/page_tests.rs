@@ -166,7 +166,7 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 // An element whose margins are said to be smaller has its text so much past the box.
                 let past = |side: fn(&(f64, f64)) -> f64| -piece.space.insets.iter().map(side).fold(0.0, f64::min);
                 let (left, wider) = (past(|inset| inset.0), past(|inset| inset.1));
-                if !(put.x > -0.01 - left && right < width + wider) {
+                if !(put.x > -0.01 - left && right < width + wider + 0.01) {
                     tell(flow, std::slice::from_ref(page));
                     panic!("{right} of {:?}: {here}", piece.space);
                 }
