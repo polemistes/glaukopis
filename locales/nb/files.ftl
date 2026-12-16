@@ -438,16 +438,16 @@ files-alt = Beskrivelse
 files-preview-none = Ingen forhåndsvisning for denne filtypen
 files-made-from = Laget av
 files-remove-used = { $count ->
-    [one] Den er et bilde i et dokument, som da vil vise ingenting der.
-   *[other] Den er et bilde i { $count } dokumenter, som da vil vise ingenting der.
+    [one] Den er et bilde i et dokument, som da ikke vil vise noe der.
+   *[other] Den er et bilde i { $count } dokumenter, som da ikke vil vise noe der.
 }
 files-remove-used-font = { $count ->
     [one] Et dokument er satt i den, og vil se annerledes ut der skriften ikke er installert.
    *[other] { $count } dokumenter er satt i den, og vil se annerledes ut der skriften ikke er installert.
 }
 files-remove-used-profile = { $count ->
-    [one] Den er profilen for pressen et dokument eksporteres for, og det kan ikke gjøres uten den.
-   *[other] Den er profilen for pressen { $count } dokumenter eksporteres for, og det kan ikke gjøres uten den.
+    [one] Den er profilen for trykkpressen et dokument eksporteres for, og det kan ikke gjøres uten den.
+   *[other] Den er profilen for trykkpressen { $count } dokumenter eksporteres for, og det kan ikke gjøres uten den.
 }
 
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): kopiene laget av en fil, som lenker.

@@ -87,9 +87,9 @@ pages-tie-give-up = Ikke knytt
 # I linjen for en knytning: hvor de to ordene skal stå.
 pages-tie-holds = Gjelder
 pages-tie-same = På samme side
-pages-tie-facing = På sider som står mot hverandre
+pages-tie-facing = På motstående sider
 # De to sidene ordene i en knytning står på, i stien i linjen for den.
-pages-pages-two = Side { $first } og { $second }
+pages-pages-two = Sidene { $first } og { $second }
 # I linjen for en linje: siden slutter etter denne linjen, og teksten fortsetter på neste.
 pages-page-ends = Siden slutter her
 pages-thing-paragraph = Avsnitt
@@ -397,7 +397,7 @@ pages-all-away = Ta bort siden
 # Det en side er laget etter: boksene, hvor de står og hvordan de ser ut.
 pages-design = Utforming
 # En side som har en utforming som er bare dens egen, lagt for hånd, og ikke en av dem dokumentet har.
-pages-design-own = Sin egen
+pages-design-own = Egen
 # Den siste av de små sidene: en utforming i dokumentet laget av siden slik den er.
 pages-design-new = Ny utforming
 # De små sidene, sagt til dem som ikke ser dem.
@@ -490,7 +490,7 @@ pages-told-with-next = Dette skal stå sammen med det som følger, og står nå 
 pages-told-foot = For få linjer av dette avsnittet står nederst på siden, resten på den neste.
 pages-told-head = For få linjer av dette avsnittet står øverst på siden, resten på siden før.
 pages-told-divided = Dette avsnittet skal holdes samlet, og er nå delt mellom to sider.
-pages-told-later = Et bilde eller en tabell som er skrevet her hadde ikke plass, og står på en senere side.
+pages-told-later = Et bilde eller en tabell som er skrevet her, hadde ikke plass, og står på en senere side.
 # Om en side som slutter før noe som begynner en ny side, med færre linjer enn som kan stå alene der.
 pages-told-end = For få linjer står alene på denne siden, den siste før en ny side.
 # Måtene å bøte på det som ikke lenger passer.
@@ -512,11 +512,11 @@ pages-kept-since = Siden sidene ble beholdt
 # Ordene i et avsnitt på en side ble satt litt tettere, så det har én linje mindre og siden slutter der den gjorde.
 pages-kept-closer = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre
 # Det samme, litt lenger fra hverandre, så det har én linje mer.
-pages-kept-wider = Side { $page }: et avsnitt satt ørlite videre, én linje mer
+pages-kept-wider = Side { $page }: et avsnitt satt ørlite løsere, én linje mer
 # De samme to, gjort for at en linje eller to på slutten av et kapittel, eller av noe annet som slutter før en ny side, ikke blir stående alene øverst på neste side.
 pages-kept-closer-end = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så ingen linje står alene på neste side
-pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite videre, én linje mer, så ingen linje står alene på neste side
+pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite løsere, én linje mer, så ingen linje står alene på neste side
 # Sidene kunne ikke holdes der de var: nå begynner de et annet sted i teksten.
-pages-kept-moved = Side { $first } til { $last } har flyttet seg
+pages-kept-moved = Sidene { $first } til { $last } har flyttet seg
 pages-kept-moved-one = Side { $page } har flyttet seg
 pages-kept-still = Ingen side har flyttet seg

@@ -31,7 +31,7 @@ template-generated-bibliography = Litteraturliste
 ## Dokumenttype i Dokumentegenskaper; omdøpt og slettet fra menyen sin der.
 
 template-save-failed = Dokumenttypen kunne ikke lagres.
-template-own-save = Lagre som egen type…
+template-own-save = Lagre som egen type …
 template-own-save-title = Lagre som egen type
 template-own-save-action = Lagre
 template-own-name = Navn
@@ -41,7 +41,7 @@ template-own-replace-message = En av dine egne dokumenttyper har det navnet. Dok
 template-own-replace = Erstatt
 # Knappen som åpner menyen til en av dine egne dokumenttyper.
 template-own-menu = Mer
-template-own-rename = Gi nytt navn…
+template-own-rename = Gi nytt navn …
 template-own-rename-title = Gi dokumenttypen nytt navn
 template-own-rename-failed = Dokumenttypen kunne ikke få nytt navn.
 template-own-delete = Slett

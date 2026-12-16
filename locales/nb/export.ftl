@@ -47,7 +47,7 @@ export-pdf-press = Et trykkeri
 # til å bevares i et arkiv, uendret i årevis.
 export-pdf-archive = Et arkiv
 # Trykkpressen en PDF lages for: hver etter hva den trykker på, med navnet på standarden etter i parentes.
-export-press = Presse
+export-press = Trykkpresse
 # Offset på bestrøket papir, det vanlige i Europa.
 export-press-coated = Bestrøket papir
 export-press-coated-older = Bestrøket papir, eldre standard
@@ -70,7 +70,7 @@ export-press-included = Med Glaukopis
 export-press-added = Lagt til
 # En profil er filen der et trykkeri sier hvordan pressen deres trykker.
 export-press-add = Legg til en profil …
-export-press-add-title = Legg til profilen for en presse
+export-press-add-title = Legg til profilen for en trykkpresse
 # Filtypen i vinduet som ber om en.
 export-press-filter = Fargeprofiler
 export-press-add-failed = Profilen kunne ikke legges til.
@@ -114,7 +114,7 @@ export-short-box = Side { $page }: en boks viser ikke alt som er i den.
 export-short-title = Ikke alt skrives ut
 export-short-print = Skriv ut likevel
 export-side-top = toppen
-export-side-foot = foten
+export-side-foot = bunnen
 export-side-left = venstre side
 export-side-right = høyre side
 # Kanten bort fra ryggen, på en side som står overfor en annen.

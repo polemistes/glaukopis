@@ -94,7 +94,7 @@ dials-fonts-document = Dette dokumentet
 dials-fonts-computer = Denne datamaskinen
 
 # Hvor kraftige bokstavene i en skrift er, fra den letteste.
-dials-weight-100 = Hårfin
+dials-weight-100 = Tynn
 dials-weight-200 = Ekstra mager
 dials-weight-300 = Mager
 dials-weight-400 = Normal

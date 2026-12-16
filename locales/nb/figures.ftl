@@ -140,7 +140,7 @@ figures-targets-no-match = Ingenting i dokumentet svarer til disse ordene.
 figures-targets-none = Det er ingenting å vise til ennå: ikke noe bilde, ingen tabell, ingen nummerert ligning, ingen del med navn.
 # En boks å krysse av i: det som velges, vises det til med nummeret på siden det står på.
 figures-targets-by-page = Med sidetallet
-figures-targets-hint = Ordene følger det de viser til: nummeret, og hva dokumenttypen kaller det.
+figures-targets-hint = En kryssreferanse følger det den viser til: nummeret, og hva dokumenttypen kaller det.
 
 ## Vist av stilarket, der siden ikke har noe element for ordene.
 

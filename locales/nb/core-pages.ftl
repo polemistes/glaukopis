@@ -45,4 +45,4 @@ core-pages-archive-ink = En PDF for arkivering kan ikke lages: spesialfargen «{
 core-pages-archive-too-large = En PDF for arkivering kan ikke lages: dokumentet er større enn en slik fil kan være.
 core-pages-archive-not-made = En PDF for arkivering kunne ikke lages av dette dokumentet.
 # En fil som skulle være profilen for en presse, er langt større enn noen slik er.
-core-pages-press-too-large = «{ $name }» er for stor til å være profilen for en presse.
+core-pages-press-too-large = «{ $name }» er for stor til å være profilen for en trykkpresse.
