@@ -23,3 +23,7 @@ A writer who has the pages of a document as they are to be, and then changes a w
 - A page with nothing but notes is not mended.
 - A page that begins in what the program makes, as a contents, has no place to be kept by, and is not held.
 - The setting of a line more or fewer is given its words in English and Bokmål; the other languages are translated in a round.
+
+## Addendum, 2026-12-16: where a document comes to have ties, or has none any more
+
+Where pages end is not kept, nor is a division's end mended, while a document has texts tied to each other (`kept` of `keeping.rs`). So whether it has any holds for every page at once: where the first tie is made, or the last let go, every page is made again when the book follows the change. Found by the long dice of step 27b, which had failed on it in every run since this step was pushed: a page made before the last tie was let go stayed as it was, while made anew it was given a line fewer so that its division would not end with a line alone.

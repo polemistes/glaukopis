@@ -1260,3 +1260,7 @@ For the steps that come:
 - The dial of the form of a caption's number still offers *None*, which now gives an empty sign where a label has one.
 - What LibreOffice makes of a sequence that begins anew at a number is as its format says, and not tried in LibreOffice.
 - The other languages get the new words in a round.
+- **GitHub's long dice** found three faults of the step where the parts met (a box whose rest goes on in another was cut at its foot,
+  so that a word between the two was lost; a caption kept off the edge stood outside its box; a picture put off on a page made smaller
+  was not let pass by the check), and one left by step 27, which had failed in every run of the dice since: where the last tie of a
+  document is let go, every page is made again, since where pages end is kept only where there are none (addendum to record 0216).

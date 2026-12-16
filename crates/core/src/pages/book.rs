@@ -180,10 +180,13 @@ impl Book {
         let before = std::mem::replace(&mut self.flow, flow);
         let (old, new) = (&before.keys, &self.flow.keys);
         let (first, last) = alike(old, new);
+        // Where a document comes to have ties of its texts, or has none any more, where pages end is kept, or not, on
+        // every page (`keeping.rs`): none is as it was.
+        let anew = before.ties.is_empty() != self.flow.ties.is_empty();
         let mut made = Vec::new();
         let moved = Moved { first, same: old.len() - last, by: new.len() as isize - old.len() as isize };
         let maker = Maker::new(&self.flow, &self.design);
-        if first < old.len() || first < new.len() || kept {
+        if first < old.len() || first < new.len() || kept || anew {
             let mut pages: Vec<Page> = Vec::new();
             let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
             let mut state = self.flow.start();
@@ -208,7 +211,8 @@ impl Book {
                         Some(Some((_, _, Why::End))) => aim.is_none(),
                         Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
                     };
-                    let same = (number > 1) == (page.number > 1)
+                    let same = !anew
+                        && (number > 1) == (page.number > 1)
                         && aims(&page)
                         && maker.at_left(page.number) == maker.at_left(number)
                         && page.looked.iter().all(|l| moved.keeps(l))
