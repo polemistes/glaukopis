@@ -350,7 +350,7 @@ fn long_words_stay_inside_a_narrow_cell_and_a_narrow_box() {
     let doc = of(vec![para(vec![text(&format!("{} {} {}", said(0), said(1), said(2)))]), prose(12, 3)]);
     let (flow, pages) = made(&doc, &d);
     letters_are_within(&flow, &pages);
-    for put in pages.iter().flat_map(|page| pieces(page)).flat_map(|(_, piece)| &piece.filled.things) {
+    for put in pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things) {
         if let Stands::Line(line) = &put.what {
             assert!(!line.too_full(), "{line:?}");
         }
