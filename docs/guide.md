@@ -2492,7 +2492,8 @@ the top down:
   cannot see it, the same wherever it stands in a text;
 - what can be done with it, in rows, a line between the groups (below);
 - **Used in**: the documents in whose texts it stands, those that are set in
-  the font it is, and those that have it in their tabs, each a link;
+  the font it is or exported for the press it is the profile of, and those
+  that have it in their tabs, each a link;
 - **References**: the references it belongs to, with **Find its
   reference…** and **Assign to a reference…** (see *Files and references*);
 - **File details**: its **File type**, its **File size**, of an image its
@@ -5000,7 +5001,10 @@ or `.icm`) and chooses it; a file that is no profile of a press that prints in
 four inks is not taken, and the window says why. The document carries the
 profile as it carries its fonts: it goes with it to your other computers and
 to those you share it with, and is let go when no document chooses it any
-more.
+more. A part exported for it that is copied or moved into another document
+takes it along, and that document carries it too. Among the files of the
+library, the profile says which documents carry it, and removing it says
+how many are exported for the press.
 
 **Marks for cutting** are printed outside each corner of the page, where it is
 to be cut; **Marks for folding** outside each fold, where a page of the
