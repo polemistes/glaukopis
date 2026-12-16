@@ -110,6 +110,11 @@ export function nameOf(way: Way, about: About, there?: There): string {
       return elementName(about, way.element ?? at);
     case 'kind':
       return textName(project, way.kind!.id);
+    case 'level': {
+      const { look, called: level } = way.level!;
+      if (look === 'number') return t('pages-level-number', { level });
+      return look === 'name' ? t('pages-level-name', { level }) : t('pages-level-after', { level });
+    }
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });
     case 'margin':
@@ -230,6 +235,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     case 'document':
       return [fact('pages', t('pages-title'), number(pages.length))];
     case 'kind':
+    case 'level':
       return [];
     case 'element': {
       const own = pages.flatMap((page, i) => (page.on === way.element ? [i + 1] : []));

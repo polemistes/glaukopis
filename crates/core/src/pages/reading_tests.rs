@@ -407,13 +407,15 @@ The tables : appendix
 /// the parts, and its notes begin again in each of them.
 pub(super) fn in_parts(more: Value) -> Design {
     let mut design = with(json!({
-        "divisions": [{"name": "part", "said": true}, {"name": "Chapter", "through": true}, "section"],
+        "levels": ["part", "chapter", "section"],
+        "others": ["preface", "appendix", "Key terms"],
         "parts": {
-            "part": {"heading": "heading-part"},
-            "chapter": {"heading": "heading-chapter"},
-            "section": {"heading": "heading-section"},
-            // Something is said of it, so that it is no section.
-            "Key terms": {}
+            "part": {"numbered": "always"},
+            "chapter": {"called": "Chapter", "numbered": "always"},
+            "section": {"numbered": "always", "again": "chapter"},
+            "preface": {"like": "chapter", "numbered": "never"},
+            "appendix": {"like": "chapter", "numbered": "always"},
+            "Key terms": {"like": "section", "numbered": "never"}
         },
         "styles": {
             "heading-part": {"based": "heading-1", "numbered": true, "sign": "Part I:"},

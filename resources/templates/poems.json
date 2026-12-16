@@ -30,7 +30,7 @@
     },
     "uses": {
       "part": {"page": "quiet", "then": ["text"], "begins": "right"},
-      "poem": {"page": "opening", "then": ["text"]},
+      "poem": {"page": "opening", "then": ["text"], "begins": "page"},
       "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},
       "copyright": {"page": "copyright", "then": ["copyright"]},
       "dedication": {"page": "quiet", "then": ["quiet"], "begins": "right"},
@@ -62,8 +62,7 @@
         "caps": "small",
         "tracking": 0.05,
         "before": 0,
-        "after": 30,
-        "begins": "page"
+        "after": 30
       },
       "heading-section": {"based": "heading", "italic": true, "before": 22, "after": 8, "together": true, "sign": "1"},
       "heading-front": {"based": "heading-poem"},
@@ -76,7 +75,6 @@
         "tracking": 0.06,
         "before": 120,
         "after": 30,
-        "begins": "page",
         "sign": "I"
       },
       "epigraph": {"italic": true, "indentStart": 110, "before": 0, "after": 4},
@@ -120,7 +118,7 @@
       "poem": {"again": "part", "numbered": "never"},
       "section": {"again": "poem", "numbered": "nameless"}
     },
-    "contents": {"upto": "poem", "lists": "both"},
+    "contents": {"has": {"section": false}, "lists": "both"},
     "notes": {"again": "poem"},
     "levels": ["part", "poem", "section"]
   },
@@ -147,11 +145,11 @@
         {
           "id": "next",
           "design": {
-            "uses": {"poem": {"page": "opening", "then": ["text"]}},
-            "styles": {"heading-poem": {"begins": "page", "before": 0}}
+            "uses": {"poem": {"page": "opening", "then": ["text"], "begins": "page"}},
+            "styles": {"heading-poem": {"before": 0}}
           }
         },
-        {"id": "same", "design": {"uses": {"poem": null}, "styles": {"heading-poem": {"begins": "text", "before": 45}}}}
+        {"id": "same", "design": {"uses": {"poem": null}, "styles": {"heading-poem": {"before": 45}}}}
       ]
     }
   ],

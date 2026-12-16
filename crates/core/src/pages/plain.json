@@ -23,7 +23,7 @@
       "after": 7,
       "signRoom": 8
     },
-    "heading-1": {"scale": 1.7143, "lineScale": 1.6429, "before": 42, "after": 21, "begins": "page", "sign": "1"},
+    "heading-1": {"scale": 1.7143, "lineScale": 1.6429, "before": 42, "after": 21, "sign": "1"},
     "heading-2": {"scale": 1.2381, "lineScale": 1.2143, "before": 21, "after": 7, "sign": "1.1"},
     "heading-3": {"scale": 1.0952, "lineScale": 1, "sign": "1.1.1"},
     "heading-4": {"italic": true, "weight": 400, "sign": "1.1.1.1"},
@@ -239,7 +239,6 @@
     "epigraph": {"named": false, "text": "own-page"}
   },
   "lines": {"every": 5, "side": "left"},
-  "contents": {"upto": 3},
   "notes": {"again": 0, "at": "foot", "ends": 0, "title": "@notes", "before": 7, "line": 56, "after": 5, "most": 0.75},
   "others": [
     "cover",

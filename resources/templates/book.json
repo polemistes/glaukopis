@@ -86,8 +86,7 @@
         "sign": "1",
         "signOver": true,
         "before": 72,
-        "after": 14,
-        "begins": "page"
+        "after": 14
       },
       "text-after-heading-chapter": {"before": 40},
       "heading-chapter-sign": {"scale": 1.5, "after": 6},
@@ -176,7 +175,6 @@
       "section": {"again": "chapter", "numbered": "always"},
       "appendix": {"numbered": "always"}
     },
-    "contents": {"upto": "section"},
     "notes": {"again": "chapter"},
     "levels": ["part", "chapter", "section"]
   },
@@ -201,7 +199,7 @@
       "id": "begins",
       "options": [
         {"id": "right", "design": {"uses": {"chapter": {"begins": "right"}}}},
-        {"id": "next", "design": {"uses": {"chapter": {"begins": null}}}}
+        {"id": "next", "design": {"uses": {"chapter": {"begins": "page"}}}}
       ]
     },
     {

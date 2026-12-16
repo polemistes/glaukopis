@@ -121,6 +121,10 @@ pages-thing-formula = Formula
 pages-thing-table = Table
 # One of the fields of a table, with what is in it.
 pages-cell = Cell
+# How the number, the name, and the first paragraph after the name of every element of a level look, as the path calls them: $level is what the level is called, as Chapter.
+pages-level-number = { $level }, number
+pages-level-name = { $level }, name
+pages-level-after = { $level }, first paragraph
 # A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Words in the margin
 # What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;

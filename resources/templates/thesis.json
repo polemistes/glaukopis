@@ -77,8 +77,7 @@
         "sign": "@chapter 1",
         "signOver": true,
         "before": 70,
-        "after": 42,
-        "begins": "page"
+        "after": 42
       },
       "heading-chapter-sign": {"scale": 0.5, "weight": 400},
       "heading-section": {
@@ -137,7 +136,6 @@
       "part": {"numbered": "always"}
     },
     "notes": {"again": "chapter"},
-    "contents": {"upto": "section"},
     "levels": ["part", "chapter", "section"]
   },
   "choices": [

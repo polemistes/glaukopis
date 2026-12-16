@@ -27,7 +27,7 @@
     "styles": {
       "text": {"size": 12, "lineSpacing": 28, "align": "start", "hyphenate": false, "indentFirst": 36},
       "heading": {"weight": 700, "before": 14, "after": 0},
-      "heading-1": {"scale": 1.1667, "lineScale": 1, "begins": "text", "before": 28, "after": 0},
+      "heading-1": {"scale": 1.1667, "lineScale": 1, "before": 28, "after": 0},
       "heading-2": {"scale": 1, "lineScale": 1, "before": 14, "after": 0},
       "heading-3": {"scale": 1, "lineScale": 1, "weight": 400, "italic": true, "before": 14, "after": 0},
       "heading-4": {"before": 0},
@@ -85,8 +85,8 @@
     {
       "id": "begins",
       "options": [
-        {"id": "same", "design": {"styles": {"heading-1": {"begins": "text"}}}},
-        {"id": "next", "design": {"styles": {"heading-1": {"begins": "page"}}}}
+        {"id": "same", "design": {"uses": {"level-1": null}}},
+        {"id": "next", "design": {"uses": {"level-1": {"begins": "page"}}}}
       ]
     },
     {

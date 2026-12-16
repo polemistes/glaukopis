@@ -53,6 +53,37 @@ pub enum AskedOf {
     Kind {
         style: String,
     },
+    /// The number, the name or the first paragraph after the name of a level
+    /// or an other part, by its id: how the design has it, whether any element
+    /// is of it or not. Each has a style of its own though nothing is said of it,
+    /// based on that of the level an other part is like.
+    Level {
+        level: String,
+        look: OfLevel,
+    },
+}
+
+/// What of a level is asked about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum OfLevel {
+    /// Its number, `heading-<id>-sign`.
+    Number,
+    /// Its name, `heading-<id>`.
+    Name,
+    /// The first paragraph after its name, `text-after-heading-<id>`.
+    After,
+}
+
+impl OfLevel {
+    /// The name of the style that is said of it.
+    pub fn style(self, id: &str) -> String {
+        match self {
+            OfLevel::Number => format!("heading-{id}-sign"),
+            OfLevel::Name => format!("heading-{id}"),
+            OfLevel::After => format!("{TEXT}-after-heading-{id}"),
+        }
+    }
 }
 
 /// What is said of the columns of a page, of the box that its text stands in.
@@ -88,6 +119,7 @@ pub fn everything(book: &Book, asked: &AskedOf) -> Option<LookTold> {
         AskedOf::Box { page, name } => of_box(book, *page, name),
         AskedOf::Document { .. } => Some(of_document(book)),
         AskedOf::Kind { style } => Some(of_kind(book, style)),
+        AskedOf::Level { level, look } => Some(of_level(book, level, *look)),
     }
 }
 
@@ -198,6 +230,37 @@ fn of_kind(book: &Book, style: &str) -> LookTold {
         path: Some(format!("styles/{}", step_of(style))),
         ..LookTold::default()
     };
+    said_by_name(&mut told, design, &|setting| said.get(setting));
+    told
+}
+
+/// How the number, the name or the first paragraph after the name of a level
+/// looks as the design has it, by itself; what is said of it is said of its own
+/// style, which is there whether anything was said of it before or not.
+fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
+    let design = &book.design;
+    let own = &book.flow.read.own;
+    let name = OfLevel::Name.style(id);
+    let said = match of {
+        OfLevel::Name => design.paragraph(&name, 0, own),
+        OfLevel::Number => {
+            let mut said = design.paragraph(&name, 0, own);
+            design.sign(&mut said, &name, own);
+            said
+        }
+        OfLevel::After => {
+            let mut said = design.paragraph(TEXT, 0, own);
+            design.words(&mut said, &of.style(id), own);
+            said
+        }
+    };
+    let mut look = said_of(&design.look(&said));
+    // A number is told with the words in it as they are printed, as that of a name is.
+    if let Some(sign) = look.get("sign").and_then(Value::as_str) {
+        let sign = super::counting::Sign::words(sign, book.flow.read.about.language.as_deref());
+        look.insert("sign".into(), sign.into());
+    }
+    let mut told = LookTold { look, path: Some(format!("styles/{}", step_of(&of.style(id)))), ..LookTold::default() };
     said_by_name(&mut told, design, &|setting| said.get(setting));
     told
 }

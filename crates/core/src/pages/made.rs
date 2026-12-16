@@ -20,7 +20,8 @@
 //! A contents lists what the design says within it, or else in the document
 //! ([`Contents`]): the names of the elements, their first words, or the name
 //! and else the first words; in the order of the document or of the alphabet
-//! of its language; all so deep, or those of one part or division.
+//! of its language; those of every level and other part that it is said to
+//! have, or those of one alone.
 
 use std::borrow::Cow;
 use std::ops::Range;
@@ -30,15 +31,14 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::carried::AsDeep;
 use super::counting::{Sign, Written};
-use super::design::{AuthorsAt, BYLINE, Contents, DownTo, Lists, Order};
+use super::design::{AuthorsAt, BYLINE, Lists, Order};
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What};
 use super::ready::{Came, Ready, THING, To};
 use super::settings::{Look, Said, key_of};
-use super::sheet::{Carries, same_name};
+use super::sheet::Carries;
 use crate::document::kinds::{OwnKind, facts};
 use crate::document::{Block, Contributor, Document, Inline, Role, plain, term, walk};
 use crate::export::{affiliation_lines, joined, role_lines};
@@ -233,19 +233,20 @@ impl<'a> Reader<'a> {
         Some(said).filter(|said| !said.is_empty())
     }
 
-    /// The elements under the one that it stands under, as deep as the design
-    /// says or those of one part or division, those with a name that is printed
-    /// and those with a number: each by its name, its first words or both, in
-    /// the order of the document or of the alphabet.
+    /// The elements under the one that it stands under, of the levels and the
+    /// other parts that it has, or of one alone, those with a name that is
+    /// printed and those with a number: each by its name, its first words or
+    /// both, in the order of the document or of the alphabet.
     fn contents(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
         let said = self.design.contents.clone();
-        // A division that the document does not have says nothing of how deep it is.
-        let upto = match &said.upto {
-            DownTo::Division(name) if !self.whole.levels.contains(name) => Contents::default().upto,
-            upto => upto.clone(),
-        };
         let only = Some(said.of.trim()).filter(|of| !of.is_empty());
-        let mut deep = AsDeep::of(&upto, self.whole);
+        // What is said of the level that an other part is like holds for it where nothing is said of it; what is said
+        // of nothing, is in it.
+        let design = self.design;
+        let has = |stretch: &Stretch| {
+            let ids = stretch.is.iter().flat_map(|is| design.with_like(&is.id));
+            ids.into_iter().find_map(|id| said.has.get(id).copied()).unwrap_or(true)
+        };
         let over = self.settled[n].over;
         let about = self.about(n);
         // The notes at the end of all of it stand where they come, under the name over them.
@@ -272,11 +273,10 @@ impl<'a> Reader<'a> {
             while let Some((_, made)) = ends.next_if(|(end, _)| *end <= m) {
                 entries.push((None, ended(made)));
             }
-            let deep = deep.at(stretch, self.settled[m].over);
             let Some((number, name)) = self.listed(m) else { continue };
             let wanted = match only {
-                Some(of) => stretch.names().any(|name| same_name(name, of)),
-                None => deep,
+                Some(of) => stretch.names().any(|id| id == of),
+                None => has(stretch),
             };
             if !wanted || !about.contains(&m) || Some(m) == over {
                 continue;
@@ -300,7 +300,7 @@ impl<'a> Reader<'a> {
         if said.order == Order::Alphabet {
             in_alphabet(&mut entries, self.language);
         }
-        if said.is_own() {
+        if said.is_own(&self.whole.levels) {
             // What says nothing is not printed, nor told.
             let says = |entry: &Entry| {
                 !plain(&entry.name).is_empty() || has_formula(&entry.name) || !entry.number.trim().is_empty()
@@ -309,7 +309,7 @@ impl<'a> Reader<'a> {
                 let stretch = &self.row[(*m)?];
                 Some(Listed {
                     element: stretch.element.map(str::to_owned),
-                    level: stretch.level.max(1),
+                    level: super::reading::level_in_files(stretch).max(1),
                     number: entry.number.clone(),
                     words: entry.name.to_vec(),
                 })
@@ -383,10 +383,11 @@ impl<'a> Reader<'a> {
         widths.sum()
     }
 
-    /// The style of an entry: by what its element is as a part or a division,
-    /// the nearest said, or else by how deep its name stands.
+    /// The style of an entry: by the level or the other part its element is,
+    /// or the level that is like, where one is said; or else by how deep its name stands.
     fn entry_style(&self, stretch: &Stretch) -> String {
-        let named = stretch.names().find_map(|name| self.design.style_named(&format!("{CONTENTS}-{name}")));
+        let ids = stretch.is.iter().flat_map(|is| self.design.with_like(&is.id));
+        let named = ids.into_iter().find_map(|id| self.design.style_named(&format!("{CONTENTS}-{id}")));
         let deep = || self.design.at_depth(CONTENTS, u32::from(stretch.level.max(1)));
         named.map_or_else(deep, str::to_owned)
     }

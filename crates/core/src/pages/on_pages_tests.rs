@@ -152,7 +152,7 @@ fn a_box_that_is_full_tells_what_it_contains_and_how_many_lines_are_left_over() 
 /// A page with so little room that only the name of an element has room on it: the name stands alone.
 #[test]
 fn a_heading_left_alone_by_what_was_said_of_its_page_is_told_with_its_place_and_the_room_it_wants() {
-    let d = design(json!({"styles": {"heading-1": {"begins": "page"}}}));
+    let d = design(json!({"uses": {"level-1": {"begins": "page"}}}));
     let all =
         adjusted(json!([one("low", "c", "page", json!({"steps": ["name"], "at": 0}), None, json!({"foot": 296}))]));
     let book = made(&three(), &d, &all);

@@ -28,11 +28,11 @@
       }
     }
   },
-  "uses": { "level-1": { "page": "opening" } },
+  "uses": { "level-1": { "page": "opening", "begins": "page" } },
   "styles": {
     "text": { "size": 9.8, "lineSpacing": 13, "indentFirst": 13, "grid": true },
     "heading": { "colour": "@sea", "weight": 700, "grid": false },
-    "heading-1": { "size": 24, "lineSpacing": 28, "before": 0, "after": 30, "begins": "page" },
+    "heading-1": { "size": 24, "lineSpacing": 28, "before": 0, "after": 30 },
     "heading-2": { "size": 12, "lineSpacing": 13, "before": 15, "after": 2 }
   }
 }

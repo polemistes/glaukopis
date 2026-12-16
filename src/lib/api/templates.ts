@@ -161,10 +161,7 @@ export type PartGroup = 'front' | 'back' | 'cover';
 export interface PartKindEntry {
   id: string;
   group: PartGroup;
-  basedOn: string | null;
   place: PartPlace;
-  /** Whether a document has one of it, or many. */
-  one: boolean;
   /** The name of its style in Word and Writer. */
   style: string;
 }

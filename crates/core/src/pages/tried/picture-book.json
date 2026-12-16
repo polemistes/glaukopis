@@ -21,6 +21,6 @@
   "uses": { "level-1": { "page": "picture", "then": ["words"], "begins": "left" } },
   "styles": {
     "text": { "size": 20, "lineSpacing": 32, "align": "start", "hyphenate": false, "indentFirst": 0, "before": 12 },
-    "heading-1": { "begins": "text", "size": 30, "lineSpacing": 36, "before": 0, "after": 24, "weight": 400 }
+    "heading-1": { "size": 30, "lineSpacing": 36, "before": 0, "after": 24, "weight": 400 }
   }
 }

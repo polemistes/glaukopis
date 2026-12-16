@@ -62,10 +62,9 @@
         "caps": "upper",
         "align": "start",
         "before": 24,
-        "after": 12,
-        "begins": "text"
+        "after": 12
       },
-      "heading-1": { "scale": 1, "lineScale": 1, "before": 24, "after": 12, "begins": "text" },
+      "heading-1": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
       "heading-2": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
       "heading-3": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
       "heading-4": { "italic": false, "before": 24, "after": 12 },

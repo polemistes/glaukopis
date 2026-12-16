@@ -16,7 +16,7 @@
   },
   "design": {
     "uses": { "title-page": { "page": "text", "then": ["text"] } },
-    "styles": { "heading-1": { "begins": "page" } }
+    "uses": { "level-1": { "begins": "page" } }
   },
   "contents": [
     {

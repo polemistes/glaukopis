@@ -147,8 +147,7 @@
         "scale": 1.4286,
         "lineScale": 1.2778,
         "before": 0,
-        "after": 0,
-        "begins": "text"
+        "after": 0
       },
       "heading-2": {
         "scale": 1.4286,

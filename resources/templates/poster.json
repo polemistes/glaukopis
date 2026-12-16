@@ -247,8 +247,8 @@
         "hyphenate": false,
         "between": 6
       },
-      "heading": {"scale": 1, "lineScale": 1, "weight": 700, "before": 12, "after": 2, "begins": "text"},
-      "heading-1": {"scale": 1, "lineScale": 1, "before": 12, "after": 2, "begins": "text", "numbered": false},
+      "heading": {"scale": 1, "lineScale": 1, "weight": 700, "before": 12, "after": 2},
+      "heading-1": {"scale": 1, "lineScale": 1, "before": 12, "after": 2, "numbered": false},
       "figure": {"before": 6, "after": 6}
     },
     "single": true,

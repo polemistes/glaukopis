@@ -36,12 +36,13 @@ fn the_order_of_a_tree_is_the_documents() {
         })
         .collect();
     // The article's contents place nothing: no keywords, no table of contents. The second
-    // abstract is passed over, the cover is on no page, and what is not there is not printed.
+    // abstract is printed as the first is, the cover is on no page, and what is not there is not printed.
     assert_eq!(
         names,
         [
             "acknowledgements:p-ack".to_owned(),
             "abstract:p-abs".to_owned(),
+            "abstract:p-abs2".to_owned(),
             format!("Body:{sections}"),
             "TitlePage:p-title".to_owned(),
             "Bibliography:p-bib".to_owned(),
@@ -92,7 +93,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
     assert!(xml.contains("w:val=\"Dedication\"") && xml.contains("For the goddess."), "{xml}");
     assert!(xml.contains("w:val=\"HeadingAppendix\"") && xml.contains("The scholia"), "{xml}");
     assert!(xml.contains("What the wrath of Achilles is."), "{xml}");
-    assert!(!xml.contains("Zzsecondzz"), "{xml}");
+    assert!(xml.contains("Zzsecondzz"), "as many abstracts as the writer has are printed: {xml}");
     let styles = unzip(&docx, "word/styles.xml");
     assert!(
         styles.contains("w:styleId=\"Dedication\"") && styles.contains("w:styleId=\"HeadingAppendix\""),
@@ -155,7 +156,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
         let text: String = names.iter().filter(|n| n.starts_with("EPUB/text/")).map(|n| unzip(&epub, n)).collect();
         assert!(text.contains("gk-text-dedication") && text.contains("For the goddess."), "{text}");
         assert!(text.contains("gk-name-heading-appendix"), "{text}");
-        assert!(!text.contains("Zzsecondzz"), "{text}");
+        assert!(text.contains("Zzsecondzz"), "{text}");
         let opf = unzip(&epub, "EPUB/content.opf");
         assert!(opf.contains("978-0-00-000000-0") && opf.contains("The Press"), "{opf}");
         let css = unzip(&epub, "EPUB/styles/stylesheet1.css");
@@ -178,7 +179,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
     assert!(dedication.lines().nth(1).unwrap().contains("\\itshape\\centering"), "{l}");
     assert!(l.contains("\\begin{Dedication}\n\nFor the goddess."), "{l}");
     assert!(l.contains("\\tableofcontents"), "{l}");
-    assert!(!l.contains("Zzsecondzz"), "{l}");
+    assert!(l.contains("Zzsecondzz"), "{l}");
 }
 
 #[test]
@@ -1007,13 +1008,14 @@ fn the_order_of_the_parts_is_the_templates() {
             })
             .collect()
     };
-    // The second abstract is passed over; the dedication, which the
+    // The second abstract is printed as the first; the dedication, which the
     // template does not list, is printed by its place, before the body.
     assert_eq!(
         names(&r.template),
         [
             "TitlePage",
             "abstract:p-abs",
+            "abstract:p-abs2",
             "Keywords",
             "Contents",
             "dedication:p-ded",
@@ -1032,6 +1034,7 @@ fn the_order_of_the_parts_is_the_templates() {
             "TitlePage",
             "dedication:p-ded",
             "abstract:p-abs",
+            "abstract:p-abs2",
             "Body",
             "Notes",
             "Bibliography",
@@ -1042,7 +1045,15 @@ fn the_order_of_the_parts_is_the_templates() {
     // The plain document lists the text and the notes, and suggests no part.
     assert_eq!(
         names(&Template::plain()),
-        ["dedication:p-ded", "abstract:p-abs", "Body", "Notes", "appendix:p-app", "acknowledgements:p-ack"]
+        [
+            "dedication:p-ded",
+            "abstract:p-abs",
+            "abstract:p-abs2",
+            "Body",
+            "Notes",
+            "appendix:p-app",
+            "acknowledgements:p-ack"
+        ]
     );
     // A template that lists no body has it after what it lists; a part listed twice is printed once.
     let odd = Template {
@@ -1055,7 +1066,15 @@ fn the_order_of_the_parts_is_the_templates() {
     };
     assert_eq!(
         names(&odd),
-        ["appendix:p-app", "TitlePage", "dedication:p-ded", "abstract:p-abs", "Body", "acknowledgements:p-ack"]
+        [
+            "appendix:p-app",
+            "TitlePage",
+            "dedication:p-ded",
+            "abstract:p-abs",
+            "abstract:p-abs2",
+            "Body",
+            "acknowledgements:p-ack"
+        ]
     );
 }
 
@@ -1211,17 +1230,16 @@ fn chapters_counted_through_the_parts_in_every_document() {
         section(2, "Zeta"),
     ];
     r.says(json!({
-        "divisions": ["part", {"name": "chapter", "through": true}, "section"],
+        "levels": ["part", "chapter", "section"],
         "styles": {
-            "heading": {"numbered": true},
             "heading-part": {"based": "heading", "sign": "I"},
             "heading-chapter": {"based": "heading", "sign": "1"},
             "heading-section": {"based": "heading", "sign": "1.1"},
         },
         "parts": {
-            "part": {"heading": "heading-part"},
-            "chapter": {"heading": "heading-chapter"},
-            "section": {"heading": "heading-section"},
+            "part": {"numbered": "always"},
+            "chapter": {"numbered": "always"},
+            "section": {"numbered": "always", "again": "chapter"},
         },
     }));
     r.key = "counted-through".into();

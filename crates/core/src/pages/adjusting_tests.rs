@@ -394,7 +394,8 @@ fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
         "pages": {"text": {"width": 400, "height": 400, "outer": 120, "boxes": {
             "terms": {"carries": {"part": "Terms"}, "outer": -100, "width": 90, "style": {"size": 8}}
         }}},
-        "styles": {"text-after-heading-1": {"size": 12}}
+        "styles": {"text-after-heading-1": {"size": 12}},
+        "others": ["Terms"]
     }));
     let mut doc = of(vec![prose(40, 1), prose(40, 2)]);
     doc.sections.push(crate::document::Section {
@@ -416,8 +417,10 @@ fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
 
 #[test]
 fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
-    let mut design = small(280.0, 400.0, json!({"heading-1": {"numbered": true, "sign": "1"}}));
-    design.levels = vec!["Chapter".into()];
+    let mut design = small(280.0, 400.0, json!({"heading-chapter": {"sign": "1"}}));
+    design.levels = vec!["chapter".into()];
+    let chapter = json!({"called": "Chapter", "numbered": "always"});
+    design.parts.insert("chapter".into(), serde_json::from_value(chapter).unwrap());
     let mut doc = Document { language: Some("en".into()), ..Default::default() };
     doc.sections = ["a", "b", "c"].map(|id| section(id, 1, "", vec![prose(20, 1)])).into();
     let name = |id: &str| Place { element: Some(id.into()), steps: vec![Step::Name] };
@@ -432,8 +435,8 @@ fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
     assert_eq!(numbers(&plain), [1, 2, 3].map(|n| Some(n.to_string())));
     assert_eq!(things(&maps(&plain), Kind::Text).filter(|t| t.2.place == name("b")).count(), 1, "it stands alone");
     let told = of(&plain, "b");
-    assert_eq!((told.division.as_deref(), told.path.as_deref()), (Some("Chapter"), Some("styles/heading-1")));
-    assert_eq!((told.look().numbered, told.look().sign.as_str()), (true, "1"));
+    assert_eq!((told.division.as_deref(), told.path.as_deref()), (Some("Chapter"), Some("styles/heading-chapter")));
+    assert_eq!(told.look().sign.as_str(), "1");
     // Said of one alone, it has another form, or none, and then it is not counted.
     let one = |said: Value| {
         adjusted(

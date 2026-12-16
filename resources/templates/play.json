@@ -28,7 +28,7 @@
       "quiet": {"boxes": {"number": null}}
     },
     "uses": {
-      "act": {"page": "opening", "then": ["text"]},
+      "act": {"page": "opening", "then": ["text"], "begins": "page"},
       "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},
       "dedication": {"page": "quiet", "then": ["quiet"], "begins": "right"},
       "contents": {"page": "opening", "then": ["text"]},
@@ -53,7 +53,6 @@
         "tracking": 0.06,
         "before": 68,
         "after": 27,
-        "begins": "page",
         "sign": "@act I"
       },
       "heading-scene": {"based": "heading", "italic": true, "before": 27, "after": 13.5, "sign": "@scene 1"},
@@ -99,7 +98,6 @@
       "cast": {"text": "cast"},
       "setting": {"text": "setting"}
     },
-    "contents": {"upto": "scene"},
     "notes": {"again": "act"},
     "levels": ["act", "scene"]
   },

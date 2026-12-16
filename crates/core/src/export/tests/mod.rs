@@ -151,13 +151,13 @@ fn article() -> Template {
 
 /// A document with the parts of an article and of a book: an abstract,
 /// a dedication, an appendix, the acknowledgements; and a second
-/// abstract, which is passed over.
+/// abstract, which is printed as the first is.
 fn with_parts() -> Request {
     let mut r = request("chicago-author-date");
     r.document.parts = vec![
         part("dedication", "Dedication", "p-ded", "For the goddess."),
         part("abstract", "Abstract", "p-abs", "What the wrath of Achilles is."),
-        part("abstract", "Abstract again", "p-abs2", "Zzsecondzz abstract, passed over."),
+        part("abstract", "Abstract again", "p-abs2", "Zzsecondzz abstract, printed too."),
         part("appendix", "The scholia", "p-app", "Notes of the scholiasts."),
         part("acknowledgements", "Acknowledgements", "p-ack", "Thanks are due to the Muses."),
     ];

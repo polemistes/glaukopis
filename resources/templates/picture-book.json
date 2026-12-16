@@ -100,7 +100,7 @@
         "letterMax": 0
       },
       "heading": {"weight": 700, "align": "middle", "before": 0, "after": 15},
-      "heading-1": {"scale": 1.4, "lineScale": 1.3333, "before": 0, "begins": "text"},
+      "heading-1": {"scale": 1.4, "lineScale": 1.3333, "before": 0},
       "heading-spread": {"based": "heading-1"},
       "figure": {"before": 15, "after": 15, "wide": 0.7},
       "caption": {"align": "middle"},

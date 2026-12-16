@@ -10,7 +10,7 @@
       "epigraph": {"page": "text", "then": ["text"]},
       "copyright": {"page": "text", "then": ["text"]}
     },
-    "styles": {"heading-1": {"begins": "text", "before": 28, "after": 10}}
+    "styles": {"heading-1": {"before": 28, "after": 10}}
   },
   "style": "harvard-cite-them-right",
   "contents": [{"part": "body"}, {"part": "notes"}],

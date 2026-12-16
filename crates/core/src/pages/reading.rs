@@ -24,7 +24,7 @@ use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
-use super::design::{AuthorsAt, Design, Shown as NumberShown};
+use super::design::{After, AuthorsAt, Design, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
 use super::figure::{FIGURE, OwnWidth, Standing};
 use super::formula;
@@ -56,6 +56,13 @@ use crate::tr;
 
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.
 const BESIDE_TEXT: f64 = 0.45;
+
+/// What is laid under what is said by hand of a name: where an element begins
+/// is said by its level alone (`uses/<id>/begins`), and never by the style of its name.
+fn name_begins(begins: Begins) -> Said {
+    let begins = serde_json::to_value(begins).unwrap_or_else(|_| "text".into());
+    Said::from_iter([("begins".to_owned(), begins)])
+}
 
 /// One step of the way to a text within an element. The name comes before
 /// all else that is in it.
@@ -527,7 +534,11 @@ pub struct Told {
     pub is: Option<String>,
     /// It is an other part, a preface, a contents.
     pub other: bool,
+    /// How deep its name stands in the file, 1 for the first: a level by its place among the levels, an other part as
+    /// the level it is like, or else as deep as it stands.
     pub level: u8,
+    /// Its number stands on a line over its name, and not before it, as its level says; none where that says nothing.
+    pub number_over: Option<bool>,
     /// The document's own text begins with it, and the pages before it are numbered by themselves, so, by an example:
     /// `i`. Its first page then has the number 1, as the document's pages are numbered.
     pub front: Option<String>,
@@ -579,13 +590,21 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             pages: element.pages.as_ref().map(|pages| pages.designs.clone()).unwrap_or_default(),
             is: stretch.is.as_ref().map(|is| is.id.to_string()),
             other: stretch.is_other(),
-            level: stretch.level,
+            level: level_in_files(stretch),
+            number_over: design.part(stretch.names()).together.map(|together| together != Together::Before),
             front: front.filter(|front| front.text == n).map(|front| front.numbers.clone()),
             authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
             listed: read.listed.get(&n).cloned(),
         }
     });
     (all.collect(), things)
+}
+
+/// How deep the name of an element stands in a kind of file that has no pages of ours, 1 for the first: a level by its
+/// place among the levels, an other part as the level it is like, or else as deep as it stands.
+pub(super) fn level_in_files(stretch: &Stretch) -> u8 {
+    let place = stretch.is.as_ref().and_then(|is| is.level.or(is.like));
+    place.map_or(stretch.level, |place| u8::try_from(place + 1).unwrap_or(u8::MAX))
 }
 
 /// The line of authors among the things of an element, and whether it stands over its name.
@@ -653,6 +672,8 @@ fn read_counted(
         ending: Vec::new(),
         ends_boxed: false,
         ends: Rc::from([]),
+        together: None,
+        begins: Begins::Text,
         out: Read {
             pages: Arc::new(pages),
             about: about(doc),
@@ -879,6 +900,10 @@ pub(super) struct Reader<'a> {
     ends_boxed: bool,
     /// Where notes stand at the end, each with the element they will be where any are called before it.
     pub(super) ends: Rc<[(End, Option<usize>)]>,
+    /// How the number of the name that is read now stands to it, where its level says.
+    together: Option<Together>,
+    /// Where the name that is read now begins.
+    begins: Begins,
     pub(super) out: Read,
 }
 
@@ -893,7 +918,10 @@ impl<'a> Reader<'a> {
             return under.clone();
         }
         let mut said = self.design.paragraph(style, depth, self.own);
-        self.design.lay(&mut said, after);
+        // What is said for what it stands after, with what that is based on: of the level an other part is like.
+        if !after.is_empty() {
+            self.design.words(&mut said, after, self.own);
+        }
         over(&mut said, &self.given[self.box_]);
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
@@ -1097,8 +1125,10 @@ impl<'a> Reader<'a> {
         let (style, depth, _) = self.heading_style(stretch);
         let under = self.under(Stands { depth, ..Stands::of(&style) });
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
-        let by_hand = self.adjusting.whole(On::Paragraph, &place);
-        if by_hand.is_empty() { under } else { self.laid(&under, &by_hand) }
+        let mut by_hand = self.adjusting.whole(On::Paragraph, &place);
+        let begins = name_begins(Begins::Text);
+        by_hand.insert(0, &begins);
+        self.laid(&under, &by_hand)
     }
 
     /// Whether it was said by hand of the name of a stretch alone that it has a number, or that it has none.
@@ -1345,30 +1375,44 @@ impl<'a> Reader<'a> {
 
         let mut items = Vec::new();
         if let Some(pages) = &here.pages {
-            let of = stretch.heading.or(number.as_ref().map(|_| &[][..])).map(|_| self.heading_style(stretch));
-            let usual = of.map(|(style, depth, _)| self.under(Stands { depth, ..Stands::of(&style) }).look.begins);
-            let begins = pages.begins.or(usual).unwrap_or_default().max(Begins::Page);
+            let begins = pages.begins.unwrap_or_default().max(Begins::Page);
             items.push(self.item(place.clone(), "opening".into(), What::Opening(begins)));
         }
         // The authors that stand over its name are the first of it.
         self.authors(n, AuthorsAt::Over, &place, &mut items);
         // A name that is not there, or is not printed, leaves the number to stand alone.
         let alone = || number.as_ref().map(|_| &[][..]);
+        let said = self.design.part(stretch.names());
+        let mut headed = false;
         if let Some(heading) = stretch.heading.or_else(alone) {
             let read = |reader: &mut Self| {
                 let (style, depth, _) = reader.heading_style(stretch);
                 let place = place.to(Step::Name);
                 let stands = Stands { depth, ..Stands::of(&style) };
+                // How the number stands to the name is said of its level; each by itself stands over it until it can.
+                reader.together = said.together.map(|together| match together {
+                    Together::Apart => Together::Over,
+                    together => together,
+                });
+                // Where it has no pages of its own, its name begins where its level says.
+                reader.begins = here.begins.filter(|_| here.pages.is_none()).unwrap_or_default();
                 let text = reader.paragraph(&place, stands, heading, number.as_ref(), None, false);
+                (reader.together, reader.begins) = (None, Begins::Text);
                 let at_depth = reader.design.at_depth(&style, depth);
                 text.map(|text| Item { style: at_depth, opens: true, ..reader.item(place, style, What::Text(text)) })
             };
-            items.extend(match &here.name {
+            let read = match &here.name {
                 Some(taken) => self.carry(taken, Cargo::Name, here.on, read),
                 None => read(self),
-            });
+            };
+            headed = read.is_some();
+            items.extend(read);
         }
         self.authors(n, AuthorsAt::Under, &place, &mut items);
+        // After the heading, where its level says so, the page ends, whatever comes next.
+        if headed && said.after == Some(After::Page) {
+            items.push(self.item(place.clone(), "break".into(), What::Break(BreakKind::Page)));
+        }
         if stretch.makes {
             self.makes(n, &place, &mut items);
         }
@@ -1400,16 +1444,22 @@ impl<'a> Reader<'a> {
     /// What is said of a paragraph for the thing it stands after:
     /// `text-after-heading-scene` for the name of an element of that level or
     /// other part, `text-after-heading-1`, or `text-after-heading` for one at any depth.
+    /// The first paragraph after the name of a level or an other part has the
+    /// style of its own whether anything is said of it or not, which is based on
+    /// that of the level it is like (`Design::base`).
     pub(super) fn after(&self, style: &str, before: Option<&Item>) -> String {
         let Some(before) = before else { return String::new() };
         if before.place.steps == [Step::Name]
             && let Some(is) = &self.out.elements[before.element].is
-            && let Some(name) = self
+        {
+            let own = format!("{style}-after-heading-{}", is.id);
+            let said = self
                 .design
                 .with_like(&is.id)
-                .find_map(|id| self.design.style_named(&format!("{style}-after-heading-{id}")))
-        {
-            return name.to_owned();
+                .any(|id| self.design.styles.contains_key(&format!("{style}-after-heading-{id}")));
+            if style == super::design::TEXT || said {
+                return own;
+            }
         }
         // What the program made of a part is as one thing to what comes after it: the lines of a title block.
         if let [Step::Made(_)] = before.place.steps[..]
@@ -1797,12 +1847,22 @@ impl<'a> Reader<'a> {
     ) -> Option<Text> {
         let style = stands.style;
         let mut under = self.under(stands);
-        let by_hand = self.adjusting.whole(On::Paragraph, place);
+        let mut by_hand = self.adjusting.whole(On::Paragraph, place);
+        let begins = (place.steps == [Step::Name]).then(|| name_begins(self.begins));
+        if let Some(begins) = &begins {
+            by_hand.insert(0, begins);
+        }
         if !by_hand.is_empty() {
             under = self.laid(&under, &by_hand);
         }
         let mut ready = Ready::new(under.look.clone());
-        let apart = sign.and_then(|sign| self.signed(&mut ready, &under, style, sign, !content.is_empty()));
+        // A number under its name comes after it.
+        let under_it = self.together == Some(Together::Under) && !content.is_empty();
+        let apart = match sign {
+            Some(_) if under_it => None,
+            Some(sign) => self.signed(&mut ready, &under, style, sign, !content.is_empty()),
+            None => None,
+        };
         let (shown, side) = beside.unwrap_or((&[], self.design.lines.side));
         let mut here = Here {
             place: place.clone(),
@@ -1821,6 +1881,13 @@ impl<'a> Reader<'a> {
             made: false,
         };
         self.inlines(&mut ready, &under, content, &mut here);
+        if let Some(sign) = sign.filter(|_| under_it) {
+            let look = self.sign_look(&under, style);
+            ready.given("\n", &under.look, 0);
+            let from = ready.text.len();
+            ready.given(&sign.whole, &look, 0);
+            ready.places.whole.push(from..ready.text.len());
+        }
         // A list keeps an item that nothing is written in, as the writer sees it stand there.
         if ready.text.trim().is_empty() && apart.is_none() {
             return None;
@@ -1845,7 +1912,9 @@ impl<'a> Reader<'a> {
         ready.given(&sign.whole, &look, 0);
         // “Figure 5” is on one line, however narrow the caption.
         ready.places.whole.push(0..ready.text.len());
-        if more && under.look.sign_over {
+        // Of a name, its level says whether the number stands over it; where it says nothing, the style.
+        let over = self.together.map_or(under.look.sign_over, |together| together == Together::Over);
+        if more && over {
             ready.given("\n", &under.look, 0);
         } else if more {
             ready.places.gaps.insert(ready.text.len(), under.look.sign_room);

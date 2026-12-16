@@ -50,7 +50,7 @@ use crate::pages::adjusting::{Adjusted, Nearer};
 use crate::pages::design::Design;
 use crate::pages::settings::Said;
 use crate::styles::Styles;
-use crate::templates::kinds::{Place as PartPlace, one_of, place_of};
+use crate::templates::kinds::{Place as PartPlace, place_of};
 use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
 use crate::tr;
 
@@ -658,12 +658,11 @@ fn order<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>> {
 
 /// The order of a document as its tree has it (ADR 0118): each part where
 /// it stands, the text between them, and what the core makes where an
-/// element of its kind stands and nowhere else. Of a kind a document has
-/// one of, the first is used; a kind of the cover is on no page. Sections no
+/// element of its kind stands and nowhere else. As many of a part as the
+/// writer has are printed; a kind of the cover is on no page. Sections no
 /// item names stand at the end, so that the text is never lost.
 fn order_of_tree<'a>(doc: &'a Document, placed: &[crate::document::Placed]) -> Vec<Item<'a>> {
     use crate::document::Placed;
-    let mut seen: Vec<&str> = Vec::new();
     let mut out: Vec<Item<'a>> = Vec::new();
     let mut printed = 0usize;
     for item in placed {
@@ -681,12 +680,6 @@ fn order_of_tree<'a>(doc: &'a Document, placed: &[crate::document::Placed]) -> V
                 if matches!(place_of(&part.as_), PartPlace::Cover | PartPlace::None) {
                     continue;
                 }
-                if one_of(&part.as_) {
-                    if seen.contains(&part.as_.as_str()) {
-                        continue;
-                    }
-                    seen.push(&part.as_);
-                }
                 out.push(match GeneratedPart::of_kind(&part.as_) {
                     Some(made) => Item::Made(made, Some(part)),
                     None => Item::Part(part),
@@ -702,8 +695,7 @@ fn order_of_tree<'a>(doc: &'a Document, placed: &[crate::document::Placed]) -> V
 
 /// The order of a document made elsewhere than of a tree, as the template's
 /// contents say: a document of a test. A kind item stands for every element
-/// of that kind, in tree order; of a kind a document has one of, the first
-/// is used and the rest passed over. A part
+/// of that kind, in tree order. A part
 /// of a kind the template does not list is printed by its place, after what
 /// is listed there: a front kind before the body, a back kind at the end,
 /// and one of place `here` with the back matter, since where it stood among
@@ -717,19 +709,7 @@ fn order_of_template<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>
         GeneratedPart::Body => Item::Body(&doc.sections),
         made => Item::Made(made, None),
     };
-    let mut seen: Vec<&str> = Vec::new();
-    let usable: Vec<&'a Part> = parts
-        .iter()
-        .filter(|p| {
-            if one_of(&p.as_) {
-                if seen.contains(&p.as_.as_str()) {
-                    return false;
-                }
-                seen.push(&p.as_);
-            }
-            true
-        })
-        .collect();
+    let usable: Vec<&'a Part> = parts.iter().collect();
     let mut out: Vec<Item<'a>> = Vec::new();
     let mut made: Vec<GeneratedPart> = Vec::new();
     let mut placed: Vec<usize> = Vec::new();

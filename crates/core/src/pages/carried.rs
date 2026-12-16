@@ -21,7 +21,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::adjusting::Drawn;
-use super::design::{Design, DownTo};
+use super::design::{Design, DownTo, IsOf};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, Carries, Use};
@@ -91,8 +91,6 @@ pub struct Taken {
 pub struct Settled {
     /// The element right over it.
     pub over: Option<usize>,
-    /// The nearest that is a division of the document, itself or one over it.
-    pub division: Option<usize>,
     /// The notes are counted from 1 again at it.
     pub again: bool,
     /// The element whose pages it stands on, itself where it has pages of
@@ -107,6 +105,8 @@ pub struct Settled {
     pub within: Option<usize>,
     /// Its name is carried by a box of the page it begins on.
     pub name: Option<Taken>,
+    /// Where it has no pages of its own, the page that its name begins, as its level says.
+    pub begins: Option<Begins>,
 }
 
 impl Pages {
@@ -286,10 +286,8 @@ fn settle_with(
         let over = open.last().copied();
         open.push(n);
         let carried_with = over.and_then(|m| out[m].within);
-        let division =
-            stretch.is.as_ref().filter(|is| !is.is_other()).map(|_| n).or(over.and_then(|m| out[m].division));
         let again = deep.at(stretch, over);
-        let mut here = Settled { over, division, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
+        let mut here = Settled { over, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
         if let Some(style) = given.get(&n) {
             here.taken = Some(Taken { on: None, style: style.clone() });
             (here.given, here.within) = (true, Some(n));
@@ -323,6 +321,11 @@ fn settle_with(
         let used = match (holds.use_of(stretch.element, names.iter().copied(), level), own) {
             // What nobody says of them is as where it stands.
             (Some(used), Some(own)) if used.page.trim().is_empty() => Some(used.over(&own)),
+            // Where its level says where it begins and nothing of its pages, it has none of its own, and its name begins there.
+            (Some(used), None) if only_begins(&used) => {
+                here.begins = used.begins.filter(|begins| *begins >= Begins::Page);
+                None
+            }
             (used, own) => used.or(own),
         };
         // It is numbered from 1, as the document's pages are, and begins as a book's text does where nothing else is said.
@@ -372,6 +375,12 @@ fn settle_with(
     (out, whole)
 }
 
+/// Whether what is said of the pages of an element says nothing but where it begins.
+fn only_begins(used: &Use) -> bool {
+    let Use { page, then, begins: _, count, numbers, front } = used;
+    page.trim().is_empty() && then.is_empty() && count.is_none() && numbers.is_none() && front.is_none()
+}
+
 /// Whether the document's own text begins with an element: it is no part of another kind than the text, as a preface or
 /// a contents is, nor stands in one, and has something to print. A chapter that is one by its kind is of the text.
 fn begins_the_text(stretch: &Stretch) -> bool {
@@ -388,10 +397,14 @@ pub(super) struct AsDeep<'a> {
 }
 
 impl<'a> AsDeep<'a> {
+    /// By depth, or by the id of a level or of an other part: one that is like a level is as that level.
     pub(super) fn of(to: &'a DownTo, design: &Design) -> AsDeep<'a> {
         let division = match to {
             DownTo::Depth(_) => None,
-            DownTo::Division(name) => design.levels.iter().position(|level| level == name),
+            DownTo::Division(id) => match design.is_of(id) {
+                Some(IsOf::Level(level) | IsOf::Other(Some(level))) => Some(level),
+                Some(IsOf::Other(None)) | None => None,
+            },
         };
         AsDeep { to, division, whole: Vec::new() }
     }
@@ -421,7 +434,7 @@ impl<'a> AsDeep<'a> {
 mod tests {
     use serde_json::{Value, json};
 
-    use super::super::order::in_order;
+    use super::super::order::{Is, in_order};
     use super::super::reading_tests::{IN_PARTS, tree};
     use super::*;
 
@@ -446,13 +459,14 @@ mod tests {
         .unwrap()
     }
 
-    /// An element so deep, called something, with what it is as a part.
+    /// An element so deep, called something, with the other part it is set as, which it is.
     fn at<'a>(depth: u8, id: &'a str, as_: Option<&'a str>) -> Stretch<'a> {
         static NAME: std::sync::OnceLock<Vec<crate::document::Inline>> = std::sync::OnceLock::new();
         let name = NAME.get_or_init(|| vec![crate::document::fixtures::text("A name")]).as_slice();
         Stretch {
             element: Some(id),
             as_,
+            is: as_.map(|id| Is { id: id.into(), level: None, like: None }),
             name: Some(name),
             heading: Some(name),
             level: depth,
@@ -473,7 +487,7 @@ mod tests {
             at(2, "g", Some("Something else")),
             at(2, "one", None),
             at(1, "h", None),
-            Stretch { as_: Some("appendix"), ..at(1, "i", None) },
+            at(1, "i", Some("appendix")),
             at(2, "j", Some("Key terms")),
             at(2, "k", Some("Did you know")),
         ];
@@ -494,14 +508,16 @@ mod tests {
     }
 
     #[test]
-    fn the_pages_of_an_element_go_by_its_division_before_its_depth() {
+    fn the_pages_of_an_element_go_by_its_level_before_its_depth() {
         let said = json!({
-            "divisions": [{"name": "Part", "said": true}, "chapter", "section"],
-            "pages": {"text": {"boxes": {"beside": {"carries": {"part": "SECTION"}, "outer": -90, "width": 80}}}},
+            "levels": ["part", "chapter", "section"],
+            "others": ["preface", "Key terms"],
+            "parts": {"preface": {"like": "chapter"}, "Key terms": {"like": "section"}},
+            "pages": {"text": {"boxes": {"beside": {"carries": {"part": "Key terms"}, "outer": -90, "width": 80}}}},
             "uses": {
                 "chapter": {"page": "of a chapter"},
                 "level-1": {"page": "at the top"},
-                "key terms": {"page": "of terms"},
+                "Key terms": {"page": "of terms"},
                 "#Hills": {"page": "of hills"}
             }
         });
@@ -511,28 +527,25 @@ mod tests {
         let (settled, _) = settle(&row, &design, &Within::default(), &[]);
         let of = |name: &str| row.iter().position(|s| s.element == Some(name)).unwrap();
         let page = |name: &str| settled[of(name)].pages.as_ref().map_or("", |p| p.designs[0].as_str());
-        // A chapter has its pages wherever it stands, and what is no chapter those of its depth.
-        let names = ["Introduction", "Waves", "Shores", "In the end", "The sea", "What to know", "Hills", "Before all"];
-        let pages = ["of a chapter"; 4].into_iter().chain(["at the top", "of terms", "of hills", ""]);
-        assert_eq!(names.map(page).to_vec(), pages.collect::<Vec<_>>());
-        // A box carries what is of a division by where it stands as what the writer says is one, with all in it.
-        let moon = &settled[of("Of the moon")];
-        assert!(moon.taken.is_some() && moon.on == Some(of("Tides")));
-        assert_eq!(settled[of("Storms")].within, Some(of("Of the wind")));
-        assert!(settled[of("Tides")].taken.is_none());
-        // What the pages of a part of the document are, those of what is under it are too.
-        let mut design = design;
-        design.uses.insert("preface".into(), serde_json::from_value(json!({"page": "of a preface"})).unwrap());
-        let (settled, _) = settle(&row, &design, &Within::default(), &[]);
-        assert_eq!((settled[1].over, settled[1].on), (Some(0), Some(0)));
+        // A chapter has its pages wherever it stands, and so has a preface, which is like one; `level-1` is of a
+        // document with no levels, and what has its own pages by its id has those.
+        let names = ["Introduction", "Waves", "Hills", "Before all", "The sea", "What to know"];
+        assert_eq!(names.map(page), ["of a chapter", "of a chapter", "of hills", "of a chapter", "", "of terms"]);
+        // What stands under an element with pages of its own stands on them.
+        let (why, introduction) = (of("Why"), of("Introduction"));
+        assert_eq!((settled[why].over, settled[why].on), (Some(introduction), Some(introduction)));
     }
 
     #[test]
-    fn notes_are_counted_anew_at_a_division_and_at_what_stands_beside_it() {
+    fn notes_are_counted_anew_at_a_level_and_at_what_stands_beside_it() {
         let doc = tree(IN_PARTS, |_| vec![]);
         let again = |at: Value| {
-            let divisions = json!([{"name": "part", "said": true}, "chapter", "section"]);
-            let said = json!({"divisions": divisions, "parts": {"Key terms": {}}, "notes": {"again": at}});
+            let said = json!({
+                "levels": ["part", "chapter", "section"],
+                "others": ["preface", "appendix", "Key terms"],
+                "parts": {"preface": {"like": "chapter"}, "appendix": {"like": "chapter"}},
+                "notes": {"again": at}
+            });
             let design = serde_json::from_value(said).unwrap();
             let row = in_order(&doc, &design);
             let (settled, _) = settle(&row, &design, &Within::default(), &[]);
@@ -540,19 +553,23 @@ mod tests {
             at.map(|(s, _)| s.element.unwrap()).collect::<Vec<_>>().join(", ")
         };
         assert_eq!(again(json!("part")), "Before all, Introduction, The sea, The land, In the end, The tables");
+        // A chapter without a name is one, and what is deeper than the last level is of that.
         assert_eq!(
-            again(json!("Chapter")),
-            "Before all, Introduction, The sea, Waves, Tides, The land, e11, Shores, What to know, Hills, In the end, \
-             The tables"
+            again(json!("chapter")),
+            "Before all, Introduction, The sea, Waves, Tides, The land, e11, Hills, In the end, The tables"
         );
         assert_eq!(
             again(json!("section")),
-            "Before all, Introduction, Why, The sea, Waves, Tides, Of the moon, Of the wind, The land, e11, Shores, \
-             Sand, What to know, Hills, In the end, The tables"
+            "Before all, Who helped, Introduction, Why, The sea, Waves, Tides, Of the moon, Of the wind, Storms, The \
+             land, e11, Shores, Sand, What to know, Dunes, Hills, In the end, The tables, More of them"
         );
-        // By depth, and through the whole, as where no divisions are said; and a name that is none of them.
+        // By depth, and through the whole, as where no levels are said; and an id that is none of them, as one that is
+        // written otherwise.
         assert_eq!(again(json!(1)), "Before all, Introduction, The sea, The land, In the end, The tables");
-        assert_eq!((again(json!(0)), again(json!("act"))), (String::new(), String::new()));
+        assert_eq!(
+            (again(json!(0)), again(json!("act")), again(json!("Chapter"))),
+            (String::new(), String::new(), String::new())
+        );
     }
 
     #[test]

@@ -51,7 +51,7 @@
   "uses": { "all": { "page": "cover", "then": ["left", "right", "last", "text"] } },
   "styles": {
     "text": { "size": 9.4, "lineSpacing": 12, "indentFirst": 10 },
-    "heading-1": { "font": "@display", "size": 26, "lineSpacing": 28, "weight": 400, "after": 10, "align": "start", "begins": "text", "hyphenate": false },
+    "heading-1": { "font": "@display", "size": 26, "lineSpacing": 28, "weight": 400, "after": 10, "align": "start", "hyphenate": false },
     "text-after-heading-1": { "dropLines": 3, "dropColour": "@warm", "dropFont": "@display" }
   }
 }

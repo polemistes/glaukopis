@@ -118,7 +118,7 @@ fn the_order_of_the_alphabet_is_that_of_the_language() {
 }
 
 #[test]
-fn a_contents_lists_those_of_one_part_or_one_division() {
+fn a_contents_lists_those_of_one_part_or_one_level() {
     let written = "
 Contents : contents
 Songs of the sea : Collection
@@ -133,10 +133,12 @@ Songs of the land : Collection
         names(&Design::plain()),
         ["Songs of the sea", "The wave", "The shore", "Songs of the land", "The heath"]
     );
-    // By the name of a part of the writer's own, in any case.
-    assert_eq!(names(&with(json!({"contents": {"of": "song"}}))), ["The wave", "The shore", "The heath"]);
-    // And by a division, however deep it stands and however deep the contents goes.
-    let divided = |of: &str| with(json!({"divisions": ["book", "poem"], "contents": {"of": of, "upto": 1}}));
+    // By the id of a part of the writer's own, which is no word.
+    let own = |of: &str| with(json!({"others": ["Collection", "Song"], "contents": {"of": of}}));
+    assert_eq!(names(&own("Song")), ["The wave", "The shore", "The heath"]);
+    assert!(names(&own("song")).is_empty());
+    // And by a level, however deep it stands and whatever the contents has besides.
+    let divided = |of: &str| with(json!({"levels": ["book", "poem"], "contents": {"of": of, "has": {"poem": false}}}));
     let poems = "
 Contents : contents
 I

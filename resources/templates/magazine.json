@@ -184,8 +184,7 @@
         "lineScale": 3.4,
         "across": true,
         "before": 0,
-        "after": 10,
-        "begins": "text"
+        "after": 10
       },
       "heading-1": {"based": "heading-article"},
       "heading-2": {"scale": 1, "lineScale": 1, "before": 12.5, "after": 2, "colour": "@accent"},
@@ -296,7 +295,6 @@
       "article": {"authors": "under", "numbered": "never"},
       "standfirst": {"named": false, "text": "standfirst"}
     },
-    "contents": {"upto": "article"},
     "levels": ["article"]
   },
   "choices": [

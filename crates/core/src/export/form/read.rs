@@ -13,7 +13,7 @@ use crate::document::{Block, Document, NotePlace, Section, term};
 use crate::pages::adjusting::Nearer;
 use crate::pages::colour;
 use crate::pages::counting::Sign;
-use crate::pages::design::{Design, DownTo, TEXT};
+use crate::pages::design::{Design, TEXT};
 use crate::pages::figure::{CaptionAt, Standing};
 use crate::pages::held::Held;
 use crate::pages::reading::{self, Told};
@@ -458,7 +458,11 @@ impl Reading<'_> {
                     set: Set { sign: String::new(), ..self.set_of(&look) },
                     number: self.beside(&look, &signed),
                     number_room: look.sign_room,
-                    number_over: look.sign_over,
+                    // Where the level of the names says how the number stands, that holds; else the style.
+                    number_over: told
+                        .iter()
+                        .find_map(|t| t.number_over.filter(|_| t.style.as_deref() == Some(style.as_str())))
+                        .unwrap_or(look.sign_over),
                     numbered: look.numbered,
                     style,
                 });
@@ -663,9 +667,10 @@ impl Form {
             items: r.by_depth("item"),
             numbered: r.by_depth("numbered"),
             ticks: [r.set("todo").sign, r.set("todo-done").sign],
-            contents_depth: match &design.contents.upto {
-                DownTo::Depth(depth) => (*depth).clamp(1, LEVELS),
-                DownTo::Division(name) => r.division_level(name).clamp(1, LEVELS),
+            // As deep as the levels it has go, one after another from the first; all where there are none.
+            contents_depth: match design.levels.is_empty() {
+                true => LEVELS,
+                false => u8::try_from(design.contents.depth(&design.levels)).unwrap_or(LEVELS).clamp(1, LEVELS),
             },
             follows: r.follows(),
             things,

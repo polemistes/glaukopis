@@ -401,7 +401,7 @@ fn the_elements_are_its_bookmarks_however_deep_and_called_as_a_contents_calls_th
         marks.iter().map(|of| of.rsplit_once(' ').unwrap().0.to_owned()).collect()
     };
     let mut doc = tree(IN_PARTS, |n| vec![prose(20, n)]);
-    let all = marks(&doc, in_parts(json!({"contents": {"upto": 1}})));
+    let all = marks(&doc, in_parts(json!({"contents": {"has": {"chapter": false}}})));
     assert_eq!(
         names(&all),
         [
@@ -414,17 +414,18 @@ fn the_elements_are_its_bookmarks_however_deep_and_called_as_a_contents_calls_th
             "  3 Tides",
             "    3.1 Of the moon",
             "    3.2 Of the wind",
-            "      Storms",
+            "      3.3 Storms",
             "Part II The land",
-            // What stands in one that nothing is said of stands in what that is in.
-            "  4 Shores",
-            "    4.1 Sand",
-            "  What to know",
-            "    Dunes",
+            // One without a name is called by what its level is called.
+            "  Chapter 4",
+            "    4.1 Shores",
+            "      4.2 Sand",
+            "    What to know",
+            "      4.3 Dunes",
             "  5 Hills",
-            "6 In the end",
+            "Part III In the end",
             "A The tables",
-            "  More of them",
+            "  A.1 More of them",
         ]
     );
     // A contents, and what it has not, changes nothing; a bibliography is among them.
@@ -436,12 +437,12 @@ fn the_elements_are_its_bookmarks_however_deep_and_called_as_a_contents_calls_th
     order.splice(0..0, [Placed::Part(last - 2), Placed::Part(last - 1)]);
     order.push(Placed::Part(last));
     let with_more = names(&marks(&doc, in_parts(json!({}))));
-    assert_eq!(with_more[..19], names(&all)[..]);
-    assert_eq!(with_more[19..], ["Works", "  Sources"]);
+    assert_eq!(with_more[..20], names(&all)[..]);
+    assert_eq!(with_more[20..], ["Works", "  Sources"]);
 }
 
 #[test]
-fn a_division_without_a_name_is_marked_by_what_it_is_and_one_whose_name_is_not_printed_says_none() {
+fn an_element_without_a_name_is_marked_by_what_its_level_is_called_and_one_whose_name_is_not_printed_says_none() {
     let written = "\nMorning\n-\nAfter\n  Of no use\n-\n";
     let mut doc = tree(written, |n| vec![prose(120, n)]);
     doc.language = Some("nb".into());
@@ -455,8 +456,10 @@ fn a_division_without_a_name_is_marked_by_what_it_is_and_one_whose_name_is_not_p
     doc.sections[0].heading = Some(heading.into());
     let design = |sign: &str| {
         let mut design = small(200.0, 300.0, json!({"heading-chapter": {"numbered": true, "sign": sign}}));
-        design.levels = vec!["chapter".into()];
-        design.parts.insert("chapter".into(), serde_json::from_value(json!({"heading": "heading-chapter"})).unwrap());
+        design.levels = vec!["chapter".into(), "section".into()];
+        // What it is called is the writer's, in the language the writer writes in.
+        let chapter = json!({"called": "Kapittel", "numbered": "always"});
+        design.parts.insert("chapter".into(), serde_json::from_value(chapter).unwrap());
         design
     };
     let of = |sign: &str| {

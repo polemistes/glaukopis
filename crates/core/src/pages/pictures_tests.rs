@@ -390,7 +390,7 @@ fn pictures_to_look_at() {
     let page =
         json!({"width": 380, "height": 560, "outer": 40, "inner": 40, "top": 40, "foot": 40, "ground": "#f6efdc"});
     let d = design(json!({
-        "pages": {"text": page}, "colours": {"accent": "#1d4e89"}, "styles": {"heading-1": {"begins": "page"}}
+        "pages": {"text": page}, "colours": {"accent": "#1d4e89"}, "uses": {"level-1": {"begins": "page"}}
     }));
     let said = json!({
         "Grey": {"styles/figure/tone": "grey"},

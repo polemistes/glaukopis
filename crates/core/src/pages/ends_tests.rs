@@ -129,7 +129,7 @@ fn what_closes_a_document_comes_after_its_notes_where_it_calls_none() {
             of.made = Some(Default::default());
         }
         let design: Design = serde_json::from_value(json!({
-            "divisions": [{"name": "part", "said": true}, "chapter", "section"],
+            "levels": ["part", "chapter", "section"],
             "notes": {"at": "end", "ends": ends_}
         }))
         .unwrap();
@@ -148,8 +148,7 @@ fn what_closes_a_document_comes_after_its_notes_where_it_calls_none() {
     // An ordinary element last of all is before them.
     assert_eq!(ends("One\nWorks : bibliography\nTwo\n", json!(0), &["One"]), ["all before the end"]);
     // The bibliography of a chapter closes that, and one deeper in it does not.
-    let within =
-        "Before\nOne : chapter\n  In it\n  Its works : bibliography\nTwo\n  In that\n    Works : bibliography\n";
+    let within = "Before\nOne : chapter\n  In it\n  Its works : bibliography\nTwo : chapter\n  In that\n    Works : bibliography\n";
     let found = ends(within, json!("chapter"), &["In it"]);
     assert_eq!(found, ["Before before One", "One before Its works", "Two before the end"]);
     assert_eq!(ends(IN_PARTS, json!("part"), &[]).len(), 6);
@@ -332,6 +331,8 @@ fn a_page_of_notes_stands_under_their_name_and_not_under_the_last_chapter() {
 #[test]
 fn a_note_called_in_a_box_has_the_letters_of_the_others_at_the_end() {
     let mut design = small(240.0, 300.0, json!({"heading-1": {"begins": "text"}}));
+    // A box carries an other part of the document by its id.
+    design.others.push("Aside".into());
     let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "style": {"size": 5, "lineSpacing": 6}});
     say(&mut design, json!({"boxes": {"aside": aside}}));
     design.notes.at = NotePlace::End;

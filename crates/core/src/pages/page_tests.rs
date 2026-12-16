@@ -23,8 +23,17 @@ pub(super) fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Bl
     Section { as_: Some(called.into()), ..section(id, level, name, blocks) }
 }
 
+/// The pages of a document. What its elements are set as that the design has not is an other part of it here, as one
+/// of the writer's own that a box carries, *Key terms*.
 pub(super) fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
-    made_of(read_in(doc, design, STYLE), design)
+    let mut design = design.clone();
+    let set = doc.sections.iter().chain(doc.parts.iter().flat_map(|p| &p.sections)).filter_map(|s| s.as_.as_deref());
+    for id in set.chain(doc.parts.iter().map(|p| p.as_.as_str())) {
+        if design.is_of(id).is_none() && !id.is_empty() {
+            design.others.push(id.to_owned());
+        }
+    }
+    made_of(read_in(doc, &design, STYLE), &design)
 }
 
 pub(super) fn made_of(read: Read, design: &Design) -> (Flow, Vec<Page>) {
@@ -564,18 +573,18 @@ fn a_name_begins_on_the_page_it_is_the_first_of() {
 }
 
 #[test]
-fn a_page_says_the_divisions_it_stands_under() {
+fn a_page_says_the_levels_it_stands_under() {
     let words = |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 8}});
     let boxes = json!({
-        "part": words("{name-PART}", -15),
-        "chapter": words("{number-chapter}. {name- Chapter }", -30),
+        "part": words("{name-part}", -15),
+        "chapter": words("{number-chapter}. {name-chapter}", -30),
         "section": words("{name-section} {name-act}", -45),
         "deep": words("{name-2}", -60),
         "number": null
     });
     let mut d = in_parts(json!({
         "styles": {"heading-1": {"begins": "text", "before": 14, "after": 14}},
-        "uses": {"Part": {"page": "text"}, "chapter": {"page": "text"}, "appendix": {"page": "text"}}
+        "uses": {"part": {"page": "text"}, "chapter": {"page": "text"}, "appendix": {"page": "text"}}
     }));
     super::flow_tests::say(&mut d, json!({"width": 260, "height": 300, "top": 70, "foot": 20, "boxes": boxes}));
     let doc = tree(IN_PARTS, |n| vec![prose(120, n)]);
@@ -584,7 +593,7 @@ fn a_page_says_the_divisions_it_stands_under() {
     let mut all: Vec<String> = Vec::new();
     for (page, says) in pages.iter().zip(&says) {
         let of = |name: &str| words_in(&flow, page, says, name).unwrap_or_default();
-        // No division is called an act, so that there it is no field.
+        // No level has the id act, so that there it is no field.
         let section = of("section").replace(" {name-act}", "");
         let here = format!("{} | {} | {}", of("part"), of("chapter"), section);
         if all.last() != Some(&here) {
@@ -622,13 +631,13 @@ fn a_page_says_the_divisions_it_stands_under() {
 #[test]
 fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_call_it() {
     let mut d = with(json!({
-        "divisions": ["act", "key scene"],
-        "parts": {"key scene": {"heading": "heading-scene"}},
-        "styles": {"heading-scene": {"based": "heading-2", "numbered": true, "sign": "1"}, "heading-1": {"begins": "text"}},
-        "uses": {"KEY SCENE": {"page": "text"}}
+        "levels": ["act", "key scene"],
+        "parts": {"key scene": {"numbered": "always"}},
+        "styles": {"heading-key scene": {"based": "heading-2", "sign": "1"}},
+        "uses": {"key scene": {"page": "text"}}
     }));
     let head = |said: &str| json!({"carries": {"words": said}, "top": -15});
-    let boxes = json!({"name": head("{name-Key scene}"), "nth": head("{number-key scene}")});
+    let boxes = json!({"name": head("{name-key scene}"), "nth": head("{number-key scene}")});
     super::flow_tests::say(&mut d, json!({"boxes": boxes}));
     let doc = tree("\nOne\n  First\n  - : Key scene\n  Third\n", |n| vec![prose(40, n)]);
     let (flow, pages) = made(&doc, &d);
@@ -1306,4 +1315,94 @@ fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
     // The terms have a box on the third page of theirs, which is there though the text ends before it.
     let with = |page: &&Page| !in_box(&flow, page, "terms").is_empty();
     assert_eq!(pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>(), [Some(1)]);
+}
+
+/// The examples of `levels.md` on the pages: a book read, with what each element is, its number, whether its name is
+/// printed and whether it begins a page. A part begins on a page at the right, as its level says, and nothing else
+/// does by what stands before it. The same tree in another language, and with its levels called otherwise, is the same.
+#[test]
+fn the_examples_of_the_levels_are_the_same_on_the_pages_whatever_they_are_called() {
+    use super::everything::{AskedOf, OfLevel, everything};
+    use super::reading_tests::{THE_SEA, the_sea};
+    let said = |part: &str, chapter: &str| {
+        let more = json!({
+            "parts": {
+                "part": {"called": part, "numbered": "always"},
+                "chapter": {"called": chapter, "numbered": "named"},
+                "section": {"numbered": "always", "again": "chapter"},
+                "preface": {"numbered": "never"},
+                "appendix": {"numbered": "always"}
+            },
+            "styles": {
+                "heading-part": {"sign": "Part I"},
+                "heading-chapter": {"sign": "1"},
+                "heading-section": {"sign": "1.1"},
+                "heading-appendix": {"sign": "A"},
+                "text-after-heading-chapter": {"size": 13}
+            },
+            "uses": {"part": {"begins": "right"}}
+        });
+        let mut design = with(the_sea());
+        super::reading_tests::over(&mut design, more);
+        design
+    };
+    let pages_of = |language: &str, design: &Design| {
+        let mut doc = tree(THE_SEA, |n| vec![prose(12, n)]);
+        doc.language = Some(language.into());
+        let read = read_in(&doc, design, STYLE);
+        let book = Book::new(read, design.clone());
+        let first: Vec<usize> = book
+            .pages
+            .iter()
+            .filter_map(|page| page.text().flat_map(|piece| &piece.filled.things).next().map(|put| put.of.item()))
+            .collect();
+        let elements = book.flow.read.elements.iter().filter(|e| !e.notes);
+        let told = |e: &super::reading::Element| {
+            let is = e.is.as_ref().map_or("-", |is| &*is.id);
+            let number = e.number.as_deref().unwrap_or("-");
+            let begins = if first.contains(&e.items.start) { " begins" } else { "" };
+            format!(
+                "{} {is} {number}{}{begins}",
+                if e.name.is_empty() { "-" } else { &e.name },
+                ["", " unprinted"][usize::from(!e.printed)]
+            )
+        };
+        (elements.map(told).collect::<Vec<_>>(), book)
+    };
+    let (usual, book) = pages_of("en", &said("Part", "Chapter"));
+    assert_eq!(
+        usual,
+        [
+            "Before all preface - begins",
+            "Who helped section -",
+            "Introduction chapter 1",
+            "Why section 1.1",
+            "Northern waters part I begins",
+            "The tides chapter 2",
+            "High water section 2.1",
+            "- chapter -",
+            "Southern waters part II begins",
+            "The shores chapter 3",
+            "In the end chapter 4",
+            "Winds by name appendix A",
+            "In the north section A.1",
+        ]
+    );
+    // A part begins on a page at the right.
+    let page_of = |name: &str| {
+        let e = book.flow.read.elements.iter().position(|e| e.name == name).unwrap();
+        let item = book.flow.read.elements[e].items.start;
+        book.pages.iter().find(|page| page.text().flat_map(|p| &p.filled.things).any(|put| put.of.item() == item))
+    };
+    assert!(["Northern waters", "Southern waters"].iter().all(|name| page_of(name).unwrap().number % 2 == 1));
+    // In another language, and with the levels called otherwise, nothing is otherwise.
+    assert_eq!(pages_of("nb", &said("Part", "Chapter")).0, usual);
+    assert_eq!(pages_of("en", &said("Del", "Kapittel")).0, usual);
+    // The first paragraph after the name of a preface is as that after a chapter, which it is like, and has a style of its
+    // own for what is said of it alone, though nothing is said of that.
+    let asked = AskedOf::Level { level: "preface".into(), look: OfLevel::After };
+    let told = everything(&book, &asked).unwrap();
+    assert_eq!((told.look().size, told.path.as_deref()), (13.0, Some("styles/text-after-heading-preface")));
+    let asked = AskedOf::Level { level: "chapter".into(), look: OfLevel::Number };
+    assert_eq!(everything(&book, &asked).unwrap().path.as_deref(), Some("styles/heading-chapter-sign"));
 }

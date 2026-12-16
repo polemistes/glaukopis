@@ -68,7 +68,7 @@
       "title-page-date": {"before": 90},
       "contents-1": {"colour": "@accent", "before": 7},
       "abstract": {"scale": 1, "lineScale": 1, "indentStart": 0, "indentEnd": 0},
-      "heading-1": {"based": "heading-section", "begins": "text"},
+      "heading-1": {"based": "heading-section"},
       "heading-section": {
         "based": "heading",
         "scale": 1.3636,
@@ -76,8 +76,7 @@
         "sign": "1",
         "signRoom": 12,
         "before": 30,
-        "after": 10,
-        "begins": "text"
+        "after": 10
       },
       "heading-2": {
         "scale": 1.1364,
@@ -89,7 +88,7 @@
         "after": 6
       },
       "heading-3": {"scale": 1, "lineScale": 1, "numbered": false, "before": 14, "after": 3},
-      "heading-chapter": {"based": "heading-section", "before": 0, "after": 24, "begins": "page"},
+      "heading-chapter": {"based": "heading-section", "before": 0, "after": 24},
       "heading-appendix": {"based": "heading-chapter", "sign": "@appendix A", "signRoom": 12},
       "caption-sign": {"colour": "@accent"},
       "cell-head": {"colour": "@accent"},
@@ -113,7 +112,6 @@
       "heading-standfirst": {"based": "heading-plain"}
     },
     "parts": {"abstract": {"text": "abstract"}, "appendix": {"numbered": "always"}, "section": {"numbered": "always"}},
-    "contents": {"upto": 2},
     "levels": ["section"]
   },
   "choices": [
@@ -153,8 +151,8 @@
     {
       "id": "sections",
       "options": [
-        {"id": "same", "design": {"styles": {"heading-1": {"begins": "text"}, "heading-section": {"begins": "text"}}}},
-        {"id": "next", "design": {"styles": {"heading-1": {"begins": "page"}, "heading-section": {"begins": "page"}}}}
+        {"id": "same", "design": {"uses": {"section": null, "level-1": null}}},
+        {"id": "next", "design": {"uses": {"section": {"begins": "page"}, "level-1": {"begins": "page"}}}}
       ]
     },
     {

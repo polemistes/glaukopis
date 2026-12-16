@@ -211,6 +211,8 @@ export class Taking {
     const { line, word, space, page, box } = way;
     if (way.over === 'document') return this.#pages.all({ document: true });
     if (way.over === 'kind' && way.kind) return this.#pages.all({ style: way.kind.id });
+    if (way.over === 'level' && way.level)
+      return this.#pages.all({ level: way.level.id, look: way.level.look });
     // An element is asked about by its name, though that is not printed.
     if (way.over === 'element' && way.element)
       return this.#pages.setting({
@@ -272,8 +274,9 @@ export class Taking {
     const element = held?.place.element;
     if (element && this.#project.stampOf(element) !== this.#text) return null;
     const still = followed(were, now, way.page);
-    // A kind is in no place, and stays taken while the pages are made anew.
-    if (way.over === 'kind') return { ...way, page: Math.min(still, now.length) || 1 };
+    // A kind and a level are in no place, and stay taken while the pages are made anew.
+    if (way.over === 'kind' || way.over === 'level')
+      return { ...way, page: Math.min(still, now.length) || 1 };
     if (way.over === 'element') {
       // Its pages may have moved: the one that was seen, or else its first.
       const page =

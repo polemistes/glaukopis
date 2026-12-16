@@ -31,7 +31,7 @@
     },
     "uses": {
       "part": {"page": "quiet", "then": ["text"], "begins": "right"},
-      "chapter": {"page": "opening", "then": ["text"]},
+      "chapter": {"page": "opening", "then": ["text"], "begins": "page"},
       "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},
       "half-title": {"page": "quiet", "then": ["quiet"], "begins": "right"},
       "dedication": {"page": "quiet", "then": ["quiet"], "begins": "right"},
@@ -67,7 +67,6 @@
         "tracking": 0.06,
         "before": 70,
         "after": 42,
-        "begins": "page",
         "sign": "1"
       },
       "heading-front": {"based": "heading-chapter"},
@@ -117,7 +116,6 @@
       "heading-standfirst": {"based": "heading-front"}
     },
     "parts": {"part": {"numbered": "nameless"}, "chapter": {"numbered": "nameless"}},
-    "contents": {"upto": "chapter"},
     "notes": {"again": "chapter"},
     "levels": ["part", "chapter"]
   },
@@ -142,7 +140,7 @@
     {
       "id": "begins",
       "options": [
-        {"id": "next", "design": {"uses": {"chapter": {"begins": null}}}},
+        {"id": "next", "design": {"uses": {"chapter": {"begins": "page"}}}},
         {"id": "right", "design": {"uses": {"chapter": {"begins": "right"}}}}
       ]
     },

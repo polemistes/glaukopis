@@ -418,7 +418,7 @@ fn a_letter_is_found_where_it_stands() {
     doc.sections.push(section("e4", 3, "Under it", vec![prose(9, 1)]));
     let mut design = small(220.0, 300.0, json!({}));
     say(&mut design, json!({"outer": 100, "width": 340}));
-    design.parts.insert("Aside".into(), Default::default());
+    design.others.push("Aside".into());
     let aside =
         json!({"boxes": {"aside": {"carries": {"part": "Aside"}, "outer": -80, "width": 70, "top": 40, "turn": 90}}});
     say(&mut design, aside);

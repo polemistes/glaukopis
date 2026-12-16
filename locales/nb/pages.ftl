@@ -115,6 +115,10 @@ pages-thing-formula = Formel
 pages-thing-table = Tabell
 # Ett av feltene i en tabell, med det som står i det.
 pages-cell = Celle
+# Hvordan nummeret, navnet og det første avsnittet etter navnet ser ut for alle elementer på et nivå, slik veien kaller dem: $level er det nivået heter, som Kapittel.
+pages-level-number = { $level }, nummer
+pages-level-name = { $level }, navn
+pages-level-after = { $level }, første avsnitt
 # Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
 pages-thing-margin = Ord i margen
 # Det programmet lager, slik det heter på veien dit: en linje i innholdsfortegnelsen, med et navn og sidetallet;

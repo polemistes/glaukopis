@@ -33,7 +33,7 @@
     "styles": {
       "text": {"size": 9.5, "lineSpacing": 12, "indentFirst": 10},
       "heading": {"weight": 700, "before": 12, "after": 5},
-      "heading-1": {"based": "heading-section", "numbered": false, "begins": "text"},
+      "heading-1": {"based": "heading-section", "numbered": false},
       "heading-section": {
         "based": "heading",
         "scale": 1.1579,
@@ -93,7 +93,6 @@
       "heading-standfirst": {"based": "heading-plain"}
     },
     "parts": {"section": {"numbered": "always"}, "abstract": {"text": "abstract"}, "appendix": {"numbered": "always"}},
-    "contents": {"upto": 2},
     "levels": ["section"]
   },
   "choices": [

@@ -10,9 +10,9 @@
 //! `{affiliation}` and `{email}` those of its first author,
 //! `{name}` the element whose pages these are, `{name-1}` the name so deep
 //! that the page stands under and `{number-1}` its number, and `{name-scene}`
-//! and `{number-scene}` those of the element that is of that division of the
-//! document. Where one begins on the page it is the first that does, else the
-//! one before. `@`
+//! and `{number-scene}` those of the element that is of the level or the other
+//! part with that id, or an other part that is like that level. Where one
+//! begins on the page it is the first that does, else the one before. `@`
 //! and a name is a word of the document's language, as before a figure.
 //! Where all the fields in them come to nothing, nothing is printed.
 
@@ -26,6 +26,7 @@ use super::fitted::fitted;
 use super::flow::{Flow, Of};
 use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
+use super::order::Is;
 use super::paging::{Holds, Page, PageBox};
 use super::reading::{About, Element, Lane};
 use super::ready::Ready;
@@ -63,7 +64,7 @@ enum Whose {
     Pages,
     /// The one whose name is so deep.
     Deep(usize),
-    /// The one that is of a division, by its number among them.
+    /// The one that is of a level or an other part, by its number among the levels and then the other parts.
     Division(usize),
 }
 
@@ -98,7 +99,7 @@ pub struct Running {
     pub pages: usize,
     /// The elements it stands under, by how deep their names are.
     pub under: [Option<usize>; DEEP],
-    /// The same by the divisions of the document.
+    /// The same by the levels of the document and then its other parts.
     pub divisions: Vec<Option<usize>>,
     /// The numbers of pages that the text says, those of the whole document.
     pub numbers: Arc<Numbers>,
@@ -129,7 +130,7 @@ impl Words {
             let Some(end) = rest[begin..].find('}').map(|n| begin + n) else { break };
             let whose = |name: &str| match name.parse() {
                 Ok(n) => (1..=DEEP).contains(&n).then_some(Whose::Deep(n)),
-                Err(_) => design.levels.iter().position(|level| level == name).map(Whose::Division),
+                Err(_) => slot_of(design, name).map(Whose::Division),
             };
             let field = match rest[begin + 1..end].trim() {
                 "page" => Some(Part::Page),
@@ -249,7 +250,17 @@ impl Words {
     }
 }
 
-/// What every page says of itself.
+/// Where a level or an other part is among those a page says, by its id: the levels first, then the other parts.
+fn slot_of(design: &Design, id: &str) -> Option<usize> {
+    let other = || design.others.iter().position(|other| other == id).map(|n| design.levels.len() + n);
+    design.levels.iter().position(|level| level == id).or_else(other)
+}
+
+/// Those that an element fills of what a page says: of what it is, and of the level that is like.
+fn slots(design: &Design, is: &Is) -> impl Iterator<Item = usize> {
+    is.level.or_else(|| slot_of(design, &is.id)).into_iter().chain(is.like)
+}
+
 /// The first element with a name that begins in a box of a page, in the order the boxes are filled.
 fn begins_in_boxes(flow: &Flow, page: &Page) -> Option<usize> {
     let read = &flow.read;
@@ -263,6 +274,7 @@ fn begins_in_boxes(flow: &Flow, page: &Page) -> Option<usize> {
     })
 }
 
+/// What every page says of itself.
 pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let read = &flow.read;
     let all = design.uses.get(ALL);
@@ -277,14 +289,14 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         .elements
         .iter()
         .enumerate()
-        .filter(|(_, e)| named(e) || e.is.as_ref().is_some_and(|is| is.level.is_some()))
+        .filter(|(_, e)| named(e) || e.is.as_ref().is_some_and(|is| slots(design, is).next().is_some()))
         .filter(|(_, e)| read.items.get(e.items.start).is_none_or(|i| i.lane == Lane::Text || e.pages.is_some()))
         .collect();
     // Notes at the end are elements too, which come last whatever they stand before.
     coming.sort_by_key(|(_, e)| e.items.start);
     let mut coming = coming.into_iter().peekable();
     let mut under = [None; DEEP];
-    let mut divisions = vec![None; design.levels.len()];
+    let mut divisions = vec![None; design.levels.len() + design.others.len()];
     let mut out = Vec::with_capacity(pages.len());
     for page in pages {
         // A page left empty so that the element begins at the other side is still of what came before.
@@ -306,10 +318,10 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
             // What it stands in is found in the tree, and not by what came before it.
             divisions.fill(None);
             for n in std::iter::successors(Some(n), |&n| read.elements[n].over) {
-                if let Some(of) =
-                    read.elements[n].is.as_ref().and_then(|is| is.level).and_then(|l| divisions.get_mut(l))
-                {
-                    of.get_or_insert(n);
+                for slot in read.elements[n].is.iter().flat_map(|is| slots(design, is)) {
+                    if let Some(of) = divisions.get_mut(slot) {
+                        of.get_or_insert(n);
+                    }
                 }
             }
             for ((here, begun), now) in here_divisions.iter_mut().zip(&mut begun_divisions).zip(&divisions) {

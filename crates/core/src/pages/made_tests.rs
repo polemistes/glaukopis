@@ -74,8 +74,8 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
     assert_eq!(
         lines(&read, "The contents"),
         [
-            // What has no number begins at the side.
-            "contents-1| Before all>00",
+            // What has no number begins at the side; a preface has the style of the level it is like.
+            "contents-chapter| Before all>00",
             "contents-2| Who helped>00",
             "contents-chapter| 1 Introduction>00",
             "contents-2| 1.1 Why>00",
@@ -84,15 +84,19 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
             "contents-chapter| 3 Tides>00",
             "contents-3| 3.1 Of the moon>00",
             "contents-3| 3.2 Of the wind>00",
+            // What is deeper than the last level is of that.
+            "contents-3| 3.3 Storms>00",
             "contents-part| Part II The land>00",
-            "contents-chapter| 4 Shores>00",
-            "contents-3| 4.1 Sand>00",
-            "contents-2| What to know>00",
-            "contents-3| Dunes>00",
+            // A chapter without a name is one all the same.
+            "contents-chapter| 4>00",
+            "contents-3| 4.1 Shores>00",
+            "contents-3| 4.2 Sand>00",
+            "contents-3| What to know>00",
+            "contents-3| 4.3 Dunes>00",
             "contents-chapter| 5 Hills>00",
-            "contents-chapter| 6 In the end>00",
-            "contents-1| A The tables>00",
-            "contents-2| More of them>00",
+            "contents-part| Part III In the end>00",
+            "contents-chapter| A The tables>00",
+            "contents-2| A.1 More of them>00",
             "contents-1| All that is cited>00",
         ]
     );
@@ -110,7 +114,7 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
 }
 
 #[test]
-fn a_contents_goes_as_deep_as_the_design_says_and_is_about_what_it_stands_under() {
+fn a_contents_has_what_its_switches_say_and_is_about_what_it_stands_under() {
     let written = "
 Storm
   In this chapter : contents
@@ -131,16 +135,20 @@ Calm
             .map(|line| line.split("| ").nth(1).unwrap().replace(">00", ""))
             .collect()
     };
-    assert_eq!(names(&Design::plain()), ["Wind", "Breeze", "Rain"]);
-    assert_eq!(names(&with(json!({"contents": {"upto": 9}}))), ["Wind", "Breeze", "Gale", "Squall", "Rain"]);
-    assert_eq!(names(&with(json!({"contents": {"upto": 2}}))), ["Wind", "Rain"]);
-    let divided =
-        |upto: &str| with(json!({"divisions": ["chapter", "section", "part of one"], "contents": {"upto": upto}}));
-    assert_eq!(names(&divided("Section")), ["Wind", "Rain"]);
-    assert_eq!(names(&divided("part of one")), ["Wind", "Breeze", "Rain"]);
-    assert_eq!(names(&divided("chapter")), [""; 0]);
-    // One that the document does not have says nothing.
-    assert_eq!(names(&divided("act")), ["Wind", "Breeze", "Rain"]);
+    // Without levels, it has all that has a name.
+    assert_eq!(names(&Design::plain()), ["Wind", "Breeze", "Gale", "Squall", "Rain"]);
+    let levels = |more: Value| {
+        let mut design = with(json!({"levels": ["chapter", "section", "part of one"]}));
+        super::reading_tests::over(&mut design, more);
+        design
+    };
+    assert_eq!(names(&levels(json!({}))), ["Wind", "Breeze", "Gale", "Squall", "Rain"]);
+    assert_eq!(names(&levels(json!({"contents": {"has": {"part of one": false}}}))), ["Wind", "Rain"]);
+    // Each level by itself, whatever is said of those over it.
+    assert_eq!(names(&levels(json!({"contents": {"has": {"section": false}}}))), ["Breeze", "Gale", "Squall"]);
+    assert_eq!(names(&levels(json!({"contents": {"of": "part of one"}}))), ["Breeze", "Gale", "Squall"]);
+    // An id is no word.
+    assert_eq!(names(&levels(json!({"contents": {"has": {"Section": false}}}))).len(), 5);
 }
 
 #[test]
@@ -191,9 +199,9 @@ fn a_name_in_a_contents_has_its_marks_and_no_notes() {
 fn what_has_a_number_and_no_name_is_in_the_contents_by_its_number() {
     let doc = tree("Contents : contents\n-\n  Within\n-", |_| vec![para(vec![text("It was so.")])]);
     let design = with(json!({
-        "divisions": [{"name": "chapter", "nameless": true}],
-        "parts": {"chapter": {"heading": "heading-chapter"}},
-        "styles": {"heading-chapter": {"based": "heading-1", "numbered": true, "sign": "@figure I"}}
+        "levels": ["chapter", "section"],
+        "parts": {"chapter": {"numbered": "nameless"}},
+        "styles": {"heading-chapter": {"based": "heading-1", "sign": "@figure I"}}
     }));
     let read = read(&doc, &design);
     assert_eq!(
@@ -699,15 +707,15 @@ fn own(read: &Read, element: &str) -> Vec<String> {
     read.items.iter().filter(of).filter_map(line).collect()
 }
 
-/// The authors of a chapter stand where its division puts them, under its name or over it, in the style said there,
+/// The authors of a chapter stand where its level puts them, under its name or over it, in the style said there,
 /// as its own Document properties say them; and nowhere where nothing is said, nor where a title block about the
 /// chapter stands under it, which prints them alone. The text after them is as after the name.
 #[test]
-fn the_authors_of_a_chapter_stand_where_its_division_puts_them() {
+fn the_authors_of_a_chapter_stand_where_its_level_puts_them() {
     let doc = by_hands();
     let design = |at: Value| {
         with(json!({
-            "divisions": ["chapter"],
+            "levels": ["chapter"],
             "parts": {"chapter": {"authors": at}},
             "styles": {"text-after-heading-chapter": {"indentFirst": 0}, "chapter-by": {"based": "byline"}}
         }))
@@ -745,7 +753,7 @@ fn the_authors_of_a_chapter_stand_where_its_division_puts_them() {
 #[test]
 fn an_anonymized_document_has_no_authors_of_its_chapters() {
     let doc = Document { anonymous: true, ..by_hands() };
-    let design = with(json!({"divisions": ["chapter"], "parts": {"chapter": {"authors": "under"}}}));
+    let design = with(json!({"levels": ["chapter"], "parts": {"chapter": {"authors": "under"}}}));
     let read = read(&doc.for_readers(), &design);
     assert!(read.items.iter().all(|item| item.kind != "authors"));
     assert!(doc.for_readers().sections.iter().all(|section| section.authors.is_empty()));

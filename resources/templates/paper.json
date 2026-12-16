@@ -27,7 +27,7 @@
     "styles": {
       "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
       "heading": {"weight": 700, "before": 18, "after": 6},
-      "heading-1": {"based": "heading-section", "numbered": false, "begins": "text"},
+      "heading-1": {"based": "heading-section", "numbered": false},
       "heading-section": {"based": "heading", "scale": 1.1667, "lineScale": 1, "before": 27, "after": 9},
       "heading-2": {"scale": 1, "lineScale": 1, "numbered": false, "before": 18, "after": 4},
       "heading-3": {"scale": 1, "lineScale": 1, "weight": 400, "italic": true, "before": 12, "after": 2},
@@ -61,7 +61,6 @@
       "heading-standfirst": {"based": "heading-plain"}
     },
     "parts": {"section": {"numbered": "never"}},
-    "contents": {"upto": 2},
     "levels": ["section"]
   },
   "choices": [

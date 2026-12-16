@@ -41,10 +41,15 @@ fn the_text_and_the_page_are_as_the_design_says_them() {
 }
 
 #[test]
-fn names_have_the_styles_of_their_divisions_and_the_numbers_of_the_pages() {
+fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     let mut doc = Document {
         language: Some("en".into()),
-        sections: vec![section(1, "One"), section(2, "Within"), section(1, "Two")],
+        // The chapters are set as such, which would else be parts as deep as they stand.
+        sections: vec![
+            Section { as_: Some("chapter".into()), ..section(1, "One") },
+            section(2, "Within"),
+            Section { as_: Some("chapter".into()), ..section(1, "Two") },
+        ],
         parts: vec![Part {
             as_: "appendix".into(),
             title: words("More"),
@@ -65,16 +70,20 @@ fn names_have_the_styles_of_their_divisions_and_the_numbers_of_the_pages() {
     assert_eq!(there(&doc.sections[2]).1, "2");
     assert_eq!(doc.parts[0].there.style.as_deref(), Some("heading-appendix"));
     assert_eq!(doc.parts[0].there.number.as_ref().unwrap().whole, "A");
-    // The chapters are in the heading of the first level, and the appendix in one that is based on it.
-    let (first, other) = (f.heading(1), f.name("heading-appendix"));
-    assert_eq!((first.style.as_str(), first.word.as_str(), first.usual), ("heading-chapter", "Heading 1", true));
-    assert_eq!((other.word.as_str(), other.level, other.usual), ("Heading Appendix", 1, false));
-    assert_eq!(f.heading(2).style, "heading-section");
+    // The chapters are in the heading of the second level, as the second of the levels of a textbook; the appendix, which
+    // is like no level, as deep as it stands.
+    let (chapters, other) = (f.heading(2), f.name("heading-appendix"));
+    assert_eq!(
+        (chapters.style.as_str(), chapters.word.as_str(), chapters.usual),
+        ("heading-chapter", "Heading 2", true)
+    );
+    assert_eq!(other.level, 1);
+    assert_eq!(f.heading(3).style, "heading-section");
     assert_eq!(f.heading(4).word, "Heading 4");
     assert!(!f.plain_numbers, "an appendix is no 3");
     // What stands at the head of the pages says the chapter at the left and the section at the right.
-    assert_eq!(f.header.left.items().filter(|i| matches!(i, Item::Name(1))).count(), 1, "{:?}", f.header.left);
-    assert_eq!(f.header.right.items().filter(|i| matches!(i, Item::Name(2))).count(), 1, "{:?}", f.header.right);
+    assert_eq!(f.header.left.items().filter(|i| matches!(i, Item::Name(2))).count(), 1, "{:?}", f.header.left);
+    assert_eq!(f.header.right.items().filter(|i| matches!(i, Item::Name(3))).count(), 1, "{:?}", f.header.right);
     assert!(!f.header.opener.items().any(|i| matches!(i, Item::Name(_))), "{:?}", f.header.opener);
 }
 

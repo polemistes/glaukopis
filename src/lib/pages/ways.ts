@@ -54,17 +54,31 @@ export interface KindOf {
 }
 
 /**
+ * Of a level or an other part of the document, by its id, what is taken: how
+ * the number, the name or the first paragraph after the name of every element
+ * of it looks, whether any is of it or not. `called` is what it is called, for showing.
+ */
+export interface LevelOf {
+  id: string;
+  look: 'number' | 'name' | 'after';
+  called: string;
+}
+
+/**
  * The way to what is taken: the innermost that is there is what is taken.
  * `over` is more than a page: an element with pages of its own, or the whole
  * document; or a kind of paragraph or of words, how it looks wherever it is,
- * which is said of the whole document and of no place on the pages.
+ * which is said of the whole document and of no place on the pages; or the
+ * same of the number, the name or the first paragraph of a level.
  */
 export interface Way {
-  over?: 'document' | 'element' | 'kind';
+  over?: 'document' | 'element' | 'kind' | 'level';
   /** Of an element that is taken, which. */
   element?: string;
   /** Of a kind that is taken, which. */
   kind?: KindOf;
+  /** Of a level that is taken, which, and what of it. */
+  level?: LevelOf;
   page: number;
   margin?: Margin;
   box?: BoxOf;
@@ -80,6 +94,7 @@ export interface Way {
 export type Step =
   | 'document'
   | 'kind'
+  | 'level'
   | 'element'
   | 'page'
   | 'margin'
@@ -129,7 +144,7 @@ function through(way: Way): Way[] {
 export function pathOf(way: Way, element?: string): Way[] {
   const { page } = way;
   const over: Way[] = [{ over: 'document', page }];
-  if (way.over === 'kind') return [...over, way];
+  if (way.over === 'kind' || way.over === 'level') return [...over, way];
   if (element) over.push({ over: 'element', element, page });
   if (way.over === 'document') return over.slice(0, 1);
   if (way.over === 'element') return over;
@@ -151,7 +166,13 @@ const sameLetters = (a?: Letters, b?: Letters) =>
 export function same(a: Way | null, b: Way | null): boolean {
   if (!a || !b) return a === b;
   if (stepOf(a) !== stepOf(b)) return false;
-  if (a.over) return a.element === b.element && a.kind?.id === b.kind?.id;
+  if (a.over)
+    return (
+      a.element === b.element &&
+      a.kind?.id === b.kind?.id &&
+      a.level?.id === b.level?.id &&
+      a.level?.look === b.level?.look
+    );
   if (a.thing && b.thing)
     return (
       sameThing(a.thing, b.thing) &&
@@ -351,8 +372,8 @@ export function thereOn(way: Way, map: PageMap, page: PageSize): There[] {
 
 function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
   const whole: Area = { x: 0, y: 0, width: page.width, height: page.height };
-  // A kind stands in no one place: nothing is marked of it.
-  if (way.over === 'kind') return [];
+  // A kind and a level stand in no one place: nothing is marked of them.
+  if (way.over === 'kind' || way.over === 'level') return [];
   if (way.over) return way.over === 'document' || page.on === way.element ? [{ area: whole }] : [];
   if (way.margin) {
     const area = way.page === map.number ? marginArea(map, page, way.margin) : null;

@@ -31,7 +31,7 @@
   "uses": { "all": { "page": "title", "then": ["facing"] } },
   "styles": {
     "text": { "size": 11, "lineSpacing": 14, "indentFirst": 12 },
-    "heading-1": { "begins": "text", "before": 0, "after": 14, "size": 12, "lineSpacing": 14, "weight": 400, "align": "middle", "tracking": 0.08 },
+    "heading-1": { "before": 0, "after": 14, "size": 12, "lineSpacing": 14, "weight": 400, "align": "middle", "tracking": 0.08 },
     "note": { "size": 8, "lineSpacing": 10, "signRoom": 4 },
     "note-sign": { "scale": 1, "raise": 0, "weight": 700 },
     "line-number": { "scale": 0.65, "figures": "lining" },

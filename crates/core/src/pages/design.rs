@@ -295,7 +295,7 @@ pub struct Notes {
 }
 
 /// How far down in the document something goes: where notes are counted from
-/// 1 again, at the end of what they stand, and what a contents has.
+/// 1 again, and at the end of what they stand.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum DownTo {
@@ -338,13 +338,11 @@ pub struct Labels {
 /// What is told of in a contents. Said within the element of one contents, it
 /// holds for that alone (`within.rs`): so a book of songs has one of titles and
 /// one of first lines.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Contents {
-    /// The elements whose names are in it.
-    pub upto: DownTo,
     /// Whether the elements of a level or an other part are in it, by its id;
-    /// what is not said is.
+    /// what is not said is, and an other part as the level it is like.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub has: BTreeMap<String, bool>,
     /// What it says of each.
@@ -352,28 +350,29 @@ pub struct Contents {
     /// In which order they stand.
     pub order: Order,
     /// Only the elements of this level or other part, by its id, however deep
-    /// they stand; all as deep as `upto` says where it is empty.
+    /// they stand; all that it has where it is empty.
     pub of: String,
-}
-
-impl Default for Contents {
-    fn default() -> Self {
-        Contents {
-            upto: DownTo::Depth(3),
-            has: BTreeMap::new(),
-            lists: Lists::default(),
-            order: Order::default(),
-            of: String::new(),
-        }
-    }
 }
 
 impl Contents {
     /// It asks what a program that makes a contents of the names of a document
-    /// by itself cannot do, as Word and Writer do: so it is written out as it
-    /// stands on the pages.
-    pub fn is_own(&self) -> bool {
-        self.lists != Lists::Names || self.order != Order::Document || !self.of.trim().is_empty()
+    /// by itself cannot do, as Word and Writer do, which list the names down to
+    /// a depth: so it is written out as it stands on the pages.
+    pub fn is_own(&self, levels: &[String]) -> bool {
+        let depth = self.depth(levels);
+        let deeper = levels.iter().skip(depth).any(|level| self.has(level));
+        let others = self.has.iter().any(|(id, has)| !has && !levels.contains(id));
+        self.lists != Lists::Names || self.order != Order::Document || !self.of.trim().is_empty() || deeper || others
+    }
+
+    /// Whether it has the elements of a level or an other part, by its id, where nothing else is said of it.
+    pub fn has(&self, id: &str) -> bool {
+        self.has.get(id).copied().unwrap_or(true)
+    }
+
+    /// How many of the levels it has, one after another from the first.
+    pub fn depth(&self, levels: &[String]) -> usize {
+        levels.iter().position(|level| !self.has(level)).unwrap_or(levels.len())
     }
 }
 
@@ -553,6 +552,12 @@ impl Design {
             return Some(
                 self.like_of(id).map_or_else(|| "heading".into(), |like| format!("heading-{}", self.levels[like])),
             );
+        }
+        // What is said of the first paragraph after the name of an other part is based on that of the level it is like.
+        if let Some((before, id)) = style.split_once("-after-heading-")
+            && let Some(like) = self.like_of(id)
+        {
+            return Some(format!("{before}-after-heading-{}", self.levels[like]));
         }
         let before = style.rsplit_once('-').map(|(before, _)| before);
         Some(before.filter(|b| self.styles.contains_key(*b)).unwrap_or(TEXT).to_owned())

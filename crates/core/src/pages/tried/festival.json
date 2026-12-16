@@ -35,7 +35,7 @@
   "uses": { "all": { "page": "poster", "then": ["text"] } },
   "styles": {
     "text": { "size": 10, "lineSpacing": 13, "indentFirst": 10 },
-    "heading-1": { "font": "@display", "size": 28, "lineSpacing": 30, "weight": 400, "after": 8, "align": "start", "begins": "text", "hyphenate": false },
+    "heading-1": { "font": "@display", "size": 28, "lineSpacing": 30, "weight": 400, "after": 8, "align": "start", "hyphenate": false },
     "text-after-heading-1": { "dropLines": 3, "dropColour": "@warm", "dropFont": "@display" },
     "note": { "size": 11, "lineSpacing": 13 }
   }

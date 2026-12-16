@@ -31,6 +31,27 @@ pub(super) fn with(more: Value) -> Design {
             }
         }
     }
+    // What a test says of where a name so deep begins is said of the elements of that depth, as a level's beginning is.
+    let styles = design["styles"].as_object_mut().unwrap();
+    let mut begins = Vec::new();
+    for (name, said) in styles.iter_mut() {
+        let depth = name.strip_prefix("heading-").filter(|n| n.parse::<u8>().is_ok());
+        if let Some((depth, said)) = depth.zip(said.as_object_mut())
+            && let Some(said) = said.remove("begins")
+        {
+            begins.push((format!("level-{depth}"), said));
+        }
+    }
+    for (level, said) in begins.into_iter().filter(|(_, said)| said != "text") {
+        if !design["uses"].is_object() {
+            design["uses"] = json!({});
+        }
+        let uses = &mut design["uses"][&level];
+        if !uses.is_object() {
+            *uses = json!({});
+        }
+        uses["begins"] = said;
+    }
     serde_json::from_value(design).unwrap()
 }
 

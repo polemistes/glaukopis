@@ -178,7 +178,7 @@ fn pictures_come_in_their_order_and_before_the_next_chapter() {
             prose(20, 3),
         ]);
         doc.sections.push(section("e2", 1, "Second", vec![prose(40, 5)]));
-        let d = plain(json!({"styles": {"heading-1": {"begins": "page"}}}));
+        let d = plain(json!({"uses": {"level-1": {"begins": "page"}}}));
         let (flow, pages) = made(&doc, &d);
         let shown: Vec<usize> = pages.iter().flat_map(pictures).map(|(of, _)| of.item()).collect();
         assert!(shown.is_sorted() && shown.len() == 3, "{shown:?}");
