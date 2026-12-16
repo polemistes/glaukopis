@@ -28,6 +28,15 @@ with others**: that would go to them.
 document is opened, and what was written on a sheet of rich text becomes ordinary text. An earlier Glaukopis
 does not bring them back.
 
+**What the next package does better with documents of an earlier version** (made after this one, in step 28): a
+document whose type is one of your own gets the type that comes with Glaukopis that yours was based on, and keeps
+the reference style your type gave it; one whose type comes with Glaukopis keeps its reference style too, and gets
+the pages of that type as they are now. At its first start it asks before it converts, and keeps each document as it
+was among its earlier versions. Still lost then: your own types themselves (their names, what they require, the
+parts they suggest), your changes to the plain document, as a reference style you had made the usual one, and the
+look of everything, as the plan says. A computer that never had your own types gives documents that name them the
+plain document.
+
 ## What to try
 
 From 11 on, all is new since the package of 2026-12-13.
@@ -172,6 +181,15 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 ## What is known not to be right
 
 What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f), and what you found to be as it should is taken out.
+
+Found in step 28 (2026-12-16), by every script run against this package:
+
+- *Change a kind of your own…* still offers a font, colour, size, spacing, keeping with what follows and a new page. They change
+  only how the kind is shown where you write: on the pages and in the files it is set as the kind it is based on, until you
+  adjust it on the pages with **Everywhere like this**.
+- The pages in a window of their own, when the first window opens another document, begin at the page where the first
+  document was read, and then stop following. Being mended for the next package.
+- A reference that was added a moment before was not selected when the library was opened at it. Mended for the next package.
 
 - A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
   longer fits is said mostly of a heading that begins its page, where moving it changes nothing.
