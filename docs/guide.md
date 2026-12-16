@@ -1036,24 +1036,24 @@ italic, while words in another language are only that.
 
 **Make a kind…**, at the foot of **More…**, makes a kind of paragraph of your
 own, and **Make a kind of words…**, under **Words kind**, a kind of words.
-Give it a name, say what it is based on, and say only **how it differs**: its
-font, colour and size, italic, bold, underlined, its letters, and, for a
-paragraph, its alignment, its indents and first line, the space before and
-after and between the lines, whether it keeps with what follows, and whether
-it begins a new page; what you do not say is as the base has it. Every length
-is in centimetres. Small capitals are the font's own where it has them; in a
-font that has none, such as Times New Roman, the small letters are set as
-capitals a fifth smaller, as they are shown where you write. A kind of your
-own is set as the kind it is based on — one based on a line of verse is a
-stanza of verse, and its lines are indented one by one — and paragraphs of it
-standing together have a bracket named by it, so that paragraphs of a kind
-*Letter* stand together as a letter. What was selected is given the kind at
-once. A kind of your own is kept with the document, so that those you share it
-with have it, and is printed whatever the document type, since it says no more
-than how it differs from a kind every type knows; its name is offered in your
-other documents when a kind is named there. **Change a kind of your own…**,
-where the document has some, lists them, to change how one looks or to delete
-it.
+Give it a name, say what it is **Based on**, and under **How it differs** how
+it is shown where you write: its font, colour and size, italic, bold,
+underlined, its letters, and, for a paragraph, its alignment, its indents and
+first line, the space before and after and between the lines, whether it keeps
+with what follows and whether it begins a new page; what you do not say is as
+the base has it.
+Lengths are written with their unit, *2.5cm* or *12pt*. On the pages, and in
+every file made of them, a kind of your own is set as the kind it is based on
+— one based on a line of verse is a stanza of verse, and its lines are indented
+one by one — until you say otherwise there: take a paragraph of it on the
+pages, adjust it, and choose **Everywhere like this**, and it holds for every
+paragraph of your kind (see *The pages*). Paragraphs of it standing together
+have a bracket named by it, so that paragraphs of a kind *Letter* stand
+together as a letter. What was selected is given the kind at once. A kind of
+your own is kept with the document, so that those you share it with have it;
+its name is offered in your other documents when a kind is named there.
+**Change a kind of your own…**, where the document has some, lists them, to
+change one or to delete it.
 
 A draft note is for the screen alone, and is not printed.
 
