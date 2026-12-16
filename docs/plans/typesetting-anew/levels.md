@@ -176,6 +176,19 @@ decide if they look good or not. You can decide if they work by looking at the c
 - Rust is type-checked by the helpers and its tests are run once, by the session, at the end of a wave, for the modules it changed (*How much is checked in a step* in `steps.md`).
 - What the pages look like is the owner's to judge.
 
+**How often it is built** (the owner asked, 2026-12-16). Building is what takes the time here, and one heavy build runs at a time. So:
+
+- The test program of the core is built **once for the ground**, which writes the contract that the window's helpers type-check against, and **once at the end of the first and of the
+  second wave**; again only for a fault that is being mended. The window's program is built once at the end of the second wave and once at the end.
+- **Only A, B, E and F touch Rust**, and they type-check alone. C, D and I build nothing in Rust: what C needs there, `captions.rs` and `numbered.rs`, is B's.
+  E goes on in the worktree of A and F in that of B, brought up to date, so that what is compiled there is not compiled anew.
+- **G and H build nothing.** The types are read from `resources/templates/` when a program runs and are no part of it: the test program of the second wave, copied into
+  `target/copies/`, makes the pages of a type from its file as it is (`GLAUKOPIS_PAGES`), as often as they like. It reads the folder of the tree it was built in, so both work there, in the
+  main folder and in no worktree, each on its own files, and commit them by name.
+  Before that program is built, the tests of the types (`types_*_tests.rs`) let go of what they hold of sizes and places, and keep the documents they try a type on and what writes their pages.
+  What the window cannot say is gathered from both, and the Rust for it is written and built once, after them.
+- The package is built once, last.
+
 **The examples**, with the levels Part (`Part I`, begins right), Chapter (`1`, from 1 again never), Section (`1.1`, in each Chapter) and the parts Preface (like Chapter, no number) and Appendix (like Chapter, `A`):
 
 | The tree | Set as | What it is, and its number |
@@ -216,13 +229,12 @@ pages, by id), `everything.rs` and `map.rs` (the paths of the three styles; a le
 its place among the levels. *After the heading*.
 
 **B. Boxes and what has no room, in the engine.** `sheet.rs` (`pad_on` goes), `filling.rs`, `figure.rs`, `formula.rs`, `table.rs`, `carried.rs` only where it finds pictures: the two
-switches, the first picture out, boxes that are empty. In the window their switches in the bar and the panel (`everything/settings.ts`, `groups.ts`, `TakenBar.svelte`) and the
+switches, the first picture out, boxes that are empty; and the check of what is brought in (`import/document/captions.rs`, `numbered.rs`). In the window their switches in the bar and the panel (`everything/settings.ts`, `groups.ts`, `TakenBar.svelte`) and the
 empty frames that an image can be dragged to.
 
 **C. The window's own model.** **Set as** and **Label** (`project/elements.ts`, `parts.ts`, `KindsDialog.svelte`, `KindDialog.svelte`, `PartWord.svelte`, the list, the outline, the diagram and the text), what each row says it is;
 what was written before converted as a document is opened: a part of the catalogue, also one a label was based on, becomes `as`, and a label by the name of a level of its
-type becomes that level; Org written and read, elements carried between documents, imported, joined and cloned; the checklist; *Insert* › *Part*; what is brought in (`documents/`,
-`import/document/captions.rs`, `numbered.rs`); `signSaid`. Old design of a document's held type: the type is taken anew by its id, and what was said by paths that are no more is let go.
+type becomes that level; Org written and read, elements carried between documents, imported, joined and cloned; the checklist; *Insert* › *Part*; what is brought in (`documents/`); `signSaid`. Old design of a document's held type: the type is taken anew by its id, and what was said by paths that are no more is let go.
 
 ### The second wave: three helpers side by side, when the first is put together
 
