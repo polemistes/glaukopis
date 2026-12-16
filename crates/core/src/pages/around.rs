@@ -190,8 +190,13 @@ impl Flow {
             let base = self.base(block, line, y + down, top, space);
             let over = base.y - letters;
             let room = free(away, (way.x, way.width), over, base.y + base.deep + more);
-            if room.1 >= least || y + down > space.height {
+            if room.1 >= least {
                 return (Slot { down, room }, base);
+            }
+            // Past the foot a line has the whole width: what stands there begins anew in the next box, and a sliver
+            // of room there would only make those over it closer than they may be, to keep from it.
+            if y + down > space.height {
+                return (Slot { down, room: (way.x, way.width) }, base);
             }
             down += next_foot(away, over).map_or(1.0, |foot| (foot - over).clamp(0.05, 1.0));
         }
