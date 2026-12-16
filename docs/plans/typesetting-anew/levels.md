@@ -188,6 +188,8 @@ decide if they look good or not. You can decide if they work by looking at the c
   Before that program is built, the tests of the types (`types_*_tests.rs`) let go of what they hold of sizes and places, and keep the documents they try a type on and what writes their pages.
   What the window cannot say is gathered from both, and the Rust for it is written and built once, after them.
 - The package is built once, last.
+- On the first computer `/disk` is the owner's leave for builds (2026-12-16): 54 GB, as fast as the rest. What the helpers compile goes there
+  (`CARGO_TARGET_DIR=/disk/<the helper>`), and is taken away when the plan is built. What the main folder has compiled stays where it is.
 
 **The examples**, with the levels Part (`Part I`, begins right), Chapter (`1`, from 1 again never), Section (`1.1`, in each Chapter) and the parts Preface (like Chapter, no number) and Appendix (like Chapter, `A`):
 
