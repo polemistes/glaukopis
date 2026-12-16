@@ -163,8 +163,8 @@ pub fn broken(whole: &Frame, parts: &[Thing], room: f64, look: &Look) -> Option<
     let set_in = SET_IN * look.size;
     let mut lines: Vec<Vec<&Thing>> = vec![Vec::new()];
     for part in parts {
-        let line = lines.last_mut().expect("there is a line");
         let has = if lines.len() == 1 { room } else { room - set_in };
+        let line = lines.last_mut().expect("there is a line");
         line.push(part);
         if line.len() > 1 && wide(line) > has + 1e-6 {
             line.pop();

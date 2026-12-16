@@ -197,7 +197,7 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
         }
         Stands::Whole { scale, broken } => {
             if let Some(whole) = flow.whole_as(put.of, *broken) {
-                let mut drawn = whole.clone().into_owned();
+                let mut drawn = Frame::clone(&whole);
                 if *scale != 1.0 {
                     drawn.transform(Transform::scale(Ratio::new(*scale), Ratio::new(*scale)));
                 }

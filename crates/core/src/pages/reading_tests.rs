@@ -1048,7 +1048,8 @@ fn a_formula_that_may_break_is_read_in_its_parts() {
     let read = read_plain(&doc);
     let What::Text(t) = &read.items[1].what else { panic!() };
     assert_eq!(t.ready.text, format!("So {THING}{THING}{THING}."));
-    assert_eq!(t.ready.places.close, [3..3 + 3 * THING.len_utf8()]);
+    assert_eq!(t.ready.places.close.first(), Some(&(3..3 + 3 * THING.len_utf8())));
+    assert_eq!(t.ready.places.close.len(), 1);
     let rooms: Vec<[f64; 2]> = t.ready.things.values().map(|thing| thing.room).collect();
     assert!(rooms[0][0] == 0.0 && rooms[1][0] > 2.0 && rooms[2][0] > 1.5 && rooms[2][1] == 0.0, "{rooms:?}");
     // Every part is of the place of the formula.
