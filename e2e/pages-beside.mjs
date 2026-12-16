@@ -3,6 +3,8 @@
 // text, the second is taken on the pages and made wider in the bar, and then
 // narrower than it was. It is as wide as asked, and the other two share what
 // is left, the row as wide as before; the text's view of the row is as it was.
+// Then the first is said to be half the width in its panel in the text: the
+// others give way there as they do on the pages, and the pages follow.
 //
 //     node e2e/pages-beside.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -192,6 +194,37 @@ try {
     `${JSON.stringify(textBefore)} | ${JSON.stringify(textAfter)}`,
   );
   await app.screenshot('pages-beside-5-text');
+
+  // ---- a width said in the text: the others give way, there and on the pages ----
+  await app.exec(
+    `document.querySelectorAll('.text-view figure .picture')[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))`,
+  );
+  await app.waitFor('.figure-panel', 3000);
+  await sleep(300);
+  await app.clickText('.figure-panel button', 'Half');
+  await sleep(300);
+  await app.press('Escape');
+  await app.waitGone('.figure-panel');
+  const half = await until('the others to give way in the text', async () => {
+    const all = await inText();
+    return all.length === 3 && all[0].width > all[1].width * 1.5 ? all : null;
+  });
+  check(
+    'said to be half the width in the text, the first is twice as wide as each of the others, which give way alike',
+    near(half[0].width, 2 * half[1].width, 3) && near(half[1].width, half[2].width, 1) && half[0].left + half[0].width <= half[1].left,
+    JSON.stringify(half),
+  );
+  await app.screenshot('pages-beside-6-text-half');
+  await app.view('pages');
+  await drawn(app);
+  await sleep(500);
+  const followed = row(await onPages());
+  check(
+    'on the pages the first and the third share what the second leaves as the text now says, the first twice the third',
+    near(followed[0].width, 2 * followed[2].width, 2),
+    JSON.stringify(followed.map(({ x, width }) => ({ x: Math.round(x), width: Math.round(width) }))),
+  );
+  await app.screenshot('pages-beside-7-pages-half');
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));
 } catch (error) {

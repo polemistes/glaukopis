@@ -1235,7 +1235,8 @@ Built: `label` of `Block::Figure`, `Table` and `Block::Equation` in place of `nu
 in every type) for what says none; `count` in `reading.rs` counts each label by itself, by the sign of its style, a label of one's own
 by the style of what it is on with its word in place of `@figure` (`Sign::read_as`); `Written::label`, told to the window and to every
 file; the lists of figures and of tables list what has that label (`list_of` in `made.rs`); `numbered` gone from the caption and formula
-styles of every type. One of several images beside each other asked wider or narrower on the pages (`OwnWidth`, `shares` in `figure.rs`).
+styles of every type. One of several images beside each other asked wider or narrower on the pages (`OwnWidth`, `shares` in `figure.rs`), and in the text
+the same, on the owner's word that day (`figures/row.ts`, a row laid out by flex in `placing.css` with each image's `--share`).
 In the window: `LabelChoice` in the panel of an image and of a table and in the table's menu, the formula's own choice, the dial `label`
 on the pages with **All images**, **All tables**, **All formulas**, the document's group *Labels*; `numbered` written before is read and
 never written. Word counts each label by `SEQ <name>`, Writer by `text:sequence`, beginning anew where the pages do; LaTeX a float of its
@@ -1256,8 +1257,6 @@ scripts of figures, tables, words that point and languages, with their pictures.
 
 For the steps that come:
 
-- In the text a row of images shares as it always did, each a share of its own column; on the pages one asked wider takes from the
-  others. Which the text is to do is the owner's to say.
 - The dial of the form of a caption's number still offers *None*, which now gives an empty sign where a label has one.
 - What LibreOffice makes of a sequence that begins anew at a number is as its format says, and not tried in LibreOffice.
 - The other languages get the new words in a round.

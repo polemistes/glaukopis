@@ -91,11 +91,14 @@
 }
 
 /* Beside each other: each has its share of the width, and they stand on one line. */
+/* Beside each other, as the pages have them: an image takes the share of the
+   width of the text that is said of it, or as wide as its shape is against its
+   height (`--share`, set by its view); a row too full is shared by these, and
+   a row that is narrower stands in the middle. Tables share what is left. */
 .row-of {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-items: end;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
   gap: 0 4%;
   margin: 1.1em 0;
   clear: both;
@@ -106,6 +109,18 @@
   margin-top: 0;
   margin-bottom: 0;
   min-width: 0;
+}
+.row-of > .figure {
+  flex: 0 1 var(--share, 100%);
+}
+.row-of > .figure > .picture {
+  width: 100% !important;
+}
+.row-of > .tabular {
+  flex: 1 1 0;
+}
+.row-of > .equation {
+  flex: 0 1 auto;
 }
 /* Tables beside each other have less room each: smaller type, as in the
    document, and words that break where they must. */

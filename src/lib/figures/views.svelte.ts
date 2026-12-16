@@ -25,6 +25,7 @@ import { fileEnding } from '$lib/util/file-name';
 import { openMenu } from '$lib/ui/menu.svelte';
 import { belongs, Panel } from '$lib/ui/panel';
 import FigurePanel from './FigurePanel.svelte';
+import { givingWay } from './row';
 import FormulaPanel from './FormulaPanel.svelte';
 import { showFormula } from './math.svelte';
 import {
@@ -450,6 +451,8 @@ export class FigureView implements NodeView {
     this.#picture.contentEditable = 'false';
     this.#img = document.createElement('img');
     this.#img.draggable = false;
+    // Its shape decides its share of a row where no width is said of it.
+    this.#img.addEventListener('load', () => this.#share(figureWidth(this.#node.attrs.width)));
     this.#picture.append(this.#img);
     this.contentDOM = document.createElement('figcaption');
     this.dom.append(this.#picture, this.contentDOM);
@@ -486,10 +489,60 @@ export class FigureView implements NodeView {
     if (a.file !== this.#file.file || a.extension !== this.#file.extension)
       this.#file = { file: String(a.file ?? ''), extension: String(a.extension ?? '') };
     this.#picture.style.width = `${figureWidth(a.width)}%`;
+    this.#share(figureWidth(a.width));
     this.#picture.dataset.name = String(a.name ?? '');
     this.#img.alt = String(a.alt ?? '');
     this.dom.classList.toggle('uncaptioned', this.#node.content.size === 0);
     this.#moved++;
+  }
+
+  /**
+   * Its share of a row that it stands in (`placing.css`): the width said of
+   * it, of the width of the text; or, where none is, as wide as its shape is
+   * against its height, so that those of which nothing is said stand at one
+   * height. A row too full for them all is shared by these, as the pages
+   * share it.
+   */
+  #share(width: number) {
+    const { naturalWidth: w, naturalHeight: h } = this.#img;
+    const share = width < 100 ? width : w > 0 && h > 0 ? (100 * w) / h : 100;
+    this.dom.style.setProperty('--share', `${share}%`);
+  }
+
+  /**
+   * A width said of it, and where it stands in a row of images, the widths
+   * the others come to as they give way: all in one step.
+   */
+  #widen(width: number) {
+    const pos = this.#getPos();
+    if (pos === undefined) return;
+    const view = this.#view;
+    const resolved = view.state.doc.resolve(pos);
+    const row = resolved.parent;
+    const items = this.dom.parentElement?.children;
+    const all = row.type.name === 'row' && items && items.length === row.childCount;
+    if (
+      !all ||
+      !Array.from({ length: row.childCount }, (_, n) => row.child(n)).every(
+        (c) => c.type === this.#node.type,
+      )
+    ) {
+      this.#change({ width });
+      return;
+    }
+    // The shares they have now, as they are drawn.
+    const whole = this.dom.parentElement!.getBoundingClientRect().width || 1;
+    const shares = Array.from(items, (item) => (100 * item.getBoundingClientRect().width) / whole);
+    const at = resolved.index();
+    const widths = givingWay(shares, at, width);
+    let tr = view.state.tr;
+    let child = resolved.start();
+    for (let n = 0; n < row.childCount; n++) {
+      const node = row.child(n);
+      tr = tr.setNodeMarkup(child, undefined, { ...node.attrs, width: widths[n] });
+      child += node.nodeSize;
+    }
+    view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
   }
 
   #press = (event: MouseEvent) => {
@@ -555,12 +608,17 @@ export class FigureView implements NodeView {
         // with the picture, the bar would go from under the pointer.
         ontry: (width: number) => {
           this.#picture.style.width = `${figureWidth(width)}%`;
+          this.#share(figureWidth(width));
         },
         // A label said is said in place of how an earlier version said it.
-        onchange: (change) =>
+        onchange: (change) => {
+          // A width said in a row makes the others give way.
+          if (Object.keys(change).length === 1 && typeof change.width === 'number')
+            return this.#widen(change.width);
           this.#change(
             'label' in change ? { ...change, ...withLabel(change.label ?? null) } : change,
-          ),
+          );
+        },
         onreplace: () => void this.#replace(),
         onversion: (f) => {
           this.#change({ file: f.hash, extension: fileEnding(f.name), name: f.name });

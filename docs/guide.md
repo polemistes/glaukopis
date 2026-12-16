@@ -1077,10 +1077,12 @@ Several can stand **beside each other**: open the panel of the second, and
 choose **Put it beside the one before it**. A third and a fourth can join
 them. Each has its share of the width, its own caption and its own label;
 the images stand with their feet on one line. **By itself again** takes
-one out of the row. On the pages one of them can be made wider or narrower
-by itself, by clicking it there (see *The pages*): it is then as wide as you
-asked, and the others share what is left, each keeping at least a tenth of
-the row. Where you write, the row stays as it was.
+one out of the row. Give one of them a width in its panel, and it is that
+share of the width of the text: the others give way, sharing what is left
+as they shared the row, each keeping at least a tenth of it. Those you have
+said nothing of stand at one height. On the pages one of them can be made
+wider or narrower the same way, by clicking it there (see *The pages*);
+that holds on the pages alone, as anything adjusted there does.
 
 Where you write, things stand as they will on the pages. How the text breaks
 around an image differs a little between the kinds of file, as each has its

@@ -128,8 +128,8 @@ The last five are new, and not in that package; the rest was there before, and i
 34. *(next package)* Put a few images into a text: none has *Figure* before its caption. In the panel of one choose **Figure**, and of
     another **New label…** and write *Map*: each is counted by itself, and words that point to them say so. Give a table **Table** in the
     menu of a cell. On the pages take an image, choose a label and let it hold for **All images**; then take one and give it **No label**
-    there alone. Export to Word and open the list of figures. Put three images beside each other and make the middle one wider on the
-    pages: the others give way.
+    there alone. Export to Word and open the list of figures. Put three images beside each other and make the middle one wider in its
+    panel, and on the pages: the others give way.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
