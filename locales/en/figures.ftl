@@ -30,9 +30,9 @@ figures-picture-not-kept = What was said of the image could not be kept
 figures-stands = Stands
 figures-stands-in-row = beside others, in a row
 figures-stands-alone = By itself again
-# Said of the choices of where it stands; the kind is figure, table or equation.
+# Said of the choices of where it stands; the kind is figure (an image), table or equation.
 figures-stands-where = Where the { $kind ->
-        [figure] figure
+        [figure] image
         [table] table
        *[equation] equation
     } stands
@@ -43,7 +43,7 @@ figures-side-right = Right
 # What the layout of the document says of where things of a kind stand. The
 # flow is none for equations, and for what stands in the middle.
 figures-usual = The document type has { $kind ->
-        [figure] figures
+        [figure] images
         [table] tables
        *[equation] equations
     } { $side ->
@@ -57,7 +57,7 @@ figures-usual = The document type has { $kind ->
     }.
 figures-text = Text
 figures-flows-where = Whether the text flows around the { $kind ->
-        [figure] figure
+        [figure] image
         [table] table
        *[equation] equation
     }

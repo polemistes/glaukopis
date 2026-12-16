@@ -88,8 +88,8 @@ const CAPTIONS = ['Harbourwords', 'Shieldwords', 'Coastwords', 'Vasewords', 'Isl
 /** The labels on the pages, in the order of the images, and of the table. */
 const labelsOnPages = (captions) => [...CAPTIONS, 'Shipwords'].map((w) => labelOf(captions.find((c) => c.includes(w)) ?? '', w));
 
-/** Gives the n-th image of the text a label in its panel; one of the writer's own is written. */
-const labelImage = async (n, value, written) => {
+/** Opens the panel of the n-th image of the text. */
+const openPanel = async (n) => {
   const picture = () => app.exec(`return document.querySelectorAll('.text-view figure.figure .picture')[arguments[0]]`, n);
   await app.click(await picture());
   // The first press of a text that is not being written in begins writing in it, as a hand finds: press once more,
@@ -101,6 +101,10 @@ const labelImage = async (n, value, written) => {
     await app.click(await picture());
     await app.waitFor('.figure-panel #figure-label', 4000);
   }
+};
+/** Gives the n-th image of the text a label in its panel; one of the writer's own is written. */
+const labelImage = async (n, value, written) => {
+  await openPanel(n);
   await sleep(200);
   const options = await app.exec(`return [...document.querySelectorAll('.figure-panel #figure-label option')].map((o) => o.textContent.trim())`);
   await app.exec(
@@ -273,8 +277,7 @@ try {
   const after = await inText('figure');
   check('the text shows the same labels and numbers', after.join('|') === '|Figure 1|Map 1|Figure 2|Figure 3', after.join('|'));
   check('and the same words that point', (await pointersInText()).join('|') === 'Figure 2|Map 1|Table 1|(1)', (await pointersInText()).join('|'));
-  await app.click(await app.exec(`return document.querySelectorAll('.text-view figure.figure .picture')[4]`));
-  await app.waitFor('.figure-panel #figure-label', 4000);
+  await openPanel(4);
   await sleep(200);
   const head = await app.exec(`return document.querySelector('.figure-panel #figure-label').selectedOptions[0].textContent.trim()`);
   check('the panel of one that says none of its own says what all images have', head === 'As for all images: Figure', head);

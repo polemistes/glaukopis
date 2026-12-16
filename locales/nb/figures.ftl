@@ -32,7 +32,7 @@ figures-stands-in-row = ved siden av andre, i en rad
 figures-stands-alone = For seg selv igjen
 # Sies om valgene av hvor den står; slaget er figur, tabell eller ligning.
 figures-stands-where = Hvor { $kind ->
-        [figure] figuren
+        [figure] bildet
         [table] tabellen
        *[equation] ligningen
     } står
@@ -43,7 +43,7 @@ figures-side-right = Høyre
 # Det oppsettet til dokumentet sier om hvor ting av et slag står. Flyten er
 # ingen for ligninger, og for det som står i midten.
 figures-usual = Dokumenttypen har { $kind ->
-        [figure] figurer
+        [figure] bilder
         [table] tabeller
        *[equation] ligninger
     } { $side ->
@@ -57,7 +57,7 @@ figures-usual = Dokumenttypen har { $kind ->
     }.
 figures-text = Tekst
 figures-flows-where = Om teksten flyter rundt { $kind ->
-        [figure] figuren
+        [figure] bildet
         [table] tabellen
        *[equation] ligningen
     }
