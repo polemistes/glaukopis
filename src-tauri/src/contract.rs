@@ -488,6 +488,11 @@ fn what_is_sent_is_what_the_interface_declares() {
         protocol: glaukopis_core::sharing::PROTOCOL,
         password_required: false,
         encrypted: true,
+        max_file_bytes: Some(50 << 20),
+        max_room_bytes: Some(1 << 30),
+        max_document_bytes: Some(64 << 20),
+        max_home_file_bytes: Some(512 << 20),
+        max_home_bytes: None,
     };
     let invitation = glaukopis_core::sharing::Invitation {
         id: "i1".into(),

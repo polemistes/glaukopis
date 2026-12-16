@@ -52,7 +52,8 @@ Install the package `glaukopis-server` (see `packaging/arch`), then:
    }
    ```
 
-4. See that it answers. This should show the name and version of the server:
+4. See that it answers. This should show the name and version of the server,
+   and what it takes (in bytes):
 
    ```
    curl https://glaukopis.example.org/api/info
@@ -121,6 +122,15 @@ glaukopis-server --listen 127.0.0.1:8375 --data /var/lib/glaukopis-server --trus
 | `--max-home-mb` | `GLAUKOPIS_SERVER_MAX_HOME_MB` | The most the files of one writer's computers may hold together on the server, in megabytes: their pictures and the files of their library. `10240` if not given. |
 | `--max-home-file-mb` | `GLAUKOPIS_SERVER_MAX_HOME_FILE_MB` | The most one of those files may hold, in megabytes. `512` if not given. |
 | `--open` | `GLAUKOPIS_SERVER_OPEN` | Let anyone who can reach the server publish documents on it, and synchronize their computers through it, with no password. Without a password, the server does not start unless this is given, or it listens on this computer only and is not behind a proxy. |
+
+The server tells what it takes, as these options set it, at `/api/info`,
+and Glaukopis says it in its settings, under Synchronization: under the
+server that the writer's devices are synchronized through, what it takes
+between them (one file, all files, a document) and of a document shared
+through it (one file, all the files of the document, its text and history),
+and the same of each other server that documents are shared through. On a
+phone, only what it takes between the devices. A server of a version before
+this tells none of it, and nothing is said of it there.
 
 How much is written to the log is set with `GLAUKOPIS_SERVER_LOG`: `warn`,
 `info` (the default) or `debug`.

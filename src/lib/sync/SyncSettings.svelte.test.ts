@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ServerInfo } from '$lib/api/sharing';
 import type { SyncHome, SyncStatus } from '$lib/api/sync';
 
 // The section is mounted and pressed, so with the browser's Svelte: the tests
@@ -24,6 +25,22 @@ const api = vi.hoisted(() => ({
   syncNow: vi.fn(),
 }));
 vi.mock('$lib/api/sync', () => api);
+// A server as it says what it is and what it takes: 7 MB a file of a shared document at the one of the devices.
+const sharing = vi.hoisted(() => ({ sharingServer: vi.fn() }));
+vi.mock('$lib/api/sharing', () => sharing);
+const MB = 2 ** 20;
+const told = (server: string): ServerInfo => ({
+  server,
+  version: '0.3.4',
+  protocol: 1,
+  passwordRequired: false,
+  encrypted: true,
+  maxFileBytes: (server.includes('glaukopis.example.org') ? 7 : 50) * MB,
+  maxRoomBytes: 300 * MB,
+  maxDocumentBytes: 20 * MB,
+  maxHomeFileBytes: 2048 * MB,
+  maxHomeBytes: 5120 * MB,
+});
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { default: SyncSettings } = await import('./SyncSettings.svelte');
@@ -83,12 +100,22 @@ const settle = async () => {
  * server says of the devices (a home, or a refusal to be asked).
  */
 async function setUp(
-  options: { takes?: 'everything' | 'inbox'; status?: SyncStatus; home?: SyncHome | Error } = {},
+  options: {
+    takes?: 'everything' | 'inbox';
+    status?: SyncStatus;
+    home?: SyncHome | Error;
+    shared?: string[];
+    /** What a server says of itself. */
+    server?: (server: string) => ServerInfo;
+  } = {},
 ) {
   const status = options.status ?? OFF;
   api.onSync.mockImplementation(async () => () => {});
   api.syncStatus.mockImplementation(async () => status);
   api.syncDevice.mockImplementation(async () => 'SM-S908B');
+  sharing.sharingServer.mockImplementation(async (server: string) =>
+    (options.server ?? told)(server),
+  );
   if (options.home instanceof Error) api.syncHome.mockRejectedValue(options.home);
   else api.syncHome.mockResolvedValue(options.home ?? HOME(device('a', 'Phone', true)));
   // The state is one for the window: it is told what the engine says before the section shows it.
@@ -99,7 +126,10 @@ async function setUp(
   document.body.append(target);
   const section = mount(SyncSettings, {
     target,
-    props: options.takes ? { takes: options.takes } : {},
+    props: {
+      ...(options.takes ? { takes: options.takes } : {}),
+      ...(options.shared ? { shared: options.shared } : {}),
+    },
   });
   flushSync();
   await settle();
@@ -181,6 +211,53 @@ describe('the synchronization in the settings', () => {
     expect(listed[0].textContent).toContain('Phone (this device)');
     expect(target.querySelector('h3')?.textContent).toBe('Devices');
     expect(target.querySelector('[data-sync-add]')?.textContent?.trim()).toBe('Add a device…');
+  });
+
+  it('says under the server what it takes, and on a computer what the other servers of shared documents take', async () => {
+    const shared = ['https://glaukopis.example.org', 'https://other.example.org'];
+    const computer = await setUp({ status: ON, shared });
+    const lines = (within: Element | null) =>
+      Array.from(within?.querySelectorAll('[data-sync-limits]') ?? []).map((l) =>
+        l.textContent?.trim(),
+      );
+    const own = computer.target.querySelector('[data-sync-server]')!.parentElement;
+    expect(lines(own)).toEqual([
+      'Between your devices: one file up to 2 GB, all files up to 5 GB, a document up to 20 MB.',
+      'Shared documents: one file up to 7 MB, all files of a document up to 300 MB, its text and history up to 20 MB.',
+    ]);
+    const others = computer.target.querySelector('[data-sync-shared-servers]');
+    expect(
+      Array.from(others!.querySelectorAll<HTMLElement>('[data-sync-shared-server]')).map(
+        (s) => s.dataset.syncSharedServer,
+      ),
+    ).toEqual(['other.example.org']);
+    expect(lines(others)).toEqual([
+      'One file up to 50 MB, all files of a document up to 300 MB, its text and history up to 20 MB.',
+    ]);
+    done();
+    done = () => {};
+    // A phone says only what is between the devices.
+    const phone = await setUp({ takes: 'inbox', status: ON, shared });
+    expect(lines(phone.target)).toEqual([
+      'Between your devices: one file up to 2 GB, all files up to 5 GB, a document up to 20 MB.',
+    ]);
+    done();
+    done = () => {};
+    // A server of an earlier version says nothing of what it takes, and nothing is said.
+    const earlier = await setUp({
+      status: ON,
+      shared,
+      server: (server) => ({
+        ...told(server),
+        maxFileBytes: null,
+        maxRoomBytes: null,
+        maxDocumentBytes: null,
+        maxHomeFileBytes: null,
+        maxHomeBytes: null,
+      }),
+    });
+    expect(lines(earlier.target)).toEqual([]);
+    expect(earlier.target.querySelector('[data-sync-shared-servers]')).toBeNull();
   });
 
   it('says that it has stopped and that an update is needed where the device met a later form, and offers no round', async () => {

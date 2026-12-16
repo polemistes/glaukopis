@@ -11,6 +11,12 @@
    * it. A phone takes the Inbox, its documents and the files they show
    * (`docs/plans/the-inbox-on-the-phone.md`), and says so in its own words;
    * it is made to fit a narrow page, from 320 pixels.
+   *
+   * What the server takes stands under it, as it says it: between the
+   * writer's own devices, and on a computer of documents shared through it
+   * too; and what each other server that documents are shared through
+   * (`shared`, their addresses) takes of them. A phone says only what is
+   * between the devices.
    */
   import { onMount, untrack } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
@@ -30,9 +36,13 @@
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { ago } from '$lib/util/time';
   import { apart, PLACE } from '$lib/util/words';
+  import { betweenDevices, hostOf, ofSharedDocuments, otherServers } from './limits';
   import { sync } from './sync.svelte';
 
-  let { takes = 'everything' }: { takes?: 'everything' | 'inbox' } = $props();
+  let {
+    takes = 'everything',
+    shared = [],
+  }: { takes?: 'everything' | 'inbox'; shared?: readonly string[] } = $props();
 
   const status = $derived(sync.status);
 
@@ -173,6 +183,45 @@
   // The name of the choice the other device makes is in italics, where the language puts it.
   const [beforeJoin, afterJoin] = $derived(
     apart(t('sync-code-hint', { join: PLACE, until: until })),
+  );
+
+  // ---- what the servers take ----
+  /** What each server said of itself, by its address; null while it is asked, or where it could not be. */
+  let told = $state<Record<string, ServerInfo | null>>({});
+  /** The server synchronized with, while it is on. */
+  const own = $derived(status?.on ? status.server : null);
+  /** The other servers that documents are shared through, on a computer. */
+  const others = $derived(takes === 'everything' ? otherServers(shared, own) : []);
+
+  // Each is asked once while the section is shown.
+  $effect(() => {
+    const servers = own ? [own, ...others] : others;
+    untrack(() => {
+      for (const server of servers) {
+        if (server in told) continue;
+        told[server] = null;
+        sharingServer(server).then(
+          (info) => (told[server] = info),
+          () => {},
+        );
+      }
+    });
+  });
+  const ownLimits = $derived.by(() => {
+    const info = own ? told[own] : null;
+    if (!info) return [];
+    const lines = [
+      betweenDevices(info),
+      takes === 'everything' ? ofSharedDocuments(info, true) : null,
+    ];
+    return lines.filter((line): line is string => !!line);
+  });
+  const othersLimits = $derived(
+    others.flatMap((server) => {
+      const info = told[server];
+      const said = info && ofSharedDocuments(info, false);
+      return said ? [{ host: hostOf(server), said }] : [];
+    }),
   );
 
   // ---- renaming and removing ----
@@ -347,6 +396,7 @@
         </Button>
       </div>
     </form>
+    {@render elsewhere()}
   {:else}
     <div class="row">
       <div class="state">
@@ -363,6 +413,9 @@
           {#if status.problem}
             <p class="hint problem" data-sync-problem>{status.problem}</p>
           {/if}
+          {#each ownLimits as line (line)}
+            <p class="hint" data-sync-limits>{line}</p>
+          {/each}
         </div>
       </div>
       {#if !refused && !outdated}
@@ -435,6 +488,8 @@
       </div>
     {/if}
 
+    {@render elsewhere()}
+
     <div>
       <Button size="sm" variant="ghost" disabled={busy} onclick={stop} data-sync-stop>
         {t('sync-stop')}
@@ -442,6 +497,24 @@
     </div>
   {/if}
 </section>
+
+{#snippet elsewhere()}
+  {#if othersLimits.length}
+    <div class="computers" data-sync-shared-servers>
+      <h3 class="overline">{t('sync-shared-servers')}</h3>
+      <ul>
+        {#each othersLimits as other (other.host)}
+          <li data-sync-shared-server={other.host}>
+            <div class="what">
+              <div class="name">{other.host}</div>
+              <div class="hint" data-sync-limits>{other.said}</div>
+            </div>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+{/snippet}
 
 {#if renaming}
   <Dialog open title={t('sync-rename-title')} width={420} onclose={() => (renaming = null)}>

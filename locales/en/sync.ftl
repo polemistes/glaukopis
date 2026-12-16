@@ -57,6 +57,19 @@ sync-stop-message-alone-inbox = The Inbox stays here as it is. It is the only de
 sync-stop-confirm = Stop synchronizing
 sync-stop-failed = The synchronization could not be stopped
 
+## What the server takes, as it says.
+# A size the server takes, in megabytes (MB) and gigabytes (GB) of 1024 megabytes; $size is a number written in the way of the language.
+sync-size-megabytes = { $size } MB
+sync-size-gigabytes = { $size } GB
+# Under the server's address. $file, $files and $document are sizes such as "50 MB": the most one file may hold, all files together, and one document's text and history.
+sync-limits-devices = Between your devices: one file up to { $file }, all files up to { $files }, a document up to { $document }.
+# Under the line above, of the same server, for documents shared with others through it.
+sync-limits-shared = Shared documents: one file up to { $file }, all files of a document up to { $files }, its text and history up to { $document }.
+# Under the address of another server that documents are shared through.
+sync-limits-documents = One file up to { $file }, all files of a document up to { $files }, its text and history up to { $document }.
+# A heading over the other servers that documents are shared through, each with what it takes.
+sync-shared-servers = Servers of shared documents
+
 ## Written apart.
 
 sync-apart = “{ $name }” was written in on two devices while they were apart.

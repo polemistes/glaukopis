@@ -325,7 +325,13 @@ impl Placed {
 /// what it says of itself (the plan of Snippets, stage 7): a photograph
 /// would otherwise say where it was taken and with what, and a drawing who
 /// made it. The store is not touched.
-fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str) -> Placed {
+///
+/// With `drawings_as_pdf`, for LaTeX, a drawing is put there as a PDF of one
+/// page, drawn as the pages draw it, under its own name with the ending
+/// `pdf`, which the document names it by too (`Document::figure_file_name`):
+/// Pandoc would write `\includesvg`, which asks for Inkscape and for leave
+/// for LaTeX to start it.
+fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, drawings_as_pdf: bool) -> Placed {
     let plain = request.document.anonymous;
     let mut placed = Placed { name: name.to_owned(), ..Default::default() };
     let wanted = request.document.figure_files();
@@ -340,14 +346,22 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str) -> Pla
     }
     for (hash, extension) in wanted {
         let Some(source) = crate::library::figures::file_of(pictures, &hash) else { continue };
-        let file = format!("{hash}.{extension}");
+        let file = crate::document::Document::figure_file_name(&hash, &extension, drawings_as_pdf);
         let target = to.join(&file);
         let size = |path: &Path| path.metadata().ok().filter(|m| m.is_file()).map(|m| m.len());
         let Some(whole) = size(&source) else { continue };
+        let drawn = drawings_as_pdf && extension == "svg";
         // A file is what its name says: one that is there whole need not be put there
-        // again. One without its details is made each time.
-        let there = !plain && size(&target) == Some(whole);
-        match if there { Ok(()) } else { copy_picture(&source, &target, plain) } {
+        // again. One without its details, and a drawing made a PDF, is made each time.
+        let there = !plain && !drawn && size(&target) == Some(whole);
+        let put = if there {
+            Ok(())
+        } else if drawn {
+            drawing_as_pdf(&source, &target, plain)
+        } else {
+            copy_picture(&source, &target, plain)
+        };
+        match put {
             Ok(()) => {
                 placed.present.insert(file);
             }
@@ -366,6 +380,12 @@ fn copy_picture(source: &Path, target: &Path, plain: bool) -> Result<()> {
     }
     let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
     write_atomic(target, &crate::library::figures::without_details(&bytes)?)
+}
+
+/// Writes the drawing at `source` to `target` as a PDF of one page; without what it says of itself, where `plain`.
+fn drawing_as_pdf(source: &Path, target: &Path, plain: bool) -> Result<()> {
+    let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
+    write_atomic(target, &crate::pages::pdf::drawing(&bytes, plain)?)
 }
 
 fn safe_key(key: &str) -> String {
@@ -1321,9 +1341,9 @@ fn files_name(target: Target, path: Option<&Path>) -> String {
 }
 
 /// The files of the figures, put beside a document that names them.
-fn files_beside(ctx: &Context, request: &Request, path: &Path, name: &str, exported: &mut Exported) {
+fn files_beside(ctx: &Context, request: &Request, target: Target, path: &Path, name: &str, exported: &mut Exported) {
     let Some(parent) = path.parent() else { return };
-    let placed = place_files(ctx, request, parent, name);
+    let placed = place_files(ctx, request, parent, name, target == Target::Latex);
     if !placed.present.is_empty() {
         exported.also.push(parent.join(name).display().to_string());
     }
@@ -1414,7 +1434,7 @@ pub fn export_until(
     let pandoc = ctx.tools.pandoc()?;
     let keep_citations = target == Target::Latex && options.biblatex || target == Target::Markdown;
     let files = files_name(target, Some(path));
-    let placed = place_files(ctx, request, &dir, &files);
+    let placed = place_files(ctx, request, &dir, &files, target == Target::Latex);
     let mut prepared = prepare(ctx, request, target, keep_citations, placed)?;
     exported.warnings.extend(prepared.remarks.iter().cloned());
     let bib = dir.join("references.bib");
@@ -1550,7 +1570,7 @@ pub fn export_until(
     };
     write_atomic(path, &bytes)?;
     if matches!(target, Target::Latex | Target::Markdown) {
-        files_beside(ctx, request, path, &files, &mut exported);
+        files_beside(ctx, request, target, path, &files, &mut exported);
     }
     Ok(exported)
 }

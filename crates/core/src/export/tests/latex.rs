@@ -281,16 +281,14 @@ fn latex_sets_what_it_is_given() {
     for engine in ["lualatex", "pdflatex"] {
         for of in ["novel", "textbook", "article", "plain", "manuscript"] {
             let mut r = something_of_everything(&s, of);
-            // A drawing asks for Inkscape, and letters of Greek for a font that pdfLaTeX is not told of.
+            // A note in what is said of each picture, to be found in what is set. A drawing is a PDF beside the file,
+            // which both engines show without Inkscape.
             for block in r.document.sections[3].blocks.iter_mut() {
                 if let Block::Figure { caption, .. } = block {
                     let content = vec![crate::document::fixtures::text("Zzsaidzz of a picture.")];
                     caption.push(Inline::Footnote { content, place: None });
                 }
             }
-            r.document.sections[3]
-                .blocks
-                .retain(|b| !matches!(b, Block::Figure { extension, .. } if extension == "svg"));
             let tex = s.work.join(format!("{of}.tex"));
             export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
             let run = std::process::Command::new(engine)

@@ -2054,7 +2054,7 @@ anew; one with bibliographies under it lists what is cited under it, numbered
 as the whole document. A contents that lists first words, in the
 order of the alphabet or one part alone is written out as it stands on the
 pages: in Word and Writer each entry with the number of its page as they count
-their pages, in LaTeX the same, and on a web page, in an e-book and in Markdown
+their pages, in the form the page has it (*v* before the text, *5* in it), in LaTeX the same, and on a web page, in an e-book and in Markdown
 as a list of links. Where a kind of file cannot do what is asked, the
 export says so.
 
@@ -2563,7 +2563,9 @@ is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
 part of its own. The cover of the e-book is the first image in an element that
 is the part **Cover** under the element the typesetting starts at (see *What
 is printed*). Where the file gives the text as it is written, in LaTeX or
-Markdown, its images are put in a folder beside it, named after it; LaTeX can
+Markdown, its images are put in a folder beside it, named after it, and for
+LaTeX a drawing (an SVG) is there as a PDF of one page, which LaTeX shows
+without any other program; LaTeX can
 **keep the citations as commands of BibLaTeX**, the references in a file of
 their own beside it. **Stop**, while a large file is made, ends the making,
 and nothing is then written.
@@ -5431,6 +5433,13 @@ which says so at the foot of the window as the file is added; the others
 know of the file and show it as missing. Whoever runs the server can let it
 take larger files (see `server.md`).
 
+**What the server takes** stands under its address in the settings: how
+large one file may be between your devices, all of them together, and one
+document, and how large one file of a document shared through it may be, all
+the files of such a document, and its text and history. Where documents are
+shared through other servers, each of those is listed below with what it
+takes. A server of an earlier version does not say, and nothing is shown.
+
 **A server that is full.** The server keeps so much for each writer and no
 more. A file there is not room for stays on the device that has it, and the
 settings there say that the server is full, and how many files are not on
@@ -5627,7 +5636,8 @@ when it can. On a computer it arrives at the computer's next round, and what
 is changed on a computer comes to the phone the same way.
 
 **The devices** are listed under **Synchronization**, the phone among them as
-the one you hold, and can be renamed or removed as on a computer. **Stop
+the one you hold, and can be renamed or removed as on a computer. Under the
+address of the server stands what it takes between your devices. **Stop
 synchronizing on this device** takes the phone out, after it has asked; what
 is in the Inbox on the phone stays there.
 

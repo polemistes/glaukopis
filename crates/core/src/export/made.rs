@@ -395,11 +395,12 @@ pub(crate) fn written_contents(listed: &[Listed], target: Target, converter: &Co
             .map(|entry| {
                 let style = format!("Contents_20_{}", entry.level.clamp(1, 10));
                 let words = xml(&said(entry));
+                // The number of the page in the form that its style numbers it (`page_of` of `writer/content.rs`).
                 let p = match to(entry) {
                     Some(to) => format!(
                         "<text:p text:style-name=\"{style}\"><text:a xlink:type=\"simple\" xlink:href=\"#{0}\" \
                          text:style-name=\"Internet_20_link\" text:visited-style-name=\"Internet_20_link\">{words}</text:a>\
-                         <text:tab/><text:bookmark-ref text:reference-format=\"page\" text:ref-name=\"{0}\">1</text:bookmark-ref></text:p>",
+                         <text:tab/><text:bookmark-ref text:ref-name=\"{0}\">1</text:bookmark-ref></text:p>",
                         xml(&to)
                     ),
                     None => format!("<text:p text:style-name=\"{style}\">{words}</text:p>"),

@@ -649,6 +649,8 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     assert_eq!(source.attribute((TEXT, "outline-level")), Some("2"));
     for at in contents.descendants().filter(|n| n.has_tag_name((TEXT, "bookmark-ref"))) {
         let name = at.attribute((TEXT, "ref-name")).unwrap();
+        // In the form that the page's style numbers it, v before the text and 5 in it, and not always in figures.
+        assert_eq!(at.attribute((TEXT, "reference-format")), None, "{name}");
         let starts =
             [format!("<text:bookmark-start text:name=\"{name}\""), format!("<text:bookmark text:name=\"{name}\"")];
         assert_eq!(starts.iter().map(|start| c.matches(start.as_str()).count()).sum::<usize>(), 1, "{name}");
@@ -793,6 +795,7 @@ fn the_notes_and_the_tables_of_writer_are_as_the_design_says() {
     let line = &c[c[..from].rfind("<text:p ").unwrap()..];
     let line = &line[..line.find("</text:p>").unwrap()];
     assert!(line.contains("\"Contents_20_2\"") && line.contains("<text:bookmark-ref"), "{line}");
+    assert!(!line.contains("reference-format"), "{line}");
     let (style, title) = read.paragraph("What is in it");
     assert_eq!(title["default-outline-level"], "", "{style}");
     assert!(title["display-name"].ends_with(" Not Listed"), "{title:?}");

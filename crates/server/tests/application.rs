@@ -44,6 +44,8 @@ async fn the_pictures_of_a_project_are_brought_to_be_the_same() {
     tokio::task::spawn_blocking(move || {
         let client = Client::new();
         let remote = Remote::new(&client, &address).unwrap();
+        // The server says what it takes, as it was started with.
+        assert_eq!(remote.info().unwrap().max_file_bytes, Some(300));
         let owner = remote.publish(ROOM, "Wrath", None).unwrap();
         let code = remote.invite(ROOM, &owner, "", None, None).unwrap().code.unwrap();
         let joined = remote.join(&code, "Another").unwrap();

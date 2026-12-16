@@ -230,7 +230,7 @@ fn kept_book(word: &str) -> Request {
 fn asked_for(s: &Setup, r: &Request) -> usize {
     let ctx = s.ctx();
     let dir = work_dir(&ctx, &r.key, "export").unwrap();
-    let placed = place_files(&ctx, r, &dir, "files");
+    let placed = place_files(&ctx, r, &dir, "files", false);
     let mut prepared = prepare(&ctx, r, Target::Html, false, placed).unwrap();
     let bib = dir.join("references.bib");
     fs::write(&bib, prepared.bibliography.text.as_bytes()).unwrap();

@@ -326,6 +326,10 @@ async fn publishing_inviting_joining_and_writing_together() {
     assert_eq!(info["name"], "glaukopis-server");
     assert_eq!(info["protocol"], 1);
     assert_eq!(info["passwordRequired"], true);
+    // What it takes, as it was started with.
+    let limits = ["maxFileBytes", "maxRoomBytes", "maxDocumentBytes", "maxHomeFileBytes", "maxHomeBytes"];
+    let told: Vec<u64> = limits.iter().map(|l| info[*l].as_u64().unwrap()).collect();
+    assert_eq!(told, [50 << 20, 1 << 30, 64 << 20, 512 << 20, 10 << 30]);
 
     // Publishing asks for the password of the server.
     let project = json!({ "room": ROOM, "name": "Wrath and the hero" });
@@ -610,6 +614,9 @@ async fn files_may_hold_so_much_and_no_more() {
     config.max_file_bytes = 1000;
     config.max_room_bytes = 1500;
     let server = Running::start_with(config).await;
+    // It says what it takes, so that the settings can say it.
+    let (_, info) = server.call("GET", "/api/info", None, None).await;
+    assert_eq!((info["maxFileBytes"].as_u64(), info["maxRoomBytes"].as_u64()), (Some(1000), Some(1500)));
     let (owner, anna) = server.shared(ROOM).await;
     let files = format!("/api/rooms/{ROOM}/files");
     let file = |n: u8, size: usize| vec![n; size];

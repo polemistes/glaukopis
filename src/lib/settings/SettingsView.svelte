@@ -30,6 +30,7 @@
     type Theme,
   } from '$lib/api/system';
   import { settings, type DiagramNumbers } from '$lib/state/settings.svelte';
+  import { projects } from '$lib/state/projects.svelte';
   import {
     askIfToldHere,
     newVersion,
@@ -54,6 +55,10 @@
   import InboxSettings from './InboxSettings.svelte';
   import SyncSettings from '$lib/sync/SyncSettings.svelte';
 
+  /** The servers that documents are shared through, whose limits the section of synchronization says. */
+  const sharedThrough = $derived(
+    projects.list.flatMap((p) => (p.sharing ? [p.sharing.server] : [])),
+  );
   let system = $state<SystemInfo | null>(null);
   let tools = $state<ToolsInfo | null>(null);
   let templates = $state.raw<TemplateSummary[]>([]);
@@ -579,7 +584,7 @@
       </div>
     </section>
 
-    <SyncSettings />
+    <SyncSettings shared={sharedThrough} />
 
     <!-- The Inbox: what comes from outside, and Firefox told of the helper its plugin hands things to. -->
     <section data-inbox>

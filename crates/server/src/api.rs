@@ -373,6 +373,14 @@ struct Info {
     password_required: bool,
     /// Whether the server keeps homes, for the computers of one writer.
     homes: bool,
+    /// What the server takes, in bytes, as it was started with (`Config`): one file of a shared document, all the
+    /// files of one together, the text and history of one document (of a home too), one file between a writer's
+    /// own computers, and all of those together. The application says them in its settings.
+    max_file_bytes: u64,
+    max_room_bytes: u64,
+    max_document_bytes: u64,
+    max_home_file_bytes: u64,
+    max_home_bytes: u64,
 }
 
 async fn info(State(server): State<Shared>) -> Json<Info> {
@@ -382,6 +390,11 @@ async fn info(State(server): State<Shared>) -> Json<Info> {
         protocol: PROTOCOL,
         password_required: server.config.password.is_some(),
         homes: true,
+        max_file_bytes: server.config.max_file_bytes,
+        max_room_bytes: server.config.max_room_bytes,
+        max_document_bytes: server.config.max_document_bytes as u64,
+        max_home_file_bytes: server.config.max_home_file_bytes,
+        max_home_bytes: server.config.max_home_bytes,
     })
 }
 

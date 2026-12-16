@@ -950,12 +950,11 @@ fn in_line(paragraph: &Node, frame: &Node) -> bool {
     frame.ancestors().skip(1).take_while(|n| n != paragraph).all(|n| !is(&n, "note") && !is(&n, "text-box"))
 }
 
-/// The number of the page that something is on, which Writer works out when it opens the file, after a tab.
+/// The number of the page that something is on, which Writer works out when it opens the file, after a tab: as the
+/// style of that page numbers it, *v* before the text and *5* in it, since no form is said (`text:reference-format`
+/// says one, and `page` is in arabic figures whatever the page has).
 fn page_of(anchor: &str) -> String {
-    format!(
-        "<text:tab/><text:bookmark-ref text:reference-format=\"page\" text:ref-name=\"{}\">1</text:bookmark-ref>",
-        xml(anchor)
-    )
+    format!("<text:tab/><text:bookmark-ref text:ref-name=\"{}\">1</text:bookmark-ref>", xml(anchor))
 }
 
 /// The text as it is to be, of what Pandoc wrote.

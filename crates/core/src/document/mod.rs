@@ -936,6 +936,13 @@ impl Document {
         out
     }
 
+    /// The name of the file of a picture where a document names it, `<hash>.<extension>`; a drawing's is a PDF where
+    /// the drawings are put beside the document as PDFs, as for LaTeX (`place_files` of `export/mod.rs`).
+    pub fn figure_file_name(file: &str, extension: &str, drawings_as_pdf: bool) -> String {
+        let extension = extension.trim_start_matches('.').to_ascii_lowercase();
+        if drawings_as_pdf && extension == "svg" { format!("{file}.pdf") } else { format!("{file}.{extension}") }
+    }
+
     /// The places that notes have been set to, one for each note that has
     /// been set to a place, in the order of the text.
     pub fn placed_notes(&self) -> Vec<NotePlace> {

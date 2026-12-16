@@ -889,13 +889,13 @@ fn files_of_figures_that_cannot_be_placed_are_said_to_be_that() {
     });
     let into = tmp.path().join("made");
     fs::create_dir_all(&into).unwrap();
-    let placed = place_files(&ctx, &request, &into, "files");
+    let placed = place_files(&ctx, &request, &into, "files", false);
     assert_eq!(placed.present.len(), 1);
     assert!(placed.remark().is_none());
 
     // Where the folder of the files cannot be made, that is said, and why.
     fs::write(into.join("blocked"), "a file where the folder would be").unwrap();
-    let placed = place_files(&ctx, &request, &into, "blocked");
+    let placed = place_files(&ctx, &request, &into, "blocked", false);
     assert!(placed.present.is_empty());
     let remark = placed.remark().unwrap();
     assert!(remark.starts_with("The file of an image could not be put where the document is made"), "{remark}");
@@ -955,15 +955,24 @@ fn an_anonymized_document_places_its_pictures_without_what_they_say_of_themselve
     // What is given away: without, then as they are, then without again,
     // in the same folder, as a document is exported again and again.
     request.document.anonymous = true;
-    let placed = place_files(&ctx, &request, &into, "files");
+    let placed = place_files(&ctx, &request, &into, "files", false);
     assert_eq!((placed.present.len(), placed.name.as_str()), (3, "files"));
     says_nothing("files");
     request.document.anonymous = false;
-    place_files(&ctx, &request, &into, "files");
+    place_files(&ctx, &request, &into, "files", false);
     as_stored("files");
     request.document.anonymous = true;
-    place_files(&ctx, &request, &into, "files");
+    place_files(&ctx, &request, &into, "files", false);
     says_nothing("files");
+
+    // For LaTeX the drawing is a PDF of one page, drawn as the pages draw it, and says nothing of who made it either.
+    let placed = place_files(&ctx, &request, &into, "latex", true);
+    assert!(placed.present.contains(&format!("{}.pdf", drawing.hash)), "{:?}", placed.present);
+    assert!(!into.join("latex").join(format!("{}.svg", drawing.hash)).exists());
+    let pdf = placed_file("latex", &drawing, "pdf");
+    assert!(pdf.starts_with(b"%PDF-"));
+    assert!(!String::from_utf8_lossy(&pdf).contains("Someone"));
+    says_nothing_of_where_or_with_what(&placed_file("latex", &photo, "jpg"));
 }
 
 #[test]
@@ -1541,12 +1550,16 @@ fn figures_and_equations() {
     let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     assert_eq!(e.warnings.iter().filter(|w| w.contains("lost.jpg")).count(), 1, "{:?}", e.warnings);
     assert!(e.missing.is_empty());
-    assert!(out.join("with-figures-files").join(format!("{drawing}.svg")).is_file());
+    // A drawing is a PDF of one page beside it, which LaTeX shows without Inkscape.
+    let beside = out.join("with-figures-files").join(format!("{drawing}.pdf"));
+    assert!(fs::read(&beside).unwrap().starts_with(b"%PDF-"));
+    assert!(!out.join("with-figures-files").join(format!("{drawing}.svg")).exists());
     assert_eq!(e.also, vec![out.join("with-figures-files").display().to_string()]);
     let text = fs::read_to_string(&tex).unwrap();
     assert!(text.contains("\\usepackage{float}"));
     assert!(text.contains("\\begin{figure}[H]"));
-    assert!(text.contains(&format!("with-figures-files/{drawing}.svg")), "{text}");
+    assert!(text.contains(&format!("{{with-figures-files/{drawing}.pdf}}")), "{text}");
+    assert!(!text.contains("includesvg") && !text.contains(".svg"), "{text}");
     assert!(text.contains("\\figurelabel{Figure~1.} The shield, as (West 1988) has it"), "{text}");
     assert!(text.contains("\\figurelabel{Figure~2.} A vase"), "{text}");
     // A list of the figures says the words, and no work or note a second time.

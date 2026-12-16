@@ -293,6 +293,28 @@ fn sheets(book: &Book, about: &About, asked: &Booklet) -> Result<Vec<u8>> {
     file.finish().map_err(|why| standard::refused(why, &Kind::Screen))
 }
 
+/// A drawing (an SVG) as a PDF of one page as large as it is, drawn as the pages draw it, with the words in it in the
+/// fonts that there are: for a file that names it, as a LaTeX file does, which shows a PDF by itself where a drawing
+/// asks for Inkscape and for leave to start it. Of an anonymous document it says nothing of itself, nor who made it.
+pub fn drawing(svg: &[u8], anonymous: bool) -> Result<Vec<u8>> {
+    use krilla_svg::{SurfaceExt, SvgSettings};
+    let svg = if anonymous { crate::library::figures::without_details(svg)? } else { svg.to_vec() };
+    let drawing = super::letters::drawing(svg).map_err(failed)?;
+    let tree = drawing.tree();
+    let (width, height) = (tree.size().width().max(LEAST as f32), tree.size().height().max(LEAST as f32));
+    let size = krilla::geom::Size::from_wh(width, height)
+        .ok_or_else(|| failed(format!("a drawing of {width} by {height}")))?;
+    let mut file = krilla::Document::new_with(settings());
+    let sheet =
+        PageSettings::from_wh(width, height).ok_or_else(|| failed(format!("a drawing of {width} by {height}")))?;
+    let mut page = file.start_page_with(sheet);
+    let mut surface = page.surface();
+    surface.draw_svg(tree, size, SvgSettings::default());
+    surface.finish();
+    page.finish();
+    file.finish().map_err(|why| standard::refused(why, &Kind::Screen))
+}
+
 fn failed(why: impl std::fmt::Display) -> Error {
     Error::Program { program: "krilla".into(), message: why.to_string() }
 }

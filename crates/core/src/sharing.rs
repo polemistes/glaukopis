@@ -33,6 +33,20 @@ pub struct ServerInfo {
     /// Whether what is sent to the server is encrypted on its way.
     #[serde(default)]
     pub encrypted: bool,
+    /// What the server takes, in bytes, where it tells it (a server of an earlier version does not): one file of a
+    /// shared document, all the files of one together, and the text and history of one document, also of one
+    /// between the writer's own computers.
+    #[serde(default)]
+    pub max_file_bytes: Option<u64>,
+    #[serde(default)]
+    pub max_room_bytes: Option<u64>,
+    #[serde(default)]
+    pub max_document_bytes: Option<u64>,
+    /// One file between the writer's own computers, and all of those together.
+    #[serde(default)]
+    pub max_home_file_bytes: Option<u64>,
+    #[serde(default)]
+    pub max_home_bytes: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -819,6 +833,22 @@ mod tests {
             "wss://example.org/g/ws/0a1b-2c?ticket=abc&form=1"
         );
         assert_eq!(socket_url("http://localhost:8375", "r", "t", 2), "ws://localhost:8375/ws/r?ticket=t&form=2");
+    }
+
+    #[test]
+    fn what_a_server_takes_is_read_where_it_says_it() {
+        let earlier =
+            json!({ "name": "glaukopis-server", "version": "0.3.3", "protocol": 1, "passwordRequired": false });
+        let read: ServerInfo = serde_json::from_value(earlier).unwrap();
+        assert_eq!((read.max_file_bytes, read.max_home_bytes), (None, None));
+        let now = json!({
+            "name": "glaukopis-server", "version": "0.3.4", "protocol": 1, "passwordRequired": false,
+            "maxFileBytes": 1000, "maxRoomBytes": 1500, "maxDocumentBytes": 2000, "maxHomeFileBytes": 3000, "maxHomeBytes": 4000,
+        });
+        let read: ServerInfo = serde_json::from_value(now).unwrap();
+        let told = [read.max_file_bytes, read.max_room_bytes, read.max_document_bytes, read.max_home_file_bytes];
+        assert_eq!(told, [Some(1000), Some(1500), Some(2000), Some(3000)]);
+        assert_eq!(read.max_home_bytes, Some(4000));
     }
 
     #[test]

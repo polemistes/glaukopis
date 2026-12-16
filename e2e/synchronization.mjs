@@ -10,7 +10,9 @@
 // review from the moment kept. A reference added to the library of one is
 // in the library of the other. A document deleted on one goes from the list
 // of the other, into its trash. Last, Stop synchronizing on this device,
-// on both: with the last, nothing is left on the server.
+// on both: with the last, nothing is left on the server. The server is
+// started with limits other than the usual, and the settings say them under
+// its address: what it takes between the devices and of a shared document.
 //
 
 import { spawn } from 'node:child_process';
@@ -96,7 +98,10 @@ const address = `127.0.0.1:${port}`;
 const serverLog = [];
 
 function startServer() {
-  const child = spawn(binary, ['--listen', address, '--data', serverData, '--password', 'sesame'], {
+  // What it takes, other than the usual, as the settings are to say it.
+  const limits = ['--max-file-mb', '7', '--max-room-mb', '300', '--max-project-mb', '20'];
+  limits.push('--max-home-file-mb', '2048', '--max-home-mb', '5120');
+  const child = spawn(binary, ['--listen', address, '--data', serverData, '--password', 'sesame', ...limits], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   child.stderr.on('data', (d) => serverLog.push(String(d)));
@@ -154,6 +159,21 @@ try {
   await desk.waitFor('[data-sync-computer="Desk"][data-sync-you]', 8000);
   check('it is synchronized, and the computers are listed', (await desk.text('[data-sync-server]')).includes(address));
   check('the server keeps one home', homes().length === 1, homes().join(', '));
+  // What the server takes stands under its address, as it was started with.
+  await desk.waitFor('[data-sync-limits]', 8000);
+  const limits = await desk.exec(`return Array.from(document.querySelectorAll('[data-sync-limits]')).map((e) => e.textContent.trim())`);
+  check(
+    'what the server takes between the devices is said under it',
+    limits[0] === 'Between your devices: one file up to 2 GB, all files up to 5 GB, a document up to 20 MB.',
+    limits[0],
+  );
+  check(
+    'and what it takes of a shared document',
+    limits[1] === 'Shared documents: one file up to 7 MB, all files of a document up to 300 MB, its text and history up to 20 MB.',
+    limits[1],
+  );
+  check('and nothing more, as no document is shared elsewhere', limits.length === 2 && !(await desk.exists('[data-sync-shared-servers]')), String(limits.length));
+  await desk.screenshot('synchronization-1b-limits');
 
   // ---- a code ----
   await desk.click('[data-sync-add]');

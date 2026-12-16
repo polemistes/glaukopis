@@ -11,6 +11,17 @@ export interface ServerInfo {
   passwordRequired: boolean;
   /** Whether what is sent to the server is encrypted on its way. */
   encrypted: boolean;
+  /**
+   * What the server takes, in bytes, where it says it (one of an earlier
+   * version does not): one file of a shared document, all the files of one,
+   * the text and history of one document (also between the writer's own
+   * devices), one file between those devices, and all of their files.
+   */
+  maxFileBytes: number | null;
+  maxRoomBytes: number | null;
+  maxDocumentBytes: number | null;
+  maxHomeFileBytes: number | null;
+  maxHomeBytes: number | null;
 }
 
 export interface Collaborator {

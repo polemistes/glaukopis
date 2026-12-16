@@ -52,6 +52,14 @@ sync-stop-message-alone-inbox = Innboksen blir her som den er. Den er den eneste
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 
+## Det serveren tar imot, slik den sier det.
+sync-size-megabytes = { $size } MB
+sync-size-gigabytes = { $size } GB
+sync-limits-devices = Mellom enhetene dine: én fil opptil { $file }, alle filer opptil { $files }, et dokument opptil { $document }.
+sync-limits-shared = Delte dokumenter: én fil opptil { $file }, alle filene i et dokument opptil { $files }, teksten og historikken opptil { $document }.
+sync-limits-documents = Én fil opptil { $file }, alle filene i et dokument opptil { $files }, teksten og historikken opptil { $document }.
+sync-shared-servers = Servere for delte dokumenter
+
 ## Skrevet hver for seg.
 
 sync-apart = «{ $name }» ble skrevet i på to enheter mens de var uten forbindelse med hverandre.

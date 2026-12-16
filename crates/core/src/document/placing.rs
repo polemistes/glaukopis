@@ -387,7 +387,8 @@ impl Converter<'_> {
         let x = &self.extras;
         let label = self.label(Kind::Figure, id);
 
-        let stored = format!("{file}.{}", extension.trim_start_matches('.').to_ascii_lowercase());
+        // A drawing is a PDF beside a LaTeX file, which shows that by itself.
+        let stored = super::Document::figure_file_name(file, extension, x.flavour == Flavour::Latex);
         let safe = file.len() == 64 && file.chars().all(|c| c.is_ascii_hexdigit());
         let mut shown: Vec<Value> = x.anchor(id).into_iter().collect();
         if safe && x.present.contains(&stored) {
