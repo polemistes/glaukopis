@@ -373,11 +373,19 @@ impl Flow {
             at => at,
         };
         // What is said of it is kept off the edges of the page that its box reaches, and the picture is not.
-        let kept = if caption.is_some() && wall.boxed.is_some() { wall.kept } else { Pad::default() };
+        let room = wall.width;
+        let least = caption.map_or(0.0, |c| c.look.size * CAPTION).min(room);
+        let mut kept = if caption.is_some() && wall.boxed.is_some() { wall.kept } else { Pad::default() };
+        // Where its box lies so far out that this would leave the caption less than its least width, the caption stands
+        // as far in as the box lets it, and never past it: what is then near the cut is said where a press is asked for.
+        let spare = (room - least).max(0.0);
+        if kept.start + kept.end > spare {
+            let by = spare / (kept.start + kept.end);
+            (kept.start, kept.end) = (kept.start * by, kept.end * by);
+        }
         let right = self.look(Of::Item(item)).align == Align::End;
         // Beside it, the side of the box that it stands at.
         let aside = if right { kept.start } else { kept.end };
-        let room = wall.width;
         let share = match at {
             CaptionAt::Beside => share.min(room * WITH_CAPTION),
             _ => share,
@@ -387,7 +395,6 @@ impl Flow {
         // What one that is a point wide takes of the page when it is turned.
         let (bw, bh) = turned_size(1.0, tall, turn);
         let whole = width;
-        let least = caption.map_or(0.0, |c| c.look.size * CAPTION).min(room);
         let beside = |width: f64| (room - width * bw - gap).max(1.0);
         let of_caption = |width: f64| match at {
             CaptionAt::Beside => (beside(width) - aside).max(1.0),

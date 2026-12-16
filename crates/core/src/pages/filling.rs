@@ -930,12 +930,15 @@ impl Maker<'_> {
             left = Left::of(&all.pieces).less(Left::of(&out.pieces));
             out.rest.clear();
         }
-        // No higher than it may be, and what stands past its foot, as a picture higher than that, is left out whole.
-        if most < ANY && out.down > most + 0.01 {
-            whole = at(most).0;
+        // No higher than it may be, and what stands past its foot, as a picture higher than that, is left out whole:
+        // where nothing of it goes on, for where something does, that begins after what is in this box.
+        if out.rest.is_empty() {
+            if most < ANY && out.down > most + 0.01 {
+                whole = at(most).0;
+            }
+            // A picture reaches as far as the box itself goes, where that is the edge of the page.
+            left = left.and(cut(&mut out.pieces, whole.less(&own).foot()));
         }
-        // A picture reaches as far as the box itself goes, where that is the edge of the page.
-        left = left.and(cut(&mut out.pieces, whole.less(&own).foot()));
         let over = dropped || left != Left::default() || !fits;
         (PageBox { lines: out.lines, over, left, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
     }

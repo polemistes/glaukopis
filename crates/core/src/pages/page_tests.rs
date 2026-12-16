@@ -136,7 +136,10 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 // A cell may be narrower than its text is set in by, where a table has too little room for all it has.
                 let narrow = 15.0 + (100.0 - piece.space.width).max(0.0);
                 let width = piece.space.width + if matches!(put.of, Of::Cell { .. }) { narrow } else { 0.02 };
-                assert!(put.x > -0.01 && right < width, "{right} of {:?}: {here}", piece.space);
+                if !(put.x > -0.01 && right < width) {
+                    tell(flow, std::slice::from_ref(page));
+                    panic!("{right} of {:?}: {here}", piece.space);
+                }
             }
         }
     }
@@ -170,7 +173,8 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
         for of in page.boxes.iter().filter(|of| of.over || of.left != super::paging::Left::default()) {
             let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
             if matches!(of.holds, Holds::Text(_)) {
-                let from = things().last().map_or(page.from.at.item, |put| put.of.item());
+                // What had no room before the last that is shown, as a picture put off, is left out too.
+                let from = page.from.at.item;
                 let end = if flow.is_done(&page.next.at) { items.len() } else { page.next.at.item + 1 };
                 left_out.extend(items[from.min(items.len())..end.min(items.len())].iter().map(|item| item.element));
                 continue;
@@ -192,17 +196,14 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
     std::iter::successors(Some(element), |&e| elements[e].over).any(|e| left_out.contains(&e))
 }
 
-/// Holds that nothing stands past the foot of the box it is in, as a box has nothing printed past it: no line, by
-/// where its letters stand, and no picture or table. Of the boxes that carry something, and of the running text where
-/// it left something out: what the running text cannot have anywhere but past its foot is another thing.
+/// Holds that nothing stands past the foot of a box that left out what it had no room for: no line, by where its
+/// letters stand, and no picture or table. Where what a box carries goes on in another, a picture that is not divided
+/// may stand past it as before, and what the running text cannot have anywhere but past its foot is another thing.
 pub(super) fn nothing_past_a_box(pages: &[Page]) {
     let held = |of: &&PageBox| {
         of.turn == 0.0
-            && match of.holds {
-                Holds::Carried(_) => true,
-                Holds::Text(_) => of.left != super::paging::Left::default(),
-                _ => false,
-            }
+            && of.left != super::paging::Left::default()
+            && matches!(of.holds, Holds::Carried(_) | Holds::Text(_))
     };
     for page in pages {
         for of in page.boxes.iter().filter(held) {
