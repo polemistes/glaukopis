@@ -670,6 +670,14 @@ function withMark(items: Item[], name: string, value: Record<string, unknown> | 
   );
 }
 
+/**
+ * What was set by hand of words on a sheet of rich text, as an earlier version
+ * wrote it in the bracket: a font, a size, a colour. Read, and let go, as the
+ * sheets themselves are (`project/model/sheets.ts`), so that the words are not
+ * read as the bracket.
+ */
+const BY_HAND = ['font', 'size', 'colour'];
+
 /** What the bracket form says, read: its name, and what is said with it. */
 function readSpec(spec: string): { name: string | null; said: Map<string, unknown> } | null {
   const said = new Map<string, unknown>();
@@ -729,7 +737,7 @@ function readSpec(spec: string): { name: string | null; said: Map<string, unknow
     }
   }
   if (name !== null && !/^\.?[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u.test(name)) return null;
-  if (name === null && !said.has('lang') && !said.has('ground')) return null;
+  if (name === null && !['lang', 'ground', ...BY_HAND].some((word) => said.has(word))) return null;
   return { name, said };
 }
 

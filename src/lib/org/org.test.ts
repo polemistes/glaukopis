@@ -814,6 +814,20 @@ describe('the ground of words and the sheets of an earlier version, in Org', () 
     );
     expect(read).toEqual([p([t('Words.')]), p([t('A point')], 'item'), p([t('After.')])]);
   });
+
+  it('reads the words that a sheet set by hand as words, the ground of them kept', () => {
+    const read = readBlocks(
+      lines(
+        '#+BEGIN_rich',
+        '#+ATTR_GLAUKOPIS: :align center :space-after 12pt',
+        '[Dear reader]{font="EB Garamond" size=14}, [said]{size=20 colour=#a02020 ground=#ffe066}.',
+        '#+END_rich',
+      ),
+    );
+    expect(read).toEqual([
+      p([t('Dear reader, '), t('said', { ground: { value: '#ffe066' } }), t('.')]),
+    ]);
+  });
 });
 
 describe('reading an Org file written by hand', () => {
