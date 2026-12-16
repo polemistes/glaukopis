@@ -1325,6 +1325,11 @@ press it to go there.
   row or its column, as you choose beside its name. It stays with that cell, row or
   column when you put others in before it, and goes when you take it out. Figures in a
   column can be lined up by the point or the comma.
+- **What you say of a table, an image or a formula goes with it** where you move it:
+  dragged elsewhere in the text, put beside another or by itself again, or cut and
+  pasted, in the same text, in another element or in another document. A copy is a
+  thing of its own: it has what is said of it in the text, such as how wide it is
+  and its label, and nothing of what was said of the first on the pages.
 - **A note** has what is said of all notes: at the foot of the page, at the end or in the
   margin, where they are counted anew, the line over them, and whether they run on
   after one another.
