@@ -47,7 +47,7 @@
   import { splitPages } from '$lib/pictures/split-pages.svelte';
   import { isUnlisted } from '$lib/project/elsewhere';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
-  import { bringProjectsIntoShape, type ShapingNow } from '$lib/home/shaping';
+  import { bringProjectsIntoShape, readTypesBefore, type ShapingNow } from '$lib/home/shaping';
   import ShapingFirst from '$lib/home/ShapingFirst.svelte';
   import { convertSnippets, type ConvertingNow } from '$lib/notebook/converting';
   import ConvertingFirst from '$lib/notebook/ConvertingFirst.svelte';
@@ -105,9 +105,12 @@
    * first window, before it shows or opens anything: the writer is asked
    * first, and may leave the program instead. The window is shown for it
    * only where there is something to see: the question at once, the looking
-   * through after a moment. Whether the window goes on.
+   * through after a moment. Whether the window goes on. Every window reads
+   * the document types an earlier version kept first, which a project that
+   * says one is brought into shape with as it is opened.
    */
   async function projectsFirst(): Promise<boolean> {
+    await readTypesBefore();
     if (madeAfterTheFirst()) return true;
     let late: ReturnType<typeof setTimeout> | undefined;
     const say = (now: ShapingNow | null) => {

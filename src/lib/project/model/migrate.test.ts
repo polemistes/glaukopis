@@ -379,7 +379,10 @@ describe('texts written in a shape of before', () => {
 /** A project as an earlier version wrote it, from its bytes. */
 function written(bytes: string): Project {
   const p = new Project(null);
-  Y.applyUpdate(p.doc, Uint8Array.from(Buffer.from(bytes, 'base64')));
+  Y.applyUpdate(
+    p.doc,
+    Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)),
+  );
   return p;
 }
 

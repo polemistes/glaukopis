@@ -20,6 +20,13 @@ pub fn templates_get(state: State<'_, AppState>, id: String) -> CommandResult<Te
     Ok(state.templates.get_or_default(&id))
 }
 
+/// The document types of the writer's own that an earlier version kept, each
+/// by its id with the type that comes with Glaukopis nearest to it.
+#[tauri::command(async)]
+pub fn templates_before(state: State<'_, AppState>) -> CommandResult<BTreeMap<String, String>> {
+    Ok(state.templates.nearest_before(&state.data.types_before()))
+}
+
 /// Saves a type of the writer's own, whole: under its id where it is one of
 /// theirs, else under a new one made of its name (the plan of the typesetting,
 /// step 22). Returns it as the list has it.

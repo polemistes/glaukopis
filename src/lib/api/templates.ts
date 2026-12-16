@@ -171,6 +171,8 @@ export interface PartKindEntry {
 
 export const templatesList = () => call<TemplateSummary[]>('templates_list');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
+/** The types of the writer's own that an earlier version kept, each by its id with the type that comes with Glaukopis nearest to it. */
+export const templatesBefore = () => call<Record<string, string>>('templates_before');
 /** The design of a type: its own, or that of the nearest it is based on, or the plain one. */
 export const templatesDesign = (id: string) => call<Design>('templates_design', { id });
 /** The design of a type with options of the choices it names taken, by the ids of the choices. */

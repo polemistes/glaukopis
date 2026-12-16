@@ -331,6 +331,7 @@ pub fn run() {
             commands::documents::style_written,
             commands::documents::style_entries,
             commands::templates::templates_list,
+            commands::templates::templates_before,
             commands::templates::templates_get,
             commands::templates::templates_design,
             commands::templates::templates_save_own,
