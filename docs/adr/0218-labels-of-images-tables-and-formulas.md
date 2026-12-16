@@ -1,0 +1,26 @@
+# 0218 — Labels of images, tables and formulas
+
+Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27c of `docs/plans/typesetting-anew/steps.md`. Supersedes nothing that is on `main`; on the branch it takes the place of what records 0133 and 0140 said of a figure and a table being numbered.
+
+## Context
+
+An image put into a text was a figure, *Figure 1.* before its caption, wherever the document type numbered figures, and most did. The owner (2026-12-15): *An image should not automatically be a figure in the interface. Only when adding an image or something else and calling it a figure, should it get the "figure 1" caption. It should be possible to add other captions too*; and *there should be a way to say that all images or formulas or tables have the standard caption. I just don't want it to be the default.*
+
+## Decision
+
+1. **An image is an image**, and what is written under it is its caption, with nothing before it. It can be given a **label**: *Figure*, *Table*, or one of the writer's own, as *Map* or *Plate*. The same of a table. A formula's label is its number, *(1)*. The image, the table and the formula keep it as `label`: nothing where it is as is said for all of them, empty for none, else the name of the label; `figure`, `table` and `equation` are the program's own, written in the language of the document, and any other name is printed as it is written.
+2. **Each label is counted by itself**, so that *Figure 2* comes after *Figure 1* whatever stands between, and *Map 1* among them is the first map. Each can be pointed to from the text. What has no label is pointed to as what has no number was before: by what such things are called, and with nothing before its caption.
+3. **The design says the label of all that say none** (`labels/figure`, `labels/table`, `labels/equation`), and every type says none. **All images**, **All tables** and **All formulas** are where a label holds on the pages, as everywhere is for any other setting; one by itself can still have none or another. A type of one's own saved from such a document has it.
+4. **The document type says how a label looks and is counted, never whether there is one**: the sign of the caption's style, *@figure 1.*, *@figure 1.1*, over or under. A label of one's own is written by the sign of the style of what it is on, its own word in place of the program's (*Map 2.* of *@figure 1.*). `numbered` of the caption styles and of the formula's is gone from every type.
+5. **The lists of figures and of tables** have what has the label *Figure*, or *Table*, and nothing else, also a table called a figure; a list of one's own label is not made.
+6. **In the other kinds of file** the label is as the pages have it. Word counts each label by a field of its own (`SEQ Figure`, `SEQ Map`, named in the language of the document as Word names its own), Writer by a sequence of its own, each beginning anew where the pages' count does, so that a caption added there counts on; their lists of figures and of tables are those of the field. In LaTeX a label of one's own is a float of its own. Formulas keep their numbers in the formula in Word and Writer, with no field.
+7. **A document brought in** has the label of the words before the number of a caption: *Figure 1:*, *Fig. 1*, *Figur 1*, *Tabell 1.* and the like in several languages give *Figure* or *Table*, any other word before a number a label of the writer's own (*Kart 3:*), and Word's and Writer's own fields the label of the field. A caption without such words, and an image without a caption, has nothing said of it alone: it is as is said for all, so that **All images** reaches it.
+8. **Kept**: the label is a value of the image, the table or the formula in the text, written `:label` in Org with `""` for none; *etikett* is the word in Bokmål, as Word has it. **Written before**: `numbered` of an image or a table, as the project kept it, is read as *Figure* or *Table* where it was yes and as none where it was no; a formula's yes is its number, and its no is as for all formulas. A document whose type gave its images numbers has none until **All images** is said.
+9. **One of several images beside each other** that is given a width on the pages is as wide as that, and the others share what is left in the proportions they had, each keeping at least a tenth of the row; several asked too wide together are made narrower alike. What the text says of their widths holds where nothing was asked on the pages. In the text an image in a row is a share of a column of its own, and changing one does not change the others: the pages do here what the owner asked, and not what the text does.
+
+## Consequences
+
+- Every document, and every type, prints its images without *Figure* until the writer says otherwise; the owner said so knowingly.
+- A word before a number in a caption brought in that is no label (*Step 3:*) is taken for one of the writer's own.
+- What LibreOffice does with a sequence that begins anew at a number (`ooow:3`), and how it counts sequences when a file is opened, is as its format says and has not been tried in LibreOffice itself.
+- The words of the label are given in English and Bokmål; the other languages are translated in a round.

@@ -1227,3 +1227,37 @@ goes round take those words (`rightUnder`).
   or a line where the foot was adjusted: lines, margins and what is too wide are step 27d.
 - In the dice of boxes the sixteenth design has an element and all under it in one box of the first page, which now leaves out what has
   no room: no heading is run into its text there any more, and the dice do not ask it of that design.
+
+## Step 27c, labels of images, tables and formulas (2026-12-16)
+
+Built: `label` of `Block::Figure`, `Table` and `Block::Equation` in place of `numbered` (nothing as said for all, `""` none, else
+`figure`, `table`, `equation` or a name of one's own); `labels` of the design (`labels/figure`, `labels/table`, `labels/equation`, empty
+in every type) for what says none; `count` in `reading.rs` counts each label by itself, by the sign of its style, a label of one's own
+by the style of what it is on with its word in place of `@figure` (`Sign::read_as`); `Written::label`, told to the window and to every
+file; the lists of figures and of tables list what has that label (`list_of` in `made.rs`); `numbered` gone from the caption and formula
+styles of every type. One of several images beside each other asked wider or narrower on the pages (`OwnWidth`, `shares` in `figure.rs`).
+In the window: `LabelChoice` in the panel of an image and of a table and in the table's menu, the formula's own choice, the dial `label`
+on the pages with **All images**, **All tables**, **All formulas**, the document's group *Labels*; `numbered` written before is read and
+never written. Word counts each label by `SEQ <name>`, Writer by `text:sequence`, beginning anew where the pages do; LaTeX a float of its
+own for a label of one's own; a caption brought in has the label of the word before its number or of Word's and Writer's field, and
+nothing said where there was none. Record 0218. On Opus: the main thread made the model and the counting; three helpers made the window,
+the other files with what is brought in, and the widths.
+
+**Looked at**: `e2e/labels.mjs` (images without a label, with Figure and with Map, a table, a formula, words that point, the same in the
+text and in the PDF of the pages, then All images and one without), `e2e/pages-beside.mjs` (the middle of three made wider), and the
+scripts of figures, tables, words that point and languages, with their pictures.
+
+- **What stands before a caption is drawn by the engine** and is in no map the scripts read: a script reads labels on the pages in the
+  PDF (`pdftotext`).
+- **The scripts of tables and of words that point** chose the thesis because it numbered; it counts by chapter, which they did not
+  expect. They give labels themselves now and use the plain document.
+- **A field's number is dropped by Pandoc** when a Word document is read: the label of a caption counted by Word comes from the field.
+- **What is brought in without a label has nothing said of it**, so that All images reaches it; found by the script.
+
+For the steps that come:
+
+- In the text a row of images shares as it always did, each a share of its own column; on the pages one asked wider takes from the
+  others. Which the text is to do is the owner's to say.
+- The dial of the form of a caption's number still offers *None*, which now gives an empty sign where a label has one.
+- What LibreOffice makes of a sequence that begins anew at a number is as its format says, and not tried in LibreOffice.
+- The other languages get the new words in a round.
