@@ -152,11 +152,16 @@ fn a_word_wider_than_its_line_is_divided_where_its_language_allows_and_else_brok
             // Where nothing was wider than its line, no line is told so.
             assert!(lines.iter().filter(|l| !within_any(&[&long, &address], l)).all(|l| !l.broken));
         }
-        // Where there is room it is not divided.
+        // Where there is room nothing is divided for want of it: an address may still end a line at a slash.
         let lines = whole(&m, 500.0);
-        let ranges = if usual { vec![&long] } else { vec![&long, &address] };
-        assert!(lines.iter().all(|l| !within_any(&ranges, l)), "{lines:?}");
+        assert!(lines.iter().all(|l| !within_any(&[&long], l) && !l.broken), "{lines:?}");
     }
+    // A number in a room narrower than itself, as in a narrow cell, is broken between its digits.
+    let m = measured("939", Look { size: 8.0, ..look() });
+    let narrow = m.wants().0 * 0.6;
+    let lines = whole(&m, narrow);
+    covers(&m, &lines);
+    assert!(lines.len() > 1 && lines.iter().all(|l| !l.too_full()), "{narrow}: {lines:?}");
     // A text with no such word is divided as it was: what is had only for those costs nothing else.
     let m = measured(ENGLISH, look());
     for width in [140.0, 220.0] {
