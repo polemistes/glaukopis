@@ -130,9 +130,9 @@ function after(p: Project, was: Before) {
     for (const [id, within] of was.said) {
       const thing = now.get(id);
       if (thing === was.things.get(id)) continue;
+      // What cannot be said of the thing it is now stays where it was.
       if (thing) {
-        letGo(p, element, within.ids);
-        putWithin(p, element, thing, within.said);
+        if (putWithin(p, element, thing, within.said)) letGo(p, element, within.ids);
       } else remember(id, { project: new WeakRef(p), element, ...within });
     }
     for (const [id, thing] of now) {
@@ -144,9 +144,9 @@ function after(p: Project, was: Before) {
       const there = from && !from.doc.isDestroyed ? from : null;
       // The first is there again: this is a copy of it.
       if (there && standsIn(there, gone.element, gone.ids)) continue;
+      if (!putWithin(p, element, thing, gone.said)) continue;
       if (there === p) letGo(p, gone.element, gone.ids);
       else if (there) there.transact(() => letGo(there, gone.element, gone.ids));
-      putWithin(p, element, thing, gone.said);
     }
   });
 }

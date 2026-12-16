@@ -121,10 +121,19 @@ export function letGo(p: Project, element: string, ids: readonly string[]) {
   });
 }
 
-/** Has a thing in the text of an element said of it what was said within another: as part of the change that put it there. */
-export function putWithin(p: Project, element: string, thing: Y.XmlElement, said: Adjustment[]) {
+/**
+ * Has a thing in the text of an element said of it what was said within another: as part of the change
+ * that put it there. Whether it could be, which it cannot where the thing is not counted in the text, as a
+ * table with no rows.
+ */
+export function putWithin(
+  p: Project,
+  element: string,
+  thing: Y.XmlElement,
+  said: Adjustment[],
+): boolean {
   const steps = standingsOf(partsOf(p, element))(thing, 'thing')?.steps;
-  if (!steps) return;
+  if (!steps) return false;
   const at = (spot: Adjustment['from']) =>
     spot && { steps: [...steps, ...spot.steps], at: spot.at };
   p.transact(() => {
@@ -137,4 +146,5 @@ export function putWithin(p: Project, element: string, thing: Y.XmlElement, said
       });
     }
   });
+  return true;
 }
