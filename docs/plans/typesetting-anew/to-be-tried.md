@@ -183,6 +183,8 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
   one; the sign beside them says so. A page with nothing but notes is not mended. A paragraph of more than 24 lines is not asked to give
   or take one, and with three lines (where nothing is said) the pages of a long book take some time more to make than with one.
 - The top and foot margins said in one element hold only on the pages that begin in it, not on one where it begins lower down.
+- Things set beside each other, as a table beside a picture, are never divided between pages: where they are higher than a page,
+  as where long words in narrow cells take many lines, they stand past it.
 - Where the pages are kept, what was written is not told, only what was given; a page that begins in a contents or anything else
   the program makes is not held.
 - What is asked of the width of one image among several beside each other does nothing.
