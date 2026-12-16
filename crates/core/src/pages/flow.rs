@@ -46,6 +46,11 @@ use crate::document::BreakKind;
 /// No formula is made smaller than this, in parts of its size.
 const LEAST_FORMULA: f64 = 0.2;
 
+/// Of several things beside each other that are set under each other, as far apart as the places of its things are in
+/// the row: the place of each begins at its number times this, and a table among them goes on from a place in it after
+/// that (`down.rs`).
+pub(super) const APART: usize = 1 << 24;
+
 /// A place in the row: a thing, how far into its text, and what the line
 /// before left. Past the last thing of the document is the end of any text.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -448,6 +453,8 @@ pub(super) struct Row {
     pub on: bool,
     /// And that line was counted with what stands there.
     pub again: bool,
+    /// Of several things beside each other that are set under each other, the one it is of.
+    pub shot: Option<usize>,
 }
 
 impl Row {
@@ -481,6 +488,7 @@ impl Row {
             run: None,
             on: false,
             again: false,
+            shot: None,
         }
     }
 
@@ -674,6 +682,32 @@ impl Flow {
         match &self.shot(item, nth)?.what {
             Hanging::Table(grid) => Some(grid),
             _ => None,
+        }
+    }
+
+    /// Of several things beside each other that are set under each other, which of them a place in the row is at: any
+    /// place in such a thing but its beginning, which is the first of them where they are set so (`down.rs`).
+    pub(super) fn apart_at(&self, item: usize, at: usize) -> Option<usize> {
+        (at > 0 && self.shots(item).len() > 1).then_some(at / APART)
+    }
+
+    /// The table that a thing is, or that one of several beside each other is that is set by itself.
+    pub(super) fn grid_in(&self, item: usize, shot: Option<usize>) -> Option<&Grid> {
+        match shot {
+            None => self.grid(item),
+            Some(nth) => self.grid_of(Of::Picture { item, nth }).filter(|grid| grid.rows > 0),
+        }
+    }
+
+    /// Something of a thing is of the one of several beside each other that is set by itself, or of all of it.
+    pub(super) fn is_of_shot(&self, of: Of, shot: Option<usize>) -> bool {
+        let Some(shot) = shot else { return true };
+        match of {
+            Of::Picture { nth, .. } | Of::Caption { nth, .. } => nth == shot,
+            Of::Cell { item, nth } => {
+                self.grid_in(item, Some(shot)).is_some_and(|grid| grid.cells.iter().any(|c| c.inner.contains(&nth)))
+            }
+            _ => false,
         }
     }
 

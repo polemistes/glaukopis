@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import type { MapBox, MapThing, PageMap, PageOf, Trouble } from '$lib/api/pages';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { foundOf, oversOf, pagesOfOvers, shortOf, shortWords, type Short } from './short';
+import {
+  foundOf,
+  oversOf,
+  pagesOfOvers,
+  pastOf,
+  shortKey,
+  shortOf,
+  shortOfPast,
+  shortWords,
+  type Short,
+} from './short';
 
 /** A document of an element with a name, and one without, which the pages call by what it is. */
 function document() {
@@ -144,5 +154,51 @@ describe('where a box that does not show all that is in it is shown', () => {
       width: 400,
       height: 600,
     });
+  });
+});
+
+describe('what stands past the foot of its page', () => {
+  const place = (element: string) =>
+    ({ element, steps: [{ block: 2 }] }) as unknown as MapThing['place'];
+  const past = (page: number, element: string, more: Partial<Trouble> = {}): Trouble =>
+    ({ kind: 'past', page, thing: 'table', place: place(element), ...more }) as Trouble;
+
+  it('is said with the boxes, in the order of the pages, each found where it stands', () => {
+    const { naming, tides } = document();
+    const trouble = [past(2, tides), over(1, 'a'), past(1, tides, { thing: 'text' })];
+    expect(pastOf(trouble).map((one) => one.page)).toEqual([1, 2]);
+    const table = { ...thing('table', tides), place: place(tides), y: 500, height: 300 };
+    const maps = [map(2, [box('text', 'text', [table])])];
+    const short = shortOfPast(pastOf(trouble), maps);
+    expect(short[1].past?.area).toEqual({ x: 0, y: 500, width: 10, height: 300 });
+    expect(short[0].past?.area).toBeUndefined();
+    expect(foundOf(short[1], naming.pages)).toEqual({
+      page: 2,
+      x: 0,
+      y: 500,
+      width: 10,
+      height: 300,
+    });
+    expect(new Set(short.map(shortKey)).size).toBe(2);
+    expect(shortWords(naming, short[1])).toBe(
+      'Page 2: a table in “The tides” stands past the foot of the page.',
+    );
+    expect(shortWords(naming, short[0])).toBe(
+      'Page iii: text in “The tides” stands past the foot of the page.',
+    );
+  });
+
+  it('says a table turned on its side that stands past the side of the page', () => {
+    const { naming, tides } = document();
+    const [turned, nameless] = shortOfPast(
+      pastOf([past(1, tides, { turned: true }), past(2, 'gone', { turned: true })]),
+      [],
+    );
+    expect(shortWords(naming, turned)).toBe(
+      'Page iii: a table turned on its side in “The tides” stands past the side of the page.',
+    );
+    expect(shortWords(naming, nameless)).toBe(
+      'Page 2: a table turned on its side stands past the side of the page.',
+    );
   });
 });

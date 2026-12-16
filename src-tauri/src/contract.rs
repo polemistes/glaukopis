@@ -625,6 +625,12 @@ fn what_is_sent_is_what_the_interface_declares() {
                     place: text_place.clone(),
                     room: Some(24.0),
                 },
+                Trouble::Past {
+                    page: 3,
+                    thing: glaukopis_core::pages::on_pages::Thing::Table,
+                    place: text_place.clone(),
+                    turned: true,
+                },
                 Trouble::Font { family: "Brill".into(), instead: "Libertinus Serif".into() },
                 Trouble::Letters {
                     family: "Courier Prime".into(),
@@ -653,6 +659,10 @@ fn what_is_sent_is_what_the_interface_declares() {
             asleep: vec!["a1".into()],
             called: [("e2".into(), "Scene".into())].into(),
             boxed: [("e3".into(), (4, 5))].into(),
+            untied: vec![glaukopis_core::pages::ties::Untied {
+                halves: ["a1".into(), "a2".into()],
+                why: glaukopis_core::pages::ties::Unheld::Box,
+            }],
         }
     };
     let pages_boxes = [false, true].map(|last| glaukopis_core::pages::map::BoxOn {

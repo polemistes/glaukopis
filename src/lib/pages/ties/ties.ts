@@ -12,7 +12,7 @@
  * what is tied and taken while the pages are shown is `tying.svelte.ts`.
  */
 
-import type { Spot } from '$lib/api/pages';
+import type { Spot, Untied } from '$lib/api/pages';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
@@ -67,6 +67,18 @@ export function tiesOf(all: Iterable<Adjusted>): Tie[] {
     halves,
     holds: halves.some((half) => half.said.pages === 'same') ? 'same' : 'facing',
   }));
+}
+
+/** Why a tie does not hold, by what the pages tell of its halves; nothing where it holds. */
+export function unheldOf(
+  tie: Pick<Tie, 'halves'>,
+  untied: ReadonlyMap<string, Untied['why']>,
+): Untied['why'] | null {
+  for (const half of tie.halves) {
+    const why = untied.get(half.id);
+    if (why) return why;
+  }
+  return null;
 }
 
 /** The word that a way leads to, where it is one of the writer's that can be tied: not of a citation's note, nor what the program made. */

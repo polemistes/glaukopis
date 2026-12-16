@@ -1052,7 +1052,7 @@ impl Maker<'_> {
         let (foot, kept) = if notes.is_some() { (kept.foot, Pad { foot: 0.0, ..*kept }) } else { (0.0, *kept) };
         let framed = Framed { fit: of.fit, shape: of.shape.clone(), corners: of.corners, ..Framed::default() };
         let high = of.is_high().then_some((room.height - under - foot).max(0.0));
-        let wall = Wall { width: room.width, most: ANY, boxed: Some(high), framed, part: None, kept };
+        let wall = Wall { width: room.width, most: ANY, boxed: Some(high), framed, part: None, kept, only: None };
         let hung = self.flow.hung(item, &wall);
         let (mut things, mut height) = (hung.things, hung.height);
         if let Some(notes) = notes {

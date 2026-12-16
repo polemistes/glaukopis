@@ -4,16 +4,24 @@
  * of the typesetting anew): nothing is printed past a box, so what one has no
  * room for is left out of what is printed. Each is said by what it contains,
  * as the window calls that elsewhere, and its page, and leads to its place on
- * the page. Nothing is held back by it. Plain functions, tested on their own.
+ * the page. So is what of the running text nothing can hold, which stands
+ * past the foot of its page all the same, or past its side where it is
+ * turned (step 28b). Nothing is held back by it. Plain functions, tested on
+ * their own.
  */
 
-import type { Found, MapBox, PageMap, PageOf, Trouble } from '$lib/api/pages';
+import type { Found, MapBox, PageMap, PageOf, PastThing, TextPlace, Trouble } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { elementName, pageName } from '$lib/pages/told';
+import { troubleArea } from '$lib/pages/told/areas';
+import type { Area } from '$lib/pages/ways';
 
 /** A box that has more than it has room for, as the engine tells it. */
 export type Over = Extract<Trouble, { kind: 'over' }>;
+
+/** What stands past the foot of its page, or past its side, as the engine tells it. */
+export type Past = Extract<Trouble, { kind: 'past' }>;
 
 /** What a box does not show all of: what it is called, and where it stands. */
 export interface Short {
@@ -27,14 +35,20 @@ export interface Short {
   lines: boolean;
   /** The box as the map of its page has it; nothing where it is not there. */
   shown?: MapBox;
+  /** Of what stands past its page, which has no box of its own: what it is, its place, and where it stands on the page as the map has it. */
+  past?: { thing: PastThing; turned: boolean; place: TextPlace; area?: Area };
 }
 
 /** The boxes that do not show all that is in them, in the order of their pages. */
 export const oversOf = (trouble: readonly Trouble[]): Over[] =>
   trouble.filter((one): one is Over => one.kind === 'over').sort((a, b) => a.page - b.page);
 
-/** The pages whose maps are to be asked for, to say where the boxes stand. */
-export const pagesOfOvers = (overs: readonly Over[]): number[] => [
+/** What stands past its page, in the order of the pages. */
+export const pastOf = (trouble: readonly Trouble[]): Past[] =>
+  trouble.filter((one): one is Past => one.kind === 'past').sort((a, b) => a.page - b.page);
+
+/** The pages whose maps are to be asked for, to say where the boxes stand, and what stands past its page. */
+export const pagesOfOvers = (overs: readonly { page: number }[]): number[] => [
   ...new Set(overs.map((one) => one.page)),
 ];
 
@@ -53,6 +67,27 @@ export function shortOf(overs: readonly Over[], maps: readonly PageMap[]): Short
     };
   });
 }
+
+/** Each thing that stands past its page, with where it stands as the maps of the pages have it. */
+export function shortOfPast(past: readonly Past[], maps: readonly PageMap[]): Short[] {
+  return past.map((one) => {
+    const map = maps.find((map) => map.number === one.page);
+    const area = map ? troubleArea(map, one) : null;
+    const { thing, place } = one;
+    return {
+      page: one.page,
+      box: '',
+      lines: thing === 'text',
+      past: { thing, turned: !!one.turned, place, ...(area ? { area } : {}) },
+    };
+  });
+}
+
+/** What tells one that is said from another. */
+export const shortKey = (short: Short): string =>
+  short.past
+    ? `${short.page} past ${short.past.place.element} ${JSON.stringify(short.past.place.steps)}`
+    : `${short.page} ${short.box}`;
 
 /** What reads the names of what boxes contain. */
 export interface Naming {
@@ -81,7 +116,18 @@ function writtenIn(naming: Naming, box: MapBox | undefined): string | null {
  */
 export function shortWords(naming: Naming, short: Short): string {
   const page = pageName(naming.pages, short.page);
-  const { contains, shown } = short;
+  const { contains, shown, past } = short;
+  if (past) {
+    const element = past.place.element;
+    const name = element && naming.project.node(element) ? elementName(naming, element) : null;
+    if (past.turned)
+      return name
+        ? t('export-short-past-turned', { page, name })
+        : t('export-short-past-turned-nameless', { page });
+    return name
+      ? t('export-short-past', { page, kind: past.thing, name })
+      : t('export-short-past-nameless', { page, kind: past.thing });
+  }
   if (contains && naming.project.node(contains)) {
     const name = elementName(naming, contains);
     return short.lines
@@ -108,7 +154,7 @@ export function shortWords(naming: Naming, short: Short): string {
 
 /** Where a box that does not show all of it is shown: the box on its page, or the whole page where the box is not known. */
 export function foundOf(short: Short, pages: readonly PageOf[]): Found {
-  const box = short.shown;
+  const box = short.shown ?? short.past?.area;
   if (box) return { page: short.page, x: box.x, y: box.y, width: box.width, height: box.height };
   const page = pages[short.page - 1];
   return { page: short.page, x: 0, y: 0, width: page?.width ?? 0, height: page?.height ?? 0 };

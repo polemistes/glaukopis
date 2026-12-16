@@ -60,7 +60,7 @@
   const outlined = $derived(pointed && map ? adjustedArea(map, size, pointed) : null);
 
   /** Where the mark stands: in the corner at the foot of a box that is full, and at the right of what no longer fits. */
-  function markAt(kind: 'over' | 'broken', area: Area) {
+  function markAt(kind: 'over' | 'broken' | 'past', area: Area) {
     const right = (area.x + area.width) * scale;
     if (kind === 'over') return { left: right - 22, top: (area.y + area.height) * scale - 22 };
     return { left: Math.min(right + 4, size.width * scale - 20), top: area.y * scale };
@@ -87,7 +87,7 @@
     style:top="{at.top}px"
     aria-label={wordsOf(about, one)}
     aria-expanded={key === shownKey}
-    data-told-mark={one.kind === 'over' ? 'over' : one.rule}
+    data-told-mark={one.kind === 'broken' ? one.rule : one.kind}
     onclick={(event) => {
       event.stopPropagation();
       telling.press(one);

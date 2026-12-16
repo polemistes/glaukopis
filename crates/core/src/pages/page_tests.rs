@@ -12,6 +12,7 @@ use super::reading::{Read, Step};
 use super::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
 use super::running::{self, Running};
 use super::sheet::Rect;
+use super::told::Trouble;
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Block, Document, Inline, Section, Stand};
 
@@ -86,6 +87,8 @@ pub(super) fn in_box(flow: &Flow, page: &Page, name: &str) -> String {
 /// once and in its order, and every picture with what is said of it.
 pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     nothing_past_a_box(pages);
+    // What stands past its page is told.
+    let told = super::on_pages::past(flow, pages);
     let mut come: std::collections::HashMap<Of, usize> = Default::default();
     let put = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things);
     let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
@@ -111,11 +114,16 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
             // The texts that have a line in this box, which may be the next of the same page.
             let mut here = std::collections::HashSet::new();
             // The tables turned a quarter of which no part had room across the page, which then stand past it, as an
-            // upright one stands past the foot.
+            // upright one stands past the foot: each is told.
             let past: std::collections::HashSet<usize> = (piece.filled.things.iter())
                 .filter(|put| piece.filled.is_turned(put))
                 .filter(|put| matches!(put.what, Stands::Table { height, .. } if height > piece.space.width + 0.01))
-                .map(|put| put.of.item())
+                .map(|put| {
+                    let place = super::on_pages::thing_of(flow, put).map(|(_, place)| place);
+                    let is = |one: &Trouble| matches!(one, Trouble::Past { turned: true, place: p, .. } if Some(p) == place.as_ref());
+                    assert!(told.iter().any(is), "{:?} past page {} is not told: {told:?}", put.of, page.number);
+                    put.of.item()
+                })
                 .collect();
             for put in &piece.filled.things {
                 let Stands::Line(line) = put.what else { continue };

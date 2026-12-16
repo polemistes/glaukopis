@@ -188,6 +188,21 @@ fn a_tie_of_one_page_brings_two_places_to_the_same_page() {
     assert_eq!(page_of(&flow, &pages, "g", 15), page_of(&flow, &pages, "t", 9));
 }
 
+/// A tie that cannot hold is let be, and told with why: here a tie of one page between two texts that never share one,
+/// the other having no box on the page of the one. One that holds, on pages that face each other, is not told.
+#[test]
+fn a_tie_that_does_not_hold_is_told_with_why() {
+    use super::ties::{Unheld, Untied, untied};
+    let all = doc(vec![("g", written(30, 10, 1, false)), ("t", written(30, 15, 5, false))]);
+    let book = |same: bool| {
+        let nearer = adjusted(json!(by_hand("h", ("g", 18), ("t", 18), same)));
+        let design = facing(&["g", "t"]);
+        Book::new(read_whole(&all, &design, &nearer, "chicago-author-date", None), design)
+    };
+    assert_eq!(untied(&book(true)), vec![Untied { halves: ["ha".into(), "hb".into()], why: Unheld::Box }]);
+    assert!(untied(&book(false)).is_empty());
+}
+
 #[test]
 fn a_tie_of_one_page_between_texts_that_stand_on_two_that_face_each_other_brings_them_to_those() {
     // The one stands at the left alone, the other at the right: they cannot share a page.

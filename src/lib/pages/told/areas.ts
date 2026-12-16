@@ -142,6 +142,7 @@ const AT_MOST = 3;
 /** Where on a page what is told of stands: the box that is full, the heading or the lines that are left alone; nothing where that is not on the page. */
 export function troubleArea(map: PageMap, trouble: Trouble): Area | null {
   if (trouble.kind === 'over') return map.boxes.find((box) => box.name === trouble.box) ?? null;
+  if (trouble.kind === 'past') return around(thingsAt(map, trouble.place));
   if (trouble.kind !== 'broken') return null;
   const things = thingsAt(map, trouble.place);
   const lines = things.flatMap((thing) => thing.lines ?? []);

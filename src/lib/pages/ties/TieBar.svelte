@@ -3,13 +3,14 @@
    * The bar of a tie that is taken (sketch 26a), at its mark: over, the path
    * to it, the pages its words stand on and the tie; under that where its two
    * words are to stand, on the same page or on pages that face each other;
-   * and Let go, which lets both halves go. Placed as the bar of what is taken
+   * and Let go, which lets both halves go. Where its words do not stand so,
+   * it says so under that, and why (step 28b). Placed as the bar of what is taken
    * is (`bar-place.ts`).
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Unlink from '@lucide/svelte/icons/unlink';
-  import type { PageOf } from '$lib/api/pages';
+  import type { PageOf, Untied } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { barPlace, GAP, type Frame } from '../bar-place';
@@ -20,6 +21,8 @@
   interface Props {
     tying: Tying;
     tie: Tie;
+    /** Why it does not hold, where it does not. */
+    unheld?: Untied['why'] | null;
     /** The pages its two words stand on, counted from 1; nought where one is not found. */
     pages: readonly number[];
     /** All pages, for their names. */
@@ -30,7 +33,7 @@
     onkeys: () => void;
   }
 
-  let { tying, tie, pages, labels, mark, view, onkeys }: Props = $props();
+  let { tying, tie, unheld = null, pages, labels, mark, view, onkeys }: Props = $props();
 
   const HOLDS: readonly Holds[] = ['same', 'facing'];
   const holdsName = (holds: Holds) => t(holds === 'same' ? 'pages-tie-same' : 'pages-tie-facing');
@@ -119,6 +122,12 @@
       <Unlink size={13} />{t('pages-let-go')}
     </button>
   </div>
+  {#if unheld}
+    <p class="unheld" data-tie-unheld={unheld}>
+      <span class="name">{t('pages-tie-unheld')}</span>
+      {t(unheld === 'box' ? 'pages-tie-unheld-box' : 'pages-tie-unheld-ties')}
+    </p>
+  {/if}
   {#if place.side}
     <span class="point {place.side}" style:left="{place.point}px" aria-hidden="true"></span>
   {/if}
@@ -190,6 +199,15 @@
   .where {
     color: var(--ink);
     font-weight: 500;
+  }
+  .unheld {
+    max-width: 320px;
+    margin: 4px 0 0;
+    color: var(--warn);
+    line-height: 1.4;
+  }
+  .unheld .name {
+    margin-right: 4px;
   }
   .rule {
     flex: none;

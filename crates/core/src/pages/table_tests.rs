@@ -309,6 +309,72 @@ fn what_stands_beside_each_other_has_each_its_room() {
     assert!(rooms.len() == 3 && rooms.windows(2).all(|of| of[0].1 < of[1].0) && rooms[2].1 < 300.1, "{rooms:?}");
 }
 
+/// A table beside a picture that together are higher than a page are set under each other, each as it would be by
+/// itself: the table divided between pages, the picture with what is said of it whole, and nothing past the foot of the
+/// text. A row that has room on a page stands as it did. `GLAUKOPIS_PAGES` has them written.
+#[test]
+fn a_table_beside_a_picture_higher_than_a_page_is_set_under_it_and_divided() {
+    let d = design(json!({}));
+    let long = table(40, 2, |r, c| vec![text(&words(1 + (r + c) % 3, r + c))]);
+    let picture = shot(40, None, None, "Beside it.");
+    let doc = of(vec![prose(40, 1), Block::Row { items: vec![Block::Table(long), picture] }, prose(60, 2)]);
+    let (flow, pages) = made(&doc, &d);
+    look_at(&flow, &pages, &d, "row-higher-than-a-page");
+    let mut on = Vec::new();
+    for page in &pages {
+        for (_, piece) in pieces(page) {
+            for put in &piece.filled.things {
+                let (height, table) = match &put.what {
+                    Stands::Table { height, .. } => (*height, true),
+                    Stands::Picture { height, .. } => (*height, false),
+                    _ => continue,
+                };
+                assert!(
+                    put.y + height <= piece.space.height + 0.6,
+                    "{:?} on {} reaches {}, past {}",
+                    put.of,
+                    page.number,
+                    put.y + height,
+                    piece.space.height
+                );
+                on.push((page.number, table));
+            }
+        }
+    }
+    let tables: Vec<usize> = on.iter().filter(|(_, table)| *table).map(|(page, _)| *page).collect();
+    assert!(tables.len() > 1, "the table is divided: {on:?}");
+    // The picture comes after the last of the table, as it stood after it in the row.
+    let picture = on.iter().find(|(_, table)| !table).map(|(page, _)| *page);
+    assert!(picture.is_some_and(|page| page >= *tables.last().unwrap()), "{on:?}");
+    // One that has room stands beside it, as before.
+    let short = table(6, 2, |r, c| vec![text(&words(1 + (r + c) % 3, r + c))]);
+    let row = Block::Row { items: vec![Block::Table(short), shot(40, None, None, "Beside it.")] };
+    let (_, pages) = made(&of(vec![prose(40, 1), row, prose(60, 2)]), &d);
+    let things: Vec<(f64, f64)> = pieces(&pages[0])
+        .flat_map(|(_, piece)| &piece.filled.things)
+        .filter(|put| matches!(put.what, Stands::Table { .. } | Stands::Picture { .. }))
+        .map(|put| (put.x, put.y))
+        .collect();
+    assert!(things.len() == 2 && things[0].0 < things[1].0, "{things:?}");
+}
+
+/// A table turned on its side whose head and first row are higher than the page is wide stands past its side, and that
+/// is told once, with its place; one that has room on its side is not told.
+#[test]
+fn a_turned_table_too_high_for_its_page_is_told() {
+    use super::on_pages::{Thing, past};
+    use super::told::Trouble;
+    let d = design(json!({"sideways": true}));
+    let high = table(2, 2, |r, c| vec![text(&words(if (r, c) == (1, 1) { 900 } else { 2 }, r + c))]);
+    let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(high), prose(30, 2)]), &d);
+    let told = past(&flow, &pages);
+    let is = |one: &Trouble| matches!(one, Trouble::Past { turned: true, thing: Thing::Table, place, .. } if !place.steps.is_empty());
+    assert!(told.len() == 1 && is(&told[0]), "{told:?}");
+    let low = table(4, 2, |r, c| vec![text(&words(2 + (r + c) % 3, r + c))]);
+    let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(low), prose(30, 2)]), &d);
+    assert!(past(&flow, &pages).is_empty());
+}
+
 #[test]
 fn tables_to_look_at() {
     if std::env::var_os("GLAUKOPIS_PAGES").is_none() {

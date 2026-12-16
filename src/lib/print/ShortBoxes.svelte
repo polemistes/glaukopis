@@ -1,13 +1,14 @@
 <!--
-  The boxes of a document's pages that do not show all that is in them, a
-  line each, by what they contain and their page (`short.ts`): said where a
+  The boxes of a document's pages that do not show all that is in them, and
+  what stands past the foot of its page, a line each, by what they contain
+  and their page (`short.ts`): said where a
   PDF is made of the pages and where they are printed, before either is
   done. A line takes the writer to its box, where the pages can be shown.
 -->
 <script lang="ts">
   import type { Found, PageOf } from '$lib/api/pages';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { foundOf, shortWords, type Short } from './short';
+  import { foundOf, shortKey, shortWords, type Short } from './short';
 
   interface Props {
     project: Project;
@@ -22,7 +23,7 @@
 
   const lines = $derived(
     short.map((one) => ({
-      key: `${one.page} ${one.box}`,
+      key: shortKey(one),
       words: shortWords({ project, pages, called }, one),
       found: foundOf(one, pages),
     })),

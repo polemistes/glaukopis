@@ -13,6 +13,7 @@ import {
   tiesIn,
   tiesOf,
   tieWith,
+  unheldOf,
   untie,
   wordOf,
   type Word,
@@ -54,6 +55,15 @@ describe('a tie made by hand', () => {
     const [made] = ties(project, a, b);
     expect(made).toMatchObject({ id, holds: 'facing' });
     expect(isWhole(made)).toBe(true);
+  });
+
+  it('does not hold where the pages say of either half that it does not, with why', () => {
+    const { project, a, b } = document();
+    tie(project, word(a, 19, 30), word(b, 38, 43));
+    const [made] = ties(project, a, b);
+    expect(unheldOf(made, new Map())).toBe(null);
+    expect(unheldOf(made, new Map([[made.halves[1].id, 'box' as const]]))).toBe('box');
+    expect(unheldOf(made, new Map([['another', 'ties' as const]]))).toBe(null);
   });
 
   it('ties nothing within one element', () => {

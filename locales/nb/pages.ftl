@@ -95,6 +95,10 @@ pages-tie-give-up = Ikke knytt
 pages-tie-holds = Gjelder
 pages-tie-same = På samme side
 pages-tie-facing = På motstående sider
+# Sagt om en knytning der de to ordene ikke står der den sier, i linjen dens og i listen over det som er justert: den andre teksten har ingen boks på sidene der det ene ordet står, eller en annen knytning ber om noe som ikke kan gjelde samtidig.
+pages-tie-unheld = Gjelder ikke
+pages-tie-unheld-box = Den andre teksten har ingen boks på disse sidene.
+pages-tie-unheld-ties = En annen knytning ber om noe som ikke kan gjelde samtidig.
 # De to sidene ordene i en knytning står på, i stien i linjen for den.
 pages-pages-two = Sidene { $first } og { $second }
 # I linjen for en linje: siden slutter etter denne linjen, og teksten fortsetter på neste.
@@ -500,6 +504,15 @@ pages-told-divided = Dette avsnittet skal holdes samlet, og er nå delt mellom t
 pages-told-later = Et bilde eller en tabell som er skrevet her, hadde ikke plass, og står på en senere side.
 # Om en side som slutter før noe som begynner en ny side, med færre linjer enn som kan stå alene der.
 pages-told-end = For få linjer står alene på denne siden, den siste før en ny side.
+# Om noe av den løpende teksten som ikke har plass på noen side og står nedenfor bunnen av den likevel; $what: table (tabell), picture (bilde), formula (formel) eller text (tekst).
+pages-told-past = { $what ->
+    [table] Denne tabellen
+    [picture] Dette bildet
+    [formula] Denne formelen
+   *[text] Denne teksten
+} har ikke plass på noen side, og står nedenfor bunnen av siden.
+# Om en tabell som er snudd på siden, der hodet og den første raden er høyere enn siden er bred.
+pages-told-past-turned = Hodet og den første raden i denne tabellen, som er snudd på siden, er høyere enn siden er bred, og står utenfor siden.
 # Måtene å bøte på det som ikke lenger passer.
 pages-told-heading-too = Flytt overskriften også
 pages-told-line-too = Flytt linjen også

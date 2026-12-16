@@ -112,6 +112,11 @@ export class Telling {
     return [page - 1, page, page + 1].some((n) => !!pages[n - 1]?.adjusted?.length);
   }
 
+  /** Why a half of a tie made by hand does not hold, by its id; nothing where it holds. */
+  unheld(id: string): 'box' | 'ties' | null {
+    return this.#pages.untied.get(id) ?? null;
+  }
+
   /** What has its words shown: that which was opened, or the box that is full where it is taken. */
   readonly shown = $derived.by((): Told | null => {
     if (this.open) return this.told.find((one) => keyOf(one) === this.open) ?? null;
@@ -270,6 +275,8 @@ export class Telling {
         await this.#sayOfBox(taken, { shrink: shrinkFor(linesIn(box), one.lines ?? 0) });
       return;
     }
+    // What stands past its page is only told of, and left as it is.
+    if (one.kind === 'past') return;
     if (way === 'picture-lower' || way === 'picture-smaller') {
       const said = one.room ? pictureSaid(map, one.room, way) : null;
       if (said)

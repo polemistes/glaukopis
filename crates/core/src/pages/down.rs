@@ -16,7 +16,7 @@ use super::blocks::Kind;
 use super::design::Notes;
 use super::feet::Foot;
 use super::figure::Wall;
-use super::flow::{Aside, At, Called, Filled, Flow, Of, Owed, Put, Row, Space, Stands, State};
+use super::flow::{APART, Aside, At, Called, Filled, Flow, Of, Owed, Put, Row, Space, Stands, State};
 use super::letters;
 use super::lines::{Bounds, Carry, Line};
 use super::reading::{Broken, Lane, What};
@@ -115,6 +115,8 @@ struct Cursor {
     divided: Option<usize>,
     /// Its last line, by its number in the box.
     row: Option<usize>,
+    /// Of several things beside each other that are set under each other, the one it is at.
+    shot: Option<usize>,
 }
 
 /// A table on its way down in strips: from where in it, those there are, and
@@ -130,6 +132,16 @@ struct Strips {
     /// Where its room begins, and how wide that is.
     column: (f64, f64),
     end: Cut,
+    /// Where in the row the table begins: of one of several set under each other, where that one does.
+    apart: usize,
+}
+
+impl Strips {
+    /// A place in the table as the row says it.
+    fn at(&self, to: Cut) -> (usize, Carry) {
+        let (at, carry) = to.written(self.column.1);
+        (self.apart + at, carry)
+    }
 }
 
 /// A thing whose lines are being put in.
@@ -238,7 +250,7 @@ impl Flow {
                     // There was no room for more of it than what was put in all the same.
                     let to = strips.all.last().map_or(strips.end, |strip| strip.to);
                     if to != strips.end {
-                        let (at, carry) = to.written(strips.column.1);
+                        let (at, carry) = strips.at(to);
                         return ended(item, at, carry);
                     }
                 }
@@ -248,7 +260,7 @@ impl Flow {
                 if open.nth < open.count() {
                     let (at, carry) = match (&open.strips, open.nth.checked_sub(1)) {
                         (_, None) => c.from,
-                        (Some(strips), Some(n)) => strips.all[n].to.written(strips.column.1),
+                        (Some(strips), Some(n)) => strips.at(strips.all[n].to),
                         (None, Some(n)) => (open.set.lines[n].next, open.set.lines[n].carry),
                     };
                     if ends {
@@ -280,7 +292,11 @@ impl Flow {
                     c.y += block.pad.foot;
                 }
                 (c.open, c.from) = (None, Default::default());
-                c.item = self.further(c, item);
+                // Of several set under each other, the next of them comes.
+                match c.shot.filter(|&shot| shot + 1 < self.shots(item).len()) {
+                    Some(shot) => c.from.0 = (shot + 1) * APART,
+                    None => c.item = self.further(c, item),
+                }
                 continue;
             }
             laid.last[usize::from(c.right)] = Some(item);
@@ -320,9 +336,13 @@ impl Flow {
             if self.is_sideways(item) {
                 return Next::Alone(item);
             }
+            // Several beside each other that are higher than the text can be on any page are set under each other.
+            c.shot =
+                self.apart_at(item, c.from.0).or_else(|| (c.from.0 == 0 && self.too_high(c, item, space)).then_some(0));
+            let inner = c.from.0 - c.shot.map_or(0, |shot| shot * APART);
             let no_wait = || self.standing(item).is_some_and(|s| !s.put_off) && !look.together;
-            let in_strips = self.grid(item).is_some() && (c.from.0 > 0 || c.divided == Some(item) || no_wait());
-            if self.goes_beside(item) && c.pair.is_none() && !in_strips {
+            let in_strips = self.grid_in(item, c.shot).is_some() && (inner > 0 || c.divided == Some(item) || no_wait());
+            if self.goes_beside(item) && c.pair.is_none() && c.shot.is_none() && !in_strips {
                 let next = std::iter::successors(self.further(c, item), |&n| self.further(c, n))
                     .find(|&n| !self.is_hung(n) && !self.is_nothing(n));
                 laid.last[usize::from(c.right)] = next.or(Some(item));
@@ -466,8 +486,30 @@ impl Flow {
     fn after_row(&self, c: &Cursor, item: usize, line: Option<&Line>) -> At {
         match line {
             Some(line) if !line.end_of_paragraph => At { item, at: line.next, carry: line.carry },
-            _ => self.further(c, item).map_or(self.end(), At::start),
+            _ => self.after_shot(c, item),
         }
+    }
+
+    /// Where a text goes on after a thing, or after one of several beside each other that are set under each other:
+    /// at the next of them, where there is one.
+    fn after_shot(&self, c: &Cursor, item: usize) -> At {
+        match c.shot.filter(|&shot| shot + 1 < self.shots(item).len()) {
+            Some(shot) => At { item, at: (shot + 1) * APART, carry: Carry::default() },
+            None => self.further(c, item).map_or(self.end(), At::start),
+        }
+    }
+
+    /// Several things beside each other are higher than the text can be on any page, as they would stand: they are
+    /// set under each other then, each as it would be by itself (step 28b). Only in the running text, as what is
+    /// turned a quarter is: in a box, what has no room is left out and said.
+    fn too_high(&self, c: &Cursor, item: usize, space: &Space) -> bool {
+        if self.shots(item).len() < 2 || c.pair.is_some() || self.read.items[item].lane != Lane::Text {
+            return false;
+        }
+        let highest = space.height.max(space.whole).max(space.further);
+        let most = highest.min(space.pictures.unwrap_or(f64::INFINITY));
+        let column = self.room_of(c, item, space);
+        self.hung(item, &Wall { width: column.1, most, ..Wall::default() }).height > highest + 0.01
     }
 
     // ---- tables that are divided
@@ -478,7 +520,8 @@ impl Flow {
     fn strips_in(&self, c: &Cursor, laid: &Laid, item: usize, from: (usize, Carry), space: &Space) -> Strips {
         let look = self.look(Of::Item(item));
         let sides = look.indent_start + look.indent_end;
-        let (from, kept) = Cut::read(from);
+        let apart = c.shot.map_or(0, |shot| shot * APART);
+        let (from, kept) = Cut::read((from.0.saturating_sub(apart), from.1));
         let column = self.room_of(c, item, space);
         // A row divided in a room wider than this column cannot go on in it as its lines began: it begins again,
         // whole, in the width of the column, and what of it stood before stands twice rather than past the column.
@@ -488,7 +531,7 @@ impl Flow {
         };
         let mut top = c.y;
         let mut room = column;
-        let least = self.grid(item).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);
+        let least = self.grid_in(item, c.shot).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);
         // What is left of a row keeps the width that it was divided in, and is to have room for that.
         let needs = kept.map_or(least + sides, |kept| kept.min(column.1));
         let mut high = space.height - top;
@@ -508,7 +551,7 @@ impl Flow {
         let most =
             space.tables.map_or(f64::INFINITY, |most| if c.pair.is_some() { half(most, space.gap) } else { most });
         let room = (room.0, kept.unwrap_or(room.1.min(most)));
-        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, room.1) else {
+        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, c.shot, room.1) else {
             unreachable!("only a table is divided");
         };
         let over = pad_top + if from == Cut::default() { over } else { 0.0 };
@@ -517,7 +560,7 @@ impl Flow {
         all.iter_mut().for_each(|strip| strip.high += pad_foot);
         let end = set.end();
         let to = all.last().map_or(end, |strip| strip.to);
-        let wall = Wall { width: room.1, part: Some((from, to)), ..Wall::default() };
+        let wall = Wall { width: room.1, part: Some((from, to)), only: c.shot, ..Wall::default() };
         let width = self.hung(item, &wall).width;
         let free = (room.1 - sides - width).max(0.0);
         let by = match look.align {
@@ -525,17 +568,17 @@ impl Flow {
             Align::End => free,
             Align::Start | Align::Justified => 0.0,
         };
-        Strips { from, all, top, x: room.0 + look.indent_start + by, width, column: room, end }
+        Strips { from, all, top, x: room.0 + look.indent_start + by, width, column: room, end, apart }
     }
 
     /// One strip of a table that is divided.
     fn strip(&self, c: &Cursor, item: usize, strips: &Strips, nth: usize) -> Row {
-        let Strips { from, all, top, x, width, column, end } = strips;
+        let Strips { from, all, top, x, width, column, end, .. } = strips;
         let before = nth.checked_sub(1).map(|n| all[n]);
         let Strip { to, high, cost } = all[nth];
         let last = to == *end;
-        let (at, carry) = to.written(column.1);
-        let then = if last { self.further(c, item).map_or(self.end(), At::start) } else { At { item, at, carry } };
+        let (at, carry) = strips.at(to);
+        let then = if last { self.after_shot(c, item) } else { At { item, at, carry } };
         Row {
             nth,
             count: nth + if last { 1 } else { 2 },
@@ -549,6 +592,7 @@ impl Flow {
             right: c.right,
             column: *column,
             part: Some(Part { from: *from, after: before.map_or(*from, |strip| strip.to), to, cost }),
+            shot: c.shot,
             ..Row::of(Of::Item(item))
         }
     }
@@ -564,13 +608,14 @@ impl Flow {
         let column = self.room_of(c, item, space);
         let within = (column.0 + look.indent_start, (column.1 - look.indent_start - look.indent_end).max(1.0));
         let at = |most: f64| {
-            let hung = self.hung(item, &Wall { width: column.1, most, ..Wall::default() });
+            let hung = self.hung(item, &Wall { width: column.1, most, only: c.shot, ..Wall::default() });
             let (x, y) = place(&laid.away, within, y, (hung.width, hung.height), look.align);
             (x, y, hung.width, hung.height)
         };
         let mut most = space.height.max(space.whole).min(space.pictures.unwrap_or(f64::INFINITY));
         let (mut x, mut top, mut width, mut height) = at(most);
-        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 && self.grid(item).is_none() {
+        let table = self.grid_in(item, c.shot).is_some();
+        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 && !table {
             // Over what is in the way, or where it ended up.
             let over = laid.away.iter().map(|o| o.room.y - y).filter(|room| *room > LOW).fold(f64::INFINITY, f64::min);
             for room in [over.min(space.height - y), space.height - top] {
@@ -591,6 +636,7 @@ impl Flow {
             right: c.right,
             column,
             most,
+            shot: c.shot,
             ..Row::of(of)
         }
     }
@@ -615,6 +661,8 @@ impl Flow {
     /// first of all in a box. Says whether nothing more can stand in it, as
     /// where one of them goes on in the next.
     fn late(&self, from: &State, laid: &mut Laid, c: &mut Cursor, space: &Space, notes: &Notes) -> bool {
+        // What waited is always the whole of what is hung there.
+        c.shot = None;
         while laid.still.0 < laid.still.1 {
             let At { item, at, carry } = laid.off[laid.still.0];
             if space.across.is_some_and(|only| only != self.is_across(item)) {
@@ -714,15 +762,18 @@ impl Flow {
     /// Which of the notes a thing calls are called in a row of it.
     pub(super) fn calls_of(&self, row: &Row) -> Vec<usize> {
         let item = row.of.item();
-        match (&row.line, row.part) {
+        let called = match (&row.line, row.part) {
             (Some(line), _) => self.called(item, line, row.from_start && row.nth == 0).collect(),
             (None, Some(part)) if !self.calls(item).is_empty() => {
-                let Some((grid, set, _)) = self.divided_in(item, row.column.1) else { return Vec::new() };
+                let Some((grid, set, _)) = self.divided_in(item, row.shot, row.column.1) else { return Vec::new() };
                 self.called_between(item, grid, &set, (part.after, part.to))
             }
             (None, Some(_)) => Vec::new(),
             (None, None) => (0..self.calls(item).len()).collect(),
-        }
+        };
+        // Of several set under each other, those of the one it is.
+        let calls = self.calls(item);
+        called.into_iter().filter(|&n| row.shot.is_none() || self.is_of_shot(calls[n].of, row.shot)).collect()
     }
 
     /// There is room for a row, and for its notes at the foot, which are added there.
@@ -915,13 +966,15 @@ impl Flow {
             let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
             // A picture may wait for the next box; and it does where another does that was before it.
             let begins = row.part.is_none_or(|part| part.from == Cut::default() && row.nth == 0);
-            let may_wait = two.is_none() && begins && self.standing(item).is_some_and(|s| s.put_off);
+            // Of several set under each other none waits, so that they come in their order.
+            let may_wait =
+                two.is_none() && begins && self.standing(item).is_some_and(|s| s.put_off) && row.shot.is_none();
             let waits = may_wait && laid.still.0 < laid.still.1;
             let mark = laid.foot.mark();
             let has_room = !waits && self.has_room(&mut laid, &row, space, notes);
             // A table that no box has room for goes down in strips from where it stands; so does one
             // that comes first in a box, and one that may not wait.
-            let whole = row.part.is_none() && self.grid(item).is_some();
+            let whole = row.part.is_none() && self.grid_in(item, row.shot).is_some();
             let alone = alone && !(whole && self.fits_further(&row, space));
             let kept = self.look(Of::Item(item)).together;
             if !has_room && !waits && whole && (alone || !(may_wait || kept) || !self.fits_another(&row, space)) {
@@ -931,7 +984,8 @@ impl Flow {
                     None => &mut text,
                 };
                 (c.y, c.last) = c.before;
-                (c.open, c.from, c.item, c.divided) = (None, Default::default(), Some(item), Some(item));
+                let from = (row.shot.map_or(0, |shot| shot * APART), Carry::default());
+                (c.open, c.from, c.item, c.divided) = (None, from, Some(item), Some(item));
                 continue;
             }
             if waits || (!has_room && !alone) {

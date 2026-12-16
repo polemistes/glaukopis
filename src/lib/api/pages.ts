@@ -345,6 +345,12 @@ export type Trouble =
    * do so; `room` is how much more the page would need for it to be kept, where that is known.
    */
   | { kind: 'broken'; page: number; rule: RuleBroken; place: TextPlace; room?: number }
+  /**
+   * Something of the running text that nothing can hold stands past the foot of its page all the
+   * same, or a table turned on its side whose head and first row are higher than the page is wide
+   * past its side (`turned`): what it is, and its place (`Past` in `crates/core/src/pages/on_pages.rs`).
+   */
+  | { kind: 'past'; page: number; thing: PastThing; place: TextPlace; turned?: boolean }
   /** A font that is not there, and what is set in its place. */
   | { kind: 'font'; family: string; instead: string }
   /** Letters that a font has not, the first of them, and the fonts they are set in. */
@@ -361,6 +367,19 @@ export type Trouble =
  * lines alone on the last page before what begins a page.
  */
 export type RuleBroken = 'heading' | 'foot' | 'head' | 'divided' | 'later' | 'end';
+
+/** What stands past the foot of its page: a line of text, a picture, a table or a formula. */
+export type PastThing = 'text' | 'picture' | 'table' | 'formula';
+
+/**
+ * A tie made by hand whose two words do not stand where it says, by the ids of its two halves: the
+ * other text has no box on the pages where one of them stands (`box`), or another tie asks for what
+ * cannot be at the same time (`ties`).
+ */
+export interface Untied {
+  halves: [string, string];
+  why: 'box' | 'ties';
+}
 
 /** Whose a font is: it comes with Glaukopis on every computer, the document carries its files, or it is installed on this computer. */
 export type Whose = 'glaukopis' | 'document' | 'computer';
@@ -403,6 +422,8 @@ export interface PagesMade {
    * and the last page that each stands on in such a box.
    */
   boxed?: Record<string, [first: number, last: number]>;
+  /** The ties made by hand that do not hold. */
+  untied?: Untied[];
 }
 
 /** A page drawn, as it is when it is cut. */

@@ -1327,7 +1327,9 @@ press it to go there.
   hyphen at each place, and be kept on one line with the next.
 - **A line** can be given more room over it.
 - **A paragraph** can be divided between pages only **Where a sentence ends**, and stay
-  **On the same page as the one before**. Under *Keep together* it can have words that
+  **On the same page as the one before**. A full stop after a shortened word, as *Dr.* or
+  *f.eks.*, or after the first letter of a name, as in *J. R. Tully*, ends no sentence
+  there; where it is in doubt, it is taken for a shortened word. Under *Keep together* it can have words that
   Glaukopis prints **Under it before a page break** within it and **Over it after a page
   break**, in the style you choose, as a speech of a screenplay has *(MORE)* and
   *(CONT'D)*. *{character}* in them stands for the paragraph of that style before it, and
@@ -1611,6 +1613,21 @@ is not made of the pages. The ways to mend it:
   room, as **Shrink to fit, down to** among everything about the box says it;
 - **Leave it**.
 
+#### What stands past the page
+
+Things that stand beside each other, as a table beside a picture, are set
+under each other where together they are higher than any page of the text has
+room for, each as it would be by itself: the table goes on over the pages it
+needs, and the picture is made smaller to its room. Turned on their side, they
+are set so where they are higher than the page is wide, each on a page of its
+own.
+
+What nothing can hold all the same, as a formula higher than a page, or a
+table turned on its side whose head and first row are higher than the page is
+wide, stands past the foot of the page, or past its side, and has the sign
+beside it: **This formula has no room on any page, and stands past the foot of
+the page.** It is printed so, and said before the pages are printed.
+
 ### Pages laid one by one
 
 A magazine, a picture book or a poster is laid page by page. All of the document
@@ -1739,6 +1756,12 @@ other**, and **Let go** takes the tie away.
 A tie is listed with what was adjusted on the pages its words stand on, by its
 two words: **Tie: “δικαστήριον – court”**. Point at it and it is shown; its
 arrow lets it go.
+
+A tie whose two words cannot stand where it says is let be, and says so: where
+the other text has no box on the pages of one word, or where another tie asks
+for what cannot be at the same time. Its mark and its line are then in the
+colour of a warning, and its bar and the list of what was adjusted say **Does
+not hold**, and why.
 
 ### Where the pages end
 
@@ -2623,7 +2646,8 @@ printed elsewhere and folded (see *A booklet* under *Printing*).
 Whatever it is made for, the window says before the file is written which
 boxes of the pages do not show all that is in them, since what a box has no
 room for is not printed: *Page 4: the box of “The bear” does not show all its
-text*. Press a line to go to the box on its page. Nothing is held back: the
+text*; and what stands past the foot of a page: *Page 7: a table in “The tides”
+stands past the foot of the page*. Press a line to go to it on its page. Nothing is held back: the
 file is written all the same. Word and the other kinds of file have the text
 whole, and nothing is said of boxes there.
 
@@ -2748,9 +2772,10 @@ A message says that the pages are being made, which takes a few seconds for a
 long book, and the dialog opens when they are. The diagram, and the text as it
 stands where you write, are not printed.
 
-Where boxes of the pages do not show all that is in them, the window says so
-first, a line for each box, as where a PDF is exported: press a line to go to
-the box on its page, or **Print all the same**.
+Where boxes of the pages do not show all that is in them, or something stands
+past the foot of a page, the window says so first, a line for each, as where a
+PDF is exported: press a line to go to it on its page, or **Print all the
+same**.
 
 #### A booklet
 

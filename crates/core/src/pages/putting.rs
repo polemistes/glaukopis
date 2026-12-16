@@ -226,7 +226,7 @@ impl Flow {
             }
             Kind::Hung { .. } => {
                 let part = row.part.map(|part| (part.from, part.to));
-                let wall = Wall { width: row.column.1, most: row.most, part, ..Wall::default() };
+                let wall = Wall { width: row.column.1, most: row.most, part, only: row.shot, ..Wall::default() };
                 let hung = self.hung(row.of.item(), &wall);
                 if let Some(room) = &row.quarter {
                     out.extend(self.in_its_quarter(row.of.item(), hung, room));

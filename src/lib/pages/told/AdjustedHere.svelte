@@ -12,6 +12,7 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Link from '@lucide/svelte/icons/link';
+  import Link2Off from '@lucide/svelte/icons/link-2-off';
   import Pin from '@lucide/svelte/icons/pin';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import Type from '@lucide/svelte/icons/type';
@@ -75,6 +76,7 @@
 
 {#snippet item(n: number, one: Adjusted, sleeping = false)}
   {@const words = told(about, one)}
+  {@const unheld = one.on === 'tie' ? telling.unheld(one.id) : null}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <li
     class:sleeping
@@ -84,9 +86,9 @@
     onpointerleave={() => point(n, null)}
   >
     <span class="icon" aria-hidden="true">
-      {#if one.on === 'tie'}<Link size={14} />{:else if isFixed(one)}<Pin size={14} />{:else}<Type
+      {#if unheld}<Link2Off size={14} />{:else if one.on === 'tie'}<Link
           size={14}
-        />{/if}
+        />{:else if isFixed(one)}<Pin size={14} />{:else}<Type size={14} />{/if}
     </span>
     <span class="what">
       <span class="of">
@@ -97,6 +99,13 @@
             `pages-told-asleep-${whys[one.id]}`,
           )}{/if}
       </span>
+      {#if unheld}
+        <span class="unheld" data-told-unheld={unheld}>
+          {t('pages-tie-unheld')}: {t(
+            unheld === 'box' ? 'pages-tie-unheld-box' : 'pages-tie-unheld-ties',
+          )}
+        </span>
+      {/if}
     </span>
     <button
       type="button"
@@ -198,6 +207,10 @@
   }
   .said {
     color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+  .unheld {
+    color: var(--warn);
     font-size: var(--text-xs);
   }
   .sleeping .of,

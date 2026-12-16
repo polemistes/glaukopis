@@ -101,6 +101,10 @@ pages-tie-give-up = Do not tie
 pages-tie-holds = Holds
 pages-tie-same = On the same page
 pages-tie-facing = On pages that face each other
+# Said of a tie whose two words do not stand where it says, in its bar and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
+pages-tie-unheld = Does not hold
+pages-tie-unheld-box = The other text has no box on these pages.
+pages-tie-unheld-ties = Another tie asks for what cannot be at the same time.
 # The two pages that a tie's words stand on, in the path of its bar.
 pages-pages-two = Pages { $first } and { $second }
 # In the bar of a line: the page ends after this line, and the text goes on on the next.
@@ -493,6 +497,15 @@ pages-told-divided = This paragraph is to be kept together, and is now divided b
 pages-told-later = A picture or a table written here had no room, and stands on a later page.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = Too few lines stand alone on this page, the last before a new page.
+# Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
+pages-told-past = { $what ->
+    [table] This table
+    [picture] This picture
+    [formula] This formula
+   *[text] This text
+} has no room on any page, and stands past the foot of the page.
+# Of a table turned on its side whose head and first row are higher than the page is wide.
+pages-told-past-turned = The head and the first row of this table, turned on its side, are higher than the page is wide, and stand past its side.
 # The ways to mend what no longer fits.
 pages-told-heading-too = Move the heading too
 pages-told-line-too = Move the line too

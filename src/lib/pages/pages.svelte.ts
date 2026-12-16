@@ -37,6 +37,7 @@ import {
   type Spot,
   type FontUsed,
   type Trouble,
+  type Untied,
 } from '$lib/api/pages';
 import { carriedHere, carriedLooked, carryFonts } from '$lib/document/carrying-fonts';
 import { documents } from '$lib/document/documents.svelte';
@@ -77,6 +78,8 @@ export class Pages {
   called = $state.raw<Readonly<Record<string, string>>>({});
   /** The elements and the pictures that boxes name, by their ids: the first and the last page that each stands on in such a box. */
   boxed = $state.raw<Readonly<Record<string, readonly [number, number]>>>({});
+  /** The halves of the ties made by hand that do not hold, by their ids, with why. */
+  untied = $state.raw<ReadonlyMap<string, Untied['why']>>(new Map());
   /** What was said of the pages that these were made with, as `Project.pagesChanged` counts it. */
   madeWith = $state(0);
   /** Why the pages could not be made the last time, in the words of the core; nothing where they were. */
@@ -233,6 +236,11 @@ export class Pages {
       this.asleep = new Set(made.asleep);
       this.called = made.called ?? {};
       this.boxed = made.boxed ?? {};
+      this.untied = new Map(
+        (made.untied ?? []).flatMap(({ halves, why }) =>
+          halves.map((half) => [half, why] as const),
+        ),
+      );
       this.madeWith = madeWith;
       this.readOn = readOn;
       this.pages = made.pages;

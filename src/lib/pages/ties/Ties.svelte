@@ -13,6 +13,7 @@
    * the bar takes the pointer.
    */
   import Link from '@lucide/svelte/icons/link';
+  import Link2Off from '@lucide/svelte/icons/link-2-off';
   import { onMount } from 'svelte';
   import type { Adjusted } from '$lib/project/model/changing/designs';
   import { testHook } from '$lib/shell/testing';
@@ -23,7 +24,7 @@
   import type { Point } from '../taking.svelte';
   import { adjustedArea } from '../told/areas';
   import { lineOf, type Rect } from './drawing';
-  import { isAt } from './ties';
+  import { isAt, unheldOf } from './ties';
   import TieBar from './TieBar.svelte';
   import type { Tying } from './tying.svelte';
 
@@ -106,7 +107,9 @@
         return [];
       const [ra, rb] = [rectOf(a), rectOf(b)];
       const line = lineOf(ra, rb, seen);
-      return [{ id, words: [ra, rb], line, taken: tying.taken === id }];
+      const tie = tying.shown.find((one) => one.id === id);
+      const unheld = tie ? unheldOf(tie, pages.untied) : null;
+      return [{ id, words: [ra, rb], line, taken: tying.taken === id, unheld }];
     }),
   );
   const taken = $derived(drawnTies.find((one) => one.taken) ?? null);
@@ -210,7 +213,8 @@
       taken: () => tying.taken,
       waiting: () => tying.waiting,
       pageEnds: () => tying.pageEnds(),
-      drawn: () => drawnTies.map(({ id, line }) => ({ id, line: !!line, cut: !!line?.cut })),
+      drawn: () =>
+        drawnTies.map(({ id, line, unheld }) => ({ id, line: !!line, cut: !!line?.cut, unheld })),
     });
     return () => testHook('__glaukopisTies', undefined);
   });
@@ -234,7 +238,12 @@
   >
     <g transform="translate({-view.left} {-view.top})">
       {#each drawnTies as one (one.id)}
-        {#if one.line}<path class="line" class:taken={one.taken} d={one.line.path} />{/if}
+        {#if one.line}<path
+            class="line"
+            class:taken={one.taken}
+            class:unheld={!!one.unheld}
+            d={one.line.path}
+          />{/if}
       {/each}
       {#if waitLine}<path class="line waiting" d={waitLine.path} />{/if}
     </g>
@@ -245,6 +254,7 @@
     {#each one.words as word, i (i)}
       <div
         class="word"
+        class:unheld={!!one.unheld}
         data-tie-word={one.id}
         style:left="{word.x - 2}px"
         style:top="{word.y - 1}px"
@@ -258,18 +268,25 @@
       type="button"
       class="mark"
       class:taken={one.taken}
+      class:unheld={!!one.unheld}
       style:left="{one.line.mark[0]}px"
       style:top="{one.line.mark[1]}px"
-      aria-label={t('pages-tie')}
+      aria-label={one.unheld ? `${t('pages-tie')}: ${t('pages-tie-unheld')}` : t('pages-tie')}
+      title={one.unheld ? t('pages-tie-unheld') : undefined}
       aria-pressed={one.taken}
       data-tie
       data-tie-mark={one.id}
+      data-tie-unheld={one.unheld ?? undefined}
       onclick={() => {
         tying.take(one.id);
         onkeys();
       }}
     >
-      <Link size={12} strokeWidth={2.5} />
+      {#if one.unheld}
+        <Link2Off size={12} strokeWidth={2.5} />
+      {:else}
+        <Link size={12} strokeWidth={2.5} />
+      {/if}
     </button>
   {/if}
 {/each}
@@ -277,6 +294,7 @@
   <TieBar
     {tying}
     tie={tying.tie}
+    unheld={unheldOf(tying.tie, pages.untied)}
     pages={placed.find((one) => one.id === taken.id)?.at.map((at) => at?.page ?? 0) ?? []}
     labels={pages.pages}
     mark={taken.line.mark}
@@ -333,5 +351,21 @@
   .mark:hover,
   .mark.taken {
     box-shadow: 0 0 0 2px var(--mark);
+  }
+  /* A tie that does not hold is marked in the colour of a warning. */
+  .line.unheld {
+    stroke: var(--warn);
+    stroke-dasharray: 5 3;
+  }
+  .word.unheld {
+    border-color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+  }
+  .mark.unheld {
+    background: var(--warn);
+  }
+  .mark.unheld:hover,
+  .mark.unheld.taken {
+    box-shadow: 0 0 0 2px var(--warn);
   }
 </style>

@@ -111,6 +111,21 @@ export-short-figure-nameless = Page { $page }: { $kind ->
    *[picture] a picture
 } does not fit in its box.
 export-short-box = Page { $page }: a box does not show all that is in it.
+# Something of the running text that has no room on any page and stands past its foot, or a table turned on its side past the side of the page; $kind: table, formula, picture or text; $name: the element it is written in.
+export-short-past = Page { $page }: { $kind ->
+    [table] a table
+    [formula] a formula
+    [picture] a picture
+   *[text] text
+} in “{ $name }” stands past the foot of the page.
+export-short-past-nameless = Page { $page }: { $kind ->
+    [table] a table
+    [formula] a formula
+    [picture] a picture
+   *[text] text
+} stands past the foot of the page.
+export-short-past-turned = Page { $page }: a table turned on its side in “{ $name }” stands past the side of the page.
+export-short-past-turned-nameless = Page { $page }: a table turned on its side stands past the side of the page.
 # Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
 export-short-title = Not all of it is printed
 export-short-print = Print all the same

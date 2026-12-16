@@ -19,6 +19,7 @@
 //! is changed. What the window is told of pages is in [`told`] and [`map`], and
 //! the child that keeps them for it is [`served`]; and what a font has that can be chosen in [`fonts`].
 
+mod abbreviations;
 pub mod adjusting;
 #[cfg(test)]
 mod adjusting_tests;

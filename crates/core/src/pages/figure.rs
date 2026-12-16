@@ -196,6 +196,8 @@ pub(super) struct Wall {
     /// Of one in a box of its own, how far within the box what is said of it is kept at each side, where the box
     /// reaches past the edges of the page (`BoxDesign::pad_on`); the picture itself is not.
     pub kept: Pad,
+    /// Of several beside each other, only this one, set as it would be by itself.
+    pub only: Option<usize>,
 }
 
 /// Pictures with what is said of them, from their top left corner.
@@ -245,11 +247,15 @@ impl Flow {
             boxed: None,
             part: wall.part,
             kept: Pad::default(),
+            only: None,
         };
         let mut pictures = Hung::default();
         let shares = shares(all, stands, within.width);
-        for (nth, (shot, share)) in all.iter().zip(shares).enumerate() {
-            let alone = all.len() == 1;
+        let only = |nth: usize| wall.only.is_none_or(|only| only == nth);
+        for (nth, (shot, share)) in all.iter().zip(shares).enumerate().filter(|(nth, _)| only(*nth)) {
+            // One of several that is set by itself is as it would be alone.
+            let alone = all.len() == 1 || wall.only.is_some();
+            let share = if wall.only.is_some() { within.width } else { share };
             let room = if alone { within.width } else { share };
             let one = match &shot.what {
                 Hanging::Picture(_) => {
@@ -286,7 +292,7 @@ impl Flow {
                     Hung { things, width: share, height: high }
                 }
             };
-            let x = if nth == 0 { 0.0 } else { pictures.width + stands.apart };
+            let x = if nth == 0 || wall.only.is_some() { 0.0 } else { pictures.width + stands.apart };
             pictures.add(one, x, 0.0);
         }
         let mut out = Hung::default();
@@ -345,14 +351,20 @@ impl Flow {
     /// How a table stands that is divided, in a room so wide: the table in
     /// its width, and what stands over it where it begins, under it where it
     /// ends, and about any part of it.
-    pub(super) fn divided_in(&self, item: usize, room: f64) -> Option<(&Grid, std::sync::Arc<Set>, [f64; 4])> {
-        let grid = self.grid(item)?;
+    pub(super) fn divided_in(
+        &self,
+        item: usize,
+        shot: Option<usize>,
+        room: f64,
+    ) -> Option<(&Grid, std::sync::Arc<Set>, [f64; 4])> {
+        let grid = self.grid_in(item, shot)?;
         let Kind::Hung { all, stands, .. } = &self.block(Of::Item(item)).kind else { return None };
+        let nth = shot.unwrap_or(0);
         let look = self.look(Of::Item(item));
         let pad = Pad::of(look);
         let room = (room - look.indent_start - look.indent_end - pad.start - pad.end).max(1.0);
-        let set = self.set_table(item, grid, &table_width(&all[0], stands, room));
-        let (rows, said, _) = self.said_of_table((item, 0), &all[0], &set, room);
+        let set = self.set_table(item, grid, &table_width(&all[nth], stands, room));
+        let (rows, said, _) = self.said_of_table((item, nth), &all[nth], &set, room);
         let said = if rows.is_empty() { 0.0 } else { said + stands.caption_room };
         let (over, under) = if stands.caption_at == CaptionAt::Under { (0.0, said) } else { (said, 0.0) };
         Some((grid, set, [over, under, pad.top, pad.foot]))

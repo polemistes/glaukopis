@@ -12,8 +12,8 @@ import { elementName, type About } from '../told';
 import { samePlace } from '../under';
 import type { Area } from '../ways';
 
-/** What is told beside a place: a box that is full, or a rule broken. */
-export type Told = Extract<Trouble, { kind: 'over' } | { kind: 'broken' }>;
+/** What is told beside a place: a box that is full, a rule broken, or what stands past the page. */
+export type Told = Extract<Trouble, { kind: 'over' } | { kind: 'broken' } | { kind: 'past' }>;
 
 /** A way to mend what is told. */
 export type Mend =
@@ -29,13 +29,15 @@ export type Mend =
 
 /** What of the troubles of the pages is told beside its place, of each page. */
 export const toldOf = (trouble: readonly Trouble[]): Told[] =>
-  trouble.filter((one): one is Told => one.kind === 'over' || one.kind === 'broken');
+  trouble.filter(
+    (one): one is Told => one.kind === 'over' || one.kind === 'broken' || one.kind === 'past',
+  );
 
 /** What tells one from another, also after the pages have been made anew. */
 export const keyOf = (one: Told): string =>
   one.kind === 'over'
     ? `over ${one.page} ${one.box}`
-    : `${one.rule} ${one.page} ${one.place.element} ${JSON.stringify(one.place.steps)}`;
+    : `${one.kind === 'past' ? 'past' : one.rule} ${one.page} ${one.place.element} ${JSON.stringify(one.place.steps)}`;
 
 /** What a box that is full contains, in words. */
 function containsName(about: Pick<About, 'project' | 'called'>, id: string | undefined): string {
@@ -52,6 +54,9 @@ export function wordsOf(about: Pick<About, 'project' | 'called'>, one: Told): st
     if (one.others) return t('pages-told-full-others', { count: one.others });
     if (one.wide) return t('pages-told-full-wide');
     return t('pages-told-full');
+  }
+  if (one.kind === 'past') {
+    return one.turned ? t('pages-told-past-turned') : t('pages-told-past', { what: one.thing });
   }
   switch (one.rule) {
     case 'heading': {
@@ -127,7 +132,7 @@ export function mendsOf(one: Told, map: PageMap | undefined, page: { height: num
     if (box && box.carries !== 'words' && box.carries !== 'image') out.push('another-box');
     if (canGrow(box)) out.push('larger');
     if (hasText(box)) out.push('smaller-text');
-  } else {
+  } else if (one.kind === 'broken') {
     // A heading that begins its page already would not be mended by beginning the next.
     if (one.rule === 'heading' && !(map && firstOnPage(map, one))) out.push('heading-too');
     if (one.rule === 'foot') out.push('line-too');

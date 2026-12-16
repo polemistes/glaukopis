@@ -23,24 +23,30 @@
 //!   are told wherever they are; the rest only where something adjusted by
 //!   hand stands on one of the two pages about the place.
 //!
+//! - **What stands past the page** is what of the running text nothing can
+//!   hold, which stands past the foot of its box all the same, and a table
+//!   turned a quarter whose head and first row are higher than the page is
+//!   wide, which stands past its side (`past`, step 28b). It is told once, by
+//!   the first page it stands so on, with its place.
+//!
 //! It must cost little: it is told at every making, also of a book of
 //! hundreds of pages. The rules are looked at by the lines at the end of a
 //! page and the beginning of the next alone; what was adjusted, where nothing
 //! is, is not looked for, and else a line is passed over at once where its
 //! element has nothing said of it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::adjusting::{Adjusted, On, Pin};
 use super::book::Book;
-use super::flow::{Flow, Of, Stands};
+use super::flow::{Flow, Of, Put, Stands};
 use super::lines::Line;
 use super::map::source_of;
 use super::paging::{Holds, Left, Page, PageBox};
-use super::reading::What;
+use super::reading::{Place, What};
 use super::settings::{Begins, Said};
 use super::told::{PagesMade, Trouble};
 
@@ -60,6 +66,16 @@ pub enum Rule {
     Later,
     /// Fewer lines stand on the last page before what begins a page than may stand alone there.
     End,
+}
+
+/// What stands past the foot of its page: a line of text, a picture, a table or a formula.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Thing {
+    Text,
+    Picture,
+    Table,
+    Formula,
 }
 
 /// Fills in what was adjusted by hand and acts on each page, and tells where
@@ -234,6 +250,71 @@ pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
     let wide = things().any(|put| matches!(&put.what, Stands::Line(line) if line.too_wide()));
     let Left { lines, others } = of.left;
     Trouble::Over { page: page.number, name: of.name.to_string(), contains, lines, others, wide }
+}
+
+// ---------------------------------------------------------------------------
+// What stands past the page
+// ---------------------------------------------------------------------------
+
+/// So far past the foot of its box something may reach, in points, and stand within it all the same.
+const PAST: f64 = 0.6;
+
+/// What of the running text stands past the foot of its box all the same, since nothing can hold it, and a table
+/// turned a quarter whose head and first row are higher than the page is wide, which stands past its side. Each is
+/// told once, by the first page it stands so on. A box that is full is told of by itself (`over`), and what another
+/// box carries has what it has no room for left out.
+pub fn past(flow: &Flow, pages: &[Page]) -> Vec<Trouble> {
+    let mut out = Vec::new();
+    let mut told: HashSet<Place> = HashSet::new();
+    let running = |of: &&PageBox| matches!(of.holds, Holds::Text(_)) && !of.over && of.left == Left::default();
+    for page in pages {
+        for of in page.boxes.iter().filter(running) {
+            let foot = of.room.foot() + PAST;
+            for piece in of.holds.pieces() {
+                for put in &piece.filled.things {
+                    let turned = piece.filled.is_turned(put);
+                    let beyond = match &put.what {
+                        Stands::Table { height, .. } if turned => *height > piece.space.width + 0.01,
+                        _ if turned => false,
+                        Stands::Picture { height, .. } | Stands::Table { height, .. } => {
+                            piece.at(put).1 + height * piece.scale() > foot
+                        }
+                        Stands::Line(_) | Stands::Whole { .. } => piece.at(put).1 > foot,
+                        _ => false,
+                    };
+                    let Some((thing, place)) = beyond.then(|| thing_of(flow, put)).flatten() else { continue };
+                    if told.insert(place.clone()) {
+                        out.push(Trouble::Past { page: page.number, thing, place, turned });
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// What something put on a page is, and its place, as the map of the page has it: a line by its paragraph, what is
+/// said of a picture or a table by that, and nothing of a line in a cell, whose table is put too, or of a note.
+pub(super) fn thing_of(flow: &Flow, put: &Put) -> Option<(Thing, Place)> {
+    let hung = |item: usize, nth: usize| {
+        let of = Of::Picture { item, nth };
+        let thing = match flow.grid_of(of) {
+            Some(_) => Thing::Table,
+            None if flow.whole(of).is_some() => Thing::Formula,
+            None => Thing::Picture,
+        };
+        Some((thing, flow.shown(of)?.place.clone()))
+    };
+    match (&put.what, put.of) {
+        (Stands::Line(_), Of::Caption { item, nth }) => hung(item, nth),
+        (Stands::Line(_), of @ Of::Item(_)) => Some((Thing::Text, source_of(flow, of)?.place)),
+        (Stands::Line(_), _) => None,
+        (_, Of::Picture { item, nth }) => hung(item, nth),
+        (Stands::Table { .. }, Of::Item(item)) => Some((Thing::Table, flow.read.items.get(item)?.place.clone())),
+        (Stands::Whole { .. }, Of::Item(item)) => Some((Thing::Formula, flow.read.items.get(item)?.place.clone())),
+        (Stands::Picture { .. }, Of::Item(item)) => Some((Thing::Picture, flow.read.items.get(item)?.place.clone())),
+        _ => None,
+    }
 }
 
 // ---------------------------------------------------------------------------

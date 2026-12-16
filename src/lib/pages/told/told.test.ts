@@ -247,6 +247,14 @@ describe('where what is told of stands on a page', () => {
     expect(troubleArea(map, broken('head', [{ block: 0 }]))).toMatchObject({ y: 50, height: 36 });
     // Too few lines alone on a last page: those at the head, as of a paragraph that has too few there.
     expect(troubleArea(map, broken('end', [{ block: 0 }]))).toMatchObject({ y: 50, height: 36 });
+    // What stands past the foot of the page: all of it that is there.
+    const past: Trouble = {
+      kind: 'past',
+      page: 3,
+      thing: 'text',
+      place: { element: 'a', steps: [{ block: 0 }] },
+    };
+    expect(troubleArea(map, past)).toMatchObject({ y: 50, height: 60 });
   });
 });
 
@@ -289,6 +297,16 @@ describe('what is told beside a place, and the ways that mend it', () => {
     expect(wordsOf(about, { ...full, lines: 0, wide: true })).toBe(
       'This box is full: a word in it is wider than its line.',
     );
+    const past: Told = { kind: 'past', page: 3, thing: 'table', place: heading.place };
+    expect(wordsOf(about, past)).toBe(
+      'This table has no room on any page, and stands past the foot of the page.',
+    );
+    expect(wordsOf(about, { ...past, turned: true })).toBe(
+      'The head and the first row of this table, turned on its side, are higher than the page is wide, and stand past its side.',
+    );
+    // It is told, and left as it is: nothing mends it from its mark.
+    expect(mendsOf(past, page(), SIZE)).toEqual(['leave']);
+    expect(keyOf(past)).not.toBe(keyOf({ ...heading, page: 3 }));
   });
 
   it('is only what is told beside its place, each told from the others', () => {

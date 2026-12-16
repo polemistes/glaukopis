@@ -149,6 +149,37 @@ fn a_sentence_is_not_parted_between_pages() {
     }
 }
 
+/// A full stop after a shortened word, or after the first letter of a name, ends no sentence: a speech is never parted
+/// after *Dr.* or *J.*, nor in a document in Norwegian after *f.eks.*
+#[test]
+fn a_full_stop_after_a_shortened_word_ends_no_sentence() {
+    let design = speaking(json!({}));
+    let said = [
+        "Ask Dr. Hansen at {}.",
+        "It was J. R. Tully who came at {}.",
+        "Bring things, e.g. a lamp for {}.",
+        "St. Olav waits at {}!",
+    ];
+    let long = (0..80).map(|n| said[n % said.len()].replace("{}", &n.to_string())).collect::<Vec<_>>().join(" ");
+    let (flow, pages) = set(&of(vec![line("character", "ANNA"), line("dialogue", &long)]), &design);
+    assert!(pages.len() > 2, "{}", pages.len());
+    for page in &pages[..pages.len() - 1] {
+        let last = words(&flow, page).last().unwrap().trim_end().to_owned();
+        let ends = ["Dr.", "J.", "R.", "e.g.", "St."].iter().any(|word| last.ends_with(word));
+        assert!(!ends && last.ends_with(['.', '!']), "page {} ends with {last:?}", page.number);
+    }
+    let norwegian = ["Han tok f.eks. en lykt til {}.", "Hun kom bl.a. klokka {}.", "Det var kl. {} da."];
+    let long = (0..80).map(|n| norwegian[n % 3].replace("{}", &n.to_string())).collect::<Vec<_>>().join(" ");
+    let mut doc = of(vec![line("character", "ANNA"), line("dialogue", &long)]);
+    doc.language = Some("nb".into());
+    let (flow, pages) = set(&doc, &design);
+    for page in &pages[..pages.len() - 1] {
+        let last = words(&flow, page).last().unwrap().trim_end().to_owned();
+        let ends = ["f.eks.", "bl.a.", "kl."].iter().any(|word| last.ends_with(word));
+        assert!(!ends && last.ends_with('.'), "page {} ends with {last:?}", page.number);
+    }
+}
+
 /// A break between two paragraphs that say the same words, a speech and the direction within it, has them too; one
 /// between a speech and what does not say them has none.
 #[test]

@@ -134,6 +134,16 @@ pub enum Trouble {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         room: Option<f64>,
     },
+    /// Something of the running text that nothing can hold stands past the foot of its page all the same, or a table
+    /// turned a quarter whose head and first row are higher than the page is wide stands past its side: what it is,
+    /// and its place (`on_pages.rs`).
+    Past {
+        page: usize,
+        thing: super::on_pages::Thing,
+        place: Place,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        turned: bool,
+    },
     /// A font that is not there, and what is set in its place.
     Font { family: String, instead: String },
     /// Letters that a font has not, the first of them, and the fonts they are set in.
@@ -187,6 +197,9 @@ pub struct PagesMade {
     /// and the last page that each stands on in such a box, counted from 1.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub boxed: BTreeMap<String, (usize, usize)>,
+    /// The ties made by hand that do not hold (`ties.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub untied: Vec<super::ties::Untied>,
 }
 
 fn is_nought(length: &f64) -> bool {
@@ -222,6 +235,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         asleep: asleep(book),
         called: called.collect(),
         boxed: boxed(book),
+        untied: super::ties::untied(book),
     }
 }
 
@@ -435,6 +449,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
             }
         }
     }
+    out.extend(super::on_pages::past(&book.flow, &book.pages));
     out.extend(of_fonts);
     let read = &book.flow.read;
     out.extend(read.missing.iter().map(|id| Trouble::Work { id: id.clone() }));

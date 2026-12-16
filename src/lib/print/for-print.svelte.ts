@@ -23,21 +23,22 @@ import { carryFonts } from '$lib/document/carrying-fonts';
 import { pagesRequest } from '$lib/pages/request';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
-import { oversOf, pagesOfOvers, shortOf, type Short } from './short';
+import { oversOf, pagesOfOvers, pastOf, shortOf, shortOfPast, type Short } from './short';
 
 /**
  * The boxes of the pages made under `key` that do not show all that is in
- * them, of what was told as they were made: each with its place, from the
- * maps of their pages, where those can be had.
+ * them, and what stands past its page, of what was told as they were made:
+ * each with its place, from the maps of their pages, where those can be had;
+ * in the order of the pages.
  */
 export async function shortOfMade(key: string, trouble: readonly Trouble[]): Promise<Short[]> {
-  const overs = oversOf(trouble);
-  if (!overs.length) return [];
-  const maps = await pagesMaps(key, pagesOfOvers(overs)).catch((error) => {
+  const [overs, past] = [oversOf(trouble), pastOf(trouble)];
+  if (!overs.length && !past.length) return [];
+  const maps = await pagesMaps(key, pagesOfOvers([...overs, ...past])).catch((error) => {
     console.warn('where the boxes that are full stand could not be told', error);
     return [];
   });
-  return shortOf(overs, maps);
+  return [...shortOf(overs, maps), ...shortOfPast(past, maps)].sort((a, b) => a.page - b.page);
 }
 
 export class PagesForPrint {

@@ -21,6 +21,7 @@ use typst::text::TextItem;
 use typst::visualize::Paint;
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::abbreviations;
 use super::colour;
 use super::letters::{self, Cluster, Kind, Shaped, Stretches};
 use super::ready::{Came, Piece, Ready, Wished};
@@ -413,7 +414,12 @@ impl Measured {
     pub fn sentence_ends(&self, after: usize, to: usize) -> Vec<usize> {
         let text = &self.ready.text;
         let ends = self.ends.iter().filter(|e| !e.hyphen && e.at > after && e.at <= to && e.next < text.len());
-        ends.filter(|e| text.get(..e.at).is_some_and(ends_a_sentence)).map(|e| e.next).collect()
+        let ends = ends.filter(|e| text.get(..e.at).is_some_and(ends_a_sentence));
+        // A full stop after a shortened word ends none, by the language of that word.
+        let language = |at: usize| self.ready.look_at(at.saturating_sub(1)).language.as_deref();
+        let shortened =
+            |at: usize| text.get(..at).is_some_and(|words| abbreviations::is_shortened(words, language(at)));
+        ends.filter(|e| !shortened(e.at)).map(|e| e.next).collect()
     }
 
     /// How narrow it can be with no word divided, and how wide it is with nothing broken that the writer did not break.

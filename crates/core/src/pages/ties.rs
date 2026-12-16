@@ -19,10 +19,11 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::adjusting::Adjusted;
+use super::book::Book;
 use super::flow::{Of, Stands, State};
 use super::paging::{Holds, Maker, Page};
 use super::reading::{Read, What};
@@ -372,6 +373,69 @@ impl Standing {
 /// So many times as many letters as its longest line has the one of two texts that are kept evenly in step may be
 /// ahead of the other before it waits.
 const AHEAD: f64 = 1.5;
+
+/// Why a tie made by hand does not hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Unheld {
+    /// The other text has no box on the pages where one of its words stands.
+    Box,
+    /// It has, and another tie asks for what cannot be at the same time.
+    Ties,
+}
+
+/// A tie made by hand whose two words do not stand where it says, by the ids of its two halves, and why.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Untied {
+    pub halves: [String; 2],
+    pub why: Unheld,
+}
+
+/// The ties made by hand whose two words came to stand neither on one page nor, where that is enough, on two that
+/// face each other, read off the pages as they were made (step 28b); and why: the text of one word has no box on the
+/// pages where the other stands, or it has, and other ties asked for what cannot be at the same time. One whose word
+/// stands on no page has no box for it either.
+pub fn untied(book: &Book) -> Vec<Untied> {
+    let (flow, pages) = (&book.flow, &book.pages);
+    let mut out = Vec::new();
+    let by_hand = flow.ties.hard.iter().filter_map(|tie| Some((tie, tie.halves.as_ref()?)));
+    for (tie, halves) in by_hand {
+        let page_of = |(item, at): At| pages.iter().position(|p| p.has(item, at));
+        let (a, b) = (page_of(tie.a), page_of(tie.b));
+        // The pages that are seen with one: itself, and the page that faces it, where a tie may hold on that.
+        let seen = |n: usize| {
+            let mut out = vec![n];
+            if !tie.same && !book.design.single {
+                // A page at the left faces the one after it, and one at the right the one before it.
+                let other = if pages[n].number.is_multiple_of(2) { Some(n + 1) } else { n.checked_sub(1) };
+                out.extend(other.filter(|&m| m < pages.len()));
+            }
+            out
+        };
+        let why = match (a, b) {
+            (Some(a), Some(b)) if seen(a).contains(&b) => continue,
+            (Some(a), Some(b)) => {
+                // The earlier word stood where it did, and the text of the later did not come to it there.
+                let (early, late) = if a <= b { (a, tie.b) } else { (b, tie.a) };
+                let text = flow.rows.text_of(late.0);
+                let has_box = seen(early).into_iter().any(|n| {
+                    pages[n].boxes.iter().any(|of| match (&of.holds, &of.named, text) {
+                        (Holds::Text(_), _, Way::Text) => true,
+                        (_, Some(id), Way::Box(m)) => {
+                            flow.read.carried.get(m).and_then(|c| c.cargo.id()) == Some(&**id)
+                        }
+                        _ => false,
+                    })
+                });
+                if has_box { Unheld::Ties } else { Unheld::Box }
+            }
+            (None, None) => continue,
+            _ => Unheld::Box,
+        };
+        out.push(Untied { halves: halves.clone(), why });
+    }
+    out
+}
 
 /// So many times at most the pages seen together are made again for their ties.
 const AGAIN_TIED: usize = 12;

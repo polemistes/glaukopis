@@ -106,7 +106,7 @@
     role="dialog"
     tabindex="-1"
     aria-label={wordsOf(about, shown)}
-    data-told-words={shown.kind === 'over' ? 'over' : shown.rule}
+    data-told-words={shown.kind === 'broken' ? shown.rule : shown.kind}
     style:left="{place.left}px"
     style:top="{place.top}px"
     style:width="{WIDE}px"

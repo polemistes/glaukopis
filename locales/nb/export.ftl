@@ -110,6 +110,21 @@ export-short-figure-nameless = Side { $page }: { $kind ->
    *[picture] et bilde
 } får ikke plass i boksen sin.
 export-short-box = Side { $page }: en boks viser ikke alt som er i den.
+# Noe av den løpende teksten som ikke har plass på noen side og står nedenfor bunnen av den, eller en tabell snudd på siden som står utenfor siden; $kind: table (tabell), formula (formel), picture (bilde) eller text (tekst); $name: elementet det er skrevet i.
+export-short-past = Side { $page }: { $kind ->
+    [table] en tabell
+    [formula] en formel
+    [picture] et bilde
+   *[text] tekst
+} i «{ $name }» står nedenfor bunnen av siden.
+export-short-past-nameless = Side { $page }: { $kind ->
+    [table] en tabell
+    [formula] en formel
+    [picture] et bilde
+   *[text] tekst
+} står nedenfor bunnen av siden.
+export-short-past-turned = Side { $page }: en tabell snudd på siden i «{ $name }» står utenfor siden.
+export-short-past-turned-nameless = Side { $page }: en tabell snudd på siden står utenfor siden.
 # Spurt før et dokument skrives ut der bokser ikke viser alt som er i dem; det som er utelatt, skrives ikke ut.
 export-short-title = Ikke alt skrives ut
 export-short-print = Skriv ut likevel
