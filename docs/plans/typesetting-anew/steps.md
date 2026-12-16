@@ -635,6 +635,11 @@ package is made only where the owner has to test something before it goes on, or
   scripts of what was built, with their pictures looked at. An older script runs only where the step changed what
   it covers; one a helper ran is not run again unless putting the work together touched its part. Where the main
   thread builds a part itself, it type-checks that as a helper does, and runs its tests with the rest.
+- **While a fault is being mended, only the test that failed is run**, by its whole name with `--exact`, and no group
+  of tests with it (the owner agreed, 2026-12-16, after one part of 27d ran the same group five times over, five
+  minutes each time and the building besides). The rest of what the step runs is run once, when that test passes.
+  This holds for helpers and for the main thread.
+- **27f and 28 are built one after the other**, with no other session building beside them (the same day).
 - **Sessions that build steps side by side** each keep to this, and run their heavy builds as capped units with one
   or two compilers, reading `MemAvailable` first and waiting where less than 6 GB is free.
 - **The whole of the tests and the long dice are GitHub's** (the owner, 2026-12-15: the time on tests cut where the
