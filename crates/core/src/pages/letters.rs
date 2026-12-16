@@ -242,6 +242,51 @@ pub struct Face {
     pub asked: Option<Arc<str>>,
 }
 
+/// A glyph as it is kept: what drawing it needs, in a third of the room that Typst's takes. Of a book of
+/// six hundred pages, glyphs were the most of what its pages held (step 27f of the typesetting).
+#[derive(Debug, Clone, Copy)]
+pub struct KeptGlyph {
+    id: u16,
+    /// In parts of the size, as Typst has them.
+    x_advance: f32,
+    x_offset: f32,
+    y_advance: f32,
+    y_offset: f32,
+    /// How far it is lifted from the line, in points.
+    pub lift: f32,
+}
+
+impl KeptGlyph {
+    fn of(glyph: &Glyph, lift: f64) -> KeptGlyph {
+        KeptGlyph {
+            id: glyph.id,
+            x_advance: glyph.x_advance.get() as f32,
+            x_offset: glyph.x_offset.get() as f32,
+            y_advance: glyph.y_advance.get() as f32,
+            y_offset: glyph.y_offset.get() as f32,
+            lift: lift as f32,
+        }
+    }
+
+    /// How wide it is, in parts of the size.
+    pub fn advance(&self) -> f64 {
+        f64::from(self.x_advance)
+    }
+
+    /// As Typst draws it, made so much wider, in points: it stands for the letters `range` of its text item.
+    pub fn glyph(&self, wider: f64, size: f64, range: Range<u16>) -> Glyph {
+        Glyph {
+            id: self.id,
+            x_advance: Em::new(f64::from(self.x_advance) + wider / size),
+            x_offset: Em::new(f64::from(self.x_offset)),
+            y_advance: Em::new(f64::from(self.y_advance)),
+            y_offset: Em::new(f64::from(self.y_offset)),
+            range,
+            span: (Span::detached(), 0),
+        }
+    }
+}
+
 /// A stretch of a text that was set by itself.
 #[derive(Debug, Clone)]
 struct Stretch {
@@ -269,7 +314,7 @@ impl<'a> Stretches<'a> {
 pub struct Shaped {
     /// From left to right.
     pub clusters: Vec<Cluster>,
-    glyphs: Vec<(Glyph, f64)>,
+    glyphs: Vec<KeptGlyph>,
     pub faces: Vec<Face>,
     /// Whether some of it runs from right to left.
     pub mixed: bool,
@@ -283,9 +328,17 @@ const STRETCH: usize = 160;
 const LONGEST: usize = 30_000;
 
 impl Shaped {
-    /// The glyphs of a cluster, each with how far it is lifted from the line.
-    pub fn glyphs(&self, cluster: &Cluster) -> &[(Glyph, f64)] {
+    /// The glyphs of a cluster.
+    pub fn glyphs(&self, cluster: &Cluster) -> &[KeptGlyph] {
         &self.glyphs[cluster.glyphs.start as usize..cluster.glyphs.end as usize]
+    }
+
+    /// Has it hold no more room than it takes, once it is made.
+    pub fn fit(&mut self) {
+        self.clusters.shrink_to_fit();
+        self.glyphs.shrink_to_fit();
+        self.faces.shrink_to_fit();
+        self.stretches.shrink_to_fit();
     }
 
     /// Sets the letters of a part of a paragraph.
@@ -452,9 +505,8 @@ impl Shaped {
                     _ => (Kind::Letter, natural + look.tracking * size * letters.chars().count().max(1) as f64),
                 };
                 let from = self.glyphs.len() as u32;
-                // The mark has said what it was to say.
-                let plain = |g: &Glyph| Glyph { span: (Span::detached(), 0), ..g.clone() };
-                self.glyphs.extend(item.glyphs[i..j].iter().map(|g| (plain(g), lift)));
+                // The mark has said what it was to say, and is not kept.
+                self.glyphs.extend(item.glyphs[i..j].iter().map(|g| KeptGlyph::of(g, lift)));
                 let glyphs = from..self.glyphs.len() as u32;
                 self.put(Cluster { start, end, kind, width, face, piece: piece as u16, glyphs });
                 i = j;
@@ -571,7 +623,17 @@ pub fn capital(look: &Look) -> f64 {
     metrics(look).capital * look.size
 }
 
-/// A glyph's advance made so much wider, in points.
-pub fn widened(glyph: &Glyph, by: f64, size: f64) -> Glyph {
-    Glyph { x_advance: glyph.x_advance + Em::new(by / size), ..glyph.clone() }
+#[cfg(test)]
+impl Shaped {
+    /// The bytes it holds, as `memory_tests.rs` counts them: its glyphs, its clusters, and the rest.
+    pub(super) fn held(&self) -> [usize; 3] {
+        use std::mem::size_of;
+        let faces = self.faces.capacity() * size_of::<Face>();
+        let stretches = self.stretches.capacity() * size_of::<Stretch>();
+        [
+            self.glyphs.capacity() * size_of::<KeptGlyph>(),
+            self.clusters.capacity() * size_of::<Cluster>(),
+            faces + stretches,
+        ]
+    }
 }

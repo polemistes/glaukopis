@@ -309,6 +309,10 @@ impl Measured {
             let n = ready.pieces.partition_point(|p| p.range.end <= end.at.saturating_sub(1));
             end.width = *hyphens[n].get_or_insert_with(|| hyphen(&ready, end.at).2);
         }
+        // Kept as long as the pages are shown, and no larger than they are: of a long book they are most of it.
+        let mut shaped = shaped;
+        shaped.fit();
+        ends.shrink_to_fit();
         let mut new = Measured { ready, shaped, order, sums, ends, alike: 0, known: Arc::default() };
         new.alike = new.told_apart();
         if let Some(known) = kept.lines.get(&new.alike) {
@@ -1179,8 +1183,8 @@ impl SetLine {
     ) {
         let face = &shaped.faces[c.face as usize];
         let glyphs = shaped.glyphs(c);
-        let natural: f64 = glyphs.iter().map(|(g, _)| g.x_advance.get()).sum::<f64>() * face.size;
-        let lift = glyphs.first().map_or(0.0, |g| g.1) + look.raise * look.size;
+        let natural: f64 = glyphs.iter().map(|g| g.advance()).sum::<f64>() * face.size;
+        let lift = glyphs.first().map_or(0.0, |g| f64::from(g.lift)) + look.raise * look.size;
         let source = shaped as *const Shaped as usize;
         let same = (c.face, source, piece.map_or(0, |p| p.range.start as u64), lift);
         let at_end = matches!(self.bits.last(), Some(Bit::Text { .. }));
@@ -1204,11 +1208,9 @@ impl SetLine {
         item.text.push_str(text);
         let end = item.text.len() as u16;
         let count = glyphs.len();
-        for (n, (g, _)) in glyphs.iter().enumerate() {
+        for (n, g) in glyphs.iter().enumerate() {
             let more = if n + 1 == count { width - natural } else { 0.0 };
-            let mut g = letters::widened(g, more, face.size);
-            g.range = begin..end;
-            item.glyphs.push(g);
+            item.glyphs.push(g.glyph(more, face.size, begin..end));
         }
     }
 
@@ -1410,4 +1412,65 @@ pub fn words(text: &str, range: Range<usize>) -> Vec<Range<usize>> {
 fn ends_a_sentence(words: &str) -> bool {
     let closed = words.trim_end().trim_end_matches(['"', '\'', '”', '’', '»', '›', '«', ')', ']', '}']);
     closed.ends_with(['.', '!', '?', '…', '‽', '。', '！', '？'])
+}
+
+/// What a measured text holds, in bytes, as `memory_tests.rs` counts it.
+#[cfg(test)]
+#[derive(Debug, Default, Clone, Copy)]
+pub(super) struct Held {
+    pub glyphs: usize,
+    pub clusters: usize,
+    pub order: usize,
+    pub sums: usize,
+    pub ends: usize,
+    /// The lines it was divided into, each time it was asked.
+    pub lines: usize,
+    /// Its text, with what is said of its pieces, counted once for each text that holds it.
+    pub text: usize,
+    pub rest: usize,
+}
+
+#[cfg(test)]
+impl Held {
+    pub fn add(&mut self, other: Held) {
+        self.glyphs += other.glyphs;
+        self.clusters += other.clusters;
+        self.order += other.order;
+        self.sums += other.sums;
+        self.ends += other.ends;
+        self.lines += other.lines;
+        self.text += other.text;
+        self.rest += other.rest;
+    }
+
+    pub fn all(&self) -> usize {
+        self.glyphs + self.clusters + self.order + self.sums + self.ends + self.lines + self.text + self.rest
+    }
+}
+
+#[cfg(test)]
+impl Measured {
+    pub(super) fn held(&self) -> Held {
+        use std::mem::size_of;
+        let [glyphs, clusters, rest] = self.shaped.held();
+        let known = self.known.lock().unwrap_or_else(|p| p.into_inner());
+        let lines = known.capacity() * size_of::<(Wanted, Arc<Vec<Line>>)>()
+            + known
+                .iter()
+                .map(|(wanted, lines)| {
+                    wanted.rooms.capacity() * size_of::<Room>() + lines.capacity() * size_of::<Line>()
+                })
+                .sum::<usize>();
+        let ready = &self.ready;
+        Held {
+            glyphs,
+            clusters,
+            order: self.order.capacity() * size_of::<u32>(),
+            sums: self.sums.capacity() * size_of::<Sum>(),
+            ends: self.ends.capacity() * size_of::<End>(),
+            lines,
+            text: ready.text.capacity() + ready.pieces.capacity() * size_of::<super::ready::Piece>(),
+            rest,
+        }
+    }
 }

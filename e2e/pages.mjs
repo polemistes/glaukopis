@@ -16,6 +16,13 @@ import { join } from 'node:path';
 import { App, Key, root, sleep } from './harness.mjs';
 
 const long = process.argv[2] === 'long';
+
+/** Says what the child that makes the pages holds in memory now (step 27f of the typesetting). */
+function held(when) {
+  const child = app.memory().find((p) => p.name === 'pages-serve');
+  const mb = (kb) => `${Math.round(kb / 1024)} MB`;
+  console.log(`      ${when}: the child of the pages holds ${child ? `${mb(child.rss)}, ${mb(child.anonymous)} of it its own` : 'nothing'}`);
+}
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok });
@@ -163,6 +170,7 @@ try {
   s = await drawn(app);
   await app.screenshot('pages-middle');
   check('two stand beside each other', s.seen.length >= 2 && s.lefts[0] !== s.lefts[1], JSON.stringify(s.lefts));
+  if (long) held('the pages made and shown');
   check('the left one is even', s.seen[0] % 2 === 0, `${s.seen}`);
 
   // --- to the text ---
@@ -195,6 +203,7 @@ try {
     await sleep(100);
   }
   check('what is written is on the pages a moment after', !!(await wordAt(app, 'written')) && !!(await wordAt(app, 'words')), `${times} ms after the last letter`);
+  if (long) held('three words written');
   const after = await drawn(app);
   check('and the page read stays where it was', after.seen[0] === before.seen[0] && Math.abs(after.top - before.top) < 4, `${before.seen} at ${before.top}, ${after.seen} at ${after.top}`);
   await app.screenshot('pages-written');
