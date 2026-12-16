@@ -104,12 +104,12 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
         panic!("of the pictures {all:?} there are {shown:?}");
     }
     for page in pages {
-        // The texts that have a line on this page.
-        let mut here = std::collections::HashSet::new();
         // The boxes of one page are filled in an order of their own, but each text has one way through them.
         let mut pieces: Vec<(&PageBox, &Piece)> = pieces(page).collect();
         pieces.sort_by(|a, b| a.0.comes.total_cmp(&b.0.comes));
         for (_, piece) in pieces {
+            // The texts that have a line in this box, which may be the next of the same page.
+            let mut here = std::collections::HashSet::new();
             for put in &piece.filled.things {
                 let Stands::Line(line) = put.what else { continue };
                 let text = &flow.text(put.of).unwrap().ready.text;
@@ -124,7 +124,15 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 here.insert(put.of);
                 let before = text[(*come).min(line.start)..line.start].trim();
                 let initial = flow.initial(put.of).is_some() && *come == 0;
-                assert!(line.start >= *come, "{:?} twice on {}", &text[line.start..line.end], page.number);
+                assert!(
+                    line.start >= *come,
+                    "{:?} twice on {}: {:?} from {} where {} had come, in {text:?}",
+                    &text[line.start..line.end],
+                    page.number,
+                    put.of,
+                    line.start,
+                    *come
+                );
                 assert!(before.is_empty() || initial, "{before:?} is lost on {}", page.number);
                 *come = line.next;
                 let right = line.room.x + line.room.width + put.x - line.room.x;
