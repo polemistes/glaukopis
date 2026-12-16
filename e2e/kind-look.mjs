@@ -8,7 +8,9 @@
 //
 //     node e2e/kind-look.mjs
 import { execFileSync } from 'node:child_process';
-import { App, sleep } from './harness.mjs';
+import { copyFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { App, root, sleep } from './harness.mjs';
 import { drawn, remade, shownOnPages, until } from './on-pages.mjs';
 
 const checks = [];
@@ -30,9 +32,9 @@ const panel = () =>
       rows: [...at.querySelectorAll('[data-setting]')].map((row) => row.dataset.setting),
       marked: document.querySelectorAll('.pages-view [data-marked]').length,
     };`);
-/** Says a setting of the panel: a box is pressed, a field is given the value. */
-const say = (id, value) =>
-  remade(app, () =>
+/** Says a setting of the panel: a box is pressed, a field is given the value. Where something is of what it is said of, the pages are made anew. */
+const say = (id, value, anew = true) =>
+  (anew ? (does) => remade(app, does) : async (does) => (await does(), await sleep(600)))(() =>
     app.exec(
       `const f = document.querySelector('${P} [data-setting="${id}"]').querySelector('input, select');
        if (f.type === 'checkbox') { f.click(); return; }
@@ -98,7 +100,7 @@ const wordStyles = (path) => {
     [...xml.matchAll(/<w:style\b[^>]*>([\s\S]*?)<\/w:style>/g)].flatMap(([, inner]) => {
       const name = /<w:name w:val="([^"]+)"/.exec(inner)?.[1];
       const run = /<w:rPr>([\s\S]*?)<\/w:rPr>/.exec(inner)?.[1] ?? '';
-      return name ? [[name, { italic: /<w:i\/>|<w:i w:val="(true|1|on)"/.test(run), bold: /<w:b\/>|<w:b w:val="(true|1|on)"/.test(run) }]] : [];
+      return name ? [[name, { italic: /<w:i\s*\/>|<w:i w:val="(true|1|on)"/.test(run), bold: /<w:b\s*\/>|<w:b w:val="(true|1|on)"/.test(run) }]] : [];
     }),
   );
 };
@@ -145,13 +147,17 @@ try {
   const ofKind = await panel();
   await app.screenshot('kind-look-1-panel.png');
   check('Look opens everything about the kind, by its name', ofKind?.name === 'Letter', JSON.stringify(ofKind));
-  check('its path is the document and the kind', ofKind?.path.length === 2 && ofKind.path[1] === 'Letter', ofKind?.path.join(' › '));
+  check('its path is the document, and then the kind, named at the head', ofKind?.path.length === 1 && ofKind.is === 'kind', ofKind?.path.join(' › '));
   check('nothing is marked on the pages', ofKind?.marked === 0, String(ofKind?.marked));
   check('its settings are those of a paragraph', ['font', 'size', 'align'].every((id) => ofKind?.rows.includes(id)), ofKind?.rows.join(' '));
   await openGroup('letters');
-  await say('italic', true);
-  await say('weight', '700');
+  await say('italic', true, false);
+  await say('weight', '700', false);
   await app.screenshot('kind-look-2-said.png');
+  check(
+    'what is said is said in the panel, though nothing on the pages is of the kind',
+    await app.exec(`return ['italic', 'weight'].every((id) => !!document.querySelector('${P} [data-setting="' + id + '"]')?.dataset.said)`),
+  );
   check(
     'what is said is said of the whole document, everywhere like this',
     /everywhere/i.test((await panel())?.holds ?? ''),
@@ -180,6 +186,7 @@ try {
   const onPage = things.find((thing) => thing.words.startsWith('Dear reader'));
   check('it is italic and bold on the pages', onPage?.look.italic === true && onPage.look.weight === 700, JSON.stringify(onPage?.look));
   const word = await app.exportAs('docx');
+  copyFileSync(word.path, join(root, 'e2e/output/kind-look.docx'));
   const styles = wordStyles(word.path);
   check('its style in a Word file is italic and bold', styles.Letter?.italic && styles.Letter?.bold, JSON.stringify(styles.Letter));
 
@@ -192,7 +199,7 @@ try {
   await sleep(400);
   check('Look of the kinds opens everything about a quotation, though nothing is one', (await panel())?.name === 'Quotation');
   await openGroup('letters');
-  await say('weight', '700');
+  await say('weight', '700', false);
   await app.click(`${P} [data-everything-close]`);
   await sleep(300);
   await app.view('text');

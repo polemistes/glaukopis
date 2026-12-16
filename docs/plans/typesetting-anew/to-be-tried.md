@@ -161,6 +161,10 @@ From 11 on, all is new since the package of 2026-12-13.
     library: it says which documents use it. Copy the document into another project with its settings: that one carries it too.
 44. Open a long book in Pages and look at what Glaukopis takes in memory: some 410 MB for a book of five hundred
     pages, where it was 520.
+45. Make a kind of your own from **More…** › **Make a kind…** in the menu of paragraph kinds, name it and press **Look**:
+    everything about how it looks opens on the pages, before anything is of it. Make it italic, close it, and give a paragraph
+    the kind: it is italic in the text, on the pages and in a Word file. **Look** under **More…** does the same for a
+    quotation, also in a document that has none; what you said earlier of a kind of your own in its dialog is gone.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -175,49 +179,17 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 ## What is known not to be right
 
-What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f), and what you found to be as it should is taken out.
+What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f), and what you said of it on 2026-12-16 is step 28b:
+what was mended, what is as it should be, and what 28b built are taken out.
 
-Found in step 28 (2026-12-16), by every script run against this package:
-
-- *Change a kind of your own…* still offers a font, colour, size, spacing, keeping with what follows and a new page. They change
-  only how the kind is shown where you write: on the pages and in the files it is set as the kind it is based on, until you
-  adjust it on the pages with **Everywhere like this**.
-- The pages in a window of their own, when the first window opens another document, began at the page where the first
-  document was read, and then stopped following. Mended for the next package.
-- A reference that was added a moment before was not selected when the library was opened at it. Mended for the next package.
-
-- A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
-  longer fits is said mostly of a heading that begins its page, where moving it changes nothing.
 - Pointing at a design makes all the pages again out of sight, once for each design: in a long book that takes a while the first time.
-
-- A box that contains nothing and has no ground is not seen once it is let go, but for the room the text leaves.
-- A picture that is placed is numbered, *Figure 1.*, also where nothing is said of it, as the document numbers its figures.
 - Text in a box touches its sides, unless room within it is said among everything about the box.
-- Letters that the font you chose does not have are set in another, which is said; where that is a font of your computer, the document does
-  not carry it until you choose it for those words.
-- A document does not carry a font whose maker has said in it that it may not be handed on, nor one larger than 50 MB. Both are said.
-- Figures and tables cannot be gathered at the end of a manuscript.
 - What was adjusted at one place, or in one element only, is on the pages and in the PDF, and not in Word and the other files.
-- An SVG image in a LaTeX file needs Inkscape where that is set, as before.
 - A chapter may end with fewer lines on a page of their own than you said, where nothing on the page before can give a line or take
   one; the sign beside them says so. A page with nothing but notes is not mended. A paragraph of more than 24 lines is not asked to give
   or take one, and with three lines (where nothing is said) the pages of a long book take some time more to make than with one.
-- The top and foot margins said in one element hold only on the pages that begin in it, not on one where it begins lower down.
-- Things set beside each other, as a table beside a picture, are never divided between pages: where they are higher than a page,
-  as where long words in narrow cells take many lines, they stand past it.
-- A table turned a quarter on a page of its own, whose head and first row are higher than the page is wide, as where a long word in a
-  very narrow cell is broken into a line for each letter, stands past the page, as an upright one stands past the foot.
 - Where the pages are kept, what was written is not told, only what was given; a page that begins in a contents or anything else
   the program makes is not held.
-- What is asked of the width of one image among several beside each other does nothing.
-- A caption that begins at the edge of a picture printed past the edge of the page begins past where it is cut, in the magazine's
-  picture page, and is not said among what a document lacks for a press, which says nothing of letters.
-- A file for a press has no links in it, as its standard asks.
-- What lies across a spread can be taken on the page it was placed on, and not on the other.
-- In a Writer file the contents gives the numbers of the pages before the text as 5, 10 where the pages say v, x.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
-- A tie holds only where both texts have a box on the pages seen together: on a first page that faces none, with a box for one
-  text alone, it is let be.
 - That the window of the pages comes to the front when it is asked for, and where it stands on the screen, has not
   been tried: the scripts have no desktop. Nor has anything been tried on Windows or macOS.
-- A full stop after an abbreviation, as in *Mr. Tully*, is taken for the end of a sentence where a speech may be parted.
