@@ -12,6 +12,7 @@ import { pictures } from '$lib/figures/pictures.svelte';
 import { citationWrittenIn } from '$lib/library/copying';
 import { documents, templateUsedCached } from '$lib/document/documents.svelte';
 import type { Project } from './model/project.svelte';
+import { thingsMoved } from './things-moved';
 
 const holders = new WeakMap<Project, TextHolder>();
 
@@ -59,5 +60,7 @@ function made(project: Project): TextHolder {
     // An image of a text of a project is one of the library's images (record 0070).
     pictureFromFile: (path) => pictures.addFile(path),
     pictureFromBlob: (blob, name) => pictures.addBlob(blob, name),
+    // What was said on the pages of a table, an image or a formula goes with it where it is moved.
+    plugins: () => [thingsMoved(project)],
   };
 }

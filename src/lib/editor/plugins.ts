@@ -16,7 +16,7 @@ import { dropCursor } from 'prosemirror-dropcursor';
 import { gapCursor } from 'prosemirror-gapcursor';
 import { InputRule, inputRules, undoInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
-import type { Schema } from 'prosemirror-model';
+import type { Node as ProseNode, Schema } from 'prosemirror-model';
 import {
   NodeSelection,
   Plugin,
@@ -26,6 +26,7 @@ import {
   type EditorState,
   type Transaction,
 } from 'prosemirror-state';
+import { Mapping } from 'prosemirror-transform';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { Cited } from '$lib/api/documents';
 import { rows } from '$lib/figures/placing';
@@ -135,28 +136,50 @@ export interface EditorHooks {
   kindKeys?: () => Readonly<Record<string, string>>;
 }
 
+/** Where the figures, tables and equations of a text stand, by their ids; those that have none by the empty id. */
+function idsIn(doc: ProseNode): Map<string, number[]> {
+  const out = new Map<string, number[]>();
+  doc.descendants((node, pos) => {
+    const name = node.type.name;
+    if (name !== 'figure' && name !== 'equation' && name !== 'tabular') return !node.isTextblock;
+    const id = String(node.attrs.id ?? '');
+    out.set(id, [...(out.get(id) ?? []), pos]);
+    return false;
+  });
+  return out;
+}
+
 /**
- * A figure, a table or an equation is pointed to by its id. One that has none, or
- * has that of another in the same text, as when it was copied, is given one
- * of its own. What others have written is left to them.
+ * A figure, a table or an equation is pointed to by its id, and what was said of
+ * it on the pages goes with it by that (`project/things-moved.ts`). One that has
+ * none, or has that of another in the same text, as when it was copied, is given
+ * one of its own: of two, the one that was not there before, wherever it was put.
+ * What others have written is left to them.
  */
 function ids(): Plugin {
   return new Plugin({
-    appendTransaction(transactions, _before, state) {
+    appendTransaction(transactions, before, state) {
       if (!transactions.some((tr) => tr.docChanged && !tr.getMeta(ySyncPluginKey))) return null;
-      const seen = new Set<string>();
       let tr: Transaction | null = null;
-      state.doc.descendants((node, pos) => {
-        const name = node.type.name;
-        if (name !== 'figure' && name !== 'equation' && name !== 'tabular')
-          return !node.isTextblock;
-        const id = String(node.attrs.id ?? '');
-        if (!id || seen.has(id)) {
-          tr ??= state.tr;
-          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id: newId() });
-        } else seen.add(id);
-        return false;
-      });
+      const given = (pos: number) => {
+        tr ??= state.tr;
+        tr.setNodeMarkup(pos, undefined, { ...state.doc.nodeAt(pos)!.attrs, id: newId() });
+      };
+      let was: Map<string, number[]> | null = null;
+      for (const [id, all] of idsIn(state.doc)) {
+        if (!id) {
+          all.forEach(given);
+          continue;
+        }
+        if (all.length < 2) continue;
+        // The text before is read only where two have the same id, which is seldom.
+        was ??= idsIn(before.doc);
+        const then = was.get(id)?.[0];
+        const mapping = new Mapping(transactions.flatMap((one) => one.mapping.maps));
+        const now = then === undefined ? null : mapping.mapResult(then, 1);
+        const kept = now && !now.deleted && all.includes(now.pos) ? now.pos : all[0];
+        all.filter((pos) => pos !== kept).forEach(given);
+      }
       return tr;
     },
   });
