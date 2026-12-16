@@ -53,6 +53,9 @@ pub struct Aim {
 /// where it could not; by its number, the state, what was known of the height of the pages, and the aim.
 pub(super) type Tried = ((usize, State, String, Aim), Option<Vec<(usize, i32)>>);
 
+/// A paragraph of more lines than so many is not given a line for a division that would end with lines alone.
+const LONGEST: i64 = 24;
+
 /// So many paragraphs of a page are tried at most.
 const TRIES: usize = 8;
 
@@ -179,7 +182,7 @@ impl Maker<'_> {
         }
         let (was, was_even) = (Draft { page: draft.page.clone(), sheet: draft.sheet.clone() }, even.clone());
         let mut given: Vec<(usize, i32)> = Vec::new();
-        let may = self.may_give(&draft.page).into_iter().filter(|&item| self.gives(&draft.page, item, more));
+        let may = self.may_give(&draft.page).into_iter().filter(|&item| self.gives(&draft.page, item, more, aim.why));
         for item in may.take(tries).collect::<Vec<_>>() {
             given.push((item, more));
             self.flow.give(&given);
@@ -221,7 +224,12 @@ impl Maker<'_> {
     /// Whether a paragraph that begins on a page comes to a line more or
     /// fewer where it is given one, as wide as the column it begins in: so a
     /// page is not made again for one that cannot.
-    fn gives(&self, page: &Page, item: usize, more: i32) -> bool {
+    ///
+    /// Its lines chosen anew to come to one more or fewer is what costs most
+    /// in all of this, and the more so the longer it is: for a division that
+    /// would end with lines alone, which is tried wherever a page comes before
+    /// one, a paragraph of more than so many lines is not asked (`LONGEST`).
+    fn gives(&self, page: &Page, item: usize, more: i32, why: Why) -> bool {
         let begins = |piece: &&super::paging::Piece| {
             piece.filled.things.iter().any(|put| put.of == Of::Item(item) && matches!(put.what, Stands::Line(_)))
         };
@@ -230,8 +238,11 @@ impl Maker<'_> {
             self.flow.give(given);
             self.flow.lines(Of::Item(item), (0, Carry::default()), piece.space.width, &[]).len() as i64
         };
-        let (with, without) = (count(&[(item, more)]), count(&[]));
-        with - without == i64::from(more)
+        let without = count(&[]);
+        if why == Why::End && without > LONGEST {
+            return false;
+        }
+        count(&[(item, more)]) - without == i64::from(more)
     }
 
     /// The paragraphs that begin on a page in its running text and are
