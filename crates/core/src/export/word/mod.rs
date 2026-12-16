@@ -99,7 +99,7 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
         let document = text_of(files, "word/document.xml")?;
         let document = right::document(&lists::placed(&document, p.language.as_deref()), f, &styles.fixed);
         let document = lists::filled(&document, f);
-        let document = lists::own_pages(&document);
+        let document = lists::own_pages(&lists::own_links(&document));
         let (document, parts) = margins::sections(&document, f, &styles.before, p.lettered_footnotes);
         put(files, "word/document.xml", document);
         margins::add(files, &parts)?;

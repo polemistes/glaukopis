@@ -204,7 +204,7 @@ pub fn own_pages(text: &str) -> String {
     let mut out = text.to_owned();
     for (n, name) in names.into_iter().enumerate() {
         let field = crate::export::made::page_field(name);
-        let place = format!("w:name=\"{name}\"");
+        let place = format!("w:name=\"{}\"", place_of(text, name));
         let Some(end) = out.find(&place).and_then(|at| Some(at + out[at..].find("/>")? + 2)) else {
             out = out.replace(&format!("<w:r><w:tab/></w:r>{field}"), "").replace(&field, "");
             continue;
@@ -216,6 +216,39 @@ pub fn own_pages(text: &str) -> String {
             &format!("<w:bookmarkStart w:id=\"{id}\" w:name=\"{own}\"/><w:bookmarkEnd w:id=\"{id}\"/>"),
         );
         out = out.replace(&field, &crate::export::made::page_field(&own));
+    }
+    out
+}
+
+/// The name of the place that Pandoc gave an id in a document for Word: the id
+/// itself, or from Pandoc 3.12 on `_` and the SHA-1 of the id without its first
+/// letter, which is as long as Word lets the name of a place be.
+pub fn place_of(text: &str, id: &str) -> String {
+    use sha1::{Digest, Sha1};
+    if text.contains(&format!("w:name=\"{id}\"")) {
+        return id.to_owned();
+    }
+    let hash: String = Sha1::digest(id.as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect();
+    format!("_{}", &hash[1..])
+}
+
+/// The links that a contents written out as it stands on the pages has to its
+/// elements, to the names that Pandoc gave their places.
+pub fn own_links(text: &str) -> String {
+    const ASKED: &str = "w:anchor=\"gk-to-";
+    if !text.contains(ASKED) {
+        return text.to_owned();
+    }
+    let mut names: Vec<&str> =
+        text.match_indices(ASKED).filter_map(|(at, _)| text[at + "w:anchor=\"".len()..].split('"').next()).collect();
+    names.sort_unstable();
+    names.dedup();
+    let mut out = text.to_owned();
+    for name in names {
+        let place = place_of(text, name);
+        if place != name {
+            out = out.replace(&format!("w:anchor=\"{name}\""), &format!("w:anchor=\"{place}\""));
+        }
     }
     out
 }
@@ -279,4 +312,33 @@ fn at_level(start: &str, format: &str, sign: &str, set: &Set, level: usize, f: &
         twips(left),
         twips(set.sign_room.max(1.0)),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Pandoc before 3.12 names a place by its id, and after it by `_` and the SHA-1 of the id without its first
+    /// letter; the links and the numbers of pages of a contents written out find it either way.
+    #[test]
+    fn a_place_is_found_by_the_name_that_pandoc_gave_it() {
+        let link = "<w:hyperlink w:anchor=\"gk-to-sang-0\" w:history=\"1\"><w:r><w:t>Bølgen</w:t></w:r></w:hyperlink>";
+        let page = crate::export::made::page_field("gk-to-sang-0");
+        let entry = format!("<w:p>{link}<w:r><w:tab/></w:r>{page}</w:p>");
+        for (place, named) in [("gk-to-sang-0", "gk-to-sang-0"), ("_3e3b37a02dc78c3781c783dbdc16bc986bfc4e1", "")] {
+            let at =
+                format!("<w:p><w:bookmarkStart w:id=\"9\" w:name=\"{place}\" /><w:r><w:t>Bølgen</w:t></w:r></w:p>");
+            let text = format!("{entry}{at}");
+            assert_eq!(place_of(&text, "gk-to-sang-0"), place);
+            let done = own_pages(&own_links(&text));
+            assert!(done.contains(&format!("w:anchor=\"{place}\"")), "{named}: {done}");
+            assert!(done.contains(" PAGEREF _Toc800000000 "), "{done}");
+            assert!(
+                done.contains(&format!(
+                    "w:name=\"{place}\" /><w:bookmarkStart w:id=\"800000\" w:name=\"_Toc800000000\"/>"
+                )),
+                "{done}"
+            );
+        }
+    }
 }
