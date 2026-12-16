@@ -136,6 +136,8 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
     let mut letters = 0;
     // The head of a table stands again on every page that the table goes on to.
     let stands_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(0, _)));
+    // A row divided in a room wider than the column it goes on in begins again there, whole.
+    let begun_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(..)));
     for (place, text) in printed.into_iter().filter(|(place, _)| !is_made(place)) {
         // What a box had no room for is left out, which it says, and in no map; nor is what no box is made for yet.
         let elements = &book.flow.read.elements;
@@ -151,7 +153,8 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
             if !is_space && *unit != THING {
                 letters += 1;
                 let once = seen[at] == 1 || (seen[at] == 0 && left);
-                assert!(once || (seen[at] > 1 && stands_again(&place)), "{at} of {place:?}: {text}");
+                let again = (seen[at] > 1 && stands_again(&place)) || (seen[at] == 2 && begun_again(&place));
+                assert!(once || again, "{at} of {place:?}: {text}");
             }
         }
     }

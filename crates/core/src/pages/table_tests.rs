@@ -168,6 +168,29 @@ fn a_row_is_divided_only_where_it_is_high() {
 }
 
 #[test]
+fn a_row_divided_where_the_next_column_is_narrower_begins_again_there_whole() {
+    // The first page has one column, those after it two.
+    let mut d = design(json!({}));
+    let page = d.pages.get_mut("text").unwrap();
+    page.insert("boxes".into(), json!({"text": {"columns": 2, "gap": 10}}));
+    let first = json!({"boxes": {"text": {"columns": 1}}});
+    d.pages.insert("first".into(), first.as_object().cloned().unwrap());
+    d.uses.insert("all".into(), serde_json::from_value(json!({"page": "first", "then": ["text"]})).unwrap());
+    let high = table(2, 2, |r, c| vec![text(&words(if r == 1 { 400 + 60 * c } else { 3 }, r + c))]);
+    // Nothing stands past its column, nor is lost, which every making of pages in a test is held to.
+    let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(high)]), &d);
+    let first_line = |page: &Page| {
+        pieces(page).flat_map(|(_, piece)| &piece.filled.things).any(|put| {
+            matches!((put.of, &put.what), (Of::Cell { nth: 2, .. }, Stands::Line(line)) if line.start == 0)
+                && flow.text(put.of).is_some()
+        })
+    };
+    // The row was divided at the foot of the first page, and begins again on the next.
+    let with: Vec<usize> = pages.iter().filter(|page| first_line(page)).map(|page| page.number).collect();
+    assert_eq!(with, [1, 2]);
+}
+
+#[test]
 fn no_line_of_a_cell_over_two_rows_is_lost_where_the_table_is_divided_beside_it() {
     // In boxes so low that the table is divided at every line, with more room under what is in a row than a line is high.
     let d = design(json!({"cellRoom": 17}));

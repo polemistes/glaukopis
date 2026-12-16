@@ -1209,8 +1209,10 @@ in the bar.
 A table stands whole on its page, and waits for the next where it has no room,
 while the text goes on before it. One that is higher than a page goes on from
 page to page with its heading rows again at the top of each, and is divided
-between two rows, or within one that is high. Its columns are as wide as what is
-in them needs. An equation that is wider than its column is made smaller, so that
+between two rows, or within one that is high. A row divided so that goes on in
+the width it was divided in; where the column on the next page is narrower, the
+row begins again there whole, and its first lines stand on both pages. Its
+columns are as wide as what is in them needs. An equation that is wider than its column is made smaller, so that
 it has room.
 
 Text stays inside its box, and inside its cell in a table. A word that is wider

@@ -480,6 +480,12 @@ impl Flow {
         let sides = look.indent_start + look.indent_end;
         let (from, kept) = Cut::read(from);
         let column = self.room_of(c, item, space);
+        // A row divided in a room wider than this column cannot go on in it as its lines began: it begins again,
+        // whole, in the width of the column, and what of it stood before stands twice rather than past the column.
+        let (from, kept) = match kept {
+            Some(kept) if kept > column.1 + 0.01 => (Cut { heights: 0, ..from }, None),
+            _ => (from, kept),
+        };
         let mut top = c.y;
         let mut room = column;
         let least = self.grid(item).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);

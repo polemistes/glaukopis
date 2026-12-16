@@ -1227,6 +1227,9 @@ goes round take those words (`rightUnder`).
   or a line where the foot was adjusted: lines, margins and what is too wide are step 27d.
 - In the dice of boxes the sixteenth design has an element and all under it in one box of the first page, which now leaves out what has
   no room: no heading is run into its text there any more, and the dice do not ask it of that design.
+- **The long dice of 27e's push** found a row of a table divided at the foot of a page, going on where what is said of a part
+  gives the pages two columns: the rest kept its width and stood over the next column. Now such a row begins again whole in the
+  column (`strips_in` of `down.rs`), its first lines on both pages; the checks let a cell stand twice so (addendum to 0217).
 
 ## Step 27c, labels of images, tables and formulas (2026-12-16)
 

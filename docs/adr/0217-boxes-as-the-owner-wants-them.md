@@ -27,3 +27,7 @@ Until then a box that was full was filled once more with any height, and what ha
 
 - Where the running text cannot be set anywhere but past the foot of its own box, as a picture higher than any page, that is as it was: lines, margins and what is too wide are step 27d.
 - A design with a thin band at the edge of the page that carries words, narrower than what lies between the edge and the margin, has no room for its words, which is said as a box that is full. None of the types that come with Glaukopis has one.
+
+## Addendum, 2026-12-16: a row divided where the next column is narrower
+
+A row of a table divided within it, at the foot of a page, goes on in the width it was divided in, so that its lines go on as they began. Where the column it goes on in is narrower than that, as where what is said of a part of the text gives its pages two columns, the rest of the row stood past the column, over the next. **Now the row begins again there, whole, in the width of the column**, and its first lines stand twice: at the foot of the page before and again on this one. Left out and said at the box, as what has no room in a box is, it would have needed a count of what is left over for the running text, which has none; standing twice, nothing is lost and nothing stands over another column. The long dice found it once a design of theirs came to say columns of a part (`down.rs`, `strips_in`; the test `a_row_divided_where_the_next_column_is_narrower_begins_again_there_whole`).
