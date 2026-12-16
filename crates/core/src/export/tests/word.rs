@@ -919,15 +919,15 @@ fn the_authors_of_a_chapter_stand_under_its_name_in_word() {
     r.document.sections[4].authors = vec!["Ann Owl".into(), "Bo Wren".into()];
     let m = made(&s, &r, "authors");
     let tree = Tree::parse(&m.document).unwrap();
-    let heading = paragraph(&tree, "The return of the hero");
-    let next = heading.next_siblings().filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
-    assert_eq!(words_in(next), "Ann Owl and Bo Wren");
-    let style = val(next, "pPr/pStyle", "val").unwrap();
+    let line = paragraph(&tree, "Ann Owl and Bo Wren");
+    let before = line.prev_siblings().filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
+    assert_eq!(val(before, "pPr/pStyle", "val"), Some("Heading1"));
+    assert!(words_in(before).ends_with("The return of the hero"), "{}", words_in(before));
+    let style = val(line, "pPr/pStyle", "val").unwrap();
     assert!(["<w:i/>", "<w:i />"].iter().any(|i| m.style(style).contains(i)), "{}", m.style(style));
     // A chapter that says no one has no line.
-    let other = paragraph(&tree, "The wrath");
-    let next = other.next_siblings().filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
-    assert_ne!(val(next, "pPr/pStyle", "val"), Some(style));
+    let lines = tree.descendants().filter(|n| is(*n, "p") && val(*n, "pPr/pStyle", "val") == Some(style));
+    assert_eq!(lines.count(), 1);
     r.document.anonymous = true;
     let m = made(&s, &r, "authors-anonymous");
     assert!(!m.document.contains("Ann Owl"));

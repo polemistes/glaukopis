@@ -133,6 +133,12 @@ The last five are new, and not in that package; the rest was there before, and i
 35. *(next package)* In an **Academic book**, write who wrote one chapter in that chapter's own *Document properties*: the names stand
     under its name, and the other chapters have none, though they show the book's in grey. Take the names on the pages and, in the three
     dots, say **Authors** over the name or nowhere. Export it for Word too. Try the same with an article of a **Magazine**.
+35. *(next package)* Make a book of songs, some with titles and some without, and two contents in it. Take an entry of the second and,
+    in the three dots, let it hold in that contents alone: **Lists** *First words*, **Order** *Alphabetical*. The first lists the
+    titles still. In Norwegian, æ, ø and å come last. Try **Only** with a division too, and export it for Word and Writer.
+36. *(next package)* Write a **Screenplay** with a long speech: where it goes on over a page, *(MORE)* stands under it and the name with
+    *(CONT'D)* over what goes on (in Norwegian *(MER)* and *(FORTS.)*: say whether those are the words you would use). A sentence is
+    not parted, and a transition does not begin a page.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -177,9 +183,7 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 - A file for a press has no links in it, as its standard asks.
 - What lies across a spread can be taken on the page it was placed on, and not on the other.
 - A cell much too narrow for what is in it has its text a little past its side.
-- A screenplay does not write (MORE) and (CONT'D) where a speech goes on over a page.
 - In a Writer file the contents gives the numbers of the pages before the text as 5, 10 where the pages say v, x.
-- A poem without a title is not in the contents.
 - Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
 - The pages of a long book take some 500 MB of memory while they are shown.
@@ -187,3 +191,4 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
   text alone, it is let be.
 - That the window of the pages comes to the front when it is asked for, and where it stands on the screen, has not
   been tried: the scripts have no desktop. Nor has anything been tried on Windows or macOS.
+- A full stop after an abbreviation, as in *Mr. Tully*, is taken for the end of a sentence where a speech may be parted.

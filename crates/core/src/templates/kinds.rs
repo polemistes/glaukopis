@@ -103,7 +103,7 @@ pub const CATALOGUE: &[Entry] = {
         entry("title-page", Front, None, Place::Here, true, "Title Page Text"),
         entry("half-title", Front, None, Place::Here, true, "Half Title Text"),
         entry("keywords", Front, None, Place::Here, true, "Keywords Text"),
-        entry("contents", Front, None, Place::Here, true, "Contents Text"),
+        entry("contents", Front, None, Place::Here, false, "Contents Text"),
         entry("list-of-figures", Front, None, Place::Here, true, "List of Figures Text"),
         entry("list-of-tables", Front, None, Place::Here, true, "List of Tables Text"),
         entry("bibliography", Back, None, Place::Here, true, "Bibliography Text"),

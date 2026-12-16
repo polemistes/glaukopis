@@ -80,7 +80,8 @@ export const PARTS: readonly PartSpec[] = [
   spec('title-page', 'front', 'here', { one: true, made: true }),
   spec('half-title', 'front', 'here', { one: true, made: true }),
   spec('keywords', 'front', 'here', { one: true, made: true }),
-  spec('contents', 'front', 'here', { one: true, made: true }),
+  // A book may have more than one, as one of titles and one of first lines.
+  spec('contents', 'front', 'here', { made: true }),
   spec('list-of-figures', 'front', 'here', { one: true, made: true }),
   spec('list-of-tables', 'front', 'here', { one: true, made: true }),
   spec('bibliography', 'back', 'here', { one: true, made: true }),
