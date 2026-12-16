@@ -28,16 +28,17 @@ bears on another without belonging under it. A document is one tree, and at
 its top stands the document itself, an element like the others: its name is
 the document's name, and its text is what comes before everything else.
 
-Any element can be looked at in two ways, with all that is under it, and it is
-the same element in both:
+Any element can be looked at in three ways, with all that is under it, and it
+is the same element in all of them:
 
 | View | What it is for |
 | --- | --- |
 | **Diagram** | Seeing the whole, and moving ideas about. The element stands at the centre, and what is under it about it: this is its map. |
 | **Text** | Writing. The name of the element is the title, and the names of those under it are the headings. |
+| **Pages** | Seeing it as it is printed, page by page, and adjusting it there. |
 
-From either, what is written is printed, or made a file of, as a manuscript
-that can be sent (see *Printing and exporting*).
+What is printed, and the PDF, are those pages; the other kinds of file are
+made in the same design (see *The pages* and *Printing and exporting*).
 
 So there is no moment at which the outline is put away and the writing begins.
 An element with a name and nothing else is a thought to come back to; one with
@@ -60,6 +61,16 @@ own (see *One tree, entered anywhere*).
 3. Press **Alt+Enter** for one beside it, **Alt+Shift+Enter** for one under
    it.
 4. Double-click an element, or press **Enter**, to write its text.
+5. Press **Ctrl+T** for the pages: the document as it is printed. A new
+   document is a plain page with your text on it, and no title and no page
+   number until you put them there.
+6. Say what you are writing: **Document types**, in the menu of the size of
+   the pages in the bar, shows every type, a novel, an article, a thesis, as a
+   page of your own text. Click one, and press **Use this** (see *What you are
+   writing*). A title on the first page is the part **Title block**, which
+   **Insert** › **Part** puts in.
+7. **Ctrl+P** prints the pages, and **Ctrl+E** makes a PDF of them, or a file
+   for Word or another program (see *Printing and exporting*).
 
 Everything is saved as you work. There is nothing to press.
 
@@ -362,8 +373,8 @@ document prints them**, unless **Hidden**: 3 for what is printed as *Chapter 3*.
 read off it. The outline has the printed numbers always.
 
 Write as in any editor. Each side has a bar of its own, of icons, each named
-when the pointer rests on it: the outline; **Diagram**, **Text**, and
-**Timeline** where the element has times; then the menus **Paragraph kind**
+when the pointer rests on it: the outline; **Diagram**, **Text**, **Pages**,
+and **Timeline** where the element has times; then the menus **Paragraph kind**
 and **Words kind**; **Bold** and **Italic**; the menu **Marks**; undo and
 redo; **Find**; spelling, and the marks of whitespace; **Insert**; **Document
 properties**, the page with the cogwheel, which opens the window of what is
@@ -640,19 +651,19 @@ the image, and the writing goes on under it.
 
 Pressing the image opens the rest that can be said of it:
 
-- **How wide it is**, as a share of the width of the text in the document.
+- **Width**, as a share of the width of the text in the document.
   On the pages a picture is never higher than the room it stands in: one
   that would be is made smaller, keeping its shape.
-- **Where it stands**: to the left, in the middle or to the right; and, of an
-  image at a side, whether **the text flows around it**. See *Where things
-  stand* below.
-- **What it shows**, in words, for those who cannot see it. This goes into
-  the kinds of file that can hold it.
-- Its **label**: **No label**, **Figure**, **Table**, a label of your own that
+- **Stands**: to the left, in the middle or to the right; and, of an
+  image at a side, under **Text**, whether the text **Flows around it**. See
+  *Where things stand* below.
+- **Shows**: what the image shows, in words, for those who cannot see it.
+  This goes into the kinds of file that can hold it.
+- Its **Label**: **No label**, **Figure**, **Table**, a label of your own that
   the document has already, or **New label…**, where you write one, such as
   *Map* or *Plate*, which is then in the list for the rest of the document. See
   *Labels* below.
-- **Another image** in its place, or the image removed.
+- **Another image…** in its place, or **Remove the image**.
 - **Versions**, where the image has been edited or copied: the image it was
   first made from and every copy made from it, each with its size in pixels,
   the one shown marked. Choosing one makes this image show it, in this
@@ -1197,6 +1208,8 @@ While the pages are shown, the bar has
   cited that was not found. Press it for the list, and a line of the list that
   names a page to go there.
 
+### What stands on the pages
+
 On the pages stands all that the document has, with what Glaukopis makes of it
 where you have put it: a title page, a contents with the pages that things stand
 on, lists of figures and of tables, a bibliography. What points to something
@@ -1222,6 +1235,8 @@ not enough, it is broken at the side of the line, with no hyphen. A cell grows
 downwards as far as its text needs. In a box whose text is made smaller until it
 has room, such a word makes it smaller as well, and it is divided only where the
 text is as small as it may be and the word still has no room.
+
+### Taking and adjusting
 
 **Click** something on a page to take it. The first click takes the
 paragraph, the heading, the note or the image; click again to go further in, to
@@ -1283,6 +1298,8 @@ after it. You can say a margin in any element that the page begins in, and the r
 of a page only in one that begins it.
 What you say of one page goes with the first letter on it, also when that comes
 to another page.
+
+### Everything that can be said of it
 
 **The three dots**, last in the bar, open **everything** that can be said of what
 you have taken, at the right of the pages, in place of the bar. What is asked for
@@ -1351,7 +1368,7 @@ press it to go there.
 - **Page numbers** can be counted apart for **Pages before the text**: the title page,
   the contents, a preface. Choose *i, ii, iii* there, and those pages are numbered so,
   while the text itself begins at 1 on a right-hand page. **With the text** numbers them
-  all on together. The academic book, non-fiction, the textbook and the thesis begin so.
+  all on together.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to
@@ -1365,6 +1382,8 @@ what is under it, so that both are seen where they meet; **Cut out**, so that wh
 it is not printed where it stands; or **As usual**, which prints black over and cuts out all
 else. On a press, black and greys are printed with black ink alone.
 **Escape** lets go of what is taken, and pressed again it closes the panel.
+
+### Numbers
 
 A heading also has its **Number**. The document type says how each element is
 numbered, also those without a name, whose number then stands alone. Choose
@@ -1381,12 +1400,7 @@ element can be given a number also in a document that numbers nothing: that of i
 place, *1.2* for the second under the first. Under an element that was given none it
 has its own alone.
 
-Choose another document type, and what you have adjusted for the whole document
-goes, since it was changed in the design of the type you leave. You are told what
-it is first, and can let it be. What you have adjusted in one element or at one
-place stays. Where some of that is of something the new type does not have, such as
-the heading of a chapter in an article, it does nothing there, and you are told
-of that too.
+### Between the pages and the text
 
 **Double-click** a word on a page to go to it in the text, where it is
 selected, so that you can go on writing there: the text opens beside the
@@ -1405,6 +1419,8 @@ their paragraphs and their italics. What Glaukopis prints by itself, a contents
 or the number of a page, is copied as the words it shows. A drag that begins at
 something you have taken moves that instead. **Escape** or a click lets go of
 the words.
+
+### In a window of its own
 
 **In a window of its own**, in the bar over the pages, opens them in a second
 window, where you were reading, and the side turns to its text. So the text can
@@ -1571,30 +1587,24 @@ takes the whole order back at once.
 What you say of a box that contains an element, its size or its ground, can
 hold for all its boxes: choose **All boxes of “The aurora”** where it holds.
 
-#### Two texts kept in step
+#### A box that is full
 
-Two texts that run beside each other, a text and its translation, or a text
-and what is said of it, can be kept in step all through, so that what belongs
-together stands on the same page, or on the two pages that face each other.
-Take a box that contains one of them, and press **In step with** in its bar.
-The list has the texts it can be kept in step with: the elements that other
-boxes contain, and the text that runs on the page. Choose one, and there are
-three ways, each chosen by itself. None is on until you check it, and each
-says first what it found in the two texts, so that you can judge:
+A box that has more to contain than it has room for, where no other box takes
+the rest, has the same sign in its corner. Press it, or take the box, and it
+says how much is left over: **This box is full. 78 lines of “The bear” are
+left over and not printed.** Nothing is printed past the foot of a box: a line,
+a picture or a row of a table that has no room is left out whole, and what
+comes after it on the pages goes on as if all of it had been there. Nothing is
+lost from the document: it is all in the text, and in every kind of file that
+is not made of the pages. The ways to mend it:
 
-- **Where both have the same inline number**: the places of the same inline
-  number stand together, *125 inline numbers in both*.
-- **Paragraph by paragraph**: the first paragraph of one with the first of
-  the other, and so on, *73 paragraphs and 39*.
-- **Evenly between the ties**: between the places that are tied, each text
-  comes as great a part of its way as the other. *3 ties made by hand* says
-  how many places you have tied yourself.
-
-Where one text is ahead of the other, it ends early on its page and waits. The
-bar then says **In step with The speech**, in the boxes of both texts. A text
-can be in step with several; the bar names the first, and the list marks them
-all. Uncheck the last way and the two are no longer in step. **Ctrl+Z** takes
-back each check.
+- **Go on in another box**: draw a box, on this page or another, as with
+  **Add** › **Box**, and the text goes on in it;
+- **Make the box larger**: the box is taken, so that its sides and corners
+  can be dragged;
+- **Make the text smaller**: the text in the box is made smaller until it has
+  room, as **Shrink to fit, down to** among everything about the box says it;
+- **Leave it**.
 
 ### Pages laid one by one
 
@@ -1651,6 +1661,93 @@ from the list at the left. A box that you change for **Every page like this**
 is changed on every page of the design; one changed for **Only this page** is
 changed on that page, and stays so.
 
+### Folds and a spine
+
+A page can be folded, as a leaflet is. Take the page, open everything about it,
+and under **Folds** add panels: the parts of the page between its edges and its
+folds, each with its width, counted from the inner edge. The page is as wide as its
+panels together, and the field says how wide that is. The folds show on the pages as
+thin dashed lines, which are never printed.
+
+A box can be put in a panel: under **Place**, **Panel** is the number of it, and the
+box is then placed as on a page of its own, with the **Margin at a fold** beside each
+fold. A text goes through a box in each panel as through columns.
+
+One panel can be the spine of a book, as on a cover: press the book beside it. Its
+width follows from the **Spine** of the document: the pages in the book and the paper
+weight, or the thickness of a leaf where you know it, or a width said outright. A book
+of 240 pages on paper of 80 g/m² has a spine of 12 millimetres, and the cover grows
+with the book. A box turned a quarter stands in the room you give it, so that a title
+runs along the spine.
+
+Where two pages face each other, whatever reaches past the spine on one is printed on
+the other too, under what stands there: a picture can lie across a spread. It can be
+taken on either page, and is marked on both: what you adjust is said of the one picture,
+whichever page you took it on.
+
+### Two texts that belong together
+
+Two texts that run beside each other in boxes of their own, a text and its
+translation, or a text and what is said of it, come out of step where one is
+longer than the other. They can be kept in step all through, or tied at a word,
+so that what belongs together stands on the same page, or on the two pages that
+face each other.
+
+#### Kept in step
+
+Take a box that contains one of them, and press **In step with** in its bar.
+The list has the texts it can be kept in step with: the elements that other
+boxes contain, and the text that runs on the page. Choose one, and there are
+three ways, each chosen by itself. None is on until you check it, and each
+says first what it found in the two texts, so that you can judge:
+
+- **Where both have the same inline number**: the places of the same inline
+  number stand together, *125 inline numbers in both*.
+- **Paragraph by paragraph**: the first paragraph of one with the first of
+  the other, and so on, *73 paragraphs and 39*.
+- **Evenly between the ties**: between the places that are tied, each text
+  comes as great a part of its way as the other. *3 ties made by hand* says
+  how many places you have tied yourself.
+
+Where one text is ahead of the other, it ends early on its page and waits. The
+bar then says **In step with The speech**, in the boxes of both texts. A text
+can be in step with several; the bar names the first, and the list marks them
+all. Uncheck the last way and the two are no longer in step. **Ctrl+Z** takes
+back each check.
+
+#### Tied at a word
+
+Take a word in one of the texts, press
+**Tie** in its bar, and press the word that belongs with it in the other text.
+Until you do, the bar says **Press a word in another text**; a word of the
+same text does nothing, and **×** or **Escape** gives it up.
+
+The two words now stand on the same page, or on two pages that face each
+other. The tie is of the texts, and not of a page: it holds when the letters,
+the margins or the words before it change. While a box of either text is
+taken, or a tied word, its words are outlined and joined by a line with the
+mark of the tie on it; where one word is on a page out of view, the line goes
+to the edge of the view. Press the mark to take the tie: its bar says where
+the two words are to stand, **On the same page** or **On pages that face each
+other**, and **Let go** takes the tie away.
+
+A tie is listed with what was adjusted on the pages its words stand on, by its
+two words: **Tie: “δικαστήριον – court”**. Point at it and it is shown; its
+arrow lets it go.
+
+### Where the pages end
+
+Glaukopis chooses where each page ends. You can say it yourself at a line, ask
+a paragraph for a line more or fewer, and keep the pages where they are once
+they are right; and you are told where something you did leaves a page worse.
+
+#### Where a page ends
+
+Take a line, and press **The page ends here** in its bar: the text goes on on
+the next page after that line, wherever the line comes to stand, and what is
+tied to it follows. Press it again, or the arrow beside it, and the page ends
+where it would. It is listed with what was adjusted on the page.
+
 #### What no longer fits
 
 Something you place or adjust by hand can make a page worse elsewhere: a
@@ -1681,75 +1778,6 @@ lines alone on the last page before a new page, have their sign wherever they
 are, also where nothing was adjusted: Glaukopis tries to keep these rules
 itself, and the sign is where it could not. Its words are said when you press
 it.
-
-#### A box that is full
-
-A box that has more to contain than it has room for, where no other box takes
-the rest, has the same sign in its corner. Press it, or take the box, and it
-says how much is left over: **This box is full. 78 lines of “The bear” are
-left over and not printed.** Nothing is printed past the foot of a box: a line,
-a picture or a row of a table that has no room is left out whole, and what
-comes after it on the pages goes on as if all of it had been there. Nothing is
-lost from the document: it is all in the text, and in every kind of file that
-is not made of the pages. The ways to mend it:
-
-- **Go on in another box**: draw a box, on this page or another, as with
-  **Add** › **Box**, and the text goes on in it;
-- **Make the box larger**: the box is taken, so that its sides and corners
-  can be dragged;
-- **Make the text smaller**: the text in the box is made smaller until it has
-  room, as **Shrink to fit, down to** among everything about the box says it;
-- **Leave it**.
-
-#### What was adjusted on a page
-
-Take a page, by **Page** at the start of the path over what is taken, and
-press its three dots. Everything about the page begins with what was
-adjusted on it by hand, each by what it is and the words that stand there,
-and what was said of it: **Line: “likely that he may fall in love…” Looser**,
-**Space: “so! But” Fixed at 1.9 pt**. Point at one and it is shown on the
-page; the arrow beside it lets it go, as the arrow in the bar of what is taken
-does, and **Ctrl+Z** brings it back.
-
-Two texts kept in step that have a box on the page are there too, **In step
-with The speech**, with the ways they are in step by. Point at it and their
-boxes are shown; its arrow lets them be in step no more.
-
-Under them, **Not in use now** lists what was asked of the elements on the
-page and does nothing now, with why where that is known: a line asked to be
-looser in words that have since been changed, or in another size of letters.
-It needs nothing from you; let it go if you like.
-
-Last, **The whole document: 14 on 9 pages** lists all that was adjusted by
-hand, page by page. Press a page to go there.
-
-#### Two texts tied at a word
-
-Two texts that run beside each other, as a text and its translation, come out
-of step where one is longer than the other. Take a word in one of them, press
-**Tie** in its bar, and press the word that belongs with it in the other text.
-Until you do, the bar says **Press a word in another text**; a word of the
-same text does nothing, and **×** or **Escape** gives it up.
-
-The two words now stand on the same page, or on two pages that face each
-other. The tie is of the texts, and not of a page: it holds when the letters,
-the margins or the words before it change. While a box of either text is
-taken, or a tied word, its words are outlined and joined by a line with the
-mark of the tie on it; where one word is on a page out of view, the line goes
-to the edge of the view. Press the mark to take the tie: its bar says where
-the two words are to stand, **On the same page** or **On pages that face each
-other**, and **Let go** takes the tie away.
-
-A tie is listed with what was adjusted on the pages its words stand on, by its
-two words: **Tie: “δικαστήριον – court”**. Point at it and it is shown; its
-arrow lets it go.
-
-#### Where a page ends
-
-Take a line, and press **The page ends here** in its bar: the text goes on on
-the next page after that line, wherever the line comes to stand, and what is
-tied to it follows. Press it again, or the arrow beside it, and the page ends
-where it would. It is listed with what was adjusted on the page.
 
 #### A line more or fewer
 
@@ -1786,29 +1814,27 @@ Turn **Keep the pages** off, and the pages flow freely again. **Ctrl+Z** takes
 back either. That the pages are kept belongs to the document: a part of it
 copied into another document does not take it along.
 
-### Folds and a spine
+### What was adjusted on a page
 
-A page can be folded, as a leaflet is. Take the page, open everything about it,
-and under **Folds** add panels: the parts of the page between its edges and its
-folds, each with its width, counted from the inner edge. The page is as wide as its
-panels together, and the field says how wide that is. The folds show on the pages as
-thin dashed lines, which are never printed.
+Take a page, by **Page** at the start of the path over what is taken, and
+press its three dots. Everything about the page begins with what was
+adjusted on it by hand, each by what it is and the words that stand there,
+and what was said of it: **Line: “likely that he may fall in love…” Looser**,
+**Space: “so! But” Fixed at 1.9 pt**. Point at one and it is shown on the
+page; the arrow beside it lets it go, as the arrow in the bar of what is taken
+does, and **Ctrl+Z** brings it back.
 
-A box can be put in a panel: under **Place**, **Panel** is the number of it, and the
-box is then placed as on a page of its own, with the **Margin at a fold** beside each
-fold. A text goes through a box in each panel as through columns.
+Two texts kept in step that have a box on the page are there too, **In step
+with The speech**, with the ways they are in step by. Point at it and their
+boxes are shown; its arrow lets them be in step no more.
 
-One panel can be the spine of a book, as on a cover: press the book beside it. Its
-width follows from the **Spine** of the document: the pages in the book and the paper
-weight, or the thickness of a leaf where you know it, or a width said outright. A book
-of 240 pages on paper of 80 g/m² has a spine of 12 millimetres, and the cover grows
-with the book. A box turned a quarter stands in the room you give it, so that a title
-runs along the spine.
+Under them, **Not in use now** lists what was asked of the elements on the
+page and does nothing now, with why where that is known: a line asked to be
+looser in words that have since been changed, or in another size of letters.
+It needs nothing from you; let it go if you like.
 
-Where two pages face each other, whatever reaches past the spine on one is printed on
-the other too, under what stands there: a picture can lie across a spread. It can be
-taken on either page, and is marked on both: what you adjust is said of the one picture,
-whichever page you took it on.
+Last, **The whole document: 14 on 9 pages** lists all that was adjusted by
+hand, page by page. Press a page to go there.
 
 ### All pages
 
@@ -1901,6 +1927,855 @@ what is used, and you can choose another font for those words.
 
 In a Word file and the other kinds of file, the fonts are named and not brought
 along: the program that opens the file uses what the computer has.
+
+## What is printed
+
+Everything under the element the typesetting starts at, in its order: the
+element's name is the title, and no heading; its text comes first, plain
+text, and each element under it
+is a part, its name the heading, with the parts under that, as deep as they
+go. Any element prints so: the document itself prints the whole document,
+and a chapter that is entered prints the chapter. One thing changes that, in
+the menu of an element: **Not printed**. The element stays in the tree, with
+what is under it, and is not printed, wherever the typesetting starts. A
+thought not yet decided on is kept so; or the book is one tree under the top
+of the document, with the thoughts as trees beside it, and the typesetting
+starts at the book.
+
+An element's name is printed as its heading, unless the element says
+otherwise: **Name as a heading** in its menu, *As the document says*,
+*Printed* or *Not printed*. The element the typesetting starts at says nothing
+of it there: its name is the title and never a heading, and at the top of a
+document the menu does not offer it. A name not printed is no heading in any
+kind of file, is not in the contents and is not numbered; what is under the
+element stands as deep as it would. Where its level begins a new page, an
+element begins its page whether its name is printed or not, and whether it has
+a name or not; one with neither a name printed nor text makes no page.
+
+Its document type, its reference style, its language, contributors, date,
+keywords and identifiers are set on an element and hold for everything under
+it that sets none of its own: set once at the top of the document, they hold
+for every chapter typeset alone. The title and the subtitle are an element's
+own, and never taken from above: a chapter typeset alone is not titled as the
+book. See *What you are writing* and *Document properties*.
+
+An element can be one of the **parts** that come with Glaukopis: the
+abstract, the dedication, an appendix, the acknowledgements, the cover (see
+*Parts*). Such an element is written in the tree as any other. The part says
+what it is and how it is set, a dedication on a page of its own, an appendix with a letter, and not
+where it goes: **every element is printed where it stands in the tree**.
+Move it, and it moves on the page. Only the **cover** is on no page: an
+element that is the part **Cover** is what the e-book takes its cover from.
+
+What Glaukopis makes itself is placed the same way, as an element that is a
+part: the **title block**, the **half title**, the **keywords**, the **table
+of contents**, the **list of figures**, the **list of tables** and the
+**bibliography**. Each is printed where its element stands, and **not at all
+where there is none**: no bibliography, though the text cites, until you add
+one, and no title, though the document has a name, until you add a **title
+block**: a document type suggests one among its parts, and puts none in. The
+title block prints the title, the subtitle, the contributors and the date
+where its element stands, over what comes next, or on a page of its own where
+the document type says so, as the novel and the textbook do. The title is the name
+of the element the typesetting starts at, or the title written in *Document
+properties*; it is in the file's own properties all the same, in a PDF, Word,
+Writer, an e-book or a web page, and a header or a footer prints it where the
+document type has it there. The name of the element is the heading over the
+table of contents, the lists and the bibliography, so *Works cited* is a
+bibliography named so; the title block, the half title and the keywords print
+no name. Text written in such an element is printed after what it makes.
+
+Some parts have **a page of their own**: a dedication, an epigraph, the
+copyright page, and a title block where the document type says so. Such a page
+holds the part and nothing more, first what Glaukopis makes of it, such as the
+title and the contributors, then the text written in the element. Whatever
+comes next in the tree begins on the next page, the abstract after the title
+as much as the first chapter, and so it is with no text written in the part
+too: an empty dedication is an empty page. It is the same in every kind of
+file that has pages.
+
+A part belongs to the element it stands directly under: the abstract under
+the book is the book's, and the abstract under chapter three is chapter
+three's, printed in the chapter where it stands when the book is printed
+and as the abstract of what is typeset when the typesetting starts at the
+chapter. What Glaukopis makes is likewise **about the element it stands
+under**, and is printed where it stands, in the book as when the
+typesetting starts at the chapter:
+
+- a **table of contents** under chapter three lists the headings in
+  chapter three, and a **list of figures** or **of tables** the images with
+  the label *Figure* or the tables with the label *Table* there;
+- a **bibliography** under chapter three lists the works cited in chapter
+  three. The citations there are set for that chapter alone: in a style of
+  numbers the first work cited in the chapter is 1, in a style of notes the
+  first note of a work in the chapter is in full again, and the letters
+  after a year begin anew. A bibliography of the book, directly under it,
+  lists every work cited in the book, those of the chapters too. A work can
+  stand in both; a citation is set for the nearest bibliography over it,
+  and a citation with no bibliography over it is set for the whole
+  document, which then prints none;
+- a **title block**, a **half title** or the **keywords** under chapter
+  three print the chapter's own details: its title, the name of the
+  chapter or the title written in its *Document properties*, and the
+  subtitle, the contributors, the date and the keywords as they are there.
+
+A table of contents lists what you choose. Take an entry of it on the pages,
+and under **The entry** say what it **Lists**: the **names** of the elements,
+their **first words**, or the names and the first words of an element that has
+none; in which **Order**, as in the document or **alphabetical**, as the
+alphabet of the document's language has it, so that Norwegian puts æ, ø and å
+last; and **Only** the elements of one part or division, such as the poems and
+not the parts of the book, or all as far down as it goes. The first words are
+the first line of a poem, or as many words as there is room for in one line of
+the entry. Said **In** the contents itself, it holds for that one alone: a book
+of songs can have one register of titles and one of first lines. A poem without
+a title is in the contents of *Poems* by its first line.
+
+A part can stand in as many places as you want: a bibliography under every
+chapter, and one for the book at its end. Of a part that is printed once,
+such as the abstract, the first among the elements beside one another is
+used; the others are marked on their label, and the checklist of *Document
+properties* names them. The checklist says where works are cited with no
+bibliography over them.
+
+Not every kind of file can do all of it. A PDF, LaTeX, Word, Writer, a web
+page and an e-book make it all; Word fills a table of contents and a list when
+the document is opened, and Writer, a web page, an e-book and Markdown have
+the contents and the lists of an element written out as a list of links,
+without page numbers. Markdown keeps the citations as they were written, for
+the program that sets them, and makes no bibliography for an element. In LaTeX
+for BibLaTeX the citations under a bibliography with no other under it begin
+anew; one with bibliographies under it lists what is cited under it, numbered
+as the whole document. A contents that lists first words, in the
+order of the alphabet or one part alone is written out as it stands on the
+pages: in Word and Writer each entry with the number of its page as they count
+their pages, in LaTeX the same, and on a web page, in an e-book and in Markdown
+as a list of links. Where a kind of file cannot do what is asked, the
+export says so.
+
+The text written on an element itself comes before everything under it. An
+abstract under an article therefore comes after text written on the article;
+write the text in an element after the abstract instead.
+
+**Insert** › **Part**, over the text, puts in any part there is, and **Part**
+in the menu of an element makes the element one (see *Parts*). To take a part
+away, delete its element or make it **Not printed**. The order is yours: where
+the parts stand otherwise than the type has them, the checklist says in what
+order the type has them, and nothing is moved.
+
+## Parts
+
+An element can be a **part** of the document, which says what it is there:
+a chapter, a scene, an abstract, an appendix; or whatever else the work
+needs, a character, a place, an event, a source, named by you. A part of
+your own is a name and a colour, and may have a text that an element begins
+with when it is made that part: *Appearance, Wants, Fears*, one paragraph
+each. It may also say, under **An element that is this part writes in**, in
+which kind of paragraph the text of its elements begins: the text of a scene
+with a scene heading, that of an entry of a glossary with a headword. A
+paragraph that is given another kind keeps it.
+
+A part of your own may also say what its elements are when they are printed,
+under **In the document** in its dialog: an abstract, an appendix, a page of
+its own, chosen among the parts that come with Glaukopis (see *What is
+printed*). An *Author's note* that is a front section is then set as one,
+whatever the document type. One that is **nothing in particular** there is a
+name and a colour, and is printed as an ordinary section.
+
+**Part** in the element's menu has the document's own parts, in their colours,
+and what the document type divides a document into, such as **Chapter** (see
+*What you are writing*), which becomes one of the document's own when you choose
+it; then every part that comes with Glaukopis, such as **Abstract** or
+**Appendix**, in one list: those the document type suggests first, in its
+usual order, then the others. **New part…** makes a part and gives it to the
+element, and **Parts of this document…** shows the document's own, with how
+many elements are each, to change or delete them. A name you have used in
+another document is offered as you type, with the colour it had there.
+
+The document itself is no part: in its own menu, and in the menu a right-click
+in its own text opens, **Part** puts a part in, as **Insert** › **Part** does.
+
+An element that is a part carries its colour at its left edge in the
+diagram, as a dot in the outline, and as a small label over its name in the
+text; one that is a part that comes with Glaukopis carries the part's name
+in plain grey. None of it is printed, unless the part says what the element
+is there.
+
+While the pages of the document are shown, in a side or in a window of their
+own, or its *Document properties* are open, **every element says what it is**:
+*Chapter*, *Section*, *Abstract*, at the end of its row in the list at the left and
+in the outline, over its name in the text, and on its box in the diagram. What you
+have said it is has the colour of the part; what it is only by where it stands is
+fainter. Press the word to change it: it opens the same menu as **Part**. Where several
+are chosen in the diagram and the one you press is among them, it holds for all of
+them, so that three chapters can be made parts in one go. An element that is
+nothing, such as one under a preface, has a small tag in the same place when the
+pointer is on it. From the keyboard, the menu key opens it on a row of the list or
+of the outline, and **Ctrl+Z** in the list takes back what you chose there. The label
+over a name in the text can be pressed at any time.
+
+## What you are writing
+
+Every document begins as a **plain document**: a blank page, with the font
+and what plain text needs, and no title, no date and no page number. Nothing
+enters the page before you put it there, and nothing is asked when a
+document is made. A document holds elements,
+and the typesetting can start at any of them: a thesis, the letters about it
+and a play may stand in one document, each an element typeset on its own.
+When you know what you are writing, say so, and the parts, the pages and the
+citations follow.
+
+What you are writing, *Plain document* until you choose something else, is its
+**document type**, chosen under **Document type** in *Document properties*;
+**Document type…** in the palette (**Ctrl+K**) opens it there. The tab has a
+search at its top; under it the plain document, alone; then the document types
+in their groups:
+
+- **Articles and papers**: a **journal article**, with an abstract and
+  keywords before the text, and appendices and acknowledgements after it,
+  with no limits until a journal's document type sets them; a **paper**, a
+  student's or a conference paper; and a
+  **report**, with abstract, contents,
+  text, appendices and bibliography.
+- **Books and theses**: **non-fiction**, a book that tells of something to any
+  reader, a history, a biography or popular science; an **academic book**, with half-title, a title
+  block on a page of its own, copyright page, dedication and epigraph, the contents and the lists
+  of figures and tables, foreword,
+  preface and acknowledgements, the chapters, then appendices, glossary,
+  notes, bibliography and a note on the author; a **textbook**, with the same
+  parts, numbered chapters and sections, and its notes in a wide margin, each
+  beside the line it belongs to; a **thesis**, with its
+  abstract and acknowledgements, the contents with the lists of figures and
+  tables, the chapters, then appendices and bibliography; and a **picture
+  book**, each element a spread with its picture and its words.
+- **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
+  its front matter and its chapters, set as a novel is in a book; a
+  **novel manuscript**, a title on a page of its own and the chapters set as a manuscript is
+  for an agent or a publisher; a **short story**, for a magazine or a
+  competition, the same way; and a **collection of stories**, as a book,
+  each story an element.
+- **Poetry**: **poems**, a collection with a dedication, the contents, each
+  poem an element, then acknowledgements and a note on the poet.
+- **Stage and screen**: a **play**, with its cast and its setting before the
+  acts and scenes, the speeches written as verse with their speakers and
+  directions; and a **screenplay**, the script on the standard page.
+- **Other**: a **news article**, with a standfirst over the text; a **blog
+  post**, the text alone, as a web page or as Markdown for a site that makes
+  its own pages; a **letter**, whom it goes to, the text and a signature; a **manuscript**, as it
+  is sent to whoever asks for one; a **presentation**, pages for a screen; a
+  **magazine**, each element an article; a **poster**; a **leaflet**, a sheet
+  printed on both sides and folded; and a **book cover**, the back, the spine
+  and the front of a book on one sheet.
+
+Under the name of each stands what it brings, and nothing else: its parts in
+their order; the paper, the font with its size and the line spacing of its
+pages, and the reference style where it has one of its own; and what it
+requires, where it requires anything, as *Words of text 12,000 · Words of
+abstract 250 · Keywords 8 · Anonymous*. Of the plain document it says *Generic
+text*.
+
+The one in use is marked. Choosing takes effect at once, as a step of undo; a
+double click chooses and closes. A document type chosen brings how the
+document looks in print and its reference style; a reference style you have
+chosen for the document yourself stays (see *The reference style*).
+
+Choose another document type, and what you have adjusted for the whole document
+goes, since it was changed in the design of the type you leave. You are told what
+it is first, and can let it be. What you have adjusted in one element or at one
+place stays. Where some of that is of something the new type does not have, such as
+the heading of a chapter in an article, it does nothing there, and you are told
+of that too.
+
+Under the one in use stands **what the document has of it**: first how many
+parts, chapters and sections it comes to, as *No parts · 12 chapters · 31
+sections*, where the type divides a document into such (see below); then the
+parts the type has, in its order, each with a check where the document has it
+and with **Add** where it has not. **Add** makes an element of that part and
+puts it where the type has it: a title block before the text, an appendix after
+it, an abstract after the title block. The text written on the document
+itself, which comes before everything under it, is made an element without a
+name where a part is to stand before it. What you have put in another order
+stays so. The window stays open, so that the next can be added, and each is a
+step of undo of its own. A part is there when it stands directly under the
+element whose document it is, and is printed; the bibliography of a chapter is
+the chapter's. An element that takes its document type from one above it says
+nothing of this: the parts are those of the document above.
+
+A document type also says **what a document is divided into**: a novel into
+chapters, a textbook into chapters and sections, an article into sections. An
+element is one by where it stands, with nothing for you to say: in a textbook
+those at the top are chapters and those under a chapter its sections. A novel or a textbook
+may have **parts** with chapters in them, as some books do and others not, and so
+you say which elements are: choose **Part** under **Part** in the element's
+menu, and what stands under it are chapters. The names of these are in the
+language of the document, *Del*, *Kapittel* and *Avsnitt* in a Norwegian one. An
+element that is a part of your own, such as *Idea*, is a chapter or a section all
+the same; one that is a preface, or another part that comes with Glaukopis, is
+that and no chapter. In
+a novel a chapter without a name has its number over it, and one with a name has
+that alone.
+
+The document types have pages of their own, the same on the screen, in print and
+in every kind of file (see *The pages*):
+
+- the **novel**, of 125 by 195 millimetres, whose pages the collection of stories has too;
+- **non-fiction**, of 156 by 234, its chapters numbered over their names, its notes
+  together at the end of the book under the name of each chapter, opening as a chapter
+  does and in the contents;
+- the **academic book**, of 156 by 234, its chapters and sections numbered, its notes at
+  the foot counted anew in each chapter, its labels counted by chapter;
+- the **textbook**, of 180 by 240, its notes in a wide margin;
+- **poems**, of 138 by 216, each poem beginning a page of its own a little way down, its
+  title the poem's name; a part of the collection is numbered on a page of its own. Write
+  the lines as verse, a stanza a paragraph; a line too long for the page turns over, set in;
+- the **play**, of 129 by 198, each act beginning a page, a scene within it; the speaker,
+  written as such, stands in small capitals before the speech, and the directions in italics;
+- the **screenplay**, on the standard page in Courier Prime, its scene headings, action,
+  characters, dialogue and transitions where studios want them; the name of an element is
+  printed as a scene heading. A speech or action goes on over a page only where a sentence
+  ends; a speech then has *(MORE)* under it and the name with *(CONT'D)* over what goes on,
+  *(MER)* and *(FORTS.)* in Norwegian, and a transition stays on the page where its scene
+  ends. Write *FADE IN:* as action, at the left. Word and Writer divide the pages
+  themselves and print none of these words;
+- the **paper**, on A4, its title at the head of its first page, with room to mark;
+- the **thesis**, on A4, its chapters beginning pages and its appendices lettered;
+- the **report**, its sections numbered and its headings in a colour of their own;
+- the **letter**, set as the window of an envelope wants it: your name, address and e-mail
+  from *Document properties* at the top, the element that is the part **Recipient** where the
+  window is, the date as you wrote it there, then the text and the signature; a letter of one
+  page has no number;
+- the **journal article**, in two columns on A4;
+- the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
+  short story and every type for a journal, a publisher or a style guide have too;
+- the **picture book**, square or lying or standing, its pages unnumbered and its words
+  in Andika: each element is a spread, its picture across both pages and its words at the
+  foot of the right one, made smaller where they are many; a second picture has a spread
+  of its own. **Each picture** offers the words facing the picture instead, or a page each
+  with the words over it. A page can be laid by **Picture across two pages**, **Words at
+  the foot**, **Picture**, **Words over the picture** or **Picture and words**;
+- the **magazine**, in three columns: its own first picture is the cover with its title
+  over it, and its own text follows; each element is an article, its first picture across
+  the top of its opening page, under its name the byline, the authors that the article's
+  own *Document properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
+  cover's box. A page can be laid by **Round a picture**, **Pull quote**, **Picture**,
+  **Contents** or plain columns;
+- the **presentation**, of pages for a screen, 16:9 or 4:3: a title page from the title
+  block, then each element a page with its name at the top. Text that has no room on its
+  page is made smaller there, to half its size at most; past that the page says the box
+  is full, and nothing goes on to another page;
+- the **poster**, A3 by default: the document's name as large as it fits, its first
+  picture over the upper half, its own text under the name, made smaller where it is
+  long, and the elements marked **When**, **Where** and **Details** with **Part** in a band
+  at the foot;
+- the **leaflet**, a sheet of A4 lying, printed on both sides and folded in three: outside
+  the elements marked **Flap** and **Back**, and the front with the first picture, the title
+  and what is marked **Front**; inside the rest of the text, through the three panels. It
+  can be folded as a zigzag or in two. Print it on both sides, turning on the short edge;
+- the **book cover**, one sheet with the back, the spine and the front, printed past its
+  edges: the title, subtitle and author of *Document properties* and the first picture on
+  the front, the title and the author along the spine, and on the back the elements marked
+  **Blurb** and **About the author**. The spine is as wide as the book: say its pages and
+  its paper under **Spine**, in everything about the document (see *Folds and a spine*). The
+  spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
+  or the publisher's mark is a box or a picture you add to the page with **Add**.
+
+The news article and the blog post have plain pages: A4, the page numbered at its foot,
+an element that stands first beginning a page. The academic book, the textbook, non-fiction and the
+thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
+
+**A chapter by another hand**: write who wrote it in the chapter's own *Document
+properties*. The academic book, the types of publishers that stand on it, and the
+magazine print those names under the chapter's name, in a style of their own; the other
+types print them nowhere. Nothing needs to be put into the tree for it, and the chapter's
+text can be written in the chapter or in elements under it. Only the names written in
+the chapter itself count: those shown in grey there, which are the book's, are not
+printed. An editor of the book who wrote a chapter is written as its author. Where the
+names stand, under the name, over it or nowhere, is said of the chapters, or of any
+division or part, in everything about its name on the pages (**Authors**), and can be said
+otherwise for one document as any setting. Where you put a title block about the chapter
+first under it, as before, the names are printed there alone. Word, Writer, LaTeX and the
+web have them where the pages have them.
+
+**The document types can be seen on the pages.** **See them on the pages**, over
+the list of the tab, closes *Document properties* and shows every document type in
+the place of the pages of the document, each as a page of your own text set in it,
+under its name; **Document types**, in the menu of the size of the pages, under
+*All pages*, shows them too. Your own types stand first, then the plain document
+and the others in their groups; those of journals, publishers and style guides,
+whose pages are those of the manuscript, are chosen in the tab. The page shown of
+each is the first on which the text of the document stands, so that a title page
+does not stand for a type alone, and they come one after another, those in view
+first. The one the document has is marked as they open. Click one, and at the right
+stand its name, the few choices it offers and **Use this**. Most offer the **page**,
+in the sizes usual for them, and the **font**; a book where **chapters begin**, where
+the **page numbers** stand, and the **title at the top of pages**; others what makes
+sense for them, as whether poems begin a page, where a play's speaker stands, or the
+colour of a report's headings. Each is set to what the document has, and for
+another type to what that type has. A choice changed sets the page of that type
+again with it. **Use this**, or a double click on a page, chooses that type for the
+document with what was chosen, as choosing in the tab does: what goes with the type
+it had is told first, it is a step of undo, and the pages of the document are seen
+again in it. **Escape**, or the cross at the right, goes back to the pages, nothing
+chosen.
+
+**A document keeps its document type as it was when it was chosen.** What a
+new version of Glaukopis changes in the type reaches no document that has it:
+its pages stay as they were. Choosing the type again, the one already marked
+too, takes it as it is now. The type goes with the document, to those you
+share it with, to your other computers and into a `.glaukopis` file, and the
+document is printed the same there, whether they have the type or not. A type
+a document has and this computer has not, as one made by somebody in an
+earlier version, stands first in the chooser, as *Kept in the document*; it
+can be chosen again for another element of the document.
+
+**A document type of your own** is what a document has made of its type, saved
+by a name, to be chosen for other documents: what a journal asks for, made on the
+pages of a manuscript, or the books of a series. **Save as a type of your own…**,
+at the top of *Document type*, asks for its name and saves what the document has:
+its parts and what it requires, its reference style, its pages as they are with
+all you have changed on them for the whole document, your own kinds of paragraph
+and of words, and the fonts it carries that its pages are set in. What you have
+said of one page alone, adjusted at one place or within one element, and the
+pages you have laid one by one stay the document's own, and go into no type. The
+document then has the new type, and its pages are as they were. A name that one
+of your own types has asks whether that one is replaced; documents that have it
+keep it as it was.
+
+Your own types stand first, under **Your own**, each with a menu, by the three
+dots at its right or a right click: **Rename…**, **Save as a file…** (below)
+and **Delete**, which asks first.
+A document that has a type you delete keeps it as it was, and its pages do not
+change; the chooser then shows it first, as *Kept in the document*. A document
+you give one of your own types is given those of your kinds of paragraph and of
+words that it has not, and carries its fonts, so that it is set the same on every
+computer.
+
+**A type of your own as a file.** **Save as a file…**, in the menu of a type
+of your own, writes it as one file, its name ending in `.glaukopis-type`, to
+give to others: with it go the fonts it is set in that do not come with
+Glaukopis, the pictures its pages hold of their own, and its reference style
+where that is one you made or fetched. **Take in a type…**, under the list of
+types, takes such a file in: the type is among your own at once, first in the
+list, its fonts and pictures among the files of your library, and its style
+among your own reference styles unless the same is there. A type you have
+already is not taken in twice; where one of yours has its name and is
+another, both are kept. A file that cannot be read, or that names a place
+outside itself, is not taken in, and that is said. Your own types are on all
+your computers (see *Your computers, the same*).
+
+**Writing for a journal, a publisher or a style guide?**, under the
+groups, is the second step: a document type for each journal, publisher and
+style guide, each based on the article, the book or the paper, with its
+reference style, its limits as requirements, and the pages of the manuscript. *The Classical Quarterly* allows twelve thousand words,
+footnotes and abstract included, an abstract of 250 words and eight
+keywords, and asks for an anonymised text. Under a journal article only
+those made for an article are offered, under an academic book those made
+for a book, and so on; the search finds every one, whatever is chosen. The
+one in use says where its requirements were found, and when, and how sure
+that is.
+
+A document type holds for everything under the element it is chosen on: a
+chapter typeset alone is what the book is. Any element may be something else:
+a clone of a chapter (see *One tree, entered anywhere*) sends the chapter as
+an article, with the journal's document type, while the book stays a book. An
+element's own document type holds where the typesetting starts at it, or under
+it, and not where it starts higher up: the book printed whole prints that
+chapter as the book, and not by its own type or its own reference style. Where
+it is taken from an element over this one, the chooser says **From** which. To
+have an element follow the one over it again, choose for it the document type
+the one over it has: it then says nothing of its own, and is what that is. A
+new document has the type new documents have, as it is when the document is
+made; what they are is chosen under *Settings* › *New documents*, as **Default
+document type**, the plain document unless you choose another, and a change
+there reaches no document there is. Whoever sends a manuscript chooses
+*Manuscript*, under *Other*, with its double spacing, or the document type of
+the publisher.
+
+A document type holds what a document consists of and how its pages look, with
+its reference style, and it says only what it has otherwise than the type it is
+based on. The plain document is the plain page: no page number, Libertinus Serif
+at 10.5 points with close spacing, and Harvard (Cite Them Right), a common style
+by author and date, so that a citation reads *(Nagy 1979)*; it suggests no part.
+The others number their pages, and those that cite in notes, such as the book,
+the article and the thesis, have Chicago's notes and bibliography.
+
+## Document properties
+
+**Document properties** is a window of what is typeset from an element, and
+what it says of itself. The button of that name in the bar of a side, the page
+with the cogwheel before **Document**, opens it, as **Ctrl+Shift+D** does, for
+what is typeset in the side you are in, from the element in view unless the
+typesetting starts elsewhere (*Typeset from here*). **Document properties…**
+in the right-click menu of any element, in the diagram and in the text, opens
+it for that element, and in the menu of a document in the list at the left,
+for the document whole, which is opened where it is not open. Down its left
+stand its parts: **Details**, **Document type** (see *What you are writing*),
+**Reference style**, **Language** and **Checklist**. The type, the reference
+style, the language and what the checklist asks for take effect as they are
+chosen, each a step of undo; the details are kept with **Save**.
+
+**Details** is what stands on the first page, and what the files carry as
+metadata: the **title**, which is the element's name until one is written, and
+shows the name in its place meanwhile; the **subtitle**; the **contributors**,
+each with a role, **Author**, **Editor** or **Translator**, chosen before the
+name, and an affiliation, e-mail and ORCID; the **date**, as it is to be
+printed; the **keywords**, separated by commas, counted against what the
+document type allows; and the **identifiers**, ISBN, edition, publisher, place
+and DOI, and any other you name, such as an ISSN. **Add a contributor** adds a
+row, an author until you choose otherwise. A translation of an old text has
+the author in its title, *Aristophanes: Lysistrata*, and a translator alone; a
+translation of a modern work has both. The contributors, the date, the
+keywords and the identifiers are the element's own where it sets them, and
+otherwise taken from the nearest element over it that does, up to the top of
+the document: under such a setting the window says **From** which element it
+comes, and the field shows the inherited value in grey, until you write your
+own. The title and the subtitle are never taken from above: they are each
+element's own. **Number every line of the printed page**, last among the
+details, numbers every line of the page in the margin, as some journals ask
+for review. It is seen on the pages, in the PDF and in Word, Writer and LaTeX;
+it holds for a document made from this element, and from those under it that do
+not say otherwise. Everything else is written in the tree.
+
+**Anonymize**, under the contributors, is for a text that is to be read
+without the reader knowing who wrote it, as a journal's reviewers do. Nothing
+that is made of the document then names a contributor: no title block, that of
+a chapter neither, no authors under a chapter's name, no header and no footer, and not what a PDF, a file for
+Word or Writer, a web page or an e-book says of itself. Every image, too, goes
+into every file made without what its file says of itself: where and when a
+photograph was taken and with what, who made a picture (see **Without its
+details** in *The files of the library*). The contributors stay in the
+document, in this window and for those you share it with, and the images of
+the library are not changed: turn **Anonymize** off, and everything is printed
+as before. It holds for everything under the element, as the contributors do.
+No document type turns it on; one that asks for an anonymous document says so
+in the checklist.
+
+What you wrote yourself stays as it is, so where a contributor is named in the
+text, the window says so under the box: *The names of the contributors stand
+in the text of:* and the elements, a preface, or a chapter with a note. Press
+one to go to it in the text; the details are kept as you go. A name is found
+whole, the first name first or last, and the last name alone where it has a
+capital, as a word of its own: *Berge* is not found in *Bergen*. Looked
+through is everything that is printed: names of elements, titles, text, notes,
+captions, tables. The works you cite are passed over, your own too. The
+checklist says the same of a document that is anonymized; nothing is said when
+you export or print.
+
+**Language** is the language of the text of this element, and of everything
+under it that is given no other, for a part written in another language than
+the rest. Where the element says none, it says **From** the element over it
+that does, naming the language; where none does, the text is written in the
+language of new texts, which is set under *Settings* › *Language*: at first
+that of the computer, where Glaukopis has the words a document prints in it
+(every language Glaukopis speaks), and English otherwise. At the top of the
+document it is **the language of the document**, what the document is written
+in, for everyone it is shared with; a file brought in keeps the language the
+file says it is in. The language is written into the document, so that it is
+printed alike by those you share it with. It decides what is printed in words
+of Glaukopis's own, the headings of the notes, the abstract and the
+bibliography, what a figure and a table are called, and the words of the
+reference style; the dictionary the spelling is checked by; and the quotation
+marks a mention stands in. **Languages…**, in the menu of the element in view,
+opens the window at this part.
+
+**Checklist** is what is required of the document, against the text and the
+tree; nothing is cut. It says the words of the text against the limit, with
+the document type's note on what the limits count. Under it stands what is
+required: **Words of the text, at most**, **Words of the abstract, at most**,
+**Keywords, at most**, and whether the document is to be **Anonymous**, for
+review. They are as the document type has them until you write your own, for
+what an editor has asked of you; an empty field is no limit. What you write
+holds for the element and those under it, and is kept with the document. Then
+comes what there is to remark on: more words than the document type allows,
+more words in the abstract, more keywords, a second element of a part that is
+printed once, beside the first, elements that are the part **Cover** where the
+document type makes no cover, works cited where there is no bibliography, the
+order the document type has the parts in where they stand otherwise, a
+document type that asks for an anonymous document where **Anonymize** is not
+turned on, the places where the contributors are named in the text where it
+is, and, where the document type sets long quotations off from the text, every
+paragraph of text with a quotation between quotation marks of so many words or
+lines. The lines are estimated from the width of the page less its margins and
+the size of the type, and said as *about*: how many lines a quotation takes is
+known only once it is set. Each names its elements, which open in the text;
+otherwise it says **Nothing to remark on**.
+
+### The reference style
+
+The **reference style** is how the citations and the bibliography are written:
+Chicago, MLA, APA, Harvard and other common styles come with Glaukopis, and
+any of the ten thousand styles of the Citation Style Language can be fetched
+by name. It is chosen under **Reference style** in *Document properties*, from
+a list of the styles by how they cite. The first in the list is **As the
+document type**, with the name of the style the type has, which holds until
+you choose another. The last, **More styles…**, finds a style by the words of
+its name and fetches it. A style you choose holds for the element and
+everything under it that has none of its own; where it is taken from an
+element over this one, the tab says **From** which.
+
+**Change this reference style…** opens the style in use, beside works of your
+library as it writes them. It has the changes publishers most often ask for as
+simple choices, and the whole style, part by part, for the rest; what you
+change is kept as a style of your own, with its name, and the document takes
+it.
+
+**New style…**, beside it and in the window of **More styles…**, makes a style
+of your own: give it a name, and choose what it begins from, a shape, **Author
+and date**, **Numbers** or **Notes**, the smallest style of its kind, or any
+style there is on your computer, found by the words of its name. It opens as a
+style that is changed does, and the document takes it.
+
+A document **holds the styles it uses**: the style is kept in the document
+itself, as it was when it was chosen, and the document is printed with that
+copy. So it goes wherever the document goes, to your other computers, to those
+you share it with and into a file of it, and is the same there whether they
+have the style or not. A style they do not have is named in the list with
+*(kept in the document)*. A new version of Glaukopis, or a change you make
+later to a style of your own, does not change a document that holds the style.
+**Choosing the style again** takes it as it is now. A document takes its style
+when the style is chosen, and otherwise when it first cites a work; one that
+cites nothing and has had no style chosen holds none.
+
+## Printing and exporting
+
+What you have written is printed, or made a file of, from the side you are in:
+**Print…** and **Export…**, under **More**, the three dots at the end of the
+bar of a side, or **Ctrl+P** and **Ctrl+E** anywhere in a document. Both take
+what is typeset there: the element in view with all that is under it, so that
+a chapter that is entered is printed alone, unless the typesetting starts at
+an element chosen with **Typeset from here** (see *One tree, entered
+anywhere*). What is printed, and the PDF, are the pages that **Pages** shows, page
+for page, with all that you have adjusted on them (see *The pages*). In the other
+kinds of file the text runs on in one column, with the fonts, the sizes and the
+colours of the pages (see *The other kinds of file*). What stands in them all, and in what order, is as the tree has it (see
+*What is printed*).
+
+### Exporting
+
+**Export…** asks what kind of file, and then where to put it. The document
+is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
+**e-book** (EPUB), in which the reader sets the text and each chapter is a
+part of its own. The cover of the e-book is the first image in an element that
+is the part **Cover** under the element the typesetting starts at (see *What
+is printed*). Where the file gives the text as it is written, in LaTeX or
+Markdown, its images are put in a folder beside it, named after it; LaTeX can
+**keep the citations as commands of BibLaTeX**, the references in a file of
+their own beside it. **Stop**, while a large file is made, ends the making,
+and nothing is then written.
+
+When the file is made, the window says so, with **Open** and **Show in
+folder**, and with what there is to remark about it: an image whose file is
+gone, a work that is cited and is not in the library, a cross-reference to
+something that is not printed, and in a PDF a font that is not there, with what
+is used instead.
+
+A PDF has bookmarks beside its pages, in a reader that shows them: the elements of the
+document by their numbers and names, those under an element under it, each
+leading to where it begins. What points to something on the pages leads there in
+the PDF too.
+
+Every kind of file holds the same, in the same order: the half title, the
+title block, the abstract, the keywords and the contents stand where their
+elements stand in the tree, in Word, Writer, LaTeX and the web page as in the
+PDF, and what has no element is left out of them all. In the title block the
+authors stand under the title, with their affiliations; then a line for the
+editors, *Edited by …*, and one for the translators, *Translated by …*, or one
+line, *Edited and translated by …*, where the same persons did both; where
+there is no author, these lines stand in the authors' place. The words are
+those of the language of the document: *Oversatt av …* in a Norwegian one. The
+title and the authors are in the file's own properties all the same, where a
+word processor, a browser or a reader of PDFs shows them: every author, also
+where the title block shows none, unless the document is anonymized; Word and
+Writer name the editors and the translators among the file's own properties
+too. The e-book has them all in its package, the editors and the translators
+with their roles, and a Markdown file at its head, which has no page to place
+a title block on. In Word and Writer the lines of the editors and the
+translators are in the paragraph style *Role*, beside *Author*.
+
+#### A PDF for a printing press, an archive or a booklet
+
+When PDF is chosen, the window asks what it is **Made for**: **A screen**, as
+it always was, to be read and printed on your own printer; **A printing
+press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
+**An archive**, a file of the standard for keeping (PDF/A-2b), which holds
+all it needs and is read the same in many years; or **A booklet**, to be
+printed elsewhere and folded (see *A booklet* under *Printing*).
+
+Whatever it is made for, the window says before the file is written which
+boxes of the pages do not show all that is in them, since what a box has no
+room for is not printed: *Page 4: the box of “The bear” does not show all its
+text*. Press a line to go to the box on its page. Nothing is held back: the
+file is written all the same. Word and the other kinds of file have the text
+whole, and nothing is said of boxes there.
+
+For a press, choose the **Press** that prints it, by what it prints on, with
+the name of its standard after it: **Coated paper (FOGRA39)** is the usual in
+Europe, and there are uncoated and yellowish paper, web offset, magazine
+paper, newsprint, and the American standards. The colours of the document are
+then made the inks of that press (see *The pages*). Ask your
+printer which: a printer may send a profile of their own, a file that says
+how their press prints. **Add a profile…** takes it (a file ending in `.icc`
+or `.icm`) and chooses it; a file that is no profile of a press that prints in
+four inks is not taken, and the window says why. The document carries the
+profile as it carries its fonts: it goes with it to your other computers and
+to those you share it with, and is let go when no document chooses it any
+more. A part exported for it that is copied or moved into another document
+takes it along, and that document carries it too. Among the files of the
+library, the profile says which documents carry it, and removing it says
+how many are exported for the press.
+
+**Marks for cutting** are printed outside each corner of the page, where it is
+to be cut; **Marks for folding** outside each fold, where a page of the
+document is folded, as a cover with its spine. **Black printed over what is
+under it** prints black ink on top of what is under it rather than leaving a
+hole for it, so that no white shows at the edge of a black letter if the inks
+are laid a little apart; it is on from the start, as presses ask. How far the
+pages are printed past their edge is said under these, as the pages have it:
+it is set on the pages, **Printed past the edge**.
+
+Below, before the file is written, the window says what the document lacks
+for a press: a picture with fewer dots to an inch than a press wants, *Page 4:
+a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300*; and
+something that reaches the edge of a page and is not printed past it, which
+shows as a thin white edge where the page is cut a little off; and words that
+stand past the edge of a page, or nearer to it than 3 mm, where they may be cut
+off, as printers ask that nothing to be read come nearer the edge than that. The
+same on
+many pages is said once, with all of them. Press a line to go to its page:
+the side turns to its pages, and the place is marked there for a moment.
+Nothing is held back: the file is written whatever is said.
+
+What you chose is kept with the document, and the window asks the same the
+next time, also on another computer.
+
+For a booklet the window asks the paper and whether the inner pages are moved,
+as where a booklet is printed, and says what the booklet comes to. The file
+has the sides of the sheets in turn, each a page lying across: the front of
+the first sheet, its back, the front of the second, and so on. Print it on
+both sides of the paper, turned on the short edge.
+
+A file for a press has no links in it, as its standard asks; its bookmarks
+are there. Where a document has something that a file for an archive cannot
+hold, a letter in no font or a font that may not be put into a file, the
+window says what, and on which page.
+
+#### The other kinds of file
+
+Word, Writer, LaTeX, a web page and an e-book are made of the same design as
+the pages: what the document type says, and what you changed on the pages for
+the whole document. The fonts, the sizes, the colours, the space from line to
+line and the indents are those of the pages, as are the size of the page and
+its margins in Word, Writer and LaTeX, and every element has the number it has
+there, *Chapter 3* or *2.1*, and begins a page where it begins one there.
+
+The text runs in one column, in the order of the tree. What stands in a box of
+its own on the pages, a note in the margin, a text beside another, stands in
+the text where it is written, and notes are at the foot of the page or at the
+end. What the pages have in their margins of words, the title or the name of
+the chapter, and the number of the page, stand at the head and the foot. What
+was adjusted at one place alone, a line or a word, or in one element, is on the
+pages and in the PDF only.
+
+In **Word and Writer** every kind is a style, so that a publisher can change every
+epigraph at once: the headings, *Heading 1* for most of those that stand first,
+and one of its own for those that look otherwise, as *Heading Appendix*; the
+paragraph styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
+*Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source Code*
+and *Section Break*; the character styles *Speaker*, *Stage Direction*,
+*Foreign*, *Title of a Work*, *Term* and *Mention*; for a kind of your own, a
+style of its name; and for the text of a dedication, an abstract and their like
+a paragraph style of its name as well. The contents, the lists, the notes and
+the numbers of the pages are the program's own, and follow what is changed there.
+So are the numbers of what has a label: each label is counted by Word's or
+Writer's own field for it, *Figure*, *Table* or *Map* as you named it, with
+the numbers the pages have, so that a caption added there is counted with
+the others. The list of figures has what has the label *Figure* and nothing
+else, and the list of tables what has the label *Table*; in **LaTeX** a
+label of your own is a kind of float of its own, with a list of its own.
+
+A **web page** stands in a column of a width that is good to read, and an **e-book**
+leaves the font and the size of the text to the reader, and says of everything
+else how large it is beside that. **LaTeX** is plain, with the common packages,
+for whoever goes on with it there. **Markdown** has the text and what is marked in
+it, and nothing of how it looks.
+
+In every file that is made,
+foreign words and a passage in another language carry their language, a
+mention stands in the quotation marks of the language of the text, code is
+kept letter for letter, a highlight has its colour behind the words, and a
+break prints the sign the document type gives it; a draft note goes into none
+of them. The numbers of the lines you number do not stand in the margin of
+Word, which numbers lines only by the section: they stand at the head of their
+lines, small, and the annotation of a line at its other end. Reference marks
+are raised in the line everywhere.
+
+The PDF is made by Glaukopis itself, of its own pages. Pandoc is asked for two
+things on the way: every citation and the bibliography, in the reference
+style, and the formulas. Pages of a text that neither cites nor has a formula
+are made without it. Every other kind of file is made by Pandoc.
+
+### Printing
+
+**Print…** prints through the printing of your computer: its own dialog, with
+its printers, the number of copies, the pages, printing on both sides and the
+rest. On Linux that is the dialog of GTK, which lists the printers your system
+knows through CUPS and *Print to File*, which makes a PDF or a PostScript
+file; on a Mac the print sheet; on Windows the print dialog of Edge, with a
+preview. The pages print as they are shown, each on a sheet of its size with
+nothing added, and the dialog comes up with the paper of the pages: A4 pages
+on A4.
+
+A message says that the pages are being made, which takes a few seconds for a
+long book, and the dialog opens when they are. The diagram, and the text as it
+stands where you write, are not printed.
+
+Where boxes of the pages do not show all that is in them, the window says so
+first, a line for each box, as where a PDF is exported: press a line to go to
+the box on its page, or **Print all the same**.
+
+#### A booklet
+
+**Print as a booklet…**, under **Print…** in **More** of the bar, prints the document as a small book
+on your own printer: the pages two to a sheet, on both sides, in the order in
+which the sheets are folded once, one inside the other, and stapled through
+the fold. The last page stands beside the first, and the second behind the
+first. Where the number of pages cannot be divided by four, the last are left
+empty.
+
+The window asks the **Paper**, which is the paper your printer prints on unless
+you choose another; the sheet lies with its long side across, and is folded in
+the middle. Pages that are larger than half the sheet are made smaller to fit
+it, all by as much, and the window says how much: A5 pages fit half an A4
+sheet as they are, and A4 pages are made smaller, to 71% of their size.
+Under the paper the window says what the booklet comes to: how many pages on
+how many sheets, and the empty pages at the end; and which boxes of the pages
+do not show all that is in them, each leading to its page.
+
+**Move the inner pages towards the fold** is for a booklet that is cut after it
+is stapled. A sheet inside others reaches further out at the edge than those
+round it, by the thickness of the paper round it, and loses that where the
+booklet is cut straight; its pages are moved as far in towards the fold, so
+that the margins are the same on every sheet. The paper is said by its
+**Weight**, as the pack has it, 80 g/m² for ordinary paper, which is a tenth of
+a millimetre thick, or by its **Thickness**, where you know it. The window
+says how far the innermost pages are moved. A booklet that is not cut needs
+nothing moved.
+
+**The printer prints** on both sides of a sheet, or on one:
+
+- **On both sides**: **Print…** opens the printing of your computer, with every
+  side. Print on both sides there, turned on the short edge: on Linux,
+  *Two-sided* set to *Short Edge (Flip)*.
+- **On one side**: **Print…** prints the fronts of all the sheets first. The
+  window then says to turn the pile over and put it in the printer again, and
+  **Print the backs…** prints them, in the order of the sheets. How a pile is
+  put in differs from printer to printer: try it with a booklet of one sheet
+  first.
+
+Fold the sheets in the middle, one inside the other in the order they came,
+and staple them through the fold. The paper and the moving are kept with the
+document, the same as where a booklet is exported, and asked the same the next
+time.
 
 ## Pictures of elements
 
@@ -3469,57 +4344,6 @@ order chosen. They are named as it, with *1* and *2* after, so that *Page
 is known of it. The words read in the picture are not carried to them. One
 **Undo** brings the one element back.
 
-## Parts
-
-An element can be a **part** of the document, which says what it is there:
-a chapter, a scene, an abstract, an appendix; or whatever else the work
-needs, a character, a place, an event, a source, named by you. A part of
-your own is a name and a colour, and may have a text that an element begins
-with when it is made that part: *Appearance, Wants, Fears*, one paragraph
-each. It may also say, under **An element that is this part writes in**, in
-which kind of paragraph the text of its elements begins: the text of a scene
-with a scene heading, that of an entry of a glossary with a headword. A
-paragraph that is given another kind keeps it.
-
-A part of your own may also say what its elements are when they are printed,
-under **In the document** in its dialog: an abstract, an appendix, a page of
-its own, chosen among the parts that come with Glaukopis (see *What is
-printed*). An *Author's note* that is a front section is then set as one,
-whatever the document type. One that is **nothing in particular** there is a
-name and a colour, and is printed as an ordinary section.
-
-**Part** in the element's menu has the document's own parts, in their colours,
-and what the document type divides a document into, such as **Chapter** (see
-*What you are writing*), which becomes one of the document's own when you choose
-it; then every part that comes with Glaukopis, such as **Abstract** or
-**Appendix**, in one list: those the document type suggests first, in its
-usual order, then the others. **New part…** makes a part and gives it to the
-element, and **Parts of this document…** shows the document's own, with how
-many elements are each, to change or delete them. A name you have used in
-another document is offered as you type, with the colour it had there.
-
-The document itself is no part: in its own menu, and in the menu a right-click
-in its own text opens, **Part** puts a part in, as **Insert** › **Part** does.
-
-An element that is a part carries its colour at its left edge in the
-diagram, as a dot in the outline, and as a small label over its name in the
-text; one that is a part that comes with Glaukopis carries the part's name
-in plain grey. None of it is printed, unless the part says what the element
-is there.
-
-While the pages of the document are shown, in a side or in a window of their
-own, or its *Document properties* are open, **every element says what it is**:
-*Chapter*, *Section*, *Abstract*, at the end of its row in the list at the left and
-in the outline, over its name in the text, and on its box in the diagram. What you
-have said it is has the colour of the part; what it is only by where it stands is
-fainter. Press the word to change it: it opens the same menu as **Part**. Where several
-are chosen in the diagram and the one you press is among them, it holds for all of
-them, so that three chapters can be made parts in one go. An element that is
-nothing, such as one under a preface, has a small tag in the same place when the
-pointer is on it. From the keyboard, the menu key opens it on a row of the list or
-of the outline, and **Ctrl+Z** in the list takes back what you chose there. The label
-over a name in the text can be pressed at any time.
-
 ## Timelines
 
 An element can say **when it is**: at a point, or over a span. Choose **Time
@@ -4372,797 +5196,6 @@ the works cited in each document, and the words that name associations.
 
 A document that is not open is read for the search, which takes a moment for
 a large one. It is read again only when it has changed.
-
-## What is printed
-
-Everything under the element the typesetting starts at, in its order: the
-element's name is the title, and no heading; its text comes first, plain
-text, and each element under it
-is a part, its name the heading, with the parts under that, as deep as they
-go. Any element prints so: the document itself prints the whole document,
-and a chapter that is entered prints the chapter. One thing changes that, in
-the menu of an element: **Not printed**. The element stays in the tree, with
-what is under it, and is not printed, wherever the typesetting starts. A
-thought not yet decided on is kept so; or the book is one tree under the top
-of the document, with the thoughts as trees beside it, and the typesetting
-starts at the book.
-
-An element's name is printed as its heading, unless the element says
-otherwise: **Name as a heading** in its menu, *As the document says*,
-*Printed* or *Not printed*. The element the typesetting starts at says nothing
-of it there: its name is the title and never a heading, and at the top of a
-document the menu does not offer it. A name not printed is no heading in any
-kind of file, is not in the contents and is not numbered; what is under the
-element stands as deep as it would. Where its level begins a new page, an
-element begins its page whether its name is printed or not, and whether it has
-a name or not; one with neither a name printed nor text makes no page.
-
-Its document type, its reference style, its language, contributors, date,
-keywords and identifiers are set on an element and hold for everything under
-it that sets none of its own: set once at the top of the document, they hold
-for every chapter typeset alone. The title and the subtitle are an element's
-own, and never taken from above: a chapter typeset alone is not titled as the
-book. See *What you are writing* and *Document properties*.
-
-An element can be one of the **parts** that come with Glaukopis: the
-abstract, the dedication, an appendix, the acknowledgements, the cover (see
-*Parts*). Such an element is written in the tree as any other. The part says
-what it is and how it is set, a dedication on a page of its own, an appendix with a letter, and not
-where it goes: **every element is printed where it stands in the tree**.
-Move it, and it moves on the page. Only the **cover** is on no page: an
-element that is the part **Cover** is what the e-book takes its cover from.
-
-What Glaukopis makes itself is placed the same way, as an element that is a
-part: the **title block**, the **half title**, the **keywords**, the **table
-of contents**, the **list of figures**, the **list of tables** and the
-**bibliography**. Each is printed where its element stands, and **not at all
-where there is none**: no bibliography, though the text cites, until you add
-one, and no title, though the document has a name, until you add a **title
-block**: a document type suggests one among its parts, and puts none in. The
-title block prints the title, the subtitle, the contributors and the date
-where its element stands, over what comes next, or on a page of its own where
-the document type says so, as the novel and the textbook do. The title is the name
-of the element the typesetting starts at, or the title written in *Document
-properties*; it is in the file's own properties all the same, in a PDF, Word,
-Writer, an e-book or a web page, and a header or a footer prints it where the
-document type has it there. The name of the element is the heading over the
-table of contents, the lists and the bibliography, so *Works cited* is a
-bibliography named so; the title block, the half title and the keywords print
-no name. Text written in such an element is printed after what it makes.
-
-Some parts have **a page of their own**: a dedication, an epigraph, the
-copyright page, and a title block where the document type says so. Such a page
-holds the part and nothing more, first what Glaukopis makes of it, such as the
-title and the contributors, then the text written in the element. Whatever
-comes next in the tree begins on the next page, the abstract after the title
-as much as the first chapter, and so it is with no text written in the part
-too: an empty dedication is an empty page. It is the same in every kind of
-file that has pages.
-
-A part belongs to the element it stands directly under: the abstract under
-the book is the book's, and the abstract under chapter three is chapter
-three's, printed in the chapter where it stands when the book is printed
-and as the abstract of what is typeset when the typesetting starts at the
-chapter. What Glaukopis makes is likewise **about the element it stands
-under**, and is printed where it stands, in the book as when the
-typesetting starts at the chapter:
-
-- a **table of contents** under chapter three lists the headings in
-  chapter three, and a **list of figures** or **of tables** the images with
-  the label *Figure* or the tables with the label *Table* there;
-- a **bibliography** under chapter three lists the works cited in chapter
-  three. The citations there are set for that chapter alone: in a style of
-  numbers the first work cited in the chapter is 1, in a style of notes the
-  first note of a work in the chapter is in full again, and the letters
-  after a year begin anew. A bibliography of the book, directly under it,
-  lists every work cited in the book, those of the chapters too. A work can
-  stand in both; a citation is set for the nearest bibliography over it,
-  and a citation with no bibliography over it is set for the whole
-  document, which then prints none;
-- a **title block**, a **half title** or the **keywords** under chapter
-  three print the chapter's own details: its title, the name of the
-  chapter or the title written in its *Document properties*, and the
-  subtitle, the contributors, the date and the keywords as they are there.
-
-A table of contents lists what you choose. Take an entry of it on the pages,
-and under **The entry** say what it **Lists**: the **names** of the elements,
-their **first words**, or the names and the first words of an element that has
-none; in which **Order**, as in the document or **alphabetical**, as the
-alphabet of the document's language has it, so that Norwegian puts æ, ø and å
-last; and **Only** the elements of one part or division, such as the poems and
-not the parts of the book, or all as far down as it goes. The first words are
-the first line of a poem, or as many words as there is room for in one line of
-the entry. Said **In** the contents itself, it holds for that one alone: a book
-of songs can have one register of titles and one of first lines. A poem without
-a title is in the contents of *Poems* by its first line.
-
-A part can stand in as many places as you want: a bibliography under every
-chapter, and one for the book at its end. Of a part that is printed once,
-such as the abstract, the first among the elements beside one another is
-used; the others are marked on their label, and the checklist of *Document
-properties* names them. The checklist says where works are cited with no
-bibliography over them.
-
-Not every kind of file can do all of it. A PDF, LaTeX, Word, Writer, a web
-page and an e-book make it all; Word fills a table of contents and a list when
-the document is opened, and Writer, a web page, an e-book and Markdown have
-the contents and the lists of an element written out as a list of links,
-without page numbers. Markdown keeps the citations as they were written, for
-the program that sets them, and makes no bibliography for an element. In LaTeX
-for BibLaTeX the citations under a bibliography with no other under it begin
-anew; one with bibliographies under it lists what is cited under it, numbered
-as the whole document. A contents that lists first words, in the
-order of the alphabet or one part alone is written out as it stands on the
-pages: in Word and Writer each entry with the number of its page as they count
-their pages, in LaTeX the same, and on a web page, in an e-book and in Markdown
-as a list of links. Where a kind of file cannot do what is asked, the
-export says so.
-
-The text written on an element itself comes before everything under it. An
-abstract under an article therefore comes after text written on the article;
-write the text in an element after the abstract instead.
-
-**Insert** › **Part**, over the text, puts in any part there is, and **Part**
-in the menu of an element makes the element one (see *Parts*). To take a part
-away, delete its element or make it **Not printed**. The order is yours: where
-the parts stand otherwise than the type has them, the checklist says in what
-order the type has them, and nothing is moved.
-
-## What you are writing
-
-Every document begins as a **plain document**: a blank page, with the font
-and what plain text needs, and no title, no date and no page number. Nothing
-enters the page before you put it there, and nothing is asked when a
-document is made. A document holds elements,
-and the typesetting can start at any of them: a thesis, the letters about it
-and a play may stand in one document, each an element typeset on its own.
-When you know what you are writing, say so, and the parts, the pages and the
-citations follow.
-
-What you are writing, *Plain document* until you choose something else, is its
-**document type**, chosen under **Document type** in *Document properties*;
-**Document type…** in the palette (**Ctrl+K**) opens it there. The tab has a
-search at its top; under it the plain document, alone; then the document types
-in their groups:
-
-- **Articles and papers**: a **journal article**, with an abstract and
-  keywords before the text, and appendices and acknowledgements after it,
-  with no limits until a journal's document type sets them; a **paper**, a
-  student's or a conference paper; and a
-  **report**, with abstract, contents,
-  text, appendices and bibliography.
-- **Books and theses**: **non-fiction**, a book that tells of something to any
-  reader, a history, a biography or popular science; an **academic book**, with half-title, a title
-  block on a page of its own, copyright page, dedication and epigraph, the contents and the lists
-  of figures and tables, foreword,
-  preface and acknowledgements, the chapters, then appendices, glossary,
-  notes, bibliography and a note on the author; a **textbook**, with the same
-  parts, numbered chapters and sections, and its notes in a wide margin, each
-  beside the line it belongs to; a **thesis**, with its
-  abstract and acknowledgements, the contents with the lists of figures and
-  tables, the chapters, then appendices and bibliography; and a **picture
-  book**, each element a spread with its picture and its words.
-- **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
-  its front matter and its chapters, set as a novel is in a book; a
-  **novel manuscript**, a title on a page of its own and the chapters set as a manuscript is
-  for an agent or a publisher; a **short story**, for a magazine or a
-  competition, the same way; and a **collection of stories**, as a book,
-  each story an element.
-- **Poetry**: **poems**, a collection with a dedication, the contents, each
-  poem an element, then acknowledgements and a note on the poet.
-- **Stage and screen**: a **play**, with its cast and its setting before the
-  acts and scenes, the speeches written as verse with their speakers and
-  directions; and a **screenplay**, the script on the standard page.
-- **Other**: a **news article**, with a standfirst over the text; a **blog
-  post**, the text alone, as a web page or as Markdown for a site that makes
-  its own pages; a **letter**, whom it goes to, the text and a signature; a **manuscript**, as it
-  is sent to whoever asks for one; a **presentation**, pages for a screen; a
-  **magazine**, each element an article; a **poster**; a **leaflet**, a sheet
-  printed on both sides and folded; and a **book cover**, the back, the spine
-  and the front of a book on one sheet.
-
-Under the name of each stands what it brings, and nothing else: its parts in
-their order; the paper, the font with its size and the line spacing of its
-pages, and the reference style where it has one of its own; and what it
-requires, where it requires anything, as *Words of text 12,000 · Words of
-abstract 250 · Keywords 8 · Anonymous*. Of the plain document it says *Generic
-text*.
-
-The one in use is marked. Choosing takes effect at once, as a step of undo; a
-double click chooses and closes. A document type chosen brings how the
-document looks in print and its reference style; a reference style you have
-chosen for the document yourself stays (see *The reference style*).
-
-Under the one in use stands **what the document has of it**: first how many
-parts, chapters and sections it comes to, as *No parts · 12 chapters · 31
-sections*, where the type divides a document into such (see below); then the
-parts the type has, in its order, each with a check where the document has it
-and with **Add** where it has not. **Add** makes an element of that part and
-puts it where the type has it: a title block before the text, an appendix after
-it, an abstract after the title block. The text written on the document
-itself, which comes before everything under it, is made an element without a
-name where a part is to stand before it. What you have put in another order
-stays so. The window stays open, so that the next can be added, and each is a
-step of undo of its own. A part is there when it stands directly under the
-element whose document it is, and is printed; the bibliography of a chapter is
-the chapter's. An element that takes its document type from one above it says
-nothing of this: the parts are those of the document above.
-
-A document type also says **what a document is divided into**: a novel into
-chapters, a textbook into chapters and sections, an article into sections. An
-element is one by where it stands, with nothing for you to say: in a textbook
-those at the top are chapters and those under a chapter its sections. A novel or a textbook
-may have **parts** with chapters in them, as some books do and others not, and so
-you say which elements are: choose **Part** under **Part** in the element's
-menu, and what stands under it are chapters. The names of these are in the
-language of the document, *Del*, *Kapittel* and *Avsnitt* in a Norwegian one. An
-element that is a part of your own, such as *Idea*, is a chapter or a section all
-the same; one that is a preface, or another part that comes with Glaukopis, is
-that and no chapter. In
-a novel a chapter without a name has its number over it, and one with a name has
-that alone.
-
-The document types have pages of their own, the same on the screen, in print and
-in every kind of file (see *The pages*):
-
-- the **novel**, of 125 by 195 millimetres, whose pages the collection of stories has too;
-- **non-fiction**, of 156 by 234, its chapters numbered over their names, its notes
-  together at the end of the book under the name of each chapter, opening as a chapter
-  does and in the contents;
-- the **academic book**, of 156 by 234, its chapters and sections numbered, its notes at
-  the foot counted anew in each chapter, its labels counted by chapter;
-- the **textbook**, of 180 by 240, its notes in a wide margin;
-- **poems**, of 138 by 216, each poem beginning a page of its own a little way down, its
-  title the poem's name; a part of the collection is numbered on a page of its own. Write
-  the lines as verse, a stanza a paragraph; a line too long for the page turns over, set in;
-- the **play**, of 129 by 198, each act beginning a page, a scene within it; the speaker,
-  written as such, stands in small capitals before the speech, and the directions in italics;
-- the **screenplay**, on the standard page in Courier Prime, its scene headings, action,
-  characters, dialogue and transitions where studios want them; the name of an element is
-  printed as a scene heading. A speech or action goes on over a page only where a sentence
-  ends; a speech then has *(MORE)* under it and the name with *(CONT'D)* over what goes on,
-  *(MER)* and *(FORTS.)* in Norwegian, and a transition stays on the page where its scene
-  ends. Write *FADE IN:* as action, at the left. Word and Writer divide the pages
-  themselves and print none of these words;
-- the **paper**, on A4, its title at the head of its first page, with room to mark;
-- the **thesis**, on A4, its chapters beginning pages and its appendices lettered;
-- the **report**, its sections numbered and its headings in a colour of their own;
-- the **letter**, set as the window of an envelope wants it: your name, address and e-mail
-  from *Document properties* at the top, the element that is the part **Recipient** where the
-  window is, the date as you wrote it there, then the text and the signature; a letter of one
-  page has no number;
-- the **journal article**, in two columns on A4;
-- the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
-  short story and every type for a journal, a publisher or a style guide have too;
-- the **picture book**, square or lying or standing, its pages unnumbered and its words
-  in Andika: each element is a spread, its picture across both pages and its words at the
-  foot of the right one, made smaller where they are many; a second picture has a spread
-  of its own. **Each picture** offers the words facing the picture instead, or a page each
-  with the words over it. A page can be laid by **Picture across two pages**, **Words at
-  the foot**, **Picture**, **Words over the picture** or **Picture and words**;
-- the **magazine**, in three columns: its own first picture is the cover with its title
-  over it, and its own text follows; each element is an article, its first picture across
-  the top of its opening page, under its name the byline, the authors that the article's
-  own *Document properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
-  cover's box. A page can be laid by **Round a picture**, **Pull quote**, **Picture**,
-  **Contents** or plain columns;
-- the **presentation**, of pages for a screen, 16:9 or 4:3: a title page from the title
-  block, then each element a page with its name at the top. Text that has no room on its
-  page is made smaller there, to half its size at most; past that the page says the box
-  is full, and nothing goes on to another page;
-- the **poster**, A3 by default: the document's name as large as it fits, its first
-  picture over the upper half, its own text under the name, made smaller where it is
-  long, and the elements marked **When**, **Where** and **Details** with **Part** in a band
-  at the foot;
-- the **leaflet**, a sheet of A4 lying, printed on both sides and folded in three: outside
-  the elements marked **Flap** and **Back**, and the front with the first picture, the title
-  and what is marked **Front**; inside the rest of the text, through the three panels. It
-  can be folded as a zigzag or in two. Print it on both sides, turning on the short edge;
-- the **book cover**, one sheet with the back, the spine and the front, printed past its
-  edges: the title, subtitle and author of *Document properties* and the first picture on
-  the front, the title and the author along the spine, and on the back the elements marked
-  **Blurb** and **About the author**. The spine is as wide as the book: say its pages and
-  its paper under **Spine**, in everything about the document (see *Folds and a spine*). The
-  spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
-  or the publisher's mark is a box or a picture you add to the page with **Add**.
-
-The news article and the blog post have plain pages: A4, the page numbered at its foot,
-an element that stands first beginning a page. The academic book, the textbook, non-fiction and the
-thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
-
-**A chapter by another hand**: write who wrote it in the chapter's own *Document
-properties*. The academic book, the types of publishers that stand on it, and the
-magazine print those names under the chapter's name, in a style of their own; the other
-types print them nowhere. Nothing needs to be put into the tree for it, and the chapter's
-text can be written in the chapter or in elements under it. Only the names written in
-the chapter itself count: those shown in grey there, which are the book's, are not
-printed. An editor of the book who wrote a chapter is written as its author. Where the
-names stand, under the name, over it or nowhere, is said of the chapters, or of any
-division or part, in everything about its name on the pages (**Authors**), and can be said
-otherwise for one document as any setting. Where you put a title block about the chapter
-first under it, as before, the names are printed there alone. Word, Writer, LaTeX and the
-web have them where the pages have them.
-
-**The document types can be seen on the pages.** **See them on the pages**, over
-the list of the tab, closes *Document properties* and shows every document type in
-the place of the pages of the document, each as a page of your own text set in it,
-under its name; **Document types**, in the menu of the size of the pages, under
-*All pages*, shows them too. Your own types stand first, then the plain document
-and the others in their groups; those of journals, publishers and style guides,
-whose pages are those of the manuscript, are chosen in the tab. The page shown of
-each is the first on which the text of the document stands, so that a title page
-does not stand for a type alone, and they come one after another, those in view
-first. The one the document has is marked as they open. Click one, and at the right
-stand its name, the few choices it offers and **Use this**. Most offer the **page**,
-in the sizes usual for them, and the **font**; a book where **chapters begin**, where
-the **page numbers** stand, and the **title at the top of pages**; others what makes
-sense for them, as whether poems begin a page, where a play's speaker stands, or the
-colour of a report's headings. Each is set to what the document has, and for
-another type to what that type has. A choice changed sets the page of that type
-again with it. **Use this**, or a double click on a page, chooses that type for the
-document with what was chosen, as choosing in the tab does: what goes with the type
-it had is told first, it is a step of undo, and the pages of the document are seen
-again in it. **Escape**, or the cross at the right, goes back to the pages, nothing
-chosen.
-
-**A document keeps its document type as it was when it was chosen.** What a
-new version of Glaukopis changes in the type reaches no document that has it:
-its pages stay as they were. Choosing the type again, the one already marked
-too, takes it as it is now. The type goes with the document, to those you
-share it with, to your other computers and into a `.glaukopis` file, and the
-document is printed the same there, whether they have the type or not. A type
-a document has and this computer has not, as one made by somebody in an
-earlier version, stands first in the chooser, as *Kept in the document*; it
-can be chosen again for another element of the document.
-
-**A document type of your own** is what a document has made of its type, saved
-by a name, to be chosen for other documents: what a journal asks for, made on the
-pages of a manuscript, or the books of a series. **Save as a type of your own…**,
-at the top of *Document type*, asks for its name and saves what the document has:
-its parts and what it requires, its reference style, its pages as they are with
-all you have changed on them for the whole document, your own kinds of paragraph
-and of words, and the fonts it carries that its pages are set in. What you have
-said of one page alone, adjusted at one place or within one element, and the
-pages you have laid one by one stay the document's own, and go into no type. The
-document then has the new type, and its pages are as they were. A name that one
-of your own types has asks whether that one is replaced; documents that have it
-keep it as it was.
-
-Your own types stand first, under **Your own**, each with a menu, by the three
-dots at its right or a right click: **Rename…**, **Save as a file…** (below)
-and **Delete**, which asks first.
-A document that has a type you delete keeps it as it was, and its pages do not
-change; the chooser then shows it first, as *Kept in the document*. A document
-you give one of your own types is given those of your kinds of paragraph and of
-words that it has not, and carries its fonts, so that it is set the same on every
-computer.
-
-**A type of your own as a file.** **Save as a file…**, in the menu of a type
-of your own, writes it as one file, its name ending in `.glaukopis-type`, to
-give to others: with it go the fonts it is set in that do not come with
-Glaukopis, the pictures its pages hold of their own, and its reference style
-where that is one you made or fetched. **Take in a type…**, under the list of
-types, takes such a file in: the type is among your own at once, first in the
-list, its fonts and pictures among the files of your library, and its style
-among your own reference styles unless the same is there. A type you have
-already is not taken in twice; where one of yours has its name and is
-another, both are kept. A file that cannot be read, or that names a place
-outside itself, is not taken in, and that is said. Your own types are on all
-your computers (see *Your computers, the same*).
-
-**Writing for a journal, a publisher or a style guide?**, under the
-groups, is the second step: a document type for each journal, publisher and
-style guide, each based on the article, the book or the paper, with its
-reference style, its limits as requirements, and the pages of the manuscript. *The Classical Quarterly* allows twelve thousand words,
-footnotes and abstract included, an abstract of 250 words and eight
-keywords, and asks for an anonymised text. Under a journal article only
-those made for an article are offered, under an academic book those made
-for a book, and so on; the search finds every one, whatever is chosen. The
-one in use says where its requirements were found, and when, and how sure
-that is.
-
-A document type holds for everything under the element it is chosen on: a
-chapter typeset alone is what the book is. Any element may be something else:
-a clone of a chapter (see *One tree, entered anywhere*) sends the chapter as
-an article, with the journal's document type, while the book stays a book. An
-element's own document type holds where the typesetting starts at it, or under
-it, and not where it starts higher up: the book printed whole prints that
-chapter as the book, and not by its own type or its own reference style. Where
-it is taken from an element over this one, the chooser says **From** which. To
-have an element follow the one over it again, choose for it the document type
-the one over it has: it then says nothing of its own, and is what that is. A
-new document has the type new documents have, as it is when the document is
-made; what they are is chosen under *Settings* › *New documents*, as **Default
-document type**, the plain document unless you choose another, and a change
-there reaches no document there is. Whoever sends a manuscript chooses
-*Manuscript*, under *Other*, with its double spacing, or the document type of
-the publisher.
-
-A document type holds what a document consists of and how its pages look, with
-its reference style, and it says only what it has otherwise than the type it is
-based on. The plain document is the plain page: no page number, Libertinus Serif
-at 10.5 points with close spacing, and Harvard (Cite Them Right), a common style
-by author and date, so that a citation reads *(Nagy 1979)*; it suggests no part.
-The others number their pages, and those that cite in notes, such as the book,
-the article and the thesis, have Chicago's notes and bibliography.
-
-## Document properties
-
-**Document properties** is a window of what is typeset from an element, and
-what it says of itself. The button of that name in the bar of a side, the page
-with the cogwheel before **Document**, opens it, as **Ctrl+Shift+D** does, for
-what is typeset in the side you are in, from the element in view unless the
-typesetting starts elsewhere (*Typeset from here*). **Document properties…**
-in the right-click menu of any element, in the diagram and in the text, opens
-it for that element, and in the menu of a document in the list at the left,
-for the document whole, which is opened where it is not open. Down its left
-stand its parts: **Details**, **Document type** (see *What you are writing*),
-**Reference style**, **Language** and **Checklist**. The type, the reference
-style, the language and what the checklist asks for take effect as they are
-chosen, each a step of undo; the details are kept with **Save**.
-
-**Details** is what stands on the first page, and what the files carry as
-metadata: the **title**, which is the element's name until one is written, and
-shows the name in its place meanwhile; the **subtitle**; the **contributors**,
-each with a role, **Author**, **Editor** or **Translator**, chosen before the
-name, and an affiliation, e-mail and ORCID; the **date**, as it is to be
-printed; the **keywords**, separated by commas, counted against what the
-document type allows; and the **identifiers**, ISBN, edition, publisher, place
-and DOI, and any other you name, such as an ISSN. **Add a contributor** adds a
-row, an author until you choose otherwise. A translation of an old text has
-the author in its title, *Aristophanes: Lysistrata*, and a translator alone; a
-translation of a modern work has both. The contributors, the date, the
-keywords and the identifiers are the element's own where it sets them, and
-otherwise taken from the nearest element over it that does, up to the top of
-the document: under such a setting the window says **From** which element it
-comes, and the field shows the inherited value in grey, until you write your
-own. The title and the subtitle are never taken from above: they are each
-element's own. **Number every line of the printed page**, last among the
-details, numbers every line of the page in the margin, as some journals ask
-for review. It is seen on the pages, in the PDF and in Word, Writer and LaTeX;
-it holds for a document made from this element, and from those under it that do
-not say otherwise. Everything else is written in the tree.
-
-**Anonymize**, under the contributors, is for a text that is to be read
-without the reader knowing who wrote it, as a journal's reviewers do. Nothing
-that is made of the document then names a contributor: no title block, that of
-a chapter neither, no authors under a chapter's name, no header and no footer, and not what a PDF, a file for
-Word or Writer, a web page or an e-book says of itself. Every image, too, goes
-into every file made without what its file says of itself: where and when a
-photograph was taken and with what, who made a picture (see **Without its
-details** in *The files of the library*). The contributors stay in the
-document, in this window and for those you share it with, and the images of
-the library are not changed: turn **Anonymize** off, and everything is printed
-as before. It holds for everything under the element, as the contributors do.
-No document type turns it on; one that asks for an anonymous document says so
-in the checklist.
-
-What you wrote yourself stays as it is, so where a contributor is named in the
-text, the window says so under the box: *The names of the contributors stand
-in the text of:* and the elements, a preface, or a chapter with a note. Press
-one to go to it in the text; the details are kept as you go. A name is found
-whole, the first name first or last, and the last name alone where it has a
-capital, as a word of its own: *Berge* is not found in *Bergen*. Looked
-through is everything that is printed: names of elements, titles, text, notes,
-captions, tables. The works you cite are passed over, your own too. The
-checklist says the same of a document that is anonymized; nothing is said when
-you export or print.
-
-**Language** is the language of the text of this element, and of everything
-under it that is given no other, for a part written in another language than
-the rest. Where the element says none, it says **From** the element over it
-that does, naming the language; where none does, the text is written in the
-language of new texts, which is set under *Settings* › *Language*: at first
-that of the computer, where Glaukopis has the words a document prints in it
-(every language Glaukopis speaks), and English otherwise. At the top of the
-document it is **the language of the document**, what the document is written
-in, for everyone it is shared with; a file brought in keeps the language the
-file says it is in. The language is written into the document, so that it is
-printed alike by those you share it with. It decides what is printed in words
-of Glaukopis's own, the headings of the notes, the abstract and the
-bibliography, what a figure and a table are called, and the words of the
-reference style; the dictionary the spelling is checked by; and the quotation
-marks a mention stands in. **Languages…**, in the menu of the element in view,
-opens the window at this part.
-
-**Checklist** is what is required of the document, against the text and the
-tree; nothing is cut. It says the words of the text against the limit, with
-the document type's note on what the limits count. Under it stands what is
-required: **Words of the text, at most**, **Words of the abstract, at most**,
-**Keywords, at most**, and whether the document is to be **Anonymous**, for
-review. They are as the document type has them until you write your own, for
-what an editor has asked of you; an empty field is no limit. What you write
-holds for the element and those under it, and is kept with the document. Then
-comes what there is to remark on: more words than the document type allows,
-more words in the abstract, more keywords, a second element of a part that is
-printed once, beside the first, elements that are the part **Cover** where the
-document type makes no cover, works cited where there is no bibliography, the
-order the document type has the parts in where they stand otherwise, a
-document type that asks for an anonymous document where **Anonymize** is not
-turned on, the places where the contributors are named in the text where it
-is, and, where the document type sets long quotations off from the text, every
-paragraph of text with a quotation between quotation marks of so many words or
-lines. The lines are estimated from the width of the page less its margins and
-the size of the type, and said as *about*: how many lines a quotation takes is
-known only once it is set. Each names its elements, which open in the text;
-otherwise it says **Nothing to remark on**.
-
-### The reference style
-
-The **reference style** is how the citations and the bibliography are written:
-Chicago, MLA, APA, Harvard and other common styles come with Glaukopis, and
-any of the ten thousand styles of the Citation Style Language can be fetched
-by name. It is chosen under **Reference style** in *Document properties*, from
-a list of the styles by how they cite. The first in the list is **As the
-document type**, with the name of the style the type has, which holds until
-you choose another. The last, **More styles…**, finds a style by the words of
-its name and fetches it. A style you choose holds for the element and
-everything under it that has none of its own; where it is taken from an
-element over this one, the tab says **From** which.
-
-**Change this reference style…** opens the style in use, beside works of your
-library as it writes them. It has the changes publishers most often ask for as
-simple choices, and the whole style, part by part, for the rest; what you
-change is kept as a style of your own, with its name, and the document takes
-it.
-
-**New style…**, beside it and in the window of **More styles…**, makes a style
-of your own: give it a name, and choose what it begins from, a shape, **Author
-and date**, **Numbers** or **Notes**, the smallest style of its kind, or any
-style there is on your computer, found by the words of its name. It opens as a
-style that is changed does, and the document takes it.
-
-A document **holds the styles it uses**: the style is kept in the document
-itself, as it was when it was chosen, and the document is printed with that
-copy. So it goes wherever the document goes, to your other computers, to those
-you share it with and into a file of it, and is the same there whether they
-have the style or not. A style they do not have is named in the list with
-*(kept in the document)*. A new version of Glaukopis, or a change you make
-later to a style of your own, does not change a document that holds the style.
-**Choosing the style again** takes it as it is now. A document takes its style
-when the style is chosen, and otherwise when it first cites a work; one that
-cites nothing and has had no style chosen holds none.
-
-## Printing and exporting
-
-What you have written is printed, or made a file of, from the side you are in:
-**Print…** and **Export…**, under **More**, the three dots at the end of the
-bar of a side, or **Ctrl+P** and **Ctrl+E** anywhere in a document. Both take
-what is typeset there: the element in view with all that is under it, so that
-a chapter that is entered is printed alone, unless the typesetting starts at
-an element chosen with **Typeset from here** (see *One tree, entered
-anywhere*). What is printed, and the PDF, are the pages that **Pages** shows, page
-for page, with all that you have adjusted on them (see *The pages*). In the other
-kinds of file the text runs on in one column, with the fonts, the sizes and the
-colours of the pages (see *The other kinds of file*). What stands in them all, and in what order, is as the tree has it (see
-*What is printed*).
-
-### Exporting
-
-**Export…** asks what kind of file, and then where to put it. The manuscript
-is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
-**e-book** (EPUB), in which the reader sets the text and each chapter is a
-part of its own. The cover of the e-book is the first image in an element that
-is the part **Cover** under the element the typesetting starts at (see *What
-is printed*). Where the file gives the text as it is written, in LaTeX or
-Markdown, its images are put in a folder beside it, named after it; LaTeX can
-**keep the citations as commands of BibLaTeX**, the references in a file of
-their own beside it. **Stop**, while a large file is made, ends the making,
-and nothing is then written.
-
-When the file is made, the window says so, with **Open** and **Show in
-folder**, and with what there is to remark about it: an image whose file is
-gone, a work that is cited and is not in the library, a cross-reference to
-something that is not printed, and in a PDF a font that is not there, with what
-is used instead.
-
-A PDF has bookmarks beside its pages, in a reader that shows them: the elements of the
-document by their numbers and names, those under an element under it, each
-leading to where it begins. What points to something on the pages leads there in
-the PDF too.
-
-Every kind of file holds the same, in the same order: the half title, the
-title block, the abstract, the keywords and the contents stand where their
-elements stand in the tree, in Word, Writer, LaTeX and the web page as in the
-PDF, and what has no element is left out of them all. In the title block the
-authors stand under the title, with their affiliations; then a line for the
-editors, *Edited by …*, and one for the translators, *Translated by …*, or one
-line, *Edited and translated by …*, where the same persons did both; where
-there is no author, these lines stand in the authors' place. The words are
-those of the language of the document: *Oversatt av …* in a Norwegian one. The
-title and the authors are in the file's own properties all the same, where a
-word processor, a browser or a reader of PDFs shows them: every author, also
-where the title block shows none, unless the document is anonymized; Word and
-Writer name the editors and the translators among the file's own properties
-too. The e-book has them all in its package, the editors and the translators
-with their roles, and a Markdown file at its head, which has no page to place
-a title block on. In Word and Writer the lines of the editors and the
-translators are in the paragraph style *Role*, beside *Author*.
-
-#### A PDF for a printing press, an archive or a booklet
-
-When PDF is chosen, the window asks what it is **Made for**: **A screen**, as
-it always was, to be read and printed on your own printer; **A printing
-press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
-**An archive**, a file of the standard for keeping (PDF/A-2b), which holds
-all it needs and is read the same in many years; or **A booklet**, to be
-printed elsewhere and folded (see *A booklet* under *Printing*).
-
-Whatever it is made for, the window says before the file is written which
-boxes of the pages do not show all that is in them, since what a box has no
-room for is not printed: *Page 4: the box of “The bear” does not show all its
-text*. Press a line to go to the box on its page. Nothing is held back: the
-file is written all the same. Word and the other kinds of file have the text
-whole, and nothing is said of boxes there.
-
-For a press, choose the **Press** that prints it, by what it prints on, with
-the name of its standard after it: **Coated paper (FOGRA39)** is the usual in
-Europe, and there are uncoated and yellowish paper, web offset, magazine
-paper, newsprint, and the American standards. The colours of the document are
-then made the inks of that press (see *The pages*). Ask your
-printer which: a printer may send a profile of their own, a file that says
-how their press prints. **Add a profile…** takes it (a file ending in `.icc`
-or `.icm`) and chooses it; a file that is no profile of a press that prints in
-four inks is not taken, and the window says why. The document carries the
-profile as it carries its fonts: it goes with it to your other computers and
-to those you share it with, and is let go when no document chooses it any
-more. A part exported for it that is copied or moved into another document
-takes it along, and that document carries it too. Among the files of the
-library, the profile says which documents carry it, and removing it says
-how many are exported for the press.
-
-**Marks for cutting** are printed outside each corner of the page, where it is
-to be cut; **Marks for folding** outside each fold, where a page of the
-document is folded, as a cover with its spine. **Black printed over what is
-under it** prints black ink on top of what is under it rather than leaving a
-hole for it, so that no white shows at the edge of a black letter if the inks
-are laid a little apart; it is on from the start, as presses ask. How far the
-pages are printed past their edge is said under these, as the pages have it:
-it is set on the pages, **Printed past the edge**.
-
-Below, before the file is written, the window says what the document lacks
-for a press: a picture with fewer dots to an inch than a press wants, *Page 4:
-a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300*; and
-something that reaches the edge of a page and is not printed past it, which
-shows as a thin white edge where the page is cut a little off; and words that
-stand past the edge of a page, or nearer to it than 3 mm, where they may be cut
-off, as printers ask that nothing to be read come nearer the edge than that. The
-same on
-many pages is said once, with all of them. Press a line to go to its page:
-the side turns to its pages, and the place is marked there for a moment.
-Nothing is held back: the file is written whatever is said.
-
-What you chose is kept with the document, and the window asks the same the
-next time, also on another computer.
-
-For a booklet the window asks the paper and whether the inner pages are moved,
-as where a booklet is printed, and says what the booklet comes to. The file
-has the sides of the sheets in turn, each a page lying across: the front of
-the first sheet, its back, the front of the second, and so on. Print it on
-both sides of the paper, turned on the short edge.
-
-A file for a press has no links in it, as its standard asks; its bookmarks
-are there. Where a document has something that a file for an archive cannot
-hold, a letter in no font or a font that may not be put into a file, the
-window says what, and on which page.
-
-#### The other kinds of file
-
-Word, Writer, LaTeX, a web page and an e-book are made of the same design as
-the pages: what the document type says, and what you changed on the pages for
-the whole document. The fonts, the sizes, the colours, the space from line to
-line and the indents are those of the pages, as are the size of the page and
-its margins in Word, Writer and LaTeX, and every element has the number it has
-there, *Chapter 3* or *2.1*, and begins a page where it begins one there.
-
-The text runs in one column, in the order of the tree. What stands in a box of
-its own on the pages, a note in the margin, a text beside another, stands in
-the text where it is written, and notes are at the foot of the page or at the
-end. What the pages have in their margins of words, the title or the name of
-the chapter, and the number of the page, stand at the head and the foot. What
-was adjusted at one place alone, a line or a word, or in one element, is on the
-pages and in the PDF only.
-
-In **Word and Writer** every kind is a style, so that a publisher can change every
-epigraph at once: the headings, *Heading 1* for most of those that stand first,
-and one of its own for those that look otherwise, as *Heading Appendix*; the
-paragraph styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
-*Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source Code*
-and *Section Break*; the character styles *Speaker*, *Stage Direction*,
-*Foreign*, *Title of a Work*, *Term* and *Mention*; for a kind of your own, a
-style of its name; and for the text of a dedication, an abstract and their like
-a paragraph style of its name as well. The contents, the lists, the notes and
-the numbers of the pages are the program's own, and follow what is changed there.
-So are the numbers of what has a label: each label is counted by Word's or
-Writer's own field for it, *Figure*, *Table* or *Map* as you named it, with
-the numbers the pages have, so that a caption added there is counted with
-the others. The list of figures has what has the label *Figure* and nothing
-else, and the list of tables what has the label *Table*; in **LaTeX** a
-label of your own is a kind of float of its own, with a list of its own.
-
-A **web page** stands in a column of a width that is good to read, and an **e-book**
-leaves the font and the size of the text to the reader, and says of everything
-else how large it is beside that. **LaTeX** is plain, with the common packages,
-for whoever goes on with it there. **Markdown** has the text and what is marked in
-it, and nothing of how it looks.
-
-In every file that is made,
-foreign words and a passage in another language carry their language, a
-mention stands in the quotation marks of the language of the text, code is
-kept letter for letter, a highlight has its colour behind the words, and a
-break prints the sign the document type gives it; a draft note goes into none
-of them. The numbers of the lines you number do not stand in the margin of
-Word, which numbers lines only by the section: they stand at the head of their
-lines, small, and the annotation of a line at its other end. Reference marks
-are raised in the line everywhere.
-
-The PDF is made by Glaukopis itself, of its own pages. Pandoc is asked for two
-things on the way: every citation and the bibliography, in the reference
-style, and the formulas. Pages of a text that neither cites nor has a formula
-are made without it. Every other kind of file is made by Pandoc.
-
-### Printing
-
-**Print…** prints through the printing of your computer: its own dialog, with
-its printers, the number of copies, the pages, printing on both sides and the
-rest. On Linux that is the dialog of GTK, which lists the printers your system
-knows through CUPS and *Print to File*, which makes a PDF or a PostScript
-file; on a Mac the print sheet; on Windows the print dialog of Edge, with a
-preview. The pages print as they are shown, each on a sheet of its size with
-nothing added, and the dialog comes up with the paper of the pages: A4 pages
-on A4.
-
-A message says that the pages are being made, which takes a few seconds for a
-long book, and the dialog opens when they are. The diagram, and the text as it
-stands where you write, are not printed.
-
-Where boxes of the pages do not show all that is in them, the window says so
-first, a line for each box, as where a PDF is exported: press a line to go to
-the box on its page, or **Print all the same**.
-
-#### A booklet
-
-**Print as a booklet…**, under **Print…** in **More** of the bar, prints the document as a small book
-on your own printer: the pages two to a sheet, on both sides, in the order in
-which the sheets are folded once, one inside the other, and stapled through
-the fold. The last page stands beside the first, and the second behind the
-first. Where the number of pages cannot be divided by four, the last are left
-empty.
-
-The window asks the **Paper**, which is the paper your printer prints on unless
-you choose another; the sheet lies with its long side across, and is folded in
-the middle. Pages that are larger than half the sheet are made smaller to fit
-it, all by as much, and the window says how much: A5 pages fit half an A4
-sheet as they are, and A4 pages are made smaller, to 71% of their size.
-Under the paper the window says what the booklet comes to: how many pages on
-how many sheets, and the empty pages at the end; and which boxes of the pages
-do not show all that is in them, each leading to its page.
-
-**Move the inner pages towards the fold** is for a booklet that is cut after it
-is stapled. A sheet inside others reaches further out at the edge than those
-round it, by the thickness of the paper round it, and loses that where the
-booklet is cut straight; its pages are moved as far in towards the fold, so
-that the margins are the same on every sheet. The paper is said by its
-**Weight**, as the pack has it, 80 g/m² for ordinary paper, which is a tenth of
-a millimetre thick, or by its **Thickness**, where you know it. The window
-says how far the innermost pages are moved. A booklet that is not cut needs
-nothing moved.
-
-**The printer prints** on both sides of a sheet, or on one:
-
-- **On both sides**: **Print…** opens the printing of your computer, with every
-  side. Print on both sides there, turned on the short edge: on Linux,
-  *Two-sided* set to *Short Edge (Flip)*.
-- **On one side**: **Print…** prints the fronts of all the sheets first. The
-  window then says to turn the pile over and put it in the printer again, and
-  **Print the backs…** prints them, in the order of the sheets. How a pile is
-  put in differs from printer to printer: try it with a booklet of one sheet
-  first.
-
-Fold the sheets in the middle, one inside the other in the order they came,
-and staple them through the fold. The paper and the moving are kept with the
-document, the same as where a booklet is exported, and asked the same the next
-time.
 
 ## Working together
 
@@ -6076,6 +6109,7 @@ what is to be done by its name, and does it.
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
 | **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane |
 | **Home**, **End** | In the pages of a document: the first page, the last |
+| **Ctrl+Shift+A** | In the pages of a document: all pages, small, and back again |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
