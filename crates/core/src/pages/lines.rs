@@ -23,7 +23,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::colour;
 use super::letters::{self, Cluster, Kind, Shaped, Stretches};
-use super::ready::{Piece, Ready, Wished};
+use super::ready::{Came, Piece, Ready, Wished};
 use super::settings::{Align, Look, Tab, key_of};
 
 /// A place where a line may end.
@@ -706,6 +706,16 @@ impl Measured {
             End { at: 0, next: 0, hyphen: false, must: false, full: false, extra: 0.0, width: 0.0, forced: 0.0 };
         let divided =
             |at: usize| self.ready.places.divided.iter().any(|(there, _)| there.start <= at && at < there.end);
+        // A word is parted only between letters that the writer wrote as such: never within a number of a page, which
+        // has its noughts until it is drawn, nor within what counts as one, as a citation or the sign of a note, nor
+        // within what the program put in.
+        let own = |at: usize| {
+            let in_field = self.ready.fields.iter().any(|field| field.range.start < at && at < field.range.end);
+            let before = text[..at].chars().next_back().map(|c| at - c.len_utf8()..at);
+            let after = text[at..].chars().next().map(|c| at..at + c.len_utf8());
+            let letters = |range: Range<usize>| self.ready.came(range).2 == Came::Letters;
+            !in_field && before.is_some_and(letters) && after.is_some_and(letters)
+        };
         for word in words {
             // One word of letters between spaces, with no more than signs before and after it: an address or the like
             // is no word of a language, and has no hyphen put into it.
@@ -729,6 +739,9 @@ impl Measured {
                 let mut at = word.start + begin;
                 for syllable in &syllables[..syllables.len().saturating_sub(1)] {
                     at += syllable.len();
+                    if !own(at) {
+                        continue;
+                    }
                     let width = hyphen(&self.ready, at).2;
                     ends.push(End { at, next: at, hyphen: true, width, forced: BY_LANGUAGE, ..plain });
                 }
@@ -738,10 +751,9 @@ impl Measured {
                 if c.start >= word.end || matches!(c.kind, Kind::Space | Kind::Fixed) {
                     continue;
                 }
-                // The sign of a note stays with the word it is after, and no line begins with a full stop or the like.
-                let sign = self.ready.notes.iter().any(|note| note.1 == c.start);
+                // No line begins with a full stop or the like.
                 let first = text[c.start..].chars().next();
-                if sign || (c.kind == Kind::Letter && first.is_some_and(|first| !first.is_alphanumeric())) {
+                if !own(c.start) || first.is_some_and(|first| !first.is_alphanumeric()) {
                     continue;
                 }
                 // After a space in words that were to stand on one line, the line ends at the word.
