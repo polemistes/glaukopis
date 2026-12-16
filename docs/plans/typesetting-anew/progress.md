@@ -1230,6 +1230,8 @@ goes round take those words (`rightUnder`).
 - **The long dice of 27e's push** found a row of a table divided at the foot of a page, going on where what is said of a part
   gives the pages two columns: the rest kept its width and stood over the next column. Now such a row begins again whole in the
   column (`strips_in` of `down.rs`), its first lines on both pages; the checks let a cell stand twice so (addendum to 0217).
+- `only_the_bibliographies_that_have_changed_are_asked_for_again` of `made_tests.rs` failed once among all the tests of the pages
+  and passes alone: what is asked of Pandoc again seems shared with a test that runs beside it.
 
 ## Step 27c, labels of images, tables and formulas (2026-12-16)
 
