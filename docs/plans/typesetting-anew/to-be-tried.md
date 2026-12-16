@@ -165,6 +165,19 @@ From 11 on, all is new since the package of 2026-12-13.
     everything about how it looks opens on the pages, before anything is of it. Make it italic, close it, and give a paragraph
     the kind: it is italic in the text, on the pages and in a Word file. **Look** under **More…** does the same for a
     quotation, also in a document that has none; what you said earlier of a kind of your own in its dialog is gone.
+46. Put a long table beside a picture (*Put it beside the one before it*): where together they are higher than a page, the
+    table goes on over the pages with its head again, and the picture comes after it. Turn a table with many rows on its side
+    where it is too high for the page: a sign at it says so, and so does the dialog before you print or export a PDF.
+47. Tie two words of two texts and move one of them far away: the tie turns the colour of a warning, and its bar says that it
+    does not hold, and why.
+48. Set a text in a font that lacks some of its letters (Greek in a Latin font): the document now carries the font of your
+    computer that those letters were set in, and another computer shows the same pages. Choose a font whose maker does not let
+    it be handed on: Glaukopis asks before the document keeps it, and the same choice stands under the sign in the bar of the
+    pages, where it can be changed.
+49. Export a document with an SVG drawing as LaTeX and compile it without Inkscape; export one with a contents and pages
+    numbered *i, ii* before the text as Writer: the contents says *ii*, not *2*.
+50. Look at *Synchronization* in the settings: under the server stand what it takes, between your devices and for shared
+    documents. Your own server says it only once it has been brought up to this version.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
