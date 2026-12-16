@@ -611,7 +611,7 @@ Bibliography : bibliography
         }
     };
     let mut doc = tree(written, blocks);
-    for section in doc.sections.iter_mut().filter(|s| s.kind.is_some()) {
+    for section in doc.sections.iter_mut().filter(|s| s.as_.is_some()) {
         section.made = Some(Made::default());
     }
     doc.references =

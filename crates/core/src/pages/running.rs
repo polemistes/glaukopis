@@ -129,7 +129,7 @@ impl Words {
             let Some(end) = rest[begin..].find('}').map(|n| begin + n) else { break };
             let whose = |name: &str| match name.parse() {
                 Ok(n) => (1..=DEEP).contains(&n).then_some(Whose::Deep(n)),
-                Err(_) => design.division(name).map(Whose::Division),
+                Err(_) => design.levels.iter().position(|level| level == name).map(Whose::Division),
             };
             let field = match rest[begin + 1..end].trim() {
                 "page" => Some(Part::Page),
@@ -277,14 +277,14 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         .elements
         .iter()
         .enumerate()
-        .filter(|(_, e)| named(e) || e.division.is_some())
+        .filter(|(_, e)| named(e) || e.is.as_ref().is_some_and(|is| is.level.is_some()))
         .filter(|(_, e)| read.items.get(e.items.start).is_none_or(|i| i.lane == Lane::Text || e.pages.is_some()))
         .collect();
     // Notes at the end are elements too, which come last whatever they stand before.
     coming.sort_by_key(|(_, e)| e.items.start);
     let mut coming = coming.into_iter().peekable();
     let mut under = [None; DEEP];
-    let mut divisions = vec![None; design.divisions.len()];
+    let mut divisions = vec![None; design.levels.len()];
     let mut out = Vec::with_capacity(pages.len());
     for page in pages {
         // A page left empty so that the element begins at the other side is still of what came before.
@@ -306,7 +306,9 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
             // What it stands in is found in the tree, and not by what came before it.
             divisions.fill(None);
             for n in std::iter::successors(Some(n), |&n| read.elements[n].over) {
-                if let Some(of) = read.elements[n].division.as_ref().and_then(|d| divisions.get_mut(d.nth)) {
+                if let Some(of) =
+                    read.elements[n].is.as_ref().and_then(|is| is.level).and_then(|l| divisions.get_mut(l))
+                {
                     of.get_or_insert(n);
                 }
             }

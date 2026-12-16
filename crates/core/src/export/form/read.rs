@@ -19,7 +19,7 @@ use crate::pages::held::Held;
 use crate::pages::reading::{self, Told};
 use crate::pages::settings::{Look, Said, over, read as read_said};
 use crate::pages::shapes::Around;
-use crate::pages::sheet::{ALL, BoxDesign, Carries, PageDesign, Rect, in_order, same_name};
+use crate::pages::sheet::{ALL, BoxDesign, Carries, PageDesign, Rect, in_order};
 use crate::pages::table;
 use crate::templates::kinds as parts;
 
@@ -294,15 +294,11 @@ impl Reading<'_> {
         }
     }
 
-    /// How deep the names of a division stand in the document, or would.
+    /// How deep the names of a level stand in the document, or would: by its place among the levels.
     fn division_level(&self, name: &str) -> u8 {
-        let is = |told: &&Told| told.division.as_deref().is_some_and(|division| same_name(division, name));
+        let is = |told: &&Told| told.is.as_deref() == Some(name);
         self.told.iter().find(is).map_or_else(
-            || {
-                let at = self.design.division(name).unwrap_or(0);
-                // One that only some documents have is not counted: a novel without parts has its chapters first.
-                1 + self.design.divisions[..at].iter().filter(|division| !division.said).count() as u8
-            },
+            || self.design.levels.iter().position(|level| level == name).map_or(1, |at| at as u8 + 1),
             |told| told.level,
         )
     }
@@ -439,7 +435,7 @@ impl Reading<'_> {
             // Those of the text count before those of a preface or an appendix, however many there are.
             for t in told.iter().filter(|t| t.level.clamp(1, LEVELS) == level) {
                 let Some(style) = t.style.as_deref() else { continue };
-                let worth = if t.apart { 1 } else { 10_000 };
+                let worth = if t.other { 1 } else { 10_000 };
                 match styles.iter_mut().find(|(s, _)| *s == style) {
                     Some((_, count)) => *count += worth,
                     None => styles.push((style, worth)),
@@ -556,7 +552,7 @@ impl Form {
             told.first().and_then(|t| t.pages.first().cloned()).or_else(|| design.pages_of(None).into_iter().next());
         // The chapters and their like, or where there are none whatever else has a page of another design to begin on.
         let opens = |t: &&Told| t.pages.first().is_some_and(|page| page != TEXT && speaks(design, page, pictures));
-        let opener = told.iter().filter(opens).find(|t| !t.apart).or_else(|| told.iter().find(opens));
+        let opener = told.iter().filter(opens).find(|t| !t.other).or_else(|| told.iter().find(opens));
         let names = PageNames {
             opener: opener.and_then(|t| t.pages.first().cloned()).filter(|name| name != TEXT),
             first: first.filter(|name| name != TEXT),
@@ -573,7 +569,7 @@ impl Form {
             let signs = |name: &Name| r.design.look(&r.name_said(&name.style, name.level)).sign;
             let arabic = |level: u8| vec!["1"; usize::from(level)].join(".");
             let usual = names.iter().filter(|n| n.usual && told.iter().any(|t| t.style.as_ref() == Some(&n.style)));
-            design.divisions.is_empty()
+            design.levels.is_empty()
                 && usual.clone().next().is_some()
                 && usual.clone().all(|n| n.numbered && !n.number_over && signs(n) == arabic(n.level))
                 && told.iter().all(|t| t.number.is_some() == t.printed)

@@ -68,6 +68,7 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       pos: null,
       collapsed: false,
       printed: null,
+      as: null,
       excluded: false,
       include: null,
       origin: null,

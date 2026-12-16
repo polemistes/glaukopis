@@ -13,13 +13,15 @@
 //! How pages are made is said in designs of their own (`sheet.rs`), and which
 //! of them an element has in `uses`.
 //!
-//! What a document is divided into is the document's, and has no name here:
-//! the design says its divisions, as many as there are, and which of them an
-//! element is follows from what it stands in (`order.rs`). All that goes by how
-//! deep an element stands can go by its division too, and what is said of the
-//! division wins: its pages (`uses`), the style of its name and of its text
-//! (`parts`), where notes are counted anew (`again`), and what stands right
-//! after its name, `text-after-heading-` and the name of the division.
+//! A document has its levels, and other parts beside them (`levels.md` of the
+//! typesetting): each known by an id that is never shown and never read as a
+//! word, and called as the writer says (`parts/<id>/called`). An element's level
+//! is how deep it stands, and nothing else, but where the writer set it as
+//! another level or as an other part (`order.rs`). What is said of a level or a
+//! part is said by its id: its pages (`uses`), its lines (`parts`), the styles of
+//! its number and name, `heading-<id>-sign` and `heading-<id>`, and of the
+//! paragraph after its name, `text-after-heading-<id>`. An other part is like the
+//! level it says (`like`) in all that it says nothing of itself.
 
 use std::collections::BTreeMap;
 
@@ -31,7 +33,7 @@ use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::{Use, same_name};
 use crate::document::kinds::{self, OwnKind};
 use crate::document::{NotePlace, Side};
-use crate::templates::kinds as parts;
+use crate::templates::GeneratedPart;
 
 /// What a style is based on when nothing else is said.
 pub const TEXT: &str = "text";
@@ -47,23 +49,29 @@ pub struct Design {
     /// Families of fonts by name, said elsewhere as `@name`.
     pub fonts: BTreeMap<String, String>,
     pub styles: BTreeMap<String, Said>,
-    /// What the document is divided into, from the outermost in, each by the
-    /// name of a part that an element can be.
-    pub divisions: Vec<DivisionSaid>,
+    /// The levels of the document by their ids, the outermost first: an
+    /// element is the one as deep as it stands, and one deeper than the last is the last.
+    pub levels: Vec<String>,
+    /// The other parts that a document of the type may have, by their ids, in
+    /// the order they are offered: a title block, a contents, a preface, one of the writer's own.
+    pub others: Vec<String>,
     /// The designs of pages, by name: what is said of each over `text` (`sheet.rs`).
     pub pages: BTreeMap<String, Said>,
-    /// Which designs the pages of an element have, by what it is: `level-1`
-    /// for one that has its name at that depth, the name of a part or of a
-    /// division, `#` and the id of one element; `all` for what is under none
-    /// of them. One said to be null has none: so an option of a type, or a
+    /// Which designs the pages of an element have, by what it is: the id of
+    /// its level or of the other part it is, `level-1` for one that has its name
+    /// at that depth in a document with no levels, `#` and the id of one
+    /// element; `all` for what is under none of them. One said to be null has none: so an option of a type, or a
     /// change of the writer's, lets go of what is under it.
     #[serde(deserialize_with = "uses_said")]
     pub uses: BTreeMap<String, Use>,
     /// Every page stands alone, and none faces another.
     pub single: bool,
-    /// What holds for an element that is a part of a kind, a dedication, an
-    /// appendix, or a part of the writer's own, or a division, by its name.
+    /// What holds for every element of a level or of an other part, by its id.
     pub parts: BTreeMap<String, PartSaid>,
+    /// How pages are numbered, from where the first element of a level or of
+    /// an other part begins, by its id: `all` for the document from its first
+    /// page, `levels` from the first element that is a level (`levels.md`, *Page numbers*).
+    pub numbering: BTreeMap<String, PageNumbers>,
     /// The numbers of lines, where the text does not say.
     pub lines: LineNumbers,
     pub notes: Notes,
@@ -123,56 +131,35 @@ pub struct ForType {
     pub kept: Said,
 }
 
-/// One of the divisions of a document, said by its name alone or with more.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(from = "DivisionRead")]
-pub struct DivisionSaid {
-    /// The name of a part, one that comes with the program or the writer's own.
-    pub name: String,
-    /// An element is one only where the writer says so, and none is by where it stands.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub said: bool,
-    /// They are counted on through what they stand in, and do not begin again there.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub through: bool,
-    /// An element without a name is one too by where it stands, as a chapter
-    /// that has no more than its number.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub nameless: bool,
-}
-
-/// The same as it is written.
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum DivisionRead {
-    Name(String),
-    More {
-        name: String,
-        #[serde(default)]
-        said: bool,
-        #[serde(default)]
-        through: bool,
-        #[serde(default)]
-        nameless: bool,
-    },
-}
-
-impl From<DivisionRead> for DivisionSaid {
-    fn from(read: DivisionRead) -> Self {
-        match read {
-            DivisionRead::Name(name) => DivisionSaid { name, ..DivisionSaid::default() },
-            DivisionRead::More { name, said, through, nameless } => DivisionSaid { name, said, through, nameless },
-        }
-    }
-}
-
-/// What is said of a part of a kind; what is not said is as in the kind it is based on.
+/// What is said of a level or an other part, the lines of `levels.md`; what is
+/// not said of an other part is as of the level it is like.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct PartSaid {
+    /// What the writer calls it, for showing alone: nothing is read of it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub called: Option<String>,
+    /// Of an other part: the level it is like, by its id, whose looks, pages
+    /// and beginning it has where it says nothing of its own, and under which
+    /// what stands under it goes on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub like: Option<String>,
+    /// Where its number is shown.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub numbered: Option<Shown>,
+    /// The level over it in each of which it is counted from 1 again, by its id;
+    /// never where it is none or empty.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub again: Option<String>,
     /// Whether its name is printed over it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub named: Option<bool>,
+    /// How its number and its name stand to each other.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub together: Option<Together>,
+    /// What comes after its heading.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub after: Option<After>,
     /// The style of its name, where it is another than that of a heading of its level.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub heading: Option<String>,
@@ -186,6 +173,60 @@ pub struct PartSaid {
     /// The style of the line of its authors, where it is another than `byline`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub byline: Option<String>,
+}
+
+/// Where the number of an element is shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Shown {
+    Always,
+    /// Where it has a name: one without has none, and is not counted.
+    Named,
+    /// Where it has no name.
+    Nameless,
+    Never,
+}
+
+/// How the number of an element and its name stand to each other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Together {
+    /// The number before the name, on its line.
+    Before,
+    /// The number on a line of its own over the name.
+    Over,
+    Under,
+    /// Each in a box by itself on the first page of the element (`carries: "number"` and `"name"`).
+    Apart,
+}
+
+/// What comes after the heading of an element.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum After {
+    /// The text goes on.
+    On,
+    /// The page of the heading ends, whatever comes next.
+    Page,
+}
+
+/// How pages are numbered from a place on (`numbering`, and what is said of one
+/// page or element): what is not said goes on as before it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PageNumbers {
+    /// The number is printed where a box asks for it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shown: Option<bool>,
+    /// The page is counted: one that is not has no number.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub counted: Option<bool>,
+    /// The number of the first page it holds on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<u32>,
+    /// How it is written, by an example: `1`, `i`, `I`, `a`, `A`, `A-1`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub written: Option<String>,
 }
 
 /// Where the authors of an element stand, of its name.
@@ -228,8 +269,8 @@ pub struct Notes {
     /// its own, `note-apart` or `endnote-apart`.
     pub at: NotePlace,
     /// At the end of what those at the end stand: of every element so deep or
-    /// less deep, or of every one that is a division or one over it; 0 for the
-    /// end of the document.
+    /// less deep, or of every one of a level or one over it; 0 for the end of
+    /// the document.
     pub ends: DownTo,
     /// The words over those at the end, where `@` and a name is a word of the
     /// document's language; none where it is empty.
@@ -260,8 +301,8 @@ pub struct Notes {
 pub enum DownTo {
     /// Every element so deep or less deep; 0 for none, but the document itself.
     Depth(u8),
-    /// Every one that is this division or one over it, by its name, and what
-    /// stands beside those and is none, as a preface.
+    /// Every one of this level or of one over it, by its id, and what stands
+    /// beside those and is of none, as a preface.
     Division(String),
 }
 
@@ -302,18 +343,28 @@ pub struct Labels {
 pub struct Contents {
     /// The elements whose names are in it.
     pub upto: DownTo,
+    /// Whether the elements of a level or an other part are in it, by its id;
+    /// what is not said is.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub has: BTreeMap<String, bool>,
     /// What it says of each.
     pub lists: Lists,
     /// In which order they stand.
     pub order: Order,
-    /// Only the elements that are this part or this division, by its name,
-    /// however deep they stand; all as deep as `upto` says where it is empty.
+    /// Only the elements of this level or other part, by its id, however deep
+    /// they stand; all as deep as `upto` says where it is empty.
     pub of: String,
 }
 
 impl Default for Contents {
     fn default() -> Self {
-        Contents { upto: DownTo::Depth(3), lists: Lists::default(), order: Order::default(), of: String::new() }
+        Contents {
+            upto: DownTo::Depth(3),
+            has: BTreeMap::new(),
+            lists: Lists::default(),
+            order: Order::default(),
+            of: String::new(),
+        }
     }
 }
 
@@ -493,6 +544,16 @@ impl Design {
         if let Some(entry) = kinds::entry_of(style) {
             return Some(entry.based_on.unwrap_or(TEXT).into());
         }
+        // The name of a level or an other part is based on that of the level it is like, and on `heading`.
+        if let Some(id) = style.strip_prefix("heading-")
+            && (self.levels.iter().any(|l| l == id)
+                || self.others.iter().any(|o| o == id)
+                || self.parts.contains_key(id))
+        {
+            return Some(
+                self.like_of(id).map_or_else(|| "heading".into(), |like| format!("heading-{}", self.levels[like])),
+            );
+        }
         let before = style.rsplit_once('-').map(|(before, _)| before);
         Some(before.filter(|b| self.styles.contains_key(*b)).unwrap_or(TEXT).to_owned())
     }
@@ -602,25 +663,34 @@ impl Design {
         notes
     }
 
-    /// Which of the divisions has a name, however that is written.
-    pub fn division(&self, name: &str) -> Option<usize> {
-        self.divisions.iter().position(|d| same_name(&d.name, name))
+    /// What an element set as this id is: a level, by its place among them;
+    /// an other part, with the level it is like; none where the design has no
+    /// such id. A part that the program makes is one wherever it stands.
+    pub fn is_of(&self, id: &str) -> Option<IsOf> {
+        if let Some(level) = self.levels.iter().position(|l| l == id) {
+            return Some(IsOf::Level(level));
+        }
+        let made = GeneratedPart::of_kind(id).is_some();
+        (made || self.others.iter().any(|o| o == id)).then(|| IsOf::Other(self.like_of(id)))
     }
 
-    /// Whether something is said of a part by its name: how its name or its
-    /// text looks, its pages, or that a box carries it.
-    pub fn speaks_of(&self, part: &str) -> bool {
-        let boxes = |of: Option<&Value>| {
-            of.and_then(Value::as_object).is_some_and(|all| {
-                let carried = all.values().filter_map(|of| of.get("carries")?.get("part")?.as_str());
-                carried.into_iter().any(|name| same_name(name, part))
-            })
-        };
-        self.parts.keys().chain(self.uses.keys()).any(|name| same_name(name, part))
-            || self
-                .pages
-                .values()
-                .any(|page| boxes(page.get("boxes")) || boxes(page.get("left").and_then(|left| left.get("boxes"))))
+    /// The level an other part is like, by its place among the levels.
+    pub fn like_of(&self, id: &str) -> Option<usize> {
+        let like = self.parts.get(id)?.like.as_deref()?;
+        self.levels.iter().position(|l| l == like)
+    }
+
+    /// What the writer calls a level or an other part, for showing; its id where nothing is said.
+    pub fn called(&self, id: &str) -> String {
+        let called = self.parts.get(id).and_then(|said| said.called.as_deref()).filter(|c| !c.trim().is_empty());
+        called.map_or_else(|| id.to_owned(), str::to_owned)
+    }
+
+    /// An id, and the id of the level it is like where it is an other part that is like one.
+    pub fn with_like<'a>(&'a self, id: &'a str) -> impl Iterator<Item = &'a str> {
+        let like =
+            self.parts.get(id).and_then(|p| p.like.as_deref()).filter(|like| self.levels.iter().any(|l| l == like));
+        std::iter::once(id).chain(like)
     }
 
     /// The styles of the design that a paragraph can be set in, as a box sets
@@ -648,13 +718,19 @@ impl Design {
         self.styles.get_key_value(name).map(|s| s.0).or_else(same).map(String::as_str)
     }
 
-    /// What holds for a part, by the names it has: that which the writer gave
-    /// it, the kind it is of and the division it is, with what the kind that
-    /// is based on says.
-    pub fn part<'a>(&self, names: impl IntoIterator<Item = &'a str>) -> PartSaid {
+    /// What holds for an element, by the ids it is of, the nearest first: what
+    /// is not said of the first is as the next says, and an other part as the
+    /// level it is like.
+    pub fn part<'a>(&'a self, names: impl IntoIterator<Item = &'a str>) -> PartSaid {
         let mut out = PartSaid::default();
-        for name in with_bases(names) {
-            if let Some(said) = by_name(&self.parts, name) {
+        for name in self.with_likes(names) {
+            if let Some(said) = self.parts.get(name) {
+                out.called = out.called.or_else(|| said.called.clone());
+                out.like = out.like.or_else(|| said.like.clone());
+                out.numbered = out.numbered.or(said.numbered);
+                out.again = out.again.or_else(|| said.again.clone());
+                out.together = out.together.or(said.together);
+                out.after = out.after.or(said.after);
                 out.named = out.named.or(said.named);
                 out.heading = out.heading.or_else(|| said.heading.clone());
                 out.text = out.text.or_else(|| said.text.clone());
@@ -666,16 +742,16 @@ impl Design {
     }
 
     /// Which pages an element has, where something is said of that: of the
-    /// part or the division it is, or of those whose names are so deep; with
-    /// what is said of it alone over that.
+    /// level or the other part it is, or of those whose names are so deep in a
+    /// document with no levels; with what is said of it alone over that.
     pub fn use_of<'a>(
-        &self,
+        &'a self,
         id: Option<&str>,
         names: impl IntoIterator<Item = &'a str>,
         level: Option<u8>,
     ) -> Option<Use> {
         let one = id.and_then(|id| self.uses.get(&format!("#{id}")));
-        let part = with_bases(names).into_iter().find_map(|name| by_name(&self.uses, name));
+        let part = self.with_likes(names).into_iter().find_map(|name| self.uses.get(name));
         let all = part.or_else(|| self.uses.get(&format!("level-{}", level?)));
         match (one, all) {
             (Some(one), Some(all)) => Some(one.over(all)),
@@ -684,21 +760,28 @@ impl Design {
     }
 }
 
-/// Names of parts, each kind followed by those it is based on.
-fn with_bases<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
-    let mut out = Vec::new();
-    for name in names {
-        let mut at = Some(name);
-        while let Some(name) = at.filter(|n| !out.contains(n)) {
-            out.push(name);
-            at = parts::entry_of(name).and_then(|e| e.based_on);
+impl Design {
+    /// Ids, each followed by that of the level it is like, where it is an other part that is like one.
+    fn with_likes<'a>(&'a self, names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+        let mut out = Vec::new();
+        for name in names {
+            for name in self.with_like(name) {
+                if !out.contains(&name) {
+                    out.push(name);
+                }
+            }
         }
+        out
     }
-    out
 }
 
-fn by_name<'a, T>(of: &'a BTreeMap<String, T>, name: &str) -> Option<&'a T> {
-    of.get(name).or_else(|| of.iter().find(|(n, _)| same_name(n, name)).map(|(_, said)| said))
+/// What an element set as an id is ([`Design::is_of`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IsOf {
+    /// A level, by its place among the levels.
+    Level(usize),
+    /// An other part, with the level it is like.
+    Other(Option<usize>),
 }
 
 /// A name as it stands in the path of a change.
@@ -897,11 +980,9 @@ mod tests {
 
     #[test]
     fn what_a_design_says_otherwise_is_laid_over_another_name_by_name() {
-        let under = json!({"styles": {"note": {"scale": 0.8, "align": "start"}}, "divisions": ["act", "scene"]});
-        let said =
-            json!({"styles": {"note": {"size": 8, "align": null}, "quote": {"scale": 0.9}}, "divisions": ["poem"]});
-        let both =
-            json!({"styles": {"note": {"size": 8, "align": null}, "quote": {"scale": 0.9}}, "divisions": ["poem"]});
+        let under = json!({"styles": {"note": {"scale": 0.8, "align": "start"}}, "levels": ["act", "scene"]});
+        let said = json!({"styles": {"note": {"size": 8, "align": null}, "quote": {"scale": 0.9}}, "levels": ["poem"]});
+        let both = json!({"styles": {"note": {"size": 8, "align": null}, "quote": {"scale": 0.9}}, "levels": ["poem"]});
         assert_eq!(laid_over(&under, &said), both);
         let part = json!({"styles": {"note": {"size": 8, "scale": 0.5}}});
         assert_eq!(laid_over(&under, &part)["styles"]["note"], json!({"size": 8, "scale": 0.5, "align": "start"}));
@@ -910,25 +991,53 @@ mod tests {
     }
 
     #[test]
-    fn divisions_are_said_by_their_names_alone_or_with_more() {
+    fn levels_and_other_parts_are_known_by_their_ids_and_an_other_part_is_like_a_level() {
         let said = json!({
-            "divisions": [{"name": "Part", "said": true}, "Chapter", {"name": "section", "through": true}],
-            "notes": {"again": "chapter"},
-            "styles": {"text-after-heading-Chapter": {"dropLines": 3}}
+            "levels": ["part", "chapter", "section"],
+            "others": ["preface", "k3x9"],
+            "parts": {
+                "chapter": {"called": "Kapittel", "numbered": "named", "again": "part", "together": "over", "after": "page"},
+                "preface": {"like": "chapter", "numbered": "never"},
+                "k3x9": {"called": "Interlude", "like": "gone"}
+            },
+            "uses": {"chapter": {"page": "opening"}},
+            "contents": {"has": {"section": false}},
+            "numbering": {"levels": {"from": 1, "written": "1"}, "preface": {"written": "i"}}
         });
         let d = design(said);
-        let of = |name: &str, said, through| DivisionSaid { name: name.into(), said, through, nameless: false };
-        assert_eq!(d.divisions, [of("Part", true, false), of("Chapter", false, false), of("section", false, true)]);
-        assert_eq!([" chapter", "SECTION", "act"].map(|name| d.division(name)), [Some(1), Some(2), None]);
-        assert_eq!(d.style_named("text-after-heading-chapter"), Some("text-after-heading-Chapter"));
-        assert_eq!((&d.notes.again, design(json!({"notes": {"again": 2}})).notes.again), (&"chapter".into(), 2.into()));
+        assert_eq!(
+            ["part", "section", "preface", "k3x9", "contents", "Chapter", "kapittel"].map(|id| d.is_of(id)),
+            [
+                Some(IsOf::Level(0)),
+                Some(IsOf::Level(2)),
+                Some(IsOf::Other(Some(1))),
+                // A level that is not there is none.
+                Some(IsOf::Other(None)),
+                // What the program makes is an other part wherever it stands.
+                Some(IsOf::Other(None)),
+                // An id is no word: it is the same or another.
+                None,
+                None,
+            ]
+        );
+        // What a preface does not say is as its level says.
+        let preface = d.part(["preface"]);
+        assert_eq!(
+            (preface.numbered, preface.again.as_deref(), preface.after),
+            (Some(Shown::Never), Some("part"), Some(After::Page))
+        );
+        assert_eq!(d.use_of(None, ["preface"], Some(1)).map(|u| u.page), Some("opening".into()));
+        assert_eq!(d.part(["k3x9"]).called.as_deref(), Some("Interlude"));
+        // Its styles are based on those of the level it is like, and a level's on `heading`.
+        assert_eq!(d.base("heading-preface", &[]).as_deref(), Some("heading-chapter"));
+        assert_eq!(d.base("heading-chapter", &[]).as_deref(), Some("heading"));
+        assert_eq!(d.contents.has.get("section"), Some(&false));
+        assert_eq!(d.numbering["preface"].written.as_deref(), Some("i"));
         // It is the same when it is written and read again.
         assert_eq!(design(serde_json::to_value(&d).unwrap()), d);
-        // It is changed by its path as anything else, whole.
-        let changes = json!({"divisions": ["act", "scene"], "notes/again": "scene"});
+        let changes = json!({"levels": ["act", "scene"], "parts/scene/again": "act"});
         let (d, left_out) = Design::changed(json!({}), changes.as_object().unwrap()).unwrap();
-        assert!(left_out.is_empty() && d.divisions.len() == 2 && d.notes.again == "scene".into());
-        assert!(Design::plain().divisions.is_empty());
+        assert!(left_out.is_empty() && d.levels.len() == 2 && d.parts["scene"].again.as_deref() == Some("act"));
     }
 
     #[test]
@@ -1003,7 +1112,7 @@ mod tests {
             }
         }
         for (kind, part) in &d.parts {
-            assert!(parts::entry_of(kind).is_some(), "{kind}");
+            assert!(d.is_of(kind).is_some(), "{kind}");
             for style in [&part.heading, &part.text].into_iter().flatten() {
                 assert!(d.styles.contains_key(style), "{kind}: {style}");
             }

@@ -84,10 +84,8 @@ export interface ExportSection {
   heading: Inline[] | null;
   blocks: Block[];
   element: string | null;
-  /** The kind of element the section was made from, where it is a kind of the catalogue (ADR 0038). */
-  kind?: string;
-  /** The name the writer gave the part that the element is, where it is one of their own. */
-  called?: string;
+  /** What the element is set as (*Set as*): a level or an other part of the design, by its id, never read as a word. */
+  as?: string;
   /** Whether the element says its name is printed, which wins over its level (ADR 0153). */
   printed?: boolean;
   /** How deep the element stands in the tree of the document, whatever names there are (ADR 0153). */
@@ -127,12 +125,11 @@ export interface ExportAbout {
  * element printed: its text at level 0, its children from level 1 (ADR 0038).
  */
 export interface ExportPart {
-  kind: string;
+  /** What the element is set as: an other part of the design, by its id. */
+  as: string;
   element: string | null;
   title: Inline[];
   sections: ExportSection[];
-  /** The name the writer gave it, where it is a part of their own. */
-  called?: string;
   /** Whether the element says its name is printed, which wins over its kind (ADR 0153). */
   printed?: boolean;
 }
@@ -205,8 +202,7 @@ export interface LeanSection {
   level: number;
   heading: Inline[] | null;
   element: string | null;
-  kind?: string;
-  called?: string;
+  as?: string;
   printed?: boolean;
   depth?: number;
   made?: ExportMade;

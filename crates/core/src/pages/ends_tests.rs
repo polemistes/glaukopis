@@ -125,7 +125,7 @@ fn notes_stand_after_the_last_that_they_are_the_notes_of() {
 fn what_closes_a_document_comes_after_its_notes_where_it_calls_none() {
     let ends = |written: &str, ends_: Value, calling: &[&str]| {
         let mut doc = tree(written, |_| vec![]);
-        for of in doc.sections.iter_mut().filter(|of| of.kind.as_deref() == Some("bibliography")) {
+        for of in doc.sections.iter_mut().filter(|of| of.as_.as_deref() == Some("bibliography")) {
             of.made = Some(Default::default());
         }
         let design: Design = serde_json::from_value(json!({
@@ -336,7 +336,7 @@ fn a_note_called_in_a_box_has_the_letters_of_the_others_at_the_end() {
     say(&mut design, json!({"boxes": {"aside": aside}}));
     design.notes.at = NotePlace::End;
     let mut doc = super::reading_tests::of(vec![calls("In the text.", None)]);
-    let in_it = Section { called: Some("Aside".into()), ..section("a", 2, "", vec![calls("In the box.", None)]) };
+    let in_it = Section { as_: Some("Aside".into()), ..section("a", 2, "", vec![calls("In the box.", None)]) };
     doc.sections.push(in_it);
     doc.sections.push(section("b", 1, "Second", vec![prose(8, 1)]));
     let sizes = |design: &Design| {

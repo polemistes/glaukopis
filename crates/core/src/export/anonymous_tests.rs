@@ -48,7 +48,7 @@ fn document(photo: &str) -> Request {
         wrap: None,
     });
     document.parts = vec![Part {
-        kind: "title-page".into(),
+        as_: "title-page".into(),
         element: Some("title".into()),
         title: vec![text("Title block")],
         ..Part::default()
@@ -66,7 +66,7 @@ fn document(photo: &str) -> Request {
         ..section(1)
     });
     document.sections.push(Section {
-        kind: Some("title-page".into()),
+        as_: Some("title-page".into()),
         element: Some("chapter-title".into()),
         made: Some(Made { of: (n, n + 2), about: Some(about) }),
         ..section(2)

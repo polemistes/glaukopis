@@ -634,7 +634,7 @@ impl Converter<'_> {
         let name = self.name(section);
         if name.is_none() && body.is_empty() {
             // A part that has a page of its own and prints nothing is a page all the same; another element is nothing.
-            if section.kind.is_some() && section.there.begins.is_some() {
+            if section.as_.is_some() && section.there.begins.is_some() {
                 self.begin(&section.there, out);
                 self.blank(out);
             }

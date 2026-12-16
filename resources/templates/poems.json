@@ -11,15 +11,8 @@
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
-  "called": {
-    "bibliography": "Sources"
-  },
+  "called": {"bibliography": "Sources"},
   "design": {
-    "divisions": [
-      { "name": "part", "said": true },
-      { "name": "poem", "nameless": true },
-      { "name": "section", "nameless": true }
-    ],
     "pages": {
       "text": {
         "width": 391.18,
@@ -29,34 +22,39 @@
         "inner": 62,
         "outer": 54,
         "even": true,
-        "boxes": { "number": { "foot": -38 } }
+        "boxes": {"number": {"foot": -38}}
       },
-      "opening": { "top": 116 },
-      "quiet": { "boxes": { "number": null } },
-      "copyright": { "based": "quiet", "boxes": { "text": { "stands": "end" } } }
+      "opening": {"top": 116},
+      "quiet": {"boxes": {"number": null}},
+      "copyright": {"based": "quiet", "boxes": {"text": {"stands": "end"}}}
     },
     "uses": {
-      "part": { "page": "quiet", "then": ["text"], "begins": "right" },
-      "poem": { "page": "opening", "then": ["text"] },
-      "title-page": { "page": "quiet", "then": ["quiet"], "begins": "right" },
-      "own-page": { "page": "quiet", "then": ["quiet"] },
-      "copyright": { "page": "copyright", "then": ["copyright"] },
-      "dedication": { "page": "quiet", "then": ["quiet"], "begins": "right" },
-      "contents": { "page": "opening", "then": ["text"], "begins": "right" },
-      "front-section": { "page": "opening", "then": ["text"] },
-      "back-section": { "page": "opening", "then": ["text"] },
-      "bibliography": { "page": "opening", "then": ["text"] }
+      "part": {"page": "quiet", "then": ["text"], "begins": "right"},
+      "poem": {"page": "opening", "then": ["text"]},
+      "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "copyright": {"page": "copyright", "then": ["copyright"]},
+      "dedication": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "contents": {"page": "opening", "then": ["text"], "begins": "right"},
+      "bibliography": {"page": "opening", "then": ["text"]},
+      "abstract": {"page": "opening", "then": ["text"]},
+      "foreword": {"page": "opening", "then": ["text"]},
+      "preface": {"page": "opening", "then": ["text"]},
+      "cast": {"page": "opening", "then": ["text"]},
+      "setting": {"page": "opening", "then": ["text"]},
+      "standfirst": {"page": "opening", "then": ["text"]},
+      "recipient": {"page": "opening", "then": ["text"]},
+      "acknowledgements": {"page": "opening", "then": ["text"]},
+      "appendix": {"page": "opening", "then": ["text"]},
+      "afterword": {"page": "opening", "then": ["text"]},
+      "glossary": {"page": "opening", "then": ["text"]},
+      "about-the-author": {"page": "opening", "then": ["text"]},
+      "signature": {"page": "opening", "then": ["text"]},
+      "epigraph": {"page": "quiet", "then": ["quiet"]}
     },
     "styles": {
-      "text": { "size": 11, "lineSpacing": 15, "indentFirst": 15 },
-      "line": {
-        "indentStart": 0,
-        "indentHanging": 33,
-        "before": 0,
-        "after": 0,
-        "between": 15
-      },
-      "heading": { "weight": 400, "before": 30, "after": 15 },
+      "text": {"size": 11, "lineSpacing": 15, "indentFirst": 15},
+      "line": {"indentStart": 0, "indentHanging": 33, "before": 0, "after": 0, "between": 15},
+      "heading": {"weight": 400, "before": 30, "after": 15},
       "heading-poem": {
         "based": "heading",
         "scale": 1.0909,
@@ -67,10 +65,8 @@
         "after": 30,
         "begins": "page"
       },
-      "heading-poem-nameless": { "numbered": false },
-      "heading-section": { "based": "heading", "italic": true, "before": 22, "after": 8, "together": true },
-      "heading-section-nameless": { "italic": false, "numbered": true, "sign": "1" },
-      "heading-front": { "based": "heading-poem" },
+      "heading-section": {"based": "heading", "italic": true, "before": 22, "after": 8, "together": true, "sign": "1"},
+      "heading-front": {"based": "heading-poem"},
       "heading-part": {
         "based": "heading",
         "scale": 1.3636,
@@ -80,17 +76,17 @@
         "tracking": 0.06,
         "before": 120,
         "after": 30,
-        "begins": "page"
+        "begins": "page",
+        "sign": "I"
       },
-      "heading-part-nameless": { "numbered": true, "sign": "I", "caps": "none" },
-      "epigraph": { "italic": true, "indentStart": 110, "before": 0, "after": 4 },
-      "attribution-after-epigraph": { "align": "start", "indentStart": 124, "after": 22, "caps": "small" },
-      "title-page-title": { "weight": 400, "caps": "small", "tracking": 0.06, "before": 120 },
-      "title-page-authors": { "before": 30 },
-      "dedication": { "before": 130 },
-      "contents": { "indentHanging": 15, "entry": "{name}\t{page}", "tabs": [{ "align": "end", "past": true }] },
-      "contents-1": { "weight": 400, "before": 0 },
-      "contents-poem": { "based": "contents" },
+      "epigraph": {"italic": true, "indentStart": 110, "before": 0, "after": 4},
+      "attribution-after-epigraph": {"align": "start", "indentStart": 124, "after": 22, "caps": "small"},
+      "title-page-title": {"weight": 400, "caps": "small", "tracking": 0.06, "before": 120},
+      "title-page-authors": {"before": 30},
+      "dedication": {"before": 130},
+      "contents": {"indentHanging": 15, "entry": "{name}\t{page}", "tabs": [{"align": "end", "past": true}]},
+      "contents-1": {"weight": 400, "before": 0},
+      "contents-poem": {"based": "contents"},
       "contents-part": {
         "based": "contents",
         "align": "middle",
@@ -100,89 +96,49 @@
         "before": 15,
         "after": 4,
         "withNext": true
-      }
+      },
+      "heading-about-the-author": {"based": "heading-front"},
+      "heading-abstract": {"based": "heading-front"},
+      "heading-acknowledgements": {"based": "heading-front"},
+      "heading-afterword": {"based": "heading-front"},
+      "heading-appendix": {"based": "heading-front"},
+      "heading-bibliography": {"based": "heading-front"},
+      "heading-cast": {"based": "heading-front"},
+      "heading-contents": {"based": "heading-front"},
+      "heading-foreword": {"based": "heading-front"},
+      "heading-glossary": {"based": "heading-front"},
+      "heading-part-sign": {"caps": "none"},
+      "heading-preface": {"based": "heading-front"},
+      "heading-recipient": {"based": "heading-front"},
+      "heading-section-sign": {"italic": false},
+      "heading-setting": {"based": "heading-front"},
+      "heading-signature": {"based": "heading-front"},
+      "heading-standfirst": {"based": "heading-front"}
     },
     "parts": {
-      "part": { "heading": "heading-part" },
-      "poem": { "heading": "heading-poem" },
-      "section": { "heading": "heading-section" },
-      "front-section": { "heading": "heading-front" },
-      "back-section": { "heading": "heading-front" },
-      "contents": { "heading": "heading-front" },
-      "bibliography": { "heading": "heading-front" }
+      "part": {"numbered": "nameless"},
+      "poem": {"again": "part", "numbered": "never"},
+      "section": {"again": "poem", "numbered": "nameless"}
     },
-    "contents": { "upto": "poem", "lists": "both" },
-    "notes": { "again": "poem" }
+    "contents": {"upto": "poem", "lists": "both"},
+    "notes": {"again": "poem"},
+    "levels": ["part", "poem", "section"]
   },
   "choices": [
     {
       "id": "page",
       "options": [
-        {
-          "id": "138x216mm",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 391.18,
-                "height": 612.28
-              }
-            }
-          }
-        },
-        {
-          "id": "6x9in",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 432,
-                "height": 648
-              }
-            }
-          }
-        },
-        {
-          "id": "129x198mm",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 365.67,
-                "height": 561.26
-              }
-            }
-          }
-        }
+        {"id": "138x216mm", "design": {"pages": {"text": {"width": 391.18, "height": 612.28}}}},
+        {"id": "6x9in", "design": {"pages": {"text": {"width": 432, "height": 648}}}},
+        {"id": "129x198mm", "design": {"pages": {"text": {"width": 365.67, "height": 561.26}}}}
       ]
     },
     {
       "id": "font",
       "options": [
-        {
-          "id": "libertinus-serif",
-          "design": {
-            "fonts": {
-              "text": "Libertinus Serif",
-              "heading": "Libertinus Serif"
-            }
-          }
-        },
-        {
-          "id": "literata",
-          "design": {
-            "fonts": {
-              "text": "Literata",
-              "heading": "Literata"
-            }
-          }
-        },
-        {
-          "id": "liberation-serif",
-          "design": {
-            "fonts": {
-              "text": "Liberation Serif",
-              "heading": "Liberation Serif"
-            }
-          }
-        }
+        {"id": "libertinus-serif", "design": {"fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif"}}},
+        {"id": "literata", "design": {"fonts": {"text": "Literata", "heading": "Literata"}}},
+        {"id": "liberation-serif", "design": {"fonts": {"text": "Liberation Serif", "heading": "Liberation Serif"}}}
       ]
     },
     {
@@ -191,61 +147,22 @@
         {
           "id": "next",
           "design": {
-            "uses": {
-              "poem": {
-                "page": "opening",
-                "then": [
-                  "text"
-                ]
-              }
-            },
-            "styles": {
-              "heading-poem": {
-                "begins": "page",
-                "before": 0
-              }
-            }
+            "uses": {"poem": {"page": "opening", "then": ["text"]}},
+            "styles": {"heading-poem": {"begins": "page", "before": 0}}
           }
         },
-        {
-          "id": "same",
-          "design": {
-            "uses": {
-              "poem": null
-            },
-            "styles": {
-              "heading-poem": {
-                "begins": "text",
-                "before": 45
-              }
-            }
-          }
-        }
+        {"id": "same", "design": {"uses": {"poem": null}, "styles": {"heading-poem": {"begins": "text", "before": 45}}}}
       ]
     }
   ],
   "contents": [
-    {
-      "part": "title-page"
-    },
-    {
-      "kind": "copyright"
-    },
-    {
-      "kind": "dedication"
-    },
-    {
-      "part": "contents"
-    },
-    {
-      "part": "body"
-    },
-    {
-      "kind": "acknowledgements"
-    },
-    {
-      "kind": "about-the-author"
-    }
+    {"part": "title-page"},
+    {"kind": "copyright"},
+    {"kind": "dedication"},
+    {"part": "contents"},
+    {"part": "body"},
+    {"kind": "acknowledgements"},
+    {"kind": "about-the-author"}
   ],
   "kinds": ["copyright", "dedication", "epigraph", "acknowledgements", "about-the-author"],
   "passageKinds": ["verse"],
@@ -258,17 +175,6 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

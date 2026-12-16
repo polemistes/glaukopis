@@ -30,13 +30,9 @@ pub struct LeanSection {
     pub heading: Option<Vec<Inline>>,
     #[serde(default)]
     pub element: Option<String>,
-    /// The kind of element it was made from, where that is a kind of the
-    /// catalogue of parts (ADR 0038).
-    #[serde(default)]
-    pub kind: Option<String>,
-    /// The name of the part it is, where it is one the writer made.
-    #[serde(default)]
-    pub called: Option<String>,
+    /// What the element is set as: a level or an other part, by its id.
+    #[serde(default, rename = "as")]
+    pub as_: Option<String>,
     /// Whether the element says its name is printed (ADR 0153).
     #[serde(default)]
     pub printed: Option<bool>,
@@ -131,8 +127,7 @@ impl Sent {
                 heading: section.heading,
                 blocks: blocks.as_ref().clone(),
                 element: section.element,
-                kind: section.kind,
-                called: section.called,
+                as_: section.as_,
                 printed: section.printed,
                 depth: section.depth,
                 made: section.made,

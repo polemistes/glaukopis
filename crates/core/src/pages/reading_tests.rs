@@ -94,7 +94,9 @@ pub(super) fn section(id: &str, level: u8, name: &str, blocks: Vec<Block>) -> Se
 /// A document by its tree: an element on each line, set in by two spaces for
 /// each that it stands in, with its name, or `-` for one that has none, and
 /// after a colon what the writer says it is. Its blocks are asked for by its
-/// number. It is as the interface hands it over (`project/model/document.ts`).
+/// number. It is as the interface hands it over (`project/model/document.ts`): what
+/// stands after the colon is what the element is set as, by its id, and one that
+/// stands at the top as a part of the catalogue is a part of the document.
 pub(super) fn tree(written: &str, blocks: impl Fn(usize) -> Vec<Block>) -> Document {
     let mut doc = Document { language: Some("en".into()), ..Default::default() };
     let mut order: Vec<Placed> = Vec::new();
@@ -113,13 +115,12 @@ pub(super) fn tree(written: &str, blocks: impl Fn(usize) -> Vec<Block>) -> Docum
             order.push(Placed::Part(doc.parts.len()));
             let sections = vec![Section { blocks: blocks(n), element: Some(id.clone()), ..Default::default() }];
             let title = if name.is_empty() { vec![] } else { vec![text(name)] };
-            doc.parts.push(Part { kind: what.into(), element: Some(id), title, sections, ..Default::default() });
+            doc.parts.push(Part { as_: what.into(), element: Some(id), title, sections, ..Default::default() });
             continue;
         }
         levels.push(if name.is_empty() { level } else { level + 1 });
-        let what = (!what.is_empty()).then(|| what.to_owned());
-        let (kind, called) = if of_the_program { (what, None) } else { (None, what) };
-        let here = Section { kind, called, depth: deep as u8, ..section(&id, level, name, blocks(n)) };
+        let as_ = (!what.is_empty()).then(|| what.to_owned());
+        let here = Section { as_, depth: deep as u8, ..section(&id, level, name, blocks(n)) };
         match order.last_mut() {
             Some(Placed::Part(part)) if deep > 0 => doc.parts[*part].sections.push(here),
             last => {
@@ -271,7 +272,7 @@ fn headings_have_their_numbers_and_words_point_to_them() {
     doc.sections.push(section("e4", 1, "Fourth", vec![]));
     let under = section("p1", 1, "Under the preface", vec![]);
     let part = |kind: &str, id: &str, title: &str, sections| Part {
-        kind: kind.into(),
+        as_: kind.into(),
         title: vec![text(title)],
         element: Some(id.into()),
         sections,
@@ -315,6 +316,70 @@ fn headings_have_their_numbers_and_words_point_to_them() {
 }
 
 /// A book that has parts, with what stands beside them.
+/// The tree of the examples of `levels.md`.
+pub(super) const THE_SEA: &str = "
+Before all : preface
+  Who helped
+Introduction : chapter
+  Why
+Northern waters
+  The tides
+    High water
+  -
+Southern waters
+  The shores
+In the end : chapter
+Winds by name : appendix
+  In the north
+";
+
+pub(super) fn the_sea() -> Value {
+    json!({
+        "levels": ["part", "chapter", "section"],
+        "others": ["preface", "appendix"],
+        "parts": {"preface": {"like": "chapter"}, "appendix": {"like": "chapter"}}
+    })
+}
+
+/// The examples of `levels.md`, read with the design that they are of: what each element's number is.
+#[test]
+fn the_examples_of_the_levels_have_their_numbers() {
+    let numbers = |more: Value| -> Vec<String> {
+        let mut said = the_sea();
+        let usual = json!({
+            "parts": {
+                "part": {"numbered": "always"},
+                "chapter": {"numbered": "named"},
+                "section": {"numbered": "always", "again": "chapter"},
+                "preface": {"numbered": "never"},
+                "appendix": {"numbered": "always"}
+            },
+            "styles": {
+                "heading-part": {"sign": "@part I"},
+                "heading-chapter": {"sign": "1"},
+                "heading-section": {"sign": "1.1"},
+                "heading-appendix": {"sign": "A"}
+            }
+        });
+        said = laid_over(&laid_over(&said, &usual), &more);
+        let design = with(said);
+        let read = read_in(&tree(THE_SEA, |_| vec![]), &design, "chicago-author-date");
+        read.elements.iter().filter(|e| !e.notes).map(|e| e.number.clone().unwrap_or("-".into())).collect()
+    };
+    // Before all, Who helped, Introduction, Why, Northern waters, The tides, High water, (no name), Southern waters,
+    // The shores, In the end, Winds by name, In the north.
+    let usual = ["-", "-", "1", "1.1", "I", "2", "2.1", "-", "II", "3", "4", "A", "A.1"];
+    assert_eq!(numbers(json!({})), usual);
+    let always = ["-", "-", "1", "1.1", "I", "2", "2.1", "3", "II", "4", "5", "A", "A.1"];
+    assert_eq!(numbers(json!({"parts": {"chapter": {"numbered": "always"}}})), always);
+    assert_eq!(numbers(json!({"parts": {"chapter": {"numbered": "nameless"}}}))[7], "3");
+    let again = ["-", "-", "1", "1.1", "I", "1", "1.1", "-", "II", "1", "2", "A", "A.1"];
+    assert_eq!(numbers(json!({"parts": {"chapter": {"again": "part"}}})), again);
+    // The same where the levels are called otherwise.
+    let called = json!({"parts": {"chapter": {"called": "Kapittel"}, "part": {"called": "Bok"}}});
+    assert_eq!(numbers(called), usual);
+}
+
 pub(super) const IN_PARTS: &str = "
 Before all : preface
   Who helped
@@ -431,7 +496,7 @@ fn chapters_go_on_through_the_parts_and_what_is_in_them_has_their_numbers() {
     let styles = json!({"heading-section": {"sign": "I.1.1"}, "caption-figure": {"sign": "@figure 1.1.1"}});
     let read = read_in(&doc, &in_parts(json!({"styles": styles})), "chicago-author-date");
     let numbers = |read: &Read| {
-        let of = |e: &&Element| e.division.as_ref().is_some_and(|d| d.nth == 2);
+        let of = |e: &&Element| e.is.as_ref().and_then(|is| is.level) == Some(2);
         read.elements.iter().filter(of).map(|e| e.number.clone().unwrap()).collect::<Vec<_>>().join(" ")
     };
     assert_eq!(numbers(&read), "1.1 I.3.1 I.3.2 II.4.1");
@@ -524,7 +589,10 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
         ]
     );
     let told = |e: &Element| {
-        let division = e.division.as_ref().map(|d| format!("{} {}", d.nth, d.name)).unwrap_or_default();
+        let division =
+            e.is.as_ref()
+                .map(|is| format!("{} {}", is.level.map_or("-".into(), |l| l.to_string()), is.id))
+                .unwrap_or_default();
         format!("{division} {}", e.number.as_deref().unwrap_or_default()).trim().to_owned()
     };
     let told: Vec<String> = read.elements.iter().map(told).collect();
@@ -661,7 +729,7 @@ Two
     ];
     assert_eq!(all(&design, &nearer), expected.concat());
     // The same by depth, where no divisions are said.
-    design.divisions.clear();
+    design.levels.clear();
     design.parts.clear();
     for (style, sign) in [("heading-1", "1."), ("heading-2", "1.1")] {
         let said = design.styles.get_mut(style).unwrap();
@@ -723,9 +791,9 @@ The owls : appendix
 ";
     let doc = tree(written, |_| vec![para(vec![text("Words.")]), owl("An owl.")]);
     let row = in_order(&doc, &Design::plain());
-    assert!(row.iter().all(|s| s.division.is_none() && !s.apart));
+    assert!(row.iter().all(|s| s.is.as_ref().is_none_or(|is| is.is_other())));
     let read = read_in(&doc, &numbered_headings(), "chicago-author-date");
-    assert!(read.elements.iter().all(|e| e.division.is_none()));
+    assert!(read.elements.iter().all(|e| e.is.as_ref().is_none_or(|is| is.is_other())));
     let names: Vec<String> = printed(&read).into_iter().filter(|l| !l.contains("owl.") && l != "Words.").collect();
     assert_eq!(names, ["1_Come and see", "1.1_Where", "1.2_Who", "A_The owls"]);
 }

@@ -217,7 +217,7 @@ fn whole(s: &Setup, of: &str) -> Request {
         section(1, "The end", "three", filler(2)),
     ];
     let made = |kind: &str, name: &str| Part {
-        kind: kind.into(),
+        as_: kind.into(),
         element: Some(format!("p-{kind}")),
         title: if name.is_empty() { Vec::new() } else { vec![text(name)] },
         ..Part::default()
@@ -892,9 +892,7 @@ fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
         section.level += 1;
         section.depth += 1;
     }
-    r.document
-        .sections
-        .insert(0, Section { kind: Some("part".into()), ..section(1, "The first part", "part", vec![]) });
+    r.document.sections.insert(0, Section { as_: Some("part".into()), ..section(1, "The first part", "part", vec![]) });
     let n = r.document.sections.len();
     r.document.order = Some(vec![Placed::Part(0), Placed::Part(4), Placed::Sections(0, n)]);
     let m = made(&s, &r, "parts");

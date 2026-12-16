@@ -263,13 +263,13 @@ fn book_of(count: usize) -> Document {
 
 /// A part of the document that the program makes.
 fn made_part(kind: &str) -> Part {
-    Part { kind: kind.into(), element: Some(kind.into()), title: vec![text(kind)], ..Default::default() }
+    Part { as_: kind.into(), element: Some(kind.into()), title: vec![text(kind)], ..Default::default() }
 }
 
 /// The same under an element.
 fn made_in(kind: &str) -> Section {
     let of = section(&format!("{kind}-in"), 2, "Of this alone", vec![]);
-    Section { kind: Some(kind.into()), made: Some(Default::default()), ..of }
+    Section { as_: Some(kind.into()), made: Some(Default::default()), ..of }
 }
 
 /// Says of some designs, by turns, that text begins on the line where what is
@@ -765,20 +765,20 @@ fn change_parts(doc: &mut Document, dice: &mut Dice) -> &'static str {
                 let long = LONG[dice.next(LONG.len())];
                 blocks.push(para(vec![text(&format!("It was called {long} by some."))]));
             }
-            let of = Section { called: Some(name.into()), ..section(&id, 2, name, blocks) };
+            let of = Section { as_: Some(name.into()), ..section(&id, 2, name, blocks) };
             doc.sections.insert(n + 1, of);
             "a part put in"
         }
         2 => {
-            let parts: Vec<usize> = (0..doc.sections.len()).filter(|&n| doc.sections[n].called.is_some()).collect();
+            let parts: Vec<usize> = (0..doc.sections.len()).filter(|&n| doc.sections[n].as_.is_some()).collect();
             if let Some(&n) = parts.get(dice.next(parts.len())) {
                 doc.sections.remove(n);
             }
             "a part taken out"
         }
         3 => {
-            if let Some(part) = doc.sections.iter_mut().filter(|s| s.called.is_some()).nth(dice.next(4)) {
-                part.called = Some(["Aside", "Terms", "Other", "Nothing"][dice.next(4)].into());
+            if let Some(part) = doc.sections.iter_mut().filter(|s| s.as_.is_some()).nth(dice.next(4)) {
+                part.as_ = Some(["Aside", "Terms", "Other", "Nothing"][dice.next(4)].into());
             }
             "another part"
         }
@@ -1216,7 +1216,7 @@ fn divided(which: usize) -> (Document, Design) {
         }
     };
     let part = |kind: &str, name: &str, n: usize| Part {
-        kind: kind.into(),
+        as_: kind.into(),
         element: Some(name.into()),
         title: vec![text(name)],
         sections: vec![
@@ -1269,11 +1269,11 @@ fn change_elements(doc: &mut Document, dice: &mut Dice) -> &'static str {
     let of = &mut doc.sections[n];
     let what = match dice.next(9) {
         0 | 1 => {
-            of.called = Some(SAID[dice.next(SAID.len())].into());
+            of.as_ = Some(SAID[dice.next(SAID.len())].into());
             "an element said to be something"
         }
         2 => {
-            of.called = None;
+            of.as_ = None;
             "nothing said of an element"
         }
         3 => {
@@ -1297,7 +1297,7 @@ fn change_elements(doc: &mut Document, dice: &mut Dice) -> &'static str {
         }
         7 => {
             let kind = ["preface", "appendix", "dedication", "glossary"][dice.next(4)];
-            doc.parts[dice.next(2)].kind = kind.into();
+            doc.parts[dice.next(2)].as_ = kind.into();
             "a part of another kind"
         }
         _ => {
@@ -1306,7 +1306,8 @@ fn change_elements(doc: &mut Document, dice: &mut Dice) -> &'static str {
             let name = if dice.next(4) == 0 { String::new() } else { format!("New {}", dice.next(1000)) };
             let blocks = (0..1 + dice.next(3)).map(|k| prose(10 + dice.next(80), k)).collect();
             let depth = 1 + dice.next(3) as u8;
-            let new = Section { called, depth, ..section(&format!("n{}", dice.next(1_000_000)), 1, &name, blocks) };
+            let new =
+                Section { as_: called, depth, ..section(&format!("n{}", dice.next(1_000_000)), 1, &name, blocks) };
             doc.sections.insert(n + 1, new);
             "an element put in"
         }
@@ -1315,17 +1316,18 @@ fn change_elements(doc: &mut Document, dice: &mut Dice) -> &'static str {
     what
 }
 
-/// Holds of every division that its elements are counted 1, 2, 3 in each that they stand in, or through the whole.
+/// Holds of every level and other part that those of its elements that show their number are counted 1, 2, 3 in
+/// each element in which they begin again, or through the whole.
 fn divisions_are_counted(read: &Read, design: &Design) {
-    let mut counted: HashMap<(Option<usize>, usize), u32> = HashMap::new();
-    let mut carried = 0;
+    let mut counted: HashMap<(String, Option<usize>), u32> = HashMap::new();
     for (n, of) in read.elements.iter().enumerate() {
-        let Some(division) = &of.division else { continue };
-        carried += 1;
-        let over =
-            std::iter::successors(of.over, |&m| read.elements[m].over).find(|&m| read.elements[m].division.is_some());
-        let within = over.filter(|_| !design.divisions[division.nth].through);
-        let count = counted.entry((within, division.nth)).or_default();
+        let (Some(is), Some(_)) = (&of.is, &of.number) else { continue };
+        let again = design.part([&*is.id]).again.filter(|again| !again.trim().is_empty());
+        let within = again.and_then(|again| {
+            let is_it = |m: &usize| read.elements[*m].is.as_ref().is_some_and(|over| *over.id == *again);
+            std::iter::successors(of.over, |&m| read.elements[m].over).find(is_it)
+        });
+        let count = counted.entry((is.id.to_string(), within)).or_default();
         *count += 1;
         let said = of.number.as_deref().and_then(|number| number.rsplit('.').next()).map(|last| last.to_owned());
         let roman = crate::written::roman::of(*count).to_uppercase();
@@ -1334,7 +1336,6 @@ fn divisions_are_counted(read: &Read, design: &Design) {
             "{n}: {of:?} is {count}"
         );
     }
-    assert_eq!(carried == 0, design.divisions.is_empty());
 }
 
 /// How many changes each divided document is followed through.
@@ -1909,7 +1910,7 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
     let figure = || shot(60, None, None, "It is said.");
     let mut doc = super::reading_tests::of(vec![prose(200, 0), prose(200, 3), figure()]);
     let row = Block::Row { items: vec![figure(), figure()] };
-    doc.sections.push(Section { called: Some("Aside".into()), ..section("a", 2, "", vec![prose(200, 1), row]) });
+    doc.sections.push(Section { as_: Some("Aside".into()), ..section("a", 2, "", vec![prose(200, 1), row]) });
     let cited = crate::document::fixtures::cite("gone", None);
     doc.sections.push(section("e2", 1, "Last", vec![Block::paragraph(vec![text("As "), cited, text(" said.")])]));
     let mut design = small(220.0, 300.0, json!({}));

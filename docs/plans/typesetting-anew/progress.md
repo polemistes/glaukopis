@@ -1395,3 +1395,24 @@ For the steps that come:
 
 - The owner's own server shows its limits once it is brought up to this version; a package of it is made when they ask.
 - A head of a table too high for a turned page is always too high for an upright one too: both are told.
+
+## Step 29, levels and the writer deciding (begun 2026-12-16)
+
+On the owner's word (*Build step 29*), one session on Opus, as `levels.md` says: the ground by the main thread, then three
+waves of helpers. The helpers' briefs are in `.claude/briefs/typesetting-step29-*.md` on the first computer.
+
+**The ground** (this commit): the design has `levels` and `others` by id in place of `divisions`, and the lines of a level in
+`parts/<id>` (`called`, `like`, `numbered`, `again`, `named`, `together`, `after`); `numbering`, `contents/has`, a style's
+`again` and `fits`, and `carries: "number"` are in the shape. What an element is (`order.rs`, `Is`) is the level as deep as it
+stands, or what the writer set it as (`as`, sent by the window in place of `kind` and `called`); an other part has what the
+level it is `like` has (`Design::part`, `use_of`, `base`). The name of every element of a level or an other part has the style
+`heading-<id>`. Numbers are counted by id, from 1 again in the element of the level `again` says, with those of what an element
+stands in as they are written there; where numbers are shown only where there is no name, named elements are counted all the
+same (the plan's table: the chapter without a name is *3*), and where only where there is one, those without are not. Images,
+tables and formulas count by their style's `again`, and no more by the depth of what they stand in. In a document with no
+levels names go by depth as before. The types were put into this shape by a script as they were, to be made anew in the third
+wave. The plan's examples are the tests of `order.rs` and of the numbers (`reading_tests.rs`). An element of the project has
+`as` (`Project.setAs`). 79 tests of the core and three of the window fail after the ground, in the helpers' files; each
+helper has the list.
+
+Next: the first wave, A (what hangs on the levels), B (boxes and what has no room), C (the window's own model).

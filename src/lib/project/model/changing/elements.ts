@@ -275,6 +275,11 @@ export const elementChanges = {
     this.transact(() => ids.forEach((id) => set(this, id, 'printed', printed, null)));
   },
 
+  /** Sets elements as a level or an other part, by its id; with nothing, as they stand. */
+  setAs(this: Project, ids: string[], as: string | null) {
+    this.transact(() => ids.forEach((id) => set(this, id, 'as', as || null, null)));
+  },
+
   /** Says how far the writing of elements has come; with nothing, no longer says it. */
   setStatus(this: Project, ids: string[], status: Status | null) {
     this.transact(() => {

@@ -20,7 +20,7 @@ pub(super) const STYLE: &str = "chicago-author-date";
 
 /// A part of the writer's own, so deep.
 pub(super) fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Block>) -> Section {
-    Section { called: Some(called.into()), ..section(id, level, name, blocks) }
+    Section { as_: Some(called.into()), ..section(id, level, name, blocks) }
 }
 
 pub(super) fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
@@ -461,7 +461,7 @@ fn a_page_says_its_number_and_the_names_it_stands_under() {
     d.uses.get_mut("level-1").unwrap().numbers = Some("1".into());
     let mut doc = textbook(2);
     let preface = crate::document::Part {
-        kind: "preface".into(),
+        as_: "preface".into(),
         element: Some("pre".into()),
         title: vec![text("Preface")],
         sections: vec![section("pre", 0, "", chapter(3))],
@@ -505,7 +505,7 @@ fn the_pages_before_the_text_are_numbered_by_themselves() {
     d.uses.insert(super::sheet::ALL.into(), serde_json::from_value(json!({"front": "i"})).unwrap());
     let mut doc = textbook(2);
     let preface = |sections| crate::document::Part {
-        kind: "preface".into(),
+        as_: "preface".into(),
         element: Some("pre".into()),
         title: vec![text("Preface")],
         sections,
@@ -534,7 +534,7 @@ fn the_pages_before_the_text_are_numbered_by_themselves() {
 
     // A chapter that is one by its kind is of the text as well.
     let mut kinded = doc.clone();
-    kinded.sections.iter_mut().filter(|s| s.level == 1).for_each(|s| s.kind = Some("chapter".into()));
+    kinded.sections.iter_mut().filter(|s| s.level == 1).for_each(|s| s.as_ = Some("chapter".into()));
     let (flow, _) = made(&kinded, &d);
     let front = flow.read.pages.front.as_ref().map(|front| flow.read.elements[front.text].name.as_str());
     assert_eq!(front, Some("Chapter 0"));
@@ -716,7 +716,7 @@ fn what_an_element_has_no_text_left_for_gets_the_pages_it_was_to_stand_on() {
     doc.sections.push(part("i", 2, "Interview", "", vec![para(vec![text("An answer.")])]));
     doc.sections.push(section("e2", 1, "Second", vec![prose(30, 2)]));
     // One that has no text at all has its page with its name on it.
-    doc.sections.insert(0, Section { kind: Some("cover".into()), ..section("c", 1, "The cover", vec![]) });
+    doc.sections.insert(0, Section { as_: Some("cover".into()), ..section("c", 1, "The cover", vec![]) });
     doc.sections[0].printed = Some(true);
     let (flow, pages) = made(&doc, &d);
     let names: Vec<&str> = pages.iter().map(|p| p.design.as_deref().unwrap()).collect();
@@ -1155,7 +1155,7 @@ pub(super) mod tried {
         let mut doc = of(blocks);
         doc.sections[0].heading = Some(vec![text("The Arctic Night")]);
         doc.sections.push(Section {
-            kind: Some("standfirst".into()),
+            as_: Some("standfirst".into()),
             ..section(
                 "s",
                 2,
@@ -1189,7 +1189,7 @@ pub(super) mod tried {
     #[test]
     fn a_textbook_with_boxes() {
         let mut doc = textbook(3);
-        doc.sections.iter_mut().filter(|s| s.called.as_deref() == Some("Did you know")).for_each(|s| {
+        doc.sections.iter_mut().filter(|s| s.as_.as_deref() == Some("Did you know")).for_each(|s| {
             s.heading = Some(vec![text("Did you know?")]);
             s.blocks.push(prose(30, 2));
         });

@@ -315,7 +315,7 @@ describe('the kinds of elements that make a document', () => {
   /** The outline of a document with the kinds of its sections. */
   function kinded(p: Project, id: string): string[] {
     return buildDocument(p, id).sections.map(
-      (s) => `${s.level} ${s.heading ? inlineText(s.heading) : '—'}${s.kind ? ` [${s.kind}]` : ''}`,
+      (s) => `${s.level} ${s.heading ? inlineText(s.heading) : '—'}${s.as ? ` [${s.as}]` : ''}`,
     );
   }
 
@@ -350,7 +350,7 @@ describe('the kinds of elements that make a document', () => {
     // Printed itself, the chapter's elements of a kind are its parts, and not among its sections;
     // the order says where each stands among the runs of the text: as the tree has them.
     const d = buildDocument(p, chapter);
-    expect(d.parts.map((part) => `${part.kind} ${inlineText(part.title)}`)).toEqual([
+    expect(d.parts.map((part) => `${part.as} ${inlineText(part.title)}`)).toEqual([
       'appendix Tables',
       'abstract Abstract',
       'front-section A word first',
@@ -369,11 +369,7 @@ describe('the kinds of elements that make a document', () => {
     expect(d.parts[2].sections).toEqual([]);
     // A part of the writer's own says its name too, whatever it is in the
     // document, by which a box on a page knows what it carries.
-    const called = (of: { called?: string | null }[]) => of.map((one) => one.called ?? null);
-    expect(called(d.parts)).toEqual([null, null, "Author's note"]);
-    expect(called(d.sections)).toEqual([null, 'Character']);
     const lean = leanDocument(p, chapter);
-    expect(called(lean.sections)).toEqual([null, 'Character']);
     const before = documentMark(lean);
     p.updateKind(character, { name: 'Person' });
     expect(documentMark(leanDocument(p, chapter))).not.toBe(before);
@@ -393,7 +389,7 @@ describe('the kinds of elements that make a document', () => {
     // The second bibliography among the siblings is passed over; that of the
     // chapter is printed where it stands, about the chapter (record 0182),
     // and is a part where the chapter is the document.
-    expect(d.parts.map((part) => `${part.kind} ${inlineText(part.title)}`)).toEqual([
+    expect(d.parts.map((part) => `${part.as} ${inlineText(part.title)}`)).toEqual([
       'title-page Title page',
       'bibliography Works cited',
     ]);
@@ -468,7 +464,7 @@ describe('the kinds of elements that make a document', () => {
     // The lean document carries it, and its mark changes with it.
     const lean = leanDocument(p, book);
     expect(lean.sections[4].made).toEqual(d.sections[4].made);
-    expect(lean.sections[4].kind).toBe('bibliography');
+    expect(lean.sections[4].as).toBe('bibliography');
     const before = documentMark(lean);
     p.addChild(section, { title: 'Later', body: 'At the end.' });
     expect(documentMark(leanDocument(p, book))).not.toBe(before);
@@ -555,7 +551,7 @@ describe('the kinds of elements that make a document', () => {
     p.setKind([cover, inner], 'cover');
     p.setKind([blurb], 'blurb');
     const d = buildDocument(p, book);
-    expect(d.parts.map((part) => `${part.kind} ${part.element}`)).toEqual([
+    expect(d.parts.map((part) => `${part.as} ${part.element}`)).toEqual([
       `cover ${cover}`,
       `blurb ${blurb}`,
     ]);

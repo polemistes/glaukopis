@@ -326,7 +326,7 @@ fn what_is_run_in_holds_in_columns_and_in_what_boxes_carry() {
         ));
     }
     let mut part = section("a", 1, "Beside it", vec![prose(30, 4), prose(20, 5)]);
-    part.called = Some("Aside".into());
+    part.as_ = Some("Aside".into());
     doc.sections.insert(1, part);
     let book = Book::new(read_in(&doc, &design, "chicago-author-date"), design.clone());
     nothing_is_lost(&book.flow, &book.pages);

@@ -11,11 +11,8 @@
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
-  "called": {
-    "bibliography": "Sources"
-  },
+  "called": {"bibliography": "Sources"},
   "design": {
-    "divisions": [{ "name": "act", "nameless": true }, { "name": "scene", "nameless": true }],
     "pages": {
       "text": {
         "width": 365.67,
@@ -25,23 +22,29 @@
         "inner": 50,
         "outer": 46,
         "even": true,
-        "boxes": { "number": { "foot": -34 } }
+        "boxes": {"number": {"foot": -34}}
       },
       "opening": {},
-      "quiet": { "boxes": { "number": null } }
+      "quiet": {"boxes": {"number": null}}
     },
     "uses": {
-      "act": { "page": "opening", "then": ["text"] },
-      "title-page": { "page": "quiet", "then": ["quiet"], "begins": "right" },
-      "own-page": { "page": "quiet", "then": ["quiet"] },
-      "dedication": { "page": "quiet", "then": ["quiet"], "begins": "right" },
-      "contents": { "page": "opening", "then": ["text"] },
-      "back-section": { "page": "opening", "then": ["text"] },
-      "bibliography": { "page": "opening", "then": ["text"] }
+      "act": {"page": "opening", "then": ["text"]},
+      "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "dedication": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "contents": {"page": "opening", "then": ["text"]},
+      "bibliography": {"page": "opening", "then": ["text"]},
+      "acknowledgements": {"page": "opening", "then": ["text"]},
+      "appendix": {"page": "opening", "then": ["text"]},
+      "afterword": {"page": "opening", "then": ["text"]},
+      "glossary": {"page": "opening", "then": ["text"]},
+      "about-the-author": {"page": "opening", "then": ["text"]},
+      "signature": {"page": "opening", "then": ["text"]},
+      "epigraph": {"page": "quiet", "then": ["quiet"]},
+      "copyright": {"page": "quiet", "then": ["quiet"]}
     },
     "styles": {
-      "text": { "size": 10.5, "lineSpacing": 13.5, "align": "start", "indentFirst": 0 },
-      "heading": { "weight": 400, "align": "middle", "before": 27, "after": 13.5 },
+      "text": {"size": 10.5, "lineSpacing": 13.5, "align": "start", "indentFirst": 0},
+      "heading": {"weight": 400, "align": "middle", "before": 27, "after": 13.5},
       "heading-act": {
         "based": "heading",
         "scale": 1.2381,
@@ -50,13 +53,12 @@
         "tracking": 0.06,
         "before": 68,
         "after": 27,
-        "begins": "page"
+        "begins": "page",
+        "sign": "@act I"
       },
-      "heading-act-nameless": { "numbered": true, "sign": "@act I" },
-      "heading-scene": { "based": "heading", "italic": true, "before": 27, "after": 13.5 },
-      "heading-scene-nameless": { "italic": false, "caps": "small", "tracking": 0.06, "numbered": true, "sign": "@scene 1" },
-      "heading-front": { "based": "heading-act" },
-      "heading-setting": { "based": "heading", "caps": "small", "tracking": 0.06, "before": 40, "after": 13.5 },
+      "heading-scene": {"based": "heading", "italic": true, "before": 27, "after": 13.5, "sign": "@scene 1"},
+      "heading-front": {"based": "heading-act"},
+      "heading-setting": {"based": "heading", "caps": "small", "tracking": 0.06, "before": 40, "after": 13.5},
       "speaker": {
         "based": "text",
         "caps": "small",
@@ -67,168 +69,69 @@
         "after": 0,
         "withNext": true
       },
-      "direction": {
-        "based": "text",
-        "italic": true,
-        "indentStart": 21,
-        "before": 6,
-        "after": 6
-      },
-      "line": { "indentStart": 21, "indentHanging": 21, "before": 0, "after": 0, "between": 6 },
-      "line-after-speaker": { "between": 0 },
-      "cast": { "indentFirst": 0, "indentHanging": 21, "between": 4 },
-      "setting": { "indentFirst": 0, "between": 6 },
-      "title-page-title": { "weight": 400, "caps": "small", "tracking": 0.06, "before": 110 },
-      "title-page-subtitle": { "italic": true, "before": 8 },
-      "title-page-authors": { "before": 40 }
+      "direction": {"based": "text", "italic": true, "indentStart": 21, "before": 6, "after": 6},
+      "line": {"indentStart": 21, "indentHanging": 21, "before": 0, "after": 0, "between": 6},
+      "line-after-speaker": {"between": 0},
+      "cast": {"indentFirst": 0, "indentHanging": 21, "between": 4},
+      "setting": {"indentFirst": 0, "between": 6},
+      "title-page-title": {"weight": 400, "caps": "small", "tracking": 0.06, "before": 110},
+      "title-page-subtitle": {"italic": true, "before": 8},
+      "title-page-authors": {"before": 40},
+      "heading-about-the-author": {"based": "heading-front"},
+      "heading-abstract": {"based": "heading-front"},
+      "heading-acknowledgements": {"based": "heading-front"},
+      "heading-afterword": {"based": "heading-front"},
+      "heading-appendix": {"based": "heading-front"},
+      "heading-bibliography": {"based": "heading-front"},
+      "heading-cast": {"based": "heading-front"},
+      "heading-contents": {"based": "heading-front"},
+      "heading-foreword": {"based": "heading-front"},
+      "heading-glossary": {"based": "heading-front"},
+      "heading-preface": {"based": "heading-front"},
+      "heading-recipient": {"based": "heading-front"},
+      "heading-scene-sign": {"italic": false, "caps": "small", "tracking": 0.06},
+      "heading-signature": {"based": "heading-front"},
+      "heading-standfirst": {"based": "heading-front"}
     },
     "parts": {
-      "act": { "heading": "heading-act" },
-      "scene": { "heading": "heading-scene" },
-      "cast": { "heading": "heading-front", "text": "cast" },
-      "setting": { "heading": "heading-setting", "text": "setting" },
-      "front-section": { "heading": "heading-front" },
-      "back-section": { "heading": "heading-front" },
-      "contents": { "heading": "heading-front" },
-      "bibliography": { "heading": "heading-front" }
+      "act": {"numbered": "nameless"},
+      "scene": {"again": "act", "numbered": "nameless"},
+      "cast": {"text": "cast"},
+      "setting": {"text": "setting"}
     },
-    "contents": { "upto": "scene" },
-    "notes": { "again": "act" }
+    "contents": {"upto": "scene"},
+    "notes": {"again": "act"},
+    "levels": ["act", "scene"]
   },
   "choices": [
     {
       "id": "page",
       "options": [
-        {
-          "id": "129x198mm",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 365.67,
-                "height": 561.26
-              }
-            }
-          }
-        },
-        {
-          "id": "5x8in",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 360,
-                "height": 576
-              }
-            }
-          }
-        },
-        {
-          "id": "6x9in",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 432,
-                "height": 648
-              }
-            }
-          }
-        }
+        {"id": "129x198mm", "design": {"pages": {"text": {"width": 365.67, "height": 561.26}}}},
+        {"id": "5x8in", "design": {"pages": {"text": {"width": 360, "height": 576}}}},
+        {"id": "6x9in", "design": {"pages": {"text": {"width": 432, "height": 648}}}}
       ]
     },
     {
       "id": "font",
       "options": [
-        {
-          "id": "libertinus-serif",
-          "design": {
-            "fonts": {
-              "text": "Libertinus Serif",
-              "heading": "Libertinus Serif"
-            }
-          }
-        },
-        {
-          "id": "literata",
-          "design": {
-            "fonts": {
-              "text": "Literata",
-              "heading": "Literata"
-            }
-          }
-        },
-        {
-          "id": "liberation-serif",
-          "design": {
-            "fonts": {
-              "text": "Liberation Serif",
-              "heading": "Liberation Serif"
-            }
-          }
-        }
+        {"id": "libertinus-serif", "design": {"fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif"}}},
+        {"id": "literata", "design": {"fonts": {"text": "Literata", "heading": "Literata"}}},
+        {"id": "liberation-serif", "design": {"fonts": {"text": "Liberation Serif", "heading": "Liberation Serif"}}}
       ]
     },
     {
       "id": "speakers",
       "options": [
-        {
-          "id": "before",
-          "design": {
-            "styles": {
-              "speaker": {
-                "runIn": true,
-                "before": 6
-              }
-            }
-          }
-        },
-        {
-          "id": "over",
-          "design": {
-            "styles": {
-              "speaker": {
-                "runIn": false,
-                "before": 9
-              }
-            }
-          }
-        }
+        {"id": "before", "design": {"styles": {"speaker": {"runIn": true, "before": 6}}}},
+        {"id": "over", "design": {"styles": {"speaker": {"runIn": false, "before": 9}}}}
       ]
     }
   ],
-  "contents": [
-    {
-      "part": "title-page"
-    },
-    {
-      "kind": "cast"
-    },
-    {
-      "kind": "setting"
-    },
-    {
-      "part": "body"
-    }
-  ],
+  "contents": [{"part": "title-page"}, {"kind": "cast"}, {"kind": "setting"}, {"part": "body"}],
   "kinds": ["cast", "setting"],
   "passageKinds": ["verse", "speaker", "direction"],
-  "kindKeys": {
-    "1": "speaker",
-    "2": "direction",
-    "3": "line",
-    "4": "quote",
-    "5": "item",
-    "6": "numbered"
-  },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "kindKeys": {"1": "speaker", "2": "direction", "3": "line", "4": "quote", "5": "item", "6": "numbered"},
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

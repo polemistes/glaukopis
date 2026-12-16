@@ -63,14 +63,14 @@ impl Setup {
 fn part(kind: &str, name: &str, element: &str, words: &str) -> Part {
     use crate::document::fixtures::text;
     Part {
-        kind: kind.into(),
+        as_: kind.into(),
         element: Some(element.into()),
         title: vec![text(name)],
         sections: vec![Section {
             level: 0,
             blocks: vec![Block::paragraph(vec![text(words)])],
             element: Some(element.into()),
-            kind: Some(kind.into()),
+            as_: Some(kind.into()),
             ..Default::default()
         }],
         ..Part::default()
@@ -186,7 +186,7 @@ fn alone(kind: &str, words: &str, next: Option<&str>) -> Request {
         first.sections.clear();
     }
     // As the interface hands it over: the text of the part says nothing of its kind.
-    first.sections.iter_mut().for_each(|s| s.kind = None);
+    first.sections.iter_mut().for_each(|s| s.as_ = None);
     r.document.parts = vec![first];
     let mut order = vec![Placed::Part(0)];
     if let Some(next) = next {
@@ -393,7 +393,7 @@ fn with_kinds(language: &str) -> Request {
             Block::paragraph(vec![marked("Arma virumque cano.", "lang", json!({"tag": "la"}))]),
         ],
         element: Some("kinds".into()),
-        kind: None,
+        as_: None,
         printed: None,
         depth: 0,
         ..Default::default()

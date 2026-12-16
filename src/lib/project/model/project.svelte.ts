@@ -1193,6 +1193,7 @@ export class Project {
       pos: pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) ? { x: pos.x, y: pos.y } : null,
       collapsed: n.get('collapsed') === true,
       printed: typeof n.get('printed') === 'boolean' ? (n.get('printed') as boolean) : null,
+      as: str(n.get('as')) || null,
       excluded: n.get('excluded') === true,
       include: (n.get('include') as string | null | undefined) || null,
       origin:

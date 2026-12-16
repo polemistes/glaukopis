@@ -276,7 +276,7 @@ fn by_hands(doc: &mut Document) {
     let title = doc.sections[at].heading.clone().unwrap_or_default();
     let about = About { title, contributors, ..Default::default() };
     let by = Section {
-        kind: Some("title-page".into()),
+        as_: Some("title-page".into()),
         made: Some(Made { of: (at, end + 2), about: Some(about) }),
         ..section(&format!("{id}-by"), level + 1, "", vec![])
     };

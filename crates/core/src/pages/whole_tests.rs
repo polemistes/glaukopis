@@ -67,7 +67,7 @@ fn seen(id: &str, rows: usize, caption: &str) -> Table {
 
 pub(super) fn part(kind: &str, name: &str, blocks: Vec<Block>) -> Part {
     let sections = if blocks.is_empty() { vec![] } else { vec![Section { blocks, ..Default::default() }] };
-    Part { kind: kind.into(), element: Some(kind.into()), title: vec![text(name)], sections, ..Default::default() }
+    Part { as_: kind.into(), element: Some(kind.into()), title: vec![text(name)], sections, ..Default::default() }
 }
 
 fn identified(block: Block, with: &str) -> Block {
@@ -171,12 +171,12 @@ fn an_article_in_two_columns() {
     let mut doc = of(vec![]);
     doc.references = works();
     doc.sections[0].heading = Some(vec![text("On the Vision of Owls in Very Little Light")]);
-    doc.sections.push(Section { kind: Some("abstract".into()), ..section("a", 2, "Abstract", vec![prose(70, 4)]) });
+    doc.sections.push(Section { as_: Some("abstract".into()), ..section("a", 2, "Abstract", vec![prose(70, 4)]) });
     for (n, (name, blocks)) in article(&all).into_iter().enumerate() {
         doc.sections.push(section(&format!("s{n}"), 2, name, blocks));
     }
     let works = Section {
-        kind: Some("bibliography".into()),
+        as_: Some("bibliography".into()),
         made: Some(Default::default()),
         ..section("works", 2, "References", vec![])
     };
@@ -330,7 +330,7 @@ fn a_thesis_with_all_of_it() {
     // The contents has every chapter and what is right under it, and no more.
     let contents: Vec<&Page> = pages
         .iter()
-        .filter(|page| page.on.is_some_and(|n| flow.read.elements[n].part.as_deref() == Some("contents")))
+        .filter(|page| page.on.is_some_and(|n| flow.read.elements[n].is.as_ref().map(|is| &*is.id) == Some("contents")))
         .collect();
     let said: String = contents.iter().map(|page| in_box(&flow, page, "text")).collect::<Vec<_>>().join(" ");
     for name in ["The Night", "What Follows", "How it was measured", "How the Side Was Reckoned", "Works cited"] {

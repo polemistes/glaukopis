@@ -428,7 +428,7 @@ fn the_elements_are_its_bookmarks_however_deep_and_called_as_a_contents_calls_th
         ]
     );
     // A contents, and what it has not, changes nothing; a bibliography is among them.
-    let part = |kind: &str, name: &str| Part { kind: kind.into(), title: vec![text(name)], ..Default::default() };
+    let part = |kind: &str, name: &str| Part { as_: kind.into(), title: vec![text(name)], ..Default::default() };
     doc.parts.extend([part("contents", "Contents"), part("list-of-figures", "Figures")]);
     let last = doc.parts.len();
     doc.parts.push(Part { sections: vec![section("w", 2, "Sources", vec![])], ..part("bibliography", "Works") });
@@ -455,7 +455,7 @@ fn a_division_without_a_name_is_marked_by_what_it_is_and_one_whose_name_is_not_p
     doc.sections[0].heading = Some(heading.into());
     let design = |sign: &str| {
         let mut design = small(200.0, 300.0, json!({"heading-chapter": {"numbered": true, "sign": sign}}));
-        design.divisions = serde_json::from_value(json!([{"name": "chapter", "nameless": true}])).unwrap();
+        design.levels = vec!["chapter".into()];
         design.parts.insert("chapter".into(), serde_json::from_value(json!({"heading": "heading-chapter"})).unwrap());
         design
     };

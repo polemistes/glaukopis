@@ -13,7 +13,6 @@
   "style": "chicago-notes-bibliography",
   "design": {
     "single": true,
-    "divisions": ["section"],
     "pages": {
       "text": {
         "width": 595.28,
@@ -22,197 +21,63 @@
         "foot": 78,
         "inner": 90,
         "outer": 90,
-        "boxes": {
-          "number": {
-            "foot": -40
-          }
-        }
+        "boxes": {"number": {"foot": -40}}
       }
     },
     "styles": {
-      "text": {
-        "size": 12,
-        "lineSpacing": 18,
-        "indentFirst": 24
-      },
-      "heading": {
-        "weight": 700,
-        "before": 18,
-        "after": 6
-      },
-      "heading-1": {
-        "based": "heading-section",
-        "numbered": false,
-        "begins": "text"
-      },
-      "heading-section": {
-        "based": "heading",
-        "scale": 1.1667,
-        "lineScale": 1,
-        "numbered": false,
-        "before": 27,
-        "after": 9
-      },
-      "heading-2": {
-        "scale": 1,
-        "lineScale": 1,
-        "numbered": false,
-        "before": 18,
-        "after": 4
-      },
-      "heading-3": {
-        "scale": 1,
-        "lineScale": 1,
-        "weight": 400,
-        "italic": true,
-        "before": 12,
-        "after": 2
-      },
-      "heading-plain": {
-        "based": "heading-section",
-        "numbered": false
-      },
-      "heading-appendix": {
-        "based": "heading-section",
-        "sign": "A"
-      },
-      "quote": {
-        "scale": 0.9167,
-        "lineScale": 0.8333,
-        "indentStart": 30,
-        "indentEnd": 30,
-        "before": 9,
-        "after": 9
-      },
-      "note": {
-        "scale": 0.8333,
-        "lineScale": 0.7222
-      },
-      "caption": {
-        "scale": 0.8333,
-        "lineScale": 0.7778
-      },
-      "cell": {
-        "scale": 0.8333,
-        "lineScale": 0.7778
-      },
-      "reference": {
-        "scale": 1,
-        "lineScale": 0.8333,
-        "indentHanging": 24,
-        "between": 9
-      },
-      "title-page-title": {
-        "scale": 1.5,
-        "lineScale": 1.3333,
-        "weight": 700,
-        "before": 0,
-        "after": 4,
-        "begins": "text"
-      },
-      "title-page-subtitle": {
-        "scale": 1.1667,
-        "lineScale": 1
-      },
-      "title-page-authors": {
-        "scale": 1,
-        "lineScale": 1,
-        "before": 14
-      },
-      "title-page-affiliation": {
-        "scale": 1,
-        "lineScale": 1,
-        "before": 0
-      },
-      "title-page-roles": {
-        "before": 0
-      },
-      "title-page-date": {
-        "before": 0
-      },
-      "text-after-title-page": {
-        "before": 24
-      }
+      "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
+      "heading": {"weight": 700, "before": 18, "after": 6},
+      "heading-1": {"based": "heading-section", "numbered": false, "begins": "text"},
+      "heading-section": {"based": "heading", "scale": 1.1667, "lineScale": 1, "before": 27, "after": 9},
+      "heading-2": {"scale": 1, "lineScale": 1, "numbered": false, "before": 18, "after": 4},
+      "heading-3": {"scale": 1, "lineScale": 1, "weight": 400, "italic": true, "before": 12, "after": 2},
+      "heading-plain": {"based": "heading-section", "numbered": false},
+      "heading-appendix": {"based": "heading-section", "sign": "A"},
+      "quote": {"scale": 0.9167, "lineScale": 0.8333, "indentStart": 30, "indentEnd": 30, "before": 9, "after": 9},
+      "note": {"scale": 0.8333, "lineScale": 0.7222},
+      "caption": {"scale": 0.8333, "lineScale": 0.7778},
+      "cell": {"scale": 0.8333, "lineScale": 0.7778},
+      "reference": {"scale": 1, "lineScale": 0.8333, "indentHanging": 24, "between": 9},
+      "title-page-title": {"scale": 1.5, "lineScale": 1.3333, "weight": 700, "before": 0, "after": 4, "begins": "text"},
+      "title-page-subtitle": {"scale": 1.1667, "lineScale": 1},
+      "title-page-authors": {"scale": 1, "lineScale": 1, "before": 14},
+      "title-page-affiliation": {"scale": 1, "lineScale": 1, "before": 0},
+      "title-page-roles": {"before": 0},
+      "title-page-date": {"before": 0},
+      "text-after-title-page": {"before": 24},
+      "heading-about-the-author": {"based": "heading-plain"},
+      "heading-abstract": {"based": "heading-plain"},
+      "heading-acknowledgements": {"based": "heading-plain"},
+      "heading-afterword": {"based": "heading-plain"},
+      "heading-bibliography": {"based": "heading-plain"},
+      "heading-cast": {"based": "heading-plain"},
+      "heading-contents": {"based": "heading-plain"},
+      "heading-foreword": {"based": "heading-plain"},
+      "heading-glossary": {"based": "heading-plain"},
+      "heading-preface": {"based": "heading-plain"},
+      "heading-recipient": {"based": "heading-plain"},
+      "heading-setting": {"based": "heading-plain"},
+      "heading-signature": {"based": "heading-plain"},
+      "heading-standfirst": {"based": "heading-plain"}
     },
-    "parts": {
-      "section": {
-        "heading": "heading-section"
-      },
-      "front-section": {
-        "heading": "heading-plain"
-      },
-      "back-section": {
-        "heading": "heading-plain"
-      },
-      "contents": {
-        "heading": "heading-plain"
-      },
-      "bibliography": {
-        "heading": "heading-plain"
-      }
-    },
-    "contents": {
-      "upto": 2
-    }
+    "parts": {"section": {"numbered": "never"}},
+    "contents": {"upto": 2},
+    "levels": ["section"]
   },
   "choices": [
     {
       "id": "page",
       "options": [
-        {
-          "id": "a4",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 595.28,
-                "height": 841.89
-              }
-            }
-          }
-        },
-        {
-          "id": "letter",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 612,
-                "height": 792
-              }
-            }
-          }
-        }
+        {"id": "a4", "design": {"pages": {"text": {"width": 595.28, "height": 841.89}}}},
+        {"id": "letter", "design": {"pages": {"text": {"width": 612, "height": 792}}}}
       ]
     },
     {
       "id": "font",
       "options": [
-        {
-          "id": "libertinus-serif",
-          "design": {
-            "fonts": {
-              "text": "Libertinus Serif",
-              "heading": "Libertinus Serif"
-            }
-          }
-        },
-        {
-          "id": "liberation-serif",
-          "design": {
-            "fonts": {
-              "text": "Liberation Serif",
-              "heading": "Liberation Serif"
-            }
-          }
-        },
-        {
-          "id": "literata",
-          "design": {
-            "fonts": {
-              "text": "Literata",
-              "heading": "Literata"
-            }
-          }
-        }
+        {"id": "libertinus-serif", "design": {"fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif"}}},
+        {"id": "liberation-serif", "design": {"fonts": {"text": "Liberation Serif", "heading": "Liberation Serif"}}},
+        {"id": "literata", "design": {"fonts": {"text": "Literata", "heading": "Literata"}}}
       ]
     },
     {
@@ -220,29 +85,14 @@
       "options": [
         {
           "id": "plain",
-          "design": {
-            "styles": {
-              "heading-section": {
-                "numbered": false
-              },
-              "heading-2": {
-                "numbered": false
-              }
-            }
-          }
+          "design": {"styles": {"heading-section": {"numbered": false}, "heading-2": {"numbered": false}}}
         },
         {
           "id": "numbered",
           "design": {
             "styles": {
-              "heading-section": {
-                "numbered": true,
-                "sign": "1"
-              },
-              "heading-2": {
-                "numbered": true,
-                "sign": "1.1"
-              }
+              "heading-section": {"numbered": true, "sign": "1"},
+              "heading-2": {"numbered": true, "sign": "1.1"}
             }
           }
         }
@@ -251,55 +101,15 @@
     {
       "id": "numbers",
       "options": [
-        {
-          "id": "foot",
-          "design": {
-            "pages": {
-              "text": {
-                "boxes": {
-                  "number": {
-                    "foot": -40
-                  }
-                }
-              }
-            }
-          }
-        },
+        {"id": "foot", "design": {"pages": {"text": {"boxes": {"number": {"foot": -40}}}}}},
         {
           "id": "top",
-          "design": {
-            "pages": {
-              "text": {
-                "boxes": {
-                  "number": {
-                    "top": -36,
-                    "foot": null,
-                    "style": {
-                      "align": "end"
-                    }
-                  }
-                }
-              }
-            }
-          }
+          "design": {"pages": {"text": {"boxes": {"number": {"top": -36, "foot": null, "style": {"align": "end"}}}}}}
         }
       ]
     }
   ],
-  "contents": [
-    {
-      "part": "title-page"
-    },
-    {
-      "part": "body"
-    },
-    {
-      "part": "notes"
-    },
-    {
-      "part": "bibliography"
-    }
-  ],
+  "contents": [{"part": "title-page"}, {"part": "body"}, {"part": "notes"}, {"part": "bibliography"}],
   "kinds": [],
   "passageKinds": [],
   "kindKeys": {
@@ -311,17 +121,6 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

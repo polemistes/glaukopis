@@ -276,10 +276,9 @@ fn rest(s: &Setup) -> Request {
     let texts = |words: &str| vec![para(vec![text(words)])];
     let d = &mut r.document;
     let mut parts = section(1, "The first", texts("A part."));
-    parts.kind = Some("part".into());
-    parts.called = Some("part".into());
+    parts.as_ = Some("part".into());
     let deeper = |level: u8, name: &str, kind: &str, of: (usize, usize)| Section {
-        kind: Some(kind.into()),
+        as_: Some(kind.into()),
         made: Some(Made { of, about: None }),
         blocks: Vec::new(),
         ..section(level, name, vec![])

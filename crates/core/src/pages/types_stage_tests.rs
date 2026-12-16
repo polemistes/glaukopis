@@ -55,7 +55,7 @@ fn written(script: &str) -> Vec<Section> {
             let name = name.trim();
             let mut one = section(&format!("e{}", sections.len()), deep, if name == "-" { "" } else { name }, vec![]);
             one.depth = deep;
-            one.called = (!called.is_empty()).then(|| called.trim().into());
+            one.as_ = (!called.is_empty()).then(|| called.trim().into());
             sections.push(one);
         } else if let Some(said) = line.strip_prefix('@') {
             let (name, said) = said.split_once(' ').unwrap_or((said, ""));

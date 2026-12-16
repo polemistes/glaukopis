@@ -106,7 +106,7 @@ pub(super) fn number(doc: &mut Document) -> Vec<Here> {
             .enumerate()
             .filter_map(|(i, s)| {
                 let made = s.made.as_ref()?;
-                let part = GeneratedPart::of_kind(s.kind.as_deref()?)?;
+                let part = GeneratedPart::of_kind(s.as_.as_deref()?)?;
                 Some((i, part, made.of))
             })
             .collect();
@@ -746,7 +746,7 @@ mod tests {
     }
 
     fn made(level: u8, depth: u8, name: &str, kind: &str, of: (usize, usize)) -> Section {
-        Section { kind: Some(kind.into()), made: Some(Made { of, about: None }), ..named(level, depth, name) }
+        Section { as_: Some(kind.into()), made: Some(Made { of, about: None }), ..named(level, depth, name) }
     }
 
     #[test]

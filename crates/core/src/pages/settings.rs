@@ -338,6 +338,12 @@ pub struct Look {
     /// The sign has a number in it, which counts. Where it has none, or is
     /// not to be shown, a heading, a figure and a table have no sign.
     pub numbered: bool,
+    /// Of an image, a table or a formula: the level in each element of which it
+    /// is counted from 1 again, by its id; through the whole where it is empty.
+    pub again: String,
+    /// Of an image, a table or a formula: it is made smaller to the room where
+    /// it stands, where it is larger (*Make smaller to fit*).
+    pub fits: bool,
 
     /// What an entry of a contents, or of a list of figures, says: an example,
     /// with `{number}`, `{name}` and `{page}` where each of those is to stand
@@ -445,6 +451,8 @@ impl Default for Look {
             sign_over: false,
             sign_first: false,
             numbered: false,
+            again: String::new(),
+            fits: false,
             entry: "{number} {name}\t{page}".into(),
             ground: None,
             border: None,

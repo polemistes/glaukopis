@@ -457,9 +457,9 @@ fn a_thesis_by_its_type() {
             assert!(begins.is_some(), "{name} begins no page");
         }
         // Chapters and appendices are told by their numbers and letters, and the contents has them.
-        let contents = pages
-            .iter()
-            .filter(|page| page.on.is_some_and(|n| flow.read.elements[n].part.as_deref() == Some("contents")));
+        let contents = pages.iter().filter(|page| {
+            page.on.is_some_and(|n| flow.read.elements[n].is.as_ref().map(|is| &*is.id) == Some("contents"))
+        });
         let said = contents.map(|page| in_box(&flow, page, "text")).collect::<Vec<_>>().join(" ");
         let appendix = t.says("Appendix A", "Vedlegg A");
         for words in [

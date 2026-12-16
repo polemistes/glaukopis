@@ -280,10 +280,12 @@ function authorsOf(project: Project, id: string): { authors?: string[] } {
 }
 
 /** The name of the part an element is, where it is one the writer made: by it a page knows what it carries. */
-function calledOf(project: Project, id: string): { called?: string } {
-  const kind = project.node(id)?.kind;
-  const name = project.kinds.find((k) => k.id === kind)?.name.trim();
-  return name ? { called: name } : {};
+/**
+ * What an element is set as, by an id: what the writer set it as, or else the
+ * part of the catalogue it is placed as, which is its id among the other parts.
+ */
+function asOf(project: Project, id: string, kind: string | undefined): string | undefined {
+  return project.node(id)?.as ?? kind;
 }
 
 export function buildDocument(project: Project, id: string): ExportDocument {
@@ -365,8 +367,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
         endRun();
         order.push({ part: parts.length });
         const part: ExportPart = {
-          kind: placed.kind ?? '',
-          ...calledOf(project, placed.id),
+          as: asOf(project, placed.id, placed.kind) ?? '',
           element: placed.id,
           title: read.name(placed.id),
           sections: [],
@@ -396,8 +397,9 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       heading: heading.length ? heading : null,
       blocks,
       element: placed.id,
-      ...(placed.kind ? { kind: placed.kind } : {}),
-      ...calledOf(project, placed.id),
+      ...(asOf(project, placed.id, placed.kind)
+        ? { as: asOf(project, placed.id, placed.kind) }
+        : {}),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
       ...authorsOf(project, placed.id),
@@ -481,8 +483,7 @@ export function leanDocument(
       level: section.level,
       heading: section.heading,
       element: section.element,
-      ...(section.kind ? { kind: section.kind } : {}),
-      ...(section.called ? { called: section.called } : {}),
+      ...(section.as ? { as: section.as } : {}),
       ...(section.printed !== undefined && section.printed !== null
         ? { printed: section.printed }
         : {}),
@@ -507,7 +508,7 @@ export function documentMark(document: LeanDocument): string {
   const { sections, ...head } = document;
   const parts = sections.map(
     (s) =>
-      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.kind ?? ''}/${s.called ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.as ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
   );
   return `${JSON.stringify(head)}\n${parts.join('\n')}`;
 }

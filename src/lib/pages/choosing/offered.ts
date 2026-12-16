@@ -92,7 +92,7 @@ export function typeAsked(
 export function runningIn(document: Pick<LeanDocument, 'sections'>): Set<string> {
   const out = new Set<string>();
   for (const section of document.sections)
-    if (section.element && !section.kind && !section.made) out.add(section.element);
+    if (section.element && !section.as && !section.made) out.add(section.element);
   return out;
 }
 

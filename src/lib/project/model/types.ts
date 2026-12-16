@@ -207,6 +207,12 @@ export interface NodeRecord {
    * nothing is said (null), else as said here, which wins (ADR 0153).
    */
   printed: boolean | null;
+  /**
+   * What the writer set it as (*Set as*): a level or an other part of its
+   * document's type, by its id, which is never shown and never read as a word;
+   * nothing where it is as it stands, the level as deep as it is.
+   */
+  as: string | null;
   /** Whether the element is left out of the document. */
   excluded: boolean;
   /** An element whose branch stands in this element's place in the document. */

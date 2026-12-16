@@ -55,9 +55,11 @@ pub enum Carries {
     Notes,
     /// The name of the element that the page is of.
     Name,
+    /// The number of the element that the page is of, where its number and name stand each by itself.
+    Number,
     /// A picture of it.
     Picture,
-    /// A part of it, by the name the writer gave that part or the kind it is of.
+    /// An other part in it, by its id: every chapter's *Key terms*.
     Part(String),
     /// One element, by its id, wherever in the document it stands, with all that is under it.
     Element(String),
@@ -87,6 +89,7 @@ impl Carries {
             Carries::Text => "text",
             Carries::Notes => "notes",
             Carries::Name => "name",
+            Carries::Number => "number",
             Carries::Picture => "picture",
             Carries::Part(_) => "part",
             Carries::Element(_) => "element",

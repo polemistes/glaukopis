@@ -27,7 +27,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
         depth: level,
         heading: Some(vec![text(name)]),
         element: Some(format!("e-{}", name.to_lowercase().replace(' ', "-"))),
-        kind: kind.map(Into::into),
+        as_: kind.map(Into::into),
         blocks,
         ..Section::default()
     };

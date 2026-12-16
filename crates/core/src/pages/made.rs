@@ -155,7 +155,7 @@ impl<'a> Reader<'a> {
     /// Puts in what the program makes of an element, by its number in the row.
     pub(super) fn makes(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
         let stretch = &self.row[n];
-        match GeneratedPart::of_kind(stretch.part.unwrap_or_default()) {
+        match GeneratedPart::of_kind(stretch.as_.unwrap_or_default()) {
             Some(GeneratedPart::Contents) => self.contents(n, place, items),
             Some(GeneratedPart::ListOfFigures) => self.list_of(n, "list-of-figures", place, items),
             Some(GeneratedPart::ListOfTables) => self.list_of(n, "list-of-tables", place, items),
@@ -202,7 +202,7 @@ impl<'a> Reader<'a> {
     fn listed(&self, m: usize) -> Option<(&str, &'a [Inline])> {
         let stretch = &self.row[m];
         let lists = matches!(
-            GeneratedPart::of_kind(stretch.part.unwrap_or_default()),
+            GeneratedPart::of_kind(stretch.as_.unwrap_or_default()),
             Some(GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables)
         );
         let number = self.headings[m].as_ref().map_or("", |written| written.called.as_str());
@@ -224,11 +224,11 @@ impl<'a> Reader<'a> {
                 _ => {}
             }
         }
-        let word = self.row[m].division.as_ref().map(|division| &*division.word).filter(|word| {
+        let word = self.row[m].is.as_ref().map(|is| self.design.called(&is.id)).filter(|word| {
             // The number may have the word in it, as the design writes it.
             said.trim().is_empty() && !number.to_lowercase().contains(&word.to_lowercase())
         });
-        let all = [word.unwrap_or_default(), number, &said];
+        let all = [word.as_deref().unwrap_or_default(), number, &said];
         let said = all.iter().flat_map(|of| of.split_whitespace()).collect::<Vec<_>>().join(" ");
         Some(said).filter(|said| !said.is_empty())
     }
@@ -241,7 +241,7 @@ impl<'a> Reader<'a> {
         let said = self.design.contents.clone();
         // A division that the document does not have says nothing of how deep it is.
         let upto = match &said.upto {
-            DownTo::Division(name) if self.whole.division(name).is_none() => Contents::default().upto,
+            DownTo::Division(name) if !self.whole.levels.contains(name) => Contents::default().upto,
             upto => upto.clone(),
         };
         let only = Some(said.of.trim()).filter(|of| !of.is_empty());
@@ -284,7 +284,7 @@ impl<'a> Reader<'a> {
             let number = number.to_owned();
             let style = self.entry_style(stretch);
             // A part of a kind, as a dedication or the copyright, has no first words to be listed by.
-            let words = column.filter(|_| stretch.part.is_none() && !stretch.makes);
+            let words = column.filter(|_| !stretch.is_other() && !stretch.makes);
             let has_name = !plain(name).is_empty() || has_formula(name);
             let name = match (said.lists, words) {
                 (Lists::Words, Some(column)) => Cow::Owned(self.first_words(m, &style, &number, column)),
@@ -537,7 +537,7 @@ impl<'a> Reader<'a> {
     fn titled_under(&self, n: usize) -> bool {
         let block = |m: usize| {
             let stretch = &self.row[m];
-            GeneratedPart::of_kind(stretch.part.unwrap_or_default()) == Some(GeneratedPart::TitlePage)
+            GeneratedPart::of_kind(stretch.as_.unwrap_or_default()) == Some(GeneratedPart::TitlePage)
                 && stretch.made.is_some_and(|made| made.about.is_some())
         };
         (n + 1..self.row.len()).filter(|&m| self.settled[m].over == Some(n)).any(block)

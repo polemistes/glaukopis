@@ -19,7 +19,7 @@ use super::carried::Pages;
 use super::cells::Celled;
 use super::colour;
 use super::design::{
-    AuthorsAt, Contents, Design, DivisionSaid, Labels, LineNumbers, Notes, PartSaid, Spine, TEXT, step_of,
+    AuthorsAt, Contents, Design, Labels, LineNumbers, Notes, PageNumbers, PartSaid, Spine, TEXT, step_of,
 };
 use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
@@ -173,7 +173,8 @@ fn of_document(book: &Book) -> LookTold {
     designs.insert(0, TEXT);
     let more = [
         ("single", json!(design.single)),
-        ("divisions", json!(design.divisions)),
+        ("levels", json!(design.levels)),
+        ("others", json!(design.others)),
         ("colours", json!(design.colours)),
         ("fonts", json!(design.fonts)),
         // Those of pages that there are to choose from.
@@ -291,9 +292,10 @@ pub fn known() -> Value {
     }
     // What is left out where it is nothing is there all the same.
     let mut parts = of!(PartSaid);
-    parts["usual"] = json!({"named": true, "heading": "", "text": "", "authors": "nowhere", "byline": ""});
-    let mut divisions = of!(DivisionSaid);
-    divisions["usual"] = json!({"name": "", "said": false, "through": false, "nameless": false});
+    parts["usual"] = json!({
+        "called": "", "like": "", "numbered": "never", "again": "", "named": true, "together": "before", "after": "on",
+        "heading": "", "text": "", "authors": "nowhere", "byline": ""
+    });
     json!({
         "text": of!(Look),
         "picture": of!(Standing),
@@ -308,7 +310,7 @@ pub fn known() -> Value {
         "spine": of!(Spine),
         "labels": of!(Labels),
         "parts": parts,
-        "divisions": divisions,
+        "numbering": of!(PageNumbers),
     })
 }
 

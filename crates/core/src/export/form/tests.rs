@@ -46,7 +46,7 @@ fn names_have_the_styles_of_their_divisions_and_the_numbers_of_the_pages() {
         language: Some("en".into()),
         sections: vec![section(1, "One"), section(2, "Within"), section(1, "Two")],
         parts: vec![Part {
-            kind: "appendix".into(),
+            as_: "appendix".into(),
             title: words("More"),
             sections: vec![Section { level: 0, heading: None, ..section(0, "") }],
             ..Part::default()
@@ -84,7 +84,7 @@ fn names_have_the_styles_of_their_divisions_and_the_numbers_of_the_pages() {
 #[test]
 fn the_form_is_told_where_the_pages_before_the_text_are_numbered_by_themselves() {
     let preface = || Part {
-        kind: "preface".into(),
+        as_: "preface".into(),
         element: Some("pre".into()),
         title: words("Preface"),
         sections: vec![Section { level: 0, heading: None, element: Some("pre".into()), ..section(0, "") }],

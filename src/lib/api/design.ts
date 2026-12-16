@@ -97,8 +97,8 @@ export interface DesignNumbers {
   elements: Record<string, Written>;
   /** Of every figure, table and formula, by its id; one without a number has what such things are called. */
   things: Record<string, Written>;
-  /** Which division every element is that is one, by the word the design has for it, `chapter`, also where it is one by its place alone. */
-  divisions: Record<string, string>;
+  /** What every element is that is of a level or an other part, by the id of that: `chapter`. */
+  is: Record<string, string>;
 }
 
 /** A document of which the numbers are asked for, without its texts, and the design it has. */

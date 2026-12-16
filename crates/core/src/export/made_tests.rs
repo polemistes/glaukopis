@@ -59,7 +59,7 @@ fn section(depth: u8, name: &str, blocks: Vec<Block>) -> Section {
 
 /// An element of a kind Glaukopis makes, about the sections `of`.
 fn made(depth: u8, name: &str, kind: &str, of: (usize, usize), about: Option<About>) -> Section {
-    Section { kind: Some(kind.into()), made: Some(Made { of, about }), ..section(depth, name, Vec::new()) }
+    Section { as_: Some(kind.into()), made: Some(Made { of, about }), ..section(depth, name, Vec::new()) }
 }
 
 /// A book of two chapters as a tree hands it over: the first with its
@@ -188,8 +188,7 @@ fn notes_begin_anew_in_each_chapter_and_a_bibliography_of_the_book_lists_all() {
     let mut r = book("chicago-notes-bibliography-17th-edition");
     // A bibliography of the whole book at its end, a part of it.
     r.document.parts = vec![Part {
-        called: None,
-        kind: "bibliography".into(),
+        as_: "bibliography".into(),
         element: Some("works".into()),
         title: vec![text("Works of the book")],
         sections: Vec::new(),
@@ -289,8 +288,7 @@ fn book_with_all(style: &str) -> Request {
     r.document.sections[5].made.as_mut().unwrap().of = (0, 6);
     r.document.sections[7].made.as_mut().unwrap().of = (6, 8);
     r.document.parts = vec![Part {
-        called: None,
-        kind: "bibliography".into(),
+        as_: "bibliography".into(),
         element: Some("works".into()),
         title: vec![text("Works of the book")],
         sections: Vec::new(),

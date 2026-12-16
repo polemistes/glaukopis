@@ -59,7 +59,7 @@ fn labelled(s: &Setup) -> Request {
         ]),
     ]);
     let made = |kind: &str, name: &str| Part {
-        kind: kind.into(),
+        as_: kind.into(),
         element: Some(format!("p-{kind}")),
         title: vec![text(name)],
         ..Part::default()

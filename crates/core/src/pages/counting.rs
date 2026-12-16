@@ -7,129 +7,68 @@
 //! of the thing itself and those before it of what it stands under. `@` and
 //! a name is the word for it in the language of the document.
 //!
-//! What those numbers are, of an element and of what is counted under one, is
-//! kept by [`Counted`] as one goes through the document.
+//! What those numbers are is kept by [`Counted`] as one goes through the
+//! document: an element of a level or an other part is counted with those of
+//! its id, from 1 again in each element of the level said (`again`), and
+//! through the whole where none is said, or where it stands in none of those.
+//! The numbers before its own are those of what it stands in, written as they
+//! are there (`levels.md` of the typesetting).
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use serde::Serialize;
 
-use super::design::DivisionSaid;
 use crate::document::term;
 use crate::written::roman;
 
-/// So deep are elements counted that are no division.
+/// So deep are elements counted in a document that has no levels.
 const DEEP: usize = 6;
 
-/// How far the elements of a document are counted.
-///
-/// Those of a division are counted by themselves, anew in each of the
-/// divisions they stand in, or through the whole where that is said. The
-/// others are counted by how deep they stand, from the division on that they
-/// are in, or from the document where they are in none. All these numbers
-/// after one another, the outermost first, are those of an element, and a
-/// sign takes as many of the last of them as it asks for.
-///
-/// One that has no number where others like it have is not counted, so that
-/// those go on after each other without a gap. It is nought in the row of
-/// what stands in it.
-pub struct Counted<'a> {
-    said: &'a [DivisionSaid],
-    /// The numbers of every element that is a division, each with the element
-    /// it is of and which division that is.
-    rows: HashMap<usize, Vec<Number>>,
-    /// How many there have been of a division in an element; in none, of one
-    /// that stands at the top or is counted through the whole.
-    divisions: HashMap<(Option<usize>, usize), u32>,
-    /// How far what is no division is counted in an element, depth by depth.
-    depths: HashMap<Option<usize>, Depths>,
-}
-
-/// How far each depth is counted, and at which of them the last was not.
-#[derive(Debug, Clone, Copy, Default)]
-struct Depths {
+/// How far the elements of a document are counted, and what is written of each number.
+#[derive(Default)]
+pub struct Counted {
+    /// How many there have been of an id, or of a label, in each element in
+    /// which they begin again; in none where they do not, or stand in none.
+    ids: HashMap<(Arc<str>, Option<usize>), u32>,
+    /// The number of each element that has one, as it is written there, by its place in the row: `2`, `A`.
+    written: HashMap<usize, String>,
+    /// In a document with no levels: how far each depth is counted, and at which the last was not.
     n: [u32; DEEP],
     without: [bool; DEEP],
 }
 
-impl Depths {
-    /// The number at a depth; nought where the last there has none.
-    fn at(&self, depth: usize) -> u32 {
-        if self.without[depth] { 0 } else { self.n[depth] }
-    }
-}
-
-#[derive(Debug, Clone, Copy)]
-struct Number {
-    element: usize,
-    division: usize,
-    n: u32,
-}
-
-impl<'a> Counted<'a> {
-    pub fn new(said: &'a [DivisionSaid]) -> Counted<'a> {
-        Counted { said, rows: HashMap::new(), divisions: HashMap::new(), depths: HashMap::new() }
+impl Counted {
+    pub fn new() -> Counted {
+        Counted::default()
     }
 
-    /// The numbers of an element that is a division, in the nearest over it
-    /// that is one; nought for itself where it is not counted.
-    pub fn division(&mut self, element: usize, over: Option<usize>, division: usize, counts: bool) -> Vec<u32> {
-        let within = over.filter(|_| !self.said[division].through);
-        let n = self.divisions.entry((within, division)).or_default();
+    /// The next number of what has this id, in the element where it begins
+    /// again, or through the whole; nought, and nothing counted, where it does not count.
+    pub fn next(&mut self, id: &str, within: Option<usize>, counts: bool) -> u32 {
+        let n = self.ids.entry((id.into(), within)).or_default();
         *n += u32::from(counts);
-        let number = Number { element, division, n: if counts { *n } else { 0 } };
-        let mut row = self.rows_of(over).to_vec();
-        row.push(number);
-        let numbers = row.iter().map(|of| of.n).collect();
-        self.rows.insert(element, row);
-        numbers
+        if counts { *n } else { 0 }
     }
 
-    /// Those of one that is none, so deep in the division it stands in, or in
-    /// the document: 1 for what is right under it.
-    pub fn deeper(&mut self, over: Option<usize>, depth: usize, counts: bool) -> Vec<u32> {
+    /// Keeps the number of an element as it is written, for what stands in it.
+    pub fn keep(&mut self, element: usize, number: &str) {
+        self.written.insert(element, number.to_owned());
+    }
+
+    /// The number of an element as it is written, where it has one.
+    pub fn written(&self, element: usize) -> Option<&str> {
+        self.written.get(&element).map(String::as_str)
+    }
+
+    /// In a document with no levels: the numbers of an element so deep, 1 for what is right under the document.
+    pub fn deeper(&mut self, depth: usize, counts: bool) -> Vec<u32> {
         let depth = depth.clamp(1, DEEP);
-        let depths = self.depths.entry(over).or_default();
-        depths.n[depth - 1] += u32::from(counts);
-        depths.without[depth - 1] = !counts;
-        depths.n[depth..].fill(0);
-        depths.without[depth..].fill(false);
-        let depths = *depths;
-        self.rows_of(over).iter().map(|of| of.n).chain((0..depth).map(|n| depths.at(n))).collect()
-    }
-
-    /// The numbers that stand before that of a figure in a division, no more
-    /// than so many, and the element in which such figures are counted. They
-    /// are those of the first division that an element is without the writer
-    /// saying so, as the chapters are in a book that may have parts, and of
-    /// what stands in that. A figure that is in none, or in one that has no
-    /// number, has no number but its own.
-    pub fn over_a_figure(&self, over: Option<usize>, most: usize) -> (Option<usize>, Vec<u32>) {
-        if most == 0 {
-            return (None, Vec::new());
-        }
-        let depths = self.depths.get(&over).copied().unwrap_or_default();
-        if self.said.is_empty() {
-            let numbers: Vec<u32> = (0..most.min(DEEP)).map(|n| depths.at(n)).collect();
-            return (None, if depths.without[..most.min(DEEP)].contains(&true) { Vec::new() } else { numbers });
-        }
-        let row = self.rows_of(over);
-        let first = self.said.iter().position(|d| !d.said);
-        let (from, element) = match first {
-            Some(first) => match row.iter().position(|of| of.division == first) {
-                Some(from) => (from, Some(row[from].element)),
-                None => return (None, Vec::new()),
-            },
-            None => (row.len(), over),
-        };
-        let counted = (0..DEEP).rposition(|n| depths.n[n] > 0 || depths.without[n]).map_or(0, |n| n + 1);
-        let numbers = row[from..].iter().map(|of| of.n).chain((0..counted).map(|n| depths.at(n)));
-        let numbers: Vec<u32> = numbers.take(most).collect();
-        if numbers.contains(&0) { (None, Vec::new()) } else { (element, numbers) }
-    }
-
-    fn rows_of(&self, element: Option<usize>) -> &[Number] {
-        element.and_then(|n| self.rows.get(&n)).map_or(&[], Vec::as_slice)
+        self.n[depth - 1] += u32::from(counts);
+        self.without[depth - 1] = !counts;
+        self.n[depth..].fill(0);
+        self.without[depth..].fill(false);
+        (0..depth).map(|n| if self.without[n] { 0 } else { self.n[n] }).collect()
     }
 }
 
@@ -249,6 +188,31 @@ impl Sign {
         }
     }
 
+    /// Written with its own number last, and before it the numbers of what it
+    /// stands in as they are written there, the nearest last. Where it asks for
+    /// more than are given, those before that are left out with the words after them.
+    pub fn write_with(&self, before: &[&str], own: u32) -> Written {
+        let asked = self.numbers().saturating_sub(1);
+        let sign = if before.len() < asked { self.of_no_more(before.len() + 1) } else { self.clone() };
+        let mut given = before[before.len().saturating_sub(sign.numbers().saturating_sub(1))..].iter();
+        let last = sign.0.iter().rposition(|p| matches!(p, Part::Number(_)));
+        let first = sign.0.iter().position(|p| matches!(p, Part::Number(_)));
+        let mut out = Written::default();
+        for (n, part) in sign.0.iter().enumerate() {
+            let words = match part {
+                Part::Words(words) => words.clone(),
+                Part::Number(form) if Some(n) == last => number(*form, own),
+                Part::Number(_) => given.next().map(|n| (*n).to_owned()).unwrap_or_default(),
+            };
+            out.whole.push_str(&words);
+            if first.is_some_and(|f| f <= n) && last.is_some_and(|l| n <= l) {
+                out.number.push_str(&words);
+            }
+        }
+        out.called = out.whole.trim_end_matches(['.', ':', ' ', '\u{a0}']).to_owned();
+        out
+    }
+
     /// Written for the numbers given: that of the thing last, and before it
     /// those of what it stands under, the nearest last. Where more are given
     /// than are asked for, the nearest are taken.
@@ -335,33 +299,25 @@ mod tests {
     }
 
     #[test]
-    fn divisions_are_counted_by_themselves_and_what_is_deeper_from_there() {
-        let said = |name: &str, said, through| DivisionSaid { name: name.into(), said, through, nameless: false };
-        // A book that may have parts, through which its chapters are counted.
-        let book = [said("part", true, false), said("chapter", false, true), said("section", false, false)];
-        let mut of = Counted::new(&book);
-        assert_eq!(of.division(0, None, 1, true), [1], "an introduction beside the parts");
-        assert_eq!(of.division(1, None, 0, true), [1]);
-        assert_eq!(of.over_a_figure(Some(1), 1), (None, vec![]), "a part is not what figures are counted in");
-        assert_eq!(of.division(2, Some(1), 1, true), [1, 2]);
-        assert_eq!(of.division(3, Some(2), 2, true), [1, 2, 1]);
-        assert_eq!((of.deeper(Some(3), 1, true), of.deeper(Some(3), 2, true)), (vec![1, 2, 1, 1], vec![1, 2, 1, 1, 1]));
-        assert_eq!(of.deeper(Some(3), 1, true), [1, 2, 1, 2]);
-        assert_eq!(of.over_a_figure(Some(3), 1), (Some(2), vec![2]));
-        assert_eq!(of.over_a_figure(Some(3), 5), (Some(2), vec![2, 1, 2]));
-        assert_eq!(of.division(4, None, 0, true), [2]);
-        assert_eq!(of.division(5, Some(4), 1, true), [2, 3]);
-        assert_eq!(of.division(6, Some(5), 2, true), [2, 3, 1], "and the sections are anew in each");
-        // A play: its scenes begin again in every act.
-        let play = [said("act", false, false), said("scene", false, false)];
-        let mut of = Counted::new(&play);
-        assert_eq!((of.division(0, None, 0, true), of.division(1, Some(0), 1, true)), (vec![1], vec![1, 1]));
-        assert_eq!((of.division(2, None, 0, true), of.division(3, Some(2), 1, true)), (vec![2], vec![2, 1]));
-        // Where the document says none, everything goes by its depth alone.
-        let mut of = Counted::new(&[]);
-        let deep: Vec<String> = [1, 2, 2, 1, 3, 9].map(|n| format!("{:?}", of.deeper(None, n, true))).into();
+    fn each_id_is_counted_by_itself_and_from_1_again_where_it_is_said() {
+        let mut of = Counted::new();
+        assert_eq!([of.next("chapter", None, true), of.next("chapter", Some(3), true)], [1, 1]);
+        assert_eq!([of.next("chapter", Some(3), false), of.next("chapter", Some(3), true)], [0, 2]);
+        assert_eq!([of.next("chapter", None, true), of.next("appendix", None, true)], [2, 1]);
+        // Where the document has no levels, everything goes by its depth alone.
+        let deep: Vec<String> = [1, 2, 2, 1, 3, 9].map(|n| format!("{:?}", of.deeper(n, true))).into();
         assert_eq!(deep, ["[1]", "[1, 1]", "[1, 2]", "[2]", "[2, 0, 1]", "[2, 0, 1, 0, 0, 1]"]);
-        assert_eq!(of.over_a_figure(None, 2), (None, vec![2, 0]));
+    }
+
+    #[test]
+    fn the_numbers_before_its_own_are_written_as_they_are_where_it_stands() {
+        let with = |example: &str, before: &[&str], own| Sign::read(example, Some("en")).write_with(before, own).whole;
+        assert_eq!(with("1.1", &["A"], 1), "A.1");
+        assert_eq!(with("§ 1.1", &["I", "2"], 3), "§ 2.3");
+        assert_eq!(with("Chapter 1", &["II"], 4), "Chapter 4");
+        // Where it stands in nothing with a number, its own alone.
+        assert_eq!(with("1.1.", &[], 2), "2.");
+        assert_eq!(Sign::read("1.1", None).write_with(&["iv"], 2).number, "iv.2");
     }
 
     #[test]

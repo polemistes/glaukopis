@@ -486,7 +486,7 @@ fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
         document.contributors = vec![Contributor { name: "Minerva Strix".into(), ..Default::default() }];
         document.anonymous = anonymous;
         let title = Section { element: Some("t".into()), ..Default::default() };
-        document.parts = vec![Part { kind: "title-page".into(), sections: vec![title], ..Default::default() }];
+        document.parts = vec![Part { as_: "title-page".into(), sections: vec![title], ..Default::default() }];
         document.order = Some(vec![Placed::Part(0), Placed::Sections(0, 1)]);
         make(tmp.path(), &wanted(document)).unwrap();
         let path = tmp.path().join("out.pdf");

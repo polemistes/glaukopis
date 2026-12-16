@@ -32,7 +32,7 @@ fn the_order_of_a_tree_is_the_documents() {
         .map(|i| match i {
             Item::Made(p, by) => format!("{p:?}:{}", by.and_then(|b| b.element.as_deref()).unwrap_or("")),
             Item::Body(s) => format!("Body:{}", s.len()),
-            Item::Part(p) => format!("{}:{}", p.kind, p.element.as_deref().unwrap_or("")),
+            Item::Part(p) => format!("{}:{}", p.as_, p.element.as_deref().unwrap_or("")),
         })
         .collect();
     // The article's contents place nothing: no keywords, no table of contents. The second
@@ -54,7 +54,7 @@ fn the_order_of_a_tree_is_the_documents() {
     assert!(r.template.contents.contains(&ContentsItem::Part { part: GeneratedPart::TitlePage }));
     let all = order(&r.template, &r.document);
     assert_eq!(all.len(), 2, "the dedication, then the text");
-    assert!(matches!(all[0], Item::Part(p) if p.kind == "dedication"));
+    assert!(matches!(all[0], Item::Part(p) if p.as_ == "dedication"));
     assert!(matches!(all[1], Item::Body(_)));
     // Nor where nothing is placed at all: the text alone.
     r.document.order = Some(Vec::new());
@@ -123,8 +123,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
         with_cover.document.identifiers.insert("isbn".into(), "978-0-00-000000-0".into());
         with_cover.document.identifiers.insert("publisher".into(), "The Press".into());
         with_cover.document.parts.push(Part {
-            called: None,
-            kind: "cover".into(),
+            as_: "cover".into(),
             element: Some("p-cov".into()),
             title: vec![crate::document::fixtures::text("Cover")],
             sections: vec![Section {
@@ -142,7 +141,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
                     wrap: None,
                 }],
                 element: Some("p-cov".into()),
-                kind: Some("cover".into()),
+                as_: Some("cover".into()),
                 ..Default::default()
             }],
             printed: None,
@@ -221,7 +220,7 @@ fn a_part_the_template_does_not_list_is_printed_by_its_place() {
         heading: Some(vec![crate::document::fixtures::text("Summary")]),
         blocks: vec![Block::paragraph(vec![crate::document::fixtures::text("Zzsummaryzz of the chapter.")])],
         element: Some("e-sum".into()),
-        kind: Some("abstract".into()),
+        as_: Some("abstract".into()),
         printed: None,
         depth: 0,
         ..Default::default()
@@ -1004,7 +1003,7 @@ fn the_order_of_the_parts_is_the_templates() {
             .map(|i| match i {
                 Item::Made(p, _) => format!("{p:?}"),
                 Item::Body(_) => "Body".to_owned(),
-                Item::Part(p) => format!("{}:{}", p.kind, p.element.as_deref().unwrap_or("")),
+                Item::Part(p) => format!("{}:{}", p.as_, p.element.as_deref().unwrap_or("")),
             })
             .collect()
     };
@@ -1110,7 +1109,7 @@ fn a_part_on_a_page_of_its_own_holds_what_it_makes_and_its_text_and_nothing_more
         heading: Some(vec![crate::document::fixtures::text(element)]),
         blocks: vec![crate::document::Block::paragraph(vec![crate::document::fixtures::text(words)])],
         element: Some(element.into()),
-        kind: kind.map(str::to_owned),
+        as_: kind.map(str::to_owned),
         made: kind.map(|_| crate::document::Made { of: (0, n + 2), about: None }),
         ..Section::default()
     };
@@ -1156,7 +1155,7 @@ fn headings_are_numbered_level_by_level_in_every_document() {
         heading: Some(vec![text(heading)]),
         blocks: vec![Block::paragraph(vec![text("Words.")])],
         element: Some(heading.to_lowercase()),
-        kind: None,
+        as_: None,
         printed: None,
         depth: 0,
         ..Default::default()
@@ -1193,7 +1192,7 @@ fn chapters_counted_through_the_parts_in_every_document() {
         heading: Some(vec![text(heading)]),
         blocks: vec![Block::paragraph(vec![text("Words.")])],
         element: Some(heading.to_lowercase()),
-        kind: None,
+        as_: None,
         printed: None,
         depth: 0,
         ..Default::default()
@@ -1787,7 +1786,7 @@ fn verse_and_texts_side_by_side() {
         heading: Some(vec![text("The nurse")]),
         blocks,
         element: Some("nurse".into()),
-        kind: None,
+        as_: None,
         printed: None,
         depth: 0,
         ..Default::default()
@@ -1841,8 +1840,7 @@ fn verse_and_texts_side_by_side() {
         let picture = add_picture(&s.pictures, "cover.png", &PNG);
         let mut with_cover = r.clone();
         with_cover.document.parts.push(Part {
-            called: None,
-            kind: "cover".into(),
+            as_: "cover".into(),
             element: Some("p-cov".into()),
             title: vec![crate::document::fixtures::text("Cover")],
             sections: vec![Section {
@@ -1860,7 +1858,7 @@ fn verse_and_texts_side_by_side() {
                     wrap: None,
                 }],
                 element: Some("p-cov".into()),
-                kind: Some("cover".into()),
+                as_: Some("cover".into()),
                 ..Default::default()
             }],
             printed: None,
@@ -1941,7 +1939,7 @@ fn words_that_point() {
             text("."),
         ])],
         element: Some("e2".into()),
-        kind: None,
+        as_: None,
         printed: None,
         depth: 0,
         ..Default::default()

@@ -388,7 +388,7 @@ fn element(id: &str, depth: u8, name: &str, blocks: Vec<Block>) -> crate::docume
 
 /// An element of a kind, so deep.
 fn of_kind(id: &str, kind: &str, depth: u8, blocks: Vec<Block>) -> crate::document::Section {
-    crate::document::Section { kind: Some(kind.into()), ..element(id, depth, "", blocks) }
+    crate::document::Section { as_: Some(kind.into()), ..element(id, depth, "", blocks) }
 }
 
 /// A magazine of four articles: the cover's own words and picture, the contents, an article that runs as the type

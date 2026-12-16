@@ -398,7 +398,7 @@ fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
     }));
     let mut doc = of(vec![prose(40, 1), prose(40, 2)]);
     doc.sections.push(crate::document::Section {
-        called: Some("Terms".into()),
+        as_: Some("Terms".into()),
         ..section("t", 2, "Terms", vec![prose(12, 3), prose(12, 4)])
     });
     let book = made(&doc, &design, &Nearer::default());
@@ -417,7 +417,7 @@ fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
 #[test]
 fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
     let mut design = small(280.0, 400.0, json!({"heading-1": {"numbered": true, "sign": "1"}}));
-    design.divisions = serde_json::from_value(json!([{"name": "Chapter", "nameless": true}])).unwrap();
+    design.levels = vec!["Chapter".into()];
     let mut doc = Document { language: Some("en".into()), ..Default::default() };
     doc.sections = ["a", "b", "c"].map(|id| section(id, 1, "", vec![prose(20, 1)])).into();
     let name = |id: &str| Place { element: Some(id.into()), steps: vec![Step::Name] };

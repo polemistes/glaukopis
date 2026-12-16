@@ -897,7 +897,7 @@ export type SettingsKnown = Record<
   | 'spine'
   | 'labels'
   | 'parts'
-  | 'divisions',
+  | 'numbering',
   SettingsOf
 >;
 

@@ -3,24 +3,17 @@
   "name": "Plain document",
   "group": "plain",
   "design": {
-    "pages": { "text": { "boxes": { "number": null } } },
+    "pages": {"text": {"boxes": {"number": null}}},
     "uses": {
-      "own-page": { "page": "text", "then": ["text"] },
-      "half-title": { "page": "text", "then": ["text"] }
+      "half-title": {"page": "text", "then": ["text"]},
+      "dedication": {"page": "text", "then": ["text"]},
+      "epigraph": {"page": "text", "then": ["text"]},
+      "copyright": {"page": "text", "then": ["text"]}
     },
-    "styles": {
-      "heading-1": { "begins": "text", "before": 28, "after": 10 }
-    }
+    "styles": {"heading-1": {"begins": "text", "before": 28, "after": 10}}
   },
   "style": "harvard-cite-them-right",
-  "contents": [
-    {
-      "part": "body"
-    },
-    {
-      "part": "notes"
-    }
-  ],
+  "contents": [{"part": "body"}, {"part": "notes"}],
   "kinds": [],
   "passageKinds": [],
   "kindKeys": {
@@ -32,17 +25,6 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

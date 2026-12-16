@@ -5,8 +5,8 @@
 //! [`Shown`] is of the design alone. [`Numbers`] is of the document: the
 //! number of every heading, figure, table and formula, told by the engine of
 //! the pages, so that the list, the diagram and the text call a chapter what
-//! the pages call it, and nothing is counted by two rules; and which of the
-//! divisions of the document each element is, as the pages have it.
+//! the pages call it, and nothing is counted by two rules; and what each element is,
+//! a level or an other part, as the pages have it.
 
 use std::collections::BTreeMap;
 
@@ -211,26 +211,25 @@ pub struct Numbers {
     /// Of every figure, table and formula, by its id. One without a number
     /// has what such things are called.
     pub things: BTreeMap<String, Written>,
-    /// Which division every element is that is one, by the word the design
-    /// has for it, `chapter`, also where it is one by its place alone.
-    pub divisions: BTreeMap<String, String>,
+    /// What every element is that is of a level or an other part, by the id of that: `chapter`.
+    pub is: BTreeMap<String, String>,
 }
 
 /// Tells the numbers of a document.
 pub fn numbers(asked: NumbersAsked) -> Numbers {
     let nearer = Nearer { within: asked.within, adjusted: asked.adjusted };
     let (told, things) = reading::told(&asked.document, &asked.said.read(), &nearer);
-    let (mut elements, mut divisions) = (BTreeMap::new(), BTreeMap::new());
+    let (mut elements, mut is) = (BTreeMap::new(), BTreeMap::new());
     for of in told {
         let Some(id) = of.element else { continue };
-        if let Some(division) = of.division {
-            divisions.entry(id.clone()).or_insert(division);
+        if let Some(of_id) = of.is {
+            is.entry(id.clone()).or_insert(of_id);
         }
         if let Some(number) = of.number {
             elements.entry(id).or_insert(number);
         }
     }
-    Numbers { elements, things: things.into_iter().collect(), divisions }
+    Numbers { elements, things: things.into_iter().collect(), is }
 }
 
 #[cfg(test)]
@@ -259,7 +258,7 @@ mod tests {
                 named("two", 1, json!([])),
                 named("deep", 2, json!([picture("f2"), table, {"kind": "equation", "id": "e", "tex": "x", "label": "equation"}, {"kind": "equation", "id": "e0", "tex": "x"}])),
             ],
-            "parts": [{"kind": "appendix", "element": "last", "title": [{"kind": "text", "text": "x"}], "sections": []}],
+            "parts": [{"as": "appendix", "element": "last", "title": [{"kind": "text", "text": "x"}], "sections": []}],
             "order": [{"sections": [0, 3]}, {"part": 0}],
         })
     }
@@ -278,15 +277,9 @@ mod tests {
         );
         assert_eq!(
             called(&now.things),
-            [
-                ("e", "(1)", "1"),
-                ("e0", "", ""),
-                ("f1", "Figur 1.1", "1.1"),
-                ("f2", "Figur 2.1", "2.1"),
-                ("t", "Tabell", "")
-            ]
+            [("e", "(1)", "1"), ("e0", "", ""), ("f1", "Figur 1", "1"), ("f2", "Figur 2", "2"), ("t", "Tabell", "")]
         );
-        assert_eq!(now.things["f2"].whole, "Figur 2.1.");
+        assert_eq!(now.things["f2"].whole, "Figur 2.");
     }
 
     /// As the pages have it, where one name alone was said to have no number: the next has the number that it would have had.
@@ -304,7 +297,7 @@ mod tests {
     fn a_name_alone_is_given_a_number() {
         let mut document = document();
         let under = json!({"element": "in", "level": 1, "heading": [{"kind": "text", "text": "x"}], "blocks": []});
-        document["parts"] = json!([{"kind": "preface", "element": "front", "title": [{"kind": "text", "text": "x"}], "sections": [under]}]);
+        document["parts"] = json!([{"as": "preface", "element": "front", "title": [{"kind": "text", "text": "x"}], "sections": [under]}]);
         let told = |all: bool, said: &[(&str, bool)]| {
             let one = |(id, numbered): &(&str, bool)| json!({"id": id, "element": id, "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"numbered": numbered}});
             let adjusted: Value = said.iter().map(one).collect();
@@ -322,12 +315,15 @@ mod tests {
     }
 
     #[test]
-    fn it_is_told_which_division_each_element_is() {
-        let divisions = json!([{"name": "part", "said": true}, "chapter", "section"]);
-        let now = numbers(asked(json!({"document": document(), "changes": [{"divisions": divisions}]})));
-        let told: Vec<_> = now.divisions.iter().map(|(id, name)| (id.as_str(), name.as_str())).collect();
-        assert_eq!(told, [("deep", "section"), ("one", "chapter"), ("two", "chapter")], "an appendix is none");
-        assert!(numbers(asked(json!({"document": document()}))).divisions.is_empty(), "the plain design has none");
+    fn it_is_told_what_each_element_is() {
+        let now = numbers(asked(json!({"document": document(), "changes": [{"levels": ["chapter", "section"]}]})));
+        let told: Vec<_> = now.is.iter().map(|(id, of)| (id.as_str(), of.as_str())).collect();
+        for one in [("deep", "section"), ("one", "chapter"), ("two", "chapter")] {
+            assert!(told.contains(&one), "{told:?}");
+        }
+        assert!(told.iter().any(|(_, of)| *of == "appendix"), "{told:?}");
+        let plain = numbers(asked(json!({"document": document()})));
+        assert!(plain.is.values().all(|of| of != "chapter"), "the plain design has no levels");
     }
 
     #[test]

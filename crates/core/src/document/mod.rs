@@ -522,16 +522,11 @@ pub struct Section {
     pub blocks: Vec<Block>,
     /// The element the section was made from, for finding it again.
     pub element: Option<String>,
-    /// The kind of element the section was made from, where it is a kind of
-    /// the catalogue of parts (`templates/kinds.rs`): the first section of
-    /// an element of such a kind, deeper down than the parts, is set by the
-    /// kind's look at the level it stands at. See ADR 0038.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub kind: Option<String>,
-    /// The name the writer gave the part that the element is, where it is
-    /// one of their own: by it a box on a page knows what it is to carry.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub called: Option<String>,
+    /// What the writer set the element as (*Set as*): a level or an other part
+    /// of the design, by its id, which is never read as a word (`levels.md` of
+    /// the typesetting). Where the design has no such id it does nothing.
+    #[serde(rename = "as", skip_serializing_if = "Option::is_none")]
+    pub as_: Option<String>,
     /// Whether the element says its name is printed as a heading, which wins
     /// over what its level says; nothing where it says nothing (ADR 0153).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -636,11 +631,10 @@ pub struct Part {
     /// over what its kind says; nothing where it says nothing (ADR 0153).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub printed: Option<bool>,
-    /// The id of a kind of the catalogue of parts.
-    pub kind: String,
-    /// The name the writer gave it, where it is a part of their own.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub called: Option<String>,
+    /// What the element is set as, by the id of an other part: one of the
+    /// catalogue of parts, or of the writer's own.
+    #[serde(rename = "as")]
+    pub as_: String,
     /// The element the part was made from.
     pub element: Option<String>,
     /// The name of the element, which is the heading where the kind prints one.
@@ -1198,7 +1192,7 @@ pub(crate) mod fixtures {
                         kind("quote", vec![text("Sing, goddess, the wrath.")]),
                     ],
                     element: Some("e1".into()),
-                    kind: None,
+                    as_: None,
                     printed: None,
                     depth: 0,
                     ..Default::default()
@@ -1249,8 +1243,8 @@ mod tests {
           "abstract": "Short.",
           "language": "nb",
           "identifiers": {"isbn": "978-0-00-000000-0"},
-          "parts": [{"kind":"dedication","element":"d","title":[{"kind":"text","text":"Dedication","marks":{}}],
-                     "sections":[{"level":0,"heading":null,"blocks":[],"element":"d","kind":"dedication"}]}],
+          "parts": [{"as":"dedication","element":"d","title":[{"kind":"text","text":"Dedication","marks":{}}],
+                     "sections":[{"level":0,"heading":null,"blocks":[],"element":"d","as":"dedication"}]}],
           "sections": [
             {"level":1,"heading":[{"kind":"text","text":"One","marks":{"em":true}}],
              "blocks":[
@@ -1274,9 +1268,9 @@ mod tests {
         let doc: Document = serde_json::from_str(json).unwrap();
         // The abstract is an element now; a request of before is read without it.
         assert_eq!(doc.identifiers["isbn"], "978-0-00-000000-0");
-        assert_eq!(doc.parts[0].kind, "dedication");
-        assert_eq!(doc.parts[0].sections[0].kind.as_deref(), Some("dedication"));
-        assert_eq!(doc.sections[0].kind, None);
+        assert_eq!(doc.parts[0].as_, "dedication");
+        assert_eq!(doc.parts[0].sections[0].as_.as_deref(), Some("dedication"));
+        assert_eq!(doc.sections[0].as_, None);
         assert_eq!(doc.cited(), vec!["r1"]);
         match &doc.sections[0].blocks[0] {
             Block::Paragraph { content, .. } => match &content[1] {

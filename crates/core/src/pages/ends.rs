@@ -72,7 +72,7 @@ pub(super) fn ends(
         while at > from + usize::from(of.is_some()) {
             let over = |n: &usize| settled[*n].over.filter(|over| *over >= from && Some(*over) != *of);
             let last = std::iter::successors(Some(at - 1), over).last().unwrap_or(at - 1);
-            let is_back = row[last].makes || row[last].part.is_some_and(|part| place_of(part) == Where::Back);
+            let is_back = row[last].makes || row[last].as_.is_some_and(|part| place_of(part) == Where::Back);
             if !is_back || Some(last) == *of || row[last..at].iter().any(calls) {
                 break;
             }

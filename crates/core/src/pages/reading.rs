@@ -24,7 +24,7 @@ use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
-use super::design::{AuthorsAt, Design};
+use super::design::{AuthorsAt, Design, Shown as NumberShown};
 use super::ends::{End, Ending};
 use super::figure::{FIGURE, OwnWidth, Standing};
 use super::formula;
@@ -33,7 +33,7 @@ use super::keeping::Kept;
 use super::letters::Shaped;
 use super::made::AUTHORS;
 pub use super::made::Listed;
-use super::order::{Division, Stretch, in_order};
+use super::order::{Is, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over, read as read_said};
@@ -103,12 +103,10 @@ impl Place {
 #[derive(Debug, Clone, Default)]
 pub struct Element {
     pub id: Option<Arc<str>>,
-    /// What part of the document it is, where it is one that has a name.
-    pub part: Option<String>,
-    /// Which of the divisions of the document it is, where it is one.
-    pub division: Option<Division>,
+    /// The level or the other part it is.
+    pub is: Option<Is>,
     /// The name by which the design says what holds for all elements like it
-    /// (`uses`, `parts`): that of its part or of its division, or its depth, `level-2`.
+    /// (`uses`, `parts`): the id of what it is, or its depth in a document with no levels, `level-2`.
     pub like: String,
     /// Its name in plain words, whether it is printed over it or not, as far
     /// as the document tells it.
@@ -525,10 +523,10 @@ pub struct Told {
     pub begins: Option<Begins>,
     /// The designs of its pages, where it has some of its own.
     pub pages: Vec<String>,
-    /// Which of the divisions of the document it is, as the design names that.
-    pub division: Option<String>,
-    /// It is a part of a kind of its own, a preface, or stands in one.
-    pub apart: bool,
+    /// The id of the level or the other part it is.
+    pub is: Option<String>,
+    /// It is an other part, a preface, a contents.
+    pub other: bool,
     pub level: u8,
     /// The document's own text begins with it, and the pages before it are numbered by themselves, so, by an example:
     /// `i`. Its first page then has the number 1, as the document's pages are numbered.
@@ -579,8 +577,8 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             text: design.part(stretch.names()).text.filter(|text| text != super::design::TEXT),
             begins: begins.or(other.then_some(Begins::Page)),
             pages: element.pages.as_ref().map(|pages| pages.designs.clone()).unwrap_or_default(),
-            division: stretch.division.as_ref().map(|division| division.name.to_string()),
-            apart: (stretch.part.is_some() || stretch.within_part) && stretch.division.is_none(),
+            is: stretch.is.as_ref().map(|is| is.id.to_string()),
+            other: stretch.is_other(),
             level: stretch.level,
             front: front.filter(|front| front.text == n).map(|front| front.numbers.clone()),
             authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
@@ -1083,23 +1081,14 @@ impl<'a> Reader<'a> {
 
     // ---- numbers
 
-    /// The style of the heading of a stretch and its depth, and whether the
-    /// part it is says a style of its own for it. That holds however deep the
-    /// element stands, but where it has styles for depths itself. Where there
-    /// is no name to print it is the one with `-nameless` after its name, if
-    /// there is such: a chapter of a novel has its name, or else its number.
+    /// The style of the heading of a stretch and its depth, and whether it is
+    /// one of its own. The name of a level or an other part has a style of its
+    /// own by its id, `heading-chapter`, however deep it stands; in a document
+    /// with no levels a name is as deep as it stands, `heading-2`.
     fn heading_style(&self, stretch: &Stretch) -> (String, u32, bool) {
-        let depth = u32::from(stretch.level.clamp(1, 9));
-        match self.design.part(stretch.names()).heading {
-            // The names of one division are alike, however deep each of them stands.
-            Some(style) => {
-                let nameless = || self.design.style_named(&format!("{style}-nameless")).map(str::to_owned);
-                let style = stretch.heading.is_none().then(nameless).flatten().unwrap_or(style);
-                // What it is based on looks otherwise by depth; that is for names that nothing else is said of.
-                let by_depth = stretch.division.is_none() && self.design.at_depth(&style, depth) != style;
-                (style, if by_depth { depth } else { 0 }, true)
-            }
-            None => ("heading".into(), depth, false),
+        match &stretch.is {
+            Some(is) => (format!("heading-{}", is.id), 0, true),
+            None => ("heading".into(), u32::from(stretch.level.clamp(1, 9)), false),
         }
     }
 
@@ -1112,59 +1101,86 @@ impl<'a> Reader<'a> {
         if by_hand.is_empty() { under } else { self.laid(&under, &by_hand) }
     }
 
-    /// Whether it was said by hand of the name of a stretch alone that it has a number.
-    fn numbered_by_hand(&mut self, stretch: &Stretch) -> bool {
+    /// Whether it was said by hand of the name of a stretch alone that it has a number, or that it has none.
+    fn numbered_by_hand(&mut self, stretch: &Stretch) -> Option<bool> {
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
         let said = self.adjusting.whole(On::Paragraph, &place);
-        said.iter().rev().find_map(|said| said.get("numbered")) == Some(&true.into())
+        said.iter().rev().find_map(|said| said.get("numbered")?.as_bool())
     }
 
     /// Gives everything that is counted its number, and so makes known what
     /// words may point to, wherever in the document they stand.
     fn count(&mut self, row: &[Stretch<'a>]) {
         let design = self.design;
-        let mut counted = Counted::new(&design.divisions);
-        let mut lettered: HashMap<String, u32> = HashMap::new();
-        let mut beside: HashMap<Option<usize>, u32> = HashMap::new();
-        // Each label is counted by itself, and begins again where what it is counted in does.
-        let mut figures: HashMap<(String, Option<usize>, Vec<u32>), u32> = HashMap::new();
+        let mut counted = Counted::new();
         // Of a sign that asks for more numbers than there are, only those that there are.
         let write = |sign: Sign, numbers: &[u32]| sign.of_no_more(numbers.len()).write(numbers);
         for (n, stretch) in row.iter().enumerate() {
             self.hold(n);
             let mut number = None;
-            let over = self.settled[n].over.and_then(|over| self.settled[over].division);
-            // One whose name is not printed, or that has none, is counted as the others, and may have its number alone.
-            if stretch.may_be_numbered() {
-                let (style, depth, own) = self.heading_style(stretch);
+            if let Some(is) = &stretch.is {
+                // Counted with those of its id, from 1 again in each element of the level said, where it stands in one.
+                let said = design.part(stretch.names());
+                // Whether its number is shown, and whether it is counted: where numbers are shown only where there is
+                // no name, those with a name are counted all the same, and where only where there is one, those
+                // without are not.
+                let named = stretch.name.is_some();
+                let (shown, counts) =
+                    match (self.numbered_by_hand(stretch), said.numbered.unwrap_or(NumberShown::Never)) {
+                        (Some(by_hand), _) => (by_hand, by_hand),
+                        (None, NumberShown::Always) => (true, true),
+                        (None, NumberShown::Named) => (named, named),
+                        (None, NumberShown::Nameless) => (!named, true),
+                        (None, NumberShown::Never) => (false, false),
+                    };
+                let again = said.again.as_deref().filter(|again| !again.trim().is_empty());
+                let within = again.and_then(|again| self.over_of(row, n, again));
+                // The numbers of what it stands in, as they are written there, the nearest last; where what it stands
+                // in has none it has none either, and is not counted.
+                let sign = Sign::read(&self.name_under(stretch).look.sign, self.language);
+                let mut before = Vec::new();
+                let mut over = self.settled[n].over;
+                while before.len() + 1 < sign.numbers() {
+                    let Some(m) = over else { break };
+                    match counted.written(m) {
+                        Some(written) => before.insert(0, written.to_owned()),
+                        None if before.is_empty() && row[m].is.is_some() => break,
+                        None => {}
+                    }
+                    over = self.settled[m].over;
+                }
+                let stands_in = self.settled[n].over.is_some_and(|m| row[m].is.is_some());
+                let lacking = sign.numbers() > 1 && stands_in && before.is_empty();
+                let own = counted.next(&is.id, within, counts && !lacking);
+                if shown && !lacking {
+                    let before: Vec<&str> = before.iter().map(String::as_str).collect();
+                    let written = sign.write_with(&before, own);
+                    counted.keep(n, &written.number);
+                    number = Some(written);
+                }
+            } else if stretch.may_be_numbered() {
+                // In a document with no levels a name is counted by how deep it stands; what stands in an other part,
+                // and what a box names where it was not written, are not counted among the rest.
+                let (style, depth, _) = self.heading_style(stretch);
                 let look = self.name_under(stretch).look.clone();
                 let sign = Sign::read(&look.sign, self.language);
-                // Where others like it have a number and it has none, it is not counted.
                 let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
                 let counts = look.numbered || !usual();
-                // What stands under nothing numbered has none either; but one that was given its number by hand has as much of it as there is.
-                let given = look.numbered && self.numbered_by_hand(stretch);
-                let numbered = |numbers: &[u32]| {
+                let carried = self.settled[n].within.is_some_and(|by| !self.settled[by].given);
+                let in_other =
+                    std::iter::successors(self.settled[n].over, |&m| self.settled[m].over).any(|m| row[m].is_other());
+                if !carried && !in_other {
+                    let numbers = counted.deeper(usize::from(stretch.level), counts);
+                    // One that was given its number by hand has as much of it as there is.
+                    let given = look.numbered && self.numbered_by_hand(stretch) == Some(true);
                     let without = numbers.iter().rposition(|&n| n == 0).filter(|_| given).map_or(0, |n| n + 1);
                     let numbers = &numbers[without..];
                     let asked = &numbers[numbers.len().saturating_sub(sign.numbers())..];
-                    (look.numbered && !asked.contains(&0)).then(|| write(sign.clone(), numbers))
-                };
-                if let Some(division) = &stretch.division {
-                    number = numbered(&counted.division(n, over, division.nth, counts));
-                } else if own {
-                    if look.numbered {
-                        let n = lettered.entry(style).or_default();
-                        *n += 1;
-                        number = Some(sign.write(&[*n]));
-                    }
-                } else if let Some(depth) = self.depth_in(row, n, over) {
-                    number = numbered(&counted.deeper(over, depth, counts));
-                } else if given {
-                    // It is counted with nothing else, as what stands in a preface: with those beside it that were given theirs.
-                    let n = beside.entry(self.settled[n].over).or_default();
-                    *n += 1;
-                    number = numbered(&[*n]);
+                    number = (look.numbered && !asked.contains(&0)).then(|| write(sign, numbers));
+                } else if look.numbered && self.numbered_by_hand(stretch) == Some(true) {
+                    // Counted with nothing else, as what stands in a preface: with those beside it that were given theirs.
+                    let own = counted.next("@beside", self.settled[n].over, true);
+                    number = Some(write(sign, &[own]));
                 }
             }
             if let (Some(id), Some(name)) = (stretch.element, stretch.name) {
@@ -1206,12 +1222,22 @@ impl<'a> Reader<'a> {
                         let called = bare.called.chars().any(char::is_alphabetic);
                         Written { called: if called { bare.called } else { String::new() }, ..Written::default() }
                     } else {
-                        let here = self.settled[n].division;
-                        let (of, mut numbers) = counted.over_a_figure(here, sign.numbers().saturating_sub(1));
-                        let count = figures.entry((label.clone(), of, numbers.clone())).or_default();
-                        *count += 1;
-                        numbers.push(*count);
-                        let written = Written { label: label.clone(), ..write(sign, &numbers) };
+                        // Counted from 1 again in each element of the level its style says, where it stands in one,
+                        // with the numbers of that element and what it stands in before its own.
+                        let again = look.again.trim();
+                        let within = (!again.is_empty()).then(|| self.this_or_over(row, n, again)).flatten();
+                        let mut before = Vec::new();
+                        let mut at = within;
+                        while let Some(m) = at.filter(|_| before.len() + 1 < sign.numbers()) {
+                            match counted.written(m) {
+                                Some(written) => before.insert(0, written.to_owned()),
+                                None => break,
+                            }
+                            at = self.settled[m].over;
+                        }
+                        let own = counted.next(&format!("@{label}"), within, true);
+                        let before: Vec<&str> = before.iter().map(String::as_str).collect();
+                        let written = Written { label: label.clone(), ..sign.write_with(&before, own) };
                         self.numbers.insert(std::ptr::from_ref(block), written.clone());
                         written
                     };
@@ -1224,23 +1250,20 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// How deep an element that is no division stands in the one it is in, or
-    /// in the document: 1 for what is right under it. None of what is not
-    /// counted among the rest: a part of a kind of its own, and what a box
-    /// carries.
-    fn depth_in(&self, row: &[Stretch], n: usize, over: Option<usize>) -> Option<usize> {
-        let stretch = &row[n];
-        if stretch.apart {
-            return None;
-        }
-        let Some(over) = over else {
-            // What a box names is counted where it was written.
-            let carried = self.settled[n].within.is_some_and(|by| !self.settled[by].given);
-            let counted = stretch.part.is_none() && !stretch.within_part && !carried;
-            return counted.then_some(usize::from(stretch.level));
-        };
-        let between = std::iter::successors(self.settled[n].over, |&m| self.settled[m].over).take_while(|&m| m != over);
-        Some(1 + between.filter(|&m| row[m].name.is_some()).count())
+    /// The nearest element over one that is of the level with this id, or an other part that is like it.
+    fn over_of(&self, row: &[Stretch], n: usize, id: &str) -> Option<usize> {
+        std::iter::successors(self.settled[n].over, |&m| self.settled[m].over).find(|&m| self.is_like(&row[m], id))
+    }
+
+    /// The same, of the element itself or one over it.
+    fn this_or_over(&self, row: &[Stretch], n: usize, id: &str) -> Option<usize> {
+        if self.is_like(&row[n], id) { Some(n) } else { self.over_of(row, n, id) }
+    }
+
+    /// Whether an element is of the level with this id, or an other part that is like it.
+    fn is_like(&self, stretch: &Stretch, id: &str) -> bool {
+        let like = |is: &Is| is.like.and_then(|like| self.design.levels.get(like)).is_some_and(|level| level == id);
+        stretch.is.as_ref().is_some_and(|is| &*is.id == id || like(is))
     }
 
     // ---- the row
@@ -1273,13 +1296,10 @@ impl<'a> Reader<'a> {
         (self.box_, self.lane) = within.and_then(|n| self.homes.get(&n).copied()).unwrap_or((0, Lane::Text));
     }
 
-    /// What an element is called by what the design says of all like it: that
-    /// of its names of which it says something; or else its division, the part it is, or its depth.
+    /// What an element is called by what the design says of all like it: the
+    /// id of what it is, or how deep it stands in a document with no levels.
     fn like(&self, stretch: &Stretch) -> String {
-        let said = || stretch.names().find(|name| self.design.speaks_of(name));
-        let division = || stretch.division.as_ref().map(|division| &*division.name);
-        let name = said().or_else(division).or_else(|| stretch.names().next());
-        name.map_or_else(|| format!("level-{}", stretch.level), str::to_owned)
+        stretch.is.as_ref().map_or_else(|| format!("level-{}", stretch.level), |is| is.id.to_string())
     }
 
     fn own_things(&mut self, n: usize, stretch: &Stretch<'a>, here: &Settled) {
@@ -1295,8 +1315,7 @@ impl<'a> Reader<'a> {
         self.out.elements.push(Element {
             heading,
             id,
-            part: stretch.part.map(str::to_owned),
-            division: stretch.division.clone(),
+            is: stretch.is.clone(),
             like: self.like(stretch),
             name: stretch.name.map(plain).unwrap_or_default(),
             printed: stretch.heading.is_some() || stretch.name.is_none(),
@@ -1379,20 +1398,23 @@ impl<'a> Reader<'a> {
     }
 
     /// What is said of a paragraph for the thing it stands after:
-    /// `text-after-heading-scene` for the name of an element that is of that
-    /// division, `text-after-heading-1`, or `text-after-heading` for one at any depth.
+    /// `text-after-heading-scene` for the name of an element of that level or
+    /// other part, `text-after-heading-1`, or `text-after-heading` for one at any depth.
     pub(super) fn after(&self, style: &str, before: Option<&Item>) -> String {
         let Some(before) = before else { return String::new() };
         if before.place.steps == [Step::Name]
-            && let Some(division) = &self.out.elements[before.element].division
-            && let Some(name) = self.design.style_named(&format!("{style}-after-heading-{}", division.name))
+            && let Some(is) = &self.out.elements[before.element].is
+            && let Some(name) = self
+                .design
+                .with_like(&is.id)
+                .find_map(|id| self.design.style_named(&format!("{style}-after-heading-{id}")))
         {
             return name.to_owned();
         }
         // What the program made of a part is as one thing to what comes after it: the lines of a title block.
         if let [Step::Made(_)] = before.place.steps[..]
-            && let Some(part) = &self.out.elements[before.element].part
-            && let Some(name) = self.design.style_named(&format!("{style}-after-{part}"))
+            && let Some(is) = &self.out.elements[before.element].is
+            && let Some(name) = self.design.style_named(&format!("{style}-after-{}", is.id))
         {
             return name.to_owned();
         }

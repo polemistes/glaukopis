@@ -1235,7 +1235,6 @@ export const designShown: design.DesignShown = {
 };
 
 export const designNumbers: design.DesignNumbers = {
-  "divisions": {},
   "elements": {
     "e": {
       "called": "1",
@@ -1243,6 +1242,7 @@ export const designNumbers: design.DesignNumbers = {
       "whole": "1"
     }
   },
+  "is": {},
   "things": {
     "f": {
       "called": "Figure",
@@ -1847,13 +1847,25 @@ export const template: templates.Template = {
       }
     },
     "uses": {
-      "half-title": {
+      "copyright": {
         "page": "text",
         "then": [
           "text"
         ]
       },
-      "own-page": {
+      "dedication": {
+        "page": "text",
+        "then": [
+          "text"
+        ]
+      },
+      "epigraph": {
+        "page": "text",
+        "then": [
+          "text"
+        ]
+      },
+      "half-title": {
         "page": "text",
         "then": [
           "text"
@@ -4986,13 +4998,13 @@ export const designForType: templates.DesignForType = {
       "order": "document",
       "upto": 3
     },
-    "divisions": [],
     "fonts": {},
     "labels": {
       "equation": "",
       "figure": "",
       "table": ""
     },
+    "levels": [],
     "lines": {
       "every": 5,
       "pages": false,
@@ -5012,6 +5024,8 @@ export const designForType: templates.DesignForType = {
       "title": "@notes",
       "together": false
     },
+    "numbering": {},
+    "others": [],
     "pages": {},
     "parts": {},
     "single": false,
@@ -8113,6 +8127,7 @@ export const foundOnPage: pages.Found = {
 export const textLook: pages.TextLook = {
   "across": false,
   "after": 0.0,
+  "again": "",
   "align": "justified",
   "before": 0.0,
   "begins": "text",
@@ -8137,6 +8152,7 @@ export const textLook: pages.TextLook = {
   "endLines": 3,
   "entry": "{number} {name}\t{page}",
   "figures": "font",
+  "fits": false,
   "font": "@text",
   "forms": [],
   "grid": false,
@@ -8251,6 +8267,7 @@ export const lookTold: pages.LookTold = {
   "look": {
     "across": false,
     "after": 0.0,
+    "again": "",
     "align": "justified",
     "before": 0.0,
     "begins": "text",
@@ -8275,6 +8292,7 @@ export const lookTold: pages.LookTold = {
     "endLines": 3,
     "entry": "{number} {name}\t{page}",
     "figures": "font",
+    "fits": false,
     "font": "@text",
     "forms": [],
     "grid": false,
@@ -8364,6 +8382,7 @@ export const lookLeading: pages.LookTold = {
   "look": {
     "across": false,
     "after": 0.0,
+    "again": "",
     "align": "justified",
     "before": 0.0,
     "begins": "text",
@@ -8388,6 +8407,7 @@ export const lookLeading: pages.LookTold = {
     "endLines": 3,
     "entry": "{number} {name}\t{page}",
     "figures": "font",
+    "fits": false,
     "font": "@text",
     "forms": [],
     "grid": false,
@@ -9342,6 +9362,7 @@ export const pagesKnown: pages.SettingsKnown = {
         "text",
         "notes",
         "name",
+        "number",
         "picture",
         "part",
         "element",
@@ -9457,15 +9478,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "upto": 3
     }
   },
-  "divisions": {
-    "options": {},
-    "usual": {
-      "name": "",
-      "nameless": false,
-      "said": false,
-      "through": false
-    }
-  },
   "labels": {
     "options": {},
     "usual": {
@@ -9509,6 +9521,10 @@ export const pagesKnown: pages.SettingsKnown = {
       "together": false
     }
   },
+  "numbering": {
+    "options": {},
+    "usual": {}
+  },
   "page": {
     "options": {},
     "usual": {
@@ -9530,11 +9546,17 @@ export const pagesKnown: pages.SettingsKnown = {
   "parts": {
     "options": {},
     "usual": {
+      "after": "on",
+      "again": "",
       "authors": "nowhere",
       "byline": "",
+      "called": "",
       "heading": "",
+      "like": "",
       "named": true,
-      "text": ""
+      "numbered": "never",
+      "text": "",
+      "together": "before"
     }
   },
   "picture": {
@@ -9653,6 +9675,7 @@ export const pagesKnown: pages.SettingsKnown = {
     "usual": {
       "across": false,
       "after": 0.0,
+      "again": "",
       "align": "justified",
       "before": 0.0,
       "begins": "text",
@@ -9677,6 +9700,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "endLines": 3,
       "entry": "{number} {name}\t{page}",
       "figures": "font",
+      "fits": false,
       "font": "@text",
       "forms": [],
       "grid": false,

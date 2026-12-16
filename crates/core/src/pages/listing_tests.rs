@@ -308,12 +308,12 @@ pub(crate) fn songbook() -> (Document, BTreeMap<String, Said>) {
         })
         .collect();
     let register = |id: &str, name: &str| Part {
-        kind: "contents".into(),
+        as_: "contents".into(),
         element: Some(id.into()),
         title: vec![text(name)],
         ..Default::default()
     };
-    let title_page = Part { kind: "title-page".into(), element: Some("tittel".into()), ..Default::default() };
+    let title_page = Part { as_: "title-page".into(), element: Some("tittel".into()), ..Default::default() };
     doc.parts = vec![title_page, register("titler", "Titler"), register("forstelinjer", "Førstelinjer")];
     doc.order = Some(vec![Placed::Part(0), Placed::Sections(0, doc.sections.len()), Placed::Part(1), Placed::Part(2)]);
     let said = |all: Value| serde_json::from_value::<Said>(all).unwrap();

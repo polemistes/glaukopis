@@ -76,7 +76,7 @@ export interface Numbers {
 }
 
 /** The numbers of a document of which nothing has been told yet. */
-const NOT_TOLD: DesignNumbers = { elements: {}, things: {}, divisions: {} };
+const NOT_TOLD: DesignNumbers = { elements: {}, things: {}, is: {} };
 
 /** A word and its number stay on one line: the spaces in what something is called do not break. */
 const unbroken = (words: string) => words.replace(/ /g, '\u00a0');
@@ -156,7 +156,7 @@ export function numbersOf(
     });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, divisions: told.divisions, divided, labels: [...labels] };
+  return { all, byId, within, divisions: told.is, divided, labels: [...labels] };
 }
 
 /** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */

@@ -678,16 +678,16 @@ fn order_of_tree<'a>(doc: &'a Document, placed: &[crate::document::Placed]) -> V
             }
             Placed::Part(i) => {
                 let Some(part) = doc.parts.get(i) else { continue };
-                if matches!(place_of(&part.kind), PartPlace::Cover | PartPlace::None) {
+                if matches!(place_of(&part.as_), PartPlace::Cover | PartPlace::None) {
                     continue;
                 }
-                if one_of(&part.kind) {
-                    if seen.contains(&part.kind.as_str()) {
+                if one_of(&part.as_) {
+                    if seen.contains(&part.as_.as_str()) {
                         continue;
                     }
-                    seen.push(&part.kind);
+                    seen.push(&part.as_);
                 }
-                out.push(match GeneratedPart::of_kind(&part.kind) {
+                out.push(match GeneratedPart::of_kind(&part.as_) {
                     Some(made) => Item::Made(made, Some(part)),
                     None => Item::Part(part),
                 });
@@ -721,11 +721,11 @@ fn order_of_template<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>
     let usable: Vec<&'a Part> = parts
         .iter()
         .filter(|p| {
-            if one_of(&p.kind) {
-                if seen.contains(&p.kind.as_str()) {
+            if one_of(&p.as_) {
+                if seen.contains(&p.as_.as_str()) {
                     return false;
                 }
-                seen.push(&p.kind);
+                seen.push(&p.as_);
             }
             true
         })
@@ -743,7 +743,7 @@ fn order_of_template<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>
             }
             ContentsItem::Kind { kind } => {
                 for (i, p) in usable.iter().enumerate() {
-                    if p.kind == *kind && !placed.contains(&i) {
+                    if p.as_ == *kind && !placed.contains(&i) {
                         placed.push(i);
                         out.push(Item::Part(p));
                     }
@@ -755,7 +755,7 @@ fn order_of_template<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>
         usable
             .iter()
             .enumerate()
-            .filter(|(i, p)| !placed.contains(i) && place_of(&p.kind) == place)
+            .filter(|(i, p)| !placed.contains(i) && place_of(&p.as_) == place)
             .map(|(_, p)| Item::Part(p))
             .collect()
     };
@@ -788,8 +788,7 @@ fn part_sections(part: &Part) -> Vec<Section> {
         heading: Some(part.title.clone()).filter(|title| !title.is_empty()),
         blocks: own,
         element: part.element.clone(),
-        kind: Some(part.kind.clone()),
-        called: part.called.clone(),
+        as_: Some(part.as_.clone()),
         printed: part.printed,
         depth: 0,
         made: None,
@@ -1070,7 +1069,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 bibliography_placed = true;
             }
             // An abstract has a place of its own at the head of Markdown.
-            Item::Part(p) if p.kind == "abstract" && target == Target::Markdown => {
+            Item::Part(p) if p.as_ == "abstract" && target == Target::Markdown => {
                 let mut said = Vec::new();
                 converter.blocks(&p.blocks(), &mut said);
                 if said.is_empty() {
@@ -1084,7 +1083,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         }
         // The text an element that places what the core makes has of its own, after what is made, and what stands under it.
         if let Some(part) = placing {
-            let made = matches!(GeneratedPart::of_kind(&part.kind), Some(GeneratedPart::Body | GeneratedPart::Notes));
+            let made = matches!(GeneratedPart::of_kind(&part.as_), Some(GeneratedPart::Body | GeneratedPart::Notes));
             for (n, section) in part_sections(part).into_iter().enumerate() {
                 match n {
                     0 if !made => {
@@ -1383,7 +1382,7 @@ fn beneath(
             ranged::lists_styled(blocks, target == Target::Docx);
         }
     }
-    let whole = request.document.parts.iter().any(|p| p.kind == "bibliography");
+    let whole = request.document.parts.iter().any(|p| p.as_ == "bibliography");
     if biblatex && whole && prepared.has_citations {
         // The bibliography Pandoc prints at the end is of the document's own section of BibLaTeX: what is cited
         // in the sections of the bibliographies deeper down is cited there too, so that it lists everything.
@@ -1530,7 +1529,7 @@ pub fn export_until(
                 .document
                 .parts
                 .iter()
-                .filter(|p| place_of(&p.kind) == PartPlace::Cover)
+                .filter(|p| place_of(&p.as_) == PartPlace::Cover)
                 .find_map(|p| p.first_figure());
             // A cover that cannot be put there is said, not left out quietly.
             if let (Some((hash, extension)), Some(pictures)) = (cover, ctx.pictures) {

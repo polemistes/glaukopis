@@ -254,9 +254,9 @@
     "single": true,
     "fonts": {"text": "Inter", "heading": "Inter", "title": "Inter"},
     "colours": {"ink": "#1d1d1b", "field": "#2b4a6f", "band": "#2b4a6f", "on-band": "#ffffff", "title": "#1d1d1b"},
-    "divisions": [{"name": "when", "said": true}, {"name": "where", "said": true}, {"name": "details", "said": true}],
     "parts": {"when": {"named": false}, "where": {"named": false}, "details": {"named": false}},
-    "uses": {"all": {"page": "text", "then": ["more"]}}
+    "uses": {"all": {"page": "text", "then": ["more"]}},
+    "others": ["when", "where", "details"]
   },
   "choices": [
     {

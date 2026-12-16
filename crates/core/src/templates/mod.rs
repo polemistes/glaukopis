@@ -946,7 +946,7 @@ mod tests {
             fs::write(tmp.path().join(format!("templates/{id}.json")), said.to_string()).unwrap();
         };
         let novel = serde_json::json!({
-            "divisions": ["part", "chapter"],
+            "levels": ["part", "chapter"],
             "styles": {"text": {"size": 11}},
             "pages": {"text": {"width": 354.33, "height": 552.76, "boxes": {
                 "head": {"carries": {"words": "{title}"}, "top": -20},
@@ -955,7 +955,7 @@ mod tests {
         write("plain", serde_json::json!({"id": "plain", "name": "Plain"}));
         write("novel", serde_json::json!({"id": "novel", "name": "Novel", "basedOn": "plain", "design": novel}));
         let letters = serde_json::json!({
-            "divisions": ["letter"],
+            "levels": ["letter"],
             "pages": {"text": {"height": 595, "boxes": {"number": null, "head": {"carries": "name"}}}},
         });
         write(
@@ -978,7 +978,7 @@ mod tests {
         assert_eq!(novel.styles["text"]["font"], plain.styles["text"]["font"]);
         assert_eq!(novel.page("text", false).boxes.len(), 3, "the text, its number as it was, and what stands over it");
         let boxes = letters.page("text", false).boxes;
-        assert_eq!((letters.divisions.len(), boxes.len()), (1, 2), "{boxes:?}");
+        assert_eq!((letters.levels.len(), boxes.len()), (1, 2), "{boxes:?}");
         assert_eq!((&boxes["head"].carries, boxes["head"].top), (&Carries::Name, Some(-20.0)));
         assert_eq!((letters.page("text", false).width, letters.styles["text"]["size"].as_f64()), (354.33, Some(11.0)));
         assert_eq!(of("broken"), letters, "what cannot be read is as if it were not said");

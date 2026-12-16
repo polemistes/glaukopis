@@ -202,7 +202,7 @@ struct Range<'a> {
 fn ranges<'a>(stretches: &[Stretch], over: &[Option<usize>]) -> Vec<Range<'a>> {
     let mut out = vec![Range::default()];
     for (n, stretch) in stretches.iter().enumerate() {
-        if GeneratedPart::of_kind(stretch.part.unwrap_or_default()) != Some(GeneratedPart::Bibliography) {
+        if GeneratedPart::of_kind(stretch.as_.unwrap_or_default()) != Some(GeneratedPart::Bibliography) {
             continue;
         }
         match out.iter_mut().find(|range| range.of == over[n]) {

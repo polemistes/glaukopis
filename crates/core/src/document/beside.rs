@@ -433,7 +433,7 @@ mod tests {
                     kind("quote", vec![text("Quoted "), cite("b", None), text(".")]),
                 ],
                 element: None,
-                kind: None,
+                as_: None,
                 printed: None,
                 depth: 0,
                 ..Default::default()
@@ -455,7 +455,7 @@ mod tests {
         let section = |line| super::super::Section { level: 1, blocks: vec![para(line)], ..Default::default() };
         let mut doc = Document {
             parts: vec![super::super::Part {
-                kind: "preface".into(),
+                as_: "preface".into(),
                 title: vec![text("Preface "), cite("t", None), text(".")],
                 sections: vec![section(vec![text("As is said. "), cite("a", None)])],
                 ..Default::default()
