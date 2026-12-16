@@ -66,7 +66,7 @@ session, and the table goes on:
 | 27b | Boxes as the owner wants them | **next** |
 | 27c | Labels of images, tables and formulas | done 2026-12-16, beside 27b, in a worktree of its own |
 | 27d | Lines, margins, formulas and words too wide | **next**, beside 27b and 27c (the owner, 2026-12-16): built in a worktree of its own made from `origin/typesetting`, as 27c is |
-| 27e | The authors of a chapter, contents and registers, the screenplay | **next**, beside 27b, 27c and 27d (the owner, 2026-12-16): built in a worktree of its own made from `origin/typesetting`, as 27c and 27d are |
+| 27e | The authors of a chapter, contents and registers, the screenplay | done 2026-12-16, beside 27b, 27c and 27d, in a worktree of its own |
 | 27f | Less memory, and two things that follow what is moved | |
 | 28 | The change-over (stage G) | after 27f; into `main` only on the owner's word |
 

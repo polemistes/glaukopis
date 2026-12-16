@@ -1,5 +1,5 @@
-// The authors of a chapter (typesetting anew, step 27e): a book brought in
-// as an academic book, whose own author is written in its Document
+// The authors of a chapter (typesetting anew, step 27e): a book of three
+// chapters made in the window, as an academic book, whose own author is written in its Document
 // properties, and one chapter's author in that chapter's own. The chapters
 // show the book's author in grey there, and only the chapter that says one
 // has a line of its authors on the pages, under its name, in the byline
@@ -9,11 +9,8 @@
 // e2e/output/pages-authors-<what>.png.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, drawn, remade, thingsOn, until } from './on-pages.mjs';
+import { drawn, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -21,13 +18,29 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-authors-'));
-const told = (id, count) =>
-  Array.from({ length: count }, (_, p) => `${id}${p} begins, ${'and the ice lay still about the ship until the day was ending. '.repeat(3 + (p % 3))}`).join('\n\n');
-writeFileSync(
-  join(desk, 'north.md'),
-  `---\ntitle: The North\n---\n\n# The aurora\n\n${told('Aurora', 6)}\n\n# The bear\n\n## On the ice\n\n${told('Bear', 6)}\n\n# The return\n\n${told('Return', 4)}\n`,
-);
+const words = (id) => `${id} begins, ${'and the ice lay still about the ship until the day was ending. '.repeat(6)}`;
+
+/** Adds an element under the document, and writes its text. */
+async function element(app, name, text) {
+  await app.newElementUnder();
+  await app.keys(name);
+  await app.press('Enter');
+  await sleep(400);
+  await app.press('Escape');
+  await sleep(300);
+  const id = await app.exec(
+    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading .prose')?.textContent.trim() === arguments[0])?.dataset.section ?? null`,
+    name,
+  );
+  const body = `.text-view .section[data-section="${id}"] .body`;
+  await app.click(body);
+  await app.waitFor(`${body} .prose[contenteditable="true"]`, 5000);
+  await sleep(200);
+  await app.keys(text);
+  await sleep(300);
+  await app.press('Escape');
+  await sleep(300);
+}
 
 /** Writes the name of the first contributor in Document properties. */
 async function author(app, name) {
@@ -36,20 +49,23 @@ async function author(app, name) {
   await app.click('dialog[open] [data-contributor="1"] input');
   await app.keys(['Control', 'a']);
   await app.keys(name);
+  await sleep(500);
 }
 
 const app = await App.launch({ width: 1440, height: 900 });
 try {
   await app.installErrorHook();
-  await broughtIn(app, 'The North', join(desk, 'north.md'));
+  await app.beginProject();
+  await app.type('dialog input', 'The North');
+  await app.clickText('dialog footer button', 'Create');
+  await app.waitFor('.text-view .section', 8000);
+  for (const name of ['The aurora', 'The bear', 'The return']) await element(app, name, words(name));
   check('the academic book is chosen', await app.chooseWhat('Academic book'));
-  await remade(app, () => sleep(500)).catch(() => {});
 
   // ---- the book's author, and one chapter's own ----
   await app.openAbout('Details');
   await author(app, 'Robert Book');
   await app.closeAbout(true);
-  await app.view('text');
   await sleep(400);
   const elements = () => app.exec(`return document.querySelectorAll('.text-view .section').length`);
   const before = await elements();
@@ -101,7 +117,6 @@ try {
 } finally {
   await app.close();
   await sleep(200);
-  rmSync(desk, { recursive: true, force: true });
 }
 
 const failed = checks.filter((c) => !c.ok);
