@@ -1091,7 +1091,7 @@ export const designShown: design.DesignShown = {
   "figures": {
     "around": false,
     "captionOver": false,
-    "numbered": true,
+    "labelled": "",
     "stand": "center"
   },
   "letters": 70.33904761904762,
@@ -1188,7 +1188,7 @@ export const designShown: design.DesignShown = {
   "tables": {
     "around": false,
     "captionOver": true,
-    "numbered": true,
+    "labelled": "",
     "stand": "center"
   },
   "verse": {
@@ -1211,9 +1211,9 @@ export const designNumbers: design.DesignNumbers = {
   },
   "things": {
     "f": {
-      "called": "Figure 1",
-      "number": "1",
-      "whole": "Figure 1."
+      "called": "Figure",
+      "number": "",
+      "whole": ""
     }
   }
 };
@@ -1806,12 +1806,6 @@ export const template: templates.Template = {
       }
     },
     "styles": {
-      "caption-figure": {
-        "numbered": false
-      },
-      "caption-table": {
-        "numbered": false
-      },
       "heading-1": {
         "after": 10,
         "before": 28,
@@ -4957,6 +4951,11 @@ export const designForType: templates.DesignForType = {
     },
     "divisions": [],
     "fonts": {},
+    "labels": {
+      "equation": "",
+      "figure": "",
+      "table": ""
+    },
     "lines": {
       "every": 5,
       "pages": false,
@@ -5958,8 +5957,8 @@ export const readNotes: notebook.ReadNotes = {
           "file": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
           "id": "",
           "kind": "figure",
+          "label": "",
           "name": "plate.png",
-          "numbered": false,
           "width": 40
         }
       ],
@@ -9338,6 +9337,14 @@ export const pagesKnown: pages.SettingsKnown = {
       "nameless": false,
       "said": false,
       "through": false
+    }
+  },
+  "labels": {
+    "options": {},
+    "usual": {
+      "equation": "",
+      "figure": "",
+      "table": ""
     }
   },
   "lines": {
