@@ -236,7 +236,7 @@ impl Maker<'_> {
         let Some(piece) = page.text().find(begins) else { return false };
         let count = |given: &[(usize, i32)]| {
             self.flow.give(given);
-            self.flow.lines(Of::Item(item), (0, Carry::default()), piece.space.width, &[]).len() as i64
+            self.flow.lines(Of::Item(item), (0, Carry::default()), piece.space.width, Bounds::default()).len() as i64
         };
         let without = count(&[]);
         if why == Why::End && without > LONGEST {
