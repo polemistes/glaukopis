@@ -1120,6 +1120,7 @@ export const designShown: design.DesignShown = {
     "attribution-after-epigraph",
     "attribution-after-quote",
     "break",
+    "byline",
     "caption",
     "caption-figure",
     "caption-table",
@@ -2575,7 +2576,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "confidence": "medium",
     "contents": [
       {
@@ -4947,6 +4948,9 @@ export const designForType: templates.DesignForType = {
   "design": {
     "colours": {},
     "contents": {
+      "lists": "names",
+      "of": "",
+      "order": "document",
       "upto": 3
     },
     "divisions": [],
@@ -5208,7 +5212,7 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "contents",
-    "one": true,
+    "one": false,
     "place": "here",
     "style": "Contents Text"
   },
@@ -8032,6 +8036,9 @@ export const textLook: pages.TextLook = {
   "borderDash": [],
   "borderSides": "",
   "borderWidth": 0.5,
+  "breakOver": "",
+  "breakStyle": "",
+  "breakUnder": "",
   "caps": "none",
   "colour": "#000000",
   "corners": 0.0,
@@ -8081,6 +8088,7 @@ export const textLook: pages.TextLook = {
   "numbered": false,
   "oldLigatures": false,
   "orphans": 2,
+  "partedAt": "line",
   "raise": 0.0,
   "rareLigatures": false,
   "runIn": false,
@@ -8105,6 +8113,7 @@ export const textLook: pages.TextLook = {
   "weight": 400,
   "widows": 2,
   "width": 1.0,
+  "withBefore": false,
   "withNext": false
 };
 
@@ -8161,6 +8170,9 @@ export const lookTold: pages.LookTold = {
     "borderDash": [],
     "borderSides": "",
     "borderWidth": 0.5,
+    "breakOver": "",
+    "breakStyle": "",
+    "breakUnder": "",
     "caps": "none",
     "colour": "#000000",
     "corners": 0.0,
@@ -8210,6 +8222,7 @@ export const lookTold: pages.LookTold = {
     "numbered": false,
     "oldLigatures": false,
     "orphans": 2,
+    "partedAt": "line",
     "raise": 0.0,
     "rareLigatures": false,
     "runIn": false,
@@ -8234,6 +8247,7 @@ export const lookTold: pages.LookTold = {
     "weight": 400,
     "widows": 2,
     "width": 1.0,
+    "withBefore": false,
     "withNext": false
   },
   "named": {
@@ -8265,6 +8279,9 @@ export const lookLeading: pages.LookTold = {
     "borderDash": [],
     "borderSides": "",
     "borderWidth": 0.5,
+    "breakOver": "",
+    "breakStyle": "",
+    "breakUnder": "",
     "caps": "none",
     "colour": "#000000",
     "corners": 0.0,
@@ -8314,6 +8331,7 @@ export const lookLeading: pages.LookTold = {
     "numbered": false,
     "oldLigatures": false,
     "orphans": 2,
+    "partedAt": "line",
     "raise": 0.0,
     "rareLigatures": false,
     "runIn": false,
@@ -8338,6 +8356,7 @@ export const lookLeading: pages.LookTold = {
     "weight": 400,
     "widows": 2,
     "width": 1.0,
+    "withBefore": false,
     "withNext": false
   },
   "named": {
@@ -9325,8 +9344,21 @@ export const pagesKnown: pages.SettingsKnown = {
     }
   },
   "contents": {
-    "options": {},
+    "options": {
+      "lists": [
+        "names",
+        "words",
+        "both"
+      ],
+      "order": [
+        "document",
+        "alphabet"
+      ]
+    },
     "usual": {
+      "lists": "names",
+      "of": "",
+      "order": "document",
       "upto": 3
     }
   },
@@ -9403,6 +9435,8 @@ export const pagesKnown: pages.SettingsKnown = {
   "parts": {
     "options": {},
     "usual": {
+      "authors": "nowhere",
+      "byline": "",
       "heading": "",
       "named": true,
       "text": ""
@@ -9515,6 +9549,10 @@ export const pagesKnown: pages.SettingsKnown = {
         "middle",
         "end",
         "justified"
+      ],
+      "partedAt": [
+        "line",
+        "sentence"
       ]
     },
     "usual": {
@@ -9529,6 +9567,9 @@ export const pagesKnown: pages.SettingsKnown = {
       "borderDash": [],
       "borderSides": "",
       "borderWidth": 0.5,
+      "breakOver": "",
+      "breakStyle": "",
+      "breakUnder": "",
       "caps": "none",
       "colour": "#000000",
       "corners": 0.0,
@@ -9578,6 +9619,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "numbered": false,
       "oldLigatures": false,
       "orphans": 2,
+      "partedAt": "line",
       "raise": 0.0,
       "rareLigatures": false,
       "runIn": false,
@@ -9602,6 +9644,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "weight": 400,
       "widows": 2,
       "width": 1.0,
+      "withBefore": false,
       "withNext": false
     }
   },

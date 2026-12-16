@@ -1264,3 +1264,33 @@ For the steps that come:
   so that a word between the two was lost; a caption kept off the edge stood outside its box; a picture put off on a page made smaller
   was not let pass by the check), and one left by step 27, which had failed in every run of the dice since: where the last tie of a
   document is let go, every page is made again, since where pages end is kept only where there are none (addendum to record 0216).
+
+## Step 27e, the authors of a chapter, contents and registers, the screenplay (2026-12-16)
+
+Built: the authors of an element stand where its part or division puts them, `parts/<name>/authors` (`under`, `over`, `nowhere`), in
+the style `parts/<name>/byline` or `byline`; the window sends of each section the authors of its own Document properties alone
+(`authors` of a section, `authorsOf` in `document.ts`), and a title block about an element prints its own contributors alone; the line is
+a paragraph the program makes (`made.rs`, `authors`), skipped where a title block about the element stands under it, passed over by what
+comes after it (`before` in `reading.rs`), told to the other files as `Told::authors` and written there by `pandoc.rs` (`byline`). The
+academic book, those on it and the magazine put them under the name. A contents lists `names`, `words` or `both`, in the order of the
+document or of the alphabet (`icu_collator`), of all so deep or of one part or division (`contents/lists`, `order`, `of`), each contents
+by what is said within it; a document may have more than one (`one` off for `contents` in both catalogues); Word and Writer write out
+what their own field cannot make. A style says where it is parted (`partedAt`), that it stays with the one before (`withBefore`), and
+words under and over a break between pages (`breakUnder`, `breakOver`, `breakStyle`): the screenplay's *(MORE)* and *(CONT'D)*, read in
+the Academy's format guide. Record 0220. On Opus: the main thread made the authors; two helpers made the contents and the screenplay.
+
+**Looked at**: the academic book in Norwegian (chapters by other hands, one by a title block the writer put there, alike), the book of
+songs with a register of titles and one of first lines (æ, ø and å last), the screenplay in both languages where a speech goes on over a
+page, the Word file of a chapter's authors; `e2e/pages-authors.mjs`.
+
+- **The helpers built no test program**, by the owner's word of that day; the main thread ran the step's tests and found seven faults:
+  two of the tests' own, a second contents dropped by Word and Writer (the catalogue said one), and a page kept after a change whose words
+  at a break still named the paragraph by its old number (`Moved::page` in `book.rs`), which the dice found.
+- **roxmltree's siblings begin with the node itself**: a test that looks before or after a paragraph skips it first.
+- **`capped.sh` begins a unit by the memory really free** (the owner, that day): the caps of those running are not added up.
+
+For the steps that come:
+
+- A full stop after an abbreviation is taken for the end of a sentence where a speech may be parted.
+- No source was found for the Norwegian *(MER)*; the owner is asked.
+- The other languages get the new words in a round.
