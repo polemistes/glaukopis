@@ -71,6 +71,9 @@ fn name_begins(begins: Begins) -> Said {
 pub enum Step {
     /// The name of the element.
     Name,
+    /// Its number, where that stands in a box by itself, apart from its name: the
+    /// program's, and no letter of it the writer's.
+    Number,
     /// A paragraph or another thing, by its number in the text it stands in.
     Block(u32),
     /// What is said of a figure or a table.
@@ -163,6 +166,8 @@ pub enum Lane {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cargo {
     Name,
+    /// The number of an element, where it stands by itself apart from its name.
+    Number,
     /// A part, by the names it has.
     Part(Vec<String>),
     /// An element that a box names, by its id.
@@ -1127,6 +1132,36 @@ impl<'a> Reader<'a> {
         self.laid(&under, &by_hand)
     }
 
+    /// How the number and the name of a stretch stand to each other where that was said by hand of its name alone.
+    fn together_by_hand(&mut self, stretch: &Stretch) -> Option<Together> {
+        let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
+        let said = self.adjusting.whole(On::Paragraph, &place);
+        said.iter().rev().find_map(|said| serde_json::from_value(said.get("together")?.clone()).ok())
+    }
+
+    /// The number of a stretch by itself, apart from its name, in the box that carries it: as the number of its name
+    /// looks, with what was said by hand of it alone over that.
+    fn number_alone(&mut self, stretch: &Stretch, written: &Written) -> Option<Item> {
+        let (style, depth, _) = self.heading_style(stretch);
+        let under = self.under(Stands { depth, ..Stands::of(&style) });
+        let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Number] };
+        let mut said = under.said.clone();
+        self.design.sign(&mut said, &style, self.own);
+        // It is no first line of a paragraph, and stands where its box puts it.
+        for indent in ["indentFirst", "indentStart", "indentEnd", "indentHanging"] {
+            said.insert(indent.into(), 0.into());
+        }
+        said.insert("begins".into(), "text".into());
+        for by_hand in self.adjusting.whole(On::Paragraph, &place) {
+            over(&mut said, by_hand);
+        }
+        let look = self.come_to(said, under.steps).look.clone();
+        let mut ready = Ready::new(look.clone());
+        ready.given(&written.whole, &look, 0);
+        let text = Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None };
+        Some(self.item(place, format!("{style}-sign"), What::Text(text)))
+    }
+
     /// Whether it was said by hand of the name of a stretch alone that it has a number, or that it has none.
     fn numbered_by_hand(&mut self, stretch: &Stretch) -> Option<bool> {
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
@@ -1376,17 +1411,32 @@ impl<'a> Reader<'a> {
         }
         // The authors that stand over its name are the first of it.
         self.authors(n, AuthorsAt::Over, &place, &mut items);
+        let said = self.design.part(stretch.names());
+        let together = self.together_by_hand(stretch).or(said.together);
+        // Each by itself, the number stands in a box of its own on the first page of the element, where that has one,
+        // and its name without it; one that shows no number leaves that box empty.
+        let number_box = here.number.as_ref().filter(|_| together == Some(Together::Apart));
+        let number = match number_box {
+            Some(taken) => {
+                if let Some(written) = &number {
+                    let read = |reader: &mut Self| reader.number_alone(stretch, written);
+                    items.extend(self.carry(taken, Cargo::Number, here.on, read));
+                }
+                None
+            }
+            None => number,
+        };
         // A name that is not there, or is not printed, leaves the number to stand alone.
         let alone = || number.as_ref().map(|_| &[][..]);
-        let said = self.design.part(stretch.names());
         let mut headed = false;
         if let Some(heading) = stretch.heading.or_else(alone) {
             let read = |reader: &mut Self| {
                 let (style, depth, _) = reader.heading_style(stretch);
                 let place = place.to(Step::Name);
                 let stands = Stands { depth, ..Stands::of(&style) };
-                // How the number stands to the name is said of its level; each by itself stands over it until it can.
-                reader.together = said.together.map(|together| match together {
+                // How the number stands to the name is said of its level; each by itself stands over it where the
+                // first page of the element has no box for the number.
+                reader.together = together.map(|together| match together {
                     Together::Apart => Together::Over,
                     together => together,
                 });

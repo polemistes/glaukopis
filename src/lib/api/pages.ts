@@ -18,6 +18,11 @@ import type { Shown } from '$lib/pages/window/between';
 export type Step =
   /** The name of the element. */
   | 'name'
+  /**
+   * Its number, where that stands in a box by itself apart from its name
+   * (`together: apart`): the program's, and no letter of it the writer's.
+   */
+  | 'number'
   /** A paragraph or another thing, by its number in the text it stands in. */
   | { block: number }
   /** What is said of a figure or a table. */
@@ -151,7 +156,7 @@ export interface AdjustedAt {
  * What a box carries, as a design says it and as it is said of one that was
  * drawn (`Carries` in `crates/core/src/pages/sheet.rs`): nothing; the running
  * `text`, which then goes on in it; the `notes` of that; the `name` of the
- * element whose pages these are, or a `picture` of it; a `part` of it, by the
+ * element whose pages these are, or its `number` where that stands by itself; a `part` of it, by the
  * name the writer gave that part; one `element` of the document, or one
  * `figure` (a picture, a table or a formula), by its id, wherever it was
  * written; `words` of its own, with fields as `{page}`; an `image` that the
@@ -162,6 +167,7 @@ export type CarriesSaid =
   | 'text'
   | 'notes'
   | 'name'
+  | 'number'
   | { part: string }
   | { element: string }
   | { figure: string }
@@ -318,7 +324,15 @@ export type Laying =
   /** Another of the document's designs for it: for it alone, or for every page like it. */
   | { do: 'design'; name: string; every: boolean; id: string }
   /** A design of the document made of it, its boxes and how they look without what they carry, by the name the writer gives. */
-  | { do: 'make'; id: string; name: string };
+  | { do: 'make'; id: string; name: string }
+  /**
+   * The number and the name of an element on it each by itself, in a box of
+   * its own on its first page: of every element like it, or of it alone. That
+   * page is given a design of its own made on the one it had, `design-<id>`,
+   * with a box `number` and, where it has none, a box `name`. Of it alone,
+   * whoever asks says by hand of its name that they stand apart.
+   */
+  | { do: 'apart'; element: string; every: boolean; id: string };
 
 /**
  * What is to be said of the design for a page to be laid so: written by

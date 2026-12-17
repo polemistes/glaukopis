@@ -164,6 +164,10 @@ pages-shrunk = Shrunk to
 pages-number = Number
 # It has no number.
 pages-number-none = None
+# Over the number of a name on the pages, which can be dragged off it to stand in a box by itself.
+pages-number-off = Drag the number off the name
+# In the bar of the number of an element that stands in a box by itself: it stands with its name again.
+pages-back-to-name = Back to the name
 # Of a page, a box, an image, a table, and of the space between two words.
 pages-width = Width
 # Of the column of a table that a cell stands in.

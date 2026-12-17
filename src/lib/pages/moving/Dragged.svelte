@@ -15,6 +15,10 @@
    * the pages scroll where the pointer comes to the top or the foot of the
    * view, what it comes to is shown on the page it is over, and let go of
    * there it stands there (`Adjusting.carryBox`).
+   *
+   * The number of a name that is taken is dragged off it (step 29, sketch
+   * 29c): let go of, the number and the name stand each by itself, each in a
+   * box of its own, the number where it was let go of (`Adjusting.apart`).
    */
   import { onDestroy } from 'svelte';
   import type { PageMap } from '$lib/api/pages';
@@ -97,9 +101,13 @@
 
   // ---- held ----
 
+  /** The number of the name that is taken, which can be dragged off it. */
+  const number = $derived(adjusting.numberOfName);
+
   type Held =
     | { what: 'box'; handle: Handle; rect: Rect }
     | { what: 'placing'; rect: Rect }
+    | { what: 'number'; rect: Rect }
     | { what: 'away'; edge: Edge; dial: Dial; value: number };
   let held = $state.raw<
     | (Held & {
@@ -219,6 +227,7 @@
     left = { to: was.to, of: now.map };
     if (was.what === 'away') adjusting.fix(was.to as number, was.dial);
     else if (was.what === 'box') sized(was.to as Rect, was.handle !== 'whole');
+    else if (was.what === 'number') void apart(was.to as Rect);
     else placed(was.to as Rect);
   }
 
@@ -276,6 +285,13 @@
     let name: string | null = null;
     adjusting.change(() => (name = drawBox(project, at, map, said, placeable.placed.home)));
     if (name) taking.take({ page: now.way.page, box: { name, nth: 0 } });
+  }
+
+  /** The number stands by itself where it was let go of, and its box is taken once the pages have it. */
+  async function apart(rect: Rect) {
+    const page = now?.way.page;
+    if (page && (await adjusting.apart(rect)))
+      taking.take({ page, box: { name: 'number', nth: 0 } });
   }
 
   // ---- shown ----
@@ -479,6 +495,22 @@
   ></div>
 {/if}
 
+{#if number}
+  <!-- The same is done by choosing that the number and the name stand each by itself. -->
+  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+  <div
+    class="inside number"
+    data-number-off
+    title={t('pages-number-off')}
+    style={placing(number)}
+    onpointerdown={(event) => begin(event, { what: 'number', rect: number })}
+    onpointermove={move}
+    onpointerup={(event) => end(true, event)}
+    onpointercancel={(event) => end(false, event)}
+    {onclick}
+  ></div>
+{/if}
+
 {#if shown && typeof shown.to !== 'number'}
   <div class="ghost" data-dragged-to style={placing(shown.to)}>
     {#if told}<span class="told" data-dragged-told>{told}</span>{/if}
@@ -501,6 +533,9 @@
   .inside {
     cursor: move;
     touch-action: none;
+  }
+  .inside.number:hover {
+    outline: 1px dashed var(--mark);
   }
   .handle {
     touch-action: none;

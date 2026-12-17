@@ -1,0 +1,117 @@
+/**
+ * The number of an element dragged off its name (step 29 of the typesetting,
+ * sketch 29c): the number and the name then stand each by itself, each in a
+ * box of its own on the first page of the element, which says the same as
+ * choosing *No, each by itself* for its level. The core works out what that
+ * comes to (`Laying::Apart` in `laying.rs`): a design of its own for that page
+ * made on the one it had, with a box `number` and, where it has none, a box
+ * `name`. Here the boxes are put where the number was let go of and where the
+ * name stood, and it is written as one step of undo. *Back to the name* undoes
+ * it. Plain functions over the project and the map of a page, tested on their
+ * own.
+ *
+ * Said of every element of its level, it is said of the level; said here
+ * alone, by hand of the name of that element alone, as anything is.
+ */
+
+import type { BoxSaid, Laid, MapThing, PageMap } from '$lib/api/pages';
+import type { Adjusted } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
+import type { Rect } from '../drawn-boxes';
+import { designPath } from '../laying';
+import { placeOf } from './sizing';
+
+/** The words of a line that the program wrote and the writer did not: they came from no letter of the text. */
+const given = ([, , from, to]: readonly number[]) => from === 0 && to === 0;
+
+/**
+ * Where the number of a name stands on its page: the words at its beginning
+ * that the program wrote, on its first line or on lines of their own over the
+ * name. Nothing where it has none there.
+ */
+export function numberOf(thing: Pick<MapThing, 'lines'>): Rect | null {
+  const words: Rect[] = [];
+  for (const line of thing.lines ?? []) {
+    const ours = line.words.findIndex((word) => !given(word));
+    const there = ours < 0 ? line.words : line.words.slice(0, ours);
+    words.push(...there.map(([x, width]) => ({ x, y: line.y, width, height: line.height })));
+    if (ours >= 0) break;
+  }
+  if (!words.length) return null;
+  const left = Math.min(...words.map((w) => w.x));
+  const top = Math.min(...words.map((w) => w.y));
+  const right = Math.max(...words.map((w) => w.x + w.width));
+  const foot = Math.max(...words.map((w) => w.y + w.height));
+  return { x: left, y: top, width: right - left, height: foot - top };
+}
+
+/** So much wider than its words a box is made for the number or the name, in points. */
+const ROOM = 4;
+
+/** The name of the design that the core makes for the first page, as `Laying::Apart` names it. */
+export const madeDesign = (id: string) => `design-${id}`;
+
+/**
+ * What the core said is to be written, with the boxes it made put where they
+ * are to stand: the number where it was let go of, the name where it stood,
+ * each as high as what is in it. A box that the page had already stays where
+ * it is.
+ */
+export function placedApart(
+  laid: Laid,
+  id: string,
+  map: Pick<PageMap, 'left' | 'margins'>,
+  page: { width: number; height: number },
+  { number, name }: { number: Rect; name: Rect | null },
+): Laid {
+  const path = designPath(madeDesign(id));
+  const made = laid.say[path] as { boxes?: Record<string, BoxSaid> } | undefined;
+  if (!made?.boxes) return laid;
+  // As high as what is in it, and a little wider than the words were, so that they stand on one line as they did.
+  const at = (rect: Rect): BoxSaid => {
+    const { height: _, ...said } = placeOf(
+      map,
+      page,
+      { ...rect, width: rect.width + ROOM },
+      {},
+      true,
+    );
+    return said;
+  };
+  const boxes = { ...made.boxes };
+  if (boxes.number) boxes.number = { ...boxes.number, ...at(number) };
+  if (boxes.name && name) boxes.name = { ...boxes.name, ...at(name) };
+  return { ...laid, say: { ...laid.say, [path]: { ...made, boxes } } };
+}
+
+/** What is said by hand of the name of an element alone. */
+const ofName = (one: Adjusted) =>
+  one.on === 'paragraph' && one.from?.steps.length === 1 && one.from.steps[0] === 'name';
+
+/** How the number and the name of an element are said to stand by hand of it alone; nothing where that is not said. */
+export function togetherSaid(project: Project, element: string): string | null {
+  const said = project.adjustedIn(element).findLast((one) => ofName(one) && 'together' in one.said);
+  return typeof said?.said.together === 'string' ? said.said.together : null;
+}
+
+/**
+ * Says by hand of the name of an element alone how its number and its name
+ * stand, or no longer says it: what else is said of the name stays. Whoever
+ * calls it makes the step of undo.
+ */
+export function sayTogether(project: Project, element: string, together: string | null) {
+  const all = project.adjustmentsOf(element).filter(ofName);
+  const says = (one: Adjusted) => 'together' in one.said;
+  const last = all.findLast(says) ?? all.at(-1);
+  const without = (said: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(said).filter(([name]) => name !== 'together'));
+  for (const one of all.filter((one) => one !== last && says(one))) keep(one, without(one.said));
+  const now = { ...without(last?.said ?? {}), ...(together === null ? {} : { together }) };
+  keep(last, now);
+
+  function keep(one: Adjusted | undefined, said: Record<string, unknown>) {
+    if (Object.keys(said).length)
+      project.adjust(element, { on: 'paragraph', from: { steps: ['name'], at: 0 }, said }, one?.id);
+    else if (one) project.letAdjustmentGo(element, one.id);
+  }
+}

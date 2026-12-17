@@ -5,8 +5,8 @@
  * Backspace while the box is taken. Every box: an empty one, one that the type
  * gave, and that of the running text. Of one that was drawn on its page, that
  * page; of one of the design, all pages that have it by what is said at the
- * place that is shown, or this page alone, which is then laid by hand
- * (`Adjusting.letBoxGo`). One step of undo.
+ * place that is shown, or this page alone, which is then laid by hand, or,
+ * where it cannot be, says it of itself (`Adjusting.letBoxGo`). One step of undo.
  */
 
 import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -24,7 +24,9 @@ export function boxToLetGo(adjusting: Adjusting): MapBox | null {
   if (!now || !box || stepOf(now.way) !== 'box') return null;
   if (now.drawn) return box;
   const place = adjusting.place;
-  if (place?.at === 'here') return now.map?.design ? box : null;
+  // Of this page alone: one that cannot be laid by hand says it of itself, of every box but the running text's.
+  const laid = !!adjusting.about.pages[now.way.page - 1]?.laid;
+  if (place?.at === 'here') return (now.map?.design && laid) || box.carries !== 'text' ? box : null;
   return box.path && place ? box : null;
 }
 

@@ -7,7 +7,7 @@ use super::book::Book;
 use super::design::Design;
 use super::laid_tests::{doc, element, stands_in, told};
 use super::laying::{Laid, Laying, laid_of, lay};
-use super::page_tests::{STYLE, design, nothing_is_lost};
+use super::page_tests::{STYLE, design, in_box, nothing_is_lost};
 use super::reading_tests::read_whole;
 use super::settings::Said;
 use crate::document::Document;
@@ -273,4 +273,33 @@ fn what_cannot_be_laid_is_said_so() {
     assert!(lay(&before, 1, &Laying::Away).is_none());
     assert!(lay(&before, 99, &Laying::Away).is_none());
     let _: Value = serde_json::to_value(Laying::Away).unwrap();
+}
+
+#[test]
+fn the_number_and_the_name_of_a_chapter_stand_each_by_itself_where_it_is_said_so() {
+    let d = design(json!({
+        "levels": ["chapter"],
+        "parts": {"chapter": {"numbered": "always"}},
+        "styles": {"heading-chapter": {"sign": "Chapter 1"}}
+    }));
+    let before = book(&three(), &d);
+    let page = before.pages.iter().position(|p| in_box(&before.flow, p, "text").contains("Of b")).unwrap() + 1;
+    let apart = Laying::Apart { element: "b".into(), every: true, id: "x".into() };
+    let (d, after, laid) = lay_on(&three(), &d, page, apart);
+    assert_eq!(laid.say["parts/chapter/together"], "apart");
+    assert_eq!(laid.say["uses/chapter/page"], "design-x");
+    // Every chapter begins a page of that design, its number in one box and its name in another, and neither in the text.
+    for (n, id) in ["a", "b", "c"].into_iter().enumerate() {
+        let name = format!("Of {id}");
+        let first = after.pages.iter().find(|p| in_box(&after.flow, p, "name") == name).unwrap();
+        assert_eq!(first.design.as_deref(), Some("design-x"));
+        assert_eq!(in_box(&after.flow, first, "number"), format!("Chapter {}", n + 1));
+        assert!(!in_box(&after.flow, first, "text").contains("Chapter"));
+    }
+    // With its name again, the number stands in the box of the name, and that of the number prints nothing.
+    let back = Laid { say: [("parts/chapter/together".to_owned(), json!("before"))].into(), ..Laid::default() };
+    let back = book(&three(), &written(&d, &back));
+    let first = back.pages.iter().find(|p| in_box(&back.flow, p, "name").contains("Of b")).unwrap();
+    assert!(in_box(&back.flow, first, "number").is_empty());
+    assert!(in_box(&back.flow, first, "name").starts_with("Chapter 2"));
 }

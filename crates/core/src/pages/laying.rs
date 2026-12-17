@@ -66,6 +66,17 @@ pub enum Laying {
     },
     /// A design of the document made of it, by `id`, with the name the writer gives it.
     Make { id: String, name: String },
+    /// The number and the name of an element on it each by itself (`together: apart`), each in a box of its own on
+    /// the first page of the element: of every element like it, or of it alone. That page is given a design of its own
+    /// by `id`, made on the one it had, with a box for the number and one for the name where it has none, so that
+    /// nothing else with that design is changed. Of it alone, the window says by hand of its name that they stand
+    /// apart; of every one, it is said of the level or the other part.
+    Apart {
+        element: String,
+        every: bool,
+        #[serde(default)]
+        id: String,
+    },
 }
 
 /// What is to be said of the design, so that it is done.
@@ -154,6 +165,9 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
 /// counted from 1; none where it cannot be done there.
 pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     let n = number.checked_sub(1)?;
+    if let Laying::Apart { element, every, id } = laying {
+        return apart(book, number, element, *every, id);
+    }
     let run = run_of(book, n)?;
     let design = &book.design;
     let mut list = run.list();
@@ -225,6 +239,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 list[run.at] = own;
             }
         }
+        Laying::Apart { .. } => return None,
         Laying::Make { id, name } => {
             let made = format!("design-{}", own_id(id)?);
             reach(&mut list, run.at);
@@ -254,6 +269,54 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
         }
     }
     say_list(design, &run, &list, &mut out.say);
+    Some(out)
+}
+
+/// The room between the number and the name of an element each by itself in a box, and about either for the text.
+const APART: f64 = 12.0;
+
+/// What is to be said for the number and the name of an element to stand each by itself, on the first page of its own
+/// that it has, or else on that its name is on, counted from 1. Its first page is given a design of its own made on the
+/// one it has, with the boxes that it lacks: the number at the top of the margins, and the name under it, the text
+/// going round both. Nothing where the element is no level or other part, or has no such page.
+fn apart(book: &Book, number: usize, element: &str, every: bool, id: &str) -> Option<Laid> {
+    let design = &book.design;
+    let read = &book.flow.read;
+    let at = read.elements.iter().position(|e| e.id.as_deref() == Some(element) && !e.notes)?;
+    let of = &read.elements[at];
+    let is = of.is.as_ref()?;
+    let first = match of.pages.as_deref() {
+        Some(pages) => pages.designs.first()?.clone(),
+        None => book.pages.get(number - 1)?.design.as_deref()?.to_owned(),
+    };
+    let mut out = Laid { page: number, ..Laid::default() };
+    if every {
+        out.say.insert(format!("parts/{}/together", step_of(&is.id)), "apart".into());
+    }
+    let has = |carries: Carries| design.boxes_of(&first).iter().any(|(_, of)| of.carries == carries);
+    if !has(Carries::Number) {
+        let made = format!("design-{}", own_id(id)?);
+        let style = format!("heading-{}", is.id);
+        let mut sign = design.paragraph(&style, 0, &[]);
+        design.sign(&mut sign, &style, &[]);
+        let high = design.look(&sign).line_spacing.max(1.0);
+        let mut boxes = serde_json::Map::new();
+        boxes.insert("number".into(), json!({"carries": "number", "top": 0, "away": APART}));
+        if !has(Carries::Name) {
+            boxes.insert("name".into(), json!({"carries": "name", "top": high + APART, "away": APART}));
+        }
+        let based = if design.is_own(&first) { based_of(design, &first) } else { first };
+        out.say.insert(format!("pages/{}", step_of(&made)), json!({BASED: based, BOXES: boxes}));
+        // Of every one like it where its pages are said, or else of what it is; of it alone, by its id.
+        let key = match every {
+            true => [of.like.clone(), format!("level-{}", of.level)]
+                .into_iter()
+                .find(|key| design.uses.get(key).is_some_and(|u| !u.page.trim().is_empty()))
+                .unwrap_or_else(|| is.id.to_string()),
+            false => format!("#{element}"),
+        };
+        out.say.insert(format!("uses/{}/page", step_of(&key)), made.into());
+    }
     Some(out)
 }
 

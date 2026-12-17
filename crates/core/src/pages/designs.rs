@@ -94,8 +94,9 @@ fn shown(design: &Design, name: &str, called: Option<&str>) -> DesignShown {
 
 /// A box, where it stands at a page at the right, and its columns there.
 fn box_shown(page: &PageDesign, name: &str, of: &BoxDesign) -> BoxShown {
-    // Words and a name are a line high, where their height follows from them.
-    let line = matches!(of.carries, Carries::Words(_) | Carries::Name).then(|| page.grid.unwrap_or(LINE));
+    // Words, a name and a number are a line high, where their height follows from them.
+    let line =
+        matches!(of.carries, Carries::Words(_) | Carries::Name | Carries::Number).then(|| page.grid.unwrap_or(LINE));
     let high = if of.is_high() { None } else { line };
     let rect = of.place(page, false, high);
     let within = rect.less(&of.pad());

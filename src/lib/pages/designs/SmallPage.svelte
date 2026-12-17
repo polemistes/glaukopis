@@ -51,7 +51,7 @@
           <rect class="line" {x} {y} width={wide} height={thick} />
         {/each}
       {/each}
-    {:else if box.carries === 'name'}
+    {:else if box.carries === 'name' || box.carries === 'number'}
       <rect
         class="line name"
         x={box.x}

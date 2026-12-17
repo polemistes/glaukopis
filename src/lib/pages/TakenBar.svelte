@@ -7,7 +7,8 @@
    * has what turns it: a field to write in, less and more, the pin, and what
    * lets go of what was said. Last is where it holds. What can be adjusted is
    * in `adjusting.ts`; what is not is only told. Words that lead somewhere
-   * have a button that goes there (`leading.ts`).
+   * have a button that goes there (`leading.ts`). Of the number of an element
+   * that stands by itself, *Back to the name* sets it with its name again.
    *
    * It stands where `bar-place.ts` says, in what is scrolled, and goes with
    * it. While the pointer is on it and presses, it stays where it is, though
@@ -22,6 +23,7 @@
   import Pin from '@lucide/svelte/icons/pin';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import Undo2 from '@lucide/svelte/icons/undo-2';
   import { tick, untrack } from 'svelte';
   import type { Leads } from '$lib/api/pages';
   import { t } from '$lib/i18n';
@@ -407,6 +409,19 @@
     <Placed {taking} {adjusting} {onkeys} />
     <TieWord {taking} {onkeys} />
     <PageEnds {adjusting} {onkeys} />
+    {#if adjusting.numberApart}
+      <button
+        type="button"
+        class="tool"
+        data-back-to-name
+        onclick={() => {
+          adjusting.backToTheName();
+          onkeys();
+        }}
+      >
+        <Undo2 size={13} />{t('pages-back-to-name')}
+      </button>
+    {/if}
     {#if leads}
       {@const where = leadTold(leads, about.pages, taken.page)}
       <button type="button" class="tool leads" data-leads onclick={() => onfollow(leads)}>

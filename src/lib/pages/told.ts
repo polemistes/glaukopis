@@ -122,13 +122,16 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'box':
       // A picture of the design's own is all that its box has.
       if (there?.box?.carries === 'image') return t('pages-thing-picture');
+      if (there?.box?.carries === 'number') return t('pages-number');
       return t(there?.box?.carries === 'text' ? 'pages-box-text' : 'pages-box');
     case 'table':
       return t('pages-thing-table');
     case 'cell':
       return t('pages-cell');
     case 'thing': {
-      const { kind, style } = way.thing!;
+      const { kind, style, place } = way.thing!;
+      // The number of an element that stands by itself is that, whatever style it has.
+      if (place.steps.length === 1 && place.steps[0] === 'number') return t('pages-number');
       if (kind === 'text')
         return style === 'line-margin' ? t('pages-thing-margin') : textName(project, style);
       if (kind === 'note') return t('pages-thing-note');
@@ -186,6 +189,8 @@ export function carried(box: MapBox, about: About): string {
       return t('pages-carries-text');
     case 'name':
       return t('pages-carries-name');
+    case 'number':
+      return t('pages-number');
     case 'notes':
       return t('pages-carries-notes');
     default:

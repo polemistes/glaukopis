@@ -114,7 +114,7 @@ impl Carries {
 
     /// Text, which goes round what is in its way.
     pub fn flows(&self) -> bool {
-        matches!(self, Carries::Text | Carries::Name | Carries::Part(_) | Carries::Element(_))
+        matches!(self, Carries::Text | Carries::Name | Carries::Number | Carries::Part(_) | Carries::Element(_))
     }
 
     /// What it waits for, where it is for an image or an element and none is given it yet: it is then a frame in the

@@ -11,10 +11,12 @@ import {
   elementDragged,
   elementTaken,
   giveToBox,
+  imageDragged,
   newBoxAt,
   newBoxSaid,
   OUT_OF_THE_TEXT,
   SHOWN_HIGH,
+  takesImage,
 } from './dropping';
 
 function document() {
@@ -173,5 +175,19 @@ describe('an element given to a box that is there', () => {
     expect(project.designSaid(PROJECT)).toEqual({
       'pages/opening/boxes/aside/carries': { element: dogs },
     });
+  });
+});
+
+describe('an image of the library dragged onto the pages', () => {
+  it('is the first of those dragged that is an image, and only a box that waits for one or has one takes it', () => {
+    const isImage = (hash: string) => hash.startsWith('img');
+    const files = { kind: 'library-files', data: ['pdf1', 'img2'], label: '' };
+    expect(imageDragged(files, isImage)).toBe('img2');
+    expect(imageDragged({ ...files, data: ['pdf1'] }, isImage)).toBeNull();
+    expect(imageDragged({ kind: 'pictures', data: ['img3'], label: '' }, isImage)).toBe('img3');
+    expect(imageDragged({ kind: 'elements', data: ['img3'], label: '' }, isImage)).toBeNull();
+    expect(takesImage(box('cover', { carries: 'figure', waits: 'image' }))).toBe(true);
+    expect(takesImage(box('mark', { carries: 'image' }))).toBe(true);
+    expect(takesImage(box('aside', { carries: 'element', waits: 'element' }))).toBe(false);
   });
 });

@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import type { MapLine } from '$lib/api/pages';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+import { numberOf, placedApart, sayTogether, togetherSaid } from './apart';
+
+const line = (y: number, words: MapLine['words']): MapLine => ({
+  x: 50,
+  base: y + 10,
+  y,
+  width: 200,
+  height: 14,
+  words,
+});
+
+describe('the number of a name on the page', () => {
+  it('is the words before the name that came from no letter of it, on its line or over it', () => {
+    // "2.1  Why there are two high waters": the number, then the words of the name.
+    const before = {
+      lines: [
+        line(100, [
+          [50, 20, 0, 0],
+          [80, 30, 0, 3],
+          [115, 40, 4, 9],
+        ]),
+      ],
+    };
+    expect(numberOf(before)).toEqual({ x: 50, y: 100, width: 20, height: 14 });
+    // "Chapter 2" on a line of its own over "The tides".
+    const over = {
+      lines: [
+        line(100, [
+          [50, 50, 0, 0],
+          [105, 10, 0, 0],
+        ]),
+        line(120, [[50, 30, 0, 3]]),
+      ],
+    };
+    expect(numberOf(over)).toEqual({ x: 50, y: 100, width: 65, height: 14 });
+    expect(numberOf({ lines: [line(100, [[50, 30, 0, 3]])] })).toBeNull();
+  });
+});
+
+describe('the number and the name each by itself', () => {
+  it('puts the boxes the core made where the number was let go of and where the name stood', () => {
+    const laid = {
+      say: {
+        'parts/chapter/together': 'apart',
+        'pages/design-a1': {
+          based: 'text',
+          boxes: { number: { carries: 'number', top: 0 }, name: { carries: 'name' } },
+        },
+        'uses/chapter/page': 'design-a1',
+      },
+      page: 3,
+    };
+    const map = { left: false, margins: { inner: 50, outer: 50, top: 60, foot: 60 } };
+    const placed = placedApart(
+      laid,
+      'a1',
+      map,
+      { width: 400, height: 600 },
+      {
+        number: { x: 70, y: 80, width: 100, height: 200 },
+        name: { x: 50, y: 300, width: 300, height: 20 },
+      },
+    );
+    const boxes = (placed.say['pages/design-a1'] as { boxes: Record<string, object> }).boxes;
+    expect(boxes.number).toMatchObject({
+      carries: 'number',
+      inner: 20,
+      top: 20,
+      width: 104,
+    });
+    expect(boxes.number).not.toHaveProperty('height');
+    expect(boxes.name).toMatchObject({ carries: 'name', inner: 0, top: 240, width: 304 });
+    expect(placed.say['uses/chapter/page']).toBe('design-a1');
+  });
+
+  it('said of one element alone, is said by hand of its name, and no longer said without what else is said there', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    const element = project.addChild(PROJECT, { title: 'The tides' })!;
+    project.adjust(element, {
+      on: 'paragraph',
+      from: { steps: ['name'], at: 0 },
+      said: { size: 30 },
+    });
+    sayTogether(project, element, 'apart');
+    expect(togetherSaid(project, element)).toBe('apart');
+    sayTogether(project, element, null);
+    expect(togetherSaid(project, element)).toBeNull();
+    expect(project.adjustmentsOf(element).map((one) => one.said)).toEqual([{ size: 30 }]);
+  });
+});

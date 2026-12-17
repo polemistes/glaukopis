@@ -70,6 +70,9 @@ import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
 import { designPath, laying, writeLaid } from './laying';
+import { numberOf, placedApart, sayTogether, togetherSaid } from './moving/apart';
+import { numbering } from '$lib/figures/numbering.svelte';
+import { newId } from '$lib/util/id';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
@@ -607,7 +610,12 @@ export class Adjusting {
    * this page, from it; one of the design, from all pages that have it by what
    * is said at the place that is shown, or from this page alone, which is then
    * laid by hand with a design of its own made of the one it had (`laying.ts`),
-   * and so stays where it was. What it named stands in the text again, where
+   * and so stays where it was. A page that cannot be laid by hand, as one of
+   * an element that the text comes back to after the pages of another, or one
+   * of a design that holds within an element, says it of itself, as what else
+   * is said of it alone: not of the box of the running text, since what is
+   * said of a page alone goes with the first letter of the text on it, which
+   * goes with that box. What it named stands in the text again, where
    * no other box names it; the running text goes on where a page has a box for
    * it. One step of undo.
    */
@@ -618,26 +626,124 @@ export class Adjusting {
     if (now.drawn) {
       const drawn = now.drawn;
       this.change(() => letDrawnGo(this.#project, drawn));
-    } else if (place?.at === 'here' && now.map?.design) {
+    } else if (place?.at === 'here') {
       // Of this page alone: it becomes one laid by hand, whose own design has all that it had but the box.
-      const what = laying('design', { name: now.map.design, every: false });
-      const laid = await pagesLay(this.#pages.key, now.way.page, what);
-      if (!laid || what.do !== 'design') return;
-      const path = `${designPath(what.id)}/boxes/${asStep(box.name)}`;
-      const say = Object.fromEntries(
-        Object.entries(laid.say).filter(([at]) => at !== path && !at.startsWith(`${path}/`)),
-      );
-      this.change(() => {
-        writeLaid(this.#project, this.#at, { ...laid, say });
-        letBoxGo(this.#project, this.#at, path);
-      });
-    } else if (box.path && place && place.at !== 'here') {
+      const what = laying('design', { name: now.map?.design ?? '', every: false });
+      const laid = now.map?.design ? await pagesLay(this.#pages.key, now.way.page, what) : null;
+      if (laid && what.do === 'design') {
+        const path = `${designPath(what.id)}/boxes/${asStep(box.name)}`;
+        const say = Object.fromEntries(
+          Object.entries(laid.say).filter(([at]) => at !== path && !at.startsWith(`${path}/`)),
+        );
+        this.change(() => {
+          writeLaid(this.#project, this.#at, { ...laid, say });
+          letBoxGo(this.#project, this.#at, path);
+        });
+        return;
+      }
+      // A page that cannot be laid by hand, as one of an element's that the text comes back to, says it of itself,
+      // with the first letter of its text: all but the box of the running text, which that letter would leave.
+      const target = this.#target;
+      if (box.carries === 'text' || !target?.from) return;
+      const { element, from } = target;
+      const said = { [`boxes/${box.name}`]: null };
+      this.change(() => this.#project.adjust(element, { on: 'page', from, said }));
+    } else if (box.path && place) {
       // Of all boxes of a text, this one, as the document says it.
       const [design, element] =
         place.at === 'through' ? [now.map?.design, this.#at] : [place.of, place.element];
       const path = pathFor(box.path, place.at === 'within' ? now.map?.design : design);
       this.change(() => letBoxGo(this.#project, element, path));
     }
+  }
+
+  // ---- the number and the name each by itself ----
+
+  /** Of the name that is taken, where its number stands on the page: it can be dragged off the name from there. */
+  get numberOfName(): Rect | null {
+    const now = this.#now;
+    const thing = now?.there?.thing;
+    if (!now || fromWay(now.way) !== 'thing' || !thing?.place.element) return null;
+    const { steps } = thing.place;
+    if (steps.length !== 1 || steps[0] !== 'name' || now.there?.area.turns?.length) return null;
+    return numberOf(thing);
+  }
+
+  /**
+   * The number of the name that is taken stands by itself from now on, in a
+   * box of its own where it was let go of, and the name in one where it stood
+   * (sketch 29c): of every element like it, or of it alone where that is where
+   * what is said of the name holds. One step of undo. Gives whether it was done.
+   */
+  async apart(number: Rect): Promise<boolean> {
+    const now = this.#now;
+    const thing = now?.there?.thing;
+    const element = thing?.place.element;
+    if (!now?.map || !now.page || !thing || !element || !this.numberOfName) return false;
+    const every = this.place?.at !== 'here';
+    const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
+    const laid = await pagesLay(this.#pages.key, now.way.page, {
+      do: 'apart',
+      element,
+      every,
+      id,
+    });
+    if (!laid) return false;
+    // The name where its own words stood, under its number where that stood over it.
+    const own = (thing.lines ?? []).filter((line) =>
+      line.words.some(([, , from, to]) => from || to),
+    );
+    const top = own.length ? Math.min(...own.map((line) => line.y)) : thing.y;
+    const name = { x: thing.x, y: top, width: thing.width, height: thing.y + thing.height - top };
+    const placed = placedApart(laid, id, now.map, now.page, { number, name });
+    this.change(() => {
+      writeLaid(this.#project, this.#at, placed);
+      if (!every) sayTogether(this.#project, element, 'apart');
+    });
+    return true;
+  }
+
+  /** The element whose number stands by itself in what is taken: its box, or the number in that. */
+  get numberApart(): string | null {
+    const now = this.#now;
+    const there = now?.there;
+    if (!now || !there?.box) return null;
+    const step = fromWay(now.way);
+    const ofNumber = (place: { element: string | null; steps: unknown[] } | undefined) =>
+      place?.steps.length === 1 && place.steps[0] === 'number' ? place.element : null;
+    if (step === 'thing') return ofNumber(there.thing?.place);
+    if (step !== 'box' || there.box.carries !== 'number') return null;
+    return ofNumber(there.box.things[0]?.place);
+  }
+
+  /**
+   * *Back to the name*: the number of the element whose number is taken
+   * stands with its name again, as it did before it was dragged off it. Where
+   * that was said of it alone, it is said no more; where of its level, the
+   * document says nothing more of it, or, where the type itself has them each
+   * by itself, that the number stands over the name. The box of the number
+   * goes. One step of undo.
+   */
+  backToTheName() {
+    const element = this.numberApart;
+    const now = this.#now;
+    if (!element || !now) return;
+    const [project, at] = [this.#project, this.#at];
+    const box = now.there?.box;
+    this.change(() => {
+      if (togetherSaid(project, element) === 'apart') sayTogether(project, element, null);
+      else {
+        const id = numbering.of(project, at).is[element];
+        if (id) {
+          const path = `parts/${asStep(id)}/together`;
+          const said = project.designSaid(at)[path] !== undefined;
+          const parts = heldAt(project, at)?.design?.parts as Record<string, unknown> | undefined;
+          const typed = (parts?.[id] as { together?: unknown } | undefined)?.together;
+          project.sayDesign(at, { [path]: said && typed !== 'apart' ? undefined : 'over' });
+        }
+      }
+      if (box?.path && !box.drawn) letBoxGo(project, at, box.path);
+    });
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */

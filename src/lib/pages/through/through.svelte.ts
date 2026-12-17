@@ -9,6 +9,9 @@
  *   that is there, that box is marked to contain it; let go, it does. Where
  *   no box is, one is drawn that contains it, and is then taken
  *   (`dropping.ts`).
+ * - **An image of the library dragged onto a box that waits for one** (sketch
+ *   35), or one that has a picture of the design's own: let go, the box
+ *   has it, as the design's own. Nowhere else on the pages is it taken.
  * - **The boxes of a text**, while a box is taken that contains an element,
  *   or the running text where that has more boxes than one on a page: the
  *   others are outlined and numbered in the order the text runs, and the bar
@@ -31,11 +34,15 @@ import type { Point, Taking } from '../taking.svelte';
 import { stepOf, thereOn, type Way } from '../ways';
 import { keptOf, type BoxesOfText, type Kept } from './all-boxes';
 import { textOf } from './text-of';
+import { pictures } from '$lib/figures/pictures.svelte';
 import {
   boxUnder,
   elementDragged,
   elementTaken,
+  giveBox,
   giveToBox,
+  imageDragged,
+  takesImage,
   newBoxAt,
   newBoxSaid,
   ofDocument,
@@ -268,6 +275,52 @@ export class Through implements BoxesOfText {
     return elementDragged(payload, this.#project, this.#projectId, this.#at);
   }
 
+  /** The image of the library that is dragged, by its file, where it is one. */
+  image(payload: DragPayload): string | null {
+    return imageDragged(payload, (hash) => !!pictures.get(hash));
+  }
+
+  /** Whether these pages take what is dragged: an element of the document, or an image for a box that waits for one. */
+  takes(payload: DragPayload): boolean {
+    return !!this.dragged(payload) || !!this.image(payload);
+  }
+
+  /** Where an image that is dragged would go at a point of a page: a box that takes one, and nowhere else. */
+  #imageAt(event: DropEvent, scale: number) {
+    const hash = this.image(event.payload);
+    const point = hash && this.#pointOf(event.x, event.y, scale);
+    if (!hash || !point) return null;
+    const map = this.#pages.mapNow(point.page);
+    if (!map) {
+      void this.#pages.map(point.page);
+      return null;
+    }
+    const box = boxUnder(map, point.x, point.y);
+    return box && takesImage(box) ? { hash, point, map, box } : null;
+  }
+
+  /** The box under it is given the image that was let go of over it, as the design's own. One step of undo; the box is taken. */
+  async #dropImage(event: DropEvent, scale: number) {
+    const at = this.#imageAt(event, scale);
+    if (!at) return;
+    const { point, map, box } = at;
+    // The image a figure of it would show: itself, or a copy in a kind every document holds.
+    const picture = await pictures.forFigure(at.hash);
+    if (!picture) return;
+    const carries = {
+      image: { file: picture.hash, extension: picture.extension, alt: picture.alt },
+    };
+    const taken = this.#taking.taken;
+    const isTaken =
+      !!taken &&
+      stepOf(taken) === 'box' &&
+      taken.page === map.number &&
+      taken.box?.name === box.name;
+    if (isTaken) this.#adjusting.sayOfBox({ carries });
+    else this.#adjusting.change(() => giveBox(this.#project, this.#at, map, box, carries));
+    this.#taking.take({ page: point.page, box: { name: box.name, nth: 0 } });
+  }
+
   /** Where on which page a point of the window is, in points; nothing where no page is there. */
   #pointOf(x: number, y: number, scale: number): Point | null {
     const page = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-page]');
@@ -294,6 +347,14 @@ export class Through implements BoxesOfText {
 
   /** What is dragged is over the pages, or has left them where nothing is given. */
   dragOver(event: DropEvent | null, scale: number) {
+    const image = event && this.#imageAt(event, scale);
+    if (image) {
+      const { point, box } = image;
+      const name = pictures.get(image.hash)?.name ?? '';
+      const area = { x: box.x, y: box.y, width: box.width, height: box.height };
+      this.over = { page: point.page, area, name, box: box.name };
+      return;
+    }
     const at = event && this.#dropAt(event, scale);
     if (!at) {
       this.over = null;
@@ -313,6 +374,11 @@ export class Through implements BoxesOfText {
    * are made with it, that box is taken.
    */
   async drop(event: DropEvent, scale: number) {
+    if (this.image(event.payload)) {
+      this.over = null;
+      await this.#dropImage(event, scale);
+      return;
+    }
     const at = this.#dropAt(event, scale);
     this.over = null;
     if (!at) return;

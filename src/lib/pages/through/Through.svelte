@@ -86,7 +86,7 @@
     if (!el) return;
     const zoom = scale;
     const target = dropTarget(el, {
-      accepts: (payload) => !!through.dragged(payload),
+      accepts: (payload) => through.takes(payload),
       onover: (event) => through.dragOver(event, zoom),
       // What was given its box is taken, and the pages have the keys, as after a click on them.
       ondrop: (event) =>

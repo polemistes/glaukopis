@@ -1741,7 +1741,7 @@ pub(super) fn part_of(stands: Align) -> f64 {
 
 /// A box that carries something of an element.
 fn is_carrier(of: &BoxDesign) -> bool {
-    matches!(of.carries, Carries::Name | Carries::Part(_))
+    matches!(of.carries, Carries::Name | Carries::Number | Carries::Part(_))
 }
 
 /// Two boxes carry the same, so that a text goes on from the one to the other.
@@ -1756,6 +1756,7 @@ fn same_cargo(a: &Carries, b: &Carries) -> bool {
 pub(super) fn carries(of: &BoxDesign, cargo: &Cargo) -> bool {
     match cargo {
         Cargo::Name => of.carries == Carries::Name,
+        Cargo::Number => of.carries == Carries::Number,
         Cargo::Part(names) => of.carries_part(&names.iter().map(String::as_str).collect::<Vec<_>>()),
         Cargo::Element(_) | Cargo::Figure(_) => cargo.is_named_by(&of.carries),
     }

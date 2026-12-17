@@ -101,6 +101,8 @@ pub struct Settled {
     pub within: Option<usize>,
     /// Its name is carried by a box of the page it begins on.
     pub name: Option<Taken>,
+    /// So is its number, where that stands by itself (`together: apart`).
+    pub number: Option<Taken>,
     /// Where it has no pages of its own, the page that its name begins, as its level says.
     pub begins: Option<Begins>,
 }
@@ -334,10 +336,11 @@ fn settle_with(
         if let Some(used) = used {
             let pages = Pages::of(holds, by, Some(&used));
             if stretch.may_be_numbered() {
-                here.name = pages.boxes[0]
-                    .iter()
-                    .find(|b| b.carries == Carries::Name)
-                    .map(|b| Taken { on: Some(0), style: b.style.clone() });
+                let first = |carries: Carries| {
+                    let of = pages.boxes[0].iter().find(|b| b.carries == carries);
+                    of.map(|b| Taken { on: Some(0), style: b.style.clone() })
+                };
+                (here.name, here.number) = (first(Carries::Name), first(Carries::Number));
             }
             (here.on, here.pages) = (Some(n), Some(pages));
             out.push(here);

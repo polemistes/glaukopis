@@ -24,6 +24,7 @@ export function streamOf(box: MapBox, page: number): string | null {
   switch (box.carries) {
     case 'words':
     case 'name':
+    case 'number':
       return `${page}/${box.name}`;
     case 'notes':
       return 'notes';
@@ -42,7 +43,16 @@ export const isAlone = (stream: string) => stream.includes('/');
 export type Order = (element: string | null) => number;
 
 /** How a step of a way is counted: in this order where two stand side by side. */
-const RANK = { name: 0, made: 1, block: 2, caption: 3, cell: 4, side: 5, of: 6 } as const;
+const RANK = {
+  number: -1,
+  name: 0,
+  made: 1,
+  block: 2,
+  caption: 3,
+  cell: 4,
+  side: 5,
+  of: 6,
+} as const;
 /** A letter, and the sign of a note, which stands among the letters right after the one it follows. */
 const AT = 9;
 
@@ -55,6 +65,7 @@ export function keyOf(order: Order, place: TextPlace, at: number): number[] {
   const key = [order(place.element)];
   for (const step of place.steps as Step[]) {
     if (step === 'name') key.push(RANK.name);
+    else if (step === 'number') key.push(RANK.number);
     else if (step === 'caption') key.push(RANK.caption);
     else if ('made' in step) key.push(RANK.made, step.made);
     else if ('block' in step) key.push(RANK.block, step.block);

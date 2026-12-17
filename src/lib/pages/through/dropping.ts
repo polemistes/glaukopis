@@ -13,7 +13,9 @@
  * no element is made by drawing one.
  */
 
-import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
+import type { BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
+import { FILES_DRAGGED } from '$lib/files/store.svelte';
+import { PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
 import { ELEMENTS_OF, elementsOf } from '$lib/home/elements-of';
 import type { ElementsPayload } from '$lib/project/elements';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -54,6 +56,25 @@ export function elementDragged(
   const [id] = ids;
   return id && ofDocument(project, at, id) ? id : null;
 }
+
+/**
+ * The image of the library that is dragged, by the hash of its file: the
+ * first of those dragged that is one, from the files of the library or the
+ * pictures of the project (sketch 35). Only a box that waits for an image, or
+ * has one of the design's own, takes it.
+ */
+export function imageDragged(
+  payload: DragPayload,
+  isImage: (hash: string) => boolean,
+): string | null {
+  if (payload.kind !== FILES_DRAGGED && payload.kind !== PICTURES_DRAGGED) return null;
+  const hashes = Array.isArray(payload.data) ? (payload.data as unknown[]) : [];
+  const hash = hashes.find((one): one is string => typeof one === 'string' && isImage(one));
+  return hash ?? null;
+}
+
+/** Whether a box is one that an image can be given to: one that waits for an image, or has one of the design's own. */
+export const takesImage = (box: MapBox) => box.waits === 'image' || box.carries === 'image';
 
 /**
  * The element that what is taken is, where it can be dragged out of the text:
@@ -153,7 +174,17 @@ export function newBoxSaid(
  * it. Whoever calls it makes the step of undo.
  */
 export function giveToBox(project: Project, at: string, map: PageMap, box: MapBox, id: string) {
-  const carries = { element: id };
+  return giveBox(project, at, map, box, { element: id });
+}
+
+/** The same with anything a box may carry: an image of the design's own. */
+export function giveBox(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+  carries: CarriesSaid,
+) {
   const drawn = drawnOf(project, box);
   if (drawn) {
     sayOfDrawn(project, at, drawn, { carries }, map);

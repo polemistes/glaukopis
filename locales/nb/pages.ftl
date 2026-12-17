@@ -156,6 +156,10 @@ pages-shrunk = Krympet til
 pages-number = Nummer
 # Det har ikke noe nummer.
 pages-number-none = Uten
+# Over nummeret til et navn på sidene, som kan dras løs fra det for å stå i en boks for seg.
+pages-number-off = Dra nummeret løs fra navnet
+# I linjen ved nummeret til et element som står i en boks for seg: det står sammen med navnet igjen.
+pages-back-to-name = Tilbake til navnet
 # Om en side, en boks, et bilde, en tabell, og om mellomrommet mellom to ord.
 pages-width = Bredde
 # Om kolonnen i en tabell som en celle står i.
