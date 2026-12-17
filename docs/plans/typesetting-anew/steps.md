@@ -147,9 +147,10 @@ then says so here.
   says which an element's pages are made by, `Book::design_of` which a page is.
 - `made.rs`: what the program makes of a document, a contents, a list, a title page, a
   bibliography: paragraphs in the row as any other, each in a style of the design. `ends.rs`: the
-  notes that stand at the end, of the document or of each of its divisions, put into the row there.
+  notes that stand at the end, of the document or of each element of a level or an other part, put into the row there.
 - `order.rs`: the elements in the order they are printed, with what has a name, how
-  deep it is, and which division of the document it is (*Divisions*, below). `asking.rs`: the
+  deep it is, and what it is (`Is`: the id of its level or other part, its level and what it is
+  like; *Levels*, below). `asking.rs`: the
   formulas, asked of Pandoc in one round, and the citations, in one for each bibliography, with its
   list. `formula.rs`: a formula set by Typst as one whole thing. `counting.rs`: numbers as they are
   written, said by an example.
@@ -286,15 +287,15 @@ and formula of a document that is sent as an outline without its texts (`outline
   `even`, ground, and `boxes` by name. What is otherwise on a page at the left is in
   `left`. There is always a box named `text` with the running text within the
   margins, until a null lets it go;
-- `notes`: at which headings they are counted anew (`again`: 1 for all of the first depth, 0
-  for none), whether they are called by the `lines` they are to, the line over them
+- `notes`: in which elements they are counted anew (`again`: the id of a level or an other
+  part, or a depth where the document has no levels), whether they are called by the `lines` they are to, the line over them
   and the room about it, and the most of a page they are given. How a note itself
   looks is its style, and what stands over them in a box of their own is the box's;
-  `at` says whether they stand at the `foot` or at the `end`, `ends` of what: the document, or each of
-  its divisions, as `again` says it; `title` is what stands over them there;
-- `contents`: how deep a contents goes (`upto`), by a depth or the name of a division. What an entry says
+  `at` says whether they stand at the `foot` or at the `end`, `ends` of what: the document, or each
+  element of a level or an other part, by its id; `title` is what stands over them there;
+- `contents`: what a contents has, a switch for each level and other part (`has/<id>`). What an entry says
   is a setting of its style, by an example: `"entry": "{number} {name}\t{page}"`. Its style is `contents-`
-  and its division or its depth; those of the lists are `list-of-figures` and `list-of-tables`, of a work in
+  and the id of its level or other part, or its depth; those of the lists are `list-of-figures` and `list-of-tables`, of a work in
   a bibliography `reference`, of a title page `title-page-title` and so on;
 - `uses`: which pages an element has, by what it is: `level-1` for one that has its
   name at that depth, the name of a part, `#` and the id of one element, `all` for
@@ -430,58 +431,18 @@ document; the path is told by the core (`LookTold`, `PageMap.paths`, `MapBox.pat
 worked out by the window. What was asked of a line or a space has the words, font and size it was
 asked in, and of a line the width of its room, without which it does nothing.
 
-**Divisions: taken back by `levels.md`** (the owner, 2026-12-16: the program is not to work out what is a part or a
-chapter). What stands here is how it is until step 29 is built, and no guide for anything new.
-
-**Divisions** (the owner's word, 2026-12-12). What a document is divided into is the
-document's, and nothing in the engine or the interface is made for a chapter. Where the
-sketches say *This chapter*, *Every chapter* or *The text of the chapter*, this holds
-and not they: those are sketches of a novel and a textbook, which have chapters. Built in
-step 10; step 12 gives the types theirs.
-
-1. *Where an adjustment holds is found in the tree*: **Only here**; then each element
-   that the thing stands in, the nearest first, by its own name (in *The tides*, in
-   *Part Two*), or as the path names it where it has none; then **Everywhere like
-   this**. A poster or a letter has the first and the last alone.
-2. *"Every …" is said with the document's own word*: every scene, every article. Where
-   there is no word for it, **Every element at this level**. What a box carries is *the
-   text of* the element, by its name, or of *every scene*, and *a part of* it. A name
-   that the program gives a page design says what the page is and not of what: *Opening*.
-   The name in a design is one word in every language, `chapter`; `document-chapter` in
-   `locales/<tag>/document.ftl` is the word for it in a document's own (`word_of` in `order.rs`), by which
-   a part of the writer's is known to be one, and by which it is told of.
-3. *A document type names its divisions*, from the outermost in, as many as it has: a
-   novel its chapters, a play its acts and scenes. They are the parts that an element can
-   be already (**Part** in its menu, `called` in what the core is given), and no second
-   system beside them. Which one an element is follows from what it stands in: under one
-   division comes the next, and at the top the first. One that only some documents of a type
-   have, as the parts of a novel, is taken only where the writer says so. What the writer
-   says of an element always wins, and what stands under it goes on from there: so an
-   introduction beside *Part One* is as the chapters are, and not as the parts. Deeper
-   than the last there is no word, and depth alone holds, as it does in a document whose
-   type names none.
-4. *All that goes by depth can go by division too*, the nearest said winning, and all under the
-   name of the division as the design says it: the pages (`uses`), the style of a name and of a
-   text and whether a name is printed (`parts`), where notes are counted anew (`again`), the names
-   and numbers on a page (`{name-act}`, `{number-act}`), and what stands right after a name
-   (`text-after-heading-scene`). Every division is counted by itself, anew in each of the one over
-   it or on through them, and a sign takes the last numbers of the row: so chapters that go on
-   through the parts have a section 3.2 and a figure 3.1.
-
-   ```json
-   {"divisions": [{"name": "part", "said": true}, {"name": "chapter", "through": true}, "section"],
-    "uses": {"chapter": {"page": "opening", "then": ["text"]}},
-    "parts": {"chapter": {"heading": "heading-chapter"}},
-    "notes": {"again": "chapter"}}
-   ```
-
-   `said`: an element is one only where the writer says so. One that the writer says is a part of
-   another kind, as a preface, is none, and nothing under it is; a part of the writer's own that the design
-   has nothing for (`Design::speaks_of`) changes nothing; one without a name of which
-   nothing is said is passed over, but where the division is `nameless`, as the chapters of a novel.
-5. *Any element is numbered as the type says* (the owner, 2026-12-13), by the style of its name
-   (`numbered`, `sign`), whether it has a name or not: where that is not printed the number stands
-   alone. One without a number where others like it have is not counted.
+**Levels** (step 29, record 0223, `levels.md`). A design has `levels` and `others`, lists of ids in their order, and
+`parts/<id>` the lines of each (`called`, `like`, `numbered`, `again`, `named`, `together`, `after`). An id is never shown and
+never read as a word; what it is called is for showing alone. An element's level is how deep it stands, the last level for
+what is deeper, unless the writer set it as another id (`as` of the element, sent as `as` of a section); what stands under it
+goes on from there. An other part is like a level (`like`) where it says nothing of its own (`Design::part`, `use_of`,
+`base`), and one the program makes is an other part wherever it stands. Everything of a level is said by its id: where it
+begins (`uses/<id>`), the styles of its number, its name and its first paragraph (`heading-<id>-sign`, `heading-<id>`,
+`text-after-heading-<id>`, which the core tells of every id though nothing is said), whether a contents has it
+(`contents/has/<id>`), where notes, images, tables and formulas are counted anew (`again`, an id), and the numbers of pages
+(`numbering/<id>`, `levels`, `all`; worked out in `numbered.rs`). Each id is counted by itself, anew in the nearest element
+over it of the level `again` names, a sign taking the numbers of what it stands in as they are written there. In a document
+with no levels names go by depth, and an other part is still one. Nothing is worked out from a word, a language or a label.
 
 **In the project's document** (Yjs, step 8: `project/model/changing/designs.ts`), as values of
 the element whose type it is: the design as its type gave it (within `heldType`), the changes

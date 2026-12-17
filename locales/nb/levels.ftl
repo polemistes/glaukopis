@@ -26,7 +26,32 @@ levels-numbered-named = Der det er et navn
 levels-numbered-nameless = Der det ikke er noe navn
 levels-numbered-never = Aldri
 levels-again-never = Aldri
-levels-again-in = I hver { $level }
+# $level er det et nivå over kalles: «I hver Del», «I hvert Kapittel». «hvert» for et intetkjønnsord.
+levels-again-in = I { $level ->
+        [kapittel] hvert
+        [Kapittel] hvert
+        [avsnitt] hvert
+        [Avsnitt] hvert
+        [stykke] hvert
+        [Stykke] hvert
+        [dikt] hvert
+        [Dikt] hvert
+        [brev] hvert
+        [Brev] hvert
+        [bilag] hvert
+        [Bilag] hvert
+        [vedlegg] hvert
+        [Vedlegg] hvert
+        [innlegg] hvert
+        [Innlegg] hvert
+        [nummer] hvert
+        [Nummer] hvert
+        [hefte] hvert
+        [Hefte] hvert
+        [bind] hvert
+        [Bind] hvert
+       *[other] hver
+    } { $level }
 levels-together-before = Nummer foran navnet
 levels-together-over = Nummer over navnet
 levels-together-under = Nummer under navnet
@@ -38,7 +63,7 @@ levels-after-page = Ny side
 levels-look-number = Nummer
 levels-look-name = Navn
 levels-look-after = Første avsnitt
-levels-no-number = ikke nummer
+levels-no-number = uten nummer
 levels-add = Et nivå
 levels-over = Over dette
 levels-under = Under dette

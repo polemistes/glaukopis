@@ -427,7 +427,8 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 **Insert** › **Part** adds a part of the document, such as an abstract or a
 bibliography, as an element of its own. First come the parts the document
 type suggests, under its name and in its usual order; then every other that
-comes with Glaukopis; then the document's own. The new element stands after
+comes with Glaukopis; then the document's own. The new element is set as
+that part (see *Levels and other parts*), and stands after
 the one you are writing in, and the text goes to it. Where you write in the
 document's own text, over every element, it is the first element: what
 belongs in front, such as a title block or an abstract, stands **before that
@@ -653,8 +654,9 @@ the image, and the writing goes on under it.
 Pressing the image opens the rest that can be said of it:
 
 - **Width**, as a share of the width of the text in the document.
-  On the pages a picture is never higher than the room it stands in: one
-  that would be is made smaller, keeping its shape.
+  On the pages a picture that is higher than the room it stands in is made
+  smaller, keeping its shape, while **Make smaller to fit** is on, as it is
+  from the start (see *Everything that can be said of it*).
 - **Stands**: to the left, in the middle or to the right; and, of an
   image at a side, under **Text**, whether the text **Flows around it**. See
   *Where things stand* below.
@@ -688,9 +690,14 @@ under **Labels**. One by itself can still have none, or another: its own label
 is said in its panel, or on the pages with **Only here**. Its panel then has
 **As for all images** first, with the label they have.
 
-How a label looks and is counted is said by the document type: *Figure 1.*
-under the image in one, **Fig. 1.1** over it in another, counted through each
-chapter. A label of your own looks as *Figure* does, with its own word.
+How a label looks is said by the document type: *Figure 1.* under the image
+in one, **Fig. 1.1** over it in another. Each label is counted through the
+whole document, or from 1 again in each element of a level, as **From 1 again
+in** says under **Numbers** among everything about the image on the pages:
+**Never**, or a level by what your document calls it, as **Chapter** (see
+*Levels and other parts*). Counted so, its number
+is that of the chapter and its own, *Figure 3.2*. A label of your own looks as
+*Figure* does, with its own word, and is counted by itself in the same way.
 
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
 into PNG when they are put in, since not every kind of file can hold
@@ -1128,7 +1135,7 @@ The cross-reference then says what the document calls the thing:
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
 - a **part** by its number where the headings are numbered, *2.1* or *Chapter
-  2*, as the document type has it, and by its
+  2*, as its level writes it, and by its
   name where they are not, or whenever you choose the name;
 - any of them by **the number of the page** it stands on, for *see page 47*:
   tick **By its page number** as you put it in, or choose **Its page
@@ -1208,6 +1215,8 @@ While the pages are shown, the bar has
   font that is used instead, a font that is kept in the document only as you say,
   with your answer, or a work cited that was not found. Press it for the list, and a line of the list that
   names a page to go there;
+- **Levels**, which opens beside the pages what each level of the document does, and its
+  other parts (see *Levels and other parts*);
 - **Add**, to draw a box, a picture, a line or a shape on a page (see *Things
   added, drawn and moved*);
 - **Keep the pages**, last, for a text whose pages are as they are to be (see
@@ -1230,8 +1239,16 @@ page to page with its heading rows again at the top of each, and is divided
 between two rows, or within one that is high. A row divided so that goes on in
 the width it was divided in; where the column on the next page is narrower, the
 row begins again there whole, and its first lines stand on both pages. Its
-columns are as wide as what is in them needs. An equation that is wider than its column is made smaller, so that
-it has room.
+columns are as wide as what is in them needs.
+
+**Make smaller to fit**, a switch in the bar of an image, a table or a formula,
+makes it smaller where it is larger than the room where it stands, and no more
+than it must; said **Only here** it is of that one, and of **All images**, **All
+tables** or **All formulas** for all of them. It is on from the start for images
+and formulas, and off for tables. Off, the thing has its own size, what is past
+its box is not printed, and the sign at its corner says so. A table that is too
+wide has its letters made smaller with it where it is on; where it is off, its
+columns give way, as narrow as their words allow.
 
 Text stays inside its box, and inside its cell in a table. A word that is wider
 than its line, as a long name or an address in a narrow column, is divided where
@@ -1357,25 +1374,27 @@ press it to go there.
 - **A note** has what is said of all notes: at the foot of the page, at the end or in the
   margin, where they are counted anew, the line over them, and whether they run on
   after one another.
-- **A page** has its size and its margins, its columns, its ground, the grid its lines
-  stand on and how its number is written. Where its design is another than that of
-  the other pages, as of those that a chapter opens with, you choose between
-  **Every page like this** and **All pages**.
-- **A box** can make what stands in it smaller when there is too little room:
-  **Shrink to fit, down to** is how small it may become, such as *60 %*, and at *100 %*
-  it stays as it is. Everything in it is made smaller alike, and no more than it must;
-  what has no room even at that size is not printed.
-  What goes on in another box is not made smaller. A text keeps the size you gave it,
-  and the bar says beside it how it is seen: **Shrunk to** *72 %*.
-- **An element**, taken by the path from its page and out, has the pages it begins with and
-  those after, and the side it begins on.
+- **A page** has its size and its margins, its columns, its ground and the grid its lines
+  stand on. Where its design is another than that of the other pages, as of those that
+  a chapter opens with, you choose between **Every page like this** and **All pages**.
+  Its number is said at the number itself (see *Page numbers*).
+- **A box**, every box, the one of the text that runs from page to page too, can make
+  what stands in it smaller when there is too little room: **Shrink to fit, down to** is
+  how small it may become, such as *60 %*, and at *100 %* it stays as it is. Everything
+  in it is made smaller alike, and no more than it must; what has no room even at that
+  size is not printed. What goes on in another box is not made smaller. A text keeps the
+  size you gave it, and the bar says beside it how it is seen: **Shrunk to** *72 %*.
+  **Room inside** is how far its words keep from its edges: nothing else keeps them in
+  from the edge of the page.
+- **An image, a table or a formula** has **Make smaller to fit** (see *What stands on
+  the pages*), and under **Numbers**, **From 1 again in** (see *Labels*).
+- **An element**, taken by the path from its page and out, has its number, whether its
+  name is printed, and the pages it begins with and those after, and the side it begins
+  on: said of it alone, where the level it is of says otherwise (see *Levels and other
+  parts*).
 - **The document** has its colours and its fonts, by names that everything on the pages
-  can be said by: change one, and all that is said by it follows. It also has what it
-  is divided into. With the panel open and nothing taken, it is of the document.
-- **Page numbers** can be counted apart for **Pages before the text**: the title page,
-  the contents, a preface. Choose *i, ii, iii* there, and those pages are numbered so,
-  while the text itself begins at 1 on a right-hand page. **With the text** numbers them
-  all on together.
+  can be said by: change one, and all that is said by it follows. With the panel open
+  and nothing taken, it is of the document.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to
@@ -1392,12 +1411,14 @@ else. On a press, black and greys are printed with black ink alone.
 
 ### Numbers
 
-A heading also has its **Number**. The document type says how each element is
-numbered, also those without a name, whose number then stands alone. Choose
-**None**, or another form, shown by an example: *1.1*, *I*, *Act 1*. It holds
-where you say, like everything else in the bar. An element without a number is not
-counted among the others. Where nothing is printed of the name of an element
-that has pages of its own, take the element by the path, from its page and out.
+How the elements of a level are numbered is said in **Levels** (see *Levels and
+other parts*): the number as it is to be printed, whether it is shown, and where it
+begins at 1 again. A heading on the page also has its **Sign or number**, to say
+something else of that one, or of those in an element: choose **None**, or another,
+written as it is to be printed: *1.1*, *I*, *Act 1*. It holds where you say, like
+everything else in the bar. An element without a number is not counted among the
+others. Where nothing is printed of the name of an element that has pages of its
+own, take the element by the path, from its page and out.
 
 Whether an element has a number is also in its menu, under **Number**: **As the
 document has it**, **With a number** or **Without a number**, for all the elements
@@ -1406,6 +1427,58 @@ here**: what you say at one place you see, and can let go, at the other. An
 element can be given a number also in a document that numbers nothing: that of its
 place, *1.2* for the second under the first. Under an element that was given none it
 has its own alone.
+
+#### The number and the name each by itself
+
+The number of an element stands with its name: before it, over it or under it, as
+**Set together** of its level says. **No, each by itself** there takes them apart,
+and the number and the name each stand in a box of its own on the first page of
+every element of the level. Such a box is as any other: placed, sized, coloured,
+over or under the text. The first page of the level is then given a design of its
+own, made of the one it had, so that no other page changes. Where no element of the
+level is on the pages yet, the panel says that the number gets its box where the
+first one begins.
+
+On the pages the same is done by dragging: point at the number of a heading, and
+drag it by **Drag the number off the name** to where it is to stand. It holds as
+where it holds in the bar says, in every element of the level or in that one alone.
+**Back to the name**, in the bar of a number that stands by itself, sets it with its
+name again. In Word, Writer, LaTeX and on the web the number stands before or over
+the name.
+
+### Page numbers
+
+There is no one place where page numbers are said: they are said where they are.
+**Click the number of a page**, and its bar says, of that page:
+
+- **Shown**: whether the number is printed;
+- **Counted**: whether the page is counted;
+- **This page is**: its number, from which those after it go on;
+- **Written**: how the numbers are written, *1*, *i*, *I*, *a* or *A*, or **Your
+  own…**, an example such as *A-1*;
+- **Holds**: **Only this page**; **From here on**, until something later says
+  otherwise; **In “The tides”**, the element the page is in, from its first page to its
+  last, after which the numbers go on as they would have; **Every Chapter**, in every
+  element of a level or an other part; **From where the levels begin**, from the first
+  element that is a level; or **All pages**.
+
+What you do not say goes on as before it. **Page numbers…** in the menu of an element,
+while the pages of its document are shown, says the same from the page the element
+begins on, with **Its first page is** in place of **This page is**. Under it, **In
+this document** lists every place where something is said of the page numbers, what the
+document type says too, each with the numbers it gives, *i, ii, iii, from 1*: press one
+to go there.
+
+A page that is not counted has no number, and counts nothing: the contents and the
+words that point to it show none. A page whose number is not shown has its number all
+the same, for the contents, and prints none. Nothing is put in for it: no empty page.
+A book's document type numbers the pages before the text by themselves, *i, ii, iii*,
+and the text from 1, as said from where the levels begin; change it in the same way.
+
+Word, Writer and LaTeX have how the numbers are written, from which number, and that
+they are not shown, from where an element begins a page. A page that is not counted
+they count all the same, so that the numbers after it are higher than on the pages:
+the export says so.
 
 ### Between the pages and the text
 
@@ -1504,12 +1577,10 @@ Beside it is how far the text keeps from it, with **Nearer** and **Farther**, an
 to write a distance in. On the page a dashed line is how near the text may come: drag it
 out or in.
 
-A box that reaches to the edge of the page, or past it, keeps its words within the margins
-of the text on that side, so that none stand where the page is cut: the caption under a
-picture that fills the page to its edges begins where the text of the page would. The box
-itself, its colour and an image in it reach as far as you placed them. At the spine, where
-pages face each other, the words keep to the margin there too; a box that goes on across the
-spine onto the page facing it keeps them from the far edge of that page instead.
+Words stand where their box puts them, also in a box that reaches to the edge of the page
+or past it: give it **Room inside**, among everything about it, to keep them from where the
+page is cut. A PDF exported for a printing press says where words stand past that edge, or
+near it.
 
 #### What a box contains
 
@@ -1533,11 +1604,12 @@ which page it has its box, while the pages of the document are shown, so that
 you see what is left to place.
 
 Where the box holds for more than this page (**Every page like this**, **All
-pages**, or within an element), the list has besides the parts of your own
-that elements of the document are, by the names you gave them. A box that
-contains one has, on every page, that part of the element whose pages those
-are; the pages of an element that has no such part are without it. On a
-single page a box contains one element, so parts are not offered there.
+pages**, or within an element), the list has besides the other parts of the
+document, by what it calls them, as *Key terms* (see *Levels and other parts*). A
+box that contains one has, on every page, the element set as that part in the
+element whose pages those are: every chapter's *Key terms*. The pages of an element
+that has none are without it. On a single page a box contains one element, so
+parts are not offered there. A label of your own puts nothing in a box.
 
 **Heading** turns off the name of the element in the box, and of that
 element alone: those under it keep theirs. It is the same as **Name as a
@@ -1552,10 +1624,26 @@ which the box is then of. What you adjust of that text for everything like
 it is said of the style, and so of every box that has it. The same list is
 **Text style** among everything about the box.
 
-**Back into the text**, last in the menu of where it holds, takes the box
-away, and what it contained stands in the text again where the tree has it.
-**Delete** or **Backspace**, while the box is taken, do the same. **Ctrl+Z**
-undoes each of these.
+**Delete the box**, last in the menu of where it holds, takes the box away:
+from this page alone where **Only this page** is chosen there, or from all pages
+like it. Every box can be deleted so, an empty one, one that the document type
+gave, and the box of the text that runs from page to page. **Delete** or
+**Backspace**, while the box is taken, do the same. Over it, **Back into the
+text**, for a box that contains an element, an image or a part, says what
+becomes of that: it stands in the text again where the tree has it. A box of
+the document type deleted from one page alone makes that page one laid by hand,
+with a design of its own (see *Pages laid one by one*). Where a page cannot be
+laid by hand, it goes with the first letter of the page, as what is said of one
+page does; the box of the text is then deleted only from all pages like it.
+**Ctrl+Z** undoes each of these.
+
+**The box of the text deleted.** Deleted from one page, the text goes on in the
+next page that has a box for it, and the page stays, with what else it has. Deleted
+from the last page, the text that stood there gets a page after it: the last design
+of the pages comes again until the text has ended. Deleted from all pages, what
+stands in no box is not printed, and no page is made for it. The pages say so where
+the text would go on, **The text has no box from here on. The rest is not printed.**,
+and the list of what you should know says it before the pages are printed.
 
 #### An element in a box
 
@@ -1573,6 +1661,17 @@ box of its own there, and the text it stood in closes up. It is still where it
 was in the document; only its place on the pages is another. Delete the box
 and it stands in the text again. A paragraph alone cannot be dragged out: a box
 contains a whole element, so make the paragraph an element of its own first.
+
+#### Empty frames
+
+Nothing is put into a box by itself. A box for an image that has none, and a box
+for an element that has none, as a poster or a letter has them from its document
+type, is a dashed frame with **Drag an image here** or **Drag an element here** in
+it. Such a frame is only on the screen: it prints nothing, and no text goes round
+it. Drag an element onto it, by its row in the list at the left, and it contains
+that element. Drag an image onto it from the files of the library or the images of
+the document pane, and it shows that image; so too a box that shows an image already
+is given another. Delete a frame you do not need as any box.
 
 #### A text through several boxes
 
@@ -1660,9 +1759,8 @@ Click one, and the page has it. Over the small pages you choose where it holds:
 
 - **Only this page**;
 - **Every page like this**, the pages that come in the same place as this one;
-  or, where the page is the first of an element of a kind your document is
-  divided into, **The first page of every chapter**, in your document's own
-  word for it.
+  or, where the page is the first of an element of a level or an other part,
+  **The first page of every chapter**, by what your document calls it.
 
 **Ctrl+Z** takes back the design that was chosen.
 
@@ -1999,15 +2097,16 @@ for every chapter typeset alone. The title and the subtitle are an element's
 own, and never taken from above: a chapter typeset alone is not titled as the
 book. See *What you are writing* and *Document properties*.
 
-An element can be one of the **parts** that come with Glaukopis: the
-abstract, the dedication, an appendix, the acknowledgements, the cover (see
-*Parts*). Such an element is written in the tree as any other. The part says
-what it is and how it is set, a dedication on a page of its own, an appendix with a letter, and not
-where it goes: **every element is printed where it stands in the tree**.
-Move it, and it moves on the page. Only the **cover** is on no page: an
-element that is the part **Cover** is what the e-book takes its cover from.
+An element can be **set as** one of the **other parts** that come with
+Glaukopis: the abstract, the dedication, an appendix, the acknowledgements, the
+cover (see *Levels and other parts*). Such an element is written in the tree as
+any other. The part says how it is set, a dedication on a page of its own, an
+appendix with a letter, and not where it goes: **every element is printed where
+it stands in the tree**. Move it, and it moves on the page. Only the **cover**
+is on no page: an element set as **Cover** is what the e-book takes its cover
+from.
 
-What Glaukopis makes itself is placed the same way, as an element that is a
+What Glaukopis makes itself is placed the same way, as an element set as that
 part: the **title block**, the **half title**, the **keywords**, the **table
 of contents**, the **list of figures**, the **list of tables** and the
 **bibliography**. Each is printed where its element stands, and **not at all
@@ -2026,13 +2125,14 @@ bibliography named so; the title block, the half title and the keywords print
 no name. Text written in such an element is printed after what it makes.
 
 Some parts have **a page of their own**: a dedication, an epigraph, the
-copyright page, and a title block where the document type says so. Such a page
-holds the part and nothing more, first what Glaukopis makes of it, such as the
-title and the contributors, then the text written in the element. Whatever
-comes next in the tree begins on the next page, the abstract after the title
-as much as the first chapter, and so it is with no text written in the part
-too: an empty dedication is an empty page. It is the same in every kind of
-file that has pages.
+copyright page, and a title block where the document type says so. That is said
+of the part in **Levels**, where it **Begins** and what its **First page** is, as
+of any level (see *Levels and other parts*). Such a page holds the part and
+nothing more, first what Glaukopis makes of it, such as the title and the
+contributors, then the text written in the element. Whatever comes next in the
+tree begins on the next page, the abstract after the title as much as the first
+chapter, and so it is with no text written in the part too: an empty dedication
+is an empty page. It is the same in every kind of file that has pages.
 
 A part belongs to the element it stands directly under: the abstract under
 the book is the book's, and the abstract under chapter three is chapter
@@ -2060,23 +2160,24 @@ typesetting starts at the chapter:
   subtitle, the contributors, the date and the keywords as they are there.
 
 A table of contents lists what you choose. Take an entry of it on the pages,
-and under **The entry** say what it **Lists**: the **names** of the elements,
-their **first words**, or the names and the first words of an element that has
-none; in which **Order**, as in the document or **alphabetical**, as the
-alphabet of the document's language has it, so that Norwegian puts æ, ø and å
-last; and **Only** the elements of one part or division, such as the poems and
-not the parts of the book, or all as far down as it goes. The first words are
+and under **The entry** say what it **Has**: a switch for each level and each
+other part of the document, so that a contents has the chapters and not the
+sections, or the preface and not the dedication; what it **Lists**: the **names**
+of the elements, their **first words**, or the names and the first words of an
+element that has none; in which **Order**, as in the document or
+**alphabetical**, as the alphabet of the document's language has it, so that
+Norwegian puts æ, ø and å last; and **Only** the elements of one level or other
+part, such as the poems and not the parts of the book, or **All**. The same
+switches stand for each level as **In the contents** in **Levels**. The first words are
 the first line of a poem, or as many words as there is room for in one line of
 the entry. Said **In** the contents itself, it holds for that one alone: a book
 of songs can have one register of titles and one of first lines. A poem without
 a title is in the contents of *Poems* by its first line.
 
 A part can stand in as many places as you want: a bibliography under every
-chapter, and one for the book at its end. Of a part that is printed once,
-such as the abstract, the first among the elements beside one another is
-used; the others are marked on their label, and the checklist of *Document
-properties* names them. The checklist says where works are cited with no
-bibliography over them.
+chapter, and one for the book at its end, or two abstracts. Every one of them is
+printed. The checklist of *Document properties* says where works are cited with
+no bibliography over them.
 
 Not every kind of file can do all of it. A PDF, LaTeX, Word, Writer, a web
 page and an e-book make it all; Word fills a table of contents and a list when
@@ -2097,62 +2198,179 @@ The text written on an element itself comes before everything under it. An
 abstract under an article therefore comes after text written on the article;
 write the text in an element after the abstract instead.
 
-**Insert** › **Part**, over the text, puts in any part there is, and **Part**
-in the menu of an element makes the element one (see *Parts*). To take a part
-away, delete its element or make it **Not printed**. The order is yours: where
+**Insert** › **Part**, over the text, puts in any part there is, and **Set as**
+in the menu of an element makes the element one (see *Levels and other parts*).
+To take a part away, delete its element, make it **Not printed**, or set it
+**As it stands**. The order is yours: where
 the parts stand otherwise than the type has them, the checklist says in what
 order the type has them, and nothing is moved.
 
-## Parts
+## Levels and other parts
 
-An element can be a **part** of the document, which says what it is there:
-a chapter, a scene, an abstract, an appendix; or whatever else the work
-needs, a character, a place, an event, a source, named by you. A part of
-your own is a name and a colour, and may have a text that an element begins
-with when it is made that part: *Appearance, Wants, Fears*, one paragraph
-each. It may also say, under **An element that is this part writes in**, in
-which kind of paragraph the text of its elements begins: the text of a scene
-with a scene heading, that of an entry of a glossary with a headword. A
-paragraph that is given another kind keeps it.
+**An element's level is how deep it stands in the tree, and nothing else.** In a
+book whose levels are *Part*, *Chapter* and *Section*, the elements at the top of
+the book are its parts, those under a part are chapters, and those under a chapter
+sections. An element without a name is as deep as any other, and one that stands
+deeper than the last level is of the last level. In a document whose type has no
+levels, the names are set by how deep they stand, and nothing is numbered.
 
-A part of your own may also say what its elements are when they are printed,
-under **In the document** in its dialog: an abstract, an appendix, a page of
-its own, chosen among the parts that come with Glaukopis (see *What is
-printed*). An *Author's note* that is a front section is then set as one,
-whatever the document type. One that is **nothing in particular** there is a
-name and a colour, and is printed as an ordinary section.
+Besides its levels a document has **other parts**: a title block, a contents, a
+preface, an appendix, a bibliography, and those of your own, as an *Interlude*.
+An element is one of these only where you set it as one.
 
-**Part** in the element's menu has the document's own parts, in their colours,
-and what the document type divides a document into, such as **Chapter** (see
-*What you are writing*), which becomes one of the document's own when you choose
-it; then every part that comes with Glaukopis, such as **Abstract** or
-**Appendix**, in one list: those the document type suggests first, in its
-usual order, then the others. **New part…** makes a part and gives it to the
-element, and **Parts of this document…** shows the document's own, with how
-many elements are each, to change or delete them. A name you have used in
-another document is offered as you type, with the colour it had there.
+What a level or a part is called is the document's, and only for showing: in the
+list at the left, in its menus and in the panel. It is never read as a word, and
+nothing printed changes when you rename a level, change the language of the
+document, or give an element a label. Choose another document type, and the levels
+are found again in it where it has them: a chapter is a chapter there too.
 
-The document itself is no part: in its own menu, and in the menu a right-click
-in its own text opens, **Part** puts a part in, as **Insert** › **Part** does.
+### Set as
 
-An element that is a part carries its colour at its left edge in the
-diagram, as a dot in the outline, and as a small label over its name in the
-text; one that is a part that comes with Glaukopis carries the part's name
-in plain grey. None of it is printed, unless the part says what the element
-is there.
+**Set as**, in the menu of an element, makes it another level or one of the other
+parts. First stands **As it stands**, with what the element is by where it stands;
+then the levels of the document, then its other parts, each by what the document
+calls it; **More…** has the other parts that come with Glaukopis and that the
+document has not yet; and **A part of your own…** makes one (below). What stands
+under an element goes on from what it is set as: set an element as **Part**, where
+the document has that level, and the elements under it are chapters. **As it stands**
+takes it back. With several elements chosen it holds for all of them, as one step
+of undo. Where the document type in use has no such level or part, it does
+nothing, and that is said when another type is chosen (see *What you are
+writing*).
+
+**A part of your own** is given a name, as *Interlude* or *Key terms*, and the
+element is set as it. It is then among the other parts of the document, in
+**Levels**, where you say how it looks and what it is like.
 
 While the pages of the document are shown, in a side or in a window of their
 own, or its *Document properties* are open, **every element says what it is**:
-*Chapter*, *Section*, *Abstract*, at the end of its row in the list at the left and
+*Chapter*, *Section*, *Preface*, at the end of its row in the list at the left and
 in the outline, over its name in the text, and on its box in the diagram. What you
-have said it is has the colour of the part; what it is only by where it stands is
-fainter. Press the word to change it: it opens the same menu as **Part**. Where several
-are chosen in the diagram and the one you press is among them, it holds for all of
-them, so that three chapters can be made parts in one go. An element that is
-nothing, such as one under a preface, has a small tag in the same place when the
-pointer is on it. From the keyboard, the menu key opens it on a row of the list or
-of the outline, and **Ctrl+Z** in the list takes back what you chose there. The label
-over a name in the text can be pressed at any time.
+have set it as is in colour; what it is only by where it stands is fainter. Press
+the word for the menu **Set as**. Where several are chosen in the diagram and the
+one you press is among them, it holds for all of them, so that three chapters can
+be made parts in one go. An element that is nothing has a small tag in the same
+place when the pointer is on it. From the
+keyboard, the menu key opens it on a row of the list or of the outline, and
+**Ctrl+Z** in the list takes back what you chose there. The word over a name in the
+text can be pressed at any time.
+
+The document itself is no part: in its own menu, and in the menu a right-click in
+its own text opens, **Part** puts a part in, as **Insert** › **Part** does.
+
+### Levels
+
+**Levels**, in the bar of the pages, or **Levels and parts…** under *Document type*
+in *Document properties*, opens beside the pages what each level of the document
+does. Each stands in a row with its place, *1*, *2*, *3*, what it is called, and
+how its number looks, *Part I*, *1.1*, or *no number*. Press it, and it opens with
+all that it does, a line each. Every line is changed where it stands, the pages
+follow at once, and each change is a step of undo. What you say here is said of
+the document, as anything said of the whole document on the pages, and goes into a
+type of your own that is saved from it.
+
+- **Called**: what the document calls it. Until you write something, it is the word
+  that comes with it, in the language of the document: *Kapittel* in a Norwegian one.
+- **Begins**: **Where it comes**, **On the next page**, **On a right-hand page** or
+  **On a left-hand page**. Each level says this of itself, and never of what comes
+  after it: so a part can stand alone on its page while the chapter after it begins
+  on the next.
+- **First page**: the design of the first page of each of its elements, **As the
+  rest** or one of the designs of the document (see *The design of a page*).
+- **Number**: the number as it is to be printed, written as an example: *Chapter 1*,
+  *§ 1.1*, *A*, *I*. What you type is printed as you typed it, in any language. Of
+  several numbers in the example the last is its own, and those before it are of
+  what the element stands in: the first section of chapter 2 is *2.1*. Where that is
+  an other part with a number, it is written as it is there: the first section of
+  appendix A is *A.1*. Where what it stands in has no number, nothing is written for
+  it.
+- **Number shown**: **Always**, **Where there is a name**, **Where there is no name**
+  or **Never**. A chapter without a name prints its number alone, where that is
+  shown. An element whose number is not shown, where those beside it have theirs, is
+  not counted: the next has the number it would have had. Where numbers are shown
+  only where there is no name, all are counted all the same, and a chapter without a
+  name between named ones prints the number it has, *3*.
+- **From 1 again**: **Never**, so that chapters are counted through the whole book,
+  or **In each Part**, by each level over it.
+- **Name shown**: whether the name of each is printed.
+- **Set together**: **Number before the name**, **Number over the name**, **Number
+  under the name**, or **No, each by itself** (see *The number and the name each by
+  itself*).
+- **After the heading**: **The text goes on**, or **New page**, which ends the page of
+  the heading, whatever comes after it.
+- **In the contents**: whether a contents lists its elements.
+- **Look**: **Number**, **Name** and **First paragraph**, each opening everything
+  about it at the right of the pages, as for anything taken on them (see
+  *Everything that can be said of it*).
+
+What you say of one element alone, on its page or in its menu, holds there over what
+its level says.
+
+**A level** under the levels adds one last; the menu of a level, by its three dots
+or a right click, has **A level**, **Over this** or **Under this**, **Rename**,
+**Take this level away**, and **Make it as it was in the type**, which lets go of all
+that was said of it.
+
+**Other parts**, under the levels, names those that the document has. Opened, it has
+every other part the document may have, with the same lines and how many of each the
+document has, or **Add**, which puts one in where the document type has it. An other
+part has one line more, **Like**: a level whose look, pages and beginning it has where
+it says nothing of its own, and what stands under it goes on from there. So a preface
+like a chapter begins as a chapter does, and has sections under it. Each kind of other
+part is counted by itself: the appendices *A*, *B*, *C*.
+
+As many of a part as you have are printed: two abstracts, or a bibliography under
+every chapter.
+
+An example, in a book with the levels *Part* (*Part I*), *Chapter* (*1*, never from 1
+again) and *Section* (*1.1*, from 1 again in each chapter), and the other parts
+*Preface* (like a chapter, no number) and *Appendix* (like a chapter, *A*):
+
+| The tree | Set as | What it is, and its number |
+| --- | --- | --- |
+| Before all | Preface | Preface, none |
+| · Who helped | | Section, none, since what it stands in has none |
+| Introduction | Chapter | Chapter 1 |
+| · Why | | Section 1.1 |
+| Northern waters | | Part I |
+| · The tides | | Chapter 2 |
+| · · High water | | Section 2.1 |
+| Southern waters | | Part II |
+| · The shores | | Chapter 3; 1 where chapters begin at 1 again in each part |
+| Winds by name | Appendix | Appendix A |
+| · In the north | | Section A.1 |
+
+### Labels
+
+A **label** is a name and a colour of your own for elements: a character, a place,
+an event, a source, an idea. It changes nothing that is printed, and an element can
+have a label and be set as something besides. A label may have a text that an
+element begins with when it is given the label: *Appearance, Wants, Fears*, one
+paragraph each. It may also say, under **An element with this label writes in**, in
+which kind of paragraph the text of its elements begins: the text of a scene with a
+scene heading, that of an entry of a glossary with a headword. A paragraph that is
+given another kind keeps it.
+
+**Label**, in the menu of an element, has the labels of the document in their
+colours, **None**, **New label…**, which makes one and gives it to the element, and
+**Labels of this document…**, which shows them all, with how many elements have each,
+to change or delete them. A name you have used in another document is offered as you
+type, with the colour it had there.
+
+An element with a label carries its colour at its left edge in the diagram, as a dot
+in the outline, and as a small label over its name in the text.
+
+### A document of an earlier version
+
+A document written with an earlier version of Glaukopis is converted the first time
+it is opened, so that nothing that was printed is lost. An element that was one of
+the parts that come with Glaukopis, as an abstract or an appendix, is set as that
+part. One of a part of your own that said what its elements are when they are
+printed is set as that, and one of a part of your own named as a level of its
+document type, *Chapter* or *Kapittel*, is set as that level. The parts of your own
+stay, as labels, and print nothing any more. What the document said of its type in
+ways there are no more, as what it was divided into, how far down its contents went
+and pages before the text, is let go: the type is taken again as it is now.
 
 ## What you are writing
 
@@ -2223,37 +2441,24 @@ Choose another document type, and what you have adjusted for the whole document
 goes, since it was changed in the design of the type you leave. You are told what
 it is first, and can let it be. What you have adjusted in one element or at one
 place stays. Where some of that is of something the new type does not have, such as
-the heading of a chapter in an article, it does nothing there, and you are told
-of that too.
+the heading of a chapter in an article, or an element set as a part it has not, it
+does nothing there, and you are told of that too.
 
-Under the one in use stands **what the document has of it**: first how many
-parts, chapters and sections it comes to, as *No parts · 12 chapters · 31
-sections*, where the type divides a document into such (see below); then the
-parts the type has, in its order, each with a check where the document has it
-and with **Add** where it has not. **Add** makes an element of that part and
-puts it where the type has it: a title block before the text, an appendix after
-it, an abstract after the title block. The text written on the document
-itself, which comes before everything under it, is made an element without a
-name where a part is to stand before it. What you have put in another order
-stays so. The window stays open, so that the next can be added, and each is a
-step of undo of its own. A part is there when it stands directly under the
-element whose document it is, and is printed; the bibliography of a chapter is
-the chapter's. An element that takes its document type from one above it says
-nothing of this: the parts are those of the document above.
+Under the one in use stands **Levels and parts…**, which opens beside the pages
+what each level of the document does, and its other parts, with **Add** for those it
+has not (see *Levels and other parts*). **Add** makes an element of that part and
+puts it where the type has it: a title block before the text, an appendix after it,
+an abstract after the title block. The text written on the document itself, which
+comes before everything under it, is made an element without a name where a part is
+to stand before it. What you have put in another order stays so.
 
-A document type also says **what a document is divided into**: a novel into
-chapters, a textbook into chapters and sections, an article into sections. An
-element is one by where it stands, with nothing for you to say: in a textbook
-those at the top are chapters and those under a chapter its sections. A novel or a textbook
-may have **parts** with chapters in them, as some books do and others not, and so
-you say which elements are: choose **Part** under **Part** in the element's
-menu, and what stands under it are chapters. The names of these are in the
-language of the document, *Del*, *Kapittel* and *Avsnitt* in a Norwegian one. An
-element that is a part of your own, such as *Idea*, is a chapter or a section all
-the same; one that is a preface, or another part that comes with Glaukopis, is
-that and no chapter. In
-a novel a chapter without a name has its number over it, and one with a name has
-that alone.
+A document type also has **levels**: a novel has chapters, a textbook chapters and
+sections, an article sections. An element is one by where it stands, with nothing
+for you to say: in a textbook those at the top are chapters and those under a
+chapter its sections. **Set as**, in the menu of an element, makes it another
+level, and what stands under it goes on from there: where the type has parts, an
+element set as **Part** has chapters under it. In a novel a chapter without a name has its number
+over it, and one with a name has that alone.
 
 The document types have pages of their own, the same on the screen, in print and
 in every kind of file (see *The pages*):
@@ -2281,20 +2486,20 @@ in every kind of file (see *The pages*):
 - the **thesis**, on A4, its chapters beginning pages and its appendices lettered;
 - the **report**, its sections numbered and its headings in a colour of their own;
 - the **letter**, set as the window of an envelope wants it: your name, address and e-mail
-  from *Document properties* at the top, the element that is the part **Recipient** where the
-  window is, the date as you wrote it there, then the text and the signature; a letter of one
+  from *Document properties* at the top, a frame where the window is, for the element that
+  says whom it goes to, the date as you wrote it there, then the text and the signature; a letter of one
   page has no number;
 - the **journal article**, in two columns on A4;
 - the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
   short story and every type for a journal, a publisher or a style guide have too;
 - the **picture book**, square or lying or standing, its pages unnumbered and its words
-  in Andika: each element is a spread, its picture across both pages and its words at the
-  foot of the right one, made smaller where they are many; a second picture has a spread
-  of its own. **Each picture** offers the words facing the picture instead, or a page each
+  in Andika: each element is a spread, a frame for its picture across both pages and its
+  words at the foot of the right one, made smaller where they are many. Drag the picture
+  into the frame (see *Empty frames*). **Each picture** offers the words facing the picture instead, or a page each
   with the words over it. A page can be laid by **Picture across two pages**, **Words at
   the foot**, **Picture**, **Words over the picture** or **Picture and words**;
-- the **magazine**, in three columns: its own first picture is the cover with its title
-  over it, and its own text follows; each element is an article, its first picture across
+- the **magazine**, in three columns: the cover with its title over a frame for a picture,
+  and its own text follows; each element is an article, a frame for a picture across
   the top of its opening page, under its name the byline, the authors that the article's
   own *Document properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
   cover's box. A page can be laid by **Round a picture**, **Pull quote**, **Picture**,
@@ -2303,18 +2508,18 @@ in every kind of file (see *The pages*):
   block, then each element a page with its name at the top. Text that has no room on its
   page is made smaller there, to half its size at most; past that the page says the box
   is full, and nothing goes on to another page;
-- the **poster**, A3 by default: the document's name as large as it fits, its first
+- the **poster**, A3 by default: the document's name as large as it fits, a frame for a
   picture over the upper half, its own text under the name, made smaller where it is
-  long, and the elements marked **When**, **Where** and **Details** with **Part** in a band
-  at the foot;
+  long, and frames for elements in a band at the foot, for when, where and the details;
 - the **leaflet**, a sheet of A4 lying, printed on both sides and folded in three: outside
-  the elements marked **Flap** and **Back**, and the front with the first picture, the title
-  and what is marked **Front**; inside the rest of the text, through the three panels. It
+  frames for the elements of the flap and the back, and the front with a frame for a
+  picture, the title and a frame for an element; inside the rest of the text, through the
+  three panels. It
   can be folded as a zigzag or in two. Print it on both sides, turning on the short edge;
 - the **book cover**, one sheet with the back, the spine and the front, printed past its
-  edges: the title, subtitle and author of *Document properties* and the first picture on
-  the front, the title and the author along the spine, and on the back the elements marked
-  **Blurb** and **About the author**. The spine is as wide as the book: say its pages and
+  edges: the title, subtitle and author of *Document properties* and a frame for a picture
+  on the front, the title and the author along the spine, and on the back frames for the
+  elements of the blurb and about the author. The spine is as wide as the book: say its pages and
   its paper under **Spine**, in everything about the document (see *Folds and a spine*). The
   spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
   or the publisher's mark is a box or a picture you add to the page with **Add**.
@@ -2331,7 +2536,7 @@ text can be written in the chapter or in elements under it. Only the names writt
 the chapter itself count: those shown in grey there, which are the book's, are not
 printed. An editor of the book who wrote a chapter is written as its author. Where the
 names stand, under the name, over it or nowhere, is said of the chapters, or of any
-division or part, in everything about its name on the pages (**Authors**), and can be said
+level or other part, in everything about its name on the pages (**Authors**), and can be said
 otherwise for one document as any setting. Where you put a title block about the chapter
 first under it, as before, the names are printed there alone. Word, Writer, LaTeX and the
 web have them where the pages have them.
@@ -2371,10 +2576,14 @@ can be chosen again for another element of the document.
 **A document type of your own** is what a document has made of its type, saved
 by a name, to be chosen for other documents: what a journal asks for, made on the
 pages of a manuscript, or the books of a series. **Save as a type of your own…**,
-at the top of *Document type*, asks for its name and saves what the document has:
-its parts and what it requires, its reference style, its pages as they are with
-all you have changed on them for the whole document, your own kinds of paragraph
-and of words, and the fonts it carries that its pages are set in. What you have
+at the top of *Document type*, asks for its name, and lists what the type is to
+have: the levels of the document, and under **Parts that come with it** its other
+parts, each with a check, in the order they stand; those that the document's type
+has and the document has not are there unchecked. Who chooses the type has the
+checked parts under *Other parts* in **Levels**, with **Add**. It saves besides
+what the document requires, its reference style, its pages as they are with all
+you have changed on them for the whole document, what each level does, your own
+kinds of paragraph and of words, and the fonts it carries that its pages are set in. What you have
 said of one page alone, adjusted at one place or within one element, and the
 pages you have laid one by one stay the document's own, and go into no type. The
 document then has the new type, and its pages are as they were. A name that one
@@ -2527,8 +2736,7 @@ review. They are as the document type has them until you write your own, for
 what an editor has asked of you; an empty field is no limit. What you write
 holds for the element and those under it, and is kept with the document. Then
 comes what there is to remark on: more words than the document type allows,
-more words in the abstract, more keywords, a second element of a part that is
-printed once, beside the first, elements that are the part **Cover** where the
+more words in the abstract, more keywords, elements set as **Cover** where the
 document type makes no cover, works cited where there is no bibliography, the
 order the document type has the parts in where they stand otherwise, a
 document type that asks for an anonymous document where **Anonymize** is not
@@ -2595,8 +2803,8 @@ colours of the pages (see *The other kinds of file*). What stands in them all, a
 **Export…** asks what kind of file, and then where to put it. The document
 is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
 **e-book** (EPUB), in which the reader sets the text and each chapter is a
-part of its own. The cover of the e-book is the first image in an element that
-is the part **Cover** under the element the typesetting starts at (see *What
+part of its own. The cover of the e-book is the first image in an element
+set as **Cover** under the element the typesetting starts at (see *What
 is printed*). Where the file gives the text as it is written, in LaTeX or
 Markdown, its images are put in a folder beside it, named after it, and for
 LaTeX a drawing (an SVG) is there as a PDF of one page, which LaTeX shows
@@ -4749,7 +4957,7 @@ document, and its headings stand right under it. Every heading becomes an elemen
 with the text under the heading as its text; what stands before the first
 heading becomes the text at the top. Author, date, keywords
 and language are its details; the
-abstract becomes an element that is the part **Abstract**, first under the top
+abstract becomes an element set as **Abstract**, first under the top
 (see *What is printed*).
 
 Before anything is made you are shown what was found: the title, which you
@@ -4763,17 +4971,21 @@ It can be chosen again later in *Document properties* (see *What you are
 writing*), where more is told of each. A file brought into a document is a
 part of it, and is of its type.
 
-**Numbers written into names** are left out, since Glaukopis numbers what it
-prints: *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
-*Chapter 4: Spring* becomes *Spring*. You are told how many there are, with
-one of each kind as it was and as it will be; take the tick away, and every
-name stays as it is written. A number is taken for one where it counts: where
-the headings of one level are numbered one after another, or where *2.1* stands
-in *2*. So *1984*, *39 Steps* and *1 Samuel* keep theirs. A heading that is
-nothing but its number, *Chapter 4*, keeps it too, unless the document type
-has chapters without a name, as the *Novel* has. Where the text says *see
-chapter 3*, that stays text as it was written; put a cross-reference in its
-place if the number is to follow.
+**Leave out the numbers** is one check, for the numbers written into names and
+the words and numbers before captions, and it is off until you check it. You are
+told how many there are; checked, it shows one of each kind as it was and as it
+will be. *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
+*Chapter 4: Spring* becomes *Spring*, since Glaukopis numbers what it prints, and
+*Figure 1:* before a caption is left out and gives the image the label *Figure*
+(see *Labels*). Left off, every name stays as it is written, and a caption keeps
+*Figure 1:* as its words, with no label, so that nothing is numbered twice. A
+number is taken for one where it counts: where the headings of one level are
+numbered one after another, or where *2.1* stands in *2*. So *1984*, *39 Steps*
+and *1 Samuel* keep theirs. A heading that is nothing but its number, *Chapter 4*,
+keeps it too, unless a level of the document type shows its number where there is
+no name, as the chapters of the *Novel* do. Where the text says *see chapter 3*,
+that stays text as it was written; put a cross-reference in its place if the
+number is to follow.
 
 | Kind of file | Endings |
 | --- | --- |
@@ -4812,12 +5024,13 @@ What becomes of what is in the file:
   is said of them.
 - **Captions** are found where the file has them: with the figure or
   the table, or as a paragraph beside it, as Word and LibreOffice write
-  them, also where the image stands in a frame. *Figure 1:* before the
-  words is left out, since Glaukopis writes the label and its number
-  itself, and gives the image the label *Figure*; *Table 1.* gives a
-  table the label *Table*. Another word in that place, *Map 3:* or
-  *Plate IV.*, gives a label of your own by that word, and a caption
-  that Word or Writer counted itself has the label it was counted by.
+  them, also where the image stands in a frame. With **Leave out the
+  numbers** checked, *Figure 1:* before the words is left out, since
+  Glaukopis writes the label and its number itself, and gives the image
+  the label *Figure*; *Table 1.* gives a table the label *Table*. Another
+  word in that place, *Map 3:* or *Plate IV.*, gives a label of your own
+  by that word. A caption that Word or Writer counted itself has the label
+  it was counted by.
   An image or a table with no such words before its caption, or with no
   caption, has no label of its own: it is as is said of all of them,
   which is no label until **All images** or **All tables** says one.

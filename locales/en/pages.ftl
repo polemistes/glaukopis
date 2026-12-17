@@ -439,7 +439,7 @@ pages-design-new = New design
 pages-design-all = Designs
 # Where the design chosen holds, told to those who cannot see it.
 pages-design-holds = Where it holds
-# Where the design chosen holds: for the first page of every element of a division of the document, $division in the document's own word for it, "chapter".
+# Where the design chosen holds: for the first page of every element of a level or an other part, $division by what the document calls it, "chapter".
 pages-design-first-of-every = The first page of every { $division }
 # Over the field in which the writer names a design made of the page.
 pages-design-of-page = A design of this page

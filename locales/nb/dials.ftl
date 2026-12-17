@@ -23,7 +23,7 @@ dials-name-code = Kode
 dials-name-accent = Aksent
 # En lys farge, til å stå bak ord.
 dials-name-pale = Lys
-# Et felt der den som skriver, gir en farge, en skrift eller en inndeling et navn.
+# Et felt der den som skriver, gir en farge, en skrift eller et nivå et navn.
 dials-name = Navn
 # En liten knapp i enden av en linje: det som står der, tas ut av listen.
 dials-remove = Fjern { $name }

@@ -24,7 +24,7 @@ dials-name-code = Code
 dials-name-accent = Accent
 # A light colour, for what stands behind words.
 dials-name-pale = Pale
-# A field in which the writer gives a colour, a font or a division of the document a name.
+# A field in which the writer gives a colour, a font or a level of the document a name.
 dials-name = Name
 # A small button at the end of a line: what stands on it is taken out of the list.
 dials-remove = Remove { $name }

@@ -307,7 +307,7 @@ adjust-field-date = Dato
 adjust-field-place = Sted
 adjust-field-affiliation = Forfatterens tilknytning
 adjust-field-email = Forfatterens e-post
-# Navnet og nummeret på den inndelingen av dokumentet siden er i: «Navn: Kapittel».
+# Navnet og nummeret på elementet på et nivå eller en annen del som siden er i, ved det dokumentet kaller det: «Kapittel: navn».
 adjust-field-name-of = { $name }: navn
 adjust-field-number-of = { $name }: nummer
 
@@ -552,7 +552,7 @@ adjust-ends-document = Dokumentet
 adjust-notes-again = Telles på nytt i
     .also = nummerering
 adjust-again-never = Aldri
-# Så mange nivåer ned blant elementene i dokumentet, der det ikke har inndelinger med navn.
+# Et nivå i dokumentet ved plassen det har blant dem, der dokumentet ikke kaller det noe.
 adjust-each-level = Nivå { $level }
 adjust-notes-title = Over sluttnotene
     .also = overskrift
@@ -584,7 +584,7 @@ adjust-contents-document = Som i dokumentet
 adjust-contents-alphabet = Alfabetisk
 adjust-contents-of = Bare
     .also = register, dikt, sanger
-# Alle elementer så langt ned som innholdsfortegnelsen går, og ikke bare de av én del eller inndeling.
+# Alle elementene innholdsfortegnelsen har, og ikke bare de på ett nivå eller av én annen del.
 adjust-contents-all = Alle
 adjust-lines-every = Hver så mange linjer
 adjust-lines-side = Side

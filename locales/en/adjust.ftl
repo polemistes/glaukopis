@@ -311,8 +311,8 @@ adjust-field-date = Date
 adjust-field-place = Place
 adjust-field-affiliation = Author's affiliation
 adjust-field-email = Author's e-mail
-# The name and the number of the division of the document that the page is in: "Name of the
-# Chapter".
+# The name and the number of the element of a level or an other part that the page is in, by what
+# the document calls it: "Chapter: name".
 adjust-field-name-of = { $name }: name
 adjust-field-number-of = { $name }: number
 
@@ -564,7 +564,7 @@ adjust-ends-document = The document
 adjust-notes-again = Counted anew in
     .also = restart, numbering
 adjust-again-never = Never
-# So many levels down among the elements of the document, where it has no divisions with names.
+# A level of the document by its place among them, where the document does not call it anything.
 adjust-each-level = Level { $level }
 adjust-notes-title = Over the endnotes
     .also = heading
@@ -597,7 +597,7 @@ adjust-contents-document = As in the document
 adjust-contents-alphabet = Alphabetical
 adjust-contents-of = Only
     .also = register, poems, songs
-# All elements as far down as the contents goes, and not those of one part or division only.
+# All the elements that the contents has, and not those of one level or other part only.
 adjust-contents-all = All
 adjust-lines-every = Every so many lines
 adjust-lines-side = Side

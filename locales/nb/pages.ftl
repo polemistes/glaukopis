@@ -428,7 +428,7 @@ pages-design-new = Ny utforming
 pages-design-all = Utforminger
 # Hvor utformingen som velges gjelder, sagt til dem som ikke ser det.
 pages-design-holds = Hvor den gjelder
-# Hvor utformingen som velges gjelder: for den første siden i hvert element av en inndeling av dokumentet, $division med dokumentets eget ord for den, «kapittel». «hvert» for et intetkjønnsord.
+# Hvor utformingen som velges gjelder: for den første siden i hvert element på et nivå eller av en annen del, $division ved det dokumentet kaller det, «kapittel». «hvert» for et intetkjønnsord.
 pages-design-first-of-every = Første side i { $division ->
         [kapittel] hvert
         [avsnitt] hvert
@@ -574,8 +574,32 @@ pages-numbers-holds = Gjelder
 pages-numbers-hold-page = Bare denne siden
 pages-numbers-hold-on = Herfra og videre
 pages-numbers-hold-in = I «{ $name }»
-# Hvert element på et nivå eller en annen del, ved det skribenten kaller det.
-pages-numbers-hold-every = Hver for seg: { $part }
+# Hvert element på et nivå eller en annen del, ved det skribenten kaller det, slik det skrives der: «Hvert Kapittel». «Hvert» for et intetkjønnsord.
+pages-numbers-hold-every = { $part ->
+        [kapittel] Hvert
+        [Kapittel] Hvert
+        [avsnitt] Hvert
+        [Avsnitt] Hvert
+        [stykke] Hvert
+        [Stykke] Hvert
+        [dikt] Hvert
+        [Dikt] Hvert
+        [brev] Hvert
+        [Brev] Hvert
+        [bilag] Hvert
+        [Bilag] Hvert
+        [vedlegg] Hvert
+        [Vedlegg] Hvert
+        [innlegg] Hvert
+        [Innlegg] Hvert
+        [nummer] Hvert
+        [Nummer] Hvert
+        [hefte] Hvert
+        [Hefte] Hvert
+        [bind] Hvert
+        [Bind] Hvert
+       *[other] Hver
+    } { $part }
 pages-numbers-hold-levels = Fra der nivåene begynner
 pages-numbers-hold-all = Alle sider
 pages-numbers-in-document = I dette dokumentet
