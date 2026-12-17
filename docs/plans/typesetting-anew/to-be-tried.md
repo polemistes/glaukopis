@@ -7,15 +7,15 @@ try it without touching one's own documents, and what is known not to work or no
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-11-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-17, when
-step 29 was built and the number at the name mended. Everything below is in it.
+The package is `packaging/arch/glaukopis-0.3.3-12-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-17, when
+step 29 was built and what the owner found trying it mended. Everything below is in it.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-11-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-12-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
@@ -49,6 +49,8 @@ Sketches 29 to 36 of `sketches/` are what you will see.
 3. **The number at the name** (mended 2026-12-17): click the title of a chapter; **Number** in its bar says the number it has, and
    another, or *None*, for every chapter or for that one; under the three dots **Set together** puts it before the name on its
    line, over it or under it.
+   Click the number itself for its own **Font**, **Size** and **Colour** (0.3.3-12). A number of your own under the three
+   dots is had when you click elsewhere, with no Enter.
    **The number and the name each by itself**: *Set together* › *No, each by itself*, or drag the number off a name on the pages:
    both stand in boxes at the top of the first page, to be placed, sized and coloured; **Back to the name** puts it back.
 4. **Page numbers**: click the number of a page, or **Page numbers…** in the menu of an element: shown, counted, from which
@@ -56,7 +58,7 @@ Sketches 29 to 36 of `sketches/` are what you will see.
    *Pages before the text* is gone: this is in its place.
 5. **Boxes**: *Shrink to fit* on every box, the running text's too; *Make smaller to fit* on an image, a table or a formula.
    Words stand where their box puts them. An empty box is a dashed frame that prints nothing: drag an element, or an image of
-   the library, into it. **Delete the box** from one page or all, the running text's too. *Add* has frames for an image and an
+   the library, into it. An image from your desktop or file manager fills it too (0.3.3-12). **Delete the box** from one page or all, the running text's too. *Add* has frames for an image and an
    element. Try the poster, the leaflet, the book cover and the letter: their boxes are empty until you fill them.
 6. **The types** are made anew of the plain type, with nothing in them that the window cannot say: save one of your own
    (*Save as a type of your own*, with the parts the document has) and it is the same kind of thing.
@@ -67,6 +69,9 @@ Sketches 29 to 36 of `sketches/` are what you will see.
 
 Not built, and waiting for your word: how a paragraph looks after one of a kind (the magazine's large first letter after a
 standfirst). The types do without it.
+
+9. **Dragging** (0.3.3-12): an image in a text is dragged by its picture to another place in it. A file dragged in from
+   outside should be shown, and land, where the pointer is, also on a scaled screen.
 
 ## What to try
 
