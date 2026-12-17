@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import type { Template } from '$lib/api/templates';
-import { checklist } from './checklist';
-import { partsOfType, partsStanding } from './stands';
+import { partsStanding } from './stands';
 
 function project() {
   const p = new Project(null);
@@ -34,53 +32,5 @@ describe('what a document is made of, as it stands', () => {
     const abstract = part(p, book, 'Abstract', 'abstract');
     p.setExcluded(abstract, true);
     expect(partsStanding(p, book)).toEqual(['body']);
-  });
-});
-
-describe('what a document has of its type', () => {
-  const type = {
-    contents: [
-      { part: 'title-page' },
-      { kind: 'abstract' },
-      { part: 'body' },
-      { kind: 'appendix' },
-      { part: 'notes' },
-      { part: 'bibliography' },
-    ],
-    kinds: ['abstract', 'glossary'],
-    outputs: [],
-    requirements: {},
-  } as unknown as Template;
-  const has = (p: Project, at: string) =>
-    partsOfType(p, at, type)
-      .filter(({ there }) => there)
-      .map(({ part }) => part.id);
-
-  it('is each part that the type lists, in its order, without the text, the notes and what it only suggests', () => {
-    const { p, book } = project();
-    expect(partsOfType(p, book, type).map(({ part }) => part.id)).toEqual([
-      'title-page',
-      'abstract',
-      'appendix',
-      'bibliography',
-    ]);
-    expect(has(p, book)).toEqual([]);
-    part(p, book, 'Maps', 'appendix');
-    part(p, book, 'Names', 'appendix');
-    expect(has(p, book)).toEqual(['appendix']);
-  });
-
-  it('is not what is left out, nor what stands deeper down, of which the checklist says nothing either', () => {
-    const { p, book } = project();
-    const chapter = p.addChild(book, { title: 'Chapter' })!;
-    part(p, chapter, 'Works', 'bibliography');
-    const maps = part(p, book, 'Maps', 'appendix');
-    part(p, book, 'In short', 'abstract');
-    p.setExcluded(maps, true);
-    expect(has(p, book)).toEqual(['abstract']);
-    expect(has(p, chapter)).toEqual(['bibliography']);
-    const [order] = checklist(p, book, type);
-    expect(order.kind).toBe('order');
-    expect(order.text).not.toMatch(/Bibliography|Appendix/);
   });
 });

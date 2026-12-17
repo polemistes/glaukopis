@@ -6,7 +6,8 @@
   style guides, narrowed to those made for the type in use. The search finds
   every one. Under each name stands what the type brings, worked out from
   the type itself (`brings.ts`), and nothing that explains; and under the one
-  in use what the document has of it (`InDocument.svelte`). That one is in
+  in use the way to what each of its levels and other parts does, which opens
+  beside the pages (`pages/levels/`). That one is in
   view as the tab is opened and when it is chosen. Choosing writes at once, as
   a step of undo of its own. Over the list, the types are shown on the pages
   of the document instead, each as a page of it (`pages/choosing/`).
@@ -31,24 +32,24 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { limitsBrought, pagesBrought, partsBrought } from './brings';
-  import {
-    documents,
-    holderOf,
-    PLAIN_TEMPLATE,
-    templateName,
-    typeAtCached,
-  } from './documents.svelte';
+  import { documents, PLAIN_TEMPLATE, templateName, typeAtCached } from './documents.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
   import { ownTypeMenu, type OwnTypeListed } from './own-type-menu';
-  import { ownTypeNamed, renameOwnType, saveOwnType, typeName } from './own-types';
+  import {
+    ownTypeNamed,
+    renameOwnType,
+    saveOwnType,
+    typeName,
+    type PartsOfType,
+  } from './own-types';
   import OwnTypeNaming from './OwnTypeNaming.svelte';
+  import OwnTypeSaving from './OwnTypeSaving.svelte';
   import { chooseTypeTold } from './type-chosen';
   import { chooseOnPages } from '$lib/pages/choosing/asked.svelte';
-  import InDocument from './InDocument.svelte';
-  import { partsOfType } from './stands';
+  import { levelsOnPages } from '$lib/pages/levels/asked.svelte';
   import { confidenceWords, templateGroupWords } from './templates';
   import { takeInType } from './type-file';
 
@@ -86,12 +87,6 @@
 
   /** The type in use, whole, as the document holds it: for where its requirements were found. */
   const template = $derived<Template | null>(typeAtCached(project, at) ?? null);
-
-  /**
-   * Whether the type is the element's own: one that is taken from an element
-   * over it is of that document, which has the parts of it.
-   */
-  const ofItsOwn = $derived(holderOf(project, at).holder === at);
 
   /**
    * Where the requirements of the type in use were found, where that is a
@@ -156,14 +151,13 @@
   /**
    * What a type brings, a line for each: its parts; how its pages are set,
    * by its design, and how it cites, where it has a style of its own
-   * otherwise than the plain document, or is it; and what it requires. The
-   * parts of the one in use stand under it, with what the document has.
+   * otherwise than the plain document, or is it; and what it requires.
    */
-  function brought(s: Listed, listed: boolean): string[] {
+  function brought(s: Listed): string[] {
     const style =
       s.id === PLAIN_TEMPLATE || s.pages?.style !== plainStyle ? s.pages?.style : undefined;
     return [
-      listed ? '' : partsBrought(s.contents),
+      partsBrought(s.contents),
       pagesBrought(s.pages, style && documents.style(style) ? styleName(style) : ''),
       limitsBrought(s.requirements),
     ].filter(Boolean);
@@ -297,7 +291,7 @@
    * holds; a name one of theirs has asks whether that is replaced. What is
    * said where it cannot be, else nothing; nothing said keeps the name asked.
    */
-  async function saveAs(name: string): Promise<string | null> {
+  async function saveAs(name: string, parts: PartsOfType): Promise<string | null> {
     const other = ownTypeNamed(name);
     if (other) {
       const replace = await confirm({
@@ -309,7 +303,7 @@
     }
     let id: string;
     try {
-      id = await saveOwnType(project, at, name, other?.id);
+      id = await saveOwnType(project, at, name, other?.id, parts);
     } catch (error) {
       notifyError(t('template-save-failed'), error);
       return '';
@@ -410,7 +404,6 @@
 
 {#snippet entry(s: Listed)}
   {@const chosen = s.id === choice.template}
-  {@const held = chosen && ofItsOwn && template?.id === s.id ? template : null}
   {@const mine = s.group === 'own' && !s.ofProject}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
@@ -441,14 +434,18 @@
     >
       <span class="name">{nameOfTemplate(s)}</span>
       {#if described(s)}<span class="description">{described(s)}</span>{/if}
-      {#each brought(s, !!held && partsOfType(project, at, held).length > 0) as line, i (i)}<span
-          class="description"
-          data-brings>{line}</span
-        >{/each}
+      {#each brought(s) as line, i (i)}<span class="description" data-brings>{line}</span>{/each}
       {#if s.ofProject}<span class="description">{t('chooser-of-project')}</span>{/if}
     </button>
-    {#if held}
-      <InDocument {project} {at} type={held} />
+    {#if chosen}
+      <button
+        type="button"
+        class="link levels"
+        data-levels-and-parts
+        onclick={() => {
+          if (levelsOnPages(project, at)) onclose();
+        }}>{t('chooser-levels')}</button
+      >
     {/if}
     {#if chosen && template && template.id === s.id && source}
       <div class="about">
@@ -471,13 +468,21 @@
   </div>
 {/snippet}
 
-{#if naming}
+{#if naming?.rename}
   {@const renamed = naming.rename}
   <OwnTypeNaming
-    title={renamed ? t('template-own-rename-title') : t('template-own-save-title')}
-    action={renamed ? t('common-rename') : t('template-own-save-action')}
-    name={renamed ? renamed.name : template?.group === 'own' ? template.name : ''}
-    ondone={(name) => (renamed ? rename(renamed, name) : saveAs(name))}
+    title={t('template-own-rename-title')}
+    action={t('common-rename')}
+    name={renamed.name}
+    ondone={(name) => rename(renamed, name)}
+    onclose={() => (naming = null)}
+  />
+{:else if naming}
+  <OwnTypeSaving
+    {project}
+    {at}
+    name={template?.group === 'own' ? template.name : ''}
+    ondone={saveAs}
     onclose={() => (naming = null)}
   />
 {/if}
@@ -639,6 +644,9 @@
   }
   .on-pages {
     margin-top: 8px;
+  }
+  .levels {
+    margin: 0 10px 10px;
   }
   .take-in {
     margin: 14px 10px 0;

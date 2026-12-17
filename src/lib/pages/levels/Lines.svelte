@@ -1,0 +1,219 @@
+<script lang="ts">
+  /**
+   * The lines of one level or other part, opened in the panel of levels
+   * (sketches 29, 29a, 29b and 31): each says what it is now and is changed
+   * where it stands. What each can be and where it is written is `lines.ts`.
+   */
+  import { tick } from 'svelte';
+  import { t } from '$lib/i18n';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import Select from '$lib/ui/Select.svelte';
+  import { designName } from '../everything/groups';
+  import { signSaid, signTold } from '../fields/signs';
+  import Written from '../fields/Written.svelte';
+  import type { LevelOf } from '../ways';
+  import {
+    AFTER,
+    BEGINS,
+    LEVEL_LINES,
+    NUMBERED,
+    OTHER_LINES,
+    TOGETHER,
+    sayLine,
+    wordsOf,
+    type Line,
+    type LinesOf,
+  } from './lines';
+
+  interface Props {
+    project: Project;
+    /** The document. */
+    at: string;
+    lines: LinesOf;
+    id: string;
+    /** What an id is called, for showing. */
+    called: (id: string) => string;
+    /** Shows everything about the look of its number, its name or its first paragraph. */
+    onlook: (level: LevelOf) => void;
+    /** The field of what it is called has the keys, as it is renamed. */
+    renaming?: boolean;
+  }
+
+  let { project, at, lines, id, called, onlook, renaming = false }: Props = $props();
+
+  const level = $derived(lines.isLevel(id));
+  const shown = $derived(level ? LEVEL_LINES : OTHER_LINES);
+  const language = $derived(project.documentOf(at).settings.language);
+  const value = (line: Line) => lines.value(id, line);
+  const text = (line: Line) => {
+    const now = value(line);
+    return typeof now === 'string' ? now : '';
+  };
+  const say = (line: Line, next: unknown) => sayLine(project, at, id, line, next);
+
+  /** The designs of pages there are to begin on. */
+  const designs = $derived.by(() => {
+    const pages = lines.read('pages');
+    const names = pages && typeof pages === 'object' ? Object.keys(pages) : [];
+    return ['text', ...names.filter((name) => name !== 'text')];
+  });
+
+  let calledField = $state<HTMLInputElement>();
+  $effect(() => {
+    if (renaming && calledField) void tick().then(() => calledField?.focus());
+  });
+
+  const sign = $derived(text('number'));
+  const words = $derived(wordsOf(sign, language));
+
+  const choices = (line: Line): { value: string; label: string }[] => {
+    switch (line) {
+      case 'like':
+        return [
+          { value: '', label: t('levels-like-none') },
+          ...lines.levels.map((one) => ({ value: one, label: called(one) })),
+        ];
+      case 'begins':
+        return BEGINS.map((one) => ({ value: one, label: t(`levels-begins-${one}`) }));
+      case 'page':
+        return [
+          { value: '', label: t('levels-page-none') },
+          ...designs.map((one) => ({ value: one, label: designName(one) })),
+        ];
+      case 'numbered':
+        return NUMBERED.map((one) => ({ value: one, label: t(`levels-numbered-${one}`) }));
+      case 'again':
+        return [
+          { value: '', label: t('levels-again-never') },
+          ...lines
+            .over(id)
+            .map((one) => ({ value: one, label: t('levels-again-in', { level: called(one) }) })),
+        ];
+      case 'together':
+        return TOGETHER.map((one) => ({ value: one, label: t(`levels-together-${one}`) }));
+      case 'after':
+        return AFTER.map((one) => ({ value: one, label: t(`levels-after-${one}`) }));
+      default:
+        return [];
+    }
+  };
+
+  const LOOKS = ['number', 'name', 'after'] as const;
+</script>
+
+<div class="lines" data-lines={id}>
+  {#each shown as line (line)}
+    <div class="line" data-line={line}>
+      <span class="name">{t(`levels-line-${line}`)}</span>
+      <span class="field">
+        {#if line === 'called'}
+          <Written
+            bind:el={calledField}
+            label={t('levels-line-called')}
+            told={called(id)}
+            align="start"
+            onsay={(written) => {
+              const name = written.replace(/\s+/g, ' ').trim();
+              say('called', name || undefined);
+              return true;
+            }}
+          />
+        {:else if line === 'number'}
+          <Written
+            label={t('levels-line-number')}
+            told={signTold(sign, words)}
+            align="start"
+            onsay={(written) => {
+              say('number', signSaid(written, sign, words));
+              return true;
+            }}
+          />
+        {:else if line === 'named' || line === 'contents'}
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label={t(`levels-line-${line}`)}
+            checked={value(line) !== false}
+            onchange={(event) => say(line, event.currentTarget.checked)}
+          />
+        {:else}
+          {@const options = choices(line)}
+          {@const now = text(line)}
+          <Select
+            ariaLabel={t(`levels-line-${line}`)}
+            size="sm"
+            value={options.some((one) => one.value === now) ? now : (options[0]?.value ?? '')}
+            {options}
+            onchange={(next) => say(line, next)}
+          />
+        {/if}
+      </span>
+    </div>
+  {/each}
+  <div class="line look" data-line="look">
+    <span class="name">{t('levels-line-look')}</span>
+    <span class="field">
+      {#each LOOKS as look (look)}
+        <button
+          type="button"
+          data-look={look}
+          onclick={() => onlook({ id, look, called: called(id) })}
+          >{t(`levels-look-${look}`)}</button
+        >
+      {/each}
+    </span>
+  </div>
+</div>
+
+<style>
+  .lines {
+    margin: 2px 0 8px;
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+  }
+  .name {
+    flex: 1 1 0;
+    min-width: 80px;
+    color: var(--ink-2);
+  }
+  .field {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+    max-width: 190px;
+  }
+  .look .field {
+    max-width: none;
+  }
+  .look button {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--accent-strong);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .look button:hover {
+    border-color: var(--line-strong);
+    background: var(--paper-hover);
+  }
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+</style>

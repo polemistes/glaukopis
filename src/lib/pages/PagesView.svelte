@@ -84,7 +84,9 @@
   import Selected from './selecting/Selected.svelte';
   import { Selecting } from './selecting/selecting.svelte';
   import { elementTaken } from './through/dropping';
-  import { thereOn, type KindOf } from './ways';
+  import { thereOn, type KindOf, type LevelOf } from './ways';
+  import Levels from './levels/Levels.svelte';
+  import { levelsAsked, levelsTaken } from './levels/asked.svelte';
   import { keyOf } from '$lib/shell/keys.svelte';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
@@ -188,12 +190,14 @@
   const PANEL = 340;
   const BOTH = 700;
   let wide = $state(0);
-  const beside_ = $derived(adjusting.whole && wide >= BOTH);
+  /** Whether what each level does is shown (`levels/`), in the same place: everything about what is taken stands over it. */
+  let levelsShown = $state(false);
+  const beside_ = $derived((adjusting.whole || levelsShown) && wide >= BOTH);
   function everything(shown: boolean) {
     adjusting.whole = shown;
     void taking.whole(shown);
-    // A kind is taken only to show everything about it.
-    if (!shown && taking.taken?.over === 'kind') taking.letGo();
+    // A kind and a level are taken only to show everything about them.
+    if (!shown && (taking.taken?.over === 'kind' || taking.taken?.over === 'level')) taking.letGo();
     // What it is about stays in view, though the pages are now narrower.
     void tick().then(() => {
       const at = taking.taken && adjusting.there?.area;
@@ -208,6 +212,31 @@
     taking.take({ over: 'kind', kind, page: Math.max(1, asked) });
     everything(true);
   }
+
+  /** Shows everything about the number, the name or the first paragraph of a level, over the panel of levels. */
+  function lookOfLevel(level: LevelOf) {
+    taking.take({ over: 'level', level, page: Math.max(1, asked) });
+    everything(true);
+  }
+
+  /** Shows what each level does beside the pages, or not. */
+  function showLevels(shown: boolean) {
+    if (shown) {
+      if (adjusting.whole) everything(false);
+      taking.letGo();
+      allPages.show(false);
+      showChoosing(false);
+    }
+    levelsShown = shown;
+  }
+  // Asked for from Document properties.
+  $effect(() => {
+    if (levelsAsked(beside))
+      untrack(() => {
+        levelsTaken(beside);
+        showLevels(true);
+      });
+  });
 
   /** Whether what is taken is in view: where it moves as it is adjusted there, it is followed. */
   let follows = false;
@@ -675,11 +704,12 @@
         showChoosing(false);
         return;
       }
-      if (!taking.taken && !adjusting.whole) return;
+      if (!taking.taken && !adjusting.whole && !levelsShown) return;
       event.preventDefault();
-      // First what is taken, and then what is shown about it.
+      // First what is taken, and then what is shown about it, and then the levels.
       if (taking.taken) taking.letGo();
-      else everything(false);
+      else if (adjusting.whole) everything(false);
+      else showLevels(false);
       scroller?.focus({ preventScroll: true });
     };
     window.addEventListener('keydown', onkeydown);
@@ -906,6 +936,7 @@
     }
     taking.letGo();
     if (adjusting.whole) everything(false);
+    levelsShown = false;
     drawing.giveUp();
     allPages.show(false);
     void choosing.open();
@@ -969,11 +1000,15 @@
   export const allShown = () => allPages.shown;
   export function showAll(shown: boolean) {
     if (shown) showChoosing(false);
+    if (shown) levelsShown = false;
     allPages.show(shown);
   }
   /** Whether a document type is being chosen; and it is, or the pages are shown again. */
   export const choosingShown = () => choosing.shown;
   export { showChoosing };
+  /** Whether what each level does is shown beside the pages; and it is, or not. */
+  export const levelsOpen = () => levelsShown;
+  export { showLevels };
   export { toPage, zoomTo, zoomBy, setTwo };
 </script>
 
@@ -1151,7 +1186,7 @@
   {#if choosing.shown}
     <ChoosingTypes {choosing} />
   {/if}
-  {#if count && kept && !(adjusting.now && adjusting.whole) && !allPages.shown && !choosing.shown}
+  {#if count && kept && !(adjusting.now && adjusting.whole) && !levelsShown && !allPages.shown && !choosing.shown}
     <div class="kept">
       <Kept lines={keptLines} onpress={toKept} onpoint={(line) => (keptPointed = line)} />
     </div>
@@ -1159,6 +1194,10 @@
   {#if count && adjusting.now && adjusting.whole}
     <div class="panel">
       <Everything {taking} {adjusting} onclose={() => everything(false)} onfollow={follow} />
+    </div>
+  {:else if count && levelsShown}
+    <div class="panel">
+      <Levels {project} {at} onclose={() => showLevels(false)} onlook={lookOfLevel} />
     </div>
   {/if}
   {#if count && pages.failure !== null}

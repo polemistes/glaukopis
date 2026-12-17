@@ -2,16 +2,14 @@
  * What a document is made of, as it stands under its element (ADR 0118):
  * each kind of part once, where its first element stands, and the text
  * where it begins. The checklist reads it for the order of the parts, and
- * the tab of the document type for what the document has of its type.
+ * a part of a type is added where the type has it (`adding-parts.ts`).
  *
  * Only what stands directly under the element is a part of its document: a
  * bibliography under a chapter is the chapter's (record 0182).
  */
 
-import type { Template } from '$lib/api/templates';
 import type { Project } from '$lib/project/model/project.svelte';
-import { partOf, partSpec, type PartSpec } from '$lib/project/parts';
-import { partsInOrder } from './composition';
+import { partOf } from '$lib/project/parts';
 
 /**
  * What each of the elements directly under `at` is in its document, in the
@@ -40,21 +38,4 @@ export function partsStanding(project: Project, at: string): string[] {
   const stands = new Set<string>(standsText(project, at) ? ['body'] : []);
   for (const what of childrenStanding(project, at)) if (what) stands.add(what);
   return [...stands];
-}
-
-/**
- * The parts a document type lists, in its order, each with whether the
- * document of `at` has it. The text is none of them, nor is what the type
- * only suggests.
- */
-export function partsOfType(
-  project: Project,
-  at: string,
-  type: Template,
-): { part: PartSpec; there: boolean }[] {
-  const stands = partsStanding(project, at);
-  return partsInOrder(type).flatMap((id) => {
-    const part = partSpec(id);
-    return part ? [{ part, there: stands.includes(id) }] : [];
-  });
 }

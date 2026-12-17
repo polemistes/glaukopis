@@ -4,6 +4,7 @@ import type { AllTold, MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages
 import { has } from '$lib/i18n';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { cleanType } from '$lib/project/model/changing/held-types';
 import { fixed, placeFor, placesOf, type Dial, type Place, type Taken } from '../adjusting';
 import { tableAt } from '../fixtures';
 import type { About } from '../told';
@@ -167,7 +168,7 @@ const whole: AllTold = {
     ...usual(['uses', 'uses']),
     'boxes/notes': null,
     single: false,
-    divisions: [{ name: 'part', said: true }, { name: 'chapter' }],
+    levels: ['part', 'chapter'],
     colours: { text: '#000000', accent: '#1d5c7c' },
     fonts: { text: 'Alpha' },
     designs: ['text', 'opening', 'Mine'],
@@ -178,7 +179,7 @@ const whole: AllTold = {
     'uses/count': 'uses/all/count',
     'uses/numbers': 'uses/all/numbers',
     'uses/front': 'uses/all/front',
-    ...Object.fromEntries(['single', 'divisions', 'colours', 'fonts'].map((n) => [n, n])),
+    ...Object.fromEntries(['single', 'levels', 'colours', 'fonts'].map((n) => [n, n])),
   },
 };
 const told = (look: Record<string, unknown> = {}, more: Partial<AllTold> = {}): AllTold => ({
@@ -246,7 +247,6 @@ describe('everything about one thing', () => {
     expect(groupsOf(none, about).map((group) => group.name)).toEqual([
       '',
       'Fonts',
-      'Divisions',
       'Page numbers',
       'All notes',
       'Contents',
@@ -456,17 +456,28 @@ describe('everything about one thing', () => {
   it('of an entry of a contents says what it lists, in which order and of which, and for that contents alone', () => {
     const q = new Project(null);
     q.begin('Songs');
+    q.holdType(PROJECT, {
+      type: cleanType({ id: 'songs', name: 'Songs' })!,
+      design: {
+        levels: ['part', 'chapter'],
+        others: ['preface'],
+        parts: {
+          part: { called: 'Book' },
+          chapter: { called: 'Song' },
+          preface: { like: 'chapter' },
+        },
+      } as never,
+    });
     const register = q.addChild(PROJECT, { title: 'First lines', body: '' })!;
-    const song = q.addChild(PROJECT, { title: 'The wave', body: 'The sea strikes the rock.' })!;
-    q.setKind([song], q.createKind({ name: 'Song', colour: 'teal', template: '' })!);
+    q.addChild(PROJECT, { title: 'The wave', body: 'The sea strikes the rock.' });
     const at: About = { project: q, at: PROJECT, pages: [size], single: false, called: {} };
     const entry = thing({
       place: { element: register, steps: [{ made: 0 }] },
       style: 'contents-1',
     });
-    const names = ['upto', 'lists', 'order', 'of'].map((name) => `contents/${name}`);
+    const names = ['has', 'lists', 'order', 'of'].map((name) => `contents/${name}`);
     const said = {
-      'contents/upto': 3,
+      'contents/has': { chapter: false },
       'contents/lists': 'names',
       'contents/order': 'document',
       'contents/of': '',
@@ -490,20 +501,30 @@ describe('everything about one thing', () => {
       'As in the document',
       'Alphabetical',
     ]);
-    // Of which: the divisions of the document and the parts of the writer's own that its elements are; or all.
+    // Of which: the levels and the other parts of the document, by their ids; or all.
     expect(one('contentsOf').choices!.map((choice) => choice.value)).toEqual([
       'part',
       'chapter',
-      'Song',
+      'preface',
     ]);
     expect(one('contentsOf').none).toBe('All');
+    // A switch for each, by what it is called: an other part has what the level it is like has.
+    const has = dials.filter((dial) => dial.id.startsWith('contentsHas/'));
+    expect(has.map((dial) => [dial.name, dial.value])).toEqual([
+      ['Book', true],
+      ['Song', false],
+      ['Preface', false],
+    ]);
     // What is made has no place of its own: it is said in the contents, for that alone, or everywhere.
     const all = placesOf(of, at);
     expect(all.map((place) => place.name)).toEqual(['In First lines', 'Everywhere like this']);
     expect(fixed(one('contentsOrder'), all[0], 'alphabet').said).toEqual({
       'contents/order': 'alphabet',
     });
-    expect(fixed(one('contentsOf'), all[0], 'Song').said).toEqual({ 'contents/of': 'Song' });
+    expect(fixed(one('contentsOf'), all[0], 'chapter').said).toEqual({ 'contents/of': 'chapter' });
+    expect(fixed(one('contentsHas/part'), all[0], false).said).toEqual({
+      'contents/has/part': false,
+    });
   });
 
   it('of a cell holds for that, for its row or for its column, and how wide it is for the last alone', () => {

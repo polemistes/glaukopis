@@ -1,6 +1,6 @@
 <!--
   Asks for the name of a type of the writer's own, as other names are asked
-  for: when a document is saved as one, and when one is renamed. What the
+  for: when one is renamed (a document is saved as one by `OwnTypeSaving.svelte`). What the
   name is for is done by the caller, which says where it cannot be.
 -->
 <script lang="ts">

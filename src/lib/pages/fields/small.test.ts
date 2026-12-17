@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { dashId, dashOf } from './dashes';
-import { divisionRead, divisionWritten } from './divisions';
 import { formsOf, formTold } from './forms';
 import { nameSaid, nameTold } from './names';
 import { added as panelAdded, panelsOf, spineAt, widened, without } from './panels';
@@ -15,15 +14,6 @@ describe('the dashes of a line', () => {
         expect(dashId(dashOf(id, width), width), `${id} ${width}`).toBe(id);
     expect(dashId([4, 1, 1, 1], 0.5)).toBeNull();
     expect(dashId([0, 0], 0.5)).toBe('whole');
-  });
-});
-
-describe('a division', () => {
-  it('is written in as few words as it can be', () => {
-    expect(divisionWritten(divisionRead('section'))).toBe('section');
-    expect(divisionWritten(divisionRead({ name: 'section', said: false }))).toBe('section');
-    const part = { name: 'part', said: true };
-    expect(divisionWritten(divisionRead(part))).toEqual(part);
   });
 });
 

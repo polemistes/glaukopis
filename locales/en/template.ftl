@@ -36,6 +36,12 @@ template-own-save = Save as a type of your own…
 template-own-save-title = Save as a type of your own
 template-own-save-action = Save
 template-own-name = Name
+# In the dialog that saves a type of your own: the levels the document has, the other parts that come with the type, each
+# with a check, and its pages: $pages is its paper, its font and its line spacing.
+template-own-levels = Levels
+template-own-parts = Parts that come with it
+template-own-pages-head = Pages
+template-own-pages = { $pages }, and the designs of its pages
 template-own-name-taken = A document type of your own has that name.
 template-own-replace-title = Replace “{ $name }”?
 template-own-replace-message = A document type of your own has that name. Documents that have it now keep it as it is.

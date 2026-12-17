@@ -13,8 +13,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { openProjects } from '$lib/project/open-projects.svelte';
 import { isMap, sides } from '$lib/project/sides.svelte';
 import { aboutDocumentUi } from './about-document.svelte';
-import { levelsAt } from '$lib/project/levels';
-import { whatIs, type Is } from './divisions';
+import { levelsAt, whatIs, type Is } from '$lib/project/levels';
 
 /** What is said of an element in its place: what it is, or that it is nothing, which it can be made something from. */
 export interface Says {

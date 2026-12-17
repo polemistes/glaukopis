@@ -406,13 +406,13 @@ const WHOLE = [
   }),
   length('spineWidth', { names: ['spine/width'], none: 'adjust-by-the-pages', steps: true }),
   on('single'),
-  of('divisions', 'divisions'),
   of('colours', 'colours'),
   of('fonts', 'fonts'),
 ] as const;
 
 const DESIGN = [
-  choice('contentsUpto', [], { names: ['contents/upto'] }),
+  // Whether a contents has each level and other part: a switch for each, made of this one (`groups.ts`).
+  on('contentsHas', { names: ['contents/has'] }),
   choice(
     'contentsLists',
     [
@@ -430,7 +430,7 @@ const DESIGN = [
     ],
     { names: ['contents/order'] },
   ),
-  // One part or division of the document, by its name: those the document has are found when it is chosen.
+  // One level or other part of the document, by its id: those the document has are found when it is chosen.
   choice('contentsOf', [], { names: ['contents/of'], none: 'adjust-contents-all' }),
   count('linesEvery', { names: ['lines/every'], least: 1 }),
   choice(

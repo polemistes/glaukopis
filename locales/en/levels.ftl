@@ -1,0 +1,62 @@
+# The panel Levels beside the pages: what each level of a document does, and
+# its other parts, each opened to say all of it. See locales/README.md.
+
+# The head of the panel, and the button in the bar of the pages that opens it.
+levels-title = Levels
+# Said where the document type has no levels.
+levels-none = No levels.
+# What every line of a level or an other part is called.
+levels-line-called = Called
+# Of an other part: the level whose look and pages it has where it says nothing of its own.
+levels-line-like = Like
+levels-line-begins = Begins
+levels-line-page = First page
+# How the number is printed, written as an example: Chapter 1, § 1.1, A.
+levels-line-number = Number
+levels-line-numbered = Number shown
+levels-line-again = From 1 again
+levels-line-named = Name shown
+levels-line-together = Set together
+levels-line-after = After the heading
+levels-line-contents = In the contents
+levels-line-look = Look
+levels-like-none = No level
+levels-begins-text = Where it comes
+levels-begins-page = On the next page
+levels-begins-right = On a right-hand page
+levels-begins-left = On a left-hand page
+# The first page has the design of the pages it comes among.
+levels-page-none = As the rest
+levels-numbered-always = Always
+levels-numbered-named = Where there is a name
+levels-numbered-nameless = Where there is no name
+levels-numbered-never = Never
+levels-again-never = Never
+# $level is what a level over it is called: In each Part.
+levels-again-in = In each { $level }
+levels-together-before = Number before the name
+levels-together-over = Number over the name
+levels-together-under = Number under the name
+levels-together-apart = No, each by itself
+levels-after-on = The text goes on
+levels-after-page = New page
+# The three buttons of Look, each opening everything about it.
+levels-look-number = Number
+levels-look-name = Name
+levels-look-after = First paragraph
+# Said at the right of a level whose elements have no number.
+levels-no-number = no number
+# The button under the levels, and the menu of a level with Over this and Under this.
+levels-add = A level
+levels-over = Over this
+levels-under = Under this
+# What a level that was added is called until the writer calls it something.
+levels-new = New level
+levels-menu = More
+levels-rename = Rename
+levels-take-away = Take this level away
+levels-as-in-type = Make it as it was in the type
+levels-others = Other parts
+# Puts an element of an other part into the document, where such stand.
+levels-other-add = Add
+    .label = Add { $part }

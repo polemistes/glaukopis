@@ -14,7 +14,6 @@ const { menuState } = await import('$lib/ui/menu.svelte');
 const { borderSides, tableLines } = await import('./sides');
 const { default: DashField } = await import('./DashField.svelte');
 const { default: DesignsField } = await import('./DesignsField.svelte');
-const { default: DivisionsField } = await import('./DivisionsField.svelte');
 const { default: ShapeField } = await import('./ShapeField.svelte');
 const { default: SidesField } = await import('./SidesField.svelte');
 const { default: SignField } = await import('./SignField.svelte');
@@ -221,68 +220,6 @@ describe('a shape', () => {
     });
     expect(one('[aria-checked="true"]').getAttribute('aria-label')).toBe('Own shape');
     expect(one('[aria-checked="true"] polygon').getAttribute('points')).toBe('0,0 1,0.5 0,1');
-  });
-});
-
-describe('the divisions of a document', () => {
-  const names = [
-    { name: 'part', label: 'Part' },
-    { name: 'chapter', label: 'Chapter' },
-    { name: 'section', label: 'Section' },
-  ];
-  const value = [{ name: 'part', said: true }, 'chapter'];
-  const menu = () =>
-    (menuState.current?.items ?? []).flatMap((item) => ('action' in item ? [item] : []));
-
-  it('say in a few words what is said of them, and more when they are opened', () => {
-    const { told } = show(DivisionsField, { value, names });
-    expect(all('.called').map((el) => el.textContent)).toEqual(['Part', 'Chapter']);
-    expect(all('.says').map((el) => el.textContent!.trim())).toEqual(['where chosen', '']);
-    press(one('[data-division="chapter"] .name'));
-    press(one('[data-says="through"]'));
-    press(one('[data-says="through"]'));
-    expect(told).toEqual([
-      [
-        { name: 'part', said: true },
-        { name: 'chapter', through: true },
-      ],
-      [{ name: 'part', said: true }, 'chapter'],
-    ]);
-  });
-
-  it('are moved and taken away', () => {
-    const { told } = show(DivisionsField, { value, names });
-    expect(named<HTMLButtonElement>('Move Part outwards').disabled).toBe(true);
-    press(named('Move Part inwards'));
-    press(named('Remove Chapter'));
-    expect(told).toEqual([
-      ['chapter', { name: 'part', said: true }],
-      [{ name: 'part', said: true }],
-    ]);
-  });
-
-  it('are added from those there are, or with a name of the writer’s', async () => {
-    const { told } = show(DivisionsField, { value, names });
-    press(one('[data-add]'));
-    expect(menu().map((item) => item.label)).toEqual(['Section', 'A name of your own…']);
-    menu()[1].action();
-    await settled();
-    say(named('Name'), 'Chapter');
-    expect(named('Name').getAttribute('aria-invalid')).toBe('true');
-    say(named('Name'), 'Canto');
-    expect(told).toEqual([[...value, 'Canto']]);
-    // A part that there is, is that part, however it is written.
-    press(one('[data-add]'));
-    menu()[1].action();
-    await settled();
-    say(named('Name'), 'section');
-    expect(told[1]).toEqual([...value, 'Canto', 'section']);
-    press(one('[data-add]'));
-    await settled();
-    write(named('Name'), 'Stanza');
-    key('Escape');
-    leave(one('[data-add]'));
-    expect(told).toHaveLength(2);
   });
 });
 

@@ -13,6 +13,7 @@
   import type { Snippet } from 'svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Columns2 from '@lucide/svelte/icons/columns-2';
+  import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import Lock from '@lucide/svelte/icons/lock';
   import Minus from '@lucide/svelte/icons/minus';
   import PictureInPicture2 from '@lucide/svelte/icons/picture-in-picture-2';
@@ -63,6 +64,8 @@
   const all = $derived(view?.allShown() ?? false);
   /** Whether a document type is being chosen, each as a page of the document. */
   const types = $derived(view?.choosingShown() ?? false);
+  /** Whether what each level does is shown beside the pages. */
+  const levels = $derived(view?.levelsOpen() ?? false);
 
   // ---- the page ----
 
@@ -344,6 +347,20 @@
   {/if}
 
   <span class="rule" role="separator"></span>
+  <button
+    type="button"
+    class="levels"
+    class:on={levels}
+    aria-pressed={levels}
+    aria-label={t('levels-title')}
+    disabled={!count}
+    data-pages-levels={levels ? 'on' : 'off'}
+    use:tooltip={narrow ? { text: t('levels-title'), side: 'bottom' } : null}
+    onclick={() => view?.showLevels(!levels)}
+  >
+    <ListOrdered size={14} />
+    {#if !narrow}<span>{t('levels-title')}</span>{/if}
+  </button>
   <AddButton
     adding={view?.adding() ?? null}
     disabled={!count}
@@ -455,6 +472,32 @@
     color: var(--ink);
   }
   .zoom:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .levels {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 6px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .levels:hover:not(:disabled) {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .levels.on {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .levels:disabled {
     opacity: 0.4;
     cursor: default;
   }

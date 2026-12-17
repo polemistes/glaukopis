@@ -47,6 +47,7 @@ function setUp(
     all?: boolean;
     types?: boolean;
     kept?: boolean;
+    levels?: boolean;
   } = {},
   props: {
     narrow?: boolean;
@@ -66,6 +67,8 @@ function setUp(
     showAll: vi.fn(),
     choosingShown: () => said.types ?? false,
     showChoosing: vi.fn(),
+    levelsOpen: () => said.levels ?? false,
+    showLevels: vi.fn(),
     remarks: () =>
       remarksOf(
         labels.map((label) => ({ stamp: 1, width: 1, height: 1, label })),
@@ -370,5 +373,19 @@ describe('the bar while the pages are shown', () => {
     expect(switchOf(on).textContent?.trim()).toBe('');
     switchOf(on).click();
     expect(on.view.setKept).toHaveBeenCalledWith(false);
+  });
+
+  it('shows what each level does beside the pages, and says so while it is shown', () => {
+    const buttonOf = ({ target }: { target: HTMLElement }) =>
+      target.querySelector<HTMLElement>('[data-pages-levels]')!;
+    const off = setUp();
+    expect(buttonOf(off).getAttribute('aria-pressed')).toBe('false');
+    buttonOf(off).click();
+    expect(off.view.showLevels).toHaveBeenCalledWith(true);
+    done();
+    const on = setUp({ levels: true });
+    expect(buttonOf(on).getAttribute('aria-pressed')).toBe('true');
+    buttonOf(on).click();
+    expect(on.view.showLevels).toHaveBeenCalledWith(false);
   });
 });

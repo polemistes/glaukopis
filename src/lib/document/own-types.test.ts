@@ -108,8 +108,15 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { documents } = await import('./documents.svelte');
 const { designOf } = await import('./designs');
 const { chooseType } = await import('./held-types.svelte');
-const { documentAsType, ownTypeOf, renameOwnType, saveOwnType, deleteOwnType, ownTypeNamed } =
-  await import('./own-types');
+const {
+  documentAsType,
+  ownTypeOf,
+  partsForType,
+  renameOwnType,
+  saveOwnType,
+  deleteOwnType,
+  ownTypeNamed,
+} = await import('./own-types');
 
 const HASH = 'a'.repeat(64);
 const OTHER = 'b'.repeat(64);
@@ -224,5 +231,29 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     await deleteOwnType(two);
     expect(documents.templateSummary(two)).toBeUndefined();
     expect(p.node(PROJECT)!.heldType).toEqual(held);
+  });
+
+  it('comes with the other parts that are checked, in the order they stand, those of the type the document lacks unchecked', async () => {
+    const { p } = await aManuscript();
+    p.sayDesign(PROJECT, { levels: ['chapter'], others: ['preface', 'dedication', 'contents'] });
+    const [contents, one, preface] = ['Contents', 'One', 'Before'].map((title) =>
+      p.addChild(PROJECT, { title })!,
+    );
+    const is = { [contents]: 'contents', [one]: 'chapter', [preface]: 'preface' };
+    const { parts, order } = partsForType(p, PROJECT, is);
+    expect(parts.map(({ id, has }) => [id, has])).toEqual([
+      ['contents', true],
+      ['preface', true],
+      ['dedication', false],
+    ]);
+    expect(order).toEqual(['contents', 'body', 'preface', 'dedication']);
+    // The dedication left unchecked is none of its parts.
+    const made = ownTypeOf(await documentAsType(p, PROJECT), 'Mine', '', [
+      'contents',
+      'body',
+      'preface',
+    ]);
+    expect(made.design?.others).toEqual(['contents', 'preface']);
+    expect(made.contents).toEqual([{ part: 'contents' }, { part: 'body' }, { kind: 'preface' }]);
   });
 });

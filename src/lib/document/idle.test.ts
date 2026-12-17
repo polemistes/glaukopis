@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { cleanType, type HeldType } from '$lib/project/model/changing/held-types';
-import { divisionsAt, whatIs } from './divisions';
+import { whatIs } from '$lib/project/levels';
 import { idleUnder, setAsIdle } from './idle';
 
 const held = (design: HeldType['design']): HeldType => ({
@@ -24,20 +24,6 @@ function novel(language?: string) {
   p.holdType(PROJECT, held(NOVEL));
   return { p, one: p.addChild(PROJECT, { title: 'The tides' })! };
 }
-
-describe('the levels of a document', () => {
-  it('are those of its design, by their ids, called as the writer calls them, else by the words that come with them', () => {
-    for (const language of ['nb', 'en', undefined])
-      expect(divisionsAt(novel(language).p, PROJECT)).toEqual([
-        { name: 'part', word: language === 'nb' ? 'Del' : 'Part' },
-        { name: 'chapter', word: 'Kapittel' },
-        { name: 'canto', word: 'canto' },
-      ]);
-    const plain = new Project(null);
-    plain.begin('No type');
-    expect(divisionsAt(plain, PROJECT)).toEqual([]);
-  });
-});
 
 describe('what was adjusted in an element that another type has nothing of', () => {
   it('is what is said of a style, of pages or of a box that its design does not have', () => {

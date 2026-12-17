@@ -26,7 +26,8 @@ import {
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { panelsOf } from '../fields/panels';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
-import { partsOf } from '../boxes/contained';
+import { levelsAt } from '$lib/project/levels';
+import { asStep } from '../changes-told';
 import { isPictureBox, stepOf, type Step } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
@@ -84,7 +85,7 @@ const SETS = {
   language: 'language',
   notes:
     'notesAt notesEnds notesAgain notesTitle notesLines notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
-  contents: 'contentsUpto contentsLists contentsOrder contentsOf',
+  contents: 'contentsHas contentsLists contentsOrder contentsOf',
   lines: 'linesEvery linesSide linesPages',
   columns: 'columns widths gap gapLine even',
   round: 'around away',
@@ -231,7 +232,6 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   document: [
     group('', 'colours'),
     group('fonts', 'fonts'),
-    group('divisions', 'divisions'),
     group('numbers', 'usesNumbers usesFront usesCount single'),
     set('notes'),
     set('contents'),
@@ -316,15 +316,11 @@ export const namesIn = (words: string, about: About): Record<string, string> =>
     [...words.matchAll(/@([\p{L}-]+)/gu)].map(([said, name]) => [name, wordOf(said, about)]),
   );
 
-/** Which divisions of the document there are, by the words it has for them. */
+/** The levels of the document as the core tells them, each by its id with what it is called (`project/levels.ts`). */
 export function divisionsOf({ project, at }: About, whole: AllTold | null | undefined): Choice[] {
-  const said = Array.isArray(whole?.look.divisions) ? whole.look.divisions : [];
-  const { language } = project.documentOf(at).settings;
-  return said.flatMap((one: { name?: unknown }) => {
-    if (typeof one?.name !== 'string') return [];
-    const id = `document-${one.name.trim().toLowerCase()}`;
-    return [{ value: one.name, label: term(language, id) ?? term('en', id) ?? one.name }];
-  });
+  const ids = Array.isArray(whole?.look.levels) ? (whole.look.levels as unknown[]) : [];
+  const { called } = levelsAt(project, at);
+  return ids.flatMap((id) => (typeof id === 'string' ? [{ value: id, label: called(id) }] : []));
 }
 
 /**
@@ -344,16 +340,42 @@ export function levelsOf(whole: AllTold | null | undefined): Choice[] {
   });
 }
 
-/** The divisions of the document and the parts of the writer's own that its elements are, each once, by its name. */
-function partsAndDivisions(about: About, whole: AllTold | null | undefined): Choice[] {
-  const divisions = divisionsOf(about, whole);
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  const parts = partsOf(about.project, about.at)
-    .filter(
-      ({ name }) => !divisions.some(({ value, label }) => same(value, name) || same(label, name)),
-    )
-    .map(({ name }) => ({ value: name, label: name }));
-  return [...divisions, ...parts];
+/** The levels and the other parts of the document, by their ids, each with what it is called. */
+function levelsAndOthers({ project, at }: About): Choice[] {
+  const { levels, others } = levelsAt(project, at);
+  return [...levels, ...others].map(({ id, called }) => ({ value: id, label: called }));
+}
+
+/**
+ * Whether a contents has the elements of each level and other part (`contents/has/<id>`),
+ * a switch each, said where the rest of what it is said of the contents is: within one
+ * contents for that alone, or for all. What is not said is yes, and an other part as the
+ * level it is like.
+ */
+function contentsHas(taken: Taken, about: About): Dial[] {
+  const lists = dialFrom(SETTINGS.contentsLists, taken, about);
+  if (!lists) return [];
+  const look = (taken.told?.look ?? {}) as Record<string, unknown>;
+  const said = look['contents/has'];
+  const has = (said && typeof said === 'object' ? said : {}) as Record<string, unknown>;
+  const levels = levelsAt(about.project, about.at);
+  const at = (id: string, path: string) => path.replace(/lists$/, `has/${asStep(id)}`);
+  const of = (id: string): boolean => {
+    const own = has[id];
+    if (typeof own === 'boolean') return own;
+    const like = levels.like(id);
+    return like ? of(like) : true;
+  };
+  return [...levels.levels, ...levels.others].map(({ id, called }) => ({
+    ...lists,
+    id: `contentsHas/${id}`,
+    name: called,
+    of: 'switch',
+    value: of(id),
+    choices: undefined,
+    here: lists.here.map((name) => at(id, name)),
+    paths: lists.paths?.map((path) => at(id, path)) ?? null,
+  }));
 }
 
 /** What a design of pages is called: those that come with the types by what they are, the writer's by their names. */
@@ -384,10 +406,8 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return depths(about, whole, t('adjust-again-never'));
     case 'again':
       return [{ value: '', label: t('adjust-again-never') }, ...levelsOf(whole)];
-    case 'contentsUpto':
-      return depths(about, whole, '').slice(1);
     case 'contentsOf':
-      return partsAndDivisions(about, whole);
+      return levelsAndOthers(about);
     case 'usesPage':
       return designsOf(whole);
     case 'labelFigure':
@@ -473,7 +493,6 @@ function special(
     }
     case 'notesEnds':
     case 'notesAgain':
-    case 'contentsUpto':
       return { value: String(look[SETTINGS[id].names![0]]), spread: asDepth };
     case 'wordSpacing':
       return {
@@ -720,7 +739,7 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
     case 'notes':
       return told('notesAt');
     case 'contents':
-      return told('contentsUpto');
+      return told('contentsLists');
     case 'labels':
       return [told('labelFigure'), told('labelTable')].join(', ');
     case 'lines':
@@ -757,10 +776,6 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return told('usesPage');
     case 'fonts':
       return Object.values((value('fonts') as Record<string, string>) ?? {})[0] ?? '';
-    case 'divisions': {
-      const all = (value('divisions') as { name: string }[] | undefined) ?? [];
-      return all.length ? String(all.length) : t('adjust-none');
-    }
     case 'place':
       return ['across', 'grid', 'sideways']
         .filter(is)
@@ -789,7 +804,9 @@ export function groupsOf(taken: Taken, about: About): Group[] {
     return dialFrom(SETTINGS[id], taken, about);
   };
   return GROUPS[kindOf(taken)].flatMap(([id, ...settings]) => {
-    const dials = settings.map(of).filter((dial): dial is Dial => dial !== null);
+    const dials = settings.flatMap((setting) =>
+      setting === 'contentsHas' ? contentsHas(taken, about) : (of(setting) ?? []),
+    );
     if (!dials.length) return [];
     const name = id && t(`adjust-group-${id}`);
     return [{ id, name, dials, told: id && groupTold(id, dials, taken) }];

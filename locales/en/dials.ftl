@@ -26,8 +26,6 @@ dials-name-accent = Accent
 dials-name-pale = Pale
 # A field in which the writer gives a colour, a font or a division of the document a name.
 dials-name = Name
-# In a menu, after the names there are: the writer gives one.
-dials-name-own = A name of your own…
 # A small button at the end of a line: what stands on it is taken out of the list.
 dials-remove = Remove { $name }
 
@@ -211,23 +209,6 @@ dials-shape-slant-start = Slanted at the left
 dials-shape-slant-end = Slanted at the right
 # It goes through points of its own.
 dials-shape-own = Own shape
-
-## What a document is divided into: parts, chapters, sections, from the outermost in.
-
-dials-division-add = Add a division
-# Two small buttons, an arrow up and one down: $name is moved so that it holds what it stood in, or the other way.
-dials-division-out = Move { $name } outwards
-dials-division-in = Move { $name } inwards
-# Three boxes to tick for each. An element is one only if the writer chooses that part for it, and never by where it stands.
-dials-division-said = Only where it is chosen
-# The chapters of a book in parts do not begin at 1 again in each part.
-dials-division-through = Numbered straight through
-# A chapter may be one though the writer gave it no name.
-dials-division-nameless = Elements without a name too
-# The same three in one or two words, in a list after the name of a division.
-dials-division-said-short = where chosen
-dials-division-through-short = straight through
-dials-division-nameless-short = nameless too
 
 ## Which designs the pages have, one after another.
 

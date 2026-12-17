@@ -1,7 +1,7 @@
 /** What the rows of everything about one thing need that is no markup (`Row.svelte`). */
 
 import type { AllTold } from '$lib/api/pages';
-import { has, t, term } from '$lib/i18n';
+import { t } from '$lib/i18n';
 import type { DialOf, Taken } from '../adjusting';
 import { tabField, type FieldOf } from '../fields/fields-text';
 import type { About } from '../told';
@@ -15,7 +15,6 @@ export const UNDER: ReadonlySet<DialOf> = new Set([
   'panels',
   'fields',
   'designs',
-  'divisions',
   'colours',
   'fonts',
 ]);
@@ -54,26 +53,4 @@ export function fieldsOf(id: string, taken: Taken, about: About): FieldOf[] {
     field('place', 'place'),
     ...each,
   ];
-}
-
-/** What a document is commonly divided into, by the names that a design has for them. */
-const DIVISIONS = [
-  'part',
-  'book',
-  'chapter',
-  'section',
-  'act',
-  'scene',
-  'article',
-  'poem',
-  'story',
-];
-
-/** The divisions that are offered, each called as the document calls it. */
-export function divisionNames({ project, at }: About): { name: string; label: string }[] {
-  const { language } = project.documentOf(at).settings;
-  return DIVISIONS.filter((name) => has(`document-${name}`)).map((name) => ({
-    name,
-    label: term(language, `document-${name}`) ?? t(`document-${name}`),
-  }));
 }

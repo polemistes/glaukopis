@@ -52,7 +52,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * What the design of the document of `at` comes to at a path: what the writer
  * says laid over what the type has, a record key by key.
  */
-function designReader(project: Project, at: string): (path: string) => unknown {
+export function designReader(project: Project, at: string): (path: string) => unknown {
   const { design, changes } = designOf(project, at);
   return (path) => {
     let value: unknown = path
@@ -97,6 +97,34 @@ export function levelsAt(project: Project, at: string): Levels {
       return levelIds.includes(like) ? like : undefined;
     },
   };
+}
+
+/** What an element is in a document, in a word: *Chapter*, *Abstract*. */
+export interface Is {
+  /** The id of the level or the other part. */
+  id: string;
+  word: string;
+  /** Whether the writer set it as that: else it is so by where it stands. */
+  said: boolean;
+}
+
+/**
+ * What an element is in the document of `at`, as the core has told it, called
+ * as its design calls it; set by hand where it is what the writer set it as.
+ * Nothing of one that is neither a level nor an other part. `levels` are those
+ * of the document, where it is asked of many elements.
+ */
+export function whatIs(
+  project: Project,
+  at: string,
+  id: string,
+  told: Readonly<Record<string, string>>,
+  levels?: Levels,
+): Is | null {
+  const is = told[id];
+  if (!is) return null;
+  const word = (levels ?? levelsAt(project, at)).called(is);
+  return { id: is, word, said: project.node(id)?.as === is };
 }
 
 /**

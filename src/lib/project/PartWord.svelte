@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import Shapes from '@lucide/svelte/icons/shapes';
-  import type { Is } from '$lib/document/divisions';
+  import type { Is } from '$lib/project/levels';
   import { t } from '$lib/i18n';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { setAsItems } from './elements';

@@ -25,8 +25,6 @@ dials-name-accent = Aksent
 dials-name-pale = Lys
 # Et felt der den som skriver, gir en farge, en skrift eller en inndeling et navn.
 dials-name = Navn
-# I en meny, etter navnene som finnes.
-dials-name-own = Et eget navn …
 # En liten knapp i enden av en linje: det som står der, tas ut av listen.
 dials-remove = Fjern { $name }
 
@@ -210,23 +208,6 @@ dials-shape-slant-start = Skrå til venstre
 dials-shape-slant-end = Skrå til høyre
 # Den går gjennom egne punkter.
 dials-shape-own = Egen form
-
-## Hva et dokument er delt inn i: deler, kapitler, avsnitt, fra det ytterste og innover.
-
-dials-division-add = Legg til en inndeling
-# To små knapper, en pil opp og en ned: $name flyttes slik at den rommer det den sto i, eller omvendt.
-dials-division-out = Flytt { $name } utover
-dials-division-in = Flytt { $name } innover
-# Tre ruter å krysse av for hver. Et element er en bare når den som skriver, velger den delen for det, og aldri av hvor det står.
-dials-division-said = Bare der den er valgt
-# Kapitlene i en bok med deler begynner ikke på 1 igjen i hver del.
-dials-division-through = Nummerert fortløpende
-# Et kapittel kan være et, selv om det ikke har fått noe navn.
-dials-division-nameless = Også elementer uten navn
-# De samme tre med ett eller to ord, i en liste etter navnet på en inndeling.
-dials-division-said-short = der den er valgt
-dials-division-through-short = fortløpende
-dials-division-nameless-short = også uten navn
 
 ## Hvilke utforminger sidene har, den ene etter den andre.
 

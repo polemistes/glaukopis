@@ -14,7 +14,6 @@
   import Pin from '@lucide/svelte/icons/pin';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-  import type { DivisionSaid } from '../fields/divisions';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines } from '../fields/sides';
   import type { Tab } from '../fields/tabs';
@@ -23,7 +22,6 @@
   import CountField from '../fields/CountField.svelte';
   import DashField from '../fields/DashField.svelte';
   import DesignsField from '../fields/DesignsField.svelte';
-  import DivisionsField from '../fields/DivisionsField.svelte';
   import FieldsText from '../fields/FieldsText.svelte';
   import FontField from '../fields/FontField.svelte';
   import FontsList from '../fields/FontsList.svelte';
@@ -49,7 +47,7 @@
   import type { Adjusting } from '../adjusting.svelte';
   import { hundredths, spacesTold } from '../told';
   import { designsOf, divisionsOf, namesIn, shareTold } from './groups';
-  import { divisionNames, fieldsOf, shareRead, UNDER } from './rows';
+  import { fieldsOf, shareRead, UNDER } from './rows';
 
   interface Props {
     adjusting: Adjusting;
@@ -363,13 +361,6 @@
           name: value,
           label,
         }))}
-        onchange={fix}
-      />
-    {:else if dial.of === 'divisions'}
-      <DivisionsField
-        {label}
-        value={dial.value as DivisionSaid[]}
-        names={divisionNames(adjusting.about)}
         onchange={fix}
       />
     {:else if dial.of === 'colours'}

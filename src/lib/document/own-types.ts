@@ -19,6 +19,7 @@
  */
 
 import type { OwnKind } from '$lib/api/documents';
+import type { ContentsItem, GeneratedPart } from '$lib/api/templates';
 import type { Design, DesignChanges } from '$lib/api/pages';
 import {
   templatesDeleteOwn,
@@ -29,7 +30,9 @@ import {
 import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
+import { levelsAt } from '$lib/project/levels';
 import { designOf } from './designs';
+import { standsText } from './stands';
 import { documents, templateUsed } from './documents.svelte';
 
 /** What of a document is saved as a type. */
@@ -47,6 +50,74 @@ export interface OfDocument {
   fonts: string[];
 }
 
+/**
+ * The other parts a type of one's own is saved with, by their ids, in the order
+ * they stand, and `body` where the text begins; those that are not among them
+ * are none of its parts. Nothing where the type keeps those it was made from.
+ */
+export type PartsOfType = readonly string[];
+
+/** An other part that a type of one's own may be saved with: what it is called, and whether the document has one. */
+export interface PartOffered {
+  id: string;
+  called: string;
+  has: boolean;
+}
+
+/** The parts the core makes itself, which a type lists as such. */
+const GENERATED: ReadonlySet<string> = new Set<GeneratedPart>([
+  'half-title',
+  'title-page',
+  'keywords',
+  'contents',
+  'list-of-figures',
+  'list-of-tables',
+  'body',
+  'notes',
+  'bibliography',
+]);
+
+/**
+ * The other parts a document can be saved as a type with (sketch 36): those it
+ * has, in the order they stand directly under it, and after them those its type
+ * has and it has not. `order` is the same with `body` where its text begins, the
+ * first element that is a level or no part at all. `is` is what the core told
+ * each element is.
+ */
+export function partsForType(
+  project: Project,
+  at: string,
+  is: Readonly<Record<string, string>>,
+): { parts: PartOffered[]; order: string[] } {
+  const { levels, others, called } = levelsAt(project, at);
+  const isLevel = (id: string) => levels.some((level) => level.id === id);
+  const order: string[] = standsText(project, at) ? ['body'] : [];
+  for (const child of project.tree(at).children.get(at) ?? []) {
+    const node = project.node(child);
+    if (!node || node.excluded) continue;
+    const what = is[child];
+    const one = what && !isLevel(what) ? what : 'body';
+    if (!order.includes(one)) order.push(one);
+  }
+  const had = order.filter((id) => id !== 'body');
+  const parts = [
+    ...had.map((id) => ({ id, called: called(id), has: true })),
+    ...others
+      .filter(({ id }) => !had.includes(id))
+      .map(({ id, called }) => ({ id, called, has: false })),
+  ];
+  return { parts, order: [...order, ...parts.filter((p) => !p.has).map((p) => p.id)] };
+}
+
+/** What a type lists of the parts it is saved with, in their order, and the notes where it had them. */
+function contentsOf(order: PartsOfType, had: readonly ContentsItem[]): ContentsItem[] {
+  const items = order.map((id): ContentsItem =>
+    GENERATED.has(id) ? { part: id as GeneratedPart } : { kind: id },
+  );
+  const notes = had.some((item) => 'part' in item && item.part === 'notes');
+  return notes ? [...items, { part: 'notes' }] : items;
+}
+
 /** A name as a type is called by it: without spaces at its ends, and one between words. */
 export const typeName = (name: string) => name.replace(/\s+/g, ' ').trim();
 
@@ -56,8 +127,11 @@ export const typeName = (name: string) => name.replace(/\s+/g, ' ').trim();
  * It is made from the type the document holds, or from what that was made
  * from where it is of the writer's own too.
  */
-export function ownTypeOf(of: OfDocument, name: string, id = ''): Template {
+export function ownTypeOf(of: OfDocument, name: string, id = '', parts?: PartsOfType): Template {
   const { source: _source, ownKinds: _kinds, fonts: _fonts, choices, ...type } = of.type;
+  const design = parts
+    ? { ...of.design, others: parts.filter((part) => part !== 'body') }
+    : of.design;
   const lines = of.design.lines as { pages?: unknown } | undefined;
   const basedOn = of.type.group === 'own' ? of.type.basedOn : of.type.id;
   return {
@@ -70,7 +144,8 @@ export function ownTypeOf(of: OfDocument, name: string, id = ''): Template {
     style: of.style,
     // As the design has them, which says them whole: for what reads it of the type.
     ...(lines?.pages === true ? { lineNumbers: true } : { lineNumbers: false }),
-    design: of.design,
+    ...(parts ? { contents: contentsOf(parts, of.type.contents) } : {}),
+    design,
     ...(choices?.length ? { choices } : {}),
     ...(of.fonts.length ? { fonts: of.fonts } : {}),
     ...(of.kinds.length ? { ownKinds: of.kinds } : {}),
@@ -117,9 +192,11 @@ export async function saveOwnType(
   at: string,
   name: string,
   replacing?: string,
+  parts?: PartsOfType,
 ): Promise<string> {
   const of = await documentAsType(project, at);
-  const saved = await templatesSaveOwn(ownTypeOf(of, name, replacing));
+  const made = ownTypeOf(of, name, replacing, parts);
+  const saved = await templatesSaveOwn(made);
   await documents.reload();
   const type = await documents.templateOf(saved.id);
   if (project.closed || !project.node(at)) return saved.id;
@@ -128,7 +205,7 @@ export async function saveOwnType(
     project.setDocument(at, { template: saved.id });
     project.letDesignGo(at);
     project.sayDesign(at, of.kept);
-    project.holdType(at, { type, design: of.design }, true);
+    project.holdType(at, { type, design: made.design ?? of.design }, true);
   });
   project.checkpoint();
   return saved.id;
