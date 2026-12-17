@@ -28,8 +28,8 @@
     ],
     "parts": {
       "chapter": {"called": "Chapter", "numbered": "always", "together": "over"},
-      "section": {"called": "Section", "numbered": "always", "again": "chapter"},
-      "subsection": {"called": "Subsection", "numbered": "always", "again": "section"},
+      "section": {"called": "Section", "numbered": "named", "again": "chapter"},
+      "subsection": {"called": "Subsection", "numbered": "named", "again": "section"},
       "acknowledgements": {"like": "chapter", "numbered": "never"},
       "contents": {"like": "chapter", "numbered": "never"},
       "list-of-figures": {"like": "chapter", "numbered": "never"},

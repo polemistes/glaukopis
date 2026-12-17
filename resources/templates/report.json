@@ -27,8 +27,8 @@
       "bibliography"
     ],
     "parts": {
-      "section": {"called": "Section", "numbered": "always"},
-      "subsection": {"called": "Subsection", "numbered": "always", "again": "section"},
+      "section": {"called": "Section", "numbered": "named"},
+      "subsection": {"called": "Subsection", "numbered": "named", "again": "section"},
       "subsubsection": {"called": "Subsubsection", "numbered": "never"},
       "acknowledgements": {"like": "section", "numbered": "never"},
       "contents": {"like": "section", "numbered": "never"},
