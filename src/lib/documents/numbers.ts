@@ -9,8 +9,8 @@
  * that they are (it is off until then).
  *
  * A name that is nothing but its number, *Chapter 4*, is left empty only
- * where the type chosen has chapters, or another division, that may be
- * without a name and print their number alone: else the name would be lost.
+ * where a level of the type chosen shows its number where there is no name
+ * (always, or where there is none): else the name would be lost.
  */
 
 import type { CaptionFound, Imported, ImportedSection } from '$lib/api/imported';
@@ -19,16 +19,30 @@ import { designOf } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText, type Block, type Inline } from '$lib/project/model/text';
 
-/** Whether something that the design divides a document into may be without a name. */
+/** Where a level's number is shown that may stand for a name: always, or where there is no name. */
+const ALONE = new Set(['always', 'nameless']);
+
+/** Whether a level of the design shows its number where an element of it has no name. */
 export function mayBeNameless(design: Design | null | undefined): boolean {
-  const { divisions } = design ?? {};
-  return Array.isArray(divisions) && divisions.some((division) => division?.nameless === true);
+  const parts = (design as { parts?: Record<string, { numbered?: unknown }> } | null | undefined)
+    ?.parts;
+  return Object.values(parts ?? {}).some((said) => ALONE.has(String(said?.numbered)));
 }
 
-/** The same of the document that a file is brought into, at an element of it: what the writer says of its divisions holds over its type. */
+/** The same of the document that a file is brought into, at an element of it: what the writer said of its levels holds over its type. */
 export function mayBeNamelessAt(project: Project, at: string): boolean {
   const { design, changes = [] } = designOf(project, at);
-  return mayBeNameless(changes.findLast((said) => said.divisions !== undefined) ?? design);
+  const numbered = new Map<string, unknown>();
+  for (const [id, said] of Object.entries(
+    (design as { parts?: Record<string, { numbered?: unknown }> })?.parts ?? {},
+  ))
+    numbered.set(id, said?.numbered);
+  for (const said of changes)
+    for (const [path, value] of Object.entries(said as Record<string, unknown>)) {
+      const id = /^parts\/([^/]+)\/numbered$/.exec(path)?.[1];
+      if (id) numbered.set(id, value);
+    }
+  return [...numbered.values()].some((value) => ALONE.has(String(value)));
 }
 
 /** A name without the signs it begins with. */

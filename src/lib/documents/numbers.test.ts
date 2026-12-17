@@ -88,9 +88,10 @@ describe('the numbers written into names', () => {
     expect(tree(book)).toEqual(names(book));
   });
 
-  it('leave a name empty by what the design divides a document into', () => {
-    expect(mayBeNameless({ divisions: ['section'] })).toBe(false);
-    expect(mayBeNameless({ divisions: [{ name: 'chapter', nameless: true }] })).toBe(true);
+  it('leave a name empty where a level shows its number where there is no name', () => {
+    expect(mayBeNameless({ parts: { section: { numbered: 'named' } } })).toBe(false);
+    expect(mayBeNameless({ parts: { chapter: { numbered: 'nameless' } } })).toBe(true);
+    expect(mayBeNameless({ parts: { chapter: { numbered: 'always' } } })).toBe(true);
     expect(mayBeNameless({})).toBe(false);
     expect(mayBeNameless(null)).toBe(false);
   });
