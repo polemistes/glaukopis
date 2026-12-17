@@ -18,7 +18,6 @@ use hayro::{RenderCache, RenderSettings};
 use lopdf::content::Content;
 use lopdf::{Dictionary, Document as File, Object};
 use resvg::tiny_skia;
-use serde::Deserialize;
 use serde_json::json;
 
 use super::super::adjusting::Nearer;
@@ -38,7 +37,6 @@ use super::marks::{APART, CLEAR, LENGTH, WEIGHT};
 use super::press::{Pressed, Profile};
 use super::{About, ForPrint, Made, Marks, asked};
 use crate::document::Document;
-use crate::templates::Templates;
 
 const NONE: Marks = Marks { cut: false, folds: false };
 const CUT: Marks = Marks { cut: true, folds: false };
@@ -312,13 +310,6 @@ fn what_words_lead_to_is_where_it_was_on_a_page_with_marks() {
 
 // ---- what stands past the edge, on the types laid page by page
 
-/// The design of a type with some of its choices taken.
-fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> Design {
-    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    let chosen = chosen.iter().map(|(a, b)| ((*a).to_owned(), (*b).to_owned())).collect();
-    Design::deserialize(&Templates::new(&resources).design_with(id, &chosen)).unwrap()
-}
-
 fn book_of(doc: &Document, design: Design, pictures: &Path) -> Book {
     let read = read_whole(doc, &design, &Nearer::default(), "chicago-notes-bibliography", Some(pictures.into()));
     let (flow, pages) = made_of(read, &design);
@@ -525,8 +516,8 @@ fn what_stands_past_the_edge_is_printed_there_on_pages_of_every_type_laid_page_b
         (
             "poster",
             book_of(
-                &types_sheets_tests::a_poster(types_sheets_tests::Tongue::English, &all[0]),
-                of_type("poster"),
+                &types_sheets_tests::a_poster(types_sheets_tests::Tongue::English),
+                types_sheets_tests::poster_design(&[], &all[..1]),
                 folder.path(),
             ),
         ),
@@ -534,7 +525,7 @@ fn what_stands_past_the_edge_is_printed_there_on_pages_of_every_type_laid_page_b
             "leaflet",
             book_of(
                 &types_sheets_tests::a_leaflet(types_sheets_tests::Tongue::English, &all),
-                of_type("leaflet"),
+                types_sheets_tests::leaflet_design(&[], &all),
                 folder.path(),
             ),
         ),
@@ -542,15 +533,15 @@ fn what_stands_past_the_edge_is_printed_there_on_pages_of_every_type_laid_page_b
             "leaflet-zigzag",
             book_of(
                 &types_sheets_tests::a_leaflet(types_sheets_tests::Tongue::English, &all),
-                of_type_with("leaflet", &[("folds", "zigzag")]),
+                types_sheets_tests::leaflet_design(&[("folds", "zigzag")], &all),
                 folder.path(),
             ),
         ),
         (
             "cover",
             book_of(
-                &types_covers_tests::a_cover(types_covers_tests::Tongue::English, &all),
-                of_type_with("book-cover", &[("picture", "whole")]),
+                &types_covers_tests::a_cover(types_covers_tests::Tongue::English),
+                types_covers_tests::cover_design(&[("picture", "whole")], &all),
                 folder.path(),
             ),
         ),
@@ -566,7 +557,7 @@ fn what_stands_past_the_edge_is_printed_there_on_pages_of_every_type_laid_page_b
             "magazine",
             book_of(
                 &types_pictures_tests::a_magazine(types_pictures_tests::Tongue::English, pictures.path()),
-                types_pictures_tests::laid_by_hand(&of_type("magazine")),
+                types_pictures_tests::magazine_design(pictures.path()),
                 pictures.path(),
             ),
         ),

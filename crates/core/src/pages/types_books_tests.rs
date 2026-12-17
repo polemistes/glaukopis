@@ -1,19 +1,13 @@
-//! The document types of books that tell of something: *Non-fiction* and *Academic book*, each tried on a whole document in English and in Norwegian (typesetting
-//! anew, step 23).
+//! The document types of books that tell of something: *Non-fiction* and *Academic book*, each tried on a whole
+//! document in English and in Norwegian, with what every type holds (`types_tests.rs`).
 //!
 //! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib
 //! pages::types_books_tests` writes them as PDFs, to be looked at.
 
-use super::adjusting::Nearer;
-use super::flow::Flow;
-use super::flow_tests::put;
-use super::page_tests::tried::show_read;
-use super::page_tests::{figure, gallery, in_box, part};
-use super::paging::Page;
-use super::reading_tests::{book, pandoc, read_whole, section};
-use super::running;
+use super::page_tests::{figure, gallery};
+use super::reading_tests::{book, pandoc, section};
 use super::table_tests::table;
-use super::types_tests::of_type;
+use super::types_tests::{of_style, of_type, tried};
 use super::whole_tests::{self, works};
 use crate::document::fixtures::{cite, kind, para, text};
 use crate::document::{About, Block, Contributor, Document, Inline, Made, Placed, Role, Section, Stand, Table};
@@ -217,7 +211,7 @@ fn body(words: &Words, pictures: &[(String, &'static str); 4], real: Option<Docu
     let mut out = Vec::new();
     for (c, name) in words.chapters.iter().enumerate() {
         if c % 3 == 0 {
-            out.push(part(&format!("p{}", c / 3), 1, "Part", words.parts[c / 3], vec![]));
+            out.push(section(&format!("p{}", c / 3), 1, words.parts[c / 3], vec![]));
         }
         let mut blocks = match real.get(c) {
             Some(blocks) => blocks.iter().take(18).cloned().collect(),
@@ -285,13 +279,6 @@ fn by_hands(doc: &mut Document) {
     doc.sections.splice(at + 1..at + 1, [by, text]);
 }
 
-/// The styles of what stands on a page, in their order.
-fn styles_on<'a>(flow: &'a Flow, page: &Page) -> Vec<&'a str> {
-    let mut all: Vec<&str> = put(page).iter().map(|put| flow.read.items[put.of.item()].style.as_str()).collect();
-    all.dedup();
-    all
-}
-
 /// A whole book, with what stands before its text and after it, as a type lists those.
 fn a_book(
     words: &Words,
@@ -349,144 +336,42 @@ fn a_book(
     doc
 }
 
-/// The pages of an element, by its name.
-fn pages_of<'a>(flow: &Flow, pages: &'a [Page], name: &str) -> Vec<&'a Page> {
-    let named = |n: usize| flow.read.elements[n].name == name;
-    pages.iter().filter(|page| page.on.is_some_and(named)).collect()
-}
-
-/// The page an element begins on, past any that was left empty before it.
-fn first_of<'a>(flow: &Flow, pages: &'a [Page], name: &str) -> &'a Page {
-    pages_of(flow, pages, name)
-        .into_iter()
-        .find(|page| page.opens && !page.is_left_empty())
-        .unwrap_or_else(|| panic!("{name} begins nowhere"))
-}
-
-/// What the text says on some pages.
-fn said_on(flow: &Flow, pages: &[&Page]) -> String {
-    pages.iter().map(|page| in_box(flow, page, "text")).collect::<Vec<_>>().join(" ")
-}
-
-/// The page on which some words first stand in the text.
-fn page_with(flow: &Flow, pages: &[Page], words: &str) -> Option<usize> {
-    pages.iter().position(|page| in_box(flow, page, "text").contains(words))
-}
-
-/// A book of a type made, looked at, and held to what every book has: its parts and chapters on pages of their own,
-/// each part at the right.
-fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool) -> (Flow, Vec<Page>) {
+/// A book of a type made, to be looked at, and held to what every type holds.
+fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool) {
     let (folder, pictures) = gallery();
     let real = real.and_then(|name| book(name, words.language));
     let doc = a_book(words, &pictures, real, front, hands);
-    // No type gives its images and tables a label: the writer says so for all of them.
+    // The writer gives the images and the tables of the book a label, for all of them.
     let mut design = of_type(id);
     design.labels.figure = "figure".into();
     design.labels.table = "table".into();
-    let pictures = Some(folder.path().to_owned());
-    let read = read_whole(&doc, &design, &Nearer::default(), "chicago-notes-bibliography", pictures);
-    let (flow, pages) = show_read(&doc, &design, &format!("type-{id}-{}", words.language), read);
-    for name in words.parts {
-        let first = first_of(&flow, &pages, name);
-        assert!(first.number % 2 == 1, "{name} begins on page {}", first.number);
-    }
-    for name in words.chapters {
-        let first = first_of(&flow, &pages, name);
-        assert_eq!(first.design.as_deref(), Some("opening"), "{name}");
-    }
-    // What stands before the text is numbered by itself, and the text from 1, at the right.
-    let says: Vec<String> = running::of(&flow, &pages, &design).into_iter().map(|r| r.page).collect();
-    let text = first_of(&flow, &pages, words.parts[0]).number - 1;
-    assert_eq!(says[text], "1");
-    assert!(says[..text].iter().all(|n| n.chars().all(|c| "ivxl".contains(c))), "{says:?}");
-    let title = pages.iter().find(|page| in_box(&flow, page, "text").contains(words.title)).unwrap();
-    assert_eq!(title.number % 2, 1, "the title page is at the right");
-    (flow, pages)
-}
-
-/// Says the contents, for a test to hold to what it must say.
-fn contents_of(flow: &Flow, pages: &[Page], words: &Words) -> String {
-    said_on(flow, &pages_of(flow, pages, words.contents))
-}
-
-fn a_non_fiction_book(words: &Words, real: Option<&str>) {
-    if !pandoc() {
-        return;
-    }
-    let (flow, pages) = made("non-fiction", words, real, &["list-of-figures"], false);
-    // The chapters are numbered through the parts, and the contents says so, with the parts.
-    let contents = contents_of(&flow, &pages, words);
-    for said in [words.parts[0], words.chapters[0], words.chapters[5], words.preface, words.sources] {
-        assert!(contents.contains(said), "{said} in {contents}");
-    }
-    assert!(contents.contains(&format!("6\t{}", words.chapters[5])), "{contents}");
-    assert!(!contents.contains(words.sections[0]), "a contents of a book that tells of something has its chapters");
-    // The notes stand at the end of the book, after the last chapter and before its sources, under the names of
-    // the chapters they are of.
-    let notes = if words.language == "nb" { "Noter" } else { "Notes" };
-    assert!(contents.contains(notes), "{contents}");
-    let last = page_with(&flow, &pages, words.chapters[5]).unwrap();
-    let at = (last..pages.len()).find(|&n| in_box(&flow, &pages[n], "text").starts_with(notes));
-    let at = at.unwrap_or_else(|| panic!("no page of notes after page {last}"));
-    let sources = first_of(&flow, &pages, words.sources).number - 1;
-    assert!(at < sources);
-    let all = said_on(&flow, &pages[at..sources].iter().collect::<Vec<_>>());
-    assert!(all.contains(words.chapters[0]) && all.contains(words.chapters[4]), "{all}");
+    tried(&doc, &design, &format!("type-{id}-{}", words.language), &of_style(id), Some(folder.path()));
 }
 
 #[test]
 fn a_non_fiction_book_in_english() {
-    a_non_fiction_book(&ENGLISH, Some("gibbon.txt"));
+    if pandoc() {
+        made("non-fiction", &ENGLISH, Some("gibbon.txt"), &["list-of-figures"], false);
+    }
 }
 
 #[test]
 fn a_non_fiction_book_in_norwegian() {
-    a_non_fiction_book(&NORWEGIAN, None);
-}
-
-fn an_academic_book(words: &Words, real: Option<&str>) {
-    if !pandoc() {
-        return;
+    if pandoc() {
+        made("non-fiction", &NORWEGIAN, None, &["list-of-figures"], false);
     }
-    let (flow, pages) = made("book", words, real, &["list-of-figures", "list-of-tables"], true);
-    // The contents has the chapters and their sections, numbered.
-    let contents = contents_of(&flow, &pages, words);
-    for said in [words.parts[1], words.chapters[0], words.preface, words.sources] {
-        assert!(contents.contains(said), "{said} in {contents}");
-    }
-    for said in [format!("2.1\u{2002}{}", words.sections[0]), format!("5.2\u{2002}{}", words.sections[3])] {
-        assert!(contents.contains(&said), "{said} in {contents}");
-    }
-    // Pictures and tables are numbered by their chapters.
-    let figure = if words.language == "nb" { "Figur 4.1" } else { "Figure 4.1" };
-    let at = page_with(&flow, &pages, words.captions[1]).unwrap();
-    assert!(in_box(&flow, &pages[at], "text").contains(figure), "{figure}");
-    // The notes stand at the foot of the pages, and there are none at the end.
-    let notes = if words.language == "nb" { "Noter" } else { "Notes" };
-    assert!(!pages.iter().any(|page| in_box(&flow, page, "text").starts_with(notes)));
-    // The authors of a chapter by another hand stand under its name, whether its text is in it or in sections under
-    // it; the chapters of the book's own author have none.
-    for (chapter, names) in HANDS {
-        let page = first_of(&flow, &pages, words.chapters[chapter]);
-        let said = in_box(&flow, page, "text");
-        let (name, by) = (said.find(words.chapters[chapter]).unwrap(), said.find(names[0]).unwrap());
-        assert!(name < by, "{said}");
-        assert!(styles_on(&flow, page).contains(&"byline"), "{:?}", styles_on(&flow, page));
-    }
-    let own = first_of(&flow, &pages, words.chapters[0]);
-    assert!(!styles_on(&flow, own).contains(&"byline"));
-    // Under the title block that its writer put under a chapter, they are printed there alone.
-    let page = first_of(&flow, &pages, words.chapters[BLOCK.0]);
-    assert_eq!(in_box(&flow, page, "text").matches(BLOCK.1).count(), 1);
-    assert!(!styles_on(&flow, page).contains(&"byline"));
 }
 
 #[test]
 fn an_academic_book_in_english() {
-    an_academic_book(&ENGLISH, Some("gibbon.txt"));
+    if pandoc() {
+        made("book", &ENGLISH, Some("gibbon.txt"), &["list-of-figures", "list-of-tables"], true);
+    }
 }
 
 #[test]
 fn an_academic_book_in_norwegian() {
-    an_academic_book(&NORWEGIAN, None);
+    if pandoc() {
+        made("book", &NORWEGIAN, None, &["list-of-figures", "list-of-tables"], true);
+    }
 }

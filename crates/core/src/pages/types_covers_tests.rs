@@ -1,19 +1,15 @@
-//! The document types *Book cover* and *Presentation*, laid page by page, each tried on a whole document of its kind in English and in
-//! Norwegian (typesetting anew, step 24).
+//! The document types *Book cover* and *Presentation*, laid page by page, each tried on a whole document of its kind
+//! in English and in Norwegian, with what every type holds (`types_tests.rs`).
 //!
 //! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib pages::types_covers_tests` writes them as PDFs, to be
 //! looked at.
 
-use super::adjusting::Nearer;
-use super::flow::{Flow, Stands};
-use super::page_tests::tried::show_read;
-use super::page_tests::{gallery, in_box, pieces};
-use super::paging::Page;
-use super::reading_tests::{pandoc, read_whole, section};
-use super::types_tests::of_type;
+use super::page_tests::gallery;
+use super::reading_tests::{pandoc, section};
+use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests;
 use crate::document::fixtures::{kind, para, text};
-use crate::document::{Block, Contributor, Document, Part, Placed};
+use crate::document::{Block, Contributor, Document, Placed};
 
 /// The language a document is written in, with words of it to fill its text.
 #[derive(Clone, Copy, PartialEq)]
@@ -90,45 +86,9 @@ fn picture((file, extension): &(String, &str), id: &str, caption: &str) -> Block
     }
 }
 
-/// A part of the document, of a kind, with its name and text.
-fn part(kind: &str, name: &str, blocks: Vec<Block>) -> Part {
-    whole_tests::part(kind, name, blocks)
-}
-
 fn by(doc: &mut Document, title: &str, name: &str) {
     doc.title = vec![text(title)];
     doc.contributors = vec![Contributor { name: name.into(), ..Default::default() }];
-}
-
-/// The reference style a type has.
-fn of_style(id: &str) -> String {
-    let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    crate::templates::Templates::new(&resources).get(id).unwrap().style.unwrap()
-}
-
-/// The pages of a document of a type, written to be looked at as `type-<id>-<language>`, or with more said of them.
-fn pages_by(doc: &Document, id: &str, said: &str, pictures: Option<&std::path::Path>) -> (Flow, Vec<Page>) {
-    let design = of_type(id);
-    let read = read_whole(doc, &design, &Nearer::default(), &of_style(id), pictures.map(Into::into));
-    let language = doc.language.as_deref().unwrap_or("en");
-    show_read(doc, &design, &format!("type-{id}{said}-{language}"), read)
-}
-
-/// The element whose pages a page is, by its name.
-fn name_on(flow: &Flow, page: &Page) -> Option<String> {
-    page.on.map(|n| flow.read.elements[n].name.clone())
-}
-
-/// How large what stands in a box of a page is, of what it would be.
-fn scales(page: &Page, name: &str) -> Vec<f64> {
-    pieces(page).filter(|(b, _)| &*b.name == name).map(|(_, piece)| piece.scale()).collect()
-}
-
-/// Nothing on the page has too little room.
-fn nothing_over(page: &Page) {
-    for b in &page.boxes {
-        assert!(!b.over, "{} is full on page {}", b.name, page.number);
-    }
 }
 
 // ---- a presentation
@@ -184,7 +144,7 @@ fn a_presentation(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     for (n, (level, name, blocks)) in sections.into_iter().enumerate() {
         doc.sections.push(section(&format!("s{n}"), level, name, blocks));
     }
-    doc.parts = vec![part("title-page", "", vec![])];
+    doc.parts = vec![whole_tests::part("title-page", "", vec![])];
     doc.order = Some(vec![Placed::Part(0), Placed::Sections(0, doc.sections.len())]);
     doc
 }
@@ -196,60 +156,8 @@ fn a_presentation_by_its_type() {
     }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
-        let doc = a_presentation(t, &all);
-        let (flow, pages) = pages_by(&doc, "presentation", "", Some(folder.path()));
-        let names = slides(t);
-        // A title page, and then each element a page of its own, as wide as a screen.
-        assert_eq!(pages.len(), 1 + names.len(), "{:?}", pages.iter().map(|p| name_on(&flow, p)).collect::<Vec<_>>());
-        for page in &pages {
-            assert_eq!((page.width, page.height), (960.0, 540.0));
-            nothing_over(page);
-        }
-        let title = in_box(&flow, &pages[0], "text");
-        assert!(title.contains(t.says("Owls at Night", "Ugler om natten")), "{title}");
-        assert!(title.contains(t.says("Minerva Strix", "Ingrid Ugla")), "{title}");
-        for (page, name) in pages[1..].iter().zip(names) {
-            assert_eq!(name_on(&flow, page).as_deref(), Some(name));
-            assert!(page.opens);
-            let over = in_box(&flow, page, "name");
-            assert_eq!(over.split_whitespace().collect::<Vec<_>>(), name.split_whitespace().collect::<Vec<_>>());
-            assert!(!in_box(&flow, page, "text").contains(name), "the name stands over the page, not in its text");
-        }
-        // The text that is too much for its page is made smaller there, and the rest are as large as they are.
-        let long = &pages[6];
-        let sizes = scales(long, "text");
-        assert!(sizes.iter().all(|s| *s < 0.95 && *s >= 0.5), "{sizes:?}");
-        assert!(scales(&pages[1], "text").iter().all(|s| *s == 1.0));
-        // A picture alone fills what the page has room for.
-        let sky = &pages[4];
-        let shown: Vec<_> = pieces(sky)
-            .flat_map(|(_, piece)| piece.filled.things.iter().map(move |put| (piece, put)))
-            .filter(|(_, put)| matches!(put.what, Stands::Picture { .. }))
-            .collect();
-        assert_eq!(shown.len(), 1);
+        by_type(&a_presentation(t, &all), "presentation", Some(folder.path()));
     }
-}
-
-/// The design of a type with some of its choices taken.
-fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> super::design::Design {
-    use serde::Deserialize;
-    let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    let chosen = chosen.iter().map(|(a, b)| ((*a).to_owned(), (*b).to_owned())).collect();
-    super::design::Design::deserialize(&crate::templates::Templates::new(&resources).design_with(id, &chosen)).unwrap()
-}
-
-/// The pages of a document by a type with some of its choices, as `type-<id>-<said>-<language>`.
-fn chosen_pages(
-    doc: &Document,
-    id: &str,
-    said: &str,
-    chosen: &[(&str, &str)],
-    pictures: Option<&std::path::Path>,
-) -> (Flow, Vec<Page>) {
-    let design = of_type_with(id, chosen);
-    let read = read_whole(doc, &design, &Nearer::default(), &of_style(id), pictures.map(Into::into));
-    let language = doc.language.as_deref().unwrap_or("en");
-    show_read(doc, &design, &format!("type-{id}-{said}-{language}"), read)
 }
 
 #[test]
@@ -259,29 +167,17 @@ fn the_choices_of_a_presentation_hold() {
     }
     let (folder, all) = gallery();
     let chosen = [("page", "4x3"), ("ground", "dark"), ("font", "libertinus-sans"), ("numbers", "none")];
-    let doc = a_presentation(Norwegian, &all);
-    let (flow, pages) = chosen_pages(&doc, "presentation", "chosen", &chosen, Some(folder.path()));
-    assert_eq!(pages.len(), 1 + slides(Norwegian).len());
-    for page in &pages {
-        assert_eq!((page.width, page.height), (720.0, 540.0));
-        assert!(page.ground.is_some());
-        assert!(page.boxes.iter().all(|b| &*b.name != "number"), "{}", page.number);
-        nothing_over(page);
-    }
-    assert_eq!(flow.read.asides.text.font, "Libertinus Sans");
+    by_type_with(&a_presentation(Norwegian, &all), "presentation", "chosen", &chosen, Some(folder.path()));
 }
 
 // ---- a book cover
 
-/// The cover of a novel: its title, subtitle and author from what the document says of itself, a picture in its own
-/// text, the blurb and what is said of the author.
-pub(super) fn a_cover(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
+/// The cover of a novel: its title, subtitle and author from what the document says of itself, the blurb and what is
+/// said of the author, each an element of its own, which the writer drags into the frames of the cover.
+pub(super) fn a_cover(t: Tongue) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     by(&mut doc, t.says("The Owl and the City", "Uglen og byen"), t.says("Minerva Strix", "Ingrid Ugla"));
     doc.subtitle = Some(t.says("A novel", "Roman").into());
-    let mut own = section("cover", 0, "", vec![picture(&all[1], "f1", "")]);
-    own.heading = None;
-    doc.sections = vec![own];
     let blurb = vec![
         para(vec![text(t.says(
             "One winter night an owl comes down from the hill above Athens and does not go back.",
@@ -294,17 +190,23 @@ pub(super) fn a_cover(t: Tongue, all: &[(String, &'static str); 4]) -> Document 
             "«En bok å lese ved lampelys, langsomt.» — Kveldsavisen",
         ))]),
     ];
-    doc.parts = vec![
-        part("blurb", t.says("Blurb", "Baksidetekst"), blurb),
-        part("about-the-author", t.says("About the author", "Om forfatteren"), vec![t.prose(38, 4)]),
+    let element = |id: &str, name: &str, blocks: Vec<Block>| {
+        let mut one = section(id, 1, name, blocks);
+        one.depth = 1;
+        one
+    };
+    doc.sections = vec![
+        element("blurb", "", blurb),
+        element("about", t.says("About the author", "Om forfatteren"), vec![t.prose(38, 4)]),
     ];
-    doc.order = Some(vec![Placed::Part(0), Placed::Part(1), Placed::Sections(0, doc.sections.len())]);
+    doc.order = Some(vec![Placed::Sections(0, doc.sections.len())]);
     doc
 }
 
-/// The box of a page by its name.
-fn the<'a>(page: &'a Page, name: &str) -> &'a super::paging::PageBox {
-    page.boxes.iter().find(|b| &*b.name == name).unwrap_or_else(|| panic!("no box {name} on page {}", page.number))
+/// The design of a cover with some of its choices taken, its frames given the blurb, what is said of the author and a
+/// picture, as the writer drags them there.
+pub(super) fn cover_design(chosen: &[(&str, &str)], all: &[(String, &'static str); 4]) -> super::design::Design {
+    filled(&of_type_with("book-cover", chosen), &["blurb", "about"], &all[1..2])
 }
 
 #[test]
@@ -314,42 +216,9 @@ fn a_book_cover_by_its_type() {
     }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
-        let doc = a_cover(t, &all);
-        let (flow, pages) = pages_by(&doc, "book-cover", "", Some(folder.path()));
-        // One sheet: the back, the spine of a book of 240 pages on paper of 80 grams, and the front.
-        assert_eq!(pages.len(), 1);
-        let sheet = &pages[0];
-        let (page, spine) = (354.33, 120.0 * 0.1 / 25.4 * 72.0);
-        assert!((sheet.width - (2.0 * page + spine)).abs() < 0.1, "{}", sheet.width);
-        assert_eq!(sheet.folds.len(), 2);
-        assert!(
-            (sheet.folds[0] - page).abs() < 0.1 && (sheet.folds[1] - page - spine).abs() < 0.1,
-            "{:?}",
-            sheet.folds
-        );
-        assert!(sheet.past > 0.0);
-        nothing_over(sheet);
-        // Each thing stands in its panel.
-        let within = |name: &str, from: f64, to: f64| {
-            let room = the(sheet, name).room;
-            assert!(room.x >= from - 0.01 && room.x + room.width <= to + 0.01, "{name}: {room:?} not in {from}–{to}");
-        };
-        within("blurb", 0.0, page);
-        within("title", page + spine, sheet.width);
-        within("author", page + spine, sheet.width);
-        within("picture", page + spine, sheet.width);
-        assert!(in_box(&flow, sheet, "blurb").contains(t.says("One winter night", "En vinternatt")));
-        assert!(in_box(&flow, sheet, "about").split_whitespace().count() > 20);
-        // The title and the author run along the spine.
-        for name in ["spine-title", "spine-author"] {
-            let b = the(sheet, name);
-            assert_eq!(b.turn, 90.0);
-            let middle = b.room.x + b.room.width / 2.0;
-            assert!((middle - (page + spine / 2.0)).abs() < 0.5, "{name}: {:?}", b.room);
-        }
-        let shown = pieces(sheet).flat_map(|(_, piece)| &piece.filled.things);
-        assert_eq!(shown.filter(|put| matches!(put.what, Stands::Picture { .. })).count(), 1);
-        let _ = name_on(&flow, sheet);
+        let doc = a_cover(t);
+        let name = format!("type-book-cover-{}", t.tag());
+        tried(&doc, &cover_design(&[], &all), &name, &of_style("book-cover"), Some(folder.path()));
     }
 }
 
@@ -360,16 +229,7 @@ fn the_choices_of_a_book_cover_hold() {
     }
     let (folder, all) = gallery();
     let chosen = [("page", "6x9in"), ("spine", "foot"), ("picture", "whole"), ("ground", "white"), ("font", "inter")];
-    let doc = a_cover(Norwegian, &all);
-    let (_, pages) = chosen_pages(&doc, "book-cover", "chosen", &chosen, Some(folder.path()));
-    assert_eq!(pages.len(), 1);
-    let sheet = &pages[0];
-    let spine = 120.0 * 0.1 / 25.4 * 72.0;
-    assert!((sheet.width - (2.0 * 432.0 + spine)).abs() < 0.1 && sheet.height == 648.0, "{}", sheet.width);
-    nothing_over(sheet);
-    // The spine reads from the foot up, and the picture reaches past the edges of the front.
-    assert_eq!(the(sheet, "spine-title").turn, -90.0);
-    let picture = the(sheet, "picture").room;
-    assert!(picture.x + picture.width > sheet.width && picture.foot() > sheet.height, "{picture:?}");
-    assert!((picture.x - 432.0 - spine).abs() < 0.1, "{picture:?}");
+    let design = cover_design(&chosen, &all);
+    let doc = a_cover(Norwegian);
+    tried(&doc, &design, "type-book-cover-chosen-nb", &of_style("book-cover"), Some(folder.path()));
 }

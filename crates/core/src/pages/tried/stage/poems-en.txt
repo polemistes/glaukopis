@@ -1,4 +1,4 @@
-# - : Part
+# -
 ## The Lantern
 @epigraph What light there is, we carry.
 @attribution A saying of the coast
@@ -55,7 +55,7 @@
 | the dark had something more to show. The place
 | goes quiet. Then the rails begin to hum,
 | and every light leans towards you, and you come.
-# - : Part
+# -
 ## Ash
 | We burned the old wood in the spring
 | because the barn had fallen in,

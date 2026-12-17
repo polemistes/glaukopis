@@ -1,40 +1,199 @@
-//! The document types that come with a design of their own, each tried on a
-//! whole document: a novel, a textbook and an article.
+//! The document types that come with Glaukopis, each tried on whole documents of its kind, in English and in
+//! Norwegian: here a novel, a textbook and an article, and in the neighbours `types_*_tests.rs` the others.
 //!
-//! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib
-//! pages::types_tests` writes them as PDFs, to be looked at.
+//! A type is said in the window over the plain one, and may look as its maker likes (`levels.md` of the typesetting,
+//! the third wave): so these hold nothing of how a type looks, of its sizes or of where something stands, but what is
+//! true of every type. It makes pages of the document; nothing of the document is lost on them, and the maps of the
+//! pages are right (`show_read`); its contents lists what the type says it lists; and the choices that a test takes
+//! are among those the type offers. How the pages look is looked at:
+//!
+//! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib pages::types_tests` writes them as PDFs.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::Deserialize;
+use serde_json::{Value, json};
 
 use super::adjusting::Nearer;
-use super::design::Design;
-use super::flow::Flow;
+use super::design::{Design, Lists};
+use super::flow::{Flow, Stands};
 use super::page_tests::tried::show_read;
-use super::page_tests::{gallery, in_box, part};
+use super::page_tests::{gallery, pieces};
 use super::paging::Page;
 use super::reading_tests::{book, pandoc, read_whole, section};
+use super::sheet::{Carries, Waits};
 use super::whole_tests::{self, article, thesis, works};
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Contributor, Document, Placed};
 use crate::templates::Templates;
 
+fn templates() -> Templates {
+    Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"))
+}
+
 /// The design of a type, as a document comes to hold it.
 pub(super) fn of_type(id: &str) -> Design {
-    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    Design::deserialize(&Templates::new(&resources).design_of(id)).unwrap()
+    Design::deserialize(&templates().design_of(id)).unwrap()
+}
+
+/// The design of a type with some of its choices taken, each of which the type offers.
+pub(super) fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> Design {
+    let templates = templates();
+    let offered = templates.get(id).unwrap().choices;
+    for (choice, option) in chosen {
+        let has = offered.iter().any(|c| c.id == *choice && c.options.iter().any(|o| o.id == *option));
+        assert!(has, "{id} offers no {option} of {choice}");
+    }
+    let chosen: BTreeMap<String, String> = chosen.iter().map(|(a, b)| ((*a).to_owned(), (*b).to_owned())).collect();
+    Design::deserialize(&templates.design_with(id, &chosen)).unwrap()
+}
+
+/// The reference style a type has.
+pub(super) fn of_style(id: &str) -> String {
+    templates().get(id).unwrap().style.unwrap()
+}
+
+/// The pages of a document by a design, written to be looked at under a name, and held to what every type holds.
+pub(super) fn tried(
+    doc: &Document,
+    design: &Design,
+    name: &str,
+    style: &str,
+    pictures: Option<&Path>,
+) -> (Flow, Vec<Page>) {
+    let read = read_whole(doc, design, &Nearer::default(), style, pictures.map(Path::to_owned));
+    let (flow, pages) = show_read(doc, design, name, read);
+    as_every_type(&flow, &pages, design);
+    (flow, pages)
+}
+
+/// The pages of a document by a type, with its reference style, as `type-<id>-<language>`.
+pub(super) fn by_type(doc: &Document, id: &str, pictures: Option<&Path>) -> (Flow, Vec<Page>) {
+    let language = doc.language.as_deref().unwrap_or("en");
+    tried(doc, &of_type(id), &format!("type-{id}-{language}"), &of_style(id), pictures)
+}
+
+/// The same with some of its choices taken, as `type-<id>-<said>-<language>`.
+pub(super) fn by_type_with(
+    doc: &Document,
+    id: &str,
+    said: &str,
+    chosen: &[(&str, &str)],
+    pictures: Option<&Path>,
+) -> (Flow, Vec<Page>) {
+    let language = doc.language.as_deref().unwrap_or("en");
+    let design = of_type_with(id, chosen);
+    tried(doc, &design, &format!("type-{id}-{said}-{language}"), &of_style(id), pictures)
+}
+
+/// What is true of the pages of every type, whatever it looks like: there are some, and its contents lists what it
+/// should. That nothing is lost on them `show_read` holds of all pages.
+pub(super) fn as_every_type(flow: &Flow, pages: &[Page], design: &Design) {
+    assert!(!pages.is_empty(), "no pages");
+    contents_lists_what_it_should(flow, pages, design);
+}
+
+/// Some words as they are compared: without what lies between the lines of a page, and in small letters, since a
+/// style may print them in capitals.
+fn bare(said: &str) -> String {
+    let kept = said.chars().filter(|c| !c.is_whitespace() && !matches!(c, '-' | '\u{ad}' | '\u{2010}'));
+    kept.flat_map(char::to_lowercase).collect()
+}
+
+/// What the lines of an element and of those under it say on the pages, in their order.
+pub(super) fn said_of(flow: &Flow, pages: &[Page], element: usize) -> String {
+    let elements = &flow.read.elements;
+    let of = |item: usize| {
+        std::iter::successors(Some(flow.read.items[item].element), |&e| elements[e].over).any(|e| e == element)
+    };
+    let lines =
+        pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things).filter_map(|put| match put.what {
+            Stands::Line(line) if of(put.of.item()) => {
+                Some(flow.text(put.of)?.ready.text[line.start..line.end].to_owned())
+            }
+            _ => None,
+        });
+    lines.collect::<Vec<_>>().join(" ")
+}
+
+/// A contents of the whole document has the name of every element whose name is printed, of a level or an other part
+/// that the design says it has, where it lists names. (Whether it has them is said by the level or the part, else by
+/// the level it is like, else it has them.)
+pub(super) fn contents_lists_what_it_should(flow: &Flow, pages: &[Page], design: &Design) {
+    let elements = &flow.read.elements;
+    let is_contents = |e: &super::reading::Element| e.is.as_ref().is_some_and(|is| &*is.id == "contents");
+    let Some(contents) = elements.iter().position(|e| is_contents(e) && e.over.is_none()) else { return };
+    let said = &design.contents;
+    if !said.of.trim().is_empty() || said.lists == Lists::Words {
+        return;
+    }
+    let lists = ["contents", "list-of-figures", "list-of-tables"];
+    let printed = bare(&said_of(flow, pages, contents));
+    for e in elements {
+        let Some(is) = &e.is else { continue };
+        let has = design.with_like(&is.id).find_map(|id| said.has.get(id).copied()).unwrap_or(true);
+        if !has || !e.printed || e.name.trim().is_empty() || lists.contains(&&*is.id) {
+            continue;
+        }
+        assert!(printed.contains(&bare(&e.name)), "{} ({}) is not in the contents: {printed}", e.name, is.id);
+    }
+}
+
+/// The design with the empty frames of its pages given what a writer drags into them: an element by its id into the
+/// frame of the same name, else into the next frame that waits for one, and the pictures of the library into those
+/// that wait for an image, in turn. What has no frame stays where it stands in the document, and a frame that is given
+/// nothing prints nothing.
+pub(super) fn filled(design: &Design, elements: &[&str], pictures: &[(String, &'static str)]) -> Design {
+    let mut said = serde_json::to_value(design).unwrap();
+    let pointer = |name: &str| name.replace('~', "~0").replace('/', "~1");
+    let mut frames: Vec<(String, String, Waits)> = Vec::new();
+    for (page, of) in said["pages"].as_object().into_iter().flatten() {
+        let sides =
+            [(format!("/pages/{}", pointer(page)), of), (format!("/pages/{}/left", pointer(page)), &of["left"])];
+        for (at, side) in sides {
+            for (name, b) in side["boxes"].as_object().into_iter().flatten() {
+                let carries = serde_json::from_value::<Carries>(b["carries"].clone()).ok();
+                if let Some(waits) = carries.and_then(|c| c.waits()) {
+                    frames.push((format!("{at}/boxes/{}/carries", pointer(name)), name.clone(), waits));
+                }
+            }
+        }
+    }
+    let mut given: Vec<Option<Value>> = vec![None; frames.len()];
+    let mut left: Vec<&str> = Vec::new();
+    for id in elements {
+        let named = frames.iter().position(|(_, name, waits)| name == id && *waits == Waits::Element);
+        match named {
+            Some(n) if given[n].is_none() => given[n] = Some(json!({"element": id})),
+            _ => left.push(id),
+        }
+    }
+    let mut left = left.into_iter();
+    let mut shown = pictures.iter().cycle();
+    for (n, (_, _, waits)) in frames.iter().enumerate() {
+        if given[n].is_some() {
+            continue;
+        }
+        given[n] = match waits {
+            Waits::Element => left.next().map(|id| json!({"element": id})),
+            Waits::Image => (!pictures.is_empty()).then(|| {
+                let (file, extension) = shown.next().unwrap();
+                json!({"image": {"file": file, "extension": extension, "alt": "a picture"}})
+            }),
+        };
+    }
+    for ((at, _, _), carries) in frames.iter().zip(given) {
+        if let (Some(carries), Some(to)) = (carries, said.pointer_mut(at)) {
+            *to = carries;
+        }
+    }
+    Design::deserialize(&said).unwrap()
 }
 
 fn by(doc: &mut Document, title: &str, name: &str) {
     doc.title = vec![text(title)];
     doc.contributors = vec![Contributor { name: name.into(), ..Default::default() }];
-}
-
-/// The pages of an element, by the words that its first begins with.
-fn pages_of<'a>(flow: &Flow, pages: &'a [Page], name: &str) -> Vec<&'a Page> {
-    let named = |n: usize| flow.read.elements[n].name == name;
-    pages.iter().filter(|page| page.on.is_some_and(named)).collect()
 }
 
 /// A novel in two parts, with what stands before its text and after it; one of its chapters has no name.
@@ -50,9 +209,8 @@ fn a_novel(text_of: &str, language: &str, words: [&str; 6]) -> Option<(Flow, Vec
         s.depth = 2;
         s.blocks.truncate(70);
     }
-    let own = |id: &str, name: &str| part(id, 1, "Part", name, vec![]);
-    doc.sections.insert(doc.sections.len() / 2, own("p2", second));
-    doc.sections.insert(0, own("p1", first));
+    doc.sections.insert(doc.sections.len() / 2, section("p2", 1, second, vec![]));
+    doc.sections.insert(0, section("p1", 1, first, vec![]));
     let lines = |words: &[&str]| words.iter().map(|w| para(vec![text(w)])).collect::<Vec<_>>();
     doc.parts = vec![
         whole_tests::part("half-title", "", vec![]),
@@ -64,9 +222,7 @@ fn a_novel(text_of: &str, language: &str, words: [&str; 6]) -> Option<(Flow, Vec
     ];
     let placed = (0..5).map(Placed::Part).chain([Placed::Sections(0, doc.sections.len()), Placed::Part(5)]);
     doc.order = Some(placed.collect());
-    let design = of_type("novel");
-    let read = read_whole(&doc, &design, &Nearer::default(), "chicago-notes-bibliography", None);
-    Some(show_read(&doc, &design, &format!("type-novel-{language}"), read))
+    Some(by_type(&doc, "novel", None))
 }
 
 #[test]
@@ -75,11 +231,29 @@ fn a_novel_by_its_type() {
         return;
     }
     let english = ["Pride and Prejudice", "Jane Austen", "The First Part", "The Second Part", "Contents", "The Author"];
-    if let Some((flow, pages)) = a_novel("pride.txt", "en", english) {
-        assert!(pages.len() > 60);
-        assert!(!pages_of(&flow, &pages, "The First Part").is_empty());
-    }
+    a_novel("pride.txt", "en", english);
     a_novel("sult.txt", "nb", ["Sult", "Knut Hamsun", "Første del", "Annen del", "Innhold", "Forfatteren"]);
+}
+
+/// A textbook: its first two chapters in one part, the others in another, with pictures, tables and what stands
+/// before and after its text.
+fn a_textbook(language: &str, all: &[(String, &'static str); 4], [title, senses, open]: [&str; 3]) -> Document {
+    let mut doc = thesis(all);
+    doc.language = Some(language.into());
+    doc.title = vec![text(title)];
+    for s in &mut doc.sections {
+        s.depth = s.level + 1;
+        s.level += 1;
+    }
+    doc.sections.insert(8, section("p2", 1, open, vec![]));
+    doc.sections.insert(0, section("p1", 1, senses, vec![super::flow_tests::prose(60, 8)]));
+    doc.order = Some(
+        (0..6)
+            .map(Placed::Part)
+            .chain([Placed::Sections(0, doc.sections.len()), Placed::Part(6), Placed::Part(7)])
+            .collect(),
+    );
+    doc
 }
 
 #[test]
@@ -88,44 +262,20 @@ fn a_textbook_by_its_type() {
         return;
     }
     let (folder, all) = gallery();
-    let mut doc = thesis(&all);
-    doc.title = vec![text("The Owl in the Dark")];
-    // Its first two chapters stand in one part, the others in another.
-    for s in &mut doc.sections {
-        s.depth = s.level + 1;
-        s.level += 1;
-    }
-    doc.sections.insert(8, part("p2", 1, "part", "In the Open", vec![]));
-    doc.sections.insert(0, part("p1", 1, "part", "The Senses", vec![super::flow_tests::prose(60, 8)]));
-    doc.order = Some(
-        (0..6)
-            .map(Placed::Part)
-            .chain([Placed::Sections(0, doc.sections.len()), Placed::Part(6), Placed::Part(7)])
-            .collect(),
-    );
-    let design = of_type("textbook");
-    let pictures = Some(folder.path().to_owned());
-    let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", pictures);
-    let (flow, pages) = show_read(&doc, &design, "type-textbook", read);
-    assert!(pages.len() > 20);
-    let contents = pages_of(&flow, &pages, "Contents");
-    let said: String = contents.iter().map(|page| in_box(&flow, page, "text")).collect::<Vec<_>>().join(" ");
-    for words in ["1\u{2002}The Night", "1.1\u{2002}What is known", "3\u{2002}The Ear", "Works cited"] {
-        assert!(said.contains(words), "{words} in {said}");
-    }
+    let doc = a_textbook("en", &all, ["The Owl in the Dark", "The Senses", "In the Open"]);
+    by_type(&doc, "textbook", Some(folder.path()));
+    let doc = a_textbook("nb", &all, ["Uglen i mørket", "Sansene", "Ute i det fri"]);
+    by_type(&doc, "textbook", Some(folder.path()));
 }
 
-#[test]
-fn an_article_by_its_type() {
-    if !pandoc() {
-        return;
-    }
-    let (folder, all) = gallery();
+/// An article in a journal: its sections with two under one of them, pictures, a quotation, its abstract, keywords,
+/// acknowledgements and references.
+fn an_article(all: &[(String, &'static str); 4]) -> Document {
     let mut doc = Document { language: Some("en".into()), references: works(), ..Default::default() };
     by(&mut doc, "On the Vision of Owls in Very Little Light", "Minerva Strix");
     doc.contributors[0].affiliation = Some("The University by the River".into());
     doc.keywords = vec!["owls".into(), "night".into(), "hearing".into()];
-    for (n, (name, blocks)) in article(&all).into_iter().enumerate() {
+    for (n, (name, blocks)) in article(all).into_iter().enumerate() {
         doc.sections.push(section(&format!("s{n}"), 1, name, blocks));
     }
     let more = |id: &str, name: &str, seed| section(id, 2, name, super::flow_tests::chapter(seed)[..3].to_vec());
@@ -143,21 +293,17 @@ fn an_article_by_its_type() {
     ];
     let placed = (0..3).map(Placed::Part).chain([Placed::Sections(0, doc.sections.len())]);
     doc.order = Some(placed.chain((3..5).map(Placed::Part)).collect());
-    let pages_by = |id: &str| {
-        let design = of_type(id);
-        let pictures = Some(folder.path().to_owned());
-        let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", pictures);
-        show_read(&doc, &design, &format!("type-{id}"), read)
-    };
-    let (_, pages) = pages_by("article");
-    assert!(pages.len() > 2);
-    assert!(pages.iter().all(|page| page.on.is_none()), "nothing in it has pages of its own");
+    doc
+}
 
-    // The same as it is sent in: far more pages, every one with its number, and what is sent to a journal on them.
-    let (flow, sent) = pages_by("manuscript");
-    assert!(sent.len() > 2 * pages.len());
-    let text = &flow.read.asides.text;
-    assert_eq!((text.size, text.line_spacing, text.font.as_str()), (12.0, 28.0, "Liberation Serif"));
-    assert_eq!(of_type("mla-9"), of_type("manuscript"));
-    assert!(of_type("mind").lines.pages && !of_type("manuscript").lines.pages);
+#[test]
+fn an_article_by_its_type() {
+    if !pandoc() {
+        return;
+    }
+    let (folder, all) = gallery();
+    let doc = an_article(&all);
+    by_type(&doc, "article", Some(folder.path()));
+    // The same as it is sent in.
+    by_type(&doc, "manuscript", Some(folder.path()));
 }

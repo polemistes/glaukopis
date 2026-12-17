@@ -1,4 +1,4 @@
-# - : Del
+# -
 ## Lykta
 @epigraph Det lyset vi har, bærer vi selv.
 @attribution Ordtak fra kysten
@@ -50,7 +50,7 @@
 | hadde noe mer å vise. Alt blir stille.
 | Så begynner skinnene å synge,
 | og hvert lys bøyer seg mot deg, og du kommer.
-# - : Del
+# -
 ## Aske
 | Vi brente den gamle veden om våren
 | fordi låven hadde falt sammen,

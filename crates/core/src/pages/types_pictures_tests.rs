@@ -1,19 +1,14 @@
-//! The document types *Picture book* and *Magazine*, laid page by page, each tried on a whole document of its kind in English and in
-//! Norwegian (typesetting anew, step 24).
+//! The document types *Picture book* and *Magazine*, laid page by page, each tried on a whole document of its kind
+//! in English and in Norwegian, with what every type holds (`types_tests.rs`).
 //!
 //! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib pages::types_pictures_tests` writes them as PDFs, to be
 //! looked at.
 
 use std::path::Path;
 
-use super::adjusting::Nearer;
 use super::design::Design;
-use super::flow::{Flow, Stands};
-use super::page_tests::tried::show_read;
-use super::page_tests::{in_box, pieces};
-use super::paging::Page;
-use super::reading_tests::{pandoc, read_whole, section};
-use super::types_tests::of_type;
+use super::reading_tests::{pandoc, section};
+use super::types_tests::{filled, of_style, of_type, of_type_with, tried};
 use super::whole_tests;
 use crate::document::fixtures::{para, text};
 use crate::document::{Block, Contributor, Document, Placed};
@@ -110,43 +105,6 @@ fn in_order(doc: &mut Document, before: usize) {
     doc.order = Some(order.collect());
 }
 
-/// The pages of a document of a type, written to be looked at under a name.
-fn pages_of(doc: &Document, design: &Design, name: &str, pictures: &Path) -> (Flow, Vec<Page>) {
-    let read = read_whole(doc, design, &Nearer::default(), "chicago-notes-bibliography", Some(pictures.to_owned()));
-    show_read(doc, design, name, read)
-}
-
-/// The design of a type with some of its choices taken.
-fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> Design {
-    use serde::Deserialize;
-    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    let chosen = chosen.iter().map(|(a, b)| ((*a).to_owned(), (*b).to_owned())).collect();
-    Design::deserialize(&crate::templates::Templates::new(&resources).design_with(id, &chosen)).unwrap()
-}
-
-/// The pictures that stand on a page, each with the box it is in and where it is.
-fn pictures_on(page: &Page) -> Vec<(&str, super::sheet::Rect)> {
-    let mut out = Vec::new();
-    for (of, piece) in pieces(page) {
-        for put in &piece.filled.things {
-            if let Stands::Picture { width, height, .. } = put.what {
-                let (x, y) = piece.at(put);
-                out.push((&*of.name, super::sheet::Rect { x, y, width, height }));
-            }
-        }
-    }
-    out
-}
-
-/// Holds that no box of any page has more than it has room for.
-fn nothing_is_over(pages: &[Page]) {
-    for page in pages {
-        for of in &page.boxes {
-            assert!(!of.over, "{} is full on page {}", of.name, page.number);
-        }
-    }
-}
-
 // ---- a picture book
 
 /// The words of a picture book, a spread each.
@@ -237,19 +195,23 @@ pub(super) fn a_picture_book(t: Tongue, folder: &Path) -> Document {
     doc
 }
 
-/// The picture book's design, with its seventh spread laid by hand as a writer lays it: its first picture on the page
-/// at the left, and its words under the second on the page facing it.
+/// The picture book's design, with its seventh spread laid by hand as a writer lays it, where the type has the pages
+/// for it: its first picture on a page of its own, and its words under the second on the next.
 pub(super) fn spread_by_hand(design: &Design) -> Design {
     use serde::Deserialize;
+    if !["picture", "spot"].iter().all(|page| design.pages.contains_key(*page)) {
+        return design.clone();
+    }
     let mut said = serde_json::to_value(design).unwrap();
     said["uses"]["#s6"] = serde_json::json!({"page": "picture", "then": ["spot"]});
     Design::deserialize(&said).unwrap()
 }
 
-/// The page that some words begin on, by its number from 0.
-fn words_on(flow: &Flow, pages: &[Page], words: &str) -> usize {
-    let first = words.split(' ').take(6).collect::<Vec<_>>().join(" ");
-    pages.iter().position(|page| in_box(flow, page, "text").contains(&first)).unwrap()
+/// The pages of a picture book by a design, as `type-picture-book<said>-<language>`.
+fn picture_book_by(t: Tongue, design: &Design, said: &str, folder: &Path) {
+    let doc = a_picture_book(t, folder);
+    let name = format!("type-picture-book{said}-{}", t.tag());
+    tried(&doc, design, &name, &of_style("picture-book"), Some(folder));
 }
 
 #[test]
@@ -260,85 +222,26 @@ fn a_picture_book_by_its_type() {
     let folder = tempfile::tempdir().unwrap();
     let design = spread_by_hand(&of_type("picture-book"));
     for t in [English, Norwegian] {
-        let doc = a_picture_book(t, folder.path());
-        let (flow, pages) = pages_of(&doc, &design, &format!("type-picture-book-{}", t.tag()), folder.path());
-        nothing_is_over(&pages);
-        assert!(pages.iter().all(|page| (page.width, page.height) == (612.0, 612.0)));
-        // The title page, the fine print and the dedication on pages of their own; then the spreads, the last ending the
-        // book on a page at the right.
-        assert_eq!(pages.len(), 3 + 2 * 12);
-        assert!(in_box(&flow, &pages[0], "text").starts_with(t.says("Little Owl Is Awake", "Lille Ugle er våken")));
-        // Each spread on two pages that face each other: its picture across both from the page at the left, to the
-        // edges and past them, and its words over it at the foot of the page at the right.
-        for (n, words) in story(t).iter().enumerate().filter(|(n, _)| *n != 6) {
-            let at = words_on(&flow, &pages, words);
-            assert_eq!(at, 3 + 2 * n + 1, "the words of {n}");
-            let shown = pictures_on(&pages[at - 1]);
-            assert_eq!(shown.len(), 1, "{n}");
-            let (name, room) = shown[0];
-            assert_eq!(name, "picture");
-            assert!(room.x <= -9.0 && room.y <= -9.0 && room.x + room.width >= 2.0 * 612.0 + 9.0, "{room:?}");
-            assert!(room.y + room.height >= 621.0);
-            let words = pages[at].boxes.iter().find(|b| &*b.name == "text").unwrap();
-            assert!(words.room.y > 612.0 / 2.0, "{:?}", words.room);
-        }
-        // The seventh, laid by hand: its first picture on the page at the left alone, and its words under the second.
-        let spot = &pages[3 + 2 * 6 + 1];
-        assert_eq!(spot.design.as_deref(), Some("spot"));
-        let shown = pictures_on(spot);
-        assert_eq!(shown.iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["picture"]);
-        let words = spot.boxes.iter().find(|b| &*b.name == "text").unwrap();
-        assert!(words.room.y >= shown[0].1.y + shown[0].1.height, "{:?} under {:?}", words.room, shown[0].1);
-        assert_eq!(words_on(&flow, &pages, story(t)[6]), 3 + 2 * 6 + 1);
-        let alone = pictures_on(&pages[3 + 2 * 6]);
-        // It ends at the fold: what reaches past it is printed on the page that faces it.
-        assert!(alone.len() == 1 && (alone[0].1.x + alone[0].1.width - 612.0).abs() < 0.01, "{alone:?}");
+        picture_book_by(t, &design, "", folder.path());
     }
 }
 
-/// The choices of a picture book: a page each with the words over its picture, on pages that lie, in larger letters;
-/// words made smaller where they are too many for the band of a spread; and the picture on the page at the left with
-/// the words on the page facing it, a second picture among them.
+/// The choices of a picture book: the words over the picture, on pages that lie, in larger letters; words too many for
+/// a spread; and the picture on the page at the left with the words on the page facing it.
 #[test]
 fn the_choices_of_a_picture_book_hold() {
     if !pandoc() {
         return;
     }
     let folder = tempfile::tempdir().unwrap();
-    let doc = a_picture_book(English, folder.path());
     let design = of_type_with("picture-book", &[("page", "landscape"), ("spread", "over"), ("size", "larger")]);
-    let (flow, pages) = pages_of(&doc, &design, "type-picture-book-over-en", folder.path());
-    nothing_is_over(&pages);
-    assert!(pages.iter().all(|page| (page.width, page.height) == (792.0, 612.0)));
-    for words in story(English) {
-        let at = &pages[words_on(&flow, &pages, words)];
-        // On the picture, at its foot.
-        assert_eq!(pictures_on(at).iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["picture"]);
-        let words = at.boxes.iter().find(|b| &*b.name == "text").unwrap();
-        assert!(words.room.y > 612.0 / 2.0, "{:?}", words.room);
-    }
-    // Words too many for the band at the foot of a spread are made smaller there, and all of them stand on it.
+    picture_book_by(English, &design, "-over", folder.path());
     let mut long = a_picture_book(English, folder.path());
     let more = story(English)[1..4].join(" ");
     long.sections[0].blocks.push(para(vec![text(&more)]));
-    let (flow, pages) = pages_of(&long, &of_type("picture-book"), "type-picture-book-long-en", folder.path());
-    nothing_is_over(&pages);
-    let words = &pages[3 + 1];
-    assert!(in_box(&flow, words, "text").ends_with("tree to look."), "{}", in_box(&flow, words, "text"));
-    let smaller =
-        pieces(words).filter(|(of, _)| &*of.name == "text").map(|(_, piece)| piece.scale()).fold(1.0, f64::min);
-    assert!((0.6..1.0).contains(&smaller), "{smaller}");
-    let design = of_type_with("picture-book", &[("spread", "facing")]);
-    let (flow, pages) = pages_of(&doc, &design, "type-picture-book-facing-en", folder.path());
-    nothing_is_over(&pages);
-    for (n, words) in story(English).into_iter().enumerate() {
-        let at = words_on(&flow, &pages, words);
-        assert_eq!(at, 3 + 2 * n + 1, "the words of {n}");
-        let (name, room) = pictures_on(&pages[at - 1])[0];
-        assert!(name == "picture" && room.x <= -9.0 && (room.x + room.width - 612.0).abs() < 0.01, "{room:?}");
-    }
-    let seventh = &pages[3 + 2 * 6 + 1];
-    assert_eq!(pictures_on(seventh).iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["text"]);
+    let style = of_style("picture-book");
+    tried(&long, &of_type("picture-book"), "type-picture-book-long-en", &style, Some(folder.path()));
+    picture_book_by(English, &of_type_with("picture-book", &[("spread", "facing")]), "-facing", folder.path());
 }
 
 // ---- a magazine
@@ -391,7 +294,7 @@ fn of_kind(id: &str, kind: &str, depth: u8, blocks: Vec<Block>) -> crate::docume
     crate::document::Section { as_: Some(kind.into()), ..element(id, depth, "", blocks) }
 }
 
-/// A magazine of four articles: the cover's own words and picture, the contents, an article that runs as the type
+/// A magazine of four articles: the lines on the cover, the editor's letter, the contents, an article that runs as the type
 /// has it, one laid by hand with a picture that its text goes round and a pull quote, a picture essay, and a short
 /// piece without a picture.
 pub(super) fn a_magazine(t: Tongue, folder: &Path) -> Document {
@@ -399,16 +302,15 @@ pub(super) fn a_magazine(t: Tongue, folder: &Path) -> Document {
     doc.title = vec![text(t.says("Nocturne", "Nattsyn"))];
     doc.date = Some(t.says("Winter 2026", "Vinter 2026").into());
     let shown = |n: usize, id: &str, caption: &str| picture(&painted(folder, n, 1500, 1000), id, caption, 100);
-    // The document's own text is the editor's letter, after its picture, which is the cover's.
-    let mut letter = vec![picture(&painted(folder, 0, 1000, 1400), "cover", "", 100)];
-    letter.extend(t.paragraphs(4, 150));
+    // The document's own text is the editor's letter; the picture of the cover the writer drags into its frame.
+    let letter = t.paragraphs(4, 150);
     let mut sections = vec![crate::document::Section {
         level: 0,
         blocks: letter,
         element: Some("magazine".into()),
         ..Default::default()
     }];
-    // The lines on the cover, an element without a name that a box of the cover is told to carry.
+    // The lines on the cover, an element without a name that the writer drags into a frame of the cover.
     sections.push(element("lines", 1, "", lines_of(t).iter().map(|line| para(vec![text(line)])).collect()));
     // An article as the type has it: its byline and standfirst, its text with crossheads and a picture in it.
     let long = t.says("The Long Night", "Den lange natten");
@@ -481,25 +383,6 @@ pub(super) fn a_magazine(t: Tongue, folder: &Path) -> Document {
     doc
 }
 
-/// Holds that no line of text on a page comes nearer than so far to the round box of this name, and that some go
-/// beside it.
-fn clear_of_round(page: &Page, name: &str, away: f64) {
-    let round = page.boxes.iter().find(|b| &*b.name == name).unwrap().room;
-    let (x, y, far) = (round.x + round.width / 2.0, round.y + round.height / 2.0, round.width / 2.0 + away);
-    let mut beside = 0;
-    for (_, piece) in pieces(page).filter(|(of, _)| &*of.name != name) {
-        for put in &piece.filled.things {
-            let Stands::Line(line) = &put.what else { continue };
-            let (from, base) = (piece.at(put).0, piece.at(put).1 - 3.0);
-            let nearest = x.clamp(from, from + line.room.width);
-            let off = (nearest - x).hypot(base - y);
-            assert!(off > far - 3.0, "{off} of {far} on {}", page.number);
-            beside += usize::from((base - y).abs() < far * 0.8);
-        }
-    }
-    assert!(beside > 8, "{beside}");
-}
-
 /// The lines on the cover of a magazine.
 fn lines_of(t: Tongue) -> [&'static str; 3] {
     [
@@ -509,21 +392,28 @@ fn lines_of(t: Tongue) -> [&'static str; 3] {
     ]
 }
 
-/// The magazine's design, with some of its pages laid by hand as a writer lays them: the cover told which element its
-/// lines are, the second article on its opening, a page round a picture and one with its pull quote, the picture essay
-/// with a whole page of picture, and the short piece on a page of three columns.
-pub(super) fn laid_by_hand(design: &Design) -> Design {
+/// The magazine's design, with some of its pages laid by hand as a writer lays them where the type has the pages for
+/// it: the second article on its opening, a page round a picture and one with its pull quote, the picture essay with a
+/// whole page of picture, and the short piece on a page of the running text; and its frames given the lines of the
+/// cover and its picture, as the writer drags them there.
+pub(super) fn magazine_design(folder: &Path) -> Design {
     use serde::Deserialize;
-    let mut said = serde_json::to_value(design).unwrap();
-    said["uses"]["#a2"] = serde_json::json!({"page": "opening", "then": ["around", "page-q", "text"]});
-    said["pages"]["page-q"] =
-        serde_json::json!({"based": "quote", "own": true, "boxes": {"quote": {"carries": {"element": "a2-q"}}}});
-    said["uses"]["#a3"] = serde_json::json!({"page": "opening", "then": ["picture", "text"]});
-    said["uses"]["#a4"] = serde_json::json!({"page": "text", "then": ["text"]});
-    said["uses"]["all"] = serde_json::json!({"page": "page-cover", "then": ["text"]});
-    said["pages"]["page-cover"] =
-        serde_json::json!({"based": "cover", "own": true, "boxes": {"lines": {"carries": {"element": "lines"}}}});
-    Design::deserialize(&said).unwrap()
+    let design = of_type("magazine");
+    let has = |pages: &[&str]| pages.iter().all(|page| design.pages.contains_key(*page));
+    let mut said = serde_json::to_value(&design).unwrap();
+    if has(&["opening", "around", "quote", "text"]) {
+        said["uses"]["#a2"] = serde_json::json!({"page": "opening", "then": ["around", "page-q", "text"]});
+        said["pages"]["page-q"] =
+            serde_json::json!({"based": "quote", "own": true, "boxes": {"quote": {"carries": {"element": "a2-q"}}}});
+    }
+    if has(&["opening", "picture", "text"]) {
+        said["uses"]["#a3"] = serde_json::json!({"page": "opening", "then": ["picture", "text"]});
+    }
+    if has(&["text"]) {
+        said["uses"]["#a4"] = serde_json::json!({"page": "text", "then": ["text"]});
+    }
+    let laid = Design::deserialize(&said).unwrap();
+    filled(&laid, &["lines"], &[painted(folder, 0, 1000, 1400)])
 }
 
 #[test]
@@ -532,67 +422,10 @@ fn a_magazine_by_its_type() {
         return;
     }
     let folder = tempfile::tempdir().unwrap();
-    let design = laid_by_hand(&of_type("magazine"));
+    let design = magazine_design(folder.path());
     for t in [English, Norwegian] {
         let doc = a_magazine(t, folder.path());
-        let (flow, pages) = pages_of(&doc, &design, &format!("type-magazine-{}", t.tag()), folder.path());
-        nothing_is_over(&pages);
-        assert!(pages.iter().all(|page| (page.width, page.height) == (595.28, 793.7)));
-        let designs: Vec<&str> = pages.iter().map(|page| page.design.as_deref().unwrap_or("")).collect();
-        // The cover, with its picture to the edges and the words of the document under its title; then the contents.
-        assert_eq!(designs[..3], ["page-cover", "text", "contents"], "{designs:?}");
-        assert_eq!(pictures_on(&pages[0]).iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["picture"]);
-        assert_eq!(in_box(&flow, &pages[0], "lines"), lines_of(t).join(" "));
-        let contents = in_box(&flow, &pages[2], "text");
-        // Each article on pages of its own, beginning with its name.
-        let begins = |name: &str| {
-            let at = pages.iter().position(|page| in_box(&flow, page, "text").starts_with(name));
-            at.unwrap_or_else(|| panic!("{name} in {designs:?}"))
-        };
-        let names = [
-            t.says("The Long Night", "Den lange natten"),
-            t.says("What the Owl Hears", "Hva uglen hører"),
-            t.says("A Year in the Barn", "Et år i låven"),
-            t.says("Letters", "Brev"),
-        ];
-        let [long, hears, year, letters] = names.map(begins);
-        for (at, name) in [long, hears, year, letters].into_iter().zip(names) {
-            // The number of its page is put in as the page is drawn.
-            assert!(contents.contains(&format!("\t{name}")), "{name} on {} in {contents}", at + 1);
-        }
-        assert_eq!(
-            [designs[long], designs[hears], designs[year], designs[letters]],
-            ["opening", "opening", "opening", "text"]
-        );
-        // The first article: its picture across the head of its first page, its standfirst and its byline over the columns.
-        let opening = &pages[long];
-        let shown = pictures_on(opening);
-        assert_eq!(shown[0].0, "picture");
-        // It ends at the fold, where the page faces another.
-        assert!(
-            shown[0].1.x <= -8.5 && shown[0].1.y <= -8.5 && (shown[0].1.x + shown[0].1.width - 595.28).abs() < 0.01
-        );
-        let said = in_box(&flow, opening, "text");
-        assert!(said.contains(t.says("For three months", "I tre måneder")), "{said}");
-        assert!(
-            said.contains(&t.says("Minerva Strix", "Ingrid Ugla").to_uppercase())
-                || said.contains(t.says("Minerva Strix", "Ingrid Ugla")),
-            "{said}"
-        );
-        // The second, laid by hand: a page whose text goes round its second picture, and one with its pull quote.
-        assert_eq!(designs[hears + 1..hears + 3], ["around", "page-q"]);
-        assert_eq!(pictures_on(&pages[hears + 1]).iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["picture"]);
-        clear_of_round(&pages[hears + 1], "picture", 10.0);
-        let quote = in_box(&flow, &pages[hears + 2], "quote");
-        assert!(quote.contains(t.says("It hears the mouse", "Den hører musen")), "{quote}");
-        super::laid_tests::nothing_reaches(&flow, &pages[hears + 2], "quote", 8.0);
-        // The picture essay: a whole page of picture after its opening.
-        assert_eq!(designs[year + 1], "picture");
-        let whole = pictures_on(&pages[year + 1]);
-        // To the edges but the foot, where what is said of it stands under it, within the page.
-        let (_, room) = whole[0];
-        assert!(room.x <= -8.5 && room.y <= -8.5 && room.x + room.width >= 595.0 && room.height > 740.0, "{whole:?}");
-        let caption = in_box(&flow, &pages[year + 1], "picture");
-        assert_eq!(caption, t.says("Spring: the young are fed at night.", "Vår: ungene mates om natten."));
+        let name = format!("type-magazine-{}", t.tag());
+        tried(&doc, &design, &name, &of_style("magazine"), Some(folder.path()));
     }
 }

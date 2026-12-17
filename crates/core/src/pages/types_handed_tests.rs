@@ -1,19 +1,17 @@
-//! The document types of what is handed in or sent: *Paper*, *Thesis*, *Report* and *Letter*, each tried on a whole document in English and in Norwegian (typesetting
-//! anew, step 23).
+//! The document types of what is handed in or sent: *Paper*, *Thesis*, *Report* and *Letter*, each tried on a whole
+//! document in English and in Norwegian, with what every type holds (`types_tests.rs`).
 //!
 //! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib
 //! pages::types_handed_tests` writes them as PDFs, to be looked at.
 
 use serde_json::json;
 
-use super::adjusting::Nearer;
 use super::flow::Flow;
-use super::page_tests::tried::show_read;
-use super::page_tests::{design, gallery, in_box, made};
+use super::page_tests::{design, gallery, made};
 use super::paging::{Holds, Page};
-use super::reading_tests::{of, pandoc, read_whole, section};
+use super::reading_tests::{of, pandoc, section};
 use super::running;
-use super::types_tests::of_type;
+use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests::{self, works};
 use crate::document::fixtures::{cite, kind, para, text};
 use crate::document::{Block, Contributor, Document, Inline, Part, Placed, Section};
@@ -168,58 +166,6 @@ fn in_order(doc: &mut Document, before: usize) {
     doc.order = Some(order.collect());
 }
 
-/// The pages of a document of a type, written to be looked at as `type-<id>-<language>`.
-fn pages_by(doc: &Document, id: &str, pictures: Option<&std::path::Path>) -> (Flow, Vec<Page>) {
-    let design = of_type(id);
-    let style = of_style(id);
-    let read = read_whole(doc, &design, &Nearer::default(), &style, pictures.map(Into::into));
-    let language = doc.language.as_deref().unwrap_or("en");
-    show_read(doc, &design, &format!("type-{id}-{language}"), read)
-}
-
-/// The reference style a type has.
-fn of_style(id: &str) -> String {
-    let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    crate::templates::Templates::new(&resources).get(id).unwrap().style.unwrap()
-}
-
-/// All that stands on a page, box by box.
-fn on(flow: &Flow, page: &Page) -> String {
-    let names: Vec<&str> = page.boxes.iter().map(|b| &*b.name).collect();
-    names.iter().map(|name| in_box(flow, page, name)).collect::<Vec<_>>().join(" ")
-}
-
-/// The first page that has these words in its text, by its number from 1.
-fn page_with(flow: &Flow, pages: &[Page], words: &str) -> Option<usize> {
-    pages.iter().find(|page| in_box(flow, page, "text").contains(words)).map(|page| page.number)
-}
-
-/// The lines of a box of a page, as they come.
-fn lines_in(flow: &Flow, page: &Page, name: &str) -> Vec<String> {
-    let line = |put: &super::flow::Put| match put.what {
-        super::flow::Stands::Line(line) => Some(flow.text(put.of)?.ready.text[line.start..line.end].trim().to_owned()),
-        _ => None,
-    };
-    let pieces = super::page_tests::pieces(page).filter(|(b, _)| &*b.name == name);
-    pieces.flat_map(|(_, piece)| piece.filled.things.iter().filter_map(line)).collect()
-}
-
-/// The number of the element of this name, as it is printed before it.
-fn number_of(flow: &Flow, name: &str) -> Option<String> {
-    flow.read.elements.iter().find(|e| e.name == name)?.number.clone()
-}
-
-/// The line is the name of an element, with its number before it or without.
-fn names(line: &str, name: &str) -> bool {
-    line == name || line.split_once('\u{a0}').is_some_and(|(_, after)| after == name)
-}
-
-/// The page that the name of an element stands on as a line of its own, by its number from 1.
-fn heading_on(flow: &Flow, pages: &[Page], name: &str) -> Option<usize> {
-    let on = |page: &&Page| lines_in(flow, page, "text").iter().any(|line| names(line, name));
-    pages.iter().find(on).map(|page| page.number)
-}
-
 /// What the words of a box say on each page, by the name of the box.
 fn words_in(flow: &Flow, pages: &[Page], design: &super::design::Design, name: &str) -> Vec<Option<String>> {
     let said = running::of(flow, pages, design);
@@ -315,35 +261,6 @@ fn a_paper(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     doc
 }
 
-#[test]
-fn a_paper_by_its_type() {
-    if !pandoc() {
-        return;
-    }
-    let (folder, all) = gallery();
-    for t in [English, Norwegian] {
-        let doc = a_paper(t, &all);
-        let (flow, pages) = pages_by(&doc, "paper", Some(folder.path()));
-        assert!(pages.len() >= 3, "{}", pages.len());
-        // No page of its own for the title: the text begins under it.
-        let first = lines_in(&flow, &pages[0], "text");
-        assert_eq!(first[0], t.says("Why the Owl Sees in the Dark", "Hvorfor uglen ser i mørket"));
-        assert!(first.iter().any(|line| line.contains(t.says("Introduction", "Innledning"))), "{first:?}");
-        assert!(pages.iter().all(|page| page.on.is_none()), "nothing in it has pages of its own");
-        // Every page has its number, the first too.
-        let numbers = words_in(&flow, &pages, &of_type("paper"), "number");
-        assert!(
-            numbers.iter().enumerate().all(|(n, said)| said.as_deref() == Some(&*(n + 1).to_string())),
-            "{numbers:?}"
-        );
-        assert!(page_with(&flow, &pages, t.says("Bibliography", "Litteratur")).is_some());
-    }
-    // What the student style guides ask for is a manuscript, whatever a paper looks like.
-    for guide in ["apa-7-student", "chicago-turabian-paper", "mhra-4", "mla-9", "sbl-2-student"] {
-        assert_eq!(of_type(guide), of_type("manuscript"), "{guide}");
-    }
-}
-
 // ---- a thesis and a report
 
 /// The chapters of a thesis or the sections of a report, each with what stands under it.
@@ -433,55 +350,6 @@ fn a_thesis(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     doc
 }
 
-#[test]
-fn a_thesis_by_its_type() {
-    if !pandoc() {
-        return;
-    }
-    let (folder, all) = gallery();
-    for t in [English, Norwegian] {
-        let doc = a_thesis(t, &all);
-        let (flow, pages) = pages_by(&doc, "thesis", Some(folder.path()));
-        assert!(pages.len() > 25, "{}", pages.len());
-        // The title page stands alone, and every chapter and appendix begins a page.
-        let first = lines_in(&flow, &pages[0], "text");
-        assert!(first.contains(&t.says("The Owl in the Dark", "Uglen i mørket").to_owned()), "{first:?}");
-        assert!(!on(&flow, &pages[0]).contains(t.says("Abstract", "Sammendrag")));
-        for name in [
-            t.says("The Eye", "Øyet"),
-            t.says("Conclusion", "Avslutning"),
-            t.says("The Nights in Full", "Alle nettene"),
-        ] {
-            let begins =
-                pages.iter().find(|page| lines_in(&flow, page, "text").iter().take(2).any(|line| line == name));
-            assert!(begins.is_some(), "{name} begins no page");
-        }
-        // Chapters and appendices are told by their numbers and letters, and the contents has them.
-        let contents = pages.iter().filter(|page| {
-            page.on.is_some_and(|n| flow.read.elements[n].is.as_ref().map(|is| &*is.id) == Some("contents"))
-        });
-        let said = contents.map(|page| in_box(&flow, page, "text")).collect::<Vec<_>>().join(" ");
-        let appendix = t.says("Appendix A", "Vedlegg A");
-        for words in [
-            format!("2\u{2002}{}", t.says("The Eye", "Øyet")),
-            format!("2.1\u{2002}{}", t.says("What is known", "Hva vi vet")),
-            appendix.to_owned(),
-        ] {
-            assert!(said.contains(&words), "{words} in {said}");
-        }
-        assert!(!said.contains(t.says("What was left out", "Hva som ble utelatt")), "{said}");
-        // What stands before the text is numbered by itself, and the text from 1.
-        let numbers = running::of(&flow, &pages, &of_type("thesis"));
-        let opens = |name: &str| {
-            pages.iter().position(|page| lines_in(&flow, page, "text").iter().take(2).any(|line| line == name))
-        };
-        let introduction = opens(t.says("Introduction", "Innledning")).unwrap() + 1;
-        let contents = page_with(&flow, &pages, t.says("Contents", "Innhold")).unwrap();
-        assert_eq!(numbers[introduction - 1].page, "1");
-        assert!(numbers[contents - 1].page.chars().all(|c| "ivx".contains(c)), "{}", numbers[contents - 1].page);
-    }
-}
-
 fn a_report(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), references: works(), ..Default::default() };
     by(
@@ -512,29 +380,9 @@ fn a_report(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     doc
 }
 
-#[test]
-fn a_report_by_its_type() {
-    if !pandoc() {
-        return;
-    }
-    let (folder, all) = gallery();
-    for t in [English, Norwegian] {
-        let doc = a_report(t, &all);
-        let (flow, pages) = pages_by(&doc, "report", Some(folder.path()));
-        assert!(pages.len() > 8, "{}", pages.len());
-        assert!(!on(&flow, &pages[0]).contains(t.says("Summary", "Sammendrag")), "the title page stands alone");
-        // Its sections are numbered, and the second does not wait for a page of its own.
-        let method = t.says("Method", "Metode");
-        assert_eq!(number_of(&flow, method).as_deref(), Some("2"));
-        let begun = heading_on(&flow, &pages, method).expect("the second section");
-        assert!(!names(&lines_in(&flow, &pages[begun - 1], "text")[0], method));
-        assert_eq!(number_of(&flow, t.says("Recommendations", "Anbefalinger")).as_deref(), Some("4"));
-    }
-}
-
 // ---- a letter
 
-/// A letter of one page, or a long one: whom it goes to, its text with the salutation and the closing, and the signature.
+/// A letter of one page, or a long one: its text with the salutation and the closing, whom it goes to, and the signature.
 fn a_letter(t: Tongue, long: bool) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     by(
@@ -558,17 +406,58 @@ fn a_letter(t: Tongue, long: bool) -> Document {
     let paragraphs = if long { 14 } else { 3 };
     text_of.extend((0..paragraphs).map(|n| t.prose(40 + n * 13 % 50, n * 3)));
     text_of.push(para(vec![text(t.says("Yours sincerely,", "Med vennlig hilsen"))]));
-    doc.sections = vec![Section { level: 0, blocks: text_of, element: Some("letter".into()), ..Default::default() }];
-    doc.parts = vec![
-        part("recipient", "", lines(&to)),
-        part(
-            "signature",
-            "",
-            lines(&[t.says("Minerva Strix", "Ingrid Ugla"), t.says("Keeper of the Barn", "Låvens vokter")]),
-        ),
-    ];
-    in_order(&mut doc, 1);
+    // Whom it goes to is an element of its own, which the writer drags into the frame for it where the type has one.
+    let mut to = section("to", 1, "", lines(&to));
+    to.depth = 1;
+    doc.sections =
+        vec![Section { level: 0, blocks: text_of, element: Some("letter".into()), ..Default::default() }, to];
+    doc.parts = vec![part(
+        "signature",
+        "",
+        lines(&[t.says("Minerva Strix", "Ingrid Ugla"), t.says("Keeper of the Barn", "Låvens vokter")]),
+    )];
+    in_order(&mut doc, 0);
     doc
+}
+
+#[test]
+fn a_paper_by_its_type() {
+    if !pandoc() {
+        return;
+    }
+    let (folder, all) = gallery();
+    for t in [English, Norwegian] {
+        by_type(&a_paper(t, &all), "paper", Some(folder.path()));
+    }
+}
+
+#[test]
+fn a_thesis_by_its_type() {
+    if !pandoc() {
+        return;
+    }
+    let (folder, all) = gallery();
+    for t in [English, Norwegian] {
+        by_type(&a_thesis(t, &all), "thesis", Some(folder.path()));
+    }
+}
+
+#[test]
+fn a_report_by_its_type() {
+    if !pandoc() {
+        return;
+    }
+    let (folder, all) = gallery();
+    for t in [English, Norwegian] {
+        by_type(&a_report(t, &all), "report", Some(folder.path()));
+    }
+}
+
+/// The pages of a letter, with whom it goes to dragged into the frame for it, as `type-letter-<said>-<language>`.
+fn letter_pages(doc: &Document, said: &str, chosen: &[(&str, &str)]) -> (Flow, Vec<Page>) {
+    let design = filled(&of_type_with("letter", chosen), &["to"], &[]);
+    let language = doc.language.as_deref().unwrap_or("en");
+    tried(doc, &design, &format!("type-letter-{said}-{language}"), &of_style("letter"), None)
 }
 
 #[test]
@@ -576,63 +465,10 @@ fn a_letter_by_its_type() {
     if !pandoc() {
         return;
     }
-    let design = of_type("letter");
     for t in [English, Norwegian] {
-        // One page, with no number on it.
-        let doc = a_letter(t, false);
-        let (flow, pages) = pages_by(&doc, "letter", None);
-        assert_eq!(pages.len(), 1);
-        assert_eq!(words_in(&flow, &pages, &design, "number"), [None]);
-        let to = lines_in(&flow, &pages[0], "recipient");
-        assert_eq!(
-            to.first().map(String::as_str),
-            Some(t.says("Professor Bubo Bubo", "Professor Hubro Hubro")),
-            "{to:?}"
-        );
-        assert_eq!(to.len(), 4, "{to:?}");
-        let text = lines_in(&flow, &pages[0], "text");
-        assert_eq!(text[0], t.says("Dear Professor Bubo,", "Kjære Hubro Hubro,"));
-        assert!(text.iter().any(|line| line == t.says("Keeper of the Barn", "Låvens vokter")), "{text:?}");
-        assert_eq!(
-            words_in(&flow, &pages, &design, "date")[0].as_deref(),
-            Some(t.says("15 December 2026", "Oslo, 15. desember 2026"))
-        );
-        // A long one has the number on every page after the first.
-        let mut doc = a_letter(t, true);
-        doc.language = Some(t.tag().into());
-        let (flow, pages) = {
-            let read = read_whole(&doc, &design, &Nearer::default(), &of_style("letter"), None);
-            show_read(&doc, &design, &format!("type-letter-long-{}", t.tag()), read)
-        };
-        assert!(pages.len() >= 2, "{}", pages.len());
-        let numbers = words_in(&flow, &pages, &design, "number");
-        assert_eq!(numbers[0], None);
-        assert!(
-            numbers[1..].iter().enumerate().all(|(n, said)| said.as_deref() == Some(&*(n + 2).to_string())),
-            "{numbers:?}"
-        );
+        letter_pages(&a_letter(t, false), "short", &[]);
+        letter_pages(&a_letter(t, true), "long", &[]);
     }
-}
-
-/// The design of a type with some of its choices taken.
-fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> super::design::Design {
-    use serde::Deserialize;
-    let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    let chosen = chosen.iter().map(|(a, b)| ((*a).to_owned(), (*b).to_owned())).collect();
-    super::design::Design::deserialize(&crate::templates::Templates::new(&resources).design_with(id, &chosen)).unwrap()
-}
-
-/// The pages of a document by a type with some of its choices, as `type-<id>-chosen-<language>`.
-fn chosen_pages(
-    doc: &Document,
-    id: &str,
-    chosen: &[(&str, &str)],
-    pictures: Option<&std::path::Path>,
-) -> (Flow, Vec<Page>) {
-    let design = of_type_with(id, chosen);
-    let read = read_whole(doc, &design, &Nearer::default(), &of_style(id), pictures.map(Into::into));
-    let language = doc.language.as_deref().unwrap_or("en");
-    show_read(doc, &design, &format!("type-{id}-chosen-{language}"), read)
 }
 
 #[test]
@@ -641,37 +477,10 @@ fn the_choices_of_what_is_handed_in_hold() {
         return;
     }
     let (folder, all) = gallery();
-    // A paper on US Letter with its headings numbered.
-    let (flow, pages) = chosen_pages(
-        &a_paper(English, &all),
-        "paper",
-        &[("page", "letter"), ("headings", "numbered")],
-        Some(folder.path()),
-    );
-    assert_eq!((pages[0].width, pages[0].height), (612.0, 792.0));
-    assert_eq!(number_of(&flow, "Rods and cones").as_deref(), Some("2.1"));
-    // A thesis on both sides: its chapters begin at the right.
-    let (flow, pages) = chosen_pages(&a_thesis(English, &all), "thesis", &[("sides", "two")], Some(folder.path()));
-    for name in ["Introduction", "The Eye", "Conclusion"] {
-        let at =
-            pages.iter().find(|page| lines_in(&flow, page, "text").iter().take(2).any(|line| line == name)).unwrap();
-        assert!(at.number % 2 == 1, "{name} on {}", at.number);
-    }
-    // A report whose sections begin a page each, in Inter and green.
-    let (flow, pages) = chosen_pages(
-        &a_report(Norwegian, &all),
-        "report",
-        &[("sections", "next"), ("font", "inter"), ("colour", "green")],
-        Some(folder.path()),
-    );
-    for name in ["Metode", "Funn"] {
-        let at = heading_on(&flow, &pages, name).unwrap();
-        assert!(names(&lines_in(&flow, &pages[at - 1], "text")[0], name));
-    }
-    // A letter on US Letter has whom it goes to on its first page, within it.
-    let (flow, pages) = chosen_pages(&a_letter(English, false), "letter", &[("page", "letter")], None);
-    assert_eq!(pages.len(), 1);
-    let to = pages[0].boxes.iter().find(|b| &*b.name == "recipient").unwrap();
-    assert!(to.room.x >= 72.0 && to.room.y > 100.0 && to.room.y + to.room.height < 300.0, "{:?}", to.room);
-    assert_eq!(lines_in(&flow, &pages[0], "recipient").len(), 4);
+    let pictures = Some(folder.path());
+    by_type_with(&a_paper(English, &all), "paper", "chosen", &[("page", "letter"), ("headings", "numbered")], pictures);
+    by_type_with(&a_thesis(English, &all), "thesis", "chosen", &[("sides", "two")], pictures);
+    let chosen = [("sections", "next"), ("font", "inter"), ("colour", "green")];
+    by_type_with(&a_report(Norwegian, &all), "report", "chosen", &chosen, pictures);
+    letter_pages(&a_letter(English, false), "chosen", &[("page", "letter")]);
 }
