@@ -2238,7 +2238,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2583,7 +2583,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2622,7 +2622,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-16",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2655,7 +2655,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2733,12 +2733,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
-      {
-        "kind": "blurb"
-      },
       {
         "kind": "about-the-author"
       }
@@ -2766,7 +2763,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2796,12 +2793,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-10-11",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
-      {
-        "kind": "recipient"
-      },
       {
         "part": "body"
       },
@@ -2832,7 +2826,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2937,7 +2931,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -2967,7 +2961,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-11-30",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "contents": [
       {
@@ -5118,12 +5112,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "style": "Standfirst"
   },
   {
-    "group": "front",
-    "id": "recipient",
-    "place": "front",
-    "style": "Recipient"
-  },
-  {
     "group": "back",
     "id": "acknowledgements",
     "place": "back",
@@ -5158,12 +5146,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "id": "signature",
     "place": "back",
     "style": "Signature"
-  },
-  {
-    "group": "cover",
-    "id": "blurb",
-    "place": "cover",
-    "style": "Blurb"
   },
   {
     "group": "front",
