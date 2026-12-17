@@ -1751,6 +1751,8 @@ fn what_an_element_comes_to_hold_is_on_its_pages_though_nothing_in_it_is_another
         design.uses.insert(format!("#{id}"), serde_json::from_value(json!({"page": "opening"})).unwrap());
     }
     // The terms stand in the first element, after the second, under one that has no name.
+    // A box holds an other part by its id.
+    design.others.push("Terms".into());
     let mut doc = tree("One\n  Two\n  -\n    - : Terms", |n| vec![prose(150, n)]);
     let mut book = made(&doc, &design);
     let on = |book: &Book| {
@@ -1916,6 +1918,8 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
     let cited = crate::document::fixtures::cite("gone", None);
     doc.sections.push(section("e2", 1, "Last", vec![Block::paragraph(vec![text("As "), cited, text(" said.")])]));
     let mut design = small(220.0, 300.0, json!({}));
+    // A box holds an other part by its id.
+    design.others.push("Aside".into());
     let aside = json!({"carries": {"part": "Aside"}, "outer": -88, "width": 80, "top": 0, "height": 60});
     say(
         &mut design,

@@ -238,6 +238,7 @@
     "keywords": {"named": false},
     "epigraph": {"named": false, "text": "own-page"}
   },
+  "uses": {"level-1": {"begins": "page"}},
   "lines": {"every": 5, "side": "left"},
   "notes": {"again": 0, "at": "foot", "ends": 0, "title": "@notes", "before": 7, "line": 56, "after": 5, "most": 0.75},
   "others": [

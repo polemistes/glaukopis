@@ -104,7 +104,9 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
         let ready = ready(item);
         assert_eq!(item.kind, "contents");
         let [(whole, to)] = &leads(&read, item)[..] else { panic!() };
-        assert!(*whole == ready.text && ready.text.contains(to), "{whole}: {to}");
+        // One without a name is listed by its number alone.
+        let nameless = read.elements.iter().any(|e| e.id.as_deref() == Some(to.as_str()) && e.name.is_empty());
+        assert!(*whole == ready.text && (ready.text.contains(to) || nameless), "{whole}: {to}");
         // The number of the page is that of the same, and is on the line of the last word.
         let [field] = &ready.fields[..] else { panic!() };
         assert_eq!((&field.of, field.range.end), (&ready.links[0].1, ready.text.len()));

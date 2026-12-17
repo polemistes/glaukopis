@@ -250,7 +250,11 @@ fn what_is_counted_follows_on_in_a_word_processor_or_begins_anew() {
     let Some(s) = setup() else { return };
     let mut r = labelled(&s);
     // Counted anew in each chapter, `Figure 2.1`: the first of the second chapter begins the count anew from its number.
-    r.says(json!({"styles": {"heading-1": {"numbered": true}, "caption-figure": {"sign": "@figure 1.1."}}}));
+    r.says(json!({
+        "levels": ["chapter"],
+        "parts": {"chapter": {"numbered": "always"}},
+        "styles": {"heading-chapter": {"sign": "1"}, "caption-figure": {"sign": "@figure 1.1.", "again": "chapter"}}
+    }));
     let image = r.document.sections[1].blocks.iter().find(|b| matches!(b, Block::Figure { .. })).cloned();
     let later = match image.expect("the document has an image") {
         Block::Figure { file, extension, name, width, .. } => Block::Figure {

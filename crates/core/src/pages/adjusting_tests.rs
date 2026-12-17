@@ -451,7 +451,7 @@ fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
     assert_eq!(things(&maps(&none), Kind::Text).filter(|t| t.2.place == name("b")).count(), 0);
     assert!(!of(&none, "b").look().numbered);
     // In an element it holds for what stands in it.
-    let within = nearer(json!([]), json!({"c": {"styles/heading-1/sign": "A"}}));
+    let within = nearer(json!([]), json!({"c": {"styles/heading-chapter/sign": "A"}}));
     assert_eq!(numbers(&made(&doc, &design, &within))[2].as_deref(), Some("C"));
 }
 

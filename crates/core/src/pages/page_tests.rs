@@ -223,6 +223,11 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
 pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bool {
     let (items, elements, carried) = (&flow.read.items, &flow.read.elements, &flow.read.carried);
     let mut left_out: Vec<usize> = Vec::new();
+    // Of the running text where no page has a box for it from a page on, nothing is printed from there, which is told.
+    if let Some(first) = pages.iter().find_map(|page| page.boxless) {
+        let text = items.iter().skip(first).filter(|item| item.lane == super::reading::Lane::Text);
+        left_out.extend(text.map(|item| item.element));
+    }
     for page in pages {
         for of in page.boxes.iter().filter(|of| of.over || of.left != super::paging::Left::default()) {
             let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
@@ -627,7 +632,9 @@ fn a_page_says_the_levels_it_stands_under() {
     assert_eq!(
         all,
         [
-            " |  | ",
+            // A preface is like a chapter, and stands where a chapter does; it has no number.
+            " | . Before all | ",
+            " | . Before all | Who helped",
             " | 1. Introduction | ",
             " | 1. Introduction | Why",
             // A part stands alone until its first chapter begins.
@@ -636,15 +643,20 @@ fn a_page_says_the_levels_it_stands_under() {
             "The sea | 3. Tides | ",
             "The sea | 3. Tides | Of the moon",
             "The sea | 3. Tides | Of the wind",
-            "The land |  | ",
-            "The land | 4. Shores | ",
-            "The land | 4. Shores | Sand",
-            // What is a part of another kind is in no section, nor in what came before it.
-            "The land |  | ",
-            "The land | 5. Hills | ",
-            // Beside the parts it is in none.
-            " | 6. In the end | ",
+            // What is deeper than the last level is of that.
+            "The sea | 3. Tides | Storms",
+            // An other part that is like no level is none of them, and what is in it goes on from where it stands.
             " |  | ",
+            " | 4.  | ",
+            " | 4.  | Shores",
+            " | 4.  | Sand",
+            // One that is like a section stands where a section does.
+            " | 4.  | What to know",
+            " | 4.  | Dunes",
+            " | 5. Hills | ",
+            "In the end |  | ",
+            " | A. The tables | ",
+            " | A. The tables | More of them",
         ]
     );
     // How deep a name is says what it said.
@@ -663,7 +675,8 @@ fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_ca
     let head = |said: &str| json!({"carries": {"words": said}, "top": -15});
     let boxes = json!({"name": head("{name-key scene}"), "nth": head("{number-key scene}")});
     super::flow_tests::say(&mut d, json!({"boxes": boxes}));
-    let doc = tree("\nOne\n  First\n  - : Key scene\n  Third\n", |n| vec![prose(40, n)]);
+    // The one without a name is a scene by where it stands.
+    let doc = tree("\nOne\n  First\n  -\n  Third\n", |n| vec![prose(40, n)]);
     let (flow, pages) = made(&doc, &d);
     let says = running(&flow, &pages, &d);
     let of = |name: &str| pages.iter().zip(&says).map(|(p, s)| words_in(&flow, p, s, name)).collect::<Vec<_>>();
@@ -1234,7 +1247,12 @@ pub(super) mod tried {
     #[test]
     fn a_poster() {
         let (folder, all) = gallery();
-        let mut doc = of(vec![figure(&all[1], "")]);
+        // The picture is put into its box by its id, and the parts into theirs by theirs.
+        let mut picture = figure(&all[1], "");
+        if let Block::Figure { id, .. } = &mut picture {
+            *id = "waves".into();
+        }
+        let mut doc = of(vec![picture]);
         doc.sections[0].heading = Some(vec![text("WAVES")]);
         for (id, called, words) in [
             ("a", "Choir", "Harbour Choir"),

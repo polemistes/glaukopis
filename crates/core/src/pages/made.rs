@@ -384,11 +384,14 @@ impl<'a> Reader<'a> {
     }
 
     /// The style of an entry: by the level or the other part its element is,
-    /// or the level that is like, where one is said; or else by how deep its name stands.
+    /// or the level that is like, where one is said; or else by how deep it stands in the tree, where it is of a
+    /// level or an other part, an element without a name as deep as any other; in a document with no levels by how
+    /// deep its name stands.
     fn entry_style(&self, stretch: &Stretch) -> String {
         let ids = stretch.is.iter().flat_map(|is| self.design.with_like(&is.id));
         let named = ids.into_iter().find_map(|id| self.design.style_named(&format!("{CONTENTS}-{id}")));
-        let deep = || self.design.at_depth(CONTENTS, u32::from(stretch.level.max(1)));
+        let depth = if stretch.is.is_some() { stretch.depth } else { stretch.level };
+        let deep = || self.design.at_depth(CONTENTS, u32::from(depth.max(1)));
         named.map_or_else(deep, str::to_owned)
     }
 

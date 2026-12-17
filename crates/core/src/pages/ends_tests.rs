@@ -294,7 +294,12 @@ fn the_notes_at_the_end_are_in_the_contents_and_have_pages_of_their_own() {
 
 #[test]
 fn a_page_of_notes_stands_under_their_name_and_not_under_the_last_chapter() {
-    let mut design = small(200.0, 200.0, json!({"heading-1": {"begins": "page"}, "heading-2": {"begins": "page"}}));
+    let mut design = small(200.0, 200.0, json!({}));
+    // Where an element begins is said of what it is, and no more of the style of its name.
+    let page = || serde_json::from_value(json!({"begins": "page"})).unwrap();
+    for of in ["level-1", "level-2", "appendix", "bibliography", "notes"] {
+        design.uses.insert(of.into(), page());
+    }
     say(&mut design, json!({"boxes": {"head": {"carries": {"words": "{name-1} / {name-2}"}, "top": -12}}}));
     design.notes.at = NotePlace::End;
     let heads = |design: &Design| {

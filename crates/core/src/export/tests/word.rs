@@ -327,7 +327,7 @@ fn the_names_have_the_styles_and_the_numbers_of_the_design() {
     assert_eq!(style("At home"), "Heading2");
     // The appendix, and what has no number, are in styles of their own, which stand on that of their level.
     assert_eq!(style("The scholia"), "HeadingAppendix");
-    assert_eq!(style("Works cited"), "HeadingPlain");
+    assert_eq!(style("Works cited"), "HeadingBibliography");
     let appendix = m.style("HeadingAppendix");
     assert!(appendix.contains("<w:basedOn w:val=\"Heading1\"") && appendix.contains("<w:outlineLvl w:val=\"0\""));
     let heading = m.style("Heading1");
@@ -496,7 +496,10 @@ fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
         .filter(|(style, _)| style.starts_with("TOC"))
         .collect();
     let names: Vec<&str> = entries.iter().map(|(_, words)| words.as_str()).collect();
-    assert_eq!(names, ["Abstract", "The word mênis", "A\u{2002}The scholia", "Acknowledgements", "Bibliography"]);
+    // As many abstracts as there are.
+    let all =
+        ["Abstract", "Abstract again", "The word mênis", "A\u{2002}The scholia", "Acknowledgements", "Bibliography"];
+    assert_eq!(names, all);
     // Each leads to its name, and Word fills the list anew when the file is opened.
     assert!(x.contains("w:dirty=\"true\""));
     for link in tree.descendants().filter(|n| is(*n, "hyperlink")) {
@@ -897,7 +900,8 @@ fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
     r.document.order = Some(vec![Placed::Part(0), Placed::Part(4), Placed::Sections(0, n)]);
     let m = made(&s, &r, "parts");
     let tree = Tree::parse(&m.document).unwrap();
-    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/pStyle", "val"), Some("HeadingPlain"));
+    // The name of an other part has the style of its id.
+    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/pStyle", "val"), Some("HeadingContents"));
     assert_eq!(val(paragraph(&tree, "Contents"), "pPr/outlineLvl", "val"), Some("9"));
     let entries = tree.descendants().filter(|n| is(*n, "hyperlink")).map(words_in).collect::<Vec<_>>();
     assert_eq!(entries[..2], ["Part\u{a0}I The first part", "1\u{2002}The wrath"]);

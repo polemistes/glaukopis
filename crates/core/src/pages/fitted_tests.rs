@@ -265,10 +265,12 @@ fn the_name_of_an_element_and_what_stands_by_its_line_are_made_smaller_too() {
 
     // One that stands beside its line is as high as what is in it, and is made smaller where it is said how high it may be.
     let beside = |shrink: f64| {
-        let d = design(json!({"pages": {"text": {"boxes": {"aside": {
+        let mut d = design(json!({"pages": {"text": {"boxes": {"aside": {
             "carries": {"part": "Aside"}, "by": "line", "outer": -80, "width": 70, "most": 0.2, "shrink": shrink,
             "style": {"size": 8, "lineSpacing": 10}
         }}}}}));
+        // A box holds an other part by its id.
+        d.others.push("Aside".into());
         let aside = super::page_tests::part("p", 2, "Aside", "", vec![prose(60, 3)]);
         let all = doc(vec![section("a", 1, "Of it", vec![prose(60, 1)]), aside]);
         let book = Book::new(read_in(&all, &d, STYLE), d);

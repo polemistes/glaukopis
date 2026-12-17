@@ -42,10 +42,11 @@ pub(super) fn with(more: Value) -> Design {
             begins.push((format!("level-{depth}"), said));
         }
     }
-    for (level, said) in begins.into_iter().filter(|(_, said)| said != "text") {
+    for (level, said) in begins {
         if !design["uses"].is_object() {
             design["uses"] = json!({});
         }
+        // Where it begins where it comes, that is said too, over what the plain design says.
         let uses = &mut design["uses"][&level];
         if !uses.is_object() {
             *uses = json!({});

@@ -1347,13 +1347,16 @@ mod tests {
             ..Default::default()
         };
         let said = json!({
-            "divisions": ["part", {"name": "chapter", "through": true}, "section"],
-            "parts": {"part": {"heading": "heading-part"}, "chapter": {"heading": "heading-chapter"},
-                "section": {"heading": "heading-section"}},
+            "levels": ["part", "chapter", "section"],
+            "parts": {
+                "part": {"numbered": "always", "together": "over"},
+                "chapter": {"numbered": "always"},
+                "section": {"numbered": "always", "again": "chapter"}
+            },
             "styles": {
-                "heading-part": {"numbered": true, "sign": "@part I", "signOver": true},
-                "heading-chapter": {"numbered": true, "sign": "1"},
-                "heading-section": {"numbered": true, "sign": "1.1"},
+                "heading-part": {"sign": "@part I"},
+                "heading-chapter": {"sign": "1"},
+                "heading-section": {"sign": "1.1"},
             }
         });
         let mut c = Converter { extras: formed(&mut doc, said), ..converter(&keys) };

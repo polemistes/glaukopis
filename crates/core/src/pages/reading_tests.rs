@@ -297,7 +297,8 @@ fn headings_have_their_numbers_and_words_point_to_them() {
         ]
     );
     let styles: Vec<&str> = read.items.iter().map(|i| i.style.as_str()).collect();
-    assert_eq!(styles[..5], ["heading-1", "heading-2", "heading-1", "text", "heading-2"]);
+    // The name of an other part has the style of its id, wherever it stands.
+    assert_eq!(styles[..5], ["heading-preface", "heading-2", "heading-1", "text", "heading-2"]);
     assert_eq!(styles[7], "heading-appendix");
     let numbers: Vec<Option<&str>> = read.elements.iter().map(|e| e.number.as_deref()).collect();
     assert_eq!(numbers, [None, None, Some("1"), Some("1.1"), Some("1.2"), Some("2"), Some("A"), Some("B")]);
@@ -421,7 +422,7 @@ pub(super) fn in_parts(more: Value) -> Design {
             "heading-part": {"based": "heading-1", "numbered": true, "sign": "Part I:"},
             "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
             "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
-            "caption-figure": {"sign": "@figure 1.1:"}
+            "caption-figure": {"sign": "@figure 1.1:", "again": "chapter"}
         },
         "labels": {"figure": "figure"},
         "notes": {"again": "chapter"}
@@ -469,28 +470,30 @@ fn chapters_go_on_through_the_parts_and_what_is_in_them_has_their_numbers() {
     assert_eq!(
         said,
         [
-            // What is in no chapter has no number of one, and is counted through them.
+            // A preface is like a chapter, and what is in it begins again there; it has no number to write before.
             ["Before all", first, "Figure 1"],
             ["Who helped", next, "Figure 2"],
             ["1._Introduction", first, "Figure 1.1"],
             ["1.1_Why", next, "Figure 1.2"],
-            ["Part I:_The sea", first, "Figure 3"],
+            // What is in no chapter is counted through them.
+            ["Part I:_The sea", first, "Figure 1"],
             ["2._Waves", first, "Figure 2.1"],
             ["3._Tides", first, "Figure 3.1"],
             ["3.1_Of the moon", next, "Figure 3.2"],
             ["3.2_Of the wind", "It is5 so6", "Figure 3.3"],
-            ["Storms", "It is7 so8", "Figure 3.4"],
-            ["Part II:_The land", first, "Figure 4"],
-            // One without a name stands beside the chapters, and what is in it are chapters.
-            ["-", first, "Figure 5"],
-            ["4._Shores", first, "Figure 4.1"],
-            ["4.1_Sand", next, "Figure 4.2"],
-            ["What to know", first, "Figure 6"],
-            ["Dunes", next, "Figure 7"],
+            // What is deeper than the last level is of that, and counted with the others of its chapter.
+            ["3.3_Storms", "It is7 so8", "Figure 3.4"],
+            ["Part II:_The land", first, "Figure 2"],
+            // One without a name is a chapter as deep as any other, and what is in it are sections.
+            ["4.", first, "Figure 4.1"],
+            ["4.1_Shores", next, "Figure 4.2"],
+            ["4.2_Sand", "It is5 so6", "Figure 4.3"],
+            ["What to know", "It is7 so8", "Figure 4.4"],
+            ["4.3_Dunes", "It is9 so10", "Figure 4.5"],
             ["5._Hills", first, "Figure 5.1"],
-            ["6._In the end", first, "Figure 6.1"],
-            ["A_The tables", first, "Figure 8"],
-            ["More of them", next, "Figure 9"],
+            ["Part III:_In the end", first, "Figure 3"],
+            ["A_The tables", first, "Figure A.1"],
+            ["A.1_More of them", next, "Figure A.2"],
         ]
     );
     leads_back(&doc, &in_parts(json!({})), &read);
@@ -499,71 +502,38 @@ fn chapters_go_on_through_the_parts_and_what_is_in_them_has_their_numbers() {
     let read = read_in(&doc, &in_parts(json!({"styles": styles})), "chicago-author-date");
     let numbers = |read: &Read| {
         let of = |e: &&Element| e.is.as_ref().and_then(|is| is.level) == Some(2);
-        read.elements.iter().filter(of).map(|e| e.number.clone().unwrap()).collect::<Vec<_>>().join(" ")
+        read.elements.iter().filter(of).filter_map(|e| e.number.clone()).collect::<Vec<_>>().join(" ")
     };
-    assert_eq!(numbers(&read), "1.1 I.3.1 I.3.2 II.4.1");
+    assert_eq!(numbers(&read), "1.1 I.3.1 I.3.2 I.3.3 II.4.1 II.4.2 II.4.3 A.1");
     let figures: Vec<String> =
         printed(&read).iter().filter_map(|l| Some(l.strip_suffix("_An owl.")?.to_owned())).collect();
-    assert_eq!(figures[5..10], ["Figure 2.1", "Figure 3.1", "Figure 3.1.1", "Figure 3.2.1", "Figure 3.2.2"]);
+    assert_eq!(figures[5..10], ["Figure I.2.1", "Figure I.3.1", "Figure I.3.2", "Figure I.3.3", "Figure I.3.4"]);
 }
 
-#[test]
-fn what_is_deeper_than_the_last_division_goes_on_from_there() {
-    let written = "
-One
-  First
-    - : Aside
-      Within it
-    Deeper
-      Deeper still
-    And again
-  Second
-    Here too
-Two
-  Third
-    At last
-";
-    let sign = json!({"numbered": true, "sign": "1.1.1.1"});
-    let said = json!({"divisions": ["book", "title"], "parts": {"Aside": {}}, "styles": {"heading": sign, "heading-1": {"sign": "1"}, "heading-2": {"sign": "1.1"}, "heading-3": {"sign": "1.1.1"}, "heading-4": {"sign": "1.1.1.1"}}});
-    let read = read_in(&tree(written, |_| vec![]), &with(said), "chicago-author-date");
-    assert_eq!(
-        printed(&read),
-        [
-            "1_One",
-            "1.1_First",
-            "Within it",
-            "1.1.1_Deeper",
-            "1.1.1.1_Deeper still",
-            "1.1.2_And again",
-            "1.2_Second",
-            "1.2.1_Here too",
-            "2_Two",
-            "2.1_Third",
-            "2.1.1_At last",
-        ]
-    );
-}
-
-/// A play, whose second scene has no name.
+/// A play, whose second scene has no name, with an aside in a scene, and a scene that stands in no act.
 const PLAY: &str = "
 The persons : cast
 The storm
   On the deck
-  - : Scene
+  -
   On the shore
-    To himself
+    To himself : aside
 The calm
   In a cave
-What came of it : Scene
+What came of it : scene
 ";
 
 fn play(more: Value) -> Design {
     let mut design = with(json!({
-        "divisions": ["act", "scene"],
-        "parts": {"act": {"heading": "heading-act"}, "scene": {"heading": "heading-scene", "text": "quote"}},
+        "levels": ["act", "scene"],
+        "others": ["cast", "aside"],
+        "parts": {
+            "act": {"numbered": "always"},
+            "scene": {"numbered": "always", "again": "act", "text": "quote"}
+        },
         "styles": {
-            "heading-act": {"based": "heading-1", "numbered": true, "sign": "Act I."},
-            "heading-scene": {"based": "heading-2", "numbered": true, "sign": "Scene 1."}
+            "heading-act": {"based": "heading-1", "sign": "Act I."},
+            "heading-scene": {"based": "heading-2", "sign": "Scene 1."}
         }
     }));
     over(&mut design, more);
@@ -598,7 +568,10 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
         format!("{division} {}", e.number.as_deref().unwrap_or_default()).trim().to_owned()
     };
     let told: Vec<String> = read.elements.iter().map(told).collect();
-    assert_eq!(told, ["", "0 act I", "1 scene 1", "1 scene 2", "1 scene 3", "", "0 act II", "1 scene 1", "1 scene 1"]);
+    assert_eq!(
+        told,
+        ["- cast", "0 act I", "1 scene 1", "1 scene 2", "1 scene 3", "- aside", "0 act II", "1 scene 1", "1 scene 1"]
+    );
     // The text of a scene has the style that is said of it, and not that of what stands deeper.
     let styles = |read: &Read, what: &str| {
         let of = |i: &&Item| matches!(&i.what, What::Text(t) if t.ready.text.starts_with(what));
@@ -628,7 +601,7 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
     // Where they have no number either nothing is printed, and what points to one says its name.
     doc.sections[3].printed = None;
     let mut neither = unnamed;
-    neither.styles.get_mut("heading-scene").unwrap().insert("numbered".into(), false.into());
+    over(&mut neither, json!({"parts": {"scene": {"numbered": "never"}}}));
     let read = read_in(&doc, &neither, "chicago-author-date");
     assert_eq!(
         printed(&read),
@@ -641,22 +614,21 @@ fn a_part_with_a_style_of_its_own_for_its_name_has_that_however_deep_it_stands()
     let doc = tree("The rest : appendix\nWhat is said\n  The rest : appendix", |_| vec![]);
     let looks = |more: Value| -> Vec<(f64, String)> {
         let mut design = with(json!({
-            "parts": {"appendix": {"heading": "heading-last"}},
+            "parts": {"appendix": {"numbered": "always", "together": "over"}},
             "styles": {
                 "text": {"size": 10}, "heading-1": {"scale": 2}, "heading-2": {"scale": 1.5},
-                "heading-last": {"based": "heading", "scale": 1.2, "numbered": true, "sign": "A", "signOver": true},
+                "heading-appendix": {"based": "heading", "scale": 1.2, "sign": "A"},
             }
         }));
         over(&mut design, more);
         let read = read_in(&doc, &design, "chicago-author-date");
         let of =
             |i: &Item| if let What::Text(t) = &i.what { (t.ready.look.size, t.ready.text.clone()) } else { panic!() };
-        read.items.iter().filter(|i| i.style.starts_with("heading-last")).map(of).collect()
+        read.items.iter().filter(|i| i.style.starts_with("heading-appendix")).map(of).collect()
     };
     // Its number is on a line of its own, and it has nothing of how names so deep look.
     let of = |size: f64, letter: &str| (size, format!("{letter}\nThe rest"));
     assert_eq!(looks(json!({})), [of(12.0, "A"), of(12.0, "B")]);
-    assert_eq!(looks(json!({"styles": {"heading-last-2": {"size": 9}}})), [of(12.0, "A"), of(9.0, "B")]);
 }
 
 #[test]
@@ -669,13 +641,13 @@ Setting out
   A part of it
 ";
     let doc = tree(written, |n| vec![para(vec![text(&format!("Words {n}."))])]);
-    let novel = |nameless: bool| {
+    let novel = |chapters: &str, sign: &str| {
         with(json!({
-            "divisions": [{"name": "chapter", "nameless": nameless}, "section"],
-            "parts": {"chapter": {"heading": "heading-chapter"}, "section": {"heading": "heading-section"}},
+            "levels": ["chapter", "section"],
+            "parts": {"chapter": {"numbered": chapters}, "section": {"numbered": "named", "again": "chapter"}},
             "styles": {
-                "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1"},
-                "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"}
+                "heading-chapter": {"based": "heading-1", "sign": sign},
+                "heading-section": {"based": "heading-2", "sign": "1.1"}
             }
         }))
     };
@@ -683,15 +655,11 @@ Setting out
         let read = read_in(&doc, design, "chicago-author-date");
         printed(&read).into_iter().filter(|line| !line.starts_with("Words")).collect::<Vec<_>>()
     };
-    assert_eq!(names(&novel(true)), ["1", "2_Setting out", "3", "3.1_A part of it"]);
-    // A style of its own may hold for those without one: they have a number, which tells how many there have been.
-    let mut either = novel(true);
-    either.styles.get_mut("heading-chapter").unwrap().insert("numbered".into(), false.into());
-    let nameless = json!({"numbered": true, "sign": "I"});
-    either.styles.insert("heading-chapter-nameless".into(), nameless.as_object().unwrap().clone());
-    assert_eq!(names(&either), ["I", "Setting out", "III", "3.1_A part of it"]);
-    // Where the design does not say it, what stands in one without a name is as if it stood beside it.
-    assert_eq!(names(&novel(false)), ["1_Setting out", "2_A part of it"]);
+    // A section without a name has no number where only those with one have.
+    assert_eq!(names(&novel("always", "1")), ["1", "2_Setting out", "3", "3.1_A part of it"]);
+    // Where only those without a name have one, they have the number that tells how many there have been, and what
+    // stands in one has its number as it is written there.
+    assert_eq!(names(&novel("nameless", "I")), ["I", "Setting out", "III", "III.1_A part of it"]);
 }
 
 #[test]
@@ -706,12 +674,12 @@ Two
 ";
     let doc = tree(written, |_| vec![owl("An owl.")]);
     let mut design = with(json!({
-        "divisions": ["chapter", "section"],
-        "parts": {"chapter": {"heading": "heading-chapter"}, "section": {"heading": "heading-section"}},
+        "levels": ["chapter", "section"],
+        "parts": {"chapter": {"numbered": "always"}, "section": {"numbered": "always", "again": "chapter"}},
         "styles": {
-            "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
-            "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
-            "caption-figure": {"sign": "@figure 1.1"}
+            "heading-chapter": {"based": "heading-1", "sign": "1."},
+            "heading-section": {"based": "heading-2", "sign": "1.1"},
+            "caption-figure": {"sign": "@figure 1.1", "again": "chapter"}
         },
         "labels": {"figure": "figure"}
     }));
@@ -730,14 +698,15 @@ Two
         ["2.1_Second", "Figure 2.2_An owl."],
     ];
     assert_eq!(all(&design, &nearer), expected.concat());
-    // The same by depth, where no divisions are said.
+    // The same of the names by depth, where no levels are said.
     design.levels.clear();
     design.parts.clear();
     for (style, sign) in [("heading-1", "1."), ("heading-2", "1.1")] {
         let said = design.styles.get_mut(style).unwrap();
         said.extend(json!({"numbered": true, "sign": sign}).as_object().unwrap().clone());
     }
-    assert_eq!(all(&design, &nearer), expected.concat());
+    let names = |all: Vec<String>| all.into_iter().filter(|l| !l.starts_with("Figure")).collect::<Vec<_>>();
+    assert_eq!(names(all(&design, &nearer)), expected.map(|[name, _]| name));
     // Where none of them is numbered, what stands in them is counted in them all the same.
     design.styles.get_mut("heading-1").unwrap().insert("numbered".into(), false.into());
     let named: Vec<String> =
@@ -746,39 +715,27 @@ Two
 }
 
 #[test]
-fn what_stands_after_a_name_may_go_by_the_division_it_is_the_name_of() {
+fn what_stands_after_a_name_goes_by_the_level_or_the_other_part_it_is_the_name_of() {
     let said = json!({"styles": {
-        "quote-after-heading-Scene": {"dropLines": 3},
-        "quote-after-heading-scene-2": {"dropLines": 9},
-        "quote-after-heading-2": {"dropLines": 4},
-        "text-after-heading": {"dropLines": 2},
-        "text-after-heading-1": {"dropLines": 5}
+        "quote-after-heading-scene": {"dropLines": 3},
+        "text-after-heading-act": {"dropLines": 5},
+        "text-after-heading": {"dropLines": 2}
     }});
-    let drops = |design: &Design| {
-        let doc = tree(PLAY, |_| vec![para(vec![text("Words.")]), para(vec![text("More.")])]);
-        let read = read_in(&doc, design, "chicago-author-date");
-        let of = |item: &Item| match &item.what {
-            What::Text(t) if t.ready.text == "Words." => Some((t.ready.look.drop_lines, item.paired)),
-            What::Text(t) if t.ready.text == "More." => {
-                assert!(t.ready.look.drop_lines < 2 && !item.paired);
-                None
-            }
-            _ => None,
-        };
-        read.items.iter().filter_map(of).collect::<Vec<_>>()
+    let doc = tree(PLAY, |_| vec![para(vec![text("Words.")]), para(vec![text("More.")])]);
+    let read = read_in(&doc, &play(said), "chicago-author-date");
+    let of = |item: &Item| match &item.what {
+        What::Text(t) if t.ready.text == "Words." => Some((t.ready.look.drop_lines, item.paired)),
+        What::Text(t) if t.ready.text == "More." => {
+            assert!(t.ready.look.drop_lines < 2 && !item.paired);
+            None
+        }
+        _ => None,
     };
-    // The persons, an act, two scenes of which one has its number alone, the last of them, an aside, and so on.
-    let (none, scene) = ((0, false), (3, true));
-    let all = drops(&play(said.clone()));
-    assert_eq!(all, [(5, true), none, scene, scene, scene, (2, true), none, scene, scene]);
-    // Whatever style the name has: here that of its depth.
-    let mut by_depth = play(said);
-    by_depth.parts.get_mut("scene").unwrap().heading = None;
-    // The names there have no numbers, so that nothing stands before the text of the scene without one.
-    assert_eq!(drops(&by_depth), [&all[..3], &[none], &all[4..]].concat());
-    // Where nothing is said of the division the depth says it.
-    by_depth.styles.remove("quote-after-heading-Scene");
-    assert_eq!(drops(&by_depth)[2], (4, true));
+    let drops: Vec<(u32, bool)> = read.items.iter().filter_map(of).collect();
+    // The persons and the aside, whose first paragraphs have a style of their own based on that of any name; an act;
+    // the scenes, one of which has its number alone, whose text is a quotation.
+    let (other, act, scene) = ((2, true), (5, true), (3, true));
+    assert_eq!(drops, [other, act, scene, scene, scene, other, act, scene, scene]);
 }
 
 #[test]
@@ -914,9 +871,17 @@ fn things_have_their_captions_and_their_labels() {
     );
     leads_back(&doc, &all, &read);
 
-    // Counted under the headings, where the sign says so; a label of one's own as the style of its kind.
+    // Counted from 1 again in each chapter, where the style says so, with the number of the chapter where the sign
+    // asks for it; a label of one's own as the style of its kind.
     let mut design = all;
-    design.styles.get_mut("caption-figure").unwrap().insert("sign".into(), "@figure 1.1:".into());
+    over(
+        &mut design,
+        json!({
+            "levels": ["chapter"],
+            "parts": {"chapter": {"numbered": "always"}},
+            "styles": {"heading-chapter": {"sign": "1"}, "caption-figure": {"sign": "@figure 1.1:", "again": "chapter"}}
+        }),
+    );
     let read = read_in(&doc, &design, "chicago-author-date");
     let printed = printed(&read);
     assert_eq!(

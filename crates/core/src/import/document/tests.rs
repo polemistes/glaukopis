@@ -1722,9 +1722,11 @@ Text between.
     let blocks = &read.sections[0].blocks;
     assert_eq!(kinds(blocks), vec!["figure", "table", "paragraph"], "{blocks:?}");
     let Block::Figure { caption, label, .. } = &blocks[0] else { panic!() };
-    assert_eq!((document::plain(caption).as_str(), label.as_deref()), ("Skjoldet", Some("figure")));
+    // The word and the number stay in what is said, and it has no label, until the writer leaves them out.
+    assert_eq!((document::plain(caption).as_str(), label.as_deref()), ("Figur 1 – Skjoldet", Some("")));
     let Block::Table(table) = &blocks[1] else { panic!() };
-    assert_eq!((document::plain(&table.caption).as_str(), table.label.as_deref()), ("Ringene", Some("table")));
+    let said = (document::plain(&table.caption), table.label.as_deref());
+    assert_eq!((said.0.as_str(), said.1), ("Tabell 1. Ringene", Some("")));
     assert_eq!(blocks[2], paragraph(vec![text("Tabell 1 viser ringene.")]));
 }
 

@@ -1204,8 +1204,19 @@ impl<'a> Reader<'a> {
                 let sign = Sign::read(&self.name_under(stretch).look.sign, self.language);
                 let mut before = Vec::new();
                 let mut over = self.settled[n].over;
+                // What stands in one of its own level, as what is deeper than the last level does, is counted with
+                // that, and has not its number before its own: a section under a section of chapter 3 is 3.3.
+                let rank = |is: &Is| is.level.or(is.like);
+                let beside = |m: usize| {
+                    let (own, there) = (rank(is), row[m].is.as_ref().and_then(rank));
+                    own.zip(there).is_some_and(|(own, there)| there >= own)
+                };
                 while before.len() + 1 < sign.numbers() {
                     let Some(m) = over else { break };
+                    if beside(m) {
+                        over = self.settled[m].over;
+                        continue;
+                    }
                     match counted.written(m) {
                         Some(written) => before.insert(0, written.to_owned()),
                         None if before.is_empty() && row[m].is.is_some() => break,
@@ -1213,13 +1224,17 @@ impl<'a> Reader<'a> {
                     }
                     over = self.settled[m].over;
                 }
-                let stands_in = self.settled[n].over.is_some_and(|m| row[m].is.is_some());
+                let mut overs = std::iter::successors(self.settled[n].over, |&m| self.settled[m].over);
+                let stands_in = overs.find(|&m| !beside(m)).is_some_and(|m| row[m].is.is_some());
                 let lacking = sign.numbers() > 1 && stands_in && before.is_empty();
                 let own = counted.next(&is.id, within, counts && !lacking);
                 if shown && !lacking {
                     let before: Vec<&str> = before.iter().map(String::as_str).collect();
                     let written = sign.write_with(&before, own);
-                    counted.keep(n, &written.number);
+                    // A number that a sign without one comes to is none, and nothing is written of it in what it holds.
+                    if !written.number.is_empty() {
+                        counted.keep(n, &written.number);
+                    }
                     number = Some(written);
                 }
             } else if stretch.may_be_numbered() {

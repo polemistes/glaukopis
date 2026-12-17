@@ -107,11 +107,8 @@ fn request(style: &str) -> Request {
     document.keywords = vec!["Homer".into(), "wrath".into()];
     let mut r = Request::new(document, style, None, "test");
     r.template = with_title_page();
-    // As in a plain document, a name begins no page, and a dedication has one of its own.
-    r.says(json!({
-        "styles": {"heading-1": {"begins": "text"}},
-        "uses": {"own-page": {"page": "text", "then": ["text"]}},
-    }));
+    // A name begins no page, and a dedication has one of its own.
+    r.says(json!({"uses": {"level-1": null, "dedication": {"page": "text", "then": ["text"]}}}));
     r
 }
 

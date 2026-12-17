@@ -337,7 +337,7 @@ fn words_near_where_the_page_is_cut_are_said_and_words_well_within_it_are_not() 
             "right": words("Near the right", json!({"top": 200, "outer": 4, "style": {"align": "end"}})),
             // Well within the page.
             "within": words("Well within", json!({"top": 300, "inner": 100})),
-            // In a box past the edge of the page, and so kept within the margins.
+            // In a box past the edge of the page, where they stand as the box puts them, past the edge too.
             "bled": words("In a box past the edge", json!({"top": 400, "inner": -9, "height": 60, "ground": "#ddeeff"})),
         }),
     );
@@ -347,7 +347,7 @@ fn words_near_where_the_page_is_cut_are_said_and_words_well_within_it_are_not() 
     let near = words_near(&lacks, 1);
     assert_eq!(
         near.iter().map(|(sides, _)| sides.clone()).collect::<Vec<_>>(),
-        [vec![Side::Top], vec![Side::Right]],
+        [vec![Side::Top], vec![Side::Right], vec![Side::Left]],
         "{lacks:?}"
     );
     // Where the words stand, which a lack leads to.

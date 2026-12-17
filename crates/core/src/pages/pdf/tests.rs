@@ -438,7 +438,8 @@ fn the_elements_are_its_bookmarks_however_deep_and_called_as_a_contents_calls_th
     order.push(Placed::Part(last));
     let with_more = names(&marks(&doc, in_parts(json!({}))));
     assert_eq!(with_more[..20], names(&all)[..]);
-    assert_eq!(with_more[20..], ["Works", "  Sources"]);
+    // What stands in a bibliography, which is like no level, goes on from where it stands: a chapter.
+    assert_eq!(with_more[20..], ["Works", "  6 Sources"]);
 }
 
 #[test]
