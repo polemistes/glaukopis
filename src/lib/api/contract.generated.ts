@@ -5039,9 +5039,6 @@ export const designForType: templates.DesignForType = {
     "uses": {
       "all": {
         "begins": null,
-        "count": null,
-        "front": null,
-        "numbers": null,
         "page": "text",
         "then": []
       }
@@ -5053,9 +5050,6 @@ export const designForType: templates.DesignForType = {
     },
     "uses/all": {
       "begins": null,
-      "count": null,
-      "front": null,
-      "numbers": null,
       "page": "page-a",
       "then": []
     }
@@ -6887,6 +6881,33 @@ export const pagesMade: pages.PagesMade = {
       "whose": "computer"
     }
   ],
+  "numbering": [
+    {
+      "by": {
+        "by": "design",
+        "key": "all"
+      },
+      "page": 1,
+      "said": {
+        "counted": true,
+        "from": 1,
+        "shown": false,
+        "written": "i"
+      },
+      "shows": "i, ii, iii"
+    },
+    {
+      "by": {
+        "by": "adjusted",
+        "id": "a1"
+      },
+      "element": "e1",
+      "holds": "in",
+      "page": 3,
+      "said": {},
+      "shows": "A-1, A-2, A-3"
+    }
+  ],
   "pages": [
     {
       "adjusted": [
@@ -7002,6 +7023,18 @@ export const pagesMade: pages.PagesMade = {
         "own": true
       },
       "moved": true,
+      "numbers": {
+        "by": {
+          "by": "adjusted",
+          "id": "a1"
+        },
+        "counted": true,
+        "is": "chapter",
+        "number": 12,
+        "shown": true,
+        "within": "e1",
+        "written": "i"
+      },
       "past": 8.5,
       "stamp": 9007199254740991,
       "width": 442.0
@@ -7122,6 +7155,18 @@ export const pagesMade: pages.PagesMade = {
         "own": true
       },
       "moved": true,
+      "numbers": {
+        "by": {
+          "by": "adjusted",
+          "id": "a1"
+        },
+        "counted": true,
+        "is": "chapter",
+        "number": 12,
+        "shown": true,
+        "within": "e1",
+        "written": "i"
+      },
       "on": "e1",
       "past": 8.5,
       "stamp": 9007199254740991,
@@ -9704,9 +9749,6 @@ export const pagesKnown: pages.SettingsKnown = {
     },
     "usual": {
       "begins": null,
-      "count": null,
-      "front": null,
-      "numbers": null,
       "page": "",
       "then": []
     }
