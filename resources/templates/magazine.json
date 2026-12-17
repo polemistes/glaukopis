@@ -285,7 +285,7 @@
         "before": 0,
         "after": 10
       },
-      "contents-1": {"weight": 400},
+      "contents-1": {"weight": 400, "tabs": [{"at": 42, "align": "start"}]},
       "title-page": {
         "font": "@sans",
         "size": 7.6,
@@ -308,7 +308,8 @@
       "subsection": {"called": "Subsection", "numbered": "never"},
       "contents": {"like": "article"}
     },
-    "levels": ["article", "section", "subsection"]
+    "levels": ["article", "section", "subsection"],
+    "contents": {"has": {"section": false, "subsection": false}}
   },
   "choices": [
     {

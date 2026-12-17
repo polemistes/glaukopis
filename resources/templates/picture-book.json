@@ -7,7 +7,7 @@
     "url": "",
     "checked": "2026-12-17",
     "confidence": "medium",
-    "notes": "Each element under the document is a spread, its one level: a frame for its picture across both pages that face each other, to their edges and past them as far as is cut away, into which the writer drags the picture, and its words over it at the foot of the page at the right, on a light band, in Andika, which is made for those who learn to read. The name of a spread is not printed. Words too many for the band are made smaller, to three fifths at most. The pages are not numbered. A writer may instead have each picture on the page at the left and the words on the page facing it, or a page each with the words over its picture; and a page can be given another of the designs by hand: the picture on one page, the words over it, a picture in the middle of the page with the words under it. Square, 216 by 216 mm, with three millimetres past each edge to be cut, and room at the fold."
+    "notes": "Each element under the document is a spread, its one level: its picture across both pages that face each other, to their edges and past them as far as is cut away, as the running text of the page at the left stands over both pages, and its words, which do not fit there, over the picture at the foot of the page at the right, on a light band, in Andika, which is made for those who learn to read. The name of a spread is not printed. Words too many for the band are made smaller, to three fifths at most. The pages are not numbered. A writer may instead have a frame for each picture on the page at the left, which the picture is dragged into, and the words on the page facing it, or a page each with the picture and the words under it on a light band; and a page can be given another of the designs by hand: the picture on one page, the words over it, a picture in the middle of the page with the words under it. Square, 216 by 216 mm, with three millimetres past each edge to be cut, and room at the fold."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -27,16 +27,7 @@
       },
       "across": {
         "boxes": {
-          "text": null,
-          "picture": {
-            "carries": {"image": {}},
-            "from": "page",
-            "inner": -621,
-            "outer": -9,
-            "top": -9,
-            "foot": -9,
-            "order": -1
-          }
+          "text": {"from": "page", "inner": -621, "outer": -9, "top": -9, "foot": -9, "order": -1, "stands": "middle"}
         }
       },
       "words": {
@@ -61,17 +52,26 @@
       },
       "over": {
         "boxes": {
-          "picture": {
-            "carries": {"image": {}},
+          "text": {
             "from": "page",
             "inner": 0,
             "outer": -9,
             "top": -9,
-            "foot": -9,
-            "order": -1
+            "foot": 216,
+            "order": -1,
+            "stands": "start",
+            "textOrder": 1
           },
           "band": {"foot": 0, "height": 162, "ground": "@veil", "corners": 16, "empty": true, "order": -0.5},
-          "text": {"inner": 20, "outer": 20, "foot": 18, "height": 126, "stands": "middle"}
+          "words": {
+            "carries": "text",
+            "inner": 20,
+            "outer": 20,
+            "foot": 18,
+            "height": 126,
+            "stands": "middle",
+            "textOrder": 2
+          }
         }
       },
       "spot": {
@@ -114,7 +114,7 @@
         "letterMin": 0,
         "letterMax": 0
       },
-      "figure": {"before": 15, "after": 15, "wide": 0.7},
+      "figure": {"before": 0, "after": 0, "wide": 1},
       "caption": {"align": "middle"},
       "title-page": {"align": "middle"},
       "title-page-title": {"size": 44.0, "lineSpacing": 54.0, "weight": 700, "before": 0, "after": 24, "begins": "text"},
@@ -170,7 +170,7 @@
             "styles": {"text": {"size": 26, "lineSpacing": 38, "between": 19}},
             "pages": {
               "words": {"boxes": {"band": {"height": 200}, "text": {"height": 164}}},
-              "over": {"boxes": {"band": {"height": 200}, "text": {"height": 164}}}
+              "over": {"boxes": {"band": {"height": 200}, "words": {"height": 164}, "text": {"foot": 254}}}
             }
           }
         }
