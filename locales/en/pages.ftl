@@ -553,3 +553,35 @@ pages-kept-wider-end = Page { $page }: a paragraph set very slightly wider, one 
 pages-kept-moved = Pages { $first } to { $last } have moved
 pages-kept-moved-one = Page { $page } has moved
 pages-kept-still = No page has moved
+
+## The numbers of pages, said at the number of a page and from an element (sketches 32 and 32a).
+pages-numbers = Page numbers
+# In the menu of an element.
+pages-numbers-of = Page numbers…
+# Over what is said from an element.
+pages-numbers-from-element = Page numbers from “{ $name }”
+pages-numbers-shown = Shown
+pages-numbers-counted = Counted
+# The number of the page that is taken.
+pages-numbers-this-page = This page is
+# Of an element.
+pages-numbers-first-page = Its first page is
+# How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
+pages-numbers-written = Written
+pages-numbers-own = Your own…
+pages-numbers-holds = Holds
+pages-numbers-hold-page = Only this page
+pages-numbers-hold-on = From here on
+pages-numbers-hold-in = In “{ $name }”
+# Every element of a level or an other part, by what the writer calls it.
+pages-numbers-hold-every = Every { $part }
+pages-numbers-hold-levels = From where the levels begin
+pages-numbers-hold-all = All pages
+pages-numbers-in-document = In this document
+# A place in the list of what is said: a page by its number.
+pages-numbers-page = Page { $page }
+pages-numbers-not-shown = not shown
+pages-numbers-not-counted = not counted
+pages-numbers-from = from { $from }
+# The numbers that a place gives, and from which: “1, 2, 3, from 1”.
+pages-numbers-shows-from = { $shows }, from { $from }

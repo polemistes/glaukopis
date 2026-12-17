@@ -176,21 +176,21 @@ fn heads_and_feet_follow_the_names_of_the_pages() {
     assert!(l[..at(&l, "\\fancypagestyle{plain}")].contains("The anger of Achilles}}"), "{l}");
 }
 
-/// Where the pages before the text are numbered by themselves, they are numbered so from the beginning, and the text
-/// begins on a page at the right numbered anew in the document's form.
+/// Where the pages are numbered otherwise from where the levels begin, they are numbered as from the first before, and
+/// the text begins on a page at the right numbered from 1 as said.
 #[test]
 fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
     let Some(s) = setup() else { return };
     let mut r = something_of_everything(&s, "textbook");
     let first = r.document.sections[0].heading.clone().unwrap();
     let first = crate::document::plain(&first);
-    assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
+    assert_eq!(r.form().page.numbers.numbers, crate::export::form::Numbers::RomanLower);
     let l = latex(&s, &r);
     let begin = at(&l, "\\begin{document}");
-    assert!(l[..begin].contains("\\pagenumbering{roman}") && !l[..begin].contains("\\renewcommand{\\thepage}"), "{l}");
+    assert!(l[..begin].contains("\\renewcommand{\\thepage}{\\roman{page}}\\def\\gkpage{\\thepage}"), "{l}");
     let text = at(&l, &format!("{first}}}"));
-    let anew = at(&l, "\\pagenumbering{arabic}");
-    assert!(begin < anew && anew < text && l.matches("\\pagenumbering{arabic}").count() == 1, "{l}");
+    let anew = at(&l, "\\renewcommand{\\thepage}{\\arabic{page}}\\setcounter{page}{1}");
+    assert!(begin < anew && anew < text && l.matches("\\setcounter{page}{1}").count() == 1, "{l}");
     assert!(
         l[..anew]
             .trim_end()
@@ -200,9 +200,9 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
     );
 
     // Where no page faces another, on the next page, in the form said.
-    r.says(json!({"single": true, "uses": {"all": {"numbers": "a"}}}));
+    r.says(json!({"single": true, "numbering": {"levels": {"written": "a"}}}));
     let l = latex(&s, &r);
-    let anew = at(&l, "\\pagenumbering{alph}");
+    let anew = at(&l, "\\renewcommand{\\thepage}{\\alph{page}}");
     assert!(
         l[..anew]
             .trim_end()
@@ -213,7 +213,7 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
 
     // A design that says nothing of it numbers the pages as ever.
     let l = latex(&s, &something_of_everything(&s, "novel"));
-    assert!(!l.contains("\\pagenumbering"), "{l}");
+    assert!(!l.contains("\\setcounter{page}"), "{l}");
 }
 
 #[test]

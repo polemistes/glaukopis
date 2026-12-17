@@ -238,9 +238,8 @@ pub struct PageBegins {
     pub quiet: Vec<Value>,
     /// The same at the right; as another such where empty.
     pub quiet_right: Vec<Value>,
-    /// What is written after the break where the document's own text begins, where the pages before it are numbered
-    /// by themselves: the pages are numbered anew from 1, as the document's are ([`There::begins_text`]).
-    pub text: Vec<Value>,
+    /// What is written after the break where the pages are numbered otherwise from an element on ([`There::numbers`]).
+    pub numbers: Option<fn(crate::export::form::PageNumbering) -> Vec<Value>>,
 }
 
 impl PageBegins {
@@ -567,18 +566,18 @@ impl Converter<'_> {
 
     /// What begins the page of an element, where it begins one. What is
     /// written is settled when the whole document is (`settle_pages`).
-    /// Where the document's own text begins, what numbers its pages anew comes after that, out of what is settled, so
-    /// that it is kept also where no break is written.
+    /// Where the pages are numbered otherwise from it on, what says so comes after that, out of what is settled, so
+    /// that it is kept also where no break is written; and the element begins a page, as only there can they be.
     pub(crate) fn begin(&self, there: &There, out: &mut Vec<Value>) {
         let begins = there.begins.filter(|begins| *begins >= Begins::Page);
-        let Some(begins) = begins.or(there.begins_text.then_some(Begins::Page)) else { return };
+        let Some(begins) = begins.or(there.numbers.map(|_| Begins::Page)) else { return };
         match self.extras.flavour {
             Flavour::Plain if !self.extras.classes => {}
             _ => {
                 let breaks = self.begins.before(begins, there).to_vec();
                 out.push(json!({"t": "Div", "c": [["", [PAGE_BEGINS], []], breaks]}));
-                if there.begins_text {
-                    out.extend(self.begins.text.iter().cloned());
+                if let (Some(numbers), Some(write)) = (there.numbers, self.begins.numbers) {
+                    out.extend(write(numbers));
                 }
             }
         }

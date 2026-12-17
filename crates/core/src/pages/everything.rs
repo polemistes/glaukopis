@@ -183,9 +183,6 @@ fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str) {
         page: pages.designs.first().cloned().unwrap_or_default(),
         then: pages.designs[1..].to_vec(),
         begins: pages.begins,
-        count: pages.count,
-        numbers: pages.numbers.clone(),
-        front: None,
     });
     let path = format!("uses/{}", step_of(like));
     Part { told, name: "uses", path }.tell_all(said_of(&used.unwrap_or_default()));

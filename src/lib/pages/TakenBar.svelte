@@ -43,12 +43,13 @@
   import PageEnds from './ending/PageEnds.svelte';
   import TieWord from './ties/TieWord.svelte';
   import PageDesign from './designs/PageDesign.svelte';
+  import PageNumbersBar from './numbers/PageNumbersBar.svelte';
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
   import BoxOf from './through/BoxOf.svelte';
   import { ALWAYS_TOLD, factsOf, lengthTold, nameOf, SPACES_TOLD, spacesTold } from './told';
-  import { pathOf, stepOf, type Area } from './ways';
+  import { isNumberBox, pathOf, stepOf, type Area } from './ways';
 
   interface Props {
     taking: Taking;
@@ -85,6 +86,9 @@
   );
 
   const leads = $derived(leadsOf(taken, taking.look));
+
+  /** The box that prints the number of the page is taken: what is said there is the numbers of pages (`numbers/`). */
+  const numbered = $derived(stepOf(taken) === 'box' && isNumberBox(there?.box));
 
   // ---- turning a dial ----
 
@@ -357,7 +361,21 @@
         {/each}
       </dl>
     {/if}
-    {#if dials.length || adjusting.places.length}
+    {#if numbered}
+      <div class="dials">
+        <PageNumbersBar {adjusting} page={taken.page} {onkeys} />
+        <button
+          type="button"
+          class="tool everything"
+          aria-label={t('adjust-everything')}
+          data-everything-open
+          use:tooltip={{ text: t('adjust-everything'), side: 'bottom' }}
+          onclick={oneverything}
+        >
+          <Ellipsis size={15} />
+        </button>
+      </div>
+    {:else if dials.length || adjusting.places.length}
       <div class="dials">
         {#if contains}<BoxContains {adjusting} box={contains} {onkeys} />{/if}
         {#if contains}<InStep {adjusting} box={contains} {onkeys} />{/if}

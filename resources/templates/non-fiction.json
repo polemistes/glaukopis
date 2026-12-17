@@ -40,8 +40,8 @@
       "apart": {"based": "quiet", "top": 170},
       "notes": {"boxes": {"head": {"carries": {"words": "{name-1}"}}}}
     },
+    "numbering": {"all": {"written": "i"}, "levels": {"from": 1, "written": "1"}},
     "uses": {
-      "all": {"front": "i"},
       "part": {"page": "quiet", "then": ["text"], "begins": "right"},
       "chapter": {"page": "opening", "then": ["text"], "begins": "page"},
       "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},

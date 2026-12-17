@@ -557,13 +557,13 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
     assert_eq!(appendix["display-name"], "Heading Appendix");
 }
 
-/// Where the pages before the text are numbered by themselves, each page has another such before the text, numbered
-/// so, which the usual one of them follows; and the text begins the usual pages, from 1.
+/// Where the pages are numbered otherwise from the levels on, each page has another such, numbered so, which the usual
+/// one of them follows; and the text begins those pages, from 1.
 #[test]
 fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
     let Some(s) = setup() else { return };
     let r = whole(&s, "textbook");
-    assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
+    assert_eq!(r.form().page.numbers.numbers, crate::export::form::Numbers::RomanLower);
     let read = Read::of(&made(&s, &r));
     let tree = roxmltree::Document::parse(&read.styles).unwrap();
     let masters: Vec<roxmltree::Node> = tree.descendants().filter(|n| n.has_tag_name((STYLE, "master-page"))).collect();
@@ -574,19 +574,20 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
         let properties = found.children().find(|n| n.tag_name().name() == "page-layout-properties").unwrap();
         properties.attribute((STYLE, "num-format")).unwrap().to_owned()
     };
-    let fronts = masters.iter().filter(|n| n.attribute((STYLE, "name")).unwrap().starts_with("Front_20_")).count();
-    assert!(fronts >= 4 && fronts * 2 == masters.len(), "every page has one before the text: {}", read.styles);
+    const TEXT_PAGES: &str = "Numbers_20_Arabic_20_";
+    let fronts = masters.iter().filter(|n| n.attribute((STYLE, "name")).unwrap().starts_with(TEXT_PAGES)).count();
+    assert!(fronts >= 4 && fronts * 2 == masters.len(), "every page has one numbered so: {}", read.styles);
     for master in &masters {
         let name = master.attribute((STYLE, "name")).unwrap();
-        let front = name.starts_with("Front_20_");
+        let front = !name.starts_with(TEXT_PAGES);
         let numbers = if front { "i" } else { "1" };
         assert_eq!(layout(master.attribute((STYLE, "page-layout-name")).unwrap()), numbers, "{name}");
         let shown = master.descendants().filter(|n| n.tag_name().name() == "page-number");
-        let usual = name == "Standard" || name == "Front_20_Standard";
+        let usual = name == "Standard" || name == "Numbers_20_Arabic_20_Standard";
         assert!(shown.clone().count() > 0 || !usual, "the usual pages have their numbers: {name}");
         assert!(shown.into_iter().all(|n| n.attribute((STYLE, "num-format")) == Some(numbers)), "{name}");
         let next = master.attribute((STYLE, "next-style-name"));
-        let then = if front { "Front_20_Standard" } else { "Standard" };
+        let then = if front { "Standard" } else { "Numbers_20_Arabic_20_Standard" };
         assert!(next.is_none_or(|next| next == then), "{name} is followed by {next:?}");
     }
 
@@ -596,12 +597,15 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
     let pages = read.pages();
     let first = pages.split("<!--page-->").nth(1).unwrap();
     let style = first.split("text:style-name=\"").nth(1).unwrap().split('"').next().unwrap();
-    assert!(page(&read.style("paragraph", style)).starts_with("Front_20_"), "{first}");
-    assert_eq!(page(&begins("For the goddess.")), "Front_20_Quiet_20_Page");
+    assert!(!page(&read.style("paragraph", style)).starts_with(TEXT_PAGES), "{first}");
+    assert_eq!(page(&begins("For the goddess.")), "Quiet_20_Page");
     let text = begins("The word");
-    assert_eq!((page(&text).as_str(), text.get("page-number").map(String::as_str)), ("Right_20_Page", Some("1")));
+    let right = format!("{TEXT_PAGES}Right_20_Page");
+    assert_eq!((page(&text), text.get("page-number").map(String::as_str)), (right, Some("1")));
     let after = begins("The scholia");
-    assert!(!page(&after).starts_with("Front_20_") && !after.contains_key("page-number"), "{after:?}");
+    let page_after = page(&after);
+    assert!(page_after.is_empty() || page_after.starts_with(TEXT_PAGES), "{after:?}");
+    assert!(!after.contains_key("page-number"), "{after:?}");
     assert_eq!(read.content.matches("style:page-number=").count(), 1, "{}", read.content);
 }
 

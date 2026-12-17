@@ -10,6 +10,7 @@ core-export-files-not-placed = { $count ->
    *[other] The files of { $count } images could not be put where the document is made, and the images are left out of it: { $error }
 }
 core-export-cover-left-out = The image of the cover could not be put where the book is made, and the book has no cover: { $error }
+core-export-pages-uncounted = Some pages are not counted. This kind of file counts every page, so the numbers after them are higher than on the pages.
 core-export-astray = { $count ->
     [one] A cross-reference in the text refers to something that is not typeset. It is set as [?].
    *[other] { $count } cross-references in the text refer to what is not typeset. They are set as [?].

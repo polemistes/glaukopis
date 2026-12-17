@@ -16,6 +16,20 @@ import { namesOf, SETTINGS } from '../everything/settings';
 import { endsThePage } from '../ending/ending';
 import { isHalf, tieWith } from '../ties/ties';
 import { elementName, lengthTold, type About } from '../told';
+import { FORMS, numbersOf } from '../numbers/numbers';
+
+/** What was said of the numbers of pages, in words: *not shown*, *i, ii, iii*, *from 7*. */
+function numbersSaid(said: Record<string, unknown>): string {
+  const { shown, counted, from, written } = numbersOf(said);
+  const form = FORMS.find(([example]) => example === written);
+  const words = [
+    shown === false ? t('pages-numbers-not-shown') : '',
+    counted === false ? t('pages-numbers-not-counted') : '',
+    written === undefined ? '' : form ? t(form[1]) : written,
+    from === undefined ? '' : t('pages-numbers-from', { from }),
+  ];
+  return words.filter(Boolean).join(', ') || t('pages-numbers');
+}
 
 /** An adjustment in words. */
 export interface SaidTold {
@@ -43,6 +57,7 @@ const WHAT: Readonly<Record<Adjustable, string>> = {
   tie: 'pages-tie',
   // Where a page began when the pages were kept, which is never listed with what was adjusted by hand (`keeping/`).
   kept: 'pages-keep',
+  numbers: 'pages-numbers',
 };
 
 /** What can be said of each kind of adjustment, as everything about what is taken has it. */
@@ -57,6 +72,7 @@ const KIND: Readonly<Record<Adjustable, Kind>> = {
   page: 'page',
   tie: 'word',
   kept: 'page',
+  numbers: 'page',
 };
 
 /** The name of an element, which is a paragraph of its own: said of it, it is a heading. */
@@ -169,6 +185,7 @@ function saidOf(one: Adjusted): string {
   if (isHalf(one)) return t(one.said.pages === 'same' ? 'pages-tie-same' : 'pages-tie-facing');
   if (endsThePage(one) && Object.keys(said).length === 1) return t('pages-page-ends');
   if (one.on === 'box' && one.drawn) return t('pages-told-drawn');
+  if (one.on === 'numbers') return numbersSaid(one.said);
   const spaces = said.spaces as { over?: number; under?: number } | undefined;
   if (one.on === 'line' && spaces && Object.keys(said).length === 1)
     return t(spaces.under !== undefined ? 'pages-tighter' : 'pages-looser');

@@ -5,7 +5,8 @@
 //! made: so a page that only comes to have another number is the same page.
 //! So are the numbers of pages that its text says (`leads.rs`).
 //!
-//! In such words `{page}` is the number of the page, `{pages}` how many
+//! How a page is numbered is `numbered.rs`. In such words `{page}` is the number of the page, where it is shown,
+//! `{pages}` how many
 //! there are, `{title}`, `{subtitle}`, `{author}`, `{date}` and `{place}` those of the document,
 //! `{affiliation}` and `{email}` those of its first author,
 //! `{name}` the element whose pages these are, `{name-1}` the name so deep
@@ -25,7 +26,9 @@ use super::filling::part_of;
 use super::fitted::fitted;
 use super::flow::{Flow, Of};
 use super::leads::Numbers;
+use super::letters;
 use super::lines::{Line, Measured, Room, Want};
+use super::numbered::{self, Numbered};
 use super::order::Is;
 use super::paging::{Holds, Page, PageBox};
 use super::reading::{About, Element, Lane};
@@ -33,7 +36,6 @@ use super::ready::Ready;
 use super::settings::{Align, Look};
 use super::shapes::turned;
 use super::sheet::{BoxDesign, Rect};
-use super::{letters, sheet::ALL};
 
 /// The style of words in a box of their own.
 const STYLE: &str = "running";
@@ -94,8 +96,10 @@ pub struct SetWords {
 /// What one page says of itself.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Running {
-    /// Its number as it is printed.
+    /// Its number as it is printed: nothing where it is not counted.
     pub page: String,
+    /// How it is numbered, and whether the number is shown.
+    pub numbered: Numbered,
     pub pages: usize,
     /// The elements it stands under, by how deep their names are.
     pub under: [Option<usize>; DEEP],
@@ -187,7 +191,8 @@ impl Words {
                     out.push_str(words);
                     continue;
                 }
-                Part::Page => running.page.clone(),
+                Part::Page if running.numbered.shown => running.page.clone(),
+                Part::Page => String::new(),
                 Part::Pages => running.pages.to_string(),
                 Part::Title => about.title.clone(),
                 Part::Subtitle => about.subtitle.clone(),
@@ -271,12 +276,7 @@ fn begins_in_boxes(flow: &Flow, page: &Page) -> Option<usize> {
 /// What every page says of itself.
 pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let read = &flow.read;
-    let all = design.uses.get(ALL);
-    // Where the pages before the text are numbered by themselves, that holds until the text begins with numbers of its own.
-    let first =
-        read.pages.front.as_ref().map(|front| front.numbers.as_str()).or(all.and_then(|u| u.numbers.as_deref()));
-    let mut form = Sign::read(first.unwrap_or("1"), None);
-    let mut number = all.and_then(|u| u.count).unwrap_or(1);
+    let mut numbered = numbered::of(read, pages, design).into_iter();
     // The elements with a name that stand in the running text, and those that are a division, by where they begin.
     let named = |e: &Element| e.level > 0 && !e.name.is_empty();
     let mut coming: Vec<(usize, &Element)> = read
@@ -293,16 +293,6 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let mut divisions = vec![None; design.levels.len() + design.others.len()];
     let mut out = Vec::with_capacity(pages.len());
     for page in pages {
-        // A page left empty so that the element begins at the other side is still of what came before.
-        if page.opens
-            && !page.is_left_empty()
-            && let Some(own) = page.on.and_then(|n| read.elements[n].pages.as_ref())
-        {
-            number = own.count.unwrap_or(number);
-            if let Some(example) = &own.numbers {
-                form = Sign::read(example, None);
-            }
-        }
         // The first so deep that begins here holds for the page, the last for those after it.
         let mut here = under;
         let mut begun = [false; DEEP];
@@ -353,10 +343,11 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
                 }
             }
         }
-        let page = form.write(&[number]).whole;
+        let numbered = numbered.next().unwrap_or_default();
+        let page = numbered.label();
         let numbers = Arc::default();
-        out.push(Running { page, pages: pages.len(), under: here, divisions: here_divisions, numbers, facing: None });
-        number += 1;
+        let (under, divisions) = (here, here_divisions);
+        out.push(Running { page, numbered, pages: pages.len(), under, divisions, numbers, facing: None });
     }
     let numbers = Arc::new(Numbers::of(flow, pages, |page| &out[page].page));
     out.iter_mut().for_each(|running| running.numbers = numbers.clone());

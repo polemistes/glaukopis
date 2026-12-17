@@ -217,22 +217,18 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   page: [
-    group('', 'paper lying inner outer top foot'),
+    group('', 'paper lying inner outer top foot single'),
     group('sizes', 'pageWidth pageHeight past'),
     set('columns'),
     group('folds', 'panels fold'),
     group('grid', 'lineOfGrid facingEven'),
     group('ground', 'ground'),
-    group('numbers', 'usesNumbers usesFront usesCount single'),
   ],
-  element: [
-    group('', 'number named authors'),
-    group('pages', 'usesPage usesThen usesBegins usesCount usesNumbers'),
-  ],
+  element: [group('', 'number named authors'), group('pages', 'usesPage usesThen usesBegins')],
   document: [
     group('', 'colours'),
     group('fonts', 'fonts'),
-    group('numbers', 'usesNumbers usesFront usesCount single'),
+    group('pages', 'single'),
     set('notes'),
     set('contents'),
     set('lines'),
@@ -281,7 +277,7 @@ export const settingName = (id: string, kind?: Kind) => t(messageOf(id, kind));
 /** Where the settings of the columns of a page are, which are those of the box of its text. */
 const OF_COLUMNS = 'boxes/text/';
 /** What is said of the whole document though a page is taken. */
-const OF_WHOLE = ['usesNumbers', 'usesFront', 'usesCount', 'single'];
+const OF_WHOLE = ['single'];
 const IN_COLUMNS = new Set(SETS.columns.split(' '));
 
 /** The usual sizes of pages, in millimetres. */
@@ -586,7 +582,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   const { way, told, whole } = taken;
   const step = stepOf(way);
   const ofPage = step === 'page' || step === 'margin';
-  // What a page has of its columns is said of the box of its text, and what it has of its number of the whole.
+  // What a page has of its columns is said of the box of its text, and whether it faces another of the whole.
   const ofWhole = ofPage && OF_WHOLE.includes(id);
   const from = ofWhole ? whole : told;
   const names = namesOf(setting).map((name) =>
@@ -604,15 +600,6 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     step === 'element' && way.element && names[0].startsWith('uses/')
       ? names.map((name) => name.replace('uses/', `uses/#${way.element}/`))
       : undefined;
-  // Of the document itself there is nothing further out to follow.
-  const ofAll = step === 'document' || ofWhole;
-  const last: Partial<Dial> = !ofAll
-    ? {}
-    : id === 'usesNumbers'
-      ? { value: value ?? '1', none: undefined }
-      : id === 'usesCount'
-        ? { value: value ?? 1, none: undefined }
-        : {};
   const given =
     choicesOf(id, taken, about) ??
     choices?.map(([value, label]) => ({ value, label: label && t(label) }));
@@ -635,7 +622,6 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     ...(zero === undefined ? {} : { zero: t(zero) }),
     ...rest,
     ...special(id, taken, about, look),
-    ...last,
   };
 }
 
@@ -770,8 +756,6 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       const comes = (width?.value as number | null) ?? width?.from;
       return comes === undefined ? '' : lengthTold(comes, 'mm');
     }
-    case 'numbers':
-      return told('usesNumbers') || told('usesCount');
     case 'pages':
       return told('usesPage');
     case 'fonts':

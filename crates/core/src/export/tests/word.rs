@@ -402,7 +402,7 @@ fn the_pages_have_the_heads_and_the_feet_of_the_design() {
     // A chapter that begins at the right does so, and roman numbers are roman.
     let mut r = whole(&s, "novel");
     r.says(
-        json!({"uses": {"chapter": {"page": "opening", "then": ["text"], "begins": "right"}, "all": {"numbers": "i"}}}),
+        json!({"uses": {"chapter": {"page": "opening", "then": ["text"], "begins": "right"}}, "numbering": {"all": {"written": "i"}}}),
     );
     let m = made(&s, &r, "right");
     assert!(sections_of(&m).iter().filter(|(begins, ..)| begins == "oddPage").count() >= 3, "{:?}", sections_of(&m));
@@ -428,13 +428,13 @@ fn a_new_page_is_begun_by_what_stands_first_on_it() {
     assert!(val_of(paragraph(&tree, "At the top of a page."), "sectPr"));
 }
 
-/// Where the pages before the text are numbered by themselves, they are sections numbered so, and the text begins a
-/// section at the right whose pages are numbered from 1 in the document's form; those after it go on.
+/// Where the pages are numbered otherwise from where the levels begin, those before are sections numbered as from the
+/// first, and the text begins a section at the right whose pages are numbered from 1 as said; those after it go on.
 #[test]
 fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
     let Some(s) = setup() else { return };
     let r = whole(&s, "textbook");
-    assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
+    assert_eq!(r.form().page.numbers.numbers, crate::export::form::Numbers::RomanLower);
     let m = made(&s, &r, "front");
     let tree = Tree::parse(&m.document).unwrap();
     let named = |n: &Node| {
@@ -450,9 +450,9 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
     assert_eq!((val(after[0], "type", "val"), numbered(&after[0])), (Some("oddPage"), (None, Some("1"))));
     assert!(after[1..].iter().all(|n| numbered(n) == (None, None)), "{}", m.document);
 
-    // Where pages do not face each other, the text begins on the next page, in the form of the document's pages.
+    // Where pages do not face each other, the text begins on the next page, in the form said.
     let mut r = whole(&s, "textbook");
-    r.says(json!({"single": true, "uses": {"all": {"numbers": "I"}}}));
+    r.says(json!({"single": true, "numbering": {"levels": {"written": "I"}}}));
     let m = made(&s, &r, "front-single");
     let tree = Tree::parse(&m.document).unwrap();
     let text = tree.descendants().find(named).expect("the name the text begins with");

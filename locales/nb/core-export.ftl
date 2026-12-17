@@ -9,6 +9,7 @@ core-export-files-not-placed = { $count ->
    *[other] Filene til { $count } bilder kunne ikke legges der dokumentet lages, og bildene er utelatt fra det: { $error }
 }
 core-export-cover-left-out = Bildet på omslaget kunne ikke legges der boken lages, og boken har ikke noe omslag: { $error }
+core-export-pages-uncounted = Noen sider telles ikke. Denne filtypen teller alle sider, så sidetallene etter dem blir høyere enn på sidene.
 core-export-astray = { $count ->
     [one] En kryssreferanse i teksten viser til noe som ikke brekkes om. Den er satt som [?].
    *[other] Kryssreferanser i teksten viser, på { $count } steder, til noe som ikke brekkes om. De er satt som [?].

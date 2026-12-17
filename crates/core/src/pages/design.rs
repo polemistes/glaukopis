@@ -68,9 +68,10 @@ pub struct Design {
     pub single: bool,
     /// What holds for every element of a level or of an other part, by its id.
     pub parts: BTreeMap<String, PartSaid>,
-    /// How pages are numbered, from where the first element of a level or of
-    /// an other part begins, by its id: `all` for the document from its first
-    /// page, `levels` from the first element that is a level (`levels.md`, *Page numbers*).
+    /// How pages are numbered (`numbered.rs`): `all` from the first page on, `levels` from the first element that is a
+    /// level and stands in no other part on, and the id of a level or an other part in each element of it. One said to
+    /// be null says nothing, so a change of the writer's lets go of what a type says.
+    #[serde(deserialize_with = "numbering_said")]
     pub numbering: BTreeMap<String, PageNumbers>,
     /// The numbers of lines, where the text does not say.
     pub lines: LineNumbers,
@@ -863,6 +864,12 @@ pub fn laid_over(under: &Value, said: &Value) -> Value {
 fn uses_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<String, Use>, D::Error> {
     let said: BTreeMap<String, Option<Use>> = Deserialize::deserialize(read)?;
     Ok(said.into_iter().filter_map(|(name, used)| Some((name, used?))).collect())
+}
+
+/// How pages are numbered, without what is said to be nothing.
+fn numbering_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<String, PageNumbers>, D::Error> {
+    let said: BTreeMap<String, Option<PageNumbers>> = Deserialize::deserialize(read)?;
+    Ok(said.into_iter().filter_map(|(key, numbers)| Some((key, numbers?))).collect())
 }
 
 /// What is said by a name is what stands under it.

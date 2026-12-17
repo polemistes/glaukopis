@@ -33,6 +33,7 @@
       "opening": {"boxes": {"head": null}},
       "quiet": {"boxes": {"head": null, "number": null}}
     },
+    "numbering": {"all": {"written": "i"}, "levels": {"from": 1, "written": "1"}},
     "uses": {
       "title-page": {"page": "quiet", "then": ["quiet"]},
       "dedication": {"page": "quiet", "then": ["quiet"]},
@@ -43,7 +44,6 @@
       "list-of-tables": {"page": "opening", "then": ["text"]},
       "appendix": {"page": "opening", "then": ["text"]},
       "bibliography": {"page": "opening", "then": ["text"]},
-      "all": {"front": "i"},
       "chapter": {"page": "opening", "then": ["text"]},
       "part": {"page": "quiet", "then": ["text"]},
       "epigraph": {"page": "quiet", "then": ["quiet"]},

@@ -141,7 +141,8 @@ export interface AdjustedAt {
     | 'box'
     | 'page'
     | 'tie'
-    | 'kept';
+    | 'kept'
+    | 'numbers';
   from?: Omit<Spot, 'element'>;
   to?: Omit<Spot, 'element'>;
   box?: string;
@@ -263,6 +264,55 @@ export interface PageOf {
   moved?: true;
   /** The boxes on it that wait for an image or an element: frames to drag one into, of which nothing is printed. */
   waits?: Waiting[];
+  /** How it is numbered (`crates/core/src/pages/numbered.rs`). */
+  numbers?: NumbersOf;
+}
+
+/**
+ * What is said of the numbers of pages (`PageNumbers` in `crates/core/src/pages/design.rs`): what is not said goes on
+ * as before it. As the design says it under `numbering/<all | levels | id>`, and as an adjustment `on: 'numbers'` says
+ * it, with `holds` besides: of a page (with its first letter) `page` or `on`, of an element (with no place) `on` or `in`.
+ */
+export interface PageNumbers {
+  shown?: boolean;
+  counted?: boolean;
+  /** The number of the first page it holds on. */
+  from?: number;
+  /** How it is written, by an example: `1`, `i`, `I`, `a`, `A`, `A-1`. */
+  written?: string;
+}
+
+/** Where what is said of the numbers of pages holds: on one page, from there on, in an element. */
+export type NumbersHold = 'page' | 'on' | 'in';
+
+/** What says how pages are numbered: the design, by what `numbering` has it under, or an adjustment, by its id. */
+export type NumbersBy = { by: 'design'; key: string } | { by: 'adjusted'; id: string };
+
+/** How a page is numbered. */
+export interface NumbersOf {
+  shown: boolean;
+  counted: boolean;
+  /** Its number as a count, which it has though it is not counted. */
+  number: number;
+  written: string;
+  /** The last said of what holds on it. */
+  by?: NumbersBy;
+  /** The outermost element over its first letter that is a level or an other part, and what that is, by its id. */
+  within?: string;
+  is?: string;
+}
+
+/** A place where something is said of the numbers of pages. */
+export interface NumbersTold {
+  by: NumbersBy;
+  /** The first page it holds on, counted from 1. */
+  page: number;
+  /** The element that begins there, where it is said of one or of what one is. */
+  element?: string;
+  said: PageNumbers;
+  holds?: NumbersHold;
+  /** How its first page and the two after it are numbered: `i, ii, iii`. */
+  shows: string;
 }
 
 /** A box that waits for an image or an element, by its name, where it stands in points, and by how many degrees it is turned. */
@@ -450,6 +500,8 @@ export interface PagesMade {
   boxed?: Record<string, [first: number, last: number]>;
   /** The ties made by hand that do not hold. */
   untied?: Untied[];
+  /** Every place where something is said of the numbers of pages, in the order of the pages. */
+  numbering?: NumbersTold[];
 }
 
 /** A page drawn, as it is when it is cut. */

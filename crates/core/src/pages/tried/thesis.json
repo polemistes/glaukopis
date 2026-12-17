@@ -15,13 +15,14 @@
     "opening": { "top": 96, "boxes": { "head": null } },
     "title": { "boxes": { "head": null, "number": null, "text": { "stands": "middle" } } }
   },
+  "numbering": { "title-page": { "written": "i" }, "levels": { "from": 1, "written": "1" } },
   "uses": {
-    "all": { "page": "text", "numbers": "1" },
-    "title-page": { "page": "title", "then": ["title"], "numbers": "i" },
+    "all": { "page": "text" },
+    "title-page": { "page": "title", "then": ["title"] },
     "abstract": { "page": "opening", "begins": "right" },
     "contents": { "page": "opening", "begins": "right" },
     "list-of-figures": { "page": "opening", "begins": "right" },
-    "#c0": { "page": "opening", "begins": "right", "count": 1, "numbers": "1" },
+    "#c0": { "page": "opening", "begins": "right" },
     "level-1": { "page": "opening", "begins": "right" },
     "appendix": { "page": "opening", "begins": "right" },
     "bibliography": { "page": "opening", "begins": "right" }

@@ -88,7 +88,8 @@ fn pointing() -> Document {
 
 fn pages_of(numbers: &str) -> Design {
     let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "page"}}));
-    design.uses.insert("all".into(), serde_json::from_value(json!({"page": "text", "numbers": numbers})).unwrap());
+    design.uses.insert("all".into(), serde_json::from_value(json!({"page": "text"})).unwrap());
+    design.numbering.insert("all".into(), serde_json::from_value(json!({"written": numbers})).unwrap());
     design
 }
 
@@ -121,8 +122,9 @@ fn a_line_ends_where_it_did_whatever_its_numbers_are_and_is_as_wide() {
     let doc = pointing();
     let mut ways = Vec::new();
     for count in [1, 60, 4_990] {
-        let used = json!({"page": "text", "count": count});
+        let used = json!({"page": "text"});
         design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        design.numbering.insert("all".into(), serde_json::from_value(json!({"from": count})).unwrap());
         let book = made(&doc, &design);
         maps_are_right(&doc, &book);
         let lines = lines(&book, &at("e1", &[Step::Block(0)]));
@@ -149,8 +151,9 @@ fn a_tab_is_filled_up_to_the_number() {
     let mut design = small(220.0, 300.0, styles);
     let mut ends = Vec::new();
     for count in [1, 96] {
-        let used = json!({"page": "text", "count": count});
+        let used = json!({"page": "text"});
         design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        design.numbering.insert("all".into(), serde_json::from_value(json!({"from": count})).unwrap());
         let book = made(&doc, &design);
         for n in 0..2 {
             let (line, said) = &lines(&book, &at("e1", &[Step::Block(n)]))[0];

@@ -2,8 +2,9 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
+use super::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
 use super::book::Book;
-use super::design::Design;
+use super::design::{Design, PageNumbers};
 use super::flow::*;
 use super::flow_tests::{chapter, look_at, prose, with};
 use super::map_tests::{look_at_maps, looks_are_told, maps_are_right};
@@ -26,6 +27,12 @@ pub(super) fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Bl
 /// The pages of a document. What its elements are set as that the design has not is an other part of it here, as one
 /// of the writer's own that a box carries, *Key terms*.
 pub(super) fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
+    let design = made_design(doc, design);
+    made_of(read_in(doc, &design, STYLE), &design)
+}
+
+/// The design that [`made`] makes the pages with.
+pub(super) fn made_design(doc: &Document, design: &Design) -> Design {
     let mut design = design.clone();
     let set = doc.sections.iter().chain(doc.parts.iter().flat_map(|p| &p.sections)).filter_map(|s| s.as_.as_deref());
     for id in set.chain(doc.parts.iter().map(|p| p.as_.as_str())) {
@@ -33,7 +40,7 @@ pub(super) fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
             design.others.push(id.to_owned());
         }
     }
-    made_of(read_in(doc, &design, STYLE), &design)
+    design
 }
 
 pub(super) fn made_of(read: Read, design: &Design) -> (Flow, Vec<Page>) {
@@ -463,11 +470,21 @@ fn a_box_carries_the_part_of_its_element() {
     assert!(pages.iter().all(|p| !in_box(&flow, p, "text").contains("owl, ")));
 }
 
+/// What is said of the numbers of pages, as a design says it.
+fn numbers(said: Value) -> PageNumbers {
+    serde_json::from_value(said).unwrap()
+}
+
+/// What the writer said of the numbers of pages at a place.
+fn numbers_at(id: &str, at: NumbersAt, said: Value, holds: NumbersHold) -> NumbersSaid {
+    NumbersSaid { id: id.into(), at, said: numbers(said), holds }
+}
+
 #[test]
 fn a_page_says_its_number_and_the_names_it_stands_under() {
     let mut d = textbook_design();
-    d.uses.insert("preface".into(), serde_json::from_value(json!({"numbers": "i", "then": ["text"]})).unwrap());
-    d.uses.get_mut("level-1").unwrap().numbers = Some("1".into());
+    d.uses.insert("preface".into(), serde_json::from_value(json!({"then": ["text"]})).unwrap());
+    d.numbering.insert("preface".into(), numbers(json!({"written": "i"})));
     let mut doc = textbook(2);
     let preface = crate::document::Part {
         as_: "preface".into(),
@@ -482,6 +499,7 @@ fn a_page_says_its_number_and_the_names_it_stands_under() {
     let first = pages.iter().position(|p| p.design.as_deref() == Some("opening")).unwrap();
     assert!(first > 2);
     assert_eq!(says[..3].iter().map(|r| r.page.as_str()).collect::<Vec<_>>(), ["i", "ii", "iii"]);
+    // The pages after the preface go on as if it had said nothing of their numbers.
     assert_eq!(says[first].page, (first + 1).to_string());
     let says_in = |n: usize, name: &str| words_in(&flow, &pages[n], &says[n], name);
     for (n, page) in pages.iter().enumerate() {
@@ -494,64 +512,70 @@ fn a_page_says_its_number_and_the_names_it_stands_under() {
             () => assert!(head.unwrap().starts_with("Chapter ")),
         }
     }
-    // A new count begins where it is said.
-    d.uses.get_mut("level-1").unwrap().count = Some(5);
-    let says = running(&flow, &pages, &{
-        // What the pages of an element are was read with the document.
-        d.clone()
-    });
-    assert_eq!(says[first].page, (first + 1).to_string(), "a design that is another is read anew");
-    let (flow, pages) = made(&doc, &d);
-    assert_eq!(running(&flow, &pages, &d)[first].page, "5");
+    // A new count begins where an element says so, and goes on from there.
+    let design = made_design(&doc, &d);
+    let mut read = read_in(&doc, &design, STYLE);
+    let chapter = read.elements.iter().position(|e| e.name == "Chapter 0").unwrap();
+    read.numbering.push(numbers_at("a", NumbersAt::Element(chapter), json!({"from": 5}), NumbersHold::On));
+    let (flow, pages) = made_of(read, &design);
+    let says = running(&flow, &pages, &design);
+    assert_eq!((says[first].page.as_str(), says[first + 1].page.as_str()), ("5", "6"));
 }
 
-/// Where the document says how the pages before its text are numbered, they are numbered so, and its text begins on a
-/// page at the right with the number 1, in the form of the document's other pages; a document with no text before which
-/// anything stands has its pages numbered as ever.
+/// The numbers of pages hold from where they are said, and what is not said goes on as before: of all pages, from where
+/// the levels begin, in each element of an other part, of one page, and in one element. A page that is not counted has
+/// no number and counts nothing; one whose number is not shown has it all the same, and its box prints nothing. What is
+/// said in an element, with a number of its own, leaves the pages after it numbered as if it had said nothing.
 #[test]
-fn the_pages_before_the_text_are_numbered_by_themselves() {
+fn the_pages_are_numbered_where_it_is_said() {
     let mut d = textbook_design();
-    d.uses.insert(super::sheet::ALL.into(), serde_json::from_value(json!({"front": "i"})).unwrap());
-    let mut doc = textbook(2);
-    let preface = |sections| crate::document::Part {
+    d.levels = vec!["chapter".into(), "section".into(), "under".into()];
+    let opening = d.uses.remove("level-1").unwrap();
+    d.uses.insert("chapter".into(), opening);
+    d.uses.insert("preface".into(), serde_json::from_value(json!({"then": ["text"]})).unwrap());
+    d.others.push("preface".into());
+    d.numbering.insert("all".into(), numbers(json!({"written": "i"})));
+    d.numbering.insert("levels".into(), numbers(json!({"from": 1, "written": "1"})));
+    d.numbering.insert("preface".into(), numbers(json!({"shown": false})));
+    let mut doc = textbook(3);
+    doc.parts.push(crate::document::Part {
         as_: "preface".into(),
         element: Some("pre".into()),
         title: vec![text("Preface")],
-        sections,
+        sections: vec![section("pre", 0, "", chapter(3))],
         ..Default::default()
+    });
+    let (flow, pages) = made(&doc, &d);
+    let says = running(&flow, &pages, &d);
+    let begins = |name: &str| {
+        let n = flow.read.elements.iter().position(|e| e.name == name).unwrap();
+        pages.iter().position(|p| p.on == Some(n) && p.opens && !p.is_left_empty()).unwrap()
     };
-    // A preface of one page, so that the text would begin on a page at the left if it were not to stand at the right.
-    doc.parts.push(preface(vec![section("pre", 0, "", vec![prose(60, 1)])]));
-    let (flow, pages) = made(&doc, &d);
-    let says: Vec<String> = running(&flow, &pages, &d).into_iter().map(|r| r.page).collect();
-    let text =
-        |flow: &Flow, p: &Page| !p.is_left_empty() && p.on.is_some_and(|n| flow.read.elements[n].name == "Chapter 0");
-    let first = pages.iter().position(|p| text(&flow, p)).unwrap();
-    assert_eq!(first % 2, 0, "the text begins at the right");
-    let before: Vec<&str> = says[..first].iter().map(String::as_str).collect();
-    assert_eq!(before, ["i", "ii"][..first]);
-    assert_eq!(says[first..first + 3], ["1", "2", "3"]);
-    assert_eq!(says.last().unwrap(), &(pages.len() - first).to_string());
+    let first = begins("Chapter 0");
+    let label = |n: usize| says[n].page.clone();
+    assert_eq!((label(0), label(1)), ("i".to_owned(), "ii".to_owned()));
+    // The preface has its numbers, though they are not printed.
+    assert!(!says[0].numbered.shown && words_in(&flow, &pages[0], &says[0], "number").is_none());
+    assert_eq!((label(first), label(first + 1)), ("1".to_owned(), "2".to_owned()));
+    assert!(says[first].numbered.shown);
 
-    // Said in another form, the text has that, and begins on the next page where no page faces another.
-    d.uses.get_mut(super::sheet::ALL).unwrap().numbers = Some("I".into());
-    d.single = true;
-    let (flow, pages) = made(&doc, &d);
-    let says: Vec<String> = running(&flow, &pages, &d).into_iter().map(|r| r.page).collect();
-    let first = pages.iter().position(|p| text(&flow, p)).unwrap();
-    assert_eq!((first, says[0].as_str(), says[first].as_str(), says[first + 1].as_str()), (1, "i", "I", "II"));
-
-    // A chapter that is one by its kind is of the text as well.
-    let mut kinded = doc.clone();
-    kinded.sections.iter_mut().filter(|s| s.level == 1).for_each(|s| s.as_ = Some("chapter".into()));
-    let (flow, _) = made(&kinded, &d);
-    let front = flow.read.pages.front.as_ref().map(|front| flow.read.elements[front.text].name.as_str());
-    assert_eq!(front, Some("Chapter 0"));
-
-    // With nothing before it, nothing is numbered by itself.
-    let (flow, pages) = made(&textbook(1), &d);
-    assert_eq!(flow.read.pages.front, None);
-    assert_eq!(running(&flow, &pages, &d)[0].page, "I");
+    // One page not counted, and the second chapter numbered by itself.
+    let (second, third) = (begins("Chapter 1"), begins("Chapter 2"));
+    let d = made_design(&doc, &d);
+    let mut read = read_in(&doc, &d, STYLE);
+    let page = &pages[first + 1].from.at;
+    let at = NumbersAt::Letter(page.item, page.at);
+    read.numbering.push(numbers_at("a", at, json!({"counted": false}), NumbersHold::Page));
+    let chapter = read.elements.iter().position(|e| e.name == "Chapter 1").unwrap();
+    let own = json!({"from": 1, "written": "A-1"});
+    read.numbering.push(numbers_at("b", NumbersAt::Element(chapter), own, NumbersHold::In));
+    let (flow, pages) = made_of(read, &d);
+    let says = running(&flow, &pages, &d);
+    let label = |n: usize| says[n].page.clone();
+    assert_eq!((label(first), label(first + 1), label(first + 2)), ("1".into(), String::new(), "2".into()));
+    assert_eq!((label(second), label(second + 1)), ("A-1".to_owned(), "A-2".to_owned()));
+    // After it, as if it had said nothing: every page counted since the first chapter, but the one.
+    assert_eq!(label(third), (third - first).to_string());
 }
 
 #[test]

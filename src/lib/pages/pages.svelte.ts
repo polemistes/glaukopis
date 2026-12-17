@@ -36,6 +36,7 @@ import {
   type PageOf,
   type Spot,
   type FontUsed,
+  type NumbersTold,
   type Trouble,
   type Untied,
 } from '$lib/api/pages';
@@ -80,6 +81,8 @@ export class Pages {
   boxed = $state.raw<Readonly<Record<string, readonly [number, number]>>>({});
   /** The halves of the ties made by hand that do not hold, by their ids, with why. */
   untied = $state.raw<ReadonlyMap<string, Untied['why']>>(new Map());
+  /** Every place where something is said of the numbers of pages, with the first page it holds on. */
+  numbering = $state.raw<readonly NumbersTold[]>([]);
   /** What was said of the pages that these were made with, as `Project.pagesChanged` counts it. */
   madeWith = $state(0);
   /** Why the pages could not be made the last time, in the words of the core; nothing where they were. */
@@ -241,6 +244,7 @@ export class Pages {
       this.asleep = new Set(made.asleep);
       this.called = made.called ?? {};
       this.boxed = made.boxed ?? {};
+      this.numbering = made.numbering ?? [];
       this.untied = new Map(
         (made.untied ?? []).flatMap(({ halves, why }) =>
           halves.map((half) => [half, why] as const),

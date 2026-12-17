@@ -40,7 +40,6 @@ adjust-as-the-text = Som teksten
 adjust-as-the-document = Som dokumentet
 adjust-as-it-is = Som det blir
 adjust-as-its-name = Som navnet sier
-adjust-goes-on = Går videre
 adjust-any-number = Så mange som helst
 
 ## Gruppene.
@@ -76,7 +75,6 @@ adjust-group-columns = Spalter
 adjust-group-places = Plassering
 adjust-group-shapes = Form
 adjust-group-grid = Rutenett
-adjust-group-numbers = Sidetall
 adjust-group-counted = Nummerering
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
@@ -604,14 +602,6 @@ adjust-uses-then = Sidene etter
     .also = utforming, mønsterside
 adjust-uses-begins = Begynner
     .also = høyreside, ny side
-adjust-uses-count = Første sidetall
-    .also = begynn, pagina
-adjust-uses-numbers = Sidetall
-    .also = romertall, paginering
-adjust-uses-front = Sidene før teksten
-    .also = tittelsider, romertall, pagina
-# Sidene før teksten nummereres videre sammen med den.
-adjust-front-with-the-rest = Med teksten
 adjust-numbers-1 = 1, 2, 3
 adjust-numbers-i = i, ii, iii
 adjust-numbers-roman = I, II, III

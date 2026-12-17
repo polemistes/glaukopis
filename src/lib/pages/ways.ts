@@ -113,6 +113,10 @@ export function stepOf(way: Way): Step {
   return inwards.find((step) => way[step]) ?? 'page';
 }
 
+/** A box whose words print the number of the page: what is said there is the numbers of pages. */
+export const isNumberBox = (box: MapBox | undefined): boolean =>
+  box?.carries === 'words' && !!box.said?.includes('{page}');
+
 /** A box that has a picture of the document and nothing else: what is said of pictures says nothing of how large that is. */
 export const isPictureBox = (box: MapBox | undefined): boolean =>
   box?.carries === 'figure' && box.things[0]?.kind === 'picture';

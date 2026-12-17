@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 use super::Particulars;
 use super::after::{self, Properties};
-use super::form::Form;
+use super::form::{Form, PageNumbering};
 use super::package::{put, put_bytes, rewrite, text_of, xml};
 use crate::error::Result;
 
@@ -38,10 +38,11 @@ pub fn quiet_right(f: &Form) -> Vec<Value> {
     if pages::speaks(f) { vec![remark("quiet-right")] } else { Vec::new() }
 }
 
-/// What follows that where the document's own text begins, after pages numbered by themselves: the paragraph that
-/// comes next begins the usual pages, numbered anew from 1. Nothing where nothing is numbered by itself.
-pub fn text(f: &Form) -> Vec<Value> {
-    if f.page.front.is_some() { vec![remark("text")] } else { Vec::new() }
+/// What follows that where the pages are numbered otherwise from an element on: the paragraph that comes next begins
+/// the usual pages of those numbered so, from the number said there (`numbers <form> <from, or 0> <shown, 1 or 0>`).
+pub fn numbers(numbering: PageNumbering) -> Vec<Value> {
+    let PageNumbering { numbers, from, shown } = numbering;
+    vec![remark(&format!("numbers {numbers:?} {} {}", from.unwrap_or(0), u8::from(shown)))]
 }
 
 fn remark(what: &str) -> Value {

@@ -521,6 +521,11 @@ export class Adjusting {
     this.#ahead = value === undefined ? null : { dial: dial.id, value, said };
   }
 
+  /** Every place where something is said of the numbers of pages (`numbers/`). */
+  get numbering() {
+    return this.#pages.numbering;
+  }
+
   /** What each way of keeping two elements in step all through finds in them (`in-step/`). */
   inStepFound(a: string, b: string) {
     return this.#pages.inStep(a, b);

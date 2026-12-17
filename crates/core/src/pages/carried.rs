@@ -50,11 +50,6 @@ pub struct Pages {
     /// The design of its first page, and of those after it, the last for all the rest.
     pub designs: Vec<String>,
     pub begins: Option<Begins>,
-    /// The number its first page has, and how its pages are numbered.
-    pub count: Option<u32>,
-    pub numbers: Option<String>,
-    /// Of the document's own: where its text begins on pages of its own, and how the pages before it are numbered.
-    pub front: Option<Front>,
     /// The boxes on each, as they are at either side.
     boxes: Vec<Vec<BoxDesign>>,
     /// Those of them that name something.
@@ -62,15 +57,6 @@ pub struct Pages {
     /// How many of them come before the last that was laid by hand, with it: a design of
     /// one page's own (`own` in `sheet.rs`), which is made though nothing is put on it.
     pub kept: usize,
-}
-
-/// The pages before the text of a document, numbered by themselves.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Front {
-    /// The element the text begins with, by its number in the row.
-    pub text: usize,
-    /// How the pages before it are numbered, by an example: `i`.
-    pub numbers: String,
 }
 
 /// How something is carried by a box.
@@ -123,17 +109,7 @@ impl Pages {
         let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
         let last = designs.len() - 1;
         let kept = designs[..last].iter().rposition(|name| design.is_own(name)).map_or(0, |n| n + 1);
-        Pages {
-            by,
-            kept,
-            begins: of.and_then(|u| u.begins),
-            count: of.and_then(|u| u.count),
-            numbers: of.and_then(|u| u.numbers.clone()),
-            front: None,
-            designs,
-            boxes,
-            given,
-        }
+        Pages { by, kept, begins: of.and_then(|u| u.begins), designs, boxes, given }
     }
 
     /// Which of its pages has a design by its number from the first: the last of them for all after it.
@@ -264,10 +240,7 @@ fn settle_with(
     given: &HashMap<usize, Said>,
 ) -> (Vec<Settled>, Pages) {
     let all = design.uses.get(super::sheet::ALL);
-    let mut whole = Pages::of(design, 0, all);
-    // Where the pages before the text are numbered by themselves, the text begins on pages of its own.
-    let front = all.and_then(|u| u.front.as_deref()).filter(|form| !form.trim().is_empty());
-    let text = front.and_then(|_| row.iter().position(begins_the_text));
+    let whole = Pages::of(design, 0, all);
     let mut out: Vec<Settled> = Vec::with_capacity(row.len());
     // Those that the next may stand under, the nearest last.
     let mut open: Vec<usize> = Vec::new();
@@ -298,7 +271,7 @@ fn settle_with(
         let by = within.nth(n);
         let holds = within.design(by).unwrap_or(design);
         // What says something of its pages has some of its own: as those that go on where it stands.
-        let own = (within.has_pages(n) || text == Some(n)).then(|| {
+        let own = within.has_pages(n).then(|| {
             let about = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
             let last = about.designs.last().cloned().unwrap_or_default();
             Use { page: last.clone(), then: vec![last], ..Use::default() }
@@ -323,16 +296,6 @@ fn settle_with(
             }
             (used, own) => used.or(own),
         };
-        // It is numbered from 1, as the document's pages are, and begins as a book's text does where nothing else is said.
-        let used = used.map(|used| match text == Some(n) {
-            true => Use {
-                count: used.count.or(Some(1)),
-                numbers: used.numbers.or_else(|| all.and_then(|u| u.numbers.clone())).or_else(|| Some("1".into())),
-                begins: used.begins.or(Some(if design.single { Begins::Page } else { Begins::Right })),
-                ..used
-            },
-            false => used,
-        });
         if let Some(used) = used {
             let pages = Pages::of(holds, by, Some(&used));
             if stretch.may_be_numbered() {
@@ -363,24 +326,13 @@ fn settle_with(
         }
         out.push(here);
     }
-    // Where nothing stands before the text, nothing is numbered by itself.
-    whole.front = text
-        .filter(|&n| n > 0 && out[n].on == Some(n))
-        .zip(front)
-        .map(|(text, numbers)| Front { text, numbers: numbers.to_owned() });
     (out, whole)
 }
 
 /// Whether what is said of the pages of an element says nothing but where it begins.
 fn only_begins(used: &Use) -> bool {
-    let Use { page, then, begins: _, count, numbers, front } = used;
-    page.trim().is_empty() && then.is_empty() && count.is_none() && numbers.is_none() && front.is_none()
-}
-
-/// Whether the document's own text begins with an element: it is no part of another kind than the text, as a preface or
-/// a contents is, nor stands in one, and has something to print. A chapter that is one by its kind is of the text.
-fn begins_the_text(stretch: &Stretch) -> bool {
-    !stretch.is_other() && (stretch.name.is_some() || !stretch.blocks.is_empty())
+    let Use { page, then, begins: _ } = used;
+    page.trim().is_empty() && then.is_empty()
 }
 
 /// Which elements are as deep as something goes, as one goes through them.

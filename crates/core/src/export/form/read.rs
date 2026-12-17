@@ -163,8 +163,14 @@ impl Reading<'_> {
 
     fn page(&self) -> Page {
         let of = self.design.page(TEXT, false);
-        let uses = self.design.uses.get(ALL);
-        let numbers = uses.and_then(|u| u.numbers.as_deref()).map_or(Numbers::Arabic, Numbers::said);
+        let all = self.design.numbering.get(ALL).cloned().unwrap_or_default();
+        let numbers = PageNumbering {
+            numbers: all.written.as_deref().map_or(Numbers::Arabic, Numbers::said),
+            from: all.from,
+            shown: all.shown.unwrap_or(true),
+        };
+        let uncounted =
+            all.counted == Some(false) || self.told.iter().any(|t| t.numbers.as_ref().is_some_and(|n| !n.counted));
         let lines = &self.design.lines;
         Page {
             width: of.width,
@@ -174,9 +180,19 @@ impl Reading<'_> {
             inner: of.inner,
             outer: of.outer,
             facing: !self.design.single,
+            numberings: self
+                .told
+                .iter()
+                .filter_map(|t| t.numbers.as_ref())
+                .map(|n| (Numbers::said(&n.written), n.shown))
+                .fold(Vec::new(), |mut all, one| {
+                    if !all.contains(&one) && one != (numbers.numbers, numbers.shown) {
+                        all.push(one);
+                    }
+                    all
+                }),
             numbers,
-            // The engine says whether anything stands before the text, which the form is told of the element it begins with.
-            front: self.told.iter().find_map(|t| t.front.as_deref()).map(Numbers::said),
+            uncounted,
             lines: lines.pages.then_some((lines.every.max(1), lines.side)),
         }
     }
@@ -563,7 +579,7 @@ impl Form {
         };
         let (header, footer) = (r.margin(0, &names, doc), r.margin(1, &names, doc));
         if header.is_empty() && footer.is_empty() {
-            page.numbers = Numbers::Arabic;
+            page.numbers.numbers = Numbers::Arabic;
         }
 
         let text = r.look(TEXT);
@@ -753,7 +769,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         begins: t.begins,
         quiet: others && t.pages.first().is_some_and(|page| !speaks(page)),
         opens: t.pages.first().is_some_and(|page| page != TEXT && speaks(page)),
-        begins_text: t.front.is_some(),
+        numbers: t.numbers.as_ref().map(PageNumbering::of),
         authors: t.authors.clone(),
         listed: t.listed.clone(),
     };

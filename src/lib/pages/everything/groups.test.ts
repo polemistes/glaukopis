@@ -73,7 +73,8 @@ describe('everything the core can do', () => {
   });
 
   it('is in no set that is not looked through', () => {
-    const others = ['parts', 'divisions'];
+    // The numbers of pages are said where they are: at the number of a page, and in Page numbers… (`numbers/`).
+    const others = ['parts', 'numbering'];
     expect(Object.keys(pagesKnown).filter((set) => !WHERE[set] && !others.includes(set))).toEqual(
       [],
     );
@@ -247,7 +248,7 @@ describe('everything about one thing', () => {
     expect(groupsOf(none, about).map((group) => group.name)).toEqual([
       '',
       'Fonts',
-      'Page numbers',
+      'Pages',
       'All notes',
       'Contents',
       'Line numbers',
@@ -356,9 +357,6 @@ describe('everything about one thing', () => {
     expect(lies).toEqual({ 'pages/text/width': 595.28, 'pages/text/height': 419.53 });
     expect(saidAt(of, 'columns', 2, here)).toEqual(['Only this page', { 'boxes/text/columns': 2 }]);
     expect(saidAt(of, 'columns', 2, all)[1]).toEqual({ 'pages/text/boxes/text/columns': 2 });
-    expect(saidAt(of, 'usesNumbers', 'i', all)).toEqual(['All pages', { 'uses/all/numbers': 'i' }]);
-    // The pages before the text are said of the document too, as the rest of their numbers.
-    expect(saidAt(of, 'usesFront', 'i', all)).toEqual(['All pages', { 'uses/all/front': 'i' }]);
   });
 
   it('of a folded page has its panels, and not what says its width, which follows from them', () => {

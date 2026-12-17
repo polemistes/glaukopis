@@ -56,6 +56,7 @@ export const ADJUSTABLE = [
   'page',
   'tie',
   'kept',
+  'numbers',
 ] as const;
 export type Adjustable = (typeof ADJUSTABLE)[number];
 

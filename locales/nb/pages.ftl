@@ -554,3 +554,35 @@ pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite løsere, én linj
 pages-kept-moved = Sidene { $first } til { $last } har flyttet seg
 pages-kept-moved-one = Side { $page } har flyttet seg
 pages-kept-still = Ingen side har flyttet seg
+
+## Sidetall, sagt ved nummeret på en side og fra et element (skisse 32 og 32a).
+pages-numbers = Sidetall
+# I menyen til et element.
+pages-numbers-of = Sidetall …
+# Over det som sies fra et element.
+pages-numbers-from-element = Sidetall fra «{ $name }»
+pages-numbers-shown = Vises
+pages-numbers-counted = Telles
+# Nummeret på siden som er valgt.
+pages-numbers-this-page = Denne siden er
+# Om et element.
+pages-numbers-first-page = Første side er
+# Hvordan tallene skrives: 1, 2, 3 eller i, ii, iii, eller et eget eksempel.
+pages-numbers-written = Skrives
+pages-numbers-own = Eget …
+pages-numbers-holds = Gjelder
+pages-numbers-hold-page = Bare denne siden
+pages-numbers-hold-on = Herfra og videre
+pages-numbers-hold-in = I «{ $name }»
+# Hvert element på et nivå eller en annen del, ved det skribenten kaller det.
+pages-numbers-hold-every = Hver for seg: { $part }
+pages-numbers-hold-levels = Fra der nivåene begynner
+pages-numbers-hold-all = Alle sider
+pages-numbers-in-document = I dette dokumentet
+# Et sted i listen over det som er sagt: en side ved nummeret sitt.
+pages-numbers-page = Side { $page }
+pages-numbers-not-shown = vises ikke
+pages-numbers-not-counted = telles ikke
+pages-numbers-from = fra { $from }
+# Tallene et sted gir, og fra hvilket: «1, 2, 3, fra 1».
+pages-numbers-shows-from = { $shows }, fra { $from }

@@ -574,10 +574,13 @@ fn what_is_sent_is_what_the_interface_declares() {
         Place { element: Some("e1".into()), steps }
     };
     let pages_made = {
+        use glaukopis_core::pages::adjusting::NumbersHold;
+        use glaukopis_core::pages::design::PageNumbers;
         use glaukopis_core::pages::fonts::Whose;
         use glaukopis_core::pages::laying::PageLaid;
         use glaukopis_core::pages::map::Spot;
-        use glaukopis_core::pages::told::{FontUsed, Given, PageOf, PagesMade, Trouble, Why};
+        use glaukopis_core::pages::numbered::By;
+        use glaukopis_core::pages::told::{FontUsed, Given, NumbersOf, NumbersTold, PageOf, PagesMade, Trouble, Why};
         PagesMade {
             pages: [None, Some("e1".into())]
                 .map(|on| PageOf {
@@ -605,6 +608,15 @@ fn what_is_sent_is_what_the_interface_declares() {
                     ],
                     moved: true,
                     waits: Vec::new(),
+                    numbers: NumbersOf {
+                        shown: true,
+                        counted: true,
+                        number: 12,
+                        written: "i".into(),
+                        by: Some(By::Adjusted { id: "a1".into() }),
+                        within: Some("e1".into()),
+                        is: Some("chapter".into()),
+                    },
                 })
                 .into(),
             single: false,
@@ -664,6 +676,29 @@ fn what_is_sent_is_what_the_interface_declares() {
                 halves: ["a1".into(), "a2".into()],
                 why: glaukopis_core::pages::ties::Unheld::Box,
             }],
+            numbering: vec![
+                NumbersTold {
+                    by: By::Design { key: "all".into() },
+                    page: 1,
+                    element: None,
+                    said: PageNumbers {
+                        shown: Some(false),
+                        counted: Some(true),
+                        from: Some(1),
+                        written: Some("i".into()),
+                    },
+                    holds: None,
+                    shows: "i, ii, iii".into(),
+                },
+                NumbersTold {
+                    by: By::Adjusted { id: "a1".into() },
+                    page: 3,
+                    element: Some("e1".into()),
+                    said: PageNumbers::default(),
+                    holds: Some(NumbersHold::In),
+                    shows: "A-1, A-2, A-3".into(),
+                },
+            ],
         }
     };
     let pages_boxes = [false, true].map(|last| glaukopis_core::pages::map::BoxOn {

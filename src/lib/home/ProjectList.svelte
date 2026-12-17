@@ -64,6 +64,7 @@
     shift as shiftElement,
   } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
+  import { pageNumbersItem } from '$lib/pages/numbers/asked.svelte';
   import { lastStep } from '$lib/project/elsewhere';
   import { ELEMENTS_OF, elementsOf } from './elements-of';
   import { notifyError } from '$lib/ui/toast.svelte';
@@ -478,7 +479,11 @@
       };
       return { ...item, action };
     };
-    return setAsItems(project, [id], undefined, says.document).map(undone);
+    const numbers = pageNumbersItem(project, id);
+    return [
+      ...setAsItems(project, [id], undefined, says.document).map(undone),
+      ...(numbers ? [{ kind: 'separator' } as MenuItem, numbers] : []),
+    ];
   }
   /**
    * What was last said of an element in its row: the step of it in the undo of its project,

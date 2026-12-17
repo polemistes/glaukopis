@@ -159,11 +159,12 @@ pub struct Page {
     pub outer: f64,
     /// Pages face each other, and one at the left has the spine at its right.
     pub facing: bool,
-    /// How its pages are numbered.
-    pub numbers: Numbers,
-    /// How the pages before the document's own text are numbered, where they are numbered by themselves: the text
-    /// then begins with the number 1 on a page of its own ([`There::begins_text`]), as the engine of the pages settled it.
-    pub front: Option<Numbers>,
+    /// How its pages are numbered from the first, where no element says otherwise ([`There::numbers`]).
+    pub numbers: PageNumbering,
+    /// Some pages are not counted, which a kind of file counts all the same: that is told.
+    pub uncounted: bool,
+    /// How else the pages are numbered from some element on, each way once, and whether their numbers are shown.
+    pub numberings: Vec<(Numbers, bool)>,
     /// Every so many lines of a page have their number, and at which side; none where they are not counted.
     pub lines: Option<(u32, Side)>,
 }
@@ -187,15 +188,45 @@ pub enum Numbers {
 }
 
 impl Numbers {
-    /// As a design says them, by an example: `1`, `i`, `I`, `a`, `A`; any other is `1`.
+    /// As a design says them, by an example: `1`, `i`, `I`, `a`, `A`; of one of the writer's own, as `A-1`, as its
+    /// last number is written; any other is `1`.
     pub fn said(example: &str) -> Numbers {
-        match example.trim() {
-            "i" => Numbers::RomanLower,
-            "I" => Numbers::Roman,
-            "a" => Numbers::LettersLower,
-            "A" => Numbers::Letters,
+        let chars: Vec<char> = example.chars().collect();
+        let alone = |i: usize| {
+            let beside = |c: Option<&char>| c.is_some_and(|c| c.is_alphanumeric());
+            !beside(i.checked_sub(1).and_then(|b| chars.get(b))) && !beside(chars.get(i + 1))
+        };
+        let last = (0..chars.len()).rev().find(|&i| matches!(chars[i], '1' | 'a' | 'A' | 'i' | 'I') && alone(i));
+        match last.map(|i| chars[i]) {
+            Some('i') => Numbers::RomanLower,
+            Some('I') => Numbers::Roman,
+            Some('a') => Numbers::LettersLower,
+            Some('A') => Numbers::Letters,
             _ => Numbers::Arabic,
         }
+    }
+}
+
+/// How pages are numbered from a place on, as far as a kind of file that numbers them itself can have it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PageNumbering {
+    pub numbers: Numbers,
+    /// The number of the first page, where it is said there: else they go on.
+    pub from: Option<u32>,
+    /// The numbers are printed.
+    pub shown: bool,
+}
+
+impl Default for PageNumbering {
+    fn default() -> Self {
+        PageNumbering { numbers: Numbers::Arabic, from: None, shown: true }
+    }
+}
+
+impl PageNumbering {
+    /// Of what the engine of the pages tells.
+    pub fn of(told: &crate::pages::numbered::InFiles) -> PageNumbering {
+        PageNumbering { numbers: Numbers::said(&told.written), from: told.from, shown: told.shown }
     }
 }
 
@@ -433,6 +464,12 @@ impl Sides {
     pub fn items(&self) -> impl Iterator<Item = &Item> {
         self.left.iter().chain(&self.center).chain(&self.right)
     }
+
+    /// The same without the number of the page, where that is not shown.
+    pub fn without_page(&self) -> Sides {
+        let keep = |items: &Vec<Item>| items.iter().filter(|item| **item != Item::Page).cloned().collect();
+        Sides { left: keep(&self.left), center: keep(&self.center), right: keep(&self.right), ..self.clone() }
+    }
 }
 
 /// What stands in a head or a foot.
@@ -475,9 +512,8 @@ pub struct There {
     pub quiet: bool,
     /// That page is an opener: it has a design of its own, with a head and a foot that may be others than the rest have.
     pub opens: bool,
-    /// The document's own text begins with it, on a page whose number is 1, where the pages before it are numbered by
-    /// themselves ([`Page::front`]).
-    pub begins_text: bool,
+    /// The pages are numbered otherwise from where it begins, which then begins a page ([`Page::numbers`]).
+    pub numbers: Option<PageNumbering>,
     /// The line of its authors, over or under its name, in a style of [`Form::texts`].
     pub authors: Option<crate::pages::reading::Byline>,
     /// Of a contents that lists what no program makes of the names alone, its entries as they stand on the pages: it

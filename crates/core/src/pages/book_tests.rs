@@ -1175,9 +1175,9 @@ fn divided(which: usize) -> (Document, Design) {
                 "uses": {
                     "part": {"page": "divider", "then": ["text"], "begins": "right"},
                     "chapter": {"page": "opening"},
-                    "preface": {"page": "opening", "numbers": "i"},
-                    "all": {"front": "i"}
-                }
+                    "preface": {"page": "opening"}
+                },
+                "numbering": {"preface": {"written": "i"}, "levels": {"from": 1}}
             });
             (tree(&written, blocks), in_parts(more))
         }
@@ -1921,9 +1921,10 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
         &mut design,
         json!({"outer": 100, "width": 340, "boxes": {"note": aside, "number": {"carries": {"words": "– {page} –"}, "foot": -15}}}),
     );
-    let use_of = json!({"page": "text", "then": ["plain"], "numbers": "i"});
+    let use_of = json!({"page": "text", "then": ["plain"]});
     design.pages.insert("plain".into(), json!({"boxes": {"note": null}}).as_object().cloned().unwrap());
     design.uses.insert("level-1".into(), serde_json::from_value(use_of).unwrap());
+    design.numbering.insert("all".into(), serde_json::from_value(json!({"written": "i"})).unwrap());
     let book = made(&doc, &design);
     let told = told(&book, &["Something else.".into()]);
     let mut kinds = Vec::new();

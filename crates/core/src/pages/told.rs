@@ -18,21 +18,24 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use typst::text::Font;
 
+use super::adjusting::{NumbersAt, NumbersHold};
 use super::blocks::Pad;
 use super::book::Book;
+use super::design::PageNumbers;
 use super::flow::{Flow, Of, Put, Stands};
 use super::fonts::{Carrying, Whose, fonts};
 use super::held::Held;
 use super::laying::{PageLaid, laid_of};
 use super::lines::{Line, SAME_ROOM};
 use super::map::{self, Spot};
+use super::numbered::{self, By, LEVELS, first_level};
 use super::paging::{Holds, Page, PageBox};
 use super::picture::Framed;
 use super::reading::{Place, Step, What};
 use super::running::Running;
 use super::settings::key_of;
 use super::shapes::Shape;
-use super::sheet::{Fit, Rect, Waits};
+use super::sheet::{ALL, Fit, Rect, Waits};
 use crate::tr;
 
 /// What is known of a page before it is drawn. Lengths in points.
@@ -76,6 +79,46 @@ pub struct PageOf {
     /// The boxes on it that wait for an image or an element, which the window shows as frames to drag one into.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub waits: Vec<Waiting>,
+    /// How it is numbered (`numbered.rs`).
+    pub numbers: NumbersOf,
+}
+
+/// How a page is numbered, as the window shows it where its number is taken.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NumbersOf {
+    pub shown: bool,
+    pub counted: bool,
+    /// Its number as a count, which it has though it is not counted.
+    pub number: u32,
+    /// How that is written, by an example.
+    pub written: String,
+    /// The last said of what holds on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<By>,
+    /// The outermost element over its first letter that is a level or an other part, by its id, and what that is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub within: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is: Option<String>,
+}
+
+/// A place where something is said of the numbers of pages.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NumbersTold {
+    pub by: By,
+    /// The first page it holds on, counted from 1.
+    pub page: usize,
+    /// The element that begins there, where it is said of one or of what one is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
+    pub said: PageNumbers,
+    /// Of an adjustment, where it holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holds: Option<NumbersHold>,
+    /// How the pages it begins on and the two after it are numbered there: `i, ii, iii`.
+    pub shows: String,
 }
 
 /// A box that waits for an image or an element: by its name, for which, where it stands, and how far it is turned.
@@ -217,6 +260,9 @@ pub struct PagesMade {
     /// The ties made by hand that do not hold (`ties.rs`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub untied: Vec<super::ties::Untied>,
+    /// Every place where something is said of the numbers of pages that holds on some page, in the order of the pages.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub numbering: Vec<NumbersTold>,
 }
 
 fn is_nought(length: &f64) -> bool {
@@ -245,6 +291,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         given: given(book, page),
         moved: moved(book, page),
         waits: page.boxes.iter().filter_map(waiting).collect(),
+        numbers: numbers_of(book, page, running),
     };
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
@@ -259,7 +306,70 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         called: called.collect(),
         boxed: boxed(book),
         untied: super::ties::untied(book),
+        numbering: numbering(book),
     }
+}
+
+/// How a page is numbered, for the window.
+fn numbers_of(book: &Book, page: &Page, running: &Running) -> NumbersOf {
+    let read = &book.flow.read;
+    let numbered::Numbered { shown, counted, number, written, by, .. } = running.numbered.clone();
+    let first = read.items.get(page.from.at.item).map(|item| item.element);
+    let over = std::iter::successors(first, |&n| read.elements[n].over);
+    let within = over.filter(|&n| read.elements[n].is.is_some()).last().map(|n| &read.elements[n]);
+    NumbersOf {
+        shown,
+        counted,
+        number,
+        written,
+        by,
+        within: within.and_then(|e| e.id.as_deref().map(str::to_owned)),
+        is: within.and_then(|e| e.is.as_ref()).map(|is| is.id.to_string()),
+    }
+}
+
+/// Where something is said of the numbers of pages, by the first page each holds on.
+fn numbering(book: &Book) -> Vec<NumbersTold> {
+    let read = &book.flow.read;
+    let mut out: Vec<NumbersTold> = Vec::new();
+    for (n, running) in book.running.iter().enumerate() {
+        let here = &running.numbered;
+        for by in &here.begun {
+            if out.iter().any(|told| told.by == *by) {
+                continue;
+            }
+            let (said, holds, element) = match by {
+                By::Design { key } => {
+                    let is = |e: &super::reading::Element| e.is.as_ref().is_some_and(|is| *is.id == **key);
+                    let element = match key.as_str() {
+                        ALL => None,
+                        LEVELS => first_level(read),
+                        _ => read.elements.iter().position(is),
+                    };
+                    (book.design.numbering.get(key).cloned().unwrap_or_default(), None, element)
+                }
+                By::Adjusted { id } => {
+                    let Some(one) = read.numbering.iter().find(|one| one.id == *id) else { continue };
+                    let element = match one.at {
+                        NumbersAt::Element(element) => Some(element),
+                        NumbersAt::Letter(..) => None,
+                    };
+                    (one.said.clone(), Some(one.holds), element)
+                }
+            };
+            let from = said.from.unwrap_or(here.number);
+            let shows: Vec<String> = (from..from + 3).map(|k| numbered::written(&here.written, k)).collect();
+            out.push(NumbersTold {
+                by: by.clone(),
+                page: n + 1,
+                element: element.and_then(|e| read.elements[e].id.as_deref().map(str::to_owned)),
+                said,
+                holds,
+                shows: shows.join(", "),
+            });
+        }
+    }
+    out
 }
 
 /// A place in the writer's text, of a thing in the row and how far into its

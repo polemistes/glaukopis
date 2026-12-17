@@ -45,8 +45,8 @@
       "copyright": {"based": "quiet", "boxes": {"text": {"stands": "end"}}},
       "apart": {"based": "quiet", "top": 170}
     },
+    "numbering": {"all": {"written": "i"}, "levels": {"from": 1, "written": "1"}},
     "uses": {
-      "all": {"front": "i"},
       "part": {"page": "quiet", "then": ["text"], "begins": "right"},
       "chapter": {"page": "opening", "then": ["text"], "begins": "right"},
       "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},

@@ -44,6 +44,7 @@ import { manageKinds, newKind } from './kinds.svelte';
 import { holderOf } from '$lib/document/documents.svelte';
 import { levelByPlace, levelsAt } from './levels';
 import { askOwnPart } from './own-part.svelte';
+import { pageNumbersItem } from '$lib/pages/numbers/asked.svelte';
 import { PARTS } from './parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { compareCopy } from './copies.svelte';
@@ -763,6 +764,9 @@ export function elementMenu(
     },
     { kind: 'submenu', label: t('kinds-kind'), icon: Tag, items: labelItems(project, ids) },
   );
+  // The numbers of its pages, while those of its document are shown (`pages/numbers/`).
+  const numbers = one && !isProject ? pageNumbersItem(project, one.id) : null;
+  if (numbers) items.push(numbers);
 
   // How far the writing of what is chosen has come.
   const said = nodes.every((n) => n.status === nodes[0].status) ? nodes[0].status : undefined;

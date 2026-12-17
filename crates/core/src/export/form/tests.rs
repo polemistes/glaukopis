@@ -87,11 +87,10 @@ fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     assert!(!f.header.opener.items().any(|i| matches!(i, Item::Name(_))), "{:?}", f.header.opener);
 }
 
-/// What the engine settled of pages numbered by themselves before the document's own text is what the form is told: how
-/// they are numbered, and which element the text begins with, at the right. Where nothing stands before the text, or
-/// the design says nothing of it, nothing is numbered by itself.
+/// How the pages are numbered, as the engine works it out by elements, is what the form is told: from the first, and
+/// where an element begins that has them numbered otherwise. Where the design says nothing of it, nothing is told.
 #[test]
-fn the_form_is_told_where_the_pages_before_the_text_are_numbered_by_themselves() {
+fn the_form_is_told_how_the_pages_are_numbered_from_an_element_on() {
     let preface = || Part {
         as_: "preface".into(),
         element: Some("pre".into()),
@@ -106,31 +105,38 @@ fn the_form_is_told_where_the_pages_before_the_text_are_numbered_by_themselves()
         order: Some(vec![Placed::Part(0), Placed::Sections(0, 3)]),
         ..Document::default()
     };
+    let arabic = |from: Option<u32>| PageNumbering { numbers: Numbers::Arabic, from, shown: true };
     let mut doc = with_preface();
     let f = form_of(&mut doc, &of_type("textbook"));
-    assert_eq!((f.page.front, f.page.numbers), (Some(Numbers::RomanLower), Numbers::Arabic));
-    let begins_text: Vec<bool> = doc.sections.iter().map(|s| s.there.begins_text).collect();
-    assert_eq!(begins_text, [true, false, false]);
-    assert!(!doc.parts[0].there.begins_text);
+    assert_eq!(f.page.numbers, PageNumbering { numbers: Numbers::RomanLower, from: None, shown: true });
+    let numbers: Vec<_> = doc.sections.iter().map(|s| s.there.numbers).collect();
+    assert_eq!(numbers, [Some(arabic(Some(1))), None, None], "from where the levels begin");
+    assert_eq!(doc.parts[0].there.numbers, None);
     assert_eq!(doc.sections[0].there.begins, Some(Begins::Right), "the text begins at the right");
 
-    // In the form the document's pages are said in, on the next page where pages do not face each other.
-    let design = laid_over(&of_type("textbook"), &json!({"single": true, "uses": {"all": {"numbers": "A"}}}));
+    // As said, on the next page where pages do not face each other.
+    let said = json!({"single": true, "numbering": {"levels": {"written": "A"}}});
     let mut doc = with_preface();
-    let f = form_of(&mut doc, &design);
-    assert_eq!((f.page.front, f.page.numbers), (Some(Numbers::RomanLower), Numbers::Letters));
+    let f = form_of(&mut doc, &laid_over(&of_type("textbook"), &said));
+    assert_eq!(f.page.numbers.numbers, Numbers::RomanLower);
+    let letters = PageNumbering { numbers: Numbers::Letters, from: Some(1), shown: true };
+    assert_eq!(doc.sections[0].there.numbers, Some(letters));
     assert_eq!(doc.sections[0].there.begins, Some(Begins::Page));
 
-    // Nothing before the text.
-    let mut doc = Document { sections: vec![section(1, "One"), section(1, "Two")], ..Document::default() };
-    let f = form_of(&mut doc, &of_type("textbook"));
-    assert_eq!(f.page.front, None);
-    assert!(doc.sections.iter().all(|s| !s.there.begins_text));
+    // A preface numbered by itself and not shown, after which what held before holds again.
+    let said = json!({"numbering": {"preface": {"shown": false, "written": "I"}}});
+    let mut doc = with_preface();
+    let f = form_of(&mut doc, &laid_over(&of_type("textbook"), &said));
+    let unshown = PageNumbering { numbers: Numbers::Roman, from: None, shown: false };
+    assert_eq!(doc.parts[0].there.numbers, Some(unshown));
+    assert_eq!(doc.sections[0].there.numbers, Some(arabic(Some(1))));
+    assert!(!f.page.uncounted);
+
     // A design that says nothing of it.
     let mut doc = with_preface();
     let f = form_of(&mut doc, &of_type("novel"));
-    assert_eq!(f.page.front, None);
-    assert!(!doc.sections[0].there.begins_text);
+    assert_eq!(f.page.numbers, PageNumbering::default());
+    assert!(doc.sections.iter().all(|s| s.there.numbers.is_none()));
 }
 
 #[test]

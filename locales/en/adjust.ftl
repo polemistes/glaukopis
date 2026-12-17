@@ -40,7 +40,6 @@ adjust-as-the-text = As the text
 adjust-as-the-document = As the document
 adjust-as-it-is = As it comes
 adjust-as-its-name = As its name says
-adjust-goes-on = Goes on
 adjust-any-number = Any number
 
 ## The groups.
@@ -76,7 +75,6 @@ adjust-group-columns = Columns
 adjust-group-places = Place
 adjust-group-shapes = Shape
 adjust-group-grid = Grid
-adjust-group-numbers = Page numbers
 # Of images, tables and formulas: how they are counted.
 adjust-group-counted = Numbers
 adjust-group-pages = Pages
@@ -617,14 +615,6 @@ adjust-uses-then = Pages after it
     .also = design, master page
 adjust-uses-begins = Begins
     .also = recto, new page
-adjust-uses-count = First page number
-    .also = start, folio
-adjust-uses-numbers = Page numbers
-    .also = roman, arabic, folio, pagination
-adjust-uses-front = Pages before the text
-    .also = front matter, prelims, roman, folio
-# The pages before the text are numbered on with it.
-adjust-front-with-the-rest = With the text
 adjust-numbers-1 = 1, 2, 3
 adjust-numbers-i = i, ii, iii
 adjust-numbers-roman = I, II, III

@@ -76,6 +76,8 @@
   import { remarksOf, type Remark } from './remarks';
   import { chooseFont, fontsTold } from '$lib/document/carrying-fonts';
   import TakenBar from './TakenBar.svelte';
+  import { numbersUi, tellNumbers } from './numbers/asked.svelte';
+  import PageNumbersPopover from './numbers/PageNumbersPopover.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { drawBox, drawnIn } from './drawn-boxes';
   import { layPage } from './laying';
@@ -179,6 +181,21 @@
       return pages.boxed;
     },
   });
+
+  // Page numbers… in the menu of an element of the document, which leads to the pages it speaks of (`numbers/`).
+  const numbersShown = {
+    project,
+    at,
+    get pages() {
+      return pages.pages;
+    },
+    get numbering() {
+      return pages.numbering;
+    },
+    go: (page: number) => toPage(page),
+  };
+  // svelte-ignore state_referenced_locally
+  tellNumbers(numbersShown);
 
   // The designs of the pages, another chosen for a page and one made of it (`designs/`).
   // svelte-ignore state_referenced_locally
@@ -1128,6 +1145,14 @@
           <ShownAcross shown={acrossShown} {laid} {scale} />
         {/if}
         <Designing {laid} {scale} drawnPages={near.near} />
+        {#if numbersUi.asked?.shown === numbersShown}
+          <PageNumbersPopover
+            shown={numbersShown}
+            element={numbersUi.asked.element}
+            anchor={numbersUi.asked.anchor}
+            onclose={() => (numbersUi.asked = null)}
+          />
+        {/if}
         {#if taking.taken && !adjusting.whole}
           <TakenBar
             {taking}

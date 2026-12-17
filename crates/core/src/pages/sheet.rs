@@ -446,13 +446,6 @@ pub struct Use {
     pub then: Vec<String>,
     /// Where it begins: on a page, or on one at the left or the right.
     pub begins: Option<Begins>,
-    /// The number its first page has.
-    pub count: Option<u32>,
-    /// How its pages are numbered, by an example: `1`, `i`.
-    pub numbers: Option<String>,
-    /// Of the document: how the pages before its own text are numbered, by an example (`i`); the first page of that
-    /// text then has the number 1, as the document's pages are numbered, and stands at the right where pages face.
-    pub front: Option<String>,
 }
 
 impl Use {
@@ -463,9 +456,6 @@ impl Use {
             page: if not(&self.page) { there.page.clone() } else { self.page.clone() },
             then: if self.then.is_empty() { there.then.clone() } else { self.then.clone() },
             begins: self.begins.or(there.begins),
-            count: self.count.or(there.count),
-            numbers: self.numbers.clone().or_else(|| there.numbers.clone()),
-            front: self.front.clone().or_else(|| there.front.clone()),
         }
     }
 }

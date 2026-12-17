@@ -12,7 +12,9 @@
 //!
 //! What is said of a text is laid over the rest as the text is read
 //! (`reading.rs`); what is said of a page is found when the page is made
-//! that has the letter it goes with (`filling.rs`).
+//! that has the letter it goes with (`filling.rs`). What is said of the
+//! numbers of pages, of one page or of an element, is found when all pages
+//! are made (`running.rs`).
 
 use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
@@ -21,6 +23,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::design::PageNumbers;
 use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Look, Said};
@@ -53,6 +56,9 @@ pub enum On {
     /// Where a page began when the pages were kept: its first letter, and
     /// `page`, the number it had then (`keeping.rs`).
     Kept,
+    /// The numbers of pages ([`NumbersSaid`]): with the first letter of a page, from that page; with no place, from
+    /// where the element begins.
+    Numbers,
 }
 
 /// A place in the text of an element.
@@ -172,6 +178,11 @@ impl<'a> Adjusting<'a> {
         self.all.iter().enumerate().filter(|(_, one)| one.on == On::Kept)
     }
 
+    /// What is said of the numbers of pages.
+    pub fn of_numbers(&self) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
+        self.all.iter().enumerate().filter(|(_, one)| one.on == On::Numbers)
+    }
+
     /// The halves of ties.
     pub fn of_ties(&self) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
         self.all.iter().enumerate().filter(|(_, one)| one.on == On::Tie)
@@ -229,6 +240,48 @@ impl Pin {
             }
             _ => None,
         }
+    }
+}
+
+/// Where what is said of the numbers of pages holds (`levels.md`, *Page numbers*), of a page or of an element.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum NumbersHold {
+    /// On that page alone.
+    Page,
+    /// From there on, until something later says otherwise.
+    #[default]
+    On,
+    /// In the element, from the page it begins on to the one it ends on; after it, what held before it.
+    In,
+}
+
+/// What is said of the numbers of pages at one place.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NumbersSaid {
+    /// The id of the adjustment.
+    pub id: String,
+    pub at: NumbersAt,
+    pub said: PageNumbers,
+    pub holds: NumbersHold,
+}
+
+/// Where what is said of the numbers of pages goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NumbersAt {
+    /// The page that has a letter: the thing in the row, and how far into its text.
+    Letter(usize, usize),
+    /// Where an element begins, by its number among the elements of the document.
+    Element(usize),
+}
+
+impl NumbersSaid {
+    /// What an adjustment says of the numbers of pages, and where it holds: what says nothing is from there on. Of
+    /// one with a letter, *in* is from there on too, as that is of no element.
+    pub fn of(one: &Adjusted) -> (PageNumbers, NumbersHold) {
+        let said: PageNumbers = serde_json::from_value(Value::from(one.said.clone())).unwrap_or_default();
+        let holds = one.said.get("holds").and_then(|h| serde_json::from_value(h.clone()).ok()).unwrap_or_default();
+        (said, holds)
     }
 }
 

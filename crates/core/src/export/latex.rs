@@ -21,7 +21,7 @@ use std::fmt::Write as _;
 use serde_json::{Value, json};
 
 use super::Particulars;
-use super::form::{Align, Caps, Form, Item, Kind, Margin, Name, Numbers, Set, Sides};
+use super::form::{Align, Caps, Form, Item, Kind, Margin, Name, Numbers, PageNumbering, Set, Sides};
 use crate::document::Side;
 use crate::document::kinds::Family;
 use crate::document::pandoc::meta_text;
@@ -121,10 +121,20 @@ pub fn around(word: &str) -> (String, String) {
 /// What begins a page that a name or a text begins, so that the room over it is kept.
 pub const PAGE_HEAD: &str = "\\pagehead";
 
-/// What follows the break where the document's own text begins, after pages numbered by themselves: its pages are
-/// numbered anew from 1, as the document's are.
-pub fn text_begins(f: &Form) -> Value {
-    json!({"t": "RawBlock", "c": ["latex", format!("\\pagenumbering{{{}}}", numbers(f.page.numbers))]})
+/// What follows the break where the pages are numbered otherwise from an element on.
+pub fn page_numbers(numbering: PageNumbering) -> Vec<Value> {
+    vec![json!({"t": "RawBlock", "c": ["latex", numbered(numbering)]})]
+}
+
+/// How the pages are numbered from here on: how they are written, from which number where that is said, and whether
+/// the head and the foot show it, which they do by `\gkpage` (`margin_item`).
+fn numbered(numbering: PageNumbering) -> String {
+    let mut out = format!("\\renewcommand{{\\thepage}}{{\\{}{{page}}}}", numbers(numbering.numbers));
+    if let Some(from) = numbering.from {
+        let _ = write!(out, "\\setcounter{{page}}{{{from}}}");
+    }
+    out.push_str(if numbering.shown { "\\def\\gkpage{\\thepage}" } else { "\\def\\gkpage{}" });
+    out
 }
 
 // ---- how something is set
@@ -1051,12 +1061,8 @@ fn margins(f: &Form, p: &Particulars) -> String {
         };
         let _ = writeln!(out, "\\renewcommand{{\\{of}mark}}[1]{{{says}}}");
     }
-    // The pages before the document's own text are numbered by themselves, until it begins (`text_begins`).
-    if let Some(front) = f.page.front {
-        let _ = writeln!(out, "\\pagenumbering{{{}}}", numbers(front));
-    } else if f.page.numbers != Numbers::Arabic {
-        let _ = writeln!(out, "\\renewcommand{{\\thepage}}{{\\{}{{page}}}}", numbers(f.page.numbers));
-    }
+    // How the pages are numbered from the first, until an element says otherwise (`page_numbers`).
+    let _ = writeln!(out, "{}", numbered(f.page.numbers));
     let of = |wanted: &dyn Fn(&Margin) -> (Sides, Sides)| {
         let mut out = String::from("\\fancyhf{}");
         for (margin, which) in margins {
@@ -1093,7 +1099,7 @@ fn margins(f: &Form, p: &Particulars) -> String {
 
 fn margin_item(item: &Item, levels: &[u8], caps: Caps) -> String {
     let words = match item {
-        Item::Page => return "\\thepage{}".into(),
+        Item::Page => return "\\gkpage{}".into(),
         Item::Pages => return "\\pageref*{LastPage}".into(),
         Item::Name(level) if levels.first() == Some(level) => "\\leftmark{}".to_owned(),
         Item::Name(_) => "\\rightmark{}".to_owned(),

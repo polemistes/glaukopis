@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 
 use super::Particulars;
 use super::after::{self, Properties};
-use super::form::Form;
+use super::form::{Form, PageNumbering};
 use super::package::{put, rewrite, text_of};
 use crate::error::Result;
 
@@ -54,10 +54,10 @@ pub fn page() -> Value {
     block(mark("nextPage", "page"))
 }
 
-/// What follows that where the document's own text begins, after pages numbered by themselves: a section, whose
-/// pages are numbered anew from 1 (`margins.rs`).
-pub fn text() -> Value {
-    block(mark("nextPage", "text"))
+/// What follows that where the pages are numbered otherwise from an element on: a section, whose pages are numbered
+/// so (`margins.rs`).
+pub fn numbers(numbering: PageNumbering) -> Vec<Value> {
+    vec![block(mark("nextPage", &margins::numbers_said(numbering)))]
 }
 
 /// A length in the twentieths of a point that Word counts in.

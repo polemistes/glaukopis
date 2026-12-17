@@ -39,9 +39,10 @@
       "first": { "boxes": { "number": null } },
       "title": { "boxes": { "number": null } }
     },
+    "numbering": {"title-page": {"counted": false}},
     "uses": {
       "all": { "page": "first", "then": ["text"] },
-      "title-page": { "page": "title", "then": ["title"], "count": 0 }
+      "title-page": { "page": "title", "then": ["title"] }
     },
     "styles": {
       "text": {

@@ -456,29 +456,6 @@ const USES = [
   choice('usesPage', [], { names: ['uses/page'] }),
   of('designs', 'usesThen', { names: ['uses/then'] }),
   choice('usesBegins', BEGINS.slice(2), { names: ['uses/begins'], none: 'adjust-as-its-name' }),
-  count('usesCount', { names: ['uses/count'], least: 1, none: 'adjust-goes-on' }),
-  choice(
-    'usesNumbers',
-    [
-      ['1', 'adjust-numbers-1'],
-      ['i', 'adjust-numbers-i'],
-      ['I', 'adjust-numbers-roman'],
-      ['a', 'adjust-numbers-a'],
-      ['A', 'adjust-numbers-letters'],
-    ],
-    { names: ['uses/numbers'], none: 'adjust-as-the-document' },
-  ),
-  choice(
-    'usesFront',
-    [
-      ['i', 'adjust-numbers-i'],
-      ['I', 'adjust-numbers-roman'],
-      ['1', 'adjust-numbers-1'],
-      ['a', 'adjust-numbers-a'],
-      ['A', 'adjust-numbers-letters'],
-    ],
-    { names: ['uses/front'], none: 'adjust-front-with-the-rest' },
-  ),
   on('named', { names: ['parts/named'], only: 'design' }),
   choice(
     'authors',

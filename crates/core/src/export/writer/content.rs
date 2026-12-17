@@ -21,7 +21,7 @@ use super::styles::{
     self, CONTENTS_TITLE, FIGURES_ENTRY, FIGURES_TITLE, Stop, TABLES_ENTRY, TABLES_TITLE, pt, room_as_sign, stored,
 };
 use super::tables::{Cells, Standing};
-use crate::export::form::{Form, Set, Stand};
+use crate::export::form::{Form, Numbers, Set, Stand};
 use crate::export::package::xml;
 
 /// What the text comes to, and what the styles of the file must have for it.
@@ -126,10 +126,10 @@ struct Reading<'a> {
     edits: Vec<Edit>,
     pars: Vec<Par>,
     begins: Option<Begins>,
-    /// The pages are those before the document's own text, numbered by themselves; and that text begins with what
-    /// begins a page next, numbered anew from 1.
-    front: bool,
-    text: bool,
+    /// How the pages are numbered now: which of Writer's pages they are ([`pages::numbered`]); and, where that is
+    /// another from what begins a page next on, which, and from which number where that is said.
+    pages_numbered: String,
+    numbering: Option<(String, Option<u32>)>,
     /// The paragraphs that stand for breaks that nothing has come after yet.
     breaks: Vec<(usize, usize)>,
     name: Option<String>,
@@ -269,9 +269,17 @@ impl<'a> Reading<'a> {
             "right" => self.begin(Begins::Right),
             "quiet" => self.begin(Begins::Quiet),
             "quiet-right" => self.begin(Begins::QuietRight),
-            "text" => {
+            "numbers" => {
+                let mut said = of.split_whitespace();
+                let numbers =
+                    [Numbers::Arabic, Numbers::Roman, Numbers::RomanLower, Numbers::Letters, Numbers::LettersLower]
+                        .into_iter()
+                        .find(|n| Some(format!("{n:?}").as_str()) == said.next())
+                        .unwrap_or_default();
+                let from = said.next().and_then(|n| n.parse::<u32>().ok()).filter(|n| *n > 0);
+                let shown = said.next() != Some("0");
                 self.begin(Begins::Usual);
-                self.text = true;
+                self.numbering = Some((pages::numbered(self.f, numbers, shown), from));
             }
             "toc" | "lof" | "lot" => {
                 let list = match what {
@@ -299,19 +307,19 @@ impl<'a> Reading<'a> {
     }
 
     /// What the paragraph or the table that comes now begins, and the empty paragraphs that stood for it gone: a
-    /// break, or the page it is on, with whether the pages are numbered anew from it.
-    fn begun(&mut self) -> (Option<&'static str>, Option<String>, bool) {
+    /// break, or the page it is on, with the number of that page where it is said.
+    fn begun(&mut self) -> (Option<&'static str>, Option<String>, Option<u32>) {
         for at in std::mem::take(&mut self.breaks) {
             self.edit(at, "");
         }
-        let Some(begins) = self.begins.take() else { return (None, None, false) };
-        let anew = std::mem::take(&mut self.text);
-        if anew {
-            self.front = false;
-        }
+        let Some(begins) = self.begins.take() else { return (None, None, None) };
+        let from = self.numbering.take().and_then(|(numbered, from)| {
+            self.pages_numbered = numbered;
+            from
+        });
         let page = match begins {
-            Begins::Column => return (Some("column"), None, false),
-            Begins::Page => return (Some("page"), None, false),
+            Begins::Column => return (Some("column"), None, None),
+            Begins::Page => return (Some("page"), None, None),
             Begins::Usual => pages::USUAL,
             Begins::First => pages::FIRST,
             Begins::Opener => pages::OPENER,
@@ -319,7 +327,7 @@ impl<'a> Reading<'a> {
             Begins::Quiet => pages::QUIET,
             Begins::QuietRight => pages::QUIET_RIGHT,
         };
-        (None, Some(if self.front { pages::front(page) } else { page.to_owned() }), anew)
+        (None, Some(pages::named(&self.pages_numbered, page)), from)
     }
 
     fn paragraph(&mut self, node: &Node<'a, '_>, flow: &mut Flow) {
@@ -342,13 +350,13 @@ impl<'a> Reading<'a> {
         }
         let (style, properties) = self.given.get(said).cloned().unwrap_or_else(|| (said.to_owned(), BTreeMap::new()));
         let mut par = Par { at, style, properties, stops: Vec::new(), master: None, head: None, entry: None };
-        let (begins, master, anew) = self.begun();
+        let (begins, master, from) = self.begun();
         par.master = master;
         if let Some(begins) = begins {
             par.properties.insert("fo:break-before", begins.to_owned());
         }
-        if anew {
-            par.properties.insert("style:page-number", "1".into());
+        if let Some(from) = from {
+            par.properties.insert("style:page-number", from.to_string());
         }
         if let Some(anchor) = self.anchor.take().filter(|_| node.first_child().is_some()) {
             let at = inside(node);
@@ -823,15 +831,15 @@ impl<'a> Reading<'a> {
 
     fn table(&mut self, node: &Node<'a, '_>, flow: &mut Flow) {
         let standing = self.standing.take();
-        let (begins, master, anew) = self.begun();
+        let (begins, master, from) = self.begun();
         let name = style_of(node).unwrap_or_default();
         let row = name == "GkRow";
         let mut properties = String::new();
         if let Some(begins) = begins {
             let _ = write!(properties, " fo:break-before=\"{begins}\"");
         }
-        if anew {
-            properties.push_str(" style:page-number=\"1\"");
+        if let Some(from) = from {
+            let _ = write!(properties, " style:page-number=\"{from}\"");
         }
         let master = master.map(|m| format!(" style:master-page-name=\"{m}\"")).unwrap_or_default();
         if row {
@@ -998,14 +1006,9 @@ pub fn written(source: &str, f: &Form, formulas: &HashMap<String, String>) -> cr
         linked,
         edits: Vec::new(),
         pars: Vec::new(),
-        // Where the pages before the text are numbered by themselves, the first is one of those, whatever it is.
-        begins: match (pages::first_differs(f), f.page.front.is_some()) {
-            (true, _) => Some(Begins::First),
-            (false, true) => Some(Begins::Usual),
-            (false, false) => None,
-        },
-        front: f.page.front.is_some(),
-        text: false,
+        begins: pages::first_differs(f).then_some(Begins::First),
+        pages_numbered: String::new(),
+        numbering: None,
         breaks: Vec::new(),
         name: None,
         unlisted: false,

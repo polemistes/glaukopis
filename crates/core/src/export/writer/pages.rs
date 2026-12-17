@@ -25,10 +25,19 @@ pub const RIGHT: &str = "Right_20_Page";
 pub const QUIET: &str = "Quiet_20_Page";
 pub const QUIET_RIGHT: &str = "Quiet_20_Right_20_Page";
 
-/// What a page is called before the document's own text, where those pages are numbered by themselves: each page
-/// has another such, numbered as they are, after which the usual one of them goes on.
-pub fn front(name: &str) -> String {
-    format!("Front_20_{name}")
+/// What the pages numbered in another way than those from the first are called: each page has another such, numbered
+/// so, after which the usual one of them goes on. Nothing is put before the names of those numbered as the first are.
+pub fn numbered(f: &Form, numbers: Numbers, shown: bool) -> String {
+    let first = f.page.numbers;
+    if (numbers, shown) == (first.numbers, first.shown) {
+        return String::new();
+    }
+    format!("Numbers_20_{numbers:?}{}_20_", if shown { "" } else { "_20_Unshown" })
+}
+
+/// The name of a page among those numbered so.
+pub fn named(set: &str, name: &str) -> String {
+    format!("{set}{name}")
 }
 
 /// Some page has a head or a foot.
@@ -262,7 +271,7 @@ pub fn written(f: &Form) -> (String, String) {
         right: false,
         header: usual(&f.header),
         footer: usual(&f.footer),
-        numbers: f.page.numbers,
+        numbers: f.page.numbers.numbers,
     }];
     for (name, shown, right, differs) in [
         (FIRST, "First Page", false, first_differs(f)),
@@ -286,22 +295,38 @@ pub fn written(f: &Form) -> (String, String) {
             right,
             header: of(&f.header),
             footer: of(&f.footer),
-            numbers: f.page.numbers,
+            numbers: f.page.numbers.numbers,
         });
     }
-    // The same pages before the document's own text, where those are numbered by themselves.
-    if let Some(numbers) = f.page.front {
-        let before: Vec<Page> = pages
-            .iter()
-            .map(|page| Page {
-                name: front(&page.name),
-                shown: format!("Front {}", page.shown),
-                next: page.next.as_ref().map(|_| front(USUAL)),
+    // The same pages for each other way they are numbered from some element on; without the numbers where they are
+    // not shown, also those from the first.
+    let unshown = |sides: &(Sides, Sides)| (sides.0.without_page(), sides.1.without_page());
+    let whole = pages.clone();
+    if !f.page.numbers.shown {
+        for page in &mut pages {
+            (page.header, page.footer) = (unshown(&page.header), unshown(&page.footer));
+        }
+    }
+    for &(numbers, shown) in &f.page.numberings {
+        let set = numbered(f, numbers, shown);
+        if set.is_empty() {
+            continue;
+        }
+        pages.extend(whole.iter().map(|page| {
+            let (header, footer) = match shown {
+                true => (page.header.clone(), page.footer.clone()),
+                false => (unshown(&page.header), unshown(&page.footer)),
+            };
+            Page {
+                name: named(&set, &page.name),
+                shown: format!("{} {numbers:?}{}", page.shown, if shown { "" } else { " Unshown" }),
+                next: page.next.as_ref().map(|_| named(&set, USUAL)),
                 numbers,
+                header,
+                footer,
                 ..page.clone()
-            })
-            .collect();
-        pages.extend(before);
+            }
+        }));
     }
     let layouts: String = pages.iter().map(|page| page.layout(f)).collect();
     (picture_style(f) + &layouts, pages.iter().map(|page| page.master(f)).collect())

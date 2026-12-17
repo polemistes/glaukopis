@@ -285,7 +285,7 @@ fn written_as(of: &lopdf::Object) -> String {
 fn a_page_says_where_it_is_cut_and_what_its_number_is() {
     let mut design = small(200.0, 300.0, json!({}));
     say(&mut design, json!({"past": 9}));
-    design.uses.insert("all".into(), serde_json::from_value(json!({"numbers": "i", "count": 3})).unwrap());
+    design.numbering.insert("all".into(), serde_json::from_value(json!({"written": "i", "from": 3})).unwrap());
     let book = made(vec![prose(300, 1)], design);
     assert_eq!((book.running[0].page.as_str(), book.running[1].page.as_str()), ("iii", "iv"));
     let file = loaded(&book, &About::default());

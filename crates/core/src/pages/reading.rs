@@ -18,7 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::adjusting::{
-    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, On, Pin, There, line_of, said_of_words,
+    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, NumbersAt, NumbersHold, NumbersSaid, On,
+    Pin, There, line_of, said_of_words,
 };
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, figures, settle};
@@ -427,6 +428,8 @@ pub struct Read {
     pub pins: Vec<Pin>,
     /// Where pages began when they were kept, in the order of the row (`keeping.rs`).
     pub kept: Vec<Kept>,
+    /// What is said of the numbers of pages at single pages and elements (`running.rs`).
+    pub numbering: Vec<NumbersSaid>,
     /// The halves of ties, with the places of those that are made at a word (`ties.rs`).
     pub halves: Vec<Half>,
     /// What boxes name that were drawn on single pages, by its id, and how
@@ -543,9 +546,8 @@ pub struct Told {
     pub level: u8,
     /// Its number stands on a line over its name, and not before it, as its level says; none where that says nothing.
     pub number_over: Option<bool>,
-    /// The document's own text begins with it, and the pages before it are numbered by themselves, so, by an example:
-    /// `i`. Its first page then has the number 1, as the document's pages are numbered.
-    pub front: Option<String>,
+    /// How the pages are numbered from where it begins, where that is another than before it (`numbered.rs`).
+    pub numbers: Option<super::numbered::InFiles>,
     /// Of a contents that asks what Word and Writer cannot make of the names alone: its entries as they stand on the
     /// pages.
     pub listed: Option<Vec<Listed>>,
@@ -572,7 +574,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
     let within = Within::of(&row, design, &nearer.within);
     let (read, headings, things) = read_counted(doc, design, nearer, &row, Asked::default(), None);
     let mut on = None;
-    let front = read.pages.front.as_ref();
+    let mut numbers = super::numbered::in_files(&read, design);
     let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
         let design = within.design(within.nth(n)).unwrap_or(design);
         // What begins a page is what its first thing is, and what comes after an element with pages of its own.
@@ -596,7 +598,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             other: stretch.is_other(),
             level: level_in_files(stretch),
             number_over: design.part(stretch.names()).together.map(|together| together != Together::Before),
-            front: front.filter(|front| front.text == n).map(|front| front.numbers.clone()),
+            numbers: numbers.get_mut(n).and_then(Option::take),
             authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
             listed: read.listed.get(&n).cloned(),
         }
@@ -708,6 +710,7 @@ fn read_counted(
     reader.hold_whole();
     reader.out.asides = reader.asides();
     reader.pin();
+    reader.number();
     reader.keep();
     reader.tie();
     let asleep = reader.adjusting.asleep().collect();
@@ -2235,6 +2238,34 @@ impl<'a> Reader<'a> {
         self.out.pins = pins;
     }
 
+    /// Finds where what is said of the numbers of pages goes: the page with a letter, or where an element begins.
+    /// One whose letter or element is gone comes to nothing.
+    fn number(&mut self) {
+        let mut out = Vec::new();
+        let all: Vec<(usize, Adjusted)> = self.adjusting.of_numbers().map(|(n, one)| (n, one.clone())).collect();
+        for (n, one) in all {
+            let (said, mut holds) = NumbersSaid::of(&one);
+            let is_own = |e: &Element| e.id.as_deref() == Some(&*one.element);
+            let at = match &one.from {
+                Some(from) => {
+                    let Some((item, at)) = self.letter_of(&one.element, from) else { continue };
+                    holds = holds.min(NumbersHold::On);
+                    NumbersAt::Letter(item, at)
+                }
+                None => match self.out.elements.iter().position(is_own) {
+                    Some(element) => {
+                        holds = holds.max(NumbersHold::On);
+                        NumbersAt::Element(element)
+                    }
+                    None => continue,
+                },
+            };
+            self.adjusting.uses(n);
+            out.push(NumbersSaid { id: one.id.clone(), at, said, holds });
+        }
+        self.out.numbering = out;
+    }
+
     /// Finds where pages began when they were kept. One whose letter is gone
     /// is let go of without a word, as the page is.
     fn keep(&mut self) {
@@ -2657,7 +2688,7 @@ fn noughts(row: &[Stretch], design: &Design) -> &'static str {
             letters += line.iter().map(of).sum::<usize>();
         });
     }
-    let begins = design.uses.values().filter_map(|of| of.count).max().unwrap_or(1) as usize;
+    let begins = design.numbering.values().filter_map(|of| of.from).max().unwrap_or(1) as usize;
     // Somewhat before there is another figure, since pages may hold less.
     match begins + letters / ON_A_PAGE * 5 / 4 {
         ..100 => "00",
