@@ -90,7 +90,7 @@
       "title-page": {"indentFirst": 0},
       "title-page-title": {"size": 12, "lineSpacing": 12, "weight": 400, "caps": "upper", "before": 216, "after": 0},
       "title-page-authors": {"size": 12, "lineSpacing": 24, "before": 12, "sign": "@written-by", "signOver": true},
-      "text-after-title-page": {"before": 300}
+      "text-after-title-page": {"before": 220}
     },
     "levels": ["section"],
     "parts": {"section": {"called": "Section", "numbered": "never"}}

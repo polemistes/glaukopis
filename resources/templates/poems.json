@@ -7,7 +7,7 @@
     "url": "",
     "checked": "2026-12-17",
     "confidence": "medium",
-    "notes": "The trade format of poetry, 138 by 216 mm; each poem on a page of its own, begun a little way down, its title in small capitals, the poem set from the left margin; a line too long for the measure turned over and set in; the parts of the collection on a right-hand page by their numbers. The levels are Part, Poem and Section: each poem is an element whose name is its title; one with no name has none printed, and is in the contents by its first line, as collections of poetry index untitled poems. The other parts are like a poem."
+    "notes": "The trade format of poetry, 138 by 216 mm; each poem on a page of its own, begun a little way down, its title in small capitals, the poem set from the left margin; a line too long for the measure turned over and set in; the parts of the collection on a right-hand page by their numbers. The levels are Part, Poem and Section: each poem is an element whose name is its title; one with no name has none printed, and is in the contents by its first line, as collections of poetry index untitled poems. The contents lists the poems and what stands beside them, and not the parts. The other parts are like a poem."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -78,7 +78,7 @@
       "title-page-authors": {"before": 30},
       "dedication": {"before": 130},
       "contents": {"indentHanging": 15, "entry": "{number} {name}\t{page}", "tabs": [{"align": "end", "past": true}]},
-      "contents-1": {"weight": 400, "before": 12},
+      "contents-1": {"weight": 400, "before": 0},
       "contents-2": {"weight": 400, "indentStart": 0, "before": 0}
     },
     "parts": {
@@ -100,7 +100,7 @@
       "signature": {"like": "poem"},
       "standfirst": {"like": "poem"}
     },
-    "contents": {"has": {"section": false}, "lists": "both"},
+    "contents": {"has": {"section": false, "part": false}, "lists": "both"},
     "notes": {"again": "poem"},
     "levels": ["part", "poem", "section"]
   },
