@@ -147,8 +147,13 @@ mod tests {
         )
         .unwrap();
         assert_eq!(out.len(), 5);
+        // What is said of the whole formula stands in its first tag, in whatever order: Pandoc 3.15 has another than before.
+        let shown = |mathml: &str, how: &str| {
+            let tag = mathml.split('>').next().unwrap_or_default();
+            assert!(tag.starts_with("<math ") && tag.contains(&format!("display=\"{how}\"")), "{mathml}");
+        };
         let first = out[0].mathml.as_deref().unwrap();
-        assert!(first.starts_with("<math display=\"block\""), "{first}");
+        shown(first, "block");
         assert!(first.ends_with("</math>"));
         assert!(first.contains("<msup><mi>a</mi><mn>2</mn></msup>"));
         assert_eq!(out[1].mathml, None);
@@ -156,7 +161,7 @@ mod tests {
         assert_eq!(out[2], Rendered::default());
         let text = out[3].mathml.as_deref().unwrap();
         assert!(text.contains("&lt;b&gt;x&lt;/b&gt;") && !text.contains("<b>"), "{text}");
-        assert!(text.starts_with("<math display=\"inline\""));
+        shown(text, "inline");
         assert_eq!(out[4].problem.as_deref(), Some("\\foo is not known."));
     }
 }
