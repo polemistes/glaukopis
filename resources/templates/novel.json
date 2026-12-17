@@ -26,7 +26,7 @@
       "about-the-author"
     ],
     "parts": {
-      "part": {"called": "Part", "numbered": "named", "together": "over", "after": "page"},
+      "part": {"called": "Part", "numbered": "nameless", "together": "over", "after": "page"},
       "chapter": {"called": "Chapter", "numbered": "nameless", "together": "over"},
       "contents": {"like": "chapter", "numbered": "never"},
       "acknowledgements": {"like": "chapter", "numbered": "never"},
