@@ -1192,7 +1192,8 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
             standing.cells = Some(cells.iter().map(told).collect());
             out.push(standing);
         }
-        Stands::Ground { .. } | Stands::Panel { .. } | Stands::Rule { .. } => {}
+        // A table made smaller to fit is a piece of its own by the time a page is mapped (`Piece::scaled`).
+        Stands::Ground { .. } | Stands::Panel { .. } | Stands::Rule { .. } | Stands::Scaled { .. } => {}
     }
 }
 

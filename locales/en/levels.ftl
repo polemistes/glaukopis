@@ -38,6 +38,8 @@ levels-together-before = Number before the name
 levels-together-over = Number over the name
 levels-together-under = Number under the name
 levels-together-apart = No, each by itself
+# Told where a level is set to have its number and its name each by itself and none of its elements is on the pages yet.
+levels-apart-later = The number of { $level } gets its box where the first one begins.
 levels-after-on = The text goes on
 levels-after-page = New page
 # The three buttons of Look, each opening everything about it.

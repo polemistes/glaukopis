@@ -37,9 +37,14 @@
     onlook: (level: LevelOf) => void;
     /** The field of what it is called has the keys, as it is renamed. */
     renaming?: boolean;
+    /**
+     * Says *Set together*, where the pages are there to give the number a box
+     * of its own on them (`Adjusting.sayTogetherOf`); else it is said as any line.
+     */
+    ontogether?: (id: string, value: string) => void;
   }
 
-  let { project, at, lines, id, called, onlook, renaming = false }: Props = $props();
+  let { project, at, lines, id, called, onlook, renaming = false, ontogether }: Props = $props();
 
   const level = $derived(lines.isLevel(id));
   const shown = $derived(level ? LEVEL_LINES : OTHER_LINES);
@@ -144,7 +149,8 @@
             size="sm"
             value={options.some((one) => one.value === now) ? now : (options[0]?.value ?? '')}
             {options}
-            onchange={(next) => say(line, next)}
+            onchange={(next) =>
+              line === 'together' && ontogether ? ontogether(id, next) : say(line, next)}
           />
         {/if}
       </span>

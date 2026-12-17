@@ -204,6 +204,40 @@ impl Piece {
     pub(super) fn times(self, by: f64, (x, y): (f64, f64)) -> Piece {
         Piece { x: x + (self.x - x) * by, y: y + (self.y - y) * by, scale: self.scale * by, ..self }
     }
+
+    /// It, and each table in it that was made smaller to fit as a piece of its own after it, which is how what is
+    /// made smaller is drawn, mapped and written (`Stands::Scaled`).
+    pub(super) fn scaled(mut self) -> Vec<Piece> {
+        if !self.filled.things.iter().any(|put| matches!(put.what, Stands::Scaled { .. })) {
+            return vec![self];
+        }
+        let mut tables = Vec::new();
+        for put in std::mem::take(&mut self.filled.things) {
+            let Stands::Scaled { scale, width, height, things } = &put.what else {
+                self.filled.things.push(put);
+                continue;
+            };
+            let (x, y) = self.on_page((put.x, put.y));
+            let (width, height) = (width / scale, height / scale);
+            let filled = Filled { things: things.to_vec(), height, end: height, needs: height, ..Filled::default() };
+            let space = Space { width, height, ..Space::default() };
+            tables.push(Piece { x, y, scale: self.scale * scale, space, filled });
+        }
+        [self].into_iter().chain(tables).collect()
+    }
+}
+
+impl PageBox {
+    /// The same, with the tables in it that were made smaller to fit each a piece of its own.
+    pub(super) fn with_scaled(mut self) -> PageBox {
+        let scaled = |pieces: Vec<Piece>| pieces.into_iter().flat_map(Piece::scaled).collect();
+        self.holds = match self.holds {
+            Holds::Text(pieces) => Holds::Text(scaled(pieces)),
+            Holds::Carried(pieces) => Holds::Carried(scaled(pieces)),
+            holds => holds,
+        };
+        self
+    }
 }
 
 impl Holds {

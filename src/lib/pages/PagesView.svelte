@@ -41,7 +41,8 @@
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { notifyError } from '$lib/ui/toast.svelte';
+  import { notify, notifyError } from '$lib/ui/toast.svelte';
+  import { levelsAt } from '$lib/project/levels';
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';
@@ -234,6 +235,16 @@
   function lookOfLevel(level: LevelOf) {
     taking.take({ over: 'level', level, page: Math.max(1, asked) });
     everything(true);
+  }
+
+  /**
+   * *Set together* of a level in the panel of levels: each by itself, its
+   * number is given a box on the pages as dragging it off a name does; where
+   * none of its elements is on them yet, it is told where the box comes.
+   */
+  async function togetherOfLevel(id: string, value: string) {
+    const on = await adjusting.sayTogetherOf(id, value);
+    if (!on) notify(t('levels-apart-later', { level: levelsAt(project, at).called(id) }));
   }
 
   /** Shows what each level does beside the pages, or not. */
@@ -1222,7 +1233,13 @@
     </div>
   {:else if count && levelsShown}
     <div class="panel">
-      <Levels {project} {at} onclose={() => showLevels(false)} onlook={lookOfLevel} />
+      <Levels
+        {project}
+        {at}
+        onclose={() => showLevels(false)}
+        onlook={lookOfLevel}
+        ontogether={togetherOfLevel}
+      />
     </div>
   {/if}
   {#if count && pages.failure !== null}

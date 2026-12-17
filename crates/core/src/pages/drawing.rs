@@ -241,8 +241,9 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
             let paint = colour::ground(colour, &Shape::Square).unwrap_or_else(|| colour::paint(colour));
             filled(frame, [x, y, *width, *height], paint);
         }
-        // Its lines, its grounds and what is in its cells are put by themselves.
-        Stands::Table { .. } => {}
+        // Its lines, its grounds and what is in its cells are put by themselves; a table made smaller to fit is a piece
+        // of its own by the time it is drawn (`Piece::scaled`).
+        Stands::Table { .. } | Stands::Scaled { .. } => {}
     }
 }
 

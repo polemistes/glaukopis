@@ -341,7 +341,10 @@ impl Flow {
                 self.apart_at(item, c.from.0).or_else(|| (c.from.0 == 0 && self.too_high(c, item, space)).then_some(0));
             let inner = c.from.0 - c.shot.map_or(0, |shot| shot * APART);
             let no_wait = || self.standing(item).is_some_and(|s| !s.put_off) && !look.together;
-            let in_strips = self.grid_in(item, c.shot).is_some() && (inner > 0 || c.divided == Some(item) || no_wait());
+            // One that is made smaller to fit stands whole where it can, and goes down in strips only where it cannot.
+            let fits = look.fits && c.shot.is_none();
+            let in_strips =
+                self.grid_in(item, c.shot).is_some() && (inner > 0 || c.divided == Some(item) || (no_wait() && !fits));
             if self.goes_beside(item) && c.pair.is_none() && c.shot.is_none() && !in_strips {
                 let next = std::iter::successors(self.further(c, item), |&n| self.further(c, n))
                     .find(|&n| !self.is_hung(n) && !self.is_nothing(n));

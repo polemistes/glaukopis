@@ -76,6 +76,10 @@ pub enum Laying {
         every: bool,
         #[serde(default)]
         id: String,
+        /// Where no element of it is on the pages, of every one: the level or the other part, by its id. Its first
+        /// page is then the design that its pages begin with where it says one, or else that of the running text.
+        #[serde(default)]
+        level: String,
     },
 }
 
@@ -165,8 +169,11 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
 /// counted from 1; none where it cannot be done there.
 pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     let n = number.checked_sub(1)?;
-    if let Laying::Apart { element, every, id } = laying {
-        return apart(book, number, element, *every, id);
+    if let Laying::Apart { element, every, id, level } = laying {
+        return match element.trim().is_empty() {
+            true => apart_of_level(book, number, level, id),
+            false => apart(book, number, element, *every, id),
+        };
     }
     let run = run_of(book, n)?;
     let design = &book.design;
@@ -289,14 +296,49 @@ fn apart(book: &Book, number: usize, element: &str, every: bool, id: &str) -> Op
         Some(pages) => pages.designs.first()?.clone(),
         None => book.pages.get(number - 1)?.design.as_deref()?.to_owned(),
     };
+    // Of every one like it where its pages are said, or else of what it is; of it alone, by its id.
+    let key = match every {
+        true => [of.like.clone(), format!("level-{}", of.level)]
+            .into_iter()
+            .find(|key| design.uses.get(key).is_some_and(|u| !u.page.trim().is_empty()))
+            .unwrap_or_else(|| is.id.to_string()),
+        false => format!("#{element}"),
+    };
+    apart_on(design, number, (&is.id, every), &first, &key, id)
+}
+
+/// The same of a level or an other part of which no element is on the pages: its first page is the design that its
+/// pages begin with where it says one, or else that of the running text, on which its name would stand.
+fn apart_of_level(book: &Book, number: usize, level: &str, id: &str) -> Option<Laid> {
+    let design = &book.design;
+    design.is_of(level)?;
+    let used = design.uses.get(level).filter(|u| !u.page.trim().is_empty());
+    let first = match used {
+        Some(used) => design.pages_of(Some(used)).first()?.clone(),
+        None => design.pages_of(None).last()?.clone(),
+    };
+    apart_on(design, number, (level, true), &first, level, id)
+}
+
+/// What makes the number and the name of what is `of` stand each by itself on a first page of the design `first`:
+/// said of it where `every`, and a design of its own for that page by `id`, said for `key` in `uses`, where it has no
+/// box for the number.
+fn apart_on(
+    design: &Design,
+    number: usize,
+    (of, every): (&str, bool),
+    first: &str,
+    key: &str,
+    id: &str,
+) -> Option<Laid> {
     let mut out = Laid { page: number, ..Laid::default() };
     if every {
-        out.say.insert(format!("parts/{}/together", step_of(&is.id)), "apart".into());
+        out.say.insert(format!("parts/{}/together", step_of(of)), "apart".into());
     }
-    let has = |carries: Carries| design.boxes_of(&first).iter().any(|(_, of)| of.carries == carries);
+    let has = |carries: Carries| design.boxes_of(first).iter().any(|(_, box_)| box_.carries == carries);
     if !has(Carries::Number) {
         let made = format!("design-{}", own_id(id)?);
-        let style = format!("heading-{}", is.id);
+        let style = format!("heading-{of}");
         let mut sign = design.paragraph(&style, 0, &[]);
         design.sign(&mut sign, &style, &[]);
         let high = design.look(&sign).line_spacing.max(1.0);
@@ -305,17 +347,9 @@ fn apart(book: &Book, number: usize, element: &str, every: bool, id: &str) -> Op
         if !has(Carries::Name) {
             boxes.insert("name".into(), json!({"carries": "name", "top": high + APART, "away": APART}));
         }
-        let based = if design.is_own(&first) { based_of(design, &first) } else { first };
+        let based = if design.is_own(first) { based_of(design, first) } else { first.to_owned() };
         out.say.insert(format!("pages/{}", step_of(&made)), json!({BASED: based, BOXES: boxes}));
-        // Of every one like it where its pages are said, or else of what it is; of it alone, by its id.
-        let key = match every {
-            true => [of.like.clone(), format!("level-{}", of.level)]
-                .into_iter()
-                .find(|key| design.uses.get(key).is_some_and(|u| !u.page.trim().is_empty()))
-                .unwrap_or_else(|| is.id.to_string()),
-            false => format!("#{element}"),
-        };
-        out.say.insert(format!("uses/{}/page", step_of(&key)), made.into());
+        out.say.insert(format!("uses/{}/page", step_of(key)), made.into());
     }
     Some(out)
 }

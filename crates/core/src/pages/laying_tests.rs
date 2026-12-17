@@ -284,8 +284,12 @@ fn the_number_and_the_name_of_a_chapter_stand_each_by_itself_where_it_is_said_so
     }));
     let before = book(&three(), &d);
     let page = before.pages.iter().position(|p| in_box(&before.flow, p, "text").contains("Of b")).unwrap() + 1;
-    let apart = Laying::Apart { element: "b".into(), every: true, id: "x".into() };
+    let apart = Laying::Apart { element: "b".into(), every: true, id: "x".into(), level: String::new() };
+    let d_before = d.clone();
     let (d, after, laid) = lay_on(&three(), &d, page, apart);
+    // Said of the level where none of its elements is on the pages, it is the same.
+    let level = Laying::Apart { element: String::new(), every: true, id: "x".into(), level: "chapter".into() };
+    assert_eq!(lay(&book(&three(), &d_before), 1, &level).unwrap().say, laid.say);
     assert_eq!(laid.say["parts/chapter/together"], "apart");
     assert_eq!(laid.say["uses/chapter/page"], "design-x");
     // Every chapter begins a page of that design, its number in one box and its name in another, and neither in the text.

@@ -18,7 +18,14 @@
  * the document.
  */
 
-import { pagesLay, type AskedIn, type BoxSaid } from '$lib/api/pages';
+import {
+  pagesFind,
+  pagesLay,
+  type AskedIn,
+  type BoxSaid,
+  type Laid,
+  type MapThing,
+} from '$lib/api/pages';
 import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/editor/fonts.svelte';
@@ -70,7 +77,14 @@ import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
 import { designPath, laying, writeLaid } from './laying';
-import { numberOf, placedApart, sayTogether, togetherSaid } from './moving/apart';
+import {
+  nameOf,
+  numberOf,
+  placedApart,
+  sayTogether,
+  togetherSaid,
+  writeTogether,
+} from './moving/apart';
 import { numbering } from '$lib/figures/numbering.svelte';
 import { newId } from '$lib/util/id';
 import type { Pages } from './pages.svelte';
@@ -695,12 +709,7 @@ export class Adjusting {
     });
     if (!laid) return false;
     // The name where its own words stood, under its number where that stood over it.
-    const own = (thing.lines ?? []).filter((line) =>
-      line.words.some(([, , from, to]) => from || to),
-    );
-    const top = own.length ? Math.min(...own.map((line) => line.y)) : thing.y;
-    const name = { x: thing.x, y: top, width: thing.width, height: thing.y + thing.height - top };
-    const placed = placedApart(laid, id, now.map, now.page, { number, name });
+    const placed = placedApart(laid, id, now.map, now.page, { number, name: nameOf(thing) });
     this.change(() => {
       writeLaid(this.#project, this.#at, placed);
       if (!every) sayTogether(this.#project, element, 'apart');
@@ -749,6 +758,61 @@ export class Adjusting {
       }
       if (box?.path && !box.drawn) letBoxGo(project, at, box.path);
     });
+  }
+
+  /**
+   * *Set together* of a level or an other part, by its id, in the panel of
+   * levels: *No, each by itself* gives it the box of the number as dragging
+   * the number off a name does, made on the first page of the first element
+   * of it on the pages, with the number and the name where they stand now;
+   * another choice takes that box away again, as *Back to the name* does.
+   * One step of undo with the line. Gives false where no element of it is on
+   * the pages, and the box was put where such a one is to begin.
+   */
+  async sayTogetherOf(id: string, value: string): Promise<boolean> {
+    const [project, at] = [this.#project, this.#at];
+    const made = newId().replace(/[^A-Za-z0-9_-]/g, '');
+    const first = value === 'apart' ? await this.#firstOf(id) : null;
+    let laid: Laid | null = null;
+    if (value === 'apart') {
+      const laying = first
+        ? { do: 'apart' as const, element: first.element, every: true, id: made }
+        : { do: 'apart' as const, element: '', every: true, id: made, level: id };
+      laid = await pagesLay(this.#pages.key, first?.page ?? 1, laying);
+      if (laid && first) {
+        const { map, size, thing } = first;
+        laid = placedApart(laid, made, map, size, { number: numberOf(thing), name: nameOf(thing) });
+      }
+    }
+    this.change(() => writeTogether(project, at, id, value, laid));
+    return value !== 'apart' || !!first;
+  }
+
+  /** The first element of a level or an other part that is on the pages, with the page its name is on and that name. */
+  async #firstOf(id: string) {
+    const [project, at] = [this.#project, this.#at];
+    const is = numbering.of(project, at).is;
+    const tree = project.tree(at);
+    const order: string[] = [];
+    const walk = (of: string) => {
+      for (const child of tree.children.get(of) ?? []) {
+        if (is[child] === id) order.push(child);
+        walk(child);
+      }
+    };
+    walk(at);
+    for (const element of order) {
+      const found = await pagesFind(this.#pages.key, { element, steps: ['name'], at: 0 });
+      const map = found && (await this.#pages.map(found.page));
+      const size = found && this.#pages.pages[found.page - 1];
+      const ofName = (thing: MapThing) =>
+        thing.place.element === element &&
+        thing.place.steps.length === 1 &&
+        thing.place.steps[0] === 'name';
+      const thing = map?.boxes.flatMap((box) => box.things).find(ofName);
+      if (found && map && size && thing) return { element, page: found.page, map, size, thing };
+    }
+    return null;
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */

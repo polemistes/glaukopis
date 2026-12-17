@@ -309,6 +309,16 @@ pub enum Stands {
         height: f64,
         colour: String,
     },
+    /// A table made smaller with its letters to the room where it stands (*Make smaller to fit*): what is put of it, in
+    /// a measure of its own from its top left corner, so many times as large, and how wide and high it then is. It
+    /// lives while a box is filled: when the page is made it is a piece of the box of its own (`Piece::scaled`), which is
+    /// how anything that is made smaller is drawn, mapped and written.
+    Scaled {
+        scale: f64,
+        width: f64,
+        height: f64,
+        things: std::sync::Arc<[Put]>,
+    },
 }
 
 /// A cell of a table, or as much of it as stands in a part of that, from the

@@ -131,8 +131,10 @@ export interface Dial {
   paths: readonly string[] | null;
 }
 
-/** Whether a thing is the name of an element, or its number alone. */
+/** Whether a thing is the name of an element. */
 const isNameOf = ({ place }: ThingOf) => place.steps.length === 1 && place.steps[0] === 'name';
+/** Whether a thing is the number of an element that stands by itself, apart from its name. */
+const isNumberOf = ({ place }: ThingOf) => place.steps.length === 1 && place.steps[0] === 'number';
 
 /** What is taken, with what is known of it: the page it stands on and its map, what stands there, and how its text is set. */
 export interface Taken {
@@ -293,6 +295,20 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     };
     return which.map((id) => all[id]());
   };
+  /** The colour of the letters. */
+  const colour = (): Dial[] =>
+    look
+      ? [
+          dial('colour', t('adjust-colour'), SIZES, {
+            of: 'colour',
+            value: typeof look.colour === 'string' ? look.colour : null,
+            named: (told as LookTold | undefined)?.named?.colour,
+            step: 0,
+            here: ['colour'],
+            paths: paths('colour'),
+          }),
+        ]
+      : [];
   /** How an element is numbered, whether its name is printed or not. */
   const numbered = (): Dial[] => {
     if (!look) return [];
@@ -310,9 +326,10 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     ];
   };
   /**
-   * Whether an image or a formula is made smaller to the room where it stands
-   * (*Make smaller to fit*); a table is not yet, and has it not. One in a box
-   * of its own is as large as that.
+   * Whether an image, a table or a formula is made smaller to the room where
+   * it stands (*Make smaller to fit*): a table with its letters, where it is
+   * too wide for its words or too high for its room. One in a box of its own
+   * is as large as that.
    */
   const fitting = (): Dial[] =>
     look && !isPictureBox(there?.box)
@@ -394,6 +411,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       ];
     }
     case 'thing':
+      // The number of an element that stands by itself: how large it is, and its colour (sketch 29c).
+      if (isNumberOf(way.thing!)) return [...letters(['size']), ...colour()];
       if (way.thing!.kind === 'formula') return [...letters(['size']), ...fitting(), ...labelled()];
       if (way.thing!.kind !== 'picture')
         return [
@@ -427,6 +446,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
               }),
             ]
           : []),
+        ...fitting(),
         ...labelled(),
       ];
     case 'cell': {

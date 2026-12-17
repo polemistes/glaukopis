@@ -36,6 +36,7 @@
   import BoxContains from './boxes/BoxContains.svelte';
   import { offersContains } from './boxes/contained';
   import { barPlace, type Frame } from './bar-place';
+  import ColourField from './fields/ColourField.svelte';
   import FontField from './fields/FontField.svelte';
   import InStep from './in-step/InStep.svelte';
   import type { Laid } from './laid';
@@ -233,6 +234,19 @@
           }}
         />
       </span>
+    {:else if dial.of === 'colour'}
+      <span class="chosen" data-dial-value>
+        <ColourField
+          label={dial.name}
+          colours={(adjusting.now?.whole?.look?.colours as Record<string, string>) ?? {}}
+          value={dial.value as string | null}
+          named={dial.named}
+          onchange={(chosen) => {
+            adjusting.fix(chosen);
+            void tick().then(onkeys);
+          }}
+        />
+      </span>
     {:else if dial.of === 'switch'}
       <button
         type="button"
@@ -391,7 +405,15 @@
               onclick={() => adjusting.chooseDial(dial.id)}
             >
               <span class="name">{dial.name}</span>
-              <span class="value" data-dial-value>{told(dial)}</span>
+              {#if dial.of === 'colour'}
+                <span
+                  class="swatch"
+                  data-dial-value={told(dial)}
+                  style:background={String(dial.value ?? 'transparent')}
+                ></span>
+              {:else}
+                <span class="value" data-dial-value>{told(dial)}</span>
+              {/if}
             </button>
           {/if}
         {/each}
@@ -480,6 +502,15 @@
   }
   .switch[aria-checked='true'] .knob {
     left: 14px;
+  }
+  /* The colour of what is taken, as it is printed. */
+  .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    vertical-align: middle;
   }
   .bar {
     position: absolute;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapLine } from '$lib/api/pages';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { numberOf, placedApart, sayTogether, togetherSaid } from './apart';
+import { numberOf, placedApart, sayTogether, togetherSaid, writeTogether } from './apart';
 
 const line = (y: number, words: MapLine['words']): MapLine => ({
   x: 50,
@@ -91,5 +91,31 @@ describe('the number and the name each by itself', () => {
     sayTogether(project, element, null);
     expect(togetherSaid(project, element)).toBeNull();
     expect(project.adjustmentsOf(element).map((one) => one.said)).toEqual([{ size: 30 }]);
+  });
+});
+
+describe('Set together of a level in the panel of levels', () => {
+  it('each by itself, writes the box of the number with the line; another way, takes that box away again', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    const laid = {
+      say: {
+        'pages/design-x': { based: 'text', boxes: { number: { carries: 'number', top: 0 } } },
+        'uses/chapter/page': 'design-x',
+      },
+      page: 1,
+    };
+    writeTogether(project, PROJECT, 'chapter', 'apart', laid);
+    expect(project.designSaid(PROJECT)).toMatchObject({
+      'parts/chapter/together': 'apart',
+      'uses/chapter/page': 'design-x',
+    });
+    writeTogether(project, PROJECT, 'chapter', 'over', null);
+    const said = project.designSaid(PROJECT);
+    expect(said['parts/chapter/together']).toBe('over');
+    expect(said['pages/design-x/boxes/number']).toBeNull();
+    // Where none of its elements is on the pages to lay a box by, the line alone.
+    writeTogether(project, PROJECT, 'section', 'apart', null);
+    expect(project.designSaid(PROJECT)['parts/section/together']).toBe('apart');
   });
 });

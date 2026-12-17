@@ -448,3 +448,36 @@ fn long_words_stay_inside_a_narrow_cell_and_a_narrow_box() {
     }
     look_at(&flow, &pages, &d, "long-words-box");
 }
+
+/// The scale of the piece a table stands in on a page, and how wide it is there.
+fn table_scale(page: &Page) -> Option<(f64, f64)> {
+    pieces(page).find_map(|(_, piece)| {
+        piece.filled.things.iter().find_map(|put| match &put.what {
+            Stands::Table { width, .. } => Some((piece.scale(), width * piece.scale())),
+            _ => None,
+        })
+    })
+}
+
+#[test]
+fn a_table_made_smaller_to_fit_stands_whole_with_its_letters_and_else_is_divided_or_gives_way() {
+    let long = table(40, 3, |r, c| vec![text(&format!("{r}.{c} {}", words(1 + (r * c) % 5, r + c)))]);
+    let doc = of(vec![prose(20, 1), Block::Table(long), prose(40, 2)]);
+    let (_, off) = made(&doc, &design(json!({})));
+    assert!(off.iter().filter(|page| !tables(page).is_empty()).count() > 1, "it is divided");
+    let (_, on) = made(&doc, &design(json!({"fits": true})));
+    let with: Vec<&Page> = on.iter().filter(|page| !tables(page).is_empty()).collect();
+    assert_eq!(with.len(), 1, "it stands whole");
+    let (scale, _) = table_scale(with[0]).unwrap();
+    assert!((0.25..1.0).contains(&scale), "{scale}");
+    // One too wide for the longest words of its columns is made smaller to the room of its column.
+    let wide = table(3, 6, |_, c| vec![text(&format!("lighthousekeeper{c}"))]);
+    let doc = of(vec![Block::Table(wide)]);
+    let (_, on) = made(&doc, &design(json!({"fits": true})));
+    let page = on.iter().find(|page| !tables(page).is_empty()).unwrap();
+    let (scale, width) = table_scale(page).unwrap();
+    let room = page.boxes.iter().find(|of| of.carries == "text").unwrap().room.width;
+    assert!(scale < 1.0 && width <= room + 0.5, "{scale} {width} {room}");
+    let (_, off) = made(&doc, &design(json!({})));
+    assert_eq!(table_scale(off.iter().find(|page| !tables(page).is_empty()).unwrap()).unwrap().0, 1.0);
+}

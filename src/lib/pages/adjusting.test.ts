@@ -228,6 +228,25 @@ describe('what can be adjusted', () => {
     expect(dials(onPage({ over: 'document' }))).toEqual([]);
   });
 
+  it('of the number of an element that stands by itself, how large it is and its colour', () => {
+    const number = textOf({
+      place: { element: tides, steps: ['number'] },
+      style: 'heading-act-sign',
+    });
+    const of: LookTold = {
+      ...told,
+      path: 'styles/heading-act-sign',
+      look: { ...told.look, colour: '#1f4e6b' },
+    };
+    const all = dials(onPage(number, page(), of));
+    expect(all.map((d) => d.id)).toEqual(['size', 'colour']);
+    expect(all[1]).toMatchObject({
+      of: 'colour',
+      value: '#1f4e6b',
+      paths: ['styles/heading-act-sign/colour'],
+    });
+  });
+
   it('of a heading, and of an element taken by the path, how it is numbered', () => {
     const look = (numbered: boolean, sign: string, division?: string): LookTold => ({
       ...told,
@@ -276,15 +295,17 @@ describe('of a table', () => {
   const cell = (row: number, n: number) =>
     onPage({ ...table, cell: [row, n] } as Partial<Way>, map, null);
 
-  it('is adjusted how wide it is, where anything can hold', () => {
-    const [width, ...none] = dials(whole);
-    expect([width.name, width.value, width.less, width.more, width.paths, none]).toEqual([
+  it('is adjusted how wide it is, and whether it is made smaller to fit, where anything can hold', () => {
+    const [width, ...more] = dials(whole);
+    expect([width.name, width.value, width.less, width.more, width.paths]).toEqual([
       'Width',
       300,
       'Narrower',
       'Wider',
       ['styles/table/width'],
-      [],
+    ]);
+    expect(more.map((dial) => [dial.id, dial.of, dial.paths])).toEqual([
+      ['fits', 'switch', ['styles/table/fits']],
     ]);
     expect(names(whole)).toEqual(['Only here', 'In The tides', 'In Part One', 'All tables']);
     const places = placesOf(whole, about());

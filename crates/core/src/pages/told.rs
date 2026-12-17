@@ -740,6 +740,11 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         }
         // What is seen of it is put by itself.
         Stands::Table { .. } => 8u8.hash(h),
+        Stands::Scaled { scale, width, height, things } => {
+            10u8.hash(h);
+            numbers(&[*scale, *width, *height], h);
+            things.iter().for_each(|put| thing(flow, running, put, h));
+        }
         Stands::Panel { width, height, look, begins, ends } => {
             (9u8, key_of(look), begins, ends).hash(h);
             numbers(&[*width, *height], h);

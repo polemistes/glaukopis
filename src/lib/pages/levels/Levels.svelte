@@ -39,9 +39,11 @@
     onclose: () => void;
     /** Shows everything about the look of the number, the name or the first paragraph of one. */
     onlook: (level: LevelOf) => void;
+    /** Says *Set together* of one, by its id: see `Lines.svelte`. */
+    ontogether?: (id: string, value: string) => void;
   }
 
-  let { project, at, onclose, onlook }: Props = $props();
+  let { project, at, onclose, onlook, ontogether }: Props = $props();
 
   const lines = $derived(new LinesOf(project, at));
   const named = $derived(levelsAt(project, at));
@@ -186,7 +188,7 @@
     </span>
   </div>
   {#if open}
-    <Lines {project} {at} {lines} {id} {called} {onlook} renaming={renaming === id} />
+    <Lines {project} {at} {lines} {id} {called} {onlook} {ontogether} renaming={renaming === id} />
   {/if}
 {/snippet}
 

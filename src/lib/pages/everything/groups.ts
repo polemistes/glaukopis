@@ -146,7 +146,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
   table: [
-    group('', 'hungWidth stands lines label'),
+    group('', 'hungWidth stands lines label fits'),
     group('counted', 'again'),
     group('sizes', 'hungWidth wide stretch'),
     group('ruled', 'lines lineWidth outerWidth lineColour'),

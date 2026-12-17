@@ -382,7 +382,18 @@ export type Laying =
    * with a box `number` and, where it has none, a box `name`. Of it alone,
    * whoever asks says by hand of its name that they stand apart.
    */
-  | { do: 'apart'; element: string; every: boolean; id: string };
+  | {
+      do: 'apart';
+      element: string;
+      every: boolean;
+      id: string;
+      /**
+       * Where no element of it is on the pages, `element` is empty and this is
+       * the level or the other part, of every one: its first page is the
+       * design its pages begin with, or that of the running text.
+       */
+      level?: string;
+    };
 
 /**
  * What is to be said of the design for a page to be laid so: written by

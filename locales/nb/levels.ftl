@@ -31,6 +31,8 @@ levels-together-before = Nummer foran navnet
 levels-together-over = Nummer over navnet
 levels-together-under = Nummer under navnet
 levels-together-apart = Nei, hver for seg
+# Sies når et nivå skal ha nummeret og navnet hver for seg og ingen av elementene i det står på sidene ennå.
+levels-apart-later = Nummeret til { $level } får boksen sin der det første begynner.
 levels-after-on = Teksten fortsetter
 levels-after-page = Ny side
 levels-look-number = Nummer

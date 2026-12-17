@@ -17,8 +17,11 @@
 import type { BoxSaid, Laid, MapThing, PageMap } from '$lib/api/pages';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { designReader } from '$lib/project/levels';
+import { asStep } from '../changes-told';
+import { letBoxGo } from '../drawn-boxes';
+import { designPath, writeLaid } from '../laying';
 import type { Rect } from '../drawn-boxes';
-import { designPath } from '../laying';
 import { placeOf } from './sizing';
 
 /** The words of a line that the program wrote and the writer did not: they came from no letter of the text. */
@@ -48,6 +51,13 @@ export function numberOf(thing: Pick<MapThing, 'lines'>): Rect | null {
 /** So much wider than its words a box is made for the number or the name, in points. */
 const ROOM = 4;
 
+/** Where the words of a name stand on its page, without its number where that stands on lines of its own over it. */
+export function nameOf(thing: Pick<MapThing, 'x' | 'y' | 'width' | 'height' | 'lines'>): Rect {
+  const own = (thing.lines ?? []).filter((line) => line.words.some((word) => !given(word)));
+  const top = own.length ? Math.min(...own.map((line) => line.y)) : thing.y;
+  return { x: thing.x, y: top, width: thing.width, height: thing.y + thing.height - top };
+}
+
 /** The name of the design that the core makes for the first page, as `Laying::Apart` names it. */
 export const madeDesign = (id: string) => `design-${id}`;
 
@@ -62,7 +72,7 @@ export function placedApart(
   id: string,
   map: Pick<PageMap, 'left' | 'margins'>,
   page: { width: number; height: number },
-  { number, name }: { number: Rect; name: Rect | null },
+  { number, name }: { number: Rect | null; name: Rect | null },
 ): Laid {
   const path = designPath(madeDesign(id));
   const made = laid.say[path] as { boxes?: Record<string, BoxSaid> } | undefined;
@@ -79,7 +89,7 @@ export function placedApart(
     return said;
   };
   const boxes = { ...made.boxes };
-  if (boxes.number) boxes.number = { ...boxes.number, ...at(number) };
+  if (boxes.number && number) boxes.number = { ...boxes.number, ...at(number) };
   if (boxes.name && name) boxes.name = { ...boxes.name, ...at(name) };
   return { ...laid, say: { ...laid.say, [path]: { ...made, boxes } } };
 }
@@ -113,5 +123,34 @@ export function sayTogether(project: Project, element: string, together: string 
     if (Object.keys(said).length)
       project.adjust(element, { on: 'paragraph', from: { steps: ['name'], at: 0 }, said }, one?.id);
     else if (one) project.letAdjustmentGo(element, one.id);
+  }
+}
+
+/**
+ * Writes *Set together* of a level or an other part, by its id, as the panel
+ * of levels says it. Each by itself, with what the core worked out for its
+ * number to have a box (`Laying::Apart`), where it could: that box and the
+ * line are one change. Another way, after each by itself, takes the box of the
+ * number away from the first page of it again, as *Back to the name* does.
+ * Whoever calls it makes the step of undo.
+ */
+export function writeTogether(
+  project: Project,
+  at: string,
+  id: string,
+  value: string,
+  laid: Laid | null,
+) {
+  const read = designReader(project, at);
+  const path = `parts/${asStep(id)}/together`;
+  if (laid) {
+    writeLaid(project, at, { ...laid, say: { ...laid.say, [path]: value } });
+    return;
+  }
+  const [was, page] = [read(path), read(`uses/${asStep(id)}/page`)];
+  project.sayDesign(at, { [path]: value });
+  if (value === 'apart' || was !== 'apart' || typeof page !== 'string') return;
+  if (read(`pages/${asStep(page)}/boxes/number`)) {
+    letBoxGo(project, at, `${designPath(page)}/boxes/number`);
   }
 }

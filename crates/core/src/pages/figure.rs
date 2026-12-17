@@ -37,6 +37,8 @@ const LEAST: f64 = 4.0;
 const NARROW: f64 = 0.2;
 /// The most of the column that a picture takes which its caption stands beside.
 const WITH_CAPTION: f64 = 0.6;
+/// A table is made no smaller to fit than so many times as large as it is.
+const LEAST_TABLE: f64 = 0.25;
 
 /// Where what is said of a picture stands.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -261,7 +263,9 @@ impl Flow {
                     let said = (!alone && (shot.wide.is_some() || shot.own.is_some())).then_some(share);
                     let width = if alone { table_width(shot, stands, room) } else { Width { room, said, more: 0.0 } };
                     let part = within.part.filter(|_| alone);
-                    self.one_table((item, nth), shot, grid, stands, &width, part)
+                    // Made smaller to fit only where it is said to be, and stands whole and by itself.
+                    let fits = (alone && part.is_none() && self.look(Of::Item(item)).fits).then_some(within.most);
+                    self.one_table((item, nth), shot, grid, stands, &width, (part, fits))
                 }
                 Hanging::Formula { frame, number, first } => {
                     let of = Of::Picture { item, nth };
@@ -302,7 +306,9 @@ impl Flow {
         out
     }
 
-    /// A table in a width with what is said of it, or as much as stands in a part of it.
+    /// A table in a width with what is said of it, or as much as stands in a part of it. Where it is to be made smaller
+    /// to fit a room so high (`fits`), one that is too wide for its words, or too high, is made smaller with its letters,
+    /// as a picture is; else its columns give way, and one that is too high is divided.
     fn one_table(
         &self,
         (item, nth): (usize, usize),
@@ -310,20 +316,44 @@ impl Flow {
         grid: &Grid,
         stands: &Standing,
         width: &Width,
-        part: Option<(Cut, Cut)>,
+        (part, fits): (Option<(Cut, Cut)>, Option<f64>),
     ) -> Hung {
-        let set = self.set_table(item, grid, width);
+        // Too wide for the longest words of its columns: set as wide as those need, and made smaller to its room.
+        let least = grid.least();
+        let mut scale = match fits {
+            Some(_) if least > width.room + 0.01 => (width.room / least).max(LEAST_TABLE),
+            _ => 1.0,
+        };
+        let width =
+            Width { room: width.room / scale, said: width.said.map(|said| said / scale), more: width.more / scale };
+        let set = self.set_table(item, grid, &width);
         let (from, to) = part.unwrap_or((Cut::default(), set.end()));
         let under = stands.caption_at == CaptionAt::Under;
         let here = if under { to == set.end() } else { from == Cut::default() };
-        let (rows, said, wide) = self.said_of_table((item, nth), shot, &set, width.room);
-        let (gap, said) = if here && !rows.is_empty() { (stands.caption_room, said) } else { (0.0, 0.0) };
         let mut things = Vec::new();
         let high = self.put_table(Of::Picture { item, nth }, grid, &set, (from, to), &mut things);
+        let room = width.room * scale;
+        let said_of = |scale: f64| self.said_of_table((item, nth), shot, set.width * scale, room);
+        let (mut rows, mut said, mut wide) = said_of(scale);
+        // Too high for its room with what is said of it: made smaller to that, where it does not come too small.
+        if let Some(most) = fits {
+            let gap = if here && !rows.is_empty() { stands.caption_room } else { 0.0 };
+            let free = most - gap - said;
+            if high * scale > free + 0.01 && free / high >= LEAST_TABLE {
+                scale = free / high;
+                (rows, said, wide) = said_of(scale);
+            }
+        }
+        let (gap, said) = if here && !rows.is_empty() { (stands.caption_room, said) } else { (0.0, 0.0) };
+        let (table_wide, high) = (set.width * scale, high * scale);
+        if scale < 1.0 {
+            let what = Stands::Scaled { scale, width: table_wide, height: high, things: things.into() };
+            things = vec![Put { of: Of::Picture { item, nth }, x: 0.0, y: 0.0, what }];
+        }
         // Where what is said of it is wider, it stands in that as it does in the text.
         let x = match self.look(Of::Item(item)).align {
-            Align::Middle => (wide - set.width) / 2.0,
-            Align::End => wide - set.width,
+            Align::Middle => (wide - table_wide) / 2.0,
+            Align::End => wide - table_wide,
             Align::Start | Align::Justified => 0.0,
         };
         let y = if under { 0.0 } else { said + gap };
@@ -336,10 +366,10 @@ impl Flow {
         Hung { things, width: wide, height: high + gap + said }
     }
 
-    /// What is said of a table in lines, how high they are, and how wide the two are together.
-    fn said_of_table(&self, (item, nth): (usize, usize), shot: &Shot, set: &Set, room: f64) -> (Vec<Row>, f64, f64) {
-        let Some(caption) = shot.caption.as_deref() else { return (Vec::new(), 0.0, set.width) };
-        let wide = set.width.max((caption.look.size * CAPTION).min(room));
+    /// What is said of a table so wide in lines, how high they are, and how wide the two are together.
+    fn said_of_table(&self, (item, nth): (usize, usize), shot: &Shot, table: f64, room: f64) -> (Vec<Row>, f64, f64) {
+        let Some(caption) = shot.caption.as_deref() else { return (Vec::new(), 0.0, table) };
+        let wide = table.max((caption.look.size * CAPTION).min(room));
         let (rows, high) = self.said(item, nth, caption, wide);
         (rows, high, wide)
     }
@@ -360,7 +390,7 @@ impl Flow {
         let pad = Pad::of(look);
         let room = (room - look.indent_start - look.indent_end - pad.start - pad.end).max(1.0);
         let set = self.set_table(item, grid, &table_width(&all[nth], stands, room));
-        let (rows, said, _) = self.said_of_table((item, nth), &all[nth], &set, room);
+        let (rows, said, _) = self.said_of_table((item, nth), &all[nth], set.width, room);
         let said = if rows.is_empty() { 0.0 } else { said + stands.caption_room };
         let (over, under) = if stands.caption_at == CaptionAt::Under { (0.0, said) } else { (said, 0.0) };
         Some((grid, set, [over, under, pad.top, pad.foot]))

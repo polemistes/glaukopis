@@ -419,7 +419,7 @@ impl Maker<'_> {
         }
         let come = self.reached(&next.at);
         let passed = |n: &usize| *n < come;
-        page.boxes = boxes;
+        page.boxes = boxes.into_iter().map(PageBox::with_scaled).collect();
         page.next = State {
             waits: left_over,
             ahead: from.ahead.iter().chain(&claims).copied().filter(|n| !passed(n)).collect(),
@@ -1781,7 +1781,9 @@ fn cut(pieces: &mut [Piece], foot: f64) -> Left {
         let (top, scale) = (piece.on_page((0.0, 0.0)).1, piece.scale());
         let y = |put: &Put| top + put.y * scale;
         let past = |put: &Put| match &put.what {
-            Stands::Table { height, .. } | Stands::Picture { height, .. } => y(put) + height * scale > foot,
+            Stands::Table { height, .. } | Stands::Picture { height, .. } | Stands::Scaled { height, .. } => {
+                y(put) + height * scale > foot
+            }
             _ => y(put) > foot,
         };
         // What stands in the cells of a table that is left out, and what is behind them, goes with it.
