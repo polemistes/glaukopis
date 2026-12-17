@@ -1432,3 +1432,20 @@ writer names it. After the wave 70 tests of the core fail, 15 of them the types'
 Next: the second wave, D (the panel of levels), E (page numbers), F (the number and the name apart, and what B left: *Make
 smaller to fit* for tables, an image of the library dragged into a frame, and saying why a page cannot be laid by hand), and a
 fourth helper, M, who mends the tests that fail after the first wave.
+
+**The second wave** (2026-12-17, put together as 02af7f91, the D–F commits and ca3a450f): D, the *Levels* panel beside the pages,
+*Levels and parts…* in Document properties, a switch of a contents for each level and other part, and a type of one's own saved with
+its parts; E, page numbers said where they are (`pages/numbered.rs`; `front`, `count` and `numbers` of `Use` gone); F, the number and
+the name each in a box of its own (`together: apart`, dragging the number off the name, *Back to the name*, the panel's choice laying
+the number's box), an image of the library dragged into a frame, *Delete the box* from one page where it cannot be laid by hand, and
+*Make smaller to fit* for a table that stands by itself and whole. M mends the core's tests that fail (38 after the second wave, but
+the types').
+
+**The third wave**: G and H made every general type anew over the plain type with nothing the window cannot say, and looked at their
+pages in both languages (the test program copied to `target/copies/step29-types/`); I wrote the guide, the words, record 0223 and the
+map. What the types wanted that the window could not say is in `types-cannot-be-said.md`; decided by the main thread: made possible for
+every type by a helper, K, are the text of an other part, the entry of a level in a contents by its id, lines in a box's words, frames
+drawn by *Add*, *Where it comes* without levels, *Based on*, a size as a part of the text's, *All names*, and the plain design's appendix
+style without `based`; *Recipient* and *Blurb* go from the catalogue. **Asked of the owner**: a paragraph's look after one of a kind
+(the magazine's large first letter after a standfirst), which is more than the rest; the types do without it until then. S writes
+`e2e/levels.mjs` and brings the older scripts up to date.
