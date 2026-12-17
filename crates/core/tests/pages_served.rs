@@ -50,8 +50,12 @@ fn written(paragraphs: usize) -> Document {
     Document { language: Some("en".into()), sections: vec![section], ..Default::default() }
 }
 
+/// The resources of the repository, which the program is told of as the application tells it of its own: outside a
+/// build for testing the library, as in a package's, it knows them only so, and a child of it finds no font of Glaukopis.
 fn resources() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources")
+    let at = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+    glaukopis_core::pages::fonts::settle(&at, Vec::new());
+    at
 }
 
 fn wanted(document: Document) -> Wanted {
