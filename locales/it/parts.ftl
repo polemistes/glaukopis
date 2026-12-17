@@ -23,9 +23,6 @@ parts-glossary = Glossario
 parts-about-the-author = Nota sull'autore
 parts-signature = Firma
 
-# The cover.
-parts-blurb = Quarta di copertina
-
 parts-title-page = Frontespizio
 parts-half-title = Occhietto
 parts-keywords = Parole chiave

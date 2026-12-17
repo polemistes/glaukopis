@@ -120,6 +120,9 @@ pages-cell = Celle
 pages-level-number = { $level }, nummer
 pages-level-name = { $level }, navn
 pages-level-after = { $level }, første avsnitt
+pages-level-text = { $level }, tekst
+pages-all-names = Alle navn
+pages-level-entry = { $level }, oppføring i innholdsfortegnelsen
 # Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
 pages-thing-margin = Ord i margen
 # Det programmet lager, slik det heter på veien dit: en linje i innholdsfortegnelsen, med et navn og sidetallet;
@@ -322,6 +325,8 @@ pages-add-picture = Bilde
 pages-add-line = Linje
 # En boks med bakgrunn, firkantet til å begynne med, som kan gjøres rund eller få en annen form.
 pages-add-shape = Form
+pages-add-image-frame = Ramme for et bilde
+pages-add-element-frame = Ramme for et element
 # Tittelen på dialogen der bildet som skal tegnes på en side, velges.
 pages-add-picture-choose = Velg et bilde
 # Et bilde ble tegnet på en side som ikke har noe av teksten i dokumentet å sette det inn i.

@@ -24,6 +24,7 @@ import type {
   TextPlace,
 } from '$lib/api/pages';
 import type { KindFamily } from '$lib/api/documents';
+import type { LevelLook } from '$lib/api/pages';
 import { samePlace, spaceAt, under } from './under';
 
 /** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */
@@ -55,12 +56,13 @@ export interface KindOf {
 
 /**
  * Of a level or an other part of the document, by its id, what is taken: how
- * the number, the name or the first paragraph after the name of every element
- * of it looks, whether any is of it or not. `called` is what it is called, for showing.
+ * the number, the name, the first paragraph after the name, the text or the
+ * entry in a contents of every element of it looks, whether any is of it or
+ * not. `called` is what it is called, for showing.
  */
 export interface LevelOf {
   id: string;
-  look: 'number' | 'name' | 'after';
+  look: LevelLook;
   called: string;
 }
 

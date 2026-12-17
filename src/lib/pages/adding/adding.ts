@@ -18,6 +18,9 @@
  *   it is dragged larger.
  * - A **picture** is a box that names a figure of the document, which is put
  *   into the text first (`picture.ts`).
+ * - A **frame** for an image or for an element is a box that waits for one,
+ *   an image of the design's own with no file or an element with no id: a
+ *   dashed frame in the window, to drag one into, which prints nothing.
  */
 
 import type { BoxSaid, PageMap } from '$lib/api/pages';
@@ -25,7 +28,7 @@ import { t } from '$lib/i18n';
 import { placeSaid, type Rect } from '../drawn-boxes';
 import { held, type Edges } from '../snapping';
 
-export type Added = 'box' | 'picture' | 'line' | 'shape';
+export type Added = 'box' | 'picture' | 'line' | 'shape' | 'image-frame' | 'element-frame';
 
 /** A point of a page, in points from its top left corner. */
 export interface At {
@@ -34,7 +37,14 @@ export interface At {
 }
 
 /** How far the texts of the other boxes keep from what is drawn, in points; from a line less. */
-export const AWAY = { box: 8, picture: 8, shape: 8, line: 4 } as const;
+export const AWAY = {
+  box: 8,
+  picture: 8,
+  shape: 8,
+  line: 4,
+  'image-frame': 8,
+  'element-frame': 8,
+} as const;
 /** How thick a line is drawn, in points. */
 export const LINE = 1;
 /** The ground of a shape, until another is chosen. */
@@ -138,6 +148,15 @@ export function saidOf(
         borderWidth: LINE,
         borderSides: upright ? 'start' : 'top',
       };
+    case 'image-frame':
+      return {
+        carries: { image: { file: '', extension: '' } },
+        ...place,
+        empty: true,
+        away: AWAY[added],
+      };
+    case 'element-frame':
+      return { carries: { element: '' }, ...place, empty: true, away: AWAY[added] };
     default:
       return { carries: 'nothing', ...place, empty: true, away: AWAY.box };
   }

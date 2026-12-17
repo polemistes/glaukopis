@@ -109,11 +109,11 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'element':
       return elementName(about, way.element ?? at);
     case 'kind':
-      return textName(project, way.kind!.id);
+      // What every name has is said of the style that all names are based on.
+      return way.kind!.id === 'heading' ? t('pages-all-names') : textName(project, way.kind!.id);
     case 'level': {
       const { look, called: level } = way.level!;
-      if (look === 'number') return t('pages-level-number', { level });
-      return look === 'name' ? t('pages-level-name', { level }) : t('pages-level-after', { level });
+      return t(`pages-level-${look}`, { level });
     }
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });

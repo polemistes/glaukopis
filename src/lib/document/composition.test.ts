@@ -35,9 +35,9 @@ describe('the parts a document type suggests', () => {
         { part: 'body' },
         { kind: 'preface' },
       ],
-      kinds: ['preface', 'dedication', 'blurb', 'dedication'],
+      kinds: ['preface', 'dedication', 'afterword', 'dedication'],
     };
-    expect(suggestedParts(book)).toEqual(['title-page', 'preface', 'dedication', 'blurb']);
+    expect(suggestedParts(book)).toEqual(['title-page', 'preface', 'dedication', 'afterword']);
   });
 });
 

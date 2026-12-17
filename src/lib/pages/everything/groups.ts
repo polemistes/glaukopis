@@ -24,11 +24,12 @@ import {
   type Taken,
 } from '../adjusting';
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
+import { styleName, textStylesOf } from '../boxes/contained';
 import { panelsOf } from '../fields/panels';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { levelsAt } from '$lib/project/levels';
 import { asStep } from '../changes-told';
-import { isPictureBox, stepOf, type Step } from '../ways';
+import { isPictureBox, stepOf, type Step, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
 export interface Group {
@@ -116,13 +117,17 @@ const TEXT: readonly In[] = [
 const FIRST = 'font size lineSpacing align';
 
 export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
-  paragraph: [group('', `${FIRST} indentFirst before after`), ...TEXT, set('lines')],
+  paragraph: [group('', `${FIRST} indentFirst before after based`), ...TEXT, set('lines')],
   heading: [
-    group('', `${FIRST} before after number`),
+    group('', `${FIRST} before after number based`),
     group('name', 'named authors short runIn runRoom'),
     ...TEXT,
   ],
-  entry: [group('', `${FIRST} before after`), group('entry', `entry ${SETS.contents}`), ...TEXT],
+  entry: [
+    group('', `${FIRST} before after based`),
+    group('entry', `entry ${SETS.contents}`),
+    ...TEXT,
+  ],
   note: [group('', `${FIRST} before after`), set('notes'), ...TEXT],
   word: [
     group('', 'font size weight italic colour'),
@@ -237,6 +242,15 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
 };
 
+/** What each look of a level is, as far as what can be said of it goes. */
+const LEVEL_KINDS: Readonly<Record<NonNullable<Way['level']>['look'], Kind>> = {
+  number: 'heading',
+  name: 'heading',
+  after: 'paragraph',
+  text: 'paragraph',
+  entry: 'entry',
+};
+
 /** What the program makes that is an entry with the number of a page. */
 const ENTRIES = /^(contents|list-of-figures|list-of-tables)(-|$)/;
 
@@ -244,6 +258,7 @@ const ENTRIES = /^(contents|list-of-figures|list-of-tables)(-|$)/;
 export function kindOf({ way, there }: Taken): Kind {
   const step = stepOf(way);
   if (step === 'kind') return way.kind?.family === 'words' ? 'word' : 'paragraph';
+  if (step === 'level') return LEVEL_KINDS[way.level?.look ?? 'name'];
   const kinds: Partial<Record<Step, Kind>> = { margin: 'page' };
   if (step === 'box') return boxKind(there?.box);
   if (step !== 'thing') return kinds[step] ?? (step as Kind);
@@ -406,6 +421,18 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return levelsAndOthers(about);
     case 'usesPage':
       return designsOf(whole);
+    // The running text, and every style that a paragraph can be set in, but the one it is of.
+    case 'based': {
+      const now = told?.look.based;
+      const self = told && 'path' in told ? told.path?.replace(/^styles\//, '') : undefined;
+      const styles = textStylesOf(about.project, about.at, typeof now === 'string' ? now : null);
+      return [
+        { value: 'text', label: styleName(about.project, 'text') },
+        ...styles
+          .filter((row) => row.name !== self)
+          .map(({ name, label }) => ({ value: name, label })),
+      ];
+    }
     case 'labelFigure':
     case 'labelTable':
     case 'labelEquation': {
@@ -452,6 +479,12 @@ function special(
   look: Record<string, unknown>,
 ): Partial<Dial> {
   switch (id) {
+    // Said as a part of what it would be, where the core tells that it is (of a kind and a level).
+    case 'size':
+    case 'lineSpacing': {
+      const part = look[id === 'size' ? 'scale' : 'lineScale'];
+      return typeof part === 'number' ? { part } : {};
+    }
     case 'number': {
       const sign = typeof look.sign === 'string' ? look.sign : '';
       const told = taken.told as { division?: string } | undefined;
@@ -590,8 +623,8 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   );
   const look = (from?.look ?? {}) as Record<string, unknown>;
   if (!names.some((name) => name in look) || !applies(id, taken)) return null;
-  // A kind is in no one place: what is said at one alone is nothing to it.
-  if (step === 'kind' && only === 'here') return null;
+  // A kind is in no one place, nor a level: what is said at one alone is nothing to it.
+  if ((step === 'kind' || step === 'level') && only === 'here') return null;
   const per = bySize ? (lookOf(taken)?.size ?? 10) : undefined;
   const value = look[names[0]];
   // What is said of the design is said of one thing alone only where that is an element.

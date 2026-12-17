@@ -44,7 +44,6 @@ export const PARTS: readonly PartSpec[] = [
   spec('cast', 'front', 'front'),
   spec('setting', 'front', 'front'),
   spec('standfirst', 'front', 'front'),
-  spec('recipient', 'front', 'front'),
   // Back matter.
   spec('acknowledgements', 'back', 'back'),
   spec('appendix', 'back', 'back'),
@@ -52,8 +51,6 @@ export const PARTS: readonly PartSpec[] = [
   spec('glossary', 'back', 'back'),
   spec('about-the-author', 'back', 'back'),
   spec('signature', 'back', 'back'),
-  // The cover.
-  spec('blurb', 'cover', 'cover'),
   // What Glaukopis makes, where an element set as it stands.
   spec('title-page', 'front', 'here', true),
   spec('half-title', 'front', 'here', true),

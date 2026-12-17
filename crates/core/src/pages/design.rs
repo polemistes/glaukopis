@@ -530,6 +530,11 @@ impl Design {
             .unwrap_or_else(|| kind.to_owned())
     }
 
+    /// The style another is based on, as the window tells it among everything about a style; none of `text`.
+    pub fn based_on(&self, style: &str, own: &[OwnKind]) -> Option<String> {
+        self.base(style, own)
+    }
+
     /// The style another is based on; none of `text`, and none that comes back to itself.
     fn base(&self, style: &str, own: &[OwnKind]) -> Option<String> {
         if style == TEXT {
@@ -553,6 +558,15 @@ impl Design {
             return Some(
                 self.like_of(id).map_or_else(|| "heading".into(), |like| format!("heading-{}", self.levels[like])),
             );
+        }
+        // The entry of a level or an other part in a contents is laid over that of how deep it stands, which a contents
+        // asks for with it (`made.rs`): so it is based on what all entries are.
+        if let Some(id) = style.strip_prefix("contents-")
+            && (self.levels.iter().any(|l| l == id)
+                || self.others.iter().any(|o| o == id)
+                || self.parts.contains_key(id))
+        {
+            return Some("contents".into());
         }
         // What is said of the first paragraph after the name of an other part is based on that of the level it is like.
         if let Some((before, id)) = style.split_once("-after-heading-")

@@ -23,9 +23,6 @@ parts-glossary = Ordförklaringar
 parts-about-the-author = Om författaren
 parts-signature = Underskrift
 
-# The cover.
-parts-blurb = Baksidestext
-
 parts-title-page = Titelsida
 parts-half-title = Smutstitel
 parts-keywords = Nyckelord

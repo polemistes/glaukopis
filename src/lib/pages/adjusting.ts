@@ -115,6 +115,8 @@ export interface Dial {
   from?: number;
   /** It is said as a part of this, the size of the letters, and shown as a length. */
   per?: number;
+  /** Of a size, or the room from line to line, said as a part of what it would be: `1.2`, shown as 120 %. */
+  part?: number;
   /** What is said of each of its names, where one choice says several things; what is not given is let go of. */
   spread?: (value: unknown) => readonly unknown[];
   /** The names it is said by at one place. */
@@ -813,6 +815,42 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
   if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${of}/`));
   return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];
+}
+
+/** The lengths that can be said as a part of what they would be, each with the name that says that (`SCALES` of the core's `settings.rs`). */
+const PARTS: Readonly<Record<string, string>> = { size: 'scale', lineSpacing: 'lineScale' };
+
+/**
+ * The name that says a length as a part of what it would be, at the same place:
+ * `styles/quote/scale` of `styles/quote/size`, `head:lineScale` of
+ * `head:lineSpacing`. None of any other.
+ */
+export function partOf(name: string): string | undefined {
+  const at = Math.max(name.lastIndexOf('/'), name.lastIndexOf(':')) + 1;
+  const part = PARTS[name.slice(at)];
+  return part && name.slice(0, at) + part;
+}
+
+/** Some names with what says each of them as a part, where it can be said so. */
+export const withParts = (names: readonly string[]): string[] => [
+  ...names,
+  ...names.flatMap((name) => partOf(name) ?? []).filter((part) => !names.includes(part)),
+];
+
+/**
+ * The names that a saying writes: its own, and what says a length as a part of
+ * what it would be with each that is fixed, made a part, or let go of, so that
+ * the part does not stay to make it larger. A length that is asked to be so
+ * much more keeps its part, which it is more than.
+ */
+export function writtenNames(names: readonly string[], said: Record<string, unknown>): string[] {
+  const out = [...names];
+  for (const name of names) {
+    const [part, now] = [partOf(name), said[name]];
+    if (part && !out.includes(part) && (now === undefined || typeof now === 'number'))
+      out.push(part);
+  }
+  return out;
 }
 
 /** Whether it is kept there as a change of the design, and not as an adjustment at its place in the text. */

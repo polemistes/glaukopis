@@ -14,7 +14,6 @@ parts-preface = Innledning
 parts-cast = Rolleliste
 parts-setting = Sted og tid
 parts-standfirst = Ingress
-parts-recipient = Mottaker
 
 # Etterstoff.
 parts-acknowledgements = Takk
@@ -23,9 +22,6 @@ parts-afterword = Etterord
 parts-glossary = Ordliste
 parts-about-the-author = Om forfatteren
 parts-signature = Signatur
-
-# Omslaget.
-parts-blurb = Baksidetekst
 
 # Det Glaukopis lager selv, skrevet ut der et element av slaget står.
 parts-title-page = Tittelblokk

@@ -49,10 +49,13 @@ import {
   madeOf,
   namesAt,
   placeFor,
+  partOf,
   placesOf,
   rounded,
   targetOf,
+  withParts,
   within,
+  writtenNames,
   type Dial,
   type DialId,
   type Place,
@@ -276,7 +279,8 @@ export class Adjusting {
 
   /** What is said of a dial at a place, and nowhere else. */
   #saying(place: Place, dial: Dial): Saying {
-    const names = namesAt(dial, place);
+    // A length said as a part of what it would be is said of it too.
+    const names = withParts(namesAt(dial, place));
     if (dial.inText && place.at === 'here') {
       // The label of an image alone is said in the text, as its panel there says it.
       const of = this.#now && labelledOf(this.#now);
@@ -373,6 +377,21 @@ export class Adjusting {
     if (dial.of === 'spaces') return canFix(dial, place);
     if (!isChosen(dial)) return typeof to === 'number' && within(dial, to);
     return dial.of !== 'font' || !!to;
+  }
+
+  /**
+   * Says a size, or the room from line to line, as a part of what it would be
+   * there, `1.2` for 120 %: so it follows what it is laid over, as the text
+   * is made larger (`scale` and `lineScale`). The length itself is let go of.
+   */
+  part(share: number, of: Dial | undefined = this.dial): boolean {
+    const { dial, place } = this.#where(of);
+    if (!dial || !place || !(share > 0) || dial.of !== 'length') return false;
+    const parts = namesAt(dial, place).flatMap((name) => partOf(name) ?? []);
+    if (!parts.length) return false;
+    const said = Object.fromEntries(parts.map((name) => [name, rounded(share)]));
+    this.#say(dial, place, { said }, null);
+    return true;
   }
 
   /** The pin: fixes it as it is, or lets go of it where it is fixed. */
@@ -826,9 +845,11 @@ export class Adjusting {
       if (of) project.sayLabel(of.element, of.steps, typeof label === 'string' ? label : null);
     }
     const says = given.filter((say) => !inText.includes(say));
+    // What says a length as a part of what it would be goes with it where it is fixed or let go of.
+    const namesOf = ({ dial, saying }: Say) => writtenNames(namesAt(dial, place), saying.said);
     if (place.at === 'through') {
-      const said = says.flatMap(({ dial, saying }) =>
-        namesAt(dial, place).map((name) => [name, saying.said[name]] as const),
+      const said = says.flatMap((say) =>
+        namesOf(say).map((name) => [name, say.saying.said[name]] as const),
       );
       sayOfAll(project, this.#at, this.#allThrough(), Object.fromEntries(said));
       return;
@@ -838,13 +859,13 @@ export class Adjusting {
     );
     if (ofDesign.length) {
       const changes: Record<string, unknown> = {};
-      for (const { dial, saying } of ofDesign)
-        for (const name of namesAt(dial, place)) changes[name] = saying.said[name];
+      for (const say of ofDesign)
+        for (const name of namesOf(say)) changes[name] = say.saying.said[name];
       project.sayDesign(place.element, changes);
     }
     const target = this.#target;
     if (!target || !all.length) return;
-    const names = all.flatMap(({ dial }) => namesAt(dial, place));
+    const names = all.flatMap(namesOf);
     const has = (one: Adjusted) => names.some((name) => name in one.said);
     const made = this.#made;
     const last = made.findLast(has) ?? made.at(-1);

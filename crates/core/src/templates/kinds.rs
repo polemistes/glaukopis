@@ -72,8 +72,6 @@ pub const CATALOGUE: &[Entry] = {
         entry("cast", Front, Place::Front, "Cast"),
         entry("setting", Front, Place::Front, "Setting"),
         entry("standfirst", Front, Place::Front, "Standfirst"),
-        // Whom a letter goes to, as it stands where the window of an envelope shows it.
-        entry("recipient", Front, Place::Front, "Recipient"),
         // The back matter.
         entry("acknowledgements", Back, Place::Back, "Acknowledgements"),
         entry("appendix", Back, Place::Back, "Appendix"),
@@ -81,8 +79,6 @@ pub const CATALOGUE: &[Entry] = {
         entry("glossary", Back, Place::Back, "Glossary"),
         entry("about-the-author", Back, Place::Back, "About the Author"),
         entry("signature", Back, Place::Back, "Signature"),
-        // The cover.
-        entry("blurb", Cover, Place::Cover, "Blurb"),
         // What the core makes, each printed where an element of its kind
         // stands (ADR 0118): the kind is named as the part is
         // (`GeneratedPart::of_kind`). The name of the element is the heading
@@ -116,7 +112,7 @@ mod tests {
     fn one_that_is_not_known_is_printed_in_front() {
         assert_eq!(place_of("gone"), Place::Front);
         assert_eq!(place_of("appendix"), Place::Back);
-        assert_eq!(place_of("blurb"), Place::Cover);
+        assert_eq!(place_of("cover"), Place::Cover);
     }
 
     #[test]

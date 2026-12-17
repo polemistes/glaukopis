@@ -3,7 +3,8 @@
    * Words with fields in them (`fields-text.ts`): what is typed is the words,
    * and the fields are small pieces among them, put in by the buttons under.
    * What was written is told by Enter and by going from it, and a field as it
-   * is put in; Escape leaves it as it was.
+   * is put in; Escape leaves it as it was. Where it may have lines, Shift+Enter
+   * begins a new one.
    */
   import { keymap } from 'prosemirror-keymap';
   import { baseKeymap } from 'prosemirror-commands';
@@ -11,7 +12,7 @@
   import { EditorState, Selection } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import { onMount, untrack } from 'svelte';
-  import { fieldNode, wordsRead, wordsWritten, type FieldOf } from './fields-text';
+  import { fieldNode, lineNode, wordsRead, wordsWritten, type FieldOf } from './fields-text';
 
   interface Props {
     label: string;
@@ -20,9 +21,11 @@
     onchange: (value: string) => void;
     /** Those that can be put in, a tab among them where there can be one (`tabField`). */
     fields: readonly FieldOf[];
+    /** It may have lines, as the words of a box. */
+    lines?: boolean;
   }
 
-  let { label, value, onchange, fields }: Props = $props();
+  let { label, value, onchange, fields, lines = false }: Props = $props();
 
   let now = $derived(value);
   let el = $state<HTMLDivElement>();
@@ -42,7 +45,7 @@
 
   function stateOf(words: string): EditorState {
     before = [];
-    const doc = wordsRead(words, fields);
+    const doc = wordsRead(words, fields, lines);
     return EditorState.create({
       doc,
       // What is put in before anyone has been in it comes last.
@@ -56,6 +59,11 @@
           },
           Enter: () => {
             tell();
+            return true;
+          },
+          'Shift-Enter': () => {
+            if (!lines) return false;
+            view!.dispatch(view!.state.tr.replaceSelectionWith(lineNode(), false).scrollIntoView());
             return true;
           },
         }),
@@ -77,12 +85,14 @@
         spellcheck: 'false',
       }),
       clipboardTextSerializer: (slice) => slice.content.textBetween(0, slice.content.size),
-      clipboardTextParser: (text) => new Slice(wordsRead(text, fields).content, 0, 0),
+      clipboardTextParser: (text) => new Slice(wordsRead(text, fields, lines).content, 0, 0),
       // What is pasted is its words alone, whatever it looked like.
       handlePaste(of, event) {
         const text = event.clipboardData?.getData('text/plain');
         if (text === undefined) return false;
-        of.dispatch(of.state.tr.replaceSelection(new Slice(wordsRead(text, fields).content, 0, 0)));
+        of.dispatch(
+          of.state.tr.replaceSelection(new Slice(wordsRead(text, fields, lines).content, 0, 0)),
+        );
         return true;
       },
       handleDOMEvents: {

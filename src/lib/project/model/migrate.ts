@@ -171,14 +171,12 @@ const CATALOGUE_BEFORE = new Set([
   'cast',
   'setting',
   'standfirst',
-  'recipient',
   'acknowledgements',
   'appendix',
   'afterword',
   'glossary',
   'about-the-author',
   'signature',
-  'blurb',
   'title-page',
   'half-title',
   'keywords',
@@ -186,6 +184,23 @@ const CATALOGUE_BEFORE = new Set([
   'list-of-figures',
   'list-of-tables',
   'bibliography',
+]);
+
+/**
+ * The parts that an earlier version had and that are no more, whom a letter
+ * goes to, the words on the back of a cover, and what the single sheets were
+ * made of: an element of one of these keeps its text as an ordinary element,
+ * set as nothing.
+ */
+const GONE_BEFORE = new Set([
+  'recipient',
+  'blurb',
+  'when',
+  'where',
+  'details',
+  'front',
+  'back',
+  'flap',
 ]);
 
 /** The languages whose words for the levels a label may have been named by. */
@@ -263,8 +278,9 @@ function levelWords(
  * based on a part is set as that part; one of a label by the name of a level
  * of its type (*Chapter*, *Del*, whatever the case and the language) is set as
  * that level, which is the one conversion that reads a word, since it reads
- * what the earlier version read. The labels themselves stay, and say nothing
- * more of what is printed. Where `word` is not given, the levels are not
+ * what the earlier version read; and one of a part that is no more is an
+ * ordinary element with its text, set as nothing. The labels themselves stay,
+ * and say nothing more of what is printed. Where `word` is not given, the levels are not
  * looked for. Done where an element is set as nothing yet.
  */
 function labelsOut(
@@ -289,7 +305,8 @@ function labelsOut(
     if (!(label instanceof Y.Map) && CATALOGUE_BEFORE.has(kind)) {
       as = kind;
       n.delete('kind');
-    } else if (based.has(kind)) as = based.get(kind);
+    } else if (!(label instanceof Y.Map) && GONE_BEFORE.has(kind)) n.delete('kind');
+    else if (based.has(kind)) as = based.get(kind);
     else if (word && named.has(kind)) as = levelWords(yNodes, id, word).get(named.get(kind)!);
     if (as && !str(n.get('as'))) n.set('as', as);
   }

@@ -90,6 +90,9 @@ impl<'a> Details<'a> {
 struct Entry<'a> {
     /// The style it has.
     style: String,
+    /// How deep the entry stands, where its style is that of a level or an other part, which is laid over the style of
+    /// entries so deep; nought where its style is that.
+    depth: u32,
     /// What it is one of: two after one another have their own room between them.
     kind: &'static str,
     number: String,
@@ -260,6 +263,7 @@ impl<'a> Reader<'a> {
         let notes_style = notes_style.unwrap_or_else(|| self.design.at_depth(CONTENTS, 1));
         let ended = |made: usize| Entry {
             style: notes_style.clone(),
+            depth: 0,
             kind: CONTENTS,
             number: String::new(),
             name: Cow::Owned(title.clone()),
@@ -282,17 +286,19 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let number = number.to_owned();
-            let style = self.entry_style(stretch);
+            let (style, depth) = self.entry_style(stretch);
             // A part of a kind, as a dedication or the copyright, has no first words to be listed by.
             let words = column.filter(|_| !stretch.is_other() && !stretch.makes);
             let has_name = !plain(name).is_empty() || has_formula(name);
             let name = match (said.lists, words) {
-                (Lists::Words, Some(column)) => Cow::Owned(self.first_words(m, &style, &number, column)),
+                (Lists::Words, Some(column)) => Cow::Owned(self.first_words(m, (&style, depth), &number, column)),
                 (Lists::Words, None) => Cow::Owned(Vec::new()),
-                (Lists::Both, Some(column)) if !has_name => Cow::Owned(self.first_words(m, &style, &number, column)),
+                (Lists::Both, Some(column)) if !has_name => {
+                    Cow::Owned(self.first_words(m, (&style, depth), &number, column))
+                }
                 _ => Cow::Borrowed(name),
             };
-            entries.push((Some(m), Entry { style, kind: CONTENTS, number, name, to: To::Element(m) }));
+            entries.push((Some(m), Entry { style, depth, kind: CONTENTS, number, name, to: To::Element(m) }));
         }
         for (_, made) in ends {
             entries.push((None, ended(made)));
@@ -344,7 +350,7 @@ impl<'a> Reader<'a> {
     /// with the rest of what that says. They are those of the first paragraph
     /// of its text, or of what stands under it, that has words, passing over
     /// what stands at the head of a part, an epigraph and the words under it.
-    fn first_words(&mut self, m: usize, style: &str, number: &str, column: f64) -> Vec<Inline> {
+    fn first_words(&mut self, m: usize, (style, depth): (&str, u32), number: &str, column: f64) -> Vec<Inline> {
         let (row, doc) = (self.row, self.doc);
         let own = &doc.kinds;
         let under = row[m + 1..].iter().take_while(|stretch| stretch.depth > row[m].depth);
@@ -359,7 +365,7 @@ impl<'a> Reader<'a> {
             let line = words.split(|inline| matches!(inline, Inline::Break)).find(|line| !plain(line).is_empty());
             return trimmed(line.unwrap_or_default().to_vec());
         }
-        let look = self.under(Stands::of(style)).look.clone();
+        let look = self.under(stands_deep(style, depth)).look.clone();
         let room = column - look.indent_start - look.indent_end - self.besides(&look, number);
         let key = key_of(&look);
         let fits = |words: &[Inline]| letters::sign(&said_of(words), &look, key).2 <= room;
@@ -383,16 +389,15 @@ impl<'a> Reader<'a> {
         widths.sum()
     }
 
-    /// The style of an entry: by the level or the other part its element is,
-    /// or the level that is like, where one is said; or else by how deep it stands in the tree, where it is of a
-    /// level or an other part, an element without a name as deep as any other; in a document with no levels by how
-    /// deep its name stands.
-    fn entry_style(&self, stretch: &Stretch) -> String {
+    /// The style of an entry, by how deep it stands in the tree, where it is of a level or an other part, an element
+    /// without a name as deep as any other; in a document with no levels by how deep its name stands. Where something
+    /// is said of the entry of the level or the other part its element is, or of the level that is like, that is laid
+    /// over it, and the entry has that style and how deep it stands.
+    fn entry_style(&self, stretch: &Stretch) -> (String, u32) {
         let ids = stretch.is.iter().flat_map(|is| self.design.with_like(&is.id));
         let named = ids.into_iter().find_map(|id| self.design.style_named(&format!("{CONTENTS}-{id}")));
-        let depth = if stretch.is.is_some() { stretch.depth } else { stretch.level };
-        let deep = || self.design.at_depth(CONTENTS, u32::from(depth.max(1)));
-        named.map_or_else(deep, str::to_owned)
+        let depth = u32::from(if stretch.is.is_some() { stretch.depth } else { stretch.level }.max(1));
+        named.map_or_else(|| (self.design.at_depth(CONTENTS, depth), 0), |named| (named.to_owned(), depth))
     }
 
     /// What has the label `figure`, or `table`, whatever it is: a list of figures has a table that is called one.
@@ -417,7 +422,7 @@ impl<'a> Reader<'a> {
                 // One that nothing can point to is found by the element it stands in.
                 let to = if id.is_empty() { To::Element(m) } else { To::Thing(id.into()) };
                 let (number, name) = (number.unwrap_or_default(), Cow::Borrowed(name));
-                self.entry(Entry { style: style.into(), kind: style, number, name, to }, place, items);
+                self.entry(Entry { style: style.into(), depth: 0, kind: style, number, name, to }, place, items);
             }
         }
     }
@@ -427,7 +432,7 @@ impl<'a> Reader<'a> {
     /// before it: the name of a preface stands at the side, though those of
     /// the chapters stand after their numbers.
     fn entry(&mut self, entry: Entry, place: &Place, items: &mut Vec<Item>) {
-        let under = self.under(Stands::of(&entry.style));
+        let under = self.under(stands_deep(&entry.style, entry.depth));
         let mut ready = Ready::new(under.look.clone());
         let mut here = Here::made(place);
         // What is to stand between what was printed last and what comes.
@@ -772,6 +777,7 @@ fn in_alphabet<T>(entries: &mut [(T, Entry)], language: Option<&str>) {
 pub(super) fn alphabetical(language: &str, all: &[&str]) -> Vec<String> {
     let entry = |words: &&str| Entry {
         style: String::new(),
+        depth: 0,
         kind: CONTENTS,
         number: String::new(),
         name: Cow::Owned(vec![Inline::Text { text: (*words).into(), marks: Default::default() }]),
@@ -780,6 +786,13 @@ pub(super) fn alphabetical(language: &str, all: &[&str]) -> Vec<String> {
     let mut entries: Vec<((), Entry)> = all.iter().map(|words| ((), entry(words))).collect();
     in_alphabet(&mut entries, Some(language));
     entries.iter().map(|(_, entry)| plain(&entry.name)).collect()
+}
+
+/// A paragraph of a style so deep: nought where its depth is nothing to it.
+fn stands_deep(style: &str, depth: u32) -> Stands<'_> {
+    let mut stands = Stands::of(style);
+    stands.depth = depth;
+    stands
 }
 
 /// Where the last word of a text begins.

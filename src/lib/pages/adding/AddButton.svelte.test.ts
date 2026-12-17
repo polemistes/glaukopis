@@ -37,7 +37,7 @@ function setUp(adding: 'box' | null = null) {
 }
 
 describe('Add, in the bar of the pages', () => {
-  it('offers a box, a picture, a line and a shape, and each is drawn when it is chosen', () => {
+  it('offers a box, a picture, a line, a shape and two frames, and each is drawn when it is chosen', () => {
     const { onadd, press, target } = setUp();
     expect(target.textContent).toContain('Add');
     press();
@@ -47,10 +47,16 @@ describe('Add, in the bar of the pages', () => {
       'Picture',
       'Line',
       'Shape',
+      '',
+      'Frame for an image',
+      'Frame for an element',
     ]);
     const line = items[2];
     if (line.kind === undefined || line.kind === 'item') line.action();
     expect(onadd).toHaveBeenCalledWith('line');
+    const frame = items[6];
+    if (frame.kind === undefined || frame.kind === 'item') frame.action();
+    expect(onadd).toHaveBeenCalledWith('element-frame');
   });
 
   it('gives up what is being drawn when it is pressed again', () => {

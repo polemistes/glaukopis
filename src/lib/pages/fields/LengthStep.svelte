@@ -2,7 +2,8 @@
   /**
    * A length. Less and more ask for a little less or more than it would be,
    * which is the panel's to work out; what is written fixes it. So they are
-   * told apart.
+   * told apart. Where it can be, a length is written as a part of what it
+   * would be, *120 %*, and is then told so.
    */
   import { lengthSaid, lengthShown } from './numbers';
   import Stepped from './Stepped.svelte';
@@ -22,6 +23,10 @@
     zero?: string;
     /** The word for nothing, a dash where it is empty. Where it is given, a field that is emptied is nothing. */
     none?: string;
+    /** It is said as a part of what it would be, `1.2`; nothing where it is not. */
+    part?: number;
+    /** Says it as a part of what it would be, where it can be said so; false where it cannot be that. */
+    onpart?: (share: number) => boolean | void;
   }
 
   let {
@@ -34,10 +39,20 @@
     most = Infinity,
     zero,
     none,
+    part,
+    onpart,
   }: Props = $props();
+
+  /** A part as it is told: 120 %. */
+  const partTold = (share: number) => `${Math.round(share * 1000) / 10} %`;
 
   function onsay(written: string): boolean {
     const text = written.trim().toLocaleLowerCase();
+    const share = /^(\d+(?:[.,]\d*)?|[.,]\d+)\s*%$/.exec(text);
+    if (share) {
+      const of = Number(share[1].replace(',', '.')) / 100;
+      return !!onpart && of > 0 && onpart(of) !== false;
+    }
     if (none !== undefined && (text === '' || text === none.toLocaleLowerCase()))
       return onfix(null) !== false;
     const points =
@@ -49,12 +64,14 @@
 
 <Stepped
   {label}
-  told={value === null
-    ? none || '–'
-    : value === 0 && zero !== undefined
-      ? zero
-      : lengthShown(value, unit)}
-  written={value === null ? '' : lengthShown(value, unit)}
+  told={part !== undefined
+    ? partTold(part)
+    : value === null
+      ? none || '–'
+      : value === 0 && zero !== undefined
+        ? zero
+        : lengthShown(value, unit)}
+  written={part !== undefined ? partTold(part) : value === null ? '' : lengthShown(value, unit)}
   nothing={value === null || (value === 0 && zero !== undefined)}
   now={value}
   least={least === -Infinity ? undefined : least}

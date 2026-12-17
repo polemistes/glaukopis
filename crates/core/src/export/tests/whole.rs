@@ -206,7 +206,7 @@ fn a_part_the_template_does_not_list_is_printed_by_its_place() {
     assert!(t.contains("What the wrath of Achilles is."), "the abstract is set as the abstract all the same: {t}");
     assert!(!t.contains("id=\"TOC\""), "{t}");
     // A kind of the cover is printed by no document; one that is not known is a section of the front matter.
-    r.document.parts.push(part("blurb", "Blurb", "p-blurb", "Zzblurbzz: a book to read."));
+    r.document.parts.push(part("cover", "Cover", "p-cover", "Zzblurbzz: a book to read."));
     r.document.parts.push(part("authors-note", "A note", "p-note", "Zznotezz: a word before."));
     let t = written(&r, "unlisted-2.html");
     assert!(!t.contains("Zzblurbzz"), "{t}");

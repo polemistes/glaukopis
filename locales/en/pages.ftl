@@ -127,6 +127,10 @@ pages-cell = Cell
 pages-level-number = { $level }, number
 pages-level-name = { $level }, name
 pages-level-after = { $level }, first paragraph
+pages-level-text = { $level }, text
+# The style that every name is based on, taken under All names in the panel Levels.
+pages-all-names = All names
+pages-level-entry = { $level }, entry in the contents
 # A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Words in the margin
 # What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
@@ -333,6 +337,9 @@ pages-add-picture = Picture
 pages-add-line = Line
 # A box with a ground, square at first, which can be made round or cut to another shape.
 pages-add-shape = Shape
+# A frame that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
+pages-add-image-frame = Frame for an image
+pages-add-element-frame = Frame for an element
 # The title of the dialog in which the picture to be drawn on a page is chosen.
 pages-add-picture-choose = Choose a picture
 # A picture was drawn on a page that has no text of the document on it to put it into.

@@ -25,7 +25,7 @@ use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
 use super::paging::Holds;
 use super::reading::Element;
-use super::settings::{Look, Said};
+use super::settings::{Begins, Look, Said};
 use super::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
 use super::table::Ruled;
 
@@ -73,15 +73,21 @@ pub enum OfLevel {
     Name,
     /// The first paragraph after its name, `text-after-heading-<id>`.
     After,
+    /// The paragraphs of its text, in the style that `parts/<id>/text` names: the running text's where none is named.
+    Text,
+    /// Its entry in a contents, `contents-<id>`, laid over that of how deep it stands.
+    Entry,
 }
 
 impl OfLevel {
     /// The name of the style that is said of it.
-    pub fn style(self, id: &str) -> String {
+    pub fn style(self, id: &str, design: &Design) -> String {
         match self {
             OfLevel::Number => format!("heading-{id}-sign"),
             OfLevel::Name => format!("heading-{id}"),
             OfLevel::After => format!("{TEXT}-after-heading-{id}"),
+            OfLevel::Text => design.part([id]).text.unwrap_or_else(|| TEXT.into()),
+            OfLevel::Entry => format!("contents-{id}"),
         }
     }
 }
@@ -170,7 +176,13 @@ pub(super) fn of_design(told: &mut LookTold, design: &Design) {
 
 /// Which pages an element has, whether its name is printed, and where its authors stand.
 pub(super) fn of_element(told: &mut LookTold, element: &Element, design: &Design) {
-    used(told, element.pages.as_deref(), &element.like);
+    // Where it has no pages of its own, its name begins where its level, or it alone, says; where nothing is said,
+    // where it comes. With pages of its own it begins a page.
+    let begins = match &element.pages {
+        Some(pages) => Some(pages.begins.unwrap_or_default().max(Begins::Page)),
+        None => design.use_of(element.id.as_deref(), [element.like.as_str()], None).and_then(|used| used.begins),
+    };
+    used(told, element.pages.as_deref(), &element.like, Some(begins.unwrap_or_default()));
     let path = format!("parts/{}", step_of(&element.like));
     let mut part = Part { told, name: "parts", path };
     part.tell("named", element.printed.into());
@@ -178,21 +190,21 @@ pub(super) fn of_element(told: &mut LookTold, element: &Element, design: &Design
     part.tell("authors", serde_json::to_value(authors).unwrap_or_default());
 }
 
-fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str) {
+fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str, begins: Option<Begins>) {
     let used = pages.map(|pages| Use {
         page: pages.designs.first().cloned().unwrap_or_default(),
         then: pages.designs[1..].to_vec(),
-        begins: pages.begins,
+        begins: begins.or(pages.begins),
     });
     let path = format!("uses/{}", step_of(like));
-    Part { told, name: "uses", path }.tell_all(said_of(&used.unwrap_or_default()));
+    Part { told, name: "uses", path }.tell_all(said_of(&used.unwrap_or(Use { begins, ..Use::default() })));
 }
 
 fn of_document(book: &Book) -> LookTold {
     let design = &book.design;
     let mut told = LookTold::default();
     of_design(&mut told, design);
-    used(&mut told, None, ALL);
+    used(&mut told, None, ALL, None);
     if let Some(all) = design.uses.get(ALL) {
         for (name, value) in said_of(all) {
             told.look.insert(format!("uses/{name}"), value);
@@ -228,7 +240,27 @@ fn of_kind(book: &Book, style: &str) -> LookTold {
         ..LookTold::default()
     };
     said_by_name(&mut told, design, &|setting| said.get(setting));
+    tell_of_style(&mut told, design, style, &said, &book.flow.read.own);
     told
+}
+
+/// What is told of a style itself besides how it looks: the style it is based on, where it is based on one, and a
+/// size or the room from line to line that is said as a part of what it would be, as it was said (`scale`).
+fn tell_of_style(
+    told: &mut LookTold,
+    design: &Design,
+    style: &str,
+    said: &Said,
+    own: &[crate::document::kinds::OwnKind],
+) {
+    if let Some(based) = design.based_on(style, own) {
+        told.look.insert("based".into(), based.into());
+    }
+    for scale in ["scale", "lineScale"] {
+        if let Some(part) = said.get(scale).filter(|part| part.is_number()) {
+            told.look.insert(scale.into(), part.clone());
+        }
+    }
 }
 
 /// How the number, the name or the first paragraph after the name of a level
@@ -237,9 +269,16 @@ fn of_kind(book: &Book, style: &str) -> LookTold {
 fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
     let design = &book.design;
     let own = &book.flow.read.own;
-    let name = OfLevel::Name.style(id);
+    let name = OfLevel::Name.style(id, design);
+    let style = of.style(id, design);
     let said = match of {
         OfLevel::Name => design.paragraph(&name, 0, own),
+        OfLevel::Text => design.paragraph(&style, 0, own),
+        // As deep as the level stands, or the level an other part is like: an other part at the top is listed as the first.
+        OfLevel::Entry => {
+            let deep = design.levels.iter().position(|l| l == id).or_else(|| design.like_of(id)).unwrap_or(0);
+            design.paragraph(&style, u32::try_from(deep + 1).unwrap_or(1), own)
+        }
         OfLevel::Number => {
             let mut said = design.paragraph(&name, 0, own);
             design.sign(&mut said, &name, own);
@@ -247,7 +286,7 @@ fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
         }
         OfLevel::After => {
             let mut said = design.paragraph(TEXT, 0, own);
-            design.words(&mut said, &of.style(id), own);
+            design.words(&mut said, &style, own);
             said
         }
     };
@@ -257,8 +296,11 @@ fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
         let sign = super::counting::Sign::words(sign, book.flow.read.about.language.as_deref());
         look.insert("sign".into(), sign.into());
     }
-    let mut told = LookTold { look, path: Some(format!("styles/{}", step_of(&of.style(id)))), ..LookTold::default() };
+    let mut told = LookTold { look, path: Some(format!("styles/{}", step_of(&style))), ..LookTold::default() };
     said_by_name(&mut told, design, &|setting| said.get(setting));
+    if of != OfLevel::Number {
+        tell_of_style(&mut told, design, &style, &said, own);
+    }
     told
 }
 

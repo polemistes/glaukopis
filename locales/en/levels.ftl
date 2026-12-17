@@ -5,6 +5,8 @@
 levels-title = Levels
 # Said where the document type has no levels.
 levels-none = No levels.
+# The first row of the panel: what every name has, which each level and other part says over where it says otherwise.
+levels-all-names = All names
 # What every line of a level or an other part is called.
 levels-line-called = Called
 # Of an other part: the level whose look and pages it has where it says nothing of its own.
@@ -19,6 +21,8 @@ levels-line-named = Name shown
 levels-line-together = Set together
 levels-line-after = After the heading
 levels-line-contents = In the contents
+# Of an other part: the style its paragraphs are set in.
+levels-line-text = Text
 levels-line-look = Look
 levels-like-none = No level
 levels-begins-text = Where it comes
@@ -42,10 +46,14 @@ levels-together-apart = No, each by itself
 levels-apart-later = The number of { $level } gets its box where the first one begins.
 levels-after-on = The text goes on
 levels-after-page = New page
-# The three buttons of Look, each opening everything about it.
+# The buttons of Look, each opening everything about it: of an other part also its text; and of each its entry in a contents.
 levels-look-number = Number
 levels-look-name = Name
 levels-look-after = First paragraph
+levels-look-text = Text
+levels-look-entry = Entry
+# Told at Text of Look where no style is chosen in the line Text.
+levels-look-text-none = Choose a style under Text first
 # Said at the right of a level whose elements have no number.
 levels-no-number = no number
 # The button under the levels, and the menu of a level with Over this and Under this.

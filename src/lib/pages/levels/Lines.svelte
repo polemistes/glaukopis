@@ -8,6 +8,7 @@
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Select from '$lib/ui/Select.svelte';
+  import TextStyleField from '../boxes/TextStyleField.svelte';
   import { designName } from '../everything/groups';
   import { signSaid, signTold } from '../fields/signs';
   import Written from '../fields/Written.svelte';
@@ -16,10 +17,13 @@
     AFTER,
     BEGINS,
     LEVEL_LINES,
+    LEVEL_LOOKS,
     NUMBERED,
     OTHER_LINES,
+    OTHER_LOOKS,
     TOGETHER,
     sayLine,
+    sayTextStyle,
     wordsOf,
     type Line,
     type LinesOf,
@@ -103,7 +107,7 @@
     }
   };
 
-  const LOOKS = ['number', 'name', 'after'] as const;
+  const looks = $derived(level ? LEVEL_LOOKS : OTHER_LOOKS);
 </script>
 
 <div class="lines" data-lines={id}>
@@ -133,6 +137,15 @@
               return true;
             }}
           />
+        {:else if line === 'text'}
+          <TextStyleField
+            label={t('levels-line-text')}
+            value={text('text') || null}
+            {project}
+            {at}
+            onchange={(name) => say('text', name ?? undefined)}
+            onnew={(written) => sayTextStyle(project, at, id, written)}
+          />
         {:else if line === 'named' || line === 'contents'}
           <input
             type="checkbox"
@@ -159,10 +172,13 @@
   <div class="line look" data-line="look">
     <span class="name">{t('levels-line-look')}</span>
     <span class="field">
-      {#each LOOKS as look (look)}
+      {#each looks as look (look)}
+        <!-- The text of an other part has a style only where one is chosen: else it is the running text's. -->
         <button
           type="button"
           data-look={look}
+          disabled={look === 'text' && !text('text')}
+          title={look === 'text' && !text('text') ? t('levels-look-text-none') : undefined}
           onclick={() => onlook({ id, look, called: called(id) })}
           >{t(`levels-look-${look}`)}</button
         >
@@ -212,9 +228,16 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .look button:hover {
+  .look .field {
+    flex-wrap: wrap;
+  }
+  .look button:hover:not(:disabled) {
     border-color: var(--line-strong);
     background: var(--paper-hover);
+  }
+  .look button:disabled {
+    color: var(--ink-3);
+    cursor: default;
   }
   input[type='checkbox'] {
     width: 16px;

@@ -23,9 +23,6 @@ parts-glossary = 用語集
 parts-about-the-author = 著者紹介
 parts-signature = 署名
 
-# 表紙。
-parts-blurb = 内容紹介
-
 parts-title-page = タイトルページ
 parts-half-title = 前扉
 parts-keywords = キーワード

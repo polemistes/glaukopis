@@ -14,8 +14,6 @@ parts-preface = Preface
 parts-cast = Cast
 parts-setting = Setting
 parts-standfirst = Standfirst
-# Whom a letter goes to: the name and the address.
-parts-recipient = Recipient
 
 # Back matter.
 parts-acknowledgements = Acknowledgements
@@ -24,9 +22,6 @@ parts-afterword = Afterword
 parts-glossary = Glossary
 parts-about-the-author = About the author
 parts-signature = Signature
-
-# The cover.
-parts-blurb = Blurb
 
 # What Glaukopis makes itself, printed where an element that is the part stands.
 parts-title-page = Title block

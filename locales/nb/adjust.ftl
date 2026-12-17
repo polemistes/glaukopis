@@ -39,7 +39,6 @@ adjust-as-the-rest = Som resten
 adjust-as-the-text = Som teksten
 adjust-as-the-document = Som dokumentet
 adjust-as-it-is = Som det blir
-adjust-as-its-name = Som navnet sier
 adjust-any-number = Så mange som helst
 
 ## Gruppene.
@@ -226,6 +225,8 @@ adjust-break-style = Stilen til de ordene
 # Så mange linjer flere enn avsnittet ville fått, eller færre når det er under null: ordene settes litt videre eller tettere for å komme dit, så langt det ikke ser verre ut av det.
 adjust-more-lines = Flere eller færre linjer
     .also = én linje mer, én linje mindre, stramme, løse opp, få plass
+adjust-based = Basert på
+    .also = forelder, arver
 adjust-begins = Begynner
     .also = sideskift, ny side, høyreside
 adjust-begins-text = Der teksten har kommet til

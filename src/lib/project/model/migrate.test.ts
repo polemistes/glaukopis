@@ -400,6 +400,7 @@ describe('what elements were by their kinds', () => {
     const character = label('Character');
     const ids = {
       appendix: make('Winds by name', 'appendix'),
+      blurb: make('Read it', 'blurb'),
       note: make('A word first', note),
       chapter: make('Introduction', kapittel),
       said: make('Already said', kapittel),
@@ -417,6 +418,8 @@ describe('what elements were by their kinds', () => {
     const of = (id: string) => ({ as: p.node(id)?.as, kind: p.node(id)?.kind });
     // A part of the catalogue was no label: it is what the element is set as.
     expect(of(ids.appendix)).toEqual({ as: 'appendix', kind: null });
+    // A part that is no more: an ordinary element, its text as it was.
+    expect(of(ids.blurb)).toEqual({ as: null, kind: null });
     // A label based on a part: set as that part, and the label stays.
     expect(of(ids.note)).toEqual({ as: 'front-section', kind: labels.note });
     expect(p.yKinds.get(labels.note)!.has('basedOn')).toBe(false);

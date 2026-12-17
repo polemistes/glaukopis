@@ -227,14 +227,13 @@ describe('the checklist of a document', () => {
     const p = project();
     const book = p.addChild(PROJECT, { title: 'Book' })!;
     const cover = p.addChild(book, { title: 'Cover' })!;
-    const blurb = p.addChild(book, { title: 'Blurb' })!;
+    const back = p.addChild(book, { title: 'Back cover' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
-    p.setAs([cover], 'cover');
-    p.setAs([blurb], 'blurb');
+    p.setAs([cover, back], 'cover');
     void chapter;
     const remarks = checklist(p, book, template());
     expect(remarks.map((r) => r.kind)).toEqual(['unplaced']);
-    expect(remarks[0].elements).toEqual([cover, blurb]);
+    expect(remarks[0].elements).toEqual([cover, back]);
     expect(remarks[0].text).toContain('2');
     const withCover = template({
       outputs: [

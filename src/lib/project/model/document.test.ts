@@ -541,15 +541,14 @@ describe('the kinds of elements that make a document', () => {
     const p = project();
     const book = p.addChild(PROJECT, { title: 'Book' })!;
     const cover = p.addChild(book, { title: 'Cover' })!;
-    const blurb = p.addChild(book, { title: 'Blurb', body: 'Buy it.' })!;
+    const back = p.addChild(book, { title: 'Back cover', body: 'Buy it.' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
     const inner = p.addChild(chapter, { title: 'Cover of the chapter' })!;
-    p.setAs([cover, inner], 'cover');
-    p.setAs([blurb], 'blurb');
+    p.setAs([cover, back, inner], 'cover');
     const d = buildDocument(p, book);
     expect(d.parts.map((part) => `${part.as} ${part.element}`)).toEqual([
       `cover ${cover}`,
-      `blurb ${blurb}`,
+      `cover ${back}`,
     ]);
     expect(kinded(p, book)).toEqual(['1 Chapter']);
     expect(kinded(p, PROJECT)).toEqual(['1 Book', '2 Chapter']);

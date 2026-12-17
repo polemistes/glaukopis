@@ -23,9 +23,6 @@ parts-glossary = Ordliste
 parts-about-the-author = Om forfatteren
 parts-signature = Underskrift
 
-# The cover.
-parts-blurb = Bagsidetekst
-
 # What Glaukopis makes itself, printed where an element of the kind stands.
 parts-title-page = Titelblad
 parts-half-title = Smudstitel

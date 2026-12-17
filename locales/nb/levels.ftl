@@ -2,6 +2,7 @@
 # andre delene, hver åpnet for å si alt om den.
 
 levels-title = Nivåer
+levels-all-names = Alle navn
 levels-none = Ingen nivåer.
 levels-line-called = Kalt
 levels-line-like = Som
@@ -14,6 +15,7 @@ levels-line-named = Navn vises
 levels-line-together = Satt sammen
 levels-line-after = Etter overskriften
 levels-line-contents = I innholdsfortegnelsen
+levels-line-text = Tekst
 levels-line-look = Utseende
 levels-like-none = Ikke noe nivå
 levels-begins-text = Der den kommer
@@ -63,6 +65,9 @@ levels-after-page = Ny side
 levels-look-number = Nummer
 levels-look-name = Navn
 levels-look-after = Første avsnitt
+levels-look-text = Tekst
+levels-look-entry = Oppføring
+levels-look-text-none = Velg først en stil under Tekst
 levels-no-number = uten nummer
 levels-add = Et nivå
 levels-over = Over dette

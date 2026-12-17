@@ -16,6 +16,7 @@ import { addPartOfType, firstName } from '$lib/project/adding-parts';
 import { designReader } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
+import { newStyle } from '../boxes/contained';
 import { asStep } from '../changes-told';
 import type { Words } from '../fields/signs';
 
@@ -31,9 +32,10 @@ export type Line =
   | 'named'
   | 'together'
   | 'after'
+  | 'text'
   | 'contents';
 
-/** The lines of a level, in the order they stand; an other part has `like` first and no `again`. */
+/** The lines of a level, in the order they stand; an other part has `like` first, no `again`, and the style of its text. */
 export const LEVEL_LINES: readonly Line[] = [
   'called',
   'begins',
@@ -48,8 +50,14 @@ export const LEVEL_LINES: readonly Line[] = [
 ];
 export const OTHER_LINES: readonly Line[] = [
   'like',
-  ...LEVEL_LINES.filter((line) => line !== 'again'),
+  ...LEVEL_LINES.filter((line) => line !== 'again' && line !== 'contents'),
+  'text',
+  'contents',
 ];
+
+/** The looks of a level that each open everything about it; an other part has that of its text too. */
+export const LEVEL_LOOKS = ['number', 'name', 'after', 'entry'] as const;
+export const OTHER_LOOKS = ['number', 'name', 'after', 'text', 'entry'] as const;
 
 /** What some of the lines can be, in the order they are offered. */
 export const BEGINS = ['text', 'page', 'right', 'left'] as const;
@@ -198,6 +206,18 @@ function change(project: Project, what: () => void) {
 /** Says a line of a level or an other part; nothing (`undefined`) lets go of it, so that the type says it. */
 export function sayLine(project: Project, at: string, id: string, line: Line, value: unknown) {
   change(project, () => project.sayDesign(at, { [pathOf(id, line)]: value }));
+}
+
+/**
+ * Says the style of the text of an other part by the name that was written:
+ * one there is by that name, or a new one made in the design of the document
+ * as *New style…* makes one (`newStyle`). One step of undo.
+ */
+export function sayTextStyle(project: Project, at: string, id: string, written: string) {
+  change(project, () => {
+    const style = newStyle(project, at, written);
+    if (style) project.sayDesign(at, { [pathOf(id, 'text')]: style });
+  });
 }
 
 /**

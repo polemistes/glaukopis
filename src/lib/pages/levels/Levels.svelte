@@ -41,9 +41,11 @@
     onlook: (level: LevelOf) => void;
     /** Says *Set together* of one, by its id: see `Lines.svelte`. */
     ontogether?: (id: string, value: string) => void;
+    /** Shows everything about what every name has, the style `heading`, which each says over where it says something of its own. */
+    onlookall?: () => void;
   }
 
-  let { project, at, onclose, onlook, ontogether }: Props = $props();
+  let { project, at, onclose, onlook, ontogether, onlookall }: Props = $props();
 
   const lines = $derived(new LinesOf(project, at));
   const named = $derived(levelsAt(project, at));
@@ -122,6 +124,14 @@
   </header>
 
   <div class="body">
+    {#if onlookall}
+      <div class="entry all" data-all-names>
+        <span class="called">{t('levels-all-names')}</span>
+        <button type="button" class="look-all" data-look="all" onclick={onlookall}
+          >{t('levels-line-look')}</button
+        >
+      </div>
+    {/if}
     {#if !lines.levels.length}<p class="none">{t('levels-none')}</p>{/if}
     {#each lines.levels as id, n (id)}
       {@render row(id, String(n + 1), example(id))}
@@ -288,6 +298,24 @@
     text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .all {
+    justify-content: space-between;
+    min-height: 32px;
+  }
+  .look-all {
+    flex: none;
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--accent-strong);
+    font: inherit;
+    cursor: pointer;
+  }
+  .look-all:hover {
+    border-color: var(--line-strong);
+    background: var(--paper-hover);
   }
   .more {
     flex: none;

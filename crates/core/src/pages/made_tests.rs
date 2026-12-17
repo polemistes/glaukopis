@@ -115,6 +115,30 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
     }
 }
 
+/// What is said of the entry of a level is laid over what is said of entries as deep as it stands, and not in place of
+/// it: so a part at the top keeps what the first entries have and adds its own.
+#[test]
+fn the_entry_of_a_level_is_laid_over_that_of_how_deep_it_stands() {
+    let doc = tree(&format!("The contents : contents{IN_PARTS}"), |_| vec![]);
+    let contents = json!({"styles": {
+        "contents-1": {"italic": true, "indentStart": 6},
+        "contents-2": {"indentStart": 18},
+        "contents-part": {"weight": 700},
+    }});
+    let mut design = in_parts(json!({}));
+    super::reading_tests::over(&mut design, contents);
+    let read = read(&doc, &design);
+    let look = |words: &str| {
+        let items = made(&read, "The contents");
+        let item = items.iter().find(|item| ready(item).text.contains(words)).unwrap();
+        let look = &ready(item).look;
+        (item.style.as_str().to_owned(), look.italic, look.weight, look.indent_start)
+    };
+    assert_eq!(look("The sea"), ("contents-part".into(), true, 700, 6.0));
+    let (style, italic, _, indent) = look("Waves");
+    assert_eq!((style.as_str(), italic, indent), ("contents-2", false, 18.0));
+}
+
 #[test]
 fn a_contents_has_what_its_switches_say_and_is_about_what_it_stands_under() {
     let written = "

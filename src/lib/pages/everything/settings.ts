@@ -146,6 +146,8 @@ const LETTERS = [
 // ---- of a paragraph ----
 
 const PARAGRAPH = [
+  // The style that a style is based on, and has all of where it says nothing of its own: the styles there are are found when it is chosen.
+  choice('based', [], { only: 'design' }),
   points('lineSpacing', { least: 1 }),
   choice('align', ALIGNED),
   choice('lastLine', ALIGNED),
@@ -455,7 +457,8 @@ const LABELS = [
 const USES = [
   choice('usesPage', [], { names: ['uses/page'] }),
   of('designs', 'usesThen', { names: ['uses/then'] }),
-  choice('usesBegins', BEGINS.slice(2), { names: ['uses/begins'], none: 'adjust-as-its-name' }),
+  // Where nothing is said of it, it begins where it comes, as the core tells it.
+  choice('usesBegins', [BEGINS[0], ...BEGINS.slice(2)], { names: ['uses/begins'] }),
   on('named', { names: ['parts/named'], only: 'design' }),
   choice(
     'authors',

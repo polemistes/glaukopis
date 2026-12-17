@@ -174,6 +174,10 @@
         least={dial.least ?? -Infinity}
         most={dial.most}
         none={dial.none}
+        part={dial.part}
+        onpart={dial.id === 'size' || dial.id === 'lineSpacing'
+          ? (share) => adjusting.part(share, dial)
+          : undefined}
         onask={(way) => adjusting.ask(way, dial)}
         onfix={fix}
       />
@@ -322,6 +326,7 @@
         {label}
         value={String(dial.value ?? '')}
         fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
+        lines={dial.id === 'says'}
         onchange={fix}
       />
     {:else if dial.of === 'sides'}

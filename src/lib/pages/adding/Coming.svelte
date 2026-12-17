@@ -227,6 +227,10 @@
   .coming.shape {
     background: rgba(0, 0, 0, 0.2);
   }
+  .coming.image-frame,
+  .coming.element-frame {
+    border-style: dashed;
+  }
   .coming.line {
     border: none;
     background: #3f7174;

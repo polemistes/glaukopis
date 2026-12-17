@@ -738,14 +738,18 @@ export interface TextLook {
 /**
  * What all is asked of that is no text and stands in none: a page, counted
  * from 1, or a box on it by its name; or the document; a kind by the name of
- * its style; or the number, the name or the first paragraph after the name of
- * a level or an other part, by its id, whether any element is of it or not.
+ * its style; or the number, the name, the first paragraph after the name, the
+ * text or the entry in a contents of a level or an other part, by its id,
+ * whether any element is of it or not.
  */
 export type AllAsked =
   | { page: number; box?: string }
   | { document: true }
   | { style: string }
-  | { level: string; look: 'number' | 'name' | 'after' };
+  | { level: string; look: LevelLook };
+
+/** What of a level or an other part is asked about (`OfLevel` in `everything.rs`). */
+export type LevelLook = 'number' | 'name' | 'after' | 'text' | 'entry';
 
 /**
  * All that can be said of what is taken, each setting by its name as it

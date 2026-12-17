@@ -1,15 +1,18 @@
 <script lang="ts">
   /**
    * **Add**, at the end of the bar of the pages: a menu of what can be drawn
-   * on a page, a box, a picture, a line or a shape (`drawing.svelte.ts`).
+   * on a page, a box, a picture, a line, a shape, or a frame that waits for an
+   * image or an element (`drawing.svelte.ts`).
    * Pressed while something is chosen, it is given up.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import FileText from '@lucide/svelte/icons/file-text';
   import Image from '@lucide/svelte/icons/image';
   import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
   import Shapes from '@lucide/svelte/icons/shapes';
   import Square from '@lucide/svelte/icons/square';
+  import SquareDashed from '@lucide/svelte/icons/square-dashed';
   import { t } from '$lib/i18n';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -40,6 +43,9 @@
         item('picture', t('pages-add-picture'), Image),
         item('line', t('pages-add-line'), Minus),
         item('shape', t('pages-add-shape'), Shapes),
+        { kind: 'separator' as const },
+        item('image-frame', t('pages-add-image-frame'), SquareDashed),
+        item('element-frame', t('pages-add-element-frame'), FileText),
       ],
       { align: 'end' },
     );

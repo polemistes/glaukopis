@@ -39,7 +39,6 @@ adjust-as-the-rest = As the rest
 adjust-as-the-text = As the text
 adjust-as-the-document = As the document
 adjust-as-it-is = As it comes
-adjust-as-its-name = As its name says
 adjust-any-number = Any number
 
 ## The groups.
@@ -227,6 +226,9 @@ adjust-break-style = Style of those words
 # So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
 adjust-more-lines = Lines more or fewer
     .also = one line more, one line less, tighten, loosen, fit
+# The style that a style is based on: it has all of that where it says nothing of its own.
+adjust-based = Based on
+    .also = parent, inherits
 adjust-begins = Begins
     .also = page break, new page, recto
 adjust-begins-text = Where the text has come to

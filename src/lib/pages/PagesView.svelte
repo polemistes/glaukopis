@@ -237,6 +237,16 @@
     everything(true);
   }
 
+  /** Shows everything about what every name has, the style `heading`, over the panel of levels. */
+  function lookOfAllNames() {
+    taking.take({
+      over: 'kind',
+      kind: { id: 'heading', family: 'paragraph' },
+      page: Math.max(1, asked),
+    });
+    everything(true);
+  }
+
   /**
    * *Set together* of a level in the panel of levels: each by itself, its
    * number is given a box on the pages as dragging it off a name does; where
@@ -1239,6 +1249,7 @@
         onclose={() => showLevels(false)}
         onlook={lookOfLevel}
         ontogether={togetherOfLevel}
+        onlookall={lookOfAllNames}
       />
     </div>
   {/if}

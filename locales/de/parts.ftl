@@ -23,9 +23,6 @@ parts-glossary = Glossar
 parts-about-the-author = Über den Autor
 parts-signature = Unterschrift
 
-# The cover.
-parts-blurb = Klappentext
-
 parts-title-page = Titelseite
 parts-half-title = Schmutztitel
 parts-keywords = Schlüsselwörter
