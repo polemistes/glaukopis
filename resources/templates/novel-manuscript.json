@@ -72,7 +72,7 @@
       "heading-chapter": {"size": 12, "lineSpacing": 28, "weight": 700, "before": 14, "after": 0}
     },
     "levels": ["part", "chapter"],
-    "parts": {"part": {"called": "Part", "numbered": "never"}, "chapter": {"called": "Chapter", "numbered": "never"}}
+    "parts": {"part": {"numbered": "never"}, "chapter": {"numbered": "never"}}
   },
   "choices": [
     {

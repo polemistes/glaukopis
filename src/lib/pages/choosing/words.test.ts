@@ -36,6 +36,7 @@ describe('the choices that the types name for themselves', () => {
       'manuscript',
       'non-fiction',
       'novel',
+      'novel-manuscript',
       'paper',
       'picture-book',
       'play',
@@ -44,6 +45,7 @@ describe('the choices that the types name for themselves', () => {
       'presentation',
       'report',
       'screenplay',
+      'short-story',
       'textbook',
       'thesis',
     ]);

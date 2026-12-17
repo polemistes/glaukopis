@@ -23,6 +23,8 @@ export interface About {
   called: Readonly<Record<string, string>>;
   /** The elements that boxes contain, by their ids: the first and the last page that each stands on in such a box. */
   boxed?: Readonly<Record<string, readonly [number, number]>>;
+  /** What an other part of the document is called, by its id (`levelsAt`, which is not imported here: it would go round to this). */
+  part?: (id: string) => string;
 }
 
 /** A page by its number as it is printed, or its count where it has none. */
@@ -174,7 +176,8 @@ export const mmBoth = (width: number, height: number) =>
 export function carried(box: MapBox, about: About): string {
   switch (box.carries) {
     case 'part':
-      return box.said ?? '';
+      // An other part, by its id, as the writer calls it.
+      return box.said ? (about.part?.(box.said) ?? box.said) : '';
     case 'element':
       return elementName(about, box.said ?? '');
     case 'figure': {

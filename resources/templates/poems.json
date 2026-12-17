@@ -82,9 +82,9 @@
       "contents-2": {"weight": 400, "indentStart": 0, "before": 0}
     },
     "parts": {
-      "part": {"called": "Part", "numbered": "nameless"},
-      "poem": {"called": "Poem", "again": "part", "numbered": "never"},
-      "section": {"called": "Section", "again": "poem", "numbered": "nameless"},
+      "part": {"numbered": "nameless"},
+      "poem": {"again": "part", "numbered": "never"},
+      "section": {"again": "poem", "numbered": "nameless"},
       "about-the-author": {"like": "poem"},
       "abstract": {"like": "poem"},
       "acknowledgements": {"like": "poem"},

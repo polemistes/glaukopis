@@ -769,7 +769,7 @@ describe('a table on a page', () => {
     expect(bar(target)).toEqual({
       is: 'table',
       path: ['Page 1', 'Text', 'Table'],
-      facts: ['Width 105.8 mm'],
+      facts: ['Width 105.8 mm', 'Make smaller to fit Off'],
     });
     expect(core.asked.at(-1)).toEqual({
       element: 'a',

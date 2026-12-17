@@ -42,7 +42,7 @@ import { insertPartItems } from '$lib/project/adding-parts';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
 import { holderOf } from '$lib/document/documents.svelte';
-import { levelByPlace, levelsAt } from './levels';
+import { addCataloguePart, levelByPlace, levelsAt } from './levels';
 import { askOwnPart } from './own-part.svelte';
 import { pageNumbersItem } from '$lib/pages/numbers/asked.svelte';
 import { PARTS } from './parts';
@@ -439,9 +439,14 @@ export function setAsItems(
     return insertPartItems(project, PROJECT, (id) => select?.([id]));
   // The top of the project is set as nothing, among others chosen with it.
   const chosen = ids.filter((id) => id !== PROJECT);
-  const set = (as: string | null) => {
+  // A part that comes with Glaukopis, chosen under *More…*, is added to the
+  // document's other parts with the setting, in the same step of undo.
+  const set = (as: string | null, adding = false) => {
     project.checkpoint();
-    project.setAs(chosen, as);
+    project.transact(() => {
+      if (adding && as) addCataloguePart(project, ids[0], as);
+      project.setAs(chosen, as);
+    });
     project.checkpoint();
   };
   const said = nodes.every((n) => n.as === nodes[0].as) ? nodes[0].as : undefined;
@@ -454,10 +459,10 @@ export function setAsItems(
     numbering.of(project, document).is,
     levels,
   );
-  const item = (id: string, label: string): MenuItem => ({
+  const item = (id: string, label: string, adding = false): MenuItem => ({
     label,
     checked: said === id,
-    action: () => set(id),
+    action: () => set(id, adding),
   });
   const more = PARTS.filter((part) => !levels.has(part.id));
   return [
@@ -478,7 +483,7 @@ export function setAsItems(
           {
             kind: 'submenu',
             label: t('project-set-as-more'),
-            items: more.map((part) => item(part.id, part.label())),
+            items: more.map((part) => item(part.id, part.label(), true)),
           },
         ] as MenuItem[])
       : []),

@@ -78,3 +78,8 @@ document-flap = Flap
 # The two pages that face each other in a picture book, and the articles of a magazine.
 document-spread = Spread
 document-article = Article
+# The sections within a section, and those within them; and the slides of a
+# presentation. What a level is called until the writer calls it otherwise.
+document-subsection = Subsection
+document-subsubsection = Subsubsection
+document-slide = Slide

@@ -72,28 +72,29 @@ describe('what a box can contain', () => {
     expect(found(rows, 'whale')).toEqual([]);
   });
 
-  it('has the parts that the elements are, by the names the writer gave them, each once', () => {
-    const { project, a, c, under } = document();
-    const terms = project.createKind({
-      name: 'Key terms',
-      colour: 'amber',
-      template: '',
-      begins: '',
+  it('has the other parts of the document by what the writer calls them, said by their ids, and no label', () => {
+    const { project, a } = document();
+    project.holdType(PROJECT, {
+      type: { id: 'book', name: 'Book' } as never,
+      design: {
+        levels: ['chapter'],
+        others: ['preface', 'k7Q2'],
+        parts: { k7Q2: { called: 'Key terms' } },
+      } as never,
     });
-    const tried = project.createKind({
-      name: 'Try it',
-      colour: 'teal',
-      template: '',
-      begins: '',
-    });
-    project.setKind([under, c], terms);
-    project.setKind([a], tried);
-    expect(partsOf(project, PROJECT).map((part) => part.name)).toEqual(['Try it', 'Key terms']);
+    project.setKind(
+      [a],
+      project.createKind({ name: 'Try it', colour: 'teal', template: '', begins: '' }),
+    );
+    expect(partsOf(project, PROJECT)).toEqual([
+      { id: 'preface', name: 'Preface' },
+      { id: 'k7Q2', name: 'Key terms' },
+    ]);
   });
 
   it('is told of a box as the map has it', () => {
     expect(containsNow(box('element', { said: 'e1' }))).toEqual({ element: 'e1' });
-    expect(containsNow(box('part', { said: 'Key terms' }))).toEqual({ part: 'Key terms' });
+    expect(containsNow(box('part', { said: 'k7Q2' }))).toEqual({ part: 'k7Q2' });
     expect(containsNow(box('text', { drawn: true }))).toBe('text');
     expect(containsNow(box('words', { said: '{page}' }))).toBe('page');
     expect(containsNow(box('words', { said: 'The North' }))).toBeNull();

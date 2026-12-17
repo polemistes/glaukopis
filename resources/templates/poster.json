@@ -174,7 +174,7 @@
     "colours": {"accent": "#2b4a6f"},
     "uses": {"all": {"page": "text", "then": ["more"]}},
     "levels": ["section"],
-    "parts": {"section": {"called": "Section", "numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}}
   },
   "choices": [
     {

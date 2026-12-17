@@ -93,7 +93,7 @@
       "text-after-title-page": {"before": 220}
     },
     "levels": ["section"],
-    "parts": {"section": {"called": "Section", "numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}}
   },
   "choices": [
     {

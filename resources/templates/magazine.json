@@ -303,9 +303,9 @@
       "text-after-title-page": {"before": 0}
     },
     "parts": {
-      "article": {"called": "Article", "authors": "under", "numbered": "never"},
-      "section": {"called": "Section", "numbered": "never"},
-      "subsection": {"called": "Subsection", "numbered": "never"},
+      "article": {"authors": "under", "numbered": "never"},
+      "section": {"numbered": "never"},
+      "subsection": {"numbered": "never"},
       "contents": {"like": "article"}
     },
     "levels": ["article", "section", "subsection"],

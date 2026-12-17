@@ -1,7 +1,7 @@
 /**
  * What a box contains, as its bar says it and lets it be chosen (the plan of
  * the new typesetting, step 19, *A text and its box*): an element of the
- * document, a part by the name the writer gave it, the text that runs from
+ * document, an other part of it, the text that runs from
  * page to page, or the number of the page; the style of the text in it; and
  * whether the name of an element that it contains is printed as a heading.
  * Plain functions over the project and the map of a page, tested on their
@@ -11,7 +11,7 @@
 import type { CarriesSaid, MapBox, PageOf } from '$lib/api/pages';
 import { inHand, kindName, specOf } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
-import { kindColour } from '$lib/project/kinds';
+import { levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { documents } from '$lib/document/documents.svelte';
 import { partSpec } from '$lib/project/parts';
@@ -77,34 +77,26 @@ export function found(rows: readonly ElementRow[], written: string): readonly El
   });
 }
 
-/** A part of the writer's own that elements of the document are, by its name, with the colour it is marked by. */
+/** An other part of the document, as it stands in the list of what a box can contain. */
 export interface PartRow {
+  id: string;
+  /** What the writer calls it, for showing alone. */
   name: string;
-  colour: string;
 }
 
 /**
- * The parts that the elements of the document are, by the names the writer
- * gave them (`called` of what the core is given, `calledOf` in
- * `project/model/document.ts`), in the order in which they first come. A box
- * that contains one has, on every page, the part of that name of the element
- * whose pages those are.
+ * The other parts of the design of the document (`others`), in their order,
+ * each by what the writer calls it. A box that contains one has, on every
+ * page, the element of that part that stands in the element whose pages those
+ * are; it is said by the part's id. A label puts nothing in a box.
  */
 export function partsOf(project: Project, at: string): PartRow[] {
-  const seen = new Map<string, PartRow>();
-  for (const id of project.tree(at).sequence) {
-    if (id === at) continue;
-    const kind = project.kind(project.node(id)?.kind);
-    const name = kind?.name.trim();
-    if (!kind || !name || seen.has(name.toLocaleLowerCase())) continue;
-    seen.set(name.toLocaleLowerCase(), { name, colour: kindColour(kind.colour).ink });
-  }
-  return [...seen.values()];
+  return levelsAt(project, at).others.map(({ id, called }) => ({ id, name: called }));
 }
 
 /** What a box contains, as it is said: one element, a part, the running text, or the number of the page. */
 export const ELEMENT = (id: string): CarriesSaid => ({ element: id });
-export const PART = (name: string): CarriesSaid => ({ part: name });
+export const PART = (id: string): CarriesSaid => ({ part: id });
 export const RUNNING: CarriesSaid = 'text';
 export const PAGE_NUMBER: CarriesSaid = { words: '{page}' };
 

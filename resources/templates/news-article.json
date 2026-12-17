@@ -14,7 +14,7 @@
   "design": {
     "levels": ["section"],
     "others": ["standfirst"],
-    "parts": {"section": {"called": "Section", "numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}}
   },
   "contents": [{"kind": "standfirst"}, {"part": "body"}],
   "kinds": ["standfirst"],

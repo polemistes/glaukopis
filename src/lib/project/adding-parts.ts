@@ -9,7 +9,7 @@ import { childrenStanding, standsText } from '$lib/document/stands';
 import type { Template } from '$lib/api/templates';
 import { documentWord, t } from '$lib/i18n';
 import { templateName, typeAtCached } from '$lib/document/documents.svelte';
-import { levelsAt } from '$lib/project/levels';
+import { addCataloguePart, levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { partSpec, partsOffered } from '$lib/project/parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
@@ -44,11 +44,18 @@ function makesWay(project: Project, under: string, part: string): boolean {
   return partSpec(part)?.group === 'front' && !!project.textToElement(under);
 }
 
-/** Makes an element set as the part where `make` puts one of a name. */
+/**
+ * Makes an element set as the part where `make` puts one of a name. A part
+ * that comes with Glaukopis and that the document has not is added to its
+ * other parts, in the same step of undo.
+ */
 function made(project: Project, at: string, part: string, make: (title: string) => string | null) {
   project.checkpoint();
   const id = make(firstName(project, at, part));
-  if (id) project.setAs([id], part);
+  if (id) {
+    addCataloguePart(project, id, part);
+    project.setAs([id], part);
+  }
   project.checkpoint();
   return id;
 }

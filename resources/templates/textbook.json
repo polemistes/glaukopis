@@ -33,10 +33,10 @@
       "about-the-author"
     ],
     "parts": {
-      "part": {"called": "Part", "numbered": "always", "together": "over", "after": "page"},
-      "chapter": {"called": "Chapter", "numbered": "always"},
-      "section": {"called": "Section", "numbered": "named", "again": "chapter"},
-      "subsection": {"called": "Subsection", "numbered": "never"},
+      "part": {"numbered": "always", "together": "over", "after": "page"},
+      "chapter": {"numbered": "always"},
+      "section": {"numbered": "named", "again": "chapter"},
+      "subsection": {"numbered": "never"},
       "contents": {"like": "chapter", "numbered": "never"},
       "list-of-figures": {"like": "chapter", "numbered": "never"},
       "list-of-tables": {"like": "chapter", "numbered": "never"},

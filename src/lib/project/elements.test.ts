@@ -258,6 +258,19 @@ describe('Set as and Label, in the menu of an element', () => {
     expect(levelsAt(p, a).others.map((o) => o.id)).toEqual(['preface', 'appendix']);
   });
 
+  it('adds a part chosen under More… to the other parts of the document, in the same step', () => {
+    const { p, a } = book();
+    const more = submenu(p, [a], 'Set as').find((i) => i.kind === 'submenu');
+    if (more?.kind !== 'submenu') throw new Error('no More…');
+    press(more.items, 'Epigraph');
+    expect(p.node(a)?.as).toBe('epigraph');
+    expect(levelsAt(p, a).others.map((o) => o.id)).toEqual(['preface', 'appendix', 'epigraph']);
+    expect(said(submenu(p, [a], 'Set as'))).toContain('Epigraph ✓');
+    p.undo();
+    expect(p.node(a)?.as).toBeNull();
+    expect(levelsAt(p, a).others.map((o) => o.id)).toEqual(['preface', 'appendix']);
+  });
+
   it('labels elements with the writer’s own labels, which change nothing that is set', () => {
     const { p, a } = book();
     const character = p.createKind({ name: 'Character', colour: 'rose', template: '' })!;

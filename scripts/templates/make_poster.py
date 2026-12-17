@@ -181,7 +181,7 @@ def design():
     g["uses"] = {"all": {"page": "text", "then": ["more"]}}
     g["styles"]["text"].update({"indentFirst": 0, "align": "start", "hyphenate": False, "between": 6})
     g["levels"] = ["section"]
-    g["parts"] = {"section": {"called": "Section", "numbered": "never"}}
+    g["parts"] = {"section": {"numbered": "never"}}
     g["styles"]["heading-section"].update(
         {"font": "@heading", "weight": 700, "colour": "@accent", "align": "start", "hyphenate": False}
     )

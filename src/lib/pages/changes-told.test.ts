@@ -45,6 +45,7 @@ describe('what a document says otherwise than its design', () => {
     expect(
       changesTold(project, {
         'styles/text/dropLines': 3,
+        'styles/text/based': 'quote',
         'pages/text/boxes/text/columns': 2,
         'pages/text/boxes/notes': null,
         'pages/text/boxes/mark/showX': 0,
@@ -57,7 +58,7 @@ describe('what a document says otherwise than its design', () => {
         single: true,
       }),
     ).toEqual([
-      'Paragraph: Lines high',
+      'Paragraph: Lines high, Based on',
       'All pages: Columns',
       'All notes: Where they stand, Counted anew in',
       'Box: Shown from the left, Printed in',
@@ -69,9 +70,7 @@ describe('what a document says otherwise than its design', () => {
   });
 
   it('tells of what it has no words for together, and of nothing where there is nothing', () => {
-    expect(
-      changesTold(project, { 'styles/text/based': 'quote', 'pages/text/boxes/mine': {} }),
-    ).toEqual(['Other changes']);
+    expect(changesTold(project, { 'pages/text/boxes/mine': {} })).toEqual(['Other changes']);
     expect(changesTold(project, {})).toEqual([]);
   });
 });

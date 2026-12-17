@@ -30,6 +30,7 @@ import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/editor/fonts.svelte';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
+import { levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   asked,
@@ -170,6 +171,7 @@ export class Adjusting {
     single: this.#pages.single,
     called: this.#pages.called,
     boxed: this.#pages.boxed,
+    part: (id) => levelsAt(this.#project, this.#at).called(id),
   }));
   readonly #now = $derived.by((): Taken | null => {
     const whole = this.#taking.document;

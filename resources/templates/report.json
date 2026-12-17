@@ -27,9 +27,9 @@
       "bibliography"
     ],
     "parts": {
-      "section": {"called": "Section", "numbered": "named"},
-      "subsection": {"called": "Subsection", "numbered": "named", "again": "section"},
-      "subsubsection": {"called": "Subsubsection", "numbered": "never"},
+      "section": {"numbered": "named"},
+      "subsection": {"numbered": "named", "again": "section"},
+      "subsubsection": {"numbered": "never"},
       "acknowledgements": {"like": "section", "numbered": "never"},
       "contents": {"like": "section", "numbered": "never"},
       "list-of-figures": {"like": "section", "numbered": "never"},

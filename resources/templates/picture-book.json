@@ -127,7 +127,7 @@
       "copyright": {"size": 11.0, "lineSpacing": 15.0, "between": 4}
     },
     "parts": {
-      "spread": {"called": "Spread", "named": false, "numbered": "never"},
+      "spread": {"named": false, "numbered": "never"},
       "abstract": {"named": false},
       "foreword": {"named": false},
       "preface": {"named": false},

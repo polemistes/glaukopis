@@ -14,8 +14,8 @@
   "design": {
     "levels": ["section", "subsection"],
     "parts": {
-      "section": {"called": "Section", "numbered": "never"},
-      "subsection": {"called": "Subsection", "numbered": "never"}
+      "section": {"numbered": "never"},
+      "subsection": {"numbered": "never"}
     }
   },
   "contents": [{"part": "body"}],

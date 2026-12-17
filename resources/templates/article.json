@@ -16,9 +16,9 @@
     "levels": ["section", "subsection", "subsubsection"],
     "others": ["title-page", "abstract", "keywords", "appendix", "acknowledgements", "bibliography"],
     "parts": {
-      "section": {"called": "Section", "numbered": "named"},
-      "subsection": {"called": "Subsection", "numbered": "named", "again": "section"},
-      "subsubsection": {"called": "Subsubsection", "numbered": "never"},
+      "section": {"numbered": "named"},
+      "subsection": {"numbered": "named", "again": "section"},
+      "subsubsection": {"numbered": "never"},
       "abstract": {"numbered": "never", "text": "abstract"},
       "acknowledgements": {"like": "section", "numbered": "never"},
       "bibliography": {"like": "section", "numbered": "never"},

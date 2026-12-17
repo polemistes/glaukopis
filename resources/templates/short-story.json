@@ -70,7 +70,7 @@
       "heading-section": {"size": 14, "lineSpacing": 28, "weight": 700, "before": 28, "after": 0}
     },
     "levels": ["section"],
-    "parts": {"section": {"called": "Section", "numbered": "never"}}
+    "parts": {"section": {"numbered": "never"}}
   },
   "choices": [
     {

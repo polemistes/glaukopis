@@ -105,8 +105,8 @@
       "title-page-authors": {"before": 40}
     },
     "parts": {
-      "act": {"called": "Act", "numbered": "nameless"},
-      "scene": {"called": "Scene", "again": "act", "numbered": "nameless"},
+      "act": {"numbered": "nameless"},
+      "scene": {"again": "act", "numbered": "nameless"},
       "about-the-author": {"like": "act", "numbered": "never"},
       "abstract": {"like": "act", "numbered": "never"},
       "acknowledgements": {"like": "act", "numbered": "never"},

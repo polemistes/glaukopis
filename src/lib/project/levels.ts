@@ -174,6 +174,18 @@ export function addOwnPart(project: Project, at: string, called: string): string
   return id;
 }
 
+/**
+ * Adds a part that comes with Glaukopis to the design of the document of `at`,
+ * last among its other parts, where it has not that id: an element set as one
+ * that the design has not would else be set as nothing. Part of the change of
+ * the caller's.
+ */
+export function addCataloguePart(project: Project, at: string, id: string) {
+  if (!partSpec(id) || levelsAt(project, at).has(id)) return;
+  const others = ids(designReader(project, at)('others'));
+  project.sayDesign(holderOf(project, at).holder, { others: [...others, id] });
+}
+
 /** A part of the writer's own as it goes with elements to another document. */
 export interface CarriedPart {
   id: string;

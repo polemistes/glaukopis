@@ -153,8 +153,8 @@ def design():
         "uses": uses("three"),
         "levels": ["section", "subsection"],
         "parts": {
-            "section": {"called": "Section", "numbered": "never"},
-            "subsection": {"called": "Subsection", "numbered": "never"},
+            "section": {"numbered": "never"},
+            "subsection": {"numbered": "never"},
         },
         "styles": {
             "text": {"size": 10, "lineSpacing": 13.5, "indentFirst": 10, "hyphenate": True},

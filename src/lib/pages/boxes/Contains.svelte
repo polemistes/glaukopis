@@ -3,8 +3,8 @@
    * What a box that is taken contains, in its bar, and the list it is chosen
    * from (sketch 18b): a field to find an element by its name, the elements of
    * the document in the order of the tree, each with the page where it has a
-   * box; where the box holds for more pages than this, the parts of the
-   * writer's own by their names; and last the text that runs from page to
+   * box; where the box holds for more pages than this, the other parts of the
+   * document by what the writer calls them; and last the text that runs from page to
    * page and the number of the page. Only the elements in view are drawn, and
    * they are found by their names alone, however long the document is.
    */
@@ -77,7 +77,7 @@
     !!now &&
     typeof now === 'object' &&
     'part' in now &&
-    now.part.toLocaleLowerCase() === part.name.toLocaleLowerCase();
+    now.part.trim().toLocaleLowerCase() === part.id.toLocaleLowerCase();
 
   $effect(() => {
     if (open) untrack(() => (sought = ''));
@@ -111,7 +111,7 @@
   function chooseAt(i: number) {
     if (i < shown.length) return choose(ELEMENT(shown[i].id));
     const part = parts[i - shown.length];
-    if (part) return choose(PART(part.name));
+    if (part) return choose(PART(part.id));
     const other = besides[i - shown.length - parts.length];
     if (other) choose(other.said);
   }
@@ -199,7 +199,7 @@
       </div>
       {#if parts.length}
         <div class="rule" role="separator"></div>
-        {#each parts as part, n (part.name)}
+        {#each parts as part, n (part.id)}
           {@const i = shown.length + n}
           <!-- svelte-ignore a11y_click_events_have_key_events: the keys are those of the field over it -->
           <!-- svelte-ignore a11y_interactive_supports_focus -->
@@ -210,11 +210,10 @@
             role="option"
             id="{uid}-{i}"
             aria-selected={isPart(part)}
-            data-contains-part={part.name}
+            data-contains-part={part.id}
             onpointermove={() => (active = i)}
-            onclick={() => choose(PART(part.name))}
+            onclick={() => choose(PART(part.id))}
           >
-            <span class="dot" style:background={part.colour} aria-hidden="true"></span>
             <span class="what">{part.name}</span>
             {#if isPart(part)}<Check size={14} aria-hidden="true" />{/if}
           </div>
@@ -335,12 +334,6 @@
     color: var(--ink-3);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
-  }
-  .dot {
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
   }
   .rule {
     height: 1px;

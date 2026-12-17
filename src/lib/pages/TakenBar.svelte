@@ -104,7 +104,9 @@
             ? (choices?.find((one) => one.value === value)?.label ?? String(value ?? ''))
             : of === 'share'
               ? `${Math.round(Number(value) * 100)} %`
-              : String(value ?? '');
+              : of === 'switch'
+                ? t(value === true ? 'adjust-on' : 'adjust-off')
+                : String(value ?? '');
 
   /** What a dial is chosen from: its choices, as the label of an image; the number of a heading from its forms, and none. */
   const forms = (dial: Dial) =>

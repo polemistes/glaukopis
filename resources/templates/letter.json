@@ -81,7 +81,7 @@
     },
     "uses": {"all": {"page": "first", "then": ["text"]}},
     "styles": {"text": {"size": 11, "lineSpacing": 15, "indentFirst": 0, "align": "start", "between": 9}},
-    "parts": {"section": {"called": "Section", "numbered": "never", "named": false}},
+    "parts": {"section": {"numbered": "never", "named": false}},
     "levels": ["section"]
   },
   "choices": [
