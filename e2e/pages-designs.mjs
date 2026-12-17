@@ -282,7 +282,7 @@ try {
 
   // ---- the first page of every chapter ----
   // The nine stand in one element that holds them all, as a part holds its chapters.
-  await design(app, { divisions: ['part', 'chapter'], 'uses/chapter': { page: 'text', then: ['text'], begins: 'page' } });
+  await design(app, { levels: ['part', 'chapter'], 'uses/chapter': { page: 'text', then: ['text'], begins: 'page' } });
   const firsts = (await hook(app, 'laid()')).flatMap((laid, i) => (laid?.first && laid.every ? [i + 1] : []));
   // Those given to boxes have no pages of their own: The aurora, At table, The Fram in the ice and From the log have.
   check('the first page of every chapter is known', firsts.length === 4, firsts.join());

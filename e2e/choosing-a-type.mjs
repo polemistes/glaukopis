@@ -99,14 +99,15 @@ try {
   await app.installErrorHook();
   await broughtIn(app, 'Choosing', join(desk, 'book.md'));
   // A novel, with a title block that stands on a page of its own before the text.
+  // The title block is added in the panel of levels, which Levels and parts… under the type opens beside the pages.
   await app.chooseWhat('Novel', { close: false });
-  await app.click(
-    await app.exec(
-      `return [...document.querySelectorAll('dialog[open] .in-document li')].find((li) => li.querySelector('.name').textContent.trim() === 'Title block')?.querySelector('button')`,
-    ),
-  );
+  await app.click('dialog[open] .chooser [data-levels-and-parts]');
+  await app.waitGone('dialog[open]', 5000);
+  await app.waitFor('[data-levels-panel]', 10000);
+  await app.click('[data-levels-panel] [data-others]');
+  await app.click(await app.waitFor('[data-levels-panel] [data-other-add="title-page"]'));
   await sleep(400);
-  await app.closeChooser();
+  await app.click('[data-levels-panel] [data-levels-close]');
   const first = await until('the pages of the novel', async () => {
     const s = await sizes();
     return s.length > 1 && Math.round(s[0][0]) === 354 ? s : null;

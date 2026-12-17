@@ -7,10 +7,12 @@
 // narrowed to what is made for the type in use and found by the
 // search whatever is chosen. Under each name stands what the type brings,
 // its parts, its pages and what it requires, and no words of help; and there
-// is nothing to make a type with. Then an abstract, made by the menu of the
-// element, which offers every part, the type's first: its label in the text,
-// the checklist, with a limit of the document's own; a second abstract marked as not printed; a document made of
-// it; and the usual type in the settings.
+// is nothing to make a type with. Then an abstract, made by Set as in the menu
+// of the element, which offers the levels and the type's parts, the rest under
+// More…: its label in the text, the checklist, with a limit of the document's
+// own; a second abstract, printed as the first is, since a document has as many
+// of a part as the writer gives it (step 29); a document made of it; and the
+// usual type in the settings.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -149,13 +151,12 @@ try {
   await app.chooseWhat('Journal article', { close: false });
   check('chosen, the journal article is marked', (await app.whatIs()) === 'Journal article', await app.whatIs());
   const ofArticle = await saidOf('Journal article');
-  const partsOf = await app.exec(
-    `return Array.from(document.querySelectorAll('dialog[open] .template.chosen .in-document li .name')).map((n) => n.textContent.trim()).join(' · ')`,
-  );
+  // What the document has of the type's levels and parts is in the panel of levels, which Levels and parts… opens.
+  const levelsAndParts = await app.exists('dialog[open] .chooser [data-levels-and-parts]');
   check(
-    'under it, what it brings: the pages, and the parts of an article, in a list of what the document has of them',
-    /^A4 · /.test(ofArticle?.[0]) && partsOf === 'Title block · Abstract · Keywords · Appendix · Acknowledgements · Bibliography',
-    `${JSON.stringify(ofArticle)} ${partsOf}`,
+    'under it, what it brings: the pages, and Levels and parts…',
+    /^A4 · /.test(ofArticle?.[0]) && levelsAndParts,
+    `${JSON.stringify(ofArticle)} ${levelsAndParts}`,
   );
   check(
     'chosen, it offers no way back but the choosing of another',
@@ -269,19 +270,19 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'The word'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Set as');
   await sleep(250);
   const offered = await app.exec(
     `const menus = document.querySelectorAll('.menu');
      return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim())`,
   );
   check(
-    "the kind menu offers what the type divides a document into, then every part in one list, the type's first in its order, with no More…",
-    offered[0] === 'Section' &&
-      JSON.stringify(offered.slice(1, 7)) ===
-      JSON.stringify(['Title block', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
-      offered.includes('Table of contents') &&
-      !offered.includes('More…'),
+    "Set as offers As it stands, the levels of the type, its other parts, then More… and a part of one's own",
+    offered[0]?.startsWith('As it stands') &&
+      offered[1] === 'Section' &&
+      ['Title block', 'Abstract', 'Bibliography'].every((part) => offered.includes(part)) &&
+      offered.includes('More…') &&
+      offered.at(-1) === 'A part of your own…',
     offered.join(' | '),
   );
   await app.screenshot('templates-5-kind-menu');
@@ -297,8 +298,8 @@ try {
   await sleep(500);
   seen = await sections();
   check(
-    'the second abstract is marked on its label as not printed: the one added, now after the chapter made an abstract',
-    seen[1]?.kind === 'Abstract' && seen[2]?.kind === 'Abstract' && seen[2].doubled && !seen[1].doubled,
+    'the second abstract is an abstract as the first is, and neither is marked as not printed',
+    seen[1]?.kind === 'Abstract' && seen[2]?.kind === 'Abstract' && !seen[1].doubled && !seen[2].doubled,
     JSON.stringify(seen),
   );
 
@@ -306,11 +307,7 @@ try {
   const remarks = await app.exec(
     `return Array.from(document.querySelectorAll('dialog[open] .remarks li')).map((l) => l.textContent.replace(/\\s+/g, ' ').trim())`,
   );
-  check(
-    'the checklist lists the doubled abstract, and names it',
-    remarks.length === 1 && /One more element that is the part “Abstract”/.test(remarks[0]) && /Abstract$/.test(remarks[0]),
-    remarks.join(' | '),
-  );
+  check('the checklist says nothing of there being two', !remarks.some((r) => /One more element/.test(r)), remarks.join(' | '));
   await app.screenshot('templates-6-checklist');
   await app.closeAbout();
 

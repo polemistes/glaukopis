@@ -1,7 +1,8 @@
 // From a file to the document that is printed (docs/plans/typesetting-anew/plan.md): a Word file with a heading
 // for everything, e2e/fixtures/tides.docx, dropped among the documents. In the dialog the type is chosen, the usual
 // one until then, in the groups of Document properties; and the numbers written into the names of its chapters are
-// said, with what becomes of them, and left out, or left where the check is off. The document has the type and the
+// said by one check, Leave out the numbers, which is off until the writer checks it (step 29), with what becomes of
+// them shown once it is checked; left out, or left where the check is off. The document has the type and the
 // names, also in Document properties and on its pages. Names that are nothing but a number, Chapter 1, go where the
 // type has chapters without a name, a novel, and stay where not. Brought into a document, a file is a part of it and
 // is asked no type. No errors in the page. Screenshots in e2e/output/from-a-file-<n>-<what>.png.
@@ -89,11 +90,13 @@ try {
   check('every type is offered, in its groups', types.all > 35 && types.groups.length > 5 && types.first === 'Plain document');
   const said = await numbers();
   check(
-    'the numbers written into nine names are said, and left out unless the writer says otherwise',
-    said?.on && /numbers written into 9 names/.test(said.says),
+    'the numbers written into nine names are said by one check, which is off until the writer checks it',
+    said && !said.on && /Leave out the numbers \(9\)/.test(said.says) && said.examples.length === 0,
     JSON.stringify(said),
   );
-  check('and what becomes of them is shown by one from the file', said?.examples.join() === '1. The sea → The sea');
+  await app.click('dialog [data-numbers] input');
+  await sleep(200);
+  check('checked, what becomes of them is shown by one from the file', (await numbers())?.examples.join() === '1. The sea → The sea', JSON.stringify(await numbers()));
   await choose('textbook');
   await sleep(200);
   await app.screenshot('from-a-file-1-dialog');
@@ -124,9 +127,7 @@ try {
   await app.home();
   await sleep(500);
   await drop(book, '[data-start]');
-  await app.click('dialog [data-numbers] input');
-  await sleep(200);
-  check('turned off, nothing is shown to become of them', (await numbers()).examples.length === 0);
+  check('left off, nothing is shown to become of them', !(await numbers()).on && (await numbers()).examples.length === 0, JSON.stringify(await numbers()));
   await app.screenshot('from-a-file-5-off');
   await make();
   const kept = await names();
@@ -140,10 +141,12 @@ try {
   check('a name that is nothing but a number stays, where no chapter may be without one', (await numbers()) === null);
   await choose('novel');
   await until('the type to be heard', numbers);
+  if (!(await numbers()).on) await app.click('dialog [data-numbers] input');
+  await sleep(200);
   const chapters = await numbers();
   check(
-    'and goes where one may',
-    /into 4 names/.test(chapters.says) && chapters.examples.join() === 'Chapter 1 → no name',
+    'and goes where one may, where the writer checks it',
+    /Leave out the numbers \(4\)/.test(chapters.says) && chapters.examples.join() === 'Chapter 1 → no name',
     JSON.stringify(chapters),
   );
   await app.screenshot('from-a-file-6-novel');
@@ -162,7 +165,7 @@ try {
   await sleep(500);
   await drop(book, '.project .work .panes');
   check('a file brought into a document is a part of it, and is asked no type', !(await app.exists('dialog [data-type]')));
-  check('its numbers are said there too', /into 9 names/.test((await numbers())?.says ?? ''));
+  check('its numbers are said there too', /Leave out the numbers \(9\)/.test((await numbers())?.says ?? ''));
   await app.screenshot('from-a-file-10-into');
   await app.clickText('dialog footer button', 'Cancel');
   await app.waitGone('dialog[open]');

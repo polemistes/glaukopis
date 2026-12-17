@@ -102,7 +102,8 @@ try {
      await window.__TAURI_INTERNALS__.invoke('import_apply', { plan });`,
     bib,
   );
-  await broughtIn(app, 'The Owl in the Dark', join(desk, 'book.md'));
+  // The words before the captions of its tables, Table 1:, are left out and give them the label Table.
+  await broughtIn(app, 'The Owl in the Dark', join(desk, 'book.md'), { numbersOut: true });
 
   // ---- tables ----
   const all = await tables();

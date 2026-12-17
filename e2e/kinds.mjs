@@ -1,6 +1,7 @@
-// Kinds of elements: made from an element's menu with a name, a colour and
+// Labels of elements, the writer's own kinds, which change nothing that is
+// printed: made from the menu Label of an element with a name, a colour and
 // a text to begin with; shown on the element in the diagram, in the text
-// and in the outline; changed and deleted from the kinds of the document.
+// and in the outline; changed and deleted from the labels of the document.
 
 import { App, sleep } from './harness.mjs';
 
@@ -42,10 +43,10 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New part…');
-  await app.waitForText('dialog[open] h2', 'New part', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'New label…');
+  await app.waitForText('dialog[open] h2', 'New label', 3000);
   await sleep(200);
   await app.keys('Character');
   await app.click('dialog[open] .swatch[aria-label="Rose"]');
@@ -69,7 +70,7 @@ try {
   await sleep(400);
   const section = await app.exec(
     `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('Achilles'));
-     return s.querySelector('[data-what-it-is]').textContent.trim() + ' | ' + Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.trim()).join(', ')`,
+     return s.querySelector('.tag.label').textContent.trim() + ' | ' + Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.trim()).join(', ')`,
   );
   check('the text names the kind, and began with its lines', section === 'Character | Wants, Fears', section);
   await app.keys(['Control', 'Shift', 'o']);
@@ -86,7 +87,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Label');
   await sleep(200);
   await app.clickText('.menu [role="menuitem"]', 'Character');
   await sleep(300);
@@ -94,7 +95,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Label');
   await sleep(200);
   await app.clickText('.menu [role="menuitem"]', 'None');
   await sleep(300);
@@ -104,14 +105,14 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Parts of this document…');
-  await app.waitForText('dialog[open] h2', 'Parts of elements', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Labels of this document…');
+  await app.waitForText('dialog[open] h2', 'Labels', 3000);
   const listed = await app.exec(`return document.querySelector('dialog[open] .kind').textContent.replace(/\\s+/g, ' ').trim()`);
   check('the kinds are listed with how many are of them', listed === 'Character 1 element', listed);
   await app.click('dialog[open] .kind');
-  await app.waitForText('dialog[open] h2', 'Change the part', 3000);
+  await app.waitForText('dialog[open] h2', 'Change the label', 3000);
   await sleep(200);
   await app.exec(`const i = document.querySelector('dialog[open] input'); i.focus(); i.select();`);
   await app.keys('Person');
@@ -121,21 +122,21 @@ try {
   await app.keys(['Control', 'd']);
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
-  check('a kind renamed is renamed on its elements', (await app.exec(`return document.querySelector('.text-view [data-what-it-is]').textContent.trim()`)) === 'Person');
+  check('a kind renamed is renamed on its elements', (await app.exec(`return document.querySelector('.text-view .tag.label').textContent.trim()`)) === 'Person');
   await app.keys(['Control', 'd']);
   await app.waitFor('.diagram .node.root', 5000);
   await sleep(300);
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Parts of this document…');
-  await app.waitForText('dialog[open] h2', 'Parts of elements', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Labels of this document…');
+  await app.waitForText('dialog[open] h2', 'Labels', 3000);
   await app.click('dialog[open] .kind');
-  await app.waitForText('dialog[open] h2', 'Change the part', 3000);
+  await app.waitForText('dialog[open] h2', 'Change the label', 3000);
   await app.clickText('dialog[open] footer button', 'Delete');
-  await app.waitForText('dialog[open] h2', 'Delete the part', 3000);
+  await app.waitForText('dialog[open] h2', 'Delete the label', 3000);
   await sleep(200);
   // The question stands over the kind's dialog: its own button, the last of them.
   await app.exec(

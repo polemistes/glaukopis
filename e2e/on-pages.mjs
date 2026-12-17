@@ -160,8 +160,12 @@ export async function shownOnPages(app, read = thingsOn) {
   return got;
 }
 
-/** Makes a project of a file that is dropped on its diagram, and shows its pages. */
-export async function broughtIn(app, name, file) {
+/**
+ * Makes a project of a file that is dropped on its diagram, and shows its pages. With `numbersOut`, Leave out the
+ * numbers is checked as it is brought in, which it is not until it is: the numbers written into names and before
+ * captions, *Table 1:*, are left out, and the captions given their labels.
+ */
+export async function broughtIn(app, name, file, { numbersOut = false } = {}) {
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', name);
@@ -184,6 +188,10 @@ export async function broughtIn(app, name, file) {
     at.y,
   );
   await app.waitFor('dialog [data-fact="words"]', 30000);
+  if (numbersOut && (await app.exec(`return document.querySelector('dialog [data-numbers] input[type=checkbox]')?.checked === false`))) {
+    await app.click('dialog [data-numbers] input[type=checkbox]');
+    await sleep(200);
+  }
   await app.clickText('dialog footer button', 'Bring it in');
   await until('what is brought in', () => app.exec(`return !document.querySelector('dialog[open]')`), 60000);
   await app.waitFor('.text-view .section', 15000);

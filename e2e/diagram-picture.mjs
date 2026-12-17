@@ -55,14 +55,14 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'Draft');
   await sleep(200);
 
-  // A kind of its own.
+  // A label of its own.
   await app.rightClick(await app.findByText('.diagram .node', 'The word mênis'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Part');
+  await app.clickText('.menu [role="menuitem"]', 'Label');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New part…');
-  await app.waitForText('dialog[open] h2', 'New part', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'New label…');
+  await app.waitForText('dialog[open] h2', 'New label', 3000);
   await sleep(200);
   await app.keys('Theme');
   await app.click('dialog[open] .swatch[aria-label="Rose"]');

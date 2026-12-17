@@ -83,10 +83,6 @@ try {
   const first = (words) => before.find((thing) => thing.words.startsWith(words));
   const ids = { aurora: first('The aurora')?.place.element, dogs: first('The dogs')?.place.element, bear: first('The bear')?.place.element, song: first('The song')?.place.element, table: first('At table')?.place.element };
   check('each is an element of its own', new Set(Object.values(ids)).size === 5 && !Object.values(ids).includes(undefined), JSON.stringify(ids));
-  // Two of them the writer says are a part of their own.
-  await hook(app, 'called(arguments[0], arguments[1])', ['The dogs let loose', 'The bear'], 'How to');
-  await sleep(1500);
-
   // The elements of the document are shown in the list of documents.
   for (let i = 0; i < 4; i++) {
     const folded = await app.exec(
@@ -96,6 +92,21 @@ try {
     await app.click(folded);
     await sleep(400);
   }
+  // Two of them the writer sets as a part of their own, How to, by Set as in the menu of their rows (levels.md).
+  const rowNamed = (name) =>
+    app.exec(`return [...document.querySelectorAll('[data-projects-pane] .row.element')].find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`, name);
+  await app.rightClick(await rowNamed('The dogs let loose'));
+  await app.waitFor('.menu');
+  await inMenu(app, 'A part of your own…');
+  await app.waitFor('[data-own-part] input');
+  await app.type('[data-own-part] input', 'How to');
+  await app.clickText('dialog[open] footer button', 'Create');
+  await app.waitGone('[data-own-part]', 5000);
+  await sleep(500);
+  await app.rightClick(await rowNamed('The bear'));
+  await app.waitFor('.menu');
+  await inMenu(app, 'How to');
+  await sleep(1500);
 
   // ---- a box that was drawn, taken ----
   const name = await hook(app, 'draw(1, arguments[0])', { carries: { element: ids.table }, away: 8, inner: 180, top: 20, width: 150, height: 230, ground: '#e3ecf0', inset: 6, style: { size: 9, lineSpacing: 11 } });
@@ -190,7 +201,9 @@ try {
   rows = await opened(app, '[data-contains-part]');
   check('held for all pages, the list has the parts of the writer\'s own', rows.length === 1 && rows[0][1] === 'How to', JSON.stringify(rows));
   await app.screenshot('contains-parts.png');
-  await remade(app, () => app.click('[data-contains-part="How to"]'));
+  await remade(app, async () =>
+    app.click(await app.exec(`return [...document.querySelectorAll('[data-contains-part]')].find((e) => e.querySelector('.what')?.textContent.trim() === 'How to') ?? null`)),
+  );
   const all = await maps(app);
   const parts = all.flatMap((map) => map.boxes.filter((one) => one.carries === 'part'));
   const thereIn = (id) => all.some((map) => map.boxes.some((one) => one.carries === 'part' && one.things.some((thing) => thing.place.element === id)));

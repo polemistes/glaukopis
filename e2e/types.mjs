@@ -2,9 +2,9 @@
 // step 12), each chosen for a real document in the window: a novel, whose
 // chapters begin their own pages and whose unnamed chapter has its number
 // alone; a textbook, with its chapters and sections numbered and its notes in
-// the margin; and an article in two columns. An element is said to be a part
-// by the menu, which has what the type divides a document into, in the
-// language of the document. A larger text takes its quotations and headings
+// the margin; and an article in two columns. An element is the level as deep as
+// it stands, and is set as another by Set as in its menu, which has the levels
+// of the type. A larger text takes its quotations and headings
 // with it. And the writer is told, before another type is chosen, what she
 // adjusted in an element that does nothing there.
 //
@@ -78,7 +78,7 @@ const partMenu = async (name, choice) => {
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(400);
-  await app.elementMenu(name, 'Part');
+  await app.elementMenu(name, 'Set as');
   await sleep(300);
   const all = await app.exec(
     `const menus = document.querySelectorAll('.menu'); return [...menus[menus.length - 1].querySelectorAll('[role="menuitem"]')].map((i) => i.textContent.trim())`,
@@ -109,30 +109,38 @@ try {
   await choose('Novel');
   const novel = { pages: await page(), size: await size() };
   check('a novel has small pages, and more of them', near(novel.size, 0.641) && novel.pages > plain.pages, JSON.stringify({ plain, novel }));
-  let chapters = await texts('heading-chapter');
-  check('what stands at the top are chapters, each on a page of its own', said(chapters) === 'The North | The South' && new Set(chapters.map((c) => c.page)).size === 2, JSON.stringify(chapters));
+  // An element is the level as deep as it stands (levels.md): at the top of a novel the parts, and under them the
+  // chapters; what stands deeper than its last level, Measured, is a chapter too, and is left out here.
+  const named = (all) => all.filter((one) => !/^Measured/.test(one.words ?? ''));
+  let parts = await texts('heading-part');
+  check('what stands at the top are parts, each with its name alone on a page at the right', said(parts) === 'The North | The South' && parts.every((p) => p.page % 2 === 1), JSON.stringify(parts));
+  let chapters = named(await texts('heading-chapter'));
+  check('and what stands under them are the chapters', said(chapters) === 'The tides | The winds | The shores' && chapters[0].page === parts[0].page + 1, JSON.stringify(chapters));
   await app.screenshot('types-novel');
 
-  const offered = await partMenu('The North', 'Part');
-  check('the menu of an element has what a novel is divided into, first', offered[0] === 'Part' && offered[1] === 'Chapter', offered.slice(0, 4).join(' | '));
-  const second = await partMenu('The South', 'Part');
-  check('chosen, it is a part of the document, and stands there once', second.filter((name) => name === 'Part').length === 1 && second.includes('Chapter'), second.slice(0, 4).join(' | '));
+  const offered = await partMenu('The North', 'Chapter');
+  check('Set as in the menu of an element has As it stands, then the levels of a novel', offered[0]?.startsWith('As it stands') && offered[1] === 'Part' && offered[2] === 'Chapter', offered.slice(0, 4).join(' | '));
+  await app.view('pages');
+  await drawn(app);
+  await until('it to be a chapter', async () => (await texts('heading-part')).length === 1).catch(() => {});
+  chapters = named(await texts('heading-chapter'));
+  check('set as a chapter, it is one, and what stood under it follows as chapters', said(chapters).startsWith('The North | The tides') && said(await texts('heading-part')) === 'The South', said(chapters));
+  await partMenu('The North', 'As it stands');
   await app.view('pages');
   await drawn(app);
   await until('the parts', async () => (await texts('heading-part')).length === 2);
-  const parts = await texts('heading-part');
-  check('a part has its name alone on a page at the right', said(parts) === 'The North | The South' && parts.every((p) => p.page % 2 === 1), JSON.stringify(parts));
-  chapters = await texts('heading-chapter');
-  check('and what stands under it are the chapters', said(chapters) === 'The tides | The winds | The shores' && chapters[0].page === parts[0].page + 1, JSON.stringify(chapters));
+  parts = await texts('heading-part');
+  check('As it stands takes it back to its place', said(parts) === 'The North | The South', JSON.stringify(parts));
+  chapters = named(await texts('heading-chapter'));
 
   // A larger text has its quotations with it.
-  const before = { quote: (await texts('quote'))[0].size, chapter: (await texts('heading-chapter'))[0].size };
+  const before = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
   await click(app, await wordAt(app, 'Paragraph1x1'));
   if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
   for (let i = 0; i < 2; i++) await remade(app, () => app.click('[data-taken-bar] [data-more]'));
   const larger = await bar(app);
   await letGo(app);
-  const after = { quote: (await texts('quote'))[0].size, chapter: (await texts('heading-chapter'))[0].size };
+  const after = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
   check('the text asked to be larger is so, with its quotations and the names of its chapters', /11\.5/.test(larger.value) && after.quote > before.quote + 0.5 && after.chapter > before.chapter + 0.5, `${says(larger)}: ${JSON.stringify({ before, after })}`);
   await app.screenshot('types-novel-larger');
 
@@ -145,7 +153,7 @@ try {
   await sleep(250);
   await remade(app, () => app.click('[data-taken-bar] [data-less]'));
   await letGo(app);
-  chapters = await texts('heading-chapter');
+  chapters = named(await texts('heading-chapter'));
   check('the names of the chapters in one part are smaller than in the other', chapters[0].size < chapters[2].size && chapters[0].size === chapters[1].size, JSON.stringify(chapters));
 
   // ==== a textbook ====

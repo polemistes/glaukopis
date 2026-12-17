@@ -2,9 +2,11 @@
 // plan measures it (docs/plans/typesetting-anew/plan.md, *From a file to the document that is printed*): a Word file
 // with a heading for everything, e2e/fixtures/tides.docx, made a book with a title block, an abstract, a table of
 // contents, an introduction, nine chapters in three parts, a conclusion and a bibliography. The type is chosen as
-// the file is brought in, and the numbers written into the names go; the title block and the contents are added
-// where the type is chosen; three elements are made parts at once and one the abstract where they stand; the
-// contents that came written is deleted; and three names are to have no number. Nothing is named anew by hand.
+// the file is brought in, and the numbers written into the names are left out; the title block and the contents are
+// added in the panel of levels that Levels and parts… opens where the type is chosen; the introduction and the
+// conclusion, which stand beside the parts, are set as chapters at once, and the abstract as a part of the writer's
+// own where it stands (levels.md: an element is the level as deep as it stands until the writer sets it otherwise);
+// the contents that came written is deleted; and three names are to have no number. Nothing is named anew by hand.
 // The pages are read for all of it, and for the numbers of the chapters, which go on through the parts.
 // Screenshots in e2e/output/whole-way-<n>-<what>.png.
 //
@@ -67,8 +69,6 @@ const pressWord = async (name) => {
   await app.click(await app.exec(`return arguments[0].querySelector('[data-what-it-is]')`, await boxOf(name)));
   await app.waitFor('.menu');
 };
-const comes = () =>
-  app.exec(`return (document.querySelector('dialog[open] [data-comes-to]')?.textContent ?? '').replace(/[\u2068\u2069]/g, '').trim()`);
 let steps = 0;
 const step = (what) => console.log(`--- step ${++steps}: ${what}`);
 
@@ -95,27 +95,31 @@ try {
   await app.exec(
     `const s = document.querySelector('dialog [data-type] select'); s.value = 'textbook'; s.dispatchEvent(new Event('change', { bubbles: true }));`,
   );
+  // The numbers written into the names, *1. The sea*, are left out where that is checked, which it is not until it is.
+  check('Leave out the numbers is not checked until the writer checks it', (await app.exec(`return document.querySelector('dialog [data-numbers] input[type=checkbox]')?.checked ?? null`)) === false);
+  await app.click('dialog [data-numbers] input[type=checkbox]');
   await sleep(300);
   await app.clickText('dialog footer button:not(:disabled)', 'Make the document');
   await app.waitGone('dialog[open]', 30000);
   await app.waitFor('.text-view .section', 15000);
   check('the document is what the file was, and not an element of it', (await app.exec(`return [...document.querySelectorAll('.text-view .section:not(.level-0) .heading .prose')].map((n) => n.textContent.trim())`))[0] === 'Abstract');
 
-  step('what the type has and the file had not is added where the type is chosen');
+  step('what the type has and the file had not is added in the panel of levels, from where the type is chosen');
   await app.openChooser();
-  await until('the divisions to be told', async () => (await comes()) !== '');
-  check('it says what the file came to, by the rules of the type', (await comes()) === 'No parts · 8 chapters · 9 sections', await comes());
-  for (const part of ['Title block', 'Table of contents']) {
-    await app.click(
-      await app.exec(
-        `return [...document.querySelectorAll('dialog[open] .in-document li')].find((li) => li.querySelector('.name').textContent.trim() === arguments[0]).querySelector('button')`,
-        part,
-      ),
-    );
-    await sleep(350);
+  await app.click('dialog[open] .chooser [data-levels-and-parts]');
+  await app.waitGone('dialog[open]', 5000);
+  await app.waitFor('[data-levels-panel]', 10000);
+  await drawn(app);
+  const levels = await app.exec(`return [...document.querySelectorAll('[data-levels-panel] [data-level] .called')].map((e) => e.textContent.trim())`);
+  check('the panel has the levels of the type', levels.join(' | ') === 'Part | Chapter | Section | Subsection', levels.join(' | '));
+  await app.click('[data-levels-panel] [data-others]');
+  for (const part of ['title-page', 'contents']) {
+    await app.click(await app.waitFor(`[data-levels-panel] [data-other-add="${part}"]`));
+    await sleep(500);
   }
   await app.screenshot('whole-way-1-type');
-  await app.closeChooser();
+  await app.click('[data-levels-panel] [data-levels-close]');
+  await sleep(300);
 
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -130,26 +134,33 @@ try {
   await drawn(app);
   await sleep(800);
 
-  step('three elements are made parts, where they stand');
+  step('the introduction and the conclusion, which stand beside the parts, are set as chapters at once');
   const PARTS = ['Part One: The shore', 'Part Two: The tables', 'Part Three: The reasons'];
-  await chosenWith(...PARTS);
-  await pressWord(PARTS[0]);
-  await choose('Part');
-  await until('the parts', async () => (await inDiagram())[PARTS[0]] === 'Part');
   let says = await inDiagram();
-  check('all three at once', PARTS.every((name) => says[name] === 'Part') && says['Introduction'] === 'Chapter', JSON.stringify(says));
+  check('as deep as they stand, the parts are parts, and so are the introduction and the conclusion', PARTS.every((name) => says[name] === 'Part') && says['Introduction'] === 'Part' && says['The sea'] === 'Chapter', JSON.stringify(says));
+  await chosenWith('Introduction', 'Conclusion');
+  await pressWord('Introduction');
+  await choose('Chapter');
+  await until('the chapters', async () => (await inDiagram())['Conclusion'] === 'Chapter');
+  says = await inDiagram();
+  check('both at once', says['Introduction'] === 'Chapter' && says['Conclusion'] === 'Chapter' && PARTS.every((name) => says[name] === 'Part'), JSON.stringify(says));
 
-  step('one is made the abstract');
+  step('the abstract is made a part of the writer\'s own, which the textbook has not');
   await pressWord('Abstract');
-  await choose('Abstract');
-  await sleep(300);
+  await choose('A part of your own…');
+  await app.waitFor('[data-own-part] input');
+  await app.type('[data-own-part] input', 'Abstract');
+  await app.clickText('dialog[open] footer button', 'Create');
+  await app.waitGone('[data-own-part]', 5000);
+  await until('the abstract', async () => (await inDiagram())['Abstract'] === 'Abstract').catch(() => {});
+  check('it is an abstract', (await inDiagram())['Abstract'] === 'Abstract', JSON.stringify(await inDiagram()));
 
   step('the contents that came written is deleted');
   await app.click(await boxOf('Contents'));
   check('there is the one that was written and the one that is made', (await app.exec(`return [...document.querySelectorAll('.diagram .node .caption .name')].filter((n) => n.textContent.trim() === 'Contents').length`)) === 2);
   await app.click(
     await app.exec(
-      `return [...document.querySelectorAll('.diagram .node')].find((n) => n.querySelector('.caption .name')?.textContent.trim() === 'Contents' && n.querySelector('[data-what-it-is]')?.dataset.whatItIs === 'Chapter')`,
+      `return [...document.querySelectorAll('.diagram .node')].find((n) => n.querySelector('.caption .name')?.textContent.trim() === 'Contents' && n.querySelector('[data-what-it-is]')?.dataset.is !== 'contents')`,
     ),
   );
   await app.keys(['Delete']);
@@ -174,14 +185,15 @@ try {
   // ---- what came of it ----
   const all = await thingsOn(app);
   const names = ['Introduction', 'The sea', 'The moon over the harbour', 'A stick in the sand', 'Those who counted', 'The secret of the port', 'Printed waters', 'The pull of the moon', 'The shape of the basin', 'The machine', 'Conclusion', 'Bibliography', 'Abstract'];
-  const contents = all.filter((t) => t.page === 2).map((t) => t.words.replace(/ 00$/, ''));
+  const contentsPage = all.find((t) => /^1 The sea/.test(t.words))?.page ?? 2;
+  const contents = all.filter((t) => t.page === contentsPage).map((t) => t.words.replace(/ 00$/, ''));
   check(
     'the nine chapters are counted through the three parts',
     names.slice(1, 10).every((name, n) => contents.includes(`${n + 1} ${name}`)),
     contents.join(' | '),
   );
   check('what stands before and after them has no number', ['Introduction', 'Conclusion', 'Bibliography', 'Abstract'].every((name) => contents.includes(name)));
-  const first = (words) => all.find((t) => t.page > 2 && t.words === words)?.page;
+  const first = (words) => all.find((t) => t.page > contentsPage && t.words === words)?.page;
   check(
     'and all of it has its pages, in the order of a book',
     first('Abstract') < first('Introduction') && first('Introduction') < first('Part One: The shore') && first('The machine') < first('Conclusion') && first('Conclusion') < first('Bibliography'),

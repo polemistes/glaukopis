@@ -357,7 +357,8 @@ try {
   await until('the document', async () => (await panel())?.is === 'document');
   now = await panel();
   check('with nothing taken it is of the document', now.name === 'The Sea' && now.holds === 'The whole document');
-  for (const group of ['fonts', 'divisions', 'numbers', 'notes']) await open(group);
+  // The levels and how they are numbered are said in the panel of levels, and no more here (step 29).
+  for (const group of ['fonts', 'notes', 'contents']) await open(group);
   await app.screenshot('everything-11-document.png');
   await app.press('Escape');
   await until('it to be closed', async () => !(await panel()));

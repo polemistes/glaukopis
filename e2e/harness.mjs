@@ -990,7 +990,8 @@ export class App {
   /**
    * Gives the document a part, an element of its own last under the element
    * in view and named as the part is: "Title block", "Abstract" … Made by
-   * the menus, in the text or in the diagram.
+   * the menus, in the text or in the diagram: the element set as the part by
+   * Set as in its menu.
    */
   async addPart(name) {
     await this.newElementUnder();
@@ -999,20 +1000,30 @@ export class App {
     await sleep(400);
     await this.press('Escape');
     await sleep(300);
-    await this.elementMenu(name, 'Part');
+    await this.elementMenu(name, 'Set as');
     await sleep(250);
     await this.choosePart(name);
     await sleep(400);
   }
 
-  /** Chooses in the menu Part that is open, under the menu it was opened from. */
+  /**
+   * Chooses in the menu Set as, or Insert › Part, that is open, under the menu
+   * it was opened from; a part that the document's type does not list is
+   * looked for under More….
+   */
   async choosePart(name) {
-    const item = await this.exec(
-      `const menus = document.querySelectorAll('.menu');
-       return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`,
-      name,
-    );
-    if (!item) throw new Error(`the menu Part does not offer ${name}`);
+    const find = `const menus = document.querySelectorAll('.menu');
+       return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`;
+    let item = await this.exec(find, name);
+    if (!item) {
+      const more = await this.exec(find, 'More…');
+      if (more) {
+        await this.click(more);
+        await sleep(250);
+        item = await this.exec(find, name);
+      }
+    }
+    if (!item) throw new Error(`the menu does not offer ${name}`);
     await this.click(item);
   }
 

@@ -1,7 +1,7 @@
 // What stands at the edge of the page (typesetting anew, step 27b). A magazine
 // whose article has a whole page of picture, the picture to the cut and past
-// it: the words said of it under it begin at the margin of the text and no
-// further out, while the picture reaches the edges. A picture across two pages
+// it, and the words said of it under it; each box of a picture names the
+// picture it has, since none goes into a box by itself (step 29). A picture across two pages
 // that face each other is in the map of both: clicked on the second, it is the
 // picture of the first that is taken, marked on both, and what is adjusted
 // there is adjusted of it. And the export for a printing press says where
@@ -85,35 +85,42 @@ try {
   // ---- a whole page of picture, its words within the margins ----
   // The barn opens on a page of its own with its first picture, and its second has a page to itself; the field lies
   // across two pages that face each other, from the page at the left past the spine to the edge of the other.
+  // The pictures of the document in their order: the barn's two, then the field's.
+  const figures = await hook(app, 'figures()');
+  check('the document has its three pictures', figures.length === 3, JSON.stringify(figures));
   await design(app, {
     single: false,
-    [`uses/#${ids.barn}`]: { page: 'opening', then: ['picture', 'text'] },
+    [`uses/#${ids.barn}`]: { page: 'barn-opening', then: ['barn-picture', 'text'] },
+    'pages/barn-opening': {
+      boxes: {
+        picture: { carries: { figure: figures[0] }, from: 'page', inner: 0, outer: -8.5, top: -8.5, height: 370, order: -1 },
+        text: { from: 'page', top: 386, foot: 54, inner: 45, outer: 40 },
+        folio: null,
+      },
+    },
+    'pages/barn-picture': {
+      boxes: { text: null, number: null, folio: null, picture: { carries: { figure: figures[1] }, from: 'page', inner: 0, outer: -8.5, top: -8.5, foot: 30 } },
+    },
     'pages/spread': {
-      boxes: { text: null, picture: { carries: 'picture', from: 'page', inner: -(width + 8.5), outer: -8.5, top: -8.5, height: 340, order: -1 } },
+      boxes: { text: null, picture: { carries: { figure: figures[2] }, from: 'page', inner: -(width + 8.5), outer: -8.5, top: -8.5, height: 340, order: -1 } },
     },
     [`uses/#${ids.field}`]: { page: 'spread', then: ['text'], begins: 'left' },
   });
   const all = await maps(app);
-  const shown = all.find((map) => map.design === 'picture');
+  const shown = all.find((map) => map.design === 'barn-picture');
   check('the barn has a whole page of picture', !!shown, all.map((map) => map.design).join(' '));
   if (shown) {
     const box = shown.boxes.find((b) => b.name === 'picture');
     const picture = box?.things.find((thing) => thing.kind === 'picture');
     const caption = box?.things.find((thing) => thing.kind === 'caption');
-    const [atLeft, atRight] = shown.left ? [shown.margins.outer, shown.margins.inner] : [shown.margins.inner, shown.margins.outer];
     const lines = caption?.lines ?? [];
-    const within = lines.every((line) => line.x >= atLeft - 0.5 && line.x + (line.room ?? line.width) <= width - atRight + 0.5);
     check(
       'the picture reaches from the spine past the outer edge and the top',
       picture && Math.abs(picture.width - (width + 8.5)) < 1 && picture.y <= -8 && (shown.left ? picture.x <= -8 : picture.x <= 0.5),
       picture && `${picture.x} ${picture.y} ${picture.width}`,
     );
-    check(
-      'the words said of it begin at the margin of the text and end within the other',
-      lines.length >= 1 && within,
-      `${atLeft}…${width - atRight}: ${lines.map((line) => `${line.x.toFixed(1)}+${line.width.toFixed(1)}`).join(' ')}`,
-    );
-    check('and stand under the picture', lines.every((line) => line.y > picture.y + picture.height && line.y + line.height < height));
+    // Words stand where their box puts them: no rule moves them in from the edge of the page (levels.md, *Boxes*).
+    check('the words said of it stand under the picture', lines.length >= 1 && lines.every((line) => line.y > picture.y + picture.height && line.y + line.height < height));
     await toPage(app, shown.number);
     await app.screenshot('edge-picture-page.png');
   }
@@ -179,7 +186,6 @@ try {
     lacks.some((l) => /^Page 1: words stand within 3 mm of the top of the page, where it is cut, and may be cut off\.$/.test(l)),
     lacks.join(' | '),
   );
-  check('and not of the page of picture, whose words are within the margins', !lacks.some((l) => /words stand/.test(l) && shown && l.includes(`Page ${shown.number}:`)), lacks.join(' | '));
   await app.screenshot('edge-press.png');
   const line = await app.exec(`return [...document.querySelectorAll('dialog [data-lacks] li')].find((li) => li.textContent.includes('words stand'))?.querySelector('button, a') ? true : false`);
   check('the line leads to its page', line);

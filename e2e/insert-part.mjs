@@ -118,9 +118,9 @@ try {
   );
 
   // ---- an element of no part ----
-  await app.elementMenu('Abstract', 'Part');
+  await app.elementMenu('Abstract', 'Set as');
   await sleep(250);
-  await choosePart('None');
+  await choosePart('As it stands');
   now = await sections();
   check('the element has no part now', now.includes('—: Abstract'), now.join(' | '));
 

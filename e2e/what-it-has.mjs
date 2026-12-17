@@ -1,12 +1,12 @@
-// What a document has of its type (typesetting anew, step 17), under the type
-// in use in the tab Document type of Document properties: how many parts,
-// chapters and sections it comes to, and the parts that the type lists, each
-// with a check or with Add, which puts it where the type has it, one Undo
-// taking it away. The type in use is in view as the tab is opened; chosen, a
-// type stays where it was pressed, and what it has is right at once. A type
-// that is taken from an element over this one says nothing of it here; a
-// document of its own within another is told of by itself. And in another
-// language than the interface, the words are those of the document.
+// What a document has of its type (typesetting anew, step 17; since step 29 in
+// the panel of levels, `levels.md`): under the type in use in the tab Document
+// type of Document properties stands Levels and parts…, which closes the window
+// and opens the panel beside the pages. There stand the levels of the type, each
+// with an example of its number, and the other parts it lists, in its order,
+// each with how many the document has or with Add, which puts it where the type
+// has it, one Undo taking it away. The type in use is in view as the tab is
+// opened; chosen, a type stays where it was pressed. A part set by the writer is
+// counted with those added, and a type with one level, the letter, has it alone.
 // Screenshots in e2e/output/what-it-has-<n>-<what>.png.
 //
 //     node e2e/what-it-has.mjs
@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn } from './on-pages.mjs';
+import { broughtIn, drawn } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -31,44 +31,45 @@ writeFileSync(
 );
 
 const app = await App.launch({ width: 1440, height: 900 });
-/** What is said under the type in use: how many of each division, and each part with whether it is there; and whether all of it is in view. */
-const has = () =>
+const L = '[data-levels-panel]';
+/** The entry of the type in use in the tab Document type: its name, whether Levels and parts… stands under it, and whether it is in view. */
+const inUse = () =>
   app.exec(
     `const entry = document.querySelector('dialog[open] .template.chosen');
-     const box = entry?.querySelector('.in-document');
      if (!entry) return null;
      const pane = entry.closest('.form').getBoundingClientRect();
      const search = document.querySelector('dialog[open] .chooser .top').getBoundingClientRect();
      const at = entry.getBoundingClientRect();
-     const parts = [...(box?.querySelectorAll('li') ?? [])];
-     const name = (li) => li.querySelector('.name').textContent.trim();
      return {
        type: entry.querySelector('.name').textContent.trim(),
-       said: !!box,
-       comes: (box?.querySelector('[data-comes-to]')?.textContent ?? '').replace(/[\\u2068\\u2069]/g, '').trim(),
-       there: parts.filter((li) => li.matches('.there') && li.querySelector('svg')).map(name),
-       missing: parts.filter((li) => li.querySelector('button')?.textContent.trim() === 'Add').map(name),
+       levels: !!entry.parentElement.querySelector('[data-levels-and-parts]'),
        inView: at.top >= search.bottom - 1 && at.bottom <= pane.bottom + 1,
        top: Math.round(at.top),
      };`,
   );
-const comes = (words) =>
-  app.waitUntil(
-    `return document.querySelector('dialog[open] [data-comes-to]')?.textContent.replace(/[\\u2068\\u2069]/g, '').trim() === ${JSON.stringify(words)}`,
-    8000,
-    `the document to come to ${words}`,
-  ).then(
-    () => true,
-    () => false,
+/** What the panel says: the levels, each called as it is with its example, and the other parts, each with how many the document has or Add. */
+const panel = () =>
+  app.exec(
+    `const p = document.querySelector('${L}'); if (!p) return null;
+     const row = (e) => ({ id: e.dataset.level ?? e.dataset.other, called: e.querySelector('.called')?.textContent.trim(), aside: e.querySelector('.aside')?.textContent.trim() ?? '', add: !!e.querySelector('[data-other-add]') });
+     return { levels: [...p.querySelectorAll('[data-level]')].map(row), others: [...p.querySelectorAll('[data-other]')].map(row), none: !!p.querySelector('.none') };`,
   );
-const add = async (part) => {
-  await app.click(
-    await app.exec(
-      `return [...document.querySelectorAll('dialog[open] .in-document li')].find((li) => li.querySelector('.name').textContent.trim() === arguments[0])?.querySelector('button')`,
-      part,
-    ),
-  );
-  await sleep(350);
+const openOthers = async () => {
+  if (!(await app.exists(`${L} [data-other]`))) await app.click(`${L} [data-others]`);
+  await app.waitFor(`${L} [data-other]`);
+  await sleep(200);
+};
+const add = async (id) => {
+  await app.click(`${L} [data-other-add="${id}"]`);
+  await sleep(600);
+};
+/** Opens the panel from where the type is chosen, by Levels and parts…. */
+const fromTheType = async () => {
+  await app.click('dialog[open] .chooser [data-levels-and-parts]');
+  await app.waitGone('dialog[open]', 5000);
+  await app.waitFor(L, 10000);
+  await drawn(app);
+  await sleep(300);
 };
 /** The elements under The Sea, with the names of the texts that have none as a dash. */
 const sections = () =>
@@ -92,86 +93,105 @@ try {
 
   // ==== chosen ====
   await app.openChooser();
-  const before = await has();
-  check('a type that is taken from the element over this one says nothing of it here', before.type === 'Plain document' && !before.said, JSON.stringify(before));
   await app.chooseWhat('Textbook', { close: false });
-  check('a textbook is chosen, and the document comes to six chapters, by its own rules', await comes('No parts · 6 chapters · 10 sections'), JSON.stringify(await has()));
-  const book = await has();
-  check(
-    'it lists the parts of the type in its order, none of which are there',
-    book.there.length === 0 && book.missing.length === 13 && book.missing.slice(0, 3).join() === 'Half title,Title block,Copyright page' && !book.missing.some((p) => /text|notes/i.test(p)),
-    book.missing.join(' | '),
-  );
-  check('all of it is in view', book.inView, JSON.stringify(book));
+  const book = await inUse();
+  check('a textbook is chosen, and Levels and parts… stands under it', book?.type === 'Textbook' && book.levels, JSON.stringify(book));
+  check('all of it is in view', book?.inView, JSON.stringify(book));
   await app.screenshot('what-it-has-1-textbook');
 
+  // ==== the panel ====
+  await fromTheType();
+  let now = await panel();
+  check(
+    'Levels and parts… opens the panel beside the pages, with the levels of the type',
+    now?.levels.map((l) => l.called).join(' | ') === 'Part | Chapter | Section | Subsection',
+    JSON.stringify(now?.levels),
+  );
+  await openOthers();
+  now = await panel();
+  check(
+    'and the parts that the type lists, in its order, none of which the document has',
+    now.others.slice(0, 3).map((o) => o.id).join() === 'half-title,title-page,copyright' && now.others.every((o) => o.add && !o.aside),
+    JSON.stringify(now.others),
+  );
+  await app.screenshot('what-it-has-2-panel');
+
   // ==== added ====
-  await add('Title block');
-  await add('Table of contents');
-  await add('Bibliography');
-  const after = await has();
-  check('what was added is there, and the window stays', after.there.join() === 'Title block,Table of contents,Bibliography' && after.missing.length === 10, JSON.stringify(after));
-  check('the text of the top, made an element without a name, is no chapter, and the parts are none', await comes('No parts · 6 chapters · 10 sections'), after.comes);
-  check('nothing moved under the pointer', after.top === book.top, `${book.top}, ${after.top}`);
-  await app.screenshot('what-it-has-2-added');
-  await app.closeChooser();
-  let now = await sections();
+  for (const id of ['title-page', 'contents', 'bibliography']) await add(id);
+  now = await panel();
+  const had = now.others.filter((o) => o.aside === '1').map((o) => o.id);
+  check('what was added is there, and the others still have Add', had.join() === 'title-page,contents,bibliography' && now.others.filter((o) => o.add).length === now.others.length - 3, JSON.stringify(now.others));
+  await app.screenshot('what-it-has-3-added');
+  await app.click(`${L} [data-levels-close]`);
+  await asText();
+  now = await sections();
   check(
     'each stands where the type has it: the title and the contents before the text, the bibliography at the end',
     now.join(' | ').endsWith('Title block | Contents | — | Introduction | The tides | The winds | The shores | Conclusion | Works cited | Bibliography'),
     now.join(' | '),
   );
-  await app.screenshot('what-it-has-3-in-the-text');
+  await app.screenshot('what-it-has-4-in-the-text');
 
-  // ==== a part said of an element ====
-  await app.elementMenu('Works cited', 'Part');
+  // ==== a part set by the writer ====
+  await app.elementMenu('Works cited', 'Set as');
   await sleep(250);
   await app.choosePart('Glossary');
   await sleep(400);
   await app.openChooser();
-  const again = await has();
-  check('opened anew, the type in use is in view with what it has', again.inView && again.there.includes('Glossary'), JSON.stringify(again));
-  check('and there is a chapter fewer', await comes('No parts · 5 chapters · 10 sections'), (await has()).comes);
-  await app.screenshot('what-it-has-4-opened-anew');
+  const again = await inUse();
+  check('opened anew, the type in use is in view', again?.inView, JSON.stringify(again));
+  await fromTheType();
+  await openOthers();
+  check('and the panel counts the glossary that was set', (await panel()).others.find((o) => o.id === 'glossary')?.aside === '1', JSON.stringify((await panel()).others));
+  await app.click(`${L} [data-levels-close]`);
+  await sleep(300);
 
   // ==== another type ====
+  await app.openChooser();
   const top = await app.exec(
     `const e = ${app.chooserEntry('Novel')}; e.scrollIntoView({ block: 'center' }); return Math.round(e.getBoundingClientRect().top)`,
   );
   await app.click(await app.exec(`return ${app.chooserEntry('Novel')}.querySelector('.choose')`));
   await app.waitUntil(`return document.querySelector('dialog[open] .template.chosen .name')?.textContent.trim() === 'Novel'`, 5000, 'the novel to be chosen');
-  const novel = await has();
-  check('a novel chosen, its own parts are listed at once', novel.there.join() === 'Title block,Table of contents' && novel.missing[0] === 'Cover' && !novel.missing.includes('Bibliography'), JSON.stringify(novel));
-  check('it stays where it was pressed, and is in view', novel.inView && Math.abs(novel.top - top) < 3, `${top}, ${novel.top}`);
-  check('and what it comes to follows: a chapter without a name is one there', await comes('No parts · 6 chapters'), (await has()).comes);
+  // Another type asks first where the document says something that goes with it.
+  const question = await app.exec(`return [...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('.message'))`);
+  if (question)
+    await app.exec(`[...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message')).querySelector('footer button:last-child').click()`);
+  await sleep(400);
+  const novel = await inUse();
+  check('a novel chosen, it stays where it was pressed, and is in view', novel?.type === 'Novel' && novel.inView && Math.abs(novel.top - top) < 3, `${top}, ${JSON.stringify(novel)}`);
+  await fromTheType();
+  now = await panel();
+  check('its own levels and parts are there at once', now.levels.map((l) => l.called).join(' | ') === 'Part | Chapter', JSON.stringify(now.levels));
+  await openOthers();
+  now = await panel();
+  check('the novel has no bibliography among its parts', !now.others.some((o) => o.id === 'bibliography') && now.others.find((o) => o.id === 'title-page')?.aside === '1', JSON.stringify(now.others));
   await app.screenshot('what-it-has-5-novel');
+  await app.click(`${L} [data-levels-close]`);
+  await sleep(300);
 
-  // ==== a type with no divisions ====
-  // The letter: the academic book divides a document into parts, chapters and sections since the types of books were made anew.
-  await app.chooseWhat('Letter', { close: false });
-  const letter = await has();
-  check('a type that divides a document into nothing says nothing of it', letter.said && letter.comes === '' && !(await app.exists('dialog[open] [data-comes-to]')), JSON.stringify(letter));
+  // ==== a type with one level ====
+  check('a letter is chosen', await app.chooseWhat('Letter', { close: false }));
+  await fromTheType();
+  now = await panel();
+  check('a letter has one level', now.levels.length === 1, JSON.stringify(now.levels));
   await app.screenshot('what-it-has-6-letter');
+  await app.click(`${L} [data-levels-close]`);
+  await sleep(300);
 
   // ==== a double click ====
+  await app.openChooser();
   await app.doubleClick(await app.exec(`const e = ${app.chooserEntry('Textbook')}; e.scrollIntoView({ block: 'center' }); return e.querySelector('.choose')`));
-  await app.waitGone('dialog[open] .chooser', 5000);
+  await app.waitGone('dialog[open] .chooser', 5000).catch(() => {});
+  if (await app.exists('dialog[open] .message'))
+    await app.exec(`[...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message')).querySelector('footer button:last-child').click()`);
+  await sleep(400);
   check('a double click chooses and closes', (await app.whatIs()) === 'Textbook', await app.whatIs());
 
-  // ==== another language ====
-  await app.openAbout('Language');
-  await app.exec(
-    `const s = document.querySelector('dialog[open] .settings select'); s.value = 'nb'; s.dispatchEvent(new Event('change', { bubbles: true }));`,
-  );
-  await sleep(300);
-  await app.documentSection('Document type');
-  check('in another language than the interface, the words are the document’s', await comes('Del: 0 · Kapittel: 5 · Avsnitt: 10'), (await has())?.comes);
-  await app.screenshot('what-it-has-7-norwegian');
-  await app.closeChooser();
-
   // ==== undone ====
+  await asText();
   await app.click('.text-view .section .body');
-  for (let n = 0; n < 12 && (await sections()).includes('Title block'); n++) {
+  for (let n = 0; n < 16 && (await sections()).includes('Title block'); n++) {
     await app.keys(['Control', 'z']);
     await sleep(350);
   }

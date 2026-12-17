@@ -171,7 +171,8 @@ try {
   // ==== a novel ====
   await broughtIn(app, 'The Sea', join(desk, 'novel.md'));
   // The book came as one element, with those it is divided into under it, each of which begins a page.
-  await design({ 'styles/heading-2/begins': 'page' });
+  // Where a name begins a page is said by where it stands (uses), and no more by its style (step 29).
+  await design({ 'uses/level-2/begins': 'page' });
 
   // --- a margin ---
   const before = await inners();
@@ -381,14 +382,14 @@ try {
 
   // ==== a play ====
   await broughtIn(app, 'A play', join(desk, 'play.md'));
+  // Its levels, by ids that are no words: the acts stand under the play, which is the document itself, and the scenes under them.
   await design({
-    divisions: ['play', 'act', 'scene'],
-    'parts/act': { heading: 'heading-act' },
-    'parts/scene': { heading: 'heading-scene' },
-    'styles/heading-act': { based: 'heading', size: 22, lineSpacing: 26, begins: 'page' },
+    levels: ['act', 'scene'],
+    'parts/scene': { numbered: 'always' },
+    'styles/heading-act': { based: 'heading', size: 22, lineSpacing: 26 },
     'styles/heading-scene': { based: 'heading', size: 12, numbered: true, sign: 'Scene 1.' },
     'styles/text-after-heading-scene': { dropLines: 2 },
-    'uses/act': { page: 'act', then: ['text'] },
+    'uses/act': { page: 'act', then: ['text'], begins: 'page' },
     'pages/act': { top: 180 },
   });
   b = await take('Spoken0x1');
@@ -450,7 +451,7 @@ try {
   await letGo(app);
   const many = await headings();
   // Their names are not printed, as in a novel whose chapters have their numbers alone.
-  await design({ 'parts/scene': { heading: 'heading-scene', named: false } });
+  await design({ 'parts/scene/named': false });
   check('where their names are not printed their numbers are, and the one without is not there', (await headings()) === many - 1, `${many} and then ${await headings()}`);
   await app.screenshot('adjusting-numbers-alone');
 
@@ -478,17 +479,20 @@ try {
 
   // ==== a book in parts ====
   await broughtIn(app, 'In parts', join(desk, 'parts.md'));
-  // The writer says which are parts; what is not said of the rest follows.
-  await app.exec(`window.__glaukopisPages.called(arguments[0], 'Part')`, ['Northern things', 'Southern things']);
+  // What stands first under the book is a part by its place: the writer sets the one that is no part as a study, by its
+  // id, as Set as does; what stands under it follows. The studies are counted on through the parts.
+  await app.exec(`window.__glaukopisPages.called(arguments[0], 'study')`, ['Setting out']);
   await design({
-    divisions: ['whole', { name: 'Part', said: true }, { name: 'study', through: true }, 'detail'],
-    'parts/Part': { heading: 'heading-part' },
-    'parts/study': { heading: 'heading-study' },
-    'parts/detail': { heading: 'heading-detail' },
-    'styles/heading-part': { based: 'heading', size: 26, lineSpacing: 30, begins: 'page', numbered: true, sign: 'Part I.' },
-    'styles/heading-study': { based: 'heading', size: 16, lineSpacing: 20, begins: 'page', numbered: true, sign: '1' },
+    levels: ['part', 'study', 'detail'],
+    'parts/part': { numbered: 'always' },
+    'parts/study': { numbered: 'always' },
+    'parts/detail': { numbered: 'always' },
+    'uses/part': { begins: 'page' },
+    'uses/study': { begins: 'page' },
+    'styles/heading-part': { based: 'heading', size: 26, lineSpacing: 30, numbered: true, sign: 'Part I.' },
+    'styles/heading-study': { based: 'heading', size: 16, lineSpacing: 20, numbered: true, sign: '1' },
     'styles/heading-detail': { based: 'heading', size: 11.5, numbered: true, sign: '1.1' },
-    'pages/text/boxes/head': { carries: { words: '{name-Part} – {number-study}' }, top: -30 },
+    'pages/text/boxes/head': { carries: { words: '{name-part} – {number-study}' }, top: -30 },
   });
   b = await take('Detailed1x0');
   const ofParts = await places();

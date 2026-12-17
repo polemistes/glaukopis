@@ -199,7 +199,7 @@ try {
   check('the box taken away, nothing is told', !(await overNow()) && !(await app.exists('[data-told-mark]')));
 
   // ==== a picture placed so that a heading is left alone ====
-  await remade(app, () => pages('design(arguments[0])', { 'styles/heading-1/begins': 'page', 'styles/heading-2/begins': 'page' }));
+  await remade(app, () => pages('design(arguments[0])', { 'uses/level-1/begins': 'page', 'uses/level-2/begins': 'page' }));
   const heading = await until(
     'the heading to begin its page',
     async () => {

@@ -53,20 +53,14 @@ try {
     await sleep(400);
     return app.findByText('.diagram .node', name);
   };
-  /** Makes an element of a kind, by the Kind of its menu in the diagram. */
+  /** Sets an element as a part, by Set as in its menu in the diagram. */
   const kindOf = async (name, kind) => {
     await app.rightClick(await node(name));
     await app.waitFor('.menu');
     await sleep(150);
-    await app.clickText('.menu [role="menuitem"]', 'Part');
+    await app.clickText('.menu [role="menuitem"]', 'Set as');
     await sleep(250);
-    await app.click(
-      await app.exec(
-        `const menus = document.querySelectorAll('.menu');
-         return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0])`,
-        kind,
-      ),
-    );
+    await app.choosePart(kind);
     await sleep(400);
   };
 
