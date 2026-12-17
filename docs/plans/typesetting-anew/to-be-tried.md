@@ -7,15 +7,15 @@ try it without touching one's own documents, and what is known not to work or no
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-10-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-17, when
-step 29 was built. Everything below is in it.
+The package is `packaging/arch/glaukopis-0.3.3-11-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-17, when
+step 29 was built and the number at the name mended. Everything below is in it.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-10-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-11-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
