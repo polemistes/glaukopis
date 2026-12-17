@@ -129,7 +129,7 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     assert!(look(AskedOf::Thing(asked)).is_some_and(|told| told.look().size > 5.0));
     // What is asked of crosses to the child as what it is.
     assert_eq!(look(AskedOf::Page { page: 1 }).unwrap().paths["inner"], "pages/text/inner");
-    assert!(look(AskedOf::Document { document: true }).unwrap().look.contains_key("divisions"));
+    assert!(look(AskedOf::Document { document: true }).unwrap().look.contains_key("levels"));
     let nowhere = Place { element: Some("gone".into()), steps: Vec::new() };
     assert_eq!(served::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
 
