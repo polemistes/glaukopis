@@ -71,7 +71,7 @@ session, and the table goes on:
 | 28 | The change-over (stage G) | built 2026-12-16; done when the owner says so, and into `main` only on the owner's word |
 | 28a | Designs and types of one's own between two computers, and with someone a document is shared with (of stage G) | waits for the owner, who cannot try it now (2026-12-16) |
 | 28b | What the owner said of the list, the second time: how a kind looks, what is cut off, fonts, and what the server takes | done 2026-12-16 |
-| 29 | Levels, and the writer deciding: `levels.md`, with sketches 29 to 36. One session builds it, with helpers in three waves | begun 2026-12-16 on the owner's word; the ground is done, the first wave next (`progress.md`). 28 is done when the owner says so, and 28a waits for them |
+| 29 | Levels, and the writer deciding: `levels.md`, with sketches 29 to 36. One session builds it, with helpers in three waves | built 2026-12-17, package 0.3.3-10; done when the owner has tried it, and a paragraph's look after one of a kind waits for their word (`progress.md`). 28 is done when the owner says so, and 28a waits for them |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory

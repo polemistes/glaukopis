@@ -1,20 +1,21 @@
 # To be tried
 
 Written 2026-12-13, when the twelve steps were done, again the same day with everything about one thing, on 2026-12-14 with
-what is printed, and on 2026-12-16 for the package made as the change-over was begun. For the owner: what there is to try, how to
+what is printed, on 2026-12-16 for the package made as the change-over was begun, and on 2026-12-17 with step 29, levels and the
+writer deciding. For the owner: what there is to try, how to
 try it without touching one's own documents, and what is known not to work or not to be there yet.
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-8-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-16, when
-steps 13 to 27f were done. Everything below is in it.
+The package is `packaging/arch/glaukopis-0.3.3-10-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-17, when
+step 29 was built. Everything below is in it.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-8-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-10-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
@@ -31,6 +32,38 @@ does not bring them back.
 What you wrote with an earlier version opens with its text whole (the owner, 2026-12-16: earlier types and looks
 do not matter, nobody has typeset with them): what was on a sheet of rich text becomes ordinary text, and a type of
 your own is the plain document.
+
+## What to try first: levels, and the writer deciding (step 29)
+
+Sketches 29 to 36 of `sketches/` are what you will see.
+
+1. **What each element is.** At the end of each row of the list stands what its element is, *Part*, *Chapter*, *Section*, by how
+   deep it stands; green where you set it so. In its menu, **Set as** makes it another level or an other part (a preface, an
+   appendix, *A part of your own…*), and **As it stands** takes it back. **Label** has your own labels (*Character*, *Idea*),
+   which change nothing that is printed. Change the document's language, or rename a level: nothing on the pages moves.
+2. **Levels** in the bar of the pages opens the panel: each level with all it does, every line changed where it stands and the
+   pages following. Write the number as it is to be printed (*Chapter 1*, *I*, *§ 1*), say where it is shown and where it begins
+   from 1 again, *Begins*, *First page*, *After the heading*, *In the contents*, and *Look* for the number, the name, the first
+   paragraph and the entry in a contents. *All names* at the top says what every name has. **+ A level**, and a level's menu.
+   Under them **Other parts**, each *Like* a level, with *Add*.
+3. **The number and the name each by itself**: *Set together* › *No, each by itself*, or drag the number off a name on the pages:
+   both stand in boxes at the top of the first page, to be placed, sized and coloured; **Back to the name** puts it back.
+4. **Page numbers**: click the number of a page, or **Page numbers…** in the menu of an element: shown, counted, from which
+   number, how written (`i`, `A-1`), and on this page only, from here on, in an element, in every one of a level, or all pages.
+   *Pages before the text* is gone: this is in its place.
+5. **Boxes**: *Shrink to fit* on every box, the running text's too; *Make smaller to fit* on an image, a table or a formula.
+   Words stand where their box puts them. An empty box is a dashed frame that prints nothing: drag an element, or an image of
+   the library, into it. **Delete the box** from one page or all, the running text's too. *Add* has frames for an image and an
+   element. Try the poster, the leaflet, the book cover and the letter: their boxes are empty until you fill them.
+6. **The types** are made anew of the plain type, with nothing in them that the window cannot say: save one of your own
+   (*Save as a type of your own*, with the parts the document has) and it is the same kind of thing.
+7. **A document of before** opens with its parts set as what they were, and a label by the name of a level set as that level.
+   Its labels stay. What was set as a front or back section or a page of its own, and the parts *Recipient*, *Blurb*, *When*,
+   *Where*, *Details*, *Front*, *Back* and *Flap* of the sheets, become ordinary elements with their text.
+8. **What is brought in**: *Leave out the numbers* is one check, of the numbers in names and before captions, off until checked.
+
+Not built, and waiting for your word: how a paragraph looks after one of a kind (the magazine's large first letter after a
+standfirst). The types do without it.
 
 ## What to try
 

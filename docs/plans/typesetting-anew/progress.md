@@ -1449,3 +1449,18 @@ drawn by *Add*, *Where it comes* without levels, *Based on*, a size as a part of
 style without `based`; *Recipient* and *Blurb* go from the catalogue. **Asked of the owner**: a paragraph's look after one of a kind
 (the magazine's large first letter after a standfirst), which is more than the rest; the types do without it until then. S writes
 `e2e/levels.mjs` and brings the older scripts up to date.
+
+**At the end** (2026-12-17): K made possible what the types wanted (decided above); L mended what was found in the window (a part
+chosen under *More…* added to the document, a box containing an other part by its id, the types saying no word for their levels);
+M mended the core's tests after the types, and found and mended a table made smaller that was divided, and the heading levels of
+the other files; S wrote `e2e/levels.mjs`, which ran through every sketch, and found the number apart badly placed and not undone,
+which F mended (76 of 76 in the last run). The main thread made an unnamed level called by its word in the document's language
+where the core names it. All 1992 tests of the core and 3820 of the window pass, clippy and Prettier are clean. The package
+0.3.3-10 is for the owner to try (`to-be-tried.md`). Waiting for the owner: how a paragraph looks after one of a kind.
+
+For the steps that come:
+
+- What follows an element with pages of its own begins a page, since a page has one design; the plan's case, a part alone on its
+  page, comes out as it says.
+- In a textbook, which has no abstract, an element set as one is a part by where it stands: the writer is told as the type is chosen.
+- Pages of the dice, the long tests and the older scripts but those S changed were left to GitHub and not run on the computer.
