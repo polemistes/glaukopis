@@ -336,10 +336,14 @@ impl Flow {
         let said_of = |scale: f64| self.said_of_table((item, nth), shot, set.width * scale, room);
         let (mut rows, mut said, mut wide) = said_of(scale);
         // Too high for its room with what is said of it: made smaller to that, where it does not come too small.
+        // What is said of it is set anew as wide as it then is, and may take more lines: so it is made smaller again.
         if let Some(most) = fits {
-            let gap = if here && !rows.is_empty() { stands.caption_room } else { 0.0 };
-            let free = most - gap - said;
-            if high * scale > free + 0.01 && free / high >= LEAST_TABLE {
+            for _ in 0..3 {
+                let gap = if here && !rows.is_empty() { stands.caption_room } else { 0.0 };
+                let free = most - gap - said;
+                if high * scale <= free + 0.01 || free / high < LEAST_TABLE {
+                    break;
+                }
                 scale = free / high;
                 (rows, said, wide) = said_of(scale);
             }

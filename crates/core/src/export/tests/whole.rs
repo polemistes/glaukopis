@@ -1279,12 +1279,14 @@ fn a_chapter_begins_a_new_page_where_the_design_says() {
     let templates = crate::templates::Templates::new(&s.resources);
     let mut r = request("chicago-notes-bibliography");
     r.design = Some(templates.design_of("novel"));
+    as_chapters(&mut r);
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
     let tex = out.join("novel.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\clearpage\\thispagestyle{opener}\\pagehead\n\n\\section"), "{l}");
+    // A chapter is the second of the levels of a novel, under the part.
+    assert!(l.contains("\\clearpage\\thispagestyle{opener}\\pagehead\n\n\\subsection"), "{l}");
 }
 
 #[test]

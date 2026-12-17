@@ -776,10 +776,16 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         numbers: t.numbers.as_ref().map(PageNumbering::of),
         authors: t.authors.clone(),
         listed: t.listed.clone(),
+        level: t.is.is_some().then_some(t.level),
     };
     let one = |section: &mut Section| {
         let Some(t) = of(&section.element) else { return };
         section.there = There { name: section.heading.clone().unwrap_or_default(), ..there(t) };
+        // The name of a level, or of an other part, stands at the place of its level among the levels, as its style does,
+        // however deep the writer's heading was: a chapter in a book whose first level is the part is at the second.
+        if let Some(level) = section.there.level.filter(|_| section.level > 0) {
+            section.level = level;
+        }
         if !t.printed && section.made.is_none() {
             section.heading = None;
         }

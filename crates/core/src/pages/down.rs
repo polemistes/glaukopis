@@ -980,7 +980,10 @@ impl Flow {
             let whole = row.part.is_none() && self.grid_in(item, row.shot).is_some();
             let alone = alone && !(whole && self.fits_further(&row, space));
             let kept = self.look(Of::Item(item)).together;
-            if !has_room && !waits && whole && (alone || !(may_wait || kept) || !self.fits_another(&row, space)) {
+            // One that is made smaller to fit goes whole to the next box, where it has room as it is made there.
+            let fits = self.look(Of::Item(item)).fits && row.shot.is_none();
+            let divides = !(may_wait || kept || fits) || !self.fits_another(&row, space);
+            if !has_room && !waits && whole && (alone || divides) {
                 laid.foot.back(mark);
                 let c = match &mut two {
                     Some(both) => &mut both.sides[usize::from(row.right)],

@@ -209,8 +209,8 @@ All the birds
 fn in_the_type_poems_a_poem_without_a_name_is_in_the_contents_by_its_first_line() {
     let written = "
 Contents : contents
-The lantern
--
+The lantern : poem
+- : poem
 ";
     let doc = tree(written, |n| match n {
         1 => vec![stanza(&["My father hung a lantern", "by the door"])],
@@ -305,7 +305,8 @@ pub(crate) fn songbook() -> (Document, BTreeMap<String, Said>) {
         .enumerate()
         .map(|(n, (name, verse))| {
             let mut song = section(&format!("sang-{n}"), 1, name, vec![stanza(verse)]);
-            song.depth = 1;
+            // A poem, which it would else not be where the first level of the type is the part.
+            (song.depth, song.as_) = (1, Some("poem".into()));
             song
         })
         .collect();

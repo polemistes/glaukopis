@@ -242,6 +242,7 @@ fn whole(s: &Setup, of: &str) -> Request {
         content.push(text(" "));
         content.push(cite("r1", Some("73")));
     }
+    as_chapters(&mut r);
     r
 }
 
@@ -323,14 +324,15 @@ fn the_names_have_the_styles_and_the_numbers_of_the_design() {
     let m = made(&s, &whole(&s, "textbook"), "names");
     let tree = Tree::parse(&m.document).unwrap();
     let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").unwrap_or("").to_owned();
-    assert_eq!(style("The return of the hero"), "Heading1");
-    assert_eq!(style("At home"), "Heading2");
+    // A chapter is the second of the levels of a textbook, under the part, and a section the third.
+    assert_eq!(style("The return of the hero"), "Heading2");
+    assert_eq!(style("At home"), "Heading3");
     // The appendix, and what has no number, are in styles of their own, which stand on that of their level.
-    assert_eq!(style("The scholia"), "HeadingAppendix");
-    assert_eq!(style("Works cited"), "HeadingBibliography");
-    let appendix = m.style("HeadingAppendix");
-    assert!(appendix.contains("<w:basedOn w:val=\"Heading1\"") && appendix.contains("<w:outlineLvl w:val=\"0\""));
-    let heading = m.style("Heading1");
+    assert_eq!(style("The scholia"), "HeadingAppendix2");
+    assert_eq!(style("Works cited"), "HeadingBibliography2");
+    let appendix = m.style("HeadingAppendix2");
+    assert!(appendix.contains("<w:basedOn w:val=\"Heading2\"") && appendix.contains("<w:outlineLvl w:val=\"1\""));
+    let heading = m.style("Heading2");
     assert!(heading.contains("<w:sz w:val=\"48\"") && heading.contains("<w:color w:val=\"1D5C7C\""), "{heading}");
     assert!(heading.contains("w:line=\"580\"") && heading.contains("w:after=\"720\""), "{heading}");
     assert!(heading.contains("<w:keepNext") && heading.contains("<w:b "), "{heading}");
@@ -382,18 +384,19 @@ fn the_pages_have_the_heads_and_the_feet_of_the_design() {
         part(&sections[..=n].iter().rev().find_map(said).unwrap())
     };
     let says = |head: &str, field: &str| head.contains(&format!("> {field} <"));
-    // The title and the dedication have nothing at their head; what comes after them has it again.
+    // The title has nothing at its head; the page of the dedication its number alone.
     assert!(!of(0, "first").contains("instrText") && sections[0].2);
     assert_eq!(sections[1].0, "nextPage");
-    assert!(!of(1, "default").contains("instrText") && !of(1, "even").contains("instrText") && !sections[1].2);
-    // A page of the text at the right has the section, one at the left the chapter, and an opener its number alone.
+    assert!(says(&of(1, "first"), "PAGE") && !of(1, "first").contains("STYLEREF") && sections[1].2);
+    // A page of the text at the right has the section, one at the left the chapter, and an opener its number alone:
+    // the section is the third of the levels of a textbook, the chapter the second.
     let chapter = 5;
-    assert!(says(&of(chapter, "default"), "STYLEREF 2") && says(&of(chapter, "default"), "PAGE"));
-    assert!(says(&of(chapter, "even"), "STYLEREF 1"), "{}", of(chapter, "even"));
+    assert!(says(&of(chapter, "default"), "STYLEREF 3") && says(&of(chapter, "default"), "PAGE"));
+    assert!(says(&of(chapter, "even"), "STYLEREF 2"), "{}", of(chapter, "even"));
     assert!(says(&of(chapter, "first"), "PAGE") && !of(chapter, "first").contains("STYLEREF") && sections[chapter].2);
     // The appendix is found by the name of its style.
     let last = sections.len() - 2;
-    assert!(says(&of(last, "even"), "STYLEREF &quot;Heading Appendix&quot;"), "{}", of(last, "even"));
+    assert!(says(&of(last, "even"), "STYLEREF &quot;Heading Appendix 2&quot;"), "{}", of(last, "even"));
     let settings = unzip(&m.path, "word/settings.xml");
     assert!(settings.contains("<w:evenAndOddHeaders") && settings.contains("<w:autoHyphenation"), "{settings}");
     // No mark of ours is left, and no paragraph that holds nothing but a break.
@@ -447,7 +450,8 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
         tree.descendants().filter(|n| is(*n, "sectPr")).partition(|n| n.range().start < text.range().start);
     assert!(before.len() >= 2, "the title page and the dedication have pages of their own: {}", m.document);
     assert!(before.iter().all(|n| numbered(n) == (Some("lowerRoman"), None)), "{}", m.document);
-    assert_eq!((val(after[0], "type", "val"), numbered(&after[0])), (Some("oddPage"), (None, Some("1"))));
+    // The text begins with a chapter, which begins on the next page as a chapter of a textbook does.
+    assert_eq!((val(after[0], "type", "val"), numbered(&after[0])), (Some("nextPage"), (None, Some("1"))));
     assert!(after[1..].iter().all(|n| numbered(n) == (None, None)), "{}", m.document);
 
     // Where pages do not face each other, the text begins on the next page, in the form said.
@@ -496,9 +500,9 @@ fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
         .filter(|(style, _)| style.starts_with("TOC"))
         .collect();
     let names: Vec<&str> = entries.iter().map(|(_, words)| words.as_str()).collect();
-    // As many abstracts as there are.
+    // As many abstracts as there are. The room after the number of an appendix is that of its own style.
     let all =
-        ["Abstract", "Abstract again", "The word mênis", "A\u{2002}The scholia", "Acknowledgements", "Bibliography"];
+        ["Abstract", "Abstract again", "The word mênis", "A\u{2003}The scholia", "Acknowledgements", "Bibliography"];
     assert_eq!(names, all);
     // Each leads to its name, and Word fills the list anew when the file is opened.
     assert!(x.contains("w:dirty=\"true\""));
@@ -901,7 +905,7 @@ fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
     let m = made(&s, &r, "parts");
     let tree = Tree::parse(&m.document).unwrap();
     // The name of an other part has the style of its id.
-    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/pStyle", "val"), Some("HeadingContents"));
+    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/pStyle", "val"), Some("HeadingContents2"));
     assert_eq!(val(paragraph(&tree, "Contents"), "pPr/outlineLvl", "val"), Some("9"));
     let entries = tree.descendants().filter(|n| is(*n, "hyperlink")).map(words_in).collect::<Vec<_>>();
     assert_eq!(entries[..2], ["Part\u{a0}I The first part", "1\u{2002}The wrath"]);
@@ -924,7 +928,8 @@ fn the_authors_of_a_chapter_stand_under_its_name_in_word() {
     let line = paragraph(&tree, "Ann Owl and Bo Wren");
     // The siblings before it begin with itself.
     let before = line.prev_siblings().skip(1).filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
-    assert_eq!(val(before, "pPr/pStyle", "val"), Some("Heading1"));
+    // A chapter, the second of the levels of a book.
+    assert_eq!(val(before, "pPr/pStyle", "val"), Some("Heading2"));
     assert!(words_in(before).ends_with("The return of the hero"), "{}", words_in(before));
     let style = val(line, "pPr/pStyle", "val").unwrap();
     assert!(["<w:i/>", "<w:i />"].iter().any(|i| m.style(style).contains(i)), "{}", m.style(style));

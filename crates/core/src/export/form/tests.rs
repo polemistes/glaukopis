@@ -71,13 +71,13 @@ fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     assert_eq!(doc.parts[0].there.style.as_deref(), Some("heading-appendix"));
     assert_eq!(doc.parts[0].there.number.as_ref().unwrap().whole, "A");
     // The chapters are in the heading of the second level, as the second of the levels of a textbook; the appendix, which
-    // is like no level, as deep as it stands.
+    // is like a chapter, there too.
     let (chapters, other) = (f.heading(2), f.name("heading-appendix"));
     assert_eq!(
         (chapters.style.as_str(), chapters.word.as_str(), chapters.usual),
         ("heading-chapter", "Heading 2", true)
     );
-    assert_eq!(other.level, 1);
+    assert_eq!(other.level, 2);
     assert_eq!(f.heading(3).style, "heading-section");
     assert_eq!(f.heading(4).word, "Heading 4");
     assert!(!f.plain_numbers, "an appendix is no 3");
@@ -164,7 +164,12 @@ fn what_is_counted_is_known_by_its_id_also_where_it_had_none() {
         wrap: None,
     };
     let mut doc = Document {
-        sections: vec![Section { blocks: vec![figure("f"), figure("")], ..section(1, "One") }],
+        // A chapter, which it would else not be in a textbook, whose first level is the part.
+        sections: vec![Section {
+            as_: Some("chapter".into()),
+            blocks: vec![figure("f"), figure("")],
+            ..section(1, "One")
+        }],
         ..Document::default()
     };
     let mut design = of_type("textbook");

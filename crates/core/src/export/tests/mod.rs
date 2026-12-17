@@ -101,6 +101,13 @@ pub(super) fn pages_of(html: &str) -> Vec<String> {
     body.split("<div class=\"gk-new-page\"").map(|page| words(&format!("<{page}"))).collect()
 }
 
+/// The elements at the top of a document set as chapters, as the writer sets them where the first level of the type
+/// is the part and they are none: an id that the type has not does nothing.
+fn as_chapters(r: &mut Request) {
+    let top = r.document.sections.iter_mut().filter(|s| s.depth() == 1 && s.as_.is_none());
+    top.for_each(|s| s.as_ = Some("chapter".into()));
+}
+
 fn request(style: &str) -> Request {
     let mut document = sample();
     document.parts = vec![part("abstract", "Abstract", "p-abs", "What the wrath of Achilles is.")];

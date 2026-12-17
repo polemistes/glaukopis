@@ -764,7 +764,7 @@ fn part_sections(part: &Part) -> Vec<Section> {
         bounds.closes.extend(&s.bounds.closes);
     }
     let head = Section {
-        level: 1,
+        level: part.there.level.unwrap_or(1),
         heading: Some(part.title.clone()).filter(|title| !title.is_empty()),
         blocks: own,
         element: part.element.clone(),
@@ -778,7 +778,11 @@ fn part_sections(part: &Part) -> Vec<Section> {
     };
     let mut out = vec![head];
     out.extend(
-        part.sections.iter().filter(|s| s.level > 0).map(|s| Section { level: s.level.saturating_add(1), ..s.clone() }),
+        // What is of a level stands at its place among the levels already; the rest a level under the part's name.
+        part.sections.iter().filter(|s| s.level > 0).map(|s| match s.there.level {
+            Some(_) => s.clone(),
+            None => Section { level: s.level.saturating_add(1), ..s.clone() },
+        }),
     );
     out
 }

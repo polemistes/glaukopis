@@ -48,17 +48,21 @@ fn the_page_and_its_margins_are_the_designs() {
 fn names_are_set_as_the_design_says_and_one_in_another_style_alone() {
     let Some(s) = setup() else { return };
     let l = latex(&s, &something_of_everything(&s, "textbook"));
-    // The number is in the name, as the pages count it, in a command that says the room after it.
-    assert!(l.contains("\\section{\\texorpdfstring{{\\headnumber{{1}}} The quarrel}{1 The quarrel}}"), "{l}");
+    // The number is in the name, as the pages count it, in a command that says the room after it. A chapter is the
+    // second of the levels of a textbook, under the part.
+    assert!(l.contains("\\subsection{\\texorpdfstring{{\\headnumber{{1}}} The quarrel}{1 The quarrel}}"), "{l}");
     let usual = &l[at(&l, "\\newcommand{\\HeadingsAsUsual}")..];
-    assert!(usual.contains("\\titleformat{\\section}[block]") && usual.contains("\\fontsize{24bp}{29bp}"), "{usual}");
+    assert!(
+        usual.contains("\\titleformat{\\subsection}[block]") && usual.contains("\\fontsize{24bp}{29bp}"),
+        "{usual}"
+    );
     assert!(usual.contains("\\color[HTML]{1D5C7C}\\bfseries\\raggedright"), "{usual}");
-    assert!(usual.contains("\\titlespacing*{\\section}{0pt}{0pt}{36bp}"), "{usual}");
-    // An appendix is in a style of its own, said before its name, and taken back after it.
-    let appendix = at(&l, "\\HeadingAppendix\n\n\\section");
+    assert!(usual.contains("\\titlespacing*{\\subsection}{0pt}{0pt}{36bp}"), "{usual}");
+    // An appendix, which is like a chapter, is in a style of its own, said before its name, and taken back after it.
+    let appendix = at(&l, "\\HeadingAppendixTwo\n\n\\subsection");
     let after = appendix + at(&l[appendix..], "\\HeadingsAsUsual\n");
     assert!(l[appendix..after].contains("The scholia"), "{l}");
-    assert!(l.contains("\\newcommand{\\HeadingAppendix}{%"), "{l}");
+    assert!(l.contains("\\newcommand{\\HeadingAppendixTwo}{%"), "{l}");
     // Where the numbers are 1, 1.1 and no others LaTeX counts them itself.
     let mut r = request("chicago-author-date");
     r.document.parts.clear();
@@ -118,7 +122,8 @@ fn the_title_page_and_the_lists_stand_where_the_tree_has_them_in_latex() {
     for said in [
         "\\title{The anger of Achilles}\n\\subtitle{A study of the Iliad}\n\\author{A. Scholar}\n\\affiliation{University of Oslo}\n\\date{2026}\n\\maketitle",
         "\\begin{Dedication}",
-        "\\section*{Contents}",
+        // The contents of a novel is like a chapter, the second of its levels.
+        "\\subsection*{Contents}",
         "\\tableofcontents",
         "\\section*{Figures}",
         "\\listoffigures",
@@ -160,15 +165,16 @@ fn the_title_page_and_the_lists_stand_where_the_tree_has_them_in_latex() {
 fn heads_and_feet_follow_the_names_of_the_pages() {
     let Some(s) = setup() else { return };
     let l = latex(&s, &something_of_everything(&s, "textbook"));
-    // The chapter at the left, the section at the right, each with its number.
-    assert!(l.contains("\\renewcommand{\\sectionmark}[1]{\\markboth{#1}{}}"), "{l}");
-    assert!(l.contains("\\renewcommand{\\subsectionmark}[1]{\\markright{#1}}"), "{l}");
-    assert!(l.contains("\\fancyhead[RO]") && l.contains("\\rightmark{}\\quad \\thepage{}"), "{l}");
+    // The chapter at the left, the section at the right, each with its number: the second and the third level.
+    assert!(l.contains("\\renewcommand{\\subsectionmark}[1]{\\markboth{#1}{}}"), "{l}");
+    assert!(l.contains("\\renewcommand{\\subsubsectionmark}[1]{\\markright{#1}}"), "{l}");
+    // The number of the page as the pages count it.
+    assert!(l.contains("\\fancyhead[RO]") && l.contains("\\rightmark{}\\quad \\gkpage{}"), "{l}");
     assert!(l.contains("\\fancyhead[LE]") && l.contains("\\leftmark{}"), "{l}");
     // A page that a chapter begins has the number alone.
     let opener = &l[at(&l, "\\fancypagestyle{opener}")..];
     let opener = &opener[..at(opener, "\\AtBeginDocument")];
-    assert!(opener.contains("\\thepage{}") && !opener.contains("mark{}"), "{opener}");
+    assert!(opener.contains("\\gkpage{}") && !opener.contains("mark{}"), "{opener}");
     // An article: its title in the head, and the number at the foot of its first page alone.
     let l = latex(&s, &something_of_everything(&s, "article"));
     let plain = &l[at(&l, "\\fancypagestyle{plain}")..at(&l, "\\fancypagestyle{opener}")];
@@ -194,7 +200,7 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
     assert!(
         l[..anew]
             .trim_end()
-            .ends_with(&format!("\\cleardoublepage\\thispagestyle{{opener}}{}", crate::export::latex::PAGE_HEAD)),
+            .ends_with(&format!("\\clearpage\\thispagestyle{{opener}}{}", crate::export::latex::PAGE_HEAD)),
         "{}",
         &l[..anew]
     );

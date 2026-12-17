@@ -519,6 +519,9 @@ pub struct There {
     /// Of a contents that lists what no program makes of the names alone, its entries as they stand on the pages: it
     /// is written out so ([`crate::export::made::written_contents`]).
     pub listed: Option<Vec<Listed>>,
+    /// Of a level or an other part: how deep its name stands in the file, its level's place among the levels,
+    /// however deep the writer's heading was.
+    pub level: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

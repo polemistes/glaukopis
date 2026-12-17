@@ -217,6 +217,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
     let mut r = Request::new(document, "chicago-author-date", Some(design), of);
     // All images are figures and all tables tables, as the writer may say of them all.
     r.says(json!({"labels": {"figure": "figure", "table": "table"}}));
+    as_chapters(&mut r);
     r
 }
 
@@ -306,11 +307,11 @@ fn a_book_leaves_the_size_and_the_font_of_the_text_to_the_reader() {
     let css = format!("\n{css}");
     let body = rule(&css, "body");
     assert!(!body.contains("font") && !body.contains("line-height") && body.contains("text-align: justify"), "{body}");
-    // All else in parts of it.
-    let h1 = rule(&css, "h1");
+    // All else in parts of it: a chapter is the second of the levels of a textbook.
+    let h2 = rule(&css, "h2");
     assert!(
-        h1.contains("font-size: 2.4em") && h1.contains("color: #1d5c7c") && h1.contains("font-weight: bold"),
-        "{h1}"
+        h2.contains("font-size: 2.4em") && h2.contains("color: #1d5c7c") && h2.contains("font-weight: bold"),
+        "{h2}"
     );
     assert!(!css.replace("pt solid", "").contains("pt;"), "no length is fixed but that of a line: {css}");
     // The contents stand where their element does, and go to the names.
@@ -325,10 +326,11 @@ fn a_book_leaves_the_size_and_the_font_of_the_text_to_the_reader() {
 fn names_kinds_and_texts_are_set_by_their_classes() {
     let Some(s) = setup() else { return };
     let h = page(&s, &something_of_everything(&s, "textbook"));
-    assert!(h.contains("<h1 class=\"gk-name-heading-chapter\""), "{h}");
+    // A chapter is the second of the levels of a textbook, a section the third.
+    assert!(h.contains("<h2 class=\"gk-name-heading-chapter\""), "{h}");
     assert!(h.contains("<span class=\"header-section-number\">1</span>") || h.contains("header-section-number\">1<"));
-    assert!(rule(&h, "h2").contains("font-size: 1.3em"), "{h}");
-    assert!(rule(&h, "h1.gk-name-heading-appendix").contains("font-size: 2.4em"), "{h}");
+    assert!(rule(&h, "h3").contains("font-size: 1.3em"), "{h}");
+    assert!(rule(&h, "h2.gk-name-heading-appendix").contains("font-size: 2.4em"), "{h}");
     let epigraph = rule(&h, ".gk-kind-epigraph");
     assert!(epigraph.contains("font-size: 0.905em") && epigraph.contains("11.05em"), "{epigraph}");
     // The room between two of one kind, and between an epigraph and its attribution, is what the design says.

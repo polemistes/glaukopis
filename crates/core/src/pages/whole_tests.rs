@@ -1,6 +1,8 @@
 //! Whole documents that have of all there is: an article in two columns, and
 //! a thesis with what the program makes in it.
 
+use serde_json::json;
+
 use super::adjusting::{Adjusted, Nearer, On, There};
 use super::design::Design;
 use super::flow::{Flow, Of, Stands};
@@ -322,7 +324,14 @@ fn a_thesis_with_all_of_it() {
     }
     let (folder, all) = gallery();
     let doc = thesis(&all);
-    let design = read("thesis.json");
+    let mut design = read("thesis.json");
+    // Its contents has the chapters and the sections, and no subsections: said of the levels, as How deep is no more.
+    let levels = json!({
+        "levels": ["chapter", "section", "subsection"],
+        "parts": {"chapter": {"numbered": "always"}, "section": {"numbered": "always", "again": "chapter"}},
+        "contents": {"has": {"subsection": false}}
+    });
+    super::reading_tests::over(&mut design, levels);
     let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", Some(folder.path().to_owned()));
     let (flow, pages) = show_read(&doc, &design, "thesis", read);
     assert!(pages.len() > 30, "{}", pages.len());

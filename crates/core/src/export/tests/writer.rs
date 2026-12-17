@@ -228,6 +228,7 @@ fn whole(s: &Setup, design: &str) -> Request {
     order.push(Placed::Sections(0, n));
     order.extend([Placed::Part(9), Placed::Part(10)]);
     d.order = Some(order);
+    as_chapters(&mut r);
     r
 }
 
@@ -527,8 +528,9 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
     // The number is outermost: first at the left, after the name of the section; and the other way at the right.
     let usual = master("Standard");
     let (right, left) = usual.split_once("<style:header-left").unwrap();
-    assert!(at(right, "outline-level=\"2\"") < at(right, "<text:page-number"), "{usual}");
-    assert!(at(left, "<text:page-number") < at(left, "outline-level=\"1\""), "{usual}");
+    // The section is the third of the levels of a textbook, under the part and the chapter.
+    assert!(at(right, "outline-level=\"3\"") < at(right, "<text:page-number"), "{usual}");
+    assert!(at(left, "<text:page-number") < at(left, "outline-level=\"2\""), "{usual}");
     // A chapter begins without the name, and its number is outermost there too.
     let opener = master("Opener");
     assert!(!opener.contains("<text:chapter") && opener.contains("style:next-style-name=\"Standard\""), "{opener}");
@@ -539,22 +541,25 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
 
     let begins = |words: &str| read.paragraph(words).1.get("master-page-name").cloned().unwrap_or_default();
     // The text begins at the right, and its pages before are numbered by themselves (below).
-    assert_eq!(begins("The word"), "Right_20_Page");
-    assert_eq!(begins("The matter"), "Opener");
+    // A chapter begins on its opener, the first of them where its pages are numbered from 1.
+    assert_eq!(begins("The word"), "Numbers_20_Arabic_20_Opener");
+    assert_eq!(begins("The matter"), "Numbers_20_Arabic_20_Opener");
     assert_eq!(begins("On the first word of the Iliad"), "", "the title begins the page, not what is under it");
-    assert_eq!(begins("For the goddess."), "Front_20_Quiet_20_Page");
+    // The dedication of a textbook has no page of its own.
+    assert_eq!(begins("For the goddess."), "");
     assert_eq!(begins("What it is not"), "");
     // No empty paragraph stands for a new page.
     assert!(!read.content.contains("Pagebreak"), "{}", read.content);
 
     // The names are names, with their numbers in the style of those.
     let (style, said) = read.paragraph("What it is not");
-    assert_eq!(style, "Heading_20_2");
-    assert_eq!(said["default-outline-level"], "2");
-    assert!(read.content.contains("text:outline-level=\"1\""), "{}", read.content);
+    // A section is the third of the levels of a textbook, and the appendix is like a chapter, the second.
+    assert_eq!(style, "Heading_20_3");
+    assert_eq!(said["default-outline-level"], "3");
+    assert!(read.content.contains("text:outline-level=\"2\""), "{}", read.content);
     let (_, appendix) = read.paragraph("The scholia");
-    assert_eq!(appendix["default-outline-level"], "1");
-    assert_eq!(appendix["display-name"], "Heading Appendix");
+    assert_eq!(appendix["default-outline-level"], "2");
+    assert_eq!(appendix["display-name"], "Heading Appendix 2");
 }
 
 /// Where the pages are numbered otherwise from the levels on, each page has another such, numbered so, which the usual
@@ -598,9 +603,11 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
     let first = pages.split("<!--page-->").nth(1).unwrap();
     let style = first.split("text:style-name=\"").nth(1).unwrap().split('"').next().unwrap();
     assert!(!page(&read.style("paragraph", style)).starts_with(TEXT_PAGES), "{first}");
-    assert_eq!(page(&begins("For the goddess.")), "Quiet_20_Page");
-    let text = begins("The word");
-    let right = format!("{TEXT_PAGES}Right_20_Page");
+    // The dedication of a textbook has no page of its own. A textbook has no abstract: what is set as one is a part by
+    // where it stands, the first element of a level, from which the pages are numbered, on a quiet page at the right.
+    assert_eq!(page(&begins("For the goddess.")), "");
+    let text = begins("Abstract");
+    let right = format!("{TEXT_PAGES}Quiet_20_Right_20_Page");
     assert_eq!((page(&text), text.get("page-number").map(String::as_str)), (right, Some("1")));
     let after = begins("The scholia");
     let page_after = page(&after);
@@ -635,21 +642,24 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
         words,
         [
             "Contents",
-            "Abstract",
+            // A textbook has no abstract: an element set as one is what it is by where it stands, a part.
+            "Part\u{a0}I Abstract",
             "Preface",
             "1\u{2002}The word",
             "1.1\u{2002}What it is not",
+            "A smaller thing",
             "2\u{2002}The matter",
             "2.1\u{2002}And its end",
             "A\u{2002}The scholia",
-            "Of the first",
+            "A.1\u{2002}Of the first",
             "Works"
         ]
     );
-    assert_eq!(said[4].0, "Contents_20_2");
+    assert_eq!(said[4].0, "Contents_20_3");
     // How deep it goes is said to Writer, and each number is that of the page its name is on.
     let source = contents.children().find(|n| n.has_tag_name((TEXT, "table-of-content-source"))).unwrap();
-    assert_eq!(source.attribute((TEXT, "outline-level")), Some("2"));
+    // As deep as the deepest level in it: a textbook's contents has every level, to the subsection.
+    assert_eq!(source.attribute((TEXT, "outline-level")), Some("4"));
     for at in contents.descendants().filter(|n| n.has_tag_name((TEXT, "bookmark-ref"))) {
         let name = at.attribute((TEXT, "ref-name")).unwrap();
         // In the form that the page's style numbers it, v before the text and 5 in it, and not always in figures.
