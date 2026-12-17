@@ -134,19 +134,31 @@ export class LinesOf {
         return this.#signOfBase(id) ?? '';
       case 'contents':
         return true;
+      // Where the level says nothing, the style of its name has the number over it, or not.
+      case 'together':
+        return (this.#ofStyle(`heading-${asStep(id)}`, 'signOver') ??
+          this.#ofStyle('heading', 'signOver')) === true
+          ? 'over'
+          : USUAL[line];
       default:
         return USUAL[line];
     }
   }
 
-  /** The sign that a style says of its own, or one it is said to be based on. */
-  #sign(style: string, seen = new Set<string>()): string | undefined {
+  /** What a style says of its own of a setting, or one it is said to be based on. */
+  #ofStyle(style: string, setting: string, seen = new Set<string>()): unknown {
     if (seen.has(style)) return undefined;
     seen.add(style);
-    const sign = this.read(`styles/${style}/sign`);
-    if (typeof sign === 'string') return sign;
+    const said = this.read(`styles/${style}/${setting}`);
+    if (said !== undefined && said !== null) return said;
     const based = this.read(`styles/${style}/based`);
-    return typeof based === 'string' && based ? this.#sign(based, seen) : undefined;
+    return typeof based === 'string' && based ? this.#ofStyle(based, setting, seen) : undefined;
+  }
+
+  /** The sign that a style has so. */
+  #sign(style: string): string | undefined {
+    const sign = this.#ofStyle(style, 'sign');
+    return typeof sign === 'string' ? sign : undefined;
   }
 
   /** The sign of the style that the name of every level is based on where it says none: `heading`. */

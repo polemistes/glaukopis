@@ -177,7 +177,7 @@ pub struct PartSaid {
 }
 
 /// Where the number of an element is shown.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Shown {
     Always,
@@ -185,14 +185,16 @@ pub enum Shown {
     Named,
     /// Where it has no name.
     Nameless,
+    #[default]
     Never,
 }
 
 /// How the number of an element and its name stand to each other.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Together {
     /// The number before the name, on its line.
+    #[default]
     Before,
     /// The number on a line of its own over the name.
     Over,

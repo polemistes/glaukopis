@@ -460,6 +460,17 @@ const USES = [
   // Where nothing is said of it, it begins where it comes, as the core tells it.
   choice('usesBegins', [BEGINS[0], ...BEGINS.slice(2)], { names: ['uses/begins'] }),
   on('named', { names: ['parts/named'], only: 'design' }),
+  // How the number of a level stands to the name, in the words of the panel of levels; of one alone it is said by hand of its name.
+  choice(
+    'setTogether',
+    [
+      ['before', 'levels-together-before'],
+      ['over', 'levels-together-over'],
+      ['under', 'levels-together-under'],
+      ['apart', 'levels-together-apart'],
+    ],
+    { names: ['parts/together'] },
+  ),
   choice(
     'authors',
     [

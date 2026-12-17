@@ -46,7 +46,10 @@ Sketches 29 to 36 of `sketches/` are what you will see.
    from 1 again, *Begins*, *First page*, *After the heading*, *In the contents*, and *Look* for the number, the name, the first
    paragraph and the entry in a contents. *All names* at the top says what every name has. **+ A level**, and a level's menu.
    Under them **Other parts**, each *Like* a level, with *Add*.
-3. **The number and the name each by itself**: *Set together* › *No, each by itself*, or drag the number off a name on the pages:
+3. **The number at the name** (mended 2026-12-17): click the title of a chapter; **Number** in its bar says the number it has, and
+   another, or *None*, for every chapter or for that one; under the three dots **Set together** puts it before the name on its
+   line, over it or under it.
+   **The number and the name each by itself**: *Set together* › *No, each by itself*, or drag the number off a name on the pages:
    both stand in boxes at the top of the first page, to be placed, sized and coloured; **Back to the name** puts it back.
 4. **Page numbers**: click the number of a page, or **Page numbers…** in the menu of an element: shown, counted, from which
    number, how written (`i`, `A-1`), and on this page only, from here on, in an element, in every one of a level, or all pages.

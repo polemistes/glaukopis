@@ -15,7 +15,7 @@ import {
   labelDial,
   lookOf,
   numberForms,
-  numberSaid,
+  numberingOf,
   pathsOf,
   PT_PER,
   rounded,
@@ -81,7 +81,7 @@ const SETS = {
   initial: 'dropLines dropLetters dropGap dropFont dropColour leadWords',
   ground:
     'ground border borderWidth borderSides borderDash corners inset insetTop insetBottom insetStart insetEnd',
-  signs: 'number signRoom signApart signOver',
+  signs: 'number setTogether signRoom signApart signOver',
   tabs: 'tabs',
   language: 'language',
   notes:
@@ -119,7 +119,7 @@ const FIRST = 'font size lineSpacing align';
 export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   paragraph: [group('', `${FIRST} indentFirst before after based`), ...TEXT, set('lines')],
   heading: [
-    group('', `${FIRST} before after number based`),
+    group('', `${FIRST} before after number setTogether based`),
     group('name', 'named authors short runIn runRoom'),
     ...TEXT,
   ],
@@ -229,7 +229,10 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('grid', 'lineOfGrid facingEven'),
     group('ground', 'ground'),
   ],
-  element: [group('', 'number named authors'), group('pages', 'usesPage usesThen usesBegins')],
+  element: [
+    group('', 'number setTogether named authors'),
+    group('pages', 'usesPage usesThen usesBegins'),
+  ],
   document: [
     group('', 'colours'),
     group('fonts', 'fonts'),
@@ -489,11 +492,14 @@ function special(
       const sign = typeof look.sign === 'string' ? look.sign : '';
       const told = taken.told as { division?: string } | undefined;
       return {
-        value: look.numbered === true || !numbersIt(taken) ? sign : '',
+        ...(numbersIt(taken)
+          ? numberingOf(taken, about)
+          : { value: sign, spread: (form: unknown) => [undefined, form] }),
         options: numberForms(told?.division, sign),
-        spread: numbersIt(taken) ? numberSaid : (form) => [undefined, form],
       };
     }
+    case 'setTogether':
+      return { here: [id] };
     case 'paper': {
       const { width, height } = look as Record<string, number>;
       const sides = (name: unknown) => {
@@ -599,6 +605,8 @@ function numbersIt({ way }: Taken): boolean {
  */
 function applies(id: string, taken: Taken): boolean {
   const { way, told } = taken;
+  // Whether the number of a level stands over the name is said of the level (`setTogether`), and no more of the style.
+  if (id === 'signOver' && told && 'parts/together' in told.look) return false;
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
     return numbersIt(taken) || !!told?.look.sign;
   if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);

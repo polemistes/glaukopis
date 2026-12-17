@@ -351,10 +351,19 @@ fn apart_on(
         let mut sign = design.paragraph(&style, 0, &[]);
         design.sign(&mut sign, &style, &[]);
         let high = design.look(&sign).line_spacing.max(1.0);
+        // By names that no box of that page has: where `number` is the box with the number of the page, one by that name
+        // would be that box, standing where it does, and the page would have no number.
+        let free = |name: &str| {
+            let named = |n: u32| if n == 1 { name.to_owned() } else { format!("{name}-{n}") };
+            let taken = |name: &String| {
+                [false, true].into_iter().any(|left| design.said_of_page(first, left, &["boxes", name]).is_some())
+            };
+            (1..).map(named).find(|name| !taken(name)).unwrap_or_default()
+        };
         let mut boxes = serde_json::Map::new();
-        boxes.insert("number".into(), json!({"carries": "number", "top": 0, "away": APART}));
+        boxes.insert(free("number"), json!({"carries": "number", "top": 0, "away": APART}));
         if !has(Carries::Name) {
-            boxes.insert("name".into(), json!({"carries": "name", "top": high + APART, "away": APART}));
+            boxes.insert(free("name"), json!({"carries": "name", "top": high + APART, "away": APART}));
         }
         let based = if design.is_own(first) { based_of(design, first) } else { first.to_owned() };
         // What it was made for, so that Back to the name can leave the pages as they were before it.

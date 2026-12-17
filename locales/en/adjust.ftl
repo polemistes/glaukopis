@@ -277,6 +277,9 @@ adjust-sign-apart = Outside the text
     .also = hanging number
 adjust-sign-over = On a line of its own
     .also = above
+# Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
+adjust-set-together = Set together
+    .also = number beside the name, alongside, above, on the same line
 adjust-sign-first = Number at the left
     .also = equation number
 adjust-tabs = Tabs

@@ -30,7 +30,7 @@ import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/editor/fonts.svelte';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
-import { levelsAt } from '$lib/project/levels';
+import { designReader, levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   asked,
@@ -87,6 +87,7 @@ import {
   nameOf,
   numberOf,
   placedApart,
+  madeNumber,
   sayTogether,
   togetherSaid,
   writeTogether,
@@ -369,6 +370,7 @@ export class Adjusting {
     const { dial, place } = this.#where(of);
     if (!dial || !place) return false;
     const to = value === undefined ? dial.value : value;
+    if (dial.id === 'setTogether' && to === 'apart' && this.#setApart(dial, place)) return true;
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
     // The words of a line are kept where they stand, and nowhere else.
@@ -548,7 +550,11 @@ export class Adjusting {
   #say(dial: Dial, place: Place, next: Saying, since: SaidSince | null, value?: unknown) {
     const of = this.#sinceOf(dial, place, this.#saying(place, dial));
     const shown = this.place;
-    this.change(() => this.#write(place, [{ dial, saying: next }]));
+    const back = dial.id === 'setTogether' ? this.#apartAt(dial, place, next) : null;
+    this.change(() => {
+      this.#write(place, [{ dial, saying: next }]);
+      if (back) backFrom(this.#project, back.at, back.design);
+    });
     // The place stays, also where what is said makes another the nearest with something in it.
     const bar = this.dials.some((one) => one.id === dial.id) ? { dial: dial.id } : {};
     this.#choose({ ...bar, place: keyOf(shown ?? place) });
@@ -716,15 +722,17 @@ export class Adjusting {
    * box of its own where it was let go of, and the name in one where it stood
    * (sketch 29c): of every element like it, or of it alone where the writer
    * chose that what is said of the name holds there. One step of undo. Gives
-   * whether it was done.
+   * what the box of the number is called; nothing where it was not done.
    */
-  async apart(number: Rect): Promise<boolean> {
+  async apart(
+    number: Rect,
+    // Of every element like it, as the sketch has it, unless what is said of the name was chosen to hold here alone.
+    every = !(this.#mine?.place && this.place?.at === 'here'),
+  ): Promise<string | null> {
     const now = this.#now;
     const thing = now?.there?.thing;
     const element = thing?.place.element;
-    if (!now?.map || !now.page || !thing || !element || !this.numberOfName) return false;
-    // Of every element like it, as the sketch has it, unless what is said of the name was chosen to hold here alone.
-    const every = !(this.#mine?.place && this.place?.at === 'here');
+    if (!now?.map || !now.page || !thing || !element || !this.numberOfName) return null;
     const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
     const laid = await pagesLay(this.#pages.key, now.way.page, {
       do: 'apart',
@@ -732,14 +740,15 @@ export class Adjusting {
       every,
       id,
     });
-    if (!laid) return false;
+    if (!laid) return null;
     // The name where its own words stood, under its number where that stood over it.
     const placed = placedApart(laid, id, now.map, now.page, { number, name: nameOf(thing) });
     this.change(() => {
       writeLaid(this.#project, this.#at, placed);
       if (!every) sayTogether(this.#project, element, 'apart');
     });
-    return true;
+    const had = () => now.map?.boxes.find((box) => box.carries === 'number')?.name;
+    return madeNumber(laid, id) ?? had() ?? 'number';
   }
 
   /** The element whose number stands by itself in what is taken: its box, or the number in that. */
@@ -794,10 +803,11 @@ export class Adjusting {
    * of it on the pages, with the number and the name where they stand now;
    * another choice takes that box away again, as *Back to the name* does.
    * One step of undo with the line. Gives false where no element of it is on
-   * the pages, and the box was put where such a one is to begin.
+   * the pages, and the box was put where such a one is to begin. Said of those
+   * in one element alone, where that is given (`at`).
    */
-  async sayTogetherOf(id: string, value: string): Promise<boolean> {
-    const [project, at] = [this.#project, this.#at];
+  async sayTogetherOf(id: string, value: string, at = this.#at): Promise<boolean> {
+    const project = this.#project;
     const made = newId().replace(/[^A-Za-z0-9_-]/g, '');
     const first = value === 'apart' ? await this.#firstOf(id) : null;
     let laid: Laid | null = null;
@@ -813,6 +823,40 @@ export class Adjusting {
     }
     this.change(() => writeTogether(project, at, id, value, laid));
     return value !== 'apart' || !!first;
+  }
+
+  /**
+   * *No, each by itself* chosen at the name, or at the look of a level: of
+   * every one, as the panel of levels says it; of this one alone, as dragging
+   * its number off it does. Not where it has no number on the page to have a
+   * box: then the choice is said as any.
+   */
+  #setApart(dial: Dial, place: Place): boolean {
+    if (place.at !== 'here') {
+      const id = fromStep(namesAt(dial, place)[0].split('/')[1]);
+      void this.sayTogetherOf(id, 'apart', place.element);
+      return true;
+    }
+    const number = this.numberOfName;
+    if (number) void this.apart(number, false);
+    return !!number;
+  }
+
+  /**
+   * The design of pages that was made for the number to stand by itself at a
+   * place, where it is to do so no more: it goes as another way for the two to
+   * stand is said there, or nothing is.
+   */
+  #apartAt(dial: Dial, place: Place, next: Saying): { at: string; design: string } | null {
+    const [name] = namesAt(dial, place);
+    const here = place.at === 'here' ? this.#target?.element : undefined;
+    const at = here ? this.#at : place.element;
+    const read = designReader(this.#project, at);
+    const was = here ? togetherSaid(this.#project, here) : read(name);
+    const key = here ? asStep(`#${here}`) : name.split('/')[1];
+    const design = read(`uses/${key}/page`);
+    if (was !== 'apart' || next.said[name] === 'apart' || typeof design !== 'string') return null;
+    return { at, design };
   }
 
   /** The first element of a level or an other part that is on the pages, with the page its name is on and that name. */

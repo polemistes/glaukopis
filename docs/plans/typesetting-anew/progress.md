@@ -1458,6 +1458,11 @@ which F mended (76 of 76 in the last run). The main thread made an unnamed level
 where the core names it. All 1992 tests of the core and 3820 of the window pass, clippy and Prettier are clean. The package
 0.3.3-10 is for the owner to try (`to-be-tried.md`). Waiting for the owner: how a paragraph looks after one of a kind.
 
+**Mended after the package 0.3.3-10** (2026-12-17, the owner: *I am not able to get the chapter number alongside the chapter
+title*): the number of a chapter is told as it is, and said for the level, at its name on the pages, with *Set together* under
+it; the number dragged off a name has a box of its own also where the page has one named `number` (the addendum to record 0223,
+`e2e/number-at-the-name.mjs`). Not in a package yet.
+
 For the steps that come:
 
 - What follows an element with pages of its own begins a page, since a page has one design; the plan's case, a part alone on its

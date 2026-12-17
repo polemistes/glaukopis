@@ -1413,10 +1413,13 @@ else. On a press, black and greys are printed with black ink alone.
 
 How the elements of a level are numbered is said in **Levels** (see *Levels and
 other parts*): the number as it is to be printed, whether it is shown, and where it
-begins at 1 again. A heading on the page also has its **Sign or number**, to say
-something else of that one, or of those in an element: choose **None**, or another,
-written as it is to be printed: *1.1*, *I*, *Act 1*. It holds where you say, like
-everything else in the bar. An element without a number is not counted among the
+begins at 1 again. It can also be said at a heading on the page: click it, and
+**Number** in its bar says what number it has. Choose **None**, or another, written
+as it is to be printed: *1.1*, *I*, *Act 1*. It holds where you say, like everything
+else in the bar: here alone, in an element, or everywhere, which is then what
+**Levels** says of every element of that level. How the number stands to the name,
+before it on its line, over it or under it, is **Set together**, under the three dots
+in the same bar and in **Levels**. An element without a number is not counted among the
 others. Where nothing is printed of the name of an element that has pages of its
 own, take the element by the path, from its page and out.
 
@@ -1431,7 +1434,8 @@ has its own alone.
 #### The number and the name each by itself
 
 The number of an element stands with its name: before it, over it or under it, as
-**Set together** of its level says. **No, each by itself** there takes them apart,
+**Set together** says, for the level in **Levels** or at the name on the page, where it
+can also be said of that one alone. **No, each by itself** there takes them apart,
 and the number and the name each stand in a box of its own on the first page of
 every element of the level. Such a box is as any other: placed, sized, coloured,
 over or under the text. The first page of the level is then given a design of its

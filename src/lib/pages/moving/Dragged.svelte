@@ -290,8 +290,8 @@
   /** The number stands by itself where it was let go of, and its box is taken once the pages have it. */
   async function apart(rect: Rect) {
     const page = now?.way.page;
-    if (page && (await adjusting.apart(rect)))
-      taking.take({ page, box: { name: 'number', nth: 0 } });
+    const name = page && (await adjusting.apart(rect));
+    if (name) taking.take({ page, box: { name, nth: 0 } });
   }
 
   // ---- shown ----

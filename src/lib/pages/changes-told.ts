@@ -77,7 +77,10 @@ function told(project: Project, path: string): [of: string, what: string] | null
     case 'uses':
       return pair(t('adjust-group-pages'), nameIn('element', `uses/${last}`));
     case 'parts':
-      return pair(t('pages-thing-heading'), nameIn('element', `parts/${last}`));
+      return pair(
+        t('pages-thing-heading'),
+        last === 'numbered' ? settingName('number') : nameIn('element', `parts/${last}`),
+      );
     case 'colours':
     case 'fonts':
       return [settingName(part), name];

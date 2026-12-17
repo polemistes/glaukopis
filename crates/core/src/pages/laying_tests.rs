@@ -300,6 +300,18 @@ fn the_number_and_the_name_of_a_chapter_stand_each_by_itself_where_it_is_said_so
         assert_eq!(in_box(&after.flow, first, "number"), format!("Chapter {}", n + 1));
         assert!(!in_box(&after.flow, first, "text").contains("Chapter"));
     }
+    // Where a page has a box of that name already, as that of its own number, the two are not one: that stays as it is.
+    let mut with_numbers = d_before.clone();
+    let boxed = json!({"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -30, "inner": 0}}});
+    with_numbers.pages.entry("text".into()).or_default().extend(boxed.as_object().unwrap().clone());
+    let apart = Laying::Apart { element: "b".into(), every: true, id: "x".into(), level: String::new() };
+    let (said, numbered, _) = lay_on(&three(), &with_numbers, page, apart);
+    let first = numbered.pages.iter().position(|p| in_box(&numbered.flow, p, "name") == "Of b").unwrap();
+    let of_page = serde_json::to_value(&said.page("design-x", false).boxes["number"].carries).unwrap();
+    assert_eq!(of_page, json!({"words": "{page}"}));
+    assert_eq!(in_box(&numbered.flow, &numbered.pages[first], "number-2"), "Chapter 2");
+    let high = |name: &str| numbered.pages[first].boxes.iter().find(|b| &*b.name == name).unwrap().room.height;
+    assert!(high("number") > 0.0 && high("number-2") < 40.0, "as high as what is in it: {}", high("number-2"));
     // With its name again, the number stands in the box of the name, and that of the number prints nothing.
     let back = Laid { say: [("parts/chapter/together".to_owned(), json!("before"))].into(), ..Laid::default() };
     let back = book(&three(), &written(&d, &back));

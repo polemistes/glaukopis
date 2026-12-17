@@ -54,6 +54,10 @@ describe('a line of a level', () => {
     expect(new LinesOf(p, PROJECT).value('chapter', 'number')).toBe('@chapter 1');
     asInTheType(p, PROJECT, 'chapter');
     expect(new LinesOf(p, PROJECT).value('chapter', 'together')).toBe('before');
+    // Where no level says it, it is as the style of all names has it.
+    p.sayDesign(PROJECT, { 'styles/heading/signOver': true });
+    expect(new LinesOf(p, PROJECT).value('chapter', 'together')).toBe('over');
+    p.sayDesign(PROJECT, { 'styles/heading/signOver': undefined });
   });
 });
 

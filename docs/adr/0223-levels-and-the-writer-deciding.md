@@ -167,3 +167,25 @@ every type can, through the window.
 - An element without a name is counted where its level shows numbers where there is no name, or always; a book that had a
   nameless chapter between named ones may number its chapters otherwise.
 - A table is off for *Make smaller to fit* from the start: one too wide has its columns give way as before.
+
+## Addendum, 2026-12-17: the number said at the name
+
+The owner, who tried the package 0.3.3-10: *I am not able to get the chapter number alongside the chapter title.* The panel
+did it; at the name on the pages, where one looks first, it could not be done. The bar said *Number: None* of a chapter
+whose number was printed, since it read the style of the name, and whether a number is shown is said of the level since this
+record; what was chosen there for all chapters was written into that style too, and did nothing. *On a line of its own*,
+under the three dots, was the same: the level's *Set together* held over it. So, with nothing else decided:
+
+- **What is said at a name of its number is the line of its level.** The core tells there whether the number is there
+  (`numbered`, with its path `parts/<id>/numbered`), where such numbers are shown (`parts/numbered`) and how the number
+  stands to the name (`parts/together`). Given a number at one name for every one like it, a level shows its numbers always;
+  where it shows that one already, where it shows them stays and the form alone is another; given none, never. It holds also
+  in an element, of those that stand in it, which the counting did not see.
+- **Set together stands at the name**, right under its number and among *Bullets and numbers*, with the same four choices and
+  the same words as in the panel, for the level, in an element or for that name alone. *On a line of its own* stays where no
+  level says it: in a document with no levels, and for *All names*, which the panel then shows.
+- Of one name alone it is kept as `setTogether` and no more as `together`, which says of a name, as of any paragraph, that
+  its lines are not parted.
+- **The box made for a number that stands by itself has a name that no box of the page has.** In the types of books the
+  number of the page stands in a box named `number`: the two became one box, as high as the page, which pushed the text aside
+  and took the page's number from it.

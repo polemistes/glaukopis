@@ -98,15 +98,30 @@ export function placedApart(
   const top = map.margins?.top ?? 0;
   const higher = Math.min(...madeFor(made.boxes, number, name).map((rect) => rect.y));
   const up = (rect: Rect): Rect => ({ ...rect, y: rect.y - higher + top });
-  const boxes = { ...made.boxes };
-  if (boxes.number && number) boxes.number = { ...boxes.number, ...at(up(number)) };
-  if (boxes.name && name) boxes.name = { ...boxes.name, ...at(up(name)) };
+  const boxes = Object.fromEntries(
+    Object.entries(made.boxes).map(([called, box]) => {
+      const rect = box.carries === 'number' ? number : box.carries === 'name' ? name : null;
+      return [called, rect ? { ...box, ...at(up(rect)) } : box];
+    }),
+  );
   return { ...laid, say: { ...laid.say, [path]: { ...made, boxes } } };
+}
+
+/** By what it is called, the box of some that carries the number or the name of an element: its name is free among those the page had. */
+const boxOf = (boxes: unknown, carries: 'number' | 'name'): string | undefined =>
+  Object.entries((boxes ?? {}) as Record<string, BoxSaid | null>).find(
+    ([, box]) => box?.carries === carries,
+  )?.[0];
+
+/** The box that the core made for the number, by what it is called; none where the page had one. */
+export function madeNumber(laid: Laid, id: string): string | undefined {
+  const made = laid.say[designPath(madeDesign(id))] as { boxes?: unknown } | undefined;
+  return boxOf(made?.boxes, 'number');
 }
 
 /** Of the number and the name, those that a box was made for, where they stood. */
 function madeFor(made: Record<string, BoxSaid>, number: Rect | null, name: Rect | null): Rect[] {
-  const all = [made.number ? number : null, made.name ? name : null];
+  const all = [boxOf(made, 'number') ? number : null, boxOf(made, 'name') ? name : null];
   const there = all.filter((rect): rect is Rect => !!rect);
   return there.length ? there : [{ x: 0, y: 0, width: 0, height: 0 }];
 }
@@ -114,11 +129,13 @@ function madeFor(made: Record<string, BoxSaid>, number: Rect | null, name: Rect 
 /** What is said by hand of the name of an element alone. */
 const ofName = (one: Adjusted) =>
   one.on === 'paragraph' && one.from?.steps.length === 1 && one.from.steps[0] === 'name';
+/** What says it there: `together` is said of the lines of a name, as of any paragraph, that they are not parted. */
+const SAYS = 'setTogether';
 
 /** How the number and the name of an element are said to stand by hand of it alone; nothing where that is not said. */
 export function togetherSaid(project: Project, element: string): string | null {
-  const said = project.adjustedIn(element).findLast((one) => ofName(one) && 'together' in one.said);
-  return typeof said?.said.together === 'string' ? said.said.together : null;
+  const said = project.adjustedIn(element).findLast((one) => ofName(one) && SAYS in one.said)?.said;
+  return typeof said?.[SAYS] === 'string' ? said[SAYS] : null;
 }
 
 /**
@@ -128,12 +145,12 @@ export function togetherSaid(project: Project, element: string): string | null {
  */
 export function sayTogether(project: Project, element: string, together: string | null) {
   const all = project.adjustmentsOf(element).filter(ofName);
-  const says = (one: Adjusted) => 'together' in one.said;
+  const says = (one: Adjusted) => SAYS in one.said;
   const last = all.findLast(says) ?? all.at(-1);
   const without = (said: Record<string, unknown>) =>
-    Object.fromEntries(Object.entries(said).filter(([name]) => name !== 'together'));
+    Object.fromEntries(Object.entries(said).filter(([name]) => name !== SAYS));
   for (const one of all.filter((one) => one !== last && says(one))) keep(one, without(one.said));
-  const now = { ...without(last?.said ?? {}), ...(together === null ? {} : { together }) };
+  const now = { ...without(last?.said ?? {}), ...(together === null ? {} : { [SAYS]: together }) };
   keep(last, now);
 
   function keep(one: Adjusted | undefined, said: Record<string, unknown>) {
@@ -183,8 +200,8 @@ export function backFrom(project: Project, at: string, design: string) {
   const made = read(`pages/${asStep(design)}/apart`) as
     { key?: unknown; was?: unknown } | undefined;
   if (!made || typeof made.key !== 'string') {
-    if (read(`pages/${asStep(design)}/boxes/number`))
-      letBoxGo(project, at, `${designPath(design)}/boxes/number`);
+    const box = boxOf(read(`pages/${asStep(design)}/boxes`), 'number');
+    if (box) letBoxGo(project, at, `${designPath(design)}/boxes/${asStep(box)}`);
     return;
   }
   const use = `uses/${asStep(made.key)}/page`;

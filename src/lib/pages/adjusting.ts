@@ -119,6 +119,8 @@ export interface Dial {
   part?: number;
   /** What is said of each of its names, where one choice says several things; what is not given is let go of. */
   spread?: (value: unknown) => readonly unknown[];
+  /** The same where the design says it, where that is said otherwise there than at one place. */
+  inDesign?: (value: unknown) => readonly unknown[];
   /** The names it is said by at one place. */
   here: readonly string[];
   /** What says it of this element alone by a path of the design, where that is how: which pages it has. */
@@ -200,6 +202,37 @@ export const LEAST = 0.01;
 
 /** What is said of a number: that there is one, and by which form; or only that there is none. */
 export const numberSaid = (form: unknown): readonly unknown[] => (form ? [true, form] : [false]);
+
+/**
+ * The number of the name that is taken, its form where it has one, and how
+ * that is said: here alone, that there is one or none. Of every one of its
+ * level, or of its other part, it is said by where their numbers are shown, as
+ * *Number shown* in the panel of levels says it: where this one is given one,
+ * that stays as it is if it shows it already, and else they are always shown;
+ * where it is given none, they never are. In a document with no levels the
+ * style of the name says it, as here alone.
+ */
+export function numberingOf(
+  taken: Taken,
+  { project }: About,
+): Pick<Dial, 'value' | 'spread' | 'inDesign'> {
+  const look = (taken.told?.look ?? {}) as Record<string, unknown>;
+  const sign = typeof look.sign === 'string' ? look.sign : '';
+  const shown = look['parts/numbered'];
+  const element = heldBy(taken.way)?.place.element ?? taken.way.element;
+  const named = !!element && !!project.node(element)?.title.trim();
+  // Of the look of a level, which is of no one element, that it is shown at some.
+  const shows = element
+    ? shown === 'always' || shown === (named ? 'named' : 'nameless')
+    : shown !== 'never';
+  return {
+    value: look.numbered === true ? sign : '',
+    spread: numberSaid,
+    ...(shown === undefined
+      ? {}
+      : { inDesign: (form) => (form ? [shows ? shown : 'always', form] : ['never']) }),
+  };
+}
 
 /**
  * The forms a number is chosen from, each by an example, as a design says it: plain ones, those
@@ -318,9 +351,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     return [
       dial('number', t('pages-number'), SIZES, {
         of: 'number',
-        value: look.numbered === true ? sign : '',
+        ...numberingOf(taken, about),
         options: numberForms((told as LookTold | undefined)?.division, sign),
-        spread: numberSaid,
         step: 0,
         here: ['numbered', 'sign'],
         paths: paths('numbered', 'sign'),
@@ -904,7 +936,8 @@ export function fixed(dial: Dial, place: Place, value: unknown): Saying {
   if (dial.of === 'spaces') return { said: { whole: true } };
   const names = namesAt(dial, place);
   const to = typeof value === 'number' ? rounded(value / (dial.per ?? 1)) : value;
-  const all = dial.spread?.(to) ?? names.map(() => to);
+  const inDesign = isOfDesign(dial, place) ? dial.inDesign : undefined;
+  const all = (inDesign ?? dial.spread)?.(to) ?? names.map(() => to);
   return {
     said: Object.fromEntries(
       names.flatMap((name, i) => (all[i] === undefined ? [] : [[name, all[i]]])),

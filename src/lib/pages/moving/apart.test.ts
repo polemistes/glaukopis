@@ -48,7 +48,7 @@ describe('the number and the name each by itself', () => {
         'parts/chapter/together': 'apart',
         'pages/design-a1': {
           based: 'text',
-          boxes: { number: { carries: 'number', top: 0 }, name: { carries: 'name' } },
+          boxes: { 'number-2': { carries: 'number', top: 0 }, name: { carries: 'name' } },
         },
         'uses/chapter/page': 'design-a1',
       },
@@ -66,13 +66,15 @@ describe('the number and the name each by itself', () => {
       },
     );
     const boxes = (placed.say['pages/design-a1'] as { boxes: Record<string, object> }).boxes;
-    expect(boxes.number).toMatchObject({
+    // By what it carries, whatever it is called: the page may have a box by the name "number".
+    const number = boxes['number-2'];
+    expect(number).toMatchObject({
       carries: 'number',
       inner: 20,
       top: 0,
       width: 104,
     });
-    expect(boxes.number).not.toHaveProperty('height');
+    expect(number).not.toHaveProperty('height');
     expect(boxes.name).toMatchObject({ carries: 'name', inner: 0, top: 220, width: 304 });
     expect(placed.say['uses/chapter/page']).toBe('design-a1');
   });

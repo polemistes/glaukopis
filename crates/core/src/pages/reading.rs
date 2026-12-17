@@ -126,6 +126,10 @@ pub struct Element {
     pub printed: bool,
     /// Its number, where it has one.
     pub number: Option<String>,
+    /// Where its number is shown, as that is said of all like it.
+    pub numbered: NumberShown,
+    /// How its number and its name stand to each other, where it has both.
+    pub together: Together,
     /// What it is called where all elements are listed, in plain words: none
     /// of one that a contents has not, however deep that goes.
     pub listed: Option<String>,
@@ -1135,11 +1139,16 @@ impl<'a> Reader<'a> {
         self.laid(&under, &by_hand)
     }
 
-    /// How the number and the name of a stretch stand to each other where that was said by hand of its name alone.
-    fn together_by_hand(&mut self, stretch: &Stretch) -> Option<Together> {
+    /// How the number and the name of a stretch stand to each other: as was said by hand of its name alone
+    /// (`setTogether`), or else of all like it, or else as the style of its name has its sign.
+    fn together(&mut self, stretch: &Stretch) -> Together {
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
         let said = self.adjusting.whole(On::Paragraph, &place);
-        said.iter().rev().find_map(|said| serde_json::from_value(said.get("together")?.clone()).ok())
+        let by_hand = said.iter().rev().find_map(|said| serde_json::from_value(said.get("setTogether")?.clone()).ok());
+        by_hand.or(self.design.part(stretch.names()).together).unwrap_or_else(|| {
+            let over = stretch.may_be_numbered() && self.name_under(stretch).look.sign_over;
+            if over { Together::Over } else { Together::Before }
+        })
     }
 
     /// The number of a stretch by itself, apart from its name, in the box that carries it: as the number of its name
@@ -1183,8 +1192,9 @@ impl<'a> Reader<'a> {
             self.hold(n);
             let mut number = None;
             if let Some(is) = &stretch.is {
-                // Counted with those of its id, from 1 again in each element of the level said, where it stands in one.
-                let said = design.part(stretch.names());
+                // Counted with those of its id, from 1 again in each element of the level said, where it stands in one:
+                // as the design that holds in it says, which may be that of an element it stands in.
+                let said = self.design.part(stretch.names());
                 // Whether its number is shown, and whether it is counted: where numbers are shown only where there is
                 // no name, those with a name are counted all the same, and where only where there is one, those
                 // without are not.
@@ -1387,6 +1397,7 @@ impl<'a> Reader<'a> {
         let id: Option<Arc<str>> = stretch.element.map(Into::into);
         let place = Place { element: id.clone(), steps: Vec::new() };
         let number = self.headings[n].clone();
+        let together = self.together(stretch);
         let heading = stretch.may_be_numbered().then(|| {
             let (style, depth, _) = self.heading_style(stretch);
             (self.design.at_depth(&style, depth), self.name_under(stretch).look.clone())
@@ -1399,6 +1410,8 @@ impl<'a> Reader<'a> {
             name: stretch.name.map(plain).unwrap_or_default(),
             printed: stretch.heading.is_some() || stretch.name.is_none(),
             number: number.as_ref().map(|w| w.number.clone()),
+            numbered: self.design.part(stretch.names()).numbered.unwrap_or(NumberShown::Never),
+            together,
             listed: self.listed_plain(n),
             level: stretch.level,
             depth: stretch.depth,
@@ -1430,10 +1443,9 @@ impl<'a> Reader<'a> {
         // The authors that stand over its name are the first of it.
         self.authors(n, AuthorsAt::Over, &place, &mut items);
         let said = self.design.part(stretch.names());
-        let together = self.together_by_hand(stretch).or(said.together);
         // Each by itself, the number stands in a box of its own on the first page of the element, where that has one,
         // and its name without it; one that shows no number leaves that box empty.
-        let number_box = here.number.as_ref().filter(|_| together == Some(Together::Apart));
+        let number_box = here.number.as_ref().filter(|_| together == Together::Apart);
         let number = match number_box {
             Some(taken) => {
                 if let Some(written) = &number {
@@ -1454,10 +1466,7 @@ impl<'a> Reader<'a> {
                 let stands = Stands { depth, ..Stands::of(&style) };
                 // How the number stands to the name is said of its level; each by itself stands over it where the
                 // first page of the element has no box for the number.
-                reader.together = together.map(|together| match together {
-                    Together::Apart => Together::Over,
-                    together => together,
-                });
+                reader.together = Some(if together == Together::Apart { Together::Over } else { together });
                 // Where it has no pages of its own, its name begins where its level says.
                 reader.begins = here.begins.filter(|_| here.pages.is_none()).unwrap_or_default();
                 let text = reader.paragraph(&place, stands, heading, number.as_ref(), None, false);
@@ -1955,7 +1964,7 @@ impl<'a> Reader<'a> {
         ready.given(&sign.whole, &look, 0);
         // “Figure 5” is on one line, however narrow the caption.
         ready.places.whole.push(0..ready.text.len());
-        // Of a name, its level says whether the number stands over it; where it says nothing, the style.
+        // Of a name, whether the number stands over it was worked out already (`together`).
         let over = self.together.map_or(under.look.sign_over, |together| together == Together::Over);
         if more && over {
             ready.given("\n", &under.look, 0);

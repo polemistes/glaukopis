@@ -272,6 +272,9 @@ adjust-sign-apart = Utenfor teksten
     .also = hengende nummer
 adjust-sign-over = På en egen linje
     .also = over
+# Om navnet på et nivå eller en annen del: hvordan nummeret står til det, valgt med ordene i panelet Nivåer (levels-together-…).
+adjust-set-together = Satt sammen
+    .also = nummer ved siden av navnet, foran, over, på samme linje
 adjust-sign-first = Nummer til venstre
     .also = formelnummer
 adjust-tabs = Tabulatorer

@@ -304,6 +304,56 @@ describe('everything about one thing', () => {
     ]);
   });
 
+  it('of the name of a level has its number and how that stands to it, said as the level says them', () => {
+    const name = thing({ place: { element: tides, steps: ['name'] }, style: 'heading-chapter' });
+    const paths = {
+      numbered: 'parts/chapter/numbered',
+      'parts/numbered': 'parts/chapter/numbered',
+      'parts/together': 'parts/chapter/together',
+    };
+    const at = (numbered: boolean, shown: string) =>
+      taken(
+        textOf(name),
+        told(
+          {
+            numbered,
+            sign: '1',
+            signOver: false,
+            'parts/numbered': shown,
+            'parts/together': 'over',
+          },
+          { path: 'styles/heading-chapter', paths },
+        ),
+        page({ boxes: [box([name])] }),
+      );
+    // A chapter with a name, where only those without one have a number: given one, they always have.
+    const without = at(false, 'nameless');
+    const [here, , everywhere] = places(without);
+    expect(dial(without, 'number').value).toBe('');
+    expect(saidAt(without, 'number', '1.', everywhere)[1]).toEqual({
+      'parts/chapter/numbered': 'always',
+      'styles/heading-chapter/sign': '1.',
+    });
+    expect(saidAt(without, 'number', '1.', here)[1]).toEqual({ numbered: true, sign: '1.' });
+    // One that has it keeps where it is shown, with another form; and none is never.
+    const named = at(true, 'named');
+    expect(dial(named, 'number').value).toBe('1');
+    expect(saidAt(named, 'number', 'I', everywhere)[1]).toEqual({
+      'parts/chapter/numbered': 'named',
+      'styles/heading-chapter/sign': 'I',
+    });
+    expect(saidAt(named, 'number', '', everywhere)[1]).toEqual({
+      'parts/chapter/numbered': 'never',
+    });
+    // How it stands to the name is said as in the panel of levels, and the switch of the style is not there.
+    expect(dial(named, 'setTogether').value).toBe('over');
+    expect(dial(named, 'signOver')).toBeUndefined();
+    expect(saidAt(named, 'setTogether', 'before', everywhere)[1]).toEqual({
+      'parts/chapter/together': 'before',
+    });
+    expect(saidAt(named, 'setTogether', 'before', here)[1]).toEqual({ setTogether: 'before' });
+  });
+
   it('of notes has all that is said of them, also that they stand in the margin', () => {
     const note = thing({ kind: 'note', style: 'note' });
     const of = taken(textOf(note), told(), page({ boxes: [box([note])] }));

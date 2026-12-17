@@ -456,6 +456,60 @@ fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
 }
 
 #[test]
+fn whether_a_chapter_has_its_number_and_how_it_stands_to_the_name_is_told_and_said_at_the_name() {
+    let design = |chapter: Value| {
+        let mut design = small(280.0, 400.0, json!({"heading-chapter": {"sign": "1"}}));
+        design.levels = vec!["chapter".into()];
+        design.parts.insert("chapter".into(), serde_json::from_value(chapter).unwrap());
+        design
+    };
+    let names = ["Tides", "Shores", "Winds"];
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = names.map(|name| section(name, 1, name, vec![prose(20, 1)])).into();
+    let name = |id: &str| Place { element: Some(id.into()), steps: vec![Step::Name] };
+    let of = |book: &Book, id: &str| {
+        let spot = Spot { place: name(id), at: 0 };
+        let asked = Asked { kind: Kind::Text, style: String::new(), spot, letter: false, to: None, cell: None };
+        let told = everything(book, &AskedOf::Thing(asked)).unwrap();
+        (told.look["numbered"] == true, told.look["parts/numbered"].clone(), told.look["parts/together"].clone())
+    };
+    // The words of a name as they are printed, its number among them.
+    let printed = |book: &Book| -> Vec<String> {
+        let items = book.flow.read.items.iter().filter(|item| item.place.steps == [Step::Name]);
+        let words = items.filter_map(|item| match &item.what {
+            super::reading::What::Text(text) => Some(text.ready.text.replace('\u{a0}', " ")),
+            _ => None,
+        });
+        words.collect()
+    };
+    let book = |chapter: Value, nearer: &Nearer| made(&doc, &design(chapter), nearer);
+    let none = Nearer::default();
+    // As its level says it: the number is there though the style of the name says nothing of one, and over the name.
+    let over = book(json!({"numbered": "always", "together": "over"}), &none);
+    assert_eq!(printed(&over), ["1\nTides", "2\nShores", "3\nWinds"]);
+    assert_eq!(of(&over, "Tides"), (true, json!("always"), json!("over")));
+    let all = everything(&over, &AskedOf::Level { level: "chapter".into(), look: super::everything::OfLevel::Name });
+    let all = all.unwrap();
+    assert_eq!((&all.look["numbered"], &all.look["parts/together"]), (&json!(true), &json!("over")));
+    assert_eq!(all.paths["numbered"], "parts/chapter/numbered");
+    // A chapter with a name has none where only those without one have.
+    let nameless = book(json!({"numbered": "nameless"}), &none);
+    assert_eq!(of(&nameless, "Tides"), (false, json!("nameless"), json!("before")));
+    // Said of one alone, whether it has one and how it stands; that its lines are not parted is another thing.
+    let one =
+        adjusted(json!([{"id": "n", "element": "Shores", "on": "paragraph", "from": {"steps": ["name"], "at": 0},
+                               "said": {"numbered": true, "setTogether": "under", "together": true}}]));
+    let shores = book(json!({"numbered": "nameless"}), &one);
+    assert_eq!(printed(&shores), ["Tides", "Shores\n2", "Winds"]);
+    assert_eq!(of(&shores, "Shores"), (true, json!("nameless"), json!("under")));
+    // And said in an element, of those that stand in it.
+    let said = json!({"Winds": {"parts/chapter/numbered": "always", "parts/chapter/together": "before"}});
+    let winds = book(json!({"numbered": "never", "together": "over"}), &nearer(json!([]), said));
+    assert_eq!(printed(&winds), ["Tides", "Shores", "1 Winds"]);
+    assert_eq!(of(&winds, "Winds"), (true, json!("always"), json!("before")));
+}
+
+#[test]
 fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
     let design = with(json!({
         "colours": {"pale": "#eeeeee"},

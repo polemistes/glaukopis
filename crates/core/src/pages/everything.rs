@@ -19,7 +19,8 @@ use super::carried::Pages;
 use super::cells::Celled;
 use super::colour;
 use super::design::{
-    AuthorsAt, Contents, Design, Labels, LineNumbers, Notes, PageNumbers, PartSaid, Spine, TEXT, step_of,
+    AuthorsAt, Contents, Design, Labels, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together,
+    step_of,
 };
 use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
@@ -188,6 +189,20 @@ pub(super) fn of_element(told: &mut LookTold, element: &Element, design: &Design
     part.tell("named", element.printed.into());
     let authors = design.part([element.like.as_str()]).authors.unwrap_or(AuthorsAt::Nowhere);
     part.tell("authors", serde_json::to_value(authors).unwrap_or_default());
+    if element.is.is_some() {
+        of_number(told, &element.like, element.number.is_some(), element.numbered, element.together);
+    }
+}
+
+/// Whether the name of a level or an other part has a number there, where such a number is shown, and how it stands to
+/// the name: said of the level or the part, which the style of its name has no say in.
+fn of_number(told: &mut LookTold, id: &str, there: bool, numbered: Shown, together: Together) {
+    let path = format!("parts/{}", step_of(id));
+    told.look.insert("numbered".into(), there.into());
+    told.paths.insert("numbered".into(), format!("{path}/numbered"));
+    let mut part = Part { told, name: "parts", path };
+    part.tell("numbered", serde_json::to_value(numbered).unwrap_or_default());
+    part.tell("together", serde_json::to_value(together).unwrap_or_default());
 }
 
 fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str, begins: Option<Begins>) {
@@ -300,6 +315,17 @@ fn of_level(book: &Book, id: &str, of: OfLevel) -> LookTold {
     said_by_name(&mut told, design, &|setting| said.get(setting));
     if of != OfLevel::Number {
         tell_of_style(&mut told, design, &style, &said, own);
+    }
+    if matches!(of, OfLevel::Number | OfLevel::Name) {
+        let part = design.part([id]);
+        let numbered = part.numbered.unwrap_or_default();
+        let over = told.look.get("signOver") == Some(&true.into());
+        let together = part.together.unwrap_or(if over { Together::Over } else { Together::Before });
+        of_number(&mut told, id, numbered != Shown::Never, numbered, together);
+        // Its number and how it stands before the name are said of the style of the name, also where its own look is asked.
+        for setting in ["sign", "signRoom", "signApart"] {
+            told.paths.insert(setting.into(), format!("styles/{}/{setting}", step_of(&name)));
+        }
     }
     told
 }
