@@ -124,7 +124,7 @@
       "text": {"size": 11, "lineSpacing": 15, "indentFirst": 0, "between": 7, "align": "start", "hyphenate": false}
     },
     "levels": ["section"],
-    "parts": {"section": {"called": "Section", "numbered": "never"}}
+    "parts": {"section": {"called": "Section", "numbered": "never", "named": false}}
   },
   "choices": [
     {
