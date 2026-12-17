@@ -64,6 +64,7 @@ let sea = '---\ntitle: The Sea\n---\n\n';
 for (const [depth, name, mark] of TREE) {
   sea += `${depth} ${name}\n\n${text(mark, 3)}\n\n`;
   // A formula in the tides, for Make smaller to fit.
+  if (mark === 'End') sea += '$$a^2 + b^2 = c^2$$\n\n';
   if (mark === 'Tide') sea += '$$\\Delta g = \\frac{2GMr}{d^3} = \\frac{2 \\cdot 6.674 \\cdot 10^{-11} \\cdot 7.35 \\cdot 10^{22} \\cdot 6.37 \\cdot 10^{6}}{(3.84 \\cdot 10^{8})^3}$$\n\n' + `${text('Aftertide', 1)}\n\n`;
 }
 writeFileSync(join(desk, 'sea.md'), sea);
@@ -185,14 +186,20 @@ const openPanel = async () => {
 /** Opens the lines of a level or an other part, where they are not open. */
 const openLines = async (id) => {
   if (await app.exists(`${L} [data-lines="${id}"]`)) return;
+  await openPanel();
+  if (!(await app.exists(`${L} [data-level="${id}"]`)) && !(await app.exists(`${L} [data-other]`))) {
+    await app.click(`${L} [data-others]`);
+    await app.waitFor(`${L} [data-other]`);
+  }
   await app.click(`${L} [data-level="${id}"] .head, ${L} [data-other="${id}"] .head`);
   await app.waitFor(`${L} [data-lines="${id}"]`);
   await sleep(150);
 };
 const line = (id, name) => `${L} [data-lines="${id}"] [data-line="${name}"]`;
 /** Writes a line that is written, Called or Number: as a hand writes it and presses Enter. */
-const writeLine = (id, name, value) =>
-  follows(() =>
+const writeLine = async (id, name, value) => {
+  await openLines(id);
+  await follows(() =>
     app.exec(
       `const f = document.querySelector(arguments[0] + ' input');
        f.focus(); f.value = arguments[1];
@@ -203,9 +210,11 @@ const writeLine = (id, name, value) =>
       value,
     ),
   );
+};
 /** Chooses in a line that is chosen, by the value of the choice. */
-const chooseLine = (id, name, value) =>
-  follows(() =>
+const chooseLine = async (id, name, value) => {
+  await openLines(id);
+  await follows(() =>
     app.exec(
       `const s = document.querySelector(arguments[0] + ' select');
        if (![...s.options].some((o) => o.value === arguments[1])) throw new Error('no ' + arguments[1] + ' in ' + arguments[0]);
@@ -214,13 +223,16 @@ const chooseLine = (id, name, value) =>
       value,
     ),
   );
+};
 /** The choices of a line, each by its words; and the one chosen. */
-const choicesOf = (id, name) =>
-  app.exec(
+const choicesOf = async (id, name) => {
+  await openLines(id);
+  return app.exec(
     `const s = document.querySelector(arguments[0] + ' select');
      return s ? { all: [...s.options].map((o) => o.textContent.trim()), now: s.selectedOptions[0]?.textContent.trim() ?? '' } : null;`,
     line(id, name),
   );
+};
 /** Adds a level last, and names it: its id. */
 const addLevel = async (called) => {
   const were = await levelIds();
@@ -243,6 +255,7 @@ const numberedSo = (all, name, number) =>
     : all.includes(name) && !new RegExp(`(^|\\s)([0-9]+(\\.[0-9]+)*|[IVXLC]+|[A-Z](\\.[0-9]+)*) ${name}(\\s|$)`).test(all);
 /** Where a point of a page, in points, stands in the window; the page brought into view first. */
 const onScreen = async (page, x, y) => {
+  let last = null;
   for (let turn = 0; turn < 80; turn++) {
     const at = await app.exec(
       `const s = ${scroller}; const p = s.querySelector('[data-page="' + arguments[0] + '"]');
@@ -257,10 +270,10 @@ const onScreen = async (page, x, y) => {
       y,
       (await hook('sizes()'))[page - 1][0],
     );
-    if (at) {
-      await drawn(app);
-      return at;
-    }
+    // Where it stands once the scrolling has come to rest and the pages are drawn.
+    if (at && last && Math.abs(at.y - last.y) < 1 && Math.abs(at.x - last.x) < 1) return at;
+    last = at;
+    if (at) await drawn(app);
     await sleep(150);
   }
   throw new Error(`page ${page} never came into view`);
@@ -285,6 +298,16 @@ const takeBox = async (page, box) => {
   await sleep(200);
   return bar(app);
 };
+/** What is brought in is an element with all of it under it: that is made the document, as Typeset from here does, and its pages shown. */
+const asDocument = async (name) => {
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
+  await sleep(400);
+  await app.elementMenu(name, 'Typeset from here');
+  await app.view('pages');
+  await drawn(app);
+  await sleep(500);
+};
 const letGo = async () => {
   await app.press('Escape');
   await until('nothing to be taken', async () => !(await bar(app))).catch(() => {});
@@ -293,7 +316,9 @@ const letGo = async () => {
 
 try {
   await app.installErrorHook();
-  await broughtIn(app, 'The Sea', join(desk, 'sea.md'));
+  // The document is named otherwise than the element the file comes as, which is made the document.
+  await broughtIn(app, 'Book of the sea', join(desk, 'sea.md'));
+  await asDocument('The Sea');
   await unfoldAll();
 
   // ==== 29: the button Levels, and levels added to a plain document ====
@@ -371,12 +396,11 @@ try {
   const otherLines = await app.exec(`return [...document.querySelectorAll('${L} [data-lines="appendix"] [data-line]')].map((e) => e.dataset.line)`);
   check('an other part has the lines of a level, Like first and no From 1 again', otherLines[0] === 'like' && !otherLines.includes('again') && otherLines.includes('numbered'), otherLines.join(' '));
   check('Like offers the levels', (await choicesOf('appendix', 'like'))?.all.join(' | ') === 'No level | Part | Chapter | Section', JSON.stringify(await choicesOf('appendix', 'like')));
+  await chooseLine('preface', 'like', chapter);
+  await chooseLine('preface', 'numbered', 'never');
   await chooseLine('appendix', 'like', chapter);
   await chooseLine('appendix', 'numbered', 'always');
   await writeLine('appendix', 'number', 'A');
-  await openLines('preface');
-  await chooseLine('preface', 'like', chapter);
-  await chooseLine('preface', 'numbered', 'never');
   await app.exec(`document.querySelector('${L} [data-other="appendix"]').scrollIntoView({ block: 'center' })`);
   await app.screenshot('levels-31');
   await follows(() => app.click(`${L} [data-other-add="dedication"]`));
@@ -437,6 +461,7 @@ try {
   await writeLine(section, 'number', '1.1');
   await chooseLine(section, 'again', chapter);
   check('a section is counted from 1 again in each chapter, by its name', (await choicesOf(section, 'again'))?.now === 'In each Chapter', JSON.stringify(await choicesOf(section, 'again')));
+  await openLines(chapter);
   await writeLine(chapter, 'number', '1');
 
   // ---- the plan's table of examples, as the pages print it ----
@@ -475,6 +500,7 @@ try {
   await openLines(chapter);
   await chooseLine(chapter, 'together', 'apart');
   let apart = await until('the number of a chapter in a box of its own', numberBox, 20000).catch(() => null);
+  if (apart) await onScreen(apart.page, apart.x, apart.y);
   await app.screenshot('levels-29c');
   check('No, each by itself gives the number of a chapter a box of its own on its page', !!apart, JSON.stringify(apart && { page: apart.page, name: apart.name }));
   if (apart) {
@@ -504,6 +530,7 @@ try {
       await app.cmd('DELETE', '/actions');
     });
     apart = await until('the number in a box of its own', numberBox, 20000).catch(() => null);
+    if (apart) await onScreen(apart.page, apart.x, apart.y);
     await app.screenshot('levels-29c-dragged');
     check('dragged off the name, the number stands in a box of its own', !!apart);
     if (apart) {
@@ -520,8 +547,10 @@ try {
   await design({ 'pages/text/boxes/number': { carries: { words: '{page}' }, foot: -40, style: { align: 'middle' } } });
   const pageNumber = await until('the number of a page', async () => {
     const all = await maps(app);
-    const at = all.findIndex((map, n) => n >= 2 && map?.boxes.some((box) => box.name === 'number'));
-    return at < 0 ? null : { page: at + 1, box: all[at].boxes.find((box) => box.name === 'number') };
+    // The box that prints the number of the page, by what it carries; a page after those that 29c laid out.
+    const pageNumberOf = (map) => map?.boxes.find((box) => box.carries === 'words' && box.said?.includes('{page}'));
+    const at = all.findIndex((map, n) => n >= 4 && pageNumberOf(map));
+    return at < 0 ? null : { page: at + 1, box: pageNumberOf(all[at]) };
   }, 20000).catch(() => null);
   check('the pages have numbers', !!pageNumber);
   if (pageNumber) {
@@ -590,12 +619,15 @@ try {
   await letGo();
 
   // ==== 34: a formula alone made smaller to fit ====
-  const formula = (await thingsOn(app)).find((thing) => thing.kind === 'formula');
-  check('the tides have a formula', !!formula);
+  // One that stands on its page: what has no room in its box stands past it, and is not printed.
+  const sizes = await hook('sizes()');
+  const formulas = (await thingsOn(app)).filter((thing) => thing.kind === 'formula');
+  const formula = formulas.find((thing) => thing.y >= 0 && thing.y + thing.height <= sizes[thing.page - 1][1]);
+  check('a formula stands on its page', !!formula, JSON.stringify(formulas.map(({ page, box, y, height }) => ({ page, box, y, height }))));
   if (formula) {
     await click(app, await onScreen(formula.page, formula.x + formula.width / 2, formula.y + formula.height / 2));
     await until('the formula to be taken', () => app.exists(`${P} [data-dial="fits"]`), 8000).catch(() => {});
-    check('a formula has Make smaller to fit', await app.exists(`${P} [data-dial="fits"]`), says(await bar(app)));
+    check('a formula has Make smaller to fit', await app.exists(`${P} [data-dial="fits"]`), `${says(await bar(app))}; the formula ${JSON.stringify({ page: formula.page, box: formula.box, x: formula.x, y: formula.y, width: formula.width, height: formula.height })}`);
     if (await app.exists(`${P} [data-dial="fits"]`)) {
       if (!(await app.exists(`${P} [data-dial="fits"][data-on]`))) await app.click(`${P} [data-dial="fits"]`);
       const on = () => app.exec(`return document.querySelector('${P} [data-dial="fits"] [role="switch"]')?.getAttribute('aria-checked') ?? null`);
@@ -603,7 +635,7 @@ try {
       await app.click(`${P} [data-holds]`);
       await app.waitFor('.menu');
       const holds = await menuWords();
-      check('it holds here alone, in its element, or for all formulas', holds.includes('All formulas') && holds.some((w) => w.includes('The tides')), holds.join(' | '));
+      check('it holds here alone, in its element, or for all formulas', holds.includes('All formulas') && holds.some((w) => /^In \S/.test(w)), holds.join(' | '));
       await menuItem('All formulas');
       await follows(() => app.click(`${P} [data-dial="fits"] [role="switch"]`));
       await app.screenshot('levels-34');
@@ -632,7 +664,9 @@ try {
   await app.closeChooser();
 
   // ---- a new document of that type has the same ----
-  await broughtIn(app, 'The Lakes', join(desk, 'lakes.md'));
+  // The document is named otherwise than the element the file comes as, which is made the document.
+  await broughtIn(app, 'Book of the lakes', join(desk, 'lakes.md'));
+  await asDocument('The Lakes');
   check('a new document is given the type', await app.chooseWhat(TYPE));
   await drawn(app);
   await openPanel();
@@ -649,7 +683,9 @@ try {
   await app.click(`${L} [data-levels-close]`);
 
   // ==== 35: a poster, as the type gives it ====
-  await broughtIn(app, 'Waves', join(desk, 'waves.md'));
+  // The document is named otherwise than the element the file comes as, which is made the document.
+  await broughtIn(app, 'Poster of the evening', join(desk, 'waves.md'));
+  await asDocument('Waves');
   check('a document is made a poster', await app.chooseWhat('Poster'));
   await drawn(app);
   await unfoldAll();

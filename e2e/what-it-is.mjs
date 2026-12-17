@@ -1,8 +1,8 @@
 // What an element is, seen where the element is and changed there, and its
 // number in its menu. A book of the type Textbook, its pages open beside the
 // text: every row of the list and of the outline and every name in the text says
-// Part, Chapter, also where it is one by its place alone, as deep as it stands
-// (step 29), and says nothing once the pages are closed, but what was said; the
+// Chapter, Section, also where it is one by its place alone, as deep as it
+// stands (step 29), and says nothing once the pages are closed, but what was said; the
 // same while Document properties are open. The word pressed is the menu Set as:
 // the three boxes chosen in the diagram are all three set as parts at once, and
 // what stands under them are chapters; from the keyboard by the menu key of a
@@ -55,7 +55,7 @@ const told = (rows, name) =>
     rows,
     name,
   );
-const inList = async () => (await told('.list .row.element', '.name')).filter((row) => row !== 'The Sea');
+const inList = async () => (await told('.list .row.element', '.name')).filter((row) => !row.startsWith('The Sea'));
 const inText = () => told('.text-view .section:not(.level-0) .heading', '.prose');
 const inOutline = () => told('.outline [data-outline]', '.name');
 const inDiagram = () => told('.diagram .node', '.caption .name');
@@ -174,7 +174,8 @@ try {
   await app.waitFor('.text-view .section', 8000);
   await drawn(app);
   await sleep(600);
-  const chapters = ['I Northern waters: (Part)', '1 Tides: (Chapter)', '2 Winds: (Chapter)', 'II Southern waters: (Part)', '3 Currents: (Chapter)', '4 Shores: (Chapter)', 'III Western waters: (Part)', '5 Harbours: (Chapter)'];
+  // The book came as one element, The Sea, which is a part by its place: what stands under it are chapters.
+  const chapters = ['1 Northern waters: (Chapter)', '1.1 Tides: (Section)', '1.2 Winds: (Section)', '2 Southern waters: (Chapter)', '2.1 Currents: (Section)', '2.2 Shores: (Section)', '3 Western waters: (Chapter)', '3.1 Harbours: (Section)'];
   const bare = chapters.map((row) => row.replace(/^\S+ /, ''));
   check('the pages open, each row says what it is by its place', same(await inList(), bare), (await inList()).join(' | '));
   check('and each name in the text, after its number', same(await inText(), chapters), (await inText()).join(' | '));
@@ -190,7 +191,7 @@ try {
 
   // --- what is pressed in the list is the menu Set as ---
   const names = { name: await app.exec(`return arguments[0].getAttribute('aria-label')`, await wordOf(rowOf('Tides'))) };
-  check('who cannot see the word hears what is what', names.name === 'Tides: Chapter', names.name);
+  check('who cannot see the word hears what is what', names.name === 'Tides: Section', names.name);
   await app.click(await wordOf(rowOf('Tides')));
   await app.waitFor('.menu');
   check('the word pressed is the menu Set as', same((await menu()).slice(0, 4), ['As it stands', 'Part', 'Chapter', 'Section']) && (await menu()).includes('A part of your own…'), (await menu()).join(' | '));
@@ -206,7 +207,7 @@ try {
   await sleep(500);
   await app.click('.controls button:last-child');
   await sleep(500);
-  check('the boxes of the diagram say it too', (await inDiagram()).some((row) => row === 'I Northern waters: (Part)'), (await inDiagram()).join(' | '));
+  check('the boxes of the diagram say it too', (await inDiagram()).some((row) => row === '1 Northern waters: (Chapter)'), (await inDiagram()).join(' | '));
   const boxOf = (name) => found('.diagram .node', '.caption .name', name);
   await app.click(await app.exec(`return arguments[0].querySelector('.name')`, await boxOf('Northern waters')));
   for (const name of ['Southern waters', 'Western waters'])

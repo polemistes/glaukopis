@@ -382,9 +382,9 @@ try {
 
   // ==== a play ====
   await broughtIn(app, 'A play', join(desk, 'play.md'));
-  // Its levels, by ids that are no words: the acts stand under the play, which is the document itself, and the scenes under them.
+  // Its levels, by ids that are no words: the play came as one element, the acts stand under it and the scenes under them.
   await design({
-    levels: ['act', 'scene'],
+    levels: ['play', 'act', 'scene'],
     'parts/scene': { numbered: 'always' },
     'styles/heading-act': { based: 'heading', size: 22, lineSpacing: 26 },
     'styles/heading-scene': { based: 'heading', size: 12, numbered: true, sign: 'Scene 1.' },
@@ -479,11 +479,12 @@ try {
 
   // ==== a book in parts ====
   await broughtIn(app, 'In parts', join(desk, 'parts.md'));
-  // What stands first under the book is a part by its place: the writer sets the one that is no part as a study, by its
-  // id, as Set as does; what stands under it follows. The studies are counted on through the parts.
+  // The book came as one element, the whole; what stands first under it is a part by its place: the writer sets the one
+  // that is no part as a study, by its id, as Set as does; what stands under it follows. The studies are counted on
+  // through the parts.
   await app.exec(`window.__glaukopisPages.called(arguments[0], 'study')`, ['Setting out']);
   await design({
-    levels: ['part', 'study', 'detail'],
+    levels: ['whole', 'part', 'study', 'detail'],
     'parts/part': { numbered: 'always' },
     'parts/study': { numbered: 'always' },
     'parts/detail': { numbered: 'always' },
