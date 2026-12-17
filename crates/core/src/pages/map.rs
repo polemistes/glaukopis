@@ -588,7 +588,7 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
         let path = Some(format!("styles/{}", step_of(style)));
         Some(LookTold { look: said_of(&**look), path, ..LookTold::default() })
     };
-    let division = element.is.as_ref().map(|is| book.design.called(&is.id));
+    let division = element.is.as_ref().map(|is| book.design.called(&is.id, book.flow.read.about.language.as_deref()));
     let told = told.or_else(of_name)?;
     // The window may not know the style of a name that it has not seen.
     let path = of_name().and_then(|of| of.path).filter(|_| !asked.letter).or(told.path);

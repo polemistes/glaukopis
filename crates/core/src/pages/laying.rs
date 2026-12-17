@@ -153,7 +153,11 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
     let name = list.get(run.at.min(last))?.clone();
     let (page_key, then_key) = keys_of(design, &run);
     let key = if run.at == 0 { page_key } else { then_key };
-    let every = run.element.filter(|e| key == e.like).and_then(|e| e.is.as_ref()).map(|is| design.called(&is.id));
+    let every = run
+        .element
+        .filter(|e| key == e.like)
+        .and_then(|e| e.is.as_ref())
+        .map(|is| design.called(&is.id, book.flow.read.about.language.as_deref()));
     Some(PageLaid {
         called: design.pages.get(&name).and_then(|said| said.get(NAME)).and_then(Value::as_str).map(str::to_owned),
         own: design.is_own(&name),

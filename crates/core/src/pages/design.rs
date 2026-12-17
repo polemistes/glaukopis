@@ -700,10 +700,15 @@ impl Design {
         self.levels.iter().position(|l| l == like)
     }
 
-    /// What the writer calls a level or an other part, for showing; its id where nothing is said.
-    pub fn called(&self, id: &str) -> String {
+    /// What the writer calls a level or an other part, for showing: else the word that comes with its id in the
+    /// language of the document (`document-<id>`, *Kapittel*), or in English; its id where there is none.
+    pub fn called(&self, id: &str, language: Option<&str>) -> String {
         let called = self.parts.get(id).and_then(|said| said.called.as_deref()).filter(|c| !c.trim().is_empty());
-        called.map_or_else(|| id.to_owned(), str::to_owned)
+        let word = || {
+            let message = format!("document-{id}");
+            crate::i18n::term(language, &message).or_else(|| crate::i18n::term(None, &message))
+        };
+        called.map(str::to_owned).or_else(word).unwrap_or_else(|| id.to_owned())
     }
 
     /// An id, and the id of the level it is like where it is an other part that is like one.

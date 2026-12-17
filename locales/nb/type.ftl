@@ -18,7 +18,7 @@ type-choice-font-liberation-sans = Liberation Sans
 type-choice-font-courier-prime = Courier Prime
 type-choice-font-inter = Inter
 
-type-choice-begins = Kapitler begynner
+type-choice-begins = Hver begynner
 type-choice-begins-same = På samme side
 type-choice-begins-next = På neste side
 type-choice-begins-right = På en høyreside

@@ -295,7 +295,12 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
     };
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
-    let called = nameless.filter_map(|e| Some((e.id.as_deref()?.to_owned(), book.design.called(&e.is.as_ref()?.id))));
+    let called = nameless.filter_map(|e| {
+        Some((
+            e.id.as_deref()?.to_owned(),
+            book.design.called(&e.is.as_ref()?.id, book.flow.read.about.language.as_deref()),
+        ))
+    });
     let (fonts, of_fonts) = fonts_of(book);
     PagesMade {
         pages,

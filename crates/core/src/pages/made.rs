@@ -227,7 +227,7 @@ impl<'a> Reader<'a> {
                 _ => {}
             }
         }
-        let word = self.row[m].is.as_ref().map(|is| self.design.called(&is.id)).filter(|word| {
+        let word = self.row[m].is.as_ref().map(|is| self.design.called(&is.id, self.language)).filter(|word| {
             // The number may have the word in it, as the design writes it.
             said.trim().is_empty() && !number.to_lowercase().contains(&word.to_lowercase())
         });

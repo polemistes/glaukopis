@@ -24,7 +24,7 @@ type-choice-font-inter = Inter
 
 # Where a chapter begins: right after the one before it, on the next page, or
 # on the next page at the right of the spine, which can leave one empty.
-type-choice-begins = Chapters begin
+type-choice-begins = Each begins
 type-choice-begins-same = On the same page
 type-choice-begins-next = On the next page
 type-choice-begins-right = On a right-hand page
