@@ -31,6 +31,8 @@ levels-begins-right = On a right-hand page
 levels-begins-left = On a left-hand page
 # The first page has the design of the pages it comes among.
 levels-page-none = As the rest
+# A design of pages made for the number and the name of a level to stand each by itself, by the design it was made on.
+levels-page-apart = { $design }, number by itself
 levels-numbered-always = Always
 levels-numbered-named = Where there is a name
 levels-numbered-nameless = Where there is no name

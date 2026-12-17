@@ -9,6 +9,7 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
+  import { asStep } from '../changes-told';
   import { designName } from '../everything/groups';
   import { signSaid, signTold } from '../fields/signs';
   import Written from '../fields/Written.svelte';
@@ -67,6 +68,21 @@
     return ['text', ...names.filter((name) => name !== 'text')];
   });
 
+  /**
+   * What a design of pages is called here: by the name the writer gave it;
+   * one that was made for the number and the name to stand each by itself, as
+   * the design it was made on with that said; else as the types call theirs.
+   */
+  function pageCalled(name: string): string {
+    const said = (key: string) => lines.read(`pages/${asStep(name)}/${key}`);
+    const own = said('name');
+    if (typeof own === 'string' && own.trim()) return own.trim();
+    const based = said('based');
+    if (said('apart') && typeof based === 'string')
+      return t('levels-page-apart', { design: pageCalled(based) });
+    return designName(name);
+  }
+
   let calledField = $state<HTMLInputElement>();
   $effect(() => {
     if (renaming && calledField) void tick().then(() => calledField?.focus());
@@ -87,7 +103,7 @@
       case 'page':
         return [
           { value: '', label: t('levels-page-none') },
-          ...designs.map((one) => ({ value: one, label: designName(one) })),
+          ...designs.map((one) => ({ value: one, label: pageCalled(one) })),
         ];
       case 'numbered':
         return NUMBERED.map((one) => ({ value: one, label: t(`levels-numbered-${one}`) }));

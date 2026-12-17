@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapLine } from '$lib/api/pages';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { numberOf, placedApart, sayTogether, togetherSaid, writeTogether } from './apart';
+import { backFrom, numberOf, placedApart, sayTogether, togetherSaid, writeTogether } from './apart';
 
 const line = (y: number, words: MapLine['words']): MapLine => ({
   x: 50,
@@ -42,7 +42,7 @@ describe('the number of a name on the page', () => {
 });
 
 describe('the number and the name each by itself', () => {
-  it('puts the boxes the core made where the number was let go of and where the name stood', () => {
+  it('puts the boxes the core made as the number and the name stood to each other, the higher at the top', () => {
     const laid = {
       say: {
         'parts/chapter/together': 'apart',
@@ -69,11 +69,11 @@ describe('the number and the name each by itself', () => {
     expect(boxes.number).toMatchObject({
       carries: 'number',
       inner: 20,
-      top: 20,
+      top: 0,
       width: 104,
     });
     expect(boxes.number).not.toHaveProperty('height');
-    expect(boxes.name).toMatchObject({ carries: 'name', inner: 0, top: 240, width: 304 });
+    expect(boxes.name).toMatchObject({ carries: 'name', inner: 0, top: 220, width: 304 });
     expect(placed.say['uses/chapter/page']).toBe('design-a1');
   });
 
@@ -117,5 +117,32 @@ describe('Set together of a level in the panel of levels', () => {
     // Where none of its elements is on the pages to lay a box by, the line alone.
     writeTogether(project, PROJECT, 'section', 'apart', null);
     expect(project.designSaid(PROJECT)['parts/section/together']).toBe('apart');
+  });
+});
+
+describe('Back to the name', () => {
+  it('lets the design made for the number go, and the first page of the level is what it was', () => {
+    const project = new Project(null);
+    project.begin('The sea');
+    project.sayDesign(PROJECT, { 'uses/chapter/page': 'opening' });
+    const made = {
+      based: 'opening',
+      boxes: { number: { carries: 'number' }, name: { carries: 'name' } },
+      apart: { key: 'chapter', was: 'opening' },
+    };
+    project.sayDesign(PROJECT, {
+      'pages/design-x': made,
+      'pages/design-x/boxes/number/top': 30,
+      'uses/chapter/page': 'design-x',
+    });
+    backFrom(project, PROJECT, 'design-x');
+    expect(project.designSaid(PROJECT)).toEqual({ 'uses/chapter/page': 'opening' });
+    // Where it was what the type has, nothing is said.
+    project.sayDesign(PROJECT, {
+      'pages/design-y': { ...made, apart: { key: 'chapter', was: null } },
+    });
+    project.sayDesign(PROJECT, { 'uses/chapter/page': 'design-y' });
+    backFrom(project, PROJECT, 'design-y');
+    expect(project.designSaid(PROJECT)).toEqual({});
   });
 });

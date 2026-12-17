@@ -1012,7 +1012,7 @@ describe('adjusting by the bar', () => {
     const items = menuState.current!.items as { label: string; checked: boolean; action(): void }[];
     expect(items.map(({ label, checked }) => [label, checked])).toEqual([
       ['Only here', false],
-      ['In Two', false],
+      ['In “Two”', false],
       ['Everywhere like this', true],
     ]);
     items[1].action();

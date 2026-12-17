@@ -279,7 +279,7 @@ pages-farther = Lenger unna
 pages-only-here = Bare her
 pages-only-this-page = Bare denne siden
 # I et element og alt som står i det, $name: «I Tidevannet».
-pages-in = I { $name }
+pages-in = I «{ $name }»
 # Om et avsnitt, en overskrift, en linje, et ord, et bilde eller en tabell: for alle av samme slag i dokumentet.
 pages-everywhere = Alle steder som dette
 pages-all-images = Alle bilder

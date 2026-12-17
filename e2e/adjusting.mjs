@@ -186,14 +186,14 @@ try {
   check('asked to be wider it is, on all pages', now.every((inner, i) => near(inner - (before[i] ?? before[0]), 2 * MM)), `${now[0]} of ${before[0]}`);
   check('it can be let go of, and is not fixed', b?.said && !b.fixed);
   const places1 = await places();
-  check('it can hold on this page, within what begins a page, and on all', JSON.stringify(places1) === JSON.stringify(['Only this page', 'In The tides', 'All pages']) || JSON.stringify(places1) === JSON.stringify(['Only this page', 'In The tides', 'In The Sea', 'All pages']), places1.join(' | '));
+  check('it can hold on this page, within what begins a page, and on all', JSON.stringify(places1) === JSON.stringify(['Only this page', 'In “The tides”', 'All pages']) || JSON.stringify(places1) === JSON.stringify(['Only this page', 'In “The tides”', 'In “The Sea”', 'All pages']), places1.join(' | '));
   await remade(app, () => hold('Only this page'));
   now = await inners();
   b = await bar(app);
   await app.screenshot('adjusting-margin-one-page');
   check('what was asked goes along to this page alone', near(now[1] - before[1], 2 * MM) && now.every((inner, i) => i === 1 || near(inner, before[0])), now.map((n) => n.toFixed(1)).join(' '));
   check('and it says so', b?.holds === 'Only this page' && b.said);
-  await remade(app, () => hold('In The tides'));
+  await remade(app, () => hold('In “The tides”'));
   now = await inners();
   const tides = now.filter((inner) => near(inner - before[0], 2 * MM)).length;
   check('or to the pages of one element', tides > 1 && tides < now.length, `${tides} of ${now.length}`);
@@ -305,7 +305,7 @@ try {
   check('taken again, it says where something is said of it', b?.holds === 'Only here' && b.said, says(b));
   await letGo(app);
   b = await take('Paragraph1x2');
-  await hold('In The winds');
+  await hold('In “The winds”');
   await ask('[data-more]');
   await app.screenshot('adjusting-within');
   await letGo(app);
@@ -395,7 +395,7 @@ try {
   b = await take('Spoken0x1');
   const ofPlay = await places();
   check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ') === 'Only here | In At the market 0 | In Act of dusk | In The Night | Everywhere like this', ofPlay.join(' | '));
-  await hold('In Act of dusk');
+  await hold('In “Act of dusk”');
   await ask('[data-more]');
   await app.screenshot('adjusting-play');
   await letGo(app);
@@ -404,8 +404,8 @@ try {
   const first = (await maps(app)).findIndex((map) => map?.paths?.top === 'pages/act/top') + 1;
   b = await takeMargin(first, 'inner');
   const ofAct = await places();
-  check('a margin of the page an act begins on is that of its pages, and of the act by its name', ofAct.includes('In Act of dusk') && ofAct.at(-1) === 'All pages', ofAct.join(' | '));
-  await hold('In Act of dusk');
+  check('a margin of the page an act begins on is that of its pages, and of the act by its name', ofAct.includes('In “Act of dusk”') && ofAct.at(-1) === 'All pages', ofAct.join(' | '));
+  await hold('In “Act of dusk”');
   await ask('[data-more]');
   const inPlay = (await maps(app)).map((map) => ({ inner: map.margins?.inner, act: map.within?.length }));
   const wide = inPlay.filter((p) => p.inner > inPlay.at(-1).inner + 1).length;
@@ -498,7 +498,7 @@ try {
   b = await take('Detailed1x0');
   const ofParts = await places();
   check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | Everywhere like this', ofParts.join(' | '));
-  await hold('In Southern things');
+  await hold('In “Southern things”');
   await ask('[data-more]');
   await app.screenshot('adjusting-parts');
   await letGo(app);

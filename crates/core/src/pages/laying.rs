@@ -283,6 +283,11 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     Some(out)
 }
 
+/// What a design of pages that was made for the number and the name of a level or an element to stand each by itself
+/// says of that: for which key of `uses` it was made, and the design of the first page that key had before, where it
+/// said one. Nothing else reads it.
+pub const APART_OF: &str = "apart";
+
 /// The room between the number and the name of an element each by itself in a box, and about either for the text.
 const APART: f64 = 12.0;
 
@@ -352,7 +357,10 @@ fn apart_on(
             boxes.insert("name".into(), json!({"carries": "name", "top": high + APART, "away": APART}));
         }
         let based = if design.is_own(first) { based_of(design, first) } else { first.to_owned() };
-        out.say.insert(format!("pages/{}", step_of(&made)), json!({BASED: based, BOXES: boxes}));
+        // What it was made for, so that Back to the name can leave the pages as they were before it.
+        let was = design.uses.get(key).map(|used| used.page.trim()).filter(|page| !page.is_empty());
+        let made_for = json!({"key": key, "was": was});
+        out.say.insert(format!("pages/{}", step_of(&made)), json!({BASED: based, BOXES: boxes, APART_OF: made_for}));
         out.say.insert(format!("uses/{}/page", step_of(key)), made.into());
     }
     Some(out)

@@ -104,7 +104,9 @@
     // What is taken, an element, is dragged out of the text it stands in.
     const onpointerdown = (event: PointerEvent) => {
       if (event.button !== 0 || through.ordering) return;
-      if ((event.target as Element).closest('[data-taken-bar], [data-edge]')) return;
+      // Not from the bar or an edge, nor from the number of a name, which is dragged off it and not with the element.
+      if ((event.target as Element).closest('[data-taken-bar], [data-edge], [data-number-off]'))
+        return;
       const point = pointOf(event);
       if (point && through.dragOut(point)) startDrag(event, () => through.dragOut(point));
     };

@@ -431,8 +431,8 @@ describe('the label of a table', () => {
     expect(label().choices?.map((one) => one.label)).toEqual(['No label', 'Figure', 'Table']);
     expect(adjusting.places.map((one) => one.name)).toEqual([
       'Only here',
-      'In The tides',
-      'In Part One',
+      'In “The tides”',
+      'In “Part One”',
       'All tables',
     ]);
     adjusting.chooseDial('label');
@@ -535,7 +535,7 @@ describe('a line', () => {
     adjusting.ask(1);
     const wish = all();
     await settled();
-    to('In The tides');
+    to('In “The tides”');
     const by = { by: 0.05 };
     const spaces = { ...text('spaceMin', by), ...text('spaceBest', by), ...text('spaceMax', by) };
     expect(all()).toEqual({ tides: spaces });
@@ -567,13 +567,13 @@ describe('where it holds', () => {
     expect(all()).toEqual({
       everywhere: { ...text('size', { by: 1 }), ...text('lineSpacing', 15) },
     });
-    to('In Part One');
+    to('In “Part One”');
     await settled();
     expect(all()).toEqual({
       everywhere: text('size', { by: 0.5 }),
       part: { ...text('size', { by: 0.5 }), ...text('lineSpacing', 15) },
     });
-    expect([adjusting.place?.name, adjusting.dial?.id]).toEqual(['In Part One', 'spacing']);
+    expect([adjusting.place?.name, adjusting.dial?.id]).toEqual(['In “Part One”', 'spacing']);
     to('Only here');
     await settled();
     const here = { on: 'paragraph', from: at(0), to: at(26) };
@@ -599,12 +599,12 @@ describe('where it holds', () => {
     await settled();
     expect([adjusting.place?.name, adjusting.said]).toEqual(['Everywhere like this', true]);
     // A place that is chosen with nothing said there yet is kept, and so is one that was let go.
-    to('In Part One');
-    expect(adjusting.place?.name).toBe('In Part One');
+    to('In “Part One”');
+    expect(adjusting.place?.name).toBe('In “Part One”');
     adjusting.ask(1);
     adjusting.letGo();
     await settled();
-    expect([adjusting.place?.name, adjusting.said]).toEqual(['In Part One', false]);
+    expect([adjusting.place?.name, adjusting.said]).toEqual(['In “Part One”', false]);
   });
 
   it('nothing goes along of what was undone, let go of, or said by another', async () => {
@@ -613,15 +613,15 @@ describe('where it holds', () => {
     adjusting.ask(1);
     await settled();
     project.undo();
-    to('In The tides');
+    to('In “The tides”');
     expect(all()).toEqual({});
     adjusting.ask(1);
     project.sayDesign(project.pathTo(core.element).at(-1)!, text('size', 20));
     to('Everywhere like this');
     expect(all()).toEqual({ tides: text('size', 20) });
-    to('In The tides');
+    to('In “The tides”');
     adjusting.letGo();
-    to('In Part One');
+    to('In “Part One”');
     await settled();
     expect(all()).toEqual({});
   });
@@ -631,11 +631,11 @@ describe('where it holds', () => {
     project.sayDesign(part, text('lineSpacing', 16));
     await settled();
     await take(paragraph);
-    expect(adjusting.place?.name).toBe('In Part One');
+    expect(adjusting.place?.name).toBe('In “Part One”');
     adjusting.chooseDial('spacing');
     adjusting.letGo();
     await settled();
-    expect([adjusting.place?.name, adjusting.dial?.id]).toEqual(['In Part One', 'spacing']);
+    expect([adjusting.place?.name, adjusting.dial?.id]).toEqual(['In “Part One”', 'spacing']);
     await take(paragraph);
     expect([adjusting.place?.name, adjusting.dial?.id]).toEqual(['Everywhere like this', 'size']);
   });
@@ -645,7 +645,7 @@ describe('where it holds', () => {
     await take(paragraph);
     adjusting.chooseDial('font');
     adjusting.fix('Beta');
-    to('In The tides');
+    to('In “The tides”');
     await settled();
     expect(all()).toEqual({ tides: text('font', 'Beta') });
     expect([adjusting.said, adjusting.fixed, adjusting.canFix]).toEqual([true, false, false]);
@@ -671,7 +671,7 @@ describe('everything about what is taken', () => {
       said: true,
       canFix: false,
     });
-    to('In The tides');
+    to('In “The tides”');
     await settled();
     expect(all()).toEqual({
       tides: { ...text('align', 'start'), ...text('size', { by: 0.5 }) },
@@ -681,7 +681,7 @@ describe('everything about what is taken', () => {
     await settled();
     expect([all(), adjusting.place?.name]).toEqual([
       { tides: text('size', { by: 0.5 }) },
-      'In The tides',
+      'In “The tides”',
     ]);
   });
 

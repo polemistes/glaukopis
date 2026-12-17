@@ -299,7 +299,7 @@ describe('everything about one thing', () => {
     // What stands for it at the top of the pages is said of one name alone, and whether it is printed never.
     expect(saidAt(of, 'short', 'Tides', everywhere)).toEqual(['Only here', { short: 'Tides' }]);
     expect(saidAt(of, 'named', false, here)).toEqual([
-      'In Part One',
+      'In “Part One”',
       { 'parts/chapter/named': false },
     ]);
   });
@@ -515,7 +515,7 @@ describe('everything about one thing', () => {
     ]);
     // What is made has no place of its own: it is said in the contents, for that alone, or everywhere.
     const all = placesOf(of, at);
-    expect(all.map((place) => place.name)).toEqual(['In First lines', 'Everywhere like this']);
+    expect(all.map((place) => place.name)).toEqual(['In “First lines”', 'Everywhere like this']);
     expect(fixed(one('contentsOrder'), all[0], 'alphabet').said).toEqual({
       'contents/order': 'alphabet',
     });

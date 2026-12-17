@@ -17,6 +17,7 @@
 import type { BoxSaid, Laid, MapThing, PageMap } from '$lib/api/pages';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { heldAt } from '$lib/document/documents.svelte';
 import { designReader } from '$lib/project/levels';
 import { asStep } from '../changes-told';
 import { letBoxGo } from '../drawn-boxes';
@@ -55,7 +56,11 @@ const ROOM = 4;
 export function nameOf(thing: Pick<MapThing, 'x' | 'y' | 'width' | 'height' | 'lines'>): Rect {
   const own = (thing.lines ?? []).filter((line) => line.words.some((word) => !given(word)));
   const top = own.length ? Math.min(...own.map((line) => line.y)) : thing.y;
-  return { x: thing.x, y: top, width: thing.width, height: thing.y + thing.height - top };
+  // From its first word of the writer's: a number before it on its line is no part of it.
+  const words = own.flatMap((line) => line.words.filter((word) => !given(word)));
+  const left = words.length ? Math.min(...words.map(([x]) => x)) : thing.x;
+  const right = thing.x + thing.width;
+  return { x: left, y: top, width: right - left, height: thing.y + thing.height - top };
 }
 
 /** The name of the design that the core makes for the first page, as `Laying::Apart` names it. */
@@ -63,9 +68,11 @@ export const madeDesign = (id: string) => `design-${id}`;
 
 /**
  * What the core said is to be written, with the boxes it made put where they
- * are to stand: the number where it was let go of, the name where it stood,
- * each as high as what is in it. A box that the page had already stays where
- * it is.
+ * are to stand. Each by itself, the element begins a page of its own, and its
+ * number and its name stand at the top of it as they stood to each other: the
+ * number where it was let go of, the name where it stood, both moved up so
+ * that the higher is at the top of the margins. Each is as high as what is in
+ * it. A box that the page had already stays where it is.
  */
 export function placedApart(
   laid: Laid,
@@ -88,10 +95,20 @@ export function placedApart(
     );
     return said;
   };
+  const top = map.margins?.top ?? 0;
+  const higher = Math.min(...madeFor(made.boxes, number, name).map((rect) => rect.y));
+  const up = (rect: Rect): Rect => ({ ...rect, y: rect.y - higher + top });
   const boxes = { ...made.boxes };
-  if (boxes.number && number) boxes.number = { ...boxes.number, ...at(number) };
-  if (boxes.name && name) boxes.name = { ...boxes.name, ...at(name) };
+  if (boxes.number && number) boxes.number = { ...boxes.number, ...at(up(number)) };
+  if (boxes.name && name) boxes.name = { ...boxes.name, ...at(up(name)) };
   return { ...laid, say: { ...laid.say, [path]: { ...made, boxes } } };
+}
+
+/** Of the number and the name, those that a box was made for, where they stood. */
+function madeFor(made: Record<string, BoxSaid>, number: Rect | null, name: Rect | null): Rect[] {
+  const all = [made.number ? number : null, made.name ? name : null];
+  const there = all.filter((rect): rect is Rect => !!rect);
+  return there.length ? there : [{ x: 0, y: 0, width: 0, height: 0 }];
 }
 
 /** What is said by hand of the name of an element alone. */
@@ -150,7 +167,53 @@ export function writeTogether(
   const [was, page] = [read(path), read(`uses/${asStep(id)}/page`)];
   project.sayDesign(at, { [path]: value });
   if (value === 'apart' || was !== 'apart' || typeof page !== 'string') return;
-  if (read(`pages/${asStep(page)}/boxes/number`)) {
-    letBoxGo(project, at, `${designPath(page)}/boxes/number`);
+  backFrom(project, at, page);
+}
+
+/**
+ * The pages as they were before the number of what a design of pages holds
+ * the first page of was made to stand by itself: where that design was made
+ * for it (`Laying::Apart`, which says so in it, `apart`), it goes, and what
+ * its key of `uses` had before is said again, or nothing where that was what
+ * the type has; else its box of the number goes. Whoever calls it makes the
+ * step of undo.
+ */
+export function backFrom(project: Project, at: string, design: string) {
+  const read = designReader(project, at);
+  const made = read(`pages/${asStep(design)}/apart`) as
+    { key?: unknown; was?: unknown } | undefined;
+  if (!made || typeof made.key !== 'string') {
+    if (read(`pages/${asStep(design)}/boxes/number`))
+      letBoxGo(project, at, `${designPath(design)}/boxes/number`);
+    return;
   }
+  const use = `uses/${asStep(made.key)}/page`;
+  const typed = typedAt(project, at, use);
+  const was = typeof made.was === 'string' ? made.was : undefined;
+  writeLaid(project, at, {
+    letGo: [design],
+    say: { [use]: was === typed ? undefined : was },
+    page: 1,
+  });
+}
+
+/** What the type held at `at` says at a path of its design. */
+function typedAt(project: Project, at: string, path: string): unknown {
+  const design = heldAt(project, at)?.design;
+  return path
+    .split('/')
+    .map((step) => step.replaceAll('~1', '/').replaceAll('~0', '~'))
+    .reduce<unknown>(
+      (on, step) =>
+        on && typeof on === 'object' ? (on as Record<string, unknown>)[step] : undefined,
+      design,
+    );
+}
+
+/** The design of pages a path of the design is under, `pages/<design>/…`, as it is named. */
+export function designOfPath(path: string): string | null {
+  const step = path.split('/')[1];
+  return path.startsWith('pages/') && step
+    ? step.replaceAll('~1', '/').replaceAll('~0', '~')
+    : null;
 }

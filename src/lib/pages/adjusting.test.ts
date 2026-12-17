@@ -268,7 +268,7 @@ describe('what can be adjusted', () => {
     expect(number(textOf(), told)).toBeUndefined();
     const element = onPage({ over: 'element', element: tides }, page(), look(true, '1'));
     expect(dials(element).map((d) => d.id)).toEqual(['number']);
-    expect(names(element)).toEqual(['Only here', 'In Part One', 'Everywhere like this']);
+    expect(names(element)).toEqual(['Only here', 'In “Part One”', 'Everywhere like this']);
     expect(targetOf(element)).toEqual({
       on: 'paragraph',
       element: tides,
@@ -307,7 +307,7 @@ describe('of a table', () => {
     expect(more.map((dial) => [dial.id, dial.of, dial.paths])).toEqual([
       ['fits', 'switch', ['styles/table/fits']],
     ]);
-    expect(names(whole)).toEqual(['Only here', 'In The tides', 'In Part One', 'All tables']);
+    expect(names(whole)).toEqual(['Only here', 'In “The tides”', 'In “Part One”', 'All tables']);
     const places = placesOf(whole, about());
     expect(firstPlace(whole, places, () => false)?.name).toBe('Only here');
     const target = { on: 'table', element: tides, from: { steps: place.steps, at: 0 } };
@@ -355,11 +355,11 @@ describe('where it can hold', () => {
     const taken = onPage(textOf());
     expect(names(taken)).toEqual([
       'Only here',
-      'In The tides',
-      'In Part One',
+      'In “The tides”',
+      'In “Part One”',
       'Everywhere like this',
     ]);
-    expect(names(taken, part)).toEqual(['Only here', 'In The tides', 'Everywhere like this']);
+    expect(names(taken, part)).toEqual(['Only here', 'In “The tides”', 'Everywhere like this']);
     // One element alone, as a poster is.
     expect(names(taken, tides)).toEqual(['Only here', 'Everywhere like this']);
     expect(placesOf(taken, about(part)).at(-1)).toMatchObject({ at: 'everywhere', element: part });
@@ -369,7 +369,7 @@ describe('where it can hold', () => {
     const place: TextPlace = { element: tides, steps: ['name'] };
     const heading = thing({ place, style: 'heading-1' });
     const taken = onPage(textOf(heading), page({ boxes: [box([heading])] }));
-    expect(names(taken)).toEqual(['Only here', 'In Part One', 'Everywhere like this']);
+    expect(names(taken)).toEqual(['Only here', 'In “Part One”', 'Everywhere like this']);
   });
 
   it('of a space is here alone, and of a word that looks as its text', () => {
@@ -384,16 +384,16 @@ describe('where it can hold', () => {
   it('of a page, its margins and its boxes is among the elements whose pages these are', () => {
     expect(names(onPage({}))).toEqual([
       'Only this page',
-      'In The tides',
-      'In Part One',
+      'In “The tides”',
+      'In “Part One”',
       'All pages',
     ]);
     // A margin is said in what the text of the page begins in, which need not begin a page.
     const begins = page({ within: [], beginsIn: [tides, part, PROJECT] });
     expect(names(onPage({ margin: 'top' }, begins))).toEqual([
       'Only this page',
-      'In The tides',
-      'In Part One',
+      'In “The tides”',
+      'In “Part One”',
       'All pages',
     ]);
     expect(names(onPage({ margin: 'top' }))).toEqual(['Only this page', 'All pages']);
@@ -408,7 +408,7 @@ describe('where it can hold', () => {
       path: 'pages/text/boxes/side',
     });
     expect(names(onPage({ box: { name: 'side', nth: 0 } }, page({ boxes: [beside] })))[0]).toBe(
-      'In The tides',
+      'In “The tides”',
     );
     expect(names(onPage({ margin: 'top' }, page({ from: undefined, within: [] })))).toEqual([
       'All pages',
@@ -436,9 +436,9 @@ describe('where it can hold', () => {
     const called = placesOf(taken, { ...about(), called: { [own]: 'Scene 2' } }).map((x) => x.name);
     expect(called).toEqual([
       'Only here',
-      'In Scene 2',
-      'In The tides',
-      'In Part One',
+      'In “Scene 2”',
+      'In “The tides”',
+      'In “Part One”',
       'Everywhere like this',
     ]);
     p.setDocument(own, { template: 'article' });
@@ -450,7 +450,7 @@ describe('where it can hold', () => {
     const first = (taken: Taken, said?: string) =>
       firstPlace(taken, placesOf(taken, about()), (x) => x.name === said)?.name;
     expect(first(onPage(textOf()))).toBe('Everywhere like this');
-    expect(first(onPage(textOf()), 'In Part One')).toBe('In Part One');
+    expect(first(onPage(textOf()), 'In “Part One”')).toBe('In “Part One”');
     expect(first(onPage(inLine))).toBe('Only here');
     expect(first(onPage(inLine), 'Everywhere like this')).toBe('Everywhere like this');
     expect(first(onPage({ margin: 'top' }))).toBe('All pages');
@@ -552,7 +552,7 @@ describe('what an adjustment is made at', () => {
     const map = page({ boxes: [box([entry])], from: { ...place, at: 0 } });
     const taken = onPage(textOf(entry), map, { ...told, path: 'styles/contents-2' });
     expect(targetOf(taken)).toBeNull();
-    expect(names(taken)).toEqual(['In The tides', 'In Part One', 'Everywhere like this']);
+    expect(names(taken)).toEqual(['In “The tides”', 'In “Part One”', 'Everywhere like this']);
     expect(dials(taken).map((d) => d.paths)).toEqual([
       ['styles/contents-2/font'],
       ['styles/contents-2/size'],
@@ -565,8 +565,8 @@ describe('what an adjustment is made at', () => {
     expect(dials(onPage(space, map))).toEqual([]);
     // A page that begins with it has no letter that what is said of it alone could go with.
     expect(names(onPage({ margin: 'top' }, { ...map, beginsIn: map.within }))).toEqual([
-      'In The tides',
-      'In Part One',
+      'In “The tides”',
+      'In “Part One”',
       'All pages',
     ]);
   });

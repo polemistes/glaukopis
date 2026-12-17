@@ -277,13 +277,15 @@
           }}
         />
       </span>
-    {:else}
+    {:else if dial.of === 'spaces'}
       <span class="value" data-dial-value>
         {@render steady(
           SPACES_TOLD.map((id) => t(id)),
           told(dial),
         )}
       </span>
+    {:else}
+      <span class="value" data-dial-value>{told(dial)}</span>
     {/if}
     {#if !isChosen(dial)}
       <button

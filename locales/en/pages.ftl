@@ -288,8 +288,8 @@ pages-farther = Farther
 # At this paragraph, line, word, space, image, table or column and no other.
 pages-only-here = Only here
 pages-only-this-page = Only this page
-# In an element and all that stands in it, $name: "In The tides".
-pages-in = In { $name }
+# In an element and all that stands in it, $name: In “The tides”.
+pages-in = In “{ $name }”
 # Of a paragraph, a heading, a line, a word, an image or a table: for all of the same kind in the document.
 pages-everywhere = Everywhere like this
 # Of an image, a table and a formula: all of them in the document.

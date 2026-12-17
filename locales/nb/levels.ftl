@@ -23,6 +23,8 @@ levels-begins-page = På neste side
 levels-begins-right = På en høyreside
 levels-begins-left = På en venstreside
 levels-page-none = Som resten
+# Et sideoppsett laget for at nummer og navn på et nivå skal stå hver for seg, etter oppsettet det ble laget av.
+levels-page-apart = { $design }, nummer for seg
 levels-numbered-always = Alltid
 levels-numbered-named = Der det er et navn
 levels-numbered-nameless = Der det ikke er noe navn

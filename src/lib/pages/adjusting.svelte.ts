@@ -82,6 +82,8 @@ import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
 import { designPath, laying, writeLaid } from './laying';
 import {
+  backFrom,
+  designOfPath,
   nameOf,
   numberOf,
   placedApart,
@@ -712,15 +714,17 @@ export class Adjusting {
   /**
    * The number of the name that is taken stands by itself from now on, in a
    * box of its own where it was let go of, and the name in one where it stood
-   * (sketch 29c): of every element like it, or of it alone where that is where
-   * what is said of the name holds. One step of undo. Gives whether it was done.
+   * (sketch 29c): of every element like it, or of it alone where the writer
+   * chose that what is said of the name holds there. One step of undo. Gives
+   * whether it was done.
    */
   async apart(number: Rect): Promise<boolean> {
     const now = this.#now;
     const thing = now?.there?.thing;
     const element = thing?.place.element;
     if (!now?.map || !now.page || !thing || !element || !this.numberOfName) return false;
-    const every = this.place?.at !== 'here';
+    // Of every element like it, as the sketch has it, unless what is said of the name was chosen to hold here alone.
+    const every = !(this.#mine?.place && this.place?.at === 'here');
     const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
     const laid = await pagesLay(this.#pages.key, now.way.page, {
       do: 'apart',
@@ -777,7 +781,9 @@ export class Adjusting {
           project.sayDesign(at, { [path]: said && typed !== 'apart' ? undefined : 'over' });
         }
       }
-      if (box?.path && !box.drawn) letBoxGo(project, at, box.path);
+      // The design that was made for the number to stand by itself goes, and the pages are as they were before it.
+      const design = box?.path && !box.drawn ? designOfPath(box.path) : null;
+      if (design) backFrom(project, at, design);
     });
   }
 
