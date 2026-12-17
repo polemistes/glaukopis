@@ -22,7 +22,12 @@ use crate::document::fixtures::text;
 use crate::document::{Block, Document, Stand, Table};
 
 fn design(of_table: Value) -> Design {
-    let styles = json!({"text": {"size": 10, "lineSpacing": 14}, "cell": {"size": 8, "lineSpacing": 10}});
+    // A chapter begins a page, as the plain design had it when these were written.
+    let styles = json!({
+        "text": {"size": 10, "lineSpacing": 14},
+        "cell": {"size": 8, "lineSpacing": 10},
+        "heading-1": {"begins": "page"}
+    });
     let mut design = small(300.0, 360.0, styles);
     design.colours.insert("accent".into(), "#8a1c1c".into());
     design.styles.entry("table".into()).or_default().extend(of_table.as_object().unwrap().clone());

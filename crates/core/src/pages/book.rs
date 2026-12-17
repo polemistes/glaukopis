@@ -113,6 +113,7 @@ impl Moved {
             aim.item = self.to(aim.item);
         }
         page.given.iter_mut().for_each(|given| given.0 = self.to(given.0));
+        page.boxless = page.boxless.map(|item| self.to(item));
         for piece in page.boxes.iter_mut().flat_map(|b: &mut PageBox| b.holds.pieces_mut()) {
             let filled = &mut piece.filled;
             state(&mut filled.next);

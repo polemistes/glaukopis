@@ -127,7 +127,8 @@ fn a_note_is_divided_where_it_must_and_goes_on_before_those_of_the_next_page() {
 
 #[test]
 fn a_note_longer_than_a_page_goes_on_with_text_over_it() {
-    let design = small(240.0, 300.0, json!({}));
+    // A chapter begins a page.
+    let design = small(240.0, 300.0, json!({"heading-1": {"begins": "page"}}));
     let mut doc = of(vec![noted(40, 1, &[(20, 700)]), prose(200, 2), noted(60, 3, &[(5, 10)])]);
     doc.sections.push(section("e2", 1, "Second", vec![prose(30, 4)]));
     let (flow, pages) = set(&doc, &design);

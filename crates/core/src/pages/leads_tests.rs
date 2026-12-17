@@ -143,7 +143,11 @@ fn a_line_ends_where_it_did_whatever_its_numbers_are_and_is_as_wide() {
 
 #[test]
 fn a_tab_is_filled_up_to_the_number() {
-    let styles = json!({"text": {"tabs": [{"at": 0, "align": "end", "fill": "."}], "indentFirst": 0}});
+    // A chapter begins a page.
+    let styles = json!({
+        "text": {"tabs": [{"at": 0, "align": "end", "fill": "."}], "indentFirst": 0},
+        "heading-1": {"begins": "page"}
+    });
     let entry = |name: &str, id: &str| para(vec![text(name), text("\t"), page_of(id)]);
     let mut doc = of(vec![entry("Between", "e2"), entry("A longer name than that", "e3")]);
     doc.sections.push(section("e2", 1, "Between", vec![prose(900, 3)]));

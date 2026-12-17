@@ -208,8 +208,8 @@ fn what_has_a_number_and_no_name_is_in_the_contents_by_its_number() {
     let read = read(&doc, &design);
     assert_eq!(
         lines(&read, "Contents"),
-        // What stands in it has its name as deep as if it stood beside it, here as where it is printed.
-        ["contents-1| Figure I>00", "contents-1| Within>00", "contents-1| Figure II>00"]
+        // What stands in one without a name stands as deep as in any other: here a section.
+        ["contents-1| Figure I>00", "contents-2| Within>00", "contents-1| Figure II>00"]
     );
 }
 

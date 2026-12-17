@@ -431,7 +431,9 @@ impl Maker<'_> {
         // Where neither this page nor any after it of its element has a box for the running text, what of it was to
         // stand here is not printed, and no page is made for it: the text goes on where other pages begin.
         let texts = sheet.boxes.iter().any(|b| b.of.carries == Carries::Text);
-        if flows && !held && !texts && !goes_on && !self.ends(&page.next) {
+        // A text that was to begin on this page, and has come no further on it, has not ended here: it has no box.
+        let ended = self.ends(&page.next) && !(page.next.at == text.at && !self.flow.is_done(&text.at));
+        if flows && !held && !texts && !goes_on && !ended {
             let first = page.next.at.item;
             let run = self.flow.rows.run(first);
             let ends = |n: &usize| self.flow.rows.run(*n) != run || self.flow.opens(&At::start(*n));

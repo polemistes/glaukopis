@@ -334,8 +334,13 @@ pub(super) fn design(more: Value) -> Design {
     });
     let more = more.as_object().unwrap();
     for (part, said) in more {
+        // What is no map, as the list of the levels, is said as it is.
+        let Some(said) = said.as_object() else {
+            all[part] = said.clone();
+            continue;
+        };
         let under = all.as_object_mut().unwrap().entry(part).or_insert_with(|| json!({}));
-        for (name, said) in said.as_object().unwrap() {
+        for (name, said) in said {
             match (under.get_mut(name).and_then(Value::as_object_mut), said) {
                 (Some(there), Value::Object(said)) => there.extend(said.clone()),
                 _ => _ = under.as_object_mut().unwrap().insert(name.clone(), said.clone()),

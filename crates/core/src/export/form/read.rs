@@ -766,7 +766,11 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         number: t.number.clone(),
         name: Vec::new(),
         text: t.text.clone(),
-        begins: t.begins,
+        // Where no page faces another, what begins at one side begins on the next page.
+        begins: t.begins.map(|begins| match begins {
+            Begins::Right | Begins::Left if design.single => Begins::Page,
+            begins => begins,
+        }),
         quiet: others && t.pages.first().is_some_and(|page| !speaks(page)),
         opens: t.pages.first().is_some_and(|page| page != TEXT && speaks(page)),
         numbers: t.numbers.as_ref().map(PageNumbering::of),
