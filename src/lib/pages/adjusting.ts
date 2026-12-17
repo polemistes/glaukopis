@@ -445,8 +445,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       ];
     }
     case 'thing':
-      // The number of an element that stands by itself: how large it is, and its colour (sketch 29c).
-      if (isNumberOf(way.thing!)) return [...letters(['size']), ...colour()];
+      // The number of an element, by itself or with its name: its font, how large it is, and its colour (sketch 29c).
+      if (isNumberOf(way.thing!)) return [...letters(['font', 'size']), ...colour()];
       if (way.thing!.kind === 'formula') return [...letters(['size']), ...fitting(), ...labelled()];
       if (way.thing!.kind !== 'picture')
         return [
@@ -760,7 +760,8 @@ export function placesOf(taken: Taken, about: About): Place[] {
   else if (of) {
     elements = standsIn(about, of);
     // A heading is the name of its element, and there is one: it begins with the one over that.
-    if ((way.over || (thing && isNameOf(thing))) && elements[0] === of) elements.shift();
+    if ((way.over || (thing && (isNameOf(thing) || isNumberOf(thing)))) && elements[0] === of)
+      elements.shift();
   }
   for (const id of elements)
     out.push({ at: 'within', element: id, name: t('pages-in', { name: elementName(about, id) }) });

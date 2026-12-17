@@ -649,7 +649,8 @@ on an element in the diagram stands at the end of its text.
 
 What is said of the image is written under it, where the cursor is when the
 image has been put in. It can hold citations and formulas. **Enter** leaves
-the image, and the writing goes on under it.
+the image, and the writing goes on under it. To move it, drag it by the picture
+to where it is to stand in the text; undo takes it back.
 
 Pressing the image opens the rest that can be said of it:
 
@@ -1419,8 +1420,10 @@ as it is to be printed: *1.1*, *I*, *Act 1*. It holds where you say, like everyt
 else in the bar: here alone, in an element, or everywhere, which is then what
 **Levels** says of every element of that level. How the number stands to the name,
 before it on its line, over it or under it, is **Set together**, under the three dots
-in the same bar and in **Levels**. An element without a number is not counted among the
-others. Where nothing is printed of the name of an element that has pages of its
+in the same bar and in **Levels**. Click the number itself, and its bar is of the number
+alone: its font, its size and its colour, said for that one, in an element, or for every
+one of its level, as **Look** › **Number** in **Levels** says it. An element without a
+number is not counted among the others. Where nothing is printed of the name of an element that has pages of its
 own, take the element by the path, from its page and out.
 
 Whether an element has a number is also in its menu, under **Number**: **As the
@@ -1673,9 +1676,10 @@ for an element that has none, as a poster or a letter has them from its document
 type, is a dashed frame with **Drag an image here** or **Drag an element here** in
 it. Such a frame is only on the screen: it prints nothing, and no text goes round
 it. Drag an element onto it, by its row in the list at the left, and it contains
-that element. Drag an image onto it from the files of the library or the images of
-the document pane, and it shows that image; so too a box that shows an image already
-is given another. Delete a frame you do not need as any box.
+that element. Drag an image onto it from your desktop or a program of files, from the
+files of the library, or from the images of the document pane, and it shows that
+image; one from outside Glaukopis is taken into the library's images as it is. So too
+a box that shows an image already is given another. Delete a frame you do not need as any box.
 
 #### A text through several boxes
 

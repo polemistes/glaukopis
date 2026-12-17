@@ -17,6 +17,38 @@ import type {
 } from '$lib/api/pages';
 import { sameWay } from '$lib/project/model/spots';
 
+/** A part of a page, in points from its top left corner. */
+interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The words of a line that the program wrote and the writer did not: they came from no letter of the text. */
+export const given = ([, , from, to]: readonly number[]) => from === 0 && to === 0;
+
+/**
+ * Where the number of a name stands on its page: the words at its beginning
+ * that the program wrote, on its first line or on lines of their own over the
+ * name. Nothing where it has none there.
+ */
+export function numberOf(thing: Pick<MapThing, 'lines'>): Rect | null {
+  const words: Rect[] = [];
+  for (const line of thing.lines ?? []) {
+    const ours = line.words.findIndex((word) => !given(word));
+    const there = ours < 0 ? line.words : line.words.slice(0, ours);
+    words.push(...there.map(([x, width]) => ({ x, y: line.y, width, height: line.height })));
+    if (ours >= 0) break;
+  }
+  if (!words.length) return null;
+  const left = Math.min(...words.map((w) => w.x));
+  const top = Math.min(...words.map((w) => w.y));
+  const right = Math.max(...words.map((w) => w.x + w.width));
+  const foot = Math.max(...words.map((w) => w.y + w.height));
+  return { x: left, y: top, width: right - left, height: foot - top };
+}
+
 /** The way inwards to what stands under a point, as far as there is anything. */
 export interface Under {
   box: MapBox;

@@ -189,3 +189,27 @@ under the three dots, was the same: the level's *Set together* held over it. So,
 - **The box made for a number that stands by itself has a name that no box of the page has.** In the types of books the
   number of the page stands in a box named `number`: the two became one box, as high as the page, which pushed the text aside
   and took the page's number from it.
+
+## Addendum, 2026-12-17, later: the number taken by itself, and what is dragged in from outside
+
+The owner, trying the package 0.3.3-11: *Why can I not set the font size of the numbering?*; that a number of their own
+was had only by Enter; *Dragging an image onto the poster does not work*; and that what is dragged is shown far from the
+pointer, on a screen of Hyprland.
+
+- **A click on the number of a name takes the number**, as the number that stands by itself is taken: its bar has its
+  font, size and colour, said for that one alone (by hand, at the place `number` of its element, which the engine now
+  reads also where the number stands with its name), in an element, or of all of its level (`styles/heading-<id>-sign`).
+  The core tells its look as it is printed. A click on the name takes the name, as before.
+- **A field under the three dots tells what was written in it as it closes**, as any field does when one goes from it: it
+  was gone before it could, so that only Enter did. There is no button for it (the owner: *the field should work just like
+  the other fields*).
+- **A frame that waits for an image takes one dragged from the desktop**, which is taken into the library's images as one
+  added by *Add* is; before, only images of the library and of the document were taken.
+- **What is dragged in from outside is where the pointer is.** On Linux the web view tells the position in the units of the
+  window, though Tauri calls it physical; divided by the scale of the screen, it fell short of the pointer, the more the
+  further from the top left. Only the zoom of the page stands between them there. Elsewhere it is divided as before.
+- **An image in a text is dragged by its picture** to another place in that text (the owner: *it was stuck*). A figure is
+  draggable as a formula and a citation are, and the editor moves it as it moves what is selected. It is selected, and its
+  panel opened, when it is clicked and no more as the button goes down, which kept the web view from beginning a drag. An
+  undo that takes away a node that was selected, as an image just dropped, puts the cursor where it stood: the library
+  that shares the text selected it again without asking whether it was there, and threw.

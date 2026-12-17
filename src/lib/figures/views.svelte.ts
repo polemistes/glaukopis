@@ -449,6 +449,8 @@ export class FigureView implements NodeView {
     this.#picture = document.createElement('div');
     this.#picture.className = 'picture';
     this.#picture.contentEditable = 'false';
+    // Dragged by the picture, the figure is moved, as the editor drags what is selected (`draggable` of the schema).
+    this.#picture.draggable = true;
     this.#img = document.createElement('img');
     this.#img.draggable = false;
     // Its shape decides its share of a row where no width is said of it.
@@ -481,7 +483,7 @@ export class FigureView implements NodeView {
         else if (this.contentDOM.dataset.label !== label) this.contentDOM.dataset.label = label;
       });
     });
-    this.#picture.addEventListener('mousedown', this.#press);
+    this.#picture.addEventListener('click', this.#press);
   }
 
   #read() {
@@ -545,6 +547,10 @@ export class FigureView implements NodeView {
     view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
   }
 
+  /**
+   * Pressed and let go, the figure is selected. Not as the button goes down: the web view begins a drag only where that
+   * goes on as it would, and the figure is dragged by its picture.
+   */
   #press = (event: MouseEvent) => {
     if (event.button !== 0 || !this.#view.editable) return;
     event.preventDefault();
@@ -742,7 +748,7 @@ export class FigureView implements NodeView {
   }
 
   destroy() {
-    this.#picture.removeEventListener('mousedown', this.#press);
+    this.#picture.removeEventListener('click', this.#press);
     this.dom.removeEventListener(OPEN, this.#asked);
     this.#close();
     this.#stop();

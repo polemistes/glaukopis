@@ -3,7 +3,14 @@
   import { getCurrentWebview } from '@tauri-apps/api/webview';
   import { inTauri } from '$lib/api/backend';
   import { t } from '$lib/i18n';
-  import { outsideDrop, outsideLeave, outsideOver, type DragPayload } from '$lib/ui/drag.svelte';
+  import {
+    outsideDrop,
+    outsideLeave,
+    outsideOver,
+    outsidePoint,
+    type DragPayload,
+  } from '$lib/ui/drag.svelte';
+  import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import ImportDialog from './ImportDialog.svelte';
@@ -31,10 +38,9 @@
   onMount(() => {
     if (!inTauri) return;
     let files: DragPayload | null = null;
-    const at = (p: { x: number; y: number }) => ({
-      x: p.x / window.devicePixelRatio,
-      y: p.y / window.devicePixelRatio,
-    });
+    // The window's own zoom is the size of the interface.
+    const at = (p: { x: number; y: number }) =>
+      outsidePoint(p, settings.value.interfaceSize > 0 ? settings.value.interfaceSize : 1);
     const stop = getCurrentWebview().onDragDropEvent((event) => {
       const e = event.payload;
       if (e.type === 'enter') {

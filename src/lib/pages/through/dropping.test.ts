@@ -12,6 +12,7 @@ import {
   elementTaken,
   giveToBox,
   imageDragged,
+  imageFileDragged,
   newBoxAt,
   newBoxSaid,
   OUT_OF_THE_TEXT,
@@ -186,6 +187,11 @@ describe('an image of the library dragged onto the pages', () => {
     expect(imageDragged({ ...files, data: ['pdf1'] }, isImage)).toBeNull();
     expect(imageDragged({ kind: 'pictures', data: ['img3'], label: '' }, isImage)).toBe('img3');
     expect(imageDragged({ kind: 'elements', data: ['img3'], label: '' }, isImage)).toBeNull();
+    // From outside Glaukopis, a file of this computer by its path: the first that is an image.
+    const outside = { kind: 'files', data: ['/desk/Notes.pdf', '/desk/Harbour.JPG'], label: '' };
+    expect(imageFileDragged(outside)).toBe('/desk/Harbour.JPG');
+    expect(imageFileDragged({ ...outside, data: ['/desk/Notes.pdf'] })).toBeNull();
+    expect(imageFileDragged({ ...outside, kind: 'pictures' })).toBeNull();
     expect(takesImage(box('cover', { carries: 'figure', waits: 'image' }))).toBe(true);
     expect(takesImage(box('mark', { carries: 'image' }))).toBe(true);
     expect(takesImage(box('aside', { carries: 'element', waits: 'element' }))).toBe(false);

@@ -32,8 +32,12 @@ export function sharedUndo(undoManager: UndoManager): Plugin {
       };
       const popped = ({ stackItem }: StackEvent) => {
         const b = binding();
-        const selection = b && stackItem.meta.get(b);
-        if (b && selection) b.beforeTransactionSelection = selection;
+        const selection = b && (stackItem.meta.get(b) as { type?: string } | undefined);
+        // A node that was selected is put back as the cursor where it stood: y-prosemirror selects it again without
+        // asking whether it is still there, and where the undo took it away, as an image that was dropped, it threw.
+        if (b && selection)
+          b.beforeTransactionSelection =
+            selection.type === 'node' ? { ...selection, type: 'text' } : selection;
       };
       undoManager.on('stack-item-added', added);
       undoManager.on('stack-item-popped', popped);

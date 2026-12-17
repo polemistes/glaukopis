@@ -43,7 +43,13 @@
   import { beforeClose } from '$lib/state/closing';
   import Button from '$lib/ui/Button.svelte';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
-  import { outsideDrop, outsideLeave, outsideOver, type DragPayload } from '$lib/ui/drag.svelte';
+  import {
+    outsideDrop,
+    outsideLeave,
+    outsideOver,
+    type DragPayload,
+    outsidePoint,
+  } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
@@ -304,10 +310,8 @@
   // dropped on it (the holder's drops, `holder.ts`), else where the cursor is.
   onMount(() => {
     if (!inTauri) return;
-    const at = (p: { x: number; y: number }) => ({
-      x: p.x / window.devicePixelRatio,
-      y: p.y / window.devicePixelRatio,
-    });
+    // The window has no zoom of its own.
+    const at = (p: { x: number; y: number }) => outsidePoint(p);
     const payload = (paths: string[]): DragPayload => ({ kind: 'files', data: paths, label: '' });
     const stop = getCurrentWebview().onDragDropEvent((event) => {
       const e = event.payload;

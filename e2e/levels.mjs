@@ -21,7 +21,7 @@
 // e2e/output/levels-<sketch>.png.
 //
 //     node e2e/levels.mjs
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -83,6 +83,9 @@ writeFileSync(join(desk, 'lakes.md'), lakes);
 const waves =
   '---\ntitle: Waves\n---\n\n# An evening of songs\n\nFrom the sea, sung by the choir of the harbour.\n\n# Sunday 21 June\n\nAt eight in the evening.\n\n# The Old Boathouse\n\nBy the quay, under the lighthouse.\n\n# Tickets\n\nAt the door, or from the shop by the church.\n';
 writeFileSync(join(desk, 'waves.md'), waves);
+// An image of this computer, for the frame of the poster.
+const photograph = join(desk, 'Harbour.jpg');
+copyFileSync(join(import.meta.dirname, 'fixtures', 'photograph.jpg'), photograph);
 
 const TYPE = 'Books of the sea';
 
@@ -693,6 +696,27 @@ try {
   let waiting = await until('the frames that wait', async () => ((await frames()).length ? frames() : null), 15000).catch(() => []);
   check('its boxes wait, one for an image and some for an element', waiting.some((f) => f.waits === 'image') && waiting.filter((f) => f.waits === 'element').length >= 2, JSON.stringify(waiting));
   await app.screenshot('levels-35');
+  // An image dragged in from the desktop onto the frame that waits for one, as the desktop drops it.
+  const forImage = waiting.find((f) => f.waits === 'image');
+  if (forImage) {
+    const on = await app.exec(`const r = document.querySelector('.pages-view [data-waiting="${forImage.name}"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(r.height / 2, 200)) };`);
+    // As Tauri tells the page of it, in the units of the window.
+    await follows(() =>
+      app.execAsync(
+        `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
+         const position = { x: arguments[1], y: arguments[2] };
+         await emit('tauri://drag-enter', { paths: arguments[0], position });
+         await emit('tauri://drag-over', { position });
+         await emit('tauri://drag-drop', { paths: arguments[0], position });`,
+        [photograph],
+        on.x,
+        on.y,
+      ),
+    );
+    const box = (await maps(app, [1]))[0]?.boxes.find((one) => one.name === forImage.name);
+    check('an image dragged in from the desktop onto its frame fills it', !!box && !(await frames()).some((f) => f.name === forImage.name), JSON.stringify(box && { carries: box.carries, waits: box.waits }));
+    await app.screenshot('levels-35-image');
+  }
   const frame = waiting.find((f) => f.waits === 'element');
   if (frame) {
     const sunday = await idOf('Sunday 21 June');

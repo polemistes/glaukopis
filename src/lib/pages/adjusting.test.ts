@@ -228,7 +228,7 @@ describe('what can be adjusted', () => {
     expect(dials(onPage({ over: 'document' }))).toEqual([]);
   });
 
-  it('of the number of an element that stands by itself, how large it is and its colour', () => {
+  it('of the number of an element, by itself or with its name, its font, how large it is and its colour', () => {
     const number = textOf({
       place: { element: tides, steps: ['number'] },
       style: 'heading-act-sign',
@@ -239,8 +239,8 @@ describe('what can be adjusted', () => {
       look: { ...told.look, colour: '#1f4e6b' },
     };
     const all = dials(onPage(number, page(), of));
-    expect(all.map((d) => d.id)).toEqual(['size', 'colour']);
-    expect(all[1]).toMatchObject({
+    expect(all.map((d) => d.id)).toEqual(['font', 'size', 'colour']);
+    expect(all[2]).toMatchObject({
       of: 'colour',
       value: '#1f4e6b',
       paths: ['styles/heading-act-sign/colour'],

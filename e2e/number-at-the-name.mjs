@@ -2,12 +2,14 @@
 // addendum of 2026-12-17). In an academic book the bar of a chapter's name says
 // the number that is printed, and the number dragged off the name to stand at
 // its left has a box as high as itself: the text stands where it stood, and the
-// page keeps its number. In a novel, whose chapters have a number only where
+// page keeps its number. A click on the number takes the number, whose size
+// is made larger there for every chapter. In a novel, whose chapters have a number only where
 // they have no name, the bar says that it has none, and one chosen there holds
 // for every chapter, over the name as the type has it; under the three dots
 // Set together, in the words of the panel Levels, puts it before the name on
 // its line, for all and then over it for one alone, and the panel says the
-// same. Screenshots in e2e/output/number-at-the-name-<n>.png.
+// same; a number of one's own written there is had when the field is left by a
+// click on the page, with no Enter. Screenshots in e2e/output/number-at-the-name-<n>.png.
 //
 //     node e2e/number-at-the-name.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -102,6 +104,34 @@ try {
   await until('the chapters with their numbers', async () => (await hows()) === 'over over over', 20000).catch(() => {});
   await takeName('tides');
   check('the bar of a name says the number that is printed', (await numberTold()) === '1', await numberTold());
+  // A click on the number itself takes the number: its bar has its size, which is said of every chapter.
+  await letGo();
+  const sizeOf = async () => {
+    const [chapter] = await chapters();
+    const [map] = await maps(app, [chapter.page]);
+    const name = map.boxes.flatMap((box) => box.things).find((t) => t.place.element === chapter.element && t.place.steps[0] === 'name');
+    return name.lines[0].height;
+  };
+  const before = await sizeOf();
+  // Where the number stands on the screen: where it is dragged off the name by, while that is taken.
+  await takeName('tides');
+  const shown = await until('the number of the name', () =>
+    app.exec(`const h = document.querySelector('.pages-view [data-number-off]'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`),
+  );
+  await letGo();
+  await click(app, shown);
+  await until('the number to be taken', async () => (await bar(app))?.path.endsWith('Number'), 5000).catch(() => {});
+  const ofNumber = await bar(app);
+  check('a click on the number takes the number, with its font, size and colour', ofNumber?.path.endsWith('Number') && ofNumber.facts.some((f) => f.startsWith('Size')) && ofNumber.facts.some((f) => f.startsWith('Font')), ofNumber && `${ofNumber.path}: ${ofNumber.facts.join(', ')}`);
+  await app.screenshot('number-at-the-name-taken');
+  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  const after = await sizeOf();
+  check('and More makes the number of every chapter larger, not its name', after > before && (await hows()) === 'over over over', `${before} ${after}`);
+  await letGo();
+  await remade(app, () => app.keys(['Control', 'z']));
+  await remade(app, () => app.keys(['Control', 'z']));
+  await takeName('tides');
   const { page, element } = (await chapters())[0];
   /** What stands on the page of the first chapter: where its first paragraph begins, and its boxes by what they carry. */
   const onPage = async () => {
@@ -166,6 +196,15 @@ try {
   await setTogether('before');
   check('before the name, the number stands on the line of the name', (await hows()) === 'before before before', await hows());
   await app.screenshot('number-at-the-name-2');
+  // A number of one's own, written under Number and left by a click on the page, without Enter.
+  await app.click(`${P} [data-setting="number"] button[aria-haspopup]`);
+  await app.waitFor('[aria-label="Own"]', 5000);
+  await app.exec(`const f = document.querySelector('[aria-label="Own"]'); f.focus(); f.value = '§ 1'; f.dispatchEvent(new Event('input', { bubbles: true }));`);
+  const away = await app.exec(`const s = document.querySelector('.pages-view .scroller').getBoundingClientRect(); return { x: Math.round(s.left + 30), y: Math.round(s.top + s.height / 2) };`);
+  await remade(app, () => click(app, away)).catch(() => {});
+  const written = await app.printed();
+  check('a number of one\'s own is had when the field is left by a click elsewhere, with no Enter', /§ 1 The tides/.test(written.replace(/\s+/g, ' ')), written.replace(/\s+/g, ' ').slice(0, 200));
+  await remade(app, () => app.keys(['Control', 'z'])).catch(() => {});
   await letGo();
   check('and the panel of levels says the same', (await inThePanel('together')) === 'before');
   await takeName('shores');

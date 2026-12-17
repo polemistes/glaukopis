@@ -227,6 +227,24 @@ export function outsideLeave() {
   document.body.classList.remove('dragging');
 }
 
+const onLinux = () =>
+  typeof navigator !== 'undefined' &&
+  /linux/i.test(navigator.userAgent) &&
+  !/android/i.test(navigator.userAgent);
+
+/**
+ * Where a file dragged in from outside the window is, in the pixels of the
+ * page, by the position the web view tells. On Linux that is in the units of
+ * the window, as GTK gives it, though Tauri calls it physical (wry's
+ * `webkitgtk/drag_drop.rs`): only the zoom of the page stands between them,
+ * and divided by the scale of the screen too it fell short of the pointer on
+ * a screen that is scaled. Elsewhere it is in pixels of the screen.
+ */
+export function outsidePoint({ x, y }: { x: number; y: number }, zoom = 1) {
+  const by = onLinux() ? zoom : window.devicePixelRatio;
+  return { x: x / by, y: y / by };
+}
+
 /** Returns whether something took what was dropped. */
 export function outsideDrop(payload: DragPayload, x: number, y: number): boolean {
   outsideOver(payload, x, y);

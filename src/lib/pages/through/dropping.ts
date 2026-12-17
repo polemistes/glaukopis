@@ -15,7 +15,7 @@
 
 import type { BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
 import { FILES_DRAGGED } from '$lib/files/store.svelte';
-import { PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
+import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
 import { ELEMENTS_OF, elementsOf } from '$lib/home/elements-of';
 import type { ElementsPayload } from '$lib/project/elements';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -71,6 +71,19 @@ export function imageDragged(
   const hashes = Array.isArray(payload.data) ? (payload.data as unknown[]) : [];
   const hash = hashes.find((one): one is string => typeof one === 'string' && isImage(one));
   return hash ?? null;
+}
+
+/**
+ * The image of this computer that is dragged in from outside Glaukopis, from
+ * the desktop or a program of files, by its path: the first of the files that
+ * is one. It is taken into the library as it fills a box.
+ */
+export function imageFileDragged(payload: DragPayload): string | null {
+  if (payload.kind !== 'files' || !Array.isArray(payload.data)) return null;
+  const isImage = (path: string) =>
+    PICTURE_ENDINGS.includes(path.split('.').pop()?.toLowerCase() ?? '');
+  const paths = payload.data as unknown[];
+  return paths.find((path): path is string => typeof path === 'string' && isImage(path)) ?? null;
 }
 
 /** Whether a box is one that an image can be given to: one that waits for an image, or has one of the design's own. */

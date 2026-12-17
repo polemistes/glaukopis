@@ -25,7 +25,7 @@ import type {
 } from '$lib/api/pages';
 import type { KindFamily } from '$lib/api/documents';
 import type { LevelLook } from '$lib/api/pages';
-import { samePlace, spaceAt, under } from './under';
+import { given, numberOf, samePlace, spaceAt, under } from './under';
 
 /** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */
 export interface Letters {
@@ -268,6 +268,16 @@ const boxOf = (map: PageMap, box: MapBox): BoxOf => ({
   nth: nthOf(map.boxes, box, (a, b) => a.name === b.name),
 });
 
+const isName = ({ steps }: TextPlace) => steps.length === 1 && steps[0] === 'name';
+const isNumber = ({ steps }: TextPlace) => steps.length === 1 && steps[0] === 'number';
+
+/** The number of a name, as it is taken where it stands with that: told by the place of a number, as one by itself is. */
+const numberThing = ({ place, style }: MapThing): ThingOf => ({
+  kind: 'text',
+  place: { ...place, steps: ['number'] },
+  style: `${style}-sign`,
+});
+
 function thingOf(thing: MapThing): ThingOf {
   const { kind, place, style } = thing;
   // A note that a citation made has the place of the paragraph that cites, and all its words that of the citation.
@@ -325,6 +335,20 @@ export function wayAt(map: PageMap, page: PageSize, x: number, y: number): Way {
   if (cell) way.cell = cell.at;
   if (!thing) return way;
   way.thing = thingOf(thing);
+  // The number of a name, where it stands with that, is taken by itself.
+  if (word && given(word) && isName(thing.place)) {
+    const number = numberOf(thing);
+    if (
+      number &&
+      x >= number.x &&
+      x <= number.x + number.width &&
+      y >= number.y &&
+      y <= number.y + number.height
+    ) {
+      way.thing = numberThing(thing);
+      return way;
+    }
+  }
   if (!line || !word) return way;
   way.line = lineOf(thing, line);
   const after = spaceAt(line, found.x ?? x);
@@ -393,10 +417,18 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
     return box ? [{ area: { ...plain(box), ...turnsOf(box) }, box }] : [];
   }
   const out: There[] = [];
+  // A number that stands with its name is where that has it, and is no thing of the map.
+  const all = map.boxes.flatMap((box) => box.things);
+  const withName = isNumber(held.place) && !all.some((thing) => sameThing(thingOf(thing), held));
   for (const box of map.boxes)
     for (const thing of box.things) {
-      if (!sameThing(thingOf(thing), held)) continue;
       const turns = turnsOf(box, thing);
+      if (withName && isName(thing.place) && thing.place.element === held.place.element) {
+        const number = numberOf(thing);
+        if (number) out.push({ area: { ...number, ...turns }, box, thing });
+        continue;
+      }
+      if (!sameThing(thingOf(thing), held)) continue;
       if (way.cell && !way.thing) {
         const cell = thing.cells?.find(({ at }) => sameCell(at, way.cell));
         if (cell) out.push({ area: { ...plain(cell), ...turns }, box, thing, cell });

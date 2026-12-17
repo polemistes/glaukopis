@@ -265,7 +265,7 @@ try {
   const loose = await spacesNow();
   check('asked to be looser it is', loose > tight.line.spaces + 0.04 && b?.is === 'line' && b.said, `${tight.line.spaces} and then ${loose}; ${says(b)}`);
   const placesOfLine = await places();
-  check('it can hold here, in each element it stands in by its name, and everywhere', placesOfLine.join(' | ') === 'Only here | In The tides | In The Sea | Everywhere like this', placesOfLine.join(' | '));
+  check('it can hold here, in each element it stands in by its name, and everywhere', placesOfLine.join(' | ').replace(/[“”]/g, '') === 'Only here | In The tides | In The Sea | Everywhere like this', placesOfLine.join(' | '));
   await undo();
   check('undone it is as tight as it was', near(await spacesNow(), tight.line.spaces, 0.02));
   await redo();
@@ -394,7 +394,7 @@ try {
   });
   b = await take('Spoken0x1');
   const ofPlay = await places();
-  check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ') === 'Only here | In At the market 0 | In Act of dusk | In The Night | Everywhere like this', ofPlay.join(' | '));
+  check('in a play a paragraph can hold in its scene, its act and the play, each by its name', ofPlay.join(' | ').replace(/[“”]/g, '') === 'Only here | In At the market 0 | In Act of dusk | In The Night | Everywhere like this', ofPlay.join(' | '));
   await hold('In “Act of dusk”');
   await ask('[data-more]');
   await app.screenshot('adjusting-play');
@@ -497,7 +497,7 @@ try {
   });
   b = await take('Detailed1x0');
   const ofParts = await places();
-  check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | Everywhere like this', ofParts.join(' | '));
+  check('in a book in parts it can hold in each that it stands in', ofParts.join(' | ').replace(/[“”]/g, '') === 'Only here | In Southern detail 0 | In Southern study 0 | In Southern things | In The Whole | Everywhere like this', ofParts.join(' | '));
   await hold('In “Southern things”');
   await ask('[data-more]');
   await app.screenshot('adjusting-parts');

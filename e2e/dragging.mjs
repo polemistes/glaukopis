@@ -1,7 +1,9 @@
 // What is dragged within a text is moved (`src/lib/editor/dragged.ts`).
 // Words that are selected, pressed and dragged to another place stand there
 // and no longer where they stood, and undo takes the move back in one step;
-// with Ctrl held when they are dropped, a copy is put there.
+// with Ctrl held when they are dropped, a copy is put there. A picture
+// dropped on the text from the desktop is dragged by itself to the top of the
+// text, and stands there alone.
 //
 // The drag of the system is not begun by a pointer that the driver only
 // tells the page of, so the pointer is a real one, moved by xdotool on the
@@ -10,6 +12,7 @@
 // Screenshots in e2e/output/dragging-<n>-<what>.png.
 
 import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -123,6 +126,36 @@ try {
   await app.keys(['Control', 'z']);
   await sleep(400);
   check('which undo takes back', (await shape(app)) === 'alpha beta gamma | delta', await shape(app));
+
+  // ---- a picture dragged to another place ----
+  const end = await placeIn('delta', 'end');
+  await app.execAsync(
+    `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
+     const position = { x: arguments[1], y: arguments[2] };
+     await emit('tauri://drag-enter', { paths: arguments[0], position });
+     await emit('tauri://drag-over', { position });
+     await emit('tauri://drag-drop', { paths: arguments[0], position });`,
+    [join(import.meta.dirname, 'fixtures', 'photograph.jpg')],
+    end.x,
+    end.y,
+  );
+  const drawn = `const i = document.querySelector('${PROSE} figure img'); return !!i && i.complete && i.naturalWidth > 0`;
+  for (let n = 0; n < 60 && !(await app.exec(drawn)); n++) await sleep(200);
+  const order = () =>
+    app.exec(`return Array.from(document.querySelector('${PROSE}').children).map((c) => (c.tagName === 'FIGURE' ? 'picture' : c.textContent.trim())).filter(Boolean).join(' | ')`);
+  check('a picture dropped on the text stands where it was dropped', (await order()).endsWith('picture'), await order());
+  await app.press('Escape');
+  await sleep(300);
+  const picture = await app.exec(
+    `const r = document.querySelector('${PROSE} figure .picture').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 60) };`,
+  );
+  await drag(picture, await placeIn('alpha', 'start'));
+  await sleep(400);
+  check('dragged by itself to the top of the text, it stands there, once', (await order()).startsWith('picture') && (await order()).split('picture').length === 2, await order());
+  await app.screenshot('dragging-2-picture');
+  await app.keys(['Control', 'z']);
+  await sleep(400);
+  check('which undo takes back in one step', (await order()).endsWith('picture') && (await order()).split('picture').length === 2, await order());
 
   const errors = await app.pageErrors();
   check('the page said nothing was wrong', errors.length === 0, JSON.stringify(errors).slice(0, 400));

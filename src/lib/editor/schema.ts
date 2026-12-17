@@ -735,6 +735,8 @@ const figureNodes: Record<string, NodeSpec> = {
   },
   figure: {
     group: 'block',
+    // Dragged by its picture to another place in the text.
+    draggable: true,
     // What is said of a figure is a line of text. A note has no place in it:
     // not every kind of document can set one there.
     content: SAID,

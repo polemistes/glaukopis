@@ -42,6 +42,7 @@ import {
   giveBox,
   giveToBox,
   imageDragged,
+  imageFileDragged,
   takesImage,
   newBoxAt,
   newBoxSaid,
@@ -282,21 +283,26 @@ export class Through implements BoxesOfText {
 
   /** Whether these pages take what is dragged: an element of the document, or an image for a box that waits for one. */
   takes(payload: DragPayload): boolean {
-    return !!this.dragged(payload) || !!this.image(payload);
+    return !!this.dragged(payload) || !!this.image(payload) || !!imageFileDragged(payload);
   }
 
-  /** Where an image that is dragged would go at a point of a page: a box that takes one, and nowhere else. */
+  /**
+   * Where an image that is dragged would go at a point of a page: a box that
+   * takes one, and nowhere else. An image of the library by its file, or one
+   * of this computer, from outside Glaukopis, by its path.
+   */
   #imageAt(event: DropEvent, scale: number) {
     const hash = this.image(event.payload);
-    const point = hash && this.#pointOf(event.x, event.y, scale);
-    if (!hash || !point) return null;
+    const path = hash ? null : imageFileDragged(event.payload);
+    const point = (hash || path) && this.#pointOf(event.x, event.y, scale);
+    if (!point) return null;
     const map = this.#pages.mapNow(point.page);
     if (!map) {
       void this.#pages.map(point.page);
       return null;
     }
     const box = boxUnder(map, point.x, point.y);
-    return box && takesImage(box) ? { hash, point, map, box } : null;
+    return box && takesImage(box) ? { hash, path, point, map, box } : null;
   }
 
   /** The box under it is given the image that was let go of over it, as the design's own. One step of undo; the box is taken. */
@@ -304,8 +310,13 @@ export class Through implements BoxesOfText {
     const at = this.#imageAt(event, scale);
     if (!at) return;
     const { point, map, box } = at;
-    // The image a figure of it would show: itself, or a copy in a kind every document holds.
-    const picture = await pictures.forFigure(at.hash);
+    // The image a figure of it would show: itself, or a copy in a kind every document holds. One from outside is
+    // taken into the library first, as one added by Add is.
+    const picture = at.hash
+      ? await pictures.forFigure(at.hash)
+      : at.path
+        ? await pictures.addFile(at.path)
+        : null;
     if (!picture) return;
     const carries = {
       image: { file: picture.hash, extension: picture.extension, alt: picture.alt },
@@ -350,7 +361,9 @@ export class Through implements BoxesOfText {
     const image = event && this.#imageAt(event, scale);
     if (image) {
       const { point, box } = image;
-      const name = pictures.get(image.hash)?.name ?? '';
+      const name = image.hash
+        ? (pictures.get(image.hash)?.name ?? '')
+        : (image.path?.split(/[\\/]/).pop() ?? '');
       const area = { x: box.x, y: box.y, width: box.width, height: box.height };
       this.over = { page: point.page, area, name, box: box.name };
       return;
@@ -374,7 +387,7 @@ export class Through implements BoxesOfText {
    * are made with it, that box is taken.
    */
   async drop(event: DropEvent, scale: number) {
-    if (this.image(event.payload)) {
+    if (this.image(event.payload) || imageFileDragged(event.payload)) {
       this.over = null;
       await this.#dropImage(event, scale);
       return;

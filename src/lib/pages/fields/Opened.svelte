@@ -51,6 +51,13 @@
     return () => button?.focus({ preventScroll: true });
   });
 
+  /** What was written in it is told as it closes, as where one goes from a field: it is gone before it could be. */
+  function close() {
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && inside?.contains(at)) at.blur();
+    open = false;
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== 'Tab' || event.ctrlKey || event.altKey) return;
     const all = reached();
@@ -75,7 +82,7 @@
   <span class="shown" id="{uid}-face">{@render face()}</span>
   <ChevronDown size={13} aria-hidden="true" />
 </button>
-<Popover {open} anchor={button} align="end" {width} {label} onclose={() => (open = false)}>
+<Popover {open} anchor={button} align="end" {width} {label} onclose={close}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="inside" bind:this={inside} {onkeydown}>{@render children()}</div>
 </Popover>

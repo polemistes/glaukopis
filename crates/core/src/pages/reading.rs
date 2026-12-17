@@ -136,6 +136,9 @@ pub struct Element {
     /// The style of its name and how that looks, though nothing is printed of
     /// it; none of one that can have neither a name nor a number there.
     pub heading: Option<(String, Arc<Look>)>,
+    /// How its number looks where it stands with its name, with what was said by hand of it alone, and the style of
+    /// the name whose `-sign` says it of all like it; none where it has no number.
+    pub sign: Option<(String, Arc<Look>)>,
     pub level: u8,
     pub depth: u8,
     /// Its own things among those of the document, without those of the elements under it.
@@ -1077,6 +1080,21 @@ impl<'a> Reader<'a> {
         self.look_over(under, format!("@sign {style}"), |said, reader| reader.design.sign(said, style, reader.own))
     }
 
+    /// The same of the number of an element that stands with its name, by the place of that name: with what was said
+    /// by hand of that number alone, as of one that stands by itself (`number_alone`).
+    fn number_look(&mut self, under: &Under, style: &str, name: &Place) -> Arc<Look> {
+        let place = Place { element: name.element.clone(), steps: vec![Step::Number] };
+        let by_hand: Vec<Said> = self.adjusting.whole(On::Paragraph, &place).into_iter().cloned().collect();
+        if by_hand.is_empty() {
+            return self.sign_look(under, style);
+        }
+        let key = format!("@sign {style} {}", serde_json::to_string(&by_hand).unwrap_or_default());
+        self.look_over(under, key, |said, reader| {
+            reader.design.sign(said, style, reader.own);
+            by_hand.iter().for_each(|by_hand| over(said, by_hand));
+        })
+    }
+
     /// A sign that stands by itself, outside the paragraph or the formula it
     /// is of, and so takes nothing of how that stands.
     fn apart(&mut self, under: &Under, style: &str, words: &str) -> Arc<Ready> {
@@ -1402,8 +1420,15 @@ impl<'a> Reader<'a> {
             let (style, depth, _) = self.heading_style(stretch);
             (self.design.at_depth(&style, depth), self.name_under(stretch).look.clone())
         });
+        let sign = (number.is_some() && heading.is_some()).then(|| {
+            let (style, _, _) = self.heading_style(stretch);
+            let under = self.name_under(stretch);
+            let look = self.number_look(&under, &style, &place.to(Step::Name));
+            (style, look)
+        });
         self.out.elements.push(Element {
             heading,
+            sign,
             id,
             is: stretch.is.clone(),
             like: self.like(stretch),
@@ -1910,9 +1935,11 @@ impl<'a> Reader<'a> {
         let mut ready = Ready::new(under.look.clone());
         // A number under its name comes after it.
         let under_it = self.together == Some(Together::Under) && !content.is_empty();
+        // The number of a name has what was said of it alone.
+        let name = (place.steps == [Step::Name]).then_some(place);
         let apart = match sign {
             Some(_) if under_it => None,
-            Some(sign) => self.signed(&mut ready, &under, style, sign, !content.is_empty()),
+            Some(sign) => self.signed(&mut ready, (&under, name), style, sign, !content.is_empty()),
             None => None,
         };
         let (shown, side) = beside.unwrap_or((&[], self.design.lines.side));
@@ -1934,7 +1961,10 @@ impl<'a> Reader<'a> {
         };
         self.inlines(&mut ready, &under, content, &mut here);
         if let Some(sign) = sign.filter(|_| under_it) {
-            let look = self.sign_look(&under, style);
+            let look = match name {
+                Some(name) => self.number_look(&under, style, name),
+                None => self.sign_look(&under, style),
+            };
             ready.given("\n", &under.look, 0);
             let from = ready.text.len();
             ready.given(&sign.whole, &look, 0);
@@ -1952,7 +1982,7 @@ impl<'a> Reader<'a> {
     pub(super) fn signed(
         &mut self,
         ready: &mut Ready,
-        under: &Under,
+        (under, name): (&Under, Option<&Place>),
         style: &str,
         sign: &Written,
         more: bool,
@@ -1960,7 +1990,10 @@ impl<'a> Reader<'a> {
         if under.look.sign_apart {
             return Some(self.apart(under, style, &sign.whole));
         }
-        let look = self.sign_look(under, style);
+        let look = match name {
+            Some(name) => self.number_look(under, style, name),
+            None => self.sign_look(under, style),
+        };
         ready.given(&sign.whole, &look, 0);
         // “Figure 5” is on one line, however narrow the caption.
         ready.places.whole.push(0..ready.text.len());
@@ -2553,7 +2586,7 @@ impl<'a> Reader<'a> {
             Contents::Written(list) => self.paragraph(&place, Stands::of(style), list, sign, None, false),
             Contents::Made(list) => {
                 let mut ready = Ready::new(of.look.clone());
-                let apart = sign.and_then(|sign| self.signed(&mut ready, &of, style, sign, true));
+                let apart = sign.and_then(|sign| self.signed(&mut ready, (&of, None), style, sign, true));
                 let mut within = Here {
                     place,
                     source: 0,

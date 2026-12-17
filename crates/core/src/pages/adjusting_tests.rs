@@ -510,6 +510,41 @@ fn whether_a_chapter_has_its_number_and_how_it_stands_to_the_name_is_told_and_sa
 }
 
 #[test]
+fn the_number_of_a_chapter_where_it_stands_with_its_name_is_told_of_and_said_alone() {
+    let mut design = small(280.0, 400.0, json!({"heading-chapter": {"sign": "1", "size": 12}}));
+    design.levels = vec!["chapter".into()];
+    design.parts.insert("chapter".into(), serde_json::from_value(json!({"numbered": "always"})).unwrap());
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = ["Tides", "Shores"].map(|name| section(name, 1, name, vec![prose(20, 1)])).into();
+    let of = |book: &Book, id: &str| {
+        let spot = Spot { place: Place { element: Some(id.into()), steps: vec![Step::Number] }, at: 0 };
+        look(book, &Asked { kind: Kind::Text, style: String::new(), spot, letter: false, to: None, cell: None })
+            .unwrap()
+    };
+    // The size of the first letter of each name, which is its number.
+    let sizes = |book: &Book| -> Vec<f64> {
+        let names = book.flow.read.items.iter().filter(|item| item.place.steps == [Step::Name]);
+        let first = names.filter_map(|item| match &item.what {
+            super::reading::What::Text(text) => Some(text.ready.look_at(0).size),
+            _ => None,
+        });
+        first.collect()
+    };
+    let plain = made(&doc, &design, &Nearer::default());
+    assert_eq!(sizes(&plain), [12.0, 12.0]);
+    let told = of(&plain, "Shores");
+    assert_eq!((told.look().size, told.path.as_deref()), (12.0, Some("styles/heading-chapter-sign")));
+    // Said of the number of the shores alone, it is larger there, and not its name, nor the number of the tides.
+    let said = json!({"size": 20, "colour": "#aa0000"});
+    let alone = adjusted(json!([{"id": "n", "element": "Shores", "on": "paragraph",
+                                 "from": {"steps": ["number"], "at": 0}, "said": said}]));
+    let one = made(&doc, &design, &alone);
+    assert_eq!(sizes(&one), [12.0, 20.0]);
+    assert_eq!((of(&one, "Shores").look().size, of(&one, "Tides").look().size), (20.0, 12.0));
+    assert_eq!(of(&one, "Shores").look().colour, "#aa0000");
+}
+
+#[test]
 fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
     let design = with(json!({
         "colours": {"pale": "#eeeeee"},

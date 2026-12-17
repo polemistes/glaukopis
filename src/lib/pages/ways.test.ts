@@ -388,7 +388,7 @@ describe('on the pages the typesetting is tried on', () => {
           cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
         ];
       };
-      let [words, spaces, cells] = [0, 0, 0];
+      let [words, spaces, cells, numbers] = [0, 0, 0, 0];
       for (const box of map.boxes)
         for (const thing of box.things) {
           const seen = (x: number, y: number) => turned(box)(turned(thing)([x, y]));
@@ -417,6 +417,27 @@ describe('on the pages the typesetting is tried on', () => {
               const at = seen(x + width / 2, y);
               const word = clicks(map, at, at, at);
               const inTable = thing.place.steps.some((s) => typeof s === 'object' && 'cell' in s);
+              // The number of a name is taken by itself, and goes no further in: where it stands with its name, there.
+              const name = thing.place.steps.length === 1 && thing.place.steps[0] === 'name';
+              if (name && line.words[0][2] === 0 && line.words[0][3] === 0) {
+                const own = (one: MapLine['words'][number]) => one[2] !== 0 || one[3] !== 0;
+                const before = thing
+                  .lines!.slice(0, thing.lines!.indexOf(line))
+                  .some((l) => l.words.some(own));
+                if (!before && !line.words.slice(0, i + 1).some(own)) {
+                  expect(steps(word)).toEqual(['page', 'box', 'thing']);
+                  expect(word.thing).toMatchObject({
+                    place: { element: thing.place.element, steps: ['number'] },
+                    style: `${thing.style}-sign`,
+                  });
+                  const there = thereOn(word, map, size);
+                  expect(
+                    there.some((t) => t.area.x <= x && t.area.x + t.area.width >= x + width),
+                  ).toBe(true);
+                  numbers++;
+                  return;
+                }
+              }
               expect(steps(word)).toEqual([
                 'page',
                 'box',
@@ -443,6 +464,8 @@ describe('on the pages the typesetting is tried on', () => {
             });
         }
       expect(words).toBeGreaterThan(8);
+      // The pages whose names have numbers.
+      expect(numbers > 0).toBe(/article-1|thesis-11/.test(file));
       // The two pages that have a table on them.
       expect(cells > 20).toBe(/article-1|thesis-11/.test(file));
       expect(spaces).toBeGreaterThan(3);

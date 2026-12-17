@@ -207,7 +207,7 @@ impl Reader<'_> {
         stands.depth = depth;
         let under = self.under(stands);
         let mut ready = Ready::new(under.look.clone());
-        let apart = sign.and_then(|sign| self.signed(&mut ready, &under, style, sign, !words.is_empty()));
+        let apart = sign.and_then(|sign| self.signed(&mut ready, (&under, None), style, sign, !words.is_empty()));
         self.name(&mut ready, &under, words, &mut Here::made(&place));
         if ready.text.trim().is_empty() && apart.is_none() {
             return 0;

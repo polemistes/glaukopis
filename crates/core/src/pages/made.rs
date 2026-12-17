@@ -582,7 +582,7 @@ impl<'a> Reader<'a> {
     /// Puts a sign that has no number to count before what is made, or gives it back where it stands apart.
     fn worded(&mut self, ready: &mut Ready, under: &Under, style: &str, sign: &str) -> Option<Arc<Ready>> {
         let sign = Written { whole: sign.trim().to_owned(), ..Written::default() };
-        if sign.whole.is_empty() { None } else { self.signed(ready, under, style, &sign, true) }
+        if sign.whole.is_empty() { None } else { self.signed(ready, (under, None), style, &sign, true) }
     }
 
     // ---- a bibliography

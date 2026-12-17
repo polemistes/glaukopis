@@ -579,6 +579,17 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
 /// the name of an element though neither that nor its number is printed.
 pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
     let told = look_there(book, asked);
+    // The number of an element where it stands with its name, which is no thing of its own: as its name has it.
+    if asked.spot.place.steps == [Step::Number] && told.is_none() {
+        let element = book.flow.read.elements.iter().find(|e| e.id == asked.spot.place.element && !e.notes)?;
+        let (style, look) = element.sign.as_ref()?;
+        let path = Some(format!("styles/{}-sign", step_of(style)));
+        let mut told = LookTold { look: said_of(&**look), path, ..LookTold::default() };
+        said_by_name(&mut told, &book.design, &|setting| {
+            book.design.styles.get(&format!("{style}-sign"))?.get(setting)
+        });
+        return Some(told);
+    }
     if asked.spot.place.steps != [Step::Name] {
         return told;
     }
