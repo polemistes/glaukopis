@@ -1,5 +1,9 @@
 """Writes resources/templates/leaflet.json: a sheet lying, printed on both sides and folded, its pages worked out for
-each paper and each way of folding it."""
+each paper and each way of folding it.
+
+Only what the window can say (typesetting anew, step 29): sizes in points, and no part of another; a frame for an image
+on the front, and boxes that wait for an element on the front, the back and the flap, which the writer fills by dragging
+an element into each; nothing said of a style that the window cannot reach."""
 
 import json
 import sys
@@ -58,14 +62,15 @@ def sides(paper, fold):
     outside, inside = panels(paper, fold)
     places = PLACES[fold]
     boxes = {"outside": {}, "inside": {}}
-    # The front: the first picture to the edges of the paper and to the fold, the title under it, and the part Front.
+    # The front: a frame for a picture to the edges of the paper and to the fold, the title under it, and a box for an
+    # element.
     side, n = places["front"]
     picture_high = h * 0.56
     edge = {"outer": -PAST} if n == len(outside) else {"inner": -PAST} if n == 1 else {}
     folds_at = {"inner": 0} if n == len(outside) else {"outer": 0} if n == 1 else {"inner": 0, "outer": 0}
     boxes[side]["picture"] = {
-        "carries": "picture", "panel": n, "from": "page", "top": -PAST, "height": r(picture_high + PAST),
-        **folds_at, **edge, "empty": True, "ground": "@field", "order": -1,
+        "carries": {"image": {}}, "panel": n, "from": "page", "top": -PAST, "height": r(picture_high + PAST),
+        **folds_at, **edge, "order": -1,
     }
     boxes[side]["title"] = {
         "carries": {"words": "{title}"}, "panel": n, "from": "page", "top": r(picture_high + 14),
@@ -73,17 +78,17 @@ def sides(paper, fold):
         "height": 96, "shrink": 0.3, "stands": "end", "style": "@title",
     }
     boxes[side]["front"] = {
-        "carries": {"part": "front"}, "panel": n, "top": r(picture_high + 14 + 96 + 8 - M["top"]), "foot": 0,
+        "carries": {"element": ""}, "panel": n, "top": r(picture_high + 14 + 96 + 8 - M["top"]), "foot": 0,
         "shrink": 0.6, "style": "@front",
     }
-    # The back: who it is from and how they are reached, at the foot of its panel.
+    # The back: a box for an element at the foot of its panel, as who it is from and how they are reached.
     side, n = places["back"]
-    boxes[side]["back"] = {"carries": {"part": "back"}, "panel": n, "top": 0, "foot": 0, "stands": "end",
+    boxes[side]["back"] = {"carries": {"element": ""}, "panel": n, "top": 0, "foot": 0, "stands": "end",
                            "style": "@back"}
-    # The flap, which is seen when the front is opened.
+    # The flap, which is seen when the front is opened: a box for an element.
     if places["flap"]:
         side, n = places["flap"]
-        boxes[side]["flap"] = {"carries": {"part": "flap"}, "panel": n, "top": 0, "foot": 0, "style": "@flap"}
+        boxes[side]["flap"] = {"carries": {"element": ""}, "panel": n, "top": 0, "foot": 0, "style": "@flap"}
     # The text, panel by panel.
     for k, (side, n) in enumerate(places["text"]):
         name = "text" if k == 0 else f"text-{k + 1}"
@@ -109,11 +114,12 @@ def page_designs(paper):
     return out
 
 
+# The text is 10 points, 13.5 from line to line: the sizes in the boxes are said in points as the window says them.
 LOOK = {
-    "@title": {"font": "@heading", "weight": 700, "scale": 3.4, "lineScale": 3.0, "colour": "@accent",
+    "@title": {"font": "@heading", "weight": 700, "size": 34, "lineSpacing": 40.5, "colour": "@accent",
                "align": "start", "hyphenate": False},
-    "@front": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": False, "indentFirst": 0},
-    "@back": {"scale": 0.9, "lineScale": 0.9, "align": "start", "hyphenate": False, "indentFirst": 0, "between": 0},
+    "@front": {"size": 13, "lineSpacing": 17.55, "align": "start", "hyphenate": False, "indentFirst": 0},
+    "@back": {"size": 9, "lineSpacing": 12.15, "align": "start", "hyphenate": False, "indentFirst": 0, "between": 0},
     "@flap": {"align": "start", "indentFirst": 0, "between": 2},
 }
 
@@ -122,8 +128,8 @@ COLOURS = {"blue": "#1f5a73", "red": "#a8362b", "green": "#2f6b4f", "black": "#1
 
 
 def colours(name):
-    """The colour of the title and the names, and of the ground where the front has no picture."""
-    return {"accent": COLOURS[name], "field": COLOURS[name]}
+    """The colour of the title and the names."""
+    return {"accent": COLOURS[name]}
 
 
 def styled(v):
@@ -145,23 +151,17 @@ def design():
         "colours": colours("blue"),
         "pages": page_designs("a4"),
         "uses": uses("three"),
-        "divisions": [
-            {"name": "front", "said": True},
-            {"name": "back", "said": True},
-            {"name": "flap", "said": True},
-        ],
+        "levels": ["section", "subsection"],
         "parts": {
-            "front": {"named": False},
-            "back": {"named": False},
-
+            "section": {"called": "Section", "numbered": "never"},
+            "subsection": {"called": "Subsection", "numbered": "never"},
         },
         "styles": {
             "text": {"size": 10, "lineSpacing": 13.5, "indentFirst": 10, "hyphenate": True},
-            "heading": {"font": "@heading", "colour": "@accent"},
-            "heading-1": {"scale": 1.4, "lineScale": 1.3, "before": 16, "after": 6, "begins": "text", "numbered": False},
-            "heading-2": {"scale": 1.1, "lineScale": 1.1, "before": 10, "after": 3, "numbered": False},
-            "heading-3": {"scale": 1, "lineScale": 1, "numbered": False},
-            "text-after-heading": {"indentFirst": 0},
+            "heading-section": {"font": "@heading", "colour": "@accent", "size": 14, "lineSpacing": 17.55,
+                                "before": 16, "after": 6},
+            "heading-subsection": {"font": "@heading", "colour": "@accent", "size": 11, "lineSpacing": 14.85,
+                                   "before": 10, "after": 3},
         },
     })
 
@@ -174,9 +174,9 @@ def template():
         "source": {
             "name": "A leaflet: a sheet lying, printed on both sides and folded",
             "url": "",
-            "checked": "2026-12-15",
+            "checked": "2026-12-17",
             "confidence": "medium",
-            "notes": "A sheet of A4 lying, printed on both sides and folded in three, the panel that folds in 3 mm narrower so that it lies flat. Outside, from the left: the flap that is seen when the front is opened (the part Flap), the back (the part Back: who it is from and how they are reached) and the front (the first picture to the edges, the title, the part Front); inside, the text through the three panels. Folded as a zigzag the front and the back are at the left of each side and the text in the four panels between; folded in two, the back and the front outside and the text through the two panels inside. What has no box stands in the text.",
+            "notes": "A sheet of A4 lying, printed on both sides and folded in three, the panel that folds in 3 mm narrower so that it lies flat. Outside, from the left: the flap that is seen when the front is opened, the back and the front (a frame for a picture to the edges, the title, and under it a box), each with a box that the writer drags an element into; inside, the text through the three panels. Folded as a zigzag the front and the back are at the left of each side and the text in the four panels between; folded in two, the back and the front outside and the text through the two panels inside. What has no box stands in the text.",
         },
         "basedOn": "plain",
         "style": "chicago-notes-bibliography",

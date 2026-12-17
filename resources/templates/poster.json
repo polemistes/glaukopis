@@ -5,9 +5,9 @@
   "source": {
     "name": "A poster, to be read from afar",
     "url": "",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
-    "notes": "One sheet: the title of the document as large as it has room for, the first picture over the upper half to the edges of the paper, the document's own text under the title, made smaller where it has too little room, and in a band at the foot the parts When, Where and Details, each in a box of its own. Its size, and whether it lies, are choices; an A-size printed larger keeps its proportions."
+    "notes": "One sheet: the title of the document as large as it has room for, a frame for a picture over the upper half to the edges of the paper, the document's own text under the title, made smaller where it has too little room, and at the foot three boxes, each for an element that the writer drags into it, as when and where. A box left empty prints nothing. Its size, and whether it lies, are choices; an A-size printed larger keeps its proportions."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -23,17 +23,7 @@
         "past": 9,
         "boxes": {
           "number": null,
-          "picture": {
-            "carries": {"image": {}},
-            "from": "page",
-            "top": -9,
-            "inner": -9,
-            "outer": -9,
-            "height": 604.28,
-            "empty": true,
-            "ground": "@field",
-            "order": -2
-          },
+          "picture": {"carries": {"image": {}}, "from": "page", "top": -9, "inner": -9, "outer": -9, "height": 604.28},
           "title": {
             "carries": {"words": "{title}"},
             "from": "page",
@@ -46,71 +36,44 @@
             "style": {
               "font": "@title",
               "weight": 800,
-              "scale": 10,
-              "lineScale": 7.4,
+              "size": 240.0,
+              "lineSpacing": 222.0,
               "tracking": -0.02,
-              "colour": "@title",
+              "colour": "@accent",
               "align": "start",
               "hyphenate": false
             }
           },
-          "text": {"from": "page", "top": 863.28, "inner": 42.52, "outer": 42.52, "height": 126.0, "shrink": 0.5},
-          "band": {
-            "carries": "nothing",
+          "text": {"from": "page", "top": 863.28, "inner": 42.52, "outer": 42.52, "height": 138.76, "shrink": 0.5},
+          "element-1": {
+            "carries": {"element": ""},
             "from": "page",
-            "top": 1004.55,
-            "foot": -9,
-            "inner": -9,
-            "outer": -9,
-            "ground": "@band",
-            "order": -1
-          },
-          "when": {
-            "carries": {"part": "when"},
-            "from": "page",
-            "top": 1026.55,
+            "top": 1018.03,
             "inner": 42.52,
-            "width": 366.42,
-            "height": 100.0,
+            "width": 236.28,
+            "height": 130.0,
             "shrink": 0.5,
-            "style": {
-              "weight": 700,
-              "scale": 1.5,
-              "lineScale": 1.4,
-              "colour": "@on-band",
-              "align": "start",
-              "hyphenate": false,
-              "between": 0
-            }
+            "stands": "start"
           },
-          "where": {
-            "carries": {"part": "where"},
+          "element-2": {
+            "carries": {"element": ""},
             "from": "page",
-            "top": 1026.55,
-            "outer": 42.52,
-            "width": 366.42,
-            "height": 100.0,
+            "top": 1018.03,
+            "inner": 302.8,
+            "width": 236.28,
+            "height": 130.0,
             "shrink": 0.5,
-            "style": {
-              "weight": 700,
-              "scale": 1.5,
-              "lineScale": 1.4,
-              "colour": "@on-band",
-              "align": "start",
-              "hyphenate": false,
-              "between": 0
-            }
+            "stands": "start"
           },
-          "details": {
-            "carries": {"part": "details"},
+          "element-3": {
+            "carries": {"element": ""},
             "from": "page",
-            "foot": 34.02,
-            "inner": 42.52,
-            "outer": 42.52,
-            "height": 36.0,
-            "shrink": 0.6,
-            "stands": "end",
-            "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+            "top": 1018.03,
+            "inner": 563.09,
+            "width": 236.28,
+            "height": 130.0,
+            "shrink": 0.5,
+            "stands": "start"
           }
         }
       },
@@ -127,10 +90,7 @@
             "inner": -9,
             "width": 604.28,
             "outer": null,
-            "height": null,
-            "empty": true,
-            "ground": "@field",
-            "order": -2
+            "height": null
           },
           "title": {
             "carries": {"words": "{title}"},
@@ -144,119 +104,77 @@
             "style": {
               "font": "@title",
               "weight": 800,
-              "scale": 10,
-              "lineScale": 7.4,
+              "size": 240.0,
+              "lineSpacing": 222.0,
               "tracking": -0.02,
-              "colour": "@title",
+              "colour": "@accent",
               "align": "start",
               "hyphenate": false
             }
           },
-          "text": {"from": "page", "top": 286.52, "inner": 637.8, "outer": 42.52, "height": 315.37, "shrink": 0.5},
-          "band": {
-            "carries": "nothing",
+          "text": {"from": "page", "top": 286.52, "inner": 637.8, "outer": 42.52, "height": 366.85, "shrink": 0.5},
+          "element-1": {
+            "carries": {"element": ""},
             "from": "page",
-            "top": 617.89,
-            "foot": -9,
-            "inner": 595.28,
-            "outer": -9,
-            "ground": "@band",
-            "order": -1
-          },
-          "when": {
-            "carries": {"part": "when"},
-            "from": "page",
-            "top": 639.89,
+            "top": 669.37,
             "inner": 637.8,
-            "width": 243.12,
-            "height": 126.0,
+            "width": 154.08,
+            "height": 130.0,
             "shrink": 0.5,
-            "style": {
-              "weight": 700,
-              "scale": 1.5,
-              "lineScale": 1.4,
-              "colour": "@on-band",
-              "align": "start",
-              "hyphenate": false,
-              "between": 0
-            }
+            "stands": "start"
           },
-          "where": {
-            "carries": {"part": "where"},
+          "element-2": {
+            "carries": {"element": ""},
             "from": "page",
-            "top": 639.89,
-            "outer": 42.52,
-            "width": 243.12,
-            "height": 126.0,
+            "top": 669.37,
+            "inner": 815.87,
+            "width": 154.08,
+            "height": 130.0,
             "shrink": 0.5,
-            "style": {
-              "weight": 700,
-              "scale": 1.5,
-              "lineScale": 1.4,
-              "colour": "@on-band",
-              "align": "start",
-              "hyphenate": false,
-              "between": 0
-            }
+            "stands": "start"
           },
-          "details": {
-            "carries": {"part": "details"},
+          "element-3": {
+            "carries": {"element": ""},
             "from": "page",
-            "foot": 34.02,
-            "inner": 637.8,
-            "outer": 42.52,
-            "height": 36.0,
-            "shrink": 0.6,
-            "stands": "end",
-            "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+            "top": 669.37,
+            "inner": 993.95,
+            "width": 154.08,
+            "height": 130.0,
+            "shrink": 0.5,
+            "stands": "start"
           }
         }
       },
       "more": {
-        "boxes": {
-          "picture": null,
-          "title": null,
-          "text": null,
-          "band": null,
-          "when": null,
-          "where": null,
-          "details": null
-        }
+        "boxes": {"picture": null, "title": null, "text": null, "element-1": null, "element-2": null, "element-3": null}
       },
       "more-lying": {
         "width": 1190.55,
         "height": 841.89,
-        "boxes": {
-          "picture": null,
-          "title": null,
-          "text": null,
-          "band": null,
-          "when": null,
-          "where": null,
-          "details": null
-        }
+        "boxes": {"picture": null, "title": null, "text": null, "element-1": null, "element-2": null, "element-3": null}
       }
     },
     "styles": {
-      "text": {
-        "font": "@text",
-        "size": 24.0,
-        "lineSpacing": 30.0,
-        "indentFirst": 0,
+      "text": {"size": 24.0, "lineSpacing": 30.0, "indentFirst": 0, "align": "start", "hyphenate": false, "between": 6},
+      "heading-section": {
+        "size": 30.0,
+        "lineSpacing": 36.0,
+        "before": 12.0,
+        "after": 4.0,
+        "font": "@heading",
+        "weight": 700,
+        "colour": "@accent",
         "align": "start",
-        "hyphenate": false,
-        "between": 6
+        "hyphenate": false
       },
-      "heading": {"scale": 1, "lineScale": 1, "weight": 700, "before": 12, "after": 2},
-      "heading-1": {"scale": 1, "lineScale": 1, "before": 12, "after": 2, "numbered": false},
       "figure": {"before": 6, "after": 6}
     },
     "single": true,
     "fonts": {"text": "Inter", "heading": "Inter", "title": "Inter"},
-    "colours": {"ink": "#1d1d1b", "field": "#2b4a6f", "band": "#2b4a6f", "on-band": "#ffffff", "title": "#1d1d1b"},
-    "parts": {"when": {"named": false}, "where": {"named": false}, "details": {"named": false}},
+    "colours": {"accent": "#2b4a6f"},
     "uses": {"all": {"page": "text", "then": ["more"]}},
-    "others": ["when", "where", "details"]
+    "levels": ["section"],
+    "parts": {"section": {"called": "Section", "numbered": "never"}}
   },
   "choices": [
     {
@@ -282,10 +200,7 @@
                     "top": -9,
                     "inner": -9,
                     "outer": -9,
-                    "height": 604.28,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": 604.28
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -299,10 +214,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 240.0,
+                      "lineSpacing": 222.0,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -312,65 +227,38 @@
                     "top": 863.28,
                     "inner": 42.52,
                     "outer": 42.52,
-                    "height": 126.0,
+                    "height": 138.76,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 1004.55,
-                    "foot": -9,
-                    "inner": -9,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 1026.55,
+                    "top": 1018.03,
                     "inner": 42.52,
-                    "width": 366.42,
-                    "height": 100.0,
+                    "width": 236.28,
+                    "height": 130.0,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 1026.55,
-                    "outer": 42.52,
-                    "width": 366.42,
-                    "height": 100.0,
+                    "top": 1018.03,
+                    "inner": 302.8,
+                    "width": 236.28,
+                    "height": 130.0,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 34.02,
-                    "inner": 42.52,
-                    "outer": 42.52,
-                    "height": 36.0,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 1018.03,
+                    "inner": 563.09,
+                    "width": 236.28,
+                    "height": 130.0,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -387,10 +275,7 @@
                     "inner": -9,
                     "width": 604.28,
                     "outer": null,
-                    "height": null,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": null
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -404,10 +289,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 240.0,
+                      "lineSpacing": 222.0,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -417,65 +302,38 @@
                     "top": 286.52,
                     "inner": 637.8,
                     "outer": 42.52,
-                    "height": 315.37,
+                    "height": 366.85,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 617.89,
-                    "foot": -9,
-                    "inner": 595.28,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 639.89,
+                    "top": 669.37,
                     "inner": 637.8,
-                    "width": 243.12,
-                    "height": 126.0,
+                    "width": 154.08,
+                    "height": 130.0,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 639.89,
-                    "outer": 42.52,
-                    "width": 243.12,
-                    "height": 126.0,
+                    "top": 669.37,
+                    "inner": 815.87,
+                    "width": 154.08,
+                    "height": 130.0,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 34.02,
-                    "inner": 637.8,
-                    "outer": 42.52,
-                    "height": 36.0,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 669.37,
+                    "inner": 993.95,
+                    "width": 154.08,
+                    "height": 130.0,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -484,10 +342,9 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               },
               "more-lying": {
@@ -497,14 +354,16 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               }
             },
-            "styles": {"text": {"size": 24.0, "lineSpacing": 30.0}}
+            "styles": {
+              "text": {"size": 24.0, "lineSpacing": 30.0},
+              "heading-section": {"size": 30.0, "lineSpacing": 36.0, "before": 12.0, "after": 4.0}
+            }
           }
         },
         {
@@ -527,10 +386,7 @@
                     "top": -9,
                     "inner": -9,
                     "outer": -9,
-                    "height": 429.94,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": 429.94
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -544,71 +400,51 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 169.71,
+                      "lineSpacing": 156.98,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
                   },
-                  "text": {"from": "page", "top": 610.45, "inner": 30.07, "outer": 30.07, "height": 89.1, "shrink": 0.5},
-                  "band": {
-                    "carries": "nothing",
+                  "text": {
                     "from": "page",
-                    "top": 710.37,
-                    "foot": -9,
-                    "inner": -9,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 725.92,
-                    "inner": 30.07,
-                    "width": 259.08,
-                    "height": 70.71,
-                    "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
-                  },
-                  "where": {
-                    "carries": {"part": "where"},
-                    "from": "page",
-                    "top": 725.92,
-                    "outer": 30.07,
-                    "width": 259.08,
-                    "height": 70.71,
-                    "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
-                  },
-                  "details": {
-                    "carries": {"part": "details"},
-                    "from": "page",
-                    "foot": 24.06,
+                    "top": 610.45,
                     "inner": 30.07,
                     "outer": 30.07,
-                    "height": 25.46,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "height": 98.14,
+                    "shrink": 0.5
+                  },
+                  "element-1": {
+                    "carries": {"element": ""},
+                    "from": "page",
+                    "top": 719.9,
+                    "inner": 30.07,
+                    "width": 167.07,
+                    "height": 91.92,
+                    "shrink": 0.5,
+                    "stands": "start"
+                  },
+                  "element-2": {
+                    "carries": {"element": ""},
+                    "from": "page",
+                    "top": 719.9,
+                    "inner": 214.11,
+                    "width": 167.07,
+                    "height": 91.92,
+                    "shrink": 0.5,
+                    "stands": "start"
+                  },
+                  "element-3": {
+                    "carries": {"element": ""},
+                    "from": "page",
+                    "top": 719.9,
+                    "inner": 398.14,
+                    "width": 167.07,
+                    "height": 91.92,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -625,10 +461,7 @@
                     "inner": -9,
                     "width": 429.94,
                     "outer": null,
-                    "height": null,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": null
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -642,10 +475,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 169.71,
+                      "lineSpacing": 156.98,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -655,65 +488,38 @@
                     "top": 202.6,
                     "inner": 451.01,
                     "outer": 30.07,
-                    "height": 222.97,
+                    "height": 259.37,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 436.88,
-                    "foot": -9,
-                    "inner": 420.94,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 452.44,
+                    "top": 473.29,
                     "inner": 451.01,
-                    "width": 171.92,
-                    "height": 89.1,
+                    "width": 108.95,
+                    "height": 91.92,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 452.44,
-                    "outer": 30.07,
-                    "width": 171.92,
-                    "height": 89.1,
+                    "top": 473.29,
+                    "inner": 576.94,
+                    "width": 108.95,
+                    "height": 91.92,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 24.06,
-                    "inner": 451.01,
-                    "outer": 30.07,
-                    "height": 25.46,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 473.29,
+                    "inner": 702.86,
+                    "width": 108.95,
+                    "height": 91.92,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -722,10 +528,9 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               },
               "more-lying": {
@@ -735,14 +540,16 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               }
             },
-            "styles": {"text": {"size": 16.97, "lineSpacing": 21.21}}
+            "styles": {
+              "text": {"size": 16.97, "lineSpacing": 21.21},
+              "heading-section": {"size": 21.21, "lineSpacing": 25.46, "before": 8.49, "after": 2.83}
+            }
           }
         },
         {
@@ -765,10 +572,7 @@
                     "top": -9,
                     "inner": -9,
                     "outer": -9,
-                    "height": 850.89,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": 850.89
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -782,10 +586,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 339.41,
+                      "lineSpacing": 313.96,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -795,65 +599,38 @@
                     "top": 1220.9,
                     "inner": 60.13,
                     "outer": 60.13,
-                    "height": 178.19,
+                    "height": 196.27,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 1420.74,
-                    "foot": -9,
-                    "inner": -9,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 1451.85,
+                    "top": 1439.8,
                     "inner": 60.13,
-                    "width": 518.18,
-                    "height": 141.42,
+                    "width": 334.14,
+                    "height": 183.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 1451.85,
-                    "outer": 60.13,
-                    "width": 518.18,
-                    "height": 141.42,
+                    "top": 1439.8,
+                    "inner": 428.21,
+                    "width": 334.14,
+                    "height": 183.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 48.1,
-                    "inner": 60.13,
-                    "outer": 60.13,
-                    "height": 50.91,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 1439.8,
+                    "inner": 796.28,
+                    "width": 334.14,
+                    "height": 183.85,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -870,10 +647,7 @@
                     "inner": -9,
                     "width": 850.89,
                     "outer": null,
-                    "height": null,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": null
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -887,10 +661,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 339.41,
+                      "lineSpacing": 313.96,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -900,65 +674,38 @@
                     "top": 405.2,
                     "inner": 902.02,
                     "outer": 60.13,
-                    "height": 445.94,
+                    "height": 518.75,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 873.77,
-                    "foot": -9,
-                    "inner": 841.89,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 904.88,
+                    "top": 946.57,
                     "inner": 902.02,
-                    "width": 343.84,
-                    "height": 178.19,
+                    "width": 217.92,
+                    "height": 183.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 904.88,
-                    "outer": 60.13,
-                    "width": 343.84,
-                    "height": 178.19,
+                    "top": 946.57,
+                    "inner": 1153.88,
+                    "width": 217.92,
+                    "height": 183.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 48.1,
-                    "inner": 902.02,
-                    "outer": 60.13,
-                    "height": 50.91,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 946.57,
+                    "inner": 1405.73,
+                    "width": 217.92,
+                    "height": 183.85,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -967,10 +714,9 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               },
               "more-lying": {
@@ -980,14 +726,16 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               }
             },
-            "styles": {"text": {"size": 33.94, "lineSpacing": 42.42}}
+            "styles": {
+              "text": {"size": 33.94, "lineSpacing": 42.43},
+              "heading-section": {"size": 42.43, "lineSpacing": 50.91, "before": 16.97, "after": 5.66}
+            }
           }
         },
         {
@@ -1010,10 +758,7 @@
                     "top": -9,
                     "inner": -9,
                     "outer": -9,
-                    "height": 621.0,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": 621.0
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -1027,10 +772,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 236.03,
+                      "lineSpacing": 218.33,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -1040,65 +785,38 @@
                     "top": 875.56,
                     "inner": 41.82,
                     "outer": 41.82,
-                    "height": 123.91,
+                    "height": 163.03,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 1041.08,
-                    "foot": -9,
-                    "inner": -9,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 1062.71,
+                    "top": 1054.33,
                     "inner": 41.82,
-                    "width": 342.38,
-                    "height": 98.34,
+                    "width": 220.39,
+                    "height": 127.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 1062.71,
-                    "outer": 41.82,
-                    "width": 342.38,
-                    "height": 98.34,
+                    "top": 1054.33,
+                    "inner": 285.81,
+                    "width": 220.39,
+                    "height": 127.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 33.46,
-                    "inner": 41.82,
-                    "outer": 41.82,
-                    "height": 35.4,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 1054.33,
+                    "inner": 529.79,
+                    "width": 220.39,
+                    "height": 127.85,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -1115,10 +833,7 @@
                     "inner": -9,
                     "width": 621.0,
                     "outer": null,
-                    "height": null,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": null
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -1132,10 +847,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 236.03,
+                      "lineSpacing": 218.33,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -1145,65 +860,38 @@
                     "top": 281.78,
                     "inner": 653.82,
                     "outer": 41.82,
-                    "height": 274.19,
+                    "height": 324.81,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 571.71,
-                    "foot": -9,
-                    "inner": 612.0,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 593.34,
+                    "top": 622.33,
                     "inner": 653.82,
-                    "width": 252.38,
-                    "height": 123.91,
+                    "width": 160.39,
+                    "height": 127.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 593.34,
-                    "outer": 41.82,
-                    "width": 252.38,
-                    "height": 123.91,
+                    "top": 622.33,
+                    "inner": 837.81,
+                    "width": 160.39,
+                    "height": 127.85,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 33.46,
-                    "inner": 653.82,
-                    "outer": 41.82,
-                    "height": 35.4,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 622.33,
+                    "inner": 1021.79,
+                    "width": 160.39,
+                    "height": 127.85,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -1212,10 +900,9 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               },
               "more-lying": {
@@ -1225,14 +912,16 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               }
             },
-            "styles": {"text": {"size": 23.6, "lineSpacing": 29.5}}
+            "styles": {
+              "text": {"size": 23.6, "lineSpacing": 29.5},
+              "heading-section": {"size": 29.5, "lineSpacing": 35.4, "before": 11.8, "after": 3.93}
+            }
           }
         },
         {
@@ -1255,10 +944,7 @@
                     "top": -9,
                     "inner": -9,
                     "outer": -9,
-                    "height": 405.0,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": 405.0
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -1272,10 +958,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 166.9,
+                      "lineSpacing": 154.38,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -1285,65 +971,38 @@
                     "top": 582.37,
                     "inner": 29.57,
                     "outer": 29.57,
-                    "height": 87.62,
+                    "height": 78.54,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 662.66,
-                    "foot": -9,
-                    "inner": -9,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 677.95,
+                    "top": 672.03,
                     "inner": 29.57,
-                    "width": 268.08,
-                    "height": 69.54,
+                    "width": 173.16,
+                    "height": 90.4,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 677.95,
-                    "outer": 29.57,
-                    "width": 268.08,
-                    "height": 69.54,
+                    "top": 672.03,
+                    "inner": 219.42,
+                    "width": 173.16,
+                    "height": 90.4,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 23.66,
-                    "inner": 29.57,
-                    "outer": 29.57,
-                    "height": 25.03,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 672.03,
+                    "inner": 409.27,
+                    "width": 173.16,
+                    "height": 90.4,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -1360,10 +1019,7 @@
                     "inner": -9,
                     "width": 405.0,
                     "outer": null,
-                    "height": null,
-                    "empty": true,
-                    "ground": "@field",
-                    "order": -2
+                    "height": null
                   },
                   "title": {
                     "carries": {"words": "{title}"},
@@ -1377,10 +1033,10 @@
                     "style": {
                       "font": "@title",
                       "weight": 800,
-                      "scale": 10,
-                      "lineScale": 7.4,
+                      "size": 166.9,
+                      "lineSpacing": 154.38,
                       "tracking": -0.02,
-                      "colour": "@title",
+                      "colour": "@accent",
                       "align": "start",
                       "hyphenate": false
                     }
@@ -1390,65 +1046,38 @@
                     "top": 199.25,
                     "inner": 425.57,
                     "outer": 29.57,
-                    "height": 245.85,
+                    "height": 281.66,
                     "shrink": 0.5
                   },
-                  "band": {
-                    "carries": "nothing",
+                  "element-1": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 456.23,
-                    "foot": -9,
-                    "inner": 396.0,
-                    "outer": -9,
-                    "ground": "@band",
-                    "order": -1
-                  },
-                  "when": {
-                    "carries": {"part": "when"},
-                    "from": "page",
-                    "top": 471.53,
+                    "top": 492.03,
                     "inner": 425.57,
-                    "width": 160.08,
-                    "height": 87.62,
+                    "width": 101.16,
+                    "height": 90.4,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "where": {
-                    "carries": {"part": "where"},
+                  "element-2": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "top": 471.53,
-                    "outer": 29.57,
-                    "width": 160.08,
-                    "height": 87.62,
+                    "top": 492.03,
+                    "inner": 543.42,
+                    "width": 101.16,
+                    "height": 90.4,
                     "shrink": 0.5,
-                    "style": {
-                      "weight": 700,
-                      "scale": 1.5,
-                      "lineScale": 1.4,
-                      "colour": "@on-band",
-                      "align": "start",
-                      "hyphenate": false,
-                      "between": 0
-                    }
+                    "stands": "start"
                   },
-                  "details": {
-                    "carries": {"part": "details"},
+                  "element-3": {
+                    "carries": {"element": ""},
                     "from": "page",
-                    "foot": 23.66,
-                    "inner": 425.57,
-                    "outer": 29.57,
-                    "height": 25.03,
-                    "shrink": 0.6,
-                    "stands": "end",
-                    "style": {"scale": 0.6, "lineScale": 0.6, "colour": "@on-band", "align": "start", "between": 0}
+                    "top": 492.03,
+                    "inner": 661.27,
+                    "width": 101.16,
+                    "height": 90.4,
+                    "shrink": 0.5,
+                    "stands": "start"
                   }
                 }
               },
@@ -1457,10 +1086,9 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               },
               "more-lying": {
@@ -1470,14 +1098,16 @@
                   "picture": null,
                   "title": null,
                   "text": null,
-                  "band": null,
-                  "when": null,
-                  "where": null,
-                  "details": null
+                  "element-1": null,
+                  "element-2": null,
+                  "element-3": null
                 }
               }
             },
-            "styles": {"text": {"size": 16.69, "lineSpacing": 20.86}}
+            "styles": {
+              "text": {"size": 16.69, "lineSpacing": 20.86},
+              "heading-section": {"size": 20.86, "lineSpacing": 25.03, "before": 8.34, "after": 2.78}
+            }
           }
         }
       ]
@@ -1492,54 +1122,10 @@
     {
       "id": "colours",
       "options": [
-        {
-          "id": "blue",
-          "design": {
-            "colours": {
-              "ink": "#1d1d1b",
-              "field": "#2b4a6f",
-              "band": "#2b4a6f",
-              "on-band": "#ffffff",
-              "title": "#1d1d1b"
-            }
-          }
-        },
-        {
-          "id": "red",
-          "design": {
-            "colours": {
-              "ink": "#1d1d1b",
-              "field": "#b23a2e",
-              "band": "#b23a2e",
-              "on-band": "#ffffff",
-              "title": "#1d1d1b"
-            }
-          }
-        },
-        {
-          "id": "green",
-          "design": {
-            "colours": {
-              "ink": "#1d1d1b",
-              "field": "#2f6b4f",
-              "band": "#2f6b4f",
-              "on-band": "#ffffff",
-              "title": "#1d1d1b"
-            }
-          }
-        },
-        {
-          "id": "black",
-          "design": {
-            "colours": {
-              "ink": "#1d1d1b",
-              "field": "#1d1d1b",
-              "band": "#1d1d1b",
-              "on-band": "#ffffff",
-              "title": "#1d1d1b"
-            }
-          }
-        }
+        {"id": "blue", "design": {"colours": {"accent": "#2b4a6f"}}},
+        {"id": "red", "design": {"colours": {"accent": "#b23a2e"}}},
+        {"id": "green", "design": {"colours": {"accent": "#2f6b4f"}}},
+        {"id": "black", "design": {"colours": {"accent": "#1d1d1b"}}}
       ]
     },
     {
