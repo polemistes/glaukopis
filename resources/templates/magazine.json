@@ -5,9 +5,9 @@
   "source": {
     "name": "A magazine as it is printed: a grid of three columns, its text styles, and designs of pages to lay each page by",
     "url": "",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
-    "notes": "210 by 280 mm, with three millimetres past each edge to be cut; a grid of three columns. The document's own text and first picture are its cover, under its title; each element under the document is an article, which opens on a page of its own with its picture across the top of the page, its name and its standfirst over all three columns, and its text in the columns under them, beginning with a large first letter. A pull quote, a box of facts or anything else is an element of its own, which a box on a page laid by hand is told to carry: the designs of pages are the cover, the contents, the opening of an article, three columns, three columns round a picture in the middle, three columns with a pull quote over them, and a whole page of picture."
+    "notes": "210 by 280 mm, with three millimetres past each edge to be cut; a grid of three columns. The document's own text is its cover, under its title, with a frame for a picture over the whole page; each element under the document is an article, which opens on a page of its own with a frame for a picture across the top of the page, its name and its standfirst over all three columns, and its text in the columns under them, beginning with a large first letter. A pull quote, a box of facts or anything else is an element of its own, which a box on a page laid by hand is told to carry: the designs of pages are the cover, the contents, the opening of an article, three columns, three columns round a picture in the middle, three columns with a pull quote over them, and a whole page of picture. The levels are Article, Section and Subsection."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -176,31 +176,46 @@
         "hyphenate": true,
         "colour": "@ink"
       },
-      "heading": {"font": "@sans", "weight": 700, "colour": "@ink", "hyphenate": false, "align": "start"},
       "heading-article": {
         "font": "@heading",
         "weight": 400,
-        "scale": 4.2,
-        "lineScale": 3.4,
+        "colour": "@ink",
+        "hyphenate": false,
+        "align": "start",
+        "size": 39.9,
+        "lineSpacing": 42.5,
         "across": true,
         "before": 0,
         "after": 10
       },
-      "heading-1": {"based": "heading-article"},
-      "heading-2": {"scale": 1, "lineScale": 1, "before": 12.5, "after": 2, "colour": "@accent"},
-      "heading-3": {
-        "scale": 1,
-        "lineScale": 1,
-        "weight": 400,
-        "italic": true,
+      "heading-section": {
+        "font": "@sans",
+        "weight": 700,
+        "colour": "@accent",
+        "hyphenate": false,
+        "align": "start",
+        "size": 9.5,
+        "lineSpacing": 12.5,
+        "before": 12.5,
+        "after": 2
+      },
+      "heading-subsection": {
         "font": "@text",
+        "weight": 400,
+        "colour": "@ink",
+        "hyphenate": false,
+        "align": "start",
+        "italic": true,
+        "size": 9.5,
+        "lineSpacing": 12.5,
         "before": 12.5,
         "after": 0
       },
+      "text-after-heading-article": {"dropLines": 3, "dropColour": "@accent", "dropFont": "@heading", "leadWords": 3},
       "standfirst": {
         "font": "@sans",
-        "scale": 1.3,
-        "lineScale": 1.32,
+        "size": 12.35,
+        "lineSpacing": 16.5,
         "italic": false,
         "across": true,
         "align": "start",
@@ -209,13 +224,11 @@
         "before": 0,
         "after": 16
       },
-      "text-after-heading-article": {"dropLines": 3, "dropColour": "@accent", "dropFont": "@heading", "leadWords": 3},
-      "text-after-standfirst": {"dropLines": 3, "dropColour": "@accent", "dropFont": "@heading", "leadWords": 3},
       "lead": {"caps": "small", "tracking": 0.03},
       "byline": {
         "font": "@sans",
-        "scale": 0.8,
-        "lineScale": 0.9,
+        "size": 7.6,
+        "lineSpacing": 11.25,
         "weight": 700,
         "caps": "upper",
         "tracking": 0.08,
@@ -226,23 +239,18 @@
         "after": 14
       },
       "pull-quote": {
+        "based": "text",
         "font": "@heading",
-        "scale": 2.4,
-        "lineScale": 2.2,
+        "size": 22.8,
+        "lineSpacing": 27.5,
         "colour": "@accent",
         "align": "middle",
         "hyphenate": false,
         "indentFirst": 0,
         "between": 4
       },
-      "attribution-after-pull-quote": {
-        "font": "@sans",
-        "scale": 0.8,
-        "colour": "@ink",
-        "caps": "upper",
-        "tracking": 0.08
-      },
       "cover-line": {
+        "based": "text",
         "font": "@sans",
         "size": 13,
         "lineSpacing": 16,
@@ -257,16 +265,16 @@
       "figure": {"before": 4, "after": 12.5},
       "caption": {
         "font": "@sans",
-        "scale": 0.74,
-        "lineScale": 0.8,
+        "size": 7.03,
+        "lineSpacing": 10.0,
         "colour": "@grey",
         "align": "start",
         "hyphenate": false
       },
       "contents": {
         "font": "@heading",
-        "scale": 1.9,
-        "lineScale": 1.9,
+        "size": 18.05,
+        "lineSpacing": 23.75,
         "align": "start",
         "indentFirst": 0,
         "indentHanging": 42,
@@ -278,24 +286,29 @@
         "after": 10
       },
       "contents-1": {"weight": 400},
-      "contents-article": {"based": "contents"},
-      "heading-front": {"based": "heading-article"},
-      "title-page": {"based": "byline"},
-      "title-page-authors": {"scale": 1, "lineScale": 1, "before": 0},
-      "text-after-title-page": {
-        "before": 0,
-        "dropLines": 3,
-        "dropColour": "@accent",
-        "dropFont": "@heading",
-        "leadWords": 3
+      "title-page": {
+        "font": "@sans",
+        "size": 7.6,
+        "lineSpacing": 11.25,
+        "weight": 700,
+        "caps": "upper",
+        "tracking": 0.08,
+        "colour": "@accent",
+        "align": "start",
+        "indentFirst": 0,
+        "across": true,
+        "after": 14
       },
-      "heading-contents": {"based": "heading-front"}
+      "title-page-authors": {"size": 7.6, "lineSpacing": 11.25, "before": 0},
+      "text-after-title-page": {"before": 0}
     },
     "parts": {
-      "article": {"authors": "under", "numbered": "never"},
-      "standfirst": {"named": false, "text": "standfirst"}
+      "article": {"called": "Article", "authors": "under", "numbered": "never"},
+      "section": {"called": "Section", "numbered": "never"},
+      "subsection": {"called": "Subsection", "numbered": "never"},
+      "contents": {"like": "article"}
     },
-    "levels": ["article"]
+    "levels": ["article", "section", "subsection"]
   },
   "choices": [
     {

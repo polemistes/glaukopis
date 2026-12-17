@@ -5,18 +5,16 @@
   "source": {
     "name": "The standard page of a spec screenplay, as the format guide of the Academy Nicholl Fellowships shows it, with Christopher Riley's The Hollywood Standard",
     "url": "https://www.oscars.org/sites/oscars/files/scriptsample.pdf",
-    "checked": "2026-12-16",
+    "checked": "2026-12-17",
     "confidence": "medium",
     "notes": "US Letter; Courier at 12 points, six lines to an inch and ten letters; margins of 1.5 inches at the left and 1 inch elsewhere, the page number with a full stop at the top right, half an inch from the top, and none on the title page or the first page (the Academy's format guide, Greg Beal, revised February 2014: https://www.oscars.org/sites/oscars/files/scriptsample.pdf). Scene headings and action from the left margin, two empty lines before a scene heading; dialogue from 2.5 inches from the edge of the paper to 2.5 inches from the other; the character's name in capitals at 3.7 inches (the guide says 4.0 to 4.2, Riley 3.7); parentheticals from 3.1 inches, short and within the dialogue; transitions at the right, FADE OUT. among them, while FADE IN: stands at the left margin as action does (the guide). No word is divided. Where a speech goes on over a page, (MORE) stands under it where the character's name stands, with no empty line between, and the name with (CONT'D) after it over what goes on (the guide; Story Sense, https://www.storysense.com/format/dialogue.htm; Talentville, https://www.talentville.com/snippet/screenplay-page-break-rules). A page is parted only where a sentence ends, in dialogue and in action alike: the whole sentence goes to the next page (Riley, as Dramaqueen's wiki gives him, https://dramaqueen.info/wiki/formal-script-standards/; Story Sense; Talentville). A single line of dialogue is not left alone on a page: two lines at least stand on each side (the guide; Scripta, https://docs.scriptahq.com/en/screenplay-format/more-and-contd/). What is not parted from what follows it: a scene heading from the action under it, the character's name and a parenthetical from the speech; and a transition stands on the same page as the end of the scene before it (Dramaqueen's wiki; Talentville). Where moving a speech whole would leave more than a third of a page empty it is parted (Dramaqueen's wiki): Glaukopis weighs the empty lines against what is parted, as it does everywhere. (MORE) and (CONT'D) are the program's: no (CONT'D) is added where the same character speaks again after action, which the writer writes where they want it. In Norwegian the name has (FORTS.) after it, as Norwegian scripts write it where a speech goes on (1732 Høtten, on screenwriters.no); those made with Final Draft keep its (MORE) and (cont'd), and no Norwegian guide was found that says what stands under the speech: (MER) is the word for it. A4 is offered for those who ask for it in Europe."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
-  "called": {
-    "bibliography": "Sources"
-  },
+  "called": {"bibliography": "Sources"},
   "design": {
     "single": true,
-    "fonts": { "text": "Courier Prime", "heading": "Courier Prime", "code": "Courier Prime" },
+    "fonts": {"text": "Courier Prime", "heading": "Courier Prime", "code": "Courier Prime"},
     "pages": {
       "text": {
         "width": 612,
@@ -27,23 +25,20 @@
         "outer": 72,
         "boxes": {
           "number": {
-            "carries": { "words": "{page}." },
+            "carries": {"words": "{page}."},
             "top": -36,
             "foot": null,
             "outer": 0,
             "width": 72,
-            "style": { "align": "end" }
+            "style": {"align": "end"}
           }
         }
       },
-      "first": { "boxes": { "number": null } },
-      "title": { "boxes": { "number": null } }
+      "first": {"boxes": {"number": null}},
+      "title": {"boxes": {"number": null}}
     },
     "numbering": {"title-page": {"counted": false}},
-    "uses": {
-      "all": { "page": "first", "then": ["text"] },
-      "title-page": { "page": "title", "then": ["title"] }
-    },
+    "uses": {"all": {"page": "first", "then": ["text"]}, "title-page": {"page": "title", "then": ["title"]}},
     "styles": {
       "text": {
         "size": 12,
@@ -57,21 +52,19 @@
         "kerning": false,
         "before": 12
       },
-      "heading": {
+      "heading-section": {
         "font": "@text",
         "weight": 400,
         "caps": "upper",
         "align": "start",
+        "size": 12,
+        "lineSpacing": 12,
         "before": 24,
         "after": 12
       },
-      "heading-1": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
-      "heading-2": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
-      "heading-3": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
-      "heading-4": { "italic": false, "before": 24, "after": 12 },
-      "scene": { "weight": 400, "before": 24, "after": 0 },
-      "action": { "before": 12, "after": 0, "partedAt": "sentence" },
-      "character": { "indentStart": 158.4, "before": 12, "after": 0 },
+      "scene": {"weight": 400, "before": 24, "after": 0},
+      "action": {"before": 12, "after": 0, "partedAt": "sentence"},
+      "character": {"indentStart": 158.4, "before": 12, "after": 0},
       "parenthetical": {
         "indentStart": 115.2,
         "indentEnd": 136.8,
@@ -93,104 +86,35 @@
         "breakOver": "{character} (@continued)",
         "breakStyle": "character"
       },
-      "transition": { "before": 12, "after": 0, "withBefore": true },
-      "title-page": { "indentFirst": 0 },
-      "title-page-title": { "scale": 1, "lineScale": 1, "weight": 400, "caps": "upper", "before": 216, "after": 0 },
-      "title-page-authors": { "scale": 1, "lineScale": 2, "before": 12, "sign": "@written-by", "signOver": true },
-      "title-page-contact": { "based": "text", "before": 0 },
-      "title-page-contact-after-title-page": { "before": 300 }
+      "transition": {"before": 12, "after": 0, "withBefore": true},
+      "title-page": {"indentFirst": 0},
+      "title-page-title": {"size": 12, "lineSpacing": 12, "weight": 400, "caps": "upper", "before": 216, "after": 0},
+      "title-page-authors": {"size": 12, "lineSpacing": 24, "before": 12, "sign": "@written-by", "signOver": true},
+      "text-after-title-page": {"before": 300}
     },
-    "parts": { "title-page": { "text": "title-page-contact" } }
+    "levels": ["section"],
+    "parts": {"section": {"called": "Section", "numbered": "never"}}
   },
   "choices": [
     {
       "id": "page",
       "options": [
-        {
-          "id": "letter",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 612,
-                "height": 792
-              }
-            }
-          }
-        },
-        {
-          "id": "a4",
-          "design": {
-            "pages": {
-              "text": {
-                "width": 595.28,
-                "height": 841.89
-              }
-            }
-          }
-        }
+        {"id": "letter", "design": {"pages": {"text": {"width": 612, "height": 792}}}},
+        {"id": "a4", "design": {"pages": {"text": {"width": 595.28, "height": 841.89}}}}
       ]
     },
     {
       "id": "scenes",
       "options": [
-        {
-          "id": "plain",
-          "design": {
-            "styles": {
-              "scene": {
-                "weight": 400
-              },
-              "heading": {
-                "weight": 400
-              }
-            }
-          }
-        },
-        {
-          "id": "bold",
-          "design": {
-            "styles": {
-              "scene": {
-                "weight": 700
-              },
-              "heading": {
-                "weight": 700
-              }
-            }
-          }
-        }
+        {"id": "plain", "design": {"styles": {"scene": {"weight": 400}, "heading-section": {"weight": 400}}}},
+        {"id": "bold", "design": {"styles": {"scene": {"weight": 700}, "heading-section": {"weight": 700}}}}
       ]
     }
   ],
-  "contents": [
-    {
-      "part": "title-page"
-    },
-    {
-      "part": "body"
-    }
-  ],
+  "contents": [{"part": "title-page"}, {"part": "body"}],
   "kinds": [],
   "passageKinds": ["scene", "action", "character", "dialogue", "parenthetical", "transition"],
-  "kindKeys": {
-    "1": "scene",
-    "2": "action",
-    "3": "character",
-    "4": "dialogue",
-    "5": "parenthetical",
-    "6": "transition"
-  },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "kindKeys": {"1": "scene", "2": "action", "3": "character", "4": "dialogue", "5": "parenthetical", "6": "transition"},
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

@@ -5,9 +5,9 @@
   "source": {
     "name": "A picture book for children, as it is printed: few words to a page, large, and pictures to the edge of the page",
     "url": "",
-    "checked": "2026-12-15",
+    "checked": "2026-12-17",
     "confidence": "medium",
-    "notes": "Each element under the document is a spread: its picture across both pages that face each other, to their edges and past them as far as is cut away, and its words over it at the foot of the page at the right, on a light band, in Andika, which is made for those who learn to read. The name of a spread is not printed. Words too many for the band are made smaller, to three fifths at most; a spread with more pictures has each of the others across the two pages after it. The pages are not numbered. A writer may instead have each picture on the page at the left and the words on the page facing it, or a page each with the words over its picture; and a page can be given another of the designs by hand: the picture on one page, the words over it, a picture in the middle of the page with the words under it. Square, 216 by 216 mm, with three millimetres past each edge to be cut, and room at the fold."
+    "notes": "Each element under the document is a spread, its one level: a frame for its picture across both pages that face each other, to their edges and past them as far as is cut away, into which the writer drags the picture, and its words over it at the foot of the page at the right, on a light band, in Andika, which is made for those who learn to read. The name of a spread is not printed. Words too many for the band are made smaller, to three fifths at most. The pages are not numbered. A writer may instead have each picture on the page at the left and the words on the page facing it, or a page each with the words over its picture; and a page can be given another of the designs by hand: the picture on one page, the words over it, a picture in the middle of the page with the words under it. Square, 216 by 216 mm, with three millimetres past each edge to be cut, and room at the fold."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -48,12 +48,28 @@
       "picture": {
         "boxes": {
           "text": null,
-          "picture": {"carries": {"image": {}}, "from": "page", "inner": 0, "outer": -9, "top": -9, "foot": -9, "order": -1}
+          "picture": {
+            "carries": {"image": {}},
+            "from": "page",
+            "inner": 0,
+            "outer": -9,
+            "top": -9,
+            "foot": -9,
+            "order": -1
+          }
         }
       },
       "over": {
         "boxes": {
-          "picture": {"carries": {"image": {}}, "from": "page", "inner": 0, "outer": -9, "top": -9, "foot": -9, "order": -1},
+          "picture": {
+            "carries": {"image": {}},
+            "from": "page",
+            "inner": 0,
+            "outer": -9,
+            "top": -9,
+            "foot": -9,
+            "order": -1
+          },
           "band": {"foot": 0, "height": 162, "ground": "@veil", "corners": 16, "empty": true, "order": -0.5},
           "text": {"inner": 20, "outer": 20, "foot": 18, "height": 126, "stands": "middle"}
         }
@@ -79,7 +95,6 @@
       "cast": {"page": "quiet", "then": ["quiet"]},
       "setting": {"page": "quiet", "then": ["quiet"]},
       "standfirst": {"page": "quiet", "then": ["quiet"]},
-      "recipient": {"page": "quiet", "then": ["quiet"]},
       "acknowledgements": {"page": "quiet", "then": ["quiet"]},
       "appendix": {"page": "quiet", "then": ["quiet"]},
       "afterword": {"page": "quiet", "then": ["quiet"]},
@@ -99,32 +114,26 @@
         "letterMin": 0,
         "letterMax": 0
       },
-      "heading": {"weight": 700, "align": "middle", "before": 0, "after": 15},
-      "heading-1": {"scale": 1.4, "lineScale": 1.3333, "before": 0},
-      "heading-spread": {"based": "heading-1"},
       "figure": {"before": 15, "after": 15, "wide": 0.7},
       "caption": {"align": "middle"},
       "title-page": {"align": "middle"},
-      "title-page-title": {"scale": 2.2, "lineScale": 1.8, "weight": 700, "before": 0, "after": 24, "begins": "text"},
-      "title-page-subtitle": {"scale": 1.1, "lineScale": 1.1, "weight": 400},
-      "title-page-authors": {"scale": 1, "lineScale": 1, "before": 48},
-      "title-page-roles": {"scale": 0.8, "lineScale": 0.8, "before": 12},
-      "title-page-date": {"scale": 0.7, "lineScale": 0.7, "before": 24},
-      "half-title": {"scale": 1.6, "lineScale": 1.4, "weight": 700, "before": 0, "begins": "text"},
-      "dedication": {"italic": true, "scale": 0.9, "lineScale": 0.9},
-      "copyright": {"scale": 0.55, "lineScale": 0.5, "between": 4},
-      "own-page": {"align": "middle"},
-      "back-section": {"align": "start"}
+      "title-page-title": {"size": 44.0, "lineSpacing": 54.0, "weight": 700, "before": 0, "after": 24, "begins": "text"},
+      "title-page-subtitle": {"size": 22.0, "lineSpacing": 33.0, "weight": 400},
+      "title-page-authors": {"size": 20, "lineSpacing": 30, "before": 48},
+      "title-page-roles": {"size": 16.0, "lineSpacing": 24.0, "before": 12},
+      "title-page-date": {"size": 14.0, "lineSpacing": 21.0, "before": 24},
+      "half-title": {"size": 32.0, "lineSpacing": 42.0, "weight": 700, "before": 0, "begins": "text"},
+      "dedication": {"italic": true, "size": 18.0, "lineSpacing": 27.0},
+      "copyright": {"size": 11.0, "lineSpacing": 15.0, "between": 4}
     },
     "parts": {
-      "spread": {"named": false, "numbered": "never"},
+      "spread": {"called": "Spread", "named": false, "numbered": "never"},
       "abstract": {"named": false},
       "foreword": {"named": false},
       "preface": {"named": false},
       "cast": {"named": false},
       "setting": {"named": false},
       "standfirst": {"named": false},
-      "recipient": {"named": false},
       "acknowledgements": {"named": false},
       "appendix": {"named": false, "numbered": "always"},
       "afterword": {"named": false},
@@ -177,7 +186,7 @@
     {"part": "body"},
     {"kind": "about-the-author"}
   ],
-  "kinds": ["cover", "blurb", "copyright", "dedication", "about-the-author"],
+  "kinds": ["cover", "copyright", "dedication", "about-the-author"],
   "passageKinds": [],
   "kindKeys": {
     "1": "quote",

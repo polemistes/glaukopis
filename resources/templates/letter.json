@@ -5,9 +5,9 @@
   "source": {
     "name": "The shape of a letter",
     "url": "",
-    "checked": "2026-10-11",
+    "checked": "2026-12-17",
     "confidence": "medium",
-    "notes": "Whom it goes to is the element of the kind Recipient, which the first page has where the window of an envelope shows it (DIN 5008, form B, for C5/6 and DL); the sender and the date are in the details of the document; the salutation opens the text and the signature is the element of that kind under it, so that one letter can be sent in several versions. A cover letter for a submission is a letter beside the article."
+    "notes": "Whom it goes to is the element that the writer drags into the box which the first page has where the window of an envelope shows it (DIN 5008, form B, for C5/6 and DL); the sender and the date are in the details of the document, the sender's name, place and address each on a line of its own; the salutation opens the text and the signature is the element of that kind under it, so that one letter can be sent in several versions. A cover letter for a submission is a letter beside the article."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -21,105 +21,68 @@
         "foot": 70.87,
         "inner": 70.87,
         "outer": 56.69,
-        "boxes": {
-          "number": {
-            "foot": -36
-          }
-        }
+        "boxes": {"number": {"foot": -36}}
       },
       "first": {
         "top": 297.64,
         "boxes": {
           "number": null,
           "sender": {
-            "carries": {
-              "words": "{author}\n{affiliation}\n{email}"
-            },
+            "carries": {"words": "{author}"},
             "from": "page",
             "top": 42.52,
             "outer": 56.69,
             "width": 250,
-            "style": {
-              "align": "end",
-              "scale": 1
-            }
+            "style": {"align": "end"}
+          },
+          "sender-affiliation": {
+            "carries": {"words": "{affiliation}"},
+            "from": "page",
+            "top": 57.52,
+            "outer": 56.69,
+            "width": 250,
+            "style": {"align": "end"}
+          },
+          "sender-email": {
+            "carries": {"words": "{email}"},
+            "from": "page",
+            "top": 72.52,
+            "outer": 56.69,
+            "width": 250,
+            "style": {"align": "end"}
           },
           "return": {
-            "carries": {
-              "words": "{author}, {affiliation}"
-            },
+            "carries": {"words": "{author}, {affiliation}"},
             "from": "page",
             "inner": 70.87,
             "top": 150.24,
             "width": 240.94,
-            "style": {
-              "scale": 0.85
-            }
+            "style": {"size": 9.35, "lineSpacing": 12.75}
           },
           "recipient": {
-            "carries": {
-              "part": "recipient"
-            },
+            "carries": {"element": ""},
             "from": "page",
             "inner": 70.87,
             "top": 177.73,
             "width": 240.94,
-            "height": 77.39
+            "height": 77.39,
+            "style": {"indentFirst": 0, "align": "start", "hyphenate": false, "between": 0}
           },
           "date": {
-            "carries": {
-              "words": "{date}"
-            },
+            "carries": {"words": "{date}"},
             "from": "page",
             "outer": 56.69,
             "top": 266.46,
             "width": 250,
-            "style": {
-              "align": "end",
-              "scale": 1
-            }
+            "style": {"align": "end"}
           }
         }
       }
     },
-    "uses": {
-      "all": {
-        "page": "first",
-        "then": ["text"]
-      }
-    },
-    "styles": {
-      "text": {
-        "size": 11,
-        "lineSpacing": 15,
-        "indentFirst": 0,
-        "align": "start",
-        "between": 9
-      },
-      "recipient": {
-        "indentFirst": 0,
-        "align": "start",
-        "hyphenate": false,
-        "between": 0
-      },
-      "signature": {
-        "indentFirst": 0,
-        "align": "start",
-        "hyphenate": false,
-        "before": 42,
-        "between": 0
-      }
-    },
-    "parts": {
-      "recipient": {
-        "named": false,
-        "text": "recipient"
-      },
-      "signature": {
-        "named": false,
-        "text": "signature"
-      }
-    }
+    "uses": {"all": {"page": "first", "then": ["text"]}},
+    "styles": {"text": {"size": 11, "lineSpacing": 15, "indentFirst": 0, "align": "start", "between": 9}},
+    "parts": {"section": {"called": "Section", "numbered": "never"}},
+    "levels": ["section"]
   },
   "choices": [
     {
@@ -129,33 +92,16 @@
           "id": "a4",
           "design": {
             "pages": {
-              "text": {
-                "width": 595.28,
-                "height": 841.89,
-                "inner": 70.87,
-                "outer": 56.69,
-                "top": 70.87,
-                "foot": 70.87
-              },
+              "text": {"width": 595.28, "height": 841.89, "inner": 70.87, "outer": 56.69, "top": 70.87, "foot": 70.87},
               "first": {
                 "top": 297.64,
                 "boxes": {
-                  "sender": {
-                    "top": 42.52,
-                    "outer": 56.69
-                  },
-                  "return": {
-                    "inner": 70.87,
-                    "top": 150.24
-                  },
-                  "recipient": {
-                    "inner": 70.87,
-                    "top": 177.73
-                  },
-                  "date": {
-                    "outer": 56.69,
-                    "top": 266.46
-                  }
+                  "sender": {"top": 42.52, "outer": 56.69},
+                  "sender-affiliation": {"top": 57.52, "outer": 56.69},
+                  "sender-email": {"top": 72.52, "outer": 56.69},
+                  "return": {"inner": 70.87, "top": 150.24},
+                  "recipient": {"inner": 70.87, "top": 177.73},
+                  "date": {"outer": 56.69, "top": 266.46}
                 }
               }
             }
@@ -165,33 +111,16 @@
           "id": "letter",
           "design": {
             "pages": {
-              "text": {
-                "width": 612,
-                "height": 792,
-                "inner": 72,
-                "outer": 72,
-                "top": 72,
-                "foot": 72
-              },
+              "text": {"width": 612, "height": 792, "inner": 72, "outer": 72, "top": 72, "foot": 72},
               "first": {
                 "top": 270,
                 "boxes": {
-                  "sender": {
-                    "top": 45,
-                    "outer": 72
-                  },
-                  "return": {
-                    "inner": 72,
-                    "top": 128
-                  },
-                  "recipient": {
-                    "inner": 72,
-                    "top": 142
-                  },
-                  "date": {
-                    "outer": 72,
-                    "top": 245
-                  }
+                  "sender": {"top": 45, "outer": 72},
+                  "sender-affiliation": {"top": 60, "outer": 72},
+                  "sender-email": {"top": 75, "outer": 72},
+                  "return": {"inner": 72, "top": 128},
+                  "recipient": {"inner": 72, "top": 142},
+                  "date": {"outer": 72, "top": 245}
                 }
               }
             }
@@ -202,85 +131,24 @@
     {
       "id": "font",
       "options": [
-        {
-          "id": "libertinus-serif",
-          "design": {
-            "fonts": {
-              "text": "Libertinus Serif",
-              "heading": "Libertinus Serif"
-            }
-          }
-        },
-        {
-          "id": "liberation-serif",
-          "design": {
-            "fonts": {
-              "text": "Liberation Serif",
-              "heading": "Liberation Serif"
-            }
-          }
-        },
-        {
-          "id": "inter",
-          "design": {
-            "fonts": {
-              "text": "Inter",
-              "heading": "Inter"
-            }
-          }
-        }
+        {"id": "libertinus-serif", "design": {"fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif"}}},
+        {"id": "liberation-serif", "design": {"fonts": {"text": "Liberation Serif", "heading": "Liberation Serif"}}},
+        {"id": "inter", "design": {"fonts": {"text": "Inter", "heading": "Inter"}}}
       ]
     },
     {
       "id": "numbers",
       "options": [
-        {
-          "id": "foot",
-          "design": {
-            "pages": {
-              "text": {
-                "boxes": {
-                  "number": {
-                    "foot": -36
-                  }
-                }
-              }
-            }
-          }
-        },
+        {"id": "foot", "design": {"pages": {"text": {"boxes": {"number": {"foot": -36}}}}}},
         {
           "id": "top",
-          "design": {
-            "pages": {
-              "text": {
-                "boxes": {
-                  "number": {
-                    "top": -36,
-                    "foot": null,
-                    "style": {
-                      "align": "end"
-                    }
-                  }
-                }
-              }
-            }
-          }
+          "design": {"pages": {"text": {"boxes": {"number": {"top": -36, "foot": null, "style": {"align": "end"}}}}}}
         }
       ]
     }
   ],
-  "contents": [
-    {
-      "kind": "recipient"
-    },
-    {
-      "part": "body"
-    },
-    {
-      "kind": "signature"
-    }
-  ],
-  "kinds": ["recipient", "signature"],
+  "contents": [{"part": "body"}, {"kind": "signature"}],
+  "kinds": ["signature"],
   "passageKinds": [],
   "kindKeys": {
     "1": "quote",
@@ -291,17 +159,6 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }
