@@ -11,21 +11,116 @@
   },
   "basedOn": "manuscript",
   "style": "chicago-notes-bibliography",
-  "called": {
-    "bibliography": "Sources"
-  },
+  "called": {"bibliography": "Sources"},
   "design": {
-    "uses": { "title-page": { "page": "text", "then": ["text"] } },
-    "uses": { "level-1": { "begins": "page" } }
+    "single": true,
+    "fonts": {"text": "Liberation Serif", "heading": "Liberation Serif", "code": "Liberation Mono"},
+    "pages": {
+      "text": {
+        "width": 595.28,
+        "height": 841.89,
+        "top": 72,
+        "foot": 72,
+        "inner": 72,
+        "outer": 72,
+        "boxes": {"number": {"foot": -32}}
+      }
+    },
+    "uses": {
+      "half-title": {"page": "text", "then": ["text"]},
+      "dedication": {"page": "text", "then": ["text"]},
+      "epigraph": {"page": "text", "then": ["text"]},
+      "copyright": {"page": "text", "then": ["text"]},
+      "part": {"begins": "page"},
+      "chapter": {"begins": "page"}
+    },
+    "styles": {
+      "text": {"size": 12, "lineSpacing": 28, "align": "start", "hyphenate": false, "indentFirst": 36},
+      "heading-appendix": {"sign": "A"},
+      "quote": {"indentStart": 36, "indentEnd": 0, "before": 0, "after": 0, "size": 12, "lineSpacing": 28},
+      "epigraph": {"indentStart": 144, "after": 28},
+      "line": {"indentStart": 36, "before": 0, "after": 0},
+      "scene": {"before": 28, "after": 0},
+      "code": {"before": 14, "after": 14, "size": 10, "lineSpacing": 14},
+      "item": {"indentStart": 36, "signRoom": 8, "before": 0, "after": 0},
+      "numbered": {"indentStart": 36},
+      "break": {"sign": "#", "before": 0, "after": 0},
+      "note": {"size": 10, "lineSpacing": 14},
+      "endnote": {"size": 12, "lineSpacing": 28},
+      "endnote-sign": {"size": 12},
+      "running": {"size": 12, "lineSpacing": 14},
+      "figure": {"before": 14, "after": 14},
+      "table": {"before": 14, "after": 14},
+      "caption": {"size": 12, "lineSpacing": 16},
+      "cell": {"size": 11, "lineSpacing": 14},
+      "abstract": {"indentStart": 0, "indentEnd": 0, "size": 12, "lineSpacing": 28},
+      "keywords": {"before": 0, "after": 28},
+      "standfirst": {"after": 28},
+      "reference": {"indentHanging": 36, "between": 0, "size": 12, "lineSpacing": 28},
+      "title-page-title": {"weight": 700, "before": 0, "after": 0, "begins": "text", "size": 16, "lineSpacing": 28},
+      "title-page-subtitle": {"size": 12, "lineSpacing": 28},
+      "title-page-authors": {"before": 14, "size": 12, "lineSpacing": 28},
+      "title-page-affiliation": {"before": 0, "size": 12, "lineSpacing": 28},
+      "title-page-roles": {"before": 0},
+      "title-page-date": {"before": 0},
+      "half-title": {"size": 16, "lineSpacing": 28},
+      "contents": {"indentHanging": 36},
+      "contents-1": {"weight": 400, "before": 0},
+      "contents-2": {"indentStart": 36},
+      "contents-3": {"indentStart": 72},
+      "heading-part": {"size": 14, "lineSpacing": 28, "weight": 700, "before": 28, "after": 0},
+      "heading-chapter": {"size": 12, "lineSpacing": 28, "weight": 700, "before": 14, "after": 0}
+    },
+    "levels": ["part", "chapter"],
+    "parts": {"part": {"called": "Part", "numbered": "never"}, "chapter": {"called": "Chapter", "numbered": "never"}}
   },
-  "contents": [
+  "choices": [
     {
-      "part": "title-page"
+      "id": "page",
+      "options": [
+        {"id": "a4", "design": {"pages": {"text": {"width": 595.28, "height": 841.89}}}},
+        {"id": "letter", "design": {"pages": {"text": {"width": 612, "height": 792}}}}
+      ]
     },
     {
-      "part": "body"
+      "id": "font",
+      "options": [
+        {"id": "liberation-serif", "design": {"fonts": {"text": "Liberation Serif", "heading": "Liberation Serif"}}},
+        {"id": "courier-prime", "design": {"fonts": {"text": "Courier Prime", "heading": "Courier Prime"}}},
+        {"id": "libertinus-serif", "design": {"fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif"}}},
+        {"id": "liberation-sans", "design": {"fonts": {"text": "Liberation Sans", "heading": "Liberation Sans"}}}
+      ]
+    },
+    {
+      "id": "begins",
+      "options": [
+        {"id": "next", "design": {"uses": {"chapter": {"begins": "page"}}}},
+        {"id": "same", "design": {"uses": {"chapter": {"begins": "text"}}}}
+      ]
+    },
+    {
+      "id": "numbers",
+      "options": [
+        {"id": "foot", "design": {"pages": {"text": {"boxes": {"number": {"foot": -32}}}}}},
+        {
+          "id": "top",
+          "design": {"pages": {"text": {"boxes": {"number": {"top": -32, "foot": null, "style": {"align": "end"}}}}}}
+        },
+        {"id": "none", "design": {"pages": {"text": {"boxes": {"number": null}}}}}
+      ]
+    },
+    {
+      "id": "head",
+      "options": [
+        {"id": "none", "design": {"pages": {"text": {"boxes": {"head": null}}}}},
+        {
+          "id": "title",
+          "design": {"pages": {"text": {"boxes": {"head": {"carries": {"words": "{title}"}, "top": -32}}}}}
+        }
+      ]
     }
   ],
+  "contents": [{"part": "title-page"}, {"part": "body"}],
   "kinds": [],
   "passageKinds": ["break"],
   "kindKeys": {
@@ -38,17 +133,6 @@
     "7": "attribution",
     "8": "break"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }

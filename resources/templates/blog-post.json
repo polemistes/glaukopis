@@ -11,11 +11,14 @@
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
-  "contents": [
-    {
-      "part": "body"
+  "design": {
+    "levels": ["section", "subsection"],
+    "parts": {
+      "section": {"called": "Section", "numbered": "never"},
+      "subsection": {"called": "Subsection", "numbered": "never"}
     }
-  ],
+  },
+  "contents": [{"part": "body"}],
   "kinds": [],
   "passageKinds": [],
   "kindKeys": {
@@ -27,17 +30,6 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["html", "markdown"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["html", "markdown"]}]
 }

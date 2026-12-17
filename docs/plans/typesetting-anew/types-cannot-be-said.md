@@ -34,3 +34,31 @@ it, and what it would take. The session decides of each whether a writer should 
 7. **What every name has, said once** (`heading`). The magazine's names in its sans, the play's centred and not bold:
    said of each level and other part by itself. Would take: *All levels* in the Levels panel, saying what each says
    where it says nothing of its own.
+
+## The books and what is handed in (G)
+
+The academic book, non-fiction, the novel, the collection of stories, the textbook, the thesis, the report, the article,
+the paper, the manuscript, the manuscript of a novel, the short story, the blog post and the news article.
+
+1. **A style based on another** (`styles/<name>/based`). Every type had its other parts based on a style of its own
+   that was based on the chapter's (`heading-front`, `heading-plain`), the entries of a contents based on one another,
+   and the non-fiction's title of the notes at the end on that of all names. Now said by *Like* where it is a level's
+   look, and else each style said whole by itself. Would take: a line *Based on* among everything about a style, which
+   the core has (`based`).
+2. **A size that follows the text's** (`scale`, `lineScale`). Every type said the sizes of its names, notes, captions
+   and quotations as a part of the size of its text, so that they followed it where the text was made larger. The
+   window says sizes in points, and the types now say them so: a writer who makes the text larger makes the names
+   larger by hand. Would take: a size said as a part of the text's in the field of a size (*120 %*), which the core
+   reads already.
+3. **The entry of a level in a contents** (as H's 3). The academic book, non-fiction, the novel, the textbook and the
+   thesis had their parts centred in small capitals and their chapters with the number at a tab (`contents-part`,
+   `contents-chapter`, `contents-section`); now `contents-1` to `contents-3`, by how deep an entry stands, so that a
+   chapter at the top of a book without parts has the entry of a part.
+4. **What every name has, said once** (as H's 7). The novel's names all centred in small capitals and the report's all
+   in a sans and its colour, each said of each level by itself; the report's choice of a font says the font of each.
+5. **A paragraph after one of a kind** (as H's 2). The academic book's authors of a title block under a chapter
+   (`title-page-authors-after-heading-chapter`), which stood at the left in italics; now as those of any title block.
+
+Found on the way, no wish of a type: `heading-appendix` in the plain design (`pages/plain.json`) is based on `heading-1`,
+and a style that says what it is based on is based on that and not on the level an other part is *like*: so an appendix
+like a chapter does not look like one. Its `based` should go from the plain design.

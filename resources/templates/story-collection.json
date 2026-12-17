@@ -11,44 +11,105 @@
   },
   "basedOn": "novel",
   "style": "chicago-notes-bibliography",
-  "called": {
-    "bibliography": "Sources"
+  "called": {"bibliography": "Sources"},
+  "design": {
+    "levels": ["part", "chapter"],
+    "others": [
+      "half-title",
+      "title-page",
+      "copyright",
+      "dedication",
+      "epigraph",
+      "contents",
+      "acknowledgements",
+      "afterword",
+      "about-the-author"
+    ],
+    "parts": {
+      "part": {"called": "Part", "numbered": "named", "together": "over", "after": "page"},
+      "chapter": {"called": "Story", "numbered": "nameless", "together": "over"},
+      "contents": {"like": "chapter", "numbered": "never"},
+      "acknowledgements": {"like": "chapter", "numbered": "never"},
+      "afterword": {"like": "chapter", "numbered": "never"},
+      "about-the-author": {"like": "chapter", "numbered": "never"}
+    },
+    "pages": {
+      "text": {
+        "width": 354.33,
+        "height": 552.76,
+        "top": 51,
+        "foot": 67.76,
+        "inner": 46,
+        "outer": 49,
+        "grid": 14,
+        "even": true,
+        "boxes": {"number": {"foot": -34}}
+      },
+      "opening": {},
+      "quiet": {"boxes": {"number": null}},
+      "copyright": {"based": "quiet", "boxes": {"text": {"stands": "end"}}}
+    },
+    "uses": {
+      "part": {"page": "quiet", "then": ["text"], "begins": "right"},
+      "chapter": {"page": "opening", "then": ["text"], "begins": "page"},
+      "half-title": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "title-page": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "copyright": {"page": "copyright", "then": ["copyright"]},
+      "dedication": {"page": "quiet", "then": ["quiet"], "begins": "right"},
+      "epigraph": {"page": "quiet", "then": ["quiet"]},
+      "contents": {"page": "quiet", "then": ["quiet"], "begins": "right"}
+    },
+    "notes": {"again": "chapter"},
+    "styles": {
+      "text": {"size": 10.5, "lineSpacing": 14, "grid": true, "figures": "oldstyle"},
+      "heading-part": {
+        "size": 20,
+        "lineSpacing": 33,
+        "weight": 400,
+        "align": "middle",
+        "caps": "small",
+        "tracking": 0.06,
+        "figures": "oldstyle",
+        "grid": false,
+        "sign": "I",
+        "before": 140,
+        "after": 28
+      },
+      "heading-part-sign": {"caps": "none"},
+      "heading-chapter": {
+        "size": 13,
+        "lineSpacing": 19,
+        "weight": 400,
+        "align": "middle",
+        "caps": "small",
+        "tracking": 0.06,
+        "figures": "oldstyle",
+        "grid": false,
+        "sign": "1",
+        "before": 70,
+        "after": 42
+      },
+      "heading-chapter-sign": {"size": 18.5, "caps": "none"},
+      "title-page-title": {"weight": 400, "before": 112},
+      "title-page-authors": {"before": 28},
+      "half-title": {"weight": 400, "size": 13, "caps": "small", "tracking": 0.06},
+      "dedication": {"before": 126},
+      "contents": {"grid": false},
+      "contents-1": {"weight": 400, "before": 3},
+      "contents-2": {"indentStart": 0, "before": 3}
+    }
   },
   "contents": [
-    {
-      "kind": "cover"
-    },
-    {
-      "part": "title-page"
-    },
-    {
-      "kind": "copyright"
-    },
-    {
-      "kind": "dedication"
-    },
-    {
-      "part": "contents"
-    },
-    {
-      "part": "body"
-    },
-    {
-      "kind": "acknowledgements"
-    },
-    {
-      "kind": "about-the-author"
-    }
+    {"kind": "cover"},
+    {"part": "title-page"},
+    {"kind": "copyright"},
+    {"kind": "dedication"},
+    {"part": "contents"},
+    {"part": "body"},
+    {"kind": "acknowledgements"},
+    {"kind": "about-the-author"}
   ],
-  "kinds": [
-    "cover",
-    "blurb",
-    "copyright",
-    "dedication",
-    "epigraph",
-    "acknowledgements",
-    "about-the-author"
-  ],
+  "kinds": ["cover", "copyright", "dedication", "epigraph", "acknowledgements", "about-the-author"],
   "passageKinds": ["epigraph", "attribution", "break"],
   "kindKeys": {
     "1": "quote",
@@ -60,17 +121,6 @@
     "7": "attribution",
     "8": "break"
   },
-  "requirements": {
-    "words": null,
-    "abstractWords": null,
-    "keywords": null,
-    "anonymous": false,
-    "note": ""
-  },
-  "outputs": [
-    {
-      "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
-    }
-  ]
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
 }
