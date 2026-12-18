@@ -7,15 +7,15 @@ try it without touching one's own documents, and what is known not to work or no
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-12-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-17, when
-step 29 was built and what the owner found trying it mended. Everything below is in it.
+The package is `packaging/arch/glaukopis-0.3.3-13-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-18, when
+step 29 was built, what the owner found trying it mended, and the words of the window made names. Everything below is in it.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-12-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-13-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
@@ -44,14 +44,14 @@ Sketches 29 to 36 of `sketches/` are what you will see.
 2. **Levels** in the bar of the pages opens the panel: each level with all it does, every line changed where it stands and the
    pages following. Write the number as it is to be printed (*Chapter 1*, *I*, *§ 1*), say where it is shown and where it begins
    from 1 again, *Begins*, *First page*, *After the heading*, *In the contents*, and *Look* for the number, the name, the first
-   paragraph and the entry in a contents. *All names* at the top says what every name has. **+ A level**, and a level's menu.
-   Under them **Other parts**, each *Like* a level, with *Add*.
+   paragraph and the entry in a contents. *All names* at the top says what every name has. **+ Add level**, and a level's menu.
+   Under them **Other parts**, each *Based on* a level, with *Add*.
 3. **The number at the name** (mended 2026-12-17): click the title of a chapter; **Number** in its bar says the number it has, and
    another, or *None*, for every chapter or for that one; under the three dots **Set together** puts it before the name on its
    line, over it or under it.
    Click the number itself for its own **Font**, **Size** and **Colour** (0.3.3-12). A number of your own under the three
    dots is had when you click elsewhere, with no Enter.
-   **The number and the name each by itself**: *Set together* › *No, each by itself*, or drag the number off a name on the pages:
+   **The number and the name each by itself**: *Set together* › *Separately*, or drag the number off a name on the pages:
    both stand in boxes at the top of the first page, to be placed, sized and coloured; **Back to the name** puts it back.
 4. **Page numbers**: click the number of a page, or **Page numbers…** in the menu of an element: shown, counted, from which
    number, how written (`i`, `A-1`), and on this page only, from here on, in an element, in every one of a level, or all pages.
@@ -72,6 +72,11 @@ standfirst). The types do without it.
 
 9. **Dragging** (0.3.3-12): an image in a text is dragged by its picture to another place in it. A file dragged in from
    outside should be shown, and land, where the pointer is, also on a scaled screen.
+10. **Words** (0.3.3-13): the window names things instead of describing them, *Caption*, *Zoom in*, *Commands*, *Keyboard
+    shortcuts*, *Bleed*, *Spot colour*, *Main text*, and some 350 more, in English and Bokmål. Say where one is still awkward.
+11. **Boxes on the pages** (0.3.3-13): a box drawn in the middle of a paragraph is taken again by a click in it, and moved or
+    deleted. A box that holds an image by itself is taken first, and a click again takes the image. Text that goes round
+    a box or an image in the middle goes on at both sides of it, where each side has room for a line.
 
 ## What to try
 
@@ -83,7 +88,7 @@ From 11 on, all is new since the package of 2026-12-13.
 3. Click something, and again to go further in. Ask for more and less; drag a margin; change where it holds;
    let go; undo.
 4. A novel or a textbook in parts: say which elements are by **Part** in their menu.
-5. **In a window of its own**, in the bar over the pages. Write in the one and see it in the other; double-click a
+5. **Open in new window**, in the bar over the pages. Write in the one and see it in the other; double-click a
    word on the pages.
 6. **The three dots** in the bar, at a paragraph. Open a group, change something, let it go by the arrow at its name.
 7. Write in **Find a setting**: *widow*, *leading*, *bleed*, or a word of your own for something you look for. What it does
@@ -135,9 +140,9 @@ From 11 on, all is new since the package of 2026-12-13.
 23. In *Document properties* › *Document type*, press **See them on the pages**: every type is a page of your own text.
     Take one, try its choices at the right, and press **Use this**.
 24. Choose **Manuscript**, change its pages as a journal asks, and press **Save as a type of your own…**. Give another
-    document that type. In the type's menu (the three dots at it), **Save as a file…**, and on your other computer **Take in a type…** under
+    document that type. In the type's menu (the three dots at it), **Save as a file…**, and on your other computer **Import a type…** under
     the list; or just see it there, since your own types follow you.
-25. Give a box in a **Textbook** document a text, and choose its style under **Of the type**, as *Standfirst*.
+25. Give a box in a **Textbook** document a text, and choose its style under **Document type styles**, as *Standfirst*.
 26. Choose for a document of your own, on the pages, **Non-fiction**, **Academic book**, **Poems**, **Play**,
     **Screenplay**, **Paper**, **Thesis**, **Report** and **Letter**, and look at each. A book's pages before the text are numbered i, ii,
     iii: try **Pages before the text** beside *Page numbers* in the three dots of the document. For a letter, fill in your name, address
@@ -148,13 +153,13 @@ From 11 on, all is new since the package of 2026-12-13.
     and change the pages of the book under **Spine**, in everything about the document: the spine grows, and the cover with it.
 28. Take a page, and under **Folds** give it three panels; put a box in the second. Make one panel the spine. Lay a picture
     across two pages that face each other.
-29. In everything about a heading or a box, give a colour **Special ink**: a name such as *PANTONE 185 C*, with the colour it
-    looks like and an **Amount**. Give a ground a shading from that ink to white. Under **Where it meets other colours**, choose **Printed
-    over** and **Cut out**. The pages show each as it looks; a file for a press prints it with that ink.
+29. In everything about a heading or a box, give a colour **Spot colour**: a name such as *PANTONE 185 C*, with the colour it
+    looks like and an **Amount**. Give a ground a shading from that ink to white. Under **Overprint**, choose **Printed
+    over** and **Knockout**. The pages show each as it looks; a file for a press prints it with that ink.
 30. Export a document as PDF, and choose **A printing press**: choose the press, or press **Add a profile…** and give it a
     profile that a printer has sent, which the document then carries. Look at what it says the document lacks, and press a line to be taken
-    to the place. Give a page of a poster or a leaflet **Printed past the edge** on the pages, and export it again with **Marks for cutting**
-    and **Marks for folding**: open the file and look at the marks and at what goes past the edge. Choose **An archive** too.
+    to the place. Give a page of a poster or a leaflet **Bleed** on the pages, and export it again with **Crop marks**
+    and **Fold marks**: open the file and look at the marks and at what goes past the edge. Choose **An archive** too.
 31. Print a document of small pages, as a **Novel** or **Poems**, from **More** › **Print as a booklet…** on your own
     printer, on both sides turned on the short edge (or, where the printer prints on one side, the fronts, then the pile turned over and
     **Print the backs…**). Fold the sheets together and staple them through the fold: the pages should follow each other. Try **Move the
