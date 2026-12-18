@@ -143,7 +143,7 @@ fn a_text_that_is_made_smaller_goes_round_what_is_in_its_way() {
     let all = || doc(vec![told("a", 1, 190), told("b", 1, 20)]);
     let made = book(&all(), boxes(0.3));
     let there = the(&made.pages[0], "one");
-    assert!(!there.over && scale(there) < 0.9, "{}", scale(there));
+    assert!(!there.over && scale(there) < 0.95, "{}", scale(there));
     // As far from it on the page as it is said to be, however small the text is.
     let about = the(&made.pages[0], "in").room;
     let (x, y, far) = (about.x + 35.0, about.y + 35.0, 35.0 + 8.0);

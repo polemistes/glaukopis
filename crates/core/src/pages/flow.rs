@@ -451,6 +451,8 @@ pub(super) struct Row {
     pub most: f64,
     /// Text goes beside it.
     pub beside: bool,
+    /// The next line of its paragraph stands at its height, on the other side of what is in the way.
+    pub holds: bool,
     /// It was put off in a box before this one.
     pub late: bool,
     /// It stands turned a quarter in this part of the box, by itself.
@@ -492,6 +494,7 @@ impl Row {
             rest: None,
             most: f64::INFINITY,
             beside: false,
+            holds: false,
             late: false,
             quarter: None,
             off: (0, 0),

@@ -160,7 +160,7 @@ try {
   await until('the third figure', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 3, 10000);
   await sleep(200);
   await app.keys('The shield again');
-  await app.exec(`Array.from(document.querySelectorAll('.text-view figure .picture')).pop().dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))`);
+  await app.exec(`Array.from(document.querySelectorAll('.text-view figure .picture')).pop().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`);
   await app.waitFor('.figure-panel', 3000);
   await sleep(300);
   await app.clickText('.figure-panel button', 'Put it beside the one before it');

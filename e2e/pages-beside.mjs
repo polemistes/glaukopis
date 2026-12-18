@@ -101,7 +101,7 @@ try {
   await app.keys(long + long);
   for (const nth of [1, 2]) {
     await app.exec(
-      `document.querySelectorAll('.text-view figure .picture')[arguments[0]].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))`,
+      `document.querySelectorAll('.text-view figure .picture')[arguments[0]].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`,
       nth,
     );
     await app.waitFor('.figure-panel', 3000);
@@ -197,7 +197,7 @@ try {
 
   // ---- a width said in the text: the others give way, there and on the pages ----
   await app.exec(
-    `document.querySelectorAll('.text-view figure .picture')[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))`,
+    `document.querySelectorAll('.text-view figure .picture')[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`,
   );
   await app.waitFor('.figure-panel', 3000);
   await sleep(300);

@@ -285,6 +285,25 @@ pub fn free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> (f
     if end - at > best.1 + 0.01 { (at, end - at) } else { best }
 }
 
+/// Every part of a stretch of the page that nothing is in between two
+/// heights, from the left: where each begins, and how wide it is.
+pub fn all_free(away: &[Outline], (x, width): (f64, f64), top: f64, foot: f64) -> Vec<(f64, f64)> {
+    let mut there: Vec<(f64, f64)> = away.iter().filter_map(|o| o.between(top, foot)).collect();
+    there.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (mut out, mut at) = (Vec::new(), x);
+    let end = x + width;
+    for (left, right) in there {
+        if left.min(end) - at > 0.01 {
+            out.push((at, left.min(end) - at));
+        }
+        at = at.max(right);
+    }
+    if end - at > 0.01 {
+        out.push((at, end - at));
+    }
+    out
+}
+
 /// The next height at which something in the way ends, under another.
 pub fn next_foot(away: &[Outline], under: f64) -> Option<f64> {
     away.iter().map(|o| o.room.foot()).filter(|foot| *foot > under + 0.01).min_by(f64::total_cmp)

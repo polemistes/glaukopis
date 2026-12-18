@@ -93,7 +93,7 @@ try {
   await app.click('.text-view figure .picture');
   await sleep(400);
   await app.exec(
-    `document.querySelector('.text-view figure .picture').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))`,
+    `document.querySelector('.text-view figure .picture').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`,
   );
   await app.waitFor('.figure-panel', 5000);
   await sleep(300);

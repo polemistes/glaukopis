@@ -91,6 +91,8 @@ export interface Way {
   line?: Letters;
   word?: Letters;
   space?: Letters;
+  /** The box holds an image, a table or a formula by itself: a click takes the box first, and the next what is in it. */
+  boxFirst?: boolean;
 }
 
 export type Step =
@@ -204,8 +206,8 @@ export function same(a: Way | null, b: Way | null): boolean {
  */
 export function inwards(taken: Way | null, to: Way): Way {
   const ways = through(to);
-  // Pages and boxes are taken by the path, or where there is nothing in them.
-  const first = ways.findIndex((way) => way.thing);
+  // Pages and boxes are taken by the path, or where there is nothing in them, or where they hold an image by itself.
+  const first = to.boxFirst ? ways.findIndex((way) => way.box) : ways.findIndex((way) => way.thing);
   const least = first < 0 ? ways.length - 1 : first;
   let next = 0;
   if (taken && !taken.over) {
@@ -331,6 +333,7 @@ export function wayAt(map: PageMap, page: PageSize, x: number, y: number): Way {
   }
   const { box, table, cell, thing, line, word } = found;
   const way: Way = { page: map.number, box: boxOf(map, box) };
+  if (box.carries === 'image' || box.carries === 'figure') way.boxFirst = true;
   if (table) way.table = thingOf(table);
   if (cell) way.cell = cell.at;
   if (!thing) return way;

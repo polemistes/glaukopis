@@ -67,6 +67,35 @@ describe('what a click takes', () => {
     expect(same(clicks(one, at, at, at, at), word)).toBe(true);
   });
 
+  it('a box that holds an image by itself first, then the image; and an image in the text at once', () => {
+    const image = {
+      kind: 'picture',
+      place: { element: 'a', steps: [{ block: 2 }] },
+      style: 'figure',
+      x: 260,
+      y: 300,
+      width: 80,
+      height: 60,
+    } satisfies MapThing;
+    const held = box([image], {
+      name: 'drawn',
+      carries: 'figure',
+      x: 260,
+      y: 300,
+      width: 80,
+      height: 60,
+    });
+    const map = page(1, box([first, second]), held);
+    const at: [number, number] = [300, 330];
+    expect([stepOf(clicks(map, at)), clicks(map, at).box?.name]).toEqual(['box', 'drawn']);
+    expect(stepOf(clicks(map, at, at))).toBe('thing');
+    expect(clicks(map, at, at).thing?.kind).toBe('picture');
+    // From a paragraph, the box again.
+    expect(stepOf(clicks(map, [110, 66], at))).toBe('box');
+    const inText = page(1, box([first, { ...image, x: 50, y: 150 }]));
+    expect(stepOf(clicks(inText, [90, 180]))).toBe('thing');
+  });
+
   it('the space, between two words', () => {
     const at: [number, number] = [95, 66];
     const space = clicks(one, at, at, at);

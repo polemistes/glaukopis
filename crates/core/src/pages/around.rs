@@ -14,10 +14,11 @@ use std::sync::Arc;
 
 use super::blocks::{Block, Kind};
 use super::flow::{Flow, Of, Space};
+use super::letters;
 use super::lines::{Bounds, Carry, Line};
 use super::runs::Run;
 use super::settings::Look;
-use super::shapes::{Outline, free, next_foot};
+use super::shapes::{Outline, all_free, free, next_foot};
 
 /// The least a line is given beside something, in parts of the size of its letters.
 pub(super) const LEAST: f64 = 6.0;
@@ -46,6 +47,8 @@ pub(super) struct Round {
     pub shift: f64,
     /// The part of the width that all of it stands in, where it has one room.
     pub whole: Option<(f64, f64)>,
+    /// Of each line whether it stands at the height of the one before it, on the other side of what is in the way.
+    pub level: Vec<bool>,
 }
 
 /// Where a line stands, when what is over it ends at some height.
@@ -66,6 +69,8 @@ pub(super) struct Base {
 struct Slot {
     down: f64,
     room: (f64, f64),
+    /// It stands at the height of the one before it, on the other side of what is in the way.
+    level: bool,
 }
 
 /// Lines so far apart stand all on lines of a grid, where the first does.
@@ -129,20 +134,28 @@ impl Flow {
         let lowest = away.iter().map(|o| o.room.foot()).fold(0.0, f64::max).min(space.height);
         // The lines beside a large first letter stand as far in as each other.
         let beside = self.initial(of).filter(|_| from.0 == 0).map_or(1, |i| i.lines.max(1));
+        // A text whose letters run from right to left fills the room at the right first.
+        let backwards = match &block.kind {
+            Kind::Text(p) => p.text.ready.text.chars().find(|c| c.is_alphabetic()).is_some_and(letters::runs_backwards),
+            _ => false,
+        };
         let slots = |lines: &[Line]| {
-            let on = way.run.map(|run| Slot { down: 0.0, room: (run.x, run.width) });
+            let on = way.run.map(|run| Slot { down: 0.0, room: (run.x, run.width), level: false });
             let mut out: Vec<Slot> = on.into_iter().collect();
             let mut y = way.y;
             while out.len() < 10_000 {
                 let nth = out.len();
                 let line = lines.get(nth);
                 let more = if nth == 0 { (beside - 1) as f64 * block.look.line_spacing } else { 0.0 };
-                let mut slot = self.slot(of, line, (y, way.top && nth == 0, more), way, away, (space, least));
+                // Lines beside a large first letter have one room each, as far in as each other.
+                let sides = beside == 1;
+                let (mut here, base) =
+                    self.slot(of, line, (y, way.top && nth == 0, more), way, away, (space, least, sides, backwards));
                 if nth > 0 && nth < beside {
-                    slot.0.room = out[0].room;
+                    here[0].room = out[0].room;
                 }
-                y = slot.1.y + slot.1.down;
-                out.push(slot.0);
+                y = base.y + base.down;
+                out.extend(here);
                 if y > lowest {
                     break;
                 }
@@ -157,8 +170,10 @@ impl Flow {
                 there.iter().map(|s| s.room).chain([usual]).map(|(x, width)| (x - way.x, width)).collect();
             lines = self.lines_in(of, from, &rooms, whole, first);
             let now = slots(&lines);
-            let at = |slots: &[Slot], n: usize| slots.get(n).map_or(usual, |s| s.room);
-            let alike = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01;
+            let at = |slots: &[Slot], n: usize| slots.get(n).map_or((usual, false), |s| (s.room, s.level));
+            let alike = |(a, l): ((f64, f64), bool), (b, m): ((f64, f64), bool)| {
+                (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01 && l == m
+            };
             let agreed = (0..lines.len()).all(|n| alike(at(&there, n), at(&now, n)));
             there = now;
             if agreed {
@@ -166,11 +181,14 @@ impl Flow {
             }
         }
         let shift = there.first().filter(|_| way.run.is_none()).map_or(0.0, |s| s.room.0 - way.x);
-        Round { down: there.iter().map(|s| s.down).collect(), lines, shift, whole: None }
+        let level = there.iter().map(|s| s.level).collect();
+        Round { down: there.iter().map(|s| s.down).collect(), lines, shift, whole: None, level }
     }
 
     /// The room of one line, that comes at a height or as little under it as
-    /// has room enough; and where it stands there.
+    /// has room enough, and where it stands there. Where there is room enough
+    /// at both sides of what is in the way, and `sides`, it is two lines at
+    /// that height, one at each side, in the order they are read.
     fn slot(
         &self,
         of: Of,
@@ -178,8 +196,8 @@ impl Flow {
         (y, top, more): (f64, bool, f64),
         way: &Way,
         away: &[Outline],
-        (space, least): (&Space, f64),
-    ) -> (Slot, Base) {
+        (space, least, sides, backwards): (&Space, f64, bool, bool),
+    ) -> (Vec<Slot>, Base) {
         let block = self.block(of);
         let letters = match (&block.kind, line) {
             (Kind::Text(p), Some(line)) => p.text.reach(line).0,
@@ -189,14 +207,26 @@ impl Flow {
         loop {
             let base = self.base(block, line, y + down, top, space);
             let over = base.y - letters;
-            let room = free(away, (way.x, way.width), over, base.y + base.deep + more);
+            let (foot, column) = (base.y + base.deep + more, (way.x, way.width));
+            let room = free(away, column, over, foot);
             if room.1 >= least {
-                return (Slot { down, room }, base);
+                let mut rooms: Vec<(f64, f64)> = match sides {
+                    true => all_free(away, column, over, foot).into_iter().filter(|r| r.1 >= least).collect(),
+                    false => Vec::new(),
+                };
+                if rooms.len() < 2 {
+                    rooms = vec![room];
+                }
+                if backwards {
+                    rooms.reverse();
+                }
+                let slots = rooms.into_iter().enumerate().map(|(n, room)| Slot { down, room, level: n > 0 }).collect();
+                return (slots, base);
             }
             // Past the foot a line has the whole width: what stands there begins anew in the next box, and a sliver
             // of room there would only make those over it closer than they may be, to keep from it.
             if y + down > space.height {
-                return (Slot { down, room: (way.x, way.width) }, base);
+                return (vec![Slot { down, room: (way.x, way.width), level: false }], base);
             }
             down += next_foot(away, over).map_or(1.0, |foot| (foot - over).clamp(0.05, 1.0));
         }
@@ -238,7 +268,7 @@ impl Flow {
                 Some(foot) => down = foot + pad.top - way.y,
                 None => {
                     lines = self.lines(of, from, room.1, whole);
-                    return Round { lines, down: vec![down], shift: 0.0, whole: Some(room) };
+                    return Round { lines, down: vec![down], shift: 0.0, whole: Some(room), level: Vec::new() };
                 }
             }
         }

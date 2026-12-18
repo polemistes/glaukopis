@@ -459,9 +459,12 @@ impl Flow {
         // Large letters need their lines, however few the paragraph has.
         let initial = self.initial(of).filter(|_| c.from.0 == 0 && open.nth == 0);
         let under = initial.map_or(0.0, |i| (i.lines - 1) as f64 * look.line_spacing);
+        // The next line stands at its height, on the other side of what is in the way.
+        let holds = open.nth + 1 < open.set.lines.len() && open.set.level.get(open.nth + 1).copied().unwrap_or(false);
         let row = Row {
             nth: open.nth,
             count: open.set.lines.len().max(1),
+            holds,
             from_start: c.from.0 == 0,
             x,
             width,
@@ -797,7 +800,7 @@ impl Flow {
                 let around = (stands.around, stands.away);
                 laid.away.extend(self.outlines(&hung.things, at, around, ((0.0, 0.0), 0.0)));
             }
-        } else {
+        } else if !row.holds {
             c.y = row.y + row.down;
             c.top = false;
         }

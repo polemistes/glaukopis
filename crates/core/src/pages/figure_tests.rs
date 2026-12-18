@@ -462,6 +462,45 @@ fn a_box_in_the_way_has_the_text_go_round_it() {
 }
 
 #[test]
+fn a_box_in_the_middle_of_the_text_has_it_go_on_at_both_sides_where_there_is_room() {
+    // Text 300 wide; the box from 120 to 180 in it, with 8 kept clear: some 110 at each side.
+    let boxed = json!({"carries": "nothing", "ground": "#dddddd", "away": 8, "top": 150, "inner": 120, "width": 60, "height": 60});
+    let d = plain(json!({"pages": {"text": {"boxes": {"there": boxed}}}}));
+    let (flow, pages) = made(&of(chapter(2)), &d);
+    let page = &pages[0];
+    let there = page.boxes.iter().find(|b| &*b.name == "there").unwrap();
+    let piece = page.text().next().unwrap();
+    let (left_of, right_of) = (there.room.x - piece.corner().0, there.room.x + there.room.width - piece.corner().0);
+    let lines: Vec<(f64, f64, &super::lines::Line)> = piece
+        .filled
+        .things
+        .iter()
+        .filter_map(|p| match &p.what {
+            Stands::Line(line) => Some((p.y, p.x, line)),
+            _ => None,
+        })
+        .collect();
+    let mut pairs = 0;
+    for pair in lines.windows(2) {
+        let [(y, x, left), (y2, x2, right)] = pair else { unreachable!() };
+        if (y - y2).abs() < 0.01 {
+            pairs += 1;
+            // The left first, and the text goes on from it at the right of the box.
+            assert!(
+                x + left.room.width <= left_of + 0.01 && *x2 >= right_of - 0.01,
+                "{x} {} {x2} {left_of} {right_of}",
+                left.room.width
+            );
+            assert_eq!(left.next, right.start);
+        }
+    }
+    assert!(pairs >= 3, "{pairs} lines with another beside them");
+    let points = there.shape.points(&there.room);
+    let about = Outline::of(&points, 5.5).moved(-piece.corner().0, -piece.corner().1);
+    stands_clear(&flow, piece, &[about], page.number, None);
+}
+
+#[test]
 fn text_over_and_under_only_passes_what_is_in_its_way() {
     let boxed = json!({
         "carries": "nothing", "ground": "#dddddd", "around": "none", "away": 8, "top": 150, "inner": 80, "width": 60, "height": 60

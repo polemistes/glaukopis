@@ -1263,7 +1263,9 @@ text is as small as it may be and the word still has no room.
 
 **Click** something on a page to take it. The first click takes the
 paragraph, the heading, the note or the image; click again to go further in, to
-the line, and then to the word, or to the space between two words. What a click
+the line, and then to the word, or to the space between two words. A box that
+holds an image, a table or a formula by itself is taken first, and a click again
+takes what it holds. What a click
 would take is outlined under the pointer. In the empty edges of a page the
 margin is taken. A small bar stands at what is taken. At its top is the path to
 it, such as *Page 12 › Text › Paragraph › Line*: click a step to go out again,
@@ -1575,7 +1577,9 @@ are dragged out in the same way. One in a table, or beside another image, is not
 
 **Text** in the bar of an image, and of a box, says how the text goes about it:
 
-- **Goes round it**: along **Its own shape**, or round **A square** about it;
+- **Goes round it**: along **Its own shape**, or round **A square** about it; where
+  there is room for the text at both sides, it goes on at both, from the one side to the
+  other on each line;
 - **Above and below only**;
 - of a box, **Is printed over it**, or **Is hidden by it**: the text of another box that it
   reaches is printed over the box, or the box over the text.
