@@ -16,7 +16,7 @@ core-sharing-newer = The server is newer than this version of Glaukopis, which m
 
 core-sharing-no-room = The document is no longer on the server.
 core-sharing-not-admitted = The server does not admit this copy of the document any more.
-core-sharing-not-owner = Only the one who shares the document can do this.
+core-sharing-not-owner = Only the owner can do this.
 core-sharing-bad-code = The code is not valid. It may have been mistyped, used already, withdrawn, or it has expired.
 core-sharing-exists = The document is on the server already.
 core-sharing-full = The server holds as many documents as it is set to hold.
@@ -66,7 +66,7 @@ core-sharing-home-files-full = There is not room for the file: the files that ar
 core-sharing-picture-too-large = { $host } does not take an image as large as this.
 core-sharing-picture-larger = An image is larger than { $host } takes ({ $most } MB at the most), and does not reach the others.
 core-sharing-picture-not-sent = An image could not be sent: { $error }.
-core-sharing-picture-says = An image that says where, when or with what it was made was not sent: { $name }.
+core-sharing-picture-says = An image with metadata was not sent: { $name }.
 core-sharing-picture-not-fetched = An image could not be fetched: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
 core-sharing-picture-not-as-listed = A file { $host } gave is not the one it listed: it was damaged on its way or where it is kept.

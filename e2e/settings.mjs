@@ -43,7 +43,7 @@ try {
   const oldPandoc = join(app.dataDir, 'old-pandoc');
   writeFileSync(oldPandoc, '#!/bin/sh\necho "pandoc 3.1.1"\n');
   chmodSync(oldPandoc, 0o755);
-  const pandocField = 'input[aria-label="Where Pandoc is"]';
+  const pandocField = 'input[aria-label="Pandoc location"]';
   await app.type(pandocField, oldPandoc);
   await app.exec(`document.querySelector('${pandocField}').blur()`);
   await app.waitForText('.program', 'Older than Glaukopis needs', 8000).catch(() => {});

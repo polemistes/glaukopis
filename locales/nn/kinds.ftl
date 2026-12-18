@@ -29,7 +29,6 @@ kinds-template-placeholder = Utsjånad
     Fryktar
 kinds-template-hint = Eit element utan tekst som får denne typen, byrjar med desse linjene, eitt avsnitt kvar.
 kinds-begins = Eit element av denne typen blir skrive i
-kinds-begins-hint = Teksten byrjar i dette slaget avsnitt, der elementet enno ikkje har noko
 kinds-create = Opprett
 kinds-elements = { $count ->
     [one] { $count } element

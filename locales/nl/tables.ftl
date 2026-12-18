@@ -17,31 +17,22 @@ tables-size-shown = { tables-size }. De eerste { $shown } worden getoond.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Rij
-tables-row-hint = Een rij erboven of eronder; de rij verwijderen
 tables-row-above = Een rij erboven
 tables-row-below = Een rij eronder
 tables-row-remove = De rij verwijderen
 tables-column = Kolom
-tables-column-hint = Een kolom ervoor of erna; de kolom verwijderen
 tables-column-before = Een kolom ervoor
 tables-column-after = Een kolom erna
 tables-column-remove = De kolom verwijderen
 tables-join = De cellen samenvoegen
-tables-join-hint = De geselecteerde cellen samenvoegen
 tables-split = De cel splitsen
-tables-split-hint = De cel splitsen in de cellen waaruit ze is samengevoegd
 tables-headings = Koppen
-tables-headings-hint = Of de eerste rij en de eerste kolom koppen zijn
 tables-first-row-headings = De eerste rij bevat koppen
 tables-first-column-headings = De eerste kolom bevat koppen
 tables-cell-stands = Wat de cel bevat, staat
 tables-left = Links
-tables-left-hint = Wat de cel bevat, staat links
 tables-middle = In het midden
-tables-middle-hint = Wat de cel bevat, staat in het midden
 tables-right = Rechts
-tables-right-hint = Wat de cel bevat, staat rechts
-tables-table-hint = Of ze genummerd is, hoe breed ze is; haar verwijderen
 tables-the-table = De tabel…
 tables-remove = De tabel verwijderen
 
@@ -52,8 +43,6 @@ tables-width-needed = Zoveel als nodig
 tables-width-half = De helft
 tables-width-three-quarters = Driekwart
 tables-width-whole = Volledig
-tables-width-of-text = Van de breedte van de tekst, in het document.
-tables-width-as-needed = Zo breed als de inhoud nodig heeft.
 
 ## A table asked for by its size.
 

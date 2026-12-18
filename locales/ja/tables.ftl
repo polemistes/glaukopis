@@ -11,31 +11,22 @@ tables-size-shown = { tables-size }。最初の{ $shown }行を表示してい�
 ## 表の上のバーと、そのセルのメニュー。
 
 tables-row = 行
-tables-row-hint = 上または下に行を追加、行を削除
 tables-row-above = 上に行を追加
 tables-row-below = 下に行を追加
 tables-row-remove = 行を削除
 tables-column = 列
-tables-column-hint = 前または後に列を追加、列を削除
 tables-column-before = 前に列を追加
 tables-column-after = 後に列を追加
 tables-column-remove = 列を削除
 tables-join = セルを結合
-tables-join-hint = 選択したセルを結合
 tables-split = セルを分割
-tables-split-hint = セルを、結合する前のセルに分割
 tables-headings = 見出し
-tables-headings-hint = 最初の行と最初の列を見出しにするか
 tables-first-row-headings = 最初の行を見出しにする
 tables-first-column-headings = 最初の列を見出しにする
 tables-cell-stands = セルの内容の配置
 tables-left = 左
-tables-left-hint = セルの内容を左に
 tables-middle = 中央
-tables-middle-hint = セルの内容を中央に
 tables-right = 右
-tables-right-hint = セルの内容を右に
-tables-table-hint = 番号を振るか、幅をどうするか。表の削除
 tables-the-table = 表…
 tables-remove = 表を削除
 
@@ -46,8 +37,6 @@ tables-width-needed = 必要に応じて
 tables-width-half = 半分
 tables-width-three-quarters = 4分の3
 tables-width-whole = 全幅
-tables-width-of-text = 文書のテキストの幅に対して。
-tables-width-as-needed = 内容に必要なだけの幅。
 
 ## 大きさを指定して作る表。
 

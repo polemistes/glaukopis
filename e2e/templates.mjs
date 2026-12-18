@@ -128,7 +128,7 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('dialog[open] .chooser [role="radio"] .name')).map((n) => n.textContent.trim())`,
     );
-  const search = 'dialog[open] .chooser input[aria-label="Search what can be written"]';
+  const search = 'dialog[open] .chooser input[aria-label="Search document types"]';
   const stepOpen = () => app.exec(`return !!document.querySelector('dialog[open] .chooser details[data-step]')?.open`);
   const clear = () =>
     app.exec(
@@ -181,7 +181,7 @@ try {
     'a journal lists what it requires too',
     ofQuarterly?.length === 3 &&
       /^A4 · Liberation Serif 12 pt · Line spacing 2 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofQuarterly[1]) &&
-      ofQuarterly[2] === 'Words of text 12,000 · Words of abstract 250 · Keywords 8 · Anonymous',
+      ofQuarterly[2] === 'Word limit 12,000 · Abstract word limit 250 · Keyword limit 8 · Anonymous',
     JSON.stringify(ofQuarterly),
   );
   await app.type(search, 'Yale');
@@ -236,7 +236,7 @@ try {
   );
   check(
     'the checklist of a small document says only that the type has the abstract before the text',
-    said.length === 1 && said[0].startsWith('The document type has these parts in this order: Abstract · The text'),
+    said.length === 1 && said[0].startsWith('The document type has these parts in this order: Abstract · Main text'),
     said.join(' | '),
   );
   // What the document requires otherwise than its type is written there.

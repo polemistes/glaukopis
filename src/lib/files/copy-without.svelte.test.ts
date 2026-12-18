@@ -117,7 +117,7 @@ describe('what a copy is made without', () => {
 
   it('names each kind and says how many there are', () => {
     expect(kindName('comments')).toBe('Comments and markings');
-    expect(kindName('unseen')).toBe('The words under a scan');
+    expect(kindName('unseen')).toBe('Hidden text layer');
     expect(sayCount({ kind: 'comments', count: 12, bytes: 1, ticked: false })).toBe('12 comments');
     expect(sayCount({ kind: 'links', count: 1, bytes: 1, ticked: false })).toBe('1 link');
     expect(sayCount({ kind: 'thumbnails', count: 627, bytes: 1, ticked: true })).toBe(
@@ -151,7 +151,7 @@ describe('what a copy is made without', () => {
     ]);
     expect(warnings(holds({ filled: true }), { kinds: [], pictures: [] })).toEqual([]);
     expect(warnings(holds({ filled: true }), { kinds: ['forms'], pictures: [] })).toEqual([
-      'What was filled in goes with the form.',
+      'Filled-in values are removed with the forms.',
     ]);
   });
 });

@@ -11,7 +11,6 @@ sharing-password = Hasło serwera
 sharing-password-hint = Wymagane od tych, którzy przez niego udostępniają projekty. Zaproszeni go nie potrzebują.
 sharing-your-name = Twoje imię i nazwisko
 sharing-your-name-hint = Pokazywane tym, którym udostępniasz projekt.
-sharing-your-name-placeholder = Tak, jak znają cię inni
 sharing-share = Udostępnij
 sharing-sharing = Udostępnianie…
 sharing-share-failed = Nie udało się udostępnić projektu.
@@ -25,7 +24,6 @@ sharing-connected = Połączono. To, co napisane, jest od razu u innych.
 sharing-connecting = Łączenie…
 sharing-offline = Nie można połączyć się z serwerem. To, co piszesz, jest zachowywane tutaj i zostanie przesłane, gdy będzie można.
 sharing-too-large = Serwer nie przyjmuje ostatnich zmian: z nimi projekt byłby większy, niż serwer przechowuje. Są zachowane tutaj. Kto prowadzi serwer, może pozwolić na większe projekty.
-sharing-your-name-seen = Tak widzą cię inni.
 
 ## Invitations
 

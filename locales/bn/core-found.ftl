@@ -38,7 +38,6 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, অন্য সাল
-core-found-behind = { $year }, আর নামটি { $people }-এর পেছনে যিনি আছেন তাঁর
 core-found-name-like = { $year }, আর { $people }-এর মতো একটি নাম
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = এর আগে উল্লিখিত রচনাটি: { $why }

@@ -43,8 +43,8 @@ core-import-zotero-alone = { $count ->
 }
 # The role is Zotero's own name for it: "recipient", "reviewed author".
 core-import-zotero-not-a-field = Zotero names { $name } as { $role }, which BibLaTeX has no field for. The name was left out.
-core-import-zotero-collaborator = Zotero names { $name } as { $role }, which BibLaTeX has no field for. The name was put among those who worked along on it (an editor of the type “collaborator”), and the role is not kept.
-core-import-zotero-collaborator-unnamed = Zotero names { $name } in a role it gives no name, and BibLaTeX has no field for that. The name was put among those who worked along on it (an editor of the type “collaborator”).
+core-import-zotero-collaborator = Zotero names { $name } as { $role }, which BibLaTeX has no field for. The name was put among the collaborators, and the role is not kept.
+core-import-zotero-collaborator-unnamed = Zotero names { $name } in a role it gives no name, and BibLaTeX has no field for that. The name was put among the collaborators.
 core-import-zotero-left-out = Zotero’s field “{ $field }” has no counterpart in BibLaTeX and was left out: { $value }
 
 ## Zotero's database.
@@ -110,12 +110,12 @@ core-import-document-notebook = Jupyter notebook
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] { $count } citation was found that is not yet tied to a reference of your library, made by a program that keeps references. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
+        [all] { $count } citation was found that is not yet tied to a reference of your library, made by a reference manager. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
        *[none] { $count } citation was found that is not yet tied to a reference of your library. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
     }
    *[other] { $made ->
-        [all] { $count } citations were found that are not yet tied to references of your library, all made by a program that keeps references. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
-        [some] { $count } citations were found that are not yet tied to references of your library, { $some } of them made by a program that keeps references. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+        [all] { $count } citations were found that are not yet tied to references of your library, all made by a reference manager. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+        [some] { $count } citations were found that are not yet tied to references of your library, { $some } of them made by a reference manager. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
        *[none] { $count } citations were found that are not yet tied to references of your library. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
     }
 }
@@ -127,8 +127,8 @@ core-import-document-bookmarks = { $count ->
     [one] The file keeps { $count } citation in a bookmark, and what it cites could not be read: it is text as it stands. Zotero keeps them otherwise where its document preferences say so.
    *[other] The file keeps { $count } citations in bookmarks, and what they cite could not be read: they are text as they stand. Zotero keeps them otherwise where its document preferences say so.
 }
-core-import-document-bibliography = The file has a list of what it cites, under “{ $heading }”. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
-core-import-document-bibliography-made = The file has a list of what it cites, made by the program that keeps its references. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
+core-import-document-bibliography = The file has a bibliography, under “{ $heading }”. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
+core-import-document-bibliography-made = The file has a bibliography, made by its reference manager. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
 core-import-document-tracked = The file has changes that are tracked. The text is brought in as it stands when all of them are accepted.
 core-import-document-comments = The file has comments in the margin, which are left out.
 core-import-document-heading-notes = { $count ->
@@ -136,8 +136,8 @@ core-import-document-heading-notes = { $count ->
    *[other] { $count } notes on headings stand at the beginning of the text under it: a heading cannot have a note.
 }
 core-import-document-caption-notes = { $count ->
-    [one] A note in what is said of a figure or a table stands there in brackets.
-   *[other] { $count } notes in what is said of figures or tables stand there in brackets.
+    [one] A note in a caption stands there in brackets.
+   *[other] { $count } notes in captions stand there in brackets.
 }
 core-import-document-headings = { $count ->
     [one] { $count } heading in a quotation, a list or a table is brought in as a paragraph in bold.
@@ -148,16 +148,16 @@ core-import-document-code = { $count ->
    *[other] { $count } blocks of code are brought in as plain paragraphs, a line to each.
 }
 core-import-document-definitions = { $count ->
-    [one] { $count } list of terms with what they mean is brought in as paragraphs, the terms in bold.
-   *[other] { $count } lists of terms with what they mean are brought in as paragraphs, the terms in bold.
+    [one] { $count } definition list is brought in as paragraphs, the terms in bold.
+   *[other] { $count } definition lists are brought in as paragraphs, the terms in bold.
 }
 core-import-document-rules = { $count ->
-    [one] { $count } line across the page is left out.
-   *[other] { $count } lines across the page are left out.
+    [one] { $count } horizontal rule is left out.
+   *[other] { $count } horizontal rules are left out.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } piece written in HTML or TeX for the one kind of file only is left out.
-   *[other] { $count } pieces written in HTML or TeX for the one kind of file only are left out.
+    [one] { $count } piece of raw HTML or TeX is left out.
+   *[other] { $count } pieces of raw HTML or TeX are left out.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } image that the file holds is not in the text that was read, and is left out. It may stand in the head or the foot of the pages, or in a drawing.

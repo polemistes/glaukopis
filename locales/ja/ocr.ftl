@@ -147,7 +147,6 @@ ocr-styles-often = { $pages }ページで{ $count }回
 ocr-styles-kind = 何であるか
 ocr-styles-own = 独自の種類…
 ocr-styles-own-name = 種類の名前
-ocr-styles-own-hint = 文書を取り込むときに作られます。見た目を与えるまで、独自の見た目はありません。
 # 独自の種類の名前の最初の案：文字様式の見た目を言葉にしたもの。「{ $look }のテキスト」「字下げ 小さめ 斜体のテキスト」、改行を保った行なら「改行を保った行 { $look }」「改行を保った行」。$look の語はプログラムが半角スペースでつなぐ。改行を保った行では $kept が yes で、見た目の語をそれに合わせて変える言語のためのもの。
 ocr-style-guess = { $kept ->
     [yes] 改行を保った行 { $look }

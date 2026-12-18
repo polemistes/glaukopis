@@ -39,13 +39,7 @@
   });
 </script>
 
-<Dialog
-  open
-  title={t('project-beside-title')}
-  subtitle={t('project-beside-subtitle')}
-  width={440}
-  {onclose}
->
+<Dialog open title={t('project-beside-title')} width={440} {onclose}>
   <div class="beside" data-beside-chooser>
     {#if projects.loaded}
       <ProjectList

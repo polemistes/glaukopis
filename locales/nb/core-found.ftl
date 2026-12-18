@@ -8,7 +8,7 @@ core-found-same-key = samme nøkkel
 core-found-earlier-key = en nøkkel den hadde før
 core-found-same-doi = samme DOI
 core-found-same-isbn = samme ISBN
-core-found-alike-in-all = lik i alt som skiller ett verk fra et annet
+core-found-alike-in-all = identiske opplysninger
 core-found-same-doi-other-title = samme DOI, men en annen tittel
 core-found-same-isbn-other-title = samme ISBN, men en annen tittel
 core-found-same-title-author-year = samme tittel, forfatter og år
@@ -35,6 +35,6 @@ core-found-alike = { $like ->
 ## viser dem: «Nagy og Lord».
 
 core-found-another-year = { $people }, et annet år
-core-found-behind = { $year }, og navnet er på en som står bak { $people }
+core-found-behind = { $year }, og { $name } har redigert eller oversatt verket av { $people }
 core-found-name-like = { $year }, og et navn som ligner { $people }
 core-found-cited-before = verket det ble vist til like før: { $why }

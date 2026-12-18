@@ -29,7 +29,7 @@ describe('what a document type brings', () => {
         { part: 'body' },
         { part: 'bibliography' },
       ]),
-    ).toBe('Title block · Abstract · The text · Bibliography');
+    ).toBe('Title block · Abstract · Main text · Bibliography');
   });
 
   it('names a kind it does not know by its id', () => {
@@ -63,6 +63,6 @@ describe('what a document type brings', () => {
   it('says the limits it sets, and that it is anonymous', () => {
     expect(
       limitsBrought({ ...none, words: 8000, abstractWords: 200, keywords: 5, anonymous: true }),
-    ).toBe('Words of text 8,000 · Words of abstract 200 · Keywords 5 · Anonymous');
+    ).toBe('Word limit 8,000 · Abstract word limit 200 · Keyword limit 5 · Anonymous');
   });
 });

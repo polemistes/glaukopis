@@ -26,7 +26,6 @@ timeline-lanes-by-kind = Pruge po vrsti
 timeline-lanes-by-kind-hint = Svaki element neke vrste zasebna pruga: svaki lik, svako mjesto.
 timeline-each-of-kind = Svaki kao pruga
 timeline-chronology = Dodaj kronologiju mapi
-timeline-chronology-hint = Element s tablicom svega smještenoga, vremenskim redom, za pisanje i tiskanje
 timeline-chronology-title = Kronologija
 timeline-chronology-when = Kada
 timeline-chronology-what = Što
@@ -43,7 +42,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = ne može biti ondje gdje kaže da jest
 # Dragging what is placed, and placing what is not.
 timeline-moving = Premještanje povlačenjem
-timeline-moving-hint = Povucite element duž osi, ili rub raspona, da promijenite njegovo vrijeme; isključeno, da se ništa ne pomakne slučajno
 timeline-without = Elementi bez vremena
 timeline-waiting-hint = Još ništa ne kaže o svojem vremenu: pritisnite ga da kažete kada je, ili ga povucite duž pruge da ga smjestite
 timeline-unknown = upućuje na ono što nije smješteno, ili na vrijeme koje se ne može pročitati

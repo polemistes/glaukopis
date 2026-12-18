@@ -25,7 +25,6 @@ timeline-lanes-by-kind = Pruhy podle druhu
 timeline-lanes-by-kind-hint = Každý prvek určitého druhu jako samostatný pruh: každá postava, každé místo.
 timeline-each-of-kind = Každý jako pruh
 timeline-chronology = Přidat do mapy chronologii
-timeline-chronology-hint = Prvek s tabulkou všeho umístěného, v časovém pořadí, k psaní a tisku
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Kdy
 timeline-chronology-what = Co
@@ -41,7 +40,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = nemůže být tam, kde říká, že je
 # Dragging what is placed, and placing what is not.
 timeline-moving = Přesouvat tažením
-timeline-moving-hint = Táhněte prvek po ose, nebo okraj rozpětí, a změníte jeho čas; vypnuto, aby se nic nepohnulo omylem
 timeline-without = Prvky bez času
 timeline-waiting-hint = Zatím nic neříká o svém čase: stiskněte ho a určete, kdy je, nebo ho táhněte po pruhu a umístěte
 timeline-unknown = odkazuje na něco neumístěného, nebo na čas, který nelze přečíst

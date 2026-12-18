@@ -37,7 +37,7 @@ try {
   );
   check(
     'with no document, the start screen welcomes, with the ways to begin',
-    ['Begin a document', 'Join a shared document', 'A document from a file…', 'Import a document file…', 'Import an Org file…'].every((w) => welcome.includes(w)),
+    ['Begin a document', 'Join a shared document', 'Import a document…', 'Import a Glaukopis file…', 'Import an Org file…'].every((w) => welcome.includes(w)),
     JSON.stringify(welcome),
   );
   check('and there is no page of documents', !(await app.exists('.home')));
@@ -73,7 +73,7 @@ try {
   );
   check(
     'the plus makes a document or a folder, and joins and opens them',
-    ['New document…', 'New folder', 'Join a shared document…', 'A document from a file…', 'Import a document file…', 'Import an Org file…'].every((w) =>
+    ['New document…', 'New folder', 'Join a shared document…', 'Import a document…', 'Import a Glaukopis file…', 'Import an Org file…'].every((w) =>
       plus.some((p) => p.startsWith(w)),
     ),
     JSON.stringify(plus),

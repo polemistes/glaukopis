@@ -6,7 +6,6 @@ documents-filter = Dokumenti
 documents-filter-all = Sve datoteke
 documents-title-project = Projekat iz dokumenta
 documents-reading = Čitanje { $file }…
-documents-reading-hint = Za dugačak dokument treba koji trenutak.
 documents-no-pandoc = Dokumente ove vrste čita Pandoc, koji nije instaliran ili ga nije bilo moguće pronaći. Gdje se nalazi može se reći u postavkama.
 documents-unread = Datoteku nije bilo moguće pročitati.
 documents-title = Naslov
@@ -86,8 +85,6 @@ documents-found-some-made = { $count ->
    *[other] Pronađeno je { $count } citata, a { $made } od njih napravio je program koji čuva reference.
 }
 documents-at-once = Odmah napravi citate od onih koje je Zotero napravio od djela koja vaša biblioteka ima
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Fusnota koja nije ništa drugo do citat postaje citat u redu, koji stil citiranja smješta u fusnotu ili u red; fusnota koja kaže više zadržava svoj citat. Ono što ste za fusnote odabrali u panelu pronađenih citata, za sve koji slijede, vrijedi i ovdje.
 documents-go-through-project = Pregledaj citate kad se projekat napravi
 
 ## Making the map.

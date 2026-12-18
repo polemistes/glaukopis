@@ -38,7 +38,6 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, друга година
-core-found-behind = { $year }, а име је једног од оних који стоје иза „{ $people }“
 core-found-name-like = { $year }, а име слично као { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = дело наведено пре овога: { $why }

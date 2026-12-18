@@ -7,11 +7,9 @@ documents-filter-all = Toate fișierele
 documents-title-element = Un document în elementul afișat
 documents-title-project = Un proiect dintr-un document
 documents-reading = Se citește { $file }…
-documents-reading-hint = Un document lung ia o clipă.
 documents-no-pandoc = Documentele de acest fel sunt citite de Pandoc, care nu este instalat sau nu a putut fi găsit. Unde se află se poate spune în setări.
 documents-unread = Fișierul nu s-a putut citi.
 documents-title = Titlu
-documents-title-hint-element = Numele elementului din vârful documentului, sub elementul afișat.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Fără titlu
 
@@ -92,8 +90,6 @@ documents-found-some-made = { $count ->
    *[other] S-au găsit { $count } de citări, { $made } dintre ele făcute de un program care ține referințe.
 }
 documents-at-once = Fă dintr-odată citări din cele făcute de Zotero pentru lucrări pe care biblioteca le are
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = O notă care nu este decât o citare devine o citare în rând, pe care stilul de citare o așază într-o notă sau în rând; o notă care spune mai mult își păstrează citarea. Ce ați ales pentru note în panoul citărilor nelegate, pentru toate cele care urmează, este valabil și aici.
 documents-go-through-element = Parcurge citările când se aduce documentul
 documents-go-through-project = Parcurge citările când se face proiectul
 

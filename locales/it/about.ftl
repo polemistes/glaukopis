@@ -24,7 +24,6 @@ about-affiliation = Affiliazione
 about-email = E-mail
 about-orcid = ORCID
 about-date = Data
-about-date-placeholder = Come va stampata
 about-keywords = Parole chiave
 about-keywords-placeholder = Separate da virgole
 about-keywords-count = { $count ->

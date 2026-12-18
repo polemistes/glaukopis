@@ -15,7 +15,7 @@ core-sharing-newer = Serveren er nyere enn denne versjonen av Glaukopis, som må
 
 core-sharing-no-room = Dokumentet er ikke lenger på serveren.
 core-sharing-not-admitted = Serveren slipper ikke lenger inn denne kopien av dokumentet.
-core-sharing-not-owner = Bare den som deler dokumentet, kan gjøre dette.
+core-sharing-not-owner = Bare eieren kan gjøre dette.
 core-sharing-bad-code = Koden er ikke gyldig. Den kan være skrevet feil, allerede brukt eller trukket tilbake, eller den har gått ut.
 core-sharing-exists = Dokumentet er allerede på serveren.
 core-sharing-full = Serveren har så mange dokumenter som den er satt opp til å ha.
@@ -61,7 +61,7 @@ core-sharing-home-files-full = Det er ikke plass til filen: filene som synkronis
 core-sharing-picture-too-large = { $host } tar ikke imot et så stort bilde.
 core-sharing-picture-larger = Et bilde er større enn { $host } tar imot (høyst { $most } MB), og kommer ikke fram til de andre.
 core-sharing-picture-not-sent = Et bilde kunne ikke sendes: { $error }.
-core-sharing-picture-says = Et bilde som sier hvor, når eller med hva det ble laget, ble ikke sendt: { $name }.
+core-sharing-picture-says = Et bilde med metadata ble ikke sendt: { $name }.
 core-sharing-picture-not-fetched = Et bilde kunne ikke hentes: { $error }.
 core-sharing-picture-not-as-listed = En fil { $host } ga, er ikke den som ble oppgitt: den ble skadet underveis eller der den lagres.
 # Skriftene et dokument har med seg. $name: navnet på filen.

@@ -50,10 +50,10 @@ describe('the elements as the tools see them', () => {
 });
 
 describe('the tools of pictures in the menu of an element', () => {
-  it('offers Edit and Without its details on one picture of pixels, not on a drawing', () => {
+  it('offers Edit and Remove metadata on one picture of pixels, not on a drawing', () => {
     const { p, one, drawing } = project();
     expect(labels(p, [one])).toEqual(
-      expect.arrayContaining(['Edit', 'Without its details', 'Read the text', 'Make text of it']),
+      expect.arrayContaining(['Edit', 'Remove metadata', 'Read the text', 'Convert to text']),
     );
     expect(labels(p, [drawing])).not.toContain('Edit');
     expect(labels(p, [drawing])).not.toContain('Split the pages…');
@@ -62,7 +62,7 @@ describe('the tools of pictures in the menu of an element', () => {
   it('offers a PDF and the splitting of the pages on a group of pictures', () => {
     const { p, chapter } = project();
     expect(labels(p, [chapter])).toEqual(
-      expect.arrayContaining(['Make a PDF', 'Split the pages…', 'Make text of it']),
+      expect.arrayContaining(['Make a PDF', 'Split the pages…', 'Convert to text']),
     );
   });
 

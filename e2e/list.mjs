@@ -92,7 +92,7 @@ try {
   const plus = await menuLabels(app);
   check(
     'the plus of the head makes, joins and opens documents',
-    ['New document…', 'New folder', 'Join a shared document…', 'A document from a file…', 'Import a document file…', 'Import an Org file…'].every((l) => plus.includes(l)),
+    ['New document…', 'New folder', 'Join a shared document…', 'Import a document…', 'Import a Glaukopis file…', 'Import an Org file…'].every((l) => plus.includes(l)),
     JSON.stringify(plus),
   );
   await app.press('Escape');

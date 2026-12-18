@@ -47,7 +47,6 @@ project-beside-project = Another document…
 project-beside-element-title = Beside: choose an element
 project-beside-show = Show beside
 project-beside-title = Beside: choose a document
-project-beside-subtitle = A document, or an element in its tree, to show beside this one
 project-close-side = Close view
 project-references = References
 project-pictures = Images
@@ -103,9 +102,6 @@ project-move-to-project = Move to “{ $name }”
 project-document-into = A file into it…
 project-drop-on-map = Drop on a map to move there · hold Ctrl to copy
 project-open-beside = Open beside
-project-open-beside-hint = Two maps side by side, to move elements between them
-# The count is of those found in the element in view, and under it.
-project-found-hint = { $count } to go through, and make citations of
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Where it came from…
 project-from-title = Where “{ $name }” came from
@@ -135,7 +131,7 @@ project-set-as-others = Other parts
 project-set-as-more = More…
 project-set-as-own = A part of your own…
 project-set-as-own-title = A part of your own
-project-set-as-own-called = Called
+project-set-as-own-called = Name
 project-set-as-own-placeholder = Interlude, Key terms…
 project-set-as-own-create = Create
 # Whether the name of an element has a number before it, as 2.1: as the document has it (by its type), or said of the element.
@@ -240,7 +236,7 @@ project-which-pictures = Which images
 project-search-pictures = Search images
 project-a-picture = An image
 project-not-on-computer = Not on this computer
-project-nothing-said = Nothing is said of it yet
+project-nothing-said = No caption
 project-no-pictures = No images yet
 project-no-pictures-hint = The images in the texts of the document are listed here. Every image of the library is under All.
 project-pictures-drag = Drag an image into a text to put it there, or onto an element to put it at the end of its text.
@@ -259,7 +255,7 @@ project-elements = { $count ->
 }
 # One of the others who work on a shared document is at an element.
 project-other-here = { $name } is here
-project-link-placeholder = How they are related
+project-link-placeholder = Label
 project-link-label = Label of the association
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Arrow
@@ -314,7 +310,7 @@ status-words-written = { $count ->
     [one] { $count } word written
    *[other] { $count } words written
 }
-status-progress = How far the map has come
+status-progress = Progress
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all documents.

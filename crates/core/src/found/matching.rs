@@ -37,8 +37,8 @@ pub(super) struct Work {
     /// written in, folded: "beethoven" and "van beethoven".
     names: Vec<Vec<String>>,
     /// The same of those who stand behind them: the editors of a work that
-    /// has authors.
-    behind: Vec<Vec<String>>,
+    /// has authors; each with their name as the library writes it.
+    behind: Vec<(Vec<String>, String)>,
     /// The words of the given names of those who stand first, folded.
     given: Vec<String>,
     /// The year, and the year it first came out where that is another.
@@ -147,12 +147,13 @@ impl Work {
     fn new(entry: &Entry) -> Self {
         let creators = entry.creators();
         let names: Vec<Vec<String>> = creators.iter().map(forms_of).filter(|f| !f.is_empty()).collect();
-        let mut behind: Vec<Vec<String>> = Vec::new();
+        let mut behind: Vec<(Vec<String>, String)> = Vec::new();
         for field in ["editor", "translator", "bookauthor"] {
             for person in entry.people(field) {
                 let forms = forms_of(&person);
-                if !forms.is_empty() && !names.contains(&forms) && !behind.contains(&forms) {
-                    behind.push(forms);
+                if !forms.is_empty() && !names.contains(&forms) && !behind.iter().any(|(f, _)| *f == forms) {
+                    let written = [person.prefix.trim(), person.family.trim()].join(" ");
+                    behind.push((forms, written.trim().to_owned()));
                 }
             }
         }
@@ -346,7 +347,7 @@ impl Shelf {
             for year in said.years {
                 for &i in self.by_year.get(year).map_or(&[][..], Vec::as_slice) {
                     let work = &self.works[i];
-                    let behind = work.behind.iter().any(|forms| forms.contains(name));
+                    let behind = work.behind.iter().find(|(forms, _)| forms.contains(name));
                     let alike = work
                         .names
                         .iter()
@@ -354,15 +355,20 @@ impl Shelf {
                         .map(|form| strsim::normalized_levenshtein(form, name))
                         .fold(0.0, f64::max);
                     // One letter of four may be another: "Nagi".
-                    if !(behind || alike >= 0.75) || found.iter().any(|(w, ..)| *w == i) {
+                    if !(behind.is_some() || alike >= 0.75) || found.iter().any(|(w, ..)| *w == i) {
                         continue;
                     }
-                    let why = if behind {
-                        tr!("core-found-behind", year = *year, people = &work.people)
+                    let why = if let Some((_, written)) = behind {
+                        tr!("core-found-behind", year = *year, name = written, people = &work.people)
                     } else {
                         tr!("core-found-name-like", year = *year, people = &work.people)
                     };
-                    found.push((i, Sure::Possible, (usize::from(behind), 0, (alike * 100.0) as usize, 0), why));
+                    found.push((
+                        i,
+                        Sure::Possible,
+                        (usize::from(behind.is_some()), 0, (alike * 100.0) as usize, 0),
+                        why,
+                    ));
                 }
             }
         }
@@ -726,10 +732,7 @@ mod tests {
             "type": "book", "title": "The Singer of Tales",
             "author": [{"family": "Lord", "given": "Albert B."}], "issued": {"date-parts": [[1960]]}
         }));
-        assert_eq!(
-            one(&library, &alike),
-            ("lord1960".into(), Sure::Certain, "alike in all that tells one work from another".into())
-        );
+        assert_eq!(one(&library, &alike), ("lord1960".into(), Sure::Certain, "identical details".into()));
 
         // As Mendeley says it: no key that the library knows, and the year a little off.
         let likely = said(json!({

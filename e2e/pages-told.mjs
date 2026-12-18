@@ -193,7 +193,7 @@ try {
   await openMark('over');
   await app.click('[data-mend="leave"]');
   await sleep(300);
-  check('Leave it takes the words away, and the mark stays', !(await wordsShown()) && (await app.exists('[data-told-mark="over"]')));
+  check('Dismiss takes the words away, and the mark stays', !(await wordsShown()) && (await app.exists('[data-told-mark="over"]')));
   await app.screenshot('told-full-left');
   await undo();
   check('the box taken away, nothing is told', !(await overNow()) && !(await app.exists('[data-told-mark]')));

@@ -94,9 +94,6 @@
         {/each}
       </div>
     </div>
-    {#if now.stand === 'center'}
-      <div class="hint indent">{t('figures-flow-at-side')}</div>
-    {/if}
   {/if}
 
   {#if beside === 'can'}

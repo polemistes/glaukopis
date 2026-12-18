@@ -46,7 +46,6 @@
       label={t('editor-refmark-label')}
       placeholder={t('editor-refmark-placeholder')}
     />
-    <p class="hint">{t('editor-refmark-dialog-hint')}</p>
   </div>
   {#snippet footer()}
     {#if request.editing}
@@ -65,12 +64,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-  .hint {
-    margin: 0;
-    font-size: var(--text-xs);
-    color: var(--ink-4);
-    line-height: 1.5;
   }
   .gap {
     flex: 1;

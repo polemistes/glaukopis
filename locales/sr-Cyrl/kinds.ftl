@@ -29,7 +29,6 @@ kinds-template-placeholder = Изглед
     Страхови
 kinds-template-hint = Елемент без текста коме се да ова врста почиње овим редовима, сваким као засебним пасусом.
 kinds-begins = Елемент ове врсте почиње у
-kinds-begins-hint = Текст почиње у овој врсти пасуса, где елемент још нема текст
 kinds-create = Направи
 kinds-elements = { $count ->
     [one] { $count } елемент

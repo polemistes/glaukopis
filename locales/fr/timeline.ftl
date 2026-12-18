@@ -25,7 +25,6 @@ timeline-lanes-by-kind = Couloirs par type
 timeline-lanes-by-kind-hint = Chaque élément d’un type a son couloir : chaque personnage, chaque lieu.
 timeline-each-of-kind = Chacun un couloir
 timeline-chronology = Ajouter une chronologie à la carte
-timeline-chronology-hint = Un élément avec un tableau de tout ce qui est placé, dans l’ordre du temps, à annoter et à imprimer
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Quand
 timeline-chronology-what = Quoi
@@ -41,7 +40,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = ne peut pas être là où il dit être
 # Dragging what is placed, and placing what is not.
 timeline-moving = Déplacer en glissant
-timeline-moving-hint = Glissez un élément le long de l’axe, ou le bord d’une étendue, pour changer son temps ; désactivé, rien ne bouge par mégarde
 timeline-without = Éléments sans temps
 timeline-waiting-hint = Ne dit encore rien de son temps : appuyez dessus pour dire quand c’est, ou glissez-le le long du couloir pour le placer
 timeline-unknown = renvoie à ce qui n’est pas placé, ou à un temps qui ne peut pas être lu

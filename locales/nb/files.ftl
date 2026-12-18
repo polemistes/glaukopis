@@ -107,7 +107,7 @@ files-reveal = Vis i filbehandleren
 files-move = Flytt …
 files-move-to = Flytt til
 files-move-failed = Filen kunne ikke flyttes
-files-at-top = Øverst, i ingen mappe
+files-at-top = Øverste nivå
 
 ## Mapper.
 
@@ -178,10 +178,10 @@ files-origin = Kom fra
 files-searchable = Gjør søkbar …
 files-read-into = Importer teksten som et kart …
 files-read-text = Les teksten …
-files-without-details = Uten opplysningene i fila
+files-without-details = Kopi uten metadata
 files-without-details-done = Beholdt som { $name }
-files-without-details-nothing = Fila sier ikke noe om seg selv som kan tas ut
-files-without-details-failed = Kopien uten opplysningene i fila kunne ikke lages
+files-without-details-nothing = Ingen metadata å fjerne
+files-without-details-failed = Metadataene kunne ikke fjernes
 files-bring-in = Hent inn som elementer …
 files-rename-failed = Filen kunne ikke få nytt navn
 
@@ -230,7 +230,7 @@ files-choose-empty = Biblioteket har ingen referanser ennå.
 files-choose-more = … og { $count } til: søk for å finne dem
 files-choose-files = Filer i biblioteket
 files-choose-files-search = Søk etter navn, eller etter verket en fil hører til
-files-choose-files-none = Ingen fil svarer til det.
+files-choose-files-none = Ingen samsvarende filer
 files-choose-add = { $count ->
     [0] Legg til filer
     [one] Legg til én fil
@@ -246,7 +246,7 @@ files-choose = Velg
 ## Ingenting valgt.
 
 files-none-selected = Ingen fil valgt
-files-none-selected-text = Velg en fil for å se hva som er kjent om den, og hva som kan gjøres med den.
+files-none-selected-text = Velg en fil for å se detaljene.
 files-tally = { $name }: { $count ->
     [one] én fil
    *[other] { $count } filer
@@ -254,7 +254,7 @@ files-tally = { $name }: { $count ->
 
 ## Gjennomgangen: filer gitt til referansene sine.
 
-files-go-through-head = Gå gjennom filene, for å gi dem til referansene sine …
+files-go-through-head = Knytt filer til referanser …
 files-go-through-chosen = { $count ->
     [one] Gå gjennom den …
    *[other] Gå gjennom disse { $count } …
@@ -268,7 +268,7 @@ files-unassigned-here = { $count ->
 }
 files-unassigned-go = Gå gjennom dem …
 files-unassigned-hide = Skjul dette
-files-going-title = Gi filene til referansene sine
+files-going-title = Knytt filer til referanser
 files-going-subtitle = { $count ->
     [one] Én fil
    *[other] { $count } filer
@@ -299,14 +299,14 @@ files-going-all-nothing = { $count ->
 }
 files-going-this-new = Ny referanse
 files-going-show-all = Vis alle { $count }
-files-going-what = Hva { $name } blir
+files-going-what = Referanse for { $name }
 files-going-this = Denne
 files-going-other = En annen …
 files-going-new = Ny referanse …
 files-going-later = Senere
 files-going-certain = sikker
 files-going-probable = sannsynlig
-files-going-which = Hvilket verk
+files-going-which = Foreslått referanse
 files-going-lookup = En ny referanse · fra { $origin }
 files-going-nothing = Ingenting funnet
 files-going-chosen = Valgt
@@ -405,7 +405,7 @@ files-open-with = Åpne med …
 files-open-with-title = Åpne «{ $name }» med
 files-open-with-programs = Programmer
 files-open-with-other = Et annet program …
-files-open-with-system = Systemets eget program
+files-open-with-system = Systemstandard
 
 # Ett sted for filer: bilder er filer i biblioteket (ADR 0070).
 files-add-images = Legg til bilder …
@@ -491,8 +491,8 @@ files-copy-failed = Filen kunne ikke kopieres
 files-make-smaller = Gjør mindre …
 files-smaller-title = Gjør «{ $name }» mindre
 files-smaller-beside = En ny fil lages ved siden av.
-files-smaller-resolution = Oppløsning, i punkter per tomme
-files-smaller-as-it-is = Som den er
+files-smaller-resolution = Oppløsning (dpi)
+files-smaller-as-it-is = Uendret
 files-smaller-quality = Kvalitet
 files-smaller-high = Høy
 files-smaller-medium = Middels
@@ -551,16 +551,16 @@ files-without-beside = En ny fil lages ved siden av.
 files-without-reading = Leser …
 files-without-nothing = Den har ingenting som kan tas ut.
 files-without-kind-comments = Kommentarer og markeringer
-files-without-kind-repeated = Bilder som går igjen på sidene
+files-without-kind-repeated = Gjentatte bilder
 files-without-kind-links = Lenker
 files-without-kind-bookmarks = Bokmerker
 files-without-kind-attached = Vedlagte filer
 files-without-kind-forms = Skjemaer
 files-without-kind-scripts = Skript
 files-without-kind-thumbnails = Miniatyrbilder
-files-without-kind-about = Det filen sier om seg selv
-files-without-kind-programs = Det programmer la igjen til seg selv
-files-without-kind-unseen = Ordene under en skanning
+files-without-kind-about = Metadata
+files-without-kind-programs = Programdata
+files-without-kind-unseen = Skjult tekstlag
 files-without-count-comments = { $count ->
     [one] 1 kommentar
    *[other] { $count } kommentarer
@@ -603,7 +603,7 @@ files-without-on-pages = { $count ->
 }
 files-without-picture-alt = Et bilde på { $width } × { $height }
 files-without-signed = PDF-en er signert; kopien er det ikke.
-files-without-filled = Det som er fylt ut, forsvinner med skjemaet.
+files-without-filled = Utfylte verdier fjernes sammen med skjemaene.
 files-without-comes-to = Omtrent { $before } → { $after }
 files-without-go = Lag kopien
 files-without-working = Lager en kopi av «{ $name }» …
@@ -704,9 +704,9 @@ files-columns = Kolonner
 files-sort-folder = Etter mappe
 
 # Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
-files-thing-show = Vis hva den inneholder
-files-thing-hide = Skjul hva den inneholder
-files-thing-show-page = Vis hvor den ligger på siden
+files-thing-show = Vis innhold
+files-thing-hide = Skjul innhold
+files-thing-show-page = Vis på siden
 files-thing-page = Side { $page }
 files-thing-more = { $count ->
     [one] og 1 til
@@ -714,7 +714,7 @@ files-thing-more = { $count ->
 }
 files-thing-none = Ingenting av det kunne leses.
 files-thing-untitled = Uten navn
-files-thing-empty = Ingenting skrevet i det
+files-thing-empty = Tom
 # The kinds of comments and markings.
 files-thing-note = Merknad
 files-thing-highlight = Utheving
@@ -730,7 +730,7 @@ files-thing-marking = Markering
 files-thing-to-page = Til side { $page }
 files-thing-to-named = Til «{ $name }» i filen
 files-thing-to-file = Til filen { $name }
-files-thing-to-nowhere = Fører ikke til noe som kan sies
+files-thing-to-nowhere = Ukjent mål
 # Where a script runs.
 files-thing-runs-opening = Når filen åpnes
 files-thing-runs-name = Ved navnet «{ $name }»

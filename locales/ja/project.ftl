@@ -47,7 +47,6 @@ project-beside-project = 別のプロジェクト…
 project-beside-element-title = 隣に表示：要素を選択
 project-beside-show = 隣に表示
 project-beside-title = 隣に表示：プロジェクトを選択
-project-beside-subtitle = このプロジェクトの隣に表示するプロジェクト、またはそのツリーの要素
 project-close-side = 表示を閉じる
 project-references = 文献
 project-pictures = 画像
@@ -103,9 +102,6 @@ project-move-to-project = 「{ $name }」に移動
 project-document-into = ここに文書を取り込む…
 project-drop-on-map = マップにドロップして移動 · Ctrlキーを押したままでコピー
 project-open-beside = 隣に開く
-project-open-beside-hint = 二つのマップを並べて、要素をあいだで移動する
-# 数は、表示中の要素とその下で見つかったもの。
-project-found-hint = 確認して引用にするもの{ $count }件
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = 出どころ…
 project-from-title = 「{ $name }」の出どころ

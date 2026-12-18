@@ -17,49 +17,38 @@ tables-size-shown = { tables-size }. De første { $shown } vises.
 ## Linjen over en tabell, og menyen på cellene.
 
 tables-row = Rad
-tables-row-hint = En rad over eller under; fjern raden
 tables-row-above = En rad over
 tables-row-below = En rad under
 tables-row-remove = Fjern raden
 tables-column = Kolonne
-tables-column-hint = En kolonne foran eller etter; fjern kolonnen
 tables-column-before = En kolonne foran
 tables-column-after = En kolonne etter
 tables-column-remove = Fjern kolonnen
 tables-join = Slå sammen cellene
-tables-join-hint = Slå sammen cellene som er merket
 tables-split = Del cellen
-tables-split-hint = Del cellen i dem den ble slått sammen av
 tables-headings = Overskrifter
-tables-headings-hint = Om første rad og første kolonne er overskrifter
-tables-first-row-headings = Første rad er overskrifter
-tables-first-column-headings = Første kolonne er overskrifter
-tables-cell-stands = Innholdet i cellen står
-tables-left = Til venstre
-tables-left-hint = Innholdet i cellen står til venstre
-tables-middle = I midten
-tables-middle-hint = Innholdet i cellen står i midten
-tables-right = Til høyre
-tables-right-hint = Innholdet i cellen står til høyre
-tables-table-hint = Etiketten, hvor bred den er; fjern den
-tables-the-table = Tabellen …
+tables-first-row-headings = Overskriftsrad
+tables-first-column-headings = Overskriftskolonne
+tables-cell-stands = Justering
+tables-left = Venstre
+tables-middle = Midtstilt
+tables-right = Høyre
+tables-the-table = Tabellegenskaper …
 tables-remove = Fjern tabellen
 
 ## Panelet med det som kan sies om en tabell som helhet.
 
 tables-width = Bredde
-tables-width-needed = Som den trenger
+tables-width-needed = Automatisk
 tables-width-half = Halv
 tables-width-three-quarters = Tre firedeler
 tables-width-whole = Hel
-tables-width-of-text = Av tekstbredden i dokumentet.
-tables-width-as-needed = Så bred som innholdet trenger.
 
 ## En tabell bedt om etter størrelse.
 
-tables-ask = Hvor stor tabellen skal være
+tables-ask = Sett inn tabell
 tables-ask-heading = En tabell
-tables-ask-grid = Pek på størrelsen på tabellen
+tables-ask-grid = Tabellstørrelse
 tables-ask-by = { $rows } ganger { $columns }
 tables-ask-rows = Rader
 tables-ask-columns = Kolonner
@@ -71,15 +60,15 @@ tables-from-file = En tabell fra en fil
 tables-sheet = Ark
 # Et ark i en fil som ikke har eget navn.
 tables-sheet-number = Ark { $number }
-tables-first-rows = De første radene, slik de blir
+tables-first-rows = Forhåndsvisning
 tables-caption = Tabelltekst
-tables-caption-placeholder = Tabellteksten, som kan endres i teksten
-tables-header-row = Første rad inneholder overskriftene
-tables-header-column = Første kolonne inneholder overskriftene
+tables-caption-placeholder = Tabelltekst
+tables-header-row = Overskriftsrad
+tables-header-column = Overskriftskolonne
 tables-numbers-right = Kolonner med tall settes til høyre.
-tables-put = Sett den inn i teksten
+tables-put = Sett inn
 # Tittelen på vinduet der en fil velges blant filene på datamaskinen.
-tables-choose = En tabell
+tables-choose = Velg en tabell
 # Hva filene som kan velges der, kalles.
 tables-files = Tabeller
 tables-unreadable = { $file } kunne ikke leses som en tabell

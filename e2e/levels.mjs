@@ -437,21 +437,21 @@ try {
 
   // ==== 29b: what the lines can be ====
   const begins = await choicesOf(chapter, 'begins');
-  check('Begins: where it comes, the next page, a right-hand or a left-hand page', begins?.all.join(' | ') === 'Where it comes | On the next page | On a right-hand page | On a left-hand page', begins?.all.join(' | '));
+  check('Begins: where it comes, the next page, a right-hand or a left-hand page', begins?.all.join(' | ') === 'Continuous | On the next page | On a right-hand page | On a left-hand page', begins?.all.join(' | '));
   const numbered = await choicesOf(chapter, 'numbered');
   check('Number shown: always, where there is a name, where there is none, never', numbered?.all.join(' | ') === 'Always | Where there is a name | Where there is no name | Never' && numbered.now === 'Always', JSON.stringify(numbered));
   const again = await choicesOf(chapter, 'again');
   check('From 1 again: never, or in each of a level over it, by its name', again?.all.join(' | ') === 'Never | In each Part', again?.all.join(' | '));
   const together = await choicesOf(chapter, 'together');
-  check('Set together: before, over, under the name, or each by itself', together?.all.join(' | ') === 'Number before the name | Number over the name | Number under the name | No, each by itself', together?.all.join(' | '));
+  check('Set together: before, over, under the name, or each by itself', together?.all.join(' | ') === 'Number before the name | Number over the name | Number under the name | Separately', together?.all.join(' | '));
   const after = await choicesOf(chapter, 'after');
-  check('After the heading: the text goes on, or a new page', after?.all.join(' | ') === 'The text goes on | New page', after?.all.join(' | '));
+  check('After the heading: the text goes on, or a new page', after?.all.join(' | ') === 'Continue | New page', after?.all.join(' | '));
   // Its button is seen where the pointer is over the row; pressed all the same.
   await app.exec(`document.querySelector('${L} [data-level-menu="${chapter}"]').click()`);
   await app.waitFor('.menu');
   const levelMenu = await menuWords();
-  check('the menu of a level: a level over or under it, Rename, Take this level away, as it was in the type', ['A level', 'Rename', 'Take this level away', 'Make it as it was in the type'].every((w) => levelMenu.includes(w)), levelMenu.join(' | '));
-  await menuItem('A level');
+  check('the menu of a level: a level over or under it, Rename, Take this level away, as it was in the type', ['Add level', 'Rename', 'Delete level', 'Reset to document type'].every((w) => levelMenu.includes(w)), levelMenu.join(' | '));
+  await menuItem('Add level');
   await app.screenshot('levels-29b');
   await shut();
   // The plan's levels: Part (`Part I`, on a right-hand page), Chapter (`1`), Section (`1.1`, in each Chapter).
@@ -511,7 +511,7 @@ try {
     check('taken, the number has Back to the name', await app.exists(`${P} [data-back-to-name]`), says(b));
     await follows(() => app.click(`${P} [data-back-to-name]`));
     await letGo();
-    check('Back to the name sets them together again', !(await numberBox()) && (await choicesOf(chapter, 'together'))?.now !== 'No, each by itself', (await choicesOf(chapter, 'together'))?.now);
+    check('Back to the name sets them together again', !(await numberBox()) && (await choicesOf(chapter, 'together'))?.now !== 'Separately', (await choicesOf(chapter, 'together'))?.now);
   }
   // Dragged off the name on the pages.
   await click(app, await wordAt(app, 'tides'));

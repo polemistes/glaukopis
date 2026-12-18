@@ -23,7 +23,6 @@ about-affiliation = Tilknytning
 about-email = E-post
 about-orcid = ORCID
 about-date = Dato
-about-date-placeholder = Slik den skal stå i dokumentet
 about-keywords = Nøkkelord
 about-keywords-placeholder = Skilt med komma
 about-keywords-count = { $count ->
@@ -50,7 +49,7 @@ about-language = Språket i teksten
 ## Sjekklisten: det malen krever, mot det treet inneholder.
 
 about-checklist-clear = Ingenting å bemerke.
-about-requirement-words = Ord i teksten
+about-requirement-words = Antall ord
 about-requirement-anonymous = Til fagfellevurdering: bidragsyterne skrives ikke ut.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
@@ -73,7 +72,7 @@ about-contributor-name = Navn på bidragsyter { $number }
 about-contributor-affiliation = Tilknytningen til bidragsyter { $number }
 about-contributor-email = E-post til bidragsyter { $number }
 about-contributor-orcid = ORCID til bidragsyter { $number }
-about-page-lines = Nummerer hver linje på den trykte siden
+about-page-lines = Linjenumre
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymiser
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
@@ -86,9 +85,9 @@ about-style-more = Flere stiler …
 about-words = { $count } ord
 # Ordene i teksten, og det meste malen tillater.
 about-words-of = { $count } av { $limit } ord
-about-limit-words = Ord i teksten, høyst
-about-limit-abstract-words = Ord i sammendraget, høyst
-about-limit-keywords = Nøkkelord, høyst
+about-limit-words = Ordgrense
+about-limit-abstract-words = Ordgrense for sammendrag
+about-limit-keywords = Maks antall nøkkelord
 about-section-style = Referansestil
 about-style-change = Endre denne referansestilen …
 # Valget av ingen egen stil for dokumentet: den dokumenttypen har, med navnet.

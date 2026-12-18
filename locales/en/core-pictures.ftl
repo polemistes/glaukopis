@@ -19,7 +19,7 @@ core-pictures-edited = edited
 core-pictures-smaller = smaller
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
-core-pictures-without-details = without details
+core-pictures-without-details = without metadata
 core-pictures-not-editable = a drawing has no pixels to edit
 core-pictures-nothing-changed = nothing was changed
 

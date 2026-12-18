@@ -8,8 +8,6 @@ figures-width-third = Un tiers
 figures-width-half = La moitié
 figures-width-three-quarters = Trois quarts
 figures-width-whole = Entière
-figures-width-of-row = De la place qu’elle a dans la rangée.
-figures-width-of-text = De la largeur du texte, dans le document.
 figures-shows = Montre
 figures-shows-placeholder = En mots, pour qui ne peut pas la voir
 figures-another-picture = Une autre image…
@@ -46,7 +44,6 @@ figures-flows-where = Si le texte coule autour { $kind ->
     }
 figures-flow-around = Coule autour
 figures-flow-apart = Reste à l’écart
-figures-flow-at-side = Le texte coule autour de ce qui se place sur un côté.
 figures-beside = Placer à côté de ce qui précède
 
 ## A formula in the line, and an equation on a line of its own.

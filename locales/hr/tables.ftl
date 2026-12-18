@@ -19,31 +19,22 @@ tables-size-shown = { tables-size }. Prikazano je prvih { $shown }.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Redak
-tables-row-hint = Redak iznad ili ispod; ukloni redak
 tables-row-above = Redak iznad
 tables-row-below = Redak ispod
 tables-row-remove = Ukloni redak
 tables-column = Stupac
-tables-column-hint = Stupac ispred ili iza; ukloni stupac
 tables-column-before = Stupac ispred
 tables-column-after = Stupac iza
 tables-column-remove = Ukloni stupac
 tables-join = Spoji ćelije
-tables-join-hint = Spoji odabrane ćelije
 tables-split = Razdvoji ćeliju
-tables-split-hint = Razdvoji ćeliju na one od kojih je spojena
 tables-headings = Zaglavlja
-tables-headings-hint = Jesu li prvi redak i prvi stupac zaglavlja
 tables-first-row-headings = Prvi redak su zaglavlja
 tables-first-column-headings = Prvi stupac su zaglavlja
 tables-cell-stands = Sadržaj ćelije stoji
 tables-left = Lijevo
-tables-left-hint = Sadržaj ćelije stoji lijevo
 tables-middle = U sredini
-tables-middle-hint = Sadržaj ćelije stoji u sredini
 tables-right = Desno
-tables-right-hint = Sadržaj ćelije stoji desno
-tables-table-hint = Je li numerirana, koliko je široka; ukloni je
 tables-the-table = Tablica…
 tables-remove = Ukloni tablicu
 
@@ -54,8 +45,6 @@ tables-width-needed = Koliko treba
 tables-width-half = Polovica
 tables-width-three-quarters = Tri četvrtine
 tables-width-whole = Cijela
-tables-width-of-text = Od širine teksta, u dokumentu.
-tables-width-as-needed = Široka koliko njezin sadržaj traži.
 
 ## A table asked for by its size.
 

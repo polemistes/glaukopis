@@ -26,7 +26,6 @@ timeline-lanes-by-kind = Дорожки по виду
 timeline-lanes-by-kind-hint = Каждый элемент вида — своя дорожка: каждый персонаж, каждое место.
 timeline-each-of-kind = Каждый — дорожка
 timeline-chronology = Добавить в карту хронологию
-timeline-chronology-hint = Элемент с таблицей всего размещённого, в порядке времени, чтобы писать в нём и печатать
 timeline-chronology-title = Хронология
 timeline-chronology-when = Когда
 timeline-chronology-what = Что
@@ -43,7 +42,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = не может быть там, где сказано
 # Dragging what is placed, and placing what is not.
 timeline-moving = Перемещать перетаскиванием
-timeline-moving-hint = Перетащите элемент вдоль оси или край отрезка, чтобы изменить его время; выключено — чтобы ничего не сдвинулось по ошибке
 timeline-without = Элементы без времени
 timeline-waiting-hint = О его времени пока ничего не сказано: нажмите, чтобы указать, когда он, или перетащите вдоль дорожки, чтобы разместить
 timeline-unknown = отсылает к неразмещённому или ко времени, которое нельзя прочитать

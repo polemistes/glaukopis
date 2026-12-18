@@ -114,7 +114,7 @@ try {
     `${pages[0].width} x ${pages[0].height}`,
   );
   await app.openChooser();
-  await app.type('dialog[open] .chooser input[aria-label="Search what can be written"]', 'APA 7');
+  await app.type('dialog[open] .chooser input[aria-label="Search document types"]', 'APA 7');
   await sleep(200);
   await app.chooseWhat('APA 7 (professional paper)', { close: false });
   await app.waitFor('dialog[open] .chooser .template.chosen [data-brings]', 5000).catch(() => {});

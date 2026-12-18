@@ -8,9 +8,9 @@ levels-none = No levels.
 # The first row of the panel: what every name has, which each level and other part says over where it says otherwise.
 levels-all-names = All names
 # What every line of a level or an other part is called.
-levels-line-called = Called
+levels-line-called = Name
 # Of an other part: the level whose look and pages it has where it says nothing of its own.
-levels-line-like = Like
+levels-line-like = Based on
 levels-line-begins = Begins
 levels-line-page = First page
 # How the number is printed, written as an example: Chapter 1, § 1.1, A.
@@ -25,7 +25,7 @@ levels-line-contents = In the contents
 levels-line-text = Text
 levels-line-look = Look
 levels-like-none = No level
-levels-begins-text = Where it comes
+levels-begins-text = Continuous
 levels-begins-page = On the next page
 levels-begins-right = On a right-hand page
 levels-begins-left = On a left-hand page
@@ -43,10 +43,10 @@ levels-again-in = In each { $level }
 levels-together-before = Number before the name
 levels-together-over = Number over the name
 levels-together-under = Number under the name
-levels-together-apart = No, each by itself
+levels-together-apart = Separately
 # Told where a level is set to have its number and its name each by itself and none of its elements is on the pages yet.
 levels-apart-later = The number of { $level } gets its box where the first one begins.
-levels-after-on = The text goes on
+levels-after-on = Continue
 levels-after-page = New page
 # The buttons of Look, each opening everything about it: of an other part also its text; and of each its entry in a contents.
 levels-look-number = Number
@@ -59,15 +59,15 @@ levels-look-text-none = Choose a style under Text first
 # Said at the right of a level whose elements have no number.
 levels-no-number = no number
 # The button under the levels, and the menu of a level with Over this and Under this.
-levels-add = A level
+levels-add = Add level
 levels-over = Over this
 levels-under = Under this
 # What a level that was added is called until the writer calls it something.
 levels-new = New level
 levels-menu = More
 levels-rename = Rename
-levels-take-away = Take this level away
-levels-as-in-type = Make it as it was in the type
+levels-take-away = Delete level
+levels-as-in-type = Reset to document type
 levels-others = Other parts
 # Puts an element of an other part into the document, where such stand.
 levels-other-add = Add

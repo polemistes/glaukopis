@@ -47,7 +47,6 @@ project-beside-project = Ett annat projekt…
 project-beside-element-title = Bredvid: välj ett element
 project-beside-show = Visa bredvid
 project-beside-title = Bredvid: välj ett projekt
-project-beside-subtitle = Ett projekt, eller ett element i dess träd, att visa bredvid det här
 project-close-side = Stäng vyn
 project-references = Referenser
 project-pictures = Bilder
@@ -103,9 +102,6 @@ project-move-to-project = Flytta till ”{ $name }”
 project-document-into = Hämta in ett dokument i det…
 project-drop-on-map = Släpp på en karta för att flytta dit · håll Ctrl för att kopiera
 project-open-beside = Öppna bredvid
-project-open-beside-hint = Två kartor sida vid sida, för att flytta element mellan dem
-# The count is of those found in the element in view, and under it.
-project-found-hint = { $count } att gå igenom och göra till källhänvisningar
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Varifrån det kom…
 project-from-title = Varifrån ”{ $name }” kom

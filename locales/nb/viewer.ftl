@@ -7,7 +7,7 @@ viewer-page-of = Side { $page } av { $count }
 viewer-printed = ({ $label })
 viewer-go-to-page = Gå til side
 viewer-zoom = Zoom
-viewer-fit-width = Så bred som visningen
+viewer-fit-width = Tilpass bredde
 viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Denne siden kunne ikke tegnes: { $why }
 viewer-not-found = Filen er ikke lenger i biblioteket.
@@ -15,7 +15,7 @@ viewer-locked = Filen ber om et passord og kan ikke vises.
 viewer-not-shown = Denne typen fil kan ikke vises her: åpne den i et annet program.
 viewer-loading = Åpner filen …
 # Zoomen til et bilde, tilpasset: hele bildet sees, hvor lite det enn gjør det.
-viewer-fit-image = Hele bildet i visningen
+viewer-fit-image = Tilpass til visningen
 # Feltet der en zoom skrives, i prosent.
 viewer-zoom-field = Zoom, i prosent
 viewer-zoom-choose = Velg en zoom
@@ -36,7 +36,7 @@ viewer-edit-saturation = Metning
 # Hvor mye av en farge bildet har, der 100 er som det er.
 viewer-edit-percent = { $percent } %
 # Setter én glidebryter tilbake til 100 %.
-viewer-edit-as-it-was = Som det var
+viewer-edit-as-it-was = Tilbakestill
 viewer-edit-start-again = Begynn på nytt
 viewer-edit-keep = Behold som ny fil
 viewer-edit-keep-in-place = Behold
@@ -65,7 +65,7 @@ viewer-tab-gone = Ikke lenger i biblioteket
 viewer-tabs-none = Ingen filer her ennå
 viewer-sources-of = Fanene til { $name }
 viewer-places = Bokmerker og innhold
-viewer-bookmark-here = Merk dette stedet
+viewer-bookmark-here = Legg til bokmerke
 viewer-bookmarks = Bokmerker
 viewer-bookmarks-none = Ingen bokmerker ennå
 viewer-bookmark-page = Side { $label }
@@ -74,7 +74,7 @@ viewer-bookmark-rename = Gi nytt navn
 viewer-bookmark-remove = Fjern
 viewer-bookmark-not-kept = Bokmerkene kunne ikke lagres
 viewer-contents = Innhold
-viewer-contents-none = Filen har ingen egen innholdsfortegnelse
+viewer-contents-none = Ingen innholdsfortegnelse
 
 # Fanene åpnet, filer etter referansene sine, en fil lest i biblioteket (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 viewer-back-to-files = Tilbake til filene
@@ -102,7 +102,7 @@ viewer-to-notebook-which = Hvilken referanse?
 
 # Et bilde delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
 viewer-edit-split = Del i to
-viewer-edit-split-line = Linjen bildet deles langs
+viewer-edit-split-line = Delelinje
 viewer-edit-split-order = Rekkefølgen på sidene
 viewer-edit-split-left-first = Venstre side først
 viewer-edit-split-right-first = Høyre side først

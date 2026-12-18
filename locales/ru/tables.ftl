@@ -21,31 +21,22 @@ tables-size-shown = { tables-size }. Показаны первые { $shown }.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Строка
-tables-row-hint = Строка выше или ниже; убрать строку
 tables-row-above = Строка выше
 tables-row-below = Строка ниже
 tables-row-remove = Убрать строку
 tables-column = Столбец
-tables-column-hint = Столбец до или после; убрать столбец
 tables-column-before = Столбец до
 tables-column-after = Столбец после
 tables-column-remove = Убрать столбец
 tables-join = Объединить ячейки
-tables-join-hint = Объединить выделенные ячейки
 tables-split = Разделить ячейку
-tables-split-hint = Разделить ячейку на те, из которых она объединена
 tables-headings = Заголовки
-tables-headings-hint = Являются ли первая строка и первый столбец заголовками
 tables-first-row-headings = Первая строка — заголовки
 tables-first-column-headings = Первый столбец — заголовки
 tables-cell-stands = Содержимое ячейки стоит
 tables-left = Слева
-tables-left-hint = Содержимое ячейки стоит слева
 tables-middle = Посередине
-tables-middle-hint = Содержимое ячейки стоит посередине
 tables-right = Справа
-tables-right-hint = Содержимое ячейки стоит справа
-tables-table-hint = Нумеруется ли, какой ширины; убрать её
 tables-the-table = Таблица…
 tables-remove = Убрать таблицу
 
@@ -56,8 +47,6 @@ tables-width-needed = Сколько нужно
 tables-width-half = Половина
 tables-width-three-quarters = Три четверти
 tables-width-whole = Вся
-tables-width-of-text = От ширины текста в документе.
-tables-width-as-needed = Столько, сколько нужно её содержимому.
 
 ## A table asked for by its size.
 

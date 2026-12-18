@@ -374,7 +374,7 @@ fn letters_in_no_font_make_no_file_for_an_archive_and_say_so() {
     // A screen's file has them as they are.
     asked(&book, &about(), &Made::Screen).unwrap();
     let why = asked(&book, &about(), &Made::Archive).unwrap_err().to_string();
-    assert!(why.contains("archive") && why.contains("page 1") && why.contains('\u{10FFFD}'), "{why}");
+    assert!(why.contains("PDF/A") && why.contains("page 1") && why.contains('\u{10FFFD}'), "{why}");
 }
 
 /// Letters that are drawings, of the three kinds that fonts have them in (as

@@ -15,13 +15,8 @@ editor-quotation = Sitat
 editor-block-quotation = Blokksitat
 editor-list = Liste
 editor-text = Tekst
-editor-text-hint = Et avsnitt
-editor-quotation-hint = En annens ord, skilt ut fra teksten
-editor-list-hint = Et punkt i en liste; et innrykk lager en liste i listen
 editor-numbered-list = Nummerert liste
-editor-numbered-list-hint = Et punkt i en liste som telles; et innrykk lager en liste i listen
 editor-todo = Gjøremål
-editor-todo-hint = Et punkt å krysse av når det er gjort; et innrykk lager en liste i listen
 editor-verse = Vers
 editor-verse-hint = En linje av dikt, drama eller en transkripsjon, beholdt som en linje
 editor-speaker = Taler
@@ -31,8 +26,8 @@ editor-direction-hint = Det som gjøres på scenen: på en egen linje, eller som
 editor-line-numbers-from = Nummerer fra
 editor-line-numbers-every = Vis et nummer hver
 editor-line-numbers-number = Et helt tall trengs.
-editor-line-number = Nummeret eller merket dens
-editor-line-number-placeholder = Telles som de andre
+editor-line-number = Linjenummer
+editor-line-number-placeholder = Automatisk
 editor-line-number-held = Talt, men skrives ikke ut. Trykk for å gi den et eget nummer.
 # Hvordan linjene i en strekning nummereres: se ADR 0041.
 editor-numbering = Nummerering
@@ -40,18 +35,18 @@ editor-numbering-none = Ikke nummerert
 editor-numbering-counted = Telt fra det første nummeret som er gitt
 editor-numbering-given = Bare numrene som er gitt
 editor-line-numbers-every-layout = Som dokumenttypen: hver { $every }
-editor-line-numbers-side = Numrene på
+editor-line-numbers-side = Marg
 editor-side-layout = Som dokumenttypen ({ $side })
 editor-side-left = Venstre
 editor-side-right = Høyre
 # Over et nummer i margen av teksten, som åpner et felt for det når det trykkes.
-editor-line-number-press = Nummeret til denne linjen: trykk for å endre det
+editor-line-number-press = Linjenummer
 
 ## Klammen til venstre for avsnitt av ett slag som står sammen (et løp), med
 ## navnet på slaget; menyen dens sier det som sies om dem.
 # Etter navnet på slaget, der linjene i løpet er nummerert: «Vers · nummerert».
 editor-bracket-numbered = nummerert
-editor-run-label-hint = { $kind } · trykk for det som sies om disse avsnittene
+editor-run-label-hint = { $kind }
 editor-run-select = Merk disse avsnittene
 editor-run-to-text = Gjør det til tekst
 editor-run-begin = Begynn et nytt løp her
@@ -70,7 +65,6 @@ editor-epigraph-hint = Et sitat i begynnelsen av en del
 editor-headword = Oppslagsord
 editor-headword-hint = Ordet en ordliste forklarer
 editor-gloss = Forklaring
-editor-gloss-hint = Hva oppslagsordet betyr
 editor-code = Kode
 editor-code-hint = En linje kode, eller noe annet som beholdes bokstav for bokstav
 editor-break = Skille
@@ -86,17 +80,14 @@ editor-term-hint = En term der den brukes første gang
 editor-mention = Omtalt ord
 editor-mention-hint = Et ord omtalt som ord, i anførselstegn
 editor-highlight = Utheving
-editor-highlight-hint = For øyet på skjermen: det skrives ikke ut
 editor-underline = Understreket
 editor-code-words = Kode i linjen
 editor-scene = Sceneoverskrift
 editor-scene-hint = Hvor og når en scene er: INT. HUS – NATT
 editor-action = Handling
-editor-action-hint = Det som ses og gjøres
 editor-character = Rolle
 editor-character-hint = Hvem som sier replikken som følger
 editor-dialogue = Replikk
-editor-dialogue-hint = Det som sies
 editor-parenthetical = Parentes
 editor-parenthetical-hint = Hvordan en replikk sies
 editor-transition = Overgang
@@ -135,7 +126,6 @@ editor-language-tag = Språkkode
 editor-language-no-tag = Det er ingen språkkode: en kode er som «grc», «la» eller «de-CH».
 editor-language-unnamed = Et språk systemet ikke har navn på: koden beholdes slik den er skrevet.
 editor-language-suggested = Språk som ofte siteres
-editor-language-other-hint = Stykket kontrolleres med ordlisten for språket, der en er importert, og får være i fred der ingen er; et dokument som lages, forteller Word, OpenDocument, Typst og LaTeX hvilket språk det er.
 editor-own-kind-new = Et eget slag
 editor-own-kind-change = Endre slaget
 editor-own-kind-name = Navn
@@ -143,7 +133,6 @@ editor-own-kind-name-placeholder = Brev, telegram, bønn …
 editor-own-kind-words-placeholder = Skipsnavn, latin, et nøkkelord …
 editor-own-kind-name-taken = Det finnes alt et slag med det navnet.
 editor-own-kind-based-on = Bygger på
-editor-own-kind-based-on-hint = Der utformingen ikke sier noe om det, er det som dette slaget
 editor-own-kind-look = Utseende
 editor-own-kind-create = Opprett
 editor-own-kind-delete-title = Slette slaget «{ $name }»?
@@ -170,7 +159,6 @@ editor-pointer = Kryssreferanse …
 editor-refmark-title = Tall i linjen
 editor-refmark-label = Merke
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Merket er ingen del av ordene: stavekontroll, søk og ordtelling går forbi det. Dokumenttypen bestemmer om det heves i linjen eller settes i margen.
 # Det et bilde som ble limt inn uten eget navn, heter i bildelageret.
 editor-pasted-picture = bilde
 
@@ -197,7 +185,7 @@ editor-citation-in-text = Forfatter i teksten: Nagy (1979)
 editor-citation-remove = Fjern henvisningen
 # Copying the citation as the reference style of its document writes it.
 editor-citation-copy = Kopier henvisningen
-editor-citation-split = Skill ordene fra henvisningen
+editor-citation-split = Del henvisningen
 editor-citation-split-hint = Ordene før og etter blir tekst i linjen, og hvert verk en henvisning for seg, med siden sin og ikke annet
 editor-citation-not-in-library = Denne referansen er ikke i biblioteket ditt.
 editor-citation-edit-reference = Rediger referansen
@@ -205,8 +193,8 @@ editor-citation-before = Tekst foran
 editor-citation-before-placeholder = se, jf.
 editor-citation-after = Tekst etter
 editor-citation-after-placeholder = og passim
-editor-citation-locator-kind = Slags sted i verket
-editor-citation-suppress-author = Forfatteren er nevnt i setningen min: vis bare årstallet
+editor-citation-locator-kind = Sted i verket
+editor-citation-suppress-author = Utelat forfatter
 editor-citation-remove-work = Fjern dette verket
 editor-citation-no-place = En kildehenvisning kan ikke stå der
 editor-reference-not-kept = Referansen kunne ikke tas vare på i dokumentet
@@ -238,8 +226,8 @@ editor-locator-sub-verbo = Sub verbo
 
 # Tallet er notens nummer, eller en bokstav for en note som står et eget sted.
 editor-note-numbered = Note { $number }
-editor-note-place = Hvor noten står
-editor-note-place-format = Der dokumenttypen setter notene
+editor-note-place = Plassering
+editor-note-place-format = Som dokumenttypen
 editor-note-place-foot = Nederst på siden
 editor-note-place-end = Til slutt i teksten
 editor-note-placeholder = Teksten i noten
@@ -250,7 +238,7 @@ editor-words-kind-now = Ordtype: { $kind }
 editor-marks = Markeringer
 # Knappen i raden av verktøy over tastaturet på en telefon som holder, som undermenyer, menyene raden ikke har plass til: Ordtype, Markeringer, Uthevingsfarge, Sett inn.
 editor-more = Mer
-editor-marks-shown = Tegn for mellomrom og avsnitt
+editor-marks-shown = Formateringsmerker
 editor-breaks = Skift og mellomrom
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
 editor-enter-key = Enter-tasten
@@ -271,7 +259,7 @@ editor-run-numbering = Linjenummerering …
 editor-numbering-only = Tell linjene av
 editor-numbering-every-kind = Alle slag
 editor-line-counted = Telles
-editor-line-shown = Nummeret vises
+editor-line-shown = Vis nummer
 editor-line-shown-others = Som de andre
 editor-line-shown-always = Alltid
 editor-line-shown-never = Aldri
@@ -297,7 +285,7 @@ editor-highlight-orange = Oransje
 editor-highlight-purple = Lilla
 editor-highlight-grey = Grå
 # The last entry of that menu: opens the system's own window for choosing any colour.
-editor-highlight-other = En annen …
+editor-highlight-other = Flere farger …
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Uthevingsfarge
 

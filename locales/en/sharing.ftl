@@ -11,7 +11,6 @@ sharing-password = Password of the server
 sharing-password-hint = Asked of those who share documents through it. Those you invite need none.
 sharing-your-name = Your name
 sharing-your-name-hint = Shown to those you share the document with.
-sharing-your-name-placeholder = As the others know you
 sharing-share = Share
 sharing-sharing = Sharing…
 sharing-share-failed = The document could not be shared.
@@ -29,13 +28,12 @@ sharing-too-large = The server does not take the latest changes: with them the d
 sharing-later = This document has been written in by a later version of Glaukopis. Update Glaukopis to work on it with the others. What you write is kept here, and brought along then.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Written in by a later version
-sharing-your-name-seen = As the others see you.
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
-sharing-whence = Include where things came from
-sharing-whence-on-title = Include where things came from?
+sharing-whence = Include sources and metadata
+sharing-whence-on-title = Include sources and metadata?
 sharing-whence-on = The others will see where each element came from and what is known of it.
 sharing-whence-on-confirm = Include
-sharing-whence-off-title = Leave out where things came from?
+sharing-whence-off-title = Leave out sources and metadata?
 sharing-whence-off = It is taken out of the document and kept on this computer. What the others have received is not taken back.
 sharing-whence-off-confirm = Leave out
 
@@ -90,11 +88,11 @@ sharing-withdraw-failed = The invitation could not be withdrawn
 
 ## Who has the document
 
-sharing-who = Who has the document
+sharing-who = Members
 sharing-list-unreachable = The list is with the server, which cannot be reached.
 # The owner, when it is not you; only the first letter is shown, in a circle.
 sharing-owner = Owner
-sharing-the-owner = The one who shares it
+sharing-the-owner = Owner
 sharing-you = { $name } (you)
 sharing-here = Here now
 sharing-not-here = Not here now

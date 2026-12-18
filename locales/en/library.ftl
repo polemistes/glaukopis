@@ -14,11 +14,11 @@ library-form-remove-field = Remove { $field }
 
 ## The people of a reference, with the name of their field: “Author: family name”.
 
-library-names-kept-whole = Institution or other name kept whole
+library-names-kept-whole = Single field
 library-names-prefix-suffix = Prefix and suffix
 library-names-move-up = Move up
 library-names-move-down = Move down
-library-names-more = More for this name
+library-names-more = More
 library-names-name = Name
 library-names-name-of = { $role }: name
 library-names-family = Family name
@@ -46,7 +46,7 @@ library-in-library = In your library
 
 library-reason-doi = the same DOI
 library-reason-isbn = the same ISBN
-library-reason-identical = alike in all that tells one work from another
+library-reason-identical = identical details
 # How far the title, the author and the year agree: the same, like (titles
 # that differ in a few letters or a subtitle, an author in common, years a
 # year apart), or none (one of them says nothing of it).
@@ -123,11 +123,11 @@ library-duplicates-same = The same
 library-duplicates-probably-same = Probably the same
 library-duplicates-keep-which = The one to keep
 library-duplicates-kept = Kept
-library-duplicates-different = They are different
-library-duplicates-merge = Make them one
-library-duplicates-merging = Making them one…
+library-duplicates-different = Not duplicates
+library-duplicates-merge = Merge
+library-duplicates-merging = Merging…
 library-duplicates-failed = The library could not be searched for duplicates
-library-duplicates-merge-failed = They could not be made one
+library-duplicates-merge-failed = They could not be merged
 
 ## Importing references: what a file holds, against what the library has.
 
@@ -161,7 +161,7 @@ library-import-repeated = { $count ->
 # The fields a reference of the library would be given: “Would gain: Publisher, Place”.
 library-import-would-gain = Would gain: { $fields }
 library-import-gains-file = File
-library-import-gains-zotero = Its key in Zotero
+library-import-gains-zotero = Zotero key
 library-import-what-to-do = What to do
 library-import-merge = Same work: complete the one I have
 library-import-skip = Same work: leave mine as it is
@@ -479,7 +479,7 @@ library-pane-unassign-message = The file stays among the files of the library, w
 library-pane-leave-collection = Remove from { $name }
 library-pane-duplicate = Duplicate
 library-pane-edit-source = Edit the source…
-library-pane-source-subtitle = The entry as BibLaTeX. Most things are easier in the form.
+library-pane-source-subtitle = BibLaTeX
 library-pane-source-failed = The source could not be shown
 library-pane-added = Added { $date }
 library-pane-added-changed = Added { $added } · changed { $changed }
@@ -497,7 +497,7 @@ library-lookup-others = { $count ->
     [one] { $count } other record
    *[other] { $count } other records
 }
-library-lookup-scope = What to look for
+library-lookup-scope = Type
 library-lookup-any = Anything
 library-lookup-books = Books
 library-lookup-articles = Articles
@@ -536,8 +536,8 @@ library-switch-files = Files
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-side = Drag to make the collections or folders wider or narrower
-library-resize-detail = Drag to make the pane at the right wider or narrower
+library-resize-side = Resize sidebar
+library-resize-detail = Resize pane
 
 ## Fewer words, stage 2 (agent "chrome")
 

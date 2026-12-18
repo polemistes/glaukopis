@@ -42,8 +42,8 @@ core-import-zotero-alone = { $count ->
    *[other] { $count } filer og notater i Zotero hører ikke til noen referanse, og ble utelatt.
 }
 core-import-zotero-not-a-field = Zotero oppgir { $name } som { $role }, men BibLaTeX har ikke noe felt for det. Navnet ble utelatt.
-core-import-zotero-collaborator = Zotero oppgir { $name } som { $role }, men BibLaTeX har ikke noe felt for det. Navnet ble ført opp blant medarbeiderne (en redaktør av typen «collaborator»), og rollen er ikke tatt vare på.
-core-import-zotero-collaborator-unnamed = Zotero oppgir { $name } i en rolle uten navn, og BibLaTeX har ikke noe felt for det. Navnet ble ført opp blant medarbeiderne (en redaktør av typen «collaborator»).
+core-import-zotero-collaborator = Zotero oppgir { $name } som { $role }, men BibLaTeX har ikke noe felt for det. Navnet ble ført opp blant medarbeiderne, og rollen er ikke tatt vare på.
+core-import-zotero-collaborator-unnamed = Zotero oppgir { $name } i en rolle uten navn, og BibLaTeX har ikke noe felt for det. Navnet ble ført opp blant medarbeiderne.
 core-import-zotero-left-out = Zotero-feltet «{ $field }» har ikke noe motstykke i BibLaTeX og ble utelatt: { $value }
 
 ## Databasen til Zotero.
@@ -122,8 +122,8 @@ core-import-document-bookmarks = { $count ->
     [one] Filen har én kildehenvisning i et bokmerke, og det den viser til, kunne ikke leses: den står som tekst. Zotero lagrer dem på en annen måte når dokumentinnstillingene sier det.
    *[other] Filen har { $count } kildehenvisninger i bokmerker, og det de viser til, kunne ikke leses: de står som tekst. Zotero lagrer dem på en annen måte når dokumentinnstillingene sier det.
 }
-core-import-document-bibliography = Filen har en liste over det det viser til, under «{ $heading }». Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
-core-import-document-bibliography-made = Filen har en liste over det det viser til, laget av programmet som holder orden på referansene. Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
+core-import-document-bibliography = Filen har en litteraturliste, under «{ $heading }». Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
+core-import-document-bibliography-made = Filen har en litteraturliste, laget av et referanseprogram. Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
 core-import-document-tracked = Filen har sporede endringer. Teksten hentes inn slik den står når alle er godtatt.
 core-import-document-comments = Filen har kommentarer i margen, og de utelates.
 core-import-document-heading-notes = { $count ->
@@ -131,8 +131,8 @@ core-import-document-heading-notes = { $count ->
    *[other] { $count } noter til overskrifter står i begynnelsen av teksten under dem: en overskrift kan ikke ha en note.
 }
 core-import-document-caption-notes = { $count ->
-    [one] En note i det som sies om en figur eller en tabell, står der i parentes.
-   *[other] { $count } noter i det som sies om figurer eller tabeller, står der i parentes.
+    [one] En note i en bilde- eller tabelltekst står der i parentes.
+   *[other] { $count } noter i bilde- og tabelltekster står der i parentes.
 }
 core-import-document-headings = { $count ->
     [one] Én overskrift i et sitat, en liste eller en tabell er hentet inn som et avsnitt i fet skrift.
@@ -143,16 +143,16 @@ core-import-document-code = { $count ->
    *[other] { $count } kodeblokker er hentet inn som vanlige avsnitt, ett for hver linje.
 }
 core-import-document-definitions = { $count ->
-    [one] Én liste med begreper og hva de betyr, er hentet inn som avsnitt, med begrepene i fet skrift.
-   *[other] { $count } lister med begreper og hva de betyr, er hentet inn som avsnitt, med begrepene i fet skrift.
+    [one] Én definisjonsliste er hentet inn som avsnitt, med begrepene i fet skrift.
+   *[other] { $count } definisjonslister er hentet inn som avsnitt, med begrepene i fet skrift.
 }
 core-import-document-rules = { $count ->
-    [one] Én linje tvers over siden er utelatt.
-   *[other] { $count } linjer tvers over siden er utelatt.
+    [one] Én horisontal linje er utelatt.
+   *[other] { $count } horisontale linjer er utelatt.
 }
 core-import-document-raw = { $count ->
-    [one] Én bit skrevet i HTML eller TeX for bare én type fil er utelatt.
-   *[other] { $count } biter skrevet i HTML eller TeX for bare én type fil er utelatt.
+    [one] Én bit rå HTML eller TeX er utelatt.
+   *[other] { $count } biter rå HTML eller TeX er utelatt.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] Ett bilde som filen inneholder, er ikke med i teksten som ble lest, og er utelatt. Det kan stå i toppteksten eller bunnteksten på sidene, eller i en tegning.

@@ -59,9 +59,6 @@ project-cited-in-element = { $count ->
 project-untitled = Без названия
 project-drop-on-map = Отпустите на карте, чтобы переместить туда · с Ctrl — копировать
 project-open-beside = Открыть рядом
-project-open-beside-hint = Две карты рядом, чтобы переносить элементы между ними
-# The count is of those found in the map.
-project-found-hint = Осталось разобрать и сделать ссылками: { $count }
 project-copied-to = Скопировано в «{ $name }»
 project-moved-to = Перемещено в «{ $name }»
 

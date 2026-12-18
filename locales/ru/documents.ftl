@@ -6,7 +6,6 @@ documents-filter = Документы
 documents-filter-all = Все файлы
 documents-title-project = Проект из документа
 documents-reading = Чтение { $file }…
-documents-reading-hint = Длинный документ читается не сразу.
 documents-no-pandoc = Документы этого вида читает Pandoc, а он не установлен или не найден. Где он, можно указать в настройках.
 documents-unread = Не удалось прочитать файл.
 documents-title = Название
@@ -107,8 +106,6 @@ documents-found-some-made = { $count ->
    *[other] Найдены { $count } ссылки, { $made } из них — от программы, которая ведёт источники.
 }
 documents-at-once = Сразу сделать ссылками те, что сделаны Zotero на работы из вашей библиотеки
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Сноска, в которой нет ничего, кроме ссылки, становится ссылкой в строке, а стиль цитирования ставит её в сноску или в строку; сноска, в которой сказано больше, сохраняет свою ссылку. То, что вы выбрали для сносок на панели найденных ссылок — для всех последующих, — действует и здесь.
 documents-go-through-project = Разобрать ссылки, когда проект будет создан
 
 ## Making the map.

@@ -24,7 +24,6 @@ timeline-lanes-by-kind = Baner etter type
 timeline-lanes-by-kind-hint = Kvart element av ein type ei eiga bane: kvar person, kvar stad.
 timeline-each-of-kind = Kvart ei bane
 timeline-chronology = Legg ein kronologi til kartet
-timeline-chronology-hint = Eit element med ein tabell over alt som er plassert, i tidsrekkjefølgje, til å skrive på og trykkje
 timeline-chronology-title = Kronologi
 timeline-chronology-when = Når
 timeline-chronology-what = Kva
@@ -39,7 +38,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = kan ikkje vere der det seier det er
 # Dragging what is placed, and placing what is not.
 timeline-moving = Flytt ved å dra
-timeline-moving-hint = Dra eit element langs aksen, eller kanten av eit spenn, for å endre tida; av, så ingenting blir flytta ved eit uhell
 timeline-without = Element utan tid
 timeline-waiting-hint = Seier enno ikkje når det er: trykk på det for å seie når, eller dra det langs bana for å plassere det
 timeline-unknown = viser til noko som ikkje er plassert, eller til ei tid som ikkje kan lesast

@@ -1873,7 +1873,7 @@ pub fn smaller_copy(library: &Mutex<Library>, hash: &str) -> Result<FileView> {
 
 /// A copy of the image with this hash that shows the same and says nothing
 /// of itself (the plan of Snippets, stage 7), kept beside it as an edit is
-/// and named with *without details*: what a photograph says of where and
+/// and named with *without metadata*: what a photograph says of where and
 /// when it was taken and with what, and what any image says of who made
 /// it. The image itself is not changed. One that says nothing already is
 /// given back as it is, since the copy would be that file. The library is
@@ -2858,7 +2858,7 @@ mod tests {
         let photo = got[0].clone();
         let lib = Mutex::new(lib);
         let plain = without_details_copy(&lib, &photo.hash).unwrap();
-        assert_eq!(plain.name, "Harbour (without details).jpg");
+        assert_eq!(plain.name, "Harbour (without metadata).jpg");
         assert_eq!((plain.width, plain.height), (Some(48), Some(32)));
         assert_eq!(plain.made_from.as_deref(), Some(photo.hash.as_str()));
         assert_eq!(plain.folder.as_deref(), Some(plates.as_str()));

@@ -161,7 +161,7 @@ try {
   await owner.shareWindow();
   await owner.waitForText('dialog h2', 'Share this document');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
-  await owner.click('dialog input[placeholder="As the others know you"]');
+  await owner.click('dialog input[data-your-name]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');
   await owner.type('dialog input[type="password"]', 'sesame');
@@ -186,7 +186,7 @@ try {
   await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
-  await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
+  await guest.type('dialog input[data-your-name]', 'Anna Lind');
   await guest.clickText('dialog footer button', 'Join');
   await guest.waitFor('.project', 10000);
   await guest.view('text');

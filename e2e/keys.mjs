@@ -16,7 +16,7 @@ try {
 
   // --- The sheet, by Ctrl+/ and by the keyboard in the row at the top ---
   await app.keys(['Control', '/']);
-  await app.waitForText('dialog[open] h2', 'Keys', 3000);
+  await app.waitForText('dialog[open] h2', 'Keyboard shortcuts', 3000);
   await sleep(300);
   await app.screenshot('keys-1-sheet');
   const groups = await app.exec(`return Array.from(document.querySelectorAll('dialog[open] h3')).map((h) => h.textContent.trim())`);
@@ -24,7 +24,7 @@ try {
   await app.press('Escape');
   await app.waitGone('dialog[open]');
   await app.click('[data-place="keys"]');
-  await app.waitForText('dialog[open] h2', 'Keys', 3000);
+  await app.waitForText('dialog[open] h2', 'Keyboard shortcuts', 3000);
   check('and so does the keyboard in the row at the top', true);
   await app.press('Escape');
   await app.waitGone('dialog[open]');
@@ -76,7 +76,7 @@ try {
   await app.waitFor('dialog[open] .query', 3000);
   await app.keys('nothing of the kind');
   await sleep(150);
-  check('and says so when nothing answers', /Nothing here goes by that name/.test(await app.text('dialog[open] .list')));
+  check('and says so when nothing answers', /No matching command/.test(await app.text('dialog[open] .list')));
   await app.press('Escape');
   await app.waitGone('dialog[open]');
 
@@ -105,7 +105,7 @@ try {
   await sleep(400);
   check('and Ctrl+Alt+0 text again', (await kindNow()) === 'text', await kindNow());
   await app.keys(['Control', '/']);
-  await app.waitForText('dialog[open] h2', 'Keys', 3000);
+  await app.waitForText('dialog[open] h2', 'Keyboard shortcuts', 3000);
   await sleep(300);
   const kindRows = await app.exec(
     `return Array.from(document.querySelectorAll('dialog[open] dt')).map((dt) => dt.textContent.trim() + ' ' + Array.from(dt.nextElementSibling.querySelectorAll('kbd')).map((k) => k.textContent.trim()).join(' '))`,

@@ -221,7 +221,7 @@ try {
   await owner.shareWindow();
   await owner.waitForText('dialog h2', 'Share this document');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
-  await owner.click('dialog input[placeholder="As the others know you"]');
+  await owner.click('dialog input[data-your-name]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');
   await owner.type('dialog input[type="password"]', 'sesame');
@@ -239,7 +239,7 @@ try {
   await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
-  await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
+  await guest.type('dialog input[data-your-name]', 'Anna Lind');
   await guest.clickText('dialog footer button', 'Join');
   await guest.waitFor('.diagram .node.root', 10000);
   await sleep(500);
@@ -253,12 +253,12 @@ try {
   const first = await idOf(owner, FIRST);
   check('the first message has the same id for both', !!first && first === (await idOf(guest, FIRST)));
 
-  await menuOn(guest, FIRST, 'Answer');
+  await menuOn(guest, FIRST, 'Reply');
   await guest.waitFor('[data-chat-answering]', 3000);
   // Its words as they are written: what does not fit the line ends in an ellipsis, and is not in the text the driver reads.
   const line = await lineOver(guest);
   await guest.screenshot('chat-answers-0-answering');
-  check('Answer puts a line over the field that names whom and what is answered', line.includes('Answer to Robert') && line.includes(FIRST), line);
+  check('Answer puts a line over the field that names whom and what is answered', line.includes('Replying to Robert') && line.includes(FIRST), line);
   await guest.keys('Yes, with the wrath.');
   await guest.press('Enter');
   await guest.waitGone('[data-chat-answering]', 3000);
@@ -266,10 +266,10 @@ try {
   check('the answer stands under its message for the one who wrote it', JSON.stringify(await answersTo(guest, first)) === '["Yes, with the wrath."]');
   check('and for the other', JSON.stringify(await answersTo(owner, first)) === '["Yes, with the wrath."]');
 
-  await menuOn(owner, 'Yes, with the wrath.', 'Answer');
+  await menuOn(owner, 'Yes, with the wrath.', 'Reply');
   await owner.waitFor('[data-chat-answering]', 3000);
   const again = await lineOver(owner);
-  check('Answer on an answer names that answer and its writer', again.includes('Answer to Anna Lind') && again.includes('Yes, with the wrath.'), again);
+  check('Answer on an answer names that answer and its writer', again.includes('Replying to Anna Lind') && again.includes('Yes, with the wrath.'), again);
   await owner.keys('Then the quarrel.');
   await owner.press('Enter');
   await until('the answer to the answer to reach the guest', async () => (await answersTo(guest, first)).length === 2, 10000);
@@ -337,7 +337,7 @@ try {
   await owner.screenshot('chat-answers-4-read');
 
   // ---- a message changed ----
-  await menuOn(owner, 'Are you there?', 'Change');
+  await menuOn(owner, 'Are you there?', 'Edit');
   await owner.waitFor('[data-chat-editing]', 3000);
   check('Change takes the message into the field', (await fieldText(owner)) === 'Are you there?', await fieldText(owner));
   await owner.keys(['Control', 'a']);
@@ -346,7 +346,7 @@ try {
   await owner.waitGone('[data-chat-editing]', 3000);
   await until('the change to reach the guest', async () => (await messages(guest)).includes('Are you still there?'), 10000);
   const changed = async (app) => ofMessage(app, 'Are you still there?', `return m.querySelector('[data-chat-edited]')?.textContent.trim() ?? null;`);
-  check('a message changed says changed for both', (await changed(owner)) === 'changed' && (await changed(guest)) === 'changed');
+  check('a message changed says edited for both', (await changed(owner)) === 'edited' && (await changed(guest)) === 'edited');
   check('and stands where it stood', !(await messages(owner)).includes('Are you there?'));
   check('the field is empty again after the change', (await fieldText(owner)) === '');
 
@@ -405,7 +405,7 @@ try {
     await guest.exec(`const b = document.querySelector('[data-chat] .body'); b.scrollTop = b.scrollHeight;`);
     await sleep(300);
   }
-  await menuOn(owner, FIRST, 'Answer');
+  await menuOn(owner, FIRST, 'Reply');
   await owner.keys('Far up');
   await owner.press('Enter');
   await until('the answer far up to reach the guest', async () => (await answersTo(guest, first)).includes('Far up'), 10000);
@@ -435,7 +435,7 @@ try {
   check('the new answer has its bar', !!(await ofMessage(guest, 'Far up', `return m.hasAttribute('data-chat-new');`)));
 
   // ---- what is written with a mark and an answering, after another tab ----
-  await menuOn(guest, FIRST, 'Answer');
+  await menuOn(guest, FIRST, 'Reply');
   await guest.waitFor('[data-chat-answering]', 3000);
   await guest.keys(['Control', 'i']);
   await guest.keys('Half an answer');
@@ -517,7 +517,7 @@ try {
   // Words marked, and Answer on another message: the answer stands under that one, with the quote of the first.
   const boldId = await idOf(guest, 'Bold words and plain');
   await markWords(guest, 'Yes, with the wrath.', 'wrath');
-  await menuOn(guest, 'Bold words and plain', 'Answer');
+  await menuOn(guest, 'Bold words and plain', 'Reply');
   await guest.waitFor('[data-chat-answering]', 3000);
   const lines = await guest.exec(
     `return { quoting: document.querySelector('[data-chat-quoting]')?.textContent.trim() ?? null, answering: document.querySelector('[data-chat-answering]')?.textContent ?? '' }`,
@@ -619,7 +619,7 @@ try {
     norwegian.answer === 'Svar' &&
       norwegian.react === 'Reager' &&
       norwegian.emoji === 'Emojier' &&
-      norwegian.edited.every((e) => e === 'endret') &&
+      norwegian.edited.every((e) => e === 'redigert') &&
       norwegian.edited.length > 0 &&
       norwegian.read === 'Lest av Robert' &&
       norwegian.placeholder === 'Skriv en melding',
@@ -628,7 +628,7 @@ try {
   await menuOn(guest, 'Yes, with the wrath.', 'Svar');
   await guest.waitFor('[data-chat-answering]', 3000);
   const svar = await lineOver(guest);
-  check('and so is the line over the field', svar.includes('Svar til Anna Lind'), svar);
+  check('and so is the line over the field', svar.includes('Svarer Anna Lind'), svar);
   await guest.click('[data-chat-field]');
   await guest.press('Escape');
   await guest.screenshot('chat-answers-6-norwegian');

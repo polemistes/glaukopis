@@ -25,7 +25,6 @@ timeline-lanes-by-kind = Corsie per tipo
 timeline-lanes-by-kind-hint = Ogni elemento di un tipo una corsia a sé: ogni personaggio, ogni luogo.
 timeline-each-of-kind = Ciascuno una corsia
 timeline-chronology = Aggiungi una tavola cronologica alla mappa
-timeline-chronology-hint = Un elemento con una tabella di tutto ciò che è collocato, in ordine di tempo, su cui scrivere e da stampare
 timeline-chronology-title = Tavola cronologica
 timeline-chronology-when = Quando
 timeline-chronology-what = Che cosa
@@ -41,7 +40,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = non può essere dove dice di essere
 # Dragging what is placed, and placing what is not.
 timeline-moving = Sposta trascinando
-timeline-moving-hint = Trascina un elemento lungo l'asse, o il bordo di un periodo, per cambiarne il tempo; spento, perché nulla si sposti per sbaglio
 timeline-without = Elementi senza un tempo
 timeline-waiting-hint = Non dice ancora nulla del suo tempo: premilo per dire quando è, o trascinalo lungo la corsia per collocarlo
 timeline-unknown = rimanda a ciò che non è collocato, o a un tempo che non si può leggere

@@ -38,7 +38,6 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }、年が異なる
-core-found-behind = { $year }、名前は{ $people }の作品の編者・訳者などのもの
 core-found-name-like = { $year }、名前が{ $people }に似ている
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = 直前に引用された作品：{ $why }

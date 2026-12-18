@@ -14,15 +14,15 @@ comments-open = { $count ->
    *[other] Open ({ $count })
 }
 comments-settled = { $count ->
-    [0] Settled
-   *[other] Settled ({ $count })
+    [0] Resolved
+   *[other] Resolved ({ $count })
 }
 comments-all = All
 comments-none = No comments yet
 comments-none-detail = Select some text and press Ctrl+Alt+C, or choose Comment… from an element’s menu. A comment is never part of the text.
 comments-none-of-these = None of these.
-comments-settle = Settle the thread
-comments-reopen = Open the thread again
+comments-settle = Resolve
+comments-reopen = Reopen
 comments-edit = Change
 comments-edited = changed
 comments-someone = Someone
@@ -36,6 +36,6 @@ comments-mark = { $count ->
 }
 comments-show-cards = Show every comment under its element
 comments-mark-hint = { $count ->
-    [one] One open comment: press to show it under the element, or hide it
-   *[other] { $count } open comments: press to show them under the element, or hide them
+    [one] One open comment
+   *[other] { $count } open comments
 }

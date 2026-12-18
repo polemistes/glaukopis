@@ -8,8 +8,6 @@ figures-width-third = Треть
 figures-width-half = Половина
 figures-width-three-quarters = Три четверти
 figures-width-whole = Вся
-figures-width-of-row = От места, которое у него есть в ряду.
-figures-width-of-text = От ширины текста в документе.
 figures-shows = Показывает
 figures-shows-placeholder = Словами, для тех, кто не может его увидеть
 figures-another-picture = Другое изображение…
@@ -46,7 +44,6 @@ figures-flows-where = Обтекает ли текст { $kind ->
     }
 figures-flow-around = Обтекает
 figures-flow-apart = Стоит отдельно
-figures-flow-at-side = Текст обтекает то, что стоит сбоку.
 figures-beside = Поставить рядом с предыдущим
 
 ## A formula in the line, and an equation on a line of its own.

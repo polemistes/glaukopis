@@ -56,9 +56,9 @@ describe('a colour', () => {
   it('is any that is written, and one that cannot be read is marked', async () => {
     const { told } = show(ColourField, { value: '#1d5c7c', colours });
     await open();
-    say(named('Number'), 'blue');
-    expect(named('Number').getAttribute('aria-invalid')).toBe('true');
-    say(named('Number'), 'AABBCC');
+    say(named('Hex'), 'blue');
+    expect(named('Hex').getAttribute('aria-invalid')).toBe('true');
+    say(named('Hex'), 'AABBCC');
     expect(told).toEqual(['#aabbcc']);
   });
 
@@ -127,23 +127,23 @@ describe('a special ink', () => {
     expect(told('ink(PANTONE 185 C, cmyk(0, 91, 76, 0))')).toBe('Field PANTONE 185 C');
     expect(told('ink(Gold, #c9a227, 40%)')).toBe('Field Gold 40 %');
     expect(told('over(#b0322a)')).toBe('Field Red, Printed over');
-    expect(told('out(ink(Gold, #c9a227))')).toBe('Field Gold, Cut out');
+    expect(told('out(ink(Gold, #c9a227))')).toBe('Field Gold, Knockout');
   });
 
   it('is named, laid more thinly, keeps its name as its look is chosen, and is left', async () => {
     const { told } = show(ColourField, { value: '#c9a227', colours });
     await open();
     expect(all('[aria-label="Amount"]')).toEqual([]);
-    say(named('Special ink'), 'All');
-    expect(named('Special ink').getAttribute('aria-invalid')).toBe('true');
-    say(named('Special ink'), 'Gold');
+    say(named('Spot colour'), 'All');
+    expect(named('Spot colour').getAttribute('aria-invalid')).toBe('true');
+    say(named('Spot colour'), 'Gold');
     expect(all('[aria-label="Opacity"]')).toEqual([]);
     say(named('Amount'), '40');
     press(colour('#b0322a'));
     expect(colour('#b0322a').getAttribute('aria-pressed')).toBe('true');
     say(named('Magenta'), '100');
-    say(named('Special ink'), 'PANTONE 185 C');
-    say(named('Special ink'), '');
+    say(named('Spot colour'), 'PANTONE 185 C');
+    say(named('Spot colour'), '');
     expect(told).toEqual([
       'ink(Gold, #c9a227)',
       'ink(Gold, #c9a227, 40%)',
@@ -161,7 +161,7 @@ describe('a special ink', () => {
       shades: true,
     });
     await open();
-    expect(named('Special ink').value).toBe('Gold');
+    expect(named('Spot colour').value).toBe('Gold');
     say(named('Amount'), '50');
     expect(told).toEqual(['linear(0, ink(Gold, #c9a227, 50%), #ffffff)']);
   });
@@ -174,7 +174,7 @@ describe('how a colour is printed', () => {
     press(named('Printed over'));
     press(colour('#b0322a'));
     press(colour('@accent'));
-    press(named('Cut out'));
+    press(named('Knockout'));
     press(named('As usual'));
     expect(told).toEqual([
       'over(#1d5c7c)',
@@ -188,11 +188,11 @@ describe('how a colour is printed', () => {
   it('is not said of a shading, nor of no colour', async () => {
     show(ColourField, { value: 'linear(0, #fff, #000)', colours, shades: true });
     await open();
-    expect(all('[aria-label="Where it meets other colours"]')).toEqual([]);
+    expect(all('[aria-label="Overprint"]')).toEqual([]);
     clear();
     show(ColourField, { value: null, colours, none: 'None' });
     await open();
-    expect(all('[aria-label="Where it meets other colours"]')).toEqual([]);
+    expect(all('[aria-label="Overprint"]')).toEqual([]);
   });
 });
 

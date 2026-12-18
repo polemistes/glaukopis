@@ -20,7 +20,6 @@ about-affiliation = Instelling
 about-email = E-mail
 about-orcid = ORCID
 about-date = Datum
-about-date-placeholder = Zoals die moet worden gedrukt
 about-keywords = Trefwoorden
 about-keywords-placeholder = Gescheiden door komma's
 about-keywords-count = { $count ->

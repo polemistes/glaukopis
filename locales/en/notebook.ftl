@@ -46,7 +46,7 @@ notebook-source-reference = Reference
 notebook-source-url = Address
 notebook-source-page-title = Title
 notebook-source-place = Place
-notebook-source-words = Where it came from
+notebook-source-words = Source
 notebook-source-file-name = Name
 notebook-source-file-changed = Last changed
 # Of a photograph: when it was taken, and where.
@@ -64,7 +64,7 @@ notebook-about = About
 # Of a web page: the day it was read.
 notebook-source-read = Read
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Came
+notebook-about-way = Via
 # Of a snippet imported from another program: the program.
 notebook-about-program = Program
 notebook-about-device = Device
@@ -119,7 +119,7 @@ notebook-read-done = { $count ->
 }
 notebook-read-failed = The text of { $name } could not be read
 # A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
-notebook-make-text = Make text of it
+notebook-make-text = Convert to text
 # The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (text)
 notebook-made-text-none = No words were read in these images
@@ -141,9 +141,9 @@ notebook-pdf-failed = No PDF could be made of { $name }
 
 # A copy of the image without what the file says of itself (where and when a
 # photograph was taken, with what, and by whom), which the snippet then shows.
-notebook-without-details = Without its details
-notebook-without-details-nothing = The file says nothing of itself to take out
-notebook-without-details-failed = The copy without its details could not be made
+notebook-without-details = Remove metadata
+notebook-without-details-nothing = No metadata to remove
+notebook-without-details-failed = The metadata could not be removed
 
 ## Notes from other programs
 
@@ -175,7 +175,7 @@ notebook-import-files = { $count ->
    *[other] { $count } pictures and files
 }
 notebook-import-none = No notes were found here.
-notebook-import-to-know = To know
+notebook-import-to-know = Notes
 notebook-import-unread = This could not be read as notes.
 notebook-import-do = Import
 notebook-import-reading = Reading { $done } of { $count }: { $name }
@@ -252,9 +252,9 @@ notebook-pages-all = { $count ->
 # Before the first page of a range, and before the last: from 4 to 9.
 notebook-pages-from = From
 notebook-pages-to = to
-notebook-pages-resolution = Resolution, in dots to the inch
+notebook-pages-resolution = Resolution (dpi)
 # Under the resolution.
-notebook-pages-scans = A page that is a scan keeps the image it is.
+notebook-pages-scans = Scanned pages keep their original image.
 notebook-pages-go = Make the document
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Making pictures of the pages of “{ $name }”…

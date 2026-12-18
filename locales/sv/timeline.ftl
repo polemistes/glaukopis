@@ -24,7 +24,6 @@ timeline-lanes-by-kind = Banor efter slag
 timeline-lanes-by-kind-hint = Varje element av ett slag en egen bana: varje person, varje plats.
 timeline-each-of-kind = Var och en en bana
 timeline-chronology = Lägg till en kronologi i kartan
-timeline-chronology-hint = Ett element med en tabell över allt som placerats, i tidsordning, att skriva vidare på och skriva ut
 timeline-chronology-title = Kronologi
 timeline-chronology-when = När
 timeline-chronology-what = Vad
@@ -39,7 +38,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = kan inte vara där det sägs vara
 # Dragging what is placed, and placing what is not.
 timeline-moving = Flytta genom att dra
-timeline-moving-hint = Dra ett element längs axeln, eller kanten av ett spann, för att ändra dess tid; av, så att inget flyttas av misstag
 timeline-without = Element utan tid
 timeline-waiting-hint = Säger inget om sin tid än: tryck på det för att ange när det är, eller dra det längs banan för att placera det
 timeline-unknown = hänvisar till något som inte är placerat, eller till en tid som inte kan läsas

@@ -249,7 +249,7 @@ fn marks_breaks_and_links() {
             text("within“said”x = 1"),
         ])]
     );
-    assert!(read.remarks.iter().any(|r| r.starts_with("1 piece written in HTML or TeX")), "{:?}", read.remarks);
+    assert!(read.remarks.iter().any(|r| r.starts_with("1 piece of raw HTML or TeX")), "{:?}", read.remarks);
 }
 
 #[test]
@@ -470,9 +470,9 @@ fn lists_quotations_and_what_has_no_place() {
         ]
     );
     let all = read.remarks.join("\n");
-    assert!(!all.contains("block of code") && !all.contains("list of terms"), "code and glossaries are read: {all}");
-    assert!(all.contains("1 line across the page is left out"), "{all}");
-    assert!(all.contains("1 piece written in HTML or TeX"), "{all}");
+    assert!(!all.contains("block of code") && !all.contains("definition list"), "code and glossaries are read: {all}");
+    assert!(all.contains("1 horizontal rule is left out"), "{all}");
+    assert!(all.contains("1 piece of raw HTML or TeX"), "{all}");
 }
 
 #[test]
@@ -789,11 +789,11 @@ fn what_is_said_of_the_citations_that_were_found() {
              written as, and can be gone through when the file has been brought in, and later."
     );
     assert!(said(1, 1).starts_with(
-        "1 citation was found that is not yet tied to a reference of your library, made by a program that keeps \
-             references. It stands"
+        "1 citation was found that is not yet tied to a reference of your library, made by a reference manager. \
+             It stands"
     ));
-    assert!(said(4, 4).contains("of your library, all made by a program that keeps references. They stand"));
-    assert!(said(4, 1).contains("of your library, 1 of them made by a program that keeps references. They"));
+    assert!(said(4, 4).contains("of your library, all made by a reference manager. They stand"));
+    assert!(said(4, 1).contains("of your library, 1 of them made by a reference manager. They"));
 }
 
 #[test]
@@ -884,7 +884,7 @@ fn a_list_of_what_is_cited_is_kept_and_said() {
     );
     assert_eq!(read.sections.len(), 3);
     assert_eq!(read.sections[1].blocks.len(), 1);
-    assert_eq!(read.remarks.iter().filter(|r| r.contains("a list of what it cites")).count(), 1);
+    assert_eq!(read.remarks.iter().filter(|r| r.contains("has a bibliography")).count(), 1);
     assert!(read.remarks[0].contains("under “Works Cited:”"), "{:?}", read.remarks);
 }
 
@@ -1938,7 +1938,7 @@ fn what_zotero_made_is_found_with_all_that_the_file_says_of_it() {
         assert!(
             read.remarks[0].starts_with(&format!(
                 "{made} citations were found that are not yet tied to references of your library, all made by a \
-                     program that keeps references."
+                     reference manager."
             )),
             "{name}: {:?}",
             read.remarks
@@ -1947,7 +1947,8 @@ fn what_zotero_made_is_found_with_all_that_the_file_says_of_it() {
         let works = read.sections.iter().find(|s| document::plain(&s.heading) == "Works").unwrap();
         assert_eq!(works.blocks.len(), 3, "{name}");
         assert!(all_found(&Imported { sections: vec![works.clone()], ..Default::default() }).is_empty());
-        let told = read.remarks.iter().filter(|r| r.contains("a list of what it cites, made by the program")).count();
+        let told =
+            read.remarks.iter().filter(|r| r.contains("has a bibliography, made by its reference manager")).count();
         assert_eq!(told, usize::from(name.starts_with("cited")), "{name}: {:?}", read.remarks);
         assert_eq!(read.remarks.len(), 1 + told, "{name}: {:?}", read.remarks);
         let all = all_text(&read);

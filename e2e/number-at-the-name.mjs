@@ -192,7 +192,7 @@ try {
   await takeName('tides');
   await everything();
   const offered = await app.exec(`return [...document.querySelectorAll('${P} [data-setting="setTogether"] select option')].map((o) => o.textContent.trim()).slice(0, 4).join(' | ')`);
-  check('under the three dots stands Set together, in the words of the panel', offered === 'Number before the name | Number over the name | Number under the name | No, each by itself', offered);
+  check('under the three dots stands Set together, in the words of the panel', offered === 'Number before the name | Number over the name | Number under the name | Separately', offered);
   await setTogether('before');
   check('before the name, the number stands on the line of the name', (await hows()) === 'before before before', await hows());
   await app.screenshot('number-at-the-name-2');

@@ -162,7 +162,7 @@ try {
   await app.press('Escape');
   await app.waitGone('dialog[open]');
   await app.keys(['Control', '/']);
-  await app.waitForText('dialog[open] h2', 'Keys', 3000);
+  await app.waitForText('dialog[open] h2', 'Keyboard shortcuts', 3000);
   await sleep(300);
   const rows = await app.exec(
     `return Array.from(document.querySelectorAll('dialog[open] dt')).map((dt) => dt.textContent.trim() + ' ' + Array.from(dt.nextElementSibling.querySelectorAll('kbd')).map((k) => k.textContent.trim()).join(' '))`,

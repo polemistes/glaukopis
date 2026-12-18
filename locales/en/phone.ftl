@@ -62,7 +62,7 @@ phone-way-selection = A selection of a page
 phone-way-area = An area of a page
 phone-way-image = An image of a page
 phone-way-page = A page
-phone-way-window = The window of a snippet
+phone-way-window = Quick document
 phone-way-shared = Shared from an app
 phone-way-camera = Photographed
 phone-way-read = Read in a file
@@ -72,7 +72,7 @@ phone-kind = Type
 phone-kind-text = Text
 phone-kind-image = Image
 # In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
-phone-receives = Snippets from outside go to
+phone-receives = Receiving folder
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = Names begin with
 # Under that field, a name as one made now would be; $name is the name.
@@ -97,7 +97,7 @@ phone-camera-not-taken = The photograph was not taken
 # In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
 phone-photographs = Photographs
 # The choice under it: photographs are kept as the camera made them.
-phone-photographs-as-they-are = As they are
+phone-photographs-as-they-are = Original
 # The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
 phone-photographs-smaller = Smaller
 # Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.

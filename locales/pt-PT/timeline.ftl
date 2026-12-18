@@ -25,7 +25,6 @@ timeline-lanes-by-kind = Faixas por tipo
 timeline-lanes-by-kind-hint = Cada elemento de um tipo uma faixa própria: cada personagem, cada lugar.
 timeline-each-of-kind = Cada um uma faixa
 timeline-chronology = Acrescentar uma cronologia ao mapa
-timeline-chronology-hint = Um elemento com uma tabela de tudo o que está colocado, por ordem de tempo, para escrever nele e imprimir
 timeline-chronology-title = Cronologia
 timeline-chronology-when = Quando
 timeline-chronology-what = O quê
@@ -41,7 +40,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = não pode estar onde diz que está
 # Dragging what is placed, and placing what is not.
 timeline-moving = Mover arrastando
-timeline-moving-hint = Arraste um elemento ao longo do eixo, ou a ponta de um período, para mudar o seu tempo; desligado, para que nada se mova por engano
 timeline-without = Elementos sem tempo
 timeline-waiting-hint = Ainda nada diz do seu tempo: clique nele para dizer quando é, ou arraste-o ao longo da faixa para o colocar
 timeline-unknown = remete para o que não está colocado, ou para um tempo que não se consegue ler

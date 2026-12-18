@@ -75,12 +75,12 @@ export-press-add-title = Add the profile of a press
 # The kind of file in the dialog that asks for one.
 export-press-filter = Colour profiles
 export-press-add-failed = The profile could not be added.
-export-marks-cut = Marks for cutting
-export-marks-folds = Marks for folding
-export-black-over = Black printed over what is under it
+export-marks-cut = Crop marks
+export-marks-folds = Fold marks
+export-black-over = Overprint black
 # $mm: how far, in millimetres, as the design of the pages has it.
-export-past = Printed past the edge: { $mm } mm
-export-past-none = The pages are not printed past their edge.
+export-past = Bleed: { $mm } mm
+export-past-none = No bleed
 export-lacks-looking = Looking at the pages…
 export-lacks-failed = The pages could not be looked at.
 # What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
@@ -92,8 +92,8 @@ export-lack-pages = { $count ->
 export-lack-not-sharp = { $pages }: a picture, { $name }, has { $dots } dots to an inch, and a press asks for { $asked }.
 export-lack-not-sharp-nameless = { $pages }: a picture has { $dots } dots to an inch, and a press asks for { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
-export-lack-edge = { $pages }: something reaches { $sides } of the page and is not printed past it.
-export-lack-edge-nowhere = { $pages }: something reaches { $sides } of the page, and the pages are not printed past their edge.
+export-lack-edge = { $pages }: something reaches { $sides } of the page, where there is no bleed.
+export-lack-edge-nowhere = { $pages }: something reaches { $sides } of the page, and the pages have no bleed.
 # Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
 export-lack-words = { $pages }: words stand within { $mm } mm of { $sides } of the page, where it is cut, and may be cut off.
 # A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
@@ -151,7 +151,7 @@ export-booklet-move = Move the inner pages towards the fold
 # Under it: when that is needed. A booklet that is not cut needs nothing moved.
 export-booklet-move-when = For a booklet that is cut after it is stapled.
 # How the paper's thickness is said: the field beside it is its weight, or its thickness.
-export-booklet-by = Said by
+export-booklet-by = Specify by
 export-booklet-weight = Weight
 export-booklet-thickness = Thickness
 # Grams a square metre, as a pack of paper says its weight.

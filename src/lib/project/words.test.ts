@@ -24,7 +24,6 @@ describe('the words of a project', () => {
       '2 references are cited in “the element”',
     );
     expect(t('project-copied-to', { name: 'Wrath' })).toBe('Copied to “Wrath”');
-    expect(t('project-found-hint', { count: 12 })).toBe('12 to go through, and make citations of');
     expect(t('project-words', { count: 1 })).toBe('1 word');
     expect(t('project-words', { count: 12345 })).toBe('12,345 words');
     expect(t('project-references-foreign', { count: 1 })).toBe(

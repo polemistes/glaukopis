@@ -211,7 +211,7 @@ async function bringIn(path) {
     at.y,
   );
   await app.waitFor('dialog [data-fact="words"]', 120000);
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await until(() => app.exec(`return !document.querySelector('dialog[open]')`), Boolean, 300000);
   if (await app.exists('.found-panel')) {
     await app.click('.found-panel header button[aria-label="Close"]');

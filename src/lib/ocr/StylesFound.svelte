@@ -87,7 +87,6 @@
           <TextField
             value={choice.own}
             label={t('ocr-styles-own-name')}
-            hint={t('ocr-styles-own-hint')}
             size="sm"
             {disabled}
             data-style-name

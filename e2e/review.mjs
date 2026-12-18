@@ -140,7 +140,7 @@ try {
   await robert.shareWindow();
   await robert.waitForText('dialog h2', 'Share this document');
   await robert.type('dialog input[placeholder="glaukopis.example.org"]', address);
-  await robert.click('dialog input[placeholder="As the others know you"]');
+  await robert.click('dialog input[data-your-name]');
   await robert.waitFor('dialog input[type="password"]', 5000);
   await robert.keys('Robert');
   await robert.type('dialog input[type="password"]', 'sesame');
@@ -157,7 +157,7 @@ try {
   await anna.waitForText('dialog h2', 'Join a shared document');
   await anna.type('dialog input[name="server"]', address);
   await anna.type('dialog input[name="code"]', code);
-  await anna.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
+  await anna.type('dialog input[data-your-name]', 'Anna Lind');
   await anna.clickText('dialog footer button', 'Join');
   await anna.waitFor('.diagram .node.root', 15000);
   await sleep(500);

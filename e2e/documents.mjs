@@ -220,7 +220,7 @@ try {
   await app.waitForText('h2', 'Welcome to Glaukopis');
   check(
     'where a document is begun, one can be made from a file',
-    /from a file/.test(await app.exec(`return document.querySelector('[data-start] .welcome').textContent`)),
+    /Import a document…/.test(await app.exec(`return document.querySelector('[data-start] .welcome').textContent`)),
   );
 
   await app.beginProject();
@@ -265,7 +265,7 @@ try {
   check(
     'a file dropped on the document is read',
     (await app.text('dialog h2, dialog .title, dialog header')).includes(
-      'A file into the element in view',
+      'Import into this element',
     ),
   );
   const title = await app.exec(`return document.querySelector('dialog input').value`);
@@ -318,7 +318,7 @@ try {
   await app.waitFor('dialog [data-fact="words"]', 15000);
   await sleep(200);
   check('dropped again, it is read again', (await facts()).parts === '6');
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   // The file has a citation that was found: the panel in which such are gone through opens.
   await app.waitFor('.found-panel .detail', 15000);
   await sleep(300);
@@ -604,7 +604,7 @@ try {
        i.dispatchEvent(new Event('input', { bubbles: true }));`,
     );
     await app.screenshot('documents-7-word');
-    await app.clickText('dialog footer button', 'Bring it in');
+    await app.clickText('dialog footer button', 'Import');
     await app.waitGone('dialog[open]', 15000);
     await app.waitFor('.text-view .section', 8000);
     await sleep(600);
@@ -710,7 +710,7 @@ try {
      }, 10);`,
   );
   const clicked = Date.now();
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 60000);
   const made = Date.now() - clicked;
   // A tree under the document, shown in the text of the file's element.
@@ -780,7 +780,7 @@ try {
   check(
     'where documents are made, one can be made from a file',
     await app.exec(
-      `return Array.from(document.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.includes('A document from a file…'))`,
+      `return Array.from(document.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.includes('Import a document…'))`,
     ),
   );
   await app.press('Escape');
@@ -792,7 +792,7 @@ try {
   check(
     'among the documents, a file is read likewise',
     (await app.exec(`return document.querySelector('dialog').textContent`)).includes(
-      'A document from a file',
+      'Import a document',
     ),
   );
   await app.screenshot('documents-11-project');

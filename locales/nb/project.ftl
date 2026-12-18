@@ -45,7 +45,6 @@ project-beside-project = Et annet dokument …
 project-beside-element-title = Ved siden av: velg et element
 project-beside-show = Vis ved siden av
 project-beside-title = Ved siden av: velg et dokument
-project-beside-subtitle = Et dokument, eller et element i treet, å vise ved siden av dette
 project-close-side = Lukk visningen
 project-references = Referanser
 project-pictures = Bilder
@@ -93,8 +92,6 @@ project-move-to-project = Flytt til «{ $name }»
 project-document-into = En fil inn i det …
 project-drop-on-map = Slipp på et kart for å flytte dit · hold Ctrl for å kopiere
 project-open-beside = Åpne ved siden av
-project-open-beside-hint = To kart side om side, for å flytte elementer mellom dem
-project-found-hint = { $count } å gå gjennom og gjøre om til kildehenvisninger
 project-from = Hvor det kom fra …
 project-from-title = Hvor «{ $name }» kom fra
 project-copied-to = Kopiert til «{ $name }»
@@ -120,7 +117,7 @@ project-set-as-others = Andre deler
 project-set-as-more = Flere …
 project-set-as-own = En egen del …
 project-set-as-own-title = En egen del
-project-set-as-own-called = Kalt
+project-set-as-own-called = Navn
 project-set-as-own-placeholder = Mellomspill, nøkkelbegreper …
 project-set-as-own-create = Opprett
 project-number = Nummer
@@ -210,7 +207,7 @@ project-which-pictures = Hvilke bilder
 project-search-pictures = Søk i bildene
 project-a-picture = Et bilde
 project-not-on-computer = Ikke på denne datamaskinen
-project-nothing-said = Ingenting er skrevet om det ennå
+project-nothing-said = Ingen bildetekst
 project-no-pictures = Ingen bilder ennå
 project-no-pictures-hint = Bildene i tekstene i dokumentet står her. Alle bildene i biblioteket står under Alle.
 project-pictures-drag = Dra et bilde inn i en tekst for å sette det inn der, eller til et element for å sette det inn på slutten av teksten.
@@ -223,7 +220,7 @@ project-elements = { $count ->
    *[other] { $count } elementer
 }
 project-other-here = { $name } er her
-project-link-placeholder = Hvordan de henger sammen
+project-link-placeholder = Merkelapp
 project-link-label = Merkelapp på assosiasjonen
 # The menu of an association, in the diagram and in the margin of the text.
 project-link-arrow = Pil
@@ -267,7 +264,7 @@ status-count-idea = { $count ->
 status-count-draft = { $count } utkast
 status-count-done = { $count } ferdig
 status-words-written = { $count } ord skrevet
-status-progress = Hvor langt kartet er kommet
+status-progress = Fremdrift
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all projects.

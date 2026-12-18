@@ -119,7 +119,7 @@ describe('the checklist of a document', () => {
     const remarks = checklist(p, article, template());
     expect(remarks.map((r) => r.kind)).toEqual(['order']);
     expect(remarks[0].text).toBe(
-      'The document type has these parts in this order: Title block · Abstract · The text.',
+      'The document type has these parts in this order: Title block · Abstract · Main text.',
     );
     expect(p.tree().children.get(article)).toEqual([text, abstract, title]);
     // In the type's order, nothing is said; nor of a part the type does not list.

@@ -11,7 +11,6 @@ sharing-password = Wachtwoord van de server
 sharing-password-hint = Gevraagd aan wie er projecten via deelt. Wie je uitnodigt, heeft er geen nodig.
 sharing-your-name = Je naam
 sharing-your-name-hint = Getoond aan degenen met wie je het project deelt.
-sharing-your-name-placeholder = Zoals de anderen je kennen
 sharing-share = Delen
 sharing-sharing = Delen…
 sharing-share-failed = Het project kon niet worden gedeeld.
@@ -25,7 +24,6 @@ sharing-connected = Verbonden. Wat wordt geschreven, is meteen bij de anderen.
 sharing-connecting = Verbinden…
 sharing-offline = De server kan niet worden bereikt. Wat je schrijft, wordt hier bewaard en meegenomen zodra het kan.
 sharing-too-large = De server neemt de laatste wijzigingen niet aan: daarmee zou het project groter zijn dan hij bewaart. Ze worden hier bewaard. Wie de server beheert, kan projecten groter laten zijn.
-sharing-your-name-seen = Zoals de anderen je zien.
 
 ## Invitations
 

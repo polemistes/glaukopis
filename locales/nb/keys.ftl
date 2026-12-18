@@ -1,8 +1,8 @@
-keys-title = Taster
+keys-title = Hurtigtaster
 keys-subtitle = Hva hver tast gjør, og hvor. Ctrl+K finner alt sammen ved navnet.
-keys-palette-title = Hva skal gjøres?
-keys-palette-placeholder = Begynn å skrive hva som skal gjøres
-keys-palette-none = Ingenting her heter det
+keys-palette-title = Kommandoer
+keys-palette-placeholder = Skriv en kommando
+keys-palette-none = Ingen samsvarende kommando
 keys-palette-hint = Alt som har en tast, og noe som ikke har det. Alle tastene: { $keys }
 
 ## Hvor tastene gjelder
@@ -13,7 +13,7 @@ keys-place-review = Mens endringer gjennomgås
 keys-place-tree = I treet: diagrammet, teksten, lista til venstre
 keys-place-diagram = I diagrammet
 keys-place-list = I lista over dokumenter til venstre
-keys-place-text = I teksten til et kart
+keys-place-text = I tekstvisningen
 keys-place-writing = Skriving
 keys-place-library = I biblioteket
 keys-place-files = Blant filene i biblioteket
@@ -26,8 +26,8 @@ keys-files = Filene i biblioteket
 keys-settings = Innstillinger
 keys-help = Hjelp
 keys-search-everything = Søk gjennom alt
-keys-palette = Hva skal gjøres?
-keys-sheet = Tastene
+keys-palette = Kommandoer
+keys-sheet = Hurtigtaster
 keys-diagram-or-text = Diagram eller tekst
 # Dokumentet som sider slik det blir på trykk, og derfra teksten.
 keys-pages-or-text = Sider eller tekst
@@ -50,8 +50,8 @@ keys-replace = Søk og erstatt
 keys-undo = Angre
 keys-redo = Gjør om
 keys-redo-y = Gjør om
-keys-review-next = Neste endring, og la denne vente
-keys-review-previous = Endringen før
+keys-review-next = Neste endring
+keys-review-previous = Forrige endring
 keys-review-accept = Godta endringen
 keys-review-reject = Avvis endringen
 keys-tree-new = Et nytt element etter dette; i en tekst, avsnittet eller det merkede gjort til et element; i lista, et nytt dokument
@@ -65,7 +65,7 @@ keys-tree-up = Opp til elementet over det som vises
 keys-tree-open = Åpne: teksten til elementet; i lista, dokumentet i teksten
 keys-tree-rename = Gi nytt navn; i en tekst, gå til navnet, eller til stien i teksten til elementet du ser
 keys-tree-delete = Slett
-keys-tree-go = Gå fra det ene til det neste
+keys-tree-go = Flytt markeringen
 keys-tree-more = Velg flere
 keys-tree-menu = Menyen for det valgte
 keys-tree-all = Velg alt
@@ -74,11 +74,11 @@ keys-diagram-copy = Kopier elementene som er valgt, med alt under dem
 keys-diagram-cut = Klipp ut elementene som er valgt, med alt under dem, for å lime dem inn et annet sted
 keys-diagram-paste = Lim dem inn under elementet som er valgt, eller for seg selv
 keys-diagram-whole = Vis hele kartet
-keys-diagram-closer = Nærmere
-keys-diagram-farther = Lenger unna
+keys-diagram-closer = Zoom inn
+keys-diagram-farther = Zoom ut
 keys-text-outline = Disposisjonen ved siden av teksten
-keys-text-found-next = Neste treff
-keys-text-found-previous = Treffet før
+keys-text-found-next = Finn neste
+keys-text-found-previous = Finn forrige
 keys-writing-cite = Henvis
 keys-writing-cite-keys = Henvis
 keys-writing-italic = Kursiv
@@ -88,25 +88,25 @@ keys-writing-smallcaps = Kapitéler
 keys-writing-strike = Gjennomstreket
 # Turns the highlight of the words selected on, in the colour last chosen, or off.
 keys-writing-highlight = Utheving
-keys-writing-raised = Hevet
-keys-writing-lowered = Senket
+keys-writing-raised = Hevet skrift
+keys-writing-lowered = Senket skrift
 keys-writing-quotation = Sitat
 keys-writing-list = Punktliste
 keys-writing-numbered = Nummerert liste
 keys-writing-todo = Gjøremål
-keys-writing-tick = Kryss av eller fjern krysset på et gjøremål
-keys-writing-list-in = I en liste eller et vers: ett trinn inn
-keys-writing-list-out = I en liste eller et vers: ett trinn ut
-keys-writing-line = Ny linje i samme avsnitt
+keys-writing-tick = Merk av eller fjern merket for et gjøremål
+keys-writing-list-in = Øk innrykk
+keys-writing-list-out = Reduser innrykk
+keys-writing-line = Linjeskift
 keys-writing-note = En note
 keys-writing-picture = Et bilde
 keys-writing-table = En tabell
-keys-writing-formula = En formel i linjen
+keys-writing-formula = Formel i linjen
 keys-writing-equation = En ligning
 keys-writing-crossref = En kryssreferanse
 keys-writing-refmark = Et tall i linjen
-keys-writing-spelling = Neste feilstavede ord
-keys-writing-spelling-back = Det feilstavede ordet før
+keys-writing-spelling = Neste stavefeil
+keys-writing-spelling-back = Forrige stavefeil
 keys-writing-undo = Angre
 keys-writing-redo = Gjør om
 keys-writing-redo-y = Gjør om
@@ -124,10 +124,10 @@ keys-switch-sides = Bytt side
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 keys-writing-marks = Vise eller skjule tegn for mellomrom og avsnitt
-keys-writing-hard-space = Et hardt mellomrom, der linjen ikke brytes
+keys-writing-hard-space = Hardt mellomrom
 
 ## The settings in plain words, stage 4: the keys of the kinds
-keys-writing-kind = Avsnittstypen dokumenttypen gir sifferet
+keys-writing-kind = Avsnittstype etter siffer
 
 ## En fil vist i en side av vinduet (2026-10-26).
 
@@ -140,7 +140,7 @@ keys-viewer-last = Siste side
 # Kilder i faner (docs/plans/sources-in-tabs-bookmarks-and-the-scrolling-of-pages.md).
 keys-viewer-tab-next = Neste fane
 keys-viewer-tab-previous = Forrige fane
-keys-viewer-bookmark = Merk dette stedet
+keys-viewer-bookmark = Legg til bokmerke
 keys-viewer-to-notebook = Til innboksen
 # Utskrift (docs/plans/printing.md, record 0075).
 keys-print = Skriv ut
@@ -164,19 +164,19 @@ keys-surface-redo = Gjør om
 
 ## A file shown in a side: how large it is.
 
-keys-viewer-zoom-in = Større sider
-keys-viewer-zoom-in-equal = Større sider
-keys-viewer-zoom-out = Mindre sider
-keys-viewer-zoom-fit = Sider like brede som panelet
+keys-viewer-zoom-in = Zoom inn
+keys-viewer-zoom-in-equal = Zoom inn
+keys-viewer-zoom-out = Zoom ut
+keys-viewer-zoom-fit = Tilpass bredde
 
 ## The pages of a document in a side (the new typesetting, step 8).
 
 keys-place-pages = I sidene til et dokument
-keys-pages-zoom-in = Større sider
-keys-pages-zoom-in-equal = Større sider
-keys-pages-zoom-out = Mindre sider
+keys-pages-zoom-in = Zoom inn
+keys-pages-zoom-in-equal = Zoom inn
+keys-pages-zoom-out = Zoom ut
 # Slik de vises før en annen størrelse er valgt: mindre enn på papir bare der visningen er smal.
-keys-pages-zoom-fit = Sidene så store som på papir, der det er plass
+keys-pages-zoom-fit = Faktisk størrelse
 keys-pages-first = Første side
 keys-pages-last = Siste side
 keys-pages-all = Alle sider, eller tilbake til siden

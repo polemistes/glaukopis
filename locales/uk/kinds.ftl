@@ -29,7 +29,6 @@ kinds-template-placeholder = Зовнішність
     Боїться
 kinds-template-hint = Елемент без тексту, якому дано цей вид, починається з цих рядків, кожен окремим абзацом.
 kinds-begins = Елемент цього виду пише в
-kinds-begins-hint = Текст починається з абзацу цього виду там, де елемент ще не має тексту
 kinds-create = Створити
 kinds-elements = { $count ->
     [one] { $count } елемент

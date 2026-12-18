@@ -5,7 +5,7 @@
 
 found-title = Løse kildehenvisninger
 found-tab = Løse henvisninger
-found-between = Mellom kartet og de løse kildehenvisningene
+found-between = Endre størrelse på panelet
 found-taken-years = Parenteser med et årstall i
 found-taken-named = Noter som nevner et verk i biblioteket
 found-taken-notes = Alle noter
@@ -24,15 +24,15 @@ found-nothing = Ingenting å gå gjennom
 found-nothing-looked = Ingen løs kildehenvisning er igjen i teksten som vises, heller ikke tekst som bare ser ut som en.
 found-nothing-looked-more = Ingen løs kildehenvisning er igjen i teksten som vises, heller ikke tekst som bare ser ut som en. Mer kan tas for kildehenvisninger ovenfor.
 found-nothing-not-looked = Ingen løs kildehenvisning laget av et program, og ingen tagg, er igjen i teksten som vises. Tekst som bare ser ut som en kildehenvisning, letes det etter når du sier ovenfor hva som skal tas for en: parenteser med et årstall i, eller noter.
-found-list-label = Det som skal gås gjennom
+found-list-label = Løse kildehenvisninger
 found-untitled = Uten navn
 found-in-a-note = I en note
 found-in = I «{ $element }»
 found-in-note-of = I en note i «{ $element }»
 found-note-mark = note
 found-position = { $index } av { $count }
-found-previous = Den før
-found-next = Den neste
+found-previous = Forrige
+found-next = Neste
 found-list-show = Vis listen
 found-list-hide = Skjul listen
 found-later = Senere
@@ -41,17 +41,17 @@ found-make = Gjør det til en kildehenvisning
 
 ## Hvor sikkert biblioteket er på det det foreslår.
 
-found-sure-certain = Biblioteket har den helt sikkert
-found-sure-likely = Biblioteket har det som trolig er den
-found-sure-possible = Biblioteket har det som kan være den
-found-sure-none = Et av verkene i den har ingen referanse ennå
+found-sure-certain = Sikkert treff
+found-sure-likely = Sannsynlig treff
+found-sure-possible = Mulig treff
+found-sure-none = Ingen treff
 
 ## Hvordan en kildehenvisning ble funnet.
 
 found-by-zotero = Laget av Zotero
-found-by-mendeley = Laget av Mendeley eller et program som skriver på samme måte
-found-by-key = En tagg som angir en referanse
-found-by-form = Tatt for en kildehenvisning ut fra hvordan den ser ut
+found-by-mendeley = Mendeley
+found-by-key = Referansenøkkel
+found-by-form = Ser ut som en kildehenvisning
 
 ## Kildehenvisningen som skal lages.
 
@@ -107,7 +107,7 @@ found-work-certain = Sikker
 found-work-likely = Trolig
 found-work-possible = Mulig
 found-work-for = for «{ $work }»
-found-work-others = Andre referanser det kan være
+found-work-others = Andre treff
 found-work-or = Eller
 found-work-may-be = Det kan være
 found-work-another = En annen …

@@ -7,11 +7,9 @@ documents-filter-all = Wszystkie pliki
 documents-title-element = Dokument do elementu w widoku
 documents-title-project = Projekt z dokumentu
 documents-reading = Czytanie { $file }…
-documents-reading-hint = Długi dokument zajmuje chwilę.
 documents-no-pandoc = Dokumenty tego rodzaju czyta Pandoc, który nie jest zainstalowany lub nie został znaleziony. Gdzie jest, można podać w ustawieniach.
 documents-unread = Nie udało się odczytać pliku.
 documents-title = Tytuł
-documents-title-hint-element = Nazwa najwyższego elementu dokumentu; stanie on pod elementem w widoku.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Bez tytułu
 
@@ -97,8 +95,6 @@ documents-found-some-made = { $count ->
    *[other] Znaleziono { $count } cytowań, { $made } z nich zrobił program zarządzający bibliografią.
 }
 documents-at-once = Od razu zrób cytowania z tych, które Zotero zrobiło z dzieł, jakie ma twoja biblioteka
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Przypis, który jest tylko cytowaniem, staje się cytowaniem w wierszu, a styl cytowania składa je w przypisie lub w wierszu; przypis, który mówi więcej, zachowuje swoje cytowanie. To, co wybrano dla przypisów w panelu niepowiązanych cytowań, dla wszystkich kolejnych, obowiązuje i tutaj.
 documents-go-through-element = Przejrzyj cytowania po wczytaniu dokumentu
 documents-go-through-project = Przejrzyj cytowania, gdy projekt powstanie
 

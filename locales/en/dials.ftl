@@ -33,7 +33,7 @@ dials-remove = Remove { $name }
 
 dials-white = White
 # Before a field with the number of a colour, "#3f7174".
-dials-colour-number = Number
+dials-colour-number = Hex
 # Opens the chooser of colours of the computer.
 dials-colour-other = Another colour…
 # Four small fields, C, M, Y and K: the colour as it is mixed of printing inks, in per cent. Told to those who cannot see them.
@@ -46,29 +46,27 @@ dials-ink-black = Black
 dials-shows = Opacity
 dials-colour-add = Add a colour
 # A special ink: an ink of its own that the printer mixes, such as a Pantone colour or gold, written by its name as the printer has it ("PANTONE 185 C"). Elsewhere it is shown as the colour chosen above it.
-dials-special = Special ink
+dials-special = Spot colour
 # In the field of the name of a special ink, where the colour is none.
 dials-special-none = None
-# Told when the pointer rests on "Special ink".
-dials-special-about = An ink of its own that the printer mixes, such as a Pantone colour or gold, by its name. Elsewhere it looks like the colour chosen here.
 # How much of the special ink is laid, in per cent: less looks lighter.
 dials-special-amount = Amount
 # How the colour is printed where it meets what is under it. Three to choose from:
-dials-printed = Where it meets other colours
+dials-printed = Overprint
 dials-printed-usual = As usual
 # printed on top of what is under it, so that both are seen where they meet;
 dials-printed-over = Printed over
 # or what is under it is left unprinted where it stands.
-dials-printed-out = Cut out
-# Told when the pointer rests on "Where it meets other colours".
-dials-printed-about = Printed over: on top of what is under it, so that both are seen where they meet. Cut out: what is under it is not printed where it stands. As usual, black is printed over and all else cut out.
+dials-printed-out = Knockout
+# Told when the pointer rests on "Overprint".
+dials-printed-about = Printed over: on top of what is under it, so that both are seen where they meet. Knockout: what is under it is not printed where it stands. As usual, black is printed over and all else knocked out.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = One colour
 dials-shade-linear = Linear
 # and one that goes from the middle outwards.
 dials-shade-round = Radial
 # The colours of a shading, in a row.
-dials-shade-colours = The colours of the shading
+dials-shade-colours = Gradient colours
 dials-shade-add = Add a colour to the shading
 dials-shade-remove = Remove the colour from the shading
 # Which way a shading goes, in degrees.
@@ -112,10 +110,10 @@ dials-form-set = Set { $number }
 dials-form-letter = Letter variant { $number }
 dials-form-swsh = Swashes
 # Swashes where the letters beside have room for them.
-dials-form-cswh = Swashes where they fit
+dials-form-cswh = Contextual swashes
 dials-form-salt = Alternative letters
 # Capitals drawn for titles in large sizes.
-dials-form-titl = Capitals for titles
+dials-form-titl = Titling capitals
 # As the long s.
 dials-form-hist = Historical letters
 # So that nought is not taken for the letter O.
@@ -128,9 +126,9 @@ dials-form-ordn = Ordinals
 dials-form-sups = Superscript
 dials-form-subs = Subscript
 # The lowered figures of H2O.
-dials-form-sinf = Figures of formulas
+dials-form-sinf = Scientific inferiors
 # Hyphens, brackets and the like that are as high as capitals.
-dials-form-case = Signs to suit capitals
+dials-form-case = Case-sensitive forms
 dials-form-cpsp = More space between capitals
 dials-form-c2sc = Capitals as small capitals
 # Smaller than small capitals.
@@ -162,13 +160,13 @@ dials-line-columns = Columns
 dials-line-sides = Sides
 
 # What a line looks like.
-dials-dash-whole = Whole
+dials-dash-whole = Solid
 dials-dash-dashed = Dashed
 dials-dash-dotted = Dotted
 # A line with strokes and gaps of other lengths than those offered.
-dials-dash-own = Own
+dials-dash-own = Custom
 # Before a field with how long the strokes of a line are and the gaps between them, in points: "3 2".
-dials-dash-lengths = Strokes and gaps
+dials-dash-lengths = Dash pattern
 
 ## Tabs: places in a line, at a distance from its start, that the tab key goes to.
 
@@ -179,20 +177,20 @@ dials-tab-remove = Remove the tab
 dials-tab-at = Position
 # In place of a length: the tab is where the line ends.
 dials-tab-end = Line end
-dials-tab-align = Alignment at the tab
+dials-tab-align = Alignment
 # What follows begins at the tab, has its middle there, or ends there.
-dials-tab-start = Begins at the tab
-dials-tab-middle = Centred at the tab
-dials-tab-align-end = Ends at the tab
+dials-tab-start = Left
+dials-tab-middle = Centre
+dials-tab-align-end = Right
 # Before a small field: what fills the way to the tab, as the dots in a table of contents.
 dials-tab-fill = Fill
 # A box to tick: the tab takes no heed of the indent at the end of the lines, and may stand past it.
-dials-tab-past = Past the indent at the line end
+dials-tab-past = Ignore right indent
 
 ## A sign before a paragraph, or how something is numbered: "•", "1.", "Chapter I".
 
 # Before a field in which any is written.
-dials-sign-own = Own
+dials-sign-own = Custom
 
 ## The columns of a page, as parts of each other.
 

@@ -84,7 +84,7 @@ describe('the settings of a trial, said in a line', () => {
       ),
     ).toBe('English + Ancient Greek · 400 · One column · B/W');
     expect(settingsSaid(settings({ languages: [], dpi: 600 }), ocrLanguageName, t)).toBe(
-      'English, as none is chosen · 600',
+      'English (default) · 600',
     );
   });
 

@@ -11,7 +11,6 @@ sharing-password = Lozinka poslužitelja
 sharing-password-hint = Traži se od onih koji preko njega dijele projekte. Onima koje pozovete ne treba.
 sharing-your-name = Vaše ime
 sharing-your-name-hint = Prikazuje se onima s kojima dijelite projekt.
-sharing-your-name-placeholder = Kako vas drugi znaju
 sharing-share = Dijeli
 sharing-sharing = Dijeljenje…
 sharing-share-failed = Projekt nije bilo moguće podijeliti.
@@ -25,7 +24,6 @@ sharing-connected = Povezano. Što se napiše, odmah je kod drugih.
 sharing-connecting = Povezivanje…
 sharing-offline = Poslužitelj nije dostupan. Što pišete čuva se ovdje i prenosi kad bude moguće.
 sharing-too-large = Poslužitelj ne prima najnovije izmjene: s njima bi projekt bio veći nego što čuva. Čuvaju se ovdje. Tko vodi poslužitelj, može dopustiti veće projekte.
-sharing-your-name-seen = Kako vas drugi vide.
 
 ## Invitations
 

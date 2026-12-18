@@ -41,7 +41,7 @@ history-removed-by = Fjernet av { $name }
 history-changed-by = Endret av { $name }
 history-pointer = kryssreferanse
 history-name-moment = Gi øyeblikket et navn
-history-name-placeholder = Hva det skal hete
+history-name-placeholder = Navn
 history-named = Øyeblikket heter «{ $name }».
 history-bring-back-element = Hent tilbake elementet slik det var
 history-bring-back-map = Hent tilbake alt som vises, slik det var
@@ -79,7 +79,7 @@ history-months = { $count ->
     [one] måned
    *[other] måneder
 }
-history-before = Det som kom før
+history-before = Eldre historikk
 history-before-choose = Velg et øyeblikk i historikken for å arkivere eller slette det som kom før det.
 history-before-about = Historikken før { $when } kan arkiveres i en fil, for å ses på senere, eller slettes.
 history-archive = Arkiver …

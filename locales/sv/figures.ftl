@@ -8,8 +8,6 @@ figures-width-third = En tredjedel
 figures-width-half = Hälften
 figures-width-three-quarters = Tre fjärdedelar
 figures-width-whole = Hela
-figures-width-of-row = Av det utrymme den har i raden.
-figures-width-of-text = Av textens bredd, i dokumentet.
 figures-shows = Visar
 figures-shows-placeholder = I ord, för dem som inte kan se den
 figures-another-picture = En annan bild…
@@ -46,7 +44,6 @@ figures-flows-where = Om texten flyter runt { $kind ->
     }
 figures-flow-around = Flyter runt den
 figures-flow-apart = Står för sig
-figures-flow-at-side = Texten flyter runt det som står vid en sida.
 figures-beside = Ställ den bredvid den föregående
 
 ## A formula in the line, and an equation on a line of its own.

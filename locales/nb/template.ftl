@@ -4,7 +4,7 @@
 ## Gruppene av maler, slik velgeren viser dem.
 
 template-group-own = Dine egne
-template-group-plain = Til å begynne med
+template-group-plain = Generelt
 template-group-article = Artikler og oppgaver
 template-group-book = Bøker og avhandlinger
 template-group-fiction = Skjønnlitteratur
@@ -23,7 +23,7 @@ template-generated-keywords = Nøkkelord
 template-generated-contents = Innholdsfortegnelse
 template-generated-list-of-figures = Figurliste
 template-generated-list-of-tables = Tabelliste
-template-generated-body = Teksten
+template-generated-body = Hovedtekst
 template-generated-notes = Noter
 template-generated-bibliography = Litteraturliste
 
@@ -55,9 +55,9 @@ template-own-delete-failed = Dokumenttypen kunne ikke slettes.
 
 ## Kravene.
 
-template-requirement-words = Ord i teksten
-template-requirement-abstract-words = Ord i sammendraget
-template-requirement-keywords = Nøkkelord
+template-requirement-words = Ordgrense
+template-requirement-abstract-words = Ordgrense for sammendrag
+template-requirement-keywords = Maks antall nøkkelord
 # Ved siden av tallet 0, der enheten står.
 template-no-limit = ingen grense
 

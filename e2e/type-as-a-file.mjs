@@ -6,7 +6,7 @@
 // type, and comes to carry the font; the type is saved as a file, which holds
 // the files of the font; it is deleted, and taken in again from the file,
 // listed at once under the writer's own. The second has no fonts at all, as
-// its file of fontconfig says: *Take in a type…* stands where the types are
+// its file of fontconfig says: *Import a type…* stands where the types are
 // listed, the type is taken in from the file, listed at once, its font among
 // the files of the library; and a document given it has the pages of the
 // first, page by page, in the font that came with the type.
@@ -149,7 +149,7 @@ try {
   await broughtIn(second, 'The Sea', join(desk, 'sea.md'));
   await second.openChooser();
   const button = await second.exec(`const b = document.querySelector('dialog[open] [data-take-in]'); b?.scrollIntoView({ block: 'center' }); return b?.textContent.trim() ?? null`);
-  check('Take in a type… stands where the types are listed', button === 'Take in a type…', String(button));
+  check('Import a type… stands where the types are listed', button === 'Import a type…', String(button));
   await sleep(300);
   await second.screenshot('type-as-a-file-3-take-in');
   const there = await second.execAsync(`return await window.__glaukopisTypeFile.takeIn(arguments[0])`, file);

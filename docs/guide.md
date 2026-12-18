@@ -90,7 +90,7 @@ wider. It stays as you leave it.
 
 The list is where documents are kept, opened and closed. At its head, the
 **+** has **New document…**, **New folder**, **Join a shared document…**, **A
-document from a file…**, **Import a document file…** and **Import an Org
+document from a file…**, **Import a Glaukopis file…** and **Import an Org
 file…**; the **⋯** beside it has the deleted documents, with their number,
 and **A document of all the documents…**. Under the head, a field searches
 what is written in the documents, or, chosen in the menu of its glass, finds a
@@ -365,7 +365,7 @@ for each level, or by setting each level further in, with a faint line down
 from the element it is under. Choose which under **Document structure** in the
 settings, where **Editor font** chooses the font your text is set in while you
 write, from those that come with Glaukopis and those of your computer, and the size beside it how large; neither touches what is printed or
-exported. Under it, **Numbers of the headings** says what number stands before
+exported. Under it, **Heading numbers** says what number stands before
 a name. **In the text view**, the number the heading has on the pages, **As the
 document prints them**, unless **Hidden**: 3 for what is printed as *Chapter 3*. **In the diagram** the same, or
 **Of every element**: every box of the map numbered from the element in view,
@@ -414,7 +414,7 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 - **Marks** set the other looks by hand, on any letters: small capitals,
   underline, superscript, subscript, struck, code, and a highlight.
 - **The highlighter**, beside Marks, puts a colour behind the words
-  selected: **None**, seven colours of marker pens, and **Another…** for
+  selected: **None**, seven colours of marker pens, and **More colours…** for
   any colour. **Ctrl+Alt+H** highlights in the colour you chose last, and
   takes a highlight away. A highlight is printed, and goes into every kind of
   file.
@@ -516,7 +516,7 @@ stands, makes a new paragraph of it: two line breaks make one paragraph
 break, and no empty line is left. Shift+Enter then begins the new paragraph
 at once. It is so in every text, and stays as you choose it.
 
-**Marks of whitespace**, in the same menu, show a faint **¶** at the end of
+**Formatting marks**, in the same menu, show a faint **¶** at the end of
 every paragraph, **↵** at a break
 within a paragraph, and a small ring over a **hard space**, a space that no
 line is broken at, as between a number and its unit, written with
@@ -638,7 +638,7 @@ so that they are told from the numbered ones.
 ### Images in the text
 
 An *image* is a file: a photograph, a drawing. Put in a text, it stands there
-with what is said of it, its caption, and nothing before that. The same image
+with its caption, and nothing before that. The same image
 can stand in many texts.
 
 Put an image in with **Insert** › **Image**, from the images of the document or of the library, or a new one from a file;
@@ -647,7 +647,7 @@ that was copied; or by dragging an image from the images in the document
 pane (see *Images* below). An image dropped
 on an element in the diagram stands at the end of its text.
 
-What is said of the image is written under it, where the cursor is when the
+The caption is written under the image, where the cursor is when the
 image has been put in. It can hold citations and formulas. **Enter** leaves
 the image, and the writing goes on under it. To move it, drag it by the picture
 to where it is to stand in the text; undo takes it back.
@@ -661,7 +661,7 @@ Pressing the image opens the rest that can be said of it:
 - **Stands**: to the left, in the middle or to the right; and, of an
   image at a side, under **Text**, whether the text **Flows around it**. See
   *Where things stand* below.
-- **Shows**: what the image shows, in words, for those who cannot see it.
+- **Alt text**: what the image shows, in words, for those who cannot see it.
   This goes into the kinds of file that can hold it.
 - Its **Label**: **No label**, **Figure**, **Table**, a label of your own that
   the document has already, or **New label…**, where you write one, such as
@@ -676,8 +676,8 @@ Pressing the image opens the rest that can be said of it:
 
 #### Labels
 
-An image is an image: it has no number and no word before what is said under
-it. Give it a **label**, and it has: *Figure 1* before what is said of it, or
+An image is an image: it has no number and no word before its caption. Give it
+a **label**, and it has: *Figure 1* before its caption, or
 *Map 1* where the label is one of your own. Each label is counted by itself,
 so that *Figure 2* comes after *Figure 1* whatever maps stand between them, and
 each can be referred to (see *Cross-references* below). A table is given a label
@@ -685,7 +685,7 @@ in the same way, and a numbered equation has its number as its label.
 
 No document type gives anything a label. Where all images, all tables or all
 formulas of a document are to have one, say so on the pages: take one of them,
-choose **Label** in the bar, and as where it holds **All images**, **All
+choose **Label** in the bar, and under **Applies to** **All images**, **All
 tables** or **All formulas**; or show everything about the document, and choose
 under **Labels**. One by itself can still have none, or another: its own label
 is said in its panel, or on the pages with **Only here**. Its panel then has
@@ -713,7 +713,7 @@ headings. The cursor then stands in the first cell.
 - **Tab** goes to the next cell and **Shift+Tab** to the one before; **Tab**
   in the last cell makes a new row. The arrows go from cell to cell where a
   cell ends.
-- What is said of the table, its caption, is written over it. It can hold
+- The caption is written over the table. It can hold
   citations and formulas, as a cell can. **Enter** there leaves the table.
 - While the cursor is in the table, a small bar stands over it: rows and
   columns are added and removed, cells joined and split, the first row and
@@ -728,7 +728,7 @@ headings. The cursor then stands in the first cell.
 - **Backspace** at the beginning of a table in which nothing is written
   takes the table away.
 
-A table has no number and no word before what is said of it, unless it is
+A table has no number and no word before its caption, unless it is
 given a label, *Table* or one of your own; then it is counted, and can be
 referred to. How the label looks, whether what is
 said of the table stands over or under it, the lines of the table and the size
@@ -754,7 +754,7 @@ dropped on an element in the diagram becomes a table at the end of its text.
 
 You are shown the first rows as they will be, and say which sheet it is to
 be where the file has several, whether the first row and the first column
-are headings, and what is said of the table. Columns that hold numbers are
+are headings, and the caption. Columns that hold numbers are
 set to the right.
 
 What is brought in is what the cells hold, as text: a formula comes as what
@@ -867,7 +867,7 @@ the lines on the page: with numbers every five, the lines numbered 1235 and
 is in, for editions whose numbers do not follow the lines as they are set,
 as those of Greek drama do not:
 
-- **Its number or label**: *1234*, *567a*, *1094a1*. The count goes on from
+- **Line number**: *1234*, *567a*, *1094a1*. The count goes on from
   its last number: after *1234* comes 1235, after *1094a1* comes *1094a2*,
   and after *11b* comes 12. A label without a number, such as *\**, leaves
   the count as it was. Where you write, a number you gave stands as dark as
@@ -876,7 +876,7 @@ as those of Greek drama do not:
   line, as over the part of a line shared between two speakers that your
   edition does not count: some count the first part, some the last. A line
   not counted shows only a label of its own.
-- **Its number is shown**: **As the others are**, **Always** or **Never**.
+- **Show number**: **As the others are**, **Always** or **Never**.
   Never: the count goes on through the line, but no number stands beside it
   on the pages, even where one would fall, as where a number would crowd
   a short line; where you write, the number it holds back stands faint in
@@ -1126,7 +1126,7 @@ another image with the label *Figure* is put in before it, the text is to say
 *figure 3*. Make such a cross-reference with **Insert › Cross-reference…**, or
 **Ctrl+Alt+R**, and choose what it refers to: an image, a table, a numbered
 equation, or a part of the document, which is an element, by its name.
-They can be found by what is said of them.
+They can be found by their captions.
 
 The cross-reference then says what the document calls the thing:
 
@@ -1209,7 +1209,7 @@ While the pages are shown, the bar has
   page, and a box with nothing in it, whose line is dashed. It is only on the
   screen, and nothing of it is printed or exported. It stays as you left it on
   this computer;
-- **In a window of its own**, which takes the pages out of the side (below);
+- **Open in new window**, which takes the pages out of the side (below);
 - a triangle with a number, where there is something you should know: an image
   whose file is gone, a box on a page with more in it than it has room for, a
   font that is not there or does not have all the letters of your text, with the
@@ -1220,7 +1220,7 @@ While the pages are shown, the bar has
   other parts (see *Levels and other parts*);
 - **Add**, to draw a box, a picture, a line or a shape on a page (see *Things
   added, drawn and moved*);
-- **Keep the pages**, last, for a text whose pages are as they are to be (see
+- **Keep page breaks**, last, for a text whose pages are as they are to be (see
   *Keeping the pages*).
 
 ### What stands on the pages
@@ -1288,8 +1288,8 @@ Where there are several, press the one you want to change.
   else you change. **Fix** fixes it as it is now. Of a line, **Fix** keeps its
   words together on one line. Lengths are written with or without *mm*, *cm*,
   *pt* or *in*.
-- The arrow back, **Let go**, takes away what you said there.
-- Last in the bar is **where it holds**: **Only here**, or **Only this page**; in
+- The arrow back, **Reset**, takes away what you said there.
+- Last in the bar is **Applies to**: **Only here**, or **Only this page**; in
   each element it stands in, by its own name, such as *In The tides*, and then it
   holds in that and in all under it; or **Everywhere like this**, which is
   **All images**, **All tables** or **All formulas** of those, and for a
@@ -1345,10 +1345,10 @@ press it to go there.
   hyphen at each place, and be kept on one line with the next.
 - **A line** can be given more room over it.
 - **A paragraph** can be divided between pages only **Where a sentence ends**, and stay
-  **On the same page as the one before**. A full stop after a shortened word, as *Dr.* or
+  **Keep with previous**. A full stop after a shortened word, as *Dr.* or
   *f.eks.*, or after the first letter of a name, as in *J. R. Tully*, ends no sentence
   there; where it is in doubt, it is taken for a shortened word. Under *Keep together* it can have words that
-  Glaukopis prints **Under it before a page break** within it and **Over it after a page
+  Glaukopis prints **Before a page break** within it and **After a page
   break**, in the style you choose, as a speech of a screenplay has *(MORE)* and
   *(CONT'D)*. *{character}* in them stands for the paragraph of that style before it, and
   *@more* and *@continued* for those words in the language of the document. A page break
@@ -1388,7 +1388,7 @@ press it to go there.
   **Room inside** is how far its words keep from its edges: nothing else keeps them in
   from the edge of the page.
 - **An image, a table or a formula** has **Make smaller to fit** (see *What stands on
-  the pages*), and under **Numbers**, **From 1 again in** (see *Labels*).
+  the pages*), and under **Numbers**, **Restart numbering in** (see *Labels*).
 - **An element**, taken by the path from its page and out, has its number, whether its
   name is printed, and the pages it begins with and those after, and the side it begins
   on: said of it alone, where the level it is of says otherwise (see *Levels and other
@@ -1399,13 +1399,13 @@ press it to go there.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to
-another. A colour can be a **Special ink**: an ink of its own that the printer mixes, such
+another. A colour can be a **Spot colour**: an ink of its own that the printer mixes, such
 as a Pantone colour or gold, by its name as the printer has it, with **Amount**, how much
 of it is laid. Elsewhere, on the screen and where the ink is not printed, it looks like the
 colour chosen with it; one name has one look in a file, the first that is used. A shading
-from a special ink to white, or between amounts of one, is printed with that ink alone.
-**Where it meets other colours** says how a colour is printed on a press: **Printed over**
-what is under it, so that both are seen where they meet; **Cut out**, so that what is under
+from a spot colour to white, or between amounts of one, is printed with that ink alone.
+**Overprint** says how a colour is printed on a press: **Printed over**
+what is under it, so that both are seen where they meet; **Knockout**, so that what is under
 it is not printed where it stands; or **As usual**, which prints black over and cuts out all
 else. On a press, black and greys are printed with black ink alone.
 **Escape** lets go of what is taken, and pressed again it closes the panel.
@@ -1438,7 +1438,7 @@ has its own alone.
 
 The number of an element stands with its name: before it, over it or under it, as
 **Set together** says, for the level in **Levels** or at the name on the page, where it
-can also be said of that one alone. **No, each by itself** there takes them apart,
+can also be said of that one alone. **Separately** there takes them apart,
 and the number and the name each stand in a box of its own on the first page of
 every element of the level. Such a box is as any other: placed, sized, coloured,
 over or under the text. The first page of the level is then given a design of its
@@ -1448,7 +1448,7 @@ first one begins.
 
 On the pages the same is done by dragging: point at the number of a heading, and
 drag it by **Drag the number off the name** to where it is to stand. It holds as
-where it holds in the bar says, in every element of the level or in that one alone.
+**Applies to** in the bar says, in every element of the level or in that one alone.
 **Back to the name**, in the bar of a number that stands by itself, sets it with its
 name again. In Word, Writer, LaTeX and on the web the number stands before or over
 the name.
@@ -1461,9 +1461,9 @@ There is no one place where page numbers are said: they are said where they are.
 - **Shown**: whether the number is printed;
 - **Counted**: whether the page is counted;
 - **This page is**: its number, from which those after it go on;
-- **Written**: how the numbers are written, *1*, *i*, *I*, *a* or *A*, or **Your
+- **Format**: how the numbers are written, *1*, *i*, *I*, *a* or *A*, or **Your
   own…**, an example such as *A-1*;
-- **Holds**: **Only this page**; **From here on**, until something later says
+- **Applies to**: **Only this page**; **From here on**, until something later says
   otherwise; **In “The tides”**, the element the page is in, from its first page to its
   last, after which the numbers go on as they would have; **Every Chapter**, in every
   element of a level or an other part; **From where the levels begin**, from the first
@@ -1509,7 +1509,7 @@ the words.
 
 ### In a window of its own
 
-**In a window of its own**, in the bar over the pages, opens them in a second
+**Open in new window**, in the bar over the pages, opens them in a second
 window, where you were reading, and the side turns to its text. So the text can
 have the whole of one screen and the pages another. That window has the pages
 and nothing else: what you write in the first is on them a moment after, and
@@ -1517,7 +1517,7 @@ you adjust them there as in a side, also with **Ctrl+Z**. It shows the document
 of the side it came from, and follows when you go to another element or open
 another document there. Double-click a word to go to it in the text in the first
 window, and **Show on the page** goes to the pages in the second, unless they
-stand beside the text. **Put back into the window**, last in its row, closes it
+stand beside the text. **Return to main window**, last in its row, closes it
 and shows the pages in the side again, where you were reading. It also closes
 with the window it belongs to, and the next time it opens as large as it was.
 
@@ -1548,7 +1548,7 @@ with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
 that comes to another: where most of that text stands after something was
-written or taken out before it, there it stands too. Choose another place in **where it holds**, **Every page
+written or taken out before it, there it stands too. Choose another place in **Applies to**, **Every page
 like this**, **All pages** or an element, and it is a box of the document's design
 from then on, on all those pages.
 
@@ -1562,7 +1562,7 @@ near the top or the foot of the pages they scroll, and where you let go it stand
 as far from its margins as it was dropped. From then on it goes with the text of that page, also
 when it holds something written elsewhere; **Ctrl+Z** brings it back. A box drawn on a page laid
 by hand goes to another page the same way. A box that the
-document type has stands as **where it holds** says, on this page, in an element or on all
+document type has stands as **Applies to** says, on this page, in an element or on all
 pages, and one that stands from the outer margin or the foot of the page goes on standing from
 there. **Escape** while you drag leaves it where it was.
 
@@ -1596,7 +1596,7 @@ Press that to choose. The list has a field to find an element by its name,
 and under it the elements of the document in the order of the tree. Beside
 an element that has a box stands the page it is on, **p. 4**, or **p. 4–5**
 where it goes on through boxes on several pages; the one the box contains is
-marked. Under the elements stand **The text that runs from page to page**,
+marked. Under the elements stand **Main text**,
 which then goes on in this box, and **Page number**.
 
 A box of words of its own, as the head or the foot of a page, can have among them
@@ -1624,14 +1624,14 @@ heading** in the menu of the element, so it holds in every kind of file.
 
 The button beside it chooses the style of the text in the box: **As in the
 document**, one of the kinds of paragraph, or one of your own; and under
-**Of the type**, the styles the document type has for paragraphs, as a
+**Document type styles**, the styles the document type has for paragraphs, as a
 standfirst or an abstract. **New style…**
 asks for a name, and makes a style of that name, at first as the text is,
 which the box is then of. What you adjust of that text for everything like
 it is said of the style, and so of every box that has it. The same list is
 **Text style** among everything about the box.
 
-**Delete the box**, last in the menu of where it holds, takes the box away:
+**Delete the box**, last in the menu of **Applies to**, takes the box away:
 from this page alone where **Only this page** is chosen there, or from all pages
 like it. Every box can be deleted so, an empty one, one that the document type
 gave, and the box of the text that runs from page to page. **Delete** or
@@ -1699,7 +1699,7 @@ away the order you have said, and the text runs as the boxes stand. **Ctrl+Z**
 takes the whole order back at once.
 
 What you say of a box that contains an element, its size or its ground, can
-hold for all its boxes: choose **All boxes of “The aurora”** where it holds.
+hold for all its boxes: choose **All boxes of “The aurora”** under **Applies to**.
 
 #### A box that is full
 
@@ -1763,7 +1763,7 @@ its own**.
 Press the design, and all the designs of the document are shown as small
 pages, each with its name. Point at one, and your page is shown made by it, in
 its place, until the pointer leaves it: the text flows into it by itself.
-Click one, and the page has it. Over the small pages you choose where it holds:
+Click one, and the page has it. Over the small pages you choose what it applies to:
 
 - **Only this page**;
 - **Every page like this**, the pages that come in the same place as this one;
@@ -1944,7 +1944,7 @@ was done: **Page 3: a paragraph set very slightly closer, one line less**, and
 **No page has moved**, or which pages have. The paragraphs that were set so are
 shaded on their pages. Press a line to go there; the title folds the list away.
 
-Turn **Keep the pages** off, and the pages flow freely again. **Ctrl+Z** takes
+Turn **Keep page breaks** off, and the pages flow freely again. **Ctrl+Z** takes
 back either. That the pages are kept belongs to the document: a part of it
 copied into another document does not take it along.
 
@@ -1995,7 +1995,7 @@ press it, and the words are lit on it.
 
 A dot under a page says that something was adjusted by hand on it, and a
 triangle at its corner that there is something to look at there, as a box with
-more in it than it has room for. **Adjusted by hand** and **Look at these**,
+more in it than it has room for. **Adjusted by hand** and **To check**,
 over the pages, show only those; **All** shows all again.
 
 #### Pages added and taken away
@@ -2277,9 +2277,9 @@ follow at once, and each change is a step of undo. What you say here is said of
 the document, as anything said of the whole document on the pages, and goes into a
 type of your own that is saved from it.
 
-- **Called**: what the document calls it. Until you write something, it is the word
+- **Name**: what the document calls it. Until you write something, it is the word
   that comes with it, in the language of the document: *Kapittel* in a Norwegian one.
-- **Begins**: **Where it comes**, **On the next page**, **On a right-hand page** or
+- **Begins**: **Continuous**, **On the next page**, **On a right-hand page** or
   **On a left-hand page**. Each level says this of itself, and never of what comes
   after it: so a part can stand alone on its page while the chapter after it begins
   on the next.
@@ -2302,9 +2302,9 @@ type of your own that is saved from it.
   or **In each Part**, by each level over it.
 - **Name shown**: whether the name of each is printed.
 - **Set together**: **Number before the name**, **Number over the name**, **Number
-  under the name**, or **No, each by itself** (see *The number and the name each by
+  under the name**, or **Separately** (see *The number and the name each by
   itself*).
-- **After the heading**: **The text goes on**, or **New page**, which ends the page of
+- **After the heading**: **Continue**, or **New page**, which ends the page of
   the heading, whatever comes after it.
 - **In the contents**: whether a contents lists its elements.
 - **Look**: **Number**, **Name** and **First paragraph**, each opening everything
@@ -2314,15 +2314,15 @@ type of your own that is saved from it.
 What you say of one element alone, on its page or in its menu, holds there over what
 its level says.
 
-**A level** under the levels adds one last; the menu of a level, by its three dots
-or a right click, has **A level**, **Over this** or **Under this**, **Rename**,
-**Take this level away**, and **Make it as it was in the type**, which lets go of all
+**Add level** under the levels adds one last; the menu of a level, by its three dots
+or a right click, has **Add level**, **Over this** or **Under this**, **Rename**,
+**Delete level**, and **Reset to document type**, which lets go of all
 that was said of it.
 
 **Other parts**, under the levels, names those that the document has. Opened, it has
 every other part the document may have, with the same lines and how many of each the
 document has, or **Add**, which puts one in where the document type has it. An other
-part has one line more, **Like**: a level whose look, pages and beginning it has where
+part has one line more, **Based on**: a level whose look, pages and beginning it has where
 it says nothing of its own, and what stands under it goes on from there. So a preface
 like a chapter begins as a chapter does, and has sections under it. Each kind of other
 part is counted by itself: the appendices *A*, *B*, *C*.
@@ -2354,7 +2354,7 @@ A **label** is a name and a colour of your own for elements: a character, a plac
 an event, a source, an idea. It changes nothing that is printed, and an element can
 have a label and be set as something besides. A label may have a text that an
 element begins with when it is given the label: *Appearance, Wants, Fears*, one
-paragraph each. It may also say, under **An element with this label writes in**, in
+paragraph each. It may also say, under **Paragraph kind**, in
 which kind of paragraph the text of its elements begins: the text of a scene with a
 scene heading, that of an entry of a glossary with a headword. A paragraph that is
 given another kind keeps it.
@@ -2436,8 +2436,8 @@ in their groups:
 Under the name of each stands what it brings, and nothing else: its parts in
 their order; the paper, the font with its size and the line spacing of its
 pages, and the reference style where it has one of its own; and what it
-requires, where it requires anything, as *Words of text 12,000 · Words of
-abstract 250 · Keywords 8 · Anonymous*. Of the plain document it says *Generic
+requires, where it requires anything, as *Word limit 12,000 · Abstract word
+limit 250 · Keyword limit 8 · Anonymous*. Of the plain document it says *Generic
 text*.
 
 The one in use is marked. Choosing takes effect at once, as a step of undo; a
@@ -2561,7 +2561,7 @@ does not stand for a type alone, and they come one after another, those in view
 first. The one the document has is marked as they open. Click one, and at the right
 stand its name, the few choices it offers and **Use this**. Most offer the **page**,
 in the sizes usual for them, and the **font**; a book where **chapters begin**, where
-the **page numbers** stand, and the **title at the top of pages**; others what makes
+the **page numbers** stand, and the **running head**; others what makes
 sense for them, as whether poems begin a page, where a play's speaker stands, or the
 colour of a report's headings. Each is set to what the document has, and for
 another type to what that type has. A choice changed sets the page of that type
@@ -2611,7 +2611,7 @@ computer.
 of your own, writes it as one file, its name ending in `.glaukopis-type`, to
 give to others: with it go the fonts it is set in that do not come with
 Glaukopis, the pictures its pages hold of their own, and its reference style
-where that is one you made or fetched. **Take in a type…**, under the list of
+where that is one you made or fetched. **Import a type…**, under the list of
 types, takes such a file in: the type is among your own at once, first in the
 list, its fonts and pictures among the files of your library, and its style
 among your own reference styles unless the same is there. A type you have
@@ -2687,7 +2687,7 @@ otherwise taken from the nearest element over it that does, up to the top of
 the document: under such a setting the window says **From** which element it
 comes, and the field shows the inherited value in grey, until you write your
 own. The title and the subtitle are never taken from above: they are each
-element's own. **Number every line of the printed page**, last among the
+element's own. **Line numbers**, last among the
 details, numbers every line of the page in the margin, as some journals ask
 for review. It is seen on the pages, in the PDF and in Word, Writer and LaTeX;
 it holds for a document made from this element, and from those under it that do
@@ -2738,8 +2738,8 @@ opens the window at this part.
 **Checklist** is what is required of the document, against the text and the
 tree; nothing is cut. It says the words of the text against the limit, with
 the document type's note on what the limits count. Under it stands what is
-required: **Words of the text, at most**, **Words of the abstract, at most**,
-**Keywords, at most**, and whether the document is to be **Anonymous**, for
+required: **Word limit**, **Abstract word limit**,
+**Keyword limit**, and whether the document is to be **Anonymous**, for
 review. They are as the document type has them until you write your own, for
 what an editor has asked of you; an empty field is no limit. What you write
 holds for the element and those under it, and is kept with the document. Then
@@ -2883,14 +2883,14 @@ takes it along, and that document carries it too. Among the files of the
 library, the profile says which documents carry it, and removing it says
 how many are exported for the press.
 
-**Marks for cutting** are printed outside each corner of the page, where it is
-to be cut; **Marks for folding** outside each fold, where a page of the
+**Crop marks** are printed outside each corner of the page, where it is
+to be cut; **Fold marks** outside each fold, where a page of the
 document is folded, as a cover with its spine. **Black printed over what is
 under it** prints black ink on top of what is under it rather than leaving a
 hole for it, so that no white shows at the edge of a black letter if the inks
 are laid a little apart; it is on from the start, as presses ask. How far the
 pages are printed past their edge is said under these, as the pages have it:
-it is set on the pages, **Printed past the edge**.
+it is set on the pages, **Bleed**.
 
 Below, before the file is written, the window says what the document lacks
 for a press: a picture with fewer dots to an inch than a press wants, *Page 4:
@@ -3046,10 +3046,10 @@ under it:
 
 - **Edit** opens the picture in the editor of images, in a side (see *A
   picture edited* below).
-- **Without its details** puts a copy of the picture without what it says
-  of itself in its place.
+- **Remove metadata** puts a copy of the picture without its metadata in
+  its place.
 - **Read the text** reads the words in the pictures, at any depth, and keeps
-  them with the document; **Make text of it** puts after each picture an
+  them with the document; **Convert to text** puts after each picture an
   element of the words read in it (see *Text and a PDF of pictures* below).
 - **Make a PDF**, on an element with elements under it, makes a PDF of all
   under it, in the order of the tree.
@@ -3069,7 +3069,7 @@ Photographs or scans of pages under an element become text, and a PDF:
 
 - **Read the text** reads the text in every picture under the element, at
   any depth. The words read are kept with the document.
-- **Make text of it** puts after each picture an element of the words read
+- **Convert to text** puts after each picture an element of the words read
   in it, a paragraph to each line, with the picture's sources, named as the
   picture with *(text)*. Pictures not yet read are read first. It is one
   step of **Undo**. On pictures chosen it does the same, each text after its
@@ -3256,7 +3256,7 @@ Click a citation to give it more:
   given;
 - further references, to cite several in one place.
 
-The other way is there too: **Part the words from the citation** takes the
+The other way is there too: **Split the citation** takes the
 words before and after out into the line, and makes each work a citation of
 its own, with its page and nothing else. A note written as one long citation,
 *For those who accept Lowe's conclusions see Ussher 1973, xxxv; West 1973,
@@ -3650,7 +3650,7 @@ the same and in the same order:
 | --- | --- |
 | Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
 | Out of the library | **Add to a document's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
-| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to the Inbox…**; of an image, **Import the text as a map…**, **Without its details**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
+| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to the Inbox…**; of an image, **Import the text as a map…**, **Copy without metadata**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
 | The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
 
 The menu has **Find its reference…** and **Assign to a reference…** too,
@@ -3669,7 +3669,7 @@ Glaukopis remembers it for files of that type on this computer: **Open in
 another program** then names it, *Open in GIMP*, and **Open with…** offers
 **Another program…**, or **The system’s own program** again.
 
-**Without its details** keeps a copy of an image that shows the same and says
+**Copy without metadata** keeps a copy of an image that shows the same and says
 nothing of itself: not where and when a photograph was taken, nor with what,
 nor who made a picture and with which program, nor the remarks and the text
 a file can carry. Its colours and the way it is to be turned are kept, and
@@ -3683,9 +3683,9 @@ often made of images far larger than the page shows: 600 dots to the inch
 where 200 are enough to read, and in colour where the page is black on
 grey. The dialog asks three things. **Resolution** is how many dots to the
 inch an image keeps at the size it has on the page: **300**, **200** or
-**150**, or **As it is**; 200 is enough to read, 300 to print. **Quality** is
+**150**, or **Unchanged**; 200 is enough to read, 300 to print. **Quality** is
 how good the images are kept, **High**, **Medium** or **Low**. **Colour** is
-**As it is**, **Grey**, or **Black and white**, which keeps one bit for each
+**Unchanged**, **Grey**, or **Black and white**, which keeps one bit for each
 dot and is the smallest for a page of print; an image that has no colour is
 made grey whatever is chosen. Under the choices it says what the PDF comes
 to, as far as a few of its largest images tell: *About 48 MB → 6 MB*.
@@ -3711,11 +3711,11 @@ choose of what it holds besides its pages: to send it to someone without
 your comments, say, or to keep only what is needed. The window lists what the
 file holds, each with how many and how large, and a box: **Comments and
 markings** (notes, highlights, lines, drawings by hand, stamps, with their
-pop-ups), **Pictures repeated on the pages**, **Links**, **Bookmarks**,
+pop-ups), **Repeated images**, **Links**, **Bookmarks**,
 **Attached files**, **Forms** (their fields and what is written in them),
 **Scripts** (and what the file does when it is opened), **Thumbnails**,
-**What the file says of itself** (its title, author and the like, as the file
-keeps them), **What programs left for themselves**, and **The words under a
+**Metadata** (its title, author and the like, as the file
+keeps them), **Application data**, and **The words under a
 scan** (the text laid unseen under the pictures of the pages, which makes a
 scan searchable). What the file does not hold is not listed. Only what cannot
 be seen and nobody reads is ticked when the window opens: scripts,
@@ -3726,8 +3726,8 @@ holds of it is listed under it, thing by thing. A comment says what kind it
 is, who wrote it and what is written in it; a link where it leads; a bookmark
 its title, indented as it is nested; an attached file its name and size; a
 field of a form its name and what is written or chosen in it; a script where
-it runs and its code; what the file says of itself each field with its
-value; what a program left whose it is; the words under a scan page by page;
+it runs and its code; the metadata each field with its
+value; the application data whose it is; the hidden text layer page by page;
 the thumbnails are shown as they are. Each says its page. A comment, a link
 or a field that lies on a page shows that page beside the list when you press
 it, with a frame where it lies. At most five hundred of a kind are listed,
@@ -3745,7 +3745,7 @@ choose, what nothing in the file refers to goes, what it holds twice is kept
 once, and what it keeps unpacked is packed. The text you see, the fonts, the
 numbers of the pages, what a screen reader reads, and the pages themselves
 are never touched. Where it holds, the window says that a signed PDF is not
-signed in the copy, and that what was filled in goes with the form. A PDF
+signed in the copy, and that filled-in values are removed with the forms. A PDF
 that is locked cannot be read. **Make the copy** makes a new file beside the
 PDF, *scan (copy).pdf*, in its folder and given to the same references; the
 PDF itself is not changed. How far it has come is said at the foot of the
@@ -4295,7 +4295,7 @@ OneNote; or **A file…**, for Evernote's `.enex`, one section of OneNote
 
 Before anything is made you are shown what was found: whose notes they are,
 what the folder or the file is called, how many notes and how many pictures
-and files lie with them, and under **To know** anything you should know
+and files lie with them, and under **Notes** anything you should know
 before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
@@ -4333,7 +4333,7 @@ upright where the page is shown turned. Any other page, with text or
 drawings or several images, is drawn as it shows, at the resolution you
 chose. Where the PDF has the words of a page already, as a scan made
 searchable has, they are kept with its picture as the words read in it, so
-that **Make text of it** has them at once and nothing is read again.
+that **Convert to text** has them at once and nothing is read again.
 
 The document is named as the file, in the folder that receives, with an
 element for each page, named by its page: the number the PDF gives it in
@@ -4351,7 +4351,7 @@ of elements*.
 - **Names begin with**: what the name of a document made of a thing that
   came without one begins with, before its time; nothing, and the name is
   the time alone. Under the field stands a name as it would be made now.
-- **Images cut out are kept as**: **PNG**, which loses nothing, or **JPEG**,
+- **Image format**: **PNG**, which loses nothing, or **JPEG**,
   which is smaller, with its **Quality** from 1 to 100 (90 until you set
   another). It reaches what Glaukopis makes of a picture: a part of a page
   cut out by the plugin or marked in a file you read, the images of a page
@@ -4491,7 +4491,7 @@ than the paper.
 ### Bookmarks and contents
 
 The bookmark button in the bar of a PDF, or **Ctrl+Shift+B**, opens a list.
-**Mark this place** at its top marks the page in view and where in it the
+**Add bookmark** at its top marks the page in view and where in it the
 view begins, under a name that is offered as the page, *Page 12*, and can be
 written over. Under it stand the bookmarks in the order of their places; a
 press goes to one, and its menu renames or removes it. A bookmark belongs to
@@ -4727,9 +4727,9 @@ press the name to go to the element, twice to write in it.
 
 A comment is a **thread**: the first note, and answers under it, each with
 who wrote it and when. You change or delete your own notes; you answer
-anyone's. A thread that is dealt with is **settled** from the tick at its
+anyone's. A thread that is dealt with is **resolved** from the tick at its
 head, which takes its marks away; the panel shows the open threads, the
-settled ones, or all, and a settled thread can be opened again.
+resolved ones, or all, and a resolved thread can be reopened.
 
 What you have begun and not yet sent, an answer, a new comment, a change to
 a note of yours, stays where you wrote it while you look at something else,
@@ -4940,7 +4940,7 @@ say of it, shows **From**, its sources, and **About**, what is known of it.
 None of it is printed. It goes into the Org copy of the document.
 
 Where it came from goes to others only when you say so. When a document is
-shared, or exported as a file or as Org, **Include where things came from**
+shared, or exported as a file or as Org, **Include sources and metadata**
 is asked, not ticked. Left so, the others are given the document without the
 sources of its elements, without what is known of them, and with its
 pictures as copies that say nothing of where, when or with what they were
@@ -4956,7 +4956,7 @@ changed.
 
 - In a document, **A file into it…** in the right-click menu of an
   element, or drop the file on the bar of a side, or on the side.
-- Among the documents, **A document from a file…**, or drop the file
+- Among the documents, **Import a document…**, or drop the file
   there. The document is named by the title in the file, or after the file.
 
 In a document, the title becomes an element under the element in view, the top
@@ -4970,7 +4970,7 @@ abstract becomes an element set as **Abstract**, first under the top
 
 Before anything is made you are shown what was found: the title, which you
 can change, how many parts, words, notes, images, tables and citations, and
-under **To know** what could not be brought in as it was. **Cancel** leaves
+under **Notes** what could not be brought in as it was. **Cancel** leaves
 everything as it was; **Undo** takes the elements away again as one step.
 
 Where the file becomes a document of its own, **Document type** says what it
@@ -5021,7 +5021,7 @@ What becomes of what is in the file:
 - **Notes** become notes. A note on a heading stands at the beginning of the
   text under it.
 - **Images** are taken into the library, at the top of its files, and stand
-  in the text as figures, with what is said of them. Those that a Word or OpenDocument file
+  in the text as figures, with their captions. Those that a Word or OpenDocument file
   holds are called after the file. An image that is to be fetched from
   the network is left out: nothing is fetched.
 - **Lists** become lists. The paragraphs of a point that have no number of
@@ -5081,7 +5081,7 @@ reads text in images, in four places.
   **A file into it…** in the menu of the element in view, and choose
   the file, or drop the file on the bar over the map; dropped elsewhere in a
   document, a PDF is taken into the library and an image becomes a figure.
-  Among the documents, **A document from a file…**, or drop the file
+  Among the documents, **Import a document…**, or drop the file
   there. An element is made for the PDF under the element in view, named by
   the title found on its pages, else as the PDF names itself, else after its
   file. What is made of it is chosen after the reading, under **What is
@@ -5121,8 +5121,8 @@ reads text in images, in four places.
 **The window of a reading** is the same wherever a PDF is read, into
 elements or to be made searchable. It opens as a **summary**: what the file
 is (*271 pages, scanned at 400 dots to the inch, 257 of them with text of
-their own, 30 of which do not read as text*); **what the pages take**, chosen
-for the whole PDF; and **how Tesseract reads**: the languages, the
+their own, 30 of which do not read as text*); **Text source**, chosen
+for the whole PDF; and **OCR settings**: the languages, the
 resolution, the layout, and black and white, for every page. Where nothing
 is to be read with Tesseract, the settings stand greyed, to be set for when
 something is. Most readings need nothing more. The button at the foot of the
@@ -5248,7 +5248,7 @@ out, and so are lines without a letter or a digit, which are what is read
 of a rule or an image on the page.
 
 **The shape of the pages.** Where **Keep the shape of the pages** is chosen
-under **What is made of it**, as it is at first, the shape of each page is
+under **Structure**, as it is at first, the shape of each page is
 read from where its lines stand and how large they are, the same for the
 text a PDF has and for what Tesseract reads, and kept in the elements made:
 
@@ -5492,8 +5492,8 @@ From then on:
 - The one who shared the document can see who has it, remove someone, and stop
   sharing. Those who are removed keep the document as it was then.
 
-**Where things came from.** When you share a document, **Include where things
-came from** is not ticked. Left so, the sources of the elements, what is
+**Sources and metadata.** When you share a document, **Include sources and
+metadata** is not ticked. Left so, the sources of the elements, what is
 known of them and what the pictures say of themselves are taken out of the
 document before it goes to the server, and kept with it on your computer:
 you still see them, the others do not. What anyone adds afterwards, an
@@ -5550,18 +5550,18 @@ long as the document is shared. **Ctrl+K** finds it as well.
   opens in your browser, and a message of one to three emojis alone is shown
   larger.
 - When the pointer rests on a message, its tools come at its top right:
-  **React**, **Answer**, and on a message of yours the three dots of its
+  **React**, **Reply**, and on a message of yours the three dots of its
   menu. A right click on a message has the same.
-- **Answer** puts a line over the field, *Answer to* and the name of the one
+- **Reply** puts a line over the field, *Replying to* and the name of the one
   who wrote the message, with its first words; what you send then stands
   under that message, however old it is, after the answers already there,
   set in with a thin line at its left. An answer to an answer stands with
   the others under the first message. **Escape**, or the × of the line,
   gives the answering up and keeps what you wrote. A message that was
-  deleted leaves its answers where they were, under the line *A message
-  that was deleted*.
+  deleted leaves its answers where they were, under the line *Deleted
+  message*.
 - To quote some words of a message, or of an answer, mark them with the
-  pointer, then press **Answer** on that message or on another, or press in
+  pointer, then press **Reply** on that message or on another, or press in
   the field to write a new message. The words stand on a line of their own
   over the field, and at the top of what you send, set in quietly with a
   line at their left. Pressing them there takes you to the message they are
@@ -5578,10 +5578,10 @@ long as the document is shared. **Ctrl+K** finds it as well.
   with their initials; the tooltip names them. You are not among them, nor
   is the one who wrote it. Someone has read a message once they have shown
   the chat with it there.
-- A message of yours can be changed with **Change** in its menu: its words
-  come into the field, under the line *Changing a message*. **Enter** keeps
+- A message of yours can be changed with **Edit** in its menu: its words
+  come into the field, under the line *Editing message*. **Enter** keeps
   the change, **Escape** gives it up, and what you were writing before comes
-  back. A message that was changed says *changed* after its words; it is not
+  back. A message that was changed says *edited* after its words; it is not
   new again for anyone.
 - A message of yours can be deleted from its menu; **Undo** in the message
   that says so puts it back, with its answers and reactions. Nobody changes
@@ -5957,7 +5957,7 @@ the history takes, and holds:
   first. Moments within what is merged can no longer be told apart. Named
   moments, and those a review compares with, are always kept. It is done
   once each time the document is opened.
-- **What came before**: choose a moment in the list first, then open the
+- **Earlier history**: choose a moment in the list first, then open the
   settings, and the history before that moment can be put in a file of its
   own (**Archive…**) or **deleted**. What is left begins with the document as
   it was at that moment. Where named or reviewed moments lie before it, it
@@ -6210,7 +6210,7 @@ Under *Settings* › *Appearance* the colours of the interface are chosen:
 **Light**, **Dark**, **Mellow**, pastel and warm, with the contrast kept
 where text is read, or **As the system**, light or dark as the computer is.
 **Your own** makes a colouring from four colours you choose: the paper, the
-ink, the accent that marks what is chosen and pressed, and the second voice
+ink, the accent that marks what is chosen and pressed, and the second accent
 that marks associations and comments; everything else follows from these,
 and whether the scheme is light or dark follows from the paper. Begin from
 one of the themes and change what you will; you are warned where the ink or
@@ -6229,14 +6229,14 @@ on a desk of another shade, so that where the text goes is seen.
   and choose **Export as a file…**: a `.glaukopis` file holds
   the document, its comments, the images its texts show, the fonts it is set
   in that do not come with Glaukopis, and the works it cites, to keep, to
-  move to another computer, or to send. **Import a document file…**, in the **+** at the head of the list of documents, makes a
+  move to another computer, or to send. **Import a Glaukopis file…**, in the **+** at the head of the list of documents, makes a
   new document of one, never in the place of one you have. The works it cites
   are compared with your library: those that are the same need nothing, new
   ones are added, and where the file's differs from yours, or looks like a
   work you have, you choose, in one window, which to keep; the citations follow
   your choice. The history of the document, and the files of the library, do
   not go with it. Where the document has sources, what is known of its
-  elements, or pictures, **Include where things came from** is asked first,
+  elements, or pictures, **Include sources and metadata** is asked first,
   not ticked: left so, the file holds none of it, and its pictures are
   copies that say nothing of themselves.
 - **Everything is in one folder**, shown under *Settings*. To keep a copy of
@@ -6297,7 +6297,7 @@ never reads it back: it cannot get your document wrong, and nothing is lost
 if you change it or delete it. To have it somewhere else, right-click a
 document in the list of documents, and choose **Export as
 Org…**, and choose a folder: the same three are written into it, without
-where things came from unless **Include where things came from** is
+sources and metadata unless **Include sources and metadata** is
 ticked, as for a document file.
 
 **Import an Org file…**, in the **+** at the head of the list of documents, makes a new document of an Org file,
@@ -6359,18 +6359,18 @@ sheets gives an element for each sheet; floating topics stand under the
 topic in the middle. What the map holds that has no place in a document
 (images, clouds, summaries, boundaries, links to web pages, icons of other
 meaning) is left out, and you are told what and how much. An OPML file is
-made a document with **A document from a file…**.
+made a document with **Import a document…**.
 
 ## Keys
 
 Everything here is also in the application: **Ctrl+/**, or the keyboard in
-the row at the top of the window, shows the keys by where they hold. **Ctrl+K** finds
-what is to be done by its name, and does it.
+the row at the top of the window, shows the keyboard shortcuts by where they hold. **Ctrl+K**, **Commands**,
+finds a command by its name, and does it.
 
 | | |
 | --- | --- |
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
-| **Ctrl+K** | What is to be done: anything that has a key, and some that have none, found by its name |
+| **Ctrl+K** | Commands: anything that has a key, and some that have none, found by its name |
 | **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The documents; the references of the library; the files of the library |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |

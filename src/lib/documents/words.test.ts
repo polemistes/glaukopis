@@ -30,13 +30,13 @@ describe('the words of a document brought in', () => {
     expect(t('documents-found', { count: 1 })).toBe('One citation was found.');
     expect(t('documents-found', { count: 3 })).toBe('3 citations were found.');
     expect(t('documents-found-made', { count: 1 })).toBe(
-      'One citation was found, made by a program that keeps references.',
+      'One citation was found, made by a reference manager.',
     );
     expect(t('documents-found-made', { count: 4 })).toBe(
-      '4 citations were found, all made by a program that keeps references.',
+      '4 citations were found, all made by a reference manager.',
     );
     expect(t('documents-found-some-made', { count: 4, made: 1 })).toBe(
-      '4 citations were found, 1 of them made by a program that keeps references.',
+      '4 citations were found, 1 of them made by a reference manager.',
     );
   });
 });

@@ -11,7 +11,6 @@ sharing-password = Serverens adgangskode
 sharing-password-hint = Kræves af dem, der deler projekter gennem den. Dem, du inviterer, behøver ingen.
 sharing-your-name = Dit navn
 sharing-your-name-hint = Vises for dem, du deler projektet med.
-sharing-your-name-placeholder = Som de andre kender dig
 sharing-share = Del
 sharing-sharing = Deler…
 sharing-share-failed = Projektet kunne ikke deles.
@@ -29,7 +28,6 @@ sharing-too-large = Serveren tager ikke imod de seneste ændringer: med dem vill
 sharing-later = Der er skrevet i dette projekt med en nyere version af Glaukopis. Opdater Glaukopis for at arbejde på projektet sammen med de andre. Det, du skriver, gemmes her og sendes med, når Glaukopis er opdateret.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrevet i med en nyere version
-sharing-your-name-seen = Som de andre ser dig.
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
 sharing-whence = Tag med, hvor tingene kom fra
 sharing-whence-on-title = Tag med, hvor tingene kom fra?

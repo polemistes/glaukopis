@@ -173,7 +173,6 @@
           </optgroup>
         {/if}
       </select>
-      <span class="hint">{t('kinds-begins-hint')}</span>
     </label>
   </div>
 

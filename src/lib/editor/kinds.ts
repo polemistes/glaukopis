@@ -14,7 +14,7 @@
 import type { ShownKind } from '$lib/api/design';
 import type { KindFamily } from '$lib/api/documents';
 import { contrast, mix } from '$lib/theme/own';
-import { t } from '$lib/i18n';
+import { has, t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import {
   KIND_FACTS,
@@ -40,7 +40,8 @@ export interface KindSpec {
   /** The id of the kind it is based on, where it is based on one. */
   basedOn?: string;
   label(): string;
-  hint(): string;
+  /** What is said under its name in the menu, where its name does not say it. */
+  hint(): string | undefined;
   shortcut?: string;
 }
 
@@ -93,7 +94,7 @@ export const CATALOGUE: KindSpec[] = Object.entries(KIND_FACTS).map(([id, facts]
     ...(BASED_ON[id] ? { basedOn: BASED_ON[id] } : {}),
     ...(SHORTCUTS[id] ? { shortcut: SHORTCUTS[id] } : {}),
     label: () => t(words),
-    hint: () => t(`${words}-hint`),
+    hint: () => (has(`${words}-hint`) ? t(`${words}-hint`) : undefined),
   };
 });
 

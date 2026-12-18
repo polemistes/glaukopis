@@ -179,8 +179,8 @@ try {
 
   // ---- headings made cells and back, the column taken out, and undone ----
   await cell(2, 4);
-  await remade(app, () => tool('headings', 'The first row is headings'));
-  await remade(app, () => tool('headings', 'The first row is headings'));
+  await remade(app, () => tool('headings', 'Header row'));
+  await remade(app, () => tool('headings', 'Header row'));
   now = await table();
   check('through headings that are made cells and back', which(now.columns, 120) === '4', told(now));
   await cell(2, 4);

@@ -11,7 +11,6 @@ sharing-password = Passordet til tenaren
 sharing-password-hint = Blir kravd av dei som deler prosjekt gjennom den. Dei du inviterer, treng ikkje noko.
 sharing-your-name = Namnet ditt
 sharing-your-name-hint = Blir vist for dei du deler prosjektet med.
-sharing-your-name-placeholder = Slik dei andre kjenner deg
 sharing-share = Del
 sharing-sharing = Deler …
 sharing-share-failed = Prosjektet kunne ikkje delast.
@@ -29,7 +28,6 @@ sharing-too-large = Tenaren tek ikkje imot dei siste endringane: med dei ville p
 sharing-later = Det er skrive i dette prosjektet med ein nyare versjon av Glaukopis. Oppdater Glaukopis for å arbeide i det saman med dei andre. Det du skriv, blir teke vare på her og sendt med då.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrive i med ein nyare versjon
-sharing-your-name-seen = Slik dei andre ser deg.
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
 sharing-whence = Ta med kvar ting kom frå
 sharing-whence-on-title = Ta med kvar ting kom frå?

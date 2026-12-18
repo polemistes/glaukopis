@@ -5,7 +5,7 @@
 // by two and two thirds (600 dots to the inch), taken into Files.
 //
 // 1. the menu of the PDF in Files has Make smaller…; that of an image has not;
-// 2. the dialog opens with 300 dots, Medium and As it is chosen, and says
+// 2. the dialog opens with 300 dots, Medium and Unchanged chosen, and says
 //    what it will come to (About … → …), a moment after it opens;
 // 3. 150 dots and Low chosen, it says what they come to, a smaller number;
 // 4. Make smaller makes a new file beside the first, Scan (smaller).pdf,
@@ -175,10 +175,10 @@ try {
   await app.waitFor('[data-smaller]', 5000);
   const chosen = (group, label) => app.attr(radio(group, label), 'aria-checked');
   check(
-    'it opens with 300, Medium and As it is chosen',
-    (await chosen('Resolution, in dots to the inch', '300')) === 'true' &&
+    'it opens with 300, Medium and Unchanged chosen',
+    (await chosen('Resolution (dpi)', '300')) === 'true' &&
       (await chosen('Quality', 'Medium')) === 'true' &&
-      (await chosen('Colour', 'As it is')) === 'true',
+      (await chosen('Colour', 'Unchanged')) === 'true',
   );
   const says = () => app.exec(`return document.querySelector('[data-smaller-estimate]')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`);
   const first = await until(says, (w) => /^About .+ → .+/.test(w));
@@ -186,7 +186,7 @@ try {
   await app.screenshot('pdf-smaller-2-dialog');
 
   // ---- 3. other choices ----
-  await app.click(await app.find(radio('Resolution, in dots to the inch', '150')));
+  await app.click(await app.find(radio('Resolution (dpi)', '150')));
   await app.click(await app.find(radio('Quality', 'Low')));
   const second = await until(says, (w) => /^About .+ → .+/.test(w) && w !== first);
   check('with 150 dots and Low it says another thing', /^About .+ → .+/.test(second) && second !== first, `${first} / ${second}`);

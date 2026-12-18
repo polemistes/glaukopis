@@ -128,7 +128,7 @@ try {
     );
   check(
     'the interface is in the language of the system',
-    (await places()).join(' ') === `Dokumenter Bibliotek Dokumentlisten ${helpOffered ? 'Hjelp ' : ''}Taster Innstillinger`,
+    (await places()).join(' ') === `Dokumenter Bibliotek Dokumentlisten ${helpOffered ? 'Hjelp ' : ''}Hurtigtaster Innstillinger`,
     (await places()).join(' '),
   );
   check('and the page says so', (await app.exec(`return document.documentElement.lang`)) === 'nb');
@@ -577,7 +577,7 @@ try {
   await sleep(300);
   check(
     'English is chosen, and the interface changes at once',
-    (await places()).join(' ') === `Documents Library The list of documents ${helpOffered ? 'Help ' : ''}Keys Settings`,
+    (await places()).join(' ') === `Documents Library The list of documents ${helpOffered ? 'Help ' : ''}Keyboard shortcuts Settings`,
     (await places()).join(' '),
   );
   check('the page says so', (await app.exec(`return document.documentElement.lang`)) === 'en');

@@ -2,7 +2,7 @@
 # fanen Dokumenttype i Dokumentegenskaper.
 
 chooser-title = Hva skriver du?
-chooser-search = Søk i det som kan skrives
+chooser-search = Søk i dokumenttyper
 chooser-none-found = Ingenting heter det.
 chooser-submission = Skriver du for et tidsskrift, et forlag eller etter en stilguide?
 chooser-of-project = Lagret i dokumentet: ikke blant dokumenttypene på denne datamaskinen.

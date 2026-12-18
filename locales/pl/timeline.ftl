@@ -26,7 +26,6 @@ timeline-lanes-by-kind = Tory według rodzaju
 timeline-lanes-by-kind-hint = Każdy element danego rodzaju osobnym torem: każda postać, każde miejsce.
 timeline-each-of-kind = Każdy torem
 timeline-chronology = Dodaj do mapy chronologię
-timeline-chronology-hint = Element z tabelą wszystkiego, co umieszczono, w porządku czasu, do pisania i drukowania
 timeline-chronology-title = Chronologia
 timeline-chronology-when = Kiedy
 timeline-chronology-what = Co
@@ -43,7 +42,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = nie może być tam, gdzie mówi, że jest
 # Dragging what is placed, and placing what is not.
 timeline-moving = Przesuwaj przeciąganiem
-timeline-moving-hint = Przeciągnij element wzdłuż osi albo brzeg okresu, by zmienić jego czas; wyłączone, by nic nie przesunęło się przez pomyłkę
 timeline-without = Elementy bez czasu
 timeline-waiting-hint = Nic jeszcze nie mówi o swoim czasie: naciśnij go, by powiedzieć, kiedy jest, albo przeciągnij wzdłuż toru, by go umieścić
 timeline-unknown = odnosi się do tego, co nie jest umieszczone, albo do czasu, którego nie da się odczytać

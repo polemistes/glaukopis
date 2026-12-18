@@ -29,7 +29,6 @@ kinds-template-placeholder = Aspetto
     Paure
 kinds-template-hint = Un elemento senza testo a cui si dà questo tipo comincia con queste righe, un paragrafo ciascuna.
 kinds-begins = Un elemento di questo tipo scrive in
-kinds-begins-hint = Il testo comincia in questo tipo di paragrafo, dove l'elemento non ne ha ancora
 kinds-create = Crea
 kinds-elements = { $count ->
     [one] { $count } elemento

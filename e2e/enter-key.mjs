@@ -60,18 +60,18 @@ try {
   await app.screenshot('enter-key-1-menu');
   check(
     'the button with ¶ opens a menu: the marks of whitespace, and what the Enter key makes',
-    ['Marks of whitespace', 'Enter key', 'Paragraph break', 'Line break'].every((w) => first.some((l) => l.includes(w))),
+    ['Formatting marks', 'Enter key', 'Paragraph break', 'Line break'].every((w) => first.some((l) => l.includes(w))),
     first.join(' | '),
   );
   check(
     'the marks are shown and Enter makes a paragraph break, where nothing was chosen',
-    first.some((l) => l.startsWith('✓ Marks of whitespace')) && first.includes('✓ Paragraph break') && first.includes('Line break'),
+    first.some((l) => l.startsWith('✓ Formatting marks')) && first.includes('✓ Paragraph break') && first.includes('Line break'),
     first.join(' | '),
   );
-  await app.clickText('.menu [role^="menuitem"]', 'Marks of whitespace');
+  await app.clickText('.menu [role^="menuitem"]', 'Formatting marks');
   await app.waitGone('.menu', 3000);
-  check('the marks of whitespace are turned off from it', !(await menu(app)).some((l) => l.startsWith('✓ Marks of whitespace')));
-  await app.clickText('.menu [role^="menuitem"]', 'Marks of whitespace');
+  check('the marks of whitespace are turned off from it', !(await menu(app)).some((l) => l.startsWith('✓ Formatting marks')));
+  await app.clickText('.menu [role^="menuitem"]', 'Formatting marks');
   await app.waitGone('.menu', 3000);
 
   // ---- Enter as it is: a paragraph ----

@@ -11,7 +11,6 @@ sharing-password = Passordet til serveren
 sharing-password-hint = Kreves av dem som deler dokumenter via den. De du inviterer, trenger ikke noe.
 sharing-your-name = Navnet ditt
 sharing-your-name-hint = Vises for dem du deler dokumentet med.
-sharing-your-name-placeholder = Slik de andre kjenner deg
 sharing-share = Del
 sharing-sharing = Deler …
 sharing-share-failed = Dokumentet kunne ikke deles.
@@ -28,13 +27,12 @@ sharing-too-large = Serveren tar ikke imot de siste endringene: med dem ville do
 sharing-later = Det er skrevet i dette dokumentet med en nyere versjon av Glaukopis. Oppdater Glaukopis for å arbeide i det sammen med de andre. Det du skriver, tas vare på her og sendes med da.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrevet i med en nyere versjon
-sharing-your-name-seen = Slik de andre ser deg.
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
-sharing-whence = Ta med hvor ting kom fra
-sharing-whence-on-title = Ta med hvor ting kom fra?
+sharing-whence = Ta med kilder og metadata
+sharing-whence-on-title = Ta med kilder og metadata?
 sharing-whence-on = De andre vil se hvor hvert element kom fra og hva som er kjent om det.
 sharing-whence-on-confirm = Ta med
-sharing-whence-off-title = Utelat hvor ting kom fra?
+sharing-whence-off-title = Utelat kilder og metadata?
 sharing-whence-off = Det tas ut av dokumentet og beholdes på denne datamaskinen. Det de andre har fått, tas ikke tilbake.
 sharing-whence-off-confirm = Utelat
 
@@ -83,10 +81,10 @@ sharing-withdraw-failed = Invitasjonen kunne ikke trekkes tilbake
 
 ## Hvem som har dokumentet
 
-sharing-who = Hvem som har dokumentet
+sharing-who = Medlemmer
 sharing-list-unreachable = Listen er på serveren, som ikke kan nås.
 sharing-owner = Eier
-sharing-the-owner = Den som deler det
+sharing-the-owner = Eier
 sharing-you = { $name } (deg)
 sharing-here = Her nå
 sharing-not-here = Ikke her nå

@@ -1,7 +1,7 @@
 # The documents: the list of them, and what is done with them.
 
 home-join = Join a shared document
-home-from-document = A document from a file…
+home-from-document = Import a document…
 home-new = New document
 
 ## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
@@ -11,7 +11,7 @@ home-new = New document
 home-page-menu = More
 home-search = Find a document
 # The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
-home-search-what = What is searched
+home-search-what = Search in
 home-search-last = Search the last document
 home-search-none = No document has that name.
 home-list-none = There are no documents.
@@ -20,7 +20,7 @@ home-list-none = There are no documents.
 
 home-new-folder = New folder
 home-folder-rename-title = Rename folder
-home-folder-name-placeholder = What the folder holds
+home-folder-name-placeholder = Folder name
 home-folder-name-missing = Give the folder a name.
 home-menu-move = Move to folder
 home-menu-out = Out of folders
@@ -114,7 +114,7 @@ home-menu-save-org = Export as Org…
 home-rename-title = Rename document
 home-duplicate-title = Duplicate document
 home-name = Name
-home-name-placeholder = The working title of the book or article
+home-name-placeholder = Name
 home-name-missing = Give the document a name.
 home-create = Create
 home-duplicate = Duplicate
@@ -160,15 +160,15 @@ home-history-open-failed = That version could not be opened
 
 ## A document as one file
 
-home-file-open = Import a document file…
-home-file-open-title = Import a document file
+home-file-open = Import a Glaukopis file…
+home-file-open-title = Import a Glaukopis file
 # The kind of file, in the dialog that asks for one.
 home-file-filter = Glaukopis document
 home-file-save-title = Export the document as a file
 home-file-saved = “{ $name }” was exported as a file
 # Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Export “{ $name }”
-home-whence = Include where things came from
+home-whence = Include sources and metadata
 home-whence-export = Export
 home-file-save-failed = The document could not be exported as a file
 home-file-open-failed = The document file could not be imported
@@ -182,12 +182,12 @@ home-file-problems = { $count ->
    *[other] { $count } works could not be brought into your library. They are cited as they were in the file.
 }
 # The dialog that asks what is to be done with the works a document file cites.
-home-file-references-title = The works the document cites
+home-file-references-title = Cited works
 home-file-references-about = Before “{ $name }” is made: these works are in your library, but not as they are in the file.
 home-file-in-file = In the file
-home-file-same-id = In your library as the same entry, written otherwise
+home-file-same-id = Differs from your library
 home-file-merged = In your library, merged into this one
-home-file-what-to-do = What is to be done with it
+home-file-what-to-do = Action
 home-file-keep-library = Keep your library’s
 home-file-take-file = Take the file’s into your library
 home-file-keep-both = Keep both

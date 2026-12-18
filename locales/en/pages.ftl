@@ -18,8 +18,8 @@ pages-not-made = The pages could not be made
 pages-zoom = Zoom
 # The size of the pages against their size on paper.
 pages-percent = { $percent } %
-pages-larger = Larger pages
-pages-smaller = Smaller pages
+pages-larger = Zoom in
+pages-smaller = Zoom out
 pages-fit-width = Fit the width
 # As large as a page can be with all of it seen.
 pages-whole = Whole page
@@ -33,9 +33,9 @@ pages-borders = Show the borders of all boxes
 ## window it was opened from, and shows the document that stands there.
 
 # A button over the pages: they are shown in a window of their own, and no longer here.
-pages-window = In a window of its own
+pages-window = Open in new window
 # A button in that window: it closes, and the pages are again where they were taken out, in the window it belongs to.
-pages-window-back = Put back into the window
+pages-window-back = Return to main window
 # The title of that window, $name the name of the document.
 pages-window-title = Pages · { $name }
 pages-window-failed = The pages could not be shown in a window of their own
@@ -81,7 +81,7 @@ pages-works-gone = { $count ->
 ## that what it is like: "Size 10.5 pt". One word each, or two.
 
 # The bar itself, told to those who cannot see it.
-pages-taken = What is chosen on the page
+pages-taken = Selection
 # The empty edges of a page. The inner one is at the spine, where two pages face each other.
 pages-margin-inner = Inner margin
 pages-margin-outer = Outer margin
@@ -132,7 +132,7 @@ pages-level-text = { $level }, text
 pages-all-names = All names
 pages-level-entry = { $level }, entry in the contents
 # A few words of the writer's that stand in the margin beside a line.
-pages-thing-margin = Words in the margin
+pages-thing-margin = Margin note
 # What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
 pages-made-contents = Entry in the contents
 # one of the list of figures, and of that of tables;
@@ -191,7 +191,7 @@ pages-carries-notes = Notes
 pages-carries-name = Name
 pages-carries-number = Page number
 # Words that stand alike on many pages, as the title of the book at their top.
-pages-carries-words = Words of its own
+pages-carries-words = Custom text
 pages-carries-nothing = Nothing
 
 ## What a box contains, chosen in its bar: "Contains [The aurora]", from a
@@ -199,7 +199,7 @@ pages-carries-nothing = Nothing
 ## heading; the style of its text.
 
 # Of a box, in the list of what it can contain: the text that is not in a box of its own, which then goes on in this one.
-pages-contains-text = The text that runs from page to page
+pages-contains-text = Main text
 pages-contains-find = Find an element
 pages-contains-none-found = No such element
 # Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
@@ -217,7 +217,7 @@ pages-waits-image = Drag an image here
 pages-waits-element = Drag an element here
 pages-style-new = New style…
 pages-style-new-name = Name of the new style
-pages-style-of-type = Of the type
+pages-style-of-type = Document type styles
 
 # $length: a number as the language writes it.
 pages-mm = { $length } mm
@@ -247,7 +247,7 @@ pages-fix = Fix
 pages-fixed = Fixed
 # A small button with an arrow back: takes away what was said here by hand, so
 # that it is again as the document has it.
-pages-let-go = Let go
+pages-let-go = Reset
 
 ## A button at words that lead somewhere, as "Figure 2" or a line of the
 ## contents. Where they lead to an address of the web, the button says that.
@@ -305,7 +305,7 @@ pages-column-of-it = The column
 # What is said of the document itself.
 pages-whole-document = The whole document
 # The button of the menu, told to those who cannot see it; $place is one of those above.
-pages-holds = Where it holds: { $place }
+pages-holds = Applies to: { $place }
 
 ## Another document type is chosen, and what was adjusted for the whole
 ## document goes. The writer is asked first, and told what it was.
@@ -405,7 +405,7 @@ pages-all = All pages
 # In the same menu, and on its button while they are shown: every document type, each as a page of the document set in it (sketch 1).
 pages-types = Document types
 # The field over the list of the pages: what is written is the number of a page, or words of the text it is on.
-pages-all-find = A page, or words in the text
+pages-all-find = Page or text
 # Where words were found, the one gone to among them: "2 of 9".
 pages-all-found = { $at } of { $count }
 pages-all-not-found = Not found
@@ -419,7 +419,7 @@ pages-all-from-to = pages { $first } to { $last }
 # Over the pages: all of them, only those on which something was adjusted by hand, or those with something to look at, as what no longer fits.
 pages-all-all = All
 pages-all-adjusted = Adjusted by hand
-pages-all-look = Look at these
+pages-all-look = To check
 pages-all-none-adjusted = No page was adjusted by hand.
 pages-all-none-look = There is nothing to look at.
 # The three dots at a page, which open its menu.
@@ -439,19 +439,17 @@ pages-all-away = Take the page away
 # What a page is made by: its boxes, their places and how they look.
 pages-design = Design
 # A page whose design is its own alone, laid by hand, and not one of those the document has.
-pages-design-own = Of its own
+pages-design-own = Custom
 # The last of the small pages: a design of the document made of the page as it is.
 pages-design-new = New design
 # The small pages, told to those who cannot see them.
 pages-design-all = Designs
 # Where the design chosen holds, told to those who cannot see it.
-pages-design-holds = Where it holds
+pages-design-holds = Applies to
 # Where the design chosen holds: for the first page of every element of a level or an other part, $division by what the document calls it, "chapter".
 pages-design-first-of-every = The first page of every { $division }
 # Over the field in which the writer names a design made of the page.
-pages-design-of-page = A design of this page
-# Under that field: what such a design is.
-pages-design-without = Its boxes, without what they contain
+pages-design-of-page = Design name
 pages-design-make = Make the design
 # In a box on a page that waits to be told what it contains; pressed, it is chosen.
 pages-design-choose-element = Choose an element
@@ -513,7 +511,7 @@ pages-told-another-box = Go on in another box
 pages-told-larger = Make the box larger
 pages-told-smaller-text = Make the text smaller
 # Leaves what is told as it is: the words go, and the mark stays.
-pages-told-leave = Leave it
+pages-told-leave = Dismiss
 # Beside a heading that something adjusted by hand has left alone at the foot of a page.
 pages-told-heading = The heading “{ $name }” now stands alone, with its text on the next page.
 # The same, of a paragraph that is to stand with the next and is no heading.
@@ -546,7 +544,7 @@ pages-told-picture-smaller = Make the picture smaller
 ## worse. Where it cannot, the pages after it move. While the pages are kept, a
 ## list beside them says what was done.
 
-pages-keep = Keep the pages
+pages-keep = Keep page breaks
 # The title of that list.
 pages-kept-since = Since the pages were kept
 # The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
@@ -574,9 +572,9 @@ pages-numbers-this-page = This page is
 # Of an element.
 pages-numbers-first-page = Its first page is
 # How the numbers are written: 1, 2, 3 or i, ii, iii, or an example of one's own.
-pages-numbers-written = Written
+pages-numbers-written = Format
 pages-numbers-own = Your own…
-pages-numbers-holds = Holds
+pages-numbers-holds = Applies to
 pages-numbers-hold-page = Only this page
 pages-numbers-hold-on = From here on
 pages-numbers-hold-in = In “{ $name }”

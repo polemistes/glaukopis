@@ -24,7 +24,6 @@ timeline-lanes-by-kind = Banen per soort
 timeline-lanes-by-kind-hint = Elk element van een soort een eigen baan: elk personage, elke plaats.
 timeline-each-of-kind = Elk een baan
 timeline-chronology = Een chronologie aan de mindmap toevoegen
-timeline-chronology-hint = Een element met een tabel van alles wat is geplaatst, in volgorde van tijd, om op te schrijven en te drukken
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Wanneer
 timeline-chronology-what = Wat
@@ -39,7 +38,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = kan niet zijn waar het zegt dat het is
 # Dragging what is placed, and placing what is not.
 timeline-moving = Verplaatsen door te slepen
-timeline-moving-hint = Sleep een element langs de as, of de rand van een spanne, om zijn tijd te veranderen; uit, zodat niets per ongeluk verschuift
 timeline-without = Elementen zonder tijd
 timeline-waiting-hint = Zegt nog niets over zijn tijd: druk erop om te zeggen wanneer het is, of sleep het langs de baan om het te plaatsen
 timeline-unknown = verwijst naar wat niet is geplaatst, of naar een tijd die niet kan worden gelezen

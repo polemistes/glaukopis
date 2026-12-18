@@ -1130,10 +1130,10 @@ mod tests {
         assert_eq!(
             notes,
             vec![
-                "Zotero names Béla Bartók as composer, which BibLaTeX has no field for. The name was put among those \
-                 who worked along on it (an editor of the type “collaborator”), and the role is not kept.",
-                "Zotero names C D as cast member, which BibLaTeX has no field for. The name was put among those \
-                 who worked along on it (an editor of the type “collaborator”), and the role is not kept.",
+                "Zotero names Béla Bartók as composer, which BibLaTeX has no field for. The name was put among the \
+                 collaborators, and the role is not kept.",
+                "Zotero names C D as cast member, which BibLaTeX has no field for. The name was put among the \
+                 collaborators, and the role is not kept.",
             ]
         );
         let (_, notes) =

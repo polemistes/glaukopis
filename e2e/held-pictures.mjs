@@ -84,7 +84,7 @@ try {
   await app.waitFor(P);
   await sleep(500);
   const groups = await app.exec(`return [...document.querySelectorAll('${P} [data-group-head]')].map((g) => g.querySelector('.what').textContent.trim())`);
-  check('everything about it has what is shown and its colours', groups.includes('What is shown') && groups.includes('Colours'), groups.join(', '));
+  check('everything about it has what is shown and its colours', groups.includes('Crop') && groups.includes('Colours'), groups.join(', '));
   await app.click(`${P} [data-group-head="tones"]`);
   await sleep(200);
   const tone = (value) => app.exec(
@@ -137,7 +137,7 @@ try {
   await app.shareWindow();
   await app.waitForText('dialog h2', 'Share this document');
   await app.type('dialog input[placeholder="glaukopis.example.org"]', address);
-  await app.click('dialog input[placeholder="As the others know you"]');
+  await app.click('dialog input[data-your-name]');
   await app.keys('Robert');
   await sleep(600);
   await app.clickText('dialog footer button', 'Share');
@@ -155,7 +155,7 @@ try {
   await other.waitForText('dialog h2', 'Join a shared document');
   await other.type('dialog input[name="server"]', address);
   await other.type('dialog input[name="code"]', code);
-  await other.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
+  await other.type('dialog input[data-your-name]', 'Anna Lind');
   await other.clickText('dialog footer button', 'Join');
   await other.waitFor('[data-bar] [data-view]', 15000);
   await other.view('pages');

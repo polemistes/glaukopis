@@ -174,7 +174,7 @@ try {
   );
   check(
     'and named as the sketch names them',
-    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Chapters begin | Page numbers | Title at the top of pages' && novel.choices[0].shown === '125 × 195 mm',
+    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Chapters begin | Page numbers | Running head' && novel.choices[0].shown === '125 × 195 mm',
     novel.choices.map((c) => `${c.label}: ${c.shown}`).join(' | '),
   );
   const listed = await app.exec(`return [...document.querySelectorAll('[data-choosing] [data-type]')].map((t) => t.dataset.type)`);

@@ -261,7 +261,7 @@ try {
   check(
     'nothing is said of it yet, and the place for it says so',
     await app.exec(
-      `return document.querySelector(arguments[0] + ' figure.tabular').classList.contains('uncaptioned') && getComputedStyle(document.querySelector(arguments[0] + ' figure.tabular figcaption'), '::after').content.includes('What is said of the table')`,
+      `return document.querySelector(arguments[0] + ' figure.tabular').classList.contains('uncaptioned') && getComputedStyle(document.querySelector(arguments[0] + ' figure.tabular figcaption'), '::after').content.includes('Caption')`,
       text,
     ),
   );
@@ -409,24 +409,24 @@ try {
   );
   check(
     'the first row is headings, the first column is not',
-    ticked === '✓The first row is headings | The first column is headings',
+    ticked === '✓Header row | Header column',
     ticked,
   );
-  await choose('The first column is headings');
+  await choose('Header column');
   check(
     'the first column is made headings',
     (await tables(text)).join('') ===
       'Table 1. The poems and their lines [*Work,*Lines,*Books / *Iliad,15693>right,24 / *Odyssey,12109,24 / *Both,27802@,]',
     (await tables(text)).join(''),
   );
-  await tool('headings', 'The first row is headings');
+  await tool('headings', 'Header row');
   check(
     'and the first row is not',
     (await tables(text)).join('').includes('[*Work,Lines,Books / *Iliad'),
     (await tables(text)).join(''),
   );
-  await tool('headings', 'The first row is headings');
-  await tool('headings', 'The first column is headings');
+  await tool('headings', 'Header row');
+  await tool('headings', 'Header column');
   check(
     'and as it was',
     (await tables(text)).join('').includes('[*Work,*Lines,*Books / Iliad,'),
@@ -441,7 +441,7 @@ try {
   check(
     'the menu on a cell has the same',
     offered ===
-      'A row above | A row below | Remove the row | A column before | A column after | Remove the column | Join the cells | Split the cell | The first row is headings | The first column is headings | To the left | In the middle | To the right | No label | Figure | Table | New label… | The table… | Remove the table',
+      'A row above | A row below | Remove the row | A column before | A column after | Remove the column | Join the cells | Split the cell | Header row | Header column | Left | Centre | Right | No label | Figure | Table | New label… | Table properties… | Remove the table',
     offered,
   );
   await app.screenshot('tables-4-menu');
@@ -541,7 +541,7 @@ try {
   await until('the label to be back', () =>
     app.exec(`return !!document.querySelector(arguments[0] + ' figure.tabular figcaption').dataset.label`, text),
   );
-  await app.clickText('.table-panel .choices button', 'As it needs');
+  await app.clickText('.table-panel .choices button', 'Auto');
   await sleep(250);
   const within = await app.exec(
     `const r = document.querySelector('.table-panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0`,
@@ -715,7 +715,7 @@ try {
   await sleep(200);
   await app.screenshot('tables-7-from-file-dark');
   await app.setTheme('light');
-  await app.clickText('dialog footer button', 'Put it into the text');
+  await app.clickText('dialog footer button', 'Insert');
   await app.waitGone('dialog .from-file');
   await until(
     'the table from the file',
@@ -790,7 +790,7 @@ try {
   where = await at(`${text} > p:last-of-type`);
   await drop([join(desk, 'a letter.txt')], where.x, where.y);
   // It is a file then, of which a tree can be made under the element in view.
-  await app.waitForText('dialog', 'A file into the element in view', 8000);
+  await app.waitForText('dialog', 'Import into this element', 8000);
   check(
     'a text that holds no table is not taken for one',
     !(await app.exists('dialog .from-file')),

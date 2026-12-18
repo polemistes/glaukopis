@@ -155,7 +155,7 @@ try {
   check('the slider says how bright', /^150\s?%$/.test(said.replace(/ /g, ' ')), said);
   await app.click('[data-edit-slider="brightness"] [data-edit-as-it-was]');
   await sleep(150);
-  check('As it was puts it back', (await editing('edit()')).brightness === 100);
+  check('Reset puts it back', (await editing('edit()')).brightness === 100);
 
   await app.click('[data-edit-crop]');
   await app.waitFor('[data-crop-frame]', 3000);

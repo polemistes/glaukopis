@@ -38,7 +38,6 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }，年份不同
-core-found-behind = { $year }，此名字属于 { $people } 背后的某人
 core-found-name-like = { $year }，名字与 { $people } 相近
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = 前一处引用的著作：{ $why }

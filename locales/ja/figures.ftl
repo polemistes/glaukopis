@@ -8,8 +8,6 @@ figures-width-third = 3分の1
 figures-width-half = 半分
 figures-width-three-quarters = 4分の3
 figures-width-whole = 全幅
-figures-width-of-row = 行の中で割り当てられた幅に対して。
-figures-width-of-text = 文書のテキストの幅に対して。
 figures-shows = 内容
 figures-shows-placeholder = 見ることのできない人のための説明
 figures-another-picture = 別の画像…
@@ -46,7 +44,6 @@ figures-flows-where = { $kind ->
     }の周りにテキストを回り込ませるか
 figures-flow-around = 回り込ませる
 figures-flow-apart = 離して置く
-figures-flow-at-side = 左右に置いたものの周りにはテキストが回り込みます。
 figures-beside = 前のものと横に並べる
 
 ## 行内の数式と、独立した行の別行立ての数式。

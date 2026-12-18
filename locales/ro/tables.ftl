@@ -19,31 +19,22 @@ tables-size-shown = { tables-size }. Se arată primele { $shown }.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Rând
-tables-row-hint = Un rând deasupra sau dedesubt; scoate rândul
 tables-row-above = Un rând deasupra
 tables-row-below = Un rând dedesubt
 tables-row-remove = Scoate rândul
 tables-column = Coloană
-tables-column-hint = O coloană înainte sau după; scoate coloana
 tables-column-before = O coloană înainte
 tables-column-after = O coloană după
 tables-column-remove = Scoate coloana
 tables-join = Unește celulele
-tables-join-hint = Unește celulele selectate
 tables-split = Desparte celula
-tables-split-hint = Desparte celula în cele din care a fost unită
 tables-headings = Capete
-tables-headings-hint = Dacă primul rând și prima coloană sunt capete
 tables-first-row-headings = Primul rând este cap de tabel
 tables-first-column-headings = Prima coloană este cap de tabel
 tables-cell-stands = Ce cuprinde celula stă
 tables-left = La stânga
-tables-left-hint = Ce cuprinde celula stă la stânga
 tables-middle = La mijloc
-tables-middle-hint = Ce cuprinde celula stă la mijloc
 tables-right = La dreapta
-tables-right-hint = Ce cuprinde celula stă la dreapta
-tables-table-hint = Dacă este numerotat, cât de lat este; scoate-l
 tables-the-table = Tabelul…
 tables-remove = Scoate tabelul
 
@@ -54,8 +45,6 @@ tables-width-needed = Cât are nevoie
 tables-width-half = Jumătate
 tables-width-three-quarters = Trei sferturi
 tables-width-whole = Întreagă
-tables-width-of-text = Din lățimea textului, în document.
-tables-width-as-needed = Atât de lat cât are nevoie ce cuprinde.
 
 ## A table asked for by its size.
 

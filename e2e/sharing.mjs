@@ -214,12 +214,12 @@ try {
   await owner.waitForText('dialog h2', 'Share this document');
   await owner.screenshot('sharing-1-share');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
-  await owner.click('dialog input[placeholder="As the others know you"]');
+  await owner.click('dialog input[data-your-name]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   check('the server is found, and asks for its password', await owner.exists('dialog .found'));
   await owner.keys('Robert');
   check(
-    'Include where things came from is offered, not ticked',
+    'Include sources and metadata is offered, not ticked',
     (await owner.exec(`const b = document.querySelector('dialog [data-whence] input'); return b ? b.checked : null`)) === false,
   );
   await owner.type('dialog input[type="password"]', 'wrong');
@@ -270,7 +270,7 @@ try {
   await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', 'AAAA-BBBB-CCCC');
-  await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
+  await guest.type('dialog input[data-your-name]', 'Anna Lind');
   await guest.clickText('dialog footer button', 'Join');
   await guest.waitForText('dialog', 'The code is not valid', 5000);
   check('a wrong code is refused, in words', true);

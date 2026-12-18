@@ -6,7 +6,6 @@ documents-filter = Dokumenty
 documents-filter-all = Všetky súbory
 documents-title-project = Projekt z dokumentu
 documents-reading = Číta sa { $file }…
-documents-reading-hint = Dlhý dokument chvíľu trvá.
 documents-no-pandoc = Dokumenty tohto druhu číta Pandoc, ktorý nie je nainštalovaný alebo sa nenašiel. Kde je, možno povedať v nastaveniach.
 documents-unread = Súbor sa nepodarilo prečítať.
 documents-title = Názov
@@ -86,8 +85,6 @@ documents-found-some-made = { $count ->
    *[other] Našlo sa { $count } citácií, { $made } z nich vytvorených programom na správu záznamov.
 }
 documents-at-once = Citácie vytvorené Zoterom z diel, ktoré má vaša knižnica, premeniť hneď na citácie
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Poznámka, ktorá nie je ničím iným než citáciou, sa stane citáciou v riadku, ktorú citačný štýl vysádza do poznámky alebo do riadku; poznámka, ktorá hovorí viac, si svoju citáciu ponechá. Čo ste zvolili pre poznámky v paneli nájdených citácií, pre všetky nasledujúce, platí aj tu.
 documents-go-through-project = Prejsť citácie pri vytváraní projektu
 
 ## Making the map.

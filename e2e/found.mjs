@@ -293,7 +293,7 @@ try {
     /cited 6 times/.test(await fact('cited')),
     await fact('cited'),
   );
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await opened(15000);
   check(
     'when the tree is made, the panel opens for it',
@@ -358,7 +358,7 @@ try {
   check(
     'of a file written with Zotero, the dialog says how many were found, and that a program made them',
     (await fact('found')) ===
-      '5 citations were found, all made by a program that keeps references.',
+      '5 citations were found, all made by a reference manager.',
     await fact('found'),
   );
   check(
@@ -366,7 +366,7 @@ try {
     (await choice('at-once')) === true && (await choice('go-through')) === true,
   );
   await app.screenshot('found-doc-2-dialog');
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await opened(15000);
   await enter('The wrath, cited');
   let text = await inText();
@@ -584,7 +584,7 @@ try {
   check(
     'of an OpenDocument file written with Zotero, the dialog says the same',
     (await fact('found')) ===
-      '4 citations were found, all made by a program that keeps references.',
+      '4 citations were found, all made by a reference manager.',
     await fact('found'),
   );
   await press(
@@ -597,7 +597,7 @@ try {
   );
   await app.exec(`const i = document.querySelector('dialog input'); i.focus(); i.select();`);
   await app.keys('The wrath, from LibreOffice');
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await opened(15000);
   await enter('The wrath, from LibreOffice');
   await sleep(200);
@@ -857,7 +857,7 @@ try {
     'of a text in which nothing was found, nothing is said of it, and nothing asked',
     (await fact('found')) === null && (await choice('go-through')) === null,
   );
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await app.waitFor('.text-view .section', 8000);
   await sleep(600);
@@ -910,7 +910,7 @@ try {
   );
   check(
     'they are taken for citations by how they look, which is said',
-    (await app.text(`${W} .by`)) === 'Taken for a citation by how it looks',
+    (await app.text(`${W} .by`)) === 'Looks like a citation',
   );
   check('nothing is marked in the text for it', (await inText()).found === 0);
   w = await works();

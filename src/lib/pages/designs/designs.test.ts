@@ -90,7 +90,7 @@ describe('the designs of pages', () => {
     });
     const more = { 'pages/page-a': { own: true, based: 'design-x', top: 3 } };
     expect(laidWord({ design: 'page-a', own: true, based: 'design-x' }, more, designs)).toEqual({
-      word: 'Of its own',
+      word: 'Custom',
       name: null,
     });
   });

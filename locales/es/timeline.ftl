@@ -25,7 +25,6 @@ timeline-lanes-by-kind = Carriles por tipo
 timeline-lanes-by-kind-hint = Cada elemento de un tipo en un carril propio: cada personaje, cada lugar.
 timeline-each-of-kind = Cada uno un carril
 timeline-chronology = Añadir una cronología al mapa
-timeline-chronology-hint = Un elemento con una tabla de todo lo colocado, en orden de tiempo, para escribir en él e imprimirlo
 timeline-chronology-title = Cronología
 timeline-chronology-when = Cuándo
 timeline-chronology-what = Qué
@@ -41,7 +40,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = no puede estar donde dice que está
 # Dragging what is placed, and placing what is not.
 timeline-moving = Mover arrastrando
-timeline-moving-hint = Arrastre un elemento por el eje, o el borde de un intervalo, para cambiar su tiempo; desactivado, para que nada se mueva por error
 timeline-without = Elementos sin tiempo
 timeline-waiting-hint = Aún no dice nada de su tiempo: púlselo para decir cuándo es, o arrástrelo por el carril para colocarlo
 timeline-unknown = remite a algo no colocado, o a un tiempo que no se puede leer

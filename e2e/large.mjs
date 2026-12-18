@@ -152,7 +152,7 @@ async function make() {
     const said = await app.exec(
       `return document.querySelector('dialog [data-fact="words"]').textContent.replace(/\\s+/g, ' ').trim()`,
     );
-    await app.clickText('dialog footer button', 'Bring it in');
+    await app.clickText('dialog footer button', 'Import');
     await until('the map', () => app.exec(`return !document.querySelector('dialog[open]')`), 60000);
     if (await app.exists('.found-panel')) {
       await app.click('.found-panel header button[aria-label="Close"]');

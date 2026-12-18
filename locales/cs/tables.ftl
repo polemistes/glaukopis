@@ -19,31 +19,22 @@ tables-size-shown = { tables-size }. Zobrazeno je prvních { $shown }.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Řádek
-tables-row-hint = Řádek nad nebo pod; odstranit řádek
 tables-row-above = Řádek nad
 tables-row-below = Řádek pod
 tables-row-remove = Odstranit řádek
 tables-column = Sloupec
-tables-column-hint = Sloupec před nebo za; odstranit sloupec
 tables-column-before = Sloupec před
 tables-column-after = Sloupec za
 tables-column-remove = Odstranit sloupec
 tables-join = Sloučit buňky
-tables-join-hint = Sloučit vybrané buňky
 tables-split = Rozdělit buňku
-tables-split-hint = Rozdělit buňku na ty, z nichž byla sloučena
 tables-headings = Záhlaví
-tables-headings-hint = Zda jsou první řádek a první sloupec záhlavím
 tables-first-row-headings = První řádek je záhlaví
 tables-first-column-headings = První sloupec je záhlaví
 tables-cell-stands = Obsah buňky stojí
 tables-left = Vlevo
-tables-left-hint = Obsah buňky stojí vlevo
 tables-middle = Uprostřed
-tables-middle-hint = Obsah buňky stojí uprostřed
 tables-right = Vpravo
-tables-right-hint = Obsah buňky stojí vpravo
-tables-table-hint = Zda je číslovaná, jak je široká; odstranit ji
 tables-the-table = Tabulka…
 tables-remove = Odstranit tabulku
 
@@ -54,8 +45,6 @@ tables-width-needed = Jak potřebuje
 tables-width-half = Polovina
 tables-width-three-quarters = Tři čtvrtiny
 tables-width-whole = Celá
-tables-width-of-text = Ze šířky textu v dokumentu.
-tables-width-as-needed = Tak široká, jak to vyžaduje její obsah.
 
 ## A table asked for by its size.
 

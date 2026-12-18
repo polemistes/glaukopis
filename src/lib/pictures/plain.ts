@@ -3,7 +3,7 @@
  * to the others (record 0148): before they are sent, each picture this
  * computer holds is given a copy that shows the same and says nothing of
  * where, when or with what it was made, kept beside it in the library as
- * *Without its details* keeps one, and the copy takes its place in every
+ * *Remove metadata* keeps one, and the copy takes its place in every
  * figure. The core sends none that says something (`files_sync`, `plain`).
  */
 

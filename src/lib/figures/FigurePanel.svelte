@@ -164,9 +164,6 @@
       {/each}
     </div>
   </div>
-  <div class="hint indent">
-    {beside === 'in' ? t('figures-width-of-row') : t('figures-width-of-text')}
-  </div>
 
   <Placing kind="figure" {align} {flow} {usual} {beside} {onchange} {onbeside} {onalone} />
 
@@ -285,14 +282,6 @@
   .choices button.on {
     background: var(--accent-soft);
     color: var(--accent-strong);
-  }
-  .hint {
-    margin-top: 2px;
-    color: var(--ink-4);
-    font-size: var(--text-xs);
-  }
-  .indent {
-    margin-left: 64px;
   }
   /* With Versions there are three: the row wraps rather than squeezing a button onto two lines. */
   .actions {

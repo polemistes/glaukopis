@@ -245,21 +245,19 @@ describe('a PDF where a document is exported', () => {
       li.textContent?.trim(),
     );
     expect(said).toEqual([
-      'Page 1: something reaches the foot of the page and is not printed past it.',
+      'Page 1: something reaches the foot of the page, where there is no bleed.',
       'Page 2: a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300.',
     ]);
-    expect(target.querySelector('[data-past]')?.textContent?.trim()).toBe(
-      'Printed past the edge: 3 mm',
-    );
+    expect(target.querySelector('[data-past]')?.textContent?.trim()).toBe('Bleed: 3 mm');
     // A page is folded: its marks are asked about.
-    expect(target.textContent).toContain('Marks for folding');
+    expect(target.textContent).toContain('Fold marks');
     // A line takes the writer to its page.
     target.querySelector<HTMLButtonElement>('[data-lacks] li:last-child button')!.click();
     expect(ongo.mock.calls[0][0]).toEqual({ page: 2, x: 10, y: 20, width: 30, height: 40 });
 
     // Black printed over is let be; the marks of cutting are not wanted.
     const cut = [...target.querySelectorAll<HTMLLabelElement>('label.option')].find((l) =>
-      l.textContent?.includes('Marks for cutting'),
+      l.textContent?.includes('Crop marks'),
     )!;
     cut.querySelector('input')!.click();
     flushSync();

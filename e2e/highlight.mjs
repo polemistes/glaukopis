@@ -1,6 +1,6 @@
 // The ground of words, a highlight with a colour (record 0116). In the
 // text of a document the highlighter in the bar, beside Marks, has None, the
-// colours of marker pens and Another…; a colour chosen there stands behind
+// colours of marker pens and More colours…; a colour chosen there stands behind
 // the words selected, drawn as it is with dark words on it; another colour
 // takes its place, and None takes it away. Ctrl+Alt+H highlights in the
 // colour chosen last and takes a highlight away, and Marks has Highlight
@@ -92,7 +92,7 @@ try {
   await sleep(250);
   await app.barMenu('data-highlight');
   const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
-  check('the highlighter in the bar has None, the colours of marker pens and Another…', offered[0] === 'None' && offered[1] === 'Yellow' && offered.includes('Green') && offered.includes('Pink') && offered.at(-1) === 'Another…', offered.join(' | '));
+  check('the highlighter in the bar has None, the colours of marker pens and More colours…', offered[0] === 'None' && offered[1] === 'Yellow' && offered.includes('Green') && offered.includes('Pink') && offered.at(-1) === 'More colours…', offered.join(' | '));
   await app.screenshot('highlight-1-menu');
   await app.clickText('.menu [role="menuitem"]', 'Green');
   let now = await until(grounds, (g) => g.length === 1, 3000);

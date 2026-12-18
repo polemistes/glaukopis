@@ -62,7 +62,7 @@ phone-way-selection = Et utvalg av en side
 phone-way-area = Et område av en side
 phone-way-image = Et bilde av en side
 phone-way-page = En side
-phone-way-window = Vinduet for en snutt
+phone-way-window = Hurtigdokument
 phone-way-shared = Delt fra en app
 phone-way-camera = Tatt med kamera
 phone-way-read = Lest i en fil
@@ -72,7 +72,7 @@ phone-kind = Type
 phone-kind-text = Tekst
 phone-kind-image = Bilde
 # I innstillingene, under Snutter, navnet på valget av mappen som tar imot det som kommer utenfra, slik en snutt delt fra en annen app gjør.
-phone-receives = Snutter utenfra havner i
+phone-receives = Mottaksmappe
 # I innstillingene, under Snutter, navnet på feltet for hva navnene på snutter som ikke får noe navn begynner med.
 phone-prefix = Navn begynner med
 # Under det feltet, et navn slik et som ble laget nå ville blitt; $name er navnet.
@@ -97,7 +97,7 @@ phone-camera-not-taken = Bildet ble ikke tatt
 # I innstillingene, overskriften for det som gjøres med bilder før de tas vare på: bilder tatt i appen, valgt, eller delt fra en annen app.
 phone-photographs = Bilder
 # Valget under den: bildene tas vare på slik kameraet laget dem.
-phone-photographs-as-they-are = Slik de er
+phone-photographs-as-they-are = Original
 # Valget under den: bildene tas vare på gjort mindre, som JPEG-filer av størrelsen og kvaliteten som er satt under.
 phone-photographs-smaller = Mindre
 # Under Mindre: feltet for hvor mange piksler den lengste siden av et bilde som er gjort mindre, er.

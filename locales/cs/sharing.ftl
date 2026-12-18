@@ -11,7 +11,6 @@ sharing-password = Heslo serveru
 sharing-password-hint = Žádá se od těch, kdo přes něj sdílejí projekty. Ti, které pozvete, žádné nepotřebují.
 sharing-your-name = Vaše jméno
 sharing-your-name-hint = Zobrazuje se těm, s nimiž projekt sdílíte.
-sharing-your-name-placeholder = Jak vás ostatní znají
 sharing-share = Sdílet
 sharing-sharing = Sdílí se…
 sharing-share-failed = Projekt nelze sdílet.
@@ -25,7 +24,6 @@ sharing-connected = Připojeno. Co se napíše, mají ostatní hned.
 sharing-connecting = Připojuje se…
 sharing-offline = Server je nedostupný. Co píšete, se uchovává zde a odešle se, až to půjde.
 sharing-too-large = Server nepřijímá poslední změny: s nimi by byl projekt větší, než server uchovává. Jsou uchovány zde. Kdo server spravuje, může povolit větší projekty.
-sharing-your-name-seen = Jak vás vidí ostatní.
 
 ## Invitations
 

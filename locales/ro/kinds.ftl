@@ -29,7 +29,6 @@ kinds-template-placeholder = Înfățișare
     Temeri
 kinds-template-hint = Un element fără text căruia i se dă acest tip începe cu aceste rânduri, câte un paragraf fiecare.
 kinds-begins = Un element de acest tip scrie în
-kinds-begins-hint = Textul începe în acest tip de paragraf, acolo unde elementul nu are încă niciunul
 kinds-create = Creează
 kinds-elements = { $count ->
     [one] { $count } element

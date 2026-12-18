@@ -24,7 +24,6 @@ timeline-lanes-by-kind = Bahnen nach Art
 timeline-lanes-by-kind-hint = Jedes Element einer Art eine eigene Bahn: jede Figur, jeder Ort.
 timeline-each-of-kind = Jedes eine Bahn
 timeline-chronology = Eine Chronologie zur Karte hinzufügen
-timeline-chronology-hint = Ein Element mit einer Tabelle von allem Platzierten, in der Reihenfolge der Zeit, zum Beschreiben und Drucken
 timeline-chronology-title = Chronologie
 timeline-chronology-when = Wann
 timeline-chronology-what = Was
@@ -39,7 +38,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = kann nicht sein, wo es sein soll
 # Dragging what is placed, and placing what is not.
 timeline-moving = Durch Ziehen verschieben
-timeline-moving-hint = Ziehen Sie ein Element entlang der Achse, oder den Rand einer Spanne, um seine Zeit zu ändern; aus, damit nichts aus Versehen verrutscht
 timeline-without = Elemente ohne Zeit
 timeline-waiting-hint = Sagt noch nichts über seine Zeit: anklicken, um zu sagen, wann es ist, oder entlang der Bahn ziehen, um es zu platzieren
 timeline-unknown = verweist auf etwas, das nicht platziert ist, oder auf eine Zeit, die nicht gelesen werden kann

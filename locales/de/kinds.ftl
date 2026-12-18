@@ -29,7 +29,6 @@ kinds-template-placeholder = Äußeres
     Ängste
 kinds-template-hint = Ein Element ohne Text, das diese Art bekommt, beginnt mit diesen Zeilen, je eine als Absatz.
 kinds-begins = Ein Element dieser Art schreibt in
-kinds-begins-hint = Der Text beginnt in dieser Absatzart, wo das Element noch keinen hat
 kinds-create = Anlegen
 kinds-elements = { $count ->
     [one] { $count } Element

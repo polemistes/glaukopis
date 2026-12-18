@@ -220,7 +220,7 @@ try {
   now = (await maps(app, [2]))[0];
   check('its three boxes have their elements', ['first', 'second', 'third'].every((name) => now.boxes.find((box) => box.name === name)?.things.length), now.boxes.map((box) => `${box.name}:${box.things.length}`).join());
   await takePage(app, 'Bear0');
-  check('its bar says it has a design of its own', (await designNow(app))?.[1] === 'Of its own', JSON.stringify(await designNow(app)));
+  check('its bar says it has a design of its own', (await designNow(app))?.[1] === 'Custom', JSON.stringify(await designNow(app)));
   await openDesigns(app);
   check('a design of this page stands under the small pages at once', await app.exec(`return !!document.querySelector('${D} [data-design-make] svg') && !!document.querySelector('${D} [data-design-name]')`));
   await app.click(`${D} [data-design-name]`);

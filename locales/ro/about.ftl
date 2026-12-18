@@ -20,7 +20,6 @@ about-affiliation = Afiliere
 about-email = E-mail
 about-orcid = ORCID
 about-date = Dată
-about-date-placeholder = Cum se va tipări
 about-keywords = Cuvinte-cheie
 about-keywords-placeholder = Despărțite prin virgule
 about-keywords-count = { $count ->

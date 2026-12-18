@@ -59,14 +59,6 @@ project-cited-in-element = { $count ->
 project-untitled = Brez naslova
 project-drop-on-map = Spustite na miselni vzorec, da premaknete tja · držite Ctrl za kopiranje
 project-open-beside = Odpri ob strani
-project-open-beside-hint = Dva miselna vzorca vzporedno, da premikate elemente med njima
-# The count is of those found in the map.
-project-found-hint = { $count ->
-    [one] { $count } za pregled, da iz nje nastane navedba
-    [two] { $count } za pregled, da iz njiju nastaneta navedbi
-    [few] { $count } za pregled, da iz njih nastanejo navedbe
-   *[other] { $count } za pregled, da iz njih nastanejo navedbe
-}
 project-copied-to = Kopirano v »{ $name }«
 project-moved-to = Premaknjeno v »{ $name }«
 

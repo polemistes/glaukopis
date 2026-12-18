@@ -24,7 +24,6 @@ about-affiliation = Tillhörighet
 about-email = E-post
 about-orcid = ORCID
 about-date = Datum
-about-date-placeholder = Som det ska skrivas ut
 about-keywords = Nyckelord
 about-keywords-placeholder = Åtskilda med kommatecken
 about-keywords-count = { $count ->

@@ -372,7 +372,7 @@ try {
   await sleep(300);
   await app.screenshot('text-structure-3-dots');
 
-  await choose('Set in, with lines');
+  await choose('Indented');
   const lefts = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => Math.round((s.querySelector('.heading') ?? s.querySelector('.content')).getBoundingClientRect().left))`,
   );
@@ -402,8 +402,8 @@ try {
   // --- A narrow window: nothing runs out of it ---
   await app.cmd('POST', '/window/rect', { width: 480, height: 900 }).catch(() => {});
   await sleep(800);
-  for (const mode of ['Set in, with lines', 'Numbers', 'Dots']) {
-    if (mode !== 'Set in, with lines') await choose(mode);
+  for (const mode of ['Indented', 'Numbers', 'Dots']) {
+    if (mode !== 'Indented') await choose(mode);
     const fit = await app.exec(
       `const sc = document.querySelector('.text-view .scroller');
        const r = sc.getBoundingClientRect();

@@ -341,7 +341,7 @@
         bind:value={name}
         label={t('sharing-your-name')}
         hint={t('sharing-your-name-hint')}
-        placeholder={t('sharing-your-name-placeholder')}
+        data-your-name
       />
       <label class="check" data-whence>
         <input type="checkbox" bind:checked={whence} />
@@ -509,7 +509,6 @@
           bind:value={name}
           label={t('sharing-your-name')}
           size="sm"
-          hint={t('sharing-your-name-seen')}
           onblur={commitName}
           onkeydown={(e) => e.key === 'Enter' && commitName()}
         />

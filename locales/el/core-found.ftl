@@ -38,7 +38,6 @@ core-found-alike = { $like ->
 ## as the lists show them: "Nagy and Lord".
 
 core-found-another-year = { $people }, άλλο έτος
-core-found-behind = { $year }, και το όνομα είναι κάποιου που στέκεται πίσω από { $people }
 core-found-name-like = { $year }, και όνομα σαν { $people }
 # A citation that says it is of the work cited before it: ibid.
 core-found-cited-before = το έργο που παρατέθηκε πριν από αυτό: { $why }

@@ -8,8 +8,6 @@ figures-width-third = Tretina
 figures-width-half = Polovica
 figures-width-three-quarters = Tri štvrtiny
 figures-width-whole = Celá
-figures-width-of-row = Z miesta, ktoré má v rade.
-figures-width-of-text = Zo šírky textu v dokumente.
 figures-shows = Zobrazuje
 figures-shows-placeholder = Slovami, pre tých, ktorí ho nevidia
 figures-another-picture = Iný obrázok…
@@ -46,7 +44,6 @@ figures-flows-where = Či text obteká { $kind ->
     }
 figures-flow-around = Obteká
 figures-flow-apart = Stojí oddelene
-figures-flow-at-side = Text obteká to, čo stojí pri okraji.
 figures-beside = Postaviť vedľa predchádzajúceho
 
 ## A formula in the line, and an equation on a line of its own.

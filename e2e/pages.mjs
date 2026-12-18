@@ -150,7 +150,7 @@ try {
     at.y,
   );
   await app.waitFor('dialog [data-fact="words"]', 30000);
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await until('the book', () => app.exec(`return !document.querySelector('dialog[open]')`), 60000);
   await app.waitFor('.text-view .section', 15000);
   await sleep(1500);

@@ -49,7 +49,6 @@ project-beside-project = Un altro progetto…
 project-beside-element-title = Accanto: scegli un elemento
 project-beside-show = Mostra accanto
 project-beside-title = Accanto: scegli un progetto
-project-beside-subtitle = Un progetto, o un elemento del suo albero, da mostrare accanto a questo
 project-close-side = Chiudi la vista
 project-references = Riferimenti
 project-pictures = Immagini
@@ -107,9 +106,6 @@ project-move-to-project = Sposta in «{ $name }»
 project-document-into = Un documento al suo interno…
 project-drop-on-map = Lascia cadere su una mappa per spostare lì · tieni premuto Ctrl per copiare
 project-open-beside = Apri accanto
-project-open-beside-hint = Due mappe affiancate, per spostare elementi dall'una all'altra
-# The count is of those found in the element in view, and under it.
-project-found-hint = { $count } da passare in rassegna, e di cui fare citazioni
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Da dove viene…
 project-from-title = Da dove viene «{ $name }»

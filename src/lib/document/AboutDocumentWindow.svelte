@@ -396,7 +396,7 @@
               <span>{t('about-date')}</span>
               <input
                 bind:value={draft.date}
-                placeholder={dateFrom ? inherited.settings.date : t('about-date-placeholder')}
+                placeholder={dateFrom ? inherited.settings.date : undefined}
               />
               {#if dateFrom}<small>{t('documents-inherited-from', { name: dateFrom })}</small>{/if}
             </label>

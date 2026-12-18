@@ -11,7 +11,6 @@ sharing-password = サーバーのパスワード
 sharing-password-hint = このサーバーでプロジェクトを共有する人に求められます。招待される人には必要ありません。
 sharing-your-name = 表示名
 sharing-your-name-hint = プロジェクトを共有する相手に表示されます。
-sharing-your-name-placeholder = ほかの人に知られている名前
 sharing-share = 共有
 sharing-sharing = 共有しています…
 sharing-share-failed = プロジェクトを共有できませんでした。
@@ -29,7 +28,6 @@ sharing-too-large = サーバーが最新の変更を受け付けません。そ
 sharing-later = このプロジェクトには、より新しいバージョンのGlaukopisで書き込まれた内容があります。ほかの人と作業を続けるにはGlaukopisを更新してください。書いたものはここに保たれ、更新後に送られます。
 # The title of the dialog that says sharing-later.
 sharing-later-title = より新しいバージョンで書き込まれました
-sharing-your-name-seen = ほかの人に表示される名前です。
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
 sharing-whence = 出どころを含める
 sharing-whence-on-title = 出どころを含めますか？

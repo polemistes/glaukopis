@@ -42,4 +42,4 @@ core-sync-file-not-sent = «{ $name }» kunne ikke sendes til tjeneren. { $why }
 core-sync-file-not-fetched = «{ $name }» kunne ikke hentes fra tjeneren. { $why }
 core-sync-file-not-as-named = Det tjeneren ga, er ikke filen det ble bedt om: den ble skadet underveis eller der den lagres.
 # Navnet på et dokument som kom fra en annen enhet og ikke sier noe navn selv.
-core-sync-unnamed = Uten navn
+core-sync-unnamed = Uten tittel

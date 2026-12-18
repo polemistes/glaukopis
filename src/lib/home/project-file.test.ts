@@ -225,7 +225,7 @@ describe('a project file', () => {
     api.libraryGetMany.mockResolvedValue([]);
     api.fileWithoutDetails.mockResolvedValue({
       hash: 'c'.repeat(64),
-      name: 'shield (without details).png',
+      name: 'shield (without metadata).png',
     });
     await writeProjectFile(info('p', 'Wrath'), '/x/Wrath.glaukopis');
     const [, writing, bytes] = api.projectFileWrite.mock.calls[0];

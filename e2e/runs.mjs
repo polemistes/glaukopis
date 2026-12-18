@@ -279,7 +279,7 @@ try {
   );
   check(
     'the window of a line asks its number, whether it is counted and shown, and its annotation',
-    ['Its number or label', 'Counted', 'Its number is shown', 'Annotation in the right margin'].every((w) => lineRows.includes(w)),
+    ['Line number', 'Counted', 'Show number', 'Annotation in the right margin'].every((w) => lineRows.includes(w)),
     lineRows.join(' | '),
   );
   check('no hints in the window of a line', !(await app.exists('dialog[open] .hint, dialog[open] small, dialog[open] .field .message:not(.error)')));

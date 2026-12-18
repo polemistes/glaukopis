@@ -8,8 +8,6 @@ figures-width-third = Üçte bir
 figures-width-half = Yarım
 figures-width-three-quarters = Dörtte üç
 figures-width-whole = Tam
-figures-width-of-row = Sırada kendisine düşen yerin.
-figures-width-of-text = Belgede metnin genişliğinin.
 figures-shows = Gösterdiği
 figures-shows-placeholder = Göremeyenler için sözle
 figures-another-picture = Başka bir resim…
@@ -46,7 +44,6 @@ figures-flows-where = Metnin { $kind ->
     } çevresinden akıp akmadığı
 figures-flow-around = Çevresinden akar
 figures-flow-apart = Ayrı durur
-figures-flow-at-side = Metin, bir yanda duranın çevresinden akar.
 figures-beside = Öncekinin yanına koy
 
 ## A formula in the line, and an equation on a line of its own.

@@ -62,20 +62,20 @@ describe('the strokes of a line', () => {
   it('are offered by how thick it is, or written', async () => {
     const { told } = show(DashField, { value: [], width: 1 });
     await open();
-    expect(pressed()).toEqual(['Whole']);
+    expect(pressed()).toEqual(['Solid']);
     press(one('[data-dash="dotted"]'));
-    say(named('Strokes and gaps'), '4 1,5 1');
-    say(named('Strokes and gaps'), '');
+    say(named('Dash pattern'), '4 1,5 1');
+    say(named('Dash pattern'), '');
     expect(told).toEqual([[1, 2], [4, 1.5, 1], []]);
-    say(named('Strokes and gaps'), 'x');
-    say(named('Strokes and gaps'), '0 0');
-    expect(named('Strokes and gaps').getAttribute('aria-invalid')).toBe('true');
+    say(named('Dash pattern'), 'x');
+    say(named('Dash pattern'), '0 0');
+    expect(named('Dash pattern').getAttribute('aria-invalid')).toBe('true');
     expect(told).toHaveLength(3);
   });
 
   it('of other lengths are called its own', () => {
     show(DashField, { value: [4, 1, 1, 1] });
-    expect(one('.face').textContent).toContain('Own');
+    expect(one('.face').textContent).toContain('Custom');
   });
 });
 
@@ -96,7 +96,7 @@ describe('tabs', () => {
   it('are changed each by itself', () => {
     const { told } = show(TabsField, { value: tabs.slice(1), unit: 'pt' });
     say(named('Position'), '100');
-    press(named('Centred at the tab'));
+    press(named('Centre'));
     say(named('Fill'), ' – ');
     press(one<HTMLInputElement>('input[type="checkbox"]'));
     say(named('Position'), 'line end');
@@ -133,7 +133,7 @@ describe('a sign', () => {
     expect(one('.face .sign').textContent).toBe('Chapter I');
     await open();
     expect(pressed()).toEqual(['Chapter I']);
-    say(named('Own'), 'Chapter 1:');
+    say(named('Custom'), 'Chapter 1:');
     press(one('[data-sign="a)"]'));
     expect(all('.popover')).toEqual([]);
     await open();
@@ -147,8 +147,8 @@ describe('a sign', () => {
     const { told } = show(SignField, { value: '•', offered: ['•', '–'] });
     await open();
     expect(all('[data-sign]')).toHaveLength(2);
-    say(named('Own'), ' ');
-    expect(named('Own').getAttribute('aria-invalid')).toBe('true');
+    say(named('Custom'), ' ');
+    expect(named('Custom').getAttribute('aria-invalid')).toBe('true');
     expect(told).toEqual([]);
   });
 });

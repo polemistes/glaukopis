@@ -8,8 +8,6 @@ figures-width-third = 三分之一
 figures-width-half = 一半
 figures-width-three-quarters = 四分之三
 figures-width-whole = 全宽
-figures-width-of-row = 占它在这一排中所得的空间。
-figures-width-of-text = 占文档中文本宽度。
 figures-shows = 内容
 figures-shows-placeholder = 用文字描述，供看不到图的人阅读
 figures-another-picture = 换一张图片…
@@ -46,7 +44,6 @@ figures-flows-where = 文字是否环绕{ $kind ->
     }
 figures-flow-around = 文字环绕
 figures-flow-apart = 单独成行
-figures-flow-at-side = 放在一侧的内容，文字会环绕它。
 figures-beside = 与前一个并排
 
 ## A formula in the line, and an equation on a line of its own.

@@ -121,7 +121,7 @@ export function textOfImages(project: Project, pictures: readonly Thing[]): stri
 }
 
 /**
- * *Make text of it*, on elements chosen: the pictures among them and under
+ * *Convert to text*, on elements chosen: the pictures among them and under
  * them not yet read are read first, one after another as *Read the text*
  * reads them; then an element of words is made after each picture that has
  * words read (`textOfImages`). Nothing is made where the reading was stopped.

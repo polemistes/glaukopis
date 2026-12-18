@@ -117,13 +117,6 @@
       {/each}
     </div>
   </div>
-  <div class="hint indent">
-    {#if wide}
-      {t('tables-width-of-text')}
-    {:else}
-      {t('tables-width-as-needed')}
-    {/if}
-  </div>
 
   <LabelChoice
     kind="table"
@@ -223,14 +216,6 @@
   .choices button.on {
     background: var(--accent-soft);
     color: var(--accent-strong);
-  }
-  .hint {
-    margin-top: 2px;
-    color: var(--ink-4);
-    font-size: var(--text-xs);
-  }
-  .indent {
-    margin-left: 64px;
   }
   .actions {
     display: flex;

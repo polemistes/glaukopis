@@ -221,7 +221,7 @@ try {
   await app.waitFor('dialog [data-ocr="asking"]', 15000);
   check(
     'a scan dropped among the documents is to be read, to be a document of its own',
-    /A document from a file/.test(
+    /Import a document/.test(
       await app.exec(`return document.querySelector('dialog').textContent`),
     ),
   );
@@ -256,7 +256,7 @@ try {
   const facts0 = await app.text('dialog [data-summary-facts]');
   check(
     'the dialog opens on a summary: what the file is',
-    /^2 pages, scanned at \d+ dots to the inch, without text of their own\.$/.test(facts0),
+    /^2 pages, scanned at \d+ dpi, without text of their own\.$/.test(facts0),
     facts0,
   );
   const about = await said();
@@ -280,7 +280,7 @@ try {
     (await app.text('dialog [data-languages] .chip')).trim() === 'English',
   );
   check(
-    'the settings stand in the summary, not folded away, with 300 dots to the inch, for every page',
+    'the settings stand in the summary, not folded away, with 300 dpi, for every page',
     (await app.exists(
       'dialog [data-read-settings] [data-ocr-dpi] [role="radio"][aria-label="300"][aria-checked="true"]',
     )) && /all 2 pages/i.test(await app.text('dialog [data-settings-scope]')),
@@ -484,7 +484,7 @@ try {
   check('and no page was read poorly', !told.some((r) => /read poorly/.test(r)), told.join(' ‖ '));
   check('what is made of it is asked after the reading', await app.exists('dialog [data-made-of] [data-made-shape]'));
   await app.screenshot('ocr-2-made');
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await app.waitFor('.text-view .section', 8000);
   await sleep(500);
@@ -547,7 +547,7 @@ try {
       await app.exec(`return document.querySelector('dialog').textContent`),
     ) && (await facts()).parts === '0',
   );
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await sleep(600);
   await app.openMap('one');
@@ -801,7 +801,7 @@ try {
     JSON.stringify(outlined) === JSON.stringify(['0 The Measure of Things', '1 Lines That Keep Their Place', '1 The Last Part']),
     JSON.stringify(outlined),
   );
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await sleep(600);
   check('the title found names the map', (await tabs()).includes('The Measure of Things'), JSON.stringify(await tabs()));
@@ -886,7 +886,7 @@ try {
   await sleep(200);
   await app.screenshot('ocr-6b-outline-dark');
   await app.setTheme('light');
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await sleep(600);
   await app.openMap('A Short Treatise');
@@ -920,7 +920,7 @@ try {
      f.value = 'A Short Treatise by its pages';
      f.dispatchEvent(new Event('input', { bubbles: true }));`,
   );
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await sleep(600);
   await app.openMap('A Short Treatise by its pages');

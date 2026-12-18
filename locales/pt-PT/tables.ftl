@@ -19,31 +19,22 @@ tables-size-shown = { tables-size }. Mostram-se as primeiras { $shown }.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Linha
-tables-row-hint = Uma linha acima ou abaixo; remover a linha
 tables-row-above = Uma linha acima
 tables-row-below = Uma linha abaixo
 tables-row-remove = Remover a linha
 tables-column = Coluna
-tables-column-hint = Uma coluna antes ou depois; remover a coluna
 tables-column-before = Uma coluna antes
 tables-column-after = Uma coluna depois
 tables-column-remove = Remover a coluna
 tables-join = Juntar as células
-tables-join-hint = Juntar as células selecionadas
 tables-split = Dividir a célula
-tables-split-hint = Dividir a célula nas de que foi juntada
 tables-headings = Cabeçalhos
-tables-headings-hint = Se a primeira linha e a primeira coluna são cabeçalhos
 tables-first-row-headings = A primeira linha é de cabeçalhos
 tables-first-column-headings = A primeira coluna é de cabeçalhos
 tables-cell-stands = O que a célula contém fica
 tables-left = À esquerda
-tables-left-hint = O que a célula contém fica à esquerda
 tables-middle = Ao meio
-tables-middle-hint = O que a célula contém fica ao meio
 tables-right = À direita
-tables-right-hint = O que a célula contém fica à direita
-tables-table-hint = Se é numerada, que largura tem; removê-la
 tables-the-table = A tabela…
 tables-remove = Remover a tabela
 
@@ -54,8 +45,6 @@ tables-width-needed = A que precisa
 tables-width-half = Metade
 tables-width-three-quarters = Três quartos
 tables-width-whole = Inteira
-tables-width-of-text = Da largura do texto, no documento.
-tables-width-as-needed = Tão larga quanto o que contém precisar.
 
 ## A table asked for by its size.
 

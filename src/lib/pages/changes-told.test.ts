@@ -60,8 +60,8 @@ describe('what a document says otherwise than its design', () => {
     ).toEqual([
       'Paragraph: Lines high, Based on',
       'All pages: Columns',
-      'All notes: Where they stand, Counted anew in',
-      'Box: Shown from the left, Printed in',
+      'All notes: Position, Restart numbering in',
+      'Box: Horizontal position, Printed in',
       'Pages: Begins',
       'Heading: Name printed',
       'Colours: red',

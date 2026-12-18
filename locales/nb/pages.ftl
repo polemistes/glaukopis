@@ -17,8 +17,8 @@ pages-not-made = Sidene kunne ikke lages
 pages-zoom = Forstørrelse
 # Størrelsen på sidene mot størrelsen på papir.
 pages-percent = { $percent } %
-pages-larger = Større sider
-pages-smaller = Mindre sider
+pages-larger = Zoom inn
+pages-smaller = Zoom ut
 pages-fit-width = Tilpass bredden
 # Så stor en side kan være når hele vises.
 pages-whole = Hele siden
@@ -32,9 +32,9 @@ pages-borders = Vis kantene til alle bokser
 ## vinduet det ble åpnet fra, og viser dokumentet som står der.
 
 # En knapp over sidene: de vises i et eget vindu, og ikke lenger her.
-pages-window = I et eget vindu
+pages-window = Åpne i nytt vindu
 # En knapp i det vinduet: det lukkes, og sidene er igjen der de ble tatt ut, i vinduet det hører til.
-pages-window-back = Sett tilbake i vinduet
+pages-window-back = Tilbake til hovedvinduet
 # Tittelen på det vinduet, $name navnet på dokumentet.
 pages-window-title = Sider · { $name }
 pages-window-failed = Sidene kunne ikke vises i et eget vindu
@@ -74,7 +74,7 @@ pages-works-gone = { $count ->
 ## den hvordan det er: «Størrelse 10,5 pt». Ett ord på hver, eller to.
 
 # Selve linjen, sagt til dem som ikke kan se den.
-pages-taken = Det som er valgt på siden
+pages-taken = Utvalg
 # De tomme kantene på en side. Den indre er ved ryggen, der to sider står mot hverandre.
 pages-margin-inner = Indre marg
 pages-margin-outer = Ytre marg
@@ -124,7 +124,7 @@ pages-level-text = { $level }, tekst
 pages-all-names = Alle navn
 pages-level-entry = { $level }, oppføring i innholdsfortegnelsen
 # Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
-pages-thing-margin = Ord i margen
+pages-thing-margin = Marginnotat
 # Det programmet lager, slik det heter på veien dit: en linje i innholdsfortegnelsen, med et navn og sidetallet;
 pages-made-contents = Oppføring i innholdet
 # en i figurlisten, og i tabellisten;
@@ -182,7 +182,7 @@ pages-carries-notes = Noter
 pages-carries-name = Navn
 pages-carries-number = Sidetall
 # Ord som står likt på mange sider, som tittelen på boken øverst.
-pages-carries-words = Egne ord
+pages-carries-words = Egendefinert tekst
 pages-carries-nothing = Ingenting
 
 ## Hva en boks inneholder, valgt i linjen dens: «Inneholder [Nordlyset]»,
@@ -190,7 +190,7 @@ pages-carries-nothing = Ingenting
 ## overskrift; stilen på teksten.
 
 # Om en boks, i listen over hva den kan inneholde: teksten som ikke står i en egen boks, og som da fortsetter i denne.
-pages-contains-text = Teksten som går fra side til side
+pages-contains-text = Hovedtekst
 pages-contains-find = Finn et element
 pages-contains-none-found = Ikke noe slikt element
 # Ved navnet på et element, siden der det har en boks: «s. 4», i listen over dokumenter og i listen til en boks. $page: tallet slik siden har det.
@@ -206,7 +206,7 @@ pages-waits-image = Dra et bilde hit
 pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
 pages-style-new-name = Navnet på den nye stilen
-pages-style-of-type = Fra typen
+pages-style-of-type = Stiler fra dokumenttypen
 
 # $length: et tall slik språket skriver det.
 pages-mm = { $length } mm
@@ -236,7 +236,7 @@ pages-fix = Fest
 pages-fixed = Festet
 # En liten knapp med en pil tilbake: tar bort det som ble sagt her for hånd, så
 # det igjen er slik dokumentet har det.
-pages-let-go = Slipp
+pages-let-go = Tilbakestill
 
 ## En knapp ved ord som leder et sted, som «Figur 2» eller en linje i innholdet.
 ## Der de leder til en adresse på nettet, sier knappen den.
@@ -294,7 +294,7 @@ pages-column-of-it = Kolonnen
 # Det som sies om dokumentet selv.
 pages-whole-document = Hele dokumentet
 # Knappen til menyen, sagt til dem som ikke kan se den; $place er en av dem over.
-pages-holds = Hvor det gjelder: { $place }
+pages-holds = Gjelder for: { $place }
 
 ## En annen dokumenttype velges, og det som er justert for hele dokumentet, går
 ## tapt. Forfatteren spørres først, og får vite hva det var.
@@ -392,7 +392,7 @@ pages-all = Alle sider
 # I samme meny, og på knappen dens mens de vises: hver dokumenttype, hver som en side av dokumentet satt i den.
 pages-types = Dokumenttyper
 # Feltet over listen over sidene: det som skrives, er nummeret på en side, eller ord i teksten den står på.
-pages-all-find = En side, eller ord i teksten
+pages-all-find = Side eller tekst
 # Der ord ble funnet, det en har gått til blant dem: «2 av 9».
 pages-all-found = { $at } av { $count }
 pages-all-not-found = Ikke funnet
@@ -406,7 +406,7 @@ pages-all-from-to = sidene { $first } til { $last }
 # Over sidene: alle, bare dem der noe er justert for hånd, eller dem med noe å se på, som det som ikke lenger får plass.
 pages-all-all = Alle
 pages-all-adjusted = Justert for hånd
-pages-all-look = Se på disse
+pages-all-look = Å sjekke
 pages-all-none-adjusted = Ingen side er justert for hånd.
 pages-all-none-look = Det er ingenting å se på.
 # De tre prikkene ved en side, som åpner menyen dens.
@@ -426,13 +426,13 @@ pages-all-away = Ta bort siden
 # Det en side er laget etter: boksene, hvor de står og hvordan de ser ut.
 pages-design = Utforming
 # En side som har en utforming som er bare dens egen, lagt for hånd, og ikke en av dem dokumentet har.
-pages-design-own = Egen
+pages-design-own = Egendefinert
 # Den siste av de små sidene: en utforming i dokumentet laget av siden slik den er.
 pages-design-new = Ny utforming
 # De små sidene, sagt til dem som ikke ser dem.
 pages-design-all = Utforminger
 # Hvor utformingen som velges gjelder, sagt til dem som ikke ser det.
-pages-design-holds = Hvor den gjelder
+pages-design-holds = Gjelder for
 # Hvor utformingen som velges gjelder: for den første siden i hvert element på et nivå eller av en annen del, $division ved det dokumentet kaller det, «kapittel». «hvert» for et intetkjønnsord.
 pages-design-first-of-every = Første side i { $division ->
         [kapittel] hvert
@@ -449,9 +449,7 @@ pages-design-first-of-every = Første side i { $division ->
        *[other] hver
     } { $division }
 # Over feltet der den som skriver gir navn til en utforming laget av siden.
-pages-design-of-page = En utforming av denne siden
-# Under det feltet: hva en slik utforming er.
-pages-design-without = Boksene, uten det de inneholder
+pages-design-of-page = Navn på utformingen
 pages-design-make = Lag utformingen
 # I en boks på en side som venter på å få vite hva den skal inneholde; trykket velges det.
 pages-design-choose-element = Velg et element
@@ -512,7 +510,7 @@ pages-told-another-box = Fortsett i en annen boks
 pages-told-larger = Gjør boksen større
 pages-told-smaller-text = Gjør teksten mindre
 # Lar det som er sagt være som det er: ordene går, og merket blir.
-pages-told-leave = La det være
+pages-told-leave = Avvis
 # Ved en overskrift som noe justert for hånd har latt stå alene nederst på en side.
 pages-told-heading = Overskriften «{ $name }» står nå alene, med teksten sin på neste side.
 # Det samme, om et avsnitt som skal stå sammen med det neste og ikke er en overskrift.
@@ -545,7 +543,7 @@ pages-told-picture-smaller = Gjør bildet mindre
 ## det ikke går, flytter sidene etter seg. Mens sidene beholdes, sier en liste
 ## ved siden av dem hva som ble gjort.
 
-pages-keep = Behold sidene
+pages-keep = Behold sideskift
 # Tittelen på den lista.
 pages-kept-since = Siden sidene ble beholdt
 # Ordene i et avsnitt på en side ble satt litt tettere, så det har én linje mindre og siden slutter der den gjorde.
@@ -573,9 +571,9 @@ pages-numbers-this-page = Denne siden er
 # Om et element.
 pages-numbers-first-page = Første side er
 # Hvordan tallene skrives: 1, 2, 3 eller i, ii, iii, eller et eget eksempel.
-pages-numbers-written = Skrives
+pages-numbers-written = Format
 pages-numbers-own = Eget …
-pages-numbers-holds = Gjelder
+pages-numbers-holds = Gjelder for
 pages-numbers-hold-page = Bare denne siden
 pages-numbers-hold-on = Herfra og videre
 pages-numbers-hold-in = I «{ $name }»

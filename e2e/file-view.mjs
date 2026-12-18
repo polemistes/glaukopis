@@ -214,10 +214,10 @@ try {
   await sleep(300);
   const items = await app.exec(`return Array.from(document.querySelectorAll('[role="menuitem"]')).map((m) => m.textContent.trim())`);
   check('the menu offers steps from an eighth to four times', ['12.5%', '25%', '50%', '100%', '200%', '400%'].every((p) => items.some((i) => i.startsWith(p))), items.join(' | '));
-  await app.clickText('[role="menuitem"]', 'As wide as the view');
+  await app.clickText('[role="menuitem"]', 'Fit width');
   await sleep(300);
   const fitted = await fileSide(app);
-  check('fitted again from the menu', fitted.width > eighth && (await app.exec(`return document.querySelector('[data-viewer-zoom]').textContent.trim()`)) === 'As wide as the view');
+  check('fitted again from the menu', fitted.width > eighth && (await app.exec(`return document.querySelector('[data-viewer-zoom]').textContent.trim()`)) === 'Fit width');
 
   // ---- the field goes to a page ----
   await app.click('[data-viewer-go]');
@@ -276,7 +276,7 @@ try {
   await app.screenshot('file-view-4-image');
   const fitLabel = await app.exec(`return document.querySelector('[data-viewer-zoom]').textContent.trim()`);
   const fitPercent = Number(await app.exec(`return document.querySelector('[data-viewer-zoom-field]').value`));
-  check('a large image is fitted whole, as small as that takes', fitLabel === 'The whole image in the view' && fitPercent > 0 && fitPercent < 50, `${fitLabel}, ${fitPercent}%`);
+  check('a large image is fitted whole, as small as that takes', fitLabel === 'Fit to view' && fitPercent > 0 && fitPercent < 50, `${fitLabel}, ${fitPercent}%`);
   const whole = await app.exec(`const i = document.querySelector('[data-viewer-image] canvas'), s = i.closest('[data-viewer-image]'); return i.getBoundingClientRect().height <= s.clientHeight && i.getBoundingClientRect().width <= s.clientWidth`);
   check('the whole image is in the view', whole);
   // At its own size it is larger than the side: the place under the pointer is kept.

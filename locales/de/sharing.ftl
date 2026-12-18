@@ -11,7 +11,6 @@ sharing-password = Passwort des Servers
 sharing-password-hint = Verlangt von denen, die Projekte über ihn teilen. Wer eingeladen wird, braucht keines.
 sharing-your-name = Ihr Name
 sharing-your-name-hint = Denen gezeigt, mit denen Sie das Projekt teilen.
-sharing-your-name-placeholder = Wie die anderen Sie kennen
 sharing-share = Teilen
 sharing-sharing = Wird geteilt…
 sharing-share-failed = Das Projekt konnte nicht geteilt werden.
@@ -29,7 +28,6 @@ sharing-too-large = Der Server nimmt die letzten Änderungen nicht an: mit ihnen
 sharing-later = In diesem Projekt wurde mit einer neueren Version von Glaukopis geschrieben. Bringen Sie Glaukopis auf den neuesten Stand, um mit den anderen daran zu arbeiten. Was Sie schreiben, wird hier aufbewahrt und dann nachgetragen.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Mit einer neueren Version geschrieben
-sharing-your-name-seen = Wie die anderen Sie sehen.
 # Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
 sharing-whence = Die Herkunft der Dinge einschließen
 sharing-whence-on-title = Die Herkunft der Dinge einschließen?

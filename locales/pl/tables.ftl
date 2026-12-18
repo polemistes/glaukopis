@@ -21,31 +21,22 @@ tables-size-shown = { tables-size }. Pokazane są pierwsze { $shown }.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Wiersz
-tables-row-hint = Wiersz nad lub pod; usuń wiersz
 tables-row-above = Wiersz nad
 tables-row-below = Wiersz pod
 tables-row-remove = Usuń wiersz
 tables-column = Kolumna
-tables-column-hint = Kolumna przed lub po; usuń kolumnę
 tables-column-before = Kolumna przed
 tables-column-after = Kolumna po
 tables-column-remove = Usuń kolumnę
 tables-join = Scal komórki
-tables-join-hint = Scal zaznaczone komórki
 tables-split = Podziel komórkę
-tables-split-hint = Podziel komórkę na te, z których ją scalono
 tables-headings = Nagłówki
-tables-headings-hint = Czy pierwszy wiersz i pierwsza kolumna są nagłówkami
 tables-first-row-headings = Pierwszy wiersz to nagłówki
 tables-first-column-headings = Pierwsza kolumna to nagłówki
 tables-cell-stands = Zawartość komórki stoi
 tables-left = Z lewej
-tables-left-hint = Zawartość komórki stoi z lewej
 tables-middle = Pośrodku
-tables-middle-hint = Zawartość komórki stoi pośrodku
 tables-right = Z prawej
-tables-right-hint = Zawartość komórki stoi z prawej
-tables-table-hint = Czy jest numerowana, jak szeroka; usuń ją
 tables-the-table = Tabela…
 tables-remove = Usuń tabelę
 
@@ -56,8 +47,6 @@ tables-width-needed = Ile potrzebuje
 tables-width-half = Połowa
 tables-width-three-quarters = Trzy czwarte
 tables-width-whole = Cała
-tables-width-of-text = Szerokości tekstu w dokumencie.
-tables-width-as-needed = Tak szeroka, jak potrzebuje jej zawartość.
 
 ## A table asked for by its size.
 

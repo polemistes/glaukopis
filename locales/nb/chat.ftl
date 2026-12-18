@@ -22,11 +22,11 @@ chat-show = Vis
 chat-answer = Svar
 chat-react = Reager
 chat-react-choose = Reager …
-chat-edit = Endre
-chat-edited = endret
-chat-answering = Svar til { $name }
-chat-editing = Endrer en melding
-chat-gone = En melding som ble slettet
+chat-edit = Rediger
+chat-edited = redigert
+chat-answering = Svarer { $name }
+chat-editing = Redigerer melding
+chat-gone = Slettet melding
 chat-read-by = Lest av { $names }
 chat-new = { $count ->
     [one] 1 ny melding

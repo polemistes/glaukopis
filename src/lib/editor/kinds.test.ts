@@ -68,9 +68,13 @@ describe('the catalogue', () => {
         kind.id,
       ).toHaveLength(1);
       expect(kind.label(), kind.id).not.toMatch(/^editor-/);
-      expect(kind.hint(), kind.id).not.toMatch(/^editor-/);
-      expect(kind.hint(), kind.id).not.toMatch(/italic|right|capitals|bold|Enter|Tab/i);
+      // A kind whose name says what it is has no words under it.
+      const hint = kind.hint() ?? '';
+      expect(hint, kind.id).not.toMatch(/^editor-/);
+      expect(hint, kind.id).not.toMatch(/italic|right|capitals|bold|Enter|Tab/i);
     }
+    expect(specOf('text')?.hint()).toBeUndefined();
+    expect(specOf('code')?.hint()).toBeTruthy();
     expect(GROUPS.flatMap((g) => g.kinds)).toHaveLength(CATALOGUE.length);
     // The group of a kind is how the document groups it; the group of the menu is the menu's.
     expect(specOf('epigraph')?.group).toBe('none');

@@ -6,7 +6,6 @@ documents-filter = Документи
 documents-filter-all = Усі файли
 documents-title-project = Проєкт із документа
 documents-reading = Читання { $file }…
-documents-reading-hint = Довгий документ потребує хвильку.
 documents-no-pandoc = Документи цього виду читає Pandoc, який не встановлено або не вдалося знайти. Де він, можна вказати в налаштуваннях.
 documents-unread = Не вдалося прочитати файл.
 documents-title = Назва
@@ -107,8 +106,6 @@ documents-found-some-made = { $count ->
    *[other] Знайдено { $count } цитування, { $made } з них зроблено програмою, що веде бібліографію.
 }
 documents-at-once = Одразу зробити цитуваннями ті, що Zotero зробив із праць, які є у вашій бібліотеці
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Примітка, що є лише цитуванням, стає цитуванням у рядку, яке стиль цитування ставить у примітку або в рядок; примітка, що каже більше, зберігає своє цитування. Те, що ви вибрали для приміток на панелі знайдених цитувань, для всіх наступних, діє і тут.
 documents-go-through-project = Переглянути цитування, коли проєкт буде створено
 
 ## Making the map.

@@ -132,7 +132,7 @@ try {
   await drop([join(desk, 'book.md')], at.x, at.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);
   // The file is a tree under the document; entered from the bar, its text is read alone.
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await app.waitForText('.text-view .section .heading .prose.title', 'The book', 8000);
   await app.openMap('The book');

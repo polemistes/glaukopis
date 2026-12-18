@@ -13,11 +13,11 @@ library-form-remove-field = Fjern { $field }
 
 ## Personene i en referanse, med navnet på feltet sitt: «Forfatter: etternavn».
 
-library-names-kept-whole = Institusjon eller annet navn som holdes samlet
+library-names-kept-whole = Ett felt
 library-names-prefix-suffix = Forledd og etterledd
 library-names-move-up = Flytt opp
 library-names-move-down = Flytt ned
-library-names-more = Mer for dette navnet
+library-names-more = Mer
 library-names-name = Navn
 library-names-name-of = { $role }: navn
 library-names-family = Etternavn
@@ -42,7 +42,7 @@ library-in-library = I biblioteket ditt
 
 library-reason-doi = samme DOI
 library-reason-isbn = samme ISBN
-library-reason-identical = like i alt som skiller ett verk fra et annet
+library-reason-identical = identiske detaljer
 library-reason-alike = { $title ->
     [same] { $author ->
         [same] { $year ->
@@ -115,9 +115,9 @@ library-duplicates-same = Samme verk
 library-duplicates-probably-same = Trolig samme verk
 library-duplicates-keep-which = Den som skal beholdes
 library-duplicates-kept = Beholdes
-library-duplicates-different = De er ulike
-library-duplicates-merge = Slå dem sammen
-library-duplicates-merging = Slår dem sammen …
+library-duplicates-different = Ikke duplikater
+library-duplicates-merge = Slå sammen
+library-duplicates-merging = Slår sammen …
 library-duplicates-failed = Det gikk ikke å lete etter duplikater i biblioteket
 library-duplicates-merge-failed = De kunne ikke slås sammen
 
@@ -151,7 +151,7 @@ library-import-repeated = { $count ->
 }
 library-import-would-gain = Vil få: { $fields }
 library-import-gains-file = Fil
-library-import-gains-zotero = Nøkkelen i Zotero
+library-import-gains-zotero = Zotero-nøkkel
 library-import-what-to-do = Hva som skal gjøres
 library-import-merge = Samme verk: fullfør det jeg har
 library-import-skip = Samme verk: la mitt være som det er
@@ -452,7 +452,7 @@ library-pane-unassign-message = Filen blir værende blant filene i biblioteket, 
 library-pane-leave-collection = Fjern fra { $name }
 library-pane-duplicate = Dupliser
 library-pane-edit-source = Rediger kildekoden …
-library-pane-source-subtitle = Referansen som BibLaTeX. Det meste er lettere i skjemaet.
+library-pane-source-subtitle = BibLaTeX
 library-pane-source-failed = Kildekoden kunne ikke vises
 library-pane-added = Lagt til { $date }
 library-pane-added-changed = Lagt til { $added } · endret { $changed }
@@ -469,7 +469,7 @@ library-lookup-others = { $count ->
     [one] { $count } annen post
    *[other] { $count } andre poster
 }
-library-lookup-scope = Hva du leter etter
+library-lookup-scope = Type
 library-lookup-any = Alt
 library-lookup-books = Bøker
 library-lookup-articles = Artikler
@@ -507,8 +507,8 @@ library-switch-files = Filer
 
 ## The columns of the library, which can be dragged wider or narrower.
 
-library-resize-side = Dra for å gjøre samlingene eller mappene bredere eller smalere
-library-resize-detail = Dra for å gjøre ruten til høyre bredere eller smalere
+library-resize-side = Endre størrelse på sidepanelet
+library-resize-detail = Endre størrelse på ruten
 
 ## Fewer words, stage 2 (agent "chrome")
 

@@ -23,7 +23,6 @@ about-affiliation = 所属
 about-email = メールアドレス
 about-orcid = ORCID
 about-date = 日付
-about-date-placeholder = 印刷するとおりに
 about-keywords = キーワード
 about-keywords-placeholder = コンマで区切る
 about-keywords-count = { $count }個のキーワード

@@ -249,7 +249,7 @@ try {
   await sleep(300);
   now = await all(app);
   const looked = now.groups.flatMap((g) => g.pages);
-  check('Look at these shows only the pages where something has no room', looked.length >= 1 && looked.includes(2) && now.drawn === looked.length, `${looked} ${now.drawn}`);
+  check('To check shows only the pages where something has no room', looked.length >= 1 && looked.includes(2) && now.drawn === looked.length, `${looked} ${now.drawn}`);
   check('with the sign at them', await app.exists('[data-all-look]'));
   await app.screenshot('all-look.png');
   await app.click('[data-all-showing="adjusted"]');

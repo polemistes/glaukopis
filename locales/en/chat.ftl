@@ -23,18 +23,18 @@ chat-arrived = { $count ->
 chat-show = Show
 
 # A message answered, set, reacted to, read and changed (record 0107).
-chat-answer = Answer
+chat-answer = Reply
 chat-react = React
 # In the right-click menu of a message: opens the choosing of an emoji.
 chat-react-choose = React…
-chat-edit = Change
+chat-edit = Edit
 # After the words of a message its writer changed.
-chat-edited = changed
+chat-edited = edited
 # Over the field, while an answer is written: $name wrote the message answered.
-chat-answering = Answer to { $name }
-chat-editing = Changing a message
+chat-answering = Replying to { $name }
+chat-editing = Editing message
 # In the place of a message that was deleted, over its answers.
-chat-gone = A message that was deleted
+chat-gone = Deleted message
 # $names: those who have read a message, as a list.
 chat-read-by = Read by { $names }
 # The button over the foot of the list that leads to new messages not yet seen.

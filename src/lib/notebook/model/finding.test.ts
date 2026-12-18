@@ -138,11 +138,11 @@ describe('another image shown in an image snippet', () => {
       alt: 'A harbour',
     });
     nb.checkpoint();
-    nb.setImage(id, { hash: OTHER, extension: 'jpg', name: 'harbour (without details).jpg' });
+    nb.setImage(id, { hash: OTHER, extension: 'jpg', name: 'harbour (without metadata).jpg' });
     expect(nb.snippet(id)!.image).toEqual({
       hash: OTHER,
       extension: 'jpg',
-      name: 'harbour (without details).jpg',
+      name: 'harbour (without metadata).jpg',
       alt: 'A harbour',
     });
     const held = nb.files.get(OTHER)!;

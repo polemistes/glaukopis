@@ -306,8 +306,8 @@ describe('the panel of the chat', () => {
       .querySelector<HTMLButtonElement>(`[data-chat-message="${id}"] [data-chat-message-menu]`)!
       .click();
     flushSync();
-    expect(menuLabels()).toEqual(['Change', 'Delete']);
-    choose('Change');
+    expect(menuLabels()).toEqual(['Edit', 'Delete']);
+    choose('Edit');
     expect(target.querySelector('[data-chat-editing]')).not.toBeNull();
     expect(fieldText()).toBe('Frist');
     write('First');
@@ -317,7 +317,7 @@ describe('the panel of the chat', () => {
     // What was being written before comes back.
     await tick();
     expect(writtenOf(kept.text)).toEqual({ words: { text: 'Half written' } });
-    expect(target.querySelector('[data-chat-edited]')!.textContent).toBe('changed');
+    expect(target.querySelector('[data-chat-edited]')!.textContent).toBe('edited');
     expect(target.querySelector('[data-chat-message] .text')!.textContent).toBe('First');
     done();
   });
@@ -328,8 +328,8 @@ describe('the panel of the chat', () => {
     flushSync();
     const row = target.querySelector<HTMLElement>(`[data-chat-message="${id}"]`)!;
     row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-    expect(menuLabels()).toEqual(['Answer', 'React…', 'Change', 'Delete']);
-    choose('Change');
+    expect(menuLabels()).toEqual(['Reply', 'React…', 'Edit', 'Delete']);
+    choose('Edit');
     write('Not so');
     press(field(), 'Escape');
     expect(project.chat[0].text).toBe('As it was');
@@ -418,9 +418,7 @@ describe('the panel of the chat', () => {
     theirs(project, 'a', 'An answer', id);
     const taken = project.unsay(id)!;
     flushSync();
-    expect(target.querySelector('[data-chat-gone]')!.textContent).toBe(
-      'A message that was deleted',
-    );
+    expect(target.querySelector('[data-chat-gone]')!.textContent).toBe('Deleted message');
     expect(
       target.querySelector(`[data-chat-answers="${id}"] [data-chat-message="a"]`),
     ).not.toBeNull();
@@ -532,7 +530,7 @@ describe('the panel of the chat', () => {
     message('q').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     // The menu is pressed outside the panel, after the selection has gone.
     document.getSelection()!.removeAllRanges();
-    choose('Answer');
+    choose('Reply');
     expect(target.querySelector('[data-chat-quoting]')!.textContent).toContain('Achilles');
     done();
   });
@@ -559,7 +557,7 @@ describe('the panel of the chat', () => {
     const id = project.say('Whch wrath?', undefined, { id: 'q', text: 'the wrath' })!;
     flushSync();
     message(id).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-    choose('Change');
+    choose('Edit');
     markIn(message('q'), 0, 4);
     pressOn(field(), { click: false });
     expect(target.querySelector('[data-chat-quoting]')).toBeNull();

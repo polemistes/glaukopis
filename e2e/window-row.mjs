@@ -171,7 +171,7 @@ try {
 
   // ---- the keys and the settings, lit while they are open ----
   await app.click('[data-place="keys"]');
-  await app.waitForText('dialog[open] h2', 'Keys', 3000);
+  await app.waitForText('dialog[open] h2', 'Keyboard shortcuts', 3000);
   check('the keyboard opens the keys, and is lit while they are shown', await app.exists('[data-place="keys"].current'));
   await app.press('Escape');
   await app.waitGone('dialog[open]', 3000);

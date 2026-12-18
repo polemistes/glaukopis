@@ -32,7 +32,7 @@ dials-remove = Fjern { $name }
 
 dials-white = Hvit
 # Foran et felt med nummeret til en farge, «#3f7174».
-dials-colour-number = Nummer
+dials-colour-number = Hex
 # Åpner datamaskinens egen fargevelger.
 dials-colour-other = En annen farge …
 # Fire små felter, C, M, Y og K: fargen slik den blandes av trykkfarger, i prosent. For den som ikke kan se dem.
@@ -48,18 +48,16 @@ dials-colour-add = Legg til en farge
 dials-special = Spesialfarge
 # I feltet for navnet på en spesialfarge, når fargen ikke er det.
 dials-special-none = Ingen
-# Vises når pekeren hviler på «Spesialfarge».
-dials-special-about = En egen trykkfarge som trykkeriet blander, som en Pantone-farge eller gull, angitt med navnet. Ellers ser den ut som fargen som er valgt her.
 # Hvor mye av spesialfargen som legges på, i prosent: mindre ser lysere ut.
 dials-special-amount = Mengde
 # Hvordan fargen trykkes der den møter det som er under. Tre å velge mellom:
-dials-printed = Der den møter andre farger
+dials-printed = Overtrykk
 dials-printed-usual = Som vanlig
 # trykt oppå det som er under, så begge ses der de møtes;
 dials-printed-over = Overtrykk
 # eller det som er under, trykkes ikke der den står.
 dials-printed-out = Utsparing
-# Vises når pekeren hviler på «Der den møter andre farger».
+# Vises når pekeren hviler på «Overtrykk».
 dials-printed-about = Overtrykk: oppå det som er under, så begge ses der de møtes. Utsparing: det som er under, trykkes ikke der den står. Som vanlig trykkes svart over og alt annet spares ut.
 # Tre å velge mellom: én farge alene, en overgang som går rett fra én farge til en annen,
 dials-shade-none = Én farge
@@ -67,7 +65,7 @@ dials-shade-linear = Lineær
 # og en som går fra midten og utover.
 dials-shade-round = Radiell
 # Fargene i en fargeovergang, på rad.
-dials-shade-colours = Fargene i overgangen
+dials-shade-colours = Overgangsfarger
 dials-shade-add = Legg en farge til overgangen
 dials-shade-remove = Ta fargen ut av overgangen
 # Hvilken vei en fargeovergang går, i grader.
@@ -111,10 +109,10 @@ dials-form-set = Sett { $number }
 dials-form-letter = Bokstavvariant { $number }
 dials-form-swsh = Svungne bokstaver
 # Svungne former der bokstavene ved siden av har plass til dem.
-dials-form-cswh = Svungne bokstaver der de får plass
+dials-form-cswh = Kontekstuelle svungne bokstaver
 dials-form-salt = Alternative bokstaver
 # Versaler tegnet for titler i store grader.
-dials-form-titl = Versaler til titler
+dials-form-titl = Tittelversaler
 # Som lang s.
 dials-form-hist = Historiske bokstaver
 # Slik at null ikke tas for bokstaven O.
@@ -127,7 +125,7 @@ dials-form-ordn = Ordenstall
 dials-form-sups = Hevet skrift
 dials-form-subs = Senket skrift
 # De senkede sifrene i H2O.
-dials-form-sinf = Sifre i kjemiske formler
+dials-form-sinf = Vitenskapelig senket skrift
 # Bindestreker, parenteser og lignende i høyde med versalene.
 dials-form-case = Tegn tilpasset versaler
 dials-form-cpsp = Mer luft mellom versaler
@@ -165,9 +163,9 @@ dials-dash-whole = Heltrukket
 dials-dash-dashed = Stiplet
 dials-dash-dotted = Prikket
 # En linje med andre streker og mellomrom enn de som tilbys.
-dials-dash-own = Egen
+dials-dash-own = Egendefinert
 # Foran et felt med hvor lange strekene i en linje er, og mellomrommene, i punkter: «3 2».
-dials-dash-lengths = Streker og mellomrom
+dials-dash-lengths = Strekmønster
 
 ## Tabulatorer: steder på linjen, et stykke fra begynnelsen, som tabulatortasten går til.
 
@@ -178,20 +176,20 @@ dials-tab-remove = Fjern tabulatoren
 dials-tab-at = Plassering
 # I stedet for et mål: tabulatoren står der linjen slutter.
 dials-tab-end = Linjeslutt
-dials-tab-align = Justering ved tabulatoren
+dials-tab-align = Justering
 # Det som følger, begynner ved tabulatoren, har midten der eller slutter der.
-dials-tab-start = Begynner ved tabulatoren
-dials-tab-middle = Midtstilt på tabulatoren
-dials-tab-align-end = Slutter ved tabulatoren
+dials-tab-start = Venstre
+dials-tab-middle = Midtstilt
+dials-tab-align-end = Høyre
 # Foran et lite felt: hva veien til tabulatoren fylles med, som prikkene i en innholdsfortegnelse.
 dials-tab-fill = Fyll
 # En rute å krysse av: tabulatoren bryr seg ikke om innrykket i slutten av linjene og kan stå utenfor det.
-dials-tab-past = Forbi innrykket ved linjeslutt
+dials-tab-past = Ignorer høyre innrykk
 
 ## Et tegn foran et avsnitt, eller hvordan noe er nummerert: «•», «1.», «Kapittel I».
 
 # Foran et felt der et hvilket som helst skrives.
-dials-sign-own = Eget
+dials-sign-own = Egendefinert
 
 ## Spaltene på en side, som deler av hverandre.
 

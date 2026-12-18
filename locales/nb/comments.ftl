@@ -13,15 +13,15 @@ comments-open = { $count ->
    *[other] Åpne ({ $count })
 }
 comments-settled = { $count ->
-    [0] Avgjorte
-   *[other] Avgjorte ({ $count })
+    [0] Løste
+   *[other] Løste ({ $count })
 }
 comments-all = Alle
 comments-none = Ingen kommentarer ennå
 comments-none-detail = Merk noe tekst og trykk Ctrl+Alt+C, eller velg Kommenter … i menyen til et element. En kommentar er aldri en del av teksten.
 comments-none-of-these = Ingen av disse.
-comments-settle = Avgjør tråden
-comments-reopen = Åpne tråden igjen
+comments-settle = Løs
+comments-reopen = Åpne på nytt
 comments-edit = Endre
 comments-edited = endret
 comments-someone = Noen
@@ -34,6 +34,6 @@ comments-mark = { $count ->
 }
 comments-show-cards = Vis hver kommentar under elementet sitt
 comments-mark-hint = { $count ->
-    [one] Én åpen kommentar: trykk for å vise den under elementet, eller skjule den
-   *[other] { $count } åpne kommentarer: trykk for å vise dem under elementet, eller skjule dem
+    [one] Én åpen kommentar
+   *[other] { $count } åpne kommentarer
 }

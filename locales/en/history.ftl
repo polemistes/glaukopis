@@ -45,7 +45,7 @@ history-changed-by = Changed by { $name }
 # A cross-reference to a figure, a table or a part, where it is not known what it said.
 history-pointer = cross-reference
 history-name-moment = Name this moment
-history-name-placeholder = What to call it
+history-name-placeholder = Name
 history-named = The moment is called “{ $name }”.
 history-bring-back-element = Bring this element back as it was
 history-bring-back-map = Bring back everything in view as it was
@@ -83,7 +83,7 @@ history-months = { $count ->
     [one] month
    *[other] months
 }
-history-before = What came before
+history-before = Earlier history
 history-before-choose = Choose a moment in the history to archive or delete what came before it.
 history-before-about = The history before { $when } can be archived in a file, to be looked at later, or deleted.
 history-archive = Archive…

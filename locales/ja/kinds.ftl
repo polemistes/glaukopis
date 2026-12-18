@@ -29,7 +29,6 @@ kinds-template-placeholder = 外見
     恐れ
 kinds-template-hint = テキストのない要素にこの種類を付けると、これらの行から始まります。一行が一つの段落になります。
 kinds-begins = この種類の要素の最初の段落
-kinds-begins-hint = 要素にまだテキストがないとき、テキストはこの種類の段落から始まります
 kinds-create = 作成
 kinds-elements = { $count }個の要素
 kinds-delete-title = 種類「{ $name }」を削除しますか？

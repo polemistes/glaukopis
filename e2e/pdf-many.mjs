@@ -223,10 +223,10 @@ try {
   await choose(app, 'Make smaller…');
   await app.waitFor('[data-smaller-many]', 5000);
   check(
-    'it opens with 300, Medium and As it is chosen',
-    (await app.attr(radio('Resolution, in dots to the inch', '300'), 'aria-checked')) === 'true' &&
+    'it opens with 300, Medium and Unchanged chosen',
+    (await app.attr(radio('Resolution (dpi)', '300'), 'aria-checked')) === 'true' &&
       (await app.attr(radio('Quality', 'Medium'), 'aria-checked')) === 'true' &&
-      (await app.attr(radio('Colour', 'As it is'), 'aria-checked')) === 'true',
+      (await app.attr(radio('Colour', 'Unchanged'), 'aria-checked')) === 'true',
   );
   const title = await app.exec(
     `return Array.from(document.querySelectorAll('h2')).map((h) => h.textContent.trim()).find((w) => w.startsWith('Make ')) ?? ''`,

@@ -25,13 +25,12 @@ kinds-colour-rust = Rust
 kinds-colour-olive = Oliven
 kinds-colour-slate = Skifer
 kinds-colour-plum = Plomme
-kinds-template = Tekst å begynne med
+kinds-template = Starttekst
 kinds-template-placeholder = Utseende
     Vil
     Frykter
 kinds-template-hint = Et element uten tekst som får denne merkelappen, begynner med disse linjene, ett avsnitt hver.
-kinds-begins = Et element med denne merkelappen skrives i
-kinds-begins-hint = Teksten begynner i dette slaget avsnitt, der elementet ennå ikke har noen
+kinds-begins = Avsnittstype
 kinds-create = Opprett
 kinds-elements = { $count ->
     [one] { $count } element

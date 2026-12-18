@@ -175,7 +175,7 @@ try {
     now.rows.map((one) => one.name).join(', '),
   );
   now = await find('bleed');
-  check('one of the page is told of as that', !now.rows.length && now.beyond.join() === 'Printed past the edge', now.beyond.join(', '));
+  check('one of the page is told of as that', !now.rows.length && now.beyond.join() === 'Bleed', now.beyond.join(', '));
   await app.click(`${P} [data-beyond]`);
   await until('the page to be taken', async () => (await panel())?.name === 'Page 1');
   await sleep(400);

@@ -85,16 +85,16 @@ try {
     `return Array.from(document.querySelectorAll('.thread .note .text')).map((n) => n.textContent.trim())`,
   );
   check('an answer stands under the note', notes.length === 2 && /p\. 73/.test(notes[1]), notes.join(' | '));
-  await app.click('.thread .where button[aria-label="Settle the thread"]');
+  await app.click('.thread .where button[aria-label="Resolve"]');
   await sleep(300);
   check(
     'a settled thread leaves the open ones, and its marks go',
     !(await app.exists('.thread')) && !(await app.exists('.text-view .section .comment-marker')),
   );
   check('the passage is drawn as settled', await app.exists('.text-view .comment-mark.settled'));
-  await app.clickText('.tools button', 'Settled');
+  await app.clickText('.tools button', 'Resolved');
   await app.waitFor('.thread.settled', 3000);
-  await app.click('.thread .where button[aria-label="Open the thread again"]');
+  await app.click('.thread .where button[aria-label="Reopen"]');
   await sleep(300);
   await app.clickText('.tools button', 'Open');
   await app.waitFor('.thread:not(.settled)', 3000);

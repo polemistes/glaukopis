@@ -8,8 +8,6 @@ figures-width-third = Tretjina
 figures-width-half = Polovica
 figures-width-three-quarters = Tri četrtine
 figures-width-whole = Cela
-figures-width-of-row = Prostora, ki ga ima v vrsti.
-figures-width-of-text = Širine besedila v dokumentu.
 figures-shows = Prikazuje
 figures-shows-placeholder = Z besedami, za tiste, ki je ne vidijo
 figures-another-picture = Druga slika…
@@ -46,7 +44,6 @@ figures-flows-where = Ali besedilo teče okoli { $kind ->
     }
 figures-flow-around = Teče okoli nje
 figures-flow-apart = Stoji ločeno
-figures-flow-at-side = Besedilo teče okoli tega, kar stoji ob strani.
 figures-beside = Postavi jo ob prejšnjo
 
 ## A formula in the line, and an equation on a line of its own.

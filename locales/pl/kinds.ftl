@@ -29,7 +29,6 @@ kinds-template-placeholder = Wygląd
     Boi się
 kinds-template-hint = Element bez tekstu, któremu nada się ten rodzaj, zaczyna się od tych wierszy, po jednym akapicie każdy.
 kinds-begins = Element tego rodzaju pisze w
-kinds-begins-hint = Tekst zaczyna się w akapicie tego rodzaju, gdy element nie ma jeszcze żadnego
 kinds-create = Utwórz
 kinds-elements = { $count ->
     [one] { $count } element

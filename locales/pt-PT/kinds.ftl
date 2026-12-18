@@ -29,7 +29,6 @@ kinds-template-placeholder = Aparência
     Receia
 kinds-template-hint = Um elemento sem texto a que se dê este tipo começa com estas linhas, um parágrafo cada.
 kinds-begins = Um elemento deste tipo escreve em
-kinds-begins-hint = O texto começa neste tipo de parágrafo, onde o elemento ainda não tem nenhum
 kinds-create = Criar
 kinds-elements = { $count ->
     [one] { $count } elemento

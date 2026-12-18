@@ -29,7 +29,6 @@ kinds-template-placeholder = Apparence
     Craintes
 kinds-template-hint = Un élément sans texte qui reçoit ce type commence par ces lignes, un paragraphe chacune.
 kinds-begins = Un élément de ce type écrit en
-kinds-begins-hint = Le texte commence dans ce type de paragraphe, là où l’élément n’en a pas encore
 kinds-create = Créer
 kinds-elements = { $count ->
     [one] { $count } élément

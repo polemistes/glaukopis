@@ -1,14 +1,14 @@
 # Dokumentene: listen over dem, og det som gjøres med dem.
 
 home-join = Bli med i et delt dokument
-home-from-document = Et dokument av en fil …
+home-from-document = Importer et dokument …
 home-new = Nytt dokument
 
 ## Sidens tre former: de sist brukte dokumentene som kort, alle som en liste, alle som et kart rundt uglen
 
 home-page-menu = Mer
 home-search = Finn et dokument
-home-search-what = Hva det søkes i
+home-search-what = Søk i
 home-search-last = Søk i det siste dokumentet
 home-search-none = Ingen dokumenter har det navnet.
 home-list-none = Det er ingen dokumenter.
@@ -17,7 +17,7 @@ home-list-none = Det er ingen dokumenter.
 
 home-new-folder = Ny mappe
 home-folder-rename-title = Gi mappen nytt navn
-home-folder-name-placeholder = Det mappen rommer
+home-folder-name-placeholder = Mappenavn
 home-folder-name-missing = Gi mappen et navn.
 home-menu-move = Flytt til mappe
 home-menu-out = Ut av mappene
@@ -102,7 +102,7 @@ home-menu-save-org = Eksporter som Org …
 home-rename-title = Gi dokumentet nytt navn
 home-duplicate-title = Dupliser dokumentet
 home-name = Navn
-home-name-placeholder = Arbeidstittelen på boken eller artikkelen
+home-name-placeholder = Navn
 home-name-missing = Gi dokumentet et navn.
 home-create = Opprett
 home-duplicate = Dupliser
@@ -146,14 +146,14 @@ home-history-open-failed = Den versjonen kunne ikke åpnes
 
 ## Et dokument som én fil
 
-home-file-open = Importer en dokumentfil …
-home-file-open-title = Importer en dokumentfil
+home-file-open = Importer en Glaukopis-fil …
+home-file-open-title = Importer en Glaukopis-fil
 home-file-filter = Glaukopis-dokument
 home-file-save-title = Eksporter dokumentet som en fil
 home-file-saved = «{ $name }» ble eksportert som en fil
 # Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Eksporter «{ $name }»
-home-whence = Ta med hvor ting kom fra
+home-whence = Ta med kilder og metadata
 home-whence-export = Eksporter
 home-file-save-failed = Dokumentet kunne ikke eksporteres som en fil
 home-file-open-failed = Dokumentfilen kunne ikke importeres
@@ -166,12 +166,12 @@ home-file-problems = { $count ->
     [one] Ett verk kunne ikke tas inn i biblioteket ditt. Det blir sitert slik det var i filen.
    *[other] { $count } verk kunne ikke tas inn i biblioteket ditt. De blir sitert slik de var i filen.
 }
-home-file-references-title = Verkene dokumentet siterer
+home-file-references-title = Siterte verk
 home-file-references-about = Før «{ $name }» lages: disse verkene finnes i biblioteket ditt, men ikke slik de er i filen.
 home-file-in-file = I filen
-home-file-same-id = I biblioteket ditt som samme oppføring, men skrevet annerledes
+home-file-same-id = Avviker fra biblioteket ditt
 home-file-merged = I biblioteket ditt, slått sammen med denne
-home-file-what-to-do = Hva skal gjøres med det
+home-file-what-to-do = Handling
 home-file-keep-library = Behold bibliotekets
 home-file-take-file = Ta filens inn i biblioteket
 home-file-keep-both = Behold begge

@@ -85,7 +85,7 @@ try {
   await drop([join(desk, 'wrath.md')], at.x, at.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);
   // The file is brought in as a tree under the document, and shown in the text.
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await app.waitForText('.text-view .section .heading .title', 'The wrath', 8000);
   await sleep(800);

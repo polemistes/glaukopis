@@ -47,7 +47,6 @@ project-beside-project = Eit anna prosjekt …
 project-beside-element-title = Ved sida av: vel eit element
 project-beside-show = Vis ved sida av
 project-beside-title = Ved sida av: vel eit prosjekt
-project-beside-subtitle = Eit prosjekt, eller eit element i treet til det, som skal visast ved sida av dette
 project-close-side = Lukk visinga
 project-references = Referansar
 project-pictures = Bilete
@@ -103,9 +102,6 @@ project-move-to-project = Flytt til «{ $name }»
 project-document-into = Eit dokument inn i det …
 project-drop-on-map = Slepp på eit kart for å flytte dit · hald Ctrl for å kopiere
 project-open-beside = Opne ved sida av
-project-open-beside-hint = To kart side om side, for å flytte element mellom dei
-# The count is of those found in the element in view, and under it.
-project-found-hint = { $count } å gå gjennom og gjere til kjeldetilvisingar
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Kvar det kom frå …
 project-from-title = Kvar «{ $name }» kom frå

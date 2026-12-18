@@ -109,7 +109,7 @@ try {
   const typed = await app.exec(
     `return Array.from(document.querySelectorAll('dialog[open] .remarks li')).map((l) => l.textContent.replace(/\\s+/g, ' ').trim())`,
   );
-  check('as a journal article, with the title page first and the text after it, it has nothing to say of the order', !typed.some((r) => /in this order: Title block · The text\./.test(r)), typed.join(' | '));
+  check('as a journal article, with the title page first and the text after it, it has nothing to say of the order', !typed.some((r) => /in this order: Title block · Main text\./.test(r)), typed.join(' | '));
   await app.closeAbout();
   await app.click(await node('Title block'));
   await sleep(200);
@@ -123,7 +123,7 @@ try {
   );
   check(
     'with the title page after the chapter, it says the order the type has, and the tree stays as it is',
-    after.some((r) => /^The document type has these parts in this order: Title block · The text/.test(r)),
+    after.some((r) => /^The document type has these parts in this order: Title block · Main text/.test(r)),
     after.join(' | '),
   );
   await app.screenshot('parts-4-checklist');

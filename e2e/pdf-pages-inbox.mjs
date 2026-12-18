@@ -132,7 +132,7 @@ async function choose(app, words) {
   await sleep(400);
 }
 const radio = (group, label) => `[data-pdf-pages] [role="radiogroup"][aria-label="${group}"] [role="radio"][aria-label="${label}"]`;
-const RESOLUTION = 'Resolution, in dots to the inch';
+const RESOLUTION = 'Resolution (dpi)';
 /** The document shown, by the place of the window. */
 const shownId = async (app) => (await app.exec('return location.hash')).replace(/^#\/project\//, '').split(/[/?]/)[0];
 /** Presses Show in the message, and gives what the document it opens holds, with its id and its name in the list. */

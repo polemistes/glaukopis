@@ -29,7 +29,6 @@ kinds-template-placeholder = Utseende
     Fruktar
 kinds-template-hint = Ett element utan text som ges det här slaget börjar med de här raderna, ett stycke var.
 kinds-begins = Ett element av det här slaget skrivs i
-kinds-begins-hint = Texten börjar i det här slaget av stycke, där elementet ännu inte har någon
 kinds-create = Skapa
 kinds-elements = { $count ->
     [one] { $count } element

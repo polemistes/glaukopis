@@ -6,7 +6,6 @@ documents-filter = Документи
 documents-filter-all = Све датотеке
 documents-title-project = Пројекат из документа
 documents-reading = Читање { $file }…
-documents-reading-hint = Дугачак документ потраје који тренутак.
 documents-no-pandoc = Документе ове врсте чита Pandoc, који није инсталиран или није могао да се нађе. Где је, може се рећи у подешавањима.
 documents-unread = Датотека није могла да се прочита.
 documents-title = Наслов
@@ -94,8 +93,6 @@ documents-found-some-made = { $count ->
    *[other] Пронађено је { $count } цитата; { $made } од њих направио је програм за вођење референци.
 }
 documents-at-once = Одмах направи цитате од оних које је Zotero направио од дела која ваша библиотека има
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Напомена која је само цитат постаје цитат у реду, који стил цитирања ставља у напомену или у ред; напомена која каже више задржава свој цитат. Што сте за напомене изабрали у панелу пронађених цитата, за све што следи, важи и овде.
 documents-go-through-project = Прегледај цитате кад се пројекат направи
 
 ## Making the map.

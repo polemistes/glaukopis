@@ -7,11 +7,9 @@ documents-filter-all = Todos los archivos
 documents-title-element = Un documento dentro del elemento a la vista
 documents-title-project = Un proyecto a partir de un documento
 documents-reading = Leyendo { $file }…
-documents-reading-hint = Un documento largo lleva un momento.
 documents-no-pandoc = Los documentos de este tipo los lee Pandoc, que no está instalado o no se encontró. En los ajustes se puede indicar dónde está.
 documents-unread = No se pudo leer el archivo.
 documents-title = Título
-documents-title-hint-element = El nombre del elemento que encabeza el documento, bajo el elemento a la vista.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Sin título
 
@@ -88,8 +86,6 @@ documents-found-some-made = { $count ->
    *[other] Se encontraron { $count } citas, { $made } de ellas hechas por un programa que guarda referencias.
 }
 documents-at-once = Convertir de inmediato en citas las hechas por Zotero de obras que están en su biblioteca
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Una nota que no es más que una cita se convierte en una cita en la línea, que el estilo de citas pone en una nota o en la línea; una nota que dice algo más conserva su cita. Lo que haya elegido para las notas en el panel de citas sueltas, para todas las que sigan, vale también aquí.
 documents-go-through-element = Repasar las citas cuando se traiga el documento
 documents-go-through-project = Repasar las citas cuando se haga el proyecto
 

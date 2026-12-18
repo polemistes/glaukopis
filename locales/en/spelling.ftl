@@ -2,12 +2,12 @@
 
 ## The menu of a misspelt word.
 
-spelling-looking = Looking for what it may be…
-spelling-no-suggestions = Nothing like it in the dictionary
+spelling-looking = Looking for suggestions…
+spelling-no-suggestions = No suggestions
 spelling-add-word = Add to my words
 spelling-ignore = Ignore in this document
 spelling-add-failed = The word could not be added
-spelling-suggest-failed = What it may be could not be looked up
+spelling-suggest-failed = Suggestions could not be found
 
 ## What the menu says where there is no misspelt word (F7).
 
@@ -32,7 +32,7 @@ spelling-dictionaries-none = None yet: import one below, or install one with the
 spelling-source-application = Comes with Glaukopis
 spelling-source-imported = Imported
 spelling-source-system = System
-spelling-source-own = Put there by you
+spelling-source-own = Your own
 spelling-own-words-none = You have added no words.
 spelling-manage-words = Manage words added to dictionaries
 spelling-manage-words-title = Words added to dictionaries

@@ -447,7 +447,7 @@ try {
   // ---- a tag ----
   await pick('[@parry1971, 12]');
   await sleep(250);
-  check('a tag is said to be one', (await app.text(`${P} .by`)) === 'A tag that names a reference');
+  check('a tag is said to be one', (await app.text(`${P} .by`)) === 'Citation key');
 
   // ---- a work the library does not have ----
   await pick('(Finley 1954)');

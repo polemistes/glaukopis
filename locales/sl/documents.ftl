@@ -6,7 +6,6 @@ documents-filter = Dokumenti
 documents-filter-all = Vse datoteke
 documents-title-project = Projekt iz dokumenta
 documents-reading = Branje { $file }…
-documents-reading-hint = Dolg dokument vzame trenutek.
 documents-no-pandoc = Dokumente te vrste bere Pandoc, ki ni nameščen ali ga ni bilo mogoče najti. Kje je, lahko poveste v nastavitvah.
 documents-unread = Datoteke ni bilo mogoče prebrati.
 documents-title = Naslov
@@ -95,8 +94,6 @@ documents-found-some-made = { $count ->
    *[other] Najdenih je bilo { $count } navedb; { $made } od njih je naredil program, ki hrani vire.
 }
 documents-at-once = Iz tistih, ki jih je naredil Zotero in katerih dela ima vaša knjižnica, takoj naredi navedbe
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Opomba, ki ni nič drugega kot navedba, postane navedba v vrstici, ki jo slog navajanja postavi v opombo ali v vrstico; opomba, ki pove več, obdrži svojo navedbo. Kar ste za opombe izbrali v plošči najdenih navedb, za vse nadaljnje, velja tudi tu.
 documents-go-through-project = Preglej navedbe, ko je projekt narejen
 
 ## Making the map.

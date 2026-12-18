@@ -8,8 +8,6 @@ figures-width-third = Ένα τρίτο
 figures-width-half = Μισό
 figures-width-three-quarters = Τρία τέταρτα
 figures-width-whole = Ολόκληρο
-figures-width-of-row = Του χώρου που έχει στη σειρά.
-figures-width-of-text = Του πλάτους του κειμένου, στο έγγραφο.
 figures-shows = Δείχνει
 figures-shows-placeholder = Με λόγια, για όσους δεν μπορούν να το δουν
 figures-another-picture = Άλλη εικόνα…
@@ -46,7 +44,6 @@ figures-flows-where = Αν το κείμενο ρέει γύρω από { $kind 
     }
 figures-flow-around = Ρέει γύρω του
 figures-flow-apart = Μένει χωριστά
-figures-flow-at-side = Το κείμενο ρέει γύρω από ό,τι τοποθετείται στο πλάι.
 figures-beside = Να μπει δίπλα στο προηγούμενο
 
 ## A formula in the line, and an equation on a line of its own.

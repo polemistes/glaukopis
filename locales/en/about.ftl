@@ -23,7 +23,6 @@ about-affiliation = Affiliation
 about-email = E-mail
 about-orcid = ORCID
 about-date = Date
-about-date-placeholder = As it is to be printed
 about-keywords = Keywords
 about-keywords-placeholder = Separated by commas
 about-keywords-count = { $count ->
@@ -50,7 +49,7 @@ about-language = Language of the text
 ## The checklist: what the template requires, against what the tree holds.
 
 about-checklist-clear = Nothing to remark on.
-about-requirement-words = Words of text
+about-requirement-words = Word count
 about-requirement-anonymous = For review: the contributors are not printed.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
@@ -76,7 +75,7 @@ about-contributor-affiliation = Affiliation of contributor { $number }
 about-contributor-email = E-mail of contributor { $number }
 about-contributor-orcid = ORCID of contributor { $number }
 # Under the details: whether every line of the printed page is numbered in the margin.
-about-page-lines = Number every line of the printed page
+about-page-lines = Line numbers
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymize
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
@@ -95,9 +94,9 @@ about-words-of = { $limit ->
     [one] { $count } of { $limit } word
    *[other] { $count } of { $limit } words
 }
-about-limit-words = Words of the text, at most
-about-limit-abstract-words = Words of the abstract, at most
-about-limit-keywords = Keywords, at most
+about-limit-words = Word limit
+about-limit-abstract-words = Abstract word limit
+about-limit-keywords = Keyword limit
 about-section-style = Reference style
 about-style-change = Change this reference style…
 # The choice of no style of the document's own: that of its document type, by its name.

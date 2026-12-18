@@ -26,13 +26,12 @@ kinds-colour-rust = Rust
 kinds-colour-olive = Olive
 kinds-colour-slate = Slate
 kinds-colour-plum = Plum
-kinds-template = Text to begin with
+kinds-template = Starting text
 kinds-template-placeholder = Appearance
     Wants
     Fears
 kinds-template-hint = An element without text that is given this label begins with these lines, one paragraph each.
-kinds-begins = An element with this label writes in
-kinds-begins-hint = The text begins in this kind of paragraph, where the element has none yet
+kinds-begins = Paragraph kind
 kinds-create = Create
 kinds-elements = { $count ->
     [one] { $count } element

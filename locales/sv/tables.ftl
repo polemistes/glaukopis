@@ -17,31 +17,22 @@ tables-size-shown = { tables-size }. De första { $shown } visas.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Rad
-tables-row-hint = En rad över eller under; ta bort raden
 tables-row-above = En rad över
 tables-row-below = En rad under
 tables-row-remove = Ta bort raden
 tables-column = Kolumn
-tables-column-hint = En kolumn före eller efter; ta bort kolumnen
 tables-column-before = En kolumn före
 tables-column-after = En kolumn efter
 tables-column-remove = Ta bort kolumnen
 tables-join = Slå ihop cellerna
-tables-join-hint = Slå ihop de markerade cellerna
 tables-split = Dela cellen
-tables-split-hint = Dela cellen i dem den slogs ihop av
 tables-headings = Rubriker
-tables-headings-hint = Om första raden och första kolumnen är rubriker
 tables-first-row-headings = Första raden är rubriker
 tables-first-column-headings = Första kolumnen är rubriker
 tables-cell-stands = Det cellen innehåller står
 tables-left = Till vänster
-tables-left-hint = Det cellen innehåller står till vänster
 tables-middle = I mitten
-tables-middle-hint = Det cellen innehåller står i mitten
 tables-right = Till höger
-tables-right-hint = Det cellen innehåller står till höger
-tables-table-hint = Om den är numrerad, hur bred den är; ta bort den
 tables-the-table = Tabellen…
 tables-remove = Ta bort tabellen
 
@@ -52,8 +43,6 @@ tables-width-needed = Som den behöver
 tables-width-half = Hälften
 tables-width-three-quarters = Tre fjärdedelar
 tables-width-whole = Hela
-tables-width-of-text = Av textens bredd, i dokumentet.
-tables-width-as-needed = Så bred som det den innehåller behöver.
 
 ## A table asked for by its size.
 

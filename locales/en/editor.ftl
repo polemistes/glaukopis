@@ -15,13 +15,8 @@ editor-quotation = Quotation
 editor-block-quotation = Block quotation
 editor-list = List
 editor-text = Text
-editor-text-hint = A paragraph
-editor-quotation-hint = Words of another, set apart from the text
-editor-list-hint = A point of a list; an indent makes a list within the list
 editor-numbered-list = Numbered list
-editor-numbered-list-hint = A point of a list that is counted; an indent makes a list within the list
 editor-todo = To do
-editor-todo-hint = A point to tick when it is done; an indent makes a list within the list
 editor-verse = Verse
 editor-verse-hint = A line of poetry, drama or a transcript, kept as a line
 editor-speaker = Speaker
@@ -31,8 +26,8 @@ editor-direction-hint = What is done on the stage: on a line of its own, or as w
 editor-line-numbers-from = Number from
 editor-line-numbers-every = Show a number every
 editor-line-numbers-number = A whole number is wanted.
-editor-line-number = Its number or label
-editor-line-number-placeholder = Counted as the others are
+editor-line-number = Line number
+editor-line-number-placeholder = Automatic
 editor-line-number-held = Counted, and not printed. Press to give it a number of its own.
 # How the lines of a stretch are numbered: see ADR 0041.
 editor-numbering = Numbering
@@ -40,18 +35,18 @@ editor-numbering-none = Not numbered
 editor-numbering-counted = Counted from the first number given
 editor-numbering-given = Only the numbers given
 editor-line-numbers-every-layout = As the document type: every { $every }
-editor-line-numbers-side = Numbers on the
+editor-line-numbers-side = Margin
 editor-side-layout = As the document type ({ $side })
 editor-side-left = Left
 editor-side-right = Right
 # Over a number in the margin of the text, which opens a field for it when pressed.
-editor-line-number-press = The number of this line: press to change it
+editor-line-number-press = Line number
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 # After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
 editor-bracket-numbered = numbered
-editor-run-label-hint = { $kind } · press for what is said of these paragraphs
+editor-run-label-hint = { $kind }
 editor-run-select = Select these paragraphs
 editor-run-to-text = Make it text
 editor-run-begin = Begin a new run here
@@ -70,7 +65,6 @@ editor-epigraph-hint = A quotation at the head of a part
 editor-headword = Headword
 editor-headword-hint = The word a glossary explains
 editor-gloss = Gloss
-editor-gloss-hint = What the headword means
 editor-code = Code
 editor-code-hint = A line of code or of anything kept letter for letter
 editor-break = Break
@@ -86,17 +80,14 @@ editor-term-hint = A term where it is first used
 editor-mention = Mention
 editor-mention-hint = A word spoken of as a word, in quotation marks
 editor-highlight = Highlight
-editor-highlight-hint = For the eye on the screen: it is not printed
 editor-underline = Underlined
 editor-code-words = Code in the line
 editor-scene = Scene heading
 editor-scene-hint = Where and when a scene is: INT. HOUSE – NIGHT
 editor-action = Action
-editor-action-hint = What is seen and done
 editor-character = Character
 editor-character-hint = Who speaks the dialogue that follows
 editor-dialogue = Dialogue
-editor-dialogue-hint = What is said
 editor-parenthetical = Parenthetical
 editor-parenthetical-hint = How a line is said
 editor-transition = Transition
@@ -135,7 +126,6 @@ editor-language-tag = Language tag
 editor-language-no-tag = That is not a language tag: a tag is such as “grc”, “la” or “de-CH”.
 editor-language-unnamed = A language the system has no name for: the tag is kept as it is written.
 editor-language-suggested = Languages often quoted
-editor-language-other-hint = The passage is checked by the dictionary of its language, where one is imported, and left alone where none is; a document that is made tells the language to Word, OpenDocument, Typst and LaTeX.
 editor-own-kind-new = A kind of your own
 editor-own-kind-change = Change the kind
 editor-own-kind-name = Name
@@ -143,7 +133,6 @@ editor-own-kind-name-placeholder = Letter, telegram, prayer…
 editor-own-kind-words-placeholder = Ship’s name, Latin, a key word…
 editor-own-kind-name-taken = There is a kind of that name already.
 editor-own-kind-based-on = Based on
-editor-own-kind-based-on-hint = Where the design says nothing of it, it is as this kind
 editor-own-kind-look = Look
 editor-own-kind-create = Create
 editor-own-kind-delete-title = Delete the kind “{ $name }”?
@@ -170,7 +159,6 @@ editor-pointer = Cross-reference…
 editor-refmark-title = Inline number
 editor-refmark-label = Label
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = The mark is no part of the words: spelling, search and the count of words pass over it. The document type says whether it is raised in the line or set in the margin.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = image
 
@@ -197,7 +185,7 @@ editor-citation-in-text = Author in the text: Nagy (1979)
 editor-citation-remove = Remove the citation
 # Copying the citation as the reference style of its document writes it.
 editor-citation-copy = Copy the citation
-editor-citation-split = Part the words from the citation
+editor-citation-split = Split the citation
 editor-citation-split-hint = The words before and after become text of the line, and each work a citation of its own, with its page and nothing else
 editor-citation-not-in-library = This reference is not in your library.
 editor-citation-edit-reference = Edit the reference
@@ -205,8 +193,8 @@ editor-citation-before = Before
 editor-citation-before-placeholder = see, cf.
 editor-citation-after = After
 editor-citation-after-placeholder = and passim
-editor-citation-locator-kind = Kind of place
-editor-citation-suppress-author = The author is named in my sentence: give the year only
+editor-citation-locator-kind = Locator
+editor-citation-suppress-author = Omit author
 editor-citation-remove-work = Remove this work
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
 editor-citation-no-place = A citation cannot stand there
@@ -240,8 +228,8 @@ editor-locator-sub-verbo = Sub verbo
 
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Note { $number }
-editor-note-place = Where the note stands
-editor-note-place-format = Where the document type puts the notes
+editor-note-place = Placement
+editor-note-place-format = As the document type
 editor-note-place-foot = At the foot of the page
 editor-note-place-end = At the end of the text
 editor-note-placeholder = The text of the note
@@ -252,7 +240,7 @@ editor-words-kind-now = Words kind: { $kind }
 editor-marks = Marks
 # The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
 editor-more = More
-editor-marks-shown = Marks of whitespace
+editor-marks-shown = Formatting marks
 editor-breaks = Breaks and whitespace
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
 editor-enter-key = Enter key
@@ -273,7 +261,7 @@ editor-run-numbering = Line numbering…
 editor-numbering-only = Count the lines of
 editor-numbering-every-kind = Every kind
 editor-line-counted = Counted
-editor-line-shown = Its number is shown
+editor-line-shown = Show number
 editor-line-shown-others = As the others are
 editor-line-shown-always = Always
 editor-line-shown-never = Never
@@ -299,7 +287,7 @@ editor-highlight-orange = Orange
 editor-highlight-purple = Purple
 editor-highlight-grey = Grey
 # The last entry of that menu: opens the system's own window for choosing any colour.
-editor-highlight-other = Another…
+editor-highlight-other = More colours…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Highlight colour
 

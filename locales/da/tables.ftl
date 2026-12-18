@@ -17,31 +17,22 @@ tables-size-shown = { tables-size }. De første { $shown } vises.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Række
-tables-row-hint = En række over eller under; fjern rækken
 tables-row-above = En række over
 tables-row-below = En række under
 tables-row-remove = Fjern rækken
 tables-column = Kolonne
-tables-column-hint = En kolonne før eller efter; fjern kolonnen
 tables-column-before = En kolonne før
 tables-column-after = En kolonne efter
 tables-column-remove = Fjern kolonnen
 tables-join = Flet cellerne
-tables-join-hint = Flet de markerede celler
 tables-split = Opdel cellen
-tables-split-hint = Opdel cellen i dem, den blev flettet af
 tables-headings = Overskrifter
-tables-headings-hint = Om første række og første kolonne er overskrifter
 tables-first-row-headings = Første række er overskrifter
 tables-first-column-headings = Første kolonne er overskrifter
 tables-cell-stands = Cellens indhold står
 tables-left = Til venstre
-tables-left-hint = Cellens indhold står til venstre
 tables-middle = I midten
-tables-middle-hint = Cellens indhold står i midten
 tables-right = Til højre
-tables-right-hint = Cellens indhold står til højre
-tables-table-hint = Om den er nummereret, hvor bred den er; fjern den
 tables-the-table = Tabellen…
 tables-remove = Fjern tabellen
 
@@ -52,8 +43,6 @@ tables-width-needed = Som den behøver
 tables-width-half = Halv
 tables-width-three-quarters = Tre fjerdedele
 tables-width-whole = Hel
-tables-width-of-text = Af tekstens bredde i dokumentet.
-tables-width-as-needed = Så bred, som dens indhold behøver.
 
 ## A table asked for by its size.
 

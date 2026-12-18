@@ -57,13 +57,6 @@ project-cited-in-element = { $count ->
 project-untitled = Bez názvu
 project-drop-on-map = Pustite na mapu, aby sa tam presunulo · s Ctrl sa skopíruje
 project-open-beside = Otvoriť vedľa
-project-open-beside-hint = Dve mapy vedľa seba, na presúvanie prvkov medzi nimi
-# The count is of those found in the map.
-project-found-hint = { $count ->
-    [one] Treba prejsť { $count } a urobiť z nej citáciu
-    [few] Treba prejsť { $count } a urobiť z nich citácie
-   *[other] Treba prejsť { $count } a urobiť z nich citácie
-}
 project-copied-to = Skopírované do „{ $name }“
 project-moved-to = Presunuté do „{ $name }“
 

@@ -7,8 +7,8 @@ search-find = Find
 search-replace-with = Replace with
 search-replace = Replace
 search-replace-all = Replace all
-search-previous = The one before
-search-next = The next
+search-previous = Previous
+search-next = Next
 search-close = Close the search
 search-show-replace = Replace as well
 search-hide-replace = Find only
@@ -28,16 +28,16 @@ search-replaced = { $count ->
 
 ## The options
 
-search-case = Capitals as they are written
+search-case = Match case
 search-whole-words = Whole words only
-search-accents = Letters with and without accents alike
+search-accents = Ignore accents
 search-accents-sign = é=e
 # The hint of the option: in a regular expression, \n and \p stand for the two breaks of a text.
 search-regex = A regular expression: \n is a line break within a paragraph, \p a paragraph break
 search-selection = Only in the selected text
 search-selection-none = Select text first, to search only in it
 search-labels = Citations, formulas and cross-references as well
-search-labels-outside = What stands outside the texts as well
+search-labels-outside = Citations, formulas and cross-references as well
 
 ## The search through everything
 
@@ -61,10 +61,10 @@ search-everything-found = { $count ->
     [one] in one document
    *[other] in { $projects } documents
 }
-search-where-details = The details of the document
+search-where-details = Document properties
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = The association { $ends }
-search-where-note = What you think of { $work }
+search-where-note = Note on { $work }
 # Said before what was found in a note.
 search-in-note = note
 search-untitled = Untitled

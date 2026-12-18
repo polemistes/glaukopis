@@ -7,7 +7,7 @@ timeline-axis = Axis
 timeline-axis-dates = Dates
 timeline-axis-units = Units of your own
 timeline-dates-hint = Years, with BC where needed: 431 BC, c. 480 BCE, May 1453, 1453-05-29, 5th century BC.
-timeline-unit = What a unit is called
+timeline-unit = Unit name
 timeline-unit-placeholder = year, day, cycle…
 timeline-units-hint = Times are numbers of the unit: Year 12, Day 3, or just 12. They may be negative.
 timeline-lanes = Lanes
@@ -24,7 +24,6 @@ timeline-lanes-by-kind = Lanes by part
 timeline-lanes-by-kind-hint = Every element that is the same part a lane of its own: each character, each place.
 timeline-each-of-kind = Each a lane
 timeline-chronology = Add a chronology to the map
-timeline-chronology-hint = An element with a table of everything placed, in the order of time, to be written on and printed
 timeline-chronology-title = Chronology
 timeline-chronology-when = When
 timeline-chronology-what = What
@@ -39,13 +38,12 @@ timeline-unplaced = { $count ->
 timeline-contradiction = cannot be where it says it is
 # Dragging what is placed, and placing what is not.
 timeline-moving = Move by dragging
-timeline-moving-hint = Drag an element along the axis, or the edge of a span, to change its time; off, so that nothing moves by mistake
 timeline-without = Elements without a time
-timeline-waiting-hint = Says nothing of its time yet: press it to say when it is, or drag it along the lane to place it
+timeline-waiting-hint = No time stamp
 timeline-unknown = refers to what is not placed, or to a time that cannot be read
 
 ## Saying when an element is
-when-clear = No longer say
+when-clear = Remove time stamp
 when-kind = At a point, or over a span
 when-point = At a point
 when-span = Over a span

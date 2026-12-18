@@ -4,14 +4,12 @@
 documents-choose = En fil å hente inn
 documents-filter = Tekstfiler
 documents-filter-all = Alle filer
-documents-title-element = En fil inn i elementet du står i
-documents-title-project = Et dokument av en fil
+documents-title-element = Importer til dette elementet
+documents-title-project = Importer et dokument
 documents-reading = Leser { $file } …
-documents-reading-hint = En lang fil tar litt tid.
 documents-no-pandoc = Filer av dette slaget leses av Pandoc, som ikke er installert eller ikke ble funnet. Hvor det er, kan angis i innstillingene.
 documents-unread = Filen kunne ikke leses.
 documents-title = Tittel
-documents-title-hint-element = Navnet på elementet filen blir, under elementet du står i.
 documents-untitled = Uten navn
 
 # Typen et dokument av en fil skal ha, over feltet der den velges.
@@ -83,16 +81,15 @@ documents-found-made = { $count ->
    *[other] { $count } kildehenvisninger ble funnet, alle laget av et referanseverktøy.
 }
 documents-found-some-made = { $count } kildehenvisninger ble funnet, { $made } av dem laget av et referanseverktøy.
-documents-at-once = Lag kildehenvisninger med én gang av dem Zotero har laget, der biblioteket ditt har verket
-documents-at-once-notes = En note som ikke er annet enn en kildehenvisning, blir en kildehenvisning i linjen, som henvisningsstilen setter i en note eller i linjen; en note som sier mer, beholder kildehenvisningen sin. Det du har valgt for noter i panelet med løse kildehenvisninger, for alle som følger, gjelder også her.
+documents-at-once = Konverter Zotero-henvisninger der verket er i biblioteket ditt
 documents-go-through-element = Gå gjennom kildehenvisningene når filen er hentet inn
 documents-go-through-project = Gå gjennom kildehenvisningene når dokumentet er laget
 
 ## Å lage elementene.
 
-documents-to-know = Verdt å vite
+documents-to-know = Merknader
 documents-making = Henter inn filen …
-documents-make-element = Hent det inn
+documents-make-element = Importer
 documents-make-project = Lag dokumentet
 documents-failed = Filen kunne ikke hentes inn.
 

@@ -24,7 +24,6 @@ timeline-lanes-by-kind = 種類ごとのレーン
 timeline-lanes-by-kind-hint = ある種類の要素を、それぞれ一つのレーンに：人物ごと、場所ごとに。
 timeline-each-of-kind = それぞれをレーンに
 timeline-chronology = 年表をマップに追加
-timeline-chronology-hint = 時期が記されたものすべてを時間の順に並べた表をもつ要素。書き込んだり印刷したりできます
 timeline-chronology-title = 年表
 timeline-chronology-when = 時期
 timeline-chronology-what = 事柄
@@ -36,7 +35,6 @@ timeline-unplaced = 要素{ $count }個を配置できませんでした：
 timeline-contradiction = 記された位置に置くことができません
 # 配置されたものをドラッグすること、そして配置されていないものを配置すること。
 timeline-moving = ドラッグで移動
-timeline-moving-hint = 要素を軸に沿って、または期間の端をドラッグすると、時期が変わります。オフにすると、誤って動くことはありません
 timeline-without = 時期のない要素
 timeline-waiting-hint = まだ時期が記されていません。押して時期を記すか、レーンに沿ってドラッグして配置します
 timeline-unknown = 配置されていないもの、または読み取れない時期を参照しています

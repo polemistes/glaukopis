@@ -7,11 +7,9 @@ documents-filter-all = すべてのファイル
 documents-title-element = 表示中の要素に文書を取り込む
 documents-title-project = 文書からプロジェクトを作る
 documents-reading = { $file }を読み込んでいます…
-documents-reading-hint = 長い文書は少し時間がかかります。
 documents-no-pandoc = この種類の文書はPandocで読み込みますが、Pandocがインストールされていないか、見つかりません。場所は設定で指定できます。
 documents-unread = ファイルを読み込めませんでした。
 documents-title = タイトル
-documents-title-hint-element = 文書のいちばん上の要素の名前です。表示中の要素の下に置かれます。
 # 文書にタイトルがないとき、文書から作ったプロジェクトの呼び名。
 documents-untitled = 無題
 
@@ -52,8 +50,6 @@ documents-found-made = { $count ->
 }
 documents-found-some-made = 引用が{ $count }件見つかりました。そのうち{ $made }件は文献管理ソフトで作られたものです。
 documents-at-once = Zoteroで作られた引用のうち、ライブラリにある作品のものはすぐに引用にする
-# 選択肢の下：そうした引用を含む注がどうなるか。
-documents-at-once-notes = 引用だけからなる注は本文中の引用になり、引用スタイルに従って注または本文中に組まれます。ほかの内容もある注は、引用をそのまま持ちます。未照合の引用のパネルで、以降すべてに対して注について選んだことは、ここでも適用されます。
 documents-go-through-element = 文書を取り込むときに引用を順に確認する
 documents-go-through-project = プロジェクトを作るときに引用を順に確認する
 

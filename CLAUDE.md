@@ -243,6 +243,12 @@ which starts it where it takes `src-tauri` for the application.
   the core. Names begin with the file's part; `common.ftl` is used, not added
   to. The other languages are translated in rounds, not with each change.
   Few words, no hints in menus, nothing explained that should be obvious.
+  **A thing is called by its name, not described** (the owner, 2026-12-18:
+  *Such descriptions may seem helpful, but they are patronizing and unclear at
+  the same time*): *Caption*, not "What is said of the image"; *Zoom in*, not
+  "Larger pages"; the conventional word of word processors and of printing
+  where there is one (*Bleed*, *Spot colour*, *Metadata*). A tooltip that only
+  repeats its button is not made.
 - **Names.** A function or a part is named for what it is or does, never for
   one use of it ("the tabs", not "sources").
 - **Design.** Glaukopis is for anyone working with texts: find structure,

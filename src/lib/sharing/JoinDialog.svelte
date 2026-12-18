@@ -107,7 +107,7 @@
       bind:value={name}
       label={t('sharing-your-name')}
       hint={t('sharing-your-name-join-hint')}
-      placeholder={t('sharing-your-name-placeholder')}
+      data-your-name
     />
     <!-- So that Enter in a field joins. -->
     <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>

@@ -176,7 +176,6 @@
     </label>
 
     <div class="actions">
-      <span class="hint">{t('figures-targets-hint')}</span>
       <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> <kbd>{keyLabel('Enter')}</kbd></span>
     </div>
   </div>
@@ -285,17 +284,12 @@
   .actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
     padding: 7px 12px;
     flex: none;
     border-top: 1px solid var(--line);
     background: var(--paper);
-  }
-  .hint {
-    flex: 1;
-    color: var(--ink-4);
-    font-size: var(--text-xs);
-    line-height: 1.4;
   }
   .keys {
     display: inline-flex;

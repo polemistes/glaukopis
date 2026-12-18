@@ -9,33 +9,29 @@ figures-width-third = A third
 figures-width-half = Half
 figures-width-three-quarters = Three quarters
 figures-width-whole = Whole
-figures-width-of-row = Of the width of the text; the others beside it give way.
-figures-width-of-text = Of the width of the text, in the document.
-figures-shows = Shows
-figures-shows-placeholder = In words, for those who cannot see it
+figures-shows = Alt text
+figures-shows-placeholder = Describe the image
 figures-another-picture = Another image…
 figures-remove = Remove the image
 # The title of the window in which a picture is chosen among the files of the computer.
-figures-choose-picture = An image
+figures-choose-picture = Choose an image
 # What the files that can be chosen there are called.
 figures-picture-files = Images
 
 ## The images of the library, as the text reads them.
 
 figures-picture-not-taken = The image could not be added
-figures-picture-not-kept = What was said of the image could not be kept
+figures-picture-not-kept = The caption could not be kept
 
 ## Where a figure, a table or an equation stands.
 
 figures-stands = Stands
 figures-stands-in-row = beside others, in a row
 figures-stands-alone = By itself again
-# Said of the choices of where it stands; the kind is figure (an image), table or equation.
-figures-stands-where = Where the { $kind ->
-        [figure] image
-        [table] table
-       *[equation] equation
-    } stands
+# Said of the choices of where it stands; the kind is figure (an image), table or equation, for a language that words it by the kind.
+figures-stands-where = { $kind ->
+       *[other] Position
+    }
 figures-side-format = As the document type
 figures-side-left = Left
 figures-side-middle = Middle
@@ -56,22 +52,20 @@ figures-usual = The document type has { $kind ->
        *[none] {""}
     }.
 figures-text = Text
-figures-flows-where = Whether the text flows around the { $kind ->
-        [figure] image
-        [table] table
-       *[equation] equation
+# The kind as above.
+figures-flows-where = { $kind ->
+       *[other] Text wrap
     }
 figures-flow-format = As the document type
 figures-flow-around = Flows around it
 figures-flow-apart = Stands apart
-figures-flow-at-side = The text flows around what stands at a side.
 figures-beside = Put it beside the one before it
 
 ## A formula in the line, and an equation on a line of its own.
 
 figures-formula = Formula
 figures-equation = Equation
-figures-formula-field = The formula, in the notation of TeX
+figures-formula-field = Formula (TeX)
 figures-formula-empty = What is written is shown here as it will stand.
 figures-formula-hint = Written as in TeX. Enter when done, Escape to leave it as it was.
 figures-equation-hint = Written as in TeX. Enter when done, Shift+Enter for a new line, Escape to leave it as it was.
@@ -84,13 +78,13 @@ figures-equation-blank = An equation
 
 ## What can be put into a formula by pressing.
 
-figures-sign-raised = Raised
-figures-sign-lowered = Lowered
+figures-sign-raised = Superscript
+figures-sign-lowered = Subscript
 figures-sign-fraction = Fraction
 figures-sign-root = Root
 figures-sign-sum = Sum
 figures-sign-integral = Integral
-figures-sign-brackets = Brackets that grow
+figures-sign-brackets = Large brackets
 figures-sign-alpha = alpha
 figures-sign-beta = beta
 figures-sign-gamma = gamma
@@ -104,8 +98,8 @@ figures-sign-nearly-equal = Nearly equal
 figures-sign-times = Times
 figures-sign-plus-or-minus = Plus or minus
 figures-sign-arrow = Arrow
-figures-sign-infinity = Without end
-figures-sign-words = Words within a formula
+figures-sign-infinity = Infinity
+figures-sign-words = Text
 figures-may-break = May break here
 figures-may-break-not-here = A formula cannot break within a fraction, braces or brackets that grow.
 
@@ -130,28 +124,27 @@ figures-point-elsewhere = Refer to something else…
 figures-targets = Choose what to refer to
 figures-targets-placeholder = Refer to an image, a table, an equation, a part
 figures-targets-search = Search what can be referred to
-figures-targets-results = What can be referred to
+figures-targets-results = Results
 figures-targets-figures = Images
 figures-targets-tables = Tables
 figures-targets-equations = Equations
 figures-targets-parts = Parts of the document
-figures-targets-figure-unsaid = An image of which nothing is said
-figures-targets-table-unsaid = A table of which nothing is said
-figures-targets-no-match = Nothing in the document answers to these words.
+figures-targets-figure-unsaid = An image without a caption
+figures-targets-table-unsaid = A table without a caption
+figures-targets-no-match = No matches
 figures-targets-none = There is nothing to refer to yet: no image, no table, no numbered equation, no part with a name.
 # A box to tick: what is chosen is referred to by the number of the page it stands on.
 figures-targets-by-page = By its page number
-figures-targets-hint = A cross-reference follows what it refers to: its number, and what the document type calls it.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = The image is not on this device
 # A picture that is on this computer and could not be read: the reason is what the reading said.
 figures-picture-unread = The image could not be read: { $reason }
-figures-caption-placeholder = What is said of the image
+figures-caption-placeholder = Caption
 
 # One place for files (ADR 0070): the kind of an image that is a drawing.
-figures-kind-svg = SVG, a drawing
+figures-kind-svg = SVG
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the versions of a figure's image.
 figures-versions = Versions

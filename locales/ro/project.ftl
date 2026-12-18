@@ -57,13 +57,6 @@ project-cited-in-element = { $count ->
 project-untitled = Fără titlu
 project-drop-on-map = Trageți pe o hartă ca să mutați acolo · țineți Ctrl ca să copiați
 project-open-beside = Deschide alături
-project-open-beside-hint = Două hărți alăturate, ca să mutați elemente între ele
-# The count is of those found in the map.
-project-found-hint = { $count ->
-    [one] Una de parcurs, din care să se facă o citare
-    [few] { $count } de parcurs, din care să se facă citări
-   *[other] { $count } de parcurs, din care să se facă citări
-}
 project-copied-to = Copiat în „{ $name }”
 project-moved-to = Mutat în „{ $name }”
 

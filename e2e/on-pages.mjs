@@ -192,7 +192,7 @@ export async function broughtIn(app, name, file, { numbersOut = false } = {}) {
     await app.click('dialog [data-numbers] input[type=checkbox]');
     await sleep(200);
   }
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await until('what is brought in', () => app.exec(`return !document.querySelector('dialog[open]')`), 60000);
   await app.waitFor('.text-view .section', 15000);
   await sleep(1200);

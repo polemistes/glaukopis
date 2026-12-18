@@ -10,7 +10,7 @@ pictures-split-made = { $count ->
     [one] One page is made, under a new element
    *[other] { $count } pages are made, under a new element
 }
-# Without its details: the copy now shown.
+# Remove metadata: the copy now shown.
 pictures-without-details-done = The element shows { $name }
 # Make a PDF: elements that made no page.
 pictures-pdf-left-out = { $count ->

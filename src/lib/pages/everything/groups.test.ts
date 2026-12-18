@@ -227,7 +227,7 @@ describe('everything about one thing', () => {
       ['Keep together', '2 lines'],
       ['On the page', ''],
       ['Drop cap', 'None'],
-      ['Ground and border', 'None'],
+      ['Background and border', 'None'],
       ['Tabs', 'None'],
       ['Language', 'As the document'],
     ]);
@@ -619,7 +619,7 @@ describe('finding a setting', () => {
       'Least lines on a last page',
     ]);
     expect(names('paragraph', 'leading')).toEqual(['Line spacing']);
-    expect(names('page', 'bleed')).toEqual(['Printed past the edge']);
+    expect(names('page', 'bleed')).toEqual(['Bleed']);
     expect(names('word', 'nonbreaking')).toEqual(['Not parted', 'Not parted from the next']);
     expect(names('note', 'footnote rule').length).toBeGreaterThan(0);
   });

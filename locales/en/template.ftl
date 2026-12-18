@@ -5,7 +5,7 @@
 ## The groups of templates, as the chooser lists them.
 
 template-group-own = Your own
-template-group-plain = To begin with
+template-group-plain = General
 template-group-article = Articles and papers
 template-group-book = Books and theses
 template-group-fiction = Fiction
@@ -24,7 +24,7 @@ template-generated-keywords = Keywords
 template-generated-contents = Table of contents
 template-generated-list-of-figures = List of figures
 template-generated-list-of-tables = List of tables
-template-generated-body = The text
+template-generated-body = Main text
 template-generated-notes = Notes
 template-generated-bibliography = Bibliography
 
@@ -58,9 +58,9 @@ template-own-delete-failed = The document type could not be deleted.
 
 ## The requirements.
 
-template-requirement-words = Words of text
-template-requirement-abstract-words = Words of abstract
-template-requirement-keywords = Keywords
+template-requirement-words = Word limit
+template-requirement-abstract-words = Abstract word limit
+template-requirement-keywords = Keyword limit
 # Beside a number of 0, in the place of its unit.
 template-no-limit = no limit
 

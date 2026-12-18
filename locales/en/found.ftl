@@ -7,7 +7,7 @@
 found-title = Loose citations
 # On the tab of the panel, beside the other tabs: short.
 found-tab = Loose citations
-found-between = Between the map and the loose citations
+found-between = Resize panel
 found-taken-years = Parentheses with a year in them
 found-taken-named = Notes that name a work of the library
 found-taken-notes = Every note
@@ -26,7 +26,7 @@ found-nothing = Nothing to go through
 found-nothing-looked = No loose citation is left in the text in view, not even text that only looks like one.
 found-nothing-looked-more = No loose citation is left in the text in view, not even text that only looks like one. More can be taken for citations, above.
 found-nothing-not-looked = No loose citation made by a program, and no tag, is left in the text in view. Text that only looks like a citation is looked for when you say above what is to be taken for one: parentheses with a year in them, or notes.
-found-list-label = What there is to go through
+found-list-label = Loose citations
 found-untitled = Untitled
 found-in-a-note = In a note
 # The element of the map a citation stands in.
@@ -35,8 +35,8 @@ found-in-note-of = In a note of “{ $element }”
 # Set small and high after the words a note stands after.
 found-note-mark = note
 found-position = { $index } of { $count }
-found-previous = The one before
-found-next = The next
+found-previous = Previous
+found-next = Next
 found-list-show = Show the list
 found-list-hide = Hide the list
 found-later = Later
@@ -45,17 +45,17 @@ found-make = Make it a citation
 
 ## How sure the library is of what it proposes.
 
-found-sure-certain = The library has it for certain
-found-sure-likely = The library has what is likely it
-found-sure-possible = The library has what may be it
-found-sure-none = A work of it has no reference yet
+found-sure-certain = Certain match
+found-sure-likely = Likely match
+found-sure-possible = Possible match
+found-sure-none = No match
 
 ## By what a citation was found.
 
 found-by-zotero = Made by Zotero
-found-by-mendeley = Made by Mendeley, or a program that writes as it does
-found-by-key = A tag that names a reference
-found-by-form = Taken for a citation by how it looks
+found-by-mendeley = Mendeley
+found-by-key = Citation key
+found-by-form = Looks like a citation
 
 ## The citation that is to be made.
 
@@ -116,7 +116,7 @@ found-work-likely = Likely
 found-work-possible = Possible
 # What the text says the work is.
 found-work-for = for “{ $work }”
-found-work-others = Other references it may be
+found-work-others = Other matches
 found-work-or = Or
 found-work-may-be = It may be
 found-work-another = Another…

@@ -84,7 +84,7 @@ try {
        i.dispatchEvent(new Event('input', { bubbles: true }));`,
       file,
     );
-    await app.clickText('dialog footer button', 'Bring it in');
+    await app.clickText('dialog footer button', 'Import');
     await app.waitGone('dialog[open]', 15000);
     await sleep(600);
     await app.openMap(file);

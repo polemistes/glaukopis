@@ -2,7 +2,7 @@
 # template of its element, the Document type tab of Document properties.
 
 chooser-title = What are you writing?
-chooser-search = Search what can be written
+chooser-search = Search document types
 chooser-none-found = Nothing goes by that name.
 chooser-submission = Writing for a journal, a publisher or a style guide?
 chooser-of-project = Kept in the document: not among the document types on this computer.

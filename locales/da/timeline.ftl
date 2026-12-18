@@ -24,7 +24,6 @@ timeline-lanes-by-kind = Baner efter art
 timeline-lanes-by-kind-hint = Hvert element af en art en bane for sig: hver person, hvert sted.
 timeline-each-of-kind = Hver en bane
 timeline-chronology = Føj en kronologi til kortet
-timeline-chronology-hint = Et element med en tabel over alt, der er placeret, i tidsfølge, til at skrive videre på og udskrive
 timeline-chronology-title = Kronologi
 timeline-chronology-when = Hvornår
 timeline-chronology-what = Hvad
@@ -39,7 +38,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = kan ikke være, hvor det siger, det er
 # Dragging what is placed, and placing what is not.
 timeline-moving = Flyt ved at trække
-timeline-moving-hint = Træk et element langs aksen, eller kanten af et tidsrum, for at ændre dets tid; fra, så intet flyttes ved et uheld
 timeline-without = Elementer uden tid
 timeline-waiting-hint = Siger endnu intet om sin tid: tryk på det for at sige, hvornår det er, eller træk det langs banen for at placere det
 timeline-unknown = henviser til noget, der ikke er placeret, eller til en tid, der ikke kan læses

@@ -155,7 +155,7 @@ describe('text made of the words read in images', () => {
   });
 });
 
-describe('Make text of it', () => {
+describe('Convert to text', () => {
   it('reads the images not yet read first, and then makes the text of all', async () => {
     const { nb, stack } = aBook();
     reading.read.mockImplementation(async (project: Nb['project'], images: { hash: string }[]) => {

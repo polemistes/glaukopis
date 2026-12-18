@@ -102,7 +102,6 @@
         </button>
       {/each}
     </div>
-    <p class="hint">{t('editor-language-other-hint')}</p>
   </div>
   {#snippet footer()}
     <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>
@@ -145,11 +144,5 @@
   .tag {
     color: var(--ink-4);
     font-size: var(--text-xs);
-  }
-  .hint {
-    margin: 0;
-    font-size: var(--text-xs);
-    color: var(--ink-4);
-    line-height: 1.5;
   }
 </style>

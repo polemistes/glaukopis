@@ -11,7 +11,6 @@ sharing-password = Parola serverului
 sharing-password-hint = Cerută celor care partajează proiecte prin el. Cei pe care îi invitați nu au nevoie de ea.
 sharing-your-name = Numele dumneavoastră
 sharing-your-name-hint = Arătat celor cu care partajați proiectul.
-sharing-your-name-placeholder = Cum vă știu ceilalți
 sharing-share = Partajează
 sharing-sharing = Se partajează…
 sharing-share-failed = Proiectul nu s-a putut partaja.
@@ -25,7 +24,6 @@ sharing-connected = Conectat. Ce se scrie ajunge îndată la ceilalți.
 sharing-connecting = Se conectează…
 sharing-offline = Serverul nu poate fi atins. Ce scrieți se păstrează aici și se trimite când se va putea.
 sharing-too-large = Serverul nu primește ultimele modificări: cu ele proiectul ar fi mai mare decât ține el. Se păstrează aici. Cine administrează serverul poate îngădui proiecte mai mari.
-sharing-your-name-seen = Cum vă văd ceilalți.
 
 ## Invitations
 

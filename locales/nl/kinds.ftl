@@ -29,7 +29,6 @@ kinds-template-placeholder = Uiterlijk
     Vreest
 kinds-template-hint = Een element zonder tekst dat deze soort krijgt, begint met deze regels, elk als een alinea.
 kinds-begins = Een element van deze soort schrijft in
-kinds-begins-hint = De tekst begint in deze soort alinea, waar het element er nog geen heeft
 kinds-create = Aanmaken
 kinds-elements = { $count ->
     [one] { $count } element

@@ -181,10 +181,10 @@ describe('the pane of the text the PDF has', () => {
   it('shows the page as translated, with its verdict, and no button of its own to give the text', () => {
     const { host, calls } = panes();
     const pane = q(host, '[data-pane-pdf]')!;
-    expect(pane.querySelector('h3')!.textContent).toBe('The text the PDF has');
+    expect(pane.querySelector('h3')!.textContent).toBe('PDF text');
     expect(q(pane, '.lines')!.textContent).toContain('Μῆνιν ἄειδε');
     expect(q(pane, '[data-text-verdict]')!.dataset.textVerdict).toBe('poor');
-    expect(q(pane, '[data-text-verdict]')!.textContent!.trim()).toMatch(/^Does not read as text/);
+    expect(q(pane, '[data-text-verdict]')!.textContent!.trim()).toBe('Unreadable text');
     // The buttons over the strip give the pages their text: the pane has none.
     expect(q(pane, '[data-pane-use-pdf]')).toBeNull();
     const translated = q(pane, '[data-text-translated]') as HTMLInputElement;

@@ -241,10 +241,7 @@
   {:else if !read}
     <div class="reading" aria-live="polite">
       <Spinner size={18} />
-      <div>
-        <div class="doing">{t('documents-reading', { file })}</div>
-        <div class="hint">{t('documents-reading-hint')}</div>
-      </div>
+      <div class="doing">{t('documents-reading', { file })}</div>
     </div>
   {:else}
     <form
@@ -253,14 +250,7 @@
         make();
       }}
     >
-      <TextField
-        bind:value={title}
-        label={t('documents-title')}
-        size="lg"
-        serif
-        hint={request.project ? t('documents-title-hint-element') : undefined}
-        data-autofocus
-      />
+      <TextField bind:value={title} label={t('documents-title')} size="lg" serif data-autofocus />
       {#if !request.project}
         <TypeField bind:value={() => type, (id) => (chosen = id)} disabled={making} />
       {/if}
@@ -306,7 +296,6 @@
             />
             {t('documents-at-once')}
           </label>
-          <p class="under">{t('documents-at-once-notes')}</p>
         {/if}
         <label class="check">
           <input
@@ -371,11 +360,6 @@
   .doing {
     font-weight: 550;
   }
-  .hint {
-    margin-top: 2px;
-    font-size: var(--text-sm);
-    color: var(--ink-3);
-  }
   .failure {
     display: flex;
     gap: 8px;
@@ -433,12 +417,6 @@
     cursor: pointer;
   }
   /* What follows from a choice, under it, as far in as its words. */
-  .under {
-    margin: -6px 0 0 23px;
-    font-size: var(--text-sm);
-    line-height: 1.4;
-    color: var(--ink-3);
-  }
   .check input {
     accent-color: var(--accent);
     margin: 0;

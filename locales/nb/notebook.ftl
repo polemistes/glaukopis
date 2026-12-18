@@ -42,7 +42,7 @@ notebook-source-reference = Referanse
 notebook-source-url = Adresse
 notebook-source-page-title = Tittel
 notebook-source-place = Sted
-notebook-source-words = Hvor det kom fra
+notebook-source-words = Kilde
 notebook-source-file-name = Navn
 notebook-source-file-changed = Sist endret
 # Of a photograph: when it was taken, and where.
@@ -59,7 +59,7 @@ notebook-about = Om
 # Of a web page: the day it was read.
 notebook-source-read = Lest
 # The way a snippet came: one of notebook-way-….
-notebook-about-way = Kom
+notebook-about-way = Via
 # Of a snippet imported from another program: the program.
 notebook-about-program = Program
 notebook-about-device = Enhet
@@ -108,7 +108,7 @@ notebook-read-done = { $count ->
    *[other] Teksten i { $count } bilder er lest
 }
 notebook-read-failed = Teksten i { $name } kunne ikke leses
-notebook-make-text = Lag tekst av det
+notebook-make-text = Konverter til tekst
 notebook-text-of-image = { $name } (tekst)
 notebook-made-text-none = Det ble ikke lest noen ord i disse bildene
 notebook-make-pdf = Lag en PDF
@@ -127,9 +127,9 @@ notebook-pdf-failed-pages = { $count ->
 }
 notebook-pdf-failed = Det kunne ikke lages noen PDF av { $name }
 
-notebook-without-details = Uten opplysningene i fila
-notebook-without-details-nothing = Fila sier ikke noe om seg selv som kan tas ut
-notebook-without-details-failed = Kopien uten opplysningene i fila kunne ikke lages
+notebook-without-details = Fjern metadata
+notebook-without-details-nothing = Ingen metadata å fjerne
+notebook-without-details-failed = Metadataene kunne ikke fjernes
 
 ## Notater fra andre programmer
 
@@ -160,7 +160,7 @@ notebook-import-files = { $count ->
    *[other] { $count } bilder og filer
 }
 notebook-import-none = Fant ingen notater her.
-notebook-import-to-know = Verdt å vite
+notebook-import-to-know = Merknader
 notebook-import-unread = Dette kunne ikke leses som notater.
 notebook-import-do = Importer
 notebook-import-reading = Leser { $done } av { $count }: { $name }
@@ -227,8 +227,8 @@ notebook-pages-all = { $count ->
 }
 notebook-pages-from = Fra
 notebook-pages-to = til
-notebook-pages-resolution = Oppløsning, i punkter per tomme
-notebook-pages-scans = En side som er en skanning, beholder bildet den er.
+notebook-pages-resolution = Oppløsning (dpi)
+notebook-pages-scans = Skannede sider beholder originalbildet.
 notebook-pages-go = Lag dokumentet
 notebook-pages-working = Lager bilder av sidene i «{ $name }» …
 notebook-pages-progress = Lager bilder av sidene i «{ $name }», side { $done } av { $count }

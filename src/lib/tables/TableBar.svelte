@@ -35,24 +35,12 @@
   tabindex="-1"
   onmousedown={(e) => e.preventDefault()}
 >
-  <button
-    type="button"
-    class="word"
-    data-tool="rows"
-    use:tooltip={{ text: t('tables-row-hint'), side: 'top' }}
-    onclick={(e) => menu(e, tools.rows())}
-  >
+  <button type="button" class="word" data-tool="rows" onclick={(e) => menu(e, tools.rows())}>
     <Rows3 size={14} />
     {t('tables-row')}
     <ChevronDown size={12} />
   </button>
-  <button
-    type="button"
-    class="word"
-    data-tool="columns"
-    use:tooltip={{ text: t('tables-column-hint'), side: 'top' }}
-    onclick={(e) => menu(e, tools.columns())}
-  >
+  <button type="button" class="word" data-tool="columns" onclick={(e) => menu(e, tools.columns())}>
     <Columns3 size={14} />
     {t('tables-column')}
     <ChevronDown size={12} />
@@ -65,7 +53,7 @@
     data-tool="join"
     disabled={!now?.canJoin}
     aria-label={t('tables-join')}
-    use:tooltip={{ text: t('tables-join-hint'), side: 'top' }}
+    use:tooltip={{ text: t('tables-join'), side: 'top' }}
     onclick={() => tools.join()}
   >
     <TableCellsMerge size={15} />
@@ -75,7 +63,7 @@
     data-tool="split"
     disabled={!now?.canSplit}
     aria-label={t('tables-split')}
-    use:tooltip={{ text: t('tables-split-hint'), side: 'top' }}
+    use:tooltip={{ text: t('tables-split'), side: 'top' }}
     onclick={() => tools.split()}
   >
     <TableCellsSplit size={15} />
@@ -88,7 +76,6 @@
     class="word"
     data-tool="headings"
     class:on={now?.headerRow || now?.headerColumn}
-    use:tooltip={{ text: t('tables-headings-hint'), side: 'top' }}
     onclick={(e) => menu(e, tools.headings())}
   >
     {t('tables-headings')}
@@ -103,7 +90,7 @@
     class:on={now?.align === 'left'}
     disabled={!now?.cells}
     aria-label={t('tables-left')}
-    use:tooltip={{ text: t('tables-left-hint'), side: 'top' }}
+    use:tooltip={{ text: t('tables-left'), side: 'top' }}
     onclick={() => tools.align('left')}
   >
     <TextAlignStart size={15} />
@@ -114,7 +101,7 @@
     class:on={now?.align === 'center'}
     disabled={!now?.cells}
     aria-label={t('tables-middle')}
-    use:tooltip={{ text: t('tables-middle-hint'), side: 'top' }}
+    use:tooltip={{ text: t('tables-middle'), side: 'top' }}
     onclick={() => tools.align('center')}
   >
     <TextAlignCenter size={15} />
@@ -125,7 +112,7 @@
     class:on={now?.align === 'right'}
     disabled={!now?.cells}
     aria-label={t('tables-right')}
-    use:tooltip={{ text: t('tables-right-hint'), side: 'top' }}
+    use:tooltip={{ text: t('tables-right'), side: 'top' }}
     onclick={() => tools.align('right')}
   >
     <TextAlignEnd size={15} />
@@ -137,7 +124,6 @@
     type="button"
     class="word"
     data-tool="table"
-    use:tooltip={{ text: t('tables-table-hint'), side: 'top' }}
     onclick={() => (tools.panelOpen ? tools.closePanel() : tools.openPanel())}
   >
     <Settings2 size={14} />

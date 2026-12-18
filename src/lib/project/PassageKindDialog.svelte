@@ -144,9 +144,7 @@
 
     <div class="settings">
       <label class="row">
-        <span class="what"
-          >{t('editor-own-kind-based-on')}<small>{t('editor-own-kind-based-on-hint')}</small></span
-        >
+        <span class="what">{t('editor-own-kind-based-on')}</span>
         <select bind:value={basedOn}>
           {#if family === 'words'}
             <option value="">{t('editor-plain-words')}</option>

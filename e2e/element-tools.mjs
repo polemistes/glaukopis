@@ -3,9 +3,9 @@
 // page's canvas, each dropped on an element in the diagram of a document,
 // are the text of that element, which is a picture from then, and their
 // files are among the library's; the menu of a picture offers Edit and
-// Without its details; the menu of the element they stand under, a group,
-// offers Read the text, Make text of it, Make a PDF and Split the pages…;
-// Make text of it puts an element of the words read after each picture
+// Remove metadata; the menu of the element they stand under, a group,
+// offers Read the text, Convert to text, Make a PDF and Split the pages…;
+// Convert to text puts an element of the words read after each picture
 // (where Tesseract with English is installed; else it says so); two
 // elements of words joined by Ctrl+J are one, the other's name a paragraph
 // of its text; Make a PDF of the group says how many pages; and no errors in
@@ -153,8 +153,8 @@ try {
   await app.rightClick(await node(app, 'Leaf 1'));
   let items = await menuItems(app);
   check(
-    'an element whose text is one picture is a picture: its menu offers Edit, Without its details, Read the text and Make text of it',
-    ['Edit', 'Without its details', 'Read the text', 'Make text of it'].every((w) => items.some((i) => i.startsWith(w))),
+    'an element whose text is one picture is a picture: its menu offers Edit, Remove metadata, Read the text and Convert to text',
+    ['Edit', 'Remove metadata', 'Read the text', 'Convert to text'].every((w) => items.some((i) => i.startsWith(w))),
     items.join(' | '),
   );
   await app.closeMenu();
@@ -163,23 +163,23 @@ try {
   await app.rightClick(await node(app, 'Pages'));
   items = await menuItems(app);
   check(
-    'the menu of the element they stand under offers Read the text, Make text of it, Make a PDF and Split the pages…',
-    ['Read the text', 'Make text of it', 'Make a PDF', 'Split the pages'].every((w) => items.some((i) => i.startsWith(w))),
+    'the menu of the element they stand under offers Read the text, Convert to text, Make a PDF and Split the pages…',
+    ['Read the text', 'Convert to text', 'Make a PDF', 'Split the pages'].every((w) => items.some((i) => i.startsWith(w))),
     items.join(' | '),
   );
   await app.screenshot('element-tools-2-group-menu');
 
-  // ---- Make text of it ----
+  // ---- Convert to text ----
   const tools = await invoke(app, 'tools_info', { again: false }).catch(() => null);
   const reads = !!tools?.tesseract && (tools.ocrLanguages ?? []).includes('eng');
   console.log(reads ? 'Tesseract with English is installed: the words are read.' : 'Tesseract with English is not installed.');
-  await choose(app, 'Make text of it');
+  await choose(app, 'Convert to text');
   if (reads) {
     const isText = (n) => /\(text\)$/.test(n.name);
     let all = await until(() => nodes(app), (n) => n.filter(isText).length === 2, 60000);
     const order = all.map((n) => n.name).filter((n) => n.startsWith('Leaf'));
     check(
-      'Make text of it puts an element of the words read after each picture, named as the picture with (text)',
+      'Convert to text puts an element of the words read after each picture, named as the picture with (text)',
       order.length === 4 && PAGES.every((p) => order[order.indexOf(p.element) + 1] === `${p.element} (text)`),
       JSON.stringify(all.map((n) => n.name)),
     );

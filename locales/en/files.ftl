@@ -109,7 +109,7 @@ files-reveal = Show in the file manager
 files-move = Move…
 files-move-to = Move to
 files-move-failed = The file could not be moved
-files-at-top = At the top, in no folder
+files-at-top = Top level
 
 ## Folders.
 
@@ -184,10 +184,10 @@ files-read-into = Import the text as a map…
 files-read-text = Read the text…
 # A copy of an image without what the file says of itself: where and when a
 # photograph was taken, with what, and by whom.
-files-without-details = Without its details
+files-without-details = Copy without metadata
 files-without-details-done = Kept as { $name }
-files-without-details-nothing = The file says nothing of itself to take out
-files-without-details-failed = The copy without its details could not be made
+files-without-details-nothing = No metadata to remove
+files-without-details-failed = The metadata could not be removed
 files-bring-in = Bring in as elements…
 files-rename-failed = The file could not be renamed
 
@@ -237,7 +237,7 @@ files-choose-empty = The library has no references yet.
 files-choose-more = … and { $count } more: search to find them
 files-choose-files = Files of the library
 files-choose-files-search = Search by name, or by the work a file belongs to
-files-choose-files-none = No file answers to that.
+files-choose-files-none = No matching files
 files-choose-add = { $count ->
     [0] Add files
     [one] Add one file
@@ -253,7 +253,7 @@ files-choose = Choose
 ## Nothing selected.
 
 files-none-selected = No file selected
-files-none-selected-text = Select a file to see what is known of it and what can be done with it.
+files-none-selected-text = Select a file to see its details.
 # $name is the folder in view, or “All files”.
 files-tally = { $name }: { $count ->
     [one] one file
@@ -262,7 +262,7 @@ files-tally = { $name }: { $count ->
 
 ## The going-through: files given to their references.
 
-files-go-through-head = Go through the files, to give them to their references…
+files-go-through-head = Assign files to references…
 files-go-through-chosen = { $count ->
     [one] Go through it…
    *[other] Go through these { $count }…
@@ -276,7 +276,7 @@ files-unassigned-here = { $count ->
 }
 files-unassigned-go = Go through them…
 files-unassigned-hide = Hide this
-files-going-title = Give the files to their references
+files-going-title = Assign files to references
 files-going-subtitle = { $count ->
     [one] One file
    *[other] { $count } files
@@ -307,14 +307,14 @@ files-going-all-nothing = { $count ->
 }
 files-going-this-new = New reference
 files-going-show-all = Show all { $count }
-files-going-what = What { $name } becomes
+files-going-what = Reference for { $name }
 files-going-this = This one
 files-going-other = Another…
 files-going-new = New reference…
 files-going-later = Later
 files-going-certain = certain
 files-going-probable = probable
-files-going-which = Which work
+files-going-which = Proposed reference
 # $origin is where the description comes from: a service, or the file.
 files-going-lookup = A new reference · from { $origin }
 files-going-nothing = Nothing found
@@ -421,7 +421,7 @@ files-open-with-title = Open “{ $name }” with
 files-open-with-programs = Applications
 # Where a program was chosen for the type: another, or the one the system has.
 files-open-with-other = Another program…
-files-open-with-system = The system’s own program
+files-open-with-system = System default
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Add images…
@@ -516,9 +516,9 @@ files-make-smaller = Make smaller…
 files-smaller-title = Make “{ $name }” smaller
 # Under the title of the dialog.
 files-smaller-beside = A new file is made beside it.
-files-smaller-resolution = Resolution, in dots to the inch
+files-smaller-resolution = Resolution (dpi)
 # Of the resolution and of the colour: the images as they are.
-files-smaller-as-it-is = As it is
+files-smaller-as-it-is = Unchanged
 # How good the JPEG of each image is made.
 files-smaller-quality = Quality
 files-smaller-high = High
@@ -584,16 +584,16 @@ files-without-reading = Reading…
 files-without-nothing = It holds nothing that can be taken out.
 # The kinds of things a PDF holds besides its pages, each with a box.
 files-without-kind-comments = Comments and markings
-files-without-kind-repeated = Pictures repeated on the pages
+files-without-kind-repeated = Repeated images
 files-without-kind-links = Links
 files-without-kind-bookmarks = Bookmarks
 files-without-kind-attached = Attached files
 files-without-kind-forms = Forms
 files-without-kind-scripts = Scripts
 files-without-kind-thumbnails = Thumbnails
-files-without-kind-about = What the file says of itself
-files-without-kind-programs = What programs left for themselves
-files-without-kind-unseen = The words under a scan
+files-without-kind-about = Metadata
+files-without-kind-programs = Application data
+files-without-kind-unseen = Hidden text layer
 # How many of each kind there are.
 files-without-count-comments = { $count ->
     [one] 1 comment
@@ -639,7 +639,7 @@ files-without-on-pages = { $count ->
 # What stands for a picture repeated: its size in pixels.
 files-without-picture-alt = A picture of { $width } × { $height }
 files-without-signed = The PDF is signed; the copy is not.
-files-without-filled = What was filled in goes with the form.
+files-without-filled = Filled-in values are removed with the forms.
 # What the copy comes to: the size now, and the size after.
 files-without-comes-to = About { $before } → { $after }
 files-without-go = Make the copy
@@ -759,9 +759,9 @@ files-columns = Columns
 files-sort-folder = By folder
 
 # Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
-files-thing-show = Show what it holds
-files-thing-hide = Hide what it holds
-files-thing-show-page = Show where it lies on its page
+files-thing-show = Show items
+files-thing-hide = Hide items
+files-thing-show-page = Show on page
 files-thing-page = Page { $page }
 files-thing-more = { $count ->
     [one] and 1 more
@@ -769,7 +769,7 @@ files-thing-more = { $count ->
 }
 files-thing-none = Nothing of it could be read.
 files-thing-untitled = No name
-files-thing-empty = Nothing written in it
+files-thing-empty = Empty
 # The kinds of comments and markings.
 files-thing-note = Note
 files-thing-highlight = Highlight
@@ -785,7 +785,7 @@ files-thing-marking = Marking
 files-thing-to-page = To page { $page }
 files-thing-to-named = To “{ $name }” in the file
 files-thing-to-file = To the file { $name }
-files-thing-to-nowhere = Leads nowhere that can be told
+files-thing-to-nowhere = Unknown target
 # Where a script runs.
 files-thing-runs-opening = When the file opens
 files-thing-runs-name = By the name “{ $name }”

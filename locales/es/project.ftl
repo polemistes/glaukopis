@@ -57,13 +57,6 @@ project-cited-in-element = { $count ->
 project-untitled = Sin título
 project-drop-on-map = Suelte sobre un mapa para moverlo allí · mantenga Ctrl para copiar
 project-open-beside = Abrir al lado
-project-open-beside-hint = Dos mapas en paralelo, para mover elementos entre ellos
-# The count is of those found in the map.
-project-found-hint = { $count ->
-    [one] { $count } por repasar y convertir en cita
-    [many] { $count } de citas por repasar y convertir en citas
-   *[other] { $count } por repasar y convertir en citas
-}
 project-copied-to = Copiado a «{ $name }»
 project-moved-to = Movido a «{ $name }»
 

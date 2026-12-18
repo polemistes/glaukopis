@@ -362,7 +362,7 @@
       </div>
     {/if}
     <div class="row">
-      <span use:tooltip={t('dials-special-about')}>{t('dials-special')}</span>
+      <span>{t('dials-special')}</span>
       <span class="number">
         <Written
           label={t('dials-special')}

@@ -24,11 +24,11 @@ settings-own = Your own colours
 settings-own-paper = Paper
 settings-own-ink = Ink
 settings-own-accent = Accent
-settings-own-gold = Second voice
+settings-own-gold = Second accent
 settings-own-begin = Begin from
 # The contrast of the ink and of the accent on the paper, as WCAG counts it; 4.5 and 3 are what reads well.
 settings-own-weak = Hard to read: the ink stands at { $ink } to 1 on the paper and the accent at { $accent } to 1; 4.5 and 3 or more read well.
-settings-text-size = Size of your text in the text editor
+settings-text-size = Editor text size
 settings-editor-font = Editor font
 settings-editor-font-default = As the interface (Literata)
 # How the text of a map shows how deep each element stands: on the screen only.
@@ -36,9 +36,9 @@ settings-editor-font-default = As the interface (Literata)
 settings-text-depth = Document structure
 settings-text-depth-numbers = Numbers
 settings-text-depth-dots = Dots
-settings-text-depth-indent = Set in, with lines
+settings-text-depth-indent = Indented
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
-settings-heading-numbers = Numbers of the headings
+settings-heading-numbers = Heading numbers
 settings-heading-numbers-printed = As the document prints them
 # Every box of the map numbered from the element in view, whatever the look prints (record 0083).
 settings-heading-numbers-tree = Of every element
@@ -89,8 +89,8 @@ settings-program-old = Older than Glaukopis needs: { $least } or newer.
 # The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
 settings-program-needs-newer-system = The { $program } found needs macOS { $least } or newer.
 # The field for the path to a program, and the title of the dialog that chooses it.
-settings-program-where = Where { $program } is
-settings-program-found-by-itself = Found by itself
+settings-program-where = { $program } location
+settings-program-found-by-itself = Found automatically
 settings-look-again = Look again
 settings-error-programs = The programs could not be looked for
 
@@ -98,7 +98,7 @@ settings-error-programs = The programs could not be looked for
 
 settings-about = About
 settings-licence = Free software under the GNU General Public License, version 3 or later. It comes without warranty.
-settings-data = Where everything is kept
+settings-data = Data folder
 # Whether Glaukopis asks at its start, on Windows and macOS, whether a newer version is out (record 0099).
 settings-new-versions = Tell me when a new version is out
 settings-new-versions-on = On
@@ -144,7 +144,7 @@ settings-data-failed = The folder could not be changed
 settings-inbox = Inbox
 settings-inbox-prefix = Names begin with
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-inbox-images = Images cut out are kept as
+settings-inbox-images = Image format
 settings-inbox-quality = Quality
 
 settings-firefox-set-up = Firefox is set up

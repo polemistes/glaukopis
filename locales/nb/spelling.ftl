@@ -2,12 +2,12 @@
 
 ## Menyen til et feilstavet ord.
 
-spelling-looking = Ser etter hva det kan være …
-spelling-no-suggestions = Ingenting likt det i ordboken
+spelling-looking = Ser etter forslag …
+spelling-no-suggestions = Ingen forslag
 spelling-add-word = Legg til i mine ord
 spelling-ignore = Overse i dette dokumentet
 spelling-add-failed = Ordet kunne ikke legges til
-spelling-suggest-failed = Det gikk ikke å slå opp hva det kan være
+spelling-suggest-failed = Kunne ikke hente forslag
 
 ## Det menyen sier der det ikke er noe feilstavet ord (F7).
 
@@ -31,7 +31,7 @@ spelling-dictionaries-none = Ingen ennå: importer en nedenfor, eller installer 
 spelling-source-application = Følger med Glaukopis
 spelling-source-imported = Importert
 spelling-source-system = System
-spelling-source-own = Lagt der av deg
+spelling-source-own = Din egen
 spelling-own-words-none = Du har ikke lagt til noen ord.
 spelling-manage-words = Behandle ord lagt til i ordbøkene
 spelling-manage-words-title = Ord lagt til i ordbøkene

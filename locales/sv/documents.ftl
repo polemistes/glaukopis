@@ -7,11 +7,9 @@ documents-filter-all = Alla filer
 documents-title-element = Ett dokument in i elementet som visas
 documents-title-project = Ett projekt av ett dokument
 documents-reading = Läser { $file }…
-documents-reading-hint = Ett långt dokument tar en stund.
 documents-no-pandoc = Dokument av det här slaget läses av Pandoc, som inte är installerat eller inte kunde hittas. Var det finns kan anges i inställningarna.
 documents-unread = Filen kunde inte läsas.
 documents-title = Titel
-documents-title-hint-element = Namnet på elementet överst i dokumentet, under elementet som visas.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Utan titel
 
@@ -76,8 +74,6 @@ documents-found-made = { $count ->
 }
 documents-found-some-made = { $count } källhänvisningar hittades, { $made } av dem gjorda av ett program som håller referenser.
 documents-at-once = Gör genast källhänvisningar av dem som Zotero gjort till verk som ditt bibliotek har
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = En not som inte är annat än en källhänvisning blir en källhänvisning i raden, som referensstilen sätter i en not eller i raden; en not som säger mer behåller sin källhänvisning. Det du har valt för noter i panelen med lösa källhänvisningar, för alla som följer, gäller här också.
 documents-go-through-element = Gå igenom källhänvisningarna när dokumentet hämtas in
 documents-go-through-project = Gå igenom källhänvisningarna när projektet görs
 

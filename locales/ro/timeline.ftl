@@ -25,7 +25,6 @@ timeline-lanes-by-kind = Benzi după tip
 timeline-lanes-by-kind-hint = Fiecare element de un tip o bandă a lui: fiecare personaj, fiecare loc.
 timeline-each-of-kind = Fiecare o bandă
 timeline-chronology = Adaugă o cronologie la hartă
-timeline-chronology-hint = Un element cu un tabel a tot ce este așezat, în ordinea timpului, pe care se poate scrie și care se tipărește
 timeline-chronology-title = Cronologie
 timeline-chronology-when = Când
 timeline-chronology-what = Ce
@@ -41,7 +40,6 @@ timeline-unplaced = { $count ->
 timeline-contradiction = nu poate fi acolo unde spune că este
 # Dragging what is placed, and placing what is not.
 timeline-moving = Mută prin tragere
-timeline-moving-hint = Trageți un element de-a lungul axei, sau marginea unei întinderi, ca să-i schimbați timpul; oprit, ca să nu se miște nimic din greșeală
 timeline-without = Elemente fără timp
 timeline-waiting-hint = Nu spune încă nimic despre timpul lui: apăsați-l ca să spuneți când este, sau trageți-l de-a lungul benzii ca să-l așezați
 timeline-unknown = se referă la ce nu este așezat, sau la un timp care nu se poate citi

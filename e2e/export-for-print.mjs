@@ -100,14 +100,14 @@ try {
   );
   check(
     'the ground that reaches the edge of every page is said once, with all the pages',
-    count >= 3 && lacks.some((l) => l.startsWith(`Pages 1–${count}:`) && l.includes('of the page, and the pages are not printed past their edge.')),
+    count >= 3 && lacks.some((l) => l.startsWith(`Pages 1–${count}:`) && l.includes('of the page, and the pages have no bleed.')),
     `${count} pages: ${lacks.join(' | ')}`,
   );
   const press = await pressChosen(app);
   check('the press is the usual one in Europe', press?.value === 'included:FOGRA39L_coated' && press.shown === 'Coated paper (FOGRA39)', JSON.stringify(press));
   const options = await app.exec(`return [...document.querySelectorAll('dialog label.option')].map((l) => l.textContent.trim() + (l.querySelector('input').checked ? '*' : ''))`);
-  check('marks for cutting and black printed over are on from the start; nothing is folded', options.join() === 'Marks for cutting*,Black printed over what is under it*', options.join());
-  check('the dialog says the pages are not printed past their edge', (await app.text('dialog [data-past]')) === 'The pages are not printed past their edge.');
+  check('marks for cutting and black printed over are on from the start; nothing is folded', options.join() === 'Crop marks*,Overprint black*', options.join());
+  check('the dialog says the pages are not printed past their edge', (await app.text('dialog [data-past]')) === 'No bleed');
   await app.screenshot('print-1-press');
 
   const forPress = join(desk, 'for-press.pdf');

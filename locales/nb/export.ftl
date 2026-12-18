@@ -76,10 +76,10 @@ export-press-filter = Fargeprofiler
 export-press-add-failed = Profilen kunne ikke legges til.
 export-marks-cut = Skjæremerker
 export-marks-folds = Falsemerker
-export-black-over = Svart trykkes over det som er under
+export-black-over = Overtrykk svart
 # $mm: hvor langt, i millimeter, slik utformingen av sidene har det.
-export-past = Trykt ut over kanten: { $mm } mm
-export-past-none = Sidene trykkes ikke ut over kanten.
+export-past = Utfallende: { $mm } mm
+export-past-none = Ikke utfallende
 export-lacks-looking = Ser på sidene …
 export-lacks-failed = Sidene kunne ikke ses på.
 # Det et dokument mangler for et trykkeri, en linje hver, som begynner med sidene det står på; $pages: numrene deres, «4, 7–9».
@@ -91,8 +91,8 @@ export-lack-pages = { $count ->
 export-lack-not-sharp = { $pages }: et bilde, { $name }, har { $dots } punkter per tomme, og et trykkeri ber om { $asked }.
 export-lack-not-sharp-nameless = { $pages }: et bilde har { $dots } punkter per tomme, og et trykkeri ber om { $asked }.
 # $sides: kantene det når, «foten», «toppen, venstre side».
-export-lack-edge = { $pages }: noe når { $sides } av siden og trykkes ikke ut over den.
-export-lack-edge-nowhere = { $pages }: noe når { $sides } av siden, og sidene trykkes ikke ut over kanten.
+export-lack-edge = { $pages }: noe når { $sides } av siden, der den ikke er utfallende.
+export-lack-edge-nowhere = { $pages }: noe når { $sides } av siden, og sidene er ikke utfallende.
 # Ord står ut over en kant av siden der den skjæres, eller nærmere den enn $mm millimeter; $sides som over.
 export-lack-words = { $pages }: ord står nærmere enn { $mm } mm fra { $sides } av siden, der den skjæres, og kan bli skåret av.
 # En boks på sidene som ikke har plass til alt som er i den, en linje hver, sagt før et dokument skrives ut eller skrives som PDF; $page: sidens nummer slik det trykkes; $name: elementet i boksen, eller det et bilde, en tabell eller en formel er skrevet i.

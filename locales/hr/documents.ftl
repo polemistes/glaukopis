@@ -7,11 +7,9 @@ documents-filter-all = Sve datoteke
 documents-title-element = Dokument u element koji je u prikazu
 documents-title-project = Projekt iz dokumenta
 documents-reading = Čitanje { $file }…
-documents-reading-hint = Dugačak dokument traje trenutak.
 documents-no-pandoc = Dokumente ove vrste čita Pandoc, koji nije instaliran ili ga nije moguće pronaći. Gdje se nalazi može se reći u postavkama.
 documents-unread = Datoteku nije bilo moguće pročitati.
 documents-title = Naslov
-documents-title-hint-element = Naziv elementa na vrhu dokumenta, ispod elementa u prikazu.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Bez naslova
 
@@ -98,8 +96,6 @@ documents-found-some-made = { $count ->
    *[other] Pronađeno je { $count } citata, od kojih je { $made } načinio program koji vodi reference.
 }
 documents-at-once = Odmah načini citate od onih koje je Zotero načinio za djela koja vaša knjižnica ima
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Bilješka koja nije ništa drugo nego citat postaje citat u retku, koji citatni stil smješta u bilješku ili u redak; bilješka koja kaže više zadržava svoj citat. Što ste za bilješke odabrali u ploči nepovezanih citata, za sve koje slijede, vrijedi i ovdje.
 documents-go-through-element = Prođi kroz citate kad se dokument učita
 documents-go-through-project = Prođi kroz citate kad se projekt načini
 

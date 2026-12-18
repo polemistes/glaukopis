@@ -6,7 +6,6 @@ documents-filter = Documentos
 documents-filter-all = Todos os ficheiros
 documents-title-project = Um projeto a partir de um documento
 documents-reading = A ler { $file }…
-documents-reading-hint = Um documento longo leva um momento.
 documents-no-pandoc = Os documentos deste tipo são lidos pelo Pandoc, que não está instalado ou não foi encontrado. Onde ele está pode dizer-se nas definições.
 documents-unread = Não foi possível ler o ficheiro.
 documents-title = Título
@@ -82,8 +81,6 @@ documents-found-made = { $count ->
 }
 documents-found-some-made = Encontraram-se { $count } citações, { $made } delas feitas por um programa que guarda referências.
 documents-at-once = Fazer desde já citações das que o Zotero fez de obras que a biblioteca tem
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Uma nota que não é mais do que uma citação torna-se uma citação na linha, que o estilo de citação põe numa nota ou na linha; uma nota que diz mais guarda a sua citação. O que se escolheu para as notas no painel das citações encontradas, para todas as que se seguem, vale também aqui.
 documents-go-through-project = Percorrer as citações quando o projeto se fizer
 
 ## Making the map.

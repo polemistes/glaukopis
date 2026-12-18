@@ -124,7 +124,7 @@ try {
   await app.waitFor('dialog [data-fact="words"]', 20000);
   await sleep(300);
   await app.screenshot('notes-placed-1-bring-in');
-  await app.clickText('dialog footer button', 'Bring it in');
+  await app.clickText('dialog footer button', 'Import');
   await app.waitGone('dialog[open]', 15000);
   await sleep(600);
   const trees = await app.mapNames();

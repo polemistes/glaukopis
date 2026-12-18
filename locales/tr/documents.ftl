@@ -6,7 +6,6 @@ documents-filter = Belgeler
 documents-filter-all = Tüm dosyalar
 documents-title-project = Bir belgeden proje
 documents-reading = { $file } okunuyor…
-documents-reading-hint = Uzun bir belge biraz zaman alır.
 documents-no-pandoc = Bu türdeki belgeleri Pandoc okur; Pandoc kurulu değil ya da bulunamadı. Nerede olduğu ayarlarda belirtilebilir.
 documents-unread = Dosya okunamadı.
 documents-title = Ad
@@ -74,8 +73,6 @@ documents-found-made = { $count ->
 }
 documents-found-some-made = { $count } atıf bulundu; bunların { $made } adedi kaynak yöneten bir programla yapılmış.
 documents-at-once = Kitaplığınızda bulunan eserlere Zotero ile yapılmış atıfları hemen atıfa dönüştür
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Yalnızca bir atıftan oluşan not, satır içi bir atıfa dönüşür; atıf stili onu notta ya da satırda dizer. Daha fazlasını söyleyen not, atıfını korur. Bulunan atıflar panelinde sonraki bütün notlar için seçtiğiniz burada da geçerlidir.
 documents-go-through-project = Proje yapılırken atıfları gözden geçir
 
 ## Making the map.

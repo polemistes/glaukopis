@@ -29,7 +29,6 @@ kinds-template-placeholder = Izgled
     Strahovi
 kinds-template-hint = Element bez teksta kojemu se da ova vrsta počinje ovim redcima, svaki kao odlomak.
 kinds-begins = Element ove vrste piše u
-kinds-begins-hint = Tekst počinje u ovoj vrsti odlomka, gdje element još nema teksta
 kinds-create = Stvori
 kinds-elements = { $count ->
     [one] { $count } element

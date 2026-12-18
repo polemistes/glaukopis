@@ -109,11 +109,11 @@ try {
   await toSecond();
   let now = await row(app);
   await app.screenshot('pages-window-2-apart');
-  check('In a window of its own opens the pages in a second window', now.count === read.count, `${now.count} pages`);
+  check('Open in new window opens the pages in a second window', now.count === read.count, `${now.count} pages`);
   check('at the page that was read', Math.abs(now.page - read.page) <= 1, `${read.page}, ${now.page}`);
   check('the window is named by the document', now.name === 'The Sea' && now.title === 'Pages · The Sea', `${now.name} | ${now.title}`);
   console.log(`      its row: ${now.buttons.join(', ')}`);
-  check('its row has the tools of the pages and Put back into the window', now.buttons.at(-1) === 'Put back into the window' && !now.buttons.includes('In a window of its own') && now.buttons.includes('Zoom'));
+  check('its row has the tools of the pages and Return to main window', now.buttons.at(-1) === 'Return to main window' && !now.buttons.includes('Open in new window') && now.buttons.includes('Zoom'));
   await app.switchTo(first);
   await app.waitFor('.text-view .section', 10000);
   await sleep(600);
@@ -245,7 +245,7 @@ try {
   await sleep(300);
   now = await row(app);
   await app.screenshot('pages-window-9-put-back');
-  check('Put back into the window closes it, and the side has its pages', (await side(app)).mode === 'pages');
+  check('Return to main window closes it, and the side has its pages', (await side(app)).mode === 'pages');
   check('at the page they stood at', Math.abs(now.page - stood.page) <= 1, `${stood.page}, ${now.page}`);
   check('one child is left', await until('one child', async () => children(app) === 1, 8000).catch(() => false), String(children(app)));
   const after = await settings(app);

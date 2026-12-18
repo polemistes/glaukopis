@@ -22,18 +22,18 @@ settings-own = Dine egne farger
 settings-own-paper = Papir
 settings-own-ink = Blekk
 settings-own-accent = Aksent
-settings-own-gold = Andre stemme
+settings-own-gold = Andre aksent
 settings-own-begin = Begynn fra
 settings-own-weak = Vanskelig å lese: blekket står { $ink } til 1 mot papiret og aksenten { $accent } til 1; 4,5 og 3 eller mer leses godt.
-settings-text-size = Størrelsen på teksten din i tekstredigeringen
+settings-text-size = Tekststørrelse i redigeringen
 settings-editor-font = Skrift i tekstredigeringen
 settings-editor-font-default = Som grensesnittet (Literata)
 settings-text-depth = Dokumentstruktur
 settings-text-depth-numbers = Tall
 settings-text-depth-dots = Prikker
-settings-text-depth-indent = Rykket inn, med streker
+settings-text-depth-indent = Innrykket
 # Whether the number a heading will print stands before its name in the text view and the diagram: the outline has it always.
-settings-heading-numbers = Overskriftenes numre
+settings-heading-numbers = Overskriftsnumre
 settings-heading-numbers-printed = Slik dokumentet skriver dem ut
 settings-heading-numbers-tree = Av hvert element
 settings-heading-numbers-hidden = Skjult
@@ -76,8 +76,8 @@ settings-program-missing = Ikke funnet. { $need } Installer det med pakkebehandl
 settings-program-old = Eldre enn Glaukopis trenger: { $least } eller nyere.
 # Programmet som ble funnet, er laget for en nyere macOS enn denne Macen har, og brukes ikke. $least er en versjon av macOS: 14.8.
 settings-program-needs-newer-system = { $program } som ble funnet, krever macOS { $least } eller nyere.
-settings-program-where = Hvor { $program } er
-settings-program-found-by-itself = Blir funnet av seg selv
+settings-program-where = Plassering av { $program }
+settings-program-found-by-itself = Funnet automatisk
 settings-look-again = Let igjen
 settings-error-programs = Kunne ikke lete etter programmene
 
@@ -85,7 +85,7 @@ settings-error-programs = Kunne ikke lete etter programmene
 
 settings-about = Om programmet
 settings-licence = Fri programvare under GNU General Public License, versjon 3 eller senere. Det gis ingen garanti.
-settings-data = Hvor alt er lagret
+settings-data = Datamappe
 # Whether Glaukopis asks at its start, on Windows and macOS, whether a newer version is out (record 0099).
 settings-new-versions = Si fra når en ny versjon er ute
 settings-new-versions-on = På
@@ -129,7 +129,7 @@ settings-data-failed = Mappen kunne ikke endres
 settings-inbox = Innboks
 settings-inbox-prefix = Navn begynner med
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-inbox-images = Bilder som klippes ut lagres som
+settings-inbox-images = Bildeformat
 settings-inbox-quality = Kvalitet
 
 settings-firefox-set-up = Firefox er satt opp

@@ -225,8 +225,8 @@ describe('the bar while the pages are shown', () => {
     expect(find('[data-pages-larger]')).toBeNull();
     const items = tools.tuckedItems();
     expect(items.map((i) => ('label' in i ? i.label : ''))).toEqual([
-      'Larger pages',
-      'Smaller pages',
+      'Zoom in',
+      'Zoom out',
       'One page',
       'Two pages',
       'Show the borders of all boxes',
@@ -245,7 +245,7 @@ describe('the bar while the pages are shown', () => {
     const { tools, find } = setUp({}, { onwindow, tuck: { two: true } });
     expect(find('[data-pages-window]')).toBeNull();
     const item = tools.tuckedItems().at(-1)!;
-    expect('label' in item && item.label).toBe('In a window of its own');
+    expect('label' in item && item.label).toBe('Open in new window');
     if ('action' in item) item.action();
     expect(onwindow).toHaveBeenCalledTimes(2);
     done();
@@ -362,7 +362,7 @@ describe('the bar while the pages are shown', () => {
       target.querySelector<HTMLElement>('[data-pages-keep]')!;
     const off = setUp();
     expect([switchOf(off).getAttribute('aria-checked'), switchOf(off).textContent?.trim()]).toEqual(
-      ['false', 'Keep the pages'],
+      ['false', 'Keep page breaks'],
     );
     switchOf(off).click();
     expect(off.view.setKept).toHaveBeenCalledWith(true);

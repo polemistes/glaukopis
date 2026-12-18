@@ -7,7 +7,7 @@
  * of it, and the list of types read again once one is taken in.
  *
  * *Save as a file…* is an entry of the menu of a type of one's own
- * (`typeFileItems`); *Take in a type…* stands where the types are listed in
+ * (`typeFileItems`); *Import a type…* stands where the types are listed in
  * the tab *Type* of Document properties.
  */
 

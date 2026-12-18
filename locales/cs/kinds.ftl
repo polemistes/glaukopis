@@ -29,7 +29,6 @@ kinds-template-placeholder = Vzhled
     Obavy
 kinds-template-hint = Prvek bez textu, který dostane tento druh, začne těmito řádky, každý jako odstavec.
 kinds-begins = Prvek tohoto druhu píše v
-kinds-begins-hint = Text začíná tímto druhem odstavce tam, kde prvek ještě žádný nemá
 kinds-create = Vytvořit
 kinds-elements = { $count ->
     [one] { $count } prvek

@@ -8,8 +8,6 @@ figures-width-third = O treime
 figures-width-half = Jumătate
 figures-width-three-quarters = Trei sferturi
 figures-width-whole = Întreagă
-figures-width-of-row = Din locul pe care îl are în rând.
-figures-width-of-text = Din lățimea textului, în document.
 figures-shows = Arată
 figures-shows-placeholder = În cuvinte, pentru cei care nu o pot vedea
 figures-another-picture = Altă imagine…
@@ -46,7 +44,6 @@ figures-flows-where = Dacă textul curge în jurul { $kind ->
     }
 figures-flow-around = Curge în jur
 figures-flow-apart = Stă despărțit
-figures-flow-at-side = Textul curge în jurul a ceea ce stă pe o parte.
 figures-beside = Pune-o alături de cea dinainte
 
 ## A formula in the line, and an equation on a line of its own.

@@ -746,8 +746,7 @@
     "doi",
     "url",
     "urldate"
-   ],
-   "hint": "A book by one or more authors"
+   ]
   },
   {
    "id": "collection",
@@ -993,8 +992,7 @@
     "doi",
     "url",
     "urldate"
-   ],
-   "hint": "A commentary on a text"
+   ]
   },
   {
    "id": "reference",
@@ -1129,8 +1127,7 @@
     "note",
     "url",
     "urldate"
-   ],
-   "hint": "A review of a book or other work"
+   ]
   },
   {
    "id": "periodical",
@@ -1375,8 +1372,7 @@
     "doi",
     "url",
     "urldate"
-   ],
-   "hint": "A letter or other personal correspondence"
+   ]
   },
   {
    "id": "manual",

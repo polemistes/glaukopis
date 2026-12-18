@@ -140,7 +140,7 @@ describe('the settings of the phone', () => {
         Array.from(section.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find(
           (r) => r.textContent?.trim() === label,
         )!;
-      expect(choice('As they are').getAttribute('aria-checked')).toBe('true');
+      expect(choice('Original').getAttribute('aria-checked')).toBe('true');
       expect(section.querySelector('[data-phone-photographs-longest]')).toBeNull();
       choice('Smaller').click();
       flushSync();

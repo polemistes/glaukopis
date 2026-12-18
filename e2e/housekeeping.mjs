@@ -59,10 +59,10 @@ try {
   await app.exec(`
     const groups = Array.from(document.querySelectorAll('dialog .group'));
     const lord = groups.find((g) => g.textContent.includes('inger of'));
-    Array.from(lord.querySelectorAll('button')).find((b) => b.textContent.includes('They are different')).click();`);
+    Array.from(lord.querySelectorAll('button')).find((b) => b.textContent.includes('Not duplicates')).click();`);
   await sleep(200);
   check('what is said to be different is let be', (await app.count('dialog .group')) === 1);
-  await app.clickText('dialog .group button', 'Make them one');
+  await app.clickText('dialog .group button', 'Merge');
   await app.waitForText('dialog', 'No more duplicates', 8000);
   await app.screenshot('housekeeping-2-merged');
   const after = await app.execAsync(

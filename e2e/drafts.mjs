@@ -150,7 +150,7 @@ try {
   await app.shareWindow();
   await app.waitForText('dialog h2', 'Share this document');
   await app.type('dialog input[placeholder="glaukopis.example.org"]', address);
-  await app.click('dialog input[placeholder="As the others know you"]');
+  await app.click('dialog input[data-your-name]');
   await app.waitFor('dialog input[type="password"]', 5000);
   await app.keys('Robert');
   await app.type('dialog input[type="password"]', 'sesame');

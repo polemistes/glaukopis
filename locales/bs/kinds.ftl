@@ -29,7 +29,6 @@ kinds-template-placeholder = Izgled
     Boji se
 kinds-template-hint = Element bez teksta koji dobije ovu vrstu počinje ovim redovima, svaki kao pasus.
 kinds-begins = Element ove vrste piše u
-kinds-begins-hint = Tekst počinje ovom vrstom pasusa, gdje ga element još nema
 kinds-create = Napravi
 kinds-elements = { $count ->
     [one] { $count } element

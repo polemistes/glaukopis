@@ -167,7 +167,6 @@
               <TextField
                 size="sm"
                 label={t('pages-design-of-page')}
-                hint={t('pages-design-without')}
                 bind:value={name}
                 data-design-name
               />

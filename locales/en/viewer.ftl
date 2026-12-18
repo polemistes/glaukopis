@@ -7,7 +7,7 @@ viewer-page-of = Page { $page } of { $count }
 viewer-printed = ({ $label })
 viewer-go-to-page = Go to page
 viewer-zoom = Zoom
-viewer-fit-width = As wide as the view
+viewer-fit-width = Fit width
 viewer-zoom-percent = { $percent }%
 viewer-not-drawn = This page could not be drawn: { $why }
 viewer-not-found = The file is no longer in the library.
@@ -15,7 +15,7 @@ viewer-locked = The file asks for a password, and cannot be shown.
 viewer-not-shown = This type of file cannot be shown here: open it in another program.
 viewer-loading = Opening the file…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
-viewer-fit-image = The whole image in the view
+viewer-fit-image = Fit to view
 # The field in which a zoom is written, in percent.
 viewer-zoom-field = Zoom, in percent
 viewer-zoom-choose = Choose a zoom
@@ -36,7 +36,7 @@ viewer-edit-saturation = Saturation
 # How much of a colour the image has, 100 being as it is.
 viewer-edit-percent = { $percent } %
 # Puts one slider back at 100 %.
-viewer-edit-as-it-was = As it was
+viewer-edit-as-it-was = Reset
 viewer-edit-start-again = Start again
 viewer-edit-keep = Keep as a new file
 # Where the image edited is the picture of an element, which the edited image takes the place of.
@@ -67,7 +67,7 @@ viewer-tabs-none = No files here yet
 # The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = The tabs of { $name }
 viewer-places = Bookmarks and contents
-viewer-bookmark-here = Mark this place
+viewer-bookmark-here = Add bookmark
 viewer-bookmarks = Bookmarks
 viewer-bookmarks-none = No bookmarks yet
 # The default name of a bookmark, and the small page said beside one.
@@ -77,7 +77,7 @@ viewer-bookmark-rename = Rename
 viewer-bookmark-remove = Remove
 viewer-bookmark-not-kept = The bookmarks could not be kept
 viewer-contents = Contents
-viewer-contents-none = The file has no table of contents of its own
+viewer-contents-none = No table of contents
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 viewer-back-to-files = Back to the files
@@ -111,7 +111,7 @@ viewer-to-notebook-which = Which reference?
 
 # An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 viewer-edit-split = Split
-viewer-edit-split-line = The line the image is split along
+viewer-edit-split-line = Split line
 viewer-edit-split-order = Order of the pages
 viewer-edit-split-left-first = Left page first
 viewer-edit-split-right-first = Right page first

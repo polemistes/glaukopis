@@ -5,10 +5,10 @@
  * of what is selected. Each is offered where it applies to what is chosen:
  *
  * - **Edit**, on one picture of pixels: it opens in the image editor of a side;
- * - **Without its details**, on one picture: a copy without what it says of
+ * - **Remove metadata**, on one picture: a copy without what it says of
  *   itself takes its place;
  * - **Read the text**, where the texts hold pictures, at any depth;
- * - **Make text of it**, where pictures are among what is chosen or under it;
+ * - **Convert to text**, where pictures are among what is chosen or under it;
  * - **Make a PDF**, on one group (an element with elements under it);
  * - **Split the pages…**, on one stack that holds pictures of pixels;
  * - **Pages to the Inbox…**, on one element whose text holds a PDF;

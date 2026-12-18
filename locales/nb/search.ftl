@@ -28,16 +28,16 @@ search-replaced = { $count ->
 
 ## Valgene
 
-search-case = Store og små bokstaver slik de er skrevet
+search-case = Skill mellom store og små bokstaver
 search-whole-words = Bare hele ord
-search-accents = Bokstaver med og uten aksenter regnes like
+search-accents = Ignorer aksenter
 search-accents-sign = é=e
 # Hint for valget: i et regulært uttrykk står \n og \p for de to skiftene i en tekst.
 search-regex = Et regulært uttrykk: \n er linjeskift i et avsnitt, \p er avsnittsskift
 search-selection = Bare i den markerte teksten
 search-selection-none = Marker tekst først for å søke bare i den
-search-labels = Også henvisninger, formler og ord som viser til noe
-search-labels-outside = Også det som står utenfor tekstene
+search-labels = Også kildehenvisninger, formler og kryssreferanser
+search-labels-outside = Også kildehenvisninger, formler og kryssreferanser
 
 ## Søket gjennom alt
 
@@ -61,10 +61,10 @@ search-everything-found = { $count ->
     [one] i ett dokument
    *[other] i { $projects } dokumenter
 }
-search-where-details = Opplysningene om dokumentet
+search-where-details = Dokumentegenskaper
 # En assosiasjon som har et navn, med elementene i endene og tegnet for pilen imellom: «Del 1 → Del 2», «Del 1 – Del 2» der den ikke har noen.
 search-where-association = Assosiasjonen { $ends }
-search-where-note = Det du tenker om { $work }
+search-where-note = Notat om { $work }
 # Står foran det som ble funnet i en note.
 search-in-note = note
 search-untitled = Uten navn

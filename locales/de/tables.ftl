@@ -17,31 +17,22 @@ tables-size-shown = { tables-size }. Die ersten { $shown } werden gezeigt.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Zeile
-tables-row-hint = Eine Zeile darüber oder darunter; die Zeile entfernen
 tables-row-above = Eine Zeile darüber
 tables-row-below = Eine Zeile darunter
 tables-row-remove = Zeile entfernen
 tables-column = Spalte
-tables-column-hint = Eine Spalte davor oder danach; die Spalte entfernen
 tables-column-before = Eine Spalte davor
 tables-column-after = Eine Spalte danach
 tables-column-remove = Spalte entfernen
 tables-join = Zellen verbinden
-tables-join-hint = Die ausgewählten Zellen verbinden
 tables-split = Zelle teilen
-tables-split-hint = Die Zelle in die teilen, aus denen sie verbunden wurde
 tables-headings = Überschriften
-tables-headings-hint = Ob die erste Zeile und die erste Spalte Überschriften sind
 tables-first-row-headings = Die erste Zeile enthält Überschriften
 tables-first-column-headings = Die erste Spalte enthält Überschriften
 tables-cell-stands = Der Inhalt der Zelle steht
 tables-left = Links
-tables-left-hint = Der Inhalt der Zelle steht links
 tables-middle = In der Mitte
-tables-middle-hint = Der Inhalt der Zelle steht in der Mitte
 tables-right = Rechts
-tables-right-hint = Der Inhalt der Zelle steht rechts
-tables-table-hint = Ob sie nummeriert ist, wie breit sie ist; sie entfernen
 tables-the-table = Die Tabelle…
 tables-remove = Tabelle entfernen
 
@@ -52,8 +43,6 @@ tables-width-needed = Wie sie braucht
 tables-width-half = Die Hälfte
 tables-width-three-quarters = Drei Viertel
 tables-width-whole = Ganz
-tables-width-of-text = Der Breite des Textes, im Dokument.
-tables-width-as-needed = So breit, wie ihr Inhalt es braucht.
 
 ## A table asked for by its size.
 

@@ -2,10 +2,10 @@
 // photograph whose file says where, when, with what and by whom it was taken (an Exif with GPS,
 // Make and Model, XMP, IPTC, a remark, and a second picture after its end with an Exif of its own,
 // as a telephone writes one: e2e/fixtures/photograph.jpg, made by the core's
-// `figures::fixtures::photograph(1)`) is taken into Files; its pane offers Without its details,
-// which keeps a copy named "Harbour (without details).jpg", made from it, and chooses it: the
+// `figures::fixtures::photograph(1)`) is taken into Files; its pane offers Copy without metadata,
+// which keeps a copy named "Harbour (without metadata).jpg", made from it, and chooses it: the
 // copy's bytes in the store have no Exif and none of what was said, and the photograph's still
-// have; Without its details on the copy makes no copy and says so; an
+// have; Copy without metadata on the copy makes no copy and says so; an
 // anonymized document exported to Word holds the photograph without its Exif, and one not
 // anonymized holds it as it is; no errors in the page. Screenshots in
 // e2e/output/without-details-<n>-<what>.png.
@@ -81,14 +81,14 @@ try {
   await app.installErrorHook();
   await app.go(`#/files?file=${harbour.hash}`);
   await app.waitFor(`.file-pane[data-file="${harbour.hash}"]`, 8000);
-  check('the pane of an image offers Without its details', await app.exists('.file-pane [data-action="without-details"]'));
-  check('in its words', (await app.text('.file-pane [data-action="without-details"]')).includes('Without its details'));
+  check('the pane of an image offers Copy without metadata', await app.exists('.file-pane [data-action="without-details"]'));
+  check('in its words', (await app.text('.file-pane [data-action="without-details"]')).includes('Copy without metadata'));
   await app.screenshot('without-details-1-pane');
   await app.click('.file-pane [data-action="without-details"]');
   const kept = await app.waitForText('.toaster .toast', 'Kept as', 10000).then(() => true).catch(() => false);
   check('a copy is kept, and said', kept);
   const copy = await until(
-    async () => (await listing()).find((f) => f.name === 'Harbour (without details).jpg'),
+    async () => (await listing()).find((f) => f.name === 'Harbour (without metadata).jpg'),
     (f) => !!f,
   );
   check('named after the photograph, made from it', copy?.madeFrom === harbour.hash, JSON.stringify(copy && [copy.name, copy.madeFrom]));
@@ -102,9 +102,9 @@ try {
 
   // On the copy, which says nothing: no copy, and that is said.
   await app.click('.file-pane [data-action="without-details"]');
-  const nothing = await app.waitForText('.toaster .toast', 'says nothing of itself', 10000).then(() => true).catch(() => false);
-  check('Without its details on the copy says there is nothing to take out', nothing);
-  check('and makes no copy', (await listing()).filter((f) => f.name.includes('without details')).length === 1);
+  const nothing = await app.waitForText('.toaster .toast', 'No metadata to remove', 10000).then(() => true).catch(() => false);
+  check('Copy without metadata on the copy says there is nothing to remove', nothing);
+  check('and makes no copy', (await listing()).filter((f) => f.name.includes('without metadata')).length === 1);
 
   // ---- an anonymized document, and one not ----
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-without-details-out-'));

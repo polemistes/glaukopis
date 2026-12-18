@@ -173,7 +173,6 @@ ocr-styles-often = { $count ->
 ocr-styles-kind = Was es ist
 ocr-styles-own = Eine eigene Art…
 ocr-styles-own-name = Name der Art
-ocr-styles-own-hint = Angelegt, wenn das Dokument eingelesen wird, ohne eigenes Aussehen, bis Sie ihr eines geben.
 # The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.
 ocr-style-guess = { $kept ->
     [yes] { $look } bewahrte Zeilen

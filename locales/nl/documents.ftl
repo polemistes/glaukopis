@@ -7,11 +7,9 @@ documents-filter-all = Alle bestanden
 documents-title-element = Een document in het element in beeld
 documents-title-project = Een project uit een document
 documents-reading = { $file } wordt gelezen…
-documents-reading-hint = Een lang document duurt even.
 documents-no-pandoc = Documenten van deze soort worden gelezen door Pandoc, dat niet is geïnstalleerd of niet kon worden gevonden. Waar het staat, kan in de instellingen worden gezegd.
 documents-unread = Het bestand kon niet worden gelezen.
 documents-title = Titel
-documents-title-hint-element = De naam van het bovenste element van het document, onder het element in beeld.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Zonder titel
 
@@ -76,8 +74,6 @@ documents-found-made = { $count ->
 }
 documents-found-some-made = Er zijn { $count } verwijzingen gevonden, { $made } ervan gemaakt door een programma dat referenties bijhoudt.
 documents-at-once = Maak meteen verwijzingen van die welke Zotero heeft gemaakt naar werken die je bibliotheek heeft
-# Under the choice: what becomes of a note that holds one of them.
-documents-at-once-notes = Een noot die niets anders is dan een verwijzing, wordt een verwijzing in de regel, die de citeerstijl in een noot of in de regel zet; een noot die meer zegt, houdt haar verwijzing. Wat je in het paneel van losse verwijzingen voor noten hebt gekozen, voor alle volgende, geldt ook hier.
 documents-go-through-element = De verwijzingen doornemen wanneer het document is binnengehaald
 documents-go-through-project = De verwijzingen doornemen wanneer het project is gemaakt
 

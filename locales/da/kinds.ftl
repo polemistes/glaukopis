@@ -29,7 +29,6 @@ kinds-template-placeholder = Ydre
     Frygter
 kinds-template-hint = Et element uden tekst, der får denne art, begynder med disse linjer, et afsnit hver.
 kinds-begins = Et element af denne art skriver i
-kinds-begins-hint = Teksten begynder i denne art afsnit, hvor elementet endnu ingen har
 kinds-create = Opret
 kinds-elements = { $count ->
     [one] { $count } element

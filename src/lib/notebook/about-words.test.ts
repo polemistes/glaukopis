@@ -9,7 +9,7 @@ describe('what is known of how a thing came, in words', () => {
     expect(
       lines({ way: 'camera', device: 'Pixel', writer: 'Ann Smith', caption: 'An owl' }),
     ).toEqual([
-      ['Came', 'Camera of a phone'],
+      ['Via', 'Camera of a phone'],
       ['Device', 'Pixel'],
       ['Collected by', 'Ann Smith'],
       ['Caption', 'An owl'],
@@ -29,7 +29,7 @@ describe('what is known of how a thing came, in words', () => {
         device: 'myrrine',
       }),
     ).toEqual([
-      ['Came', 'Cut from the screen'],
+      ['Via', 'Cut from the screen'],
       ['Window', 'Iliad.pdf – Okular (okular)'],
       ['Window', 'XTerm'],
       ['Window', 'Notes'],
@@ -45,7 +45,7 @@ describe('what is known of how a thing came, in words', () => {
         page: { author: 'Pallas', site: 'Owls' },
       }),
     ).toEqual([
-      ['Came', 'Image in Firefox'],
+      ['Via', 'Image in Firefox'],
       ['Size', '640 × 480'],
       ['Author', 'Pallas'],
       ['Site', 'Owls'],

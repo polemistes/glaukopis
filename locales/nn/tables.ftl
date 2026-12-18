@@ -17,31 +17,22 @@ tables-size-shown = { tables-size }. Dei første { $shown } blir viste.
 ## The bar over a table, and the menu on its cells.
 
 tables-row = Rad
-tables-row-hint = Ei rad over eller under; fjern rada
 tables-row-above = Ei rad over
 tables-row-below = Ei rad under
 tables-row-remove = Fjern rada
 tables-column = Kolonne
-tables-column-hint = Ein kolonne framfor eller etter; fjern kolonnen
 tables-column-before = Ein kolonne framfor
 tables-column-after = Ein kolonne etter
 tables-column-remove = Fjern kolonnen
 tables-join = Slå saman cellene
-tables-join-hint = Slå saman cellene som er merkte
 tables-split = Del cella
-tables-split-hint = Del cella i dei den vart slegen saman av
 tables-headings = Overskrifter
-tables-headings-hint = Om første rad og første kolonne er overskrifter
 tables-first-row-headings = Første rad er overskrifter
 tables-first-column-headings = Første kolonne er overskrifter
 tables-cell-stands = Innhaldet i cella står
 tables-left = Til venstre
-tables-left-hint = Innhaldet i cella står til venstre
 tables-middle = I midten
-tables-middle-hint = Innhaldet i cella står i midten
 tables-right = Til høgre
-tables-right-hint = Innhaldet i cella står til høgre
-tables-table-hint = Om den er nummerert, kor brei den er; fjern den
 tables-the-table = Tabellen …
 tables-remove = Fjern tabellen
 
@@ -52,8 +43,6 @@ tables-width-needed = Som den treng
 tables-width-half = Halv
 tables-width-three-quarters = Tre firedelar
 tables-width-whole = Heil
-tables-width-of-text = Av tekstbreidda i dokumentet.
-tables-width-as-needed = Så brei som innhaldet treng.
 
 ## A table asked for by its size.
 

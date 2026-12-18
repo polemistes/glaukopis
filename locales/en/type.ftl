@@ -35,7 +35,7 @@ type-choice-numbers-top = At the top
 type-choice-numbers-none = None
 
 # What stands at the top of every page but the first of a chapter.
-type-choice-head = Title at the top of pages
+type-choice-head = Running head
 type-choice-head-none = None
 type-choice-head-title = The title
 type-choice-head-chapter = The name of the chapter
@@ -51,7 +51,7 @@ type-choice-poems-begin-next = On the next page
 type-choice-poems-begin-same = On the same page
 # Where the name of who speaks stands in a play: on the line where the speech
 # begins, or on a line of its own over it.
-type-choice-speakers = Who speaks
+type-choice-speakers = Speaker names
 type-choice-speakers-before = Before the speech
 type-choice-speakers-over = Over the speech
 # How the headings of the scenes of a screenplay are set: INT. KITCHEN - NIGHT.
@@ -123,9 +123,9 @@ type-choice-page-a2 = A2
 # 11 × 17 inches.
 type-choice-page-tabloid = Tabloid
 # Whether a poster stands upright or lies on its side.
-type-choice-lies = Paper
-type-choice-lies-upright = Upright
-type-choice-lies-lying = Lying
+type-choice-lies = Orientation
+type-choice-lies-upright = Portrait
+type-choice-lies-lying = Landscape
 # How a leaflet is folded: in three panels, the one at the edge folding in;
 # in three as a zigzag; or once, in two.
 type-choice-folds = Folded
@@ -153,7 +153,7 @@ type-choice-spread-across = Across both pages
 type-choice-spread-facing = With the words facing it
 type-choice-spread-over = A page each, the words over it
 # How large the words of a picture book are.
-type-choice-size = Size of the words
+type-choice-size = Text size
 type-choice-size-large = Large
 type-choice-size-larger = Larger
 type-choice-page-210x280mm = 210 × 280 mm
