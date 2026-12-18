@@ -189,6 +189,33 @@ describe('what stands under a point of a page', () => {
     expect(under(page(box([paragraph]), rule), 200, 455)?.box.name).toBe('text');
   });
 
+  it('is an empty box in the middle of a paragraph, which the lines go round, and not the paragraph', () => {
+    // The lines stand at the left of it, and the room of the paragraph covers it.
+    const round = text(
+      0,
+      100,
+      [0, 1, 2, 3].map((n) => line(100, 100 + n * 14, n * 18, 3)),
+    );
+    const drawn = box([], {
+      name: 'drawn',
+      carries: 'nothing',
+      drawn: true,
+      x: 260,
+      y: 105,
+      width: 100,
+      height: 40,
+    });
+    // In front of the text, and behind it, as a box drawn on a page stands in the map.
+    for (const map of [page(box([round]), drawn), page(drawn, box([round]))]) {
+      expect(under(map, 300, 120)?.box.name).toBe('drawn');
+      expect(under(map, 300, 120)?.thing).toBeUndefined();
+      expect(under(map, 120, 115)?.thing).toBe(round);
+    }
+    // A ground that the lines go over is not taken between two of them: the paragraph is.
+    const ground = box([], { name: 'ground', carries: 'nothing' });
+    expect(under(page(box([round]), ground), 120, 113)?.thing).toBe(round);
+  });
+
   it('is found in a box that is turned, and in a thing turned within it', () => {
     // Turned a quarter about its middle, (250, 300): what was at the left end of the first line is at the right.
     const turned = page(box([paragraph], { turn: 90 }));

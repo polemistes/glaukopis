@@ -156,6 +156,21 @@ try {
   const round = (await mapOf(n)).boxes.find((box) => box.carries === 'text');
   const beside = round.things.filter((thing) => thing.lines?.some((line) => line.y > text.y + 125 && line.y < text.y + 225));
   check('the text goes round it', beside.length && beside.every((thing) => thing.lines.every((line) => line.y < text.y + 120 || line.y > text.y + 228 || line.x >= text.x + 110 + 7)), JSON.stringify(beside.flatMap((t) => t.lines.map((l) => [l.x, l.y])).slice(0, 4)));
+  // Let go, and taken again by a click in it, though the room of the paragraph that goes round it covers it.
+  await app.press('Escape');
+  await until('it to be let go', async () => !(await bar(app)), 5000).catch(() => {});
+  const middle = await at(n, b.box.x + b.box.width / 2, b.box.y + b.box.height / 2);
+  await pointer(app, [
+    { type: 'pointerMove', origin: 'viewport', x: middle.x, y: middle.y },
+    { type: 'pointerDown', button: 0 },
+    { type: 'pointerUp', button: 0 },
+  ]);
+  await app.cmd('DELETE', '/actions');
+  const again = await until('it to be taken again', async () => {
+    const taken = await bar(app);
+    return taken?.path.includes('Box') ? taken : null;
+  }, 5000).catch(() => null);
+  check('let go, it is taken again by a click in it, and not the paragraph that goes round it', !!again, says(again ?? (await bar(app))));
   await undo();
   check('undone, the box is gone', (await drawnNow()).length === 0 && !(await mapOf(n)).boxes.some((box) => box.name === b.made.box));
 

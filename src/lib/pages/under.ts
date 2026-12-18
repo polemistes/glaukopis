@@ -273,12 +273,28 @@ function rightUnder(boxes: readonly MapBox[], p: Point): Under | null {
     const way = inBox(boxes[i], p, false);
     if (way && (way.box.carries === 'image' || onSomething(boxes[i], p))) return way;
   }
+  // A box with nothing there, which a text goes round: the room of a paragraph covers it, and none of its lines comes
+  // into it. That box is taken, and not the paragraph, whether it lies in front of the text or behind it.
+  const empty = boxes.filter((box) => {
+    const way = inBox(box, p, false);
+    return way && !way.thing && !way.table && box.carries !== 'image' && !box.turn;
+  });
   for (let i = boxes.length - 1; i >= 0; i--) {
     const way = inBox(boxes[i], p, false);
-    if (way?.thing || way?.table || way?.box.carries === 'image') return way;
+    if (!(way?.thing || way?.table || way?.box.carries === 'image')) continue;
+    const lines = way.thing?.lines;
+    const round =
+      lines && !boxes[i].turn
+        ? empty.findLast((box) => !lines.some((line) => overlaps(line, reach(box))))
+        : undefined;
+    return round ? { box: round } : way;
   }
   return null;
 }
+
+/** Whether two parts of a page lie partly over each other. */
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** In the box in front at a point, the line at that height beside a text that is narrower than it. */
 function frontAt(boxes: readonly MapBox[], p: Point): Under | null {
