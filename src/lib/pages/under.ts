@@ -246,7 +246,8 @@ function inBox(box: MapBox, point: Point, near = true): Under | null {
  * in the box in front that has a thing there, or is itself a picture; or
  * else in the box in front, the line at that height beside a text that is
  * narrower than it. So an empty box that lies over a text is taken, and not
- * the line beside it. Nothing, in the margins.
+ * the line beside it; and one that lies in front of a picture, an image or a
+ * table, and not what it covers. Nothing, in the margins.
  */
 export function under(map: PageMap, x: number, y: number): Under | null {
   return rightUnder(map.boxes, [x, y]) ?? frontAt(map.boxes, [x, y]);
@@ -269,9 +270,15 @@ function onSomething(box: MapBox, point: Point): boolean {
  * a line or a thing is right under it, so that the words of a box that the text goes round are taken in it.
  */
 function rightUnder(boxes: readonly MapBox[], p: Point): Under | null {
+  // Through a box that holds nothing, what is written behind it is reached, and not what else is there: a picture, an
+  // image, a table or a formula behind it is covered by it, which is taken.
+  let covering: Under | null = null;
   for (let i = boxes.length - 1; i >= 0; i--) {
     const way = inBox(boxes[i], p, false);
-    if (way && (way.box.carries === 'image' || onSomething(boxes[i], p))) return way;
+    if (!way) continue;
+    if (way.box.carries === 'image' || onSomething(boxes[i], p))
+      return covering && !written(way) ? covering : way;
+    if (!covering && !boxes[i].things.length) covering = way;
   }
   // A box with nothing there, which a text goes round: the room of a paragraph covers it, and none of its lines comes
   // into it. That box is taken, and not the paragraph, whether it lies in front of the text or behind it.
@@ -291,6 +298,9 @@ function rightUnder(boxes: readonly MapBox[], p: Point): Under | null {
   }
   return null;
 }
+
+/** Whether what is under a point is a text, outside a table. */
+const written = (way: Under) => !!way.thing?.lines && !way.table;
 
 /** Whether two parts of a page lie partly over each other. */
 const overlaps = (a: Rect, b: Rect) =>

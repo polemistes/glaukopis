@@ -640,6 +640,8 @@ export interface MapBox {
   height: number;
   /** By how many degrees it is turned about its middle, with all that is in it: what is in it is told of as if it were not. */
   turn?: number;
+  /** Where it comes among the boxes of its page as they are drawn, the higher in front; nought where nothing is said. */
+  order?: number;
   things: MapThing[];
 }
 

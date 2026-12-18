@@ -182,19 +182,27 @@ const asAdjustment = (
   from: Adjustment['from'] | undefined,
 ): Adjustment => ({ on: 'box', box: name, drawn: true, ...(from ? { from } : {}), said });
 
+/** The most that a box's place among the others is said to be (*In front of others*). */
+const FRONTMOST = 99;
+
+/** Where a box comes that is drawn on a page now: in front of every box there, as the last drawn is in any drawing. */
+export const inFront = (map: PageMap) =>
+  Math.min(FRONTMOST, Math.max(0, ...map.boxes.map((box) => box.order ?? 0)) + 1);
+
 /**
  * Draws a box on a page, for that page alone: with what is said of it, its
- * place among it (`placeSaid`). Gives its name; nothing where it could not
- * be kept.
+ * place among it (`placeSaid`), in front of what is there unless it says
+ * where it comes. Gives its name; nothing where it could not be kept.
  */
 export function drawBox(
   project: Project,
   at: string,
   map: PageMap,
-  said: BoxSaid,
+  drawn: BoxSaid,
   home?: Home,
 ): string | null {
   const name = `b${newId().slice(0, 8)}`;
+  const said = 'order' in drawn ? drawn : { ...drawn, order: inFront(map) };
   if (map.own && map.design) {
     project.sayDesign(at, { [`${designPath(map.design)}/boxes/${name}`]: said });
     return name;

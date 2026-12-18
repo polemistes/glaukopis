@@ -1545,8 +1545,11 @@ drawn each time: choose again in **Add** for the next.
   text comes to another page. Where the page has no text of yours, Glaukopis says
   so, and nothing is added.
 
-The text goes round all of them. **Ctrl+Z** takes back what was drawn, and a picture
-with it out of the text.
+The text goes round all of them. What you draw lies in front of everything that is on
+the page already, a picture of the document type's or a box drawn before it, so that
+you can take it by a click wherever it is; **In front of others**, among everything
+about it by the three dots of its bar, puts it further back. **Ctrl+Z** takes back
+what was drawn, and a picture with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
 that comes to another: where most of that text stands after something was

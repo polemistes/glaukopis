@@ -216,6 +216,36 @@ describe('what stands under a point of a page', () => {
     expect(under(page(box([round]), ground), 120, 113)?.thing).toBe(round);
   });
 
+  it('is an empty box that lies in front of a picture, an image or a table, and not what it covers', () => {
+    const drawn = box([], {
+      name: 'drawn',
+      carries: 'nothing',
+      drawn: true,
+      x: 150,
+      y: 150,
+      width: 100,
+      height: 60,
+    });
+    const image = box([], { name: 'image', carries: 'image', x: 0, y: 0, width: 500, height: 400 });
+    expect(under(page(image, drawn), 200, 180)?.box.name).toBe('drawn');
+    // Beside it the image, and behind the image the box is covered.
+    expect(under(page(image, drawn), 100, 100)?.box.name).toBe('image');
+    expect(under(page(drawn, image), 200, 180)?.box.name).toBe('image');
+    const picture: MapThing = {
+      kind: 'picture',
+      place: { element: 'a', steps: [{ block: 1 }] },
+      style: 'figure',
+      x: 100,
+      y: 100,
+      width: 300,
+      height: 200,
+    };
+    expect(under(page(box([picture]), drawn), 200, 180)?.box.name).toBe('drawn');
+    expect(under(page(box([picture]), drawn), 120, 120)?.thing).toBe(picture);
+    expect(under(page(box(tableAt(150), { x: 50 }), drawn), 200, 160)?.box.name).toBe('drawn');
+    expect(under(page(box(tableAt(150), { x: 50 }), drawn), 60, 160)?.table).toBeDefined();
+  });
+
   it('is found in a box that is turned, and in a thing turned within it', () => {
     // Turned a quarter about its middle, (250, 300): what was at the left end of the first line is at the right.
     const turned = page(box([paragraph], { turn: 90 }));

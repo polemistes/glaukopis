@@ -9,6 +9,7 @@ import {
   drawnBy,
   drawnIn,
   holdElsewhere,
+  inFront,
   keptBy,
   letBoxGo,
   letDrawnGo,
@@ -145,7 +146,49 @@ describe('what a box that is drawn is kept by', () => {
 });
 
 describe('a box that is drawn', () => {
-  const said = { carries: 'nothing' as const, inner: 30, top: 40, width: 120, height: 90 };
+  const said = {
+    carries: 'nothing' as const,
+    inner: 30,
+    top: 40,
+    width: 120,
+    height: 90,
+    order: 1,
+  };
+
+  it('comes in front of every box of its page, unless it says where it comes', () => {
+    const { project, a } = document();
+    const map = page([text(a, 0, 60)]);
+    map.boxes.push(
+      {
+        name: 'picture',
+        carries: 'image',
+        order: 2,
+        x: 0,
+        y: 0,
+        width: 600,
+        height: 400,
+        things: [],
+      },
+      {
+        name: 'wave',
+        carries: 'nothing',
+        order: -2,
+        x: 0,
+        y: 700,
+        width: 600,
+        height: 9,
+        things: [],
+      },
+    );
+    const { order: _, ...unsaid } = said;
+    expect(drawnBy(project, drawBox(project, PROJECT, map, unsaid)!)!.said.order).toBe(3);
+    expect(
+      drawnBy(project, drawBox(project, PROJECT, map, { ...unsaid, order: -1 })!)!.said.order,
+    ).toBe(-1);
+    // Where nothing is said, a box is at nought, as is the running text.
+    expect(inFront(page([text(a, 0, 60)]))).toBe(1);
+    expect(inFront({ ...map, boxes: [{ ...map.boxes[0], order: 99 }] })).toBe(99);
+  });
 
   it('is one adjustment that says all of it, found by its name', () => {
     const { project, a } = document();
@@ -181,6 +224,7 @@ describe('a box that is drawn', () => {
       inner: 30,
       top: 40,
       width: 200,
+      order: 1,
     });
     letDrawnGo(project, drawnBy(project, name)!);
     expect(drawnIn(project)).toHaveLength(0);
@@ -199,6 +243,7 @@ describe('a box that is drawn', () => {
       [`${path}/top`]: 40,
       [`${path}/width`]: 120,
       [`${path}/height`]: 90,
+      [`${path}/order`]: 1,
       [`${path}/style/size`]: 8,
       [`${path}/style/a~1b`]: 1,
     });
@@ -235,7 +280,14 @@ describe('what the changes of a design say at a path', () => {
 });
 
 describe('a box carried to another page', () => {
-  const said = { carries: 'nothing' as const, inner: 30, top: 40, width: 120, height: 90 };
+  const said = {
+    carries: 'nothing' as const,
+    inner: 30,
+    top: 40,
+    width: 120,
+    height: 90,
+    order: 1,
+  };
   const to = (map: PageMap) => ({ map, page: { width: 400 } });
   const rect = { x: 100, y: 200, width: 120, height: 90 };
 
@@ -262,6 +314,7 @@ describe('a box carried to another page', () => {
       top: 140,
       width: 120,
       height: 90,
+      order: 1,
     });
     expect(project.adjustedIn(a)).toHaveLength(0);
   });
@@ -295,6 +348,7 @@ describe('a box carried to another page', () => {
         top: 140,
         width: 120,
         height: 90,
+        order: 1,
       },
     });
   });
@@ -318,6 +372,7 @@ describe('a box carried to another page', () => {
         top: 140,
         width: 150,
         height: 90,
+        order: 1,
       },
     });
   });

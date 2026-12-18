@@ -28,3 +28,19 @@ What was to be decided: what *its page* is in a document whose text moves from p
 - The letters of what is named are read once, with what the first of its boxes says of them, as in 0206.
 - Where a design has a box for something and one is drawn for it too, it begins where the design says, and the box that was drawn has what is left.
 - Of two boxes that were drawn for one thing, the last that is full has what is left wait, and that stands after all text; a box that is alone says that it is full. What is told at a box that is full, with ways to mend it, is step 20.
+
+## Addendum, 2026-12-18: what is drawn lies in front
+
+The owner drew a box over the image of a poster and could not take it: every click took the image. Boxes that say
+the same `order` are drawn in the order of their names, and a box that is drawn has a name made of chance that
+begins with `b`, so it lay behind the image and behind most boxes of the type; a picture or a box drawn later lay
+there too, and seemed not to have been added.
+
+1. **A box that is drawn, placed or made by dragging onto a page lies in front of every box there**: it is said with
+   an `order` one more than the highest of its page (`inFront` of `drawn-boxes.ts`), at most 99, unless what makes it
+   says one. The setting is *In front of others*, where it can be put further back. The map tells the order of each
+   box (`MapBox.order`). Text that goes through several boxes of a page goes through them in that order where
+   nothing else is said, so through boxes drawn for one text in the order they were drawn, after the box of the
+   running text.
+2. **A box that holds nothing is taken by a click where it lies in front of a picture, an image, a table or a
+   formula**; a click goes through it only to a text behind it, as before (`under.ts`).

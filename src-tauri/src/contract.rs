@@ -877,6 +877,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             width: 300.0,
             height: 500.0,
             turn: if carries == "part" { 30.0 } else { 0.0 },
+            order: if carries == "nothing" { 1.0 } else { 0.0 },
             things: if carries == "text" { things.clone() } else { Vec::new() },
             waits: None,
         });

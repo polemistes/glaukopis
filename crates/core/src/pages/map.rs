@@ -171,6 +171,9 @@ pub struct MapBox {
     /// it: what is in it is told of as if it were not.
     #[serde(default, skip_serializing_if = "is_nought")]
     pub turn: f64,
+    /// Where it comes among the boxes of its page as they are drawn, the higher in front (the `order` of its design).
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub order: f64,
     pub things: Vec<MapThing>,
 }
 
@@ -441,7 +444,8 @@ fn alone(book: &Book, n: usize) -> PageMap {
             there.columns_in(room.width).into_iter().map(|(x, wide)| (near(room.x + x), near(wide))).collect()
         });
         let columns = columns.unwrap_or_default();
-        MapBox { said, path, by_line, drawn, columns, ..of_box(&book.flow, of, numbers) }
+        let order = there.map_or(0.0, |there| there.order);
+        MapBox { said, path, by_line, drawn, columns, order, ..of_box(&book.flow, of, numbers) }
     };
     let [inner, outer, top, foot] = page.margins.map(near);
     let said = ["width", "height", "inner", "outer", "top", "foot"];
@@ -876,6 +880,7 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
         width: near(width),
         height: near(height),
         turn: of.turn,
+        order: 0.0,
         things,
     }
 }

@@ -7967,6 +7967,7 @@ export const pageMaps: pages.PageMap[] = [
         "drawn": true,
         "height": 500.0,
         "name": "text",
+        "order": 1.0,
         "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
