@@ -7,7 +7,7 @@ comments-comment = Comment
 comments-write = Write a comment. Enter sends it; Shift+Enter is a new line.
 # $name: the element the comment is on.
 comments-on = On “{ $name }”
-comments-answer = Answer…
+comments-answer = Reply…
 comments-which = Which comments are shown
 comments-open = { $count ->
     [0] Open
@@ -23,8 +23,8 @@ comments-none-detail = Select some text and press Ctrl+Alt+C, or choose Comment�
 comments-none-of-these = None of these.
 comments-settle = Resolve
 comments-reopen = Reopen
-comments-edit = Change
-comments-edited = changed
+comments-edit = Edit
+comments-edited = edited
 comments-someone = Someone
 comments-note-deleted = The note was deleted
 comments-passage-gone = This passage is no longer in the text: it was deleted, or cut and pasted elsewhere.

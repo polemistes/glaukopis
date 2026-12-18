@@ -4725,13 +4725,13 @@ it is wanted; pressing it opens the thread.
 In the panel the threads of one element stand together under its name;
 press the name to go to the element, twice to write in it.
 
-A comment is a **thread**: the first note, and answers under it, each with
-who wrote it and when. You change or delete your own notes; you answer
+A comment is a **thread**: the first note, and replies under it, each with
+who wrote it and when. You edit or delete your own notes; you reply to
 anyone's. A thread that is dealt with is **resolved** from the tick at its
 head, which takes its marks away; the panel shows the open threads, the
 resolved ones, or all, and a resolved thread can be reopened.
 
-What you have begun and not yet sent, an answer, a new comment, a change to
+What you have begun and not yet sent, a reply, a new comment, an edit of
 a note of yours, stays where you wrote it while you look at something else,
 and is there when the program is opened again, until you send it or press
 **Cancel**. It is kept on your computer: nobody else sees it before it is
