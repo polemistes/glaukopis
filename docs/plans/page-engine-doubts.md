@@ -114,6 +114,9 @@ without a folder are in `crates/core/src/pages/`, and those of the window in
 38. **The lines about a paragraph or a box are all alike**: not thick over it and thin under it. And a line cannot end in
     an arrow. Where: `settings.rs`, `sheet.rs`.
 39. **A ground is a colour or a shading, never an image** (which another box behind can give). Where: `colour.rs`.
+102. **The words of a box, as a number or a name at the head, may look otherwise in Word than on the pages**, where their
+     style is based on a kind of paragraph of your own that is itself based on another: the pages do not see what that
+     other says. Not tried. Where: `Words::new` in `running.rs`, which gives no kinds to `Design::words_in`.
 
 ## Pictures, tables and formulas
 
