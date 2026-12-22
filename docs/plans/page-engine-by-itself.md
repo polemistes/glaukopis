@@ -233,7 +233,7 @@ how many there are of each.
 *Done when* the engine and its tests build and run without the core, the core
 builds against it, and the pages are the same.
 
-## Step 7. Three parts inside
+## Step 7. Three parts inside: done 2026-12-23
 
 The engine is parted in three folders: what **reads** a document and its design,
 what **sets** pages of it, and what **tells** of them. The reading uses neither
