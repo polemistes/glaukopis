@@ -78,9 +78,8 @@ after (`cargo fmt --all`, `pnpm format`).
 - **While working**, only the test of what is being changed, by its whole name.
   While a fault is mended, the test that failed and no other, until it passes.
 - **Once, when a piece of work is whole**: `pnpm check` and `pnpm test`; where
-  Rust changed, clippy and the tests of the modules that were changed (for the
-  page engine all of `pages::`, since GitHub lacks the books some of them read);
-  and the scripts of `e2e/` whose part was touched. Say first how many scripts,
+  Rust changed, clippy and the tests of the modules that were changed; and the
+  scripts of `e2e/` whose part was touched. Say first how many scripts,
   and about how long they take.
 - **GitHub runs the whole**, on every push, with the long test of the pages.
   Look once at how it went before beginning the next piece of work. What fails

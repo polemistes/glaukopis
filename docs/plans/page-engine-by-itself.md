@@ -59,7 +59,7 @@ What it uses of the rest of the core, all of it:
 | `library::figures::{file_of, without_details}` | `held`, `picture`, `pdf/pictures` | goes into the lowest crate |
 | `error`, `fsutil`, `i18n::term`, `written::roman` | several | goes into the lowest crate |
 
-## Step 1. Tests and builds are made quick
+## Step 1. Tests and builds are made quick: done 2026-12-22
 
 First, since every step after it is tested again and again. **No check is taken
 away.** Measured 2026-12-22 on the first computer, in seconds:

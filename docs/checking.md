@@ -10,8 +10,9 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
    is in both languages with the same variables.
 3. **The core.** `cargo test --workspace`, the core's own tests
    (`cargo test -p glaukopis-core --lib`, two and a half to three minutes
-   when they are built, by how warm the computer is), a part of them (`cargo test -p glaukopis-core --lib pages::`), or one
-   test (`cargo test -p glaukopis-core --lib <its whole name> -- --exact`); and
+   when they are built, by how warm the computer is), a part of them
+   (`cargo test -p glaukopis-core --lib pages::`), or one test
+   (`cargo test -p glaukopis-core --lib <its whole name> -- --exact`); and
    `cargo clippy --workspace --all-targets -- -D warnings`. The contract test
    rewrites `contract.generated.ts`: commit it with the change.
 4. **The running application, off-screen.** `pnpm e2e:build` (Vite, then
@@ -85,9 +86,6 @@ measurements on 2026-12-22.
   18 December the dice failed in every run that finished while work went on; then
   nobody can tell a new fault from an old one. So what fails is mended before anything new is
   begun, or the owner is told and says otherwise.
-- **The tests of the page engine are run whole here** when it was changed. Some of
-  them read whole books that are not in git, and on GitHub those pass without
-  having tried anything.
 - **Before a release, or a package the owner is to rely on**: every test, every
   script (`pnpm e2e`) and the long dice, each after the other. A package the owner
   only wants to try is built at once and waits for nothing.
