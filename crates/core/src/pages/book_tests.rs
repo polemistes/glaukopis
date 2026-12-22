@@ -15,6 +15,7 @@ use super::flow::{Flow, Of, Put, Stands};
 use super::flow_tests::{look_at, prose, say, small, sound, with};
 use super::map;
 use super::map_tests::maps_are_right;
+use super::order::Is;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
 use super::reading::{Read, Step};
@@ -1105,8 +1106,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         );
         eprintln!("{which}: {} texts and {} notes began on the line of another", begun.0 - begun.1, begun.1);
         // The fifth has so narrow a text that there is no room after a name; in the sixteenth an element and all
-        // under it stand in one box of the first page, which leaves out what it has no room for.
-        assert!(which == 4 || which == 15 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
+        // under it stand in one box of the first page, which leaves out what it has no room for. The chapters of the
+        // tenth begin in a column that is as narrow, and only what a throw puts in a wider one is run in.
+        assert!([4, 9, 15].contains(&which) || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
         eprintln!("{which}: {smaller} were made smaller until they had room");
         // The thirteenth makes text smaller in every turn; the twelfth, and the slides of the twentieth, where a throw has made one long.
@@ -1343,14 +1345,17 @@ fn change_elements(doc: &mut Document, dice: &mut Dice) -> &'static str {
 }
 
 /// Holds of every level and other part that those of its elements that show their number are counted 1, 2, 3 in
-/// each element in which they begin again, or through the whole.
+/// each element in which they begin again, or through the whole. What begins again in each chapter does so too in
+/// an other part that is like a chapter, as an appendix is.
 fn divisions_are_counted(read: &Read, design: &Design) {
     let mut counted: HashMap<(String, Option<usize>), u32> = HashMap::new();
     for (n, of) in read.elements.iter().enumerate() {
         let (Some(is), Some(_)) = (&of.is, &of.number) else { continue };
         let again = design.part([&*is.id]).again.filter(|again| !again.trim().is_empty());
         let within = again.and_then(|again| {
-            let is_it = |m: &usize| read.elements[*m].is.as_ref().is_some_and(|over| *over.id == *again);
+            let is_like = |over: &Is| over.like.is_some_and(|like| design.levels[like] == again);
+            let is_it =
+                |m: &usize| read.elements[*m].is.as_ref().is_some_and(|over| *over.id == *again || is_like(over));
             std::iter::successors(of.over, |&m| read.elements[m].over).find(is_it)
         });
         let count = counted.entry((is.id.to_string(), within)).or_default();
