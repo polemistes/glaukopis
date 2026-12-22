@@ -18,7 +18,7 @@ Nothing the writer can see: not a page, a PDF, a word of the window or how
 quickly pages follow what is typed. **A commit either moves code or changes
 what it does, never both.** A fault found on the way is written in
 `docs/plans/page-engine-doubts.md` with where it is, and is not mended here,
-except those of step 1.
+except those of step 2.
 
 The window's side of the pages, `src/lib/pages/`, is not touched, except where
 a name it is given by the contract has moved. How one works with the pages is
@@ -40,8 +40,11 @@ Counted 2026-12-22, tests left out:
 - It uses ten other parts of the core, and seven use it. Most of what is
   outside reaches straight into its inner modules.
 - The core is one single crate of 127,000 lines (a crate is what Rust builds
-  as one piece). So the smallest change to the engine builds all of it again,
-  and its tests need some 8 GB of memory to build.
+  as one piece). So whoever changes the engine builds and tests all of it: from
+  nothing 2 minutes and a process of 5 GB, after a small change 13 seconds,
+  where nothing else is running.
+- The core's 1,995 tests take 10½ minutes. 36 of them take 84 % of that time,
+  nearly all of them the engine's.
 
 What it uses of the rest of the core, all of it:
 
@@ -56,7 +59,59 @@ What it uses of the rest of the core, all of it:
 | `library::figures::{file_of, without_details}` | `held`, `picture`, `pdf/pictures` | goes into the lowest crate |
 | `error`, `fsutil`, `i18n::term`, `written::roman` | several | goes into the lowest crate |
 
-## Step 1. The long test is mended
+## Step 1. Tests and builds are made quick
+
+First, since every step after it is tested again and again. **No check is taken
+away.** Measured 2026-12-22 on the first computer, in seconds:
+
+| Test in `book_tests.rs` | Today | With light optimization |
+| --- | --- | --- |
+| `pages_with_boxes_after_a_change…` (20 designs) | 611 | 284 |
+| `what_is_said_of_places_and_within_elements…` (8) | 409 | 160 |
+| `divided_documents_after_a_change…` (23) | 359 | 200 |
+| All 51 designs, 14 at a time, as programs of their own | not tried | 102 |
+
+1. **The designs side by side.** These three go through their designs one after
+   another on one processor, though no design needs what another did. They are to
+   run beside each other, as many at once as there are processors, and so is
+   `pages_after_a_change…` (126 s) if it can be parted. Each design keeps the
+   dice it has now, `GLAUKOPIS_THROW` and `GLAUKOPIS_DICE` work as before, and a
+   failure says which throw it was. They have been tried side by side only as
+   programs of their own: see whether anything they share within one program
+   stands in the way.
+2. **The other slow ones.** Next come three tests in `keeping_tests.rs` (168, 115
+   and 71 s), `in_a_long_book_the_rules_broken…` (164), and those that make a
+   whole book by its type (152, 151, 80 and 67). Look at why each is slow. Where
+   a shorter text shows the same thing, use it, but only if the test still fails
+   on the fault it was made for. Where it cannot be told, the test stays as it is.
+3. **A lighter build of the core's tests**, in `Cargo.toml` for the core's own
+   crate: `opt-level = 1` and `debug = "line-tables-only"`. After a small change
+   it builds in 13 seconds, as today, and its largest process takes 3.4 GB in
+   place of 4.4. From nothing it takes 270 seconds in place of 124, so see that
+   this is worth it for the program built for the scripts too, which uses the
+   same setting. When the engine is a crate of its own the optimization goes there
+   alone.
+4. **`capped.sh` says what goes on.** All that a build says goes into a file, so
+   one that works and one that waits look alike. Once a minute it is to say on
+   the screen the last line of the log, or what it waits for: memory, or another
+   build that holds the build folder, which happened at least 140 times in a week.
+   The memory it reports counts files the system keeps at hand and can let go of:
+   9 GB where the largest process took 5. It is to report what the processes
+   themselves take. It reckons 2 GB for each compiler, while one of the core takes
+   5: the number of compilers it gives is to follow that. Then find by trying what
+   cap the core's tests need, and write it in `CLAUDE.md` and `docs/checking.md`.
+5. **The books the tests read.** At least nine tests read whole books that lie in
+   `docs/plans/typesetting-anew/trial/text/` on the first computer alone, outside
+   git. Elsewhere, on GitHub too, they pass without having tried anything. The
+   books get a place beside the core's tests, and a test that does not find its
+   book says so as the others that are passed over do (`testing.rs`). Whether the
+   books go into git is the first question at the end.
+
+*Done when* the core's tests take less than three minutes on the first computer
+and are as many as before, a capped build says once a minute what it is doing, and
+GitHub's tests pass.
+
+## Step 2. The long test is mended
 
 `dice.yml` on GitHub throws the tests of `book_tests.rs` twenty times as long.
 Two of the twelve fail in every run looked at since the evening of 17 December.
@@ -80,7 +135,7 @@ number of the throw), and says every change.
 
 *Done when* the long test passes on GitHub.
 
-## Step 2. The pages are held fast
+## Step 3. The pages are held fast
 
 One new test, which makes the same documents every time and compares each page
 with how it was before: the documents and designs that `book_tests.rs`,
@@ -97,7 +152,7 @@ at the end of each step.
 *Done when* it passes twice in a row, and fails when one letter of one document
 is moved.
 
-## Step 3. The engine says what it is
+## Step 4. The engine says what it is
 
 `crates/core/src/pages/README.md`, for someone who is to change the engine and
 has read nothing else. It is made from *How the parts fit together* in
@@ -115,14 +170,15 @@ where the two differ. It says:
 It has no dates, no numbers of steps or records, and nothing of how it was
 before. Comments in the engine that name the old plan or a record are made to
 say the reason itself, or go. Afterwards `docs/plans/typesetting-anew/` is moved
-to `docs/old/`. What it says is not yet done or not right is first put in
-`docs/plans/page-engine-doubts.md`, for the owner.
+to `docs/old/`, when no test reads anything in it any more. What it says is not
+yet done or not right is first put in `docs/plans/page-engine-doubts.md`, for the
+owner.
 
 *Done when* an agent that is given only this file and the code can say rightly
 where three small changes would be made. The main thread chooses them, and knows
 the answers.
 
-## Step 4. One door
+## Step 5. One door
 
 What others may use of the engine is gathered in one place, with a sentence for
 each thing. Everything else becomes private to it, and the compiler then holds
@@ -137,7 +193,7 @@ function that answers it.
 
 *Done when* no one outside names an inner module, and the pages are the same.
 
-## Step 5. Crates of their own
+## Step 6. Crates of their own
 
 From below and up, each a commit or more of its own:
 
@@ -161,7 +217,7 @@ how many there are of each.
 *Done when* the engine and its tests build and run without the core, the core
 builds against it, and the pages are the same.
 
-## Step 6. Three parts inside
+## Step 7. Three parts inside
 
 The engine is parted in three folders: what **reads** a document and its design,
 what **sets** pages of it, and what **tells** of them. The reading uses neither
@@ -176,7 +232,7 @@ those that are simple. The rest stand in the list for later.
 
 *Done when* the test holds, and the README says what is left in its list.
 
-## Step 7. What came of it
+## Step 8. What came of it
 
 A short report to the owner in the reply, not a file:
 
@@ -197,16 +253,24 @@ works with the pages made anew, and the window divided a part at a time.
 - One session does the steps in order, and can begin the next when one is done.
   Where it is stopped, `git log` and this file say where it stands: each step
   gets *done* and the date after its heading.
-- Steps 4 to 6 are thought out by one head. Helpers may move files or mend
+- Steps 5 to 7 are thought out by one head. Helpers may move files or mend
   `use` lines once it is settled where each goes, and commit every step.
-- No script of `e2e/` is needed before step 4. At the end of steps 4 and 5
-  `pages.mjs` and `pages-told.mjs` are run. At the end of step 6, once, all 20
+- What is tested, and when, is in `CLAUDE.md` (*Checking*).
+- No script of `e2e/` is needed before step 5. At the end of steps 5 and 6
+  `pages.mjs` and `pages-told.mjs` are run. At the end of step 7, once, all 20
   whose names begin with `pages` are, which takes about an hour.
 
 **Stop and ask the owner** where:
 
 - a step cannot be done without changing a page or something the writer sees;
 - cutting a link would need a large part of the engine to be written anew;
-- step 5 shows that most of the tests cannot move with the engine.
+- step 6 shows that most of the tests cannot move with the engine.
 
 What has been done until then is of use in any case, and stays.
+
+## Question for the owner
+
+May the books that the tests read be put into git, which is public? They are Gibbon's
+*Decline and Fall*, Austen's *Pride and Prejudice* and Hamsun's *Sult*, some 2.5 MB. Then
+GitHub and the other computer try what now only the first does. If not, those tests
+are run on the first computer alone, at the end of each step.
