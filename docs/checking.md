@@ -1,6 +1,6 @@
 # Checking
 
-How a change is checked, in this order. The short form is in `CLAUDE.md`.
+How a change is checked, in this order, and when. The short form is in `CLAUDE.md`.
 
 1. **Edit first, format after.** `cargo fmt --all`; `pnpm format` (Prettier
    over `src/` only; never over `e2e/`, which is not Prettier-formatted).
@@ -8,7 +8,9 @@ How a change is checked, in this order. The short form is in `CLAUDE.md`.
 2. **The interface.** `pnpm check` (svelte-check) and `pnpm test` (vitest);
    about half a minute each. The tests check that every message name used
    is in both languages with the same variables.
-3. **The core.** `cargo test --workspace` (a minute or two) and
+3. **The core.** `cargo test --workspace` (more than ten minutes, measured
+   2026-12-22), a part of it (`cargo test -p glaukopis-core --lib pages::`), or one
+   test (`cargo test -p glaukopis-core --lib <its whole name> -- --exact`); and
    `cargo clippy --workspace --all-targets -- -D warnings`. The contract test
    rewrites `contract.generated.ts`: commit it with the change.
 4. **The running application, off-screen.** `pnpm e2e:build` (Vite, then
@@ -24,19 +26,7 @@ How a change is checked, in this order. The short form is in `CLAUDE.md`.
    that must see it asks for the card as `e2e/long-text-with-the-card.mjs`
    does (record 0178).
 
-   **Which checks, when** (the owner's word, 2026-11-05; the long dice of the
-   pages, `dice.yml`, are left to GitHub, the owner's word of 2026-12-15):
-   - *Every change*: steps 2 and 3 (step 3 where the Rust changed), and the
-     scripts whose part the change touches, picked by the files changed: a
-     new script for what is new, the script of each part whose look or
-     behaviour changed (the path, Document properties …), and
-     `languages` where words were added. Not the scripts of parts the change
-     does not reach.
-   - *Before a release, or a package the owner is to rely on*: every script
-     (`pnpm e2e`), as a capped unit (step 5).
-   - *Never in the way*: a package the owner asks for to try is built at
-     once; it does not wait for scripts. Two capped units at once compete for
-     memory and slow both: run one after the other.
+   Which checks are run, and when, is under *When* below.
 5. **Heavy builds** (makepkg, a release build, a full e2e run) run as a capped
    systemd unit of their own: `./capped.sh <name> <command>` (output in
    `run-<name>.log`). An out-of-memory kill inside the editor's scope takes
@@ -66,6 +56,37 @@ How a change is checked, in this order. The short form is in `CLAUDE.md`.
    jobs, never leave one to crawl. Nothing large goes
    into `/tmp` or a scratchpad, which are held in memory: a copy of a
    program goes into `target/copies/`.
+
+## When
+
+The owner's words of 2026-11-05 and 2026-12-15 to 17, gone through again with
+measurements on 2026-12-22.
+
+- **While a fault is being mended, only the test that failed is run**, by its
+  whole name with `--exact`. One part of the work once ran the same group five
+  times over, five minutes each time and the building besides.
+- **The rest is run once, when the work is whole**: the quick checks, clippy, the
+  tests of the modules that were changed, and the scripts whose part was touched:
+  a new one for what is new, that of each part whose look or behaviour changed,
+  and `languages` where words were added. A script takes two to three minutes.
+  Where a helper of the harness was changed, one or two scripts that use it.
+- **The whole of the tests, and the long dice of the pages (`dice.yml`), are
+  GitHub's**, on every push. Work is done when both have passed. From 16 to
+  18 December the dice failed in every run that finished while work went on; then
+  nobody can tell a new fault from an old one. So what fails is mended before anything new is
+  begun, or the owner is told and says otherwise.
+- **The tests of the page engine are run whole here** when it was changed. Some of
+  them read whole books that are not in git, and on GitHub those pass without
+  having tried anything.
+- **Before a release, or a package the owner is to rely on**: every test, every
+  script (`pnpm e2e`) and the long dice, each after the other. A package the owner
+  only wants to try is built at once and waits for nothing.
+- **A type-check is not run before a test that is to be built anyway.** Of the
+  core it took 34 seconds against 48 for building the test (the middle of a week's
+  runs), so both cost nearly twice. It is for those who run no tests: helpers in a
+  worktree, who would else each build everything from nothing.
+- **Two heavy builds at once** wait for each other or take each other's memory.
+  One runs after the other.
 
 CI (`tests.yml`) runs `pnpm build`, `cargo fmt --check`, clippy with
 `-D warnings`, `cargo test --workspace --locked`, `prettier --check src`,

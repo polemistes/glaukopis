@@ -112,7 +112,7 @@ compressed swap kept in that memory, pages of 4 kB.
   Typst; Xvfb and WebKitWebDriver for the scripts of `e2e/`; the SDK and
   the NDK of Android (`packaging/android/env.sh`).
 - What things take there: the tests of the interface and the check of its
-  types half a minute each; the tests of the workspace a minute or two; a
+  types half a minute each; the tests of the workspace more than ten minutes (2026-12-22); a
   script of `e2e/` two to three minutes, and all 156 of them about an hour
   as a capped unit; the Arch packages from the archive of a tag, without
   their tests, five minutes with the memory free and twenty-five with two

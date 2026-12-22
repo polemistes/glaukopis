@@ -72,12 +72,30 @@ written where it holds, in the text of the part, as if it had always been so.
 
 ## Checking
 
-Edit first, format after (`cargo fmt --all`, `pnpm format`). Then `pnpm check`
-and `pnpm test`; where Rust changed, `cargo test --workspace` and `cargo clippy
---workspace --all-targets -- -D warnings`; then the scripts of `e2e/` whose
-part was touched, not the others. Heavy builds go through `./capped.sh`; the
-tests of the core need `CAPPED_MEMORY=12G` and one or two compilers.
-`docs/checking.md` has the rest. No more tests than are needed.
+Nothing is run twice, and nothing the change does not reach. Edit first, format
+after (`cargo fmt --all`, `pnpm format`).
+
+- **While working**, only the test of what is being changed, by its whole name.
+  While a fault is mended, the test that failed and no other, until it passes.
+- **Once, when a piece of work is whole**: `pnpm check` and `pnpm test`; where
+  Rust changed, clippy and the tests of the modules that were changed (for the
+  page engine all of `pages::`, since GitHub lacks the books some of them read);
+  and the scripts of `e2e/` whose part was touched. Say first how many scripts,
+  and about how long they take.
+- **GitHub runs the whole**, on every push, with the long test of the pages.
+  Look once at how it went before beginning the next piece of work. What fails
+  there is mended first, or the owner is told; it is never left to go on failing.
+- **Before a package or a release the owner is to rely on**, everything is run
+  here too.
+- **While the owner reports one fault after another**, make the changes and keep
+  a list; test and commit once, when they say the round is over.
+- **A helper with a build folder of its own** runs no Rust tests: it type-checks,
+  and says which tests it wrote that have not been run.
+- **One heavy build at a time**, through `./capped.sh`. The tests of the core get
+  `CAPPED_MEMORY=12G` and one or two compilers.
+- No more tests than are needed, and none that shows what another already does.
+
+`docs/checking.md` has the commands and the reasons.
 
 ## Committing
 
