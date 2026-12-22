@@ -752,7 +752,7 @@ fn order_of_template<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>
 
 /// A part as sections, handed to the converter: its own text (the sections
 /// at level 0) under the element's name at level 1, and its children a level deeper.
-fn part_sections(part: &Part) -> Vec<Section> {
+fn part_sections(part: &Part, form: &Form) -> Vec<Section> {
     let own: Vec<Block> =
         part.sections.iter().filter(|s| s.level == 0).flat_map(|s| s.blocks.iter().cloned()).collect();
     // What begins or ends at the part's own text begins or ends at its head (record 0182).
@@ -762,7 +762,7 @@ fn part_sections(part: &Part) -> Vec<Section> {
         bounds.closes.extend(&s.bounds.closes);
     }
     let head = Section {
-        level: part.there.level.unwrap_or(1),
+        level: form.there(part.there).level.unwrap_or(1),
         heading: Some(part.title.clone()).filter(|title| !title.is_empty()),
         blocks: own,
         element: part.element.clone(),
@@ -772,12 +772,12 @@ fn part_sections(part: &Part) -> Vec<Section> {
         made: None,
         authors: part.sections.iter().find(|s| s.level == 0).map(|s| s.authors.clone()).unwrap_or_default(),
         bounds,
-        there: part.there.clone(),
+        there: part.there,
     };
     let mut out = vec![head];
     out.extend(
         // What is of a level stands at its place among the levels already; the rest a level under the part's name.
-        part.sections.iter().filter(|s| s.level > 0).map(|s| match s.there.level {
+        part.sections.iter().filter(|s| s.level > 0).map(|s| match form.there(s.there).level {
             Some(_) => s.clone(),
             None => Section { level: s.level.saturating_add(1), ..s.clone() },
         }),
@@ -940,7 +940,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         }
         match by {
             Some(part) => {
-                let name = Section { blocks: Vec::new(), ..part_sections(part).swap_remove(0) };
+                let name = Section { blocks: Vec::new(), ..part_sections(part, &f).swap_remove(0) };
                 converter.named(&name, true, blocks);
             }
             None => {
@@ -962,7 +962,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             _ => None,
         };
         if let Some(part) = placing {
-            converter.begin(&part.there, &mut blocks);
+            converter.begin(f.there(part.there), &mut blocks);
         }
         let begun = blocks.len();
         match item {
@@ -980,7 +980,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             Item::Made(GeneratedPart::Contents, by) => {
                 let named = headed(by, &words("document-contents"));
                 // One that lists what no program makes of the names alone is written out as it stands on the pages.
-                if let Some(listed) = by.and_then(|part| part.there.listed.as_ref()) {
+                if let Some(listed) = by.and_then(|part| f.there(part.there).listed.as_ref()) {
                     over_list(by, &named, &mut blocks);
                     blocks.extend(made::written_contents(listed, target, &converter));
                 } else if latex {
@@ -1037,7 +1037,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 if wants_bibliography {
                     match by {
                         Some(part) => {
-                            let name = Section { blocks: Vec::new(), ..part_sections(part).swap_remove(0) };
+                            let name = Section { blocks: Vec::new(), ..part_sections(part, &f).swap_remove(0) };
                             converter.named(&name, false, &mut blocks);
                             // Who reads the file finds it by this name, where nothing points to it by another.
                             if let Some(id) = blocks.last_mut().filter(|b| b["t"] == "Header" && b["c"][1][0] == "") {
@@ -1061,22 +1061,22 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 meta.insert("abstract".into(), json!({"t": "MetaBlocks", "c": said}));
                 meta.insert("abstract-title".into(), meta_text(name.trim()));
             }
-            Item::Part(p) => part_sections(p).iter().for_each(|section| converter.section(section, &mut blocks)),
+            Item::Part(p) => part_sections(p, &f).iter().for_each(|section| converter.section(section, &mut blocks)),
         }
         // The text an element that places what the core makes has of its own, after what is made, and what stands under it.
         if let Some(part) = placing {
             let made = matches!(GeneratedPart::of_kind(&part.as_), Some(GeneratedPart::Body | GeneratedPart::Notes));
-            for (n, section) in part_sections(part).into_iter().enumerate() {
+            for (n, section) in part_sections(part, &f).into_iter().enumerate() {
                 match n {
                     0 if !made => {
                         let mut own = Vec::new();
                         converter.blocks(&section.blocks, &mut own);
-                        blocks.extend(converter.in_text_style(&section.there, own));
+                        blocks.extend(converter.in_text_style(f.there(section.there), own));
                     }
                     _ => converter.section(&section, &mut blocks),
                 }
             }
-            if part.there.begins.is_some() && blocks.len() == begun {
+            if f.there(part.there).begins.is_some() && blocks.len() == begun {
                 converter.blank(&mut blocks);
             }
         }

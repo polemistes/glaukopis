@@ -22,7 +22,6 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::{Value, json};
 
-use super::form::There;
 use super::package::xml;
 use super::{Target, half_title, keywords, raw, title_page};
 use crate::document::pandoc::{Converter, anchor_of};
@@ -47,8 +46,8 @@ pub(super) struct Here {
     pub cited: Vec<String>,
     /// Of a bibliography: those of the bibliographies under it, at any depth.
     pub within: Vec<u32>,
-    /// What holds where it stands: its look, and what its part is there.
-    pub there: There,
+    /// What holds where it stands, by its number ([`Form::there`](super::form::Form::there)).
+    pub there: usize,
 }
 
 impl Here {
@@ -116,7 +115,7 @@ pub(super) fn number(doc: &mut Document) -> Vec<Here> {
             n += 1;
             let section = &mut list[i];
             section.bounds.made = Some(n);
-            let there = section.there.clone();
+            let there = section.there;
             let name = section.heading.clone().unwrap_or_default();
             // Within a part the sections stand a level deeper than they say: under the part's own heading.
             let level = if l == 0 { section.level } else { section.level.saturating_add(1) };
@@ -256,7 +255,7 @@ fn heading(here: &Here, m: &Making, unlisted: bool) -> Vec<Value> {
     let name = Section {
         level: here.level,
         heading: Some(here.name.clone()).filter(|name| !name.is_empty()),
-        there: here.there.clone(),
+        there: here.there,
         ..Section::default()
     };
     let mut out = Vec::new();
@@ -301,7 +300,7 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                 GeneratedPart::ListOfFigures => ("lof", "figure"),
                 _ => ("lot", "table"),
             };
-            if let Some(listed) = here.there.listed.as_ref().filter(|_| list == "toc") {
+            if let Some(listed) = m.converter.there(here.there).listed.as_ref().filter(|_| list == "toc") {
                 out.extend(written_contents(listed, m.target, m.converter));
             } else if latex {
                 let name = mark_name(n);
@@ -835,7 +834,7 @@ mod tests {
             about: None,
             cited: Vec::new(),
             within: Vec::new(),
-            there: Default::default(),
+            there: 0,
         };
         finish(&mut blocks, Target::Html, &[here], false);
         // The marks are gone, and the list has what stood between them, linked, deeper levels under the one before.

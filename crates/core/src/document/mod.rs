@@ -552,10 +552,10 @@ pub struct Section {
     /// never sent.
     #[serde(skip)]
     pub bounds: Bounds,
-    /// What holds where it stands: settled as the document is prepared
-    /// (`there.rs`), never sent.
+    /// What holds where it stands in a file of another program, by its
+    /// number among what is settled as the document is prepared for one, 0 for nothing: never sent.
     #[serde(skip)]
-    pub there: crate::export::form::There,
+    pub there: usize,
 }
 
 fn is_nought(n: &u8) -> bool {
@@ -642,7 +642,7 @@ pub struct Part {
     pub sections: Vec<Section>,
     /// What holds where it stands, as of a section.
     #[serde(skip)]
-    pub there: crate::export::form::There,
+    pub there: usize,
 }
 
 /// One thing of a document, in the order it is printed: a part, by where it

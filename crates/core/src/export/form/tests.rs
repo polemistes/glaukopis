@@ -60,15 +60,15 @@ fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     };
     let f = form_of(&mut doc, &of_type("textbook"));
     let there = |s: &Section| {
-        let number = s.there.number.as_ref().map_or("", |n| n.whole.as_str()).to_owned();
-        (s.there.style.clone().unwrap_or_default(), number, s.there.begins)
+        let number = f.there(s.there).number.as_ref().map_or("", |n| n.whole.as_str()).to_owned();
+        (f.there(s.there).style.clone().unwrap_or_default(), number, f.there(s.there).begins)
     };
     // The first chapter begins a page as a chapter of a textbook does: nothing before it is numbered otherwise.
     assert_eq!(there(&doc.sections[0]), ("heading-chapter".into(), "1".into(), Some(Begins::Page)));
     assert_eq!(there(&doc.sections[1]), ("heading-section".into(), "1.1".into(), None));
     assert_eq!(there(&doc.sections[2]).1, "2");
-    assert_eq!(doc.parts[0].there.style.as_deref(), Some("heading-appendix"));
-    assert_eq!(doc.parts[0].there.number.as_ref().unwrap().whole, "A");
+    assert_eq!(f.there(doc.parts[0].there).style.as_deref(), Some("heading-appendix"));
+    assert_eq!(f.there(doc.parts[0].there).number.as_ref().unwrap().whole, "A");
     // The chapters are in the heading of the second level, as the second of the levels of a textbook; the appendix, which
     // is like a chapter, there too.
     let (chapters, other) = (f.heading(2), f.name("heading-appendix"));
@@ -108,10 +108,10 @@ fn the_form_is_told_how_the_pages_are_numbered_from_an_element_on() {
     let mut doc = with_preface();
     let f = form_of(&mut doc, &of_type("textbook"));
     assert_eq!(f.page.numbers, PageNumbering { numbers: Numbers::RomanLower, from: None, shown: true });
-    let numbers: Vec<_> = doc.sections.iter().map(|s| s.there.numbers).collect();
+    let numbers: Vec<_> = doc.sections.iter().map(|s| f.there(s.there).numbers).collect();
     assert_eq!(numbers, [Some(arabic(Some(1))), None, None], "from where the levels begin");
-    assert_eq!(doc.parts[0].there.numbers, None);
-    assert_eq!(doc.sections[0].there.begins, Some(Begins::Right), "the text begins at the right");
+    assert_eq!(f.there(doc.parts[0].there).numbers, None);
+    assert_eq!(f.there(doc.sections[0].there).begins, Some(Begins::Right), "the text begins at the right");
 
     // As said, on the next page where pages do not face each other.
     let said = json!({"single": true, "numbering": {"levels": {"written": "A"}}});
@@ -119,23 +119,23 @@ fn the_form_is_told_how_the_pages_are_numbered_from_an_element_on() {
     let f = form_of(&mut doc, &laid_over(&of_type("textbook"), &said));
     assert_eq!(f.page.numbers.numbers, Numbers::RomanLower);
     let letters = PageNumbering { numbers: Numbers::Letters, from: Some(1), shown: true };
-    assert_eq!(doc.sections[0].there.numbers, Some(letters));
-    assert_eq!(doc.sections[0].there.begins, Some(Begins::Page));
+    assert_eq!(f.there(doc.sections[0].there).numbers, Some(letters));
+    assert_eq!(f.there(doc.sections[0].there).begins, Some(Begins::Page));
 
     // A preface numbered by itself and not shown, after which what held before holds again.
     let said = json!({"numbering": {"preface": {"shown": false, "written": "I"}}});
     let mut doc = with_preface();
     let f = form_of(&mut doc, &laid_over(&of_type("textbook"), &said));
     let unshown = PageNumbering { numbers: Numbers::Roman, from: None, shown: false };
-    assert_eq!(doc.parts[0].there.numbers, Some(unshown));
-    assert_eq!(doc.sections[0].there.numbers, Some(arabic(Some(1))));
+    assert_eq!(f.there(doc.parts[0].there).numbers, Some(unshown));
+    assert_eq!(f.there(doc.sections[0].there).numbers, Some(arabic(Some(1))));
     assert!(!f.page.uncounted);
 
     // A design that says nothing of it.
     let mut doc = with_preface();
     let f = form_of(&mut doc, &of_type("novel"));
     assert_eq!(f.page.numbers, PageNumbering::default());
-    assert!(doc.sections.iter().all(|s| s.there.numbers.is_none()));
+    assert!(doc.sections.iter().all(|s| f.there(s.there).numbers.is_none()));
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn a_plain_document_is_a_blank_page() {
     let f = form_of(&mut doc, &of_type("plain"));
     assert!(f.header.is_empty() && f.footer.is_empty());
     assert!(f.figures.labelled.is_empty() && f.tables.labelled.is_empty());
-    assert_eq!(doc.sections[0].there.begins, None);
+    assert_eq!(f.there(doc.sections[0].there).begins, None);
     assert_eq!(f.text.set.size, 10.5);
 }
 

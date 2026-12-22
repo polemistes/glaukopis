@@ -515,7 +515,7 @@ struct PageNames {
 impl Form {
     /// The form of a document by its design, with what is said within its
     /// elements; and what is told of every element, which is written into it
-    /// (`there`) with its name left out where it is not printed. What can be
+    /// (`there`, by its number) with its name left out where it is not printed. What can be
     /// counted and has no id is given one.
     pub fn of(doc: &mut Document, design: &Design, nearer: &Nearer) -> Form {
         Form::with_pictures(doc, design, nearer, None)
@@ -525,8 +525,8 @@ impl Form {
     pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
         name_all(doc);
         let (told, things) = pages::told(doc, design, nearer);
-        let form = Form::told(doc, design, &told, things, pictures);
-        settle(doc, design, &told, pictures);
+        let mut form = Form::told(doc, design, &told, things, pictures);
+        form.theres = settle(doc, design, &told, pictures);
         form
     }
 
@@ -600,6 +600,7 @@ impl Form {
         let bylines = told.iter().filter_map(|t| Some(t.authors.as_ref()?.style.as_str()));
         let from_parts = design.parts.values().filter_map(|part| part.text.as_deref()).filter(|text| *text != TEXT);
         Form {
+            theres: vec![There::default()],
             page,
             header,
             footer,
@@ -736,8 +737,10 @@ fn speaks(design: &Design, page: &str, pictures: Option<&Path>) -> bool {
     })
 }
 
-/// Writes what is told of every element into it, and leaves out the names that are not printed.
-fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&Path>) {
+/// What is told of every element, with nothing first; writes the number of each into it, and leaves out the names that
+/// are not printed.
+fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&Path>) -> Vec<There> {
+    let mut theres = vec![There::default()];
     let speaks = |page: &str| speaks(design, page, pictures);
     let others = speaks(TEXT);
     let told: HashMap<&str, &Told> = told.iter().rev().filter_map(|t| Some((t.element.as_deref()?, t))).collect();
@@ -759,26 +762,32 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         listed: t.listed.clone(),
         level: t.is.is_some().then_some(t.level),
     };
-    let one = |section: &mut Section| {
+    let mut one = |section: &mut Section| {
+        section.there = 0;
         let Some(t) = of(&section.element) else { return };
-        section.there = There { name: section.heading.clone().unwrap_or_default(), ..there(t) };
+        let there = There { name: section.heading.clone().unwrap_or_default(), ..there(t) };
         // The name of a level, or of an other part, stands at the place of its level among the levels, as its style does,
         // however deep the writer's heading was: a chapter in a book whose first level is the part is at the second.
-        if let Some(level) = section.there.level.filter(|_| section.level > 0) {
+        if let Some(level) = there.level.filter(|_| section.level > 0) {
             section.level = level;
         }
+        section.there = theres.len();
+        theres.push(there);
         if !t.printed && section.made.is_none() {
             section.heading = None;
         }
     };
-    doc.sections.iter_mut().for_each(one);
+    doc.sections.iter_mut().for_each(&mut one);
+    doc.parts.iter_mut().flat_map(|part| &mut part.sections).for_each(&mut one);
     for part in &mut doc.parts {
-        part.sections.iter_mut().for_each(one);
+        part.there = 0;
         if let Some(t) = of(&part.element) {
-            part.there = There { name: part.title.clone(), ..there(t) };
+            part.there = theres.len();
+            theres.push(There { name: part.title.clone(), ..there(t) });
             if !t.printed {
                 part.title.clear();
             }
         }
     }
+    theres
 }

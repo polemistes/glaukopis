@@ -330,8 +330,8 @@ impl Converter<'_> {
             );
             pointed_to(section.heading.as_deref().unwrap_or_default(), &mut to);
         }
-        let elements =
-            sections().map(|s| (&s.element, &s.there)).chain(doc.parts.iter().map(|p| (&p.element, &p.there)));
+        let elements = sections().map(|s| (&s.element, s.there)).chain(doc.parts.iter().map(|p| (&p.element, p.there)));
+        let elements = elements.map(|(id, there)| (id, form.there(there)));
         // What a contents written out as it stands on the pages lists is gone to from there, a name or none.
         let listed = elements.clone().flat_map(|(_, there)| there.listed.iter().flatten());
         to.extend(listed.filter_map(|entry| entry.element.clone()));
@@ -564,6 +564,11 @@ impl Converter<'_> {
         }
     }
 
+    /// What holds where an element stands, by the number it has.
+    pub(crate) fn there(&self, at: usize) -> &There {
+        self.extras.form.there(at)
+    }
+
     /// What begins the page of an element, where it begins one. What is
     /// written is settled when the whole document is (`settle_pages`).
     /// Where the pages are numbered otherwise from it on, what says so comes after that, out of what is settled, so
@@ -607,11 +612,11 @@ impl Converter<'_> {
         match section.bounds.made {
             Some(n) => {
                 self.extras.line_before.borrow_mut().take();
-                self.begin(&section.there, &mut own);
+                self.begin(self.there(section.there), &mut own);
                 own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
                 let mut text = Vec::new();
                 self.blocks(&section.blocks, &mut text);
-                own.extend(self.in_text_style(&section.there, text));
+                own.extend(self.in_text_style(self.there(section.there), text));
             }
             None => self.written(section, &mut own),
         }
@@ -629,18 +634,18 @@ impl Converter<'_> {
         self.extras.line_before.borrow_mut().take();
         let mut body = Vec::new();
         self.blocks(&section.blocks, &mut body);
-        let mut body = self.in_text_style(&section.there, body);
+        let mut body = self.in_text_style(self.there(section.there), body);
         let name = self.name(section);
         if name.is_none() && body.is_empty() {
             // A part that has a page of its own and prints nothing is a page all the same; another element is nothing.
-            if section.as_.is_some() && section.there.begins.is_some() {
-                self.begin(&section.there, out);
+            if section.as_.is_some() && self.there(section.there).begins.is_some() {
+                self.begin(self.there(section.there), out);
                 self.blank(out);
             }
             return;
         }
-        self.begin(&section.there, out);
-        let byline = section.there.authors.as_ref().map(|authors| (authors.over, self.byline(authors)));
+        self.begin(self.there(section.there), out);
+        let byline = self.there(section.there).authors.as_ref().map(|authors| (authors.over, self.byline(authors)));
         let (over, under) = match byline {
             Some((true, line)) => (line, Vec::new()),
             Some((false, line)) => (Vec::new(), line),
@@ -706,7 +711,7 @@ impl Converter<'_> {
         }
         // Where what reads the file numbers the names, one that has no number among the others is not to be given one.
         let mut classes: Vec<String> = Vec::new();
-        if section.there.number.is_none() && !self.extras.written_numbers {
+        if self.there(section.there).number.is_none() && !self.extras.written_numbers {
             classes.push("unnumbered".into());
         }
         if let Some(style) = style.filter(|_| self.extras.classes) {
@@ -723,17 +728,17 @@ impl Converter<'_> {
     /// how deep it stands, its style, its place and its words. The number
     /// stands alone where the name is not printed or there is none.
     fn name(&self, section: &Section) -> Option<Printed<'_>> {
-        if section.level == 0 && section.there.number.is_none() && section.heading.is_none() {
+        if section.level == 0 && self.there(section.there).number.is_none() && section.heading.is_none() {
             return None;
         }
         let x = &self.extras;
         let level = section.level.clamp(1, DEEPEST);
-        let style = section.there.style.as_deref().map(|style| x.form.name(style));
+        let style = self.there(section.there).style.as_deref().map(|style| x.form.name(style));
         let mut words = section.heading.as_ref().map(|h| self.inlines(h)).unwrap_or_default();
         if style.is_some_and(|style| style.set.caps == Caps::Upper) && x.flavour == Flavour::Plain && !x.classes {
             upper(&mut words);
         }
-        let number = section.there.number.as_ref().map(|n| n.whole.trim()).filter(|n| !n.is_empty());
+        let number = self.there(section.there).number.as_ref().map(|n| n.whole.trim()).filter(|n| !n.is_empty());
         // Where nothing but the number is there it is written whatever else numbers the names.
         if let Some(number) = number.filter(|_| x.written_numbers || words.is_empty()) {
             let mut said = Vec::new();

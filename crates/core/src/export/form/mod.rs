@@ -493,7 +493,7 @@ pub struct Follows {
 
 /// What is told of an element where its text is written: how it is called
 /// there, and where it begins. Settled for every section and every part
-/// before anything is written ([`Form::of`]).
+/// before anything is written ([`Form::of`]), and found by the number that each then has ([`Form::there`]).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct There {
     /// The style of its name ([`Form::name`]); none of one that can have neither a name nor a number.
@@ -524,6 +524,8 @@ pub struct There {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Form {
+    /// What is told of every element, by its number: the first is what holds of one of which nothing is told.
+    pub(super) theres: Vec<There>,
     pub page: Page,
     pub header: Margin,
     pub footer: Margin,
@@ -578,6 +580,11 @@ impl Default for Form {
 }
 
 impl Form {
+    /// What is told of an element, by the number that it has (`Section::there`, `Part::there`).
+    pub(crate) fn there(&self, at: usize) -> &There {
+        self.theres.get(at).unwrap_or(&self.theres[0])
+    }
+
     /// The style of a name by its name in the design; that of the first level for one that is not there.
     pub fn name(&self, style: &str) -> &Name {
         self.names.iter().find(|name| name.style == style).unwrap_or(&self.names[0])
