@@ -85,17 +85,7 @@ const PARTS: [(&str, &[&str]); 3] = [
 
 /// The links that go the wrong way all the same, until they are mended. None is added: what a file needs of a part
 /// over it is moved down to where both can have it.
-const WRONG: &[(&str, &str)] = &[
-    ("book", "told"),
-    ("cells", "lines"),
-    ("keeping", "told"),
-    ("leads", "map"),
-    ("paging", "told"),
-    ("reading", "keeping"),
-    ("reading", "numbered"),
-    ("reading", "table"),
-    ("reading", "ties"),
-];
+const WRONG: &[(&str, &str)] = &[("leads", "map"), ("reading", "numbered")];
 
 /// The words and signs of some code, without its comments and its own tests at the end.
 fn words(code: &str) -> Vec<&str> {

@@ -24,6 +24,7 @@ use super::design::PageNumbers;
 use super::flow::{Flow, Of, Put, Stands};
 use super::fonts::{Carrying, Whose, fonts};
 use super::held::Held;
+use super::keeping::Why;
 use super::laying::{PageLaid, laid_of};
 use super::lines::{Line, SAME_ROOM};
 use super::map::{self, Spot};
@@ -141,16 +142,6 @@ pub struct Given {
     /// So many lines more, or fewer.
     pub lines: i32,
     pub why: Why,
-}
-
-/// What a paragraph was given a line for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Why {
-    /// The pages are kept, and the page ends where it ended then.
-    Kept,
-    /// A division would else end with a line or two on a page of their own.
-    End,
 }
 
 /// Something the writer is to know of the pages.

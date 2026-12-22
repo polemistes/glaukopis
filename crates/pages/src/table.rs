@@ -9,7 +9,7 @@
 //! the rows at its head are in the first strip, and the head stands again
 //! over what goes on in another box.
 //!
-//! What is said of its columns, its rows and its cells is read in `cells.rs`.
+//! How it is ruled, and what is said of its columns, its rows and its cells, is read in `cells.rs`.
 //!
 //! A place in a table is a [`Cut`]: so many rows stand before it, and of the
 //! next so many of the heights at which some line ends. Those are counted in
@@ -20,22 +20,14 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::{Arc, Mutex};
 
-use serde::{Deserialize, Serialize};
-
 use super::blocks::{Inner, Kind};
-use super::cells::{self, Number, Numbers, Own, Parts, Spread};
-use super::design::Design;
+use super::cells::{self, NARROW, Own, Ruled, Spread, point_in};
 use super::flow::{CellAt, Flow, Of, Put, Stands};
-use super::lines::{Bounds, Carry, Line};
+use super::lines::{Bounds, Carry, Line, Measured, Room};
 use super::reading;
-use super::settings::{Align, Look, Said};
+use super::settings::{Align, Look};
 use super::sheet::Rect;
 
-/// The style of tables, as `figure` is that of pictures.
-pub const TABLE: &str = "table";
-
-/// No column is made narrower.
-const NARROW: f64 = 6.0;
 /// Two lines that end so near each other end at one height.
 const SAME: f64 = 0.6;
 /// So many lines high a head is at most that stands again.
@@ -46,114 +38,6 @@ const ROW_DIVIDED: f64 = 8.0;
 const LINE_ALONE: f64 = 6.0;
 const ROW_ALONE: f64 = 2.5;
 
-/// How a table looks, beside what is said of how it stands and of the text
-/// in its cells. Lengths in points.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct Ruled {
-    /// Which lines it has: `top head foot rows columns sides`.
-    pub lines: String,
-    pub line_width: f64,
-    /// Those at its top and its foot.
-    pub outer_width: f64,
-    pub line_colour: String,
-    /// The room within a cell: over what is in it and under that, and at its sides.
-    pub cell_room: f64,
-    pub cell_sides: f64,
-    /// Where what is in a cell stands that is higher than it needs: at its top, in the middle or at its foot.
-    pub cell_stands: Align,
-    /// What is behind the rows at its head, and behind every other of the rest.
-    pub head_ground: Option<String>,
-    pub other_ground: Option<String>,
-    /// The rows at its head stand again over what goes on in another box.
-    pub head_again: bool,
-    /// It is as wide as there is room for, though it needs less.
-    pub stretch: bool,
-    /// How wide columns are of which that is said, by their numbers from 1;
-    /// and how much wider than they would be.
-    #[serde(skip)]
-    pub columns: Vec<(usize, f64)>,
-    #[serde(skip)]
-    pub wider: Vec<(usize, f64)>,
-    /// And how high rows are at the least, and how much higher than they would be.
-    #[serde(skip)]
-    pub rows: Vec<(usize, f64)>,
-    #[serde(skip)]
-    pub higher: Vec<(usize, f64)>,
-}
-
-impl Default for Ruled {
-    fn default() -> Self {
-        Ruled {
-            lines: "top head foot".into(),
-            line_width: 0.5,
-            outer_width: 0.5,
-            line_colour: "#000000".into(),
-            cell_room: 3.0,
-            cell_sides: 6.0,
-            cell_stands: Align::Start,
-            head_ground: None,
-            other_ground: None,
-            head_again: true,
-            stretch: false,
-            columns: Vec::new(),
-            wider: Vec::new(),
-            rows: Vec::new(),
-            higher: Vec::new(),
-        }
-    }
-}
-
-impl Ruled {
-    pub fn read(said: &Said, parts: &Parts) -> Ruled {
-        let mut out: Ruled = super::settings::read(said);
-        let of = |value: &serde_json::Value| (value.as_f64(), super::settings::asked(value));
-        for (at, value) in parts.each("width") {
-            match (at, of(value)) {
-                (cells::At::Column(n), (Some(width), _)) => out.columns.push((n + 1, width.max(NARROW))),
-                (cells::At::Column(n), (_, Some(by))) => out.wider.push((n + 1, by)),
-                _ => {}
-            }
-        }
-        for (at, value) in parts.each("height") {
-            match (at, of(value)) {
-                (cells::At::Row(n), (Some(height), _)) => out.rows.push((n, height.max(0.0))),
-                (cells::At::Row(n), (_, Some(by))) => out.higher.push((n, by)),
-                _ => {}
-            }
-        }
-        out
-    }
-
-    /// The same with the colours of a design in it.
-    pub(super) fn of(design: &Design, said: &Said, parts: &Parts) -> Ruled {
-        let mut ruled = Ruled::read(said, parts);
-        design.name_colour(&mut ruled.line_colour);
-        for ground in [&mut ruled.head_ground, &mut ruled.other_ground] {
-            design.name_ground(ground);
-        }
-        ruled
-    }
-
-    /// Whether it has a line, by its name: `top`, `head`, `foot`, `rows`, `columns`, `sides`.
-    pub fn has(&self, line: &str) -> bool {
-        self.lines.split_whitespace().any(|l| l == line)
-    }
-
-    /// What is seen of all of it, for a key.
-    pub fn told(&self) -> String {
-        let Ruled { columns, wider, rows, higher, .. } = self;
-        format!("{} {columns:?} {wider:?} {rows:?} {higher:?}", serde_json::to_string(self).unwrap_or_default())
-    }
-}
-
-impl Design {
-    /// How a table is ruled of which this is said, but for what is said of single columns and rows.
-    pub fn ruled(&self, said: &Said) -> Ruled {
-        Ruled::of(self, said, &Parts::default())
-    }
-}
-
 /// A place in a table that something stands before.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Cut {
@@ -161,6 +45,69 @@ pub struct Cut {
     pub row: usize,
     /// And of the next, or of those that are together with it, so many of the heights at which some line ends.
     pub heights: usize,
+}
+
+/// A number in a cell that is lined up with others.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Number {
+    /// How wide it is up to its sign, and from that on.
+    pub before: f64,
+    pub after: f64,
+    /// How wide the room is that it is set in, and how far in that it begins.
+    room: f64,
+    start: f64,
+}
+
+impl Number {
+    /// The text of a cell, where it is one and stands on one line.
+    pub fn of(text: &Measured, sign: char) -> Option<Number> {
+        let words = &text.ready.text;
+        let point = point_in(words, sign).filter(|_| !words.contains('\n'))?;
+        // No wider than it is, so that no space in it is made another.
+        let room = text.wants().1;
+        let (end, next) = (words.len(), words.len());
+        let room_ = Room { x: 0.0, width: room };
+        let line = Line { end, next, last: true, end_of_paragraph: true, room: room_, ..Line::default() };
+        let set = text.set(&line);
+        let at = set.places.iter().filter(|of| of.start >= point).map(|of| of.x).fold(f64::INFINITY, f64::min);
+        let before = (at - set.start).clamp(0.0, set.width);
+        Some(Number { before, after: set.width - before, room, start: set.start })
+    }
+
+    /// Its line with its sign so far in the room that the line had, or as near to that as there is room for.
+    pub fn line(&self, line: Line, at: f64) -> Line {
+        let most = (line.room.width - self.before - self.after).max(0.0);
+        let x = line.room.x + (at - self.before).clamp(0.0, most) - self.start;
+        Line { room: Room { x, width: self.room }, ratio: 0.0, ..line }
+    }
+}
+
+/// How wide the numbers of a column are, before their signs and from those on.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Numbers {
+    pub before: f64,
+    pub after: f64,
+}
+
+impl Numbers {
+    pub fn with(self, other: Number) -> Numbers {
+        Numbers { before: self.before.max(other.before), after: self.after.max(other.after) }
+    }
+
+    pub fn width(&self) -> f64 {
+        self.before + self.after
+    }
+
+    /// How far in a room their signs stand, where the numbers are all together as a text is to stand there.
+    pub fn at(&self, room: f64, align: Align) -> f64 {
+        let free = (room - self.width()).max(0.0);
+        self.before
+            + match align {
+                Align::Middle => free / 2.0,
+                Align::End => free,
+                Align::Start | Align::Justified => 0.0,
+            }
+    }
 }
 
 /// A cell, as it was read.

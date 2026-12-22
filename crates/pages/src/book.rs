@@ -9,11 +9,11 @@
 
 use super::design::Design;
 use super::flow::{Aside, At, Called, Flow, Of, Owed, Rest, Stands, State};
+use super::keeping::Why;
 use super::paging::{Maker, Page, PageBox, pages};
 use super::reading::Read;
 use super::running::{self, Running};
 use super::settings::Said;
-use super::told::Why;
 
 /// A document, how it looks, and its pages.
 #[derive(Debug)]

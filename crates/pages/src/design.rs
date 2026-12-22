@@ -906,10 +906,10 @@ fn named(value: &mut String, of: &BTreeMap<String, String>) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::cells::Ruled;
     use super::super::counting::Sign;
     use super::super::sheet::BoxDesign;
     use super::super::standing::Standing;
-    use super::super::table::Ruled;
     use super::*;
     use serde_json::json;
 

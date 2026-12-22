@@ -155,12 +155,12 @@ links go the wrong way still, and are listed there until they are mended; none i
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
 | `within.rs` | The design that holds within one element |
 | `carried.rs` | What boxes carry, and whose pages an element stands on; what is counted anew at a level (`AsDeep`) |
-| `adjusting.rs` | What is said of one place alone |
+| `adjusting.rs` | What is said of one place alone, among it which places are tied and where the pages that are kept began |
 | `asked.rs` | What must be asked of another program before the reading, and what was answered |
 | `reading.rs`, `ready.rs` | The document into things; a paragraph ready for its lines, with where each letter came from |
 | `made.rs`, `ends.rs` | What the program makes; the notes at the end |
 | `standing.rs` | How a picture or a table is to stand |
-| `cells.rs` | What is said of columns, rows and cells |
+| `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
 | `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing |
 
@@ -407,7 +407,7 @@ whether it is put off to the next page where it has no room, and whether it stan
 sideways on a page by itself.
 
 **A table** has the style `table`, with all that a picture has, and besides
-(`Ruled`, `table.rs`) its lines, the room in its cells, its grounds, and whether its
+(`Ruled`, `cells.rs`) its lines, the room in its cells, its grounds, and whether its
 head is printed again. What is in its cells has the styles `cell` and `cell-head`. Of
 one column, row or cell anything that can be said of a text can be said, and what
 only cells have (`Celled`, `cells.rs`): `column-2:width`, `row-1:weight`,

@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 use super::book::Book;
 use super::carried::Pages;
-use super::cells::Celled;
+use super::cells::{Celled, Ruled};
 use super::colour;
 use super::design::{
     AuthorsAt, Contents, Design, Labels, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together,
@@ -28,7 +28,6 @@ use super::reading::Element;
 use super::settings::{Begins, Look, Said};
 use super::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
 use super::standing::{INK, Standing};
-use super::table::Ruled;
 
 /// What all that can be said is asked of.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

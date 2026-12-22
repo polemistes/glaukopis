@@ -18,18 +18,17 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::adjusting::{
-    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, NumbersAt, NumbersHold, NumbersSaid, On,
-    Pin, There, line_of, said_of_words,
+    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, Half, Kept, NO_LETTER, Nearer, NumbersAt, NumbersHold,
+    NumbersSaid, On, Pin, There, line_of, said_of_words,
 };
 use super::asked::Answers;
 use super::carried::{Pages, Settled, Taken, figures, settle};
-use super::cells::{self, Own, Parts};
+use super::cells::{self, Own, Parts, Ruled, TABLE};
 use super::counting::{Counted, Sign, Written};
 use super::design::{After, AuthorsAt, Design, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
 use super::formula;
 use super::held::Pictures;
-use super::keeping::Kept;
 use super::letters::Shaped;
 use super::made::AUTHORS;
 pub use super::made::Listed;
@@ -40,8 +39,6 @@ use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, 
 use super::shapes::Around;
 use super::sheet::{Carries, TEXT_STYLE};
 use super::standing::{FIGURE, OwnWidth, Standing};
-use super::table::{Ruled, TABLE};
-use super::ties::Half;
 use super::toned::Toned;
 use super::within::{Holds, Within};
 use glaukopis_base::tr;

@@ -19,14 +19,13 @@ use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
 use super::flow::{At, Filled, Flow, Of, Put, Rest, Space, Stands, State};
 use super::held::Held;
-use super::keeping::Aim;
+use super::keeping::{Aim, Why};
 use super::letters;
 use super::rows::Way;
 use super::running::Words;
 use super::settings::{Begins, Look, Said};
 use super::shapes::Shape;
 use super::sheet::{BoxDesign, By, Carries, PageDesign, Rect, Waits, in_order};
-use super::told::Why;
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
 const SHORTER: usize = 2;

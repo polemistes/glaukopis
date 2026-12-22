@@ -120,7 +120,7 @@ pub use laying::PageLaid;
 pub use told::Given;
 
 /// What the line was given for.
-pub use told::Why;
+pub use keeping::Why;
 
 /// How the page is numbered.
 pub use told::NumbersOf;

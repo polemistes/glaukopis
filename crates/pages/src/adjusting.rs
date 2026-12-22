@@ -285,6 +285,59 @@ impl NumbersSaid {
     }
 }
 
+/// Where a page began when the pages were kept: the thing in the row, how
+/// far into its text, and the number the page had then.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Kept {
+    pub item: usize,
+    pub at: usize,
+    pub page: usize,
+}
+
+/// The ways in which two elements are kept in step all through.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub struct Ways {
+    pub numbers: bool,
+    pub paragraphs: bool,
+    pub evenly: bool,
+}
+
+/// Half of a tie, as the document says it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Half {
+    /// The id of the adjustment.
+    pub id: String,
+    /// What tells the two halves of one tie from those of another.
+    pub tie: String,
+    pub element: Arc<str>,
+    /// The element of the other half.
+    pub with: Arc<str>,
+    /// The word it is at, where it is made at one.
+    pub at: Option<(usize, usize)>,
+    /// The two stand on the same page, and not only on two that face each other.
+    pub same: bool,
+    pub ways: Ways,
+}
+
+impl Half {
+    /// What a half says, without its place.
+    pub fn said(one: &Adjusted) -> Option<Half> {
+        let said = &one.said;
+        let text = |name: &str| said.get(name).and_then(Value::as_str).filter(|s| !s.is_empty());
+        let ways = said.get("ways").and_then(Value::as_array);
+        let has = |way: &str| ways.is_some_and(|all| all.iter().any(|w| w.as_str() == Some(way)));
+        Some(Half {
+            id: one.id.clone(),
+            tie: text("tie")?.to_owned(),
+            element: one.element.clone(),
+            with: text("with")?.into(),
+            at: None,
+            same: text("pages") == Some("same"),
+            ways: Ways { numbers: has("numbers"), paragraphs: has("paragraphs"), evenly: has("evenly") },
+        })
+    }
+}
+
 /// A box that was drawn on one page, by what it names there.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Drawn {

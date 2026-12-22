@@ -24,21 +24,23 @@
 
 use std::cmp::Ordering;
 
+use serde::{Deserialize, Serialize};
+
 use super::blocks::Kind;
 use super::flow::{At, Of, Stands, State};
 use super::lines::{Bounds, Carry};
 use super::paging::{Draft, Even, Maker, Page};
 use super::reading::Lane;
 use super::settings::{Align, Begins};
-use super::told::Why;
 
-/// Where a page began when the pages were kept: the thing in the row, how
-/// far into its text, and the number the page had then.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Kept {
-    pub item: usize,
-    pub at: usize,
-    pub page: usize,
+/// What a paragraph was given a line for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Why {
+    /// The pages are kept, and the page ends where it ended then.
+    Kept,
+    /// A division would else end with a line or two on a page of their own.
+    End,
 }
 
 /// Where a page is to end: the place in the row where the next is to begin, and why.
