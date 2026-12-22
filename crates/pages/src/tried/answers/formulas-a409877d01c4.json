@@ -1,2 +1,0 @@
-{"asked": {"formulas":[[true,"E = \\int_0^T L(t)\\, \\mathrm{d}t"],[true,"P(x \\mid \\theta) = \\sum_{i=1}^{n} w_i \\frac{1}{\\sigma_i\\sqrt{2\\pi}} \\exp\\left(-\\frac{(x-\\mu_i)^2}{2\\sigma_i^2}\\right) + \\lambda \\int_0^\\infty e^{-s} f(s, x)\\, \\mathrm{d}s"]],"parts":[]},
-"answered": [[["$ E = integral_0^T L\\(t\\)thin upright(d) t $",null],["$ P\\(x divides theta\\)= sum_(i = 1)^n w_i frac(1, sigma_i sqrt(2 pi)) exp (- frac(\\(x - mu_i\\)^2, 2 sigma_i^2)) + lambda integral_0^oo e^(- s) f\\(s\\,x\\)thin upright(d) s $",null]],[]]}

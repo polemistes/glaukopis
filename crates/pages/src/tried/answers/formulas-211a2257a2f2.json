@@ -1,2 +1,0 @@
-{"asked": {"formulas":[[false,"a + b  = c  + d"],[false,"a ^  b"],[true,"x^2 + y^2  = \\frac{1  + z}{2}"],[true,"a = b"]],"parts":[[false,"a + b"],[false,"= c"],[false,"+ d"],[false,"a ^"],[false,"b"],[true,"x^2 + y^2"],[true,"= \\frac{1  + z}{2}"]]},
-"answered": [[["$a + b = c + d$",null],["$a^b$",null],["$ x^2 + y^2 = frac(1 + z, 2) $",null],["$ a = b $",null],["$a + b$",null],["$= c$",null],["$+ d$",null],["\\$a ^\\$","The formula ends before it is complete."],["$b$",null],["$ x^2 + y^2 $",null],["$ = frac(1 + z, 2) $",null]],[]]}

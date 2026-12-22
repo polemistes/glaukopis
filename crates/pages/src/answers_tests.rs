@@ -2,7 +2,7 @@
 //! what asks it (`crates/core/src/pages/asking.rs`).
 //!
 //! In `tried/answers/` is a file for each: the citations under one bibliography, with the works and the reference style
-//! they are asked with, or the formulas of a document; and what was answered. A test in the core
+//! they are asked with, or a formula; and what was answered. A test in the core
 //! (`pages::asking_tests` there) asks Pandoc the same, and fails where it answers otherwise.
 //!
 //! Where a test is to ask something new, `GLAUKOPIS_ANSWERS_ANEW=1` before it writes the question down, and goes on with
@@ -12,6 +12,7 @@
 //! is written of a citation depends on nothing but itself, and a bibliography has its works by the alphabet: so their
 //! answers are put together of those to one document, which cites every work there is in every way they cite it.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -40,11 +41,10 @@ struct Cited {
     also: Vec<String>,
 }
 
-/// What is asked of the formulas of a document.
+/// A formula that is asked for, by whether it stands on a line of its own and how it is written.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct Formulas {
-    formulas: Vec<(bool, String)>,
-    parts: Vec<(bool, String)>,
+struct Formula {
+    formula: (bool, String),
 }
 
 /// What was written of each citation, and the works as they are listed.
@@ -58,11 +58,11 @@ struct CitedAnswered {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct FormulasAnswered {
-    asked: Formulas,
-    /// Each formula and then each part as it was turned, and what there is to say of them.
+struct FormulaAnswered {
+    asked: Formula,
+    /// The formula as it was turned, and what there is to say of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    answered: Option<(Vec<Turned>, Vec<String>)>,
+    answered: Option<(Turned, Vec<String>)>,
 }
 
 fn folder() -> PathBuf {
@@ -130,15 +130,18 @@ fn put_together(question: &Cited) -> Option<Made> {
 
 /// All that is answered to what a document asks, by the files.
 pub(super) fn answered(doc: &Document, style: &str, questions: &Questions) -> Answers {
-    let (formulas, parts) = (questions.formulas.clone(), questions.parts.clone());
-    let question = Formulas { formulas, parts };
-    let of_formulas = match question.formulas.is_empty() {
-        true => None,
-        false => kept("formulas", &question, |file: &FormulasAnswered| &file.asked, |file| file.answered),
-    };
-    let mut out = of_formulas.map_or_else(Answers::default, |(turned, said)| {
-        Answers::of(said, question.formulas.into_iter().chain(question.parts).zip(turned).collect())
-    });
+    let (mut turned, mut said) = (HashMap::new(), Vec::new());
+    for (n, formula) in questions.formulas.iter().chain(&questions.parts).enumerate() {
+        let question = Formula { formula: formula.clone() };
+        let answer = kept("formula", &question, |file: &FormulaAnswered| &file.asked, |file| file.answered);
+        let Some((typst, of_it)) = answer else { continue };
+        turned.insert(formula.clone(), typst);
+        // Of a part that could not be read nothing is said.
+        if n < questions.formulas.len() {
+            said.extend(of_it);
+        }
+    }
+    let mut out = Answers::of(said, turned);
     let known = |id: &str| doc.references.iter().any(|of| of.id == id);
     out.missing = doc.cited().into_iter().filter(|id| !known(id)).collect();
     for Range { lists, lines, also } in &questions.ranges {
