@@ -457,6 +457,7 @@ mod runs_tests;
 mod settings;
 mod shapes;
 mod sheet;
+mod standing;
 mod table;
 #[cfg(test)]
 mod table_tests;

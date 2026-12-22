@@ -21,9 +21,9 @@ use serde_json::{Value, json};
 
 use super::adjusting::DRAWN;
 use super::design::{Design, TEXT, step_of};
-use super::figure::{INK, Tone};
 use super::settings::{Align, Begins, Look, Pad, Said, asked, more, read};
 use super::shapes::{Around, Shape};
+use super::standing::{INK, Tone};
 
 /// The style that the text in a box is of, by its name, among what the box says of its letters.
 pub const TEXT_STYLE: &str = "textStyle";
@@ -231,7 +231,7 @@ pub struct BoxDesign {
     pub fit: Fit,
     /// Of a picture of the design's own: which part of it is seen, how much
     /// larger it is than it must be, and in which colours it is printed, as
-    /// [`Standing`](super::figure::Standing) says it of those in the texts.
+    /// [`Standing`](super::standing::Standing) says it of those in the texts.
     pub show_x: f64,
     pub show_y: f64,
     pub enlarged: f64,

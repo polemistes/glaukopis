@@ -32,6 +32,7 @@ const PARTS: [(&str, &[&str]); 3] = [
             "settings",
             "shapes",
             "sheet",
+            "standing",
             "toned",
             "within",
         ],
@@ -87,17 +88,13 @@ const PARTS: [(&str, &[&str]); 3] = [
 const WRONG: &[(&str, &str)] = &[
     ("book", "told"),
     ("cells", "lines"),
-    ("held", "figure"),
     ("keeping", "told"),
     ("leads", "map"),
     ("paging", "told"),
-    ("reading", "figure"),
     ("reading", "keeping"),
     ("reading", "numbered"),
     ("reading", "table"),
     ("reading", "ties"),
-    ("sheet", "figure"),
-    ("toned", "figure"),
 ];
 
 /// The words and signs of some code, without its comments and its own tests at the end.

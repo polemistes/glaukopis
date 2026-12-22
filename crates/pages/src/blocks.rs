@@ -14,12 +14,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use typst::layout::Frame;
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::figure::{OwnWidth, Standing};
 use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
 use super::reading::{self, Formula, Item, Text, What};
 use super::ready::{Ready, THING, Thing};
 use super::settings::{Align, Begins, Look, Pad, key_of};
+use super::standing::{OwnWidth, Standing};
 use super::table::Grid;
 use super::{formula, letters};
 use glaukopis_document::{BreakKind, Side, Stand};

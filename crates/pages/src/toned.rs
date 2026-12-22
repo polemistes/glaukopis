@@ -19,8 +19,8 @@ use typst::foundations::Bytes;
 use typst::visualize::{Color, ExchangeFormat, ImageKind, RasterFormat, RasterImage};
 
 use super::colour;
-use super::figure::{Standing, Tone};
 use super::letters;
+use super::standing::{Standing, Tone};
 
 /// How little is lost of a photograph that is written again, of a hundred.
 const AS_GOOD: u8 = 92;

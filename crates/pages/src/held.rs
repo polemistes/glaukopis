@@ -15,12 +15,12 @@ use typst::layout::{Abs, Frame, Sides, Size};
 
 use super::adjusting::Pin;
 use super::design::Design;
-use super::figure::TALL;
 use super::letters;
 use super::picture::{self, Framed, Shown};
 use super::settings::Pad;
 use super::shapes::{Around, Outline, turned, turned_size};
 use super::sheet::{BoxDesign, Carries, OwnPicture, PageDesign, Rect};
+use super::standing::TALL;
 use super::toned::Toned;
 use super::within::Holds;
 

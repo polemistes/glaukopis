@@ -159,6 +159,7 @@ links go the wrong way still, and are listed there until they are mended; none i
 | `asked.rs` | What must be asked of another program before the reading, and what was answered |
 | `reading.rs`, `ready.rs` | The document into things; a paragraph ready for its lines, with where each letter came from |
 | `made.rs`, `ends.rs` | What the program makes; the notes at the end |
+| `standing.rs` | How a picture or a table is to stand |
 | `cells.rs` | What is said of columns, rows and cells |
 | `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing |
@@ -399,7 +400,7 @@ page.
 One that has nothing to carry is not seen, unless it is said to be there though
 `empty`.
 
-**A picture** (`Standing`, `figure.rs`) has the style `figure`, with all that a
+**A picture** (`Standing`, `standing.rs`) has the style `figure`, with all that a
 paragraph has, and besides: how wide and high it is, which part of it is seen, its
 colours, shape and turn, whether the text goes round it, where its caption stands,
 whether it is put off to the next page where it has no room, and whether it stands

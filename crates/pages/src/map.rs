@@ -809,7 +809,7 @@ fn tell_names(book: &Book, of: Of, told: &mut LookTold) {
         let style = style.replace("~1", "/").replace("~0", "~");
         let said = design.paragraph(&style, 0, &[]);
         // The ink of a picture is that of the text where nobody said it.
-        let usual = said_of(&super::figure::Standing::default());
+        let usual = said_of(&super::standing::Standing::default());
         said_by_name(told, design, &|name| said.get(name).or_else(|| usual.get(name).filter(|_| name == "ink")));
     }
 }

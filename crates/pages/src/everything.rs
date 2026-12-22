@@ -22,12 +22,12 @@ use super::design::{
     AuthorsAt, Contents, Design, Labels, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together,
     step_of,
 };
-use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
 use super::paging::Holds;
 use super::reading::Element;
 use super::settings::{Begins, Look, Said};
 use super::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
+use super::standing::{INK, Standing};
 use super::table::Ruled;
 
 /// What all that can be said is asked of.
