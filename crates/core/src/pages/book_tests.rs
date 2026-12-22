@@ -24,6 +24,7 @@ use super::told::{Trouble, stamp_of, told};
 use super::whole_tests::works;
 use crate::document::fixtures::{cite, kind, para, text};
 use crate::document::{Block, BreakKind, Document, Inline, NotePlace, Part, Placed, RefForm, Section};
+use crate::testing::side_by_side;
 
 /// Numbers that are the same each time.
 struct Dice(u64);
@@ -174,6 +175,21 @@ pub(super) fn letters_are_within(flow: &Flow, pages: &[Page]) {
 fn turns(first: u64) -> impl Iterator<Item = Dice> {
     let turns = std::env::var("GLAUKOPIS_DICE").ok().and_then(|n| n.parse().ok()).unwrap_or(1u64);
     (0..turns).map(move |n| Dice(first.wrapping_add(n.wrapping_mul(0x9e37_79b9_7f4a_7c15)) | 1))
+}
+
+/// The throws of a test, beside one another: for each turn of the dice every one of so many documents. What does one
+/// is given its turn, its dice, which of the documents it is, and whether it is thrown alone:
+/// `GLAUKOPIS_THROW=2.3` throws the third turn of the fourth document and no other, and then every change is said.
+fn throws<R: Send>(first: u64, documents: usize, done: impl Fn(usize, Dice, usize, bool) -> R + Sync) -> Vec<R> {
+    let only = std::env::var("GLAUKOPIS_THROW").ok();
+    let name = |&(turn, _, which): &(usize, u64, usize)| format!("{turn}.{which}");
+    let all = turns(first).enumerate().flat_map(|(t, dice)| (0..documents).map(move |which| (t, dice.0, which)));
+    let all: Vec<_> = all.filter(|one| only.as_ref().is_none_or(|only| *only == name(one))).collect();
+    side_by_side(
+        &all,
+        |one| format!("GLAUKOPIS_THROW={}", name(one)),
+        |&(turn, dice, which)| done(turn, Dice(dice), which, only.is_some()),
+    )
 }
 
 /// What pages of a stamp came to look like, through all changes of a document.
@@ -331,40 +347,54 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
             "text-after-heading-1": {"dropLines": 2},
         })
     };
-    let mut dice = Dice(88_172_645_463_325_252);
-    let (mut changes, mut again, mut all) = (0, 0, 0);
-    for (nth, (begins, even, by_chapter)) in
-        [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)].into_iter().enumerate()
-    {
-        let mut design = small(220.0, 300.0, styles(begins, [5, 3, 1, 4][nth]));
-        say(&mut design, json!({"grid": 14, "even": even}));
-        design.notes.again = by_chapter.into();
-        if nth == 2 {
-            // Every chapter has its notes at its end.
-            (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
-        }
-        on_one_line(&mut design, nth + 1);
-        let mut doc = book_of(6);
-        let mut book = made(&doc, &design);
-        for n in 0..110 {
-            let what = if n % 4 == 3 { change_leads(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };
-            let read = read_in(&doc, &design, STYLE);
-            // Now and then nothing is remembered.
-            let start = if n % 10 == 0 { Some(Flow::new(read.clone())) } else { None };
-            let made = book.follow(read);
-            let from_start = pages(start.as_ref().unwrap_or(&book.flow), &design);
-            for (a, b) in book.pages.iter().zip(&from_start) {
-                let here = format!("{n}: {what}: page {} of {made:?}", a.number);
-                assert!(a == b, "{here}\n{:?} {:?}\n{:?} {:?}", a.from, a.next, b.from, b.next);
+    // How a chapter begins, whether pages end alike, whether notes are counted by chapter, and the first number of
+    // the dice.
+    let designs = [
+        ("page", true, 1, 88_172_645_463_325_252),
+        ("text", true, 0, 15_445_508_112_149_446_707),
+        ("right", false, 1, 16_175_044_296_150_634_366),
+        ("page", false, 0, 7_295_658_303_493_714_968),
+    ];
+    let all: Vec<_> = designs.into_iter().enumerate().collect();
+    let made = side_by_side(
+        &all,
+        |of| format!("design {}", of.0),
+        |&(nth, (begins, even, by_chapter, dice))| {
+            let mut dice = Dice(dice);
+            let (mut changes, mut again, mut all) = (0, 0, 0);
+            let mut design = small(220.0, 300.0, styles(begins, [5, 3, 1, 4][nth]));
+            say(&mut design, json!({"grid": 14, "even": even}));
+            design.notes.again = by_chapter.into();
+            if nth == 2 {
+                // Every chapter has its notes at its end.
+                (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
             }
-            assert_eq!(book.pages.len(), from_start.len(), "{n}: {what}");
-            changes += 1;
-            again += made.len();
-            all += book.pages.len();
-        }
-        sound(&book.flow, &book.pages);
-        letters_are_within(&book.flow, &book.pages);
-    }
+            on_one_line(&mut design, nth + 1);
+            let mut doc = book_of(6);
+            let mut book = made(&doc, &design);
+            for n in 0..110 {
+                let what = if n % 4 == 3 { change_leads(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };
+                let read = read_in(&doc, &design, STYLE);
+                // Now and then nothing is remembered.
+                let start = if n % 10 == 0 { Some(Flow::new(read.clone())) } else { None };
+                let made = book.follow(read);
+                let from_start = pages(start.as_ref().unwrap_or(&book.flow), &design);
+                for (a, b) in book.pages.iter().zip(&from_start) {
+                    let here = format!("{n}: {what}: page {} of {made:?}", a.number);
+                    assert!(a == b, "{here}\n{:?} {:?}\n{:?} {:?}", a.from, a.next, b.from, b.next);
+                }
+                assert_eq!(book.pages.len(), from_start.len(), "{n}: {what}");
+                changes += 1;
+                again += made.len();
+                all += book.pages.len();
+            }
+            sound(&book.flow, &book.pages);
+            letters_are_within(&book.flow, &book.pages);
+            (changes, again, all)
+        },
+    );
+    let sum = |of: fn(&(usize, usize, usize)) -> usize| made.iter().map(of).sum::<usize>();
+    let (changes, again, all) = (sum(|of| of.0), sum(|of| of.1), sum(|of| of.2));
     eprintln!("after {changes} changes {again} of {all} pages were made");
     assert!(again * 2 < all);
 }
@@ -998,13 +1028,7 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
 
 #[test]
 fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
-    // `GLAUKOPIS_THROW=2.3` throws the third turn of the fourth design alone, and says every change.
-    let only = std::env::var("GLAUKOPIS_THROW").ok();
-    let all = turns(2_463_534_242).enumerate().flat_map(|(t, d)| (0..DESIGNS).map(move |which| (t, Dice(d.0), which)));
-    for (turn, mut dice, which) in all {
-        if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
-            continue;
-        }
+    throws(2_463_534_242, DESIGNS, |turn, mut dice, which, alone| {
         let mut design = with_boxes(which);
         on_one_line(&mut design, which + turn);
         let mut doc = book_of(6);
@@ -1024,7 +1048,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
                 4 => change_leads(&mut doc, &mut dice),
                 _ => change(&mut doc, &mut dice),
             };
-            if only.is_some() {
+            if alone {
                 eprintln!("{n}: {what}");
             }
             // The files of the pictures that the design holds are gone for a while.
@@ -1101,7 +1125,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             _ => 0.5,
         };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");
-    }
+    });
 }
 
 /// The types that have pages of their own, each of which the first of the divided documents is made by.
@@ -1347,13 +1371,7 @@ const CHANGES: usize = 90;
 
 #[test]
 fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
-    let only = std::env::var("GLAUKOPIS_THROW").ok();
-    let all =
-        turns(314_159_265_359).enumerate().flat_map(|(t, d)| (0..DIVIDED).map(move |which| (t, Dice(d.0), which)));
-    for (turn, mut dice, which) in all {
-        if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
-            continue;
-        }
+    throws(314_159_265_359, DIVIDED, |turn, mut dice, which, alone| {
         let (mut doc, mut design) = divided(which);
         on_one_line(&mut design, which + turn);
         let mut book = made(&doc, &design);
@@ -1368,7 +1386,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
                 4 | 5 => change_leads(&mut doc, &mut dice),
                 _ => change(&mut doc, &mut dice),
             };
-            if only.is_some() {
+            if alone {
                 eprintln!("{n}: {what}");
             }
             let read = read_in(&doc, &design, STYLE);
@@ -1401,7 +1419,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         eprintln!("divided {which}: {again} of {all} pages were made");
         // Of a document of one page that page is made again for nearly every change: there is nothing to keep.
         assert!(again * 4 < all * 3 || all <= CHANGES, "{which}: {again} of {all}");
-    }
+    });
 }
 
 /// Something that is said of a table, or of a part of it.
@@ -1679,14 +1697,9 @@ fn tie(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize, page: &map::
 
 #[test]
 fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_from_the_start() {
-    let only = std::env::var("GLAUKOPIS_THROW").ok();
     const WAYS: usize = 8;
-    let all = turns(6_364_136_223).enumerate().flat_map(|(t, d)| (0..WAYS).map(move |which| (t, Dice(d.0), which)));
-    let mut slept = 0;
-    for (turn, mut dice, which) in all {
-        if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
-            continue;
-        }
+    let slept = throws(6_364_136_223, WAYS, |turn, mut dice, which, alone| {
+        let mut slept = 0;
         let (mut doc, mut design) = match which {
             0 => (book_of(5), small(220.0, 300.0, json!({"text-after-heading-1": {"dropLines": 2}}))),
             1 => (book_of(5), with_boxes(0)),
@@ -1719,12 +1732,13 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
                 5 if which < 3 => change_tables(&mut doc, &mut dice).to_owned(),
                 _ => adjust(&mut nearer, &book, &mut dice, n),
             };
-            if only.is_some() {
+            if alone {
                 eprintln!("{n}: {what}");
             }
-            let made = book.follow(read(&doc, &nearer));
+            let read = read(&doc, &nearer);
+            let fresh = Book::new(read.clone(), design.clone());
+            let made = book.follow(read);
             let here = format!("{turn}.{which}, {n}: {what}: {made:?}");
-            let fresh = Book::new(read(&doc, &nearer), design.clone());
             let facts = |p: &Page| (p.number, p.from.clone(), p.next.clone(), p.on, p.margins.map(f64::to_bits));
             for (a, b) in book.pages.iter().zip(&fresh.pages) {
                 assert_eq!(facts(a), facts(b), "{here}");
@@ -1739,8 +1753,9 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             all += book.pages.len();
         }
         eprintln!("{turn}.{which}: {again} of {all} pages were made, {} things said at last", nearer.adjusted.len());
-    }
-    eprintln!("{slept} times something slept");
+        slept
+    });
+    eprintln!("{} times something slept", slept.iter().sum::<usize>());
 }
 
 #[test]

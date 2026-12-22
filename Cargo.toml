@@ -34,3 +34,9 @@ panic = "unwind"
 
 [profile.dev.package."*"]
 opt-level = 1
+
+# The core too, whose tests make thousands of pages, and with no more for the
+# debugger than the lines of a panic: so its compiler takes 3.4 GB and not 4.4.
+[profile.dev.package.glaukopis-core]
+opt-level = 1
+debug = "line-tables-only"

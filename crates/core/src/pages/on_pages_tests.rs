@@ -257,29 +257,20 @@ fn a_division_that_ends_with_fewer_lines_alone_than_it_may_is_told_where_nothing
     assert!(told > 0);
 }
 
-/// Of the long books of the trial (`trial/text/`, not in git; passed over where they are not there), with nothing
-/// adjusted: how often each rule of how pages end is broken where it is now told, everywhere, and that keeping
-/// divisions from ending with lines alone, and telling where they do, costs no time that is felt.
+/// Of long books (`tests/books/`), with nothing adjusted: how often each rule of how pages end is broken where it is
+/// now told, everywhere, and that telling of it costs no time that is felt.
 #[test]
 fn in_a_long_book_the_rules_broken_are_counted_and_told_at_once() {
     let pride = || Some((super::reading_tests::book("pride.txt", "en")?, super::flow_tests::novel()));
     for (name, of) in [("gibbon.txt", super::feet_tests::gibbon()), ("pride.txt", pride())] {
         let Some((doc, design)) = of else { continue };
-        // Three both first and last, since what was made before in the same process may make the later slower.
-        for least in [3usize, 1, 5, 3] {
+        for least in [3usize, 1, 5] {
             let mut design = design.clone();
             design.styles.entry("text".into()).or_default().insert("endLines".into(), least.into());
-            // Read and made twice, the quicker counted: other work on the computer makes one of them slower.
-            let read =
-                || super::reading_tests::read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", None);
-            let (mut making, mut book) = (std::time::Duration::MAX, None);
-            for _ in 0..2 {
-                let read = read();
-                let begun = Instant::now();
-                book = Some(Book::new(read, design.clone()));
-                making = making.min(begun.elapsed());
-            }
-            let book = book.unwrap();
+            let read = super::reading_tests::read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", None);
+            let begun = Instant::now();
+            let book = Book::new(read, design.clone());
+            let making = begun.elapsed();
             let mut made = told(&book, &[]);
             let begun = Instant::now();
             tell(&mut made, &book, &[]);

@@ -1,5 +1,8 @@
 //! What the tests share.
 
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 /// Says that a test is passed over, because a program it needs is not
 /// installed. Where `GLAUKOPIS_TESTS_NEED_ALL` is set, as the tests on
 /// GitHub have it, nothing may be passed over: the test fails, so that a
@@ -9,6 +12,36 @@ pub fn passed_over(why: &str) {
         panic!("{why}, and GLAUKOPIS_TESTS_NEED_ALL says every test must be run");
     }
     eprintln!("{why}; the test is passed over");
+}
+
+/// Does the same with each of some things that do not need one another, as many at once as there are processors, and
+/// gives what came of them in their order. Each is done in a thread that has its name, so that what is said where one
+/// fails has the name with it; the others go on, and then the test fails with the names of all that did.
+pub fn side_by_side<T: Sync, R: Send>(
+    all: &[T],
+    name: impl Fn(&T) -> String + Sync,
+    done: impl Fn(&T) -> R + Sync,
+) -> Vec<R> {
+    let (next, came) = (AtomicUsize::new(0), Mutex::new(Vec::new()));
+    let hands = std::thread::available_parallelism().map_or(1, usize::from).min(all.len());
+    std::thread::scope(|scope| {
+        let (next, came, name, done) = (&next, &came, &name, &done);
+        for _ in 0..hands {
+            scope.spawn(move || {
+                loop {
+                    let n = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(one) = all.get(n) else { break };
+                    let of = std::thread::Builder::new().name(name(one)).spawn_scoped(scope, move || done(one));
+                    came.lock().unwrap().push((n, of.unwrap().join().ok()));
+                }
+            });
+        }
+    });
+    let mut came = came.into_inner().unwrap();
+    came.sort_by_key(|of| of.0);
+    let failed: Vec<String> = came.iter().filter(|of| of.1.is_none()).map(|of| name(&all[of.0])).collect();
+    assert!(failed.is_empty(), "of {} side by side {} failed: {}", all.len(), failed.len(), failed.join(", "));
+    came.into_iter().filter_map(|of| of.1).collect()
 }
 
 #[path = "../tests/common/own_font.rs"]

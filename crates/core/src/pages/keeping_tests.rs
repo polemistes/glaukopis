@@ -14,6 +14,7 @@ use super::reading_tests::read_whole;
 use super::told::{Why, told};
 use crate::document::fixtures::text;
 use crate::document::{Block, Document};
+use crate::testing::side_by_side;
 
 const STYLE: &str = "chicago-author-date";
 
@@ -97,19 +98,28 @@ fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
     assert!(told(&same, &[]).pages.iter().all(as_before));
     let times = std::env::var("GLAUKOPIS_CHANGES").ok().and_then(|n| n.parse().ok()).unwrap_or(40);
     let mut dice = Dice(0x005e_ed0f_0071);
-    let (mut plain, mut held, mut none_moved) = (Vec::new(), Vec::new(), 0);
-    for _ in 0..times {
-        let mut doc = doc.clone();
-        sentence_in(&mut doc, &mut dice);
-        plain.push(otherwise(&Book::new(read(&doc, &design, &none), design.clone()), &stamps));
-        let kept = Book::new(read(&doc, &design, &keep), design.clone());
-        held.push(otherwise(&kept, &stamps));
-        let pages = told(&kept, &[]).pages;
-        none_moved += usize::from(pages.iter().all(|p| !p.moved));
-        for page in pages.iter().flat_map(|p| &p.given) {
-            assert!(page.why == Why::End || page.why == Why::Kept && page.lines == -1, "{page:?}");
-        }
-    }
+    let written: Vec<(usize, Document)> = (0..times)
+        .map(|n| {
+            let mut doc = doc.clone();
+            sentence_in(&mut doc, &mut dice);
+            (n, doc)
+        })
+        .collect();
+    let made = side_by_side(
+        &written,
+        |of| format!("sentence {}", of.0),
+        |(_, doc)| {
+            let plain = otherwise(&Book::new(read(doc, &design, &none), design.clone()), &stamps);
+            let kept = Book::new(read(doc, &design, &keep), design.clone());
+            let pages = told(&kept, &[]).pages;
+            for page in pages.iter().flat_map(|p| &p.given) {
+                assert!(page.why == Why::End || page.why == Why::Kept && page.lines == -1, "{page:?}");
+            }
+            (plain, otherwise(&kept, &stamps), pages.iter().all(|p| !p.moved))
+        },
+    );
+    let (mut plain, mut held): (Vec<usize>, Vec<usize>) = made.iter().map(|of| (of.0, of.1)).unzip();
+    let none_moved = made.iter().filter(|of| of.2).count();
     let at = |all: &mut Vec<usize>, part: usize| {
         all.sort_unstable();
         all[(all.len() - 1) * part / 100]
@@ -169,44 +179,51 @@ fn lines_on(page: &super::paging::Page) -> usize {
 #[test]
 fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_the_page_before_can_give() {
     for least in [3usize, 5] {
-        let (mut alone, mut held, mut sent, mut ends) = (0, 0, 0, 0);
-        for (width, height) in (0..36).map(|n| (280 + n * 2, 380 + (n * 37) % 140)) {
-            let styles = json!({"heading-1": {"begins": "page"}, "text": {"endLines": least}});
-            let design = small(f64::from(width), f64::from(height), styles);
-            let doc = chapters(6);
-            let book = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
-            let pages = &book.pages;
-            for (n, page) in pages.iter().enumerate() {
-                let next_begins =
-                    book.flow.is_done(&page.next.at) || page.next.at.at == 0 && book.flow.begun(&page.next.at);
-                if !next_begins || n == 0 {
-                    continue;
+        let sizes: Vec<(i32, i32)> = (0..36).map(|n| (280 + n * 2, 380 + (n * 37) % 140)).collect();
+        let made = side_by_side(
+            &sizes,
+            |size| format!("{least} lines, {size:?}"),
+            |&(width, height)| {
+                let (mut alone, mut held, mut sent, mut ends) = (0, 0, 0, 0);
+                let styles = json!({"heading-1": {"begins": "page"}, "text": {"endLines": least}});
+                let design = small(f64::from(width), f64::from(height), styles);
+                let doc = chapters(6);
+                let book = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
+                let pages = &book.pages;
+                for (n, page) in pages.iter().enumerate() {
+                    let next_begins =
+                        book.flow.is_done(&page.next.at) || page.next.at.at == 0 && book.flow.begun(&page.next.at);
+                    if !next_begins || n == 0 {
+                        continue;
+                    }
+                    ends += 1;
+                    if lines_on(page) < least {
+                        // It could not be helped: the page before was tried, and nothing on it gave.
+                        alone += 1;
+                        let before = &pages[n - 1];
+                        let here = format!("page {} at {width} by {height}, {least} lines", n + 1);
+                        assert!(before.aimed.is_some_and(|aim| aim.why == Why::End), "{here}");
+                        assert!(before.given.is_empty(), "{here}");
+                    }
                 }
-                ends += 1;
-                if lines_on(page) < least {
-                    // It could not be helped: the page before was tried, and nothing on it gave.
-                    alone += 1;
-                    let before = &pages[n - 1];
-                    let here = format!("page {} at {width} by {height}, {least} lines", n + 1);
-                    assert!(before.aimed.is_some_and(|aim| aim.why == Why::End), "{here}");
-                    assert!(before.given.is_empty(), "{here}");
+                for page in pages.iter().filter(|p| !p.given.is_empty()) {
+                    let aim = page.aimed.expect("a page given lines had somewhere to end");
+                    assert_eq!((page.next.at.item, page.next.at.at), (aim.item, aim.at));
+                    let more = page.given[0].1;
+                    assert!(page.given.iter().all(|&(_, m, why)| m == more && m.abs() == 1 && why == Why::End));
+                    if more < 0 {
+                        held += 1;
+                    } else {
+                        // What came over is as many lines as may stand alone, on the page that ends the division.
+                        let next = &pages[page.number];
+                        assert!(lines_on(next) >= least, "page {} at {width} by {height}", next.number);
+                        sent += 1;
+                    }
                 }
-            }
-            for page in pages.iter().filter(|p| !p.given.is_empty()) {
-                let aim = page.aimed.expect("a page given lines had somewhere to end");
-                assert_eq!((page.next.at.item, page.next.at.at), (aim.item, aim.at));
-                let more = page.given[0].1;
-                assert!(page.given.iter().all(|&(_, m, why)| m == more && m.abs() == 1 && why == Why::End));
-                if more < 0 {
-                    held += 1;
-                } else {
-                    // What came over is as many lines as may stand alone, on the page that ends the division.
-                    let next = &pages[page.number];
-                    assert!(lines_on(next) >= least, "page {} at {width} by {height}", next.number);
-                    sent += 1;
-                }
-            }
-        }
+                [alone, held, sent, ends]
+            },
+        );
+        let [alone, held, sent, ends] = [0, 1, 2, 3].map(|n| made.iter().map(|of| of[n]).sum::<usize>());
         eprintln!(
             "{least} lines: {ends} divisions end on a page they begin on no other: {held} held by the page before, \
              {sent} with lines sent over, {alone} still with fewer lines alone"
@@ -221,11 +238,16 @@ fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_the_page_bef
 #[test]
 fn a_division_that_may_end_with_one_line_alone_is_left_as_it_comes() {
     let styles = json!({"heading-1": {"begins": "page"}, "text": {"endLines": 1}});
-    for (width, height) in (0..12).map(|n| (280 + n * 6, 380 + (n * 37) % 140)) {
-        let design = small(f64::from(width), f64::from(height), styles.clone());
-        let book = Book::new(read(&chapters(6), &design, &Nearer::default()), design.clone());
-        assert!(book.pages.iter().all(|p| p.aimed.is_none() && p.given.is_empty()));
-    }
+    let sizes: Vec<(i32, i32)> = (0..12).map(|n| (280 + n * 6, 380 + (n * 37) % 140)).collect();
+    side_by_side(
+        &sizes,
+        |size| format!("{size:?}"),
+        |&(width, height)| {
+            let design = small(f64::from(width), f64::from(height), styles.clone());
+            let book = Book::new(read(&chapters(6), &design, &Nearer::default()), design.clone());
+            assert!(book.pages.iter().all(|p| p.aimed.is_none() && p.given.is_empty()));
+        },
+    );
 }
 
 /// Sketches 12 and 13: a sentence put into a paragraph. Kept, a paragraph on its page is set closer, and every
@@ -238,7 +260,7 @@ fn a_sentence_put_in_is_made_up_for_on_its_page() {
     let before = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
     let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
     let keep = kept(&before);
-    let (mut tried, mut made_up) = (0, 0);
+    let mut all: Vec<(usize, usize, Document)> = Vec::new();
     for (n, page) in before.pages.iter().enumerate() {
         // The paragraphs that begin on the page and end on it, by their places in the document.
         let things = page.text().flat_map(|piece| &piece.filled.things);
@@ -246,7 +268,7 @@ fn a_sentence_put_in_is_made_up_for_on_its_page() {
             (Of::Item(item), Stands::Line(line)) if line.end_of_paragraph && page.has(*item, 0) => Some(*item),
             _ => None,
         });
-        for item in on_page.collect::<Vec<_>>() {
+        for item in on_page {
             let place = &before.flow.read.items[item].place;
             let Some(super::reading::Step::Block(block)) = place.steps.first() else { continue };
             let is = |s: &&crate::document::Section| s.element.as_deref() == place.element.as_deref();
@@ -256,27 +278,36 @@ fn a_sentence_put_in_is_made_up_for_on_its_page() {
                 continue;
             };
             content.push(text(" It is not easy to say how far the fear of the senate moved him to this measure."));
-            tried += 1;
-            let held = Book::new(read(&doc, &design, &keep), design.clone());
+            all.push((n, item, doc));
+        }
+    }
+    // Whether each sentence was made up for.
+    let held = side_by_side(
+        &all,
+        |(n, item, _)| format!("item {item} on page {}", n + 1),
+        |(n, _, doc)| {
+            let held = Book::new(read(doc, &design, &keep), design.clone());
             let pages = told(&held, &[]).pages;
             // Where it could not be made up for, or the sentence took no line more, there is nothing to hold here.
-            if pages.iter().any(|p| p.moved) || pages[n].given.is_empty() {
-                continue;
+            if pages.iter().any(|p| p.moved) || pages[*n].given.is_empty() {
+                return false;
             }
-            made_up += 1;
             let now: Vec<u64> = pages.iter().map(|p| p.stamp).collect();
             let otherwise: Vec<usize> =
                 (0..now.len().max(stamps.len())).filter(|&m| now.get(m) != stamps.get(m)).collect();
-            assert_eq!(otherwise, vec![n], "only the page that was written on is another");
-            assert!(pages[n].given.iter().all(|g| g.lines == -1 && g.why == Why::Kept));
-            if made_up == 1 {
-                let added = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
-                super::flow_tests::look_at(&before.flow, &before.pages, &design, "keep-before");
-                super::flow_tests::look_at(&added.flow, &added.pages, &design, "keep-added");
-                super::flow_tests::look_at(&held.flow, &held.pages, &design, "keep-kept");
-                eprintln!("the sentence is on page {}", n + 1);
-            }
-        }
+            assert_eq!(otherwise, vec![*n], "only the page that was written on is another");
+            assert!(pages[*n].given.iter().all(|g| g.lines == -1 && g.why == Why::Kept));
+            true
+        },
+    );
+    let (tried, made_up) = (all.len(), held.iter().filter(|held| **held).count());
+    if let Some(((n, _, doc), _)) = all.iter().zip(&held).find(|(_, held)| **held) {
+        let added = Book::new(read(doc, &design, &Nearer::default()), design.clone());
+        let held = Book::new(read(doc, &design, &keep), design.clone());
+        super::flow_tests::look_at(&before.flow, &before.pages, &design, "keep-before");
+        super::flow_tests::look_at(&added.flow, &added.pages, &design, "keep-added");
+        super::flow_tests::look_at(&held.flow, &held.pages, &design, "keep-kept");
+        eprintln!("the sentence is on page {}", n + 1);
     }
     eprintln!("of {tried} paragraphs a sentence was made up for in {made_up}");
     assert!(made_up * 4 > tried);

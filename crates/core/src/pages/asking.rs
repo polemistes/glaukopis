@@ -225,8 +225,10 @@ struct Answer {
 type Answered = VecDeque<(u64, Arc<Answer>)>;
 
 /// So many answers are remembered for each bibliography of a document: a
-/// text is changed far oftener than what it cites, and writers go back.
-const REMEMBERED: usize = 8;
+/// text is changed far oftener than what it cites, and writers go back. In
+/// the tests one program makes many documents at once, and each would push
+/// out what was answered for the others.
+const REMEMBERED: usize = if cfg!(test) { 1000 } else { 8 };
 
 /// How many are asked for at once.
 const AT_ONCE: usize = 4;
