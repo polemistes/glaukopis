@@ -137,6 +137,12 @@ and an odd page is at the right.
 
 ## Which file does what
 
+The engine is in three parts. **Reading** uses neither of the others, **setting** uses only
+what the reading gives, and **telling** may use both. Where a file belongs is settled by
+what it uses. `parts_tests.rs` says which part each is in, and fails where one takes
+something from a part over its own: that is moved down to where both can have it. A few
+links go the wrong way still, and are listed there until they are mended; none is added.
+
 **Reading**: a document and its design into what is to be set.
 
 | File | |
@@ -144,7 +150,8 @@ and an odd page is at the right.
 | `design.rs`, `plain.json` | The design: colours, fonts, styles, levels, notes, numbering; how a style is laid over what it is based on. The plain design lies under every other |
 | `settings.rs` | `Said` and `Look`: all that can be said of a paragraph and of words, and how one set is laid over another |
 | `sheet.rs` | The designs of pages, and of the boxes on them |
-| `colour.rs` | Colours, inks, and grounds that shade |
+| `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round, and what is free beside them |
+| `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
 | `within.rs` | The design that holds within one element |
 | `carried.rs` | What boxes carry, and whose pages an element stands on; what is counted anew at a level (`AsDeep`) |
@@ -160,13 +167,12 @@ and an odd page is at the right.
 
 | File | |
 | --- | --- |
-| `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
 | `lines.rs`, `abbreviations.rs` | Where lines end, and every letter of a line in its place; which full stops end no sentence |
 | `blocks.rs` | A thing measured, and its key |
 | `rows.rs` | The ways of the texts through the row |
 | `flow.rs` | The whole document measured (`Flow`), and `State`, `Space`, `Put` |
 | `down.rs`, `putting.rs` | A text down a box; its rows put where they stand, with what is beside a line, as its number |
-| `around.rs`, `shapes.rs` | Text round what is in its way; the outlines it goes along |
+| `around.rs` | Text round what is in its way |
 | `runs.rs` | A text that begins on the line where another ends |
 | `figure.rs`, `table.rs`, `quarter.rs` | Pictures and tables in the text; a table divided; what stands turned on a page by itself |
 | `feet.rs`, `margin.rs` | Notes at the foot; the boxes that stand by their line (`by: "line"`) |
@@ -174,13 +180,13 @@ and an odd page is at the right.
 | `paging.rs`, `keeping.rs`, `ties.rs` | Page after page; pages that end where they ended before; texts kept beside each other |
 | `book.rs` | A document with its pages, which follow a change |
 | `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
-| `drawing.rs` | A page drawn |
-| `pdf.rs`, `pdf/` | The PDF, written with krilla (`crates/krilla/`, a copy with changes of ours): what is drawn, colours, pictures, inks of a press, marks for cutting, bookmarks, and what the standards ask |
 
-**Telling**: of the pages, and what can be done with them.
+**Telling**: of the pages when they are made: drawn, written, and all that is asked of them.
 
 | File | |
 | --- | --- |
+| `drawing.rs` | A page drawn |
+| `pdf.rs`, `pdf/` | The PDF, written with krilla (`crates/krilla/`, a copy with changes of ours): what is drawn, colours, pictures, inks of a press, marks for cutting, bookmarks, and what the standards ask |
 | `told.rs`, `on_pages.rs` | The list of pages with their stamps; what acts on a page and what is wrong with it |
 | `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
@@ -453,6 +459,7 @@ their whole name: `cargo test -p glaukopis-pages --lib <name> -- --exact`.
 | Test | Holds |
 | --- | --- |
 | `as_before_tests.rs` | That every page of more than a hundred whole documents is as it was, by `as_before.txt`. Ten seconds. It is run after every change that is not to be seen, and says which pages differ. Where a change is to be seen, `GLAUKOPIS_PAGES_ANEW=1` writes the file anew, which is committed with the change |
+| `parts_tests.rs` | That no part of the engine uses one over it |
 | `book_tests.rs` | That pages which follow a change are the same as pages made from the start, and that two pages that look otherwise never have one stamp, through hundreds of changes by a throw of dice. **What is added to a document or a design is to be among what is changed there** |
 | `whole_tests.rs`, `types_*_tests.rs` | Whole documents, and each document type that comes with Glaukopis: nothing is lost, and the maps are right |
 | `pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |

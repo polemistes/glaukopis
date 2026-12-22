@@ -435,6 +435,8 @@ mod order;
 #[cfg(test)]
 mod page_tests;
 mod paging;
+#[cfg(test)]
+mod parts_tests;
 mod pdf;
 mod picture;
 #[cfg(test)]
