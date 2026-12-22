@@ -4,14 +4,14 @@
 
 use serde_json::json;
 
-use super::design::Design;
-use super::flow::Of;
-use super::flow_tests::{lines_of, prose, set, with};
 use super::page_tests::{in_box, made, made_of, nothing_is_lost, pieces};
-use super::paging::Holds;
-use super::reading::What;
-use super::reading_tests::{leads_back, of, printed, read_in, read_plain, read_whole, tree};
 use super::types_tests::{every_type, of_type};
+use crate::read::design::Design;
+use crate::read::reading::What;
+use crate::read::reading_tests::{leads_back, of, printed, read_in, read_plain, read_whole, tree};
+use crate::set::flow::Of;
+use crate::set::flow_tests::{lines_of, prose, set, with};
+use crate::set::paging::Holds;
 use glaukopis_document::fixtures::{cite, para, sample, text};
 use glaukopis_document::{Block, BreakKind, Contributor, Document, Inline, Section};
 

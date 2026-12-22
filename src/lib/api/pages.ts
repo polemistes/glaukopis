@@ -14,7 +14,7 @@ import type { CarriedFont } from '$lib/project/model/changing/fonts';
 import type { CarriedProfile } from '$lib/project/model/changing/profiles';
 import type { Shown } from '$lib/pages/window/between';
 
-/** One step of the way to a text within an element: see `Step` in `crates/pages/src/reading.rs`. */
+/** One step of the way to a text within an element: see `Step` in `crates/pages/src/read/reading.rs`. */
 export type Step =
   /** The name of the element. */
   | 'name'
@@ -155,7 +155,7 @@ export interface AdjustedAt {
 
 /**
  * What a box carries, as a design says it and as it is said of one that was
- * drawn (`Carries` in `crates/pages/src/sheet.rs`): nothing; the running
+ * drawn (`Carries` in `crates/pages/src/read/sheet.rs`): nothing; the running
  * `text`, which then goes on in it; the `notes` of that; the `name` of the
  * element whose pages these are, or its `number` where that stands by itself; a `part` of it, by the
  * name the writer gave that part; one `element` of the document, or one
@@ -264,12 +264,12 @@ export interface PageOf {
   moved?: true;
   /** The boxes on it that wait for an image or an element: frames to drag one into, of which nothing is printed. */
   waits?: Waiting[];
-  /** How it is numbered (`crates/pages/src/numbered.rs`). */
+  /** How it is numbered (`crates/pages/src/set/numbered.rs`). */
   numbers?: NumbersOf;
 }
 
 /**
- * What is said of the numbers of pages (`PageNumbers` in `crates/pages/src/design.rs`): what is not said goes on
+ * What is said of the numbers of pages (`PageNumbers` in `crates/pages/src/read/design.rs`): what is not said goes on
  * as before it. As the design says it under `numbering/<all | levels | id>`, and as an adjustment `on: 'numbers'` says
  * it, with `holds` besides: of a page (with its first letter) `page` or `on`, of an element (with no place) `on` or `in`.
  */
@@ -342,7 +342,7 @@ export interface Given {
 
 /**
  * What a page is among the pages it is one of: those of the document, or of
- * an element that has pages of its own (`crates/pages/src/laying.rs`).
+ * an element that has pages of its own (`crates/pages/src/tell/laying.rs`).
  */
 export interface PageLaid {
   /** The name of its design. */
@@ -435,7 +435,7 @@ export type Trouble =
   /**
    * Something of the running text that nothing can hold stands past the foot of its page all the
    * same, or a table turned on its side whose head and first row are higher than the page is wide
-   * past its side (`turned`): what it is, and its place (`Past` in `crates/pages/src/on_pages.rs`).
+   * past its side (`turned`): what it is, and its place (`Past` in `crates/pages/src/tell/on_pages.rs`).
    */
   | { kind: 'past'; page: number; thing: PastThing; place: TextPlace; turned?: boolean }
   /** A font that is not there, and what is set in its place. */
@@ -448,7 +448,7 @@ export type Trouble =
   | { kind: 'said'; words: string };
 
 /**
- * A rule of how pages end (`Rule` in `crates/pages/src/on_pages.rs`): what is to stand with
+ * A rule of how pages end (`Rule` in `crates/pages/src/tell/on_pages.rs`): what is to stand with
  * what follows it, as a heading, at the foot without it; too few lines of a paragraph at the foot,
  * or at the head; a paragraph kept together, divided; a picture or a table on a later page; too few
  * lines alone on the last page before what begins a page.
@@ -724,7 +724,7 @@ export interface LookAsked extends Spot {
 
 /**
  * How a text is set, by the names that a style of the design says it with
- * (`Look` in `crates/pages/src/settings.rs`), also what nobody said.
+ * (`Look` in `crates/pages/src/read/settings.rs`), also what nobody said.
  * Lengths in points. Named here is what the window speaks of.
  */
 export interface TextLook {
@@ -867,7 +867,7 @@ export const pagesLay = (key: string, page: number, laying: Laying) =>
 
 /**
  * A design of pages that the document has, as it is shown to be chosen for a
- * page (`crates/pages/src/designs.rs`): its boxes at a page at the right,
+ * page (`crates/pages/src/tell/designs.rs`): its boxes at a page at the right,
  * drawn as a small page with no text set for it. Lengths in points.
  */
 export interface DesignShown {
@@ -907,7 +907,7 @@ export const pagesDesigns = (key: string) => call<DesignShown[]>('pages_designs'
 
 /**
  * What each way of keeping two elements in step all through finds in them
- * (`crates/pages/src/ties.rs`, `Found`), told before a way is chosen.
+ * (`crates/pages/src/set/ties.rs`, `Found`), told before a way is chosen.
  */
 export interface InStepFound {
   /** How many inline numbers both have, in the same order. */

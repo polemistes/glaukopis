@@ -6,23 +6,23 @@ use std::path::Path;
 use serde_json::{Value, json};
 use typst::visualize::ImageKind;
 
-use super::adjusting::Nearer;
-use super::book::Book;
-use super::design::Design;
-use super::feet_tests::{note, noted};
-use super::flow::{Of, Put, Stands};
-use super::flow_tests::{look_at, prose, say};
-use super::map::{self, Asked, LookTold, MapThing};
-use super::map_tests::{look_at_maps, maps_are_right};
 use super::page_tests::{STYLE, design, figure, gallery, in_box, nothing_is_lost};
-use super::paging::Page;
-use super::picture::Framed;
-use super::reading::Step;
-use super::reading_tests::{of, read_whole, section};
-use super::sheet::Rect;
-use super::source::{self, Kind, Spot};
-use super::table_tests::table;
-use super::told::told;
+use crate::read::adjusting::Nearer;
+use crate::read::design::Design;
+use crate::read::picture::Framed;
+use crate::read::reading::Step;
+use crate::read::reading_tests::{of, read_whole, section};
+use crate::read::sheet::Rect;
+use crate::set::book::Book;
+use crate::set::feet_tests::{note, noted};
+use crate::set::flow::{Of, Put, Stands};
+use crate::set::flow_tests::{look_at, prose, say};
+use crate::set::paging::Page;
+use crate::set::source::{self, Kind, Spot};
+use crate::set::table_tests::table;
+use crate::tell::map::{self, Asked, LookTold, MapThing};
+use crate::tell::map_tests::{look_at_maps, maps_are_right};
+use crate::tell::told::told;
 use glaukopis_document::fixtures::text;
 use glaukopis_document::{Block, Document, Stand};
 
@@ -51,7 +51,7 @@ fn pictures(page: &Page) -> Vec<(Of, Rect, Framed)> {
 
 fn look(book: &Book, kind: Kind, steps: &[Step]) -> LookTold {
     let style = if kind == Kind::Table { "table" } else { "figure" };
-    let spot = Spot { place: super::reading::Place { element: Some("e1".into()), steps: steps.to_vec() }, at: 0 };
+    let spot = Spot { place: crate::read::reading::Place { element: Some("e1".into()), steps: steps.to_vec() }, at: 0 };
     map::look(book, &Asked { kind, style: style.into(), spot, letter: false, to: None, cell: None }).unwrap()
 }
 
@@ -142,7 +142,7 @@ fn a_page_has_another_stamp_where_anything_is_said_of_its_picture() {
     let doc = of(vec![figure(&all[1], "")]);
     let stamp = |said: Value| {
         let book = book(&doc, &plain(said), json!([]), folder.path());
-        (told(&book, &[]).pages[0].stamp, super::drawing::svg(&book.flow, &book.pages[0], &book.running[0]))
+        (told(&book, &[]).pages[0].stamp, crate::tell::drawing::svg(&book.flow, &book.pages[0], &book.running[0]))
     };
     let all = [
         json!({"height": 100}),
@@ -166,7 +166,7 @@ fn a_grey_picture_is_grey_in_the_pdf_too() {
     let doc = of(vec![figure(&all[0], "")]);
     let spaces = |tone: &str| {
         let book = book(&doc, &plain(json!({"tone": tone})), json!([]), folder.path());
-        let pdf = super::pdf::written(&book, &Default::default()).unwrap();
+        let pdf = crate::tell::pdf::written(&book, &Default::default()).unwrap();
         let pdf = lopdf::Document::load_mem(&pdf).unwrap();
         let of = |object: &lopdf::Object| {
             let dict = &object.as_stream().ok()?.dict;
@@ -201,7 +201,7 @@ fn the_words_in_a_drawing_are_in_the_pdf() {
     std::fs::write(file, svg).unwrap();
     let doc = of(vec![figure(&(hash, "svg"), "")]);
     let book = book(&doc, &plain(json!({})), json!([]), folder.path());
-    let pdf = super::pdf::written(&book, &Default::default()).unwrap();
+    let pdf = crate::tell::pdf::written(&book, &Default::default()).unwrap();
     let words = lopdf::Document::load_mem(&pdf).unwrap().extract_text(&[1]).unwrap();
     // Each letter of it is put by itself.
     assert!(words.replace('\n', "").contains("Nightjar"), "{words:?}");
@@ -349,7 +349,7 @@ fn words_that_lead_to_what_stands_sideways_lead_to_where_it_is_seen() {
     let there = map::find(&book, &Spot { place: at(&[Step::Block(1), Step::Caption]), at: 1 }, 1).unwrap();
     // At the right of the picture, and near its foot, where what is said of it begins.
     assert!(there.page == 2 && there.x > 260.0 && there.y > 380.0, "{there:?}");
-    let pressed = super::drawing::pressed(&book.flow, &book.pages, &book.running);
+    let pressed = crate::tell::drawing::pressed(&book.flow, &book.pages, &book.running);
     let typst::model::Destination::Position(to) = &pressed[0][0].1 else { panic!() };
     let picture = seen_of(
         map::map(&book, 1).boxes[0].things.iter().find(|thing| thing.kind == Kind::Picture).expect("the picture"),
@@ -359,8 +359,8 @@ fn words_that_lead_to_what_stands_sideways_lead_to_where_it_is_seen() {
     assert!(y > picture.y - 0.5 && y < picture.foot() + 0.5, "{x} {y} {picture:?}");
 }
 
-fn at(steps: &[Step]) -> super::reading::Place {
-    super::reading::Place { element: Some("e1".into()), steps: steps.to_vec() }
+fn at(steps: &[Step]) -> crate::read::reading::Place {
+    crate::read::reading::Place { element: Some("e1".into()), steps: steps.to_vec() }
 }
 
 /// Pages with all of it, to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put.

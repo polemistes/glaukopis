@@ -6,14 +6,14 @@
 
 use std::time::Instant;
 
-use super::book::Book;
-use super::drawing;
-use super::feet_tests::gibbon;
-use super::fonts::fonts;
-use super::letters;
-use super::lines::Held;
-use super::map;
-use super::reading_tests::read_in;
+use crate::read::fonts::fonts;
+use crate::read::letters;
+use crate::read::reading_tests::read_in;
+use crate::set::book::Book;
+use crate::set::feet_tests::gibbon;
+use crate::set::lines::Held;
+use crate::tell::drawing;
+use crate::tell::map;
 use glaukopis_document::Block;
 use glaukopis_document::fixtures::text;
 
@@ -94,8 +94,8 @@ fn what_the_pages_of_a_long_book_hold() {
     );
     eprintln!(
         "a glyph kept takes {} bytes, a cluster {}",
-        std::mem::size_of::<super::letters::KeptGlyph>(),
-        std::mem::size_of::<super::letters::Cluster>()
+        std::mem::size_of::<crate::read::letters::KeptGlyph>(),
+        std::mem::size_of::<crate::read::letters::Cluster>()
     );
 
     // What the texts hold, part by part.

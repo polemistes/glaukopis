@@ -14,15 +14,15 @@ use std::path::Path;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::adjusting::Nearer;
-use super::design::{Design, Lists, laid_over};
-use super::flow::{Flow, Stands};
 use super::page_tests::tried::show_read;
 use super::page_tests::{gallery, pieces};
-use super::paging::Page;
-use super::reading_tests::{book, read_whole, resources, section};
-use super::sheet::{Carries, Waits};
 use super::whole_tests::{self, article, thesis, works};
+use crate::read::adjusting::Nearer;
+use crate::read::design::{Design, Lists, laid_over};
+use crate::read::reading_tests::{book, read_whole, resources, section};
+use crate::read::sheet::{Carries, Waits};
+use crate::set::flow::{Flow, Stands};
+use crate::set::paging::Page;
 use glaukopis_document::fixtures::{kind, para, text};
 use glaukopis_document::{Contributor, Document, Placed};
 
@@ -161,7 +161,7 @@ pub(super) fn said_of(flow: &Flow, pages: &[Page], element: usize) -> String {
 /// the level it is like, else it has them.)
 pub(super) fn contents_lists_what_it_should(flow: &Flow, pages: &[Page], design: &Design) {
     let elements = &flow.read.elements;
-    let is_contents = |e: &super::reading::Element| e.is.as_ref().is_some_and(|is| &*is.id == "contents");
+    let is_contents = |e: &crate::read::reading::Element| e.is.as_ref().is_some_and(|is| &*is.id == "contents");
     let Some(contents) = elements.iter().position(|e| is_contents(e) && e.over.is_none()) else { return };
     let said = &design.contents;
     if !said.of.trim().is_empty() || said.lists == Lists::Words {
@@ -257,7 +257,7 @@ fn a_novel(text_of: &str, language: &str, words: [&str; 6]) -> Option<(Flow, Vec
         whole_tests::part("copyright", "", lines(&["© Nobody", "Set with Glaukopis"])),
         whole_tests::part("dedication", "", lines(&["To whoever reads this"])),
         whole_tests::part("contents", contents, vec![]),
-        whole_tests::part("about-the-author", after, vec![super::flow_tests::prose(90, 3)]),
+        whole_tests::part("about-the-author", after, vec![crate::set::flow_tests::prose(90, 3)]),
     ];
     let placed = (0..5).map(Placed::Part).chain([Placed::Sections(0, doc.sections.len()), Placed::Part(5)]);
     doc.order = Some(placed.collect());
@@ -282,7 +282,7 @@ fn a_textbook(language: &str, all: &[(String, &'static str); 4], [title, senses,
         s.level += 1;
     }
     doc.sections.insert(8, section("p2", 1, open, vec![]));
-    doc.sections.insert(0, section("p1", 1, senses, vec![super::flow_tests::prose(60, 8)]));
+    doc.sections.insert(0, section("p1", 1, senses, vec![crate::set::flow_tests::prose(60, 8)]));
     doc.order = Some(
         (0..6)
             .map(Placed::Part)
@@ -311,7 +311,7 @@ fn an_article(all: &[(String, &'static str); 4]) -> Document {
     for (n, (name, blocks)) in article(all).into_iter().enumerate() {
         doc.sections.push(section(&format!("s{n}"), 1, name, blocks));
     }
-    let more = |id: &str, name: &str, seed| section(id, 2, name, super::flow_tests::chapter(seed)[..3].to_vec());
+    let more = |id: &str, name: &str, seed| section(id, 2, name, crate::set::flow_tests::chapter(seed)[..3].to_vec());
     doc.sections.insert(2, more("m1", "Where they sat", 3));
     doc.sections.insert(3, more("m2", "How it was lit", 9));
     doc.sections[0]
@@ -319,9 +319,9 @@ fn an_article(all: &[(String, &'static str); 4]) -> Document {
         .push(kind("quote", vec![text("Nothing is so dark that an owl does not see something in it.")]));
     doc.parts = vec![
         whole_tests::part("title-page", "", vec![]),
-        whole_tests::part("abstract", "Abstract", vec![super::flow_tests::prose(120, 4)]),
+        whole_tests::part("abstract", "Abstract", vec![crate::set::flow_tests::prose(120, 4)]),
         whole_tests::part("keywords", "", vec![]),
-        whole_tests::part("acknowledgements", "Acknowledgements", vec![super::flow_tests::prose(30, 4)]),
+        whole_tests::part("acknowledgements", "Acknowledgements", vec![crate::set::flow_tests::prose(30, 4)]),
         whole_tests::part("bibliography", "References", vec![]),
     ];
     let placed = (0..3).map(Placed::Part).chain([Placed::Sections(0, doc.sections.len())]);

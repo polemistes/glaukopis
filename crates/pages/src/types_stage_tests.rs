@@ -4,11 +4,11 @@
 //! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-pages
 //! types_stage_tests` writes them as PDFs, to be looked at.
 
-use super::flow::Flow;
-use super::paging::Page;
-use super::reading_tests::section;
 use super::types_tests::{of_style, of_type, of_type_with, tried};
 use super::whole_tests::part;
+use crate::read::reading_tests::section;
+use crate::set::flow::Flow;
+use crate::set::paging::Page;
 use glaukopis_document::fixtures::{kind, lines, mark, marked, para, text};
 use glaukopis_document::{Block, Contributor, Document, Inline, Placed, Section};
 

@@ -2,12 +2,12 @@
 
 use serde_json::{Value, json};
 
-use super::adjusting_tests::{adjusted, made, maps};
-use super::book::Book;
 use super::laid_tests::{doc, stands_in, the, told};
 use super::page_tests::{design, in_box, nothing_past_a_box};
-use super::reading::{Item, What};
-use super::reading_tests::{read_whole, section};
+use crate::read::adjusting_tests::{adjusted, made, maps};
+use crate::read::reading::{Item, What};
+use crate::read::reading_tests::{read_whole, section};
+use crate::set::book::Book;
 use glaukopis_document::Document;
 
 /// A box that was drawn, kept by an element: by a letter of that where a paragraph of it is said, and else with what it names.
@@ -204,9 +204,9 @@ fn what_the_last_box_drawn_for_it_has_no_room_for_is_left_out_and_never_comes_af
     assert!(in_box(&book.flow, last, "text").contains("c49"));
     nothing_past_a_box(&book.pages);
     // What is told of the box says how much was left out.
-    let said = super::told::told(&book, &[]).trouble;
+    let said = crate::tell::told::told(&book, &[]).trouble;
     let over = said.iter().find_map(|t| match t {
-        super::told::Trouble::Over { page, lines, .. } if *page == goes_on => Some(*lines),
+        crate::tell::told::Trouble::Over { page, lines, .. } if *page == goes_on => Some(*lines),
         _ => None,
     });
     assert_eq!(over, Some(two.left.lines));

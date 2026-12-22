@@ -8,17 +8,17 @@
 
 use serde_json::{Value, json};
 
-use super::adjusting::Nearer;
-use super::design::Design;
-use super::flow_tests::with;
-use super::in_files::told;
-use super::made::alphabetical;
 use super::page_tests::in_box;
 use super::page_tests::tried::show_read;
-use super::reading::*;
-use super::reading_tests::{read_whole, tree};
 use super::testing::{FIRST_LINES, TITLES, songbook};
 use super::types_tests::of_type;
+use crate::read::adjusting::Nearer;
+use crate::read::design::Design;
+use crate::read::made::alphabetical;
+use crate::read::reading::*;
+use crate::read::reading_tests::{read_whole, tree};
+use crate::set::flow_tests::with;
+use crate::tell::in_files::told;
 use glaukopis_document::fixtures::{lines, para, text};
 use glaukopis_document::{Block, Document};
 
@@ -190,7 +190,7 @@ All the birds
         ]
     );
     // The document's own design says nothing of it, and a contents of its own is as it was.
-    let plain = super::reading_tests::read_in(&doc, &Design::plain(), STYLE);
+    let plain = crate::read::reading_tests::read_in(&doc, &Design::plain(), STYLE);
     assert_eq!(entries(&plain, "First lines"), ["The wave", "The island", "Honestly", "All the birds"]);
 
     // What Word and Writer cannot make of the names alone they are told as it stands on the pages.

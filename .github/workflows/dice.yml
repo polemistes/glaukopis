@@ -1,5 +1,5 @@
 # The long dice of the pages, on every push to the branch modular: the
-# tests of `crates/pages/src/book_tests.rs` thrown twenty times as long
+# tests of `crates/pages/src/set/book_tests.rs` thrown twenty times as long
 # (GLAUKOPIS_DICE=20), in a build that is optimized. They make thousands of
 # changes to documents of every design and type, and hold the pages kept
 # after each to those made from the start. Run here rather than on the

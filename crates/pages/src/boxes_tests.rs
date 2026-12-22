@@ -4,22 +4,22 @@
 
 use serde_json::{Value, json};
 
-use super::book::Book;
-use super::design::Design;
-use super::drawing;
-use super::everything::{AskedOf, everything};
-use super::feet_tests::noted;
-use super::flow::{Flow, Stands};
-use super::flow_tests::{look_at, prose};
-use super::map;
-use super::map_tests::maps_are_right;
 use super::page_tests::{STYLE, design, in_box, made, part, pieces};
-use super::paging::{Page, PageBox};
-use super::reading_tests::{of, read_in, section};
-use super::running;
-use super::sheet::{BoxDesign, Rect};
-use super::table_tests::table;
-use super::told::stamp_of;
+use crate::read::design::Design;
+use crate::read::reading_tests::{of, read_in, section};
+use crate::read::sheet::{BoxDesign, Rect};
+use crate::set::book::Book;
+use crate::set::feet_tests::noted;
+use crate::set::flow::{Flow, Stands};
+use crate::set::flow_tests::{look_at, prose};
+use crate::set::paging::{Page, PageBox};
+use crate::set::running;
+use crate::set::table_tests::table;
+use crate::tell::drawing;
+use crate::tell::everything::{AskedOf, everything};
+use crate::tell::map;
+use crate::tell::map_tests::maps_are_right;
+use crate::tell::told::stamp_of;
 use glaukopis_document::fixtures::{kind, text};
 use glaukopis_document::{Block, Document};
 
@@ -42,10 +42,11 @@ fn there<'a>(page: &'a Page, name: &str) -> &'a PageBox {
 fn apart(page: &Page, name: &str) -> [f64; 4] {
     let Rect { x, y, width, height } = there(page, name).room;
     let pieces: Vec<_> = pieces(page).filter(|(of, _)| &*of.name == name).map(|(_, piece)| piece).collect();
-    let least = |of: &dyn Fn(&super::paging::Piece) -> f64| pieces.iter().map(|p| of(p)).fold(f64::INFINITY, f64::min);
-    let most = |of: &dyn Fn(&super::paging::Piece) -> f64| pieces.iter().map(|p| of(p)).fold(0.0, f64::max);
+    let least =
+        |of: &dyn Fn(&crate::set::paging::Piece) -> f64| pieces.iter().map(|p| of(p)).fold(f64::INFINITY, f64::min);
+    let most = |of: &dyn Fn(&crate::set::paging::Piece) -> f64| pieces.iter().map(|p| of(p)).fold(0.0, f64::max);
     let (left, right) = (least(&|p| p.corner().0), most(&|p| p.on_page((p.space.width, 0.0)).0));
-    let (top, foot) = (least(&|p| p.corner().1), most(&super::paging::Piece::foot));
+    let (top, foot) = (least(&|p| p.corner().1), most(&crate::set::paging::Piece::foot));
     [left - x, top - y, x + width - right, y + height - foot].map(|n| (n * 100.0).round() / 100.0)
 }
 
@@ -101,10 +102,10 @@ fn words_of_a_box_stand_within_the_room_of_its_sides() {
         let d = design(json!({"pages": {"text": {"boxes": {"head": said}}}}));
         let (flow, pages) = made(&of(vec![prose(20, 1)]), &d);
         let there = there(&pages[0], "head");
-        let super::paging::Holds::Words(words) = &there.holds else { panic!() };
+        let crate::set::paging::Holds::Words(words) = &there.holds else { panic!() };
         let running = &running::of(&flow, &pages, &d)[0];
         let set = words.set(&flow, &pages[0], running, &there.room).unwrap();
-        let (up, down) = super::letters::reach(&words.look);
+        let (up, down) = crate::read::letters::reach(&words.look);
         let ((left, over), _) = set.lines[0];
         let (x, y) = (set.corner.0 + left, set.corner.1 + over);
         (x - there.room.x, y - up - there.room.y, there.room.foot() - y - down)
@@ -245,7 +246,7 @@ fn a_box_is_there_with_its_ground_though_nothing_is_where_it_is_to_be() {
     assert_eq!(grounds(&a, &without), [false; 4]);
     assert_eq!(grounds(&b, &with), [true, true, true, false]);
     // The text gives room for it as it does for one with something in it.
-    let foot = |book: &Book| book.pages[0].text().map(super::paging::Piece::foot).fold(0.0, f64::max);
+    let foot = |book: &Book| book.pages[0].text().map(crate::set::paging::Piece::foot).fold(0.0, f64::max);
     assert!(foot(&a) > 300.0 && foot(&b) < 240.0 + 0.1, "{} {}", foot(&a), foot(&b));
     assert_ne!(stamp_of(&a, 0), stamp_of(&b, 0));
     look_at(&b.flow, &b.pages, &with, "boxes-empty");
@@ -310,7 +311,7 @@ fn a_ground_shades_from_one_colour_to_another_wherever_one_is_said() {
     });
     assert!(divided);
     assert!(all.iter().all(|svg| !svg.contains("NaN")));
-    let pdf = super::pdf::of(&here.flow, &here.pages, &here.running, &Default::default()).unwrap();
+    let pdf = crate::tell::pdf::of(&here.flow, &here.pages, &here.running, &Default::default()).unwrap();
     let pdf = lopdf::Document::load_mem(&pdf).unwrap();
     let has = |name: &[u8], value: i64| {
         let of = |of: &lopdf::Object| match of {
@@ -410,7 +411,7 @@ fn a_folded_page_has_its_text_in_its_panels_and_is_told_where_it_is_folded() {
         assert!(!in_box(&flow, &pages[0], name).is_empty(), "{name}");
     }
     let book = book(&doc, &d);
-    let told = super::told::told(&book, &[]);
+    let told = crate::tell::told::told(&book, &[]);
     assert_eq!(told.pages[0].folds, vec![200.0, 400.0]);
     // Folded elsewhere, with nothing else of it another, it is another page.
     let across = |panels: Value| {

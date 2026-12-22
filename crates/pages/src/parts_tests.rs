@@ -4,88 +4,13 @@
 //! What a file needs of a part over its own is moved down to where both can have it.
 //!
 //! It is seen by the names that a file takes from others, in its `use` lines and where a path is written out
-//! (`super::lines::Line`). A function asked of a thing by a dot names no file, and is not seen here.
+//! (`crate::set::lines::Line`). A function asked of a thing by a dot names no file, and is not seen here.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
-/// The parts from below and up, each with its files. One may use its own part and those before it.
-const PARTS: [(&str, &[&str]); 3] = [
-    (
-        "read",
-        &[
-            "adjusting",
-            "asked",
-            "carried",
-            "cells",
-            "colour",
-            "counting",
-            "design",
-            "ends",
-            "fonts",
-            "formula",
-            "held",
-            "letters",
-            "made",
-            "order",
-            "picture",
-            "reading",
-            "ready",
-            "settings",
-            "shapes",
-            "sheet",
-            "standing",
-            "toned",
-            "within",
-        ],
-    ),
-    (
-        "set",
-        &[
-            "abbreviations",
-            "around",
-            "blocks",
-            "book",
-            "down",
-            "feet",
-            "figure",
-            "filling",
-            "fitted",
-            "flow",
-            "keeping",
-            "leads",
-            "lines",
-            "margin",
-            "numbered",
-            "paging",
-            "putting",
-            "quarter",
-            "rows",
-            "running",
-            "runs",
-            "source",
-            "table",
-            "ties",
-        ],
-    ),
-    (
-        "tell",
-        &[
-            "booklet",
-            "designs",
-            "drawing",
-            "everything",
-            "in_files",
-            "lacks",
-            "laying",
-            "map",
-            "on_pages",
-            "pdf",
-            "telling",
-            "told",
-        ],
-    ),
-];
+/// The parts from below and up, each a folder. One may use its own files and those of the parts before it.
+const PARTS: [&str; 3] = ["read", "set", "tell"];
 
 /// The words and signs of some code, without its comments and its own tests at the end.
 fn words(code: &str) -> Vec<&str> {
@@ -162,7 +87,7 @@ fn files(folder: &Path, out: &mut Vec<std::path::PathBuf>) {
 #[test]
 fn no_part_uses_one_over_it() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let part_of = |file: &str| PARTS.iter().position(|(_, files)| files.contains(&file));
+    let part_of = |name: &str| PARTS.iter().position(|part| *part == name);
     let mut all = Vec::new();
     files(&folder, &mut all);
     let (mut links, mut wrong) = (BTreeSet::new(), BTreeSet::new());

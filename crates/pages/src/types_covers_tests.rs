@@ -5,9 +5,9 @@
 //! looked at.
 
 use super::page_tests::gallery;
-use super::reading_tests::section;
 use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests;
+use crate::read::reading_tests::section;
 use glaukopis_document::fixtures::{kind, para, text};
 use glaukopis_document::{Block, Contributor, Document, Placed};
 
@@ -127,7 +127,7 @@ fn a_presentation(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
             };
             vec![text(&said)]
         };
-        let mut table = super::table_tests::table(4, 3, cell);
+        let mut table = crate::set::table_tests::table(4, 3, cell);
         table.id = "t1".into();
         table.caption = vec![text(t.says("Owls counted, winter by winter.", "Ugler talt, vinter for vinter."))];
         Block::Table(table)
@@ -199,7 +199,7 @@ pub(super) fn a_cover(t: Tongue) -> Document {
 
 /// The design of a cover with some of its choices taken, its frames given the blurb, what is said of the author and a
 /// picture, as the writer drags them there.
-pub(super) fn cover_design(chosen: &[(&str, &str)], all: &[(String, &'static str); 4]) -> super::design::Design {
+pub(crate) fn cover_design(chosen: &[(&str, &str)], all: &[(String, &'static str); 4]) -> crate::read::design::Design {
     filled(&of_type_with("book-cover", chosen), &["blurb", "about"], &all[1..2])
 }
 

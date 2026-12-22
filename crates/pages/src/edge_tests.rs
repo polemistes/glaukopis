@@ -3,13 +3,13 @@
 
 use serde_json::json;
 
-use super::book::Book;
-use super::flow::Stands;
-use super::flow_tests::{prose, with};
-use super::map::map;
 use super::page_tests::{STYLE, gallery, made_of, pieces};
-use super::paging::Page;
-use super::reading_tests::{read_with_pictures, section};
+use crate::read::reading_tests::{read_with_pictures, section};
+use crate::set::book::Book;
+use crate::set::flow::Stands;
+use crate::set::flow_tests::{prose, with};
+use crate::set::paging::Page;
+use crate::tell::map::map;
 use glaukopis_document::Document;
 
 /// The lines of a box on a page: where each begins across, where its letters stand, and how wide its room is.

@@ -6,10 +6,10 @@
 
 use std::path::Path;
 
-use super::design::Design;
-use super::reading_tests::section;
 use super::types_tests::{filled, of_style, of_type, of_type_with, tried};
 use super::whole_tests;
+use crate::read::design::Design;
+use crate::read::reading_tests::section;
 use glaukopis_document::fixtures::{para, text};
 use glaukopis_document::{Block, Contributor, Document, Placed};
 

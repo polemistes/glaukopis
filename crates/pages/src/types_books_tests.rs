@@ -5,10 +5,10 @@
 //! types_books_tests` writes them as PDFs, to be looked at.
 
 use super::page_tests::{figure, gallery};
-use super::reading_tests::{book, section};
-use super::table_tests::table;
 use super::types_tests::{of_style, of_type, tried};
 use super::whole_tests::{self, works};
+use crate::read::reading_tests::{book, section};
+use crate::set::table_tests::table;
 use glaukopis_document::fixtures::{cite, kind, para, text};
 use glaukopis_document::{About, Block, Contributor, Document, Inline, Made, Placed, Role, Section, Stand, Table};
 

@@ -1,0 +1,267 @@
+//! A document with its pages, which follow what is changed in it.
+//!
+//! Pages that are seen together are decided by the state the first of them
+//! begins in and by the things they looked at. So after a change the old ones
+//! are right wherever they are to begin in a state in which they began, and
+//! nothing they looked at is another; the rest are made again. They come out
+//! as if all were made from the start, which `book_tests.rs` holds through
+//! hundreds of changes.
+
+use super::flow::{Aside, At, Called, Flow, Of, Owed, Rest, Stands, State};
+use super::keeping::Why;
+use super::paging::{Maker, Page, PageBox, pages};
+use super::running::{self, Running};
+use crate::read::design::Design;
+use crate::read::reading::Read;
+use crate::read::settings::Said;
+
+/// A document, how it looks, and its pages.
+#[derive(Debug)]
+pub struct Book {
+    pub flow: Flow,
+    pub design: Design,
+    pub pages: Vec<Page>,
+    /// What each page says of itself.
+    pub running: Vec<Running>,
+}
+
+/// What is alike in two rows of things: so many at their beginning, and so
+/// many at their end.
+fn alike(old: &[u64], new: &[u64]) -> (usize, usize) {
+    let before = old.iter().zip(new).take_while(|(a, b)| a == b).count();
+    let (old, new) = (&old[before..], &new[before..]);
+    (before, old.iter().rev().zip(new.iter().rev()).take_while(|(a, b)| a == b).count())
+}
+
+/// Where the things of a row are after a change in it.
+#[derive(Debug, Clone, Copy)]
+struct Moved {
+    /// The first that is another, and the first after it that is as it was.
+    first: usize,
+    same: usize,
+    /// So many more there are.
+    by: isize,
+}
+
+impl Moved {
+    /// Where a thing is now; none for one that is another.
+    fn item(&self, item: usize) -> Option<usize> {
+        match item {
+            n if n < self.first => Some(n),
+            n if n >= self.same => Some(n.saturating_add_signed(self.by)),
+            _ => None,
+        }
+    }
+
+    /// The same of a thing that is known to be as it was.
+    fn to(&self, item: usize) -> usize {
+        self.item(item).unwrap_or(item)
+    }
+
+    /// Nothing in a stretch of the row is another, and nothing was put into it.
+    fn keeps(&self, &(first, last): &(usize, usize)) -> bool {
+        last < self.first || first >= self.same
+    }
+
+    fn at(&self, at: &At) -> Option<At> {
+        Some(At { item: self.item(at.item)?, ..*at })
+    }
+
+    fn rest(&self, rest: &Rest) -> Option<Rest> {
+        let owed = match &rest.owed {
+            Some(owed) => {
+                let notes = owed.notes.iter().map(|note| Some(Called { item: self.item(note.item)?, ..*note }));
+                Some(Owed { notes: notes.collect::<Option<_>>()?, ..*owed })
+            }
+            None => None,
+        };
+        let beside = match &rest.beside {
+            Some(at) => Some(self.at(at)?),
+            None => None,
+        };
+        let put_off = rest.put_off.iter().map(|at| self.at(at)).collect::<Option<_>>()?;
+        Some(Rest { at: self.at(&rest.at)?, page: rest.page, beside, owed, put_off })
+    }
+
+    /// The same state after the change; none where something of it is another.
+    fn state(&self, state: &State) -> Option<State> {
+        let mut out = state.clone();
+        let text = self.rest(&state.rest())?;
+        (out.at, out.beside, out.owed, out.put_off) = (text.at, text.beside, text.owed, text.put_off);
+        out.tied = state.tied.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
+        out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
+        out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
+        out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
+        Some(out)
+    }
+
+    /// The same page, which looked at nothing that is another.
+    fn page(&self, page: &mut Page, number: usize) {
+        page.number = number;
+        if self.by == 0 {
+            return;
+        }
+        let state = |state: &mut State| {
+            if let Some(moved) = self.state(state) {
+                *state = moved;
+            }
+        };
+        state(&mut page.from);
+        state(&mut page.next);
+        page.looked = page.looked.iter().map(|&(a, b)| (self.to(a), self.to(b))).collect();
+        if let Some(aim) = &mut page.aimed {
+            aim.item = self.to(aim.item);
+        }
+        page.given.iter_mut().for_each(|given| given.0 = self.to(given.0));
+        page.boxless = page.boxless.map(|item| self.to(item));
+        for piece in page.boxes.iter_mut().flat_map(|b: &mut PageBox| b.holds.pieces_mut()) {
+            let filled = &mut piece.filled;
+            state(&mut filled.next);
+            filled.seen = self.to(filled.seen);
+            filled.last = filled.last.map(|n| self.to(n));
+            filled.turned = filled.turned.map(|n| self.to(n));
+            piece.space.goal = piece.space.goal.map(|(item, at)| (self.to(item), at));
+            for put in &mut filled.things {
+                // The words at a break between boxes are said by the style of a thing, which has moved with it.
+                if let Stands::Aside { what: Aside::Broken(item), .. } = &mut put.what {
+                    *item = self.to(*item);
+                }
+                put.of = match put.of {
+                    Of::Item(item) => Of::Item(self.to(item)),
+                    Of::Picture { item, nth } => Of::Picture { item: self.to(item), nth },
+                    Of::Caption { item, nth } => Of::Caption { item: self.to(item), nth },
+                    Of::Cell { item, nth } => Of::Cell { item: self.to(item), nth },
+                    Of::Note { item, nth } => Of::Note { item: self.to(item), nth },
+                };
+            }
+        }
+    }
+}
+
+impl Book {
+    /// The design that a page is made by: that of the document, or what
+    /// holds within the element whose page it is.
+    pub fn design_of(&self, page: &Page) -> &Design {
+        let read = &self.flow.read;
+        let pages = page.on.and_then(|n| read.elements[n].pages.as_ref());
+        pages.and_then(|pages| read.design(pages)).unwrap_or(&self.design)
+    }
+
+    /// A page stands at the left of the spine.
+    pub fn at_left(&self, page: &Page) -> bool {
+        !self.design.single && page.number.is_multiple_of(2)
+    }
+
+    /// What is said of a page alone, with which it was made (`filling.rs`).
+    pub fn alone(&self, page: &Page) -> Option<Said> {
+        page.alone.as_deref().cloned()
+    }
+
+    pub fn new(read: Read, design: Design) -> Book {
+        Book::after(read, design, None)
+    }
+
+    /// The same, of a document that has come to look otherwise: no page of the
+    /// book before it is kept, but its letters are, where they are as they were.
+    pub fn after(read: Read, design: Design, before: Option<&Book>) -> Book {
+        let flow = Flow::after(read, before.map(|book| &book.flow));
+        let pages = pages(&flow, &design);
+        let running = running::of(&flow, &pages, &design);
+        Book { flow, design, pages, running }
+    }
+
+    /// The document as it is after a change. Gives back which of its pages
+    /// were made for it; the others are as they were, but for their numbers
+    /// and what they say of themselves.
+    pub fn follow(&mut self, read: Read) -> Vec<usize> {
+        if read.pictures != self.flow.read.pictures {
+            // A picture that the design holds has come, or is gone: any page may have it.
+            *self = Book::after(read, self.design.clone(), Some(self));
+            return (0..self.pages.len()).collect();
+        }
+        // Where the pages came to be kept otherwise, any page may end elsewhere, though nothing is written otherwise.
+        let kept = read.kept != self.flow.read.kept;
+        let flow = Flow::after(read, Some(&self.flow));
+        let before = std::mem::replace(&mut self.flow, flow);
+        let (old, new) = (&before.keys, &self.flow.keys);
+        let (first, last) = alike(old, new);
+        // Where a document comes to have ties of its texts, or has none any more, where pages end is kept, or not, on
+        // every page (`keeping.rs`): none is as it was.
+        let anew = before.ties.is_empty() != self.flow.ties.is_empty();
+        let mut made = Vec::new();
+        let moved = Moved { first, same: old.len() - last, by: new.len() as isize - old.len() as isize };
+        let maker = Maker::new(&self.flow, &self.design);
+        if first < old.len() || first < new.len() || kept || anew {
+            let mut pages: Vec<Page> = Vec::new();
+            let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
+            let mut state = self.flow.start();
+            let place = |at: &At| (at.item, at.at);
+            while pages.is_empty() || !maker.is_done(&state) {
+                let number = pages.len() + 1;
+                // Those that begin before this are passed, and those that begin in what is gone.
+                while rest.peek().is_some_and(|p| moved.at(&p.from.at).is_none_or(|at| place(&at) < place(&state.at))) {
+                    rest.next();
+                }
+                // Of those that begin at this place, the one that begins in this state, at the same side.
+                let mut kept = None;
+                while let Some(page) =
+                    rest.next_if(|p| moved.at(&p.from.at).is_some_and(|at| place(&at) == place(&state.at)))
+                {
+                    // A page that was made to end somewhere is to be so still (`keeping.rs`).
+                    let aimed = |page: &Page| page.aimed.map(|aim| Some((moved.item(aim.item)?, aim.at, aim.why)));
+                    let aim = maker.kept_after(number, &state.at).map(|k| (k.item, k.at));
+                    let aims = |page: &Page| match aimed(page) {
+                        None => aim.is_none(),
+                        Some(None) => false,
+                        Some(Some((item, at, Why::End))) => aim.is_none_or(|aim| aim == (item, at)),
+                        Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
+                    };
+                    let same = !anew
+                        && (number > 1) == (page.number > 1)
+                        && aims(&page)
+                        && maker.at_left(page.number) == maker.at_left(number)
+                        && page.looked.iter().all(|l| moved.keeps(l))
+                        && page.missed.iter().all(|of| maker.named_by(of).is_none())
+                        && moved.state(&page.from).as_ref() == Some(&state);
+                    if same {
+                        kept = Some(page);
+                        break;
+                    }
+                }
+                let next = match kept {
+                    Some(mut page) => {
+                        // With the one that faces it, which was made with it.
+                        let facing =
+                            maker.at_left(number).then(|| rest.next_if(|p| p.number == page.number + 1)).flatten();
+                        moved.page(&mut page, number);
+                        pages.push(page);
+                        if let Some(mut page) = facing {
+                            moved.page(&mut page, number + 1);
+                            pages.push(page);
+                        }
+                        pages.last().map(|p| p.next.clone())
+                    }
+                    None => {
+                        let opening = maker.opening(number, &state);
+                        made.extend((0..opening.len()).map(|n| pages.len() + n));
+                        pages.extend(opening);
+                        pages.last().map(|p| p.next.clone())
+                    }
+                };
+                let next = next.unwrap_or_default();
+                if next == state && !maker.is_done(&state) && !pages.last().is_some_and(Page::is_left_empty) {
+                    tracing::error!("pages hold nothing at {state:?}");
+                    break;
+                }
+                state = next;
+            }
+            self.pages = pages;
+        }
+        // The elements may have come to be more or fewer, or another to have the same pages.
+        for page in &mut self.pages {
+            page.on = maker.on(&page.from);
+        }
+        self.running = running::of(&self.flow, &self.pages, &self.design);
+        made
+    }
+}

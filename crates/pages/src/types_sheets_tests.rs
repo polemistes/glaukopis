@@ -6,11 +6,11 @@
 
 use std::path::Path;
 
-use super::design::Design;
-use super::flow::Flow;
 use super::page_tests::{figure, gallery};
-use super::paging::Page;
 use super::types_tests::{filled, of_style, of_type_with, tried};
+use crate::read::design::Design;
+use crate::set::flow::Flow;
+use crate::set::paging::Page;
 use glaukopis_document::fixtures::{kind, para, text};
 use glaukopis_document::{Block, Contributor, Document, Section};
 
@@ -39,7 +39,7 @@ impl Tongue {
 
 /// An element of the document directly under it, with its name, or none.
 fn element(id: &str, name: &str, blocks: Vec<Block>) -> Section {
-    let mut one = super::reading_tests::section(id, 1, name, blocks);
+    let mut one = crate::read::reading_tests::section(id, 1, name, blocks);
     one.depth = 1;
     one
 }
@@ -152,7 +152,7 @@ pub(super) fn a_leaflet(t: Tongue, all: &[(String, &'static str); 4]) -> Documen
              slik museets første voktere så den.",
     )];
     let section = |id: &str, english: &str, norwegian: &str, blocks: Vec<Block>| {
-        super::reading_tests::section(id, 1, t.says(english, norwegian), blocks)
+        crate::read::reading_tests::section(id, 1, t.says(english, norwegian), blocks)
     };
     doc.sections = vec![
         Section { level: 0, blocks: own, element: Some("leaflet".into()), ..Default::default() },

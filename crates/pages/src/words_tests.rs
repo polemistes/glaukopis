@@ -5,17 +5,17 @@
 
 use serde_json::{Value, json};
 
-use super::adjusting_tests::{adjusted, ask, asked_of, lines, made, maps, place, reach};
-use super::book::Book;
-use super::design::Design;
-use super::flow::{Flow, Of};
-use super::flow_tests::{lines_of, prose, say, small};
-use super::map::MapLine;
-use super::paging::{Holds, Page};
-use super::reading::Step;
-use super::reading_tests::{of, section};
-use super::running;
-use super::told::told;
+use crate::read::adjusting_tests::{adjusted, ask, asked_of, lines, made, maps, place, reach};
+use crate::read::design::Design;
+use crate::read::reading::Step;
+use crate::read::reading_tests::{of, section};
+use crate::set::book::Book;
+use crate::set::flow::{Flow, Of};
+use crate::set::flow_tests::{lines_of, prose, say, small};
+use crate::set::paging::{Holds, Page};
+use crate::set::running;
+use crate::tell::map::MapLine;
+use crate::tell::told::told;
 use glaukopis_document::fixtures::{marked, para, text};
 use glaukopis_document::{Block, Document, Inline};
 
@@ -34,7 +34,7 @@ fn of_words(words: &str, said: Value) -> Value {
 fn printed(book: &Book) -> Vec<String> {
     let of = |page: &Page| lines_of(page).into_iter().filter(|l| l.0 == book.flow.read.elements[0].items.end - 1);
     let text = |item: usize| &book.flow.text(Of::Item(item)).unwrap().ready.text;
-    let line = |(item, _, l): (usize, f64, super::lines::Line)| {
+    let line = |(item, _, l): (usize, f64, crate::set::lines::Line)| {
         format!("{}{}", &text(item)[l.start..l.end], if l.hyphen { "-" } else { "" })
     };
     book.pages.iter().flat_map(of).map(line).collect()

@@ -1,0 +1,775 @@
+//! What the window is told of the pages of a document before they are
+//! drawn: how many there are and how large, what number each has in print, a
+//! stamp for each, and what the writer is to know of them. The other side of
+//! it is `src/lib/api/pages.ts`.
+//!
+//! A stamp is made of all that is drawn on a page and of nothing else: not of
+//! which page it is, nor of where in the document its things are. So a page
+//! that has only been moved keeps its stamp, one that was made again and came
+//! out as it was has it too, and a child that was ended and begun anew gives
+//! the same ones. **Whatever `drawing.rs` comes to draw is to have its part in
+//! [`stamp`]**; what is said of a box or of a thing is taken apart there name
+//! by name, so that something new there cannot be forgotten.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use typst::text::Font;
+
+use super::laying::{PageLaid, laid_of};
+use crate::read::adjusting::{NumbersAt, NumbersHold};
+use crate::read::design::PageNumbers;
+use crate::read::fonts::{Carrying, Whose, fonts};
+use crate::read::held::Held;
+use crate::read::picture::Framed;
+use crate::read::reading::{Place, Step, What};
+use crate::read::settings::{Pad, key_of};
+use crate::read::shapes::Shape;
+use crate::read::sheet::{ALL, Fit, Rect, Waits};
+use crate::set::book::Book;
+use crate::set::flow::{Flow, Of, Put, Stands};
+use crate::set::keeping::Why;
+use crate::set::lines::{Line, SAME_ROOM};
+use crate::set::numbered::{self, By, LEVELS, first_level};
+use crate::set::paging::{Holds, Page, PageBox};
+use crate::set::running::Running;
+use crate::set::source::{self, Spot};
+use glaukopis_base::tr;
+
+/// What is known of a page before it is drawn. Lengths in points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PageOf {
+    /// Another where anything that is seen on the page is another. No more
+    /// than JavaScript can hold whole.
+    pub stamp: u64,
+    pub width: f64,
+    pub height: f64,
+    /// Where it is folded, from its left edge.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub folds: Vec<f64>,
+    /// So far past its edges it is printed, to be cut; nothing where it is not.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub past: f64,
+    /// Its number as it is printed; empty where its pages have none.
+    pub label: String,
+    /// The element whose pages these are, where that has pages of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on: Option<String>,
+    /// What it is among the pages it is one of, where it can be laid by hand (`laying.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub laid: Option<PageLaid>,
+    /// What was adjusted by hand and acts on it, by the ids of the adjustments.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub adjusted: Vec<String>,
+    /// Where its running text begins, where it has any: what the pages are
+    /// kept by, when the writer has them kept (`keeping.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub begins: Option<Spot>,
+    /// Paragraphs on it set a line shorter or longer than they would be, so
+    /// that it ends where it is to.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub given: Vec<Given>,
+    /// The pages are kept, and this one does not begin where a page began
+    /// then, or that page had another number.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub moved: bool,
+    /// The boxes on it that wait for an image or an element, which the window shows as frames to drag one into.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub waits: Vec<Waiting>,
+    /// How it is numbered (`numbered.rs`).
+    pub numbers: NumbersOf,
+}
+
+/// How a page is numbered, as the window shows it where its number is taken.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NumbersOf {
+    pub shown: bool,
+    pub counted: bool,
+    /// Its number as a count, which it has though it is not counted.
+    pub number: u32,
+    /// How that is written, by an example.
+    pub written: String,
+    /// The last said of what holds on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<By>,
+    /// The outermost element over its first letter that is a level or an other part, by its id, and what that is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub within: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is: Option<String>,
+}
+
+/// A place where something is said of the numbers of pages.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NumbersTold {
+    pub by: By,
+    /// The first page it holds on, counted from 1.
+    pub page: usize,
+    /// The element that begins there, where it is said of one or of what one is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
+    pub said: PageNumbers,
+    /// Of an adjustment, where it holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holds: Option<NumbersHold>,
+    /// How the pages it begins on and the two after it are numbered there: `i, ii, iii`.
+    pub shows: String,
+}
+
+/// A box that waits for an image or an element: by its name, for which, where it stands, and how far it is turned.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Waiting {
+    pub name: String,
+    pub waits: Waits,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub turn: f64,
+}
+
+/// A paragraph set a line shorter or longer than it would be.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Given {
+    /// Its first letter.
+    pub at: Spot,
+    /// So many lines more, or fewer.
+    pub lines: i32,
+    pub why: Why,
+}
+
+/// Something the writer is to know of the pages.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum Trouble {
+    /// The file of a picture is not there, or cannot be shown, and its place
+    /// is left grey. One that the design holds has no place in a text, and is
+    /// told of once, by the first page that has it.
+    Picture {
+        page: usize,
+        name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        place: Option<Place>,
+    },
+    /// A box has more to carry than it has room for, and nothing after it takes the rest. Of the running text where
+    /// a page has no box for it, nor any that comes after it, the box has no name: from there it is not printed.
+    Over {
+        page: usize,
+        #[serde(rename = "box")]
+        name: String,
+        /// What it contains, the element or the picture, by its id (`on_pages.rs`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        contains: Option<String>,
+        /// So many lines of that are left over, and so many pictures and tables; a word is wider than its line.
+        #[serde(default)]
+        lines: usize,
+        #[serde(default)]
+        others: usize,
+        #[serde(default)]
+        wide: bool,
+    },
+    /// A page breaks a rule of how pages end, at a place in the text: one of the least lines anywhere, the
+    /// others where something adjusted by hand on it, or on the one before or after it, has it do so; `room`
+    /// is how much more the page would need for it to be kept, where that is known (`on_pages.rs`).
+    Broken {
+        page: usize,
+        rule: super::on_pages::Rule,
+        place: Place,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<f64>,
+    },
+    /// Something of the running text that nothing can hold stands past the foot of its page all the same, or a table
+    /// turned a quarter whose head and first row are higher than the page is wide stands past its side: what it is,
+    /// and its place (`on_pages.rs`).
+    Past {
+        page: usize,
+        thing: super::on_pages::Thing,
+        place: Place,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        turned: bool,
+    },
+    /// A font that is not there, and what is set in its place.
+    Font { family: String, instead: String },
+    /// Letters that a font has not, the first of them, and the fonts they are set in.
+    Letters { family: String, letters: String, set_in: Vec<String> },
+    /// A work that is cited and nothing is known of, by its id.
+    Work { id: String },
+    /// What else was said while the document was read.
+    Said { words: String },
+}
+
+/// A font that pages are set in, or that letters which another has not are
+/// set in, where it does not come with Glaukopis.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FontUsed {
+    pub family: String,
+    pub whose: Whose,
+    /// The files of it that the document lacks, and is to carry: of a font of the computer.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<PathBuf>,
+    /// Its maker does not let it be handed on: it is carried only where the writer says so.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub restricted: bool,
+    /// The size of its largest file, carried or not, in bytes; nothing of one that comes with Glaukopis.
+    #[serde(default, skip_serializing_if = "is_no_bytes")]
+    pub largest: u64,
+}
+
+fn is_no_bytes(bytes: &u64) -> bool {
+    *bytes == 0
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PagesMade {
+    pub pages: Vec<PageOf>,
+    /// No page faces another.
+    pub single: bool,
+    pub trouble: Vec<Trouble>,
+    /// The fonts they are set in, by name, and those of the computer or the
+    /// document that letters which a font has not are set in; not what
+    /// stands in for one that is not there.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<FontUsed>,
+    /// What was asked for in surroundings that are no more, or of what is gone, by its id: it does nothing now.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub asleep: Vec<String>,
+    /// What elements without a name are called, by their ids: the division that each is.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub called: BTreeMap<String, String>,
+    /// The elements and the pictures that boxes name, by their ids: the first
+    /// and the last page that each stands on in such a box, counted from 1.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub boxed: BTreeMap<String, (usize, usize)>,
+    /// The ties made by hand that do not hold (`ties.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub untied: Vec<crate::set::ties::Untied>,
+    /// Every place where something is said of the numbers of pages that holds on some page, in the order of the pages.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub numbering: Vec<NumbersTold>,
+}
+
+fn is_nought(length: &f64) -> bool {
+    *length == 0.0
+}
+
+fn waiting(of: &PageBox) -> Option<Waiting> {
+    let Rect { x, y, width, height } = of.room;
+    Some(Waiting { name: of.name.to_string(), waits: of.waits?, x, y, width, height, turn: of.turn })
+}
+
+/// What is told of the pages of a book; `said` is what there is to say of it besides.
+pub fn told(book: &Book, said: &[String]) -> PagesMade {
+    let numbered = Numbered::of(book);
+    let one = |(n, (page, running)): (usize, (&Page, &Running))| PageOf {
+        stamp: stamp(&book.flow, page, running),
+        width: page.width,
+        height: page.height,
+        folds: page.folds.clone(),
+        past: page.past,
+        label: if numbered.is(page) { running.page.clone() } else { String::new() },
+        on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
+        laid: laid_of(book, n),
+        adjusted: Vec::new(),
+        begins: begins(book, page),
+        given: given(book, page),
+        moved: moved(book, page),
+        waits: page.boxes.iter().filter_map(waiting).collect(),
+        numbers: numbers_of(book, page, running),
+    };
+    let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
+    let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
+    let called = nameless.filter_map(|e| {
+        Some((
+            e.id.as_deref()?.to_owned(),
+            book.design.called(&e.is.as_ref()?.id, book.flow.read.about.language.as_deref()),
+        ))
+    });
+    let (fonts, of_fonts) = fonts_of(book);
+    PagesMade {
+        pages,
+        single: book.design.single,
+        trouble: trouble(book, of_fonts, said),
+        fonts,
+        asleep: asleep(book),
+        called: called.collect(),
+        boxed: boxed(book),
+        untied: crate::set::ties::untied(book),
+        numbering: numbering(book),
+    }
+}
+
+/// How a page is numbered, for the window.
+fn numbers_of(book: &Book, page: &Page, running: &Running) -> NumbersOf {
+    let read = &book.flow.read;
+    let numbered::Numbered { shown, counted, number, written, by, .. } = running.numbered.clone();
+    let first = read.items.get(page.from.at.item).map(|item| item.element);
+    let over = std::iter::successors(first, |&n| read.elements[n].over);
+    let within = over.filter(|&n| read.elements[n].is.is_some()).last().map(|n| &read.elements[n]);
+    NumbersOf {
+        shown,
+        counted,
+        number,
+        written,
+        by,
+        within: within.and_then(|e| e.id.as_deref().map(str::to_owned)),
+        is: within.and_then(|e| e.is.as_ref()).map(|is| is.id.to_string()),
+    }
+}
+
+/// Where something is said of the numbers of pages, by the first page each holds on.
+fn numbering(book: &Book) -> Vec<NumbersTold> {
+    let read = &book.flow.read;
+    let mut out: Vec<NumbersTold> = Vec::new();
+    for (n, running) in book.running.iter().enumerate() {
+        let here = &running.numbered;
+        for by in &here.begun {
+            if out.iter().any(|told| told.by == *by) {
+                continue;
+            }
+            let (said, holds, element) = match by {
+                By::Design { key } => {
+                    let is = |e: &crate::read::reading::Element| e.is.as_ref().is_some_and(|is| *is.id == **key);
+                    let element = match key.as_str() {
+                        ALL => None,
+                        LEVELS => first_level(read),
+                        _ => read.elements.iter().position(is),
+                    };
+                    (book.design.numbering.get(key).cloned().unwrap_or_default(), None, element)
+                }
+                By::Adjusted { id } => {
+                    let Some(one) = read.numbering.iter().find(|one| one.id == *id) else { continue };
+                    let element = match one.at {
+                        NumbersAt::Element(element) => Some(element),
+                        NumbersAt::Letter(..) => None,
+                    };
+                    (one.said.clone(), Some(one.holds), element)
+                }
+            };
+            let from = said.from.unwrap_or(here.number);
+            let shows: Vec<String> = (from..from + 3).map(|k| numbered::written(&here.written, k)).collect();
+            out.push(NumbersTold {
+                by: by.clone(),
+                page: n + 1,
+                element: element.and_then(|e| read.elements[e].id.as_deref().map(str::to_owned)),
+                said,
+                holds,
+                shows: shows.join(", "),
+            });
+        }
+    }
+    out
+}
+
+/// A place in the writer's text, of a thing in the row and how far into its
+/// text: none of what the program made, which the window cannot follow.
+fn spot_of(book: &Book, item: usize, at: usize) -> Option<Spot> {
+    let there = book.flow.read.items.get(item)?;
+    let place = &there.place;
+    if there.note.is_some() || place.element.is_none() || place.steps.iter().any(|s| matches!(s, Step::Made(_))) {
+        return None;
+    }
+    let at = match &there.what {
+        What::Text(text) => text.ready.source(at),
+        _ => 0,
+    };
+    Some(Spot { place: place.clone(), at })
+}
+
+/// Where the running text of a page begins.
+fn begins(book: &Book, page: &Page) -> Option<Spot> {
+    let from = &page.from;
+    if page.is_left_empty() || from.held || book.flow.is_done(&from.at) {
+        return None;
+    }
+    spot_of(book, from.at.item, from.at.at)
+}
+
+/// The paragraphs on a page that were given a line.
+fn given(book: &Book, page: &Page) -> Vec<Given> {
+    let one = |&(item, lines, why): &(usize, i32, Why)| Some(Given { at: spot_of(book, item, 0)?, lines, why });
+    page.given.iter().filter_map(one).collect()
+}
+
+/// The pages are kept, and a page does not begin where a page of its number began then.
+fn moved(book: &Book, page: &Page) -> bool {
+    let kept = &book.flow.read.kept;
+    let (at, number) = ((page.from.at.item, page.from.at.at), page.number);
+    !kept.is_empty() && begins(book, page).is_some() && !kept.iter().any(|k| (k.item, k.at) == at && k.page == number)
+}
+
+/// On which pages each thing stands that boxes name.
+fn boxed(book: &Book) -> BTreeMap<String, (usize, usize)> {
+    let mut out: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    for page in &book.pages {
+        let holding = page.boxes.iter().filter(|of| !of.holds.pieces().is_empty());
+        for id in holding.filter_map(|of| of.named.as_deref()) {
+            out.entry(id.to_owned()).or_insert((page.number, page.number)).1 = page.number;
+        }
+    }
+    out
+}
+
+/// What was said of places and does nothing: what came to nothing as the
+/// document was read, and what was asked of lines in a room of another width
+/// than theirs is now.
+fn asleep(book: &Book) -> Vec<String> {
+    let read = &book.flow.read;
+    let mut out = read.asleep.clone();
+    if read.asked.is_empty() {
+        return out;
+    }
+    let mut awake = vec![false; read.asked.len()];
+    let things = book.pages.iter().flat_map(|page| &page.boxes).flat_map(|of| of.holds.pieces());
+    for put in things.flat_map(|piece| &piece.filled.things) {
+        let Stands::Line(line) = &put.what else { continue };
+        let element = &read.items[put.of.item()].place.element;
+        for (asked, awake) in read.asked.iter().zip(&mut awake) {
+            let has = line.start <= asked.middle && (asked.middle < line.next || line.end_of_paragraph);
+            if !*awake && has && asked.place.element == *element {
+                let is = source::place_of(&book.flow, put.of).is_some_and(|place| place == asked.place);
+                *awake = is && (line.wide - asked.width).abs() < SAME_ROOM;
+            }
+        }
+    }
+    out.extend(read.asked.iter().zip(awake).filter(|(_, awake)| !awake).map(|(asked, _)| asked.id.clone()));
+    out
+}
+
+/// The stamp of one page of a book, by its place among them.
+pub fn stamp_of(book: &Book, n: usize) -> u64 {
+    stamp(&book.flow, &book.pages[n], &book.running[n])
+}
+
+/// Which of the designs of pages print the number of the page.
+struct Numbered<'a> {
+    book: &'a Book,
+    designs: HashMap<(usize, &'a str), bool>,
+}
+
+impl<'a> Numbered<'a> {
+    fn of(book: &'a Book) -> Numbered<'a> {
+        let read = &book.flow.read;
+        let all = read.elements.iter().filter_map(|e| e.pages.as_ref()).chain([&read.pages]);
+        let mut designs: HashMap<(usize, &str), bool> = HashMap::new();
+        for pages in all {
+            let design = read.design(pages).unwrap_or(&book.design);
+            for name in &pages.designs {
+                let says = || design.boxes_of(name).iter().any(|(_, of)| of.carries.says_the_number());
+                designs.entry((pages.by, name)).or_insert_with(says);
+            }
+        }
+        Numbered { book, designs }
+    }
+
+    /// The pages of the element that a page is of have their numbers printed, though not every one of them.
+    fn is(&self, page: &Page) -> bool {
+        let read = &self.book.flow.read;
+        let own = page.on.and_then(|n| read.elements[n].pages.as_ref()).unwrap_or(&read.pages);
+        own.designs.iter().any(|name| self.designs.get(&(own.by, name.as_str())) == Some(&true))
+    }
+}
+
+/// So many letters are told of those that a font has not: one more than the
+/// window shows, so that it knows whether there are more.
+const LETTERS: usize = 13;
+
+/// The fonts that a book is set in, and what there is to say of them.
+fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
+    /// What was asked for, by its name in small letters: the faces it was set
+    /// in, and the letters it has not with the fonts that they are set in.
+    /// Those fonts are there too, as asked for or not, with the faces of them
+    /// that the letters were set in, so that the document carries them.
+    #[derive(Default)]
+    struct Asked {
+        asked: bool,
+        faces: Vec<Font>,
+        letters: BTreeSet<char>,
+        set_in: BTreeSet<String>,
+    }
+    let there = fonts();
+    let mut all: BTreeMap<String, (String, Asked)> = BTreeMap::new();
+    let named = |family: &str| (family.trim().to_lowercase(), family.trim().to_owned());
+    book.flow.texts(&mut |text| {
+        for (n, face) in text.shaped.faces.iter().enumerate() {
+            let of = face.font.info().family.as_str();
+            let (key, name) = named(of);
+            let (_, set) = all.entry(key).or_insert_with(|| (name, Asked::default()));
+            set.asked |= face.asked.is_none();
+            if !set.faces.contains(face.font.font()) {
+                set.faces.push(face.font.font().clone());
+            }
+            let Some(asked) = face.asked.as_deref() else { continue };
+            let (key, name) = named(asked);
+            let (_, asked) = all.entry(key).or_insert_with(|| (name, Asked::default()));
+            asked.asked = true;
+            let clusters = text.shaped.clusters.iter().filter(|cluster| usize::from(cluster.face) == n);
+            let letters = clusters.flat_map(|of| text.ready.text.get(of.start..of.end).unwrap_or_default().chars());
+            let before = asked.letters.len();
+            asked.letters.extend(letters.filter(|letter| !letter.is_whitespace()));
+            if asked.letters.len() > before {
+                asked.set_in.insert(of.to_owned());
+            }
+        }
+    });
+    // What pages say of themselves is set as it is drawn: of those words, only what they name is known here.
+    let asides = &book.flow.read.asides;
+    let mut looks = vec![&asides.number, &asides.margin, &asides.note];
+    let boxes = book.pages.iter().flat_map(|page| &page.boxes);
+    looks.retain(|_| asides.lines.is_some() || asides.notes);
+    looks.extend(boxes.filter_map(|of| if let Holds::Words(words) = &of.holds { Some(&words.look) } else { None }));
+    for look in looks {
+        let (key, name) = named(&look.font);
+        all.entry(key).or_insert_with(|| (name, Asked::default())).1.asked = true;
+    }
+    let (mut used, mut said) = (Vec::new(), Vec::new());
+    for (family, Asked { asked, faces, letters, set_in }) in all.into_values() {
+        let Some(whose) = there.whose(&family) else {
+            let instead = there.set_in(&family).first.clone();
+            said.push(Trouble::Font { family, instead });
+            continue;
+        };
+        // What only stands in for letters is told of by what it stands in for.
+        if !asked && whose == Whose::Glaukopis {
+            continue;
+        }
+        let carrying = there.files_of(&family, &faces, asked);
+        if !letters.is_empty() {
+            let letters = letters.iter().take(LETTERS).collect();
+            said.push(Trouble::Letters { family: family.clone(), letters, set_in: set_in.into_iter().collect() });
+        }
+        let Carrying { files, restricted, largest } = carrying;
+        used.push(FontUsed { family, whose, files, restricted, largest });
+    }
+    (used, said)
+}
+
+fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble> {
+    let mut out = Vec::new();
+    let mut gone = BTreeSet::new();
+    for page in &book.pages {
+        for of in &page.boxes {
+            if let Holds::Image(image) = &of.holds
+                && image.seen.is_none()
+                && gone.insert(&image.of.file)
+            {
+                out.push(Trouble::Picture { page: page.number, name: image.of.alt.trim().to_owned(), place: None });
+            }
+            if of.over {
+                out.push(super::on_pages::over(book, page, of));
+            }
+        }
+        if let Some(first) = page.boxless {
+            let contains =
+                book.flow.read.items.get(first).and_then(|item| item.place.element.as_deref().map(str::to_owned));
+            let (name, lines, others, wide) = (String::new(), 0, 0, false);
+            out.push(Trouble::Over { page: page.number, name, contains, lines, others, wide });
+        }
+        for of in &page.boxes {
+            for put in of.holds.pieces().iter().flat_map(|piece| &piece.filled.things) {
+                if !matches!(put.what, Stands::Picture { .. }) || book.flow.picture_of(put.of).is_some() {
+                    continue;
+                }
+                let Some(item) = book.flow.shown(put.of) else { continue };
+                let name = match &item.what {
+                    What::Picture(of) if !of.name.trim().is_empty() => of.name.trim().to_owned(),
+                    _ => String::new(),
+                };
+                out.push(Trouble::Picture { page: page.number, name, place: Some(item.place.clone()) });
+            }
+        }
+    }
+    out.extend(super::on_pages::past(&book.flow, &book.pages));
+    out.extend(of_fonts);
+    let read = &book.flow.read;
+    out.extend(read.missing.iter().map(|id| Trouble::Work { id: id.clone() }));
+    out.extend(read.said.iter().chain(said).map(|words| Trouble::Said { words: words.clone() }));
+    // Known only when all pages are made.
+    let astray = book.running.first().map_or(0, |running| running.numbers.astray);
+    if astray > 0 {
+        out.push(Trouble::Said { words: tr!("core-pages-nowhere", count = astray) });
+    }
+    out
+}
+
+/// As many whole numbers as JavaScript can tell apart.
+const WHOLE: u64 = (1 << 53) - 1;
+
+/// A number made of all that is drawn on a page.
+fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
+    let mut h = DefaultHasher::new();
+    numbers(&[page.width, page.height, page.past], &mut h);
+    numbers(&page.folds, &mut h);
+    page.ground.hash(&mut h);
+    // What the page that faces it has past the spine, and so is drawn on this one too, under its own.
+    if let Some(facing) = &running.facing {
+        numbers(&[facing.left], &mut h);
+        let empty = facing.page.shows_no_words();
+        facing.page.boxes.iter().for_each(|of| box_stamp(flow, (&facing.page, &facing.running), of, empty, &mut h));
+    }
+    let empty = page.shows_no_words();
+    page.boxes.iter().for_each(|of| box_stamp(flow, (page, running), of, empty, &mut h));
+    h.finish() & WHOLE
+}
+
+/// What is drawn of a box, into the stamp of a page.
+fn box_stamp(flow: &Flow, (page, running): (&Page, &Running), of: &PageBox, empty: bool, h: &mut DefaultHasher) {
+    // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
+    // it names is told with its map, which is asked for with this.
+    let PageBox {
+        name: _,
+        carries: _,
+        named,
+        comes: _,
+        room,
+        look,
+        shape,
+        turn,
+        holds,
+        lines,
+        over: _,
+        left: _,
+        stays,
+        waits,
+    } = of;
+    named.hash(h);
+    room_of(room, h);
+    key_of(look).hash(h);
+    shape_of(shape, h);
+    (turn.to_bits(), stays, waits).hash(h);
+    lines.len().hash(h);
+    lines.iter().for_each(|line| room_of(line, h));
+    match holds {
+        Holds::Nothing => 0u8.hash(h),
+        Holds::Words(words) => {
+            let said = words.said(flow, page, running).filter(|_| !empty);
+            (1u8, key_of(&words.look), said, words.stands as u8).hash(h);
+            let Pad { top, foot, start, end } = words.pad;
+            numbers(&[top, foot, start, end, words.shrink], h);
+        }
+        Holds::Image(image) => {
+            let Held { of, seen, toned, framed, .. } = &**image;
+            (4u8, &of.file, &of.alt, seen.is_some(), toned).hash(h);
+            room_of(&image.within(room), h);
+            framed_of(framed, h);
+        }
+        // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
+        Holds::Text(pieces) => (2u8, pieces.len()).hash(h),
+        Holds::Carried(pieces) => (3u8, pieces.len()).hash(h),
+    }
+    for piece in holds.pieces() {
+        let filled = &piece.filled;
+        numbers(&[piece.corner().0, piece.corner().1, piece.scale()], h);
+        filled.things.len().hash(h);
+        filled.things.iter().for_each(|put| {
+            filled.is_turned(put).hash(h);
+            thing(flow, running, put, h);
+        });
+    }
+}
+
+/// A thing, by what it is and not by its number in the document.
+fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
+    let Put { of, x, y, what } = put;
+    let (kind, nth) = match *of {
+        Of::Item(_) => (0u8, 0),
+        Of::Picture { nth, .. } => (1, nth),
+        Of::Caption { nth, .. } => (2, nth),
+        Of::Note { .. } => (3, 0),
+        Of::Cell { nth, .. } => (4, nth),
+    };
+    let key = match of {
+        Of::Caption { item, .. } | Of::Cell { item, .. } => flow.block(Of::Item(*item)).key,
+        of => flow.block(*of).key,
+    };
+    (kind, nth, key).hash(h);
+    numbers(&[*x, *y], h);
+    match what {
+        Stands::Line(line) => {
+            // How its spaces are is worked out of its room again as it is drawn.
+            let Line {
+                start,
+                end,
+                next: _,
+                hyphen,
+                last,
+                end_of_paragraph: _,
+                room,
+                wide: _,
+                ratio: _,
+                loose,
+                gives,
+                carry: _,
+                broken: _,
+            } = line;
+            (0u8, start, end, hyphen, last).hash(h);
+            numbers(&[room.x, room.width, *loose, *gives], h);
+            // The numbers of pages in it, which have no part in its key.
+            running.numbers.in_line(flow, put.of, line).for_each(|number| number.hash(h));
+        }
+        Stands::Sign => 1u8.hash(h),
+        Stands::Initial => 2u8.hash(h),
+        Stands::Whole { scale, broken } => (3u8, scale.to_bits(), broken.map(f64::to_bits)).hash(h),
+        Stands::Picture { width, height, framed } => {
+            4u8.hash(h);
+            numbers(&[*width, *height], h);
+            framed_of(framed, h);
+        }
+        Stands::Ground { width, height, begins, ends } => {
+            (5u8, begins, ends).hash(h);
+            numbers(&[*width, *height], h);
+        }
+        Stands::Aside { words, what, width, align } => {
+            let look = flow.aside_look(*what);
+            (6u8, words, key_of(look), width.map(f64::to_bits), *align as u8).hash(h);
+        }
+        Stands::Rule { width, height, colour } => {
+            (7u8, colour).hash(h);
+            numbers(&[*width, *height], h);
+        }
+        // What is seen of it is put by itself.
+        Stands::Table { .. } => 8u8.hash(h),
+        Stands::Scaled { scale, width, height, things } => {
+            10u8.hash(h);
+            numbers(&[*scale, *width, *height], h);
+            things.iter().for_each(|put| thing(flow, running, put, h));
+        }
+        Stands::Panel { width, height, look, begins, ends } => {
+            (9u8, key_of(look), begins, ends).hash(h);
+            numbers(&[*width, *height], h);
+        }
+    }
+}
+
+fn numbers(of: &[f64], h: &mut DefaultHasher) {
+    of.iter().for_each(|n| n.to_bits().hash(h));
+}
+
+fn room_of(of: &Rect, h: &mut DefaultHasher) {
+    let Rect { x, y, width, height } = *of;
+    numbers(&[x, y, width, height], h);
+}
+
+fn framed_of(of: &Framed, h: &mut DefaultHasher) {
+    let Framed { fit, shape, corners, turn, show, enlarged } = of;
+    (*fit == Fit::Fill).hash(h);
+    numbers(&[*corners, *turn, show.0, show.1, *enlarged], h);
+    shape_of(shape, h);
+}
+
+fn shape_of(of: &Shape, h: &mut DefaultHasher) {
+    match of {
+        Shape::Square => 0u8.hash(h),
+        Shape::Round => 1u8.hash(h),
+        Shape::Points(points) => {
+            (2u8, points.len()).hash(h);
+            points.iter().for_each(|(x, y)| numbers(&[*x, *y], h));
+        }
+    }
+}

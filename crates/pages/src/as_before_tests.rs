@@ -16,13 +16,14 @@ use std::process::Command;
 use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 
-use super::book_tests::before_the_changes;
-use super::design::Design;
-use super::flow::Flow;
 use super::page_tests::made_of;
-use super::paging::Page;
-use super::pdf::{About, made_when};
-use super::{drawing, running};
+use crate::read::design::Design;
+use crate::set::book_tests::before_the_changes;
+use crate::set::flow::Flow;
+use crate::set::paging::Page;
+use crate::set::running;
+use crate::tell::drawing;
+use crate::tell::pdf::{About, made_when};
 use glaukopis_base::testing::side_by_side;
 use glaukopis_document::Document;
 

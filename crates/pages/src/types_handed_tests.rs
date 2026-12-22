@@ -6,13 +6,13 @@
 
 use serde_json::json;
 
-use super::flow::Flow;
 use super::page_tests::{design, gallery, made};
-use super::paging::{Holds, Page};
-use super::reading_tests::{of, section};
-use super::running;
 use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests::{self, works};
+use crate::read::reading_tests::{of, section};
+use crate::set::flow::Flow;
+use crate::set::paging::{Holds, Page};
+use crate::set::running;
 use glaukopis_document::fixtures::{cite, kind, para, text};
 use glaukopis_document::{Block, Contributor, Document, Inline, Part, Placed, Section};
 
@@ -131,7 +131,7 @@ fn counted(t: Tongue, id: &str, rows: usize, caption: &str) -> Block {
         };
         vec![text(&said)]
     };
-    let mut table = super::table_tests::table(rows, 4, cell);
+    let mut table = crate::set::table_tests::table(rows, 4, cell);
     table.id = id.into();
     table.caption = vec![text(caption)];
     Block::Table(table)
@@ -167,7 +167,7 @@ fn in_order(doc: &mut Document, before: usize) {
 }
 
 /// What the words of a box say on each page, by the name of the box.
-fn words_in(flow: &Flow, pages: &[Page], design: &super::design::Design, name: &str) -> Vec<Option<String>> {
+fn words_in(flow: &Flow, pages: &[Page], design: &crate::read::design::Design, name: &str) -> Vec<Option<String>> {
     let said = running::of(flow, pages, design);
     let words = |page: &Page, running: &running::Running| {
         let of = page.boxes.iter().find(|of| &*of.name == name)?;
@@ -182,7 +182,7 @@ fn the_words_of_a_box_say_the_date_and_the_place_and_where_the_author_is() {
         "from": {"carries": {"words": "{author}, {affiliation}, {email}"}, "top": -40},
         "when": {"carries": {"words": "{place}, {date}"}, "top": -20},
     }}}}));
-    let mut doc = of(vec![super::flow_tests::prose(30, 1)]);
+    let mut doc = of(vec![crate::set::flow_tests::prose(30, 1)]);
     doc.contributors = vec![
         Contributor {
             name: "Minerva Strix".into(),
@@ -199,7 +199,7 @@ fn the_words_of_a_box_say_the_date_and_the_place_and_where_the_author_is() {
     let from = words_in(&flow, &pages, &d, "from");
     assert_eq!(from[0].as_deref(), Some("Minerva Strix, Bubo Bubo, The Barn by the River, minerva@example.org"));
     // A document that says none of them has nothing printed there.
-    let (flow, pages) = made(&of(vec![super::flow_tests::prose(30, 1)]), &d);
+    let (flow, pages) = made(&of(vec![crate::set::flow_tests::prose(30, 1)]), &d);
     assert_eq!(words_in(&flow, &pages, &d, "when")[0], None);
 }
 

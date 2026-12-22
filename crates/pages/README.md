@@ -69,8 +69,8 @@ both have it through `crates/core/src/pages/mod.rs`:
 Some things have another name at the door than within, where their own says too little
 alone: `ties::Found` is `pages::InStep`, `fonts::settle` is `pages::settle_fonts`.
 
-A type that is let out has its functions closed (`pub(super)`), but those that someone
-outside asks for. Its fields are open: they are the settings of a design, or what is
+A type that is let out has its functions closed (`pub(crate)` or `pub(super)`), but those
+that someone outside asks for. Its fields are open: they are the settings of a design, or what is
 told.
 
 ## The way of a document
@@ -137,13 +137,17 @@ and an odd page is at the right.
 
 ## Which file does what
 
-The engine is in three parts. **Reading** uses neither of the others, **setting** uses only
-what the reading gives, and **telling** may use both. Where a file belongs is settled by
-what it uses. `parts_tests.rs` says which part each is in, and fails where one takes
-something from a part over its own: that is moved down to where both can have it. No link
-goes the wrong way.
+The engine is in three parts, each a folder in `src/`. **Reading** (`read/`) uses neither of
+the others, **setting** (`set/`) uses only what the reading gives, and **telling** (`tell/`)
+may use both. Where a file belongs is settled by what it uses. `parts_tests.rs` fails where
+one takes something from a part over its own: that is moved down to where both can have it.
+No link goes the wrong way.
 
-**Reading**: a document and its design into what is to be set.
+A file that only its own part uses is a plain `mod` in the `mod.rs` of that, and a function
+or a field that only its own part uses is `pub(super)`: so the compiler says where another part
+begins to ask for something. What the rest of the engine asks for is `pub(crate)`.
+
+**Reading**, `read/`: a document and its design into what is to be set.
 
 | File | |
 | --- | --- |
@@ -164,7 +168,7 @@ goes the wrong way.
 | `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing |
 
-**Setting**: pages of it.
+**Setting**, `set/`: pages of it.
 
 | File | |
 | --- | --- |
@@ -183,7 +187,7 @@ goes the wrong way.
 | `source.rs` | From what stands on the pages back to the paragraph it is of, and its place in the writer's text |
 | `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
 
-**Telling**: of the pages when they are made: drawn, written, and all that is asked of them.
+**Telling**, `tell/`: of the pages when they are made: drawn, written, and all that is asked of them.
 
 | File | |
 | --- | --- |
@@ -456,8 +460,9 @@ line is counted.
 
 ## How it is tested
 
-The tests of a file stand in `<file>_tests.rs` beside it, or at its end. Run them by
-their whole name: `cargo test -p glaukopis-pages --lib <name> -- --exact`.
+The tests of a file stand in `<file>_tests.rs` beside it, or at its end, and those of the
+whole engine in `src/`. Run them by their whole name:
+`cargo test -p glaukopis-pages --lib <name> -- --exact`.
 
 | Test | Holds |
 | --- | --- |

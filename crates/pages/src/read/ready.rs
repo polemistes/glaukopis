@@ -1,0 +1,557 @@
+//! A paragraph ready to be set: its text as it is printed, the look of every
+//! stretch of it, and where in the writer's own text each letter came from.
+//!
+//! What is printed is not always what was written: small letters are made
+//! capitals, a citation is the words its style makes of it, a formula is a
+//! thing in the line. So the text here is made anew, and [`Ready::source`]
+//! leads back.
+
+use std::collections::BTreeMap;
+use std::hash::{Hash, Hasher};
+use std::ops::Range;
+use std::sync::Arc;
+
+use typst::layout::{Abs, Frame, Size};
+
+use super::settings::{Caps, Look, key_of};
+
+/// What stands for a thing in the text: a formula, a picture in the line.
+pub const THING: char = '\u{fffc}';
+
+/// A stretch of the text that is set in one look.
+#[derive(Debug, Clone)]
+pub struct Piece {
+    pub range: Range<usize>,
+    pub look: Arc<Look>,
+    pub key: u64,
+}
+
+/// How a stretch of the text came of the writer's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Came {
+    /// Letter by letter, as it was written.
+    Letters,
+    /// All of it of one letter, which takes so many units: a small one made capital.
+    Letter(u32),
+    /// All of it of a thing that counts one: a citation, a formula, the sign of a note.
+    Thing,
+    /// Of nothing there: the program put it in, as the sign of an item.
+    Nothing,
+}
+
+/// Where a stretch of the text came from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Origin {
+    at: usize,
+    /// The place in the writer's text, counted as the interface counts: in
+    /// units of UTF-16, and one for each thing that is no text.
+    source: u32,
+    came: Came,
+}
+
+/// A thing in a line, as wide as its frame, standing on its baseline.
+#[derive(Debug, Clone)]
+pub struct Thing {
+    pub frame: Frame,
+    pub key: u64,
+    /// The room at its start and at its end that stands outside a line it
+    /// begins or ends: of a part of a formula, the room about the sign it is
+    /// broken at, which it has from the part beside it in the whole.
+    pub room: [f64; 2],
+}
+
+/// What was said of a line of the text by hand, told by the words that stood on it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Wish {
+    /// From its first letter to the place after its last.
+    pub range: Range<usize>,
+    pub what: Wished,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Wished {
+    /// These words are a line of their own.
+    Line,
+    /// Its spaces are to be wider than in a line where they are so far from
+    /// their best ([`Line::ratio`](crate::set::lines::Line::ratio)), or closer. It
+    /// was asked in a room so wide, and in another is of no account.
+    Wider {
+        than: f64,
+        room: f64,
+    },
+    Closer {
+        than: f64,
+        room: f64,
+    },
+    /// So much more room stands over it, or less; asked in a room so wide, where that is known.
+    Over {
+        more: f64,
+        room: Option<f64>,
+    },
+}
+
+impl Hash for Wish {
+    fn hash<H: Hasher>(&self, h: &mut H) {
+        let (kind, than, room) = match self.what {
+            Wished::Line => (0u8, 0.0, 0.0),
+            Wished::Wider { than, room } => (1, than, room),
+            Wished::Closer { than, room } => (2, than, room),
+            Wished::Over { more, room } => (3, more, room.unwrap_or(f64::INFINITY)),
+        };
+        (&self.range, kind, than.to_bits(), room.to_bits()).hash(h);
+    }
+}
+
+/// What was said of places in the text by hand.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Places {
+    /// Spaces of a width of their own, by where they begin.
+    pub gaps: BTreeMap<usize, f64>,
+    /// Spaces that are so much wider than they would be, or closer, by where they begin.
+    pub wider: BTreeMap<usize, f64>,
+    pub wishes: Vec<Wish>,
+    /// Places where a line ends, whatever else is said.
+    pub ends: Vec<usize>,
+    /// Places after whose line the page ends.
+    pub pages: Vec<usize>,
+    /// Stretches that stand on one line.
+    pub whole: Vec<Range<usize>>,
+    /// And those that are to, where a line has room for them.
+    pub close: Vec<Range<usize>>,
+    /// Stretches in which words may be divided at these places and nowhere else.
+    pub divided: Vec<(Range<usize>, Vec<usize>)>,
+}
+
+/// What words lead to when they are pressed.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum To {
+    /// An address elsewhere.
+    Address(String),
+    /// Something of the document by its id: an element, or a figure, a table or a formula.
+    Thing(Arc<str>),
+    /// An element by its number in [`Read::elements`], as an entry of a contents leads to its own.
+    ///
+    /// [`Read::elements`]: super::reading::Read::elements
+    Element(usize),
+    /// The text of a note by its number in [`Read::notes`], and the place where it is called.
+    ///
+    /// [`Read::notes`]: super::reading::Read::notes
+    Note(usize),
+    Call(usize),
+    /// A work in a bibliography: the element that has that, by its number, and the key of the work.
+    Work(usize, Arc<str>),
+}
+
+/// A place in the text where the number of the page is to stand on which
+/// something else does. That is known only when all pages are made: so the
+/// lines are chosen with noughts in its stead, as many as a number of the
+/// document may have, and the number is put there as the line is drawn. A
+/// page that only comes to have another number changes no line of another.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Field {
+    /// Where the noughts stand.
+    pub range: Range<usize>,
+    pub of: To,
+}
+
+#[derive(Debug, Clone)]
+pub struct Ready {
+    pub look: Arc<Look>,
+    pub text: String,
+    pub pieces: Vec<Piece>,
+    origins: Vec<Origin>,
+    /// The things in the text, by where the sign for them stands.
+    pub things: BTreeMap<usize, Thing>,
+    /// The notes referred to, each with where its sign begins.
+    pub notes: Vec<(usize, usize)>,
+    /// The marks of reference in it, what each says and where it stands.
+    pub marks: Vec<(String, usize)>,
+    /// What words lead to when they are pressed. Not in the key, as all that
+    /// is printed is the same: so it is asked of the paragraph as it was read,
+    /// and never of what was measured, which others are set by too.
+    pub links: Vec<(Range<usize>, To)>,
+    /// The numbers of pages in it, in their order; what each is of is in no key either.
+    pub fields: Vec<Field>,
+    /// The styles of words that have one of their own.
+    pub styles: Vec<(Range<usize>, String)>,
+    pub places: Places,
+    /// Tells this paragraph from every other that would be set otherwise.
+    pub key: u64,
+}
+
+impl Ready {
+    pub fn new(look: Arc<Look>) -> Self {
+        Ready {
+            look,
+            text: String::new(),
+            pieces: Vec::new(),
+            origins: Vec::new(),
+            things: BTreeMap::new(),
+            notes: Vec::new(),
+            marks: Vec::new(),
+            links: Vec::new(),
+            fields: Vec::new(),
+            styles: Vec::new(),
+            places: Places::default(),
+            key: 0,
+        }
+    }
+
+    fn origin(&mut self, source: u32, came: Came) {
+        let at = self.text.len();
+        self.origins.push(Origin { at, source, came });
+    }
+
+    fn piece(&mut self, begin: usize, look: &Arc<Look>) {
+        let end = self.text.len();
+        if begin == end {
+            return;
+        }
+        if let Some(last) = self.pieces.last_mut()
+            && last.range.end == begin
+            && Arc::ptr_eq(&last.look, look)
+        {
+            last.range.end = end;
+            return;
+        }
+        let key = key_of(look);
+        self.pieces.push(Piece { range: begin..end, look: look.clone(), key });
+    }
+
+    /// Puts words in, from the place `source` in the writer's text on.
+    pub fn words(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        if text.is_empty() {
+            return;
+        }
+        let mut small: Option<Arc<Look>> = None;
+        let caps = match look.caps {
+            Caps::Small if !has_small_capitals(&look.font) => {
+                let mut less = (**look).clone();
+                less.size *= 0.8;
+                less.caps = Caps::None;
+                small = Some(Arc::new(less));
+                Caps::Small
+            }
+            Caps::Small => Caps::None,
+            c => c,
+        };
+        if caps == Caps::None {
+            let begin = self.text.len();
+            // In stretches, so that finding one letter does not go through all.
+            let (mut at, mut within) = (source, 0);
+            for c in text.chars() {
+                if within == 0 {
+                    self.origin(at, Came::Letters);
+                }
+                within = (within + 1) % 64;
+                at += c.len_utf16() as u32;
+                self.text.push(c);
+            }
+            self.piece(begin, look);
+            return;
+        }
+        // Letter by letter, as a capital may be more letters than one.
+        let mut at = source;
+        for c in text.chars() {
+            let begin = self.text.len();
+            self.origin(at, Came::Letter(c.len_utf16() as u32));
+            self.text.extend(c.to_uppercase());
+            let look = small.as_ref().filter(|_| c.is_lowercase()).unwrap_or(look);
+            self.piece(begin, look);
+            at += c.len_utf16() as u32;
+        }
+    }
+
+    /// Puts in words that were made of a thing in the writer's text, and so all came from its place.
+    pub fn made(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        self.put(text, look, source, Came::Thing);
+    }
+
+    /// Puts in words that came of nothing in the writer's text, at a place there.
+    pub fn given(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        self.put(text, look, source, Came::Nothing);
+    }
+
+    fn put(&mut self, text: &str, look: &Arc<Look>, source: u32, came: Came) {
+        let begin = self.text.len();
+        self.origin(source, came);
+        self.text.push_str(text);
+        self.piece(begin, look);
+    }
+
+    /// Puts in the place of the number of a page, which stands for one thing in the writer's text, or for nothing there.
+    pub fn field(&mut self, noughts: &str, of: To, look: &Arc<Look>, source: u32, came: Came) {
+        let begin = self.text.len();
+        self.put(noughts, look, source, came);
+        self.fields.push(Field { range: begin..self.text.len(), of });
+    }
+
+    pub fn thing(&mut self, thing: Thing, look: &Arc<Look>, source: u32) {
+        self.things.insert(self.text.len(), thing);
+        self.made("\u{fffc}", look, source);
+    }
+
+    /// Room in the line, so wide, which nothing in the writer's text stands for.
+    pub fn room(&mut self, width: f64, look: &Arc<Look>, source: u32) {
+        let frame = Frame::soft(Size::new(Abs::pt(width), Abs::zero()));
+        self.things.insert(self.text.len(), Thing { frame, key: width.to_bits(), room: [0.0; 2] });
+        self.given("\u{fffc}", look, source);
+    }
+
+    /// Takes away a space it ends with, for what is to stand close to the word before.
+    pub fn close_up(&mut self) {
+        if !self.text.ends_with(' ') {
+            return;
+        }
+        self.text.pop();
+        let end = self.text.len();
+        if let Some(last) = self.pieces.last_mut() {
+            last.range.end = end;
+            if last.range.is_empty() {
+                self.pieces.pop();
+            }
+        }
+        while self.origins.last().is_some_and(|o| o.at >= end) {
+            self.origins.pop();
+        }
+    }
+
+    /// The place in the writer's text of a place in this one.
+    pub fn source(&self, at: usize) -> u32 {
+        let n = self.origins.partition_point(|o| o.at <= at);
+        let Some(o) = n.checked_sub(1).map(|n| self.origins[n]) else { return 0 };
+        let end = self.origins.get(n).map_or(self.text.len(), |next| next.at);
+        let takes = match o.came {
+            Came::Letters => {
+                return o.source + self.text[o.at..at.min(end)].chars().map(|c| c.len_utf16() as u32).sum::<u32>();
+            }
+            Came::Letter(units) => units,
+            Came::Thing => 1,
+            Came::Nothing => 0,
+        };
+        // Past the last of it is after what it came from.
+        if at >= end && at > o.at { o.source + takes } else { o.source }
+    }
+
+    /// Where in the writer's text a stretch of this one came from: from its
+    /// first place there to the one after its last, and how it came of it.
+    pub fn came(&self, range: Range<usize>) -> (u32, u32, Came) {
+        let origin = |at: usize| self.origins.partition_point(|o| o.at <= at).checked_sub(1).map(|n| self.origins[n]);
+        let last = self.text[range.clone()].char_indices().next_back();
+        let Some((first, (at, last))) = origin(range.start).zip(last) else { return (0, 0, Came::Nothing) };
+        let at = range.start + at;
+        let to = match origin(at).map_or(first.came, |o| o.came) {
+            Came::Letters => self.source(at) + last.len_utf16() as u32,
+            Came::Letter(units) => self.source(at) + units,
+            Came::Thing => self.source(at) + 1,
+            Came::Nothing => self.source(at),
+        };
+        (self.source(range.start), to, first.came)
+    }
+
+    /// Where every letter of this text came from, one after another: the
+    /// place in this text where it begins, and what `came` says of it. All
+    /// are gone through once, where `came` counts from the beginning of its
+    /// stretch for each.
+    pub fn each_came(&self) -> impl Iterator<Item = (usize, (u32, u32, Came))> {
+        let (mut next, mut source, mut came) = (0, 0, Came::Nothing);
+        self.text.char_indices().map(move |(at, c)| {
+            while let Some(o) = self.origins.get(next).filter(|o| o.at <= at) {
+                (next, source, came) = (next + 1, o.source, o.came);
+            }
+            let from = source;
+            let to = match came {
+                Came::Letters => {
+                    source += c.len_utf16() as u32;
+                    source
+                }
+                Came::Letter(units) => from + units,
+                Came::Thing => from + 1,
+                Came::Nothing => from,
+            };
+            (at, (from, to, came))
+        })
+    }
+
+    /// The place in this text of a place in the writer's: the letter that
+    /// came from there, or else the first that came from later, never what
+    /// the program put in. What is
+    /// printed may stand in another order than it was written in, as the
+    /// sign of a note does after a full stop written after it.
+    pub fn place(&self, source: u32) -> usize {
+        let mut best: Option<(u32, usize)> = None;
+        for (n, o) in self.origins.iter().enumerate() {
+            let end = self.origins.get(n + 1).map_or(self.text.len(), |next| next.at);
+            let found = if o.came == Came::Letters {
+                // Past all of it: no letter has fewer bytes than units of UTF-16.
+                if o.source as usize + (end - o.at) <= source as usize {
+                    continue;
+                }
+                let mut at = o.source;
+                self.text[o.at..end].char_indices().find_map(|(i, c)| {
+                    let here = at;
+                    at += c.len_utf16() as u32;
+                    (here >= source).then_some((here, o.at + i))
+                })
+            } else {
+                (o.source >= source && o.at < end && o.came != Came::Nothing).then_some((o.source, o.at))
+            };
+            if let Some(found) = found
+                && best.is_none_or(|b| found.0 < b.0)
+            {
+                if found.0 == source {
+                    return found.1;
+                }
+                best = Some(found);
+            }
+        }
+        best.map_or(self.text.len(), |b| b.1)
+    }
+
+    /// The same with the numbers of pages in a stretch of it in the place of
+    /// their noughts, and where that stretch then ends. It is for that stretch
+    /// to be set: of what was said of places there is only what has a part in
+    /// how letters are set, and it has no key.
+    pub fn with_numbers<'n>(&self, stretch: &Range<usize>, number: impl Fn(&To) -> &'n str) -> (Ready, usize) {
+        let here = |field: &&Field| stretch.start <= field.range.start && field.range.end <= stretch.end;
+        let fields: Vec<(&Range<usize>, &str)> =
+            self.fields.iter().filter(here).map(|field| (&field.range, number(&field.of))).collect();
+        // What stands after a number is moved by what that is longer than its noughts, or shorter.
+        let to = |at: usize| {
+            let before = fields.iter().take_while(|(range, _)| range.end <= at);
+            before.fold(at, |at, (range, number)| at + number.len() - range.len())
+        };
+        let moved = |range: &Range<usize>| to(range.start)..to(range.end);
+        let mut text = String::with_capacity(self.text.len() + 8);
+        let mut from = 0;
+        for (range, number) in &fields {
+            text.push_str(&self.text[from..range.start]);
+            text.push_str(number);
+            from = range.end;
+        }
+        text.push_str(&self.text[from..]);
+        let pieces = self.pieces.iter().map(|p| Piece { range: moved(&p.range), ..p.clone() });
+        let gaps = |of: &BTreeMap<usize, f64>| of.iter().map(|(at, gap)| (to(*at), *gap)).collect();
+        let Places { gaps: of_a_width, wider, .. } = &self.places;
+        let ready = Ready {
+            look: self.look.clone(),
+            text,
+            pieces: pieces.filter(|p| !p.range.is_empty()).collect(),
+            origins: self.origins.iter().map(|o| Origin { at: to(o.at), ..*o }).collect(),
+            things: self.things.iter().map(|(at, thing)| (to(*at), thing.clone())).collect(),
+            notes: self.notes.iter().map(|(note, at)| (*note, to(*at))).collect(),
+            marks: Vec::new(),
+            links: self.links.iter().map(|(range, of)| (moved(range), of.clone())).collect(),
+            fields: Vec::new(),
+            styles: Vec::new(),
+            places: Places { gaps: gaps(of_a_width), wider: gaps(wider), ..Places::default() },
+            key: 0,
+        };
+        (ready, to(stretch.end))
+    }
+
+    /// Says that nothing more is put in.
+    pub fn done(mut self) -> Self {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        self.text.hash(&mut h);
+        key_of(&self.look).hash(&mut h);
+        for p in &self.pieces {
+            p.range.hash(&mut h);
+            p.key.hash(&mut h);
+        }
+        for (at, t) in &self.things {
+            (at, t.key).hash(&mut h);
+        }
+        for field in &self.fields {
+            field.range.hash(&mut h);
+        }
+        for (at, gap) in self.places.gaps.iter().chain(&self.places.wider) {
+            (at, gap.to_bits()).hash(&mut h);
+        }
+        (self.places.gaps.len(), self.places.wishes.len()).hash(&mut h);
+        self.places.wishes.iter().for_each(|wish| wish.hash(&mut h));
+        for (_, at) in &self.notes {
+            at.hash(&mut h);
+        }
+        self.places.ends.hash(&mut h);
+        self.places.pages.hash(&mut h);
+        self.places.whole.hash(&mut h);
+        self.places.close.hash(&mut h);
+        self.places.divided.hash(&mut h);
+        self.key = h.finish();
+        self
+    }
+
+    /// The look of the letter at a place.
+    pub fn look_at(&self, at: usize) -> &Arc<Look> {
+        let n = self.pieces.partition_point(|p| p.range.end <= at);
+        self.pieces.get(n).or(self.pieces.last()).map_or(&self.look, |p| &p.look)
+    }
+}
+
+fn has_small_capitals(family: &str) -> bool {
+    super::fonts::has_small_caps(family).unwrap_or(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_letter_leads_back_to_where_it_came_from() {
+        let look = Arc::new(Look::default());
+        let upper = Arc::new(Look { caps: Caps::Upper, ..Look::default() });
+        let mut r = Ready::new(look.clone());
+        r.words("På ", &look, 0);
+        r.words("straße", &upper, 3);
+        r.made(" (Nagy 1979)", &look, 9);
+        r.words(" 𝔸b", &look, 10);
+        r.given("”", &look, 14);
+        let r = r.done();
+        assert_eq!(r.text, "På STRASSE (Nagy 1979) 𝔸b”");
+        let source = |s: &str| r.source(r.text.find(s).unwrap());
+        assert_eq!((source("På"), source("å"), source("T"), source("E (")), (0, 1, 4, 8));
+        assert_eq!((source("Nagy"), source(" 𝔸"), source("b")), (9, 10, 13));
+        assert_eq!(r.source(r.text.len()), 14);
+        let came = |s: &str| {
+            let at = r.text.find(s).unwrap();
+            r.came(at..at + s.len())
+        };
+        assert_eq!((came("På"), came("SS")), ((0, 2, Came::Letters), (7, 8, Came::Letter(1))));
+        assert_eq!((came("1979"), came("𝔸")), ((9, 10, Came::Thing), (11, 13, Came::Letters)));
+        assert_eq!((came("b”"), came("”")), ((13, 14, Came::Letters), (14, 14, Came::Nothing)));
+        // The same where all are gone through at once.
+        let each = r.text.char_indices().map(|(at, c)| (at, r.came(at..at + c.len_utf8())));
+        assert!(r.each_came().eq(each));
+        assert_eq!(&r.text[r.place(8)..][..3], "E (");
+        assert_eq!(&r.text[r.place(9)..][..3], " (N");
+        assert_eq!(&r.text[r.place(13)..], "b”");
+        assert_eq!(r.place(14), r.text.len());
+    }
+
+    #[test]
+    fn a_number_stands_where_its_noughts_did_and_moves_what_is_after_it() {
+        let look = Arc::new(Look::default());
+        let of = |id: &str| To::Thing(id.into());
+        let mut r = Ready::new(look.clone());
+        r.words("On ", &look, 0);
+        r.field("000", of("a"), &look, 3, Came::Thing);
+        r.words(" and ", &look, 4);
+        r.field("000", of("b"), &look, 9, Came::Thing);
+        r.words(", see", &look, 10);
+        r.places.gaps.insert(r.text.find(" see").unwrap(), 9.0);
+        r.links.push((15..19, of("c")));
+        let r = r.done();
+        let number = |of: &To| if *of == To::Thing("a".into()) { "7" } else { "1024" };
+        let (all, end) = r.with_numbers(&(0..r.text.len()), number);
+        assert_eq!((all.text.as_str(), end), ("On 7 and 1024, see", 18));
+        let source = |s: &str| all.source(all.text.find(s).unwrap());
+        assert_eq!([source("7"), source(" and"), source("1024"), source("24"), source("see")], [3, 4, 9, 9, 12]);
+        assert_eq!((all.came(9..13), &all.text[all.links[0].0.clone()]), ((9, 10, Came::Thing), " see"));
+        assert_eq!(all.places.gaps.keys().copied().collect::<Vec<_>>(), [14]);
+        assert_eq!(all.pieces.last().unwrap().range.end, all.text.len());
+        // Only in the stretch that is asked for.
+        let (second, end) = r.with_numbers(&(7..18), number);
+        assert_eq!((second.text.as_str(), end), ("On 000 and 1024, see", 19));
+    }
+}

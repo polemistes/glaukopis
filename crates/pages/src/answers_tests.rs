@@ -20,8 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use super::asked::{Answers, Questions, Range, Turned, Work, citations};
 use super::whole_tests::works;
+use crate::read::asked::{Answers, Questions, Range, Turned, Work, citations};
 use glaukopis_document::fixtures::cite;
 use glaukopis_document::{CarriedReference, Document, Inline};
 

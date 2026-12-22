@@ -2,19 +2,19 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
 use super::as_before_tests;
-use super::book::Book;
-use super::design::{Design, PageNumbers};
-use super::flow::*;
-use super::flow_tests::{chapter, look_at, prose, with};
-use super::map_tests::{look_at_maps, looks_are_told, maps_are_right};
-use super::paging::{Holds, Page, PageBox, Piece, pages};
-use super::reading::{Read, Step};
-use super::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
-use super::running::{self, Running};
-use super::sheet::Rect;
-use super::told::Trouble;
+use crate::read::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
+use crate::read::design::{Design, PageNumbers};
+use crate::read::reading::{Read, Step};
+use crate::read::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
+use crate::read::sheet::Rect;
+use crate::set::book::Book;
+use crate::set::flow::*;
+use crate::set::flow_tests::{chapter, look_at, prose, with};
+use crate::set::paging::{Holds, Page, PageBox, Piece, pages};
+use crate::set::running::{self, Running};
+use crate::tell::map_tests::{look_at_maps, looks_are_told, maps_are_right};
+use crate::tell::told::Trouble;
 use glaukopis_document::fixtures::{kind, para, text};
 use glaukopis_document::{Block, Document, Inline, Section, Stand};
 
@@ -105,12 +105,12 @@ pub(super) fn in_box(flow: &Flow, page: &Page, name: &str) -> String {
 pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     nothing_past_a_box(pages);
     // What stands past its page is told.
-    let told = super::on_pages::past(flow, pages);
+    let told = crate::tell::on_pages::past(flow, pages);
     let mut come: std::collections::HashMap<Of, usize> = Default::default();
     let put = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things);
     let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
     shown.sort_by_key(|of| (of.item(), format!("{of:?}")));
-    let is_picture = |shot: &super::blocks::Shot| matches!(shot.what, super::blocks::Hanging::Picture(_));
+    let is_picture = |shot: &crate::set::blocks::Shot| matches!(shot.what, crate::set::blocks::Hanging::Picture(_));
     let shots = |item: usize| {
         let all = flow.shots(item).iter().enumerate().filter(|(_, shot)| is_picture(shot));
         all.map(move |(nth, _)| Of::Picture { item, nth }).collect::<Vec<_>>()
@@ -136,7 +136,7 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 .filter(|put| piece.filled.is_turned(put))
                 .filter(|put| matches!(put.what, Stands::Table { height, .. } if height > piece.space.width + 0.01))
                 .map(|put| {
-                    let place = super::on_pages::thing_of(flow, put).map(|(_, place)| place);
+                    let place = crate::tell::on_pages::thing_of(flow, put).map(|(_, place)| place);
                     let is = |one: &Trouble| matches!(one, Trouble::Past { turned: true, place: p, .. } if Some(p) == place.as_ref());
                     assert!(told.iter().any(is), "{:?} past page {} is not told: {told:?}", put.of, page.number);
                     put.of.item()
@@ -226,11 +226,11 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
     let mut left_out: Vec<usize> = Vec::new();
     // Of the running text where no page has a box for it from a page on, nothing is printed from there, which is told.
     if let Some(first) = pages.iter().find_map(|page| page.boxless) {
-        let text = items.iter().skip(first).filter(|item| item.lane == super::reading::Lane::Text);
+        let text = items.iter().skip(first).filter(|item| item.lane == crate::read::reading::Lane::Text);
         left_out.extend(text.map(|item| item.element));
     }
     for page in pages {
-        for of in page.boxes.iter().filter(|of| of.over || of.left != super::paging::Left::default()) {
+        for of in page.boxes.iter().filter(|of| of.over || of.left != crate::set::paging::Left::default()) {
             let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
             if matches!(of.holds, Holds::Text(_)) {
                 // What had no room before the last that is shown, as a picture put off, is left out too.
@@ -262,7 +262,7 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
 pub(super) fn nothing_past_a_box(pages: &[Page]) {
     let held = |of: &&PageBox| {
         of.turn == 0.0
-            && of.left != super::paging::Left::default()
+            && of.left != crate::set::paging::Left::default()
             && matches!(of.holds, Holds::Carried(_) | Holds::Text(_))
     };
     for page in pages {
@@ -621,7 +621,7 @@ fn a_page_says_the_levels_it_stands_under() {
         "styles": {"heading-1": {"begins": "text", "before": 14, "after": 14}},
         "uses": {"part": {"page": "text"}, "chapter": {"page": "text"}, "appendix": {"page": "text"}}
     }));
-    super::flow_tests::say(&mut d, json!({"width": 260, "height": 300, "top": 70, "foot": 20, "boxes": boxes}));
+    crate::set::flow_tests::say(&mut d, json!({"width": 260, "height": 300, "top": 70, "foot": 20, "boxes": boxes}));
     let doc = tree(IN_PARTS, |n| vec![prose(120, n)]);
     let (flow, pages) = made(&doc, &d);
     let says = running(&flow, &pages, &d);
@@ -680,7 +680,7 @@ fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_ca
     }));
     let head = |said: &str| json!({"carries": {"words": said}, "top": -15});
     let boxes = json!({"name": head("{name-key scene}"), "nth": head("{number-key scene}")});
-    super::flow_tests::say(&mut d, json!({"boxes": boxes}));
+    crate::set::flow_tests::say(&mut d, json!({"boxes": boxes}));
     // The one without a name is a scene by where it stands.
     let doc = tree("\nOne\n  First\n  -\n  Third\n", |n| vec![prose(40, n)]);
     let (flow, pages) = made(&doc, &d);
@@ -833,7 +833,7 @@ fn two_texts_beside_each_other_begin_and_end_together() {
 
 #[test]
 fn notes_stand_in_a_box_of_their_own() {
-    let doc = of((0..14).map(|n| super::feet_tests::noted(40 + n * 5, n, &[(9, 6 + n), (30, 12)])).collect());
+    let doc = of((0..14).map(|n| crate::set::feet_tests::noted(40 + n * 5, n, &[(9, 6 + n), (30, 12)])).collect());
     // In the outer margin, where they take nothing from the text.
     let beside = json!({"carries": "notes", "outer": -90, "width": 80});
     let d = design(json!({"pages": {"text": {"boxes": {"notes": beside}}}}));
@@ -880,7 +880,7 @@ fn notes_stand_in_a_box_of_their_own() {
 fn pages_that_face_no_other_are_all_alike() {
     let mut d = textbook_design();
     d.single = true;
-    d.uses.get_mut("level-1").unwrap().begins = Some(super::settings::Begins::Right);
+    d.uses.get_mut("level-1").unwrap().begins = Some(crate::read::settings::Begins::Right);
     let (_, pages) = made(&textbook(3), &d);
     for page in &pages {
         assert!(page.design.is_some(), "{} is left empty", page.number);
@@ -902,7 +902,7 @@ fn notes_are_called_by_the_line_they_are_to() {
     let mut d = design(json!({"pages": {"text": {"boxes": {"text": {"columns": 2}}, "width": 520}}}));
     d.notes.lines = true;
     (d.lines.pages, d.lines.every) = (true, 5);
-    let doc = of((0..12).map(|n| super::feet_tests::noted(40 + n * 5, n, &[(9, 6), (30, 12)])).collect());
+    let doc = of((0..12).map(|n| crate::set::feet_tests::noted(40 + n * 5, n, &[(9, 6), (30, 12)])).collect());
     let (flow, pages) = made(&doc, &d);
     assert!(pages.len() > 2);
     let mut notes = 0;
@@ -1118,7 +1118,7 @@ pub(super) mod tried {
         doc.title = vec![text("Apology")];
         doc.sections[0].element = Some("g".into());
         doc.sections[0].heading = Some(vec![text("ΑΠΟΛΟΓΙΑ ΣΩΚΡΑΤΟΥΣ")]);
-        doc.sections.push(super::super::reading_tests::section("t", 1, "", numbered(written("english.txt", "en", 60))));
+        doc.sections.push(crate::read::reading_tests::section("t", 1, "", numbered(written("english.txt", "en", 60))));
         let design = read("two-texts.json");
         let half = |id: &str, of: &str, with: &str, from: Option<u32>| {
             let mut one = json!({"id": id, "element": of, "on": "tie", "said": {"tie": if from.is_some() { "w" } else { "n" }, "with": with}});
@@ -1134,14 +1134,14 @@ pub(super) mod tried {
         // A word tied by hand where the inline numbers agree: in the books the thirty-first paragraph of the Greek and the
         // twenty-second of the English; where they are not here, those of one number, which answer each other one by one.
         // Ties that do not agree cannot all hold, and one is let be.
-        let english = if super::super::reading_tests::book("greek.txt", "grc").is_some() { 21 } else { 30 };
-        let nearer = super::super::adjusting_tests::adjusted(json!([
+        let english = if crate::read::reading_tests::book("greek.txt", "grc").is_some() { 21 } else { 30 };
+        let nearer = crate::read::adjusting_tests::adjusted(json!([
             half("n1", "g", "t", None),
             half("n2", "t", "g", None),
             half("w1", "g", "t", Some(30)),
             half("w2", "t", "g", Some(english)),
         ]));
-        let read = super::super::reading_tests::read_whole(&doc, &design, &nearer, STYLE, None);
+        let read = crate::read::reading_tests::read_whole(&doc, &design, &nearer, STYLE, None);
         assert_eq!(read.halves.len(), 4);
         let (flow, pages) = show_read(&doc, &design, "two-texts", read);
         assert!(pages.len() > 10);
@@ -1222,8 +1222,7 @@ pub(super) mod tried {
         let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };
         for (c, name) in names.into_iter().enumerate() {
             let id = |n: usize| format!("c{c}-{n}");
-            let noted =
-                |words: usize, n: usize| super::super::feet_tests::noted(words, c + n, &[(14, 9 + n), (40, 14)]);
+            let noted = |words: usize, n: usize| crate::set::feet_tests::noted(words, c + n, &[(14, 9 + n), (40, 14)]);
             let mut blocks = vec![prose(70, c), noted(90, 2), prose(60, c + 1)];
             blocks.push(shown(
                 0,
@@ -1328,8 +1327,8 @@ fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
 /// does by what stands before it. The same tree in another language, and with its levels called otherwise, is the same.
 #[test]
 fn the_examples_of_the_levels_are_the_same_on_the_pages_whatever_they_are_called() {
-    use super::everything::{AskedOf, OfLevel, everything};
-    use super::reading_tests::{THE_SEA, the_sea};
+    use crate::read::reading_tests::{THE_SEA, the_sea};
+    use crate::tell::everything::{AskedOf, OfLevel, everything};
     let said = |part: &str, chapter: &str| {
         let more = json!({
             "parts": {
@@ -1349,7 +1348,7 @@ fn the_examples_of_the_levels_are_the_same_on_the_pages_whatever_they_are_called
             "uses": {"part": {"begins": "right"}}
         });
         let mut design = with(the_sea());
-        super::reading_tests::over(&mut design, more);
+        crate::read::reading_tests::over(&mut design, more);
         design
     };
     let pages_of = |language: &str, design: &Design| {
@@ -1363,7 +1362,7 @@ fn the_examples_of_the_levels_are_the_same_on_the_pages_whatever_they_are_called
             .filter_map(|page| page.text().flat_map(|piece| &piece.filled.things).next().map(|put| put.of.item()))
             .collect();
         let elements = book.flow.read.elements.iter().filter(|e| !e.notes);
-        let told = |e: &super::reading::Element| {
+        let told = |e: &crate::read::reading::Element| {
             let is = e.is.as_ref().map_or("-", |is| &*is.id);
             let number = e.number.as_deref().unwrap_or("-");
             let begins = if first.contains(&e.items.start) { " begins" } else { "" };

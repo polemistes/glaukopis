@@ -8,9 +8,9 @@ use glaukopis_document::fixtures::{lines, text};
 use glaukopis_document::{Contributor, Document, Part, Placed, Section};
 use serde_json::{Value, json};
 
-pub use super::fonts::fonts;
-pub use super::letters::library;
-use super::settings::Said;
+pub use crate::read::fonts::fonts;
+pub use crate::read::letters::library;
+use crate::read::settings::Said;
 
 /// The songs of a book in Norwegian, each a name, or none, and its first stanza. Written for these tests.
 const SONGS: [(&str, &[&str]); 9] = [

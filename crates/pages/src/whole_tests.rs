@@ -3,16 +3,16 @@
 
 use serde_json::json;
 
-use super::adjusting::{Adjusted, Nearer, On, There};
-use super::design::Design;
-use super::flow::{Flow, Of, Stands};
-use super::flow_tests::{chapter, prose};
 use super::page_tests::tried::{read, show_read};
 use super::page_tests::{figure, gallery, in_box, pieces};
-use super::paging::Page;
-use super::reading::Step;
-use super::reading_tests::{of, read_whole, section};
-use super::table_tests::table;
+use crate::read::adjusting::{Adjusted, Nearer, On, There};
+use crate::read::design::Design;
+use crate::read::reading::Step;
+use crate::read::reading_tests::{of, read_whole, section};
+use crate::set::flow::{Flow, Of, Stands};
+use crate::set::flow_tests::{chapter, prose};
+use crate::set::paging::Page;
+use crate::set::table_tests::table;
 use glaukopis_document::fixtures::{cite, kind, marked, para, reference, text};
 use glaukopis_document::{
     Block, CarriedReference, Contributor, Document, Inline, Part, Placed, RefForm, Section, Stand, Table,
@@ -86,7 +86,7 @@ fn tables_on(page: &Page) -> usize {
 }
 
 /// How wide the pieces are that a thing of some id stands in.
-fn widths(flow: &Flow, pages: &[Page], is: impl Fn(&super::reading::What) -> bool) -> Vec<f64> {
+fn widths(flow: &Flow, pages: &[Page], is: impl Fn(&crate::read::reading::What) -> bool) -> Vec<f64> {
     let stands = |of: Of| is(&flow.read.items[of.item()].what);
     let all = pages.iter().flat_map(pieces);
     let mut out: Vec<f64> =
@@ -109,7 +109,7 @@ pub(super) fn article(all: &[(String, &'static str); 4]) -> [(&'static str, Vec<
                 text("."),
             ],
         ),
-        super::feet_tests::noted(60, 2, &[(9, 20), (30, 8)]),
+        crate::set::feet_tests::noted(60, 2, &[(9, 20), (30, 8)]),
         prose(70, 3),
         saying(
             40,
@@ -200,7 +200,7 @@ fn an_article_in_two_columns() {
     let read = read_whole(&doc, &design, &nearer, "ieee", Some(folder.path().to_owned()));
     let (flow, pages) = show_read(&doc, &design, "article", read);
     assert!(pages.len() > 3);
-    let is_table = |with: &'static str| move |what: &super::reading::What| matches!(what, super::reading::What::Table(of) if of.id == with);
+    let is_table = |with: &'static str| move |what: &crate::read::reading::What| matches!(what, crate::read::reading::What::Table(of) if of.id == with);
     assert_eq!(widths(&flow, &pages, is_table("wide")), [483.0]);
     assert_eq!(widths(&flow, &pages, is_table("narrow")), [231.5]);
 }
@@ -226,7 +226,7 @@ pub(super) fn thesis(all: &[(String, &'static str); 4]) -> Document {
         let id = |n: usize| format!("c{c}-{n}");
         let work = ["r1", "r2", "r3", "r4", "r5"][c];
         let blocks = vec![
-            super::feet_tests::noted(90, c, &[(12, 14), (50, 30)]),
+            crate::set::feet_tests::noted(90, c, &[(12, 14), (50, 30)]),
             saying(
                 80,
                 c + 3,
@@ -325,7 +325,7 @@ fn a_thesis_with_all_of_it() {
         "parts": {"chapter": {"numbered": "always"}, "section": {"numbered": "always", "again": "chapter"}},
         "contents": {"has": {"subsection": false}}
     });
-    super::reading_tests::over(&mut design, levels);
+    crate::read::reading_tests::over(&mut design, levels);
     let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", Some(folder.path().to_owned()));
     let (flow, pages) = show_read(&doc, &design, "thesis", read);
     assert!(pages.len() > 30, "{}", pages.len());

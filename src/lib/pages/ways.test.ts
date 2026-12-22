@@ -387,7 +387,7 @@ describe('when the pages are made anew', () => {
   });
 });
 
-/** Pages that the engine made of the documents it is tried on (`look_at_maps` in `crates/pages/src/map_tests.rs`). */
+/** Pages that the engine made of the documents it is tried on (`look_at_maps` in `crates/pages/src/tell/map_tests.rs`). */
 describe('on the pages the typesetting is tried on', () => {
   const files = import.meta.glob<PageMap>('/tests/page-maps/*.json', {
     eager: true,

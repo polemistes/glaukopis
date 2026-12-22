@@ -3,11 +3,11 @@
 
 use serde_json::{Value, json};
 
-use super::design::Design;
-use super::flow::{Aside, Flow, Stands};
-use super::flow_tests::{lines_of, put, set, small, words};
-use super::paging::Page;
-use super::reading_tests::of;
+use crate::read::design::Design;
+use crate::read::reading_tests::of;
+use crate::set::flow::{Aside, Flow, Stands};
+use crate::set::flow_tests::{lines_of, put, set, small, words};
+use crate::set::paging::Page;
 use glaukopis_document::Block;
 use glaukopis_document::fixtures::{kind, text};
 

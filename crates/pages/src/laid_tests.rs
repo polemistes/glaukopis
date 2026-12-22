@@ -2,11 +2,11 @@
 
 use serde_json::{Value, json};
 
-use super::flow::{Flow, Of, Stands};
 use super::page_tests::{design, figure, gallery, in_box, made, made_of, nothing_is_lost, pieces};
-use super::paging::{Page, PageBox};
-use super::reading_tests::{read_with_pictures, section};
-use super::shapes::Around;
+use crate::read::reading_tests::{read_with_pictures, section};
+use crate::read::shapes::Around;
+use crate::set::flow::{Flow, Of, Stands};
+use crate::set::paging::{Page, PageBox};
 use glaukopis_document::fixtures::{para, text};
 use glaukopis_document::{Block, Document, Section};
 
@@ -257,7 +257,7 @@ fn of_two_boxes_one_under_the_other_the_lower_is_as_high_as_what_it_holds() {
         let (flow, pages) = made(&doc(vec![told("a", 1, 300), told("b", 1, words)]), &laid(0.5));
         let (high, low) = (the(&pages[0], "high"), the(&pages[0], "low"));
         assert!((low.room.foot() - 320.0).abs() < 0.01 && low.room.height < 150.1, "{:?}", low.room);
-        let deep = high.holds.pieces().iter().map(super::paging::Piece::foot).fold(0.0, f64::max);
+        let deep = high.holds.pieces().iter().map(crate::set::paging::Piece::foot).fold(0.0, f64::max);
         assert!(deep < low.room.y - 9.0 && deep > low.room.y - 30.0, "{deep} {:?}", low.room);
         nothing_reaches(&flow, &pages[0], "low", 10.0);
         // More than half of the page has no room here, and goes on in the same box of the next.
@@ -290,7 +290,7 @@ fn a_box_on_pages_that_are_all_alike_makes_its_text_smaller_before_another_page_
 
 #[test]
 fn a_text_in_a_box_has_its_notes_and_its_columns_there() {
-    use super::feet_tests::noted;
+    use crate::set::feet_tests::noted;
     let boxes = json!({
         "text": null,
         "wide": element("a", json!({"top": 0, "foot": 0, "columns": 2, "gap": 12})),
@@ -321,13 +321,13 @@ fn a_box_that_names_what_is_not_there_is_empty_until_it_is() {
     let without = doc(vec![told("a", 1, 900), told("b", 1, 900)]);
     let mut with = without.clone();
     with.sections.insert(1, told("gone", 1, 5));
-    let read = |doc: &Document| super::reading_tests::read_in(doc, &d, STYLE);
-    let mut book = super::book::Book::new(read(&without), d.clone());
+    let read = |doc: &Document| crate::read::reading_tests::read_in(doc, &d, STYLE);
+    let mut book = crate::set::book::Book::new(read(&without), d.clone());
     assert!(the(&book.pages[0], "one").holds.pieces().is_empty());
     for doc in [&with, &without, &with] {
         let made = book.follow(read(doc));
         nothing_is_lost(&book.flow, &book.pages);
-        assert_eq!(book.pages, super::paging::pages(&book.flow, &d));
+        assert_eq!(book.pages, crate::set::paging::pages(&book.flow, &d));
         assert_eq!(stands_in(&book.flow, &book.pages, "gone1").len(), usize::from(doc.sections.len() > 2));
         // That page, and those where it is written in the tree.
         assert!(made[0] == 0 && made.len() * 2 < book.pages.len(), "{made:?} of {}", book.pages.len());
@@ -351,7 +351,7 @@ fn a_magazine_that_is_laid_page_by_page() {
         shown
     };
     let long = |count: usize, from: usize| {
-        (0..count).map(|n| super::flow_tests::prose(50 + n * 17 % 50, from + n)).collect::<Vec<_>>()
+        (0..count).map(|n| crate::set::flow_tests::prose(50 + n * 17 % 50, from + n)).collect::<Vec<_>>()
     };
     let at = |id: &str, name: &str, blocks: Vec<Block>| Section { depth: 1, ..section(id, 1, name, blocks) };
     let mut night = long(13, 1);

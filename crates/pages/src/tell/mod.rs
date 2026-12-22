@@ -1,0 +1,26 @@
+//! What tells: of the pages when they are made. They are drawn and written, and all that is asked of them is answered.
+
+pub(crate) mod booklet;
+#[cfg(test)]
+mod booklet_tests;
+pub(crate) mod designs;
+#[cfg(test)]
+mod designs_tests;
+pub(crate) mod drawing;
+pub(crate) mod everything;
+pub(crate) mod in_files;
+pub(crate) mod lacks;
+#[cfg(test)]
+mod lacks_tests;
+pub(crate) mod laying;
+#[cfg(test)]
+mod laying_tests;
+pub(crate) mod map;
+#[cfg(test)]
+pub(crate) mod map_tests;
+pub(crate) mod on_pages;
+#[cfg(test)]
+mod on_pages_tests;
+pub(crate) mod pdf;
+mod telling;
+pub(crate) mod told;
