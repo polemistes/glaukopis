@@ -88,6 +88,11 @@ pub(crate) fn fonts() -> &'static Fonts {
     FONTS.get_or_init(|| {
         let began = std::time::Instant::now();
         let carried = SETTLED.get().map(|(_, carried)| carried.as_slice()).unwrap_or_default();
+        #[cfg(test)]
+        if super::as_before_tests::keeps().is_some() {
+            // What is compared with how it was is made alike on every computer.
+            return Fonts::gathered(&resources().join(FOLDER), carried, std::iter::empty());
+        }
         let found = Fonts::gathered(&resources().join(FOLDER), carried, typst_kit::fonts::system());
         tracing::info!(took = ?began.elapsed(), faces = found.faces.len(), "the fonts that pages are set with are found");
         found

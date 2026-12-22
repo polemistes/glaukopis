@@ -15,6 +15,12 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
    (`cargo test -p glaukopis-core --lib <its whole name> -- --exact`); and
    `cargo clippy --workspace --all-targets -- -D warnings`. The contract test
    rewrites `contract.generated.ts`: commit it with the change.
+   After a change of the page engine that is not meant to be seen, as where code
+   is moved, `cargo test -p glaukopis-core --lib pages::as_before_tests` holds
+   every page of 118 documents to how it was, in about ten seconds, and says which
+   pages differ. Where a change is meant to be seen, `GLAUKOPIS_PAGES_ANEW=1`
+   before it writes anew what they are held to
+   (`crates/core/src/pages/as_before.txt`), which is committed with the change.
 4. **The running application, off-screen.** `pnpm e2e:build` (Vite, then
    `cargo build -p glaukopis --features custom-protocol`), then
    `timeout 300 node e2e/<name>.mjs > <log> 2>&1`, or `pnpm e2e <word>` for

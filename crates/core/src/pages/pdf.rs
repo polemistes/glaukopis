@@ -198,7 +198,28 @@ pub(super) fn of(flow: &Flow, pages: &[Page], running: &[Running], about: &About
     made(flow, pages, running, about, &Kind::Screen)
 }
 
+/// The same as if it were made at some time, so that the same pages are the same file.
+#[cfg(test)]
+pub(super) fn made_when(
+    (flow, pages, running): (&Flow, &[Page], &[Running]),
+    about: &About,
+    when: OffsetDateTime,
+) -> Result<Vec<u8>> {
+    made_at(flow, pages, running, about, &Kind::Screen, when)
+}
+
 fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &Kind) -> Result<Vec<u8>> {
+    made_at(flow, pages, running, about, kind, OffsetDateTime::now_utc())
+}
+
+fn made_at(
+    flow: &Flow,
+    pages: &[Page],
+    running: &[Running],
+    about: &About,
+    kind: &Kind,
+    when: OffsetDateTime,
+) -> Result<Vec<u8>> {
     let press = match kind {
         Kind::Print { press, .. } => Some(*press),
         Kind::Screen | Kind::Archive => None,
@@ -245,7 +266,7 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
         sheet.finish();
     }
     file.set_outline(bookmarks::of(&leads, &drawing.further));
-    file.set_metadata(standard::about(about, kind).told(OffsetDateTime::now_utc()));
+    file.set_metadata(standard::about(about, kind).told(when));
     file.finish().map_err(|why| standard::refused(why, kind))
 }
 

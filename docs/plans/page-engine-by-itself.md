@@ -127,7 +127,7 @@ away.** Measured 2026-12-22 on the first computer, in seconds:
 and are as many as before, a capped build says once a minute what it is doing, and
 GitHub's tests pass.
 
-## Step 2. The long test is mended
+## Step 2. The long test is mended: done 2026-12-22
 
 `dice.yml` on GitHub throws the tests of `book_tests.rs` twenty times as long.
 Two of the twelve fail in every run looked at since the evening of 17 December.
@@ -151,7 +151,7 @@ number of the throw), and says every change.
 
 *Done when* the long test passes on GitHub.
 
-## Step 3. The pages are held fast
+## Step 3. The pages are held fast: done 2026-12-22
 
 One new test, which makes the same documents every time and compares each page
 with how it was before: the documents and designs that `book_tests.rs`,

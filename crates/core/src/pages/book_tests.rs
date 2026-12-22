@@ -337,41 +337,65 @@ fn made(doc: &Document, design: &Design) -> Book {
     Book::new(read_in(doc, design, STYLE), design.clone())
 }
 
+/// A book with chapters, by how they begin, whether pages end alike, and whether notes are counted by chapter.
+fn by_chapters(nth: usize) -> (Document, Design) {
+    let (begins, even, by_chapter) =
+        [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)][nth];
+    // How many lines may stand alone on the last page before a chapter that begins a page, by turns.
+    let end_lines = [5, 3, 1, 4][nth];
+    let styles = json!({
+        "heading-1": {"begins": begins},
+        "text": {"grid": true, "endLines": end_lines},
+        "quote": {"ground": "#eeeeee", "inset": 4},
+        "text-after-heading-1": {"dropLines": 2},
+    });
+    let mut design = small(220.0, 300.0, styles);
+    say(&mut design, json!({"grid": 14, "even": even}));
+    design.notes.again = by_chapter.into();
+    if nth == 2 {
+        // Every chapter has its notes at its end.
+        (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
+    }
+    on_one_line(&mut design, nth + 1);
+    (book_of(6), design)
+}
+
+/// The documents that are changed here, as they are before anything is, each with a name.
+pub(super) fn before_the_changes() -> Vec<(String, Document, Design, Read)> {
+    let mut out = Vec::new();
+    for nth in 0..4 {
+        let (doc, design) = by_chapters(nth);
+        let read = read_in(&doc, &design, STYLE);
+        out.push((format!("chapters-{nth}"), doc, design, read));
+    }
+    for which in 0..DESIGNS {
+        let (doc, mut design) = (book_of(6), with_boxes(which));
+        on_one_line(&mut design, which);
+        let read = read_held(&doc, &design);
+        out.push((format!("boxes-{which}"), doc, design, read));
+    }
+    for which in 0..DIVIDED {
+        let (doc, mut design) = divided(which);
+        on_one_line(&mut design, which);
+        let read = read_in(&doc, &design, STYLE);
+        out.push((format!("divided-{which}"), doc, design, read));
+    }
+    out
+}
+
 #[test]
 fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
-    // How many lines may stand alone on the last page before a chapter that begins a page, by turns.
-    let styles = |begins: &str, end_lines: u32| {
-        json!({
-            "heading-1": {"begins": begins},
-            "text": {"grid": true, "endLines": end_lines},
-            "quote": {"ground": "#eeeeee", "inset": 4},
-            "text-after-heading-1": {"dropLines": 2},
-        })
-    };
-    // How a chapter begins, whether pages end alike, whether notes are counted by chapter, and the first number of
-    // the dice.
-    let designs = [
-        ("page", true, 1, 88_172_645_463_325_252),
-        ("text", true, 0, 15_445_508_112_149_446_707),
-        ("right", false, 1, 16_175_044_296_150_634_366),
-        ("page", false, 0, 7_295_658_303_493_714_968),
-    ];
-    let all: Vec<_> = designs.into_iter().enumerate().collect();
+    // The first number of the dice of each.
+    let dice =
+        [88_172_645_463_325_252, 15_445_508_112_149_446_707, 16_175_044_296_150_634_366, 7_295_658_303_493_714_968];
+    let all: Vec<_> = dice.into_iter().enumerate().collect();
     let made = side_by_side(
         &all,
         |of| format!("design {}", of.0),
-        |&(nth, (begins, even, by_chapter, dice))| {
+        |&(nth, dice)| {
             let mut dice = Dice(dice);
             let (mut changes, mut again, mut all) = (0, 0, 0);
-            let mut design = small(220.0, 300.0, styles(begins, [5, 3, 1, 4][nth]));
-            say(&mut design, json!({"grid": 14, "even": even}));
-            design.notes.again = by_chapter.into();
-            if nth == 2 {
-                // Every chapter has its notes at its end.
-                (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
-            }
-            on_one_line(&mut design, nth + 1);
-            let mut doc = book_of(6);
+            let (mut doc, design) = by_chapters(nth);
             let mut book = made(&doc, &design);
             for n in 0..110 {
                 let what = if n % 4 == 3 { change_leads(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };

@@ -3,6 +3,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
+use super::as_before_tests;
 use super::book::Book;
 use super::design::{Design, PageNumbers};
 use super::flow::*;
@@ -1041,6 +1042,10 @@ pub(super) mod tried {
     /// The same of a document that was read otherwise than as it stands.
     pub fn show_read(doc: &Document, design: &Design, name: &str, read: Read) -> (Flow, Vec<Page>) {
         let (flow, pages) = made_of(read, design);
+        if as_before_tests::keeps().is_some() {
+            as_before_tests::keep(doc, &flow, &pages, design, name);
+            return (flow, pages);
+        }
         look_at(&flow, &pages, design, name);
         let running = running::of(&flow, &pages, design);
         let book = Book { flow, design: design.clone(), pages, running };
