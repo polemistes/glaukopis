@@ -19,7 +19,7 @@ use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
 use super::reading::{self, Formula, Item, Text, What};
 use super::ready::{Ready, THING, Thing};
-use super::settings::{Align, Begins, Look, key_of};
+use super::settings::{Align, Begins, Look, Pad, key_of};
 use super::table::Grid;
 use super::{formula, letters};
 use glaukopis_document::{BreakKind, Side, Stand};
@@ -38,14 +38,6 @@ pub struct Block {
     pub band: (f64, f64),
     /// The room within its ground and border: at its top and foot, its start and end.
     pub pad: Pad,
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
-pub struct Pad {
-    pub top: f64,
-    pub foot: f64,
-    pub start: f64,
-    pub end: f64,
 }
 
 #[derive(Debug)]
@@ -534,26 +526,4 @@ impl Initial {
         let width = to - from + look.drop_gap + apart;
         Some(Initial { letters, rest: ready.text.len() - after.len(), lines, shift: -from, width })
     }
-}
-
-impl Pad {
-    /// A side has room within it where it has a ground or a line.
-    pub fn of(look: &Look) -> Pad {
-        let side = |name: &str, own: Option<f64>| {
-            let line = look.border.is_some() && has_side(look, name);
-            let width = if line { look.border_width } else { 0.0 };
-            if line || look.ground.is_some() { own.unwrap_or(look.inset) + width } else { 0.0 }
-        };
-        Pad {
-            top: side("top", look.inset_top),
-            foot: side("bottom", look.inset_bottom),
-            start: side("start", look.inset_start),
-            end: side("end", look.inset_end),
-        }
-    }
-}
-
-/// Whether a paragraph has a line at a side.
-pub fn has_side(look: &Look, name: &str) -> bool {
-    look.border_sides.trim().is_empty() || look.border_sides.split_whitespace().any(|s| s == name)
 }

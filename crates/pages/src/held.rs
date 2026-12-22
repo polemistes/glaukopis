@@ -14,11 +14,11 @@ use typst::foundations::Smart;
 use typst::layout::{Abs, Frame, Sides, Size};
 
 use super::adjusting::Pin;
-use super::blocks::Pad;
 use super::design::Design;
 use super::figure::TALL;
 use super::letters;
 use super::picture::{self, Framed, Shown};
+use super::settings::Pad;
 use super::shapes::{Around, Outline, turned, turned_size};
 use super::sheet::{BoxDesign, Carries, OwnPicture, PageDesign, Rect};
 use super::toned::Toned;

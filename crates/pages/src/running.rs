@@ -19,7 +19,6 @@
 
 use std::sync::Arc;
 
-use super::blocks::Pad;
 use super::counting::Sign;
 use super::design::Design;
 use super::filling::part_of;
@@ -33,7 +32,7 @@ use super::order::Is;
 use super::paging::{Holds, Page, PageBox};
 use super::reading::{About, Element, Lane};
 use super::ready::Ready;
-use super::settings::{Align, Look, Said, over};
+use super::settings::{Align, Look, Pad, Said, over};
 use super::shapes::turned;
 use super::sheet::{BoxDesign, Rect};
 use glaukopis_document::kinds::OwnKind;

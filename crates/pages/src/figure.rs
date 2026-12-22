@@ -11,12 +11,12 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::blocks::{Block, Hanging, Kind, Pad, Shot};
+use super::blocks::{Block, Hanging, Kind, Shot};
 use super::design::Design;
 use super::flow::{Flow, Of, Put, Row, Space, Stands};
 use super::lines::Bounds;
 use super::picture::Framed;
-use super::settings::{self, Align, Said};
+use super::settings::{self, Align, Pad, Said};
 use super::shapes::{Around, Outline, Shape, turned, turned_size};
 use super::sheet::Rect;
 use super::table::{Cut, Grid, Set, Width};

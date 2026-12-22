@@ -20,10 +20,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::adjusting::DRAWN;
-use super::blocks::Pad;
 use super::design::{Design, TEXT, step_of};
 use super::figure::{INK, Tone};
-use super::settings::{Align, Begins, Look, Said, asked, more, read};
+use super::settings::{Align, Begins, Look, Pad, Said, asked, more, read};
 use super::shapes::{Around, Shape};
 
 /// The style that the text in a box is of, by its name, among what the box says of its letters.

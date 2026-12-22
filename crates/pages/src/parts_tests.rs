@@ -86,9 +86,7 @@ const PARTS: [(&str, &[&str]); 3] = [
 /// over it is moved down to where both can have it.
 const WRONG: &[(&str, &str)] = &[
     ("book", "told"),
-    ("cells", "blocks"),
     ("cells", "lines"),
-    ("held", "blocks"),
     ("held", "figure"),
     ("keeping", "told"),
     ("leads", "map"),
@@ -98,7 +96,6 @@ const WRONG: &[(&str, &str)] = &[
     ("reading", "numbered"),
     ("reading", "table"),
     ("reading", "ties"),
-    ("sheet", "blocks"),
     ("sheet", "figure"),
     ("toned", "figure"),
 ];

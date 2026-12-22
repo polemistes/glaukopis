@@ -20,10 +20,9 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::blocks::has_side;
 use super::design::Design;
 use super::lines::{Line, Measured, Room};
-use super::settings::{Align, Look, Said, asked, more, read, scale_of};
+use super::settings::{Align, Look, Said, asked, has_side, more, read, scale_of};
 
 /// What only cells have. Lengths in points.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

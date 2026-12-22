@@ -517,6 +517,37 @@ pub fn key_of(look: &Arc<Look>) -> u64 {
     })
 }
 
+/// The room within the ground and the border of something: at its top and foot, its start and end.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Pad {
+    pub top: f64,
+    pub foot: f64,
+    pub start: f64,
+    pub end: f64,
+}
+
+impl Pad {
+    /// A side has room within it where it has a ground or a line.
+    pub fn of(look: &Look) -> Pad {
+        let side = |name: &str, own: Option<f64>| {
+            let line = look.border.is_some() && has_side(look, name);
+            let width = if line { look.border_width } else { 0.0 };
+            if line || look.ground.is_some() { own.unwrap_or(look.inset) + width } else { 0.0 }
+        };
+        Pad {
+            top: side("top", look.inset_top),
+            foot: side("bottom", look.inset_bottom),
+            start: side("start", look.inset_start),
+            end: side("end", look.inset_end),
+        }
+    }
+}
+
+/// Whether a paragraph has a line at a side.
+pub fn has_side(look: &Look, name: &str) -> bool {
+    look.border_sides.trim().is_empty() || look.border_sides.split_whitespace().any(|s| s == name)
+}
+
 /// Reads a set of what was said into what holds all of it. Where a value
 /// cannot be read, that one is left out, and the rest stands. What was asked
 /// to be more is so much more than it is where nobody says anything; where

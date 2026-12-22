@@ -19,7 +19,6 @@ use serde::{Deserialize, Serialize};
 use typst::text::Font;
 
 use super::adjusting::{NumbersAt, NumbersHold};
-use super::blocks::Pad;
 use super::book::Book;
 use super::design::PageNumbers;
 use super::flow::{Flow, Of, Put, Stands};
@@ -33,7 +32,7 @@ use super::paging::{Holds, Page, PageBox};
 use super::picture::Framed;
 use super::reading::{Place, Step, What};
 use super::running::Running;
-use super::settings::key_of;
+use super::settings::{Pad, key_of};
 use super::shapes::Shape;
 use super::sheet::{ALL, Fit, Rect, Waits};
 use glaukopis_base::tr;

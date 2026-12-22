@@ -12,7 +12,6 @@ use typst::model::{Destination, Url};
 use typst::syntax::Span;
 use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
 
-use super::blocks::has_side;
 use super::colour;
 use super::flow::{Aside, Flow, Put, Stands};
 use super::leads::Where;
@@ -23,7 +22,7 @@ use super::picture::{Framed, Shown, push_turned};
 use super::quarter;
 use super::ready::{Ready, To};
 use super::running::{Running, SetWords};
-use super::settings::Look;
+use super::settings::{Look, has_side};
 use super::shapes::{Shape, turned};
 use super::sheet::Rect;
 
