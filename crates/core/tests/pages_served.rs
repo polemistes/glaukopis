@@ -312,10 +312,10 @@ fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
 }
 
 /// A book of some hundred pages with thousands of notes, for knowing how long a
-/// writer waits. It is not in git.
-fn long_book() -> Option<Document> {
-    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/plans/typesetting-anew/trial/text/gibbon.txt");
-    let written = std::fs::read_to_string(file).ok()?;
+/// writer waits.
+fn long_book() -> Document {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/books/gibbon.txt");
+    let written = std::fs::read_to_string(file).expect("the book, which is in git");
     let notes: HashMap<&str, &str> =
         written.lines().filter_map(|line| line.strip_prefix("N\t")?.split_once('\t')).collect();
     let mut sections: Vec<Section> = Vec::new();
@@ -336,12 +336,12 @@ fn long_book() -> Option<Document> {
                     }
                     content.push(text(words));
                 }
-                sections.last_mut()?.blocks.push(Block::paragraph(content));
+                sections.last_mut().expect("a chapter first").blocks.push(Block::paragraph(content));
             }
             _ => {}
         }
     }
-    Some(Document { language: Some("en".into()), sections, ..Default::default() })
+    Document { language: Some("en".into()), sections, ..Default::default() }
 }
 
 /// What a writer waits from a change of a word until the pages are known,
@@ -349,9 +349,8 @@ fn long_book() -> Option<Document> {
 #[test]
 fn a_long_book_follows_a_change_of_a_word() {
     let _turn = one_at_a_time();
-    let Some(document) = long_book() else { return };
     let work = tempfile::tempdir().unwrap();
-    let mut wanted = wanted(document);
+    let mut wanted = wanted(long_book());
     let page = json!({"pages/text/width": 442, "pages/text/height": 663, "pages/text/top": 64, "pages/text/foot": 62,
         "pages/text/inner": 56, "pages/text/outer": 64, "notes/again": 1});
     wanted.changes = vec![page.as_object().cloned().unwrap()];

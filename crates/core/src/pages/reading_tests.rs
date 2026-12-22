@@ -1101,12 +1101,11 @@ fn a_formula_that_may_break_is_read_in_its_parts() {
     assert!(read.said.is_empty(), "{:?}", read.said);
 }
 
-/// A book for trying it on, as the trial of the engine has it: a chapter, a
-/// paragraph, a break or a note on each line. It is not in git.
+/// A book for trying it on, of those in `tests/books/`: a chapter, a paragraph, a break or a note on each line.
 pub(super) fn book(name: &str, language: &str) -> Option<Document> {
-    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/plans/typesetting-anew/trial/text").join(name);
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/books").join(name);
     let Ok(written) = std::fs::read_to_string(&file) else {
-        eprintln!("{} is not here; the test is passed over", file.display());
+        crate::testing::passed_over(&format!("{} is not here", file.display()));
         return None;
     };
     let notes: BTreeMap<&str, &str> = written.lines().filter_map(|l| l.strip_prefix("N\t")?.split_once('\t')).collect();

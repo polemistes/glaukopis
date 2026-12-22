@@ -1050,7 +1050,7 @@ pub(super) mod tried {
         (book.flow, book.pages)
     }
 
-    /// Texts of some books that are not in git, or words that are none.
+    /// Texts of some books, or words that are none where those are missing.
     fn written(name: &str, language: &str, count: usize) -> Vec<Block> {
         match book(name, language) {
             Some(doc) => doc.sections.into_iter().flat_map(|s| s.blocks).take(count).collect(),
@@ -1089,8 +1089,8 @@ pub(super) mod tried {
     /// inline numbers and at a word by hand, with notes that name the lines.
     #[test]
     fn two_texts_on_facing_pages() {
-        // The same inline numbers at every third paragraph of both, where the texts have none of their own: the books
-        // are not on every computer.
+        // The same inline numbers at every third paragraph of both, where the texts have none of their own, as
+        // where the books are missing.
         let numbered = |blocks: Vec<Block>| {
             let has = |block: &Block| matches!(block, Block::Paragraph { content, .. } if content.iter().any(|i| matches!(i, Inline::RefMark { .. })));
             if blocks.iter().any(has) {

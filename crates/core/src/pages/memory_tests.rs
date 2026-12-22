@@ -1,7 +1,5 @@
 //! What the pages of a long book hold in memory, and how long they take to
-//! make and to follow a change, measured (step 27f of the typesetting). The
-//! book is the trial's, which is not in git: where it is not there, nothing
-//! is measured.
+//! make and to follow a change, measured.
 //!
 //! Run it alone, with nothing beside it in the same process:
 //! `cargo test -p glaukopis-core --lib -- pages::memory_tests --exact --nocapture --test-threads 1`.
