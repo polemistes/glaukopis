@@ -13,7 +13,9 @@ into the core; Pandoc and Tesseract are installed programs. GPL-3.0-or-later.
 The program is being divided into parts, so that each can be changed without
 reading the others (the owner, 2026-12-22). This is done on the branch
 `modular`, which goes into `main` after each finished step. The first part is
-the page engine: `docs/plans/page-engine-by-itself.md`.
+the page engine: `docs/plans/page-engine-by-itself.md`. The direction for what
+comes after it is `docs/plans/the-rest-of-the-program.md`, read when a plan for
+the next part is to be made; nothing is built from it.
 
 **A commit either moves code or changes what the program does, never both.**
 The hundreds of small things the owner has tuned by hand must come through
@@ -43,7 +45,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the one named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the two named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the
