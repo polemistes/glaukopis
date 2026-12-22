@@ -30,8 +30,8 @@ pub fn tools_info(state: State<'_, AppState>, again: Option<bool>) -> CommandRes
 /// asks nothing of the application's state: the window of a note alone lists
 /// them too. Those that a document carries are the document's to list.
 #[tauri::command(async)]
-pub fn fonts_list() -> CommandResult<Vec<glaukopis_core::pages::fonts::Family>> {
-    Ok(glaukopis_core::pages::fonts::families())
+pub fn fonts_list() -> CommandResult<Vec<glaukopis_core::pages::FontFamily>> {
+    Ok(glaukopis_core::pages::font_families())
 }
 
 // ---- reference styles ----

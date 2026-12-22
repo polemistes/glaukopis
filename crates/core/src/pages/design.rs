@@ -438,7 +438,7 @@ impl Design {
     /// null is a value like another: it lets go of a box, or of what a style
     /// is based on says. One that cannot be read is left out, and the rest
     /// hold. Gives back the paths of those that were left out.
-    pub fn changed(mut said: Value, changes: &Said) -> serde_json::Result<(Design, Vec<String>)> {
+    pub(super) fn changed(mut said: Value, changes: &Said) -> serde_json::Result<(Design, Vec<String>)> {
         if changes.is_empty() {
             return Ok((Design::deserialize(&said)?, Vec::new()));
         }
@@ -532,7 +532,7 @@ impl Design {
     }
 
     /// The style another is based on, as the window tells it among everything about a style; none of `text`.
-    pub fn based_on(&self, style: &str, own: &[OwnKind]) -> Option<String> {
+    pub(super) fn based_on(&self, style: &str, own: &[OwnKind]) -> Option<String> {
         self.base(style, own)
     }
 
@@ -661,7 +661,7 @@ impl Design {
         look
     }
 
-    pub(crate) fn name_colour(&self, colour: &mut String) {
+    pub(super) fn name_colour(&self, colour: &mut String) {
         named(colour, &self.colours);
     }
 
@@ -673,7 +673,7 @@ impl Design {
     }
 
     /// The same of a ground, which may name several and shade between them. What is none is as if nothing were said.
-    pub(crate) fn name_ground(&self, ground: &mut Option<String>) {
+    pub(super) fn name_ground(&self, ground: &mut Option<String>) {
         *ground = ground.take().and_then(|said| colour::named(&said, &self.colours));
     }
 
@@ -692,7 +692,7 @@ impl Design {
     /// What an element set as this id is: a level, by its place among them;
     /// an other part, with the level it is like; none where the design has no
     /// such id. A part that the program makes is one wherever it stands.
-    pub fn is_of(&self, id: &str) -> Option<IsOf> {
+    pub(super) fn is_of(&self, id: &str) -> Option<IsOf> {
         if let Some(level) = self.levels.iter().position(|l| l == id) {
             return Some(IsOf::Level(level));
         }
@@ -701,14 +701,14 @@ impl Design {
     }
 
     /// The level an other part is like, by its place among the levels.
-    pub fn like_of(&self, id: &str) -> Option<usize> {
+    pub(super) fn like_of(&self, id: &str) -> Option<usize> {
         let like = self.parts.get(id)?.like.as_deref()?;
         self.levels.iter().position(|l| l == like)
     }
 
     /// What the writer calls a level or an other part, for showing: else the word that comes with its id in the
     /// language of the document (`document-<id>`, *Kapittel*), or in English; its id where there is none.
-    pub fn called(&self, id: &str, language: Option<&str>) -> String {
+    pub(super) fn called(&self, id: &str, language: Option<&str>) -> String {
         let called = self.parts.get(id).and_then(|said| said.called.as_deref()).filter(|c| !c.trim().is_empty());
         let word = || {
             let message = format!("document-{id}");
@@ -718,7 +718,7 @@ impl Design {
     }
 
     /// An id, and the id of the level it is like where it is an other part that is like one.
-    pub fn with_like<'a>(&'a self, id: &'a str) -> impl Iterator<Item = &'a str> {
+    pub(super) fn with_like<'a>(&'a self, id: &'a str) -> impl Iterator<Item = &'a str> {
         let like =
             self.parts.get(id).and_then(|p| p.like.as_deref()).filter(|like| self.levels.iter().any(|l| l == like));
         std::iter::once(id).chain(like)
@@ -744,7 +744,7 @@ impl Design {
 
     /// The name of a style as the design has it, however it is written here;
     /// none where nothing is said of it.
-    pub fn style_named(&self, name: &str) -> Option<&str> {
+    pub(super) fn style_named(&self, name: &str) -> Option<&str> {
         let same = || self.styles.keys().find(|n| same_name(n, name));
         self.styles.get_key_value(name).map(|s| s.0).or_else(same).map(String::as_str)
     }
@@ -752,7 +752,7 @@ impl Design {
     /// What holds for an element, by the ids it is of, the nearest first: what
     /// is not said of the first is as the next says, and an other part as the
     /// level it is like.
-    pub fn part<'a>(&'a self, names: impl IntoIterator<Item = &'a str>) -> PartSaid {
+    pub(super) fn part<'a>(&'a self, names: impl IntoIterator<Item = &'a str>) -> PartSaid {
         let mut out = PartSaid::default();
         for name in self.with_likes(names) {
             if let Some(said) = self.parts.get(name) {
@@ -775,7 +775,7 @@ impl Design {
     /// Which pages an element has, where something is said of that: of the
     /// level or the other part it is, or of those whose names are so deep in a
     /// document with no levels; with what is said of it alone over that.
-    pub fn use_of<'a>(
+    pub(super) fn use_of<'a>(
         &'a self,
         id: Option<&str>,
         names: impl IntoIterator<Item = &'a str>,

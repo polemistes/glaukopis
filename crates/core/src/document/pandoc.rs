@@ -668,7 +668,7 @@ impl Converter<'_> {
     }
 
     /// The line of an element's authors, after the sign of its style, in that style as a text of its own is.
-    fn byline(&self, authors: &crate::pages::reading::Byline) -> Vec<Value> {
+    fn byline(&self, authors: &crate::pages::Byline) -> Vec<Value> {
         let sign = self.extras.form.texts.get(&authors.style).map(|text| text.set.sign.trim()).unwrap_or_default();
         let said = if sign.is_empty() { authors.words.clone() } else { format!("{sign} {}", authors.words) };
         let mut words = Vec::new();
@@ -1294,7 +1294,7 @@ mod tests {
 
     /// A document in a design that says this over the plain one, and what writes it.
     fn formed(doc: &mut Document, said: Value) -> Extras {
-        use crate::pages::design::{Design, laid_over};
+        use crate::pages::{Design, laid_over};
         let design = serde_json::from_value(laid_over(&Design::plain_said(), &said)).unwrap();
         let form = Form::of(doc, &design, &Default::default());
         Extras { form: Arc::new(form), written_numbers: true, ..Extras::default() }

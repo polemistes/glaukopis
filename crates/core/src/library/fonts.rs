@@ -10,7 +10,7 @@ use serde::Serialize;
 
 use super::{Library, attachments, figures, files, now};
 use crate::error::{Error, IoContext, Result};
-use crate::pages::fonts;
+use crate::pages;
 use crate::tr;
 
 /// A file of a font, as a document that carries it knows it.
@@ -42,7 +42,7 @@ pub const MOST_BYTES: u64 = 1 << 29;
 pub fn take_in(library: &Mutex<Library>, wanted: &[PathBuf]) -> Vec<FontFile> {
     let mut out = Vec::new();
     for path in wanted {
-        if !fonts::is_of_computer(path) {
+        if !pages::is_font_of_computer(path) {
             tracing::warn!(path = %path.display(), "a file that is no font of this computer was asked for as one");
             continue;
         }
@@ -73,7 +73,7 @@ fn take_in_one(library: &Mutex<Library>, path: &Path) -> Result<Option<FontFile>
     let name = library.files.get(&hash).map(|record| record.name.clone()).unwrap_or(name);
     drop(library);
     let extension = name.rsplit_once('.').map(|(_, ending)| ending.to_ascii_lowercase()).unwrap_or_default();
-    Ok(Some(FontFile { from: path.to_owned(), hash, name, extension, families: fonts::families_in(bytes) }))
+    Ok(Some(FontFile { from: path.to_owned(), hash, name, extension, families: pages::font_families_in(bytes) }))
 }
 
 /// The files of fonts among those of the library, by their hashes, as a
@@ -88,13 +88,19 @@ pub fn of_library(library: &Mutex<Library>, hashes: &[String]) -> Vec<FontFile> 
         let name = held.files.get(hash).map(|record| record.name.clone());
         drop(held);
         let Ok(bytes) = std::fs::read(&path) else { continue };
-        if fonts::ending_of(&bytes).is_none() {
+        if pages::font_ending(&bytes).is_none() {
             continue;
         }
         let name =
             name.unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
         let extension = name.rsplit_once('.').map(|(_, ending)| ending.to_ascii_lowercase()).unwrap_or_default();
-        out.push(FontFile { from: path, hash: hash.clone(), name, extension, families: fonts::families_in(bytes) });
+        out.push(FontFile {
+            from: path,
+            hash: hash.clone(),
+            name,
+            extension,
+            families: pages::font_families_in(bytes),
+        });
     }
     out
 }
@@ -104,12 +110,13 @@ impl Library {
     /// is shared or was carried in a file, where it is one and holds what its
     /// hash says: at the top of the files, in no folder. Whether it is new.
     pub fn keep_font(&mut self, hash: &str, name: &str, bytes: &[u8]) -> Result<bool> {
-        let ending = fonts::ending_of(bytes).ok_or_else(|| Error::invalid("the file is not a font"))?;
+        let ending = pages::font_ending(bytes).ok_or_else(|| Error::invalid("the file is not a font"))?;
         if bytes.len() as u64 > MOST_BYTES || attachments::hash_bytes(bytes) != hash {
             return Err(Error::invalid("what arrived is not the font that was asked for"));
         }
         let new = self.files.get(hash).is_none();
-        let name = if name.trim().is_empty() { fonts::families_in(bytes.to_vec()).swap_remove(0) } else { name.into() };
+        let name =
+            if name.trim().is_empty() { pages::font_families_in(bytes.to_vec()).swap_remove(0) } else { name.into() };
         // Kept anew where the library knows of it and has lost its file.
         let stored = attachments::store_bytes(&self.dir, bytes, &figures::shown_name(&name, ending))?;
         // One Snippets held alone is the library's own now, a document's.
@@ -133,7 +140,7 @@ mod tests {
     }
 
     fn own() -> Vec<u8> {
-        renamed(&fonts::resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"))
+        renamed(&pages::resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"))
     }
 
     #[test]
@@ -184,7 +191,7 @@ mod tests {
         assert_eq!(library.lock().unwrap().files.files().len(), 1);
 
         // One whose name did not come is called what the font is.
-        let nameless = renamed(&fonts::resources().join("fonts/courier-prime/CourierPrime-Bold.ttf"));
+        let nameless = renamed(&pages::resources().join("fonts/courier-prime/CourierPrime-Bold.ttf"));
         library.keep(&of(&nameless, ""), &nameless).unwrap();
         assert_eq!(library.image(&attachments::hash_bytes(&nameless)).unwrap().0.name, format!("{OWN}.ttf"));
     }

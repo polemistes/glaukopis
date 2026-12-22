@@ -4,8 +4,7 @@ use serde_json::{Value, json};
 
 use super::*;
 use crate::document::{Block, Document, Inline, Part, Placed, Section};
-use crate::pages::adjusting::Nearer;
-use crate::pages::design::{Design, laid_over};
+use crate::pages::{Design, Nearer, laid_over};
 use crate::templates::Templates;
 
 fn words(text: &str) -> Vec<Inline> {

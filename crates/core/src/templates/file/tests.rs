@@ -6,7 +6,7 @@ use serde_json::json;
 use super::*;
 use crate::library::Library;
 use crate::library::files::FileKind;
-use crate::pages::fonts::resources;
+use crate::pages::resources;
 use crate::testing::{OWN, renamed};
 
 /// A picture of four points by three, in one colour.

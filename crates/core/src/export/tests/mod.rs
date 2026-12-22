@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use super::*;
 use crate::document::OwnKind;
 use crate::document::fixtures::sample;
-use crate::pages::design::laid_over;
+use crate::pages::laid_over;
 
 /// An image taken into the library at `dir`, as a figure finds it.
 fn add_picture(dir: &Path, name: &str, bytes: &[u8]) -> crate::library::FileView {

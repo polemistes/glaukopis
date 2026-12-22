@@ -235,7 +235,7 @@ fn files_to_look_at() {
             println!("{} {:?}", e.path, e.warnings);
         }
         // The pages of the same, which the others are held against.
-        let wanted = crate::pages::served::Wanted {
+        let wanted = crate::pages::Wanted {
             document: r.document.clone(),
             design: r.design.clone(),
             changes: Vec::new(),
@@ -245,7 +245,7 @@ fn files_to_look_at() {
             style: s.styles.file_for(&r.style, None, &s.work).unwrap(),
             pictures: Some(s.pictures.clone()),
         };
-        let (pdf, said) = crate::pages::served::pdf_here(&wanted, &s.work, &AtomicBool::new(false)).unwrap();
+        let (pdf, said) = crate::pages::pdf_here(&wanted, &s.work, &AtomicBool::new(false)).unwrap();
         fs::write(out.join(format!("{of}.pdf")), pdf).unwrap();
         println!("{of}.pdf {}", said.len());
     }

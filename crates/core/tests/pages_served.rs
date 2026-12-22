@@ -15,14 +15,9 @@ mod own_font;
 
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Contributor, Document, Inline, Part, Placed, Section};
-use glaukopis_core::pages::adjusting::Nearer;
-use glaukopis_core::pages::everything::AskedOf;
-use glaukopis_core::pages::fonts::Whose;
-use glaukopis_core::pages::map::{Asked, Spot};
-use glaukopis_core::pages::pdf::Made;
-use glaukopis_core::pages::reading::{Place, Step};
-use glaukopis_core::pages::served::{self, Took, Wanted};
-use glaukopis_core::pages::told::{FontUsed, PagesMade, Trouble};
+use glaukopis_core::pages::{
+    self, Asked, AskedOf, FontUsed, Made, Nearer, PagesMade, Place, Spot, Step, Took, Trouble, Wanted, Whose,
+};
 use serde_json::json;
 
 /// The pages that are kept are the process's own: the tests take turns.
@@ -31,7 +26,7 @@ fn one_at_a_time() -> MutexGuard<'static, ()> {
     static SET: Once = Once::new();
     let turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
     SET.call_once(|| glaukopis_core::isolated::set_program(PathBuf::from(env!("CARGO_BIN_EXE_glaukopis-isolated"))));
-    served::end_all();
+    pages::end_all();
     turn
 }
 
@@ -54,7 +49,7 @@ fn written(paragraphs: usize) -> Document {
 /// build for testing the library, as in a package's, it knows them only so, and a child of it finds no font of Glaukopis.
 fn resources() -> PathBuf {
     let at = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-    glaukopis_core::pages::fonts::settle(&at, Vec::new());
+    glaukopis_core::pages::settle_fonts(&at, Vec::new());
     at
 }
 
@@ -74,7 +69,7 @@ fn wanted(document: Document) -> Wanted {
 static NEVER: AtomicBool = AtomicBool::new(false);
 
 fn make(work: &Path, wanted: &Wanted) -> glaukopis_core::Result<PagesMade> {
-    Ok(served::make(&served::begin(work, "side 1", &[])?, wanted, &NEVER)?.0)
+    Ok(pages::make(&pages::begin(work, "side 1", &[])?, wanted, &NEVER)?.0)
 }
 
 fn stamps(made: &PagesMade) -> Vec<u64> {
@@ -92,7 +87,7 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     let _turn = one_at_a_time();
     let work = tempfile::tempdir().unwrap();
     let work = work.path();
-    assert_eq!(served::drawn(work, "side 1", &[1]).unwrap_err().kind(), "not-found");
+    assert_eq!(pages::drawn(work, "side 1", &[1]).unwrap_err().kind(), "not-found");
 
     let mut wanted = wanted(written(60));
     let first = make(work, &wanted).unwrap();
@@ -100,9 +95,9 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     assert!(!first.single && first.trouble.is_empty(), "{:?}", first.trouble);
     let sizes = [first.pages[0].width, first.pages[0].height];
     assert_eq!((sizes, first.pages[1].label.as_str()), ([300.0, 400.0], "2"));
-    let child = served::serving(work, "side 1").expect("a child keeps them");
+    let child = pages::serving(work, "side 1").expect("a child keeps them");
 
-    let drawn = served::drawn(work, "side 1", &[2, 900, 0, 1]).unwrap();
+    let drawn = pages::drawn(work, "side 1", &[2, 900, 0, 1]).unwrap();
     assert_eq!(drawn.iter().map(|page| page.number).collect::<Vec<_>>(), [2, 1], "those that there are");
     assert!(drawn[0].svg.starts_with("<svg") && drawn[0].stamp == first.pages[1].stamp);
 
@@ -111,15 +106,15 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     let then = make(work, &wanted).unwrap();
     let same = stamps(&first).iter().zip(stamps(&then)).take_while(|(a, b)| *a == b).count();
     assert!(same > 2 && same < then.pages.len(), "{same} of {}", then.pages.len());
-    assert_eq!(served::serving(work, "side 1"), Some(child));
+    assert_eq!(pages::serving(work, "side 1"), Some(child));
 
     // The map of a page, and a letter found by it.
-    let maps = served::maps(work, "side 1", &[3, 900]).unwrap();
+    let maps = pages::maps(work, "side 1", &[3, 900]).unwrap();
     assert_eq!((maps.len(), maps[0].number, maps[0].stamp), (1, 3, then.pages[2].stamp));
     let thing = &maps[0].boxes.iter().find(|of| of.carries == "text").unwrap().things[0];
     let line = &thing.lines.as_ref().unwrap()[0];
     let (x, width, from, _) = line.words[1];
-    let found = served::find(work, "side 1", &Spot { place: thing.place.clone(), at: from }, 1).unwrap().unwrap();
+    let found = pages::find(work, "side 1", &Spot { place: thing.place.clone(), at: from }, 1).unwrap().unwrap();
     assert_eq!((found.page, found.x, found.y, found.width), (3, x, line.y, width));
     let asked = Asked {
         kind: thing.kind,
@@ -129,27 +124,27 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
         to: None,
         cell: None,
     };
-    let look = |asked: AskedOf| served::look(work, "side 1", &asked).unwrap();
+    let look = |asked: AskedOf| pages::look(work, "side 1", &asked).unwrap();
     assert!(look(AskedOf::Thing(asked)).is_some_and(|told| told.look().size > 5.0));
     // What is asked of crosses to the child as what it is.
     assert_eq!(look(AskedOf::Page { page: 1 }).unwrap().paths["inner"], "pages/text/inner");
     assert!(look(AskedOf::Document { document: true }).unwrap().look.contains_key("levels"));
     let nowhere = Place { element: Some("gone".into()), steps: Vec::new() };
-    assert_eq!(served::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
+    assert_eq!(pages::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
 
     // A child that was ended is begun again with nothing said, and tells the same.
-    served::let_go_idle(Duration::ZERO);
-    assert_eq!(served::serving(work, "side 1"), None);
+    pages::let_go_idle(Duration::ZERO);
+    assert_eq!(pages::serving(work, "side 1"), None);
     let last = then.pages.len();
-    let drawn = served::drawn(work, "side 1", &[1, last]).unwrap();
+    let drawn = pages::drawn(work, "side 1", &[1, last]).unwrap();
     assert_eq!([drawn[0].stamp, drawn[1].stamp], [then.pages[0].stamp, then.pages[last - 1].stamp]);
-    assert_ne!(served::serving(work, "side 1"), Some(child));
+    assert_ne!(pages::serving(work, "side 1"), Some(child));
 
     // Done with: nothing is left of the text.
-    served::stop(work, "side 1");
-    assert_eq!(served::serving(work, "side 1"), None);
+    pages::stop(work, "side 1");
+    assert_eq!(pages::serving(work, "side 1"), None);
     assert_eq!(std::fs::read_dir(work.join("pages")).unwrap().count(), 0);
-    assert_eq!(served::drawn(work, "side 1", &[1]).unwrap_err().kind(), "not-found");
+    assert_eq!(pages::drawn(work, "side 1", &[1]).unwrap_err().kind(), "not-found");
 }
 
 #[test]
@@ -184,8 +179,8 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
     let mut wanted = wanted(written(6));
     wanted.changes[0].insert("styles/text/font".into(), OWN.into());
     let make = |wanted: &Wanted, fonts: &[PathBuf]| {
-        let dir = served::begin(work.path(), "side 1", fonts).unwrap();
-        (served::make(&dir, wanted, &NEVER).unwrap().0, served::serving(work.path(), "side 1"))
+        let dir = pages::begin(work.path(), "side 1", fonts).unwrap();
+        (pages::make(&dir, wanted, &NEVER).unwrap().0, pages::serving(work.path(), "side 1"))
     };
     let used = |made: &PagesMade| made.fonts.iter().map(|of| (of.family.clone(), of.whose)).collect::<Vec<_>>();
 
@@ -202,8 +197,8 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
     assert!(with.fonts.iter().any(|of| carries(of) && !of.restricted), "{:?}", with.fonts);
     // Asked for with the same fonts, it is kept; and begun again by itself, it has them still.
     assert_eq!(make(&wanted, carried), (with.clone(), then));
-    served::let_go_idle(Duration::ZERO);
-    assert_eq!(served::drawn(work.path(), "side 1", &[1]).unwrap()[0].stamp, with.pages[0].stamp);
+    pages::let_go_idle(Duration::ZERO);
+    assert_eq!(pages::drawn(work.path(), "side 1", &[1]).unwrap()[0].stamp, with.pages[0].stamp);
 
     // Letters that it has not are of a font that has them, and are said.
     write_in(&mut wanted.document, 2, "μῆνιν and no more. ");
@@ -250,11 +245,11 @@ fn a_document_that_carries_its_font_has_the_same_pages_as_where_the_font_is_inst
     wanted.changes[0].insert("styles/text/font".into(), OWN.into());
     wanted.changes[0].insert("styles/heading-1/weight".into(), 700.into());
     let make = |computer: &Path, fonts: &[PathBuf]| {
-        served::end_all();
+        pages::end_all();
         // SAFETY: the tests of this binary take turns, and nothing else in it reads what is said to a process.
         unsafe { std::env::set_var("FONTCONFIG_FILE", computer) };
-        let dir = served::begin(work.path(), "side 1", fonts).unwrap();
-        let made = served::make(&dir, &wanted, &NEVER).unwrap().0;
+        let dir = pages::begin(work.path(), "side 1", fonts).unwrap();
+        let made = pages::make(&dir, &wanted, &NEVER).unwrap().0;
         unsafe { std::env::remove_var("FONTCONFIG_FILE") };
         made
     };
@@ -291,7 +286,7 @@ fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
     let mut wanted = wanted(written(20));
     let first = make(work.path(), &wanted).unwrap();
     // One that was sent again before it was its turn is not made.
-    let stopped = served::make(&served::begin(work.path(), "side 1", &[]).unwrap(), &wanted, &AtomicBool::new(true));
+    let stopped = pages::make(&pages::begin(work.path(), "side 1", &[]).unwrap(), &wanted, &AtomicBool::new(true));
     assert_eq!(stopped.unwrap_err().kind(), "stopped");
     // A citation, and no program to ask of it.
     let item = CiteItem { id: "r1".into(), ..Default::default() };
@@ -304,7 +299,7 @@ fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
         ..Default::default()
     });
     assert_eq!(make(work.path(), &wanted).unwrap_err().kind(), "missing-program");
-    assert_eq!(served::drawn(work.path(), "side 1", &[1]).unwrap()[0].stamp, first.pages[0].stamp);
+    assert_eq!(pages::drawn(work.path(), "side 1", &[1]).unwrap()[0].stamp, first.pages[0].stamp);
     // A work that nothing is known of needs none.
     wanted.document.references.clear();
     let then = make(work.path(), &wanted).unwrap();
@@ -369,8 +364,8 @@ fn a_long_book_follows_a_change_of_a_word() {
         bibliography::carry(&mut document, None);
         readied.push(begun.elapsed());
         let begun = Instant::now();
-        let dir = served::begin(work.path(), "side 1", &[]).unwrap();
-        let (made, took) = served::make(&dir, &wanted, &NEVER).unwrap();
+        let dir = pages::begin(work.path(), "side 1", &[]).unwrap();
+        let (made, took) = pages::make(&dir, &wanted, &NEVER).unwrap();
         let took_all = begun.elapsed();
         if n == 0 {
             eprintln!("{} pages the first time in {took_all:?}: {took:?}", made.pages.len());
@@ -396,23 +391,23 @@ fn a_long_book_follows_a_change_of_a_word() {
         half(|t| t.making),
         half(|t| t.telling)
     );
-    let pid = served::serving(work.path(), "side 1").unwrap();
+    let pid = pages::serving(work.path(), "side 1").unwrap();
     let held = std::fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
     eprintln!("the child holds {:?}", held.lines().find(|line| line.starts_with("VmRSS")));
     let begun = Instant::now();
-    let drawn = served::drawn(work.path(), "side 1", &[200, 201, 202, 203, 204, 205]).unwrap();
+    let drawn = pages::drawn(work.path(), "side 1", &[200, 201, 202, 203, 204, 205]).unwrap();
     let length = drawn.iter().map(|page| page.svg.len()).sum::<usize>() / drawn.len();
     eprintln!("six pages drawn in {:?}, each {length} long", begun.elapsed());
     let begun = Instant::now();
-    let maps = served::maps(work.path(), "side 1", &[200, 201]).unwrap();
+    let maps = pages::maps(work.path(), "side 1", &[200, 201]).unwrap();
     eprintln!("two maps in {:?}, {} long", begun.elapsed(), serde_json::to_string(&maps).unwrap().len());
     let spot = Spot { place: Place { element: Some("c9".into()), steps: vec![Step::Block(12)] }, at: 400 };
     let begun = Instant::now();
-    assert!(served::find(work.path(), "side 1", &spot, 1).unwrap().is_some());
+    assert!(pages::find(work.path(), "side 1", &spot, 1).unwrap().is_some());
     eprintln!("a letter found in {:?}", begun.elapsed());
     wanted.changes[0].insert("styles/heading/size".into(), 30.into());
     let begun = Instant::now();
-    let (_, took) = served::make(&served::begin(work.path(), "side 1", &[]).unwrap(), &wanted, &NEVER).unwrap();
+    let (_, took) = pages::make(&pages::begin(work.path(), "side 1", &[]).unwrap(), &wanted, &NEVER).unwrap();
     eprintln!("the headings larger in {:?}: {took:?}", begun.elapsed());
 }
 
@@ -424,17 +419,17 @@ fn the_pages_are_written_as_a_pdf_that_says_what_the_document_is() {
     document.title = vec![text("A book")];
     let made = make(tmp.path(), &wanted(document)).unwrap();
     let path = tmp.path().join("out.pdf");
-    served::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
+    pages::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
     let pdf = lopdf::Document::load(&path).unwrap();
     assert_eq!(pdf.get_pages().len(), made.pages.len());
     let info = pdf.trailer.get(b"Info").and_then(|of| pdf.dereference(of)).unwrap().1.as_dict().unwrap().clone();
     assert!(info.has(b"Title"), "{info:?}");
     // One that was ended meanwhile makes them again; pages that were never made are none.
-    served::let_go_idle(Duration::ZERO);
+    pages::let_go_idle(Duration::ZERO);
     std::fs::remove_file(&path).unwrap();
-    served::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
+    pages::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
     assert!(path.is_file());
-    assert!(served::pdf(tmp.path(), "side 2", &path, &Made::Screen).is_err());
+    assert!(pages::pdf(tmp.path(), "side 2", &path, &Made::Screen).is_err());
 }
 
 /// Whether the process of this number lives, and is not only left to be
@@ -462,19 +457,19 @@ fn the_pages_of_no_more_than_the_most_are_kept_and_those_idle_are_let_go() {
     let _turn = one_at_a_time();
     let work = tempfile::tempdir().unwrap();
     let key = |n: usize| format!("side {n}");
-    let kept = || (0..=served::MOST_OPEN).filter_map(|n| served::serving(work.path(), &key(n))).collect::<Vec<_>>();
+    let kept = || (0..=pages::MOST_OPEN).filter_map(|n| pages::serving(work.path(), &key(n))).collect::<Vec<_>>();
     let wanted = wanted(written(1));
     let mut first = None;
-    for n in 0..=served::MOST_OPEN {
-        served::make(&served::begin(work.path(), &key(n), &[]).unwrap(), &wanted, &NEVER).unwrap();
-        first = first.or_else(|| served::serving(work.path(), &key(0)));
+    for n in 0..=pages::MOST_OPEN {
+        pages::make(&pages::begin(work.path(), &key(n), &[]).unwrap(), &wanted, &NEVER).unwrap();
+        first = first.or_else(|| pages::serving(work.path(), &key(0)));
         std::thread::sleep(Duration::from_millis(20));
     }
-    assert_eq!(served::serving(work.path(), &key(0)), None, "the one asked of longest ago is let go");
+    assert_eq!(pages::serving(work.path(), &key(0)), None, "the one asked of longest ago is let go");
     gone_soon(first.unwrap());
     let others = kept();
-    assert_eq!(others.len(), served::MOST_OPEN);
-    served::let_go_idle(Duration::ZERO);
+    assert_eq!(others.len(), pages::MOST_OPEN);
+    pages::let_go_idle(Duration::ZERO);
     assert!(kept().is_empty());
     others.into_iter().for_each(gone_soon);
 }
@@ -493,7 +488,7 @@ fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
         document.order = Some(vec![Placed::Part(0), Placed::Sections(0, 1)]);
         make(tmp.path(), &wanted(document)).unwrap();
         let path = tmp.path().join("out.pdf");
-        served::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
+        pages::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
         let pdf = lopdf::Document::load(&path).unwrap();
         let info = pdf.trailer.get(b"Info").and_then(|of| pdf.dereference(of)).unwrap().1.as_dict().unwrap().clone();
         let pages = pdf_text::extract_text_from_mem_by_pages(&std::fs::read(&path).unwrap()).unwrap().join(" ");
@@ -513,8 +508,7 @@ fn numbered(labels: &[&str]) -> Block {
 
 #[test]
 fn what_each_way_of_keeping_two_texts_in_step_finds_is_told_of_the_document_as_it_was_handed_over() {
-    use glaukopis_core::pages::adjusting::{Adjusted, On, There};
-    use glaukopis_core::pages::ties::Found;
+    use glaukopis_core::pages::{Adjusted, InStep, On, There};
     let _turn = one_at_a_time();
     let work = tempfile::tempdir().unwrap();
     let work = work.path();
@@ -544,9 +538,9 @@ fn what_each_way_of_keeping_two_texts_in_step_finds_is_told_of_the_document_as_i
     wanted.nearer.adjusted = vec![half("a1", "speech", "translation"), half("a2", "translation", "speech")];
     make(work, &wanted).unwrap();
 
-    let found = |a: &str, b: &str| served::in_step(work, "side 1", a, b).unwrap();
+    let found = |a: &str, b: &str| pages::in_step(work, "side 1", a, b).unwrap();
     // Of the inline numbers, those that both have in the same order; the paragraphs of each in the order asked.
-    assert_eq!(found("speech", "translation"), Some(Found { numbers: 3, paragraphs: [3, 2], by_hand: 1 }));
-    assert_eq!(found("translation", "speech"), Some(Found { numbers: 3, paragraphs: [2, 3], by_hand: 1 }));
+    assert_eq!(found("speech", "translation"), Some(InStep { numbers: 3, paragraphs: [3, 2], by_hand: 1 }));
+    assert_eq!(found("translation", "speech"), Some(InStep { numbers: 3, paragraphs: [2, 3], by_hand: 1 }));
     assert_eq!(found("speech", "gone"), None);
 }

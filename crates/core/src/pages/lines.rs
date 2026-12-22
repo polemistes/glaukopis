@@ -920,7 +920,7 @@ impl Measured {
                 Kind::Thing => {
                     if let Some(t) = self.ready.things.get(&c.start) {
                         let top = -t.frame.ascent().to_pt() - look.raise * look.size;
-                        out.bits.push(Bit::Thing { x, y: top, frame: t.frame.clone(), at: c.start });
+                        out.bits.push(Bit::Thing { x, y: top, frame: t.frame.clone() });
                     }
                 }
                 Kind::Letter | Kind::Space | Kind::Fixed => {
@@ -1156,7 +1156,6 @@ pub enum Bit {
         x: f64,
         y: f64,
         frame: Frame,
-        at: usize,
     },
     /// A line under or through words, or the ground behind them.
     Rule {
@@ -1280,7 +1279,7 @@ impl SetLine {
         for b in &self.bits {
             match b {
                 Bit::Text { x, y, item } => frame.push(at(*x, *y), FrameItem::Text(item.clone())),
-                Bit::Thing { x, y, frame: f, .. } => frame.push_frame(at(*x, *y), f.clone()),
+                Bit::Thing { x, y, frame: f } => frame.push_frame(at(*x, *y), f.clone()),
                 Bit::Rule { behind: false, .. } => rule(frame, b),
                 Bit::Rule { .. } => {}
             }
@@ -1406,15 +1405,6 @@ fn language(look: &Look) -> Option<hypher::Lang> {
         c => c,
     };
     <[u8; 2]>::try_from(code.as_bytes()).ok().and_then(hypher::Lang::from_iso)
-}
-
-/// The words of a stretch of a text: what a click takes after the line.
-pub fn words(text: &str, range: Range<usize>) -> Vec<Range<usize>> {
-    text[range.clone()]
-        .split_word_bound_indices()
-        .filter(|(_, w)| w.chars().any(char::is_alphanumeric))
-        .map(|(i, w)| range.start + i..range.start + i + w.len())
-        .collect()
 }
 
 /// Some words end with the end of a sentence: a full stop, a question or an exclamation mark, or an ellipsis, and

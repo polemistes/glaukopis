@@ -295,7 +295,7 @@ pub struct Drawn {
 
 impl Adjusted {
     /// What a box that was drawn names, an element or a picture, where it names one.
-    pub fn names(&self) -> Option<Drawn> {
+    pub(super) fn names(&self) -> Option<Drawn> {
         if !self.drawn || self.on != On::Box {
             return None;
         }

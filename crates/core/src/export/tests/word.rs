@@ -946,7 +946,7 @@ fn the_authors_of_a_chapter_stand_under_its_name_in_word() {
 /// entry leading to its song and with the number of its page as Word and Writer count their pages.
 #[test]
 fn a_contents_that_no_field_can_make_is_written_as_it_stands_on_the_pages_in_word_and_writer() {
-    use crate::pages::listing_tests::{FIRST_LINES, TITLES, songbook};
+    use crate::pages::{FIRST_LINES, TITLES, songbook};
     let Some(s) = setup() else { return };
     let (document, within) = songbook();
     let mut r = Request::new(document, "chicago-notes-bibliography", Some(of_type(&s, "poems")), "songbook");

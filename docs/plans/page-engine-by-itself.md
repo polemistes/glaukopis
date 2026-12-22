@@ -194,7 +194,7 @@ owner.
 where three small changes would be made. The main thread chooses them, and knows
 the answers.
 
-## Step 5. One door
+## Step 5. One door: done 2026-12-22
 
 What others may use of the engine is gathered in one place, with a sentence for
 each thing. Everything else becomes private to it, and the compiler then holds

@@ -47,7 +47,7 @@ pub fn run() {
         .manage(commands::notewindow::NoteWindowState(window))
         .setup(|app| {
             let resources = crate::state::find_resources(app.path().resource_dir().ok());
-            glaukopis_core::pages::fonts::settle(&resources, Vec::new());
+            glaukopis_core::pages::settle_fonts(&resources, Vec::new());
             // As in `run`, nothing in setup returns an error, lest Tauri panic with it.
             if let Err(error) = make_note_window(app.handle()) {
                 tracing::error!(%error, "the window of a note could not be made");

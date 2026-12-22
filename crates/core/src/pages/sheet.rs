@@ -89,7 +89,7 @@ pub struct OwnPicture {
 
 impl Carries {
     /// What it is, as a word.
-    pub fn name(&self) -> &'static str {
+    pub(super) fn name(&self) -> &'static str {
         match self {
             Carries::Nothing => "nothing",
             Carries::Text => "text",
@@ -105,7 +105,7 @@ impl Carries {
     }
 
     /// The one element, picture or table that it names.
-    pub fn given(&self) -> Option<&str> {
+    pub(super) fn given(&self) -> Option<&str> {
         match self {
             Carries::Element(id) | Carries::Figure(id) => Some(id),
             _ => None,
@@ -113,13 +113,13 @@ impl Carries {
     }
 
     /// Text, which goes round what is in its way.
-    pub fn flows(&self) -> bool {
+    pub(super) fn flows(&self) -> bool {
         matches!(self, Carries::Text | Carries::Name | Carries::Number | Carries::Part(_) | Carries::Element(_))
     }
 
     /// What it waits for, where it is for an image or an element and none is given it yet: it is then a frame in the
     /// window to drag one into, and prints nothing.
-    pub fn waits(&self) -> Option<Waits> {
+    pub(super) fn waits(&self) -> Option<Waits> {
         match self {
             Carries::Image(of) if of.file.trim().is_empty() => Some(Waits::Image),
             Carries::Figure(id) if id.trim().is_empty() => Some(Waits::Image),
@@ -129,7 +129,7 @@ impl Carries {
     }
 
     /// Words with the number of the page among them.
-    pub fn says_the_number(&self) -> bool {
+    pub(super) fn says_the_number(&self) -> bool {
         let Carries::Words(words) = self else { return false };
         words.split('{').skip(1).any(|of| of.split_once('}').is_some_and(|(field, _)| field.trim() == "page"))
     }
@@ -389,7 +389,7 @@ impl PageDesign {
     }
 
     /// How wide each of its panels is, from its inner edge.
-    pub fn panel_widths(&self) -> Vec<f64> {
+    pub(super) fn panel_widths(&self) -> Vec<f64> {
         let wide = |panel: &Panel| match *panel {
             Panel::Wide(wide) if wide.is_finite() => wide.max(0.0),
             Panel::Wide(_) => 0.0,
@@ -400,7 +400,7 @@ impl PageDesign {
 
     /// Where a panel stands, counted from 1 at the inner edge, on a page at either side: from the left edge, and how
     /// wide it is. None where the page has no such panel.
-    pub fn panel(&self, nth: u32, left: bool) -> Option<(f64, f64)> {
+    pub(super) fn panel(&self, nth: u32, left: bool) -> Option<(f64, f64)> {
         let widths = self.panel_widths();
         let n = (nth as usize).checked_sub(1).filter(|n| *n < widths.len())?;
         let before: f64 = widths[..n].iter().sum();
@@ -410,7 +410,7 @@ impl PageDesign {
     }
 
     /// Where it is folded, from its left edge, at either side.
-    pub fn folds(&self, left: bool) -> Vec<f64> {
+    pub(super) fn folds(&self, left: bool) -> Vec<f64> {
         let widths = self.panel_widths();
         let mut at = 0.0;
         let mut folds: Vec<f64> = widths
@@ -480,32 +480,25 @@ impl Rect {
     }
 
     /// What is left of it within so much room at its sides.
-    pub fn less(&self, pad: &Pad) -> Rect {
+    pub(super) fn less(&self, pad: &Pad) -> Rect {
         let Rect { x, y, width, height } = *self;
         let (width, height) = (width - pad.start - pad.end, height - pad.top - pad.foot);
         Rect { x: x + pad.start, y: y + pad.top, width: width.max(0.0), height: height.max(0.0) }
     }
 
-    /// The same with so much more room at its sides, as [`Rect::less`] is with less.
-    pub fn more(&self, pad: &Pad) -> Rect {
-        let Rect { x, y, width, height } = *self;
-        let (width, height) = (width + pad.start + pad.end, height + pad.top + pad.foot);
-        Rect { x: x - pad.start, y: y - pad.top, width, height }
-    }
-
     /// The same, so much larger at every side.
-    pub fn grown(&self, by: f64) -> Rect {
+    pub(super) fn grown(&self, by: f64) -> Rect {
         let Rect { x, y, width, height } = *self;
         Rect { x: x - by, y: y - by, width: (width + 2.0 * by).max(0.0), height: (height + 2.0 * by).max(0.0) }
     }
 
     /// The same, so many times as large about a point.
-    pub fn times(&self, by: f64, (x, y): (f64, f64)) -> Rect {
+    pub(super) fn times(&self, by: f64, (x, y): (f64, f64)) -> Rect {
         Rect { x: x + (self.x - x) * by, y: y + (self.y - y) * by, width: self.width * by, height: self.height * by }
     }
 
     /// The least that holds this and another.
-    pub fn with(&self, other: &Rect) -> Rect {
+    pub(super) fn with(&self, other: &Rect) -> Rect {
         let (x, y) = (self.x.min(other.x), self.y.min(other.y));
         let right = (self.x + self.width).max(other.x + other.width);
         Rect { x, y, width: right - x, height: self.foot().max(other.foot()) - y }
@@ -595,13 +588,13 @@ impl BoxDesign {
     }
 
     /// It is turned a quarter, to either side.
-    pub fn is_quarter(&self) -> bool {
+    pub(super) fn is_quarter(&self) -> bool {
         let turn = self.turn.rem_euclid(180.0);
         (turn - 90.0).abs() < 0.01
     }
 
     /// The most that it may be high on a page, where that is said.
-    pub fn highest(&self, page: &PageDesign) -> Option<f64> {
+    pub(super) fn highest(&self, page: &PageDesign) -> Option<f64> {
         let of = match self.from {
             From::Page => page.height,
             From::Margins => page.height - page.top - page.foot,
@@ -610,12 +603,12 @@ impl BoxDesign {
     }
 
     /// Its height is said, and does not follow from what is in it.
-    pub fn is_high(&self) -> bool {
+    pub(super) fn is_high(&self) -> bool {
         self.height.is_some() || (self.top.is_some() && self.foot.is_some())
     }
 
     /// Between its edges and what it carries, with the lines that stand there.
-    pub fn pad(&self) -> Pad {
+    pub(super) fn pad(&self) -> Pad {
         let sides = self.border_sides.trim();
         let line = |name: &str| {
             let has = self.border.is_some() && (sides.is_empty() || sides.split_whitespace().any(|side| side == name));
@@ -631,7 +624,7 @@ impl BoxDesign {
     }
 
     /// Where it stands on a page with what it carries so high, and the room between its edges and that.
-    pub fn placed(&self, page: &PageDesign, left: bool, high: f64) -> (Rect, Pad) {
+    pub(super) fn placed(&self, page: &PageDesign, left: bool, high: f64) -> (Rect, Pad) {
         let pad = self.pad();
         (self.place(page, left, Some(high + pad.top + pad.foot)), pad)
     }
@@ -639,7 +632,7 @@ impl BoxDesign {
     /// Where each of its columns begins in a room so wide, and how wide it is.
     /// One of which nothing is said, or nothing that is a width, is as wide as
     /// one that is said to be one part.
-    pub fn columns_in(&self, width: f64) -> Vec<(f64, f64)> {
+    pub(super) fn columns_in(&self, width: f64) -> Vec<(f64, f64)> {
         let count = self.columns.clamp(1, MOST_COLUMNS) as usize;
         let part = |n: usize| self.widths.get(n).copied().filter(|of| *of > 0.0 && of.is_finite()).unwrap_or(1.0);
         let all: f64 = (0..count).map(part).sum();
@@ -655,7 +648,7 @@ impl BoxDesign {
 
     /// What it says of the text in it: its settings, and with them the name
     /// of the style that its text is of, where it says one ([`TEXT_STYLE`]).
-    pub fn of_text(&self) -> Said {
+    pub(super) fn of_text(&self) -> Said {
         let mut said = self.style.clone();
         if let Some(name) = self.text_style.as_deref().map(str::trim).filter(|name| !name.is_empty()) {
             said.insert(TEXT_STYLE.into(), name.into());
@@ -664,12 +657,12 @@ impl BoxDesign {
     }
 
     /// Where it comes among the boxes that one text goes through on a page.
-    pub fn comes(&self) -> f64 {
+    pub(super) fn comes(&self) -> f64 {
         self.text_order.unwrap_or(self.order)
     }
 
     /// It carries a part that has one of these names.
-    pub fn carries_part(&self, names: &[&str]) -> bool {
+    pub(super) fn carries_part(&self, names: &[&str]) -> bool {
         matches!(&self.carries, Carries::Part(part) if names.iter().any(|n| same_name(n, part)))
     }
 }
@@ -703,7 +696,7 @@ impl Design {
 
     /// Where the design says something of a page, or of a box on it, as the
     /// path of a change: in the nearest design that says it, or in `text`.
-    pub fn where_said(&self, name: &str, left: bool, of: &[&str]) -> String {
+    pub(super) fn where_said(&self, name: &str, left: bool, of: &[&str]) -> String {
         let says = |said: Option<&Said>| {
             let first = said.and_then(|said| said.get(of[0]));
             first
@@ -726,7 +719,7 @@ impl Design {
 
     /// What the design says of a page, or of a box on it, at that side: that
     /// of the nearest of those it is based on that says something.
-    pub fn said_of_page<'a>(&'a self, name: &'a str, left: bool, of: &[&str]) -> Option<&'a Value> {
+    pub(super) fn said_of_page<'a>(&'a self, name: &'a str, left: bool, of: &[&str]) -> Option<&'a Value> {
         let (first, rest) = of.split_first()?;
         let within = |said: &'a Value, of: &[&str]| {
             of.iter().try_fold(said, |at, name| at.get(*name)).filter(|value| !value.is_null())
@@ -741,7 +734,7 @@ impl Design {
     /// Where something is said of a box on all pages like one, as the path of
     /// a change: where the design says that of it already; else with what else
     /// it says of the box, at both sides.
-    pub fn where_of_box(&self, page: &str, left: bool, name: &str, setting: &str) -> String {
+    pub(super) fn where_of_box(&self, page: &str, left: bool, name: &str, setting: &str) -> String {
         let of = ["boxes", name, setting];
         if self.said_of_page(page, left, &of).is_some() {
             return self.where_said(page, left, &of);
@@ -750,7 +743,7 @@ impl Design {
     }
 
     /// The same as [`Design::page`], with what was said of one page alone.
-    pub fn page_with(&self, name: &str, left: bool, alone: Option<&Said>) -> PageDesign {
+    pub(super) fn page_with(&self, name: &str, left: bool, alone: Option<&Said>) -> PageDesign {
         let chain = self.based(name).into_iter().filter_map(|name| self.pages.get(name));
         let chain: Vec<&Said> = chain.collect();
         let start = json!({"boxes": {TEXT: {"carries": "text"}}});
@@ -804,7 +797,7 @@ impl Design {
     }
 
     /// Whether a design of pages is one page's own, laid by hand.
-    pub fn is_own(&self, name: &str) -> bool {
+    pub(super) fn is_own(&self, name: &str) -> bool {
         self.pages.get(name).and_then(|said| said.get(OWN)).and_then(Value::as_bool).unwrap_or(false)
     }
 
@@ -834,7 +827,7 @@ impl Design {
     }
 
     /// The ground and the lines of a box, as those of a paragraph are said.
-    pub fn box_look(of: &BoxDesign) -> Arc<Look> {
+    pub(super) fn box_look(of: &BoxDesign) -> Arc<Look> {
         Arc::new(Look {
             ground: of.ground.clone(),
             border: of.border.clone(),

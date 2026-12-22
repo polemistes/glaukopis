@@ -69,8 +69,8 @@ pub(crate) fn serve<Keeps, Asked: DeserializeOwned, Answer: Serialize>(
     crate::i18n::set_language(&job.language);
     let mut keeps: Option<Keeps> = None;
     // The fonts are found while the parent readies what it is to ask.
-    crate::pages::fonts::settle(&job.resources, job.fonts.clone());
-    crate::pages::fonts::families();
+    crate::pages::settle_fonts(&job.resources, job.fonts.clone());
+    crate::pages::font_families();
     for (number, line) in isolated::asked() {
         let tell = |answer: &Answer| {
             if let Ok(line) = serde_json::to_string(answer) {
@@ -324,7 +324,7 @@ impl Children {
             Err(e) => return Some(Err(e)),
         };
         let language = crate::i18n::language().to_owned();
-        let resources = crate::pages::fonts::resources();
+        let resources = crate::pages::resources();
         let job =
             Job { dir: dir.to_owned(), place: place.path().to_owned(), language, resources, fonts: fonts_in(dir) };
         let input = place.path().join("job.json");

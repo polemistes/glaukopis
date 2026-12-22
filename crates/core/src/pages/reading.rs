@@ -103,7 +103,7 @@ pub struct Place {
 }
 
 impl Place {
-    pub fn to(&self, step: Step) -> Place {
+    pub(super) fn to(&self, step: Step) -> Place {
         let mut steps = self.steps.clone();
         steps.push(step);
         Place { element: self.element.clone(), steps }
@@ -315,7 +315,6 @@ pub struct Picture {
     pub id: String,
     /// The file, by the SHA-256 of what it holds.
     pub file: String,
-    pub extension: String,
     pub name: String,
     /// What it shows, for those who do not see it.
     pub alt: String,
@@ -354,7 +353,6 @@ pub struct Cell {
     pub columns: u16,
     pub rows: u16,
     pub head: bool,
-    pub align: Option<Stand>,
     /// How a text in it looks of which nothing else is said, and the name of its style.
     pub look: Arc<Look>,
     pub style: &'static str,
@@ -375,6 +373,8 @@ impl Table {
 pub struct Note {
     /// Where its text stands; of a note that a style made, where the citation does.
     pub place: Place,
+    /// Its number, which is printed before it: read by a test alone.
+    #[cfg(test)]
     pub number: u32,
     /// The name of its style: `note`, or `endnote` where it stands at the end;
     /// and with `-apart` where the writer set it against what the others have.
@@ -502,12 +502,7 @@ impl Read {
     }
 }
 
-/// Reads a document.
-pub fn read(doc: &Document, design: &Design, means: &Means) -> Result<Read> {
-    read_nearer(doc, design, &Nearer::default(), means)
-}
-
-/// The same, with what is said of less than the whole of it.
+/// Reads a document, with what is said of less than the whole of it.
 pub fn read_nearer(doc: &Document, design: &Design, nearer: &Nearer, means: &Means) -> Result<Read> {
     let row = in_order(doc, design);
     let asked = asking::ask(doc, &row, means)?;
@@ -1752,7 +1747,6 @@ impl<'a> Reader<'a> {
                     id: id.clone(),
                     file: file.clone(),
                     seen: self.pictures.and_then(|folder| picture::load(folder, file, &extension, alt, toned)),
-                    extension,
                     name: name.clone(),
                     alt: alt.clone(),
                     wide,
@@ -1841,7 +1835,6 @@ impl<'a> Reader<'a> {
                     columns: cell.colspan.max(1),
                     rows: cell.rowspan.max(1),
                     head: cell.header,
-                    align: cell.align,
                     look,
                     style,
                     own: own.map(|said| {
@@ -2547,7 +2540,15 @@ impl<'a> Reader<'a> {
         let number = *number;
         let place = here.place.to(Step::Note(here.source));
         let made = matches!(contents, Contents::Made(_));
-        self.out.notes.push(Note { place: place.clone(), number, style, made, text: None, at_end: None });
+        self.out.notes.push(Note {
+            place: place.clone(),
+            #[cfg(test)]
+            number,
+            style,
+            made,
+            text: None,
+            at_end: None,
+        });
         // What a box says of its letters is not said of a note that stands at the end of the text.
         let given = std::mem::take(&mut self.box_);
         self.box_ = if at_end && !self.ends_boxed { 0 } else { given };

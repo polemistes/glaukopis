@@ -472,7 +472,7 @@ impl Default for Look {
 impl Look {
     /// What is said, read: a name that is not known, or a value that is none
     /// of its kind, is as if it were not said.
-    pub fn read(said: &Said) -> Look {
+    pub(super) fn read(said: &Said) -> Look {
         let mut look: Look = read(said);
         for (length, (_, scale)) in [&mut look.size, &mut look.line_spacing].into_iter().zip(SCALES) {
             if let Some(scale) = said.get(scale).and_then(Value::as_f64) {
@@ -487,7 +487,7 @@ impl Look {
     }
 
     /// A number that tells this look from every other.
-    pub fn key(&self) -> u64 {
+    pub(super) fn key(&self) -> u64 {
         let mut h = DefaultHasher::new();
         serde_json::to_string(self).unwrap_or_default().hash(&mut h);
         h.finish()

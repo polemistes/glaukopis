@@ -665,7 +665,7 @@ fn task(name: &str) -> Option<Task> {
         crate::library::figures::batch::FOLDS_TASK => Some(crate::library::figures::batch::folds_task),
         crate::library::figures::batch::EDIT_TASK => Some(crate::library::figures::batch::edit_task),
         // The pages of a document made and kept for the window (`pages/served.rs`).
-        crate::pages::served::TASK => Some(crate::pages::served::serve_task),
+        crate::pages::TASK => Some(crate::pages::serve_task),
         // For the tests of this module, only where they ask for them.
         "test-sleep" if testing() => Some(|_| {
             std::thread::sleep(Duration::from_secs(600));

@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use crate::changes::{self, Area};
 use crate::error::{Error, IoContext, Result};
-use crate::pages::design::{Design, TEXT, laid_over};
+use crate::pages::{Design, TEXT, laid_over};
 use crate::tr;
 
 pub use kinds::Place;
@@ -877,7 +877,7 @@ impl Templates {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pages::sheet::Carries;
+    use crate::pages::Carries;
 
     /// One that a document held when its type still named it.
     #[test]
@@ -1141,7 +1141,7 @@ mod tests {
         fs::write(resources.join("templates/manuscript.json"), manuscript.to_string()).unwrap();
         let templates = Templates::new(&resources).with_own(&tmp.path().join("types"));
         // The document turned the numbers of lines off, let the head go, and said the notes otherwise.
-        let changes: Vec<crate::pages::settings::Said> =
+        let changes: Vec<crate::pages::Said> =
             [serde_json::json!({"lines/pages": false, "pages/text/boxes/head": null, "notes/title": "Notes", "styles/text/size": 11})]
                 .iter()
                 .map(|c| c.as_object().unwrap().clone())
@@ -1168,9 +1168,7 @@ mod tests {
         assert_eq!(design, whole, "the design it was saved with, and nothing laid over it");
         let d = Design::deserialize(&design).unwrap();
         assert!(
-            !d.lines.pages
-                && d.notes.title == "Notes"
-                && !d.page(crate::pages::design::TEXT, false).boxes.contains_key("head")
+            !d.lines.pages && d.notes.title == "Notes" && !d.page(crate::pages::TEXT, false).boxes.contains_key("head")
         );
         assert_eq!(d.styles["text"]["size"], 11);
         assert!(d.styles["text"].get("scale").is_none(), "a size said is no part of another");
@@ -1304,7 +1302,7 @@ mod bundled {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
         let templates = Templates::new(&root);
         let fonts = fs::read_to_string(root.join("fonts/README.md")).unwrap();
-        let page_said = serde_json::to_value(crate::pages::sheet::BoxDesign::default()).unwrap();
+        let page_said = serde_json::to_value(crate::pages::BoxDesign::default()).unwrap();
         let mut named = 0;
         for t in templates.all() {
             let whole = templates.design_of(&t.id);

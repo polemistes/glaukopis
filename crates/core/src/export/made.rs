@@ -27,7 +27,7 @@ use super::package::xml;
 use super::{Target, half_title, keywords, raw, title_page};
 use crate::document::pandoc::{Converter, anchor_of};
 use crate::document::{About, Contributor, Document, Inline, Role, Section, plain};
-use crate::pages::reading::Listed;
+use crate::pages::Listed;
 use crate::templates::GeneratedPart;
 use crate::tr;
 

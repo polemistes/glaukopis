@@ -220,7 +220,7 @@ impl Converter<'_> {
     }
 
     /// How the number of a label is counted in a word processor, where it can be: not where it is a sign, `*`.
-    fn counting<'w>(&self, kind: Kind, written: &'w crate::pages::counting::Written) -> Option<Counting<'w>> {
+    fn counting<'w>(&self, kind: Kind, written: &'w crate::pages::Written) -> Option<Counting<'w>> {
         let whole = written.whole.trim();
         let number = written.number.trim();
         let at = whole.rfind(number)?;
@@ -228,7 +228,7 @@ impl Converter<'_> {
         let own_from =
             number.char_indices().rev().find(|(_, c)| !c.is_alphanumeric()).map_or(0, |(n, c)| n + c.len_utf8());
         let own = &number[own_from..];
-        let form = crate::pages::counting::Sign::last_form(&self.hung(kind).sign)?;
+        let form = crate::pages::Sign::last_form(&self.hung(kind).sign)?;
         let value = value_of(own, form)?;
         let label = written.label.as_str();
         let mut counted = self.extras.counted.borrow_mut();

@@ -27,18 +27,18 @@ use super::within::Holds;
 /// A picture of the design's own, as it stands in a box.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Held {
-    pub of: OwnPicture,
+    pub(super) of: OwnPicture,
     /// Nothing where its file is not there, or cannot be shown.
-    pub seen: Option<Shown>,
-    pub toned: Option<Toned>,
-    pub framed: Framed,
+    pub(super) seen: Option<Shown>,
+    pub(super) toned: Option<Toned>,
+    pub(super) framed: Framed,
     /// The room between it and the edges of its box.
     pad: Pad,
 }
 
 impl Held {
     /// What a box has of its own, read from the folder that the files of pictures are in.
-    pub(crate) fn of(there: &BoxDesign, folder: Option<&Path>) -> Option<Arc<Held>> {
+    pub(super) fn of(there: &BoxDesign, folder: Option<&Path>) -> Option<Arc<Held>> {
         let Carries::Image(of) = &there.carries else { return None };
         if there.carries.waits().is_some() {
             return None;
@@ -75,13 +75,13 @@ impl Held {
     }
 
     /// How high its box is at a width, where nobody says it.
-    pub(crate) fn high(&self, width: f64) -> f64 {
+    pub(super) fn high(&self, width: f64) -> f64 {
         let Pad { top, foot, start, end } = self.pad;
         (width - start - end).max(0.0) * self.seen.as_ref().map_or(TALL, |seen| seen.tall) + top + foot
     }
 
     /// Where it stands in its box.
-    pub fn within(&self, room: &Rect) -> Rect {
+    pub(super) fn within(&self, room: &Rect) -> Rect {
         room.less(&self.pad)
     }
 

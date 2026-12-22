@@ -66,7 +66,7 @@ use crate::document::Document;
 use crate::error::{Error, Result};
 use crate::written::roman;
 use marks::Laid;
-pub use press::{Press, Pressed, Profile};
+pub use press::{Press, Pressed};
 
 /// What made the file, as it says itself.
 const MADE_BY: &str = "Glaukopis";
@@ -173,6 +173,7 @@ pub fn written(book: &Book, about: &About) -> Result<Vec<u8>> {
 }
 
 /// The pages of a book as a PDF for a printing press, in its inks, with no marks.
+#[cfg(test)]
 pub fn for_press(book: &Book, about: &About, press: &Arc<Press>) -> Result<Vec<u8>> {
     let kind = Kind::Print { press, marks: Marks::default() };
     made(&book.flow, &book.pages, &book.running, about, &kind)

@@ -539,6 +539,7 @@ fn texts_of(item: usize, what: &What) -> Vec<(Of, &Text)> {
 
 impl Flow {
     /// Measures all the letters of a document.
+    #[cfg(test)]
     pub fn new(read: Read) -> Flow {
         Flow::after(read, None)
     }

@@ -21,9 +21,7 @@ use serde_json::json;
 use crate::document::{Block, Document, Inline, Section, walk};
 use crate::error::{IoContext, Result};
 use crate::export::Context;
-use crate::pages::adjusting::Nearer;
-use crate::pages::served::{self, Wanted};
-use crate::pages::settings::Said;
+use crate::pages::{self, Nearer, Said, Wanted};
 use crate::tr;
 
 /// A text snippet as a book is made of it: its name and its text.
@@ -167,7 +165,7 @@ pub fn pdf_of(
         style: PathBuf::new(),
         pictures: ctx.pictures.map(Path::to_path_buf),
     };
-    let (bytes, trouble) = served::pdf_here(&wanted, &dir, stop)?;
+    let (bytes, trouble) = pages::pdf_here(&wanted, &dir, stop)?;
     if !trouble.is_empty() {
         tracing::info!(?trouble, "a text of a book was set with something to say of it");
     }

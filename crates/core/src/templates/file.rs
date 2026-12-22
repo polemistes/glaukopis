@@ -174,7 +174,7 @@ impl Templates {
         let wanted = |hash: &str| named.contains(hash);
         let mut wrong: Option<String> = None;
         files_in(&mut archive, holds, &wanted, &mut |said, bytes| {
-            let is_one = crate::pages::fonts::ending_of(&bytes).is_some() || figures::kind_of(&bytes).is_some();
+            let is_one = crate::pages::font_ending(&bytes).is_some() || figures::kind_of(&bytes).is_some();
             if wrong.is_none() && (hash_bytes(&bytes) != said.hash || !is_one) {
                 wrong = Some(if said.name.is_empty() { said.hash } else { said.name });
             }

@@ -287,11 +287,6 @@ impl Rows {
         self.run.get(item).copied().filter(|&run| run != NONE)
     }
 
-    /// The things of such a stretch.
-    pub fn in_run(&self, run: usize) -> Range<usize> {
-        self.runs.get(run).cloned().unwrap_or_default()
-    }
-
     /// The text comes back with a thing to the pages of an element that it has been on.
     pub fn comes_back(&self, item: usize) -> bool {
         self.run(item).is_some_and(|run| self.again[run])

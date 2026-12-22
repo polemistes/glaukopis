@@ -75,8 +75,7 @@ pub mod by_typst {
     use typst_kit::files::{FileLoader, FileStore, FsRoot};
     use typst_layout::PagedDocument;
 
-    use crate::pages::fonts::fonts;
-    use crate::pages::letters::library;
+    use crate::pages::{fonts, library};
 
     /// The files of the folder a document is in, and no packages.
     struct Files(FsRoot);

@@ -99,14 +99,14 @@ pub struct Written {
 }
 
 impl Sign {
-    pub fn read(example: &str, language: Option<&str>) -> Sign {
+    pub(super) fn read(example: &str, language: Option<&str>) -> Sign {
         Sign::read_as(example, language, None)
     }
 
     /// Read with a word of the writer's own, as a label of their own is, in
     /// place of the words said by a name after `@`: `Map 1.` of `@figure 1.`.
     /// Where it has none, the word stands before its first number.
-    pub fn read_as(example: &str, language: Option<&str>, own: Option<&str>) -> Sign {
+    pub(super) fn read_as(example: &str, language: Option<&str>, own: Option<&str>) -> Sign {
         let mut sign = Sign::reading(example, language, own);
         if let Some(own) = own.filter(|_| !example.contains('@')) {
             let more = sign.0.len() > 1;
@@ -181,13 +181,13 @@ impl Sign {
     }
 
     /// How many numbers there are in it.
-    pub fn numbers(&self) -> usize {
+    pub(super) fn numbers(&self) -> usize {
         self.0.iter().filter(|p| matches!(p, Part::Number(_))).count()
     }
 
     /// The same for what has no more than so many numbers: without those of
     /// what it does not stand under, and the words that follow each of them.
-    pub fn of_no_more(&self, numbers: usize) -> Sign {
+    pub(super) fn of_no_more(&self, numbers: usize) -> Sign {
         let less = self.numbers().saturating_sub(numbers.max(1));
         let is_number = |p: &&Part| matches!(p, Part::Number(_));
         let nth = |n: usize| self.0.iter().enumerate().filter(|(_, p)| is_number(p)).nth(n).map(|p| p.0);
@@ -200,7 +200,7 @@ impl Sign {
     /// Written with its own number last, and before it the numbers of what it
     /// stands in as they are written there, the nearest last. Where it asks for
     /// more than are given, those before that are left out with the words after them.
-    pub fn write_with(&self, before: &[&str], own: u32) -> Written {
+    pub(super) fn write_with(&self, before: &[&str], own: u32) -> Written {
         let asked = self.numbers().saturating_sub(1);
         let sign = if before.len() < asked { self.of_no_more(before.len() + 1) } else { self.clone() };
         let mut given = before[before.len().saturating_sub(sign.numbers().saturating_sub(1))..].iter();
@@ -225,7 +225,7 @@ impl Sign {
     /// Written for the numbers given: that of the thing last, and before it
     /// those of what it stands under, the nearest last. Where more are given
     /// than are asked for, the nearest are taken.
-    pub fn write(&self, numbers: &[u32]) -> Written {
+    pub(super) fn write(&self, numbers: &[u32]) -> Written {
         let asked = self.numbers();
         let mut given = numbers[numbers.len().saturating_sub(asked)..].iter();
         let first = self.0.iter().position(|p| matches!(p, Part::Number(_)));

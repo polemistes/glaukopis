@@ -10,6 +10,7 @@ at its head what it does and why, and the fields of each struct say what they
 mean; that is not repeated here.
 
 - [What goes in and what comes out](#what-goes-in-and-what-comes-out)
+- [The door](#the-door)
 - [The way of a document](#the-way-of-a-document)
 - [The words of the code](#the-words-of-the-code)
 - [Which file does what](#which-file-does-what)
@@ -50,6 +51,25 @@ mean; that is not repeated here.
 The window never calls the engine in its own process. `served.rs` has a child
 process make the pages and keep them (`crates/core/src/children.rs` finds it, asks
 it and ends it), so that a crash or a loop takes nothing else with it.
+
+## The door
+
+What others may use of the engine is in `mod.rs`, with a sentence for each thing, and
+they can use nothing else: every module is private. Two kinds of others there are:
+
+- **the window's side** (`src-tauri/`) has pages made and asks about them, by the
+  functions of `served.rs`, and hands on what these give;
+- **the rest of the core**, mostly `export/`, reads a design, and is told of a
+  document, for the files that have no pages of ours. Fonts are asked for by the
+  library too. What only the core uses is `pub(crate)`, and the compiler says when
+  nobody uses it any more.
+
+Some things have another name at the door than within, where their own says too little
+alone: `ties::Found` is `pages::InStep`, `fonts::settle` is `pages::settle_fonts`.
+
+A type that is let out has its functions closed (`pub(super)`), but those that someone
+outside asks for. Its fields are open: they are the settings of a design, or what is
+told.
 
 ## The way of a document
 
@@ -286,8 +306,9 @@ multiplied by all of them. `served::Took` says how long each part took, and
 
 **What crosses to the window is in the contract.** What is told in `told.rs`,
 `map.rs`, `everything.rs`, `laying.rs`, `designs.rs`, `booklet.rs` and `lacks.rs` has
-its other side in `src/lib/api/pages.ts`. The test in `src-tauri/src/contract.rs`
-writes `src/lib/api/contract.generated.ts`, which is committed with the change.
+its other side in `src/lib/api/pages.ts`, and stands at the door with all it is made of.
+The test in `src-tauri/src/contract.rs` writes `src/lib/api/contract.generated.ts`,
+which is committed with the change.
 
 **What a file without our pages can have too is told to `crates/core/src/export/form/`**,
 which reads a design for all of them; and then each that can have it writes it:
@@ -414,7 +435,10 @@ line is counted.
 - **Something new that a box can carry**: `Carries` (`sheet.rs`), then `boxes` in
   `filling.rs`; what is of the document besides in `carried.rs`, which has it out of the
   running text; and what the map says of it (`map.rs`).
-- **Something new asked of the pages by the window**: `Ask` and `Answer` in `served.rs`.
+- **Something new asked of the pages by the window**: `Ask` and `Answer` in `served.rs`, and
+  what is asked and answered with at the door.
+- **Something that others in the core need to know**: a function that answers it, let out
+  at the door, and not the things that it is worked out from.
 
 ## How it is tested
 

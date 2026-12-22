@@ -10,14 +10,7 @@ use serde_json::Value;
 use super::*;
 use crate::document::kinds::{self, OwnKind, facts};
 use crate::document::{Block, Document, NotePlace, Section, term};
-use crate::pages::adjusting::Nearer;
-use crate::pages::colour;
-use crate::pages::counting::Sign;
-use crate::pages::design::{Design, TEXT};
-use crate::pages::held::Held;
-use crate::pages::reading::{self, Told};
-use crate::pages::settings::{Look, Said};
-use crate::pages::sheet::{BoxDesign, Carries, PageDesign, Rect};
+use crate::pages::{self, BoxDesign, Carries, Design, Held, Look, Nearer, PageDesign, Rect, Said, Sign, TEXT, Told};
 use crate::templates::kinds as parts;
 
 /// A font so heavy is bold.
@@ -47,12 +40,13 @@ impl Reading<'_> {
     }
 
     fn set_of(&self, look: &Look) -> Set {
-        let border = look.border.as_deref().and_then(colour::hex).filter(|_| look.border_width > 0.0).map(|colour| {
-            let sides = look.border_sides.trim();
-            let has = |side: &str| sides.is_empty() || sides.split_whitespace().any(|s| s == side);
-            let width = look.border_width;
-            Border { colour, width, top: has("top"), bottom: has("bottom"), start: has("start"), end: has("end") }
-        });
+        let border =
+            look.border.as_deref().and_then(pages::hex_colour).filter(|_| look.border_width > 0.0).map(|colour| {
+                let sides = look.border_sides.trim();
+                let has = |side: &str| sides.is_empty() || sides.split_whitespace().any(|s| s == side);
+                let width = look.border_width;
+                Border { colour, width, top: has("top"), bottom: has("bottom"), start: has("start"), end: has("end") }
+            });
         Set {
             font: look.font.clone(),
             size: look.size,
@@ -62,8 +56,8 @@ impl Reading<'_> {
             underline: look.underline,
             strike: look.strike,
             caps: look.caps,
-            colour: colour::hex(&look.colour).unwrap_or_else(|| "#000000".into()),
-            ground: look.ground.as_deref().or(look.behind.as_deref()).and_then(colour::hex),
+            colour: pages::hex_colour(&look.colour).unwrap_or_else(|| "#000000".into()),
+            ground: look.ground.as_deref().or(look.behind.as_deref()).and_then(pages::hex_colour),
             border,
             inset: look.inset,
             tracking: look.tracking * look.size,
@@ -364,11 +358,11 @@ impl Reading<'_> {
             sides: of.has("sides"),
             line_width: of.line_width,
             outer_width: of.outer_width,
-            line_colour: colour::hex(&of.line_colour).unwrap_or_else(|| "#000000".into()),
+            line_colour: pages::hex_colour(&of.line_colour).unwrap_or_else(|| "#000000".into()),
             cell_room: of.cell_room,
             cell_sides: of.cell_sides,
-            head_ground: of.head_ground.as_deref().and_then(colour::hex),
-            other_ground: of.other_ground.as_deref().and_then(colour::hex),
+            head_ground: of.head_ground.as_deref().and_then(pages::hex_colour),
+            other_ground: of.other_ground.as_deref().and_then(pages::hex_colour),
             cell: self.set("cell"),
             head_cell: self.set("cell-head"),
         }
@@ -530,7 +524,7 @@ impl Form {
     /// The same with the pictures that the design holds of its own, which are in this folder.
     pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
         name_all(doc);
-        let (told, things) = reading::told(doc, design, nearer);
+        let (told, things) = pages::told(doc, design, nearer);
         let form = Form::told(doc, design, &told, things, pictures);
         settle(doc, design, &told, pictures);
         form
@@ -642,7 +636,7 @@ impl Form {
                 before: notes.before,
                 line: notes.line,
                 line_width: notes.line_width,
-                line_colour: colour::hex(&notes.line_colour).unwrap_or_else(|| "#000000".into()),
+                line_colour: pages::hex_colour(&notes.line_colour).unwrap_or_else(|| "#000000".into()),
                 after: notes.after,
             },
             bibliography: Bibliography {

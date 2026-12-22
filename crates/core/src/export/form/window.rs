@@ -16,11 +16,7 @@ use serde_json::Value;
 use super::{Form, Hung, Ruled};
 use crate::document::kinds::{self, OwnKind};
 use crate::document::{Document, Side, Stand};
-use crate::pages::adjusting::{Adjusted, Nearer};
-use crate::pages::counting::Written;
-use crate::pages::design::{Design, TEXT};
-use crate::pages::reading;
-use crate::pages::settings::{Caps, Look, Said};
+use crate::pages::{self, Adjusted, Caps, Design, Look, Nearer, Said, TEXT, Written};
 use crate::templates::Pages;
 
 /// A design as it is asked with: as the document holds it, the plain one
@@ -218,7 +214,7 @@ pub struct Numbers {
 /// Tells the numbers of a document.
 pub fn numbers(asked: NumbersAsked) -> Numbers {
     let nearer = Nearer { within: asked.within, adjusted: asked.adjusted };
-    let (told, things) = reading::told(&asked.document, &asked.said.read(), &nearer);
+    let (told, things) = pages::told(&asked.document, &asked.said.read(), &nearer);
     let (mut elements, mut is) = (BTreeMap::new(), BTreeMap::new());
     for of in told {
         let Some(id) = of.element else { continue };

@@ -88,7 +88,7 @@ pub fn templates_chosen_in(
 pub fn templates_design_for_type(
     design: Option<serde_json::Value>,
     changes: Vec<serde_json::Map<String, serde_json::Value>>,
-) -> CommandResult<glaukopis_core::pages::design::ForType> {
-    let said = design.unwrap_or_else(glaukopis_core::pages::design::Design::plain_said);
-    Ok(glaukopis_core::pages::design::Design::for_type(said, &changes).map_err(glaukopis_core::error::Error::from)?)
+) -> CommandResult<glaukopis_core::pages::ForType> {
+    let said = design.unwrap_or_else(glaukopis_core::pages::Design::plain_said);
+    Ok(glaukopis_core::pages::Design::for_type(said, &changes).map_err(glaukopis_core::error::Error::from)?)
 }

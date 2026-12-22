@@ -16,18 +16,10 @@ use tauri::{AppHandle, Manager};
 use glaukopis_core::document::bibliography;
 use glaukopis_core::library::fonts::{FontFile, of_library, take_in};
 use glaukopis_core::library::profiles::{self, ProfileFile};
-use glaukopis_core::pages::adjusting::Nearer;
-use glaukopis_core::pages::booklet::{Booklet, Told as BookletTold};
-use glaukopis_core::pages::designs::DesignShown;
-use glaukopis_core::pages::everything::AskedOf;
-use glaukopis_core::pages::fonts::{self, FontHas};
-use glaukopis_core::pages::lacks::Lack;
-use glaukopis_core::pages::laying::{Laid, Laying};
-use glaukopis_core::pages::map::{BoxOn, Found, LookTold, PageMap, Spot};
-use glaukopis_core::pages::pdf::Made;
-use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
-use glaukopis_core::pages::ties::Found as InStep;
-use glaukopis_core::pages::told::PagesMade;
+use glaukopis_core::pages::{
+    self, AskedOf, Booklet, BookletTold, BoxOn, DesignShown, FontHas, Found, InStep, Lack, Laid, Laying, LookTold,
+    Made, Nearer, PageDrawn, PageMap, PagesMade, Spot, Wanted,
+};
 
 use super::lean::{LeanDocument, Sent};
 use super::viewer::blocking;
@@ -79,7 +71,7 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
         let PagesRequest { key, document, style, style_xml, design, changes, nearer, fonts } = request;
         let (mut document, stop) = SENT.whole(&key, document)?;
         // The child finds its fonts while the document is readied for it.
-        let dir = served::begin(&state.data.work(), &key, &carried(&state, &fonts))?;
+        let dir = pages::begin(&state.data.work(), &key, &carried(&state, &fonts))?;
         bibliography::carry(&mut document, Some(&state.library()));
         let wanted = Wanted {
             document,
@@ -91,7 +83,7 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
             style: state.styles.file_for(&style, style_xml.as_deref(), &dir)?,
             pictures: Some(state.data.library()),
         };
-        Ok(served::make(&dir, &wanted, &stop)?.0)
+        Ok(pages::make(&dir, &wanted, &stop)?.0)
     })
     .await
 }
@@ -99,53 +91,53 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
 /// The pages drawn, those asked for that there are.
 #[tauri::command]
 pub async fn pages_drawn(app: AppHandle, key: String, numbers: Vec<usize>) -> CommandResult<Vec<PageDrawn>> {
-    blocking(move || Ok(served::drawn(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
+    blocking(move || Ok(pages::drawn(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
 }
 
 /// What stands where on pages, of those asked for that there are.
 #[tauri::command]
 pub async fn pages_maps(app: AppHandle, key: String, numbers: Vec<usize>) -> CommandResult<Vec<PageMap>> {
-    blocking(move || Ok(served::maps(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
+    blocking(move || Ok(pages::maps(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
 }
 
 /// Where a letter of the text stands: the first place at the page `from` or
 /// after it, where it is printed more than once.
 #[tauri::command]
 pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<usize>) -> CommandResult<Option<Found>> {
-    blocking(move || Ok(served::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
+    blocking(move || Ok(pages::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
 }
 
 /// How a text that stands on the pages is set, or a word of it, or how anything else is that can be taken, and where the design says it.
 #[tauri::command]
 pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandResult<Option<LookTold>> {
-    blocking(move || Ok(served::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
+    blocking(move || Ok(pages::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
 }
 
 /// The boxes that name an element or a picture by its id, on all pages, in the order in which it goes through them.
 #[tauri::command]
 pub async fn pages_boxes(app: AppHandle, key: String, id: String) -> CommandResult<Vec<BoxOn>> {
-    blocking(move || Ok(served::boxes(&app.state::<AppState>().data.work(), &key, &id)?)).await
+    blocking(move || Ok(pages::boxes(&app.state::<AppState>().data.work(), &key, &id)?)).await
 }
 
 /// What is to be said of the design for something to be done to a page, counted from 1, as the pages of a key were made
 /// last: a page added, taken away or moved, another design for it, a design made of it. None where it cannot be done there.
 #[tauri::command]
 pub async fn pages_lay(app: AppHandle, key: String, page: usize, laying: Laying) -> CommandResult<Option<Laid>> {
-    blocking(move || Ok(served::lay(&app.state::<AppState>().data.work(), &key, page, &laying)?)).await
+    blocking(move || Ok(pages::lay(&app.state::<AppState>().data.work(), &key, page, &laying)?)).await
 }
 
 /// The designs of pages that the document of a key has, as its pages were made last, to be chosen for a page: each with
 /// its boxes at a page at the right, to be drawn as a small page.
 #[tauri::command]
 pub async fn pages_designs(app: AppHandle, key: String) -> CommandResult<Vec<DesignShown>> {
-    blocking(move || Ok(served::designs(&app.state::<AppState>().data.work(), &key)?)).await
+    blocking(move || Ok(pages::designs(&app.state::<AppState>().data.work(), &key)?)).await
 }
 
 /// What each way of keeping two elements in step all through finds in them, by their ids, as the document of a key was
 /// handed over last; none where either is not in it, or one stands under the other.
 #[tauri::command]
 pub async fn pages_in_step(app: AppHandle, key: String, a: String, b: String) -> CommandResult<Option<InStep>> {
-    blocking(move || Ok(served::in_step(&app.state::<AppState>().data.work(), &key, &a, &b)?)).await
+    blocking(move || Ok(pages::in_step(&app.state::<AppState>().data.work(), &key, &a, &b)?)).await
 }
 
 /// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of
@@ -153,7 +145,7 @@ pub async fn pages_in_step(app: AppHandle, key: String, a: String, b: String) ->
 /// hashes.
 #[tauri::command]
 pub async fn pages_font(app: AppHandle, family: String, carried: Vec<String>) -> CommandResult<Option<FontHas>> {
-    blocking(move || Ok(fonts::has_with(&family, &self::carried(&app.state::<AppState>(), &carried)))).await
+    blocking(move || Ok(pages::font_has(&family, &self::carried(&app.state::<AppState>(), &carried)))).await
 }
 
 /// The file of the letters of a family that pages can be set in, so bold, upright or italic, for a window that is to show
@@ -168,7 +160,7 @@ pub async fn fonts_file(
 ) -> CommandResult<Response> {
     blocking(move || {
         let carried = app.try_state::<AppState>().map(|state| self::carried(&state, &carried)).unwrap_or_default();
-        let bytes = fonts::file_with(&family, &carried, weight, italic).and_then(|path| std::fs::read(path).ok());
+        let bytes = pages::font_file(&family, &carried, weight, italic).and_then(|path| std::fs::read(path).ok());
         Ok(Response::new(bytes.unwrap_or_default()))
     })
     .await
@@ -199,14 +191,14 @@ pub async fn press_profile_take_in(app: AppHandle, path: PathBuf) -> CommandResu
 #[tauri::command]
 pub async fn pages_pdf(app: AppHandle, key: String, path: String, made: Option<Made>) -> CommandResult<()> {
     let work = app.state::<AppState>().data.work();
-    blocking(move || Ok(served::pdf(&work, &key, Path::new(&path), &made.unwrap_or_default())?)).await
+    blocking(move || Ok(pages::pdf(&work, &key, Path::new(&path), &made.unwrap_or_default())?)).await
 }
 
 /// What is told of the pages of a key, as they were made last, laid as a booklet is asked.
 #[tauri::command]
 pub async fn pages_booklet(app: AppHandle, key: String, booklet: Booklet) -> CommandResult<BookletTold> {
     let work = app.state::<AppState>().data.work();
-    blocking(move || Ok(served::booklet(&work, &key, &booklet)?)).await
+    blocking(move || Ok(pages::booklet(&work, &key, &booklet)?)).await
 }
 
 /// Sides of the sheets of a booklet drawn, of those asked for that there are: the front of the first sheet is 1, its back 2.
@@ -218,14 +210,14 @@ pub async fn pages_booklet_drawn(
     sides: Vec<usize>,
 ) -> CommandResult<Vec<PageDrawn>> {
     let work = app.state::<AppState>().data.work();
-    blocking(move || Ok(served::sides(&work, &key, &booklet, &sides)?)).await
+    blocking(move || Ok(pages::sides(&work, &key, &booklet, &sides)?)).await
 }
 
 /// What the pages of a key, as they were made last, lack to be printed on a press.
 #[tauri::command]
 pub async fn pages_lacks(app: AppHandle, key: String) -> CommandResult<Vec<Lack>> {
     let work = app.state::<AppState>().data.work();
-    blocking(move || Ok(served::lacks(&work, &key)?)).await
+    blocking(move || Ok(pages::lacks(&work, &key)?)).await
 }
 
 /// Lets go of the pages of a key, which are no longer shown.
@@ -233,7 +225,7 @@ pub async fn pages_lacks(app: AppHandle, key: String) -> CommandResult<Vec<Lack>
 pub async fn pages_stop(app: AppHandle, key: String) -> CommandResult<()> {
     blocking(move || {
         SENT.done(&key);
-        served::stop(&app.state::<AppState>().data.work(), &key);
+        pages::stop(&app.state::<AppState>().data.work(), &key);
         Ok(())
     })
     .await

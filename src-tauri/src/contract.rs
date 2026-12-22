@@ -560,7 +560,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     let ticket = crate::commands::sharing::Ticket { url: "wss://example.org/rooms/r1/socket?ticket=t".into() };
     let paper = crate::commands::printing::Paper { width: 595.28, height: 841.89 };
     let text_place = {
-        use glaukopis_core::pages::reading::{Place, Step};
+        use glaukopis_core::pages::{Place, Step};
         let steps = vec![
             Step::Name,
             Step::Block(2),
@@ -574,13 +574,10 @@ fn what_is_sent_is_what_the_interface_declares() {
         Place { element: Some("e1".into()), steps }
     };
     let pages_made = {
-        use glaukopis_core::pages::adjusting::NumbersHold;
-        use glaukopis_core::pages::design::PageNumbers;
-        use glaukopis_core::pages::fonts::Whose;
-        use glaukopis_core::pages::laying::PageLaid;
-        use glaukopis_core::pages::map::Spot;
-        use glaukopis_core::pages::numbered::By;
-        use glaukopis_core::pages::told::{FontUsed, Given, NumbersOf, NumbersTold, PageOf, PagesMade, Trouble, Why};
+        use glaukopis_core::pages::{
+            By, FontUsed, Given, NumbersHold, NumbersOf, NumbersTold, PageLaid, PageNumbers, PageOf, PagesMade, Spot,
+            Trouble, Whose, Why,
+        };
         PagesMade {
             pages: [None, Some("e1".into())]
                 .map(|on| PageOf {
@@ -634,13 +631,13 @@ fn what_is_sent_is_what_the_interface_declares() {
                 },
                 Trouble::Broken {
                     page: 2,
-                    rule: glaukopis_core::pages::on_pages::Rule::Heading,
+                    rule: glaukopis_core::pages::Rule::Heading,
                     place: text_place.clone(),
                     room: Some(24.0),
                 },
                 Trouble::Past {
                     page: 3,
-                    thing: glaukopis_core::pages::on_pages::Thing::Table,
+                    thing: glaukopis_core::pages::Thing::Table,
                     place: text_place.clone(),
                     turned: true,
                 },
@@ -672,9 +669,9 @@ fn what_is_sent_is_what_the_interface_declares() {
             asleep: vec!["a1".into()],
             called: [("e2".into(), "Scene".into())].into(),
             boxed: [("e3".into(), (4, 5))].into(),
-            untied: vec![glaukopis_core::pages::ties::Untied {
+            untied: vec![glaukopis_core::pages::Untied {
                 halves: ["a1".into(), "a2".into()],
-                why: glaukopis_core::pages::ties::Unheld::Box,
+                why: glaukopis_core::pages::Unheld::Box,
             }],
             numbering: vec![
                 NumbersTold {
@@ -701,7 +698,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             ],
         }
     };
-    let pages_boxes = [false, true].map(|last| glaukopis_core::pages::map::BoxOn {
+    let pages_boxes = [false, true].map(|last| glaukopis_core::pages::BoxOn {
         page: 4,
         name: "b7".into(),
         x: 72.0,
@@ -711,7 +708,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         drawn: last,
         empty: last,
     });
-    let pages_laid = glaukopis_core::pages::laying::Laid {
+    let pages_laid = glaukopis_core::pages::Laid {
         let_go: vec!["page-a1".into()],
         say: [
             ("uses/all/then".into(), serde_json::json!(["page-b2", "text"])),
@@ -721,7 +718,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         page: 3,
     };
     let pages_layings = {
-        use glaukopis_core::pages::laying::Laying;
+        use glaukopis_core::pages::Laying;
         vec![
             Laying::After { id: "b2".into() },
             Laying::Before { id: "b3".into() },
@@ -733,7 +730,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         ]
     };
     let pages_designs = {
-        use glaukopis_core::pages::designs::{BoxShown, DesignShown};
+        use glaukopis_core::pages::{BoxShown, DesignShown};
         let text = BoxShown {
             name: "text".into(),
             carries: "text".into(),
@@ -774,8 +771,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             },
         ]
     };
-    let pages_in_step = glaukopis_core::pages::ties::Found { numbers: 125, paragraphs: [73, 39], by_hand: 3 };
-    let booklet_told = glaukopis_core::pages::booklet::Told {
+    let pages_in_step = glaukopis_core::pages::InStep { numbers: 125, paragraphs: [73, 39], by_hand: 3 };
+    let booklet_told = glaukopis_core::pages::BookletTold {
         sheets: 3,
         width: 841.89,
         height: 595.28,
@@ -784,7 +781,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         moved: 0.57,
     };
     let pages_lacks = {
-        use glaukopis_core::pages::lacks::{Lack, Lacking, Side};
+        use glaukopis_core::pages::{Lack, Lacking, PageEdge};
         vec![
             Lack {
                 page: 3,
@@ -803,23 +800,23 @@ fn what_is_sent_is_what_the_interface_declares() {
             Lack {
                 page: 4,
                 at: [0.0, 0.0, 420.0, 300.0],
-                what: Lacking::AtTheEdge { sides: vec![Side::Top, Side::Outer], past: false },
+                what: Lacking::AtTheEdge { sides: vec![PageEdge::Top, PageEdge::Outer], past: false },
             },
             Lack {
                 page: 5,
                 at: [-9.0, 500.0, 200.0, 304.0],
-                what: Lacking::AtTheEdge { sides: vec![Side::Foot], past: true },
+                what: Lacking::AtTheEdge { sides: vec![PageEdge::Foot], past: true },
             },
             Lack {
                 page: 6,
                 at: [12.0, 700.0, 180.0, 24.0],
-                what: Lacking::Words { sides: vec![Side::Foot, Side::Outer] },
+                what: Lacking::Words { sides: vec![PageEdge::Foot, PageEdge::Outer] },
             },
         ]
     };
-    let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
+    let pages_drawn = vec![glaukopis_core::pages::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
-        use glaukopis_core::pages::map::{EmptyBox, Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
+        use glaukopis_core::pages::{EmptyBox, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, PageMap};
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
         let line = MapLine {
             x: 72.0,
@@ -832,7 +829,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             over: Some(3.0),
             words,
         };
-        let thing = |kind: Kind, turn: f64, lines: Option<Vec<MapLine>>| MapThing {
+        let thing = |kind: MapKind, turn: f64, lines: Option<Vec<MapLine>>| MapThing {
             kind,
             place: text_place.clone(),
             style: "text".into(),
@@ -841,9 +838,9 @@ fn what_is_sent_is_what_the_interface_declares() {
             width: 300.0,
             height: 12.0,
             turn,
-            scale: if kind == Kind::Note { 0.75 } else { 1.0 },
+            scale: if kind == MapKind::Note { 0.75 } else { 1.0 },
             lines,
-            cells: (kind == Kind::Table).then(|| {
+            cells: (kind == MapKind::Table).then(|| {
                 let cell = |columns: u32| MapCell {
                     at: (0, 1),
                     column: 1,
@@ -857,12 +854,12 @@ fn what_is_sent_is_what_the_interface_declares() {
             }),
         };
         let things = vec![
-            thing(Kind::Text, 0.0, Some(vec![line.clone()])),
-            thing(Kind::Note, 0.0, Some(vec![line.clone()])),
-            thing(Kind::Caption, 0.0, Some(vec![line])),
-            thing(Kind::Picture, 10.0, None),
-            thing(Kind::Formula, 0.0, None),
-            thing(Kind::Table, 0.0, None),
+            thing(MapKind::Text, 0.0, Some(vec![line.clone()])),
+            thing(MapKind::Note, 0.0, Some(vec![line.clone()])),
+            thing(MapKind::Caption, 0.0, Some(vec![line])),
+            thing(MapKind::Picture, 10.0, None),
+            thing(MapKind::Formula, 0.0, None),
+            thing(MapKind::Table, 0.0, None),
         ];
         let boxes = ["text", "element", "part", "name", "number", "notes", "words", "nothing"].map(|carries| MapBox {
             name: "text".into(),
@@ -895,7 +892,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     .into(),
                 within: vec!["e1".into()],
                 begins_in: vec!["e1".into(), "e2".into()],
-                from: Some(glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 }),
+                from: Some(glaukopis_core::pages::Spot { place: text_place.clone(), at: 4 }),
                 boxes: boxes.clone().into(),
                 facing: None,
                 empty: vec![EmptyBox { name: "head".into(), x: 72.0, y: 30.0, width: 300.0, height: 14.0, turn: 0.0 }],
@@ -912,7 +909,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 begins_in: Vec::new(),
                 from: None,
                 boxes: Vec::new(),
-                facing: Some(glaukopis_core::pages::map::FacingMap {
+                facing: Some(glaukopis_core::pages::FacingMap {
                     page: 3,
                     left: -419.53,
                     boxes: vec![boxes[4].clone()],
@@ -921,10 +918,10 @@ fn what_is_sent_is_what_the_interface_declares() {
             },
         ]
     };
-    let found_on_page = glaukopis_core::pages::map::Found { page: 1, x: 72.0, y: 80.5, width: 20.5, height: 12.0 };
-    let text_look = glaukopis_core::pages::settings::Look::default();
-    let look_told = glaukopis_core::pages::map::LookTold {
-        look: glaukopis_core::pages::everything::said_of(&text_look),
+    let found_on_page = glaukopis_core::pages::Found { page: 1, x: 72.0, y: 80.5, width: 20.5, height: 12.0 };
+    let text_look = glaukopis_core::pages::Look::default();
+    let look_told = glaukopis_core::pages::LookTold {
+        look: glaukopis_core::pages::said_of(&text_look),
         path: Some("styles/heading-1".into()),
         paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
         dots: Some(212.0),
@@ -933,13 +930,13 @@ fn what_is_sent_is_what_the_interface_declares() {
         printed: Some("Owls 12".into()),
         division: Some("Chapter".into()),
         idle: vec!["runIn".into()],
-        leads: Some(glaukopis_core::pages::map::Leads::There {
-            spot: glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 },
+        leads: Some(glaukopis_core::pages::Leads::There {
+            spot: glaukopis_core::pages::Spot { place: text_place.clone(), at: 4 },
             at: found_on_page,
         }),
     };
-    let look_leading = glaukopis_core::pages::map::LookTold {
-        leads: Some(glaukopis_core::pages::map::Leads::Address { address: "https://example.org".into() }),
+    let look_leading = glaukopis_core::pages::LookTold {
+        leads: Some(glaukopis_core::pages::Leads::Address { address: "https://example.org".into() }),
         ..look_told.clone()
     };
     let font_file = glaukopis_core::library::fonts::FontFile {
@@ -955,7 +952,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         extension: "icc".into(),
         said: "Coated FOGRA39 (ISO 12647-2:2004)".into(),
     };
-    let font_has = glaukopis_core::pages::fonts::FontHas {
+    let font_has = glaukopis_core::pages::FontHas {
         weights: vec![400, 600, 700],
         widths: vec![0.75, 1.0],
         italic: true,
@@ -1539,7 +1536,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("kinds", "documents.KindEntry[]", &glaukopis_core::document::kinds::CATALOGUE);
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
-    let for_type = glaukopis_core::pages::design::Design::for_type(
+    let for_type = glaukopis_core::pages::Design::for_type(
         serde_json::json!({"pages": {"page-a": {"own": true}}, "uses": {"all": {"page": "page-a"}}}),
         &[],
     )
@@ -1649,7 +1646,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     // The events that tell of work that goes on (`commands/work.rs`).
     // Every setting of the pages that there is, with what it is where nobody says it: what is
     // offered there is held to them (`src/lib/pages/everything/`).
-    put("pagesKnown", "pages.SettingsKnown", &glaukopis_core::pages::everything::known());
+    put("pagesKnown", "pages.SettingsKnown", &glaukopis_core::pages::known());
     put("filesProgress", "backend.Told<files.FilesProgress>", &files_told);
     put("pdfsProgress", "backend.Told<sources.PdfsProgress>", &pdfs_told);
     put("ocrProgress", "backend.Told<ocr.Progress>", &ocr_told);

@@ -46,9 +46,7 @@ use crate::document::{Block, Contributor, Document, Inline, NotePlace, Part, Rol
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
 use crate::library::Library;
-use crate::pages::adjusting::{Adjusted, Nearer};
-use crate::pages::design::Design;
-use crate::pages::settings::Said;
+use crate::pages::{Adjusted, Design, Nearer, Said};
 use crate::styles::Styles;
 use crate::templates::kinds::{Place as PartPlace, place_of};
 use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
@@ -385,7 +383,7 @@ fn copy_picture(source: &Path, target: &Path, plain: bool) -> Result<()> {
 /// Writes the drawing at `source` to `target` as a PDF of one page; without what it says of itself, where `plain`.
 fn drawing_as_pdf(source: &Path, target: &Path, plain: bool) -> Result<()> {
     let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
-    write_atomic(target, &crate::pages::pdf::drawing(&bytes, plain)?)
+    write_atomic(target, &crate::pages::drawing_as_pdf(&bytes, plain)?)
 }
 
 fn safe_key(key: &str) -> String {

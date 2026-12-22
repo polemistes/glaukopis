@@ -168,6 +168,7 @@ impl Press {
     }
 
     /// The names of the profiles that come with Glaukopis, in order.
+    #[cfg(test)]
     pub fn included() -> Vec<String> {
         let Ok(files) = std::fs::read_dir(resources().join(FOLDER)) else { return Vec::new() };
         let mut names: Vec<String> = files

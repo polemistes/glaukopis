@@ -10,7 +10,7 @@ use super::*;
 use crate::document::fixtures::text;
 use crate::document::{About, Made, Placed, Role};
 use crate::library::figures::fixtures::photograph;
-use crate::pages::design::laid_over;
+use crate::pages::laid_over;
 
 /// A contributor with everything that can be said of one.
 fn person(role: Role, name: &str) -> Contributor {

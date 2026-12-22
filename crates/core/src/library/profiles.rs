@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use super::{Library, attachments, figures, files, now};
 use crate::error::{Error, IoContext, Result};
-use crate::pages::pdf::press;
+use crate::pages::said_of_profile;
 use crate::tr;
 
 /// A file of a profile of a press, as a document that carries it knows it.
@@ -43,7 +43,7 @@ pub fn take_in(library: &Mutex<Library>, path: &Path) -> Result<ProfileFile> {
     if !is_profile(&bytes) {
         return Err(Error::Invalid(tr!("core-pages-press-not-inks", name = &name)));
     }
-    let said = press::said_of(&name, &bytes)?;
+    let said = said_of_profile(&name, &bytes)?;
     let held = || library.lock().unwrap_or_else(PoisonError::into_inner);
     let dir = held().dir().to_owned();
     let stored = attachments::store_file(&dir, path, &name)?;
@@ -84,14 +84,14 @@ impl Library {
 mod tests {
     use super::*;
     use crate::library::figures::{Image, Images, KeepImages};
-    use crate::pages::fonts::resources;
+    use crate::pages::resources;
 
     fn library(dir: &tempfile::TempDir) -> Mutex<Library> {
         Mutex::new(Library::open_at(&dir.path().join("library")).unwrap())
     }
 
     fn coated() -> Vec<u8> {
-        std::fs::read(resources().join(press::FOLDER).join("FOGRA39L_coated.icc")).unwrap()
+        std::fs::read(resources().join("press/FOGRA39L_coated.icc")).unwrap()
     }
 
     #[test]
