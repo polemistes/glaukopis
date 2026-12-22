@@ -3,9 +3,10 @@
   place that lasts while the project is open: what is asked from the menu of
   an element (a copy compared, a kind, a kind of one's own, when it is, the
   kinds managed) is done in the project of the pane that has the focus;
-  Document properties in the project it was asked for; the export of the
-  document of a side, and its printing as a booklet; and what is asked before
-  it is printed, where boxes of its pages do not show all that is in them.
+  Document properties, and the name of a part of the writer's own, in the
+  project they were asked for; the export of the document of a side, and its
+  printing as a booklet; and what is asked before it is printed, where boxes
+  of its pages do not show all that is in them.
 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';
@@ -26,6 +27,8 @@
   import KindsDialog from './KindsDialog.svelte';
   import { kindsUi } from './kinds.svelte';
   import type { Project } from './model/project.svelte';
+  import { ownPartUi } from './own-part.svelte';
+  import OwnPartDialog from './OwnPartDialog.svelte';
   import PassageKindDialog from './PassageKindDialog.svelte';
 
   interface Props {
@@ -46,6 +49,7 @@
     exportUi.close();
     bookletUi.close();
     shortUi.answer(false);
+    ownPartUi.asked = null;
   });
 </script>
 
@@ -91,6 +95,17 @@
       section={asked.section}
       {ongo}
       onclose={() => aboutDocumentUi.close()}
+    />
+  {/key}
+{/if}
+
+{#if ownPartUi.asked}
+  {@const asked = ownPartUi.asked}
+  {#key asked}
+    <OwnPartDialog
+      project={asked.project}
+      ids={asked.ids}
+      onclose={() => (ownPartUi.asked = null)}
     />
   {/key}
 {/if}

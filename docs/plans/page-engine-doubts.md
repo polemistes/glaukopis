@@ -249,9 +249,6 @@ Found in the same notes. They are here only so as not to be lost.
      `made_tests.rs`.
 101. **Some 65 comments outside the engine still name the sketches or plans of the old notes.** `grep -rnE
      "levels\.md|sketch [0-9]" crates src e2e` finds them.
-102. ***A part of your own…* in the menu *Set as* does nothing.** Its window was written with the menu, but is shown
-     nowhere. Tried in the program: the menu closes, and no more comes. So `e2e/pages-contains.mjs` stops at its second
-     check, and nothing after that is tried. Where: `src/lib/project/OwnPartDialog.svelte`, which no other file takes in.
-103. **The script of the authors of a chapter finds none on the pages.** Elements put straight under an academic book are
-     printed there as parts, *Part I*, and not as chapters, and it looks as if the script is older than that and nothing
-     is wrong with the pages. Not looked at closely. Where: `e2e/pages-authors.mjs`.
+103. **The script of the authors of a chapter is older than the levels**, and stops where it looks for the line of
+     authors. It puts three elements straight under an academic book, which are its parts now, *Part I*; the line is
+     printed for chapters alone. Nothing is wrong with the pages. Where: `e2e/pages-authors.mjs`.

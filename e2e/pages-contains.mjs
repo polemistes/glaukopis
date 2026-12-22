@@ -199,7 +199,7 @@ try {
   await app.waitFor('[data-contains-find]');
   await sleep(300);
   rows = await opened(app, '[data-contains-part]');
-  check('held for all pages, the list has the parts of the writer\'s own', rows.length === 1 && rows[0][1] === 'How to', JSON.stringify(rows));
+  check('held for all pages, the list has the other parts of the document, the writer\'s own among them', rows.length > 1 && rows.filter((row) => row[1] === 'How to').length === 1, JSON.stringify(rows));
   await app.screenshot('contains-parts.png');
   await remade(app, async () =>
     app.click(await app.exec(`return [...document.querySelectorAll('[data-contains-part]')].find((e) => e.querySelector('.what')?.textContent.trim() === 'How to') ?? null`)),
