@@ -318,8 +318,7 @@ pub(super) fn lead_of(ready: &Ready, from: u32, to: Option<u32>) -> Option<&To> 
     let upto = to.unwrap_or(from + 1);
     let mut given = None;
     let mut written = false;
-    for (at, c) in ready.text.char_indices() {
-        let (first, last, came) = ready.came(at..at + c.len_utf8());
+    for (at, (first, last, came)) in ready.each_came() {
         let is_given = came == Came::Nothing;
         if if is_given { first != from } else { last <= from || upto <= first } {
             continue;

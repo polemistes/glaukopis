@@ -349,6 +349,30 @@ impl Ready {
         (self.source(range.start), to, first.came)
     }
 
+    /// Where every letter of this text came from, one after another: the
+    /// place in this text where it begins, and what `came` says of it. All
+    /// are gone through once, where `came` counts from the beginning of its
+    /// stretch for each.
+    pub fn each_came(&self) -> impl Iterator<Item = (usize, (u32, u32, Came))> {
+        let (mut next, mut source, mut came) = (0, 0, Came::Nothing);
+        self.text.char_indices().map(move |(at, c)| {
+            while let Some(o) = self.origins.get(next).filter(|o| o.at <= at) {
+                (next, source, came) = (next + 1, o.source, o.came);
+            }
+            let from = source;
+            let to = match came {
+                Came::Letters => {
+                    source += c.len_utf16() as u32;
+                    source
+                }
+                Came::Letter(units) => from + units,
+                Came::Thing => from + 1,
+                Came::Nothing => from,
+            };
+            (at, (from, to, came))
+        })
+    }
+
     /// The place in this text of a place in the writer's: the letter that
     /// came from there, or else the first that came from later, never what
     /// the program put in. What is
@@ -496,6 +520,9 @@ mod tests {
         assert_eq!((came("På"), came("SS")), ((0, 2, Came::Letters), (7, 8, Came::Letter(1))));
         assert_eq!((came("1979"), came("𝔸")), ((9, 10, Came::Thing), (11, 13, Came::Letters)));
         assert_eq!((came("b”"), came("”")), ((13, 14, Came::Letters), (14, 14, Came::Nothing)));
+        // The same where all are gone through at once.
+        let each = r.text.char_indices().map(|(at, c)| (at, r.came(at..at + c.len_utf8())));
+        assert!(r.each_came().eq(each));
         assert_eq!(&r.text[r.place(8)..][..3], "E (");
         assert_eq!(&r.text[r.place(9)..][..3], " (N");
         assert_eq!(&r.text[r.place(13)..], "b”");
