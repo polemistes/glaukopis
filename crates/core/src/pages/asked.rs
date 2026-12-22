@@ -66,7 +66,7 @@ pub struct Work {
 pub type Turned = (String, Option<String>);
 
 /// What was answered.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq)]
 pub struct Answers {
     /// What the style wrote of a citation, by where the citation stands in
     /// memory, and the bibliography that has its works, by the number of its element.
@@ -112,6 +112,11 @@ impl Answers {
     /// The works that the bibliography which an element is has, in their order.
     pub fn works(&self, element: usize) -> &[Work] {
         self.lists.get(&element).map_or(&[], |works| works)
+    }
+
+    /// What was answered to a formula that was asked for, as it was asked.
+    pub fn turned(&self, asked: &(bool, String)) -> Option<&Turned> {
+        self.formulas.get(asked)
     }
 
     /// A formula as Typst writes it; nothing where it could not be read.

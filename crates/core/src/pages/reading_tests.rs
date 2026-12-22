@@ -1,13 +1,11 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
-use std::sync::atomic::AtomicBool;
 
 use serde_json::{Value, json};
 
 use super::adjusting::Nearer;
+use super::answers_tests::answered;
 use super::asked::questions;
-use super::asking::{Means, ask};
 use super::design::{Design, laid_over};
 use super::flow_tests::with;
 use super::letters::Shaped;
@@ -18,24 +16,10 @@ use crate::document::fixtures::{cite, kind, lines, mark, marked, para, reference
 use crate::document::{
     Block, Cell as Written, Document, Inline, Numbering, Part, Placed, RefForm, Section, Side, Table as Rows,
 };
-use crate::export::tools::{Configured, Tools, discover};
 use crate::templates::kinds::entry_of;
 
 pub(super) fn resources() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources")
-}
-
-fn tools() -> &'static Tools {
-    static TOOLS: OnceLock<Tools> = OnceLock::new();
-    TOOLS.get_or_init(|| discover(&Configured::default()))
-}
-
-pub(super) fn pandoc() -> bool {
-    let there = tools().pandoc.is_some();
-    if !there {
-        crate::testing::passed_over("Pandoc is not installed");
-    }
-    there
 }
 
 pub(super) fn read_in(doc: &Document, design: &Design, style: &str) -> Read {
@@ -55,13 +39,7 @@ pub(super) fn read_whole(
     style: &str,
     pictures: Option<PathBuf>,
 ) -> Read {
-    let work = tempfile::tempdir().unwrap();
-    let style = resources().join(format!("csl/styles/{style}.csl"));
-    assert!(style.exists());
-    let stop = AtomicBool::new(false);
-    let means =
-        Means { tools: tools(), resources: &resources(), library: None, style: &style, work: work.path(), stop: &stop };
-    let (answers, _) = ask(doc, &questions(doc, design), &means).unwrap();
+    let answers = answered(doc, style, &questions(doc, design));
     read(doc, design, nearer, answers, pictures.as_deref())
 }
 
@@ -993,9 +971,6 @@ fn notes_are_counted_and_stand_by_themselves() {
 
 #[test]
 fn citations_are_what_the_style_makes_of_them() {
-    if !pandoc() {
-        return;
-    }
     let mut doc = sample();
     doc.references.push(reference("r3", "x", "@book{x, author={Dodds, E. R.}, title={Greeks}, date={1951}}"));
     doc.sections[1].blocks.push(para(vec![
@@ -1030,9 +1005,6 @@ fn citations_are_what_the_style_makes_of_them() {
 
 #[test]
 fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
-    if !pandoc() {
-        return;
-    }
     let equation = |id: &str, tex: &str, numbered: bool| Block::Equation {
         id: id.into(),
         tex: tex.into(),
@@ -1065,9 +1037,6 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
 
 #[test]
 fn a_formula_that_may_break_is_read_in_its_parts() {
-    if !pandoc() {
-        return;
-    }
     let equation =
         |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), label: Some("equation".into()), align: None };
     let doc = of(vec![

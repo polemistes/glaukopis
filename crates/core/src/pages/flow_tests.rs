@@ -8,7 +8,7 @@ use super::flow::*;
 use super::lines::Line;
 use super::paging::{Page, Piece, pages};
 use super::reading::What;
-use super::reading_tests::{book, of, pandoc, read_in, section};
+use super::reading_tests::{book, of, read_in, section};
 use super::running;
 use super::settings::Begins;
 use crate::document::fixtures::{cite, kind, lines, mark, marked, para, sample, text};
@@ -553,9 +553,6 @@ fn pages_that_face_each_other_end_at_one_height() {
 
 #[test]
 fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
-    if !pandoc() {
-        return;
-    }
     let equation =
         Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i".into(), label: Some("equation".into()), align: None };
     let (flow, pages) = set(&of(vec![prose(20, 1), equation, prose(20, 2)]), &small(240.0, 300.0, json!({})));
@@ -584,9 +581,6 @@ fn formulas_that_may_break() -> Document {
 
 #[test]
 fn formulas_break_where_the_writer_said_they_may_and_only_where_they_have_no_room() {
-    if !pandoc() {
-        return;
-    }
     let doc = formulas_that_may_break();
     let (flow, _) = set(&doc, &small(1000.0, 400.0, json!({})));
     let text = flow.text(Of::Item(1)).unwrap();
@@ -704,9 +698,6 @@ pub(super) fn look_at(flow: &Flow, pages: &[Page], design: &Design, name: &str) 
 /// A document that has a little of everything, to be looked at.
 #[test]
 fn a_document_to_look_at() {
-    if !pandoc() {
-        return;
-    }
     let mut doc = sample();
     doc.sections[1].blocks.extend([
         para(vec![text("A thing of "), marked("weight", &["strong"]), text(" is "), Inline::Math { tex: "\\frac{a}{b}".into() }, text(", said "), cite("r1", None), text(".")]),

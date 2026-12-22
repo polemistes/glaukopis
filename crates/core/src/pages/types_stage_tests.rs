@@ -6,7 +6,7 @@
 
 use super::flow::Flow;
 use super::paging::Page;
-use super::reading_tests::{pandoc, section};
+use super::reading_tests::section;
 use super::types_tests::{of_style, of_type, of_type_with, tried};
 use super::whole_tests::part;
 use crate::document::fixtures::{kind, lines, mark, marked, para, text};
@@ -143,9 +143,6 @@ fn screenplay(language: &str, words: [&str; 2], contact: &[&str], chosen: &[(&st
 /// after another, as is chosen.
 #[test]
 fn a_collection_of_poems_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let thanks = [
         "Some of these poems first appeared in The Northern Review, Harbour Lights and The Quiet Hour. “Ash” was read on the radio in a programme about the coast.",
         "My thanks to the friends who read them first, and to my brother, who answered the letter.",
@@ -165,9 +162,6 @@ fn a_collection_of_poems_by_its_type() {
 /// A play in two acts of scenes, with its characters and its setting, and with who speaks over the speech, as is chosen.
 #[test]
 fn a_play_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let cast = [
         "MARGARET HALE, the keeper’s daughter",
         "JOHN HALE, the keeper of the light at Skerry Point",
@@ -199,9 +193,6 @@ fn a_play_by_its_type() {
 /// where each scene is an element whose name is its heading.
 #[test]
 fn a_screenplay_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let contact = ["Ana Reyes", "14 Quay Street", "Port Ellen", "+44 1496 000 000"];
     screenplay("en", ["Low Water", "Ana Reyes"], &contact, &[]);
     screenplay("en", ["Low Water", "Ana Reyes"], &contact, &[("page", "a4"), ("scenes", "bold")]);

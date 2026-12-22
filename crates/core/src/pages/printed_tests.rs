@@ -2,8 +2,6 @@
 //! its element does and nowhere else, and what the writer puts in by hand
 //! is where it was put.
 
-use std::path::Path;
-
 use serde_json::json;
 
 use super::design::Design;
@@ -12,11 +10,10 @@ use super::flow_tests::{lines_of, prose, set, with};
 use super::page_tests::{in_box, made, made_of, nothing_is_lost, pieces};
 use super::paging::Holds;
 use super::reading::What;
-use super::reading_tests::{leads_back, of, pandoc, printed, read_in, read_plain, read_whole, tree};
-use super::types_tests::of_type;
+use super::reading_tests::{leads_back, of, printed, read_in, read_plain, read_whole, tree};
+use super::types_tests::{every_type, of_type};
 use crate::document::fixtures::{cite, para, sample, text};
 use crate::document::{Block, BreakKind, Contributor, Document, Inline, Section};
-use crate::templates::Templates;
 
 /// A short document with a title, in which the elements of a tree have some words each.
 fn titled(written: &str) -> Document {
@@ -34,30 +31,26 @@ fn said(doc: &Document, design: &Design) -> Vec<String> {
 
 #[test]
 fn every_document_type_makes_its_pages_and_a_pdf_of_them() {
-    if !pandoc() {
-        return;
-    }
-    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
     let mut doc = titled(
         "- : title-page\nAbstract : abstract\n- : contents\nThe night\n  What is known\nThe dark : appendix\nSources : bibliography",
     );
     doc.sections[0].blocks.push(prose(600, 3));
-    let all = Templates::new(&resources).list();
+    let all = every_type();
     assert!(all.len() > 50);
-    for of in all {
-        let design = of_type(&of.id);
+    for id in all {
+        let design = of_type(id);
         let (flow, pages) =
             made_of(read_whole(&doc, &design, &Default::default(), "chicago-author-date", None), &design);
         nothing_is_lost(&flow, &pages);
-        assert!(!pages.is_empty(), "{}", of.id);
-        assert!(flow.read.said.is_empty() && flow.read.missing.is_empty(), "{}: {:?}", of.id, flow.read.said);
+        assert!(!pages.is_empty(), "{}", id);
+        assert!(flow.read.said.is_empty() && flow.read.missing.is_empty(), "{}: {:?}", id, flow.read.said);
         // A box whose text is made smaller to have room holds one element and sends nothing on: it says that it is
         // full where the text of this document, which is none of its kind, is too long for it. No other box is full.
         for page in &pages {
             let laid = page.design.as_deref().map(|name| design.page(name, page.number % 2 == 0));
             let fitted = |name: &str| laid.as_ref().and_then(|d| d.boxes.get(name)).is_some_and(|b| b.shrink < 1.0);
             let full: Vec<&str> = page.boxes.iter().filter(|b| b.over && !fitted(&b.name)).map(|b| &*b.name).collect();
-            assert!(full.is_empty(), "{}: {full:?} on page {}", of.id, page.number);
+            assert!(full.is_empty(), "{}: {full:?} on page {}", id, page.number);
         }
     }
 }
@@ -139,9 +132,6 @@ fn a_title_block_has_room_under_it_whatever_its_last_line_is() {
 
 #[test]
 fn a_citation_stands_where_its_style_has_it_beside_punctuation() {
-    if !pandoc() {
-        return;
-    }
     let cited = |said: [&str; 2]| para(vec![text(said[0]), cite("r1", Some("73")), text(said[1])]);
     let two = para(vec![text("Two "), cite("r1", Some("1")), text(" "), cite("r1", Some("2")), text(". More.")]);
     let mut doc = of(vec![

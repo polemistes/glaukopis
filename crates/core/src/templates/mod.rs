@@ -1021,6 +1021,48 @@ mod tests {
         }
     }
 
+    /// The tests of the pages know no types: they have the designs of those that come with the application laid together
+    /// as `pages/tried/types.json` says (`types_tests.rs` there). That file is held to what a document is given of
+    /// its type, and written anew with `GLAUKOPIS_TYPES_ANEW=1`.
+    #[test]
+    fn the_tests_of_the_pages_lay_the_types_together_as_they_are() {
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let templates = Templates::new(&resources);
+        let file = |id: &str| -> Value {
+            serde_json::from_slice(&fs::read(resources.join(format!("templates/{id}.json"))).unwrap()).unwrap()
+        };
+        let mut laid = BTreeMap::new();
+        for t in templates.all() {
+            let mut designs: Vec<String> = templates.designed(t.clone()).into_iter().map(|t| t.id).collect();
+            designs.reverse();
+            let under = designs.iter().fold(Design::plain_said(), |d, id| laid_over(&d, &file(id)["design"]));
+            let whole = templates.design_of(&t.id);
+            let besides = [("lines", &whole["lines"]), ("notes", &whole["notes"])];
+            let besides: serde_json::Map<String, Value> = besides
+                .into_iter()
+                .filter(|(name, said)| under[*name] != **said)
+                .map(|(name, said)| (name.to_owned(), said.clone()))
+                .collect();
+            let besides = (!besides.is_empty()).then_some(Value::Object(besides));
+            assert_eq!(besides.iter().fold(under, |d, said| laid_over(&d, said)), whole, "{}", t.id);
+            // The nearest that names choices has them for those that name none.
+            let named = |id: &String| file(id)["choices"].is_array();
+            let over = |id: &String| file(id)["basedOn"].as_str().map(str::to_owned);
+            let choices = std::iter::successors(Some(t.id.clone()), over).find(named);
+            let as_there = choices.as_ref().map_or(Value::Null, |id| file(id)["choices"].clone());
+            let offered: Vec<Choice> = serde_json::from_value(as_there).unwrap_or_default();
+            assert_eq!(offered, t.choices, "{}", t.id);
+            let of = serde_json::json!({"designs": designs, "besides": besides, "choices": choices, "style": t.style});
+            laid.insert(t.id, of);
+        }
+        let now = serde_json::to_string_pretty(&laid).unwrap() + "\n";
+        let kept = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/pages/tried/types.json");
+        if std::env::var_os("GLAUKOPIS_TYPES_ANEW").is_some_and(|anew| anew == "1") {
+            return fs::write(&kept, now).unwrap();
+        }
+        assert!(fs::read_to_string(&kept).unwrap() == now, "a type stands on others than it did: see over this test");
+    }
+
     #[test]
     fn a_built_in_delta_is_read_whole() {
         let tmp = tempfile::tempdir().unwrap();

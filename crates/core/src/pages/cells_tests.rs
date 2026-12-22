@@ -14,7 +14,7 @@ use super::map::{self, Asked, Kind, LookTold, MapCell, MapThing, Spot};
 use super::map_tests::maps_are_right;
 use super::page_tests::{STYLE, nothing_is_lost, pieces};
 use super::reading::{Place, Step};
-use super::reading_tests::{of, pandoc, read_whole, section};
+use super::reading_tests::{of, read_whole, section};
 use super::settings::Look;
 use super::table_tests::table;
 use super::told::told;
@@ -320,9 +320,6 @@ fn a_table_that_is_kept_together_waits_for_the_pages_that_are_higher() {
 
 #[test]
 fn the_number_of_a_formula_stands_where_the_line_begins_where_that_is_said() {
-    if !pandoc() {
-        return;
-    }
     let formula = |tex: &str| Block::Equation {
         id: format!("f{}", tex.len()),
         tex: tex.into(),

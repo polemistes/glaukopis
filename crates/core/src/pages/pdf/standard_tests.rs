@@ -13,8 +13,8 @@ use serde_json::json;
 
 use super::super::book::Book;
 use super::super::flow_tests::{prose, say, small};
-use super::super::reading_tests::{of as of_blocks, pandoc, read_whole, read_with_pictures, section, tree};
-use super::super::types_tests::of_type;
+use super::super::reading_tests::{of as of_blocks, read_whole, read_with_pictures, section, tree};
+use super::super::types_tests::{every_type, of_type};
 use super::inks_tests::colourful;
 use super::press::{FOLDER, Pressed, Profile};
 use super::standard::{REGISTERED, REGISTRY, says};
@@ -22,7 +22,6 @@ use super::{About, ForPrint, Made, Marks, asked};
 use crate::document::fixtures::{para, text};
 use crate::document::{Contributor, Inline, RefForm};
 use crate::pages::fonts::resources;
-use crate::templates::Templates;
 
 fn about() -> About {
     About { title: "The Owl in the Dark".into(), authors: vec!["Minerva Strix".into()], ..Default::default() }
@@ -302,10 +301,6 @@ fn name_of(intent: &Dictionary) -> &str {
 /// A file for an archive of every type is written without krilla refusing it.
 #[test]
 fn a_file_for_an_archive_of_every_type_is_of_pdfa_2b() {
-    if !pandoc() {
-        return;
-    }
-    let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
     let mut doc = tree(
         "- : title-page\nAbstract : abstract\n- : contents\nThe night\n  What is known\nThe dark : appendix\nSources : bibliography",
         |n| vec![para(vec![text(&format!("Words of element {n}."))])],
@@ -313,15 +308,15 @@ fn a_file_for_an_archive_of_every_type_is_of_pdfa_2b() {
     doc.title = vec![text("The Owl")];
     doc.contributors = vec![Contributor { name: "Minerva Strix".into(), ..Default::default() }];
     doc.sections[0].blocks.push(prose(600, 3));
-    let all = Templates::new(&resources).list();
+    let all = every_type();
     assert!(all.len() > 50);
-    for of in all {
-        let design = of_type(&of.id);
+    for id in all {
+        let design = of_type(id);
         let read = read_whole(&doc, &design, &Default::default(), "chicago-author-date", None);
         let book = Book::new(read, design);
-        let pdf = asked(&book, &About::of(&doc), &Made::Archive).unwrap_or_else(|e| panic!("{}: {e}", of.id));
-        of_pdfa_2b(&pdf, &format!("archive-{}.pdf", of.id));
-        if of.id == "novel" {
+        let pdf = asked(&book, &About::of(&doc), &Made::Archive).unwrap_or_else(|e| panic!("{}: {e}", id));
+        of_pdfa_2b(&pdf, &format!("archive-{}.pdf", id));
+        if id == "novel" {
             keep("archive-novel.pdf", &pdf);
         }
     }

@@ -429,11 +429,15 @@ mod abbreviations;
 mod adjusting;
 #[cfg(test)]
 mod adjusting_tests;
+#[cfg(test)]
+mod answers_tests;
 mod around;
 #[cfg(test)]
 mod as_before_tests;
 mod asked;
 mod asking;
+#[cfg(test)]
+mod asking_tests;
 mod blocks;
 mod book;
 #[cfg(test)]

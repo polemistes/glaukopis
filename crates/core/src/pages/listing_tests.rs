@@ -17,7 +17,7 @@ use super::made::alphabetical;
 use super::page_tests::in_box;
 use super::page_tests::tried::show_read;
 use super::reading::*;
-use super::reading_tests::{pandoc, read_whole, section, tree};
+use super::reading_tests::{read_whole, section, tree};
 use super::settings::Said;
 use super::types_tests::of_type;
 use crate::document::fixtures::{lines, para, text};
@@ -358,9 +358,6 @@ pub(crate) const FIRST_LINES: [&str; 9] = [
 /// their pages.
 #[test]
 fn a_book_of_songs_in_norwegian_has_a_register_of_titles_and_one_of_first_lines() {
-    if !pandoc() {
-        return;
-    }
     let (doc, within) = songbook();
     let design = of_type("poems");
     let read = read(&doc, &design, &Nearer { within, ..Nearer::default() });

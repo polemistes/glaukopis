@@ -5,7 +5,7 @@
 //! looked at.
 
 use super::page_tests::gallery;
-use super::reading_tests::{pandoc, section};
+use super::reading_tests::section;
 use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests;
 use crate::document::fixtures::{kind, para, text};
@@ -151,9 +151,6 @@ fn a_presentation(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
 
 #[test]
 fn a_presentation_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         by_type(&a_presentation(t, &all), "presentation", Some(folder.path()));
@@ -162,9 +159,6 @@ fn a_presentation_by_its_type() {
 
 #[test]
 fn the_choices_of_a_presentation_hold() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let chosen = [("page", "4x3"), ("ground", "dark"), ("font", "libertinus-sans"), ("numbers", "none")];
     by_type_with(&a_presentation(Norwegian, &all), "presentation", "chosen", &chosen, Some(folder.path()));
@@ -211,9 +205,6 @@ pub(super) fn cover_design(chosen: &[(&str, &str)], all: &[(String, &'static str
 
 #[test]
 fn a_book_cover_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         let doc = a_cover(t);
@@ -224,9 +215,6 @@ fn a_book_cover_by_its_type() {
 
 #[test]
 fn the_choices_of_a_book_cover_hold() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let chosen = [("page", "6x9in"), ("spine", "foot"), ("picture", "whole"), ("ground", "white"), ("font", "inter")];
     let design = cover_design(&chosen, &all);

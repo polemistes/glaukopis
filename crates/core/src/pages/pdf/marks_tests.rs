@@ -27,7 +27,7 @@ use super::super::flow::Stands;
 use super::super::flow_tests::{prose, say, small};
 use super::super::page_tests::{gallery, made_of};
 use super::super::paging::{Holds, Page, PageBox};
-use super::super::reading_tests::{IN_PARTS, in_parts, of as of_blocks, pandoc, read_whole, read_with_pictures, tree};
+use super::super::reading_tests::{IN_PARTS, in_parts, of as of_blocks, read_whole, read_with_pictures, tree};
 use super::super::running;
 use super::super::sheet::Rect;
 use super::super::types_tests::of_type;
@@ -507,9 +507,6 @@ fn printed_past(book: &Book, name: &str) -> usize {
 
 #[test]
 fn what_stands_past_the_edge_is_printed_there_on_pages_of_every_type_laid_page_by_page() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let pictures = tempfile::tempdir().unwrap();
     let books = [

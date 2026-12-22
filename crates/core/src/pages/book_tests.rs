@@ -19,7 +19,7 @@ use super::order::Is;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
 use super::reading::{Read, Step};
-use super::reading_tests::{in_parts, pandoc, read_in, read_whole, section, tree};
+use super::reading_tests::{in_parts, read_in, read_whole, section, tree};
 use super::running;
 use super::told::{Trouble, stamp_of, told};
 use super::whole_tests::works;
@@ -267,9 +267,6 @@ fn book_of(count: usize) -> Document {
     doc.order = Some(vec![Placed::Part(0), Placed::Sections(0, usize::MAX), Placed::Part(1)]);
     doc.sections.insert(2, made_in("contents"));
     doc.sections.insert(4, made_in("bibliography"));
-    if !pandoc() {
-        return doc;
-    }
     doc.references = works();
     for (n, work) in [(0, "r1"), (3, "r2"), (6, "r1")] {
         let Some(of) = doc.sections.get_mut(n) else { continue };
@@ -1286,7 +1283,7 @@ fn divided(which: usize) -> (Document, Design) {
         doc.parts.push(made_part("bibliography"));
         doc.order = Some(order.into());
     }
-    doc.references = if pandoc() { works() } else { vec![] };
+    doc.references = works();
     let heads = json!({
         "part": head("{number-part} {name-part}{name-act}", -20),
         "chapter": head("{number-chapter}: {name-chapter}, {name-1}", -12),
@@ -2095,9 +2092,6 @@ fn every_letter_once(book: &Book) {
 
 #[test]
 fn formulas_that_may_break_are_broken_only_where_they_have_no_room_in_boxes_of_many_widths() {
-    if !pandoc() {
-        return;
-    }
     for mut dice in turns(31_415_926_535_897) {
         for _ in 0..5 {
             let width = 110.0 + dice.next(380) as f64;

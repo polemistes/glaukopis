@@ -1,12 +1,10 @@
 use serde_json::{Value, json};
 
-use super::asked::questions;
-use super::asking::{Means, ask};
 use super::design::Design;
 use super::flow_tests::{look_at, prose, small, with};
 use super::page_tests::made_of;
 use super::reading::*;
-use super::reading_tests::{IN_PARTS, in_parts, pandoc, read_in, resources, tree};
+use super::reading_tests::{IN_PARTS, in_parts, read_in, tree};
 use super::ready::{Ready, To};
 use crate::document::fixtures::{cite, marked, para, reference, text};
 use crate::document::{About, Block, Cell as Written, Contributor, Document, Inline, Made, Role, Table as Rows};
@@ -211,10 +209,8 @@ fn a_name_in_a_contents_has_its_marks_and_no_notes() {
     assert_eq!(first.source(first.text.find("after").unwrap()), 28);
     // The notes of the name are printed once.
     assert_eq!(usual.notes.len(), 1);
-    if pandoc() {
-        assert_eq!(said[1], "contents-1| Chapter 2>Where \u{fffc}>00");
-        assert_eq!(ready(made(&usual, "Contents")[1]).things.len(), 1);
-    }
+    assert_eq!(said[1], "contents-1| Chapter 2>Where \u{fffc}>00");
+    assert_eq!(ready(made(&usual, "Contents")[1]).things.len(), 1);
     // Without the page, and in other words.
     let other = shown(json!("{name} ({number})"), json!({}));
     assert_eq!(lines(&other, "Contents")[0], "contents-1| On the Iliad, and after (Chapter 1)");
@@ -426,9 +422,6 @@ fn says(read: &Read, element: &str) -> Vec<String> {
 
 #[test]
 fn each_bibliography_has_the_works_cited_where_it_is() {
-    if !pandoc() {
-        return;
-    }
     let doc = cited();
     let read = read_in(&doc, &Design::plain(), NUMBERS);
     // The numbers begin anew in the chapter that has its own, and go on past it.
@@ -482,9 +475,6 @@ fn each_bibliography_has_the_works_cited_where_it_is() {
 
 #[test]
 fn a_bibliography_without_signs_hangs_and_a_note_leads_to_its_work() {
-    if !pandoc() {
-        return;
-    }
     let doc = cited();
     let read = read_in(&doc, &Design::plain(), "chicago-notes-bibliography");
     let all = made(&read, "Of all");
@@ -510,9 +500,6 @@ fn a_bibliography_without_signs_hangs_and_a_note_leads_to_its_work() {
 
 #[test]
 fn a_citation_that_no_bibliography_is_over_leads_nowhere() {
-    if !pandoc() {
-        return;
-    }
     let mut doc = cited();
     doc.parts.clear();
     let written = serde_json::to_value(&doc).unwrap().to_string().replace("bibliography", "acknowledgements");
@@ -530,44 +517,6 @@ fn a_citation_that_no_bibliography_is_over_leads_nowhere() {
     let read_ = read_in(&doc, &Design::plain(), NUMBERS);
     assert_eq!(read_.works.len(), 2);
     assert_eq!(says(&read_, "Three"), ["Third [2]."]);
-}
-
-#[test]
-fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
-    if !pandoc() {
-        return;
-    }
-    let work = tempfile::tempdir().unwrap();
-    let style = resources().join("csl/styles/nature.csl");
-    let stop = std::sync::atomic::AtomicBool::new(false);
-    let tools = crate::export::tools::discover(&Default::default());
-    let resources = resources();
-    let asked = |doc: &Document| {
-        let means = Means {
-            tools: &tools,
-            resources: &resources,
-            library: None,
-            style: &style,
-            work: work.path(),
-            stop: &stop,
-        };
-        ask(doc, &questions(doc, &Design::plain()), &means).unwrap().1
-    };
-    let mut doc = cited();
-    assert_eq!((asked(&doc), asked(&doc)), (2, 0));
-    // What is cited in the last chapter is of that of the whole alone, though a new work is.
-    doc.references.push(reference("r4", "new", "@book{new, author={New, N.}, title={New}, date={2001}}"));
-    doc.sections.last_mut().unwrap().blocks.push(para(vec![cite("r4", None)]));
-    assert_eq!((asked(&doc), asked(&doc)), (1, 0));
-    // What the chapter cites besides is in the list of the whole too.
-    doc.sections[2].blocks.push(para(vec![cite("r4", None)]));
-    assert_eq!(asked(&doc), 1, "the whole has that work already");
-    doc.sections[2].blocks.push(para(vec![cite("r1", None)]));
-    assert_eq!(asked(&doc), 1);
-    doc.sections[2].blocks.push(para(vec![cite("r4", Some("3"))]));
-    assert_eq!(asked(&doc), 1);
-    doc.sections[0].blocks.clear();
-    assert_eq!(asked(&doc), 1);
 }
 
 /// A document of some pages with all that the program makes, to be looked at.
@@ -655,9 +604,6 @@ Bibliography : bibliography
 
 #[test]
 fn a_document_with_all_that_is_made_to_look_at() {
-    if !pandoc() {
-        return;
-    }
     let doc = with_all_of_it();
     let tabs = |at: f64, fill: &str| json!([{"at": at}, {"align": "end", "fill": fill, "past": true}]);
     let numbered = json!({
@@ -681,9 +627,6 @@ fn a_document_with_all_that_is_made_to_look_at() {
 
 #[test]
 fn a_work_that_the_style_sets_in_lines_of_its_own_is_in_lines() {
-    if !pandoc() {
-        return;
-    }
     let mut doc = cited();
     let several = |id: &str| crate::document::CiteItem { id: id.into(), ..Default::default() };
     let items = vec![several("r1"), several("r3")];

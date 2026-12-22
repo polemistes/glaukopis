@@ -186,7 +186,7 @@ and an odd page is at the right.
 | `telling.rs` | All that is asked of a book whose pages are made, for whoever keeps one |
 | `served.rs` | The child process, which keeps one |
 
-`tried/` has the designs and texts of the tests.
+`tried/` has the designs and texts of the tests, and what is kept for them.
 
 ## After a change
 
@@ -462,6 +462,12 @@ Of the dice, `GLAUKOPIS_DICE=20` throws twenty times as long, which GitHub does 
 every push to `modular`. A failure says which throw it was: `GLAUKOPIS_THROW=2.3
 GLAUKOPIS_DICE=3` makes that one alone and says every change (the dice must be more
 than the first number of the throw).
+
+The tests ask no other program and know no document types. What Pandoc answers to their
+documents is kept in `tried/answers/`, and how the design of each type is laid together in
+`tried/types.json`; tests outside the engine hold both to what the program does.
+`answers_tests.rs` says what to do where a test asks something new, and
+`templates/mod.rs` where a type is new or stands on another than it did.
 
 To look at pages, `GLAUKOPIS_PAGES=<folder>` before a test writes them there as PDFs.
 

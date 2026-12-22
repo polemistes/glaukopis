@@ -22,7 +22,6 @@ use super::flow::Flow;
 use super::page_tests::made_of;
 use super::paging::Page;
 use super::pdf::{About, made_when};
-use super::reading_tests::pandoc;
 use super::{drawing, running};
 use crate::document::Document;
 use crate::testing::side_by_side;
@@ -114,9 +113,6 @@ fn those_that_are_changed_elsewhere_as_they_are_before() {
 
 #[test]
 fn every_page_is_as_it_was() {
-    if !pandoc() {
-        return;
-    }
     // In a program of its own, since a program finds its fonts once.
     let folder = tempfile::tempdir().unwrap();
     let mut program = Command::new(std::env::current_exe().unwrap());

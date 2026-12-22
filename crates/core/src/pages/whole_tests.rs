@@ -11,7 +11,7 @@ use super::page_tests::tried::{read, show_read};
 use super::page_tests::{figure, gallery, in_box, pieces};
 use super::paging::Page;
 use super::reading::Step;
-use super::reading_tests::{of, pandoc, read_whole, section};
+use super::reading_tests::{of, read_whole, section};
 use super::table_tests::table;
 use crate::document::fixtures::{cite, kind, marked, para, reference, text};
 use crate::document::{
@@ -166,9 +166,6 @@ pub(super) fn article(all: &[(String, &'static str); 4]) -> [(&'static str, Vec<
 /// numbers.
 #[test]
 fn an_article_in_two_columns() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let mut doc = of(vec![]);
     doc.references = works();
@@ -319,9 +316,6 @@ pub(super) fn thesis(all: &[(String, &'static str); 4]) -> Document {
 
 #[test]
 fn a_thesis_with_all_of_it() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let doc = thesis(&all);
     let mut design = read("thesis.json");

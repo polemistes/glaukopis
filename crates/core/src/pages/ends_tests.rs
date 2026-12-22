@@ -11,7 +11,7 @@ use super::map::{self, Asked, Kind, Leads, Spot};
 use super::map_tests::{looks_are_told, maps_are_right};
 use super::order::in_order;
 use super::reading::{Place, Read, Step, What};
-use super::reading_tests::{IN_PARTS, pandoc, read_in, read_whole, section, tree};
+use super::reading_tests::{IN_PARTS, read_in, read_whole, section, tree};
 use super::running;
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{Block, Document, Inline, NotePlace, Section};
@@ -366,9 +366,6 @@ fn a_note_called_in_a_box_has_the_letters_of_the_others_at_the_end() {
 
 #[test]
 fn the_note_of_a_citation_stands_at_the_end_as_one_that_was_written() {
-    if !pandoc() {
-        return;
-    }
     let cited = para(vec![text("As was said"), cite("r1", Some("5")), text(" of it.")]);
     let mut doc = super::reading_tests::of(vec![cited, calls("Written.", None)]);
     let nagy = "@book{nagy1979, author={Nagy, Gregory}, title={The Best of the Achaeans}, date={1979}}";

@@ -1,0 +1,522 @@
+{
+  "american-anthropologist": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-author-date"
+  },
+  "american-economic-review": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-author-date"
+  },
+  "american-historical-review": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography-17th-edition"
+  },
+  "american-political-science-review": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-author-date-17th-edition"
+  },
+  "american-sociological-review": {
+    "besides": {
+      "notes": {
+        "after": 5,
+        "again": 0,
+        "at": "foot",
+        "before": 7,
+        "ends": 0,
+        "line": 56,
+        "most": 0.75,
+        "title": "NOTES"
+      }
+    },
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "american-sociological-association"
+  },
+  "apa-7-professional": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "apa"
+  },
+  "apa-7-student": {
+    "besides": null,
+    "choices": "paper",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "apa"
+  },
+  "art-bulletin": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "article": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "article"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "blog-post": {
+    "besides": null,
+    "choices": null,
+    "designs": [
+      "blog-post"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "bloomsbury-academic": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "bloomsbury-academic"
+  },
+  "book": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "book"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "book-cover": {
+    "besides": null,
+    "choices": "book-cover",
+    "designs": [
+      "book-cover"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "brill-books": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "cappelen-damm-kunst-og-kultur": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "apa"
+  },
+  "cappelen-damm-libelli": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-shortened-notes-bibliography"
+  },
+  "chicago-turabian-paper": {
+    "besides": null,
+    "choices": "paper",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography-17th-edition"
+  },
+  "classical-philology": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "classical-quarterly": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "history-and-theory": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "journal-of-biblical-literature": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "society-of-biblical-literature-fullnote-bibliography"
+  },
+  "journal-of-hellenic-studies": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "the-journal-of-hellenic-studies"
+  },
+  "language-accepted": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "language"
+  },
+  "language-submission": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "language"
+  },
+  "leaflet": {
+    "besides": null,
+    "choices": "leaflet",
+    "designs": [
+      "leaflet"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "letter": {
+    "besides": null,
+    "choices": "letter",
+    "designs": [
+      "letter"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "magazine": {
+    "besides": null,
+    "choices": "magazine",
+    "designs": [
+      "magazine"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "manuscript": {
+    "besides": null,
+    "choices": "manuscript",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "mhra-4": {
+    "besides": null,
+    "choices": "paper",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "mhra-notes"
+  },
+  "mind": {
+    "besides": {
+      "lines": {
+        "every": 1,
+        "pages": true,
+        "side": "left"
+      }
+    },
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "mla-9": {
+    "besides": null,
+    "choices": "paper",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "modern-language-association"
+  },
+  "nature": {
+    "besides": {
+      "lines": {
+        "every": 1,
+        "pages": true,
+        "side": "left"
+      }
+    },
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "nature"
+  },
+  "news-article": {
+    "besides": null,
+    "choices": null,
+    "designs": [
+      "news-article"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "non-fiction": {
+    "besides": null,
+    "choices": "non-fiction",
+    "designs": [
+      "non-fiction"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "novel": {
+    "besides": null,
+    "choices": "novel",
+    "designs": [
+      "novel"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "novel-manuscript": {
+    "besides": null,
+    "choices": "novel-manuscript",
+    "designs": [
+      "manuscript",
+      "novel-manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "paper": {
+    "besides": null,
+    "choices": "paper",
+    "designs": [
+      "paper"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "past-and-present": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "past-and-present"
+  },
+  "picture-book": {
+    "besides": null,
+    "choices": "picture-book",
+    "designs": [
+      "picture-book"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "plain": {
+    "besides": null,
+    "choices": null,
+    "designs": [
+      "plain"
+    ],
+    "style": "harvard-cite-them-right"
+  },
+  "play": {
+    "besides": null,
+    "choices": "play",
+    "designs": [
+      "play"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "plos-one": {
+    "besides": {
+      "lines": {
+        "every": 1,
+        "pages": true,
+        "side": "left"
+      }
+    },
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "plos"
+  },
+  "poems": {
+    "besides": null,
+    "choices": "poems",
+    "designs": [
+      "poems"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "poster": {
+    "besides": null,
+    "choices": "poster",
+    "designs": [
+      "poster"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "presentation": {
+    "besides": null,
+    "choices": "presentation",
+    "designs": [
+      "presentation"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "psychological-review": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "apa"
+  },
+  "report": {
+    "besides": null,
+    "choices": "report",
+    "designs": [
+      "report"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "routledge-books": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "sage-books": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "apa"
+  },
+  "sbl-2-student": {
+    "besides": null,
+    "choices": "paper",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "society-of-biblical-literature-fullnote-bibliography"
+  },
+  "science": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "science"
+  },
+  "screenplay": {
+    "besides": null,
+    "choices": "screenplay",
+    "designs": [
+      "screenplay"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "short-story": {
+    "besides": null,
+    "choices": "short-story",
+    "designs": [
+      "manuscript",
+      "short-story"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "story-collection": {
+    "besides": null,
+    "choices": "novel",
+    "designs": [
+      "novel",
+      "story-collection"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "taylor-francis-journals": {
+    "besides": null,
+    "choices": "article",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "textbook": {
+    "besides": null,
+    "choices": "textbook",
+    "designs": [
+      "textbook"
+    ],
+    "style": "chicago-author-date"
+  },
+  "thesis": {
+    "besides": null,
+    "choices": "thesis",
+    "designs": [
+      "thesis"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "universitetsforlaget-books": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "apa"
+  },
+  "universitetsforlaget-open-access": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "university-of-chicago-press-books": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  },
+  "yale-university-press": {
+    "besides": null,
+    "choices": "book",
+    "designs": [
+      "manuscript"
+    ],
+    "style": "chicago-notes-bibliography"
+  }
+}

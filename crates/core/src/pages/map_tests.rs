@@ -11,7 +11,7 @@ use super::map::*;
 use super::order::in_order;
 use super::page_tests::{STYLE, part};
 use super::reading::{Place, Step};
-use super::reading_tests::{of, pandoc, read_in, section, written_at};
+use super::reading_tests::{of, read_in, section, written_at};
 use super::ready::{Came, Ready};
 use crate::document::fixtures::{cite, kind, mark, marked, para, reference, text};
 use crate::document::{Block, Document, Inline, Stand};
@@ -375,9 +375,6 @@ fn words_in_the_margin_lead_to_the_line_they_stand_beside() {
 
 #[test]
 fn a_citation_is_one_thing_in_all_its_words_and_its_note_is_of_it() {
-    if !pandoc() {
-        return;
-    }
     let mut doc = of(vec![para(vec![text("As was said "), cite("r1", Some("5")), text(" of it.")])]);
     let nagy = "@book{nagy1979, author={Nagy, Gregory}, title={The Best of the Achaeans}, date={1979}}";
     doc.references = vec![reference("r1", "nagy1979", nagy)];

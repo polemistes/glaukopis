@@ -9,7 +9,7 @@ use super::page_tests::{made, pieces};
 use super::paging::Page;
 use super::reading::Step;
 use super::reading_tests::of as of_blocks;
-use super::reading_tests::{of, pandoc};
+use super::reading_tests::of;
 use crate::document::fixtures::{para, text};
 use crate::document::{Block, Cell, Inline, Stand, Table};
 
@@ -263,9 +263,6 @@ fn cells_go_over_rows_and_columns_and_notes_in_them_stand_at_the_foot() {
 
 #[test]
 fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_number() {
-    if !pandoc() {
-        return;
-    }
     let d = design(json!({}));
     let formula = |count: usize| {
         let tex = (0..count).map(|n| format!("x_{{{n}}}^2")).collect::<Vec<_>>().join(" + ");
@@ -287,9 +284,6 @@ fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_n
 
 #[test]
 fn what_stands_beside_each_other_has_each_its_room() {
-    if !pandoc() {
-        return;
-    }
     let d = design(json!({}));
     let equation =
         Block::Equation { id: "f".into(), tex: "a^2 + b^2 = c^2".into(), label: Some("equation".into()), align: None };

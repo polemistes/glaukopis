@@ -11,7 +11,7 @@ use super::leads::NOWHERE;
 use super::map::{self, Found, Kind, Leads, MapLine, Spot};
 use super::map_tests::maps_are_right;
 use super::reading::{Place, Step, What};
-use super::reading_tests::{of, pandoc, read_in, section};
+use super::reading_tests::{of, read_in, section};
 use super::ready::{Came, Ready, To};
 use super::told::{Trouble, told};
 use crate::document::fixtures::{cite, para, reference, text};
@@ -319,9 +319,6 @@ fn what_leads_somewhere_is_pressed_in_the_pdf() {
 
 #[test]
 fn a_citation_and_its_note_lead_to_each_other() {
-    if !pandoc() {
-        return;
-    }
     let mut doc = of(vec![para(vec![text("As was said"), cite("r1", Some("5")), text(" of it.")])]);
     let nagy = "@book{nagy1979, author={Nagy, Gregory}, title={The Best of the Achaeans}, date={1979}}";
     doc.references = vec![reference("r1", "nagy1979", nagy)];

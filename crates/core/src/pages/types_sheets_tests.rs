@@ -10,7 +10,6 @@ use super::design::Design;
 use super::flow::Flow;
 use super::page_tests::{figure, gallery};
 use super::paging::Page;
-use super::reading_tests::pandoc;
 use super::types_tests::{filled, of_style, of_type_with, tried};
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Block, Contributor, Document, Section};
@@ -102,9 +101,6 @@ pub(super) fn poster_design(chosen: &[(&str, &str)], pictures: &[(String, &'stat
 
 #[test]
 fn a_poster_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         let doc = a_poster(t);
@@ -115,9 +111,6 @@ fn a_poster_by_its_type() {
 
 #[test]
 fn the_choices_of_a_poster_hold() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let doc = a_poster(Norwegian);
     let chosen = [("page", "a4"), ("lies", "lying"), ("colours", "red"), ("font", "libertinus")];
@@ -130,9 +123,6 @@ fn the_choices_of_a_poster_hold() {
 /// A poster with no picture, and with more to say than it has room for: what has no room is told, and no page is added.
 #[test]
 fn a_poster_without_a_picture_and_with_too_much_to_say() {
-    if !pandoc() {
-        return;
-    }
     let (folder, _) = gallery();
     let mut doc = a_poster(English);
     pages_by(&doc, "poster", &poster_design(&[], &[]), "no-picture", folder.path());
@@ -321,9 +311,6 @@ pub(super) fn leaflet_design(chosen: &[(&str, &str)], all: &[(String, &'static s
 
 #[test]
 fn a_leaflet_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         pages_by(&a_leaflet(t, &all), "leaflet", &leaflet_design(&[], &all), "", folder.path());
@@ -332,9 +319,6 @@ fn a_leaflet_by_its_type() {
 
 #[test]
 fn a_leaflet_folds_as_is_chosen() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         let doc = a_leaflet(t, &all);

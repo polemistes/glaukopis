@@ -15,42 +15,82 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::adjusting::Nearer;
-use super::design::{Design, Lists};
+use super::design::{Design, Lists, laid_over};
 use super::flow::{Flow, Stands};
 use super::page_tests::tried::show_read;
 use super::page_tests::{gallery, pieces};
 use super::paging::Page;
-use super::reading_tests::{book, pandoc, read_whole, section};
+use super::reading_tests::{book, read_whole, resources, section};
 use super::sheet::{Carries, Waits};
 use super::whole_tests::{self, article, thesis, works};
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Contributor, Document, Placed};
-use crate::templates::Templates;
 
-fn templates() -> Templates {
-    Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"))
+/// How the pages of a type are laid together, as `tried/types.json` has it of each. The engine is handed a design whole,
+/// and knows no types: a test in the core (`templates::tests`) holds that this comes to what is handed over.
+#[derive(Debug, Deserialize)]
+struct Laid {
+    /// The types whose designs are laid over the plain one, the nearest last: what each says is in its own file.
+    designs: Vec<String>,
+    /// What is laid over that besides.
+    besides: Option<Value>,
+    /// The type whose choices it offers.
+    choices: Option<String>,
+    style: Option<String>,
+}
+
+fn all_laid() -> &'static BTreeMap<String, Laid> {
+    static THERE: std::sync::OnceLock<BTreeMap<String, Laid>> = std::sync::OnceLock::new();
+    THERE.get_or_init(|| {
+        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/pages/tried/types.json");
+        serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap()
+    })
+}
+
+/// The ids of all types that come with Glaukopis.
+pub(super) fn every_type() -> impl ExactSizeIterator<Item = &'static str> {
+    all_laid().keys().map(String::as_str)
+}
+
+/// What the file of a type says.
+fn file_of(id: &str) -> Value {
+    let file = resources().join(format!("templates/{id}.json"));
+    serde_json::from_slice(&std::fs::read(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))).unwrap()
+}
+
+fn said_by(id: &str) -> Value {
+    let laid = &all_laid()[id];
+    let designs = laid.designs.iter().map(|of| file_of(of)["design"].take());
+    designs.chain(laid.besides.clone()).fold(Design::plain_said(), |under, said| laid_over(&under, &said))
 }
 
 /// The design of a type, as a document comes to hold it.
 pub(super) fn of_type(id: &str) -> Design {
-    Design::deserialize(&templates().design_of(id)).unwrap()
+    Design::deserialize(&said_by(id)).unwrap()
 }
 
 /// The design of a type with some of its choices taken, each of which the type offers.
 pub(super) fn of_type_with(id: &str, chosen: &[(&str, &str)]) -> Design {
-    let templates = templates();
-    let offered = templates.get(id).unwrap().choices;
-    for (choice, option) in chosen {
-        let has = offered.iter().any(|c| c.id == *choice && c.options.iter().any(|o| o.id == *option));
-        assert!(has, "{id} offers no {option} of {choice}");
+    let choices = all_laid()[id].choices.as_deref().map_or(Value::Null, |of| file_of(of)["choices"].take());
+    let mut design = said_by(id);
+    let mut taken = 0;
+    // In the order in which the type names its choices.
+    for choice in choices.as_array().into_iter().flatten() {
+        for (_, option) in chosen.iter().filter(|(of, _)| choice["id"] == *of) {
+            let options = choice["options"].as_array().into_iter().flatten();
+            for option in options.filter(|there| there["id"] == *option) {
+                design = laid_over(&design, &option["design"]);
+                taken += 1;
+            }
+        }
     }
-    let chosen: BTreeMap<String, String> = chosen.iter().map(|(a, b)| ((*a).to_owned(), (*b).to_owned())).collect();
-    Design::deserialize(&templates.design_with(id, &chosen)).unwrap()
+    assert_eq!(taken, chosen.len(), "{id} does not offer all of {chosen:?}");
+    Design::deserialize(&design).unwrap()
 }
 
 /// The reference style a type has.
 pub(super) fn of_style(id: &str) -> String {
-    templates().get(id).unwrap().style.unwrap()
+    all_laid()[id].style.clone().unwrap()
 }
 
 /// The pages of a document by a design, written to be looked at under a name, and held to what every type holds.
@@ -226,9 +266,6 @@ fn a_novel(text_of: &str, language: &str, words: [&str; 6]) -> Option<(Flow, Vec
 
 #[test]
 fn a_novel_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let english = ["Pride and Prejudice", "Jane Austen", "The First Part", "The Second Part", "Contents", "The Author"];
     a_novel("pride.txt", "en", english);
     a_novel("sult.txt", "nb", ["Sult", "Knut Hamsun", "Første del", "Annen del", "Innhold", "Forfatteren"]);
@@ -257,9 +294,6 @@ fn a_textbook(language: &str, all: &[(String, &'static str); 4], [title, senses,
 
 #[test]
 fn a_textbook_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let doc = a_textbook("en", &all, ["The Owl in the Dark", "The Senses", "In the Open"]);
     by_type(&doc, "textbook", Some(folder.path()));
@@ -297,9 +331,6 @@ fn an_article(all: &[(String, &'static str); 4]) -> Document {
 
 #[test]
 fn an_article_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let doc = an_article(&all);
     by_type(&doc, "article", Some(folder.path()));

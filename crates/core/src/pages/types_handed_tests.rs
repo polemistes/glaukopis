@@ -9,7 +9,7 @@ use serde_json::json;
 use super::flow::Flow;
 use super::page_tests::{design, gallery, made};
 use super::paging::{Holds, Page};
-use super::reading_tests::{of, pandoc, section};
+use super::reading_tests::{of, section};
 use super::running;
 use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests::{self, works};
@@ -422,9 +422,6 @@ fn a_letter(t: Tongue, long: bool) -> Document {
 
 #[test]
 fn a_paper_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         by_type(&a_paper(t, &all), "paper", Some(folder.path()));
@@ -433,9 +430,6 @@ fn a_paper_by_its_type() {
 
 #[test]
 fn a_thesis_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         by_type(&a_thesis(t, &all), "thesis", Some(folder.path()));
@@ -444,9 +438,6 @@ fn a_thesis_by_its_type() {
 
 #[test]
 fn a_report_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     for t in [English, Norwegian] {
         by_type(&a_report(t, &all), "report", Some(folder.path()));
@@ -462,9 +453,6 @@ fn letter_pages(doc: &Document, said: &str, chosen: &[(&str, &str)]) -> (Flow, V
 
 #[test]
 fn a_letter_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     for t in [English, Norwegian] {
         letter_pages(&a_letter(t, false), "short", &[]);
         letter_pages(&a_letter(t, true), "long", &[]);
@@ -473,9 +461,6 @@ fn a_letter_by_its_type() {
 
 #[test]
 fn the_choices_of_what_is_handed_in_hold() {
-    if !pandoc() {
-        return;
-    }
     let (folder, all) = gallery();
     let pictures = Some(folder.path());
     by_type_with(&a_paper(English, &all), "paper", "chosen", &[("page", "letter"), ("headings", "numbered")], pictures);

@@ -1,0 +1,2 @@
+{"asked": {"style":"chicago-author-date","language":"en","listed":false,"references":[{"id":"r1","key":"nagy1979","type":"book","fields":{"date":"1979","title":"The Best of the Achaeans"},"names":{"author":[{"family":"Nagy","given":"Gregory"}]}}],"lines":[{"kind":"citation","items":[{"id":"r1","locator":"5","label":null,"prefix":null,"suffix":null,"suppressAuthor":false}],"mode":"normal"}],"also":[]},
+"answered": [[[{"c":"(Nagy","t":"Str"},{"t":"Space"},{"c":"1979,","t":"Str"},{"t":"Space"},{"c":"5)","t":"Str"}]],[]]}

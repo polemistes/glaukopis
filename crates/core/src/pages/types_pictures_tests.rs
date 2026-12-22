@@ -7,7 +7,7 @@
 use std::path::Path;
 
 use super::design::Design;
-use super::reading_tests::{pandoc, section};
+use super::reading_tests::section;
 use super::types_tests::{filled, of_style, of_type, of_type_with, tried};
 use super::whole_tests;
 use crate::document::fixtures::{para, text};
@@ -216,9 +216,6 @@ fn picture_book_by(t: Tongue, design: &Design, said: &str, folder: &Path) {
 
 #[test]
 fn a_picture_book_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let folder = tempfile::tempdir().unwrap();
     let design = spread_by_hand(&of_type("picture-book"));
     for t in [English, Norwegian] {
@@ -230,9 +227,6 @@ fn a_picture_book_by_its_type() {
 /// a spread; and the picture on the page at the left with the words on the page facing it.
 #[test]
 fn the_choices_of_a_picture_book_hold() {
-    if !pandoc() {
-        return;
-    }
     let folder = tempfile::tempdir().unwrap();
     let design = of_type_with("picture-book", &[("page", "landscape"), ("spread", "over"), ("size", "larger")]);
     picture_book_by(English, &design, "-over", folder.path());
@@ -418,9 +412,6 @@ pub(super) fn magazine_design(folder: &Path) -> Design {
 
 #[test]
 fn a_magazine_by_its_type() {
-    if !pandoc() {
-        return;
-    }
     let folder = tempfile::tempdir().unwrap();
     let design = magazine_design(folder.path());
     for t in [English, Norwegian] {

@@ -5,7 +5,7 @@
 //! pages::types_books_tests` writes them as PDFs, to be looked at.
 
 use super::page_tests::{figure, gallery};
-use super::reading_tests::{book, pandoc, section};
+use super::reading_tests::{book, section};
 use super::table_tests::table;
 use super::types_tests::{of_style, of_type, tried};
 use super::whole_tests::{self, works};
@@ -349,28 +349,20 @@ fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool
 
 #[test]
 fn a_non_fiction_book_in_english() {
-    if pandoc() {
-        made("non-fiction", &ENGLISH, Some("gibbon.txt"), &["list-of-figures"], false);
-    }
+    made("non-fiction", &ENGLISH, Some("gibbon.txt"), &["list-of-figures"], false);
 }
 
 #[test]
 fn a_non_fiction_book_in_norwegian() {
-    if pandoc() {
-        made("non-fiction", &NORWEGIAN, None, &["list-of-figures"], false);
-    }
+    made("non-fiction", &NORWEGIAN, None, &["list-of-figures"], false);
 }
 
 #[test]
 fn an_academic_book_in_english() {
-    if pandoc() {
-        made("book", &ENGLISH, Some("gibbon.txt"), &["list-of-figures", "list-of-tables"], true);
-    }
+    made("book", &ENGLISH, Some("gibbon.txt"), &["list-of-figures", "list-of-tables"], true);
 }
 
 #[test]
 fn an_academic_book_in_norwegian() {
-    if pandoc() {
-        made("book", &NORWEGIAN, None, &["list-of-figures", "list-of-tables"], true);
-    }
+    made("book", &NORWEGIAN, None, &["list-of-figures", "list-of-tables"], true);
 }
