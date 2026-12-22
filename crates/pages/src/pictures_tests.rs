@@ -12,7 +12,7 @@ use super::design::Design;
 use super::feet_tests::{note, noted};
 use super::flow::{Of, Put, Stands};
 use super::flow_tests::{look_at, prose, say};
-use super::map::{self, Asked, Kind, LookTold, MapThing, Spot};
+use super::map::{self, Asked, LookTold, MapThing};
 use super::map_tests::{look_at_maps, maps_are_right};
 use super::page_tests::{STYLE, design, figure, gallery, in_box, nothing_is_lost};
 use super::paging::Page;
@@ -20,6 +20,7 @@ use super::picture::Framed;
 use super::reading::Step;
 use super::reading_tests::{of, read_whole, section};
 use super::sheet::Rect;
+use super::source::{self, Kind, Spot};
 use super::table_tests::table;
 use super::told::told;
 use glaukopis_document::fixtures::text;
@@ -38,14 +39,14 @@ fn book(doc: &Document, design: &Design, adjusted: Value, folder: &Path) -> Book
 
 /// All pictures of a page, each with where it stands and how.
 fn pictures(page: &Page) -> Vec<(Of, Rect, Framed)> {
-    let of = |at: map::At| match &at.put.what {
+    let of = |at: source::At| match &at.put.what {
         Stands::Picture { width, height, framed } => {
             let (x, y) = at.piece.at(at.put);
             Some((at.put.of, Rect { x, y, width: *width, height: *height }, framed.clone()))
         }
         _ => None,
     };
-    map::all_put(std::slice::from_ref(page)).filter_map(of).collect()
+    source::all_put(std::slice::from_ref(page)).filter_map(of).collect()
 }
 
 fn look(book: &Book, kind: Kind, steps: &[Step]) -> LookTold {

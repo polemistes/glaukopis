@@ -29,11 +29,12 @@ use super::leads::{Numbers, Where, lead_of};
 use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::quarter;
-use super::reading::{Item, Lane, Place, Read, Step, Table, Text, What};
+use super::reading::{Item, Lane, Place, Read, Step, Table, What};
 use super::ready::{Came, Ready, THING, To};
 use super::settings::{Align, Look, OF_A_WHOLE, Said};
 use super::shapes::{Shape, turned};
 use super::sheet::{By, Carries, Rect, Waits};
+use super::source::{At, Kind, Source, Spot, all_put, source_of, texts_of};
 use super::told;
 
 /// Some letters of a line that stand together: from where on the page and how
@@ -64,17 +65,6 @@ pub struct MapLine {
     pub over: Option<f64>,
     /// From left to right.
     pub words: Vec<MapWord>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Kind {
-    Text,
-    Note,
-    Caption,
-    Picture,
-    Formula,
-    Table,
 }
 
 /// A cell of a table, or as much of it as stands here: which it is, by its
@@ -337,15 +327,6 @@ pub enum Leads {
     Address { address: String },
     /// A place in the document: where it is written, and where it stands on the pages.
     There { spot: Spot, at: Found },
-}
-
-/// A letter of a text of the writer's, as far into it as the positions of an editor count.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct Spot {
-    #[serde(flatten)]
-    pub place: Place,
-    #[serde(default)]
-    pub at: u32,
 }
 
 /// Where something stands on the pages.
@@ -1007,87 +988,6 @@ impl<'a> Standing<'a> {
     }
 }
 
-/// The paragraph that some lines are of, as it was read, with its place and its style.
-pub(super) struct Source<'a> {
-    pub text: &'a Text,
-    pub kind: Kind,
-    pub place: Place,
-    pub style: &'a str,
-    /// All of it was made of the citation that stands there in the text of its place.
-    pub made: Option<u32>,
-}
-
-/// The same without its place: the paragraph itself, where something is one.
-pub(super) fn as_read(flow: &Flow, of: Of) -> Option<&Text> {
-    match of {
-        Of::Item(item) => match &flow.read.items.get(item)?.what {
-            What::Text(text) => Some(text),
-            _ => None,
-        },
-        Of::Caption { .. } => match &flow.shown(of)?.what {
-            What::Picture(picture) => picture.caption.as_ref(),
-            What::Table(table) => table.caption.as_ref(),
-            What::Text(text) => Some(text),
-            _ => None,
-        },
-        Of::Cell { .. } => match &flow.in_cell_of(of)?.what {
-            What::Text(text) => Some(text),
-            _ => None,
-        },
-        Of::Note { .. } => flow.read.notes.get(flow.note(of)?)?.text.as_ref(),
-        Of::Picture { .. } => None,
-    }
-}
-
-pub(super) fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
-    let text = as_read(flow, of)?;
-    Some(match of {
-        Of::Item(item) => {
-            let item = flow.read.items.get(item)?;
-            if let Some(note) = item.note {
-                return Some(source_of_note(flow, note, text));
-            }
-            // A formula that could not be read stands as it was written, and is one thing all the same.
-            let kind = if item.style == "equation" { Kind::Formula } else { Kind::Text };
-            Source { text, kind, place: item.place.clone(), style: &item.style, made: None }
-        }
-        Of::Caption { .. } => {
-            let item = flow.shown(of)?;
-            match &item.what {
-                // A formula beside others that could not be read.
-                What::Text(_) => {
-                    let (place, style) = (item.place.clone(), item.style.as_str());
-                    Source { text, kind: Kind::Formula, place, style, made: None }
-                }
-                what => {
-                    let style = if matches!(what, What::Table(_)) { "caption-table" } else { "caption-figure" };
-                    Source { text, kind: Kind::Caption, place: item.place.to(Step::Caption), style, made: None }
-                }
-            }
-        }
-        Of::Cell { .. } => {
-            let item = flow.in_cell_of(of)?;
-            Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style, made: None }
-        }
-        Of::Note { .. } => source_of_note(flow, flow.note(of)?, text),
-        Of::Picture { .. } => return None,
-    })
-}
-
-/// The same of a note, wherever it stands.
-fn source_of_note<'a>(flow: &'a Flow, note: usize, text: &'a Text) -> Source<'a> {
-    let note = &flow.read.notes[note];
-    let mut place = note.place.clone();
-    let called = || place.steps.pop().and_then(|step| if let Step::Note(at) = step { Some(at) } else { None });
-    let made = note.made.then(called).flatten();
-    Source { text, kind: Kind::Note, place, style: note.style, made }
-}
-
-/// The place of the text that some lines are of.
-pub(super) fn place_of(flow: &Flow, of: Of) -> Option<Place> {
-    source_of(flow, of).map(|source| source.place)
-}
-
 /// Puts into the map what is put on the page.
 fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
     let of = put.of;
@@ -1328,24 +1228,6 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
 // Finding
 // ---------------------------------------------------------------------------
 
-/// Something that is put on a page: on which, by its place among them, in
-/// which box and which piece of what that holds, and what it is of.
-#[derive(Clone, Copy)]
-pub(super) struct At<'a> {
-    pub page: usize,
-    pub of: &'a PageBox,
-    pub piece: &'a Piece,
-    pub put: &'a Put,
-}
-
-/// All that is put on the pages.
-pub(super) fn all_put(pages: &[Page]) -> impl Iterator<Item = At<'_>> {
-    pages.iter().enumerate().flat_map(|(page, there)| {
-        let pieces = there.boxes.iter().flat_map(|of| of.holds.pieces().iter().map(move |piece| (of, piece)));
-        pieces.flat_map(move |(of, piece)| piece.filled.things.iter().map(move |put| At { page, of, piece, put }))
-    })
-}
-
 /// Where a letter of the writer's text stands: the word it is in, or the
 /// nearest that is printed of the same text, or else the nearest thing of its
 /// element. Where it is printed more than once, the first at a page or after
@@ -1392,16 +1274,6 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
 fn first_from(mut found: Vec<Found>, from: usize) -> Option<Found> {
     found.sort_by_key(|found| (found.page < from, found.page));
     found.first().copied()
-}
-
-/// The texts that a thing has: its own, what is said of its pictures, and the
-/// notes called in it, also those that stand at the end.
-pub(super) fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
-    let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
-    let cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
-    let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });
-    let at_end = flow.ended(item).iter().map(|&note| Of::Item(note));
-    std::iter::once(Of::Item(item)).chain(captions).chain(cells).chain(notes).chain(at_end)
 }
 
 /// Of some things of the document that are printed, the one that a place is

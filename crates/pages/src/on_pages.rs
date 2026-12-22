@@ -43,10 +43,10 @@ use super::adjusting::{Adjusted, On, Pin};
 use super::book::Book;
 use super::flow::{Flow, Of, Put, Stands};
 use super::lines::Line;
-use super::map::source_of;
 use super::paging::{Holds, Left, Page, PageBox};
 use super::reading::{Place, What};
 use super::settings::{Begins, Said};
+use super::source::source_of;
 use super::told::{PagesMade, Trouble};
 
 /// A rule of how pages end, which a page breaks.

@@ -46,7 +46,7 @@ mean; that is not repeated here.
 | All that is said of a text, a box, a page or the document, each setting with its value and the path where the design says it | `everything.rs`, `map.rs` (`look`) |
 | Changes of the design that do something to a page: add it, move it, give it another design | `laying.rs` |
 | The PDF: for a screen, a printing press, an archive or a booklet | `pdf.rs`, `booklet.rs` |
-| For Word, Writer, web, e-book and LaTeX, which have no pages of ours: what each element is called, its number and where it begins (`told` in `reading.rs`) | `reading.rs`, `numbered.rs` |
+| For Word, Writer, web, e-book and LaTeX, which have no pages of ours: what each element is called, its number and where it begins (`told`) | `in_files.rs` |
 
 The engine is a crate of its own. It uses `crates/base/`, `crates/document/`, Typst and
 krilla, and nothing else of Glaukopis. The window never calls it in its own process:
@@ -140,8 +140,8 @@ and an odd page is at the right.
 The engine is in three parts. **Reading** uses neither of the others, **setting** uses only
 what the reading gives, and **telling** may use both. Where a file belongs is settled by
 what it uses. `parts_tests.rs` says which part each is in, and fails where one takes
-something from a part over its own: that is moved down to where both can have it. A few
-links go the wrong way still, and are listed there until they are mended; none is added.
+something from a part over its own: that is moved down to where both can have it. No link
+goes the wrong way.
 
 **Reading**: a document and its design into what is to be set.
 
@@ -180,6 +180,7 @@ links go the wrong way still, and are listed there until they are mended; none i
 | `filling.rs`, `fitted.rs` | The boxes of one page; a text made smaller to fit |
 | `paging.rs`, `keeping.rs`, `ties.rs` | Page after page; pages that end where they ended before; texts kept beside each other |
 | `book.rs` | A document with its pages, which follow a change |
+| `source.rs` | From what stands on the pages back to the paragraph it is of, and its place in the writer's text |
 | `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
 
 **Telling**: of the pages when they are made: drawn, written, and all that is asked of them.
@@ -192,6 +193,7 @@ links go the wrong way still, and are listed there until they are mended; none i
 | `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
+| `in_files.rs` | What the kinds of file that have no pages of ours are told of a document |
 | `telling.rs` | All that is asked of a book whose pages are made, for whoever keeps one |
 
 `tried/` has the designs and texts of the tests, and what is kept for them.
@@ -261,7 +263,7 @@ pages would wait for each other, and a page more at the beginning would have all
 others made again.
 
 **What is asked of the writer's text is asked of the paragraph as it was read**
-(`map::as_read`, `map::source_of`), never of its `Block`, which every paragraph
+(`source::as_read`, `source::source_of`), never of its `Block`, which every paragraph
 printed alike shares. What words lead to is in no key for the same reason. *Else* a
 click on one *Chapter 1* leads to another.
 

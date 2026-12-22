@@ -8,11 +8,12 @@ use super::feet_tests::note;
 use super::figure_tests::shot;
 use super::flow_tests::{look_at, prose, say, small};
 use super::leads::NOWHERE;
-use super::map::{self, Found, Kind, Leads, MapLine, Spot};
+use super::map::{self, Found, Leads, MapLine};
 use super::map_tests::maps_are_right;
 use super::reading::{Place, Step, What};
 use super::reading_tests::{of, read_in, section};
 use super::ready::{Came, Ready, To};
+use super::source::{self, Kind, Spot};
 use super::told::{Trouble, told};
 use glaukopis_document::fixtures::{cite, para, reference, text};
 use glaukopis_document::{Block, Document, Inline, RefForm};
@@ -43,9 +44,9 @@ fn made(doc: &Document, design: &Design) -> Book {
 /// The words of a text as they stand on the pages, line by line.
 fn lines(book: &Book, place: &Place) -> Vec<(MapLine, String)> {
     let mut out = Vec::new();
-    for at in map::all_put(&book.pages) {
+    for at in source::all_put(&book.pages) {
         let super::flow::Stands::Line(line) = &at.put.what else { continue };
-        let Some(source) = map::source_of(&book.flow, at.put.of).filter(|source| source.place == *place) else {
+        let Some(source) = source::source_of(&book.flow, at.put.of).filter(|source| source.place == *place) else {
             continue;
         };
         let numbers = &book.running[at.page].numbers;

@@ -13,6 +13,7 @@ use super::page_tests::{STYLE, part};
 use super::reading::{Place, Step};
 use super::reading_tests::{of, read_in, section, written_at};
 use super::ready::{Came, Ready};
+use super::source::{Kind, Spot};
 use glaukopis_document::fixtures::{cite, kind, mark, marked, para, reference, text};
 use glaukopis_document::{Block, Document, Inline, Stand};
 

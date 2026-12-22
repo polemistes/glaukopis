@@ -675,7 +675,8 @@ fn the_map_gives_each_text_on_a_shared_line_what_is_its_own() {
 
 #[test]
 fn the_panel_is_told_where_text_on_the_same_line_would_do_nothing() {
-    use super::map::{self, Asked, Kind, Spot};
+    use super::map::{self, Asked};
+    use super::source::{Kind, Spot};
     let doc = named("Of the owl", vec![prose(60, 1), prose(40, 2)]);
     let idle = |more: Value, page: Value| {
         let mut styles = heading(json!({"runIn": false}));

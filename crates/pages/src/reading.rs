@@ -46,8 +46,8 @@ use glaukopis_document::beside::{self, Piece};
 use glaukopis_document::grounds::ground_of;
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::{
-    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, joined, plain,
-    safe_href, stretch_numbers, stretches, term, walk,
+    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, plain, safe_href,
+    stretch_numbers, stretches, term, walk,
 };
 
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.
@@ -509,93 +509,6 @@ pub fn read(
     read_counted(doc, design, nearer, &in_order(doc, design), answers, pictures).0
 }
 
-/// What the kinds of file that have no pages of ours are told of an element
-/// (`export/`), so that its name, its number and what it begins on are as
-/// they are on the pages.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Told {
-    pub element: Option<String>,
-    /// The style of its name; none of one that can have neither a name nor a number.
-    pub style: Option<String>,
-    /// Its number, where it has one, as it stands before its name.
-    pub number: Option<Written>,
-    /// Its name is printed.
-    pub printed: bool,
-    /// The style that text has in it, where that is another than usual.
-    pub text: Option<String>,
-    /// It begins a page, and which.
-    pub begins: Option<Begins>,
-    /// The designs of its pages, where it has some of its own.
-    pub pages: Vec<String>,
-    /// The id of the level or the other part it is.
-    pub is: Option<String>,
-    /// It is an other part, a preface, a contents.
-    pub other: bool,
-    /// How deep its name stands in the file, 1 for the first: a level by its place among the levels, an other part as
-    /// the level it is like, or else as deep as it stands.
-    pub level: u8,
-    /// Its number stands on a line over its name, and not before it, as its level says; none where that says nothing.
-    pub number_over: Option<bool>,
-    /// How the pages are numbered from where it begins, where that is another than before it (`numbered.rs`).
-    pub numbers: Option<super::numbered::InFiles>,
-    /// Of a contents that asks what Word and Writer cannot make of the names alone: its entries as they stand on the
-    /// pages.
-    pub listed: Option<Vec<Listed>>,
-    /// The line of its authors, where it has one.
-    pub authors: Option<Byline>,
-}
-
-/// The line of an element's authors as it is printed of its name.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Byline {
-    /// It stands over the name, and not under it.
-    pub over: bool,
-    /// The name of its style in the design.
-    pub style: String,
-    /// The names, joined as the language of the document joins them; the sign of the style is not in it.
-    pub words: String,
-}
-
-/// Tells of all elements of a document in their order, and the number of
-/// each figure, table and formula that has an id, by that. No citation and no
-/// formula is asked for, and nothing is put on a page.
-pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, HashMap<String, Written>) {
-    let row = in_order(doc, design);
-    let within = Within::of(&row, design, &nearer.within);
-    let (read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
-    let mut on = None;
-    let mut numbers = super::numbered::in_files(&read, design);
-    let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
-        let design = within.design(within.nth(n)).unwrap_or(design);
-        // What begins a page is what its first thing is, and what comes after an element with pages of its own.
-        let first = read.items.get(element.items.clone()).and_then(|items| items.first());
-        let begins = first.and_then(|item| match &item.what {
-            What::Opening(begins) => Some(*begins),
-            What::Text(text) => Some(text.ready.look.begins).filter(|begins| *begins >= Begins::Page),
-            _ => None,
-        });
-        let other = n > 0 && element.on != on;
-        on = element.on;
-        Told {
-            element: stretch.element.map(str::to_owned),
-            style: element.heading.as_ref().map(|(style, _)| style.clone()),
-            number,
-            printed: stretch.heading.is_some(),
-            text: design.part(stretch.names()).text.filter(|text| text != super::design::TEXT),
-            begins: begins.or(other.then_some(Begins::Page)),
-            pages: element.pages.as_ref().map(|pages| pages.designs.clone()).unwrap_or_default(),
-            is: stretch.is.as_ref().map(|is| is.id.to_string()),
-            other: stretch.is_other(),
-            level: level_in_files(stretch),
-            number_over: design.part(stretch.names()).together.map(|together| together != Together::Before),
-            numbers: numbers.get_mut(n).and_then(Option::take),
-            authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
-            listed: read.listed.get(&n).cloned(),
-        }
-    });
-    (all.collect(), things)
-}
-
 /// How deep the name of an element stands in a kind of file that has no pages of ours, 1 for the first: a level by its
 /// place among the levels, an other part as the level it is like, or else as deep as it stands.
 pub(super) fn level_in_files(stretch: &Stretch) -> u8 {
@@ -603,20 +516,8 @@ pub(super) fn level_in_files(stretch: &Stretch) -> u8 {
     place.map_or(stretch.level, |place| u8::try_from(place + 1).unwrap_or(u8::MAX))
 }
 
-/// The line of authors among the things of an element, and whether it stands over its name.
-fn byline(items: &[Item], stretch: &Stretch, language: Option<&str>) -> Option<Byline> {
-    let at = items.iter().position(|item| item.kind == AUTHORS)?;
-    let names: Vec<String> =
-        stretch.authors.iter().map(|name| name.trim().to_owned()).filter(|n| !n.is_empty()).collect();
-    Some(Byline {
-        over: items[at + 1..].iter().any(|item| item.place.steps == [Step::Name]),
-        style: items[at].style.clone(),
-        words: joined(&names, language),
-    })
-}
-
 /// The same with the number of each heading, and of what has an id.
-fn read_counted(
+pub(super) fn read_counted(
     doc: &Document,
     design: &Design,
     nearer: &Nearer,

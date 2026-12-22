@@ -2,6 +2,7 @@ use serde_json::{Value, json};
 
 use super::design::Design;
 use super::flow_tests::{look_at, prose, small, with};
+use super::in_files::Byline;
 use super::page_tests::made_of;
 use super::reading::*;
 use super::reading_tests::{IN_PARTS, in_parts, read_in, tree};
@@ -709,11 +710,11 @@ fn the_authors_of_a_chapter_stand_where_its_level_puts_them() {
     assert_eq!(own(&self::read(&doc, &styled), "One")[1], "chapter-by| Ann Owl");
 
     // The kinds of file that have no pages of ours are told the same.
-    let (told, _) = super::reading::told(&doc, &design("under".into()), &Default::default());
+    let (told, _) = super::in_files::told(&doc, &design("under".into()), &Default::default());
     let of = |id: &str| told.iter().find(|t| t.element.as_deref() == Some(id)).unwrap().authors.clone();
     let line = Byline { over: false, style: "byline".into(), words: "Ann Owl".into() };
     assert_eq!((of("One"), of("Two"), of("Three")), (Some(line), None, None));
-    let (told, _) = super::reading::told(&doc, &design("over".into()), &Default::default());
+    let (told, _) = super::in_files::told(&doc, &design("over".into()), &Default::default());
     assert!(told.iter().find(|t| t.element.as_deref() == Some("Four")).unwrap().authors.as_ref().unwrap().over);
 }
 

@@ -21,6 +21,7 @@ use super::paging::{Page, pages};
 use super::reading::{Read, Step};
 use super::reading_tests::{in_parts, read_in, read_whole, section, tree};
 use super::running;
+use super::source;
 use super::told::{Trouble, stamp_of, told};
 use super::whole_tests::works;
 use glaukopis_base::testing::side_by_side;
@@ -137,7 +138,7 @@ pub(super) const LONG: [&str; 3] = [
 /// says, and a letter that is wider than all of its room. What a tab leads to may stand past it, and a formula in a
 /// line is no letter.
 pub(super) fn letters_are_within(flow: &Flow, pages: &[Page]) {
-    for at in map::all_put(pages) {
+    for at in source::all_put(pages) {
         let Stands::Line(line) = &at.put.what else { continue };
         let Some(text) = flow.text(at.put.of) else { continue };
         let ready = &text.ready;
@@ -213,7 +214,7 @@ impl Stamps {
         // Some of those that say the number of another page among them.
         let says = |n: &usize| {
             let page = &book.pages[*n];
-            map::all_put(std::slice::from_ref(page)).any(|at| match &at.put.what {
+            source::all_put(std::slice::from_ref(page)).any(|at| match &at.put.what {
                 Stands::Line(line) => book.running[*n].numbers.in_line(&book.flow, at.put.of, line).next().is_some(),
                 _ => false,
             })
@@ -1539,14 +1540,14 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
         nearer.adjusted.push(serde_json::from_value(one).unwrap());
         return said;
     }
-    if thing.kind == map::Kind::Table && dice.next(3) < 2 {
+    if thing.kind == source::Kind::Table && dice.next(3) < 2 {
         say(json!({"on": "table", "said": of_table(dice)}));
         let said = one.to_string();
         nearer.adjusted.push(serde_json::from_value(one).unwrap());
         return said;
     }
     match (dice.next(8), line) {
-        (0..=5, _) if thing.kind == map::Kind::Picture => {
+        (0..=5, _) if thing.kind == source::Kind::Picture => {
             let said = match dice.next(7) {
                 0 | 1 => json!({"width": by(dice, 40)}),
                 2 => json!({"height": 30 + dice.next(120)}),
@@ -1568,7 +1569,7 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
         (2 | 6, Some(line)) if !line.words.is_empty() => {
             let word = line.words[dice.next(line.words.len())];
             let more = if dice.next(2) == 0 { 0 } else { dice.next(30) as u32 };
-            let spot = map::Spot { place: thing.place.clone(), at: word.2 };
+            let spot = source::Spot { place: thing.place.clone(), at: word.2 };
             let asked = map::Asked {
                 kind: thing.kind,
                 style: thing.style.clone(),
@@ -1602,7 +1603,7 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
         }
         (4 | 5, Some(line)) if line.words.len() > 3 => {
             let (Some(from), Some(to)) = reach(&line.words) else { unreachable!() };
-            let spot = map::Spot { place: thing.place.clone(), at: from };
+            let spot = source::Spot { place: thing.place.clone(), at: from };
             let asked = map::Asked {
                 kind: thing.kind,
                 style: thing.style.clone(),
@@ -2031,7 +2032,7 @@ fn with_formulas(doc: &mut Document, dice: &mut Dice) {
 fn broken_only_where_there_is_no_room(book: &Book) {
     let mut rooms: HashMap<usize, f64> = HashMap::new();
     let mut lines: Vec<(usize, super::lines::Line)> = Vec::new();
-    for at in map::all_put(&book.pages) {
+    for at in source::all_put(&book.pages) {
         match &at.put.what {
             Stands::Line(line) if matches!(at.put.of, Of::Item(_)) => {
                 let item = at.put.of.item();
@@ -2077,7 +2078,7 @@ fn broken_only_where_there_is_no_room(book: &Book) {
 /// Every letter of the text is on the pages, once, in its order, through all columns.
 fn every_letter_once(book: &Book) {
     let mut come: HashMap<usize, usize> = HashMap::new();
-    for at in map::all_put(&book.pages) {
+    for at in source::all_put(&book.pages) {
         let (Stands::Line(line), Of::Item(item)) = (&at.put.what, at.put.of) else { continue };
         let text = &book.flow.text(Of::Item(item)).unwrap().ready.text;
         let from = come.entry(item).or_default();

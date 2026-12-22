@@ -1,6 +1,8 @@
 //! That the engine stays in three parts. What reads a document and its design uses neither of the others, what sets
 //! pages of it uses only what is read, and what tells of the pages may use both. `README.md` says what each file does.
 //!
+//! What a file needs of a part over its own is moved down to where both can have it.
+//!
 //! It is seen by the names that a file takes from others, in its `use` lines and where a path is written out
 //! (`super::lines::Line`). A function asked of a thing by a dot names no file, and is not seen here.
 
@@ -61,6 +63,7 @@ const PARTS: [(&str, &[&str]); 3] = [
             "rows",
             "running",
             "runs",
+            "source",
             "table",
             "ties",
         ],
@@ -72,6 +75,7 @@ const PARTS: [(&str, &[&str]); 3] = [
             "designs",
             "drawing",
             "everything",
+            "in_files",
             "lacks",
             "laying",
             "map",
@@ -82,10 +86,6 @@ const PARTS: [(&str, &[&str]); 3] = [
         ],
     ),
 ];
-
-/// The links that go the wrong way all the same, until they are mended. None is added: what a file needs of a part
-/// over it is moved down to where both can have it.
-const WRONG: &[(&str, &str)] = &[("leads", "map"), ("reading", "numbered")];
 
 /// The words and signs of some code, without its comments and its own tests at the end.
 fn words(code: &str) -> Vec<&str> {
@@ -180,14 +180,10 @@ fn no_part_uses_one_over_it() {
                 of.unwrap_or_else(|| panic!("{} takes {} from no file of a part", file.display(), path.join("::")));
             links.insert((part, of));
             if of > part {
-                wrong.insert((here[0].to_owned(), path[0].to_owned()));
+                wrong.insert(format!("{} -> {}", file.strip_prefix(&folder).unwrap().display(), path.join("::")));
             }
         }
     }
-    let known: BTreeSet<_> = WRONG.iter().map(|(from, to)| ((*from).to_owned(), (*to).to_owned())).collect();
-    let new: Vec<_> = wrong.difference(&known).collect();
-    assert!(new.is_empty(), "these take from a part over their own: {new:?}");
-    let gone: Vec<_> = known.difference(&wrong).collect();
-    assert!(gone.is_empty(), "these are mended, and go out of the list: {gone:?}");
+    assert!(wrong.is_empty(), "these take from a part over their own: {wrong:?}");
     assert!(links.contains(&(1, 0)) && links.contains(&(2, 1)), "no links are seen at all");
 }

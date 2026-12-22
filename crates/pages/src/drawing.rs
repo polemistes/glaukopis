@@ -16,7 +16,6 @@ use super::colour;
 use super::flow::{Aside, Flow, Put, Stands};
 use super::leads::Where;
 use super::lines::SetLine;
-use super::map::{self, At};
 use super::paging::{Holds, Page, PageBox};
 use super::picture::{Framed, Shown, push_turned};
 use super::quarter;
@@ -25,6 +24,7 @@ use super::running::{Running, SetWords};
 use super::settings::{Look, has_side};
 use super::shapes::{Shape, turned};
 use super::sheet::Rect;
+use super::source::{self, At};
 
 /// What a page is drawn with.
 #[derive(Clone, Copy)]
@@ -168,7 +168,7 @@ fn push_by(frame: &mut Frame, (x, y): (f64, f64), of: Frame, by: Transform) {
 fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
     let Drawn { flow, running, .. } = with;
     // What was measured is shared by all that is printed alike: what words lead to is asked of them as they were read.
-    let read = || with.leads.and_then(|leads| Some((leads, map::as_read(flow, put.of)?)));
+    let read = || with.leads.and_then(|leads| Some((leads, source::as_read(flow, put.of)?)));
     match &put.what {
         Stands::Line(line) => {
             let Some(text) = flow.text(put.of) else { return };

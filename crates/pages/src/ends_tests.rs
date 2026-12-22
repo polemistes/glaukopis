@@ -7,12 +7,13 @@ use super::drawing::pressed;
 use super::ends::{End, ends};
 use super::flow::{Of, Stands};
 use super::flow_tests::{look_at, prose, say, small, with};
-use super::map::{self, Asked, Kind, Leads, Spot};
+use super::map::{self, Asked, Leads};
 use super::map_tests::{looks_are_told, maps_are_right};
 use super::order::in_order;
 use super::reading::{Place, Read, Step, What};
 use super::reading_tests::{IN_PARTS, read_in, read_whole, section, tree};
 use super::running;
+use super::source::{self, Kind, Spot};
 use glaukopis_document::fixtures::{cite, para, reference, text};
 use glaukopis_document::{Block, Document, Inline, NotePlace, Section};
 
@@ -380,8 +381,9 @@ fn the_note_of_a_citation_stands_at_the_end_as_one_that_was_written() {
     // It is of the citation, and a letter of that is found in the text.
     let place = at("e1", &[Step::Block(0)]);
     assert_eq!(page_of(&book, &place), 1);
-    let on = map::all_put(&book.pages).filter(|at| matches!(at.put.what, Stands::Line(_)));
-    let made = on.filter_map(|at| map::source_of(&book.flow, at.put.of)).find(|source| source.made.is_some()).unwrap();
+    let on = source::all_put(&book.pages).filter(|at| matches!(at.put.what, Stands::Line(_)));
+    let made =
+        on.filter_map(|at| source::source_of(&book.flow, at.put.of)).find(|source| source.made.is_some()).unwrap();
     assert_eq!((made.place, made.made, made.style), (place, Some(11), "endnote"));
-    assert!(map::all_put(&book.pages).all(|at| !matches!(at.put.of, Of::Note { .. })));
+    assert!(source::all_put(&book.pages).all(|at| !matches!(at.put.of, Of::Note { .. })));
 }

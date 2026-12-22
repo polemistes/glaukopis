@@ -25,7 +25,6 @@ use super::super::feet_tests::note;
 use super::super::flow::Flow;
 use super::super::flow_tests::{look_at, prose, say, small};
 use super::super::lines::{Measured, Room, Want};
-use super::super::map;
 use super::super::page_tests::{figure, gallery};
 use super::super::paging::Page;
 use super::super::reading::Read;
@@ -34,6 +33,7 @@ use super::super::ready::Ready;
 use super::super::running::Running;
 use super::super::settings::Look;
 use super::super::shapes::Shape;
+use super::super::source;
 use super::super::{colour, drawing};
 use super::drawn::Drawing;
 use super::{About, label, of, written};
@@ -470,7 +470,7 @@ fn an_element_without_a_name_is_marked_by_what_its_level_is_called_and_one_whose
         // Each leads to the page where it begins.
         let begins = |n: usize| {
             let first = book.flow.read.elements[n].items.start;
-            map::all_put(&book.pages).find(|at| at.put.of.item() == first).unwrap().page + 1
+            source::all_put(&book.pages).find(|at| at.put.of.item() == first).unwrap().page + 1
         };
         let pages: Vec<usize> = marks.iter().map(|of| of.rsplit_once(' ').unwrap().1.parse().unwrap()).collect();
         assert_eq!(pages, (0..5).map(begins).collect::<Vec<_>>());

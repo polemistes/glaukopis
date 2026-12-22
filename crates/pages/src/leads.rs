@@ -22,10 +22,10 @@ use std::ops::Range;
 use super::blocks::is_hung;
 use super::flow::{Flow, Of, Stands};
 use super::lines::{Line, Measured};
-use super::map::{self, At, Spot};
 use super::paging::Page;
 use super::reading::{Item, Place, Step, What};
 use super::ready::{Came, Ready, To};
+use super::source::{self, At, Spot};
 
 /// What stands where the number of a page is to be that nothing is printed on.
 pub const NOWHERE: &str = "?";
@@ -60,7 +60,7 @@ impl<'a> Where<'a> {
     pub fn of(flow: &'a Flow, pages: &'a [Page]) -> Where<'a> {
         let mut items = vec![None; flow.read.items.len()];
         let mut notes = vec![None; flow.read.notes.len()];
-        for at in map::all_put(pages).filter(|at| is_seen(&at.put.what)) {
+        for at in source::all_put(pages).filter(|at| is_seen(&at.put.what)) {
             let there = match flow.note(at.put.of) {
                 Some(note) => &mut notes[note],
                 None => &mut items[at.put.of.item()],
@@ -112,7 +112,7 @@ impl<'a> Where<'a> {
         let of = at.put.of;
         // A citation that the style made a note of is written where it stands in the text.
         let spot_of = |of: Of, at: u32| {
-            let source = map::source_of(self.flow, of)?;
+            let source = source::source_of(self.flow, of)?;
             Some(Spot { place: source.place, at: source.made.unwrap_or(at) })
         };
         let of_element = |n: usize| Place { element: read.elements[n].id.clone(), steps: vec![Step::Name] };
@@ -130,7 +130,7 @@ impl<'a> Where<'a> {
             To::Note(_) => spot_of(of, 0),
             To::Call(n) => {
                 let call = self.calls().get(n)?;
-                let source = map::as_read(self.flow, call.by)?.ready.source(call.letter);
+                let source = source::as_read(self.flow, call.by)?.ready.source(call.letter);
                 return Some((spot_of(call.by, source)?, at, Some(source)));
             }
             To::Work(..) => start(read.items[of.item()].place.clone()),
@@ -184,8 +184,8 @@ impl<'a> Where<'a> {
         self.calls.get_or_init(|| {
             let mut out: HashMap<usize, Called> = HashMap::new();
             let mut callers: HashMap<Of, Vec<(usize, usize)>> = HashMap::new();
-            for of in (0..self.flow.read.items.len()).flat_map(|item| map::texts_of(self.flow, item)) {
-                let Some(text) = map::as_read(self.flow, of).filter(|text| !text.ready.notes.is_empty()) else {
+            for of in (0..self.flow.read.items.len()).flat_map(|item| source::texts_of(self.flow, item)) {
+                let Some(text) = source::as_read(self.flow, of).filter(|text| !text.ready.notes.is_empty()) else {
                     continue;
                 };
                 for &(note, at) in &text.ready.notes {
@@ -197,7 +197,7 @@ impl<'a> Where<'a> {
                     callers.entry(of).or_default().push((note, at));
                 }
             }
-            for at in map::all_put(self.pages) {
+            for at in source::all_put(self.pages) {
                 let Stands::Line(line) = &at.put.what else { continue };
                 for (note, letter) in callers.get(&at.put.of).into_iter().flatten() {
                     // What is called by the large letters that a paragraph begins with is in none of its lines.
@@ -288,7 +288,7 @@ impl Numbers {
     ) -> impl Iterator<Item = &'a str> + use<'a> {
         // What was measured has the places of all its numbers too, and is there at once.
         let has = flow.text(of).is_some_and(|text| !text.ready.fields.is_empty());
-        let read = has.then(|| map::as_read(flow, of)).flatten();
+        let read = has.then(|| source::as_read(flow, of)).flatten();
         let (from, to) = (line.start, line.end);
         let fields = read.into_iter().flat_map(|text| &text.ready.fields);
         fields.filter(move |f| from <= f.range.start && f.range.end <= to).map(|field| self.say(&field.of))
@@ -299,7 +299,7 @@ impl Numbers {
     /// Nothing of a line that has none.
     pub(super) fn put_in(&self, flow: &Flow, of: Of, line: &Line) -> Option<(Measured, Line)> {
         self.in_line(flow, of, line).next()?;
-        let read = &map::as_read(flow, of)?.ready;
+        let read = &source::as_read(flow, of)?.ready;
         let (ready, end) = read.with_numbers(&(line.start..line.end), |to| self.say(to));
         let line = Line { end, next: end + line.next - line.end, ..*line };
         Some((Measured::of_line(ready, &line), line))

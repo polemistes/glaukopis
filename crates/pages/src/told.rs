@@ -27,7 +27,6 @@ use super::held::Held;
 use super::keeping::Why;
 use super::laying::{PageLaid, laid_of};
 use super::lines::{Line, SAME_ROOM};
-use super::map::{self, Spot};
 use super::numbered::{self, By, LEVELS, first_level};
 use super::paging::{Holds, Page, PageBox};
 use super::picture::Framed;
@@ -36,6 +35,7 @@ use super::running::Running;
 use super::settings::{Pad, key_of};
 use super::shapes::Shape;
 use super::sheet::{ALL, Fit, Rect, Waits};
+use super::source::{self, Spot};
 use glaukopis_base::tr;
 
 /// What is known of a page before it is drawn. Lengths in points.
@@ -433,7 +433,7 @@ fn asleep(book: &Book) -> Vec<String> {
         for (asked, awake) in read.asked.iter().zip(&mut awake) {
             let has = line.start <= asked.middle && (asked.middle < line.next || line.end_of_paragraph);
             if !*awake && has && asked.place.element == *element {
-                let is = map::place_of(&book.flow, put.of).is_some_and(|place| place == asked.place);
+                let is = source::place_of(&book.flow, put.of).is_some_and(|place| place == asked.place);
                 *awake = is && (line.wide - asked.width).abs() < SAME_ROOM;
             }
         }

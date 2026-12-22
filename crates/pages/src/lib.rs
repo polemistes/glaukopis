@@ -61,7 +61,7 @@ pub use told::PagesMade;
 pub use map::PageMap;
 
 /// A letter of the writer's text, whose place on the pages is asked for.
-pub use map::Spot;
+pub use source::Spot;
 
 /// Where that letter stands.
 pub use map::Found;
@@ -177,7 +177,7 @@ pub use map::FacingMap;
 pub use map::MapThing;
 
 /// What kind of thing that is.
-pub use map::Kind as MapKind;
+pub use source::Kind as MapKind;
 
 /// A line of it.
 pub use map::MapLine;
@@ -272,16 +272,16 @@ pub use colour::hex as hex_colour;
 // ---------------------------------------------------------------------------
 
 /// Tells of every element, and the numbers of pictures, tables and formulas, as the pages have them.
-pub use reading::told;
+pub use in_files::told;
 
 /// What is told of one element: its style, its number, and what it begins on.
-pub use reading::Told;
+pub use in_files::Told;
 
 /// A number as it is printed, and as it is called elsewhere.
 pub use counting::Written;
 
 /// The line of an element's authors.
-pub use reading::Byline;
+pub use in_files::Byline;
 
 /// An entry of a contents that no other program can make of the names alone.
 pub use made::Listed;
@@ -398,6 +398,7 @@ mod formula;
 mod held;
 #[cfg(test)]
 mod held_tests;
+mod in_files;
 mod keeping;
 #[cfg(test)]
 mod keeping_tests;
@@ -457,6 +458,7 @@ mod runs_tests;
 mod settings;
 mod shapes;
 mod sheet;
+mod source;
 mod standing;
 mod table;
 #[cfg(test)]
