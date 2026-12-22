@@ -20,7 +20,7 @@ use super::figure::TALL;
 use super::letters;
 use super::picture::{self, Framed, Shown};
 use super::shapes::{Around, Outline, turned, turned_size};
-use super::sheet::{BoxDesign, Carries, OwnPicture, Rect};
+use super::sheet::{BoxDesign, Carries, OwnPicture, PageDesign, Rect};
 use super::toned::Toned;
 use super::within::Holds;
 
@@ -59,6 +59,19 @@ impl Held {
             },
             pad: there.pad(),
         }))
+    }
+
+    /// What a box of a page has of its own, and the room of that box there: so high as the picture is where nobody says it.
+    pub fn on_page(
+        there: &BoxDesign,
+        page: &PageDesign,
+        left: bool,
+        folder: Option<&Path>,
+    ) -> Option<(Arc<Held>, Rect)> {
+        let held = Held::of(there, folder)?;
+        let wide = there.place(page, left, None).width;
+        let room = there.place(page, left, Some(held.high(wide)));
+        Some((held, room))
     }
 
     /// How high its box is at a width, where nobody says it.

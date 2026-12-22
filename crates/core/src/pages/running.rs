@@ -33,9 +33,10 @@ use super::order::Is;
 use super::paging::{Holds, Page, PageBox};
 use super::reading::{About, Element, Lane};
 use super::ready::Ready;
-use super::settings::{Align, Look};
+use super::settings::{Align, Look, Said, over};
 use super::shapes::turned;
 use super::sheet::{BoxDesign, Rect};
+use crate::document::kinds::OwnKind;
 
 /// The style of words in a box of their own.
 const STYLE: &str = "running";
@@ -120,10 +121,18 @@ pub struct Facing {
     pub left: f64,
 }
 
+impl Design {
+    /// What is said of the words of its own that a box has: the style they are in, and what the box says over that.
+    pub fn words_in(&self, of: &BoxDesign, own: &[OwnKind]) -> Said {
+        let mut said = self.paragraph(STYLE, 0, own);
+        over(&mut said, &of.style);
+        said
+    }
+}
+
 impl Words {
     pub fn new(said: &str, design: &Design, of: &BoxDesign, about: &About) -> Arc<Words> {
-        let mut style = design.paragraph(STYLE, 0, &[]);
-        super::settings::over(&mut style, &of.style);
+        let mut style = design.words_in(of, &[]);
         if let Some(language) = &about.language {
             style.entry("language").or_insert_with(|| language.as_str().into());
         }

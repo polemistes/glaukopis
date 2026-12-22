@@ -25,7 +25,7 @@ use super::form::{Align, Caps, Form, Item, Kind, Margin, Name, Numbers, PageNumb
 use crate::document::Side;
 use crate::document::kinds::Family;
 use crate::document::pandoc::meta_text;
-use crate::pages::settings::Look;
+use crate::pages::letters::reach_of;
 
 /// Text as LaTeX, with the characters that mean something to it made harmless.
 pub fn escape(text: &str) -> String {
@@ -344,13 +344,7 @@ const GROUND: &str = "% A colour behind words.
 /// How far the letters of a set reach over the line they stand on, and how far under it, as the pages
 /// have it of the same font: so that the first line of a page stands where it does there.
 fn reach(set: &Set) -> (f64, f64) {
-    crate::pages::letters::reach(&Look {
-        font: set.font.clone(),
-        size: set.size,
-        weight: if set.bold { 700 } else { 400 },
-        italic: set.italic,
-        ..Look::default()
-    })
+    reach_of(&set.font, set.size, set.bold, set.italic)
 }
 
 /// The page and its margins, and where the head and the foot stand: the

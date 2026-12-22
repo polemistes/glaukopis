@@ -383,6 +383,11 @@ impl Default for PageDesign {
 }
 
 impl PageDesign {
+    /// Its boxes by their names, in the order they are filled and drawn in.
+    pub fn in_order(&self) -> Vec<(String, BoxDesign)> {
+        in_order(self.boxes.clone())
+    }
+
     /// How wide each of its panels is, from its inner edge.
     pub fn panel_widths(&self) -> Vec<f64> {
         let wide = |panel: &Panel| match *panel {

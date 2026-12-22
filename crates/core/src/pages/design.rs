@@ -677,6 +677,11 @@ impl Design {
         *ground = ground.take().and_then(|said| colour::named(&said, &self.colours));
     }
 
+    /// What is said of the numbers of all pages.
+    pub fn numbers_of_all(&self) -> PageNumbers {
+        self.numbering.get(super::sheet::ALL).cloned().unwrap_or_default()
+    }
+
     /// How the notes stand, with the name of the colour looked up.
     pub fn foot(&self) -> Notes {
         let mut notes = self.notes.clone();

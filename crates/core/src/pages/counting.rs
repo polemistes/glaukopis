@@ -171,6 +171,15 @@ impl Sign {
         out + rest
     }
 
+    /// How the last number in an example is written, `1`, `a`, `A`, `i` or `I`: that of the thing itself, in
+    /// `@figure 1.1.`. Nothing where there is none, or where it is a sign, `*`.
+    pub fn last_form(example: &str) -> Option<char> {
+        let sign = Sign::read(example, None);
+        let numbers = sign.numbers();
+        let written = sign.write(&vec![1; numbers]);
+        written.number.chars().last().filter(|form| matches!(form, '1' | 'a' | 'A' | 'i' | 'I'))
+    }
+
     /// How many numbers there are in it.
     pub fn numbers(&self) -> usize {
         self.0.iter().filter(|p| matches!(p, Part::Number(_))).count()

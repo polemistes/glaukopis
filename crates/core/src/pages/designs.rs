@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use super::colour;
 use super::design::{Design, TEXT};
-use super::sheet::{BoxDesign, By, Carries, NAME, PageDesign, in_order};
+use super::sheet::{BoxDesign, By, Carries, NAME, PageDesign};
 
 /// So high a line is on a small page, where the design has no grid, in points.
 const LINE: f64 = 14.0;
@@ -80,7 +80,7 @@ pub fn designs_of(design: &Design) -> Vec<DesignShown> {
 /// A design of pages, as it is at a page at the right.
 fn shown(design: &Design, name: &str, called: Option<&str>) -> DesignShown {
     let page = design.page(name, false);
-    let boxes = in_order(page.boxes.clone()).into_iter().filter(|(_, of)| of.by != By::Line);
+    let boxes = page.in_order().into_iter().filter(|(_, of)| of.by != By::Line);
     DesignShown {
         name: name.to_owned(),
         called: called.map(str::to_owned),

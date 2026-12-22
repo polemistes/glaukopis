@@ -14,13 +14,10 @@ use crate::pages::adjusting::Nearer;
 use crate::pages::colour;
 use crate::pages::counting::Sign;
 use crate::pages::design::{Design, TEXT};
-use crate::pages::figure::{CaptionAt, Standing};
 use crate::pages::held::Held;
 use crate::pages::reading::{self, Told};
-use crate::pages::settings::{Look, Said, over, read as read_said};
-use crate::pages::shapes::Around;
-use crate::pages::sheet::{ALL, BoxDesign, Carries, PageDesign, Rect, in_order};
-use crate::pages::table;
+use crate::pages::settings::{Look, Said};
+use crate::pages::sheet::{BoxDesign, Carries, PageDesign, Rect};
 use crate::templates::kinds as parts;
 
 /// A font so heavy is bold.
@@ -163,7 +160,7 @@ impl Reading<'_> {
 
     fn page(&self) -> Page {
         let of = self.design.page(TEXT, false);
-        let all = self.design.numbering.get(ALL).cloned().unwrap_or_default();
+        let all = self.design.numbers_of_all();
         let numbers = PageNumbering {
             numbers: all.written.as_deref().map_or(Numbers::Arabic, Numbers::said),
             from: all.from,
@@ -203,17 +200,13 @@ impl Reading<'_> {
         let mut out = [Placed::default(), Placed::default()];
         // What stands at each, from the left.
         let mut found: Vec<(usize, u8, f64, Vec<Item>)> = Vec::new();
-        for (_, of) in in_order(page.boxes.clone()) {
+        for (_, of) in page.in_order() {
             if let Some((at, held, room)) = picture_at_edge(&of, &page, left, self.pictures) {
                 out[at].sides.pictures.extend(held.flat(&room, of.turn));
                 continue;
             }
             let Carries::Words(words) = &of.carries else { continue };
-            let look = {
-                let mut said = self.said("running", 0);
-                over(&mut said, &of.style);
-                self.design.look(&said)
-            };
+            let look = self.design.look(&self.design.words_in(&of, self.own));
             let high = look.line_spacing;
             let rect = of.place(&page, left, Some(high));
             let Some(at) = at_edge(&rect, &page) else { continue };
@@ -335,7 +328,7 @@ impl Reading<'_> {
 
     fn hung(&self, style: &str, caption: &str, word: &str, labelled: &str) -> Hung {
         let said = self.said(style, 0);
-        let (look, stands) = (self.design.look(&said), read_said::<Standing>(&said));
+        let (look, stands) = (self.design.look(&said), self.design.standing(&said));
         let label = self.look(caption);
         Hung {
             stand: match look.align {
@@ -343,10 +336,10 @@ impl Reading<'_> {
                 Align::Middle | Align::Justified => Stand::Center,
                 Align::End => Stand::Right,
             },
-            around: stands.around != Around::None,
+            around: stands.has_text_beside(),
             before: look.before,
             after: look.after,
-            caption_over: stands.caption_at == CaptionAt::Over,
+            caption_over: stands.has_caption_over(),
             caption_room: stands.caption_room,
             caption: Set { sign: String::new(), ..self.set_of(&label) },
             label: self.sign(caption),
@@ -361,18 +354,14 @@ impl Reading<'_> {
     }
 
     fn ruled(&self) -> Ruled {
-        let mut of: table::Ruled = read_said(&self.said(table::TABLE, 0));
-        self.design.name_colour(&mut of.line_colour);
-        self.design.name_ground(&mut of.head_ground);
-        self.design.name_ground(&mut of.other_ground);
-        let has = |line: &str| of.lines.split_whitespace().any(|l| l == line);
+        let of = self.design.ruled(&self.said("table", 0));
         Ruled {
-            top: has("top"),
-            head: has("head"),
-            foot: has("foot"),
-            rows: has("rows"),
-            columns: has("columns"),
-            sides: has("sides"),
+            top: of.has("top"),
+            head: of.has("head"),
+            foot: of.has("foot"),
+            rows: of.has("rows"),
+            columns: of.has("columns"),
+            sides: of.has("sides"),
             line_width: of.line_width,
             outer_width: of.outer_width,
             line_colour: colour::hex(&of.line_colour).unwrap_or_else(|| "#000000".into()),
@@ -667,7 +656,7 @@ impl Form {
             },
             tables: Hung {
                 gathered_title: term(language, "document-tables"),
-                ..r.hung(table::TABLE, "caption-table", "document-table", &design.labels.table)
+                ..r.hung("table", "caption-table", "document-table", &design.labels.table)
             },
             ruled: r.ruled(),
             equation: r.set("equation"),
@@ -740,9 +729,7 @@ fn picture_at_edge(
     left: bool,
     pictures: Option<&Path>,
 ) -> Option<(usize, Arc<Held>, Rect)> {
-    let held = Held::of(of, pictures)?;
-    let wide = of.place(page, left, None).width;
-    let room = of.place(page, left, Some(held.high(wide)));
+    let (held, room) = Held::on_page(of, page, left, pictures)?;
     Some((at_edge(&room, page)?, held, room))
 }
 

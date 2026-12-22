@@ -618,6 +618,11 @@ pub fn reach(look: &Look) -> (f64, f64) {
     (m.up * look.size, m.down * look.size)
 }
 
+/// The same of a font that is so large, bold or not and slanted or not, for a file that has no more of a look than that.
+pub fn reach_of(font: &str, size: f64, bold: bool, italic: bool) -> (f64, f64) {
+    reach(&Look { font: font.to_owned(), size, weight: if bold { 700 } else { 400 }, italic, ..Look::default() })
+}
+
 /// How high the capitals of a look are.
 pub fn capital(look: &Look) -> f64 {
     metrics(look).capital * look.size

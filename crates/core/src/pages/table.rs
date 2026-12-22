@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use super::blocks::{Inner, Kind};
 use super::cells::{self, Number, Numbers, Own, Parts, Spread};
+use super::design::Design;
 use super::flow::{CellAt, Flow, Of, Put, Stands};
 use super::lines::{Bounds, Carry, Line};
 use super::reading;
@@ -124,7 +125,18 @@ impl Ruled {
         out
     }
 
-    fn has(&self, line: &str) -> bool {
+    /// The same with the colours of a design in it.
+    pub(super) fn of(design: &Design, said: &Said, parts: &Parts) -> Ruled {
+        let mut ruled = Ruled::read(said, parts);
+        design.name_colour(&mut ruled.line_colour);
+        for ground in [&mut ruled.head_ground, &mut ruled.other_ground] {
+            design.name_ground(ground);
+        }
+        ruled
+    }
+
+    /// Whether it has a line, by its name: `top`, `head`, `foot`, `rows`, `columns`, `sides`.
+    pub fn has(&self, line: &str) -> bool {
         self.lines.split_whitespace().any(|l| l == line)
     }
 
@@ -132,6 +144,13 @@ impl Ruled {
     pub fn told(&self) -> String {
         let Ruled { columns, wider, rows, higher, .. } = self;
         format!("{} {columns:?} {wider:?} {rows:?} {higher:?}", serde_json::to_string(self).unwrap_or_default())
+    }
+}
+
+impl Design {
+    /// How a table is ruled of which this is said, but for what is said of single columns and rows.
+    pub fn ruled(&self, said: &Said) -> Ruled {
+        Ruled::of(self, said, &Parts::default())
     }
 }
 

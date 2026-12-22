@@ -12,10 +12,11 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::blocks::{Block, Hanging, Kind, Pad, Shot};
+use super::design::Design;
 use super::flow::{Flow, Of, Put, Row, Space, Stands};
 use super::lines::Bounds;
 use super::picture::Framed;
-use super::settings::{Align, Said};
+use super::settings::{self, Align, Said};
 use super::shapes::{Around, Outline, Shape, turned, turned_size};
 use super::sheet::Rect;
 use super::table::{Cut, Grid, Set, Width};
@@ -129,7 +130,26 @@ impl Default for Standing {
     }
 }
 
+impl Design {
+    /// How a picture or a table stands of which this is said.
+    pub fn standing(&self, said: &Said) -> Standing {
+        let mut stands: Standing = settings::read(said);
+        self.name_colour(&mut stands.ink);
+        stands
+    }
+}
+
 impl Standing {
+    /// The text goes beside it.
+    pub fn has_text_beside(&self) -> bool {
+        self.around != Around::None
+    }
+
+    /// What is said of it stands over it.
+    pub fn has_caption_over(&self) -> bool {
+        self.caption_at == CaptionAt::Over
+    }
+
     /// How wide a picture is that takes so much of the width of a page, and how
     /// high in parts of that: by its own shape, or so high as it is said to be.
     /// Where it is turned its height too takes some of the width, and it never

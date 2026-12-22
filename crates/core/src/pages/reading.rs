@@ -37,7 +37,7 @@ pub use super::made::Listed;
 use super::order::{Is, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
-use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over, read as read_said};
+use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over};
 use super::shapes::Around;
 use super::sheet::{Carries, TEXT_STYLE};
 use super::table::{Ruled, TABLE};
@@ -1774,11 +1774,7 @@ impl<'a> Reader<'a> {
                 let wide = wide.or_else(|| under.said.get("wide").and_then(Value::as_f64));
                 let own = OwnWidth::of(&by_hand, &stands);
                 let parts = Parts::read(&under.said);
-                let mut ruled = Ruled::read(&under.said, &parts);
-                self.design.name_colour(&mut ruled.line_colour);
-                for ground in [&mut ruled.head_ground, &mut ruled.other_ground] {
-                    self.design.name_ground(ground);
-                }
+                let ruled = Ruled::of(self.design, &under.said, &parts);
                 let rows = self.cells(table, place, &parts, &by_hand);
                 let empty = self.under(Stands::of("cell")).look.line_spacing;
                 let id = table.id.clone();
@@ -1878,8 +1874,7 @@ impl<'a> Reader<'a> {
             under = self.laid(&under, by_hand);
         }
         let mut look = (*under.look).clone();
-        let mut stands: Standing = read_said(&under.said);
-        self.design.name_colour(&mut stands.ink);
+        let mut stands = self.design.standing(&under.said);
         // As wide as the writer said of it in the text, but where that is said on the page.
         if wide.is_some() && !by_hand.iter().any(|said| said.get("width").is_some_and(Value::is_number)) {
             stands.width = None;

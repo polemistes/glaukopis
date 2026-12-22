@@ -228,7 +228,7 @@ impl Converter<'_> {
         let own_from =
             number.char_indices().rev().find(|(_, c)| !c.is_alphanumeric()).map_or(0, |(n, c)| n + c.len_utf8());
         let own = &number[own_from..];
-        let form = form_of(&self.hung(kind).sign)?;
+        let form = crate::pages::counting::Sign::last_form(&self.hung(kind).sign)?;
         let value = value_of(own, form)?;
         let label = written.label.as_str();
         let mut counted = self.extras.counted.borrow_mut();
@@ -1028,14 +1028,6 @@ impl Counting<'_> {
             xml(shown)
         )
     }
-}
-
-/// The form of the number of a thing itself in its sign, `@figure 1.1.`, where a word processor can count in it.
-fn form_of(sign: &str) -> Option<char> {
-    let sign = crate::pages::counting::Sign::read(sign, None);
-    let numbers = sign.numbers();
-    let written = sign.write(&vec![1; numbers]);
-    written.number.chars().last().filter(|form| matches!(form, '1' | 'a' | 'A' | 'i' | 'I'))
 }
 
 /// The value of a number written in a form.
