@@ -392,7 +392,7 @@ pub struct Untied {
 }
 
 /// The ties made by hand whose two words came to stand neither on one page nor, where that is enough, on two that
-/// face each other, read off the pages as they were made (step 28b); and why: the text of one word has no box on the
+/// face each other, read off the pages as they were made; and why: the text of one word has no box on the
 /// pages where the other stands, or it has, and other ties asked for what cannot be at the same time. One whose word
 /// stands on no page has no box for it either.
 pub fn untied(book: &Book) -> Vec<Untied> {

@@ -1025,7 +1025,7 @@ pub(super) fn figure((file, extension): &(String, &str), caption: &str) -> Block
     }
 }
 
-/// The pages the typesetting is tried on that have boxes: `GLAUKOPIS_PAGES=<folder>` says where they are put.
+/// Whole documents with boxes, by the designs in `tried/`: `GLAUKOPIS_PAGES=<folder>` says where they are put.
 pub(super) mod tried {
     use super::*;
 
@@ -1323,7 +1323,7 @@ fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
     assert_eq!(pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>(), [Some(1)]);
 }
 
-/// The examples of `levels.md` on the pages: a book read, with what each element is, its number, whether its name is
+/// The levels of a book on its pages: a book read, with what each element is, its number, whether its name is
 /// printed and whether it begins a page. A part begins on a page at the right, as its level says, and nothing else
 /// does by what stands before it. The same tree in another language, and with its levels called otherwise, is the same.
 #[test]

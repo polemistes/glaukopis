@@ -78,9 +78,8 @@ fn design() -> Design {
     small(310.0, 470.0, json!({"heading-1": {"begins": "page"}}))
 }
 
-/// The measuring of the trial (`words-and-findings.md`, *Changes to the finished book*), made a test: a sentence
-/// put in at one place after another, each time in the book as it was, and the pages that came out otherwise
-/// counted, with the pages kept and without.
+/// A sentence put in at one place after another, each time in the book as it was, and the pages that came out
+/// otherwise counted, with the pages kept and without.
 #[test]
 fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
     let design = design();
@@ -250,7 +249,7 @@ fn a_division_that_may_end_with_one_line_alone_is_left_as_it_comes() {
     );
 }
 
-/// Sketches 12 and 13: a sentence put into a paragraph. Kept, a paragraph on its page is set closer, and every
+/// A sentence put into a paragraph. Kept, a paragraph on its page is set closer, and every
 /// other page is as it was. `GLAUKOPIS_PAGES=<folder>` writes the first such book three times as PDFs to look at:
 /// before, with the sentence, and with it and the pages kept.
 #[test]

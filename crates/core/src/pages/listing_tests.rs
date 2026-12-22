@@ -1,7 +1,7 @@
 //! What a contents lists: the names of the elements, their first words, or the
 //! name and else the first words; in the order of the document or of the
 //! alphabet of its language; all so deep, or those of one part or division. And
-//! what is said within one contents holds for that alone (typesetting anew, step 27e).
+//! what is said within one contents holds for that alone.
 //!
 //! `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib
 //! pages::listing_tests::a_book_of_songs` writes the book of songs as a PDF, to be looked at.

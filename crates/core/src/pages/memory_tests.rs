@@ -2,7 +2,7 @@
 //! make and to follow a change, measured.
 //!
 //! Run it alone, with nothing beside it in the same process:
-//! `cargo test -p glaukopis-core --lib -- pages::memory_tests --exact --nocapture --test-threads 1`.
+//! `cargo test -p glaukopis-core --lib -- pages::memory_tests::what_the_pages_of_a_long_book_hold --exact --nocapture --test-threads 1`.
 
 use std::time::Instant;
 

@@ -6,7 +6,7 @@
 //! Citations are worked out for each bibliography by themselves, which are
 //! those under the element that it stands under and under no other
 //! bibliography further in: so their numbers, their *ibid.* and the letters
-//! after a year begin anew there (record 0182). One further out lists what
+//! after a year begin anew there. One further out lists what
 //! is cited under those within it too, without working those citations out.
 
 use std::collections::{HashMap, HashSet, VecDeque};

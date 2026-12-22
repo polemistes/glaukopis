@@ -1,9 +1,8 @@
 //! The designs of pages that a document has, as the window shows them to be
-//! chosen for a page (step 20 of the typesetting anew, sketch 15): each by its
-//! name, what the writer called it where it was made of a page, its size, and
-//! its boxes at a page at the right, where each stands and what it carries,
-//! with its columns. So the window draws a small page of boxes with lines in
-//! them, and no text is set for it.
+//! chosen for a page: each by its name, what the writer called it where it was
+//! made of a page, its size, and its boxes at a page at the right, where each
+//! stands and what it carries, with its columns. So the window draws a small
+//! page of boxes with lines in them, and no text is set for it.
 //!
 //! It reads the design alone: no page is made. A box whose height follows from
 //! what is in it is given the height of a line where it carries words or a

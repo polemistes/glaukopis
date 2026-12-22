@@ -13,9 +13,8 @@
 //! How pages are made is said in designs of their own (`sheet.rs`), and which
 //! of them an element has in `uses`.
 //!
-//! A document has its levels, and other parts beside them (`levels.md` of the
-//! typesetting): each known by an id that is never shown and never read as a
-//! word, and called as the writer says (`parts/<id>/called`). An element's level
+//! A document has its levels, and other parts beside them: each known by an id
+//! that is never shown and never read as a word, and called as the writer says (`parts/<id>/called`). An element's level
 //! is how deep it stands, and nothing else, but where the writer set it as
 //! another level or as an other part (`order.rs`). What is said of a level or a
 //! part is said by its id: its pages (`uses`), its lines (`parts`), the styles of
@@ -132,8 +131,8 @@ pub struct ForType {
     pub kept: Said,
 }
 
-/// What is said of a level or an other part, the lines of `levels.md`; what is
-/// not said of an other part is as of the level it is like.
+/// What is said of a level or an other part; what is not said of an other part is
+/// as of the level it is like.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct PartSaid {
@@ -476,7 +475,7 @@ impl Design {
     }
 
     /// A design with what a document says otherwise laid in, as a type of the
-    /// writer's own holds it whole (step 22 of the typesetting): all that is
+    /// writer's own holds it whole: all that is
     /// said of the document, without what is of this document's pages alone.
     /// The designs of pages that are one page's own, laid by hand, go, and
     /// with them their places in the lists of pages, where the first page

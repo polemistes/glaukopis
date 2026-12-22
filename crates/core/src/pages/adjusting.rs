@@ -243,7 +243,7 @@ impl Pin {
     }
 }
 
-/// Where what is said of the numbers of pages holds (`levels.md`, *Page numbers*), of a page or of an element.
+/// Where what is said of the numbers of pages holds (`numbered.rs`), of a page or of an element.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NumbersHold {

@@ -1,4 +1,4 @@
-//! Pages laid one by one, by hand (step 20 of the typesetting anew, record 0208).
+//! Pages laid one by one, by hand.
 //!
 //! What is done to a page is a change of the design, worked out here and
 //! written by the window as the writer's own, by its path: one step of undo.

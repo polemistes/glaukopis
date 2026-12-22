@@ -305,7 +305,7 @@ fn on_one_line(design: &mut Design, nth: usize) {
     }
     design.notes.together = nth % 3 == 1;
     // A quotation is parted only where a sentence ends, with words under it before a page break within it, and the
-    // name of the chapter over what goes on; an item of a list stands with what is before it (step 27e).
+    // name of the chapter over what goes on; an item of a list stands with what is before it.
     if nth % 3 == 2 {
         let words = json!({"partedAt": "sentence", "breakUnder": "(more)", "breakOver": "{heading-1} (on)"});
         say("quote", words);

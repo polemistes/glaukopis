@@ -316,8 +316,8 @@ fn headings_have_their_numbers_and_words_point_to_them() {
     assert_eq!(printed(&read_plain(&doc))[3], "See Third, Third, Third, Before all and [?].");
 }
 
-/// A book that has parts, with what stands beside them.
-/// The tree of the examples of `levels.md`.
+/// A book that has parts, with what stands beside them: elements that are set as a level or an other part, what stands
+/// under those, and one without a name.
 pub(super) const THE_SEA: &str = "
 Before all : preface
   Who helped
@@ -342,7 +342,8 @@ pub(super) fn the_sea() -> Value {
     })
 }
 
-/// The examples of `levels.md`, read with the design that they are of: what each element's number is.
+/// What the number of each element is by what the design says of its level: where it is shown, how it is written, and
+/// where it is counted anew.
 #[test]
 fn the_examples_of_the_levels_have_their_numbers() {
     let numbers = |more: Value| -> Vec<String> {

@@ -1,23 +1,9 @@
-//! The pages of a document, made by Glaukopis itself.
+//! The pages of a document, made by Glaukopis itself: read, set, drawn and
+//! written as a PDF.
 //!
-//! The plan is `docs/plans/typesetting-anew/plan.md`, and how far it has come
-//! `progress.md` beside it. A document is read ([`reading`]) into paragraphs
-//! that are ready for their lines ([`ready`]), each in the look that the
-//! design ([`design`]) says, and with what the program makes of it, a contents
-//! or a bibliography (`made.rs`), with what is said within one element of it
-//! ([`within`]) and of one place alone ([`adjusting`]). Typst is asked for letters ([`letters`]); where
-//! the lines end is chosen here ([`lines`]). How pages are made, and what the
-//! boxes on them carry, is said in the design too ([`sheet`]); which part of
-//! the document goes into a box is settled first ([`carried`]), so that each
-//! text has its own way through the row of things ([`rows`], [`blocks`]).
-//! Each is put into its boxes ([`flow`], `down.rs`, `filling.rs`), round what is in its
-//! way (`around.rs`, [`shapes`]), as small as they must be where a box says so (`fitted.rs`), or on the line where what is before it ends (`runs.rs`), with its pictures ([`figure`]), the notes at
-//! their foot (`feet.rs`), beside their lines (`margin.rs`) or at the end (`ends.rs`), page after page
-//! ([`paging`]), and drawn ([`drawing`]) for the window and written as a PDF ([`pdf`]), with what
-//! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
-//! ([`leads`]). A design may hold pictures of its own ([`held`]). A [`book`] has its pages follow what
-//! is changed. What the window is told of pages is in [`told`] and [`map`], and
-//! the child that keeps them for it is [`served`]; and what a font has that can be chosen in [`fonts`].
+//! `README.md` beside this file says how a document goes through the engine,
+//! which file does what, what must be kept when it is changed, and how it is
+//! tested.
 
 mod abbreviations;
 pub mod adjusting;

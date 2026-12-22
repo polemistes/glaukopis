@@ -55,7 +55,7 @@ pub(super) fn with(more: Value) -> Design {
     serde_json::from_value(design).unwrap()
 }
 
-/// A novel: the first of the pages the typesetting is tried on.
+/// A novel: a small page with its lines on a grid, and chapters that begin a page.
 pub(super) fn novel() -> Design {
     with(json!({
         "pages": {"text": {

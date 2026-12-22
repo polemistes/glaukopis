@@ -1,7 +1,6 @@
-//! What is told of each page beside its picture (step 20 of the typesetting
-//! anew): which of what was adjusted by hand acts on it, how much a box that
-//! is full has left over, and where a page breaks a rule of how pages end.
-//! All of it is read off the pages as
+//! What is told of each page beside its picture: which of what was adjusted
+//! by hand acts on it, how much a box that is full has left over, and where a
+//! page breaks a rule of how pages end. All of it is read off the pages as
 //! they were made: nothing here changes how a page comes out.
 //!
 //! - **What acts on a page** is found by its place: what was said of a
@@ -26,7 +25,7 @@
 //! - **What stands past the page** is what of the running text nothing can
 //!   hold, which stands past the foot of its box all the same, and a table
 //!   turned a quarter whose head and first row are higher than the page is
-//!   wide, which stands past its side (`past`, step 28b). It is told once, by
+//!   wide, which stands past its side (`past`). It is told once, by
 //!   the first page it stands so on, with its place.
 //!
 //! It must cost little: it is told at every making, also of a book of

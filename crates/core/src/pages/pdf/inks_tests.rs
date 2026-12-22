@@ -387,8 +387,8 @@ fn what_is_made_for_a_screen_is_found_to_be_of_a_screen() {
     assert!(found.pictures >= 4 && found.shadings >= 3, "{found:?}");
 }
 
-/// What step 25 is done by: a page with pictures, shadings and a special ink
-/// has nothing in it but inks, read in the file.
+/// A page with pictures, shadings and a special ink has nothing in it but inks,
+/// read in the file.
 #[test]
 fn a_page_for_a_press_has_nothing_but_inks() {
     let (_folder, book) = colourful();

@@ -2467,7 +2467,7 @@ impl<'a> Reader<'a> {
         if let Some(mark) = mark {
             here.inset = f64::from(mark.indent) * under.look.indent_step;
             if mark.continues {
-                // An em apart from the line before, as editions set it (record 0067).
+                // An em apart from the line before, as editions set it.
                 here.inset += self.line_before + under.look.size;
             }
         }

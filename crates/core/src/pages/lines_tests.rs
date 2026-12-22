@@ -602,7 +602,7 @@ fn a_paragraph_comes_to_a_line_more_or_fewer_where_it_can_give() {
             if by < 0 { fewer += 1 } else { more += 1 }
         }
     }
-    // Most paragraphs of some length can give a line one way or the other, as the trial found.
+    // Most paragraphs of some length can give a line one way or the other.
     assert!(fewer + more >= widths / 2, "{fewer} fewer and {more} more of {widths}");
     // A paragraph that is not asked for more is as it was.
     assert_eq!(m.lines(&Want { more: 0, ..want(&wide(300.0)) }).to_vec(), whole(&m, 300.0));

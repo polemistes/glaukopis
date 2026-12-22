@@ -10,7 +10,7 @@
 //!
 //! What such an element is about is what stands under the one it stands right
 //! under, with that one's own text; or the whole document, where it stands
-//! under none (record 0182).
+//! under none. So a chapter can have a contents or a bibliography of its own.
 //!
 //! What an entry of a contents or of a list says is an example that its style
 //! has, `{number} {name}\t{page}` where nothing else is said. The number of

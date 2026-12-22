@@ -160,8 +160,7 @@ fn nothing_forbidden_for_a_press(file: &File) {
     }
 }
 
-/// What step 26 is done by, of a file for a press: all that PDF/X-4 asks of a
-/// file as a whole, read in it.
+/// All that PDF/X-4 asks of a file for a press as a whole, read in it.
 #[test]
 fn a_file_for_a_press_says_all_that_pdfx_4_asks_of_it_as_a_whole() {
     let (_folder, book) = colourful();
@@ -300,8 +299,7 @@ fn name_of(intent: &Dictionary) -> &str {
     name(intent.get(b"S").unwrap())
 }
 
-/// What step 26 is done by, of a file for an archive: one of every type is
-/// written without krilla refusing it.
+/// A file for an archive of every type is written without krilla refusing it.
 #[test]
 fn a_file_for_an_archive_of_every_type_is_of_pdfa_2b() {
     if !pandoc() {

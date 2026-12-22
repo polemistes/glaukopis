@@ -243,7 +243,7 @@ pub struct Face {
 }
 
 /// A glyph as it is kept: what drawing it needs, in a third of the room that Typst's takes. Of a book of
-/// six hundred pages, glyphs were the most of what its pages held (step 27f of the typesetting).
+/// six hundred pages, glyphs would else be the most of what its pages hold.
 #[derive(Debug, Clone, Copy)]
 pub struct KeptGlyph {
     id: u16,

@@ -506,7 +506,7 @@ impl Flow {
     }
 
     /// Several things beside each other are higher than the text can be on any page, as they would stand: they are
-    /// set under each other then, each as it would be by itself (step 28b). Only in the running text, as what is
+    /// set under each other then, each as it would be by itself. Only in the running text, as what is
     /// turned a quarter is: in a box, what has no room is left out and said.
     fn too_high(&self, c: &Cursor, item: usize, space: &Space) -> bool {
         if self.shots(item).len() < 2 || c.pair.is_some() || self.read.items[item].lane != Lane::Text {

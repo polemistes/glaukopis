@@ -12,7 +12,7 @@
 //! its id, from 1 again in each element of the level said (`again`), and
 //! through the whole where none is said, or where it stands in none of those.
 //! The numbers before its own are those of what it stands in, written as they
-//! are there (`levels.md` of the typesetting).
+//! are there.
 
 use std::collections::HashMap;
 use std::sync::Arc;

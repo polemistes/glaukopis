@@ -1,5 +1,4 @@
-//! What the tests of the old way of printing held, held of these pages:
-//! every document type makes its pages, what the program makes stands where
+//! What is printed of a document: every document type makes its pages, what the program makes stands where
 //! its element does and nowhere else, and what the writer puts in by hand
 //! is where it was put.
 

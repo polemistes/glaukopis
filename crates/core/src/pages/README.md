@@ -1,0 +1,445 @@
+# The page engine
+
+Makes the pages of a document: reads the document and its design, chooses where
+lines and pages end, draws the pages for the window and writes the PDF. It has
+its own way of choosing lines and pages. Typst is asked for letters and for
+formulas, and for nothing else.
+
+This file says how the parts hang together and what must be kept. Each file says
+at its head what it does and why, and the fields of each struct say what they
+mean; that is not repeated here.
+
+- [What goes in and what comes out](#what-goes-in-and-what-comes-out)
+- [The way of a document](#the-way-of-a-document)
+- [The words of the code](#the-words-of-the-code)
+- [Which file does what](#which-file-does-what)
+- [After a change](#after-a-change)
+- [Rules that must be kept](#rules-that-must-be-kept)
+- [What can be said in a design](#what-can-be-said-in-a-design)
+- [Where a change is made](#where-a-change-is-made)
+- [How it is tested](#how-it-is-tested)
+
+## What goes in and what comes out
+
+**In** goes what is in `Wanted` (`served.rs`):
+
+- the document (`Document`, in `crates/core/src/document/`), with the works it
+  cites. An anonymous one is read as it is for readers (`Document::for_readers`),
+  so that no page can name who wrote it;
+- its design, as JSON, and the changes of it, each by its path
+  (`styles/text/size`). A document that has no design gets the plain one
+  (`plain.json`). What a document type says is laid together before it comes here
+  (`crates/core/src/templates/`);
+- what is said of less than the whole document (`Nearer`, `adjusting.rs`): of the
+  design within one element, and of one place alone, a paragraph, a line, a
+  picture, a page;
+- the reference style, the folder with the files of pictures, and Pandoc.
+
+**Out** come:
+
+| What | Made in |
+| --- | --- |
+| A list of the pages: size, number, a *stamp* that is another where the page looks otherwise; and what the writer is to know, as a box that is too full or a font that is not there (`PagesMade`) | `told.rs`, `on_pages.rs` |
+| A page drawn, as SVG | `drawing.rs` |
+| The *map* of a page: every box, paragraph, line and word, where it stands and which letters of the writer's it came from. Clicking and marking in the window read this and nothing else | `map.rs` |
+| All that is said of a text, a box, a page or the document, each setting with its value and the path where the design says it | `everything.rs`, `map.rs` (`look`) |
+| Changes of the design that do something to a page: add it, move it, give it another design | `laying.rs` |
+| The PDF: for a screen, a printing press, an archive or a booklet | `pdf.rs`, `booklet.rs` |
+| For Word, Writer, web, e-book and LaTeX, which have no pages of ours: what each element is called, its number and where it begins (`told` in `reading.rs`) | `reading.rs`, `numbered.rs` |
+
+The window never calls the engine in its own process. `served.rs` has a child
+process make the pages and keep them (`crates/core/src/children.rs` finds it, asks
+it and ends it), so that a crash or a loop takes nothing else with it.
+
+## The way of a document
+
+1. **The elements in order** (`order.rs`, `in_order`): the tree becomes one row of
+   elements, each with its level.
+2. **What other programs must answer** (`asking.rs`): citations and formulas, from
+   Pandoc, in few rounds. It is slow beside all the rest, so what was answered is
+   remembered, and nothing is asked where there is none of either.
+3. **What a box is to carry** (`carried.rs`, `settle`): which element each page is
+   of, and what of the document stands in a box of its own and so is no part of
+   the running text. Settled by the design and the tree alone, before anything is
+   read.
+4. **Reading** (`reading.rs`, `read_nearer`): out comes `Read`, a row of things
+   (paragraphs, pictures, tables, breaks), each with its *place* in the writer's
+   text and its look, everything said. What the program makes, a contents or a
+   bibliography, is put in the row as paragraphs like any other (`made.rs`), and
+   so are the notes at the end (`ends.rs`).
+5. **Measuring** (`flow.rs`, `Flow::after`; `blocks.rs`, `letters.rs`): Typst is
+   asked for the letters of every thing, on all processors. This is most of the
+   work, and what was measured before a change is kept.
+6. **Pages, one after another** (`paging.rs`, `pages` and `Maker::opening`): a page
+   is made from the *state* that the one before it left. Two pages that face each
+   other are made together.
+   - `filling.rs` fills the boxes of one page: first what is known to stand there,
+     then the running text; and once more where something came to be in the way.
+   - `down.rs` takes a text down one box, line after line until one has no room, and
+     then seeks backwards for the best place to end.
+   - `lines.rs` chooses where the lines of a paragraph end, all of them together.
+7. **What pages say of themselves** (`running.rs`, `numbered.rs`, `leads.rs`):
+   numbers, names at the head, the numbers of pages in a contents. Worked out when
+   all pages are made.
+8. **Drawing and telling**, only for what is asked for: the drawing of a page, its
+   map, the PDF.
+
+`Book` (`book.rs`) holds all of this for one document: `Book::new` makes it, and
+`Book::follow` has it follow a change.
+
+## The words of the code
+
+| Word | What it is |
+| --- | --- |
+| thing, `Item` | One paragraph, picture, table, break or the like, in the one row of the document, `Read::items`. Known by its number there, `item` |
+| place, `Place` | Where a text stands in the writer's document: the id of the element, and the steps to it there. With an offset it is a letter. Offsets are in units of UTF-16, and what is no text (a citation, a formula, a note) counts one |
+| lane, way | Which text a thing is of: the running text, the other of two texts beside each other, or what a box carries. Every text goes its own way through the one row (`rows.rs`) |
+| said, `Said` | Names and values, only those that someone said |
+| look, `Look` | A `Said` read out, with nothing left unsaid |
+| block, `Block` | A thing measured. **Shared by all things that are printed alike**, wherever they stand |
+| box | A box on a page; `BoxDesign` as the design says it, `PageBox` as it stands on a page |
+| carries | What a box has in it: the text, a part, one element, words, a picture… |
+| space, `Space` | The room of a column, with what is in its way |
+| put, `Put` | Something in its place in a column; what it is, is `Stands` |
+| aside, `Aside` | Words beside a line that are no part of the text: the number of the line, the writer's words in the margin |
+| piece, `Piece` | One column of text on a page, with all that is put in it; it may be made smaller as a whole |
+| state, `State` | All that the pages before have decided of what comes: how far the text has come, and what is still owed |
+| opening | The pages that are seen together: two that face each other, or one that faces none |
+| pin | What is said of one page alone, kept by a letter; the page is the one that has the letter. A page laid by hand has a design of its own instead, and a place in the list of designs (`laying.rs`) |
+| stop | A page that has a box for an element or a picture that the box names |
+
+Lengths are in points, and shares in parts of one. Numbers of pages count from 1,
+and an odd page is at the right.
+
+## Which file does what
+
+**Reading**: a document and its design into what is to be set.
+
+| File | |
+| --- | --- |
+| `design.rs`, `plain.json` | The design: colours, fonts, styles, levels, notes, numbering; how a style is laid over what it is based on. The plain design lies under every other |
+| `settings.rs` | `Said` and `Look`: all that can be said of a paragraph and of words, and how one set is laid over another |
+| `sheet.rs` | The designs of pages, and of the boxes on them |
+| `colour.rs` | Colours, inks, and grounds that shade |
+| `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
+| `within.rs` | The design that holds within one element |
+| `carried.rs` | What boxes carry, and whose pages an element stands on; what is counted anew at a level (`AsDeep`) |
+| `adjusting.rs` | What is said of one place alone |
+| `asking.rs` | Pandoc asked for citations and formulas |
+| `reading.rs`, `ready.rs` | The document into things; a paragraph ready for its lines, with where each letter came from |
+| `made.rs`, `ends.rs` | What the program makes; the notes at the end |
+| `cells.rs` | What is said of columns, rows and cells |
+| `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
+| `formula.rs` | Formulas, set by Typst each as one whole thing |
+
+**Setting**: pages of it.
+
+| File | |
+| --- | --- |
+| `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
+| `lines.rs`, `abbreviations.rs` | Where lines end, and every letter of a line in its place; which full stops end no sentence |
+| `blocks.rs` | A thing measured, and its key |
+| `rows.rs` | The ways of the texts through the row |
+| `flow.rs` | The whole document measured (`Flow`), and `State`, `Space`, `Put` |
+| `down.rs`, `putting.rs` | A text down a box; its rows put where they stand, with what is beside a line, as its number |
+| `around.rs`, `shapes.rs` | Text round what is in its way; the outlines it goes along |
+| `runs.rs` | A text that begins on the line where another ends |
+| `figure.rs`, `table.rs`, `quarter.rs` | Pictures and tables in the text; a table divided; what stands turned on a page by itself |
+| `feet.rs`, `margin.rs` | Notes at the foot; the boxes that stand by their line (`by: "line"`) |
+| `filling.rs`, `fitted.rs` | The boxes of one page; a text made smaller to fit |
+| `paging.rs`, `keeping.rs`, `ties.rs` | Page after page; pages that end where they ended before; texts kept beside each other |
+| `book.rs` | A document with its pages, which follow a change |
+| `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
+| `drawing.rs` | A page drawn |
+| `pdf.rs`, `pdf/` | The PDF, written with krilla (`crates/krilla/`, a copy with changes of ours): what is drawn, colours, pictures, inks of a press, marks for cutting, bookmarks, and what the standards ask |
+
+**Telling**: of the pages, and what can be done with them.
+
+| File | |
+| --- | --- |
+| `told.rs`, `on_pages.rs` | The list of pages with their stamps; what acts on a page and what is wrong with it |
+| `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
+| `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
+| `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
+| `served.rs` | The child process, and all that is asked of it |
+
+`tried/` has the designs and texts of the tests.
+
+## After a change
+
+At every change the whole document is read anew: that is quick. Then:
+
+- Every thing has a **key**, a number made of all that is set of it. A thing whose
+  key was there before is not measured again.
+- Every page has the **state** it began in, and the things it **looked at** to come
+  out as it did. An old page is kept where a page is to begin in the same state, at
+  the same side, and nothing that it looked at is another. All others are made
+  again, wherever they are (`Book::follow`).
+- Every page has a **stamp**, made of all that is drawn on it. The window asks for
+  the drawing of a page only where the stamp is another.
+
+Where the design itself is another, every page is made again, but the letters that
+are as they were are kept (`Book::after`).
+
+So what comes out after a change is the same as if all were made from the start.
+Everything under the next heading serves that.
+
+## Rules that must be kept
+
+**What is seen of a thing goes into its key.** `Job::key` (`blocks.rs`) for what is
+set of it, and `Flow::after` (`flow.rs`) for what comes of where it stands in the
+row. `Look`, `Standing` and `Ruled` go in whole, so a new setting in one of these
+is in the key by itself; a new field of `What`, `Text` or `Item` is not. *Else*
+the old lines stand after a change, or two things that differ are printed alike.
+
+**What decides a later page goes into `State`** (`flow.rs`). Nothing may be
+remembered from page to page in any other way. *Else* a page made again after a
+change differs from one made from the start.
+
+- It is written where `page.next` is put together, at the end of `filled` in
+  `filling.rs`. On the way there states are made anew from a part of the one before
+  (`State::rest`, `Rest::state`, `Flow::fill`), with all else as `State::default()`:
+  what is not written in `filled` is lost, and nothing says so.
+- What does not decide how a box is filled stays out of the state that boxes are
+  filled from. It is asked there whether the state is as it was, and so whether the
+  text came further.
+- Where no design asks for it, it stays as `State::default()` has it, or pages are
+  made again for nothing.
+
+**A number of a thing that a page keeps is moved** with the things, in `Moved`
+(`book.rs`): `Moved::state` for what is in `State`, `Moved::page` for what is in
+`Page` or in a `Put`. *Else* a page that was kept points at another paragraph as
+soon as one is put in before it.
+
+**What a page looked at is told**, also what was tried and let go: by `Maker::look`,
+by `Filled::seen` where a box is filled, and by `Page::missed` for what a box names
+and is not there. *Else* the page stands as it was when that thing is changed.
+
+**What is seen on a page goes into its stamp** (`stamp` in `told.rs`). A box, a line
+and every kind of `Stands` are taken apart there name by name, so a new field of one
+of them does not compile before it is decided whether it is seen. A new field of
+`Page`, or of what a picture has, is not caught so. What the words of a box say is in
+the stamp already, whatever they are made of. *Else* the window keeps the old picture.
+What is *not* seen stays out, as the number of a thing in the row or of a page: *else*
+the window fetches every page after the one that was changed.
+
+**What is known when all pages are made decides no page**: numbers of pages, names
+at the head, what of a page reaches over the spine. In the lines a number of a page
+has noughts in its place (`Field`), and is put there as the line is drawn. *Else*
+pages would wait for each other, and a page more at the beginning would have all
+others made again.
+
+**What is asked of the writer's text is asked of the paragraph as it was read**
+(`map::as_read`, `map::source_of`), never of its `Block`, which every paragraph
+printed alike shares. What words lead to is in no key for the same reason. *Else* a
+click on one *Chapter 1* leads to another.
+
+**The drawing and the map are made of the same `Put`s**, and each has its lines set
+by `Measured::set`. What is drawn anew is to be in the map too, where it can be
+clicked. *Else* the click falls beside what is seen.
+
+**Where something stands on the page is asked of its `Piece`** (`at`, `on_page`,
+`corner`, `foot`), and whether it is turned of `Filled::is_turned`. *Else* it is
+wrong in a box whose text is made smaller, and on a page that stands sideways.
+
+**What a box names is counted before anything is read** (`settle` in `carried.rs`,
+and `Adjusted::names` for a box drawn on one page), and gets its stops in
+`rows.rs`. Whoever lets something new name an element sees to both. *Else* the
+element is printed in the text as well, or nowhere.
+
+**What reaches over the edge at the spine is found in `running.rs`** (`facing`), and
+drawn on the page that faces it, stamped and mapped with that. The `Page` it is
+handed on with (`Facing`) has those boxes alone: what else is asked of that page must
+have been answered in `Running` before. *Else* it is cut off at the spine.
+
+**Nothing is left out unsaid.** What a box has no room for, with no box after it to
+take the rest, is not printed: nothing is printed past the foot of a box. That is
+counted (`PageBox::over`, `PageBox::left`) and told (`Trouble::Over`), and so is a
+text that has no box at all (`Page::boxless`). Only in the running text, what no
+page can hold stands past the foot, and that is told too (`Trouble::Past`). *Else*
+the writer loses words without knowing.
+
+**Every loop has an end.** Filling is tried again a fixed number of times (`AGAIN`
+and the like), and the last that came out is taken. Every page must bring its
+state further, or be one that is left empty. Where one does not, making stops with
+*pages hold nothing* in the log, and the rest of the document has no pages. What is
+new and lets a text wait must also say when it waits no more (`comes` in `ties.rs`
+is an example).
+
+**One value that cannot be read takes nothing else with it.** `settings::read` leaves
+out that value alone, and `Design::changed` that change, and it is told. Every
+struct of settings has `#[serde(default)]`, and a new setting is such that a design
+that says nothing of it looks as before.
+
+**Levels and other parts are known by their id.** An id is never shown, and never
+read as a word. Nothing is worked out from a name, a label or a language: what
+*Chapter* means is not known here.
+
+**The same document gives the same pages**, on every computer that has the same
+fonts. So nothing may come of the order of a `HashMap`, of which processor was
+first, or of the time.
+
+**It is quick.** All of this is done while one writes. What is done at every change
+is to cost little for a document of hundreds of pages, and what a page keeps is
+multiplied by all of them. `served::Took` says how long each part took, and
+`memory_tests.rs` measures.
+
+**What crosses to the window is in the contract.** What is told in `told.rs`,
+`map.rs`, `everything.rs`, `laying.rs`, `designs.rs`, `booklet.rs` and `lacks.rs` has
+its other side in `src/lib/api/pages.ts`. The test in `src-tauri/src/contract.rs`
+writes `src/lib/api/contract.generated.ts`, which is committed with the change.
+
+**What a file without our pages can have too is told to `crates/core/src/export/form/`**,
+which reads a design for all of them; and then each that can have it writes it:
+`word/`, `writer/`, `web.rs` and `latex.rs` beside that. *Else* a new setting is seen on
+the pages and nowhere else.
+
+## What can be said in a design
+
+A design is JSON, read into `Design` (`design.rs`). The struct that each set is read
+into has every setting, with what it means and what it is where nobody says it.
+`everything::known()` gives all of them.
+
+One set is laid over another, the nearest last (`over` in `settings.rs`):
+
+- `null` lets go of what was said further out;
+- `{"by": 0.5}` is so much more than it would else be;
+- `scale` and `lineScale` are the size and the distance between lines as a part of
+  what they would else be;
+- `@name` is a colour or a font of the design.
+
+A path says where something stands in it, `pages/text/boxes/number/foot`, with `~1`
+for a `/` within a name.
+
+| In the design | |
+| --- | --- |
+| `colours`, `fonts` | By name |
+| `styles` | A set (`Look`) for each kind of paragraph and of words |
+| `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like` |
+| `pages`, `uses`, `single` | The designs of pages; which of them an element has; whether pages face each other |
+| `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |
+| `notes`, `contents`, `lines`, `labels`, `spine` | Notes, contents, the numbers of lines, the label of pictures, tables and formulas, the spine of a cover |
+
+**A style** is based on the one it names (`based`), or else on what follows from its
+name (`Design::base`): `caption-figure` on `caption`, in the end `text`. Some names
+have a meaning:
+
+| Name | Is said of |
+| --- | --- |
+| `item-2` | the same at the second depth |
+| `note-sign` | the sign or the number before it |
+| `text-after-quote` | a paragraph that stands right after another |
+| `heading-<id>`, `heading-<id>-sign`, `text-after-heading-<id>` | the name, the number and the first paragraph of a level or another part |
+| `contents-<id>` | its entry in a contents |
+| `lead` | the first words of a paragraph, where that says how many |
+
+**A page** (`PageDesign`, `sheet.rs`) is based on another, in the end on `text`. It
+has:
+
+- its size and its margins, *inner* being at the spine; how far *past* the edge it
+  is printed; a ground;
+- a *grid* that lines stand on, and whether two that face each other end at one
+  height (*even*);
+- *panels*, the parts between its folds, one of which may be the spine;
+- its *boxes* by name. There is always one named `text`, with the running text
+  within the margins, until a `null` lets it go;
+- *left*: what is otherwise where it stands at the left.
+
+`uses` says which an element has: `page` for its first, `then` for those after it,
+one for each, the last for all the rest. An element with pages of its own begins a
+page.
+
+**A box** (`BoxDesign`, `sheet.rs`):
+
+- *what it carries* (`Carries`): the running `text`, the `notes`, the `name` or the
+  `number` of the element, an other `part`, one `element` or one `figure` by its id,
+  `words` with fields such as `{page}` and `{name-1}` (`running.rs`), an `image` of
+  the design's own, or nothing;
+- *where it stands*: from the margins, the edges of the page or a panel. What is not
+  said follows from the rest, or from what is in it. `by: "line"` makes one box for
+  each thing it carries, beside the line that this belongs to;
+- *how the text stands in it*: columns, the room within it, a style of its own,
+  smaller until it fits (`shrink`). Boxes that carry the same text are gone through
+  in their `textOrder`;
+- *how it is to others*: `order` says what is in front, and with `away` the texts of
+  other boxes give room for it, along its shape;
+- *how it looks*: ground, border, round corners, shape, turned.
+
+One that has nothing to carry is not seen, unless it is said to be there though
+`empty`.
+
+**A picture** (`Standing`, `figure.rs`) has the style `figure`, with all that a
+paragraph has, and besides: how wide and high it is, which part of it is seen, its
+colours, shape and turn, whether the text goes round it, where its caption stands,
+whether it is put off to the next page where it has no room, and whether it stands
+sideways on a page by itself.
+
+**A table** has the style `table`, with all that a picture has, and besides
+(`Ruled`, `table.rs`) its lines, the room in its cells, its grounds, and whether its
+head is printed again. What is in its cells has the styles `cell` and `cell-head`. Of
+one column, row or cell anything that can be said of a text can be said, and what
+only cells have (`Celled`, `cells.rs`): `column-2:width`, `row-1:weight`,
+`cell-2-3:ground`.
+
+**What holds where.** Over the design lies what is said within an element, the
+innermost last; over that what the writer said in the text, as the width of a
+picture; and over all what is said on the page of that one place. The same names and
+values say it everywhere. But of the whole document alone are said its levels, how its
+pages are numbered, where its notes stand and the line over them, and whether every
+line is counted.
+
+## Where a change is made
+
+- **A setting of paragraphs or words**: a field of `Look`. What it does is in
+  `lines.rs` or `letters.rs` where it is within a line, in `down.rs` where it is about
+  how lines stand and where a box ends, and in `reading.rs` where it changes the words.
+- **A setting of a box, a page, a picture or a table**: a field of its struct, which is
+  read where that is set.
+- **A setting of the notes, a contents, the numbers of lines**: a field of `Notes`,
+  `Contents` or `LineNumbers` (`design.rs`). The first act in `feet.rs`, `ends.rs` and
+  `reading.rs`, the second in `made.rs`. Lines are counted in `down.rs`, added up over
+  columns and boxes in `filling.rs`, and their numbers put there in `putting.rs`.
+- After that a setting is in `everything::known()` by itself, and in the contract when
+  that is written. The window's test `src/lib/pages/everything/groups.test.ts` then fails
+  until the setting has a place there: in `settings.ts` and `groups.ts` beside it, with
+  its words in `locales/en/` and `locales/nb/`.
+- **A new field in the words of a box**, as `{page}`: `Part`, `Words::new` and `Words::said`
+  in `running.rs`, and what it says in `Running`, worked out when all pages are made. It
+  decides no page, whatever it says: the box is as high as its lines were written.
+- **What costs what where lines end**: the constants at the head of `lines.rs`. Where a
+  box ends: those at the head of `down.rs`. The rules themselves: `Flow::badly`.
+- **A new kind of thing in the text**: `What` (`reading.rs`), then its key and how it is
+  measured (`blocks.rs`), its way down (`down.rs`), and `Stands` (`flow.rs`), which the
+  compiler then asks for in the drawing, the map and the stamp.
+- **Something new that a box can carry**: `Carries` (`sheet.rs`), then `boxes` in
+  `filling.rs`; what is of the document besides in `carried.rs`, which has it out of the
+  running text; and what the map says of it (`map.rs`).
+- **Something new asked of the pages by the window**: `Ask` and `Answer` in `served.rs`.
+
+## How it is tested
+
+The tests of a file stand in `<file>_tests.rs` beside it, or at its end. Run them by
+their whole name: `cargo test -p glaukopis-core --lib <name> -- --exact`.
+
+| Test | Holds |
+| --- | --- |
+| `as_before_tests.rs` | That every page of more than a hundred whole documents is as it was, by `as_before.txt`. Ten seconds. It is run after every change that is not to be seen, and says which pages differ. Where a change is to be seen, `GLAUKOPIS_PAGES_ANEW=1` writes the file anew, which is committed with the change |
+| `book_tests.rs` | That pages which follow a change are the same as pages made from the start, and that two pages that look otherwise never have one stamp, through hundreds of changes by a throw of dice. **What is added to a document or a design is to be among what is changed there** |
+| `whole_tests.rs`, `types_*_tests.rs` | Whole documents, and each document type that comes with Glaukopis: nothing is lost, and the maps are right |
+| `pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
+| `pdf/standard_tests.rs`, `pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
+| `memory_tests.rs` | Memory and time for a long book; run alone, as it says |
+| `crates/core/tests/pages_served.rs` | The child process |
+
+Of the dice, `GLAUKOPIS_DICE=20` throws twenty times as long, which GitHub does on
+every push to `modular`. A failure says which throw it was: `GLAUKOPIS_THROW=2.3
+GLAUKOPIS_DICE=3` makes that one alone and says every change (the dice must be more
+than the first number of the throw).
+
+To look at pages, `GLAUKOPIS_PAGES=<folder>` before a test writes them there as PDFs.
+
+What many tests use: `reading_tests::read_in` reads a document, `flow_tests::set` and
+`page_tests::made` make its pages, `flow_tests::with` lays something over the plain
+design and `page_tests::design` over one of small pages. `page_tests::nothing_is_lost`
+holds that every word is printed, and `map_tests::maps_are_right` that every letter
+printed is in one word of the map, which leads back to it.

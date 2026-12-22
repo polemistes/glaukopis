@@ -1,4 +1,4 @@
-//! How the pages are numbered (`levels.md`, *Page numbers*). There is no one
+//! How the pages are numbered. There is no one
 //! place for it: what is said of the numbers holds from where it is said, and
 //! what is not said goes on as before it.
 //!

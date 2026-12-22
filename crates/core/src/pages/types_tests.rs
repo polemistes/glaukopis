@@ -1,9 +1,8 @@
 //! The document types that come with Glaukopis, each tried on whole documents of its kind, in English and in
 //! Norwegian: here a novel, a textbook and an article, and in the neighbours `types_*_tests.rs` the others.
 //!
-//! A type is said in the window over the plain one, and may look as its maker likes (`levels.md` of the typesetting,
-//! the third wave): so these hold nothing of how a type looks, of its sizes or of where something stands, but what is
-//! true of every type. It makes pages of the document; nothing of the document is lost on them, and the maps of the
+//! A type is said in the window over the plain one, and may look as its maker likes: so these hold nothing
+//! of how a type looks, of its sizes or of where something stands, but what is true of every type. It makes pages of the document; nothing of the document is lost on them, and the maps of the
 //! pages are right (`show_read`); its contents lists what the type says it lists; and the choices that a test takes
 //! are among those the type offers. How the pages look is looked at:
 //!

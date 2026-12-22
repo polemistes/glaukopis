@@ -9,7 +9,7 @@
 //! under the level it is like, or else under where it stands. An id the design
 //! has not does nothing. A level is known by its id alone, which is never read
 //! as a word: what the writer calls it, and the language of the document,
-//! change nothing here (`levels.md` of the typesetting).
+//! change nothing here.
 
 use std::sync::Arc;
 

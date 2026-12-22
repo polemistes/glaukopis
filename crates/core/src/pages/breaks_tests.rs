@@ -1,4 +1,4 @@
-//! What a style says of a break between pages within a paragraph (step 27e): where it may be parted, the words that
+//! What a style says of a break between pages within a paragraph: where it may be parted, the words that
 //! stand under the part before and over what goes on after it, and that nothing is added where no break falls.
 
 use serde_json::{Value, json};

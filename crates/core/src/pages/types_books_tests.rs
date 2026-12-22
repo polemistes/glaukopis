@@ -142,8 +142,7 @@ impl Words {
         para(out)
     }
 
-    /// A paragraph that cites a work in the middle of it. (A citation followed by a stop is not yet right in the
-    /// maps of the pages.)
+    /// A paragraph that cites a work in the middle of it.
     fn citing(&self, count: usize, from: usize, work: &str) -> Block {
         let Inline::Text { text: all, .. } = self.prose(count, from).remove(0) else { unreachable!() };
         let (before, after) = all.split_at(all[..all.len() / 2].rfind(' ').unwrap_or(0));
