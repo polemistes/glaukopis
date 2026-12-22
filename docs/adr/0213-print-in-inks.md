@@ -1,6 +1,6 @@
 # 0213 — Print in inks
 
-Date: 2026-12-15. Status: built on the branch `typesetting`, as step 25 of `docs/plans/typesetting-anew/steps.md` (the first of stage E of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 25 of `docs/old/typesetting-anew/steps.md` (the first of stage E of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

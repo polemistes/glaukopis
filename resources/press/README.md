@@ -12,7 +12,7 @@ has it (`/usr/share/color/icc/colord/`), whose sources are
 are published of each standard (`cd-create-profile`), and each says of itself that
 it is under CC0, free of known copyright restrictions (CC0 1.0 Universal,
 <https://creativecommons.org/publicdomain/zero/1.0/>). The owner chose them on
-2026-12-15 (`docs/plans/typesetting-anew/plan.md`, at its end).
+2026-12-15 (`docs/old/typesetting-anew/plan.md`, at its end).
 
 | File | What it is for |
 | --- | --- |

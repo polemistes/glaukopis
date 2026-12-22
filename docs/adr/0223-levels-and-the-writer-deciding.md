@@ -1,7 +1,7 @@
 # 0223 — Levels, and the writer deciding
 
-Date: 2026-12-17. Status: built on the branch `typesetting`, as step 29 of `docs/plans/typesetting-anew/steps.md`, by
-the plan `docs/plans/typesetting-anew/levels.md` and its sketches 29 to 36; what was built and decided on the way is in
+Date: 2026-12-17. Status: built on the branch `typesetting`, as step 29 of `docs/old/typesetting-anew/steps.md`, by
+the plan `docs/old/typesetting-anew/levels.md` and its sketches 29 to 36; what was built and decided on the way is in
 the section of step 29 of `progress.md`.
 
 ## Context

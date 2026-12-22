@@ -1,6 +1,6 @@
 # 0202 — Word, Writer, the web, e-books and LaTeX are made of the design of the pages
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 14 of `docs/plans/typesetting-anew/steps.md` (the first half of stage C of its plan). Supersedes what 0042, 0057, 0058, 0059, 0078, 0119, 0149 and 0153 say of how these files are set, and 0038 of how a part looks in them.
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 14 of `docs/old/typesetting-anew/steps.md` (the first half of stage C of its plan). Supersedes what 0042, 0057, 0058, 0059, 0078, 0119, 0149 and 0153 say of how these files are set, and 0038 of how a part looks in them.
 
 ## Context
 

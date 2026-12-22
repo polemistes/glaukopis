@@ -1,6 +1,6 @@
 # 0207 — A box that is drawn is of its page, until it is said to hold elsewhere
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 19 of `docs/plans/typesetting-anew/steps.md` (of stage B of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 19 of `docs/old/typesetting-anew/steps.md` (of stage B of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

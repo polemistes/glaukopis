@@ -1,6 +1,6 @@
 # 0208 — Pages laid by hand, each with a design of its own
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 20 of `docs/plans/typesetting-anew/steps.md` (of stage B of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 20 of `docs/old/typesetting-anew/steps.md` (of stage B of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

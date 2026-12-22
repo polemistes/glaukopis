@@ -1,6 +1,6 @@
 # 0193 — The old typesetting is taken out
 
-Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as step 7 of `docs/plans/typesetting-anew/steps.md`. The owner, 2026-12-12: that the typesetting is made anew, that looks and document types of one's own made so far are given up, and that the old may go whenever it is convenient, since the branch is finished or thrown away whole. Supersedes 0042, 0056, 0119 and 0172, and parts of many others (the index says which).
+Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as step 7 of `docs/old/typesetting-anew/steps.md`. The owner, 2026-12-12: that the typesetting is made anew, that looks and document types of one's own made so far are given up, and that the old may go whenever it is convenient, since the branch is finished or thrown away whole. Supersedes 0042, 0056, 0119 and 0172, and parts of many others (the index says which).
 
 ## Context
 

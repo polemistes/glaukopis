@@ -1,6 +1,6 @@
 # 0219 — Lines, margins, formulas and words too wide
 
-Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27d of `docs/plans/typesetting-anew/steps.md`. Supersedes nothing that is on `main`.
+Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27d of `docs/old/typesetting-anew/steps.md`. Supersedes nothing that is on `main`.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0222 — How a kind looks, what is cut off, fonts, and what the server takes
 
-Date: 2026-12-16. Status: built on the branch `typesetting`, as step 28b of `docs/plans/typesetting-anew/steps.md`.
+Date: 2026-12-16. Status: built on the branch `typesetting`, as step 28b of `docs/old/typesetting-anew/steps.md`.
 
 ## Context
 

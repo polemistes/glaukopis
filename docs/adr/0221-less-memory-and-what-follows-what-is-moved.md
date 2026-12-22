@@ -1,6 +1,6 @@
 # 0221 — Less memory, and two things that follow what is moved
 
-Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27f of `docs/plans/typesetting-anew/steps.md`.
+Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27f of `docs/old/typesetting-anew/steps.md`.
 
 ## Context
 

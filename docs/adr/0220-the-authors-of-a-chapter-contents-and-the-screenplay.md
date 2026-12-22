@@ -1,6 +1,6 @@
 # 0220 — The authors of a chapter, contents and registers, the screenplay
 
-Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27e of `docs/plans/typesetting-anew/steps.md`. Supersedes point 3 of record 0211 where it says how the authors of a chapter are printed, and its consequences of a screenplay's breaks and of a poem without a title.
+Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27e of `docs/old/typesetting-anew/steps.md`. Supersedes point 3 of record 0211 where it says how the authors of a chapter are printed, and its consequences of a screenplay's breaks and of a poem without a title.
 
 ## Context
 

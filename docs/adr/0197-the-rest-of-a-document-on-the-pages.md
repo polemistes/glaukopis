@@ -1,6 +1,6 @@
 # 0197 — The rest of a document on the pages
 
-Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as step 11 of `docs/plans/typesetting-anew/steps.md`.
+Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as step 11 of `docs/old/typesetting-anew/steps.md`.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0211 — The types of books and of what is handed in
 
-Date: 2026-12-15. Status: built on the branch `typesetting`, as step 23 of `docs/plans/typesetting-anew/steps.md` (of stage D of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 23 of `docs/old/typesetting-anew/steps.md` (of stage D of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

@@ -168,7 +168,7 @@ at the end of each step.
 *Done when* it passes twice in a row, and fails when one letter of one document
 is moved.
 
-## Step 4. The engine says what it is
+## Step 4. The engine says what it is: done 2026-12-22
 
 `crates/core/src/pages/README.md`, for someone who is to change the engine and
 has read nothing else. It is made from *How the parts fit together* in

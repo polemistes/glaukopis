@@ -1,6 +1,6 @@
 # 0214 — Print by the standard, with its marks, asked for where a document is exported
 
-Date: 2026-12-15. Status: built on the branch `typesetting`, as step 26 of `docs/plans/typesetting-anew/steps.md` (of stage E of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 26 of `docs/old/typesetting-anew/steps.md` (of stage E of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0195 — Clicking on the pages
 
-Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as step 9 of `docs/plans/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` beside it: everything on the page is to be adjustable, easily reached and out of the way; yes to the small bar; the first click takes the paragraph, the next goes further in (`plan.md`, last).
+Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as step 9 of `docs/old/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` beside it: everything on the page is to be adjustable, easily reached and out of the way; yes to the small bar; the first click takes the paragraph, the next goes further in (`plan.md`, last).
 
 ## Context
 

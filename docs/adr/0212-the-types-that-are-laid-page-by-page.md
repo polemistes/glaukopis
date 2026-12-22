@@ -1,6 +1,6 @@
 # 0212 — The types that are laid page by page
 
-Date: 2026-12-15. Status: built on the branch `typesetting`, as step 24 of `docs/plans/typesetting-anew/steps.md` (the last of stage D of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 24 of `docs/old/typesetting-anew/steps.md` (the last of stage D of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

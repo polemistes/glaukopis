@@ -6,7 +6,7 @@ lang: en-GB
 ---
 
 <!--
-  The case of step 17 (docs/plans/typesetting-anew/plan.md, *From a file to the document that is printed*): a
+  The case of step 17 (docs/old/typesetting-anew/plan.md, *From a file to the document that is printed*): a
   Word file with a heading for everything, which is to be a book. The Word file beside this is made by Pandoc:
   pandoc e2e/fixtures/tides.md -o e2e/fixtures/tides.docx
 -->

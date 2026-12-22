@@ -1,6 +1,6 @@
 # 0206 — A text goes through any boxes, and a box names what it carries
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 18 of `docs/plans/typesetting-anew/steps.md` (of stage B of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 18 of `docs/old/typesetting-anew/steps.md` (of stage B of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0205 — The way from a file to the document that is printed
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 17 of `docs/plans/typesetting-anew/steps.md` (of stage D of its plan). Supersedes in part 0012 (a file brought in among the documents became one tree under a document of the same name) and 0038 (the label of an element's part stood in the text alone, and was not pressed).
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 17 of `docs/old/typesetting-anew/steps.md` (of stage D of its plan). Supersedes in part 0012 (a file brought in among the documents became one tree under a document of the same name) and 0038 (the label of an element's part stood in the text alone, and was not pressed).
 
 ## Context
 

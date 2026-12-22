@@ -1,6 +1,6 @@
 # 0204 — The fonts come with Glaukopis, and others with the document
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 16 of `docs/plans/typesetting-anew/steps.md` (the first part of stage D of its plan). Supersedes what 0023 says of the fonts that are compiled in on Windows and macOS and left to the system on Linux.
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 16 of `docs/old/typesetting-anew/steps.md` (the first part of stage D of its plan). Supersedes what 0023 says of the fonts that are compiled in on Windows and macOS and left to the system on Linux.
 
 ## Context
 

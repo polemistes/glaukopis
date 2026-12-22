@@ -1,6 +1,6 @@
 # 0216 — Keep the pages
 
-Date: 2026-12-15. Status: built on the branch `typesetting`, as step 27 of `docs/plans/typesetting-anew/steps.md` (stage F of its plan). Supersedes nothing that is on `main`.
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 27 of `docs/old/typesetting-anew/steps.md` (stage F of its plan). Supersedes nothing that is on `main`.
 
 ## Context
 

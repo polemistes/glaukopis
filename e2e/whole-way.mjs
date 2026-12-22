@@ -1,5 +1,5 @@
 // The whole way from a file to the document that is printed, in as few steps as it takes a writer, by which the
-// plan measures it (docs/plans/typesetting-anew/plan.md, *From a file to the document that is printed*): a Word file
+// plan measures it (docs/old/typesetting-anew/plan.md, *From a file to the document that is printed*): a Word file
 // with a heading for everything, e2e/fixtures/tides.docx, made a book with a title block, an abstract, a table of
 // contents, an introduction, nine chapters in three parts, a conclusion and a bibliography. The type is chosen as
 // the file is brought in, and the numbers written into the names are left out; the title block and the contents are

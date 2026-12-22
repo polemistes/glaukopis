@@ -1,6 +1,6 @@
 # 0194 — The pages in the window
 
-Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as step 8 of `docs/plans/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` and the answers at the end of `plan.md` beside it: the pages are a third view beside Diagram and Text, also beside the text; one does not write on them, and a double click opens the text beside the page at that word.
+Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as step 8 of `docs/old/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` and the answers at the end of `plan.md` beside it: the pages are a third view beside Diagram and Text, also beside the text; one does not write on them, and a double click opens the text beside the page at that word.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0201 — What is printed, and the PDF, are the pages that are shown
 
-Date: 2026-12-13. Status: built on the branch `typesetting`, as step 13 of `docs/plans/typesetting-anew/steps.md` (stage A of its plan). The owner, 2026-12-13: export and printing are made of the new pages first, since nothing that is made on them can be used until then, and the export of a Typst file goes. Supersedes the parts of 0023, 0075, 0087, 0091 and 0152 that say how the PDF and what is printed are made.
+Date: 2026-12-13. Status: built on the branch `typesetting`, as step 13 of `docs/old/typesetting-anew/steps.md` (stage A of its plan). The owner, 2026-12-13: export and printing are made of the new pages first, since nothing that is made on them can be used until then, and the export of a Typst file goes. Supersedes the parts of 0023, 0075, 0087, 0091 and 0152 that say how the PDF and what is printed are made.
 
 ## Context
 

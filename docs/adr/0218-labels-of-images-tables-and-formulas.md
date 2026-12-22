@@ -1,6 +1,6 @@
 # 0218 — Labels of images, tables and formulas
 
-Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27c of `docs/plans/typesetting-anew/steps.md`. Supersedes nothing that is on `main`; on the branch it takes the place of what records 0133 and 0140 said of a figure and a table being numbered.
+Date: 2026-12-16. Status: built on the branch `typesetting`, as step 27c of `docs/old/typesetting-anew/steps.md`. Supersedes nothing that is on `main`; on the branch it takes the place of what records 0133 and 0140 said of a figure and a table being numbered.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0200 — Everything about one thing
 
-Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as stage 5 of `docs/plans/typesetting-anew/plan.md`, after the owner had tried the pages (*It looks good. Build the next step*). How it was divided and what each setting means is in `everything.md` beside the plan. The owner's words it rests on are in `words-and-findings.md`: everything on the page is adjustable; any adjustment is easy to reach, simple and intuitive, and out of the way when it is not needed; the words people know.
+Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as stage 5 of `docs/old/typesetting-anew/plan.md`, after the owner had tried the pages (*It looks good. Build the next step*). How it was divided and what each setting means is in `everything.md` beside the plan. The owner's words it rests on are in `words-and-findings.md`: everything on the page is adjustable; any adjustment is easy to reach, simple and intuitive, and out of the way when it is not needed; the words people know.
 
 ## Context
 

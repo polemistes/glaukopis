@@ -1,6 +1,6 @@
 # 0196 — Adjusting what stands on the pages
 
-Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as step 10 of `docs/plans/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` beside it: everything can be asked to be bigger or smaller, and everything can be fixed; what was asked of a line is remembered, and holds only where its context is the same; no kind of division is built in (*Of chapters*).
+Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as step 10 of `docs/old/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` beside it: everything can be asked to be bigger or smaller, and everything can be fixed; what was asked of a line is remembered, and holds only where its context is the same; no kind of division is built in (*Of chapters*).
 
 ## Context
 

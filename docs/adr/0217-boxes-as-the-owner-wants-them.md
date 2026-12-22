@@ -1,6 +1,6 @@
 # 0217 — Nothing is printed beyond a box, and a box that is drawn stays by the text it was drawn beside
 
-Date: 2026-12-15. Status: built on the branch `typesetting`, as step 27b of `docs/plans/typesetting-anew/steps.md`. Supersedes nothing that is on `main`; changes what 0206, 0207 and 0208 said of a box that is full and of the page a box that is drawn goes with.
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 27b of `docs/old/typesetting-anew/steps.md`. Supersedes nothing that is on `main`; changes what 0206, 0207 and 0208 said of a box that is full and of the page a box that is drawn goes with.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0192 — The sheet of rich text is taken out
 
-Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as the first half of step 2 of `docs/plans/typesetting-anew/steps.md`. The owner, 2026-12-12: "Get rid of the rich text sheet", and that what was written in one becomes ordinary text. Supersedes 0112, 0113 and 0115, and of 0111, 0114 and 0116 what they say of the sheet.
+Date: 2026-12-12. Status: built the same day on the branch `typesetting`, as the first half of step 2 of `docs/old/typesetting-anew/steps.md`. The owner, 2026-12-12: "Get rid of the rich text sheet", and that what was written in one becomes ordinary text. Supersedes 0112, 0113 and 0115, and of 0111, 0114 and 0116 what they say of the sheet.
 
 ## Context
 

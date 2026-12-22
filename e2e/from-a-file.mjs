@@ -1,4 +1,4 @@
-// From a file to the document that is printed (docs/plans/typesetting-anew/plan.md): a Word file with a heading
+// From a file to the document that is printed (docs/old/typesetting-anew/plan.md): a Word file with a heading
 // for everything, e2e/fixtures/tides.docx, dropped among the documents. In the dialog the type is chosen, the usual
 // one until then, in the groups of Document properties; and the numbers written into the names of its chapters are
 // said by one check, Leave out the numbers, which is off until the writer checks it (step 29), with what becomes of

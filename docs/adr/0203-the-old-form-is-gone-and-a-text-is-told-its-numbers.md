@@ -1,6 +1,6 @@
 # 0203 — The old form of a document's look is gone, and a text is told its numbers by what makes the pages
 
-Date: 2026-12-14. Status: built on the branch `typesetting`, as step 15 of `docs/plans/typesetting-anew/steps.md` (the second half of stage C of its plan). Supersedes what 0029, 0038, 0040, 0041, 0042, 0058, 0076, 0078, 0079, 0119, 0133, 0140, 0149, 0153 and 0184 say of a look that a type comes to, and of how the window numbers things by it.
+Date: 2026-12-14. Status: built on the branch `typesetting`, as step 15 of `docs/old/typesetting-anew/steps.md` (the second half of stage C of its plan). Supersedes what 0029, 0038, 0040, 0041, 0042, 0058, 0076, 0078, 0079, 0119, 0133, 0140, 0149, 0153 and 0184 say of a look that a type comes to, and of how the window numbers things by it.
 
 ## Context
 
@@ -18,5 +18,5 @@ Since 0202 no file was made of the old form, `DocumentFormat`, and every type st
 
 ## What is lost
 
-- The types without a design of their own, all but the novel, the textbook, the journal article and the manuscript, say in the chooser what their pages are: plain ones. The presentation had the shape of a screen in the old form alone, and the journals of America their paper, US Letter. The last commit that has what each type said is in `docs/plans/typesetting-anew/progress.md`.
+- The types without a design of their own, all but the novel, the textbook, the journal article and the manuscript, say in the chooser what their pages are: plain ones. The presentation had the shape of a screen in the old form alone, and the journals of America their paper, US Letter. The last commit that has what each type said is in `docs/old/typesetting-anew/progress.md`.
 - The look that a writer gives a kind of paragraph of their own is seen where it is written, and on no page yet, as it has been since the pages were made anew.

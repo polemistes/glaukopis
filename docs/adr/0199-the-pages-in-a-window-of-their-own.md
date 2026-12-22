@@ -1,6 +1,6 @@
 # 0199 — The pages in a window of their own
 
-Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as part of step 12 of `docs/plans/typesetting-anew/steps.md`. The owner asked for it of the old typesetting pane on 2026-12-01 (*especially practical when one has more than one monitor*), and of the new pages on 2026-12-12 (the answers at the end of `plan.md`). Takes up what 0172 had and 0193 took out.
+Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as part of step 12 of `docs/old/typesetting-anew/steps.md`. The owner asked for it of the old typesetting pane on 2026-12-01 (*especially practical when one has more than one monitor*), and of the new pages on 2026-12-12 (the answers at the end of `plan.md`). Takes up what 0172 had and 0193 took out.
 
 ## Context
 

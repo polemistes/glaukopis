@@ -13,7 +13,7 @@ Why: a PDF for a printing press has nothing in it but inks, and parts of it are
 printed over what is under them rather than cut out of it. krilla can write
 inks, special inks and a profile for them, but it cannot print over, and what
 is drawn by its own SVG step comes in the red, green and blue of a screen
-(step 25 of `docs/plans/typesetting-anew/steps.md`; record 0213). Nor can it
+(step 25 of `docs/old/typesetting-anew/steps.md`; record 0213). Nor can it
 write a file of PDF/X, the standard that presses ask for (step 26).
 
 What is changed from 0.8.2 (see the history of this folder; the first commit

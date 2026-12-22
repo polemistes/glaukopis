@@ -4,8 +4,8 @@ A document type says what a document of its kind consists of: the parts in
 their order, the kinds of elements and of passages it puts in hand, what it
 requires, and the files it makes (ADR 0038); and how it looks otherwise than
 the type it is based on. One JSON file each, named by its id; the fields are
-those of `src/lib/api/templates.ts`. The types are these alone: the writer
-makes none of their own.
+those of `src/lib/api/templates.ts`. The types that a writer makes are not
+here: each holds its design whole (`src/lib/document/own-types.ts`).
 
 What a type says of the document and not of how it looks stands under names
 of its own, and is as its base has it where it says nothing: `style`, the
@@ -17,9 +17,8 @@ is reminded.
 
 `design` is how it looks: the pages that Glaukopis makes itself, and every other
 kind of file
-(`crates/core/src/pages/`, in the form of its `Design`; what each name says is
-told under *The design of a document* in
-`docs/plans/typesetting-anew/steps.md`): what the type has otherwise than its
+(`crates/core/src/pages/`, in the form of its `Design`; what can be said is
+told under *What can be said in a design* in the README there): what the type has otherwise than its
 base, name by name, with the plain design (`pages/plain.json`) under all. A
 null lets go of a box, or of what a style is based on says. The core lays them
 together (`Templates::design_of`). The novel, non-fiction, the academic book,
@@ -31,8 +30,8 @@ design. A folded sheet says its panels and a cover its spine (`panels`, `fold`,
 the design's `spine`); the poster and the leaflet are written by
 `scripts/templates/` where each size of paper and each fold has numbers of its own. What is sent to a journal, a publisher or a teacher has nothing of the
 design of the type it is based on, but that of the manuscript: an article is
-printed in two columns, and the manuscript that a journal asks for is not. Sizes that are to follow the text are said as a part of its
-size (`scale`, `lineScale`), and only the text's own in points. The fonts that are named come with
+printed in two columns, and the manuscript that a journal asks for is not. A size that is to follow the text can be said as a part of its
+size (`scale`, `lineScale`), as the plain design does; the types say theirs in points. The fonts that are named come with
 Glaukopis (`resources/fonts/README.md`): Libertinus Serif and Sans, DejaVu Sans
 Mono for code, Liberation Serif for the manuscript, as wide letter for letter as
 Times New Roman, and Courier Prime for the screenplay. `pages/types_tests.rs` and its neighbours `types_books_tests.rs`,

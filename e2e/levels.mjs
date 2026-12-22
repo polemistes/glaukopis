@@ -1,5 +1,5 @@
 // Levels, and the writer deciding (typesetting anew, step 29; sketches 29 to
-// 36, `docs/plans/typesetting-anew/levels.md`). A plain document, The Sea, is
+// 36, `docs/old/typesetting-anew/levels.md`). A plain document, The Sea, is
 // made into an academic book in the window itself: the button Levels opens the
 // panel beside the pages, where three levels are added and named Part, Chapter
 // and Section (29); Introduction and In the end are set as chapters, from the

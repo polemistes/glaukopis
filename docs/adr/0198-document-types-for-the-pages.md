@@ -1,6 +1,6 @@
 # 0198 — Document types for the pages
 
-Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as part of step 12 of `docs/plans/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` beside it: a writer chooses a document type and is done; a type is made with the same means as the writer has; no kind of division is built in, and a type that has chapters is built around them; any element is numbered as the type says.
+Date: 2026-12-13. Status: built the same day on the branch `typesetting`, as part of step 12 of `docs/old/typesetting-anew/steps.md`. The owner's words are in `words-and-findings.md` beside it: a writer chooses a document type and is done; a type is made with the same means as the writer has; no kind of division is built in, and a type that has chapters is built around them; any element is numbered as the type says.
 
 ## Context
 
