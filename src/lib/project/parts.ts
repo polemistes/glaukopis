@@ -5,7 +5,7 @@
  * printed where an element set as it stands and nowhere where there is none
  * (ADR 0118). An element is set as one by its id (`as`, *Set as*), which is
  * never read as a word; as many as the writer has are printed. The core has
- * the same catalogue (`templates/kinds.rs`), and a test holds the ids alike.
+ * the same catalogue (`crates/document/src/parts.rs`), and a test holds the ids alike.
  * The writer's own labels (`KindRecord`) are none of these, and change nothing
  * that is printed. Every element is printed where it stands in the tree:
  * `place` says only what is on no page, a cover, and is otherwise how the

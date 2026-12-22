@@ -9,6 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 glaukopis-base = { path = "../base" }
+glaukopis-document = { path = "../document" }
 serde.workspace = true
 # The depth of Pandoc's JSON is bounded by the core, not by the parser's 128 levels.
 serde_json = { workspace = true, features = ["unbounded_depth"] }
@@ -121,5 +122,6 @@ bundled-sqlite = ["rusqlite/bundled"]
 
 [dev-dependencies]
 glaukopis-base = { path = "../base", features = ["testing"] }
+glaukopis-document = { path = "../document", features = ["testing"] }
 # A little page for a test, and what the PDF of the pages is held to.
 typst-pdf = "0.15.1"

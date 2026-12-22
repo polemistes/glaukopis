@@ -3,7 +3,6 @@
 //! This crate does not depend on Tauri. The desktop application and the
 //! command-line tools both call it.
 
-pub mod bib;
 pub mod changes;
 mod children;
 pub mod document;
@@ -40,3 +39,4 @@ pub(crate) mod testing;
 pub mod written;
 
 pub use glaukopis_base::{Error, Result, error, fsutil, i18n, tr};
+pub use glaukopis_document::bib;

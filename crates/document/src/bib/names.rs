@@ -8,7 +8,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::latex::{fold, plain};
-use crate::tr;
+use glaukopis_base::tr;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]

@@ -47,10 +47,9 @@ use super::within::{Holds, Within};
 use crate::document::beside::{self, Piece};
 use crate::document::grounds::ground_of;
 use crate::document::kinds::{self, OwnKind};
-use crate::document::pandoc::safe_href;
 use crate::document::{
-    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, plain,
-    stretch_numbers, stretches, term, walk,
+    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, joined, plain,
+    safe_href, stretch_numbers, stretches, term, walk,
 };
 use crate::tr;
 
@@ -615,7 +614,7 @@ fn byline(items: &[Item], stretch: &Stretch, language: Option<&str>) -> Option<B
     Some(Byline {
         over: items[at + 1..].iter().any(|item| item.place.steps == [Step::Name]),
         style: items[at].style.clone(),
-        words: crate::export::joined(&names, language),
+        words: joined(&names, language),
     })
 }
 

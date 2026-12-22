@@ -239,7 +239,7 @@ Found in the same notes. They are here only so as not to be lost.
 95. **A reference style that comes alone from another computer is not seen in open windows.** Where:
     `crates/core/src/sync/engine.rs`.
 96. **An illustrator cannot be named** among those who made a document. Where: `Role` in
-    `crates/core/src/document/mod.rs`.
+    `crates/document/src/lib.rs`.
 97. **Danish, German, French, Italian, Japanese and Swedish each lack some 1,340 of the window's 5,710 words**, and the
     other languages more.
 98. **A check mark in two windows, and a box in the import of notes, may have the look of a citation found in a text**,

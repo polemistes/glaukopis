@@ -157,7 +157,7 @@ export interface ChoiceOption {
 export type PartPlace = 'front' | 'back' | 'here' | 'cover' | 'none';
 export type PartGroup = 'front' | 'back' | 'cover';
 
-/** A kind of element of the catalogue, as the core has it: see `templates/kinds.rs`. */
+/** A kind of element of the catalogue, as the core has it: see `crates/document/src/parts.rs`. */
 export interface PartKindEntry {
   id: string;
   group: PartGroup;

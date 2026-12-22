@@ -40,8 +40,10 @@ use super::ready::{Came, Ready, THING, To};
 use super::settings::{Look, Said, key_of};
 use super::sheet::Carries;
 use crate::document::kinds::{OwnKind, facts};
-use crate::document::{Block, Contributor, Document, Inline, Role, plain, term, walk};
-use crate::export::{affiliation_lines, joined, role_lines};
+use crate::document::{
+    Block, Contributor, Document, Inline, Role, affiliation_lines, joined, plain, role_lines, term, walk,
+};
+
 use crate::templates::GeneratedPart;
 
 /// What the line of an element's authors is one of.

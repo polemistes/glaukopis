@@ -877,7 +877,7 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut missing = Vec::new();
         let mut seen = 0;
-        for dir in ["crates/base/src", "crates/core/src", "crates/server/src", "src-tauri/src"] {
+        for dir in ["crates/base/src", "crates/document/src", "crates/core/src", "crates/server/src", "src-tauri/src"] {
             let mut stack = vec![root.join(dir)];
             while let Some(path) = stack.pop() {
                 if path.is_dir() {

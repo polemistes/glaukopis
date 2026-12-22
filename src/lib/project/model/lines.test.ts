@@ -27,7 +27,7 @@ function shownFrom(
   );
 }
 
-// The same cases as the test in `crates/core/src/document/numbers.rs`: the two must count alike.
+// The same cases as the test in `crates/document/src/numbers.rs`: the two must count alike.
 describe('the numbers of the paragraphs of a passage', () => {
   it('show nothing where nothing is numbered', () => {
     expect(shown('none', 5, [line('1'), ...plain(3)])).toEqual(['-', '-', '-', '-']);
@@ -183,7 +183,7 @@ const br: Inline = { kind: 'break' };
 const shownOf = (rows: ({ label: string; set: boolean } | null)[][]) =>
   rows.map((r) => r.map((s) => (s ? (s.set ? `${s.label}!` : s.label) : '-')).join(' '));
 
-// The same cases as the test of `stretch_numbers` in `crates/core/src/document/numbers.rs`.
+// The same cases as the test of `stretch_numbers` in `crates/document/src/numbers.rs`.
 describe('the lines of a paragraph', () => {
   it('are parted by its line breaks, each with the mark that begins it', () => {
     const lines = linesOf([

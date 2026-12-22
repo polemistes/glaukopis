@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section, kinds};
+use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section, kinds, safe_href};
 use crate::export::form::{Begins, Caps, Form, Kind, Name, Set, There};
 use crate::written::locators::{locale_for, terms};
 
@@ -883,18 +883,6 @@ pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour) {
             None => blocks.push(json!({"t": "Div", "c": [["", [NEW_PAGE], []], []]})),
         }
     }
-}
-
-/// Whether a link may go into a document: to the web, to an address, or
-/// within the document. Not `javascript:` and its like, which would run
-/// where a web page made of the document is read.
-pub(crate) fn safe_href(href: &str) -> bool {
-    // As a browser reads it: without the spaces and the signs that are not written.
-    let bare: String = href.chars().filter(|c| !c.is_ascii_control() && *c != ' ').collect();
-    let Some((scheme, _)) = bare.split_once(':') else { return true };
-    let is_scheme = scheme.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
-        && scheme.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-'));
-    !is_scheme || matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https" | "mailto" | "ftp" | "doi")
 }
 
 /// The name of a kind as a class takes it: letters, digits, `-` and `_`, and

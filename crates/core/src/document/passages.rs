@@ -38,9 +38,8 @@ use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
-use super::numbers::{Shown, lines_of, stretch_numbers, stretches};
 use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
-use super::{Block, BreakKind, Inline, Numbering, Side};
+use super::{Block, BreakKind, Inline, Numbering, Shown, Side, lines_of, stretch_numbers, stretches};
 use crate::export::form::Caps;
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
@@ -205,7 +204,7 @@ impl Converter<'_> {
     /// the first paragraph of text begins as the first under a heading does.
     pub(super) fn paragraphs(&self, list: &[Block], after: bool, out: &mut Vec<Value>) {
         // The stretches, and the room between them, in order.
-        let mut segments: Vec<(usize, usize, Option<super::numbers::Stretch>)> = Vec::new();
+        let mut segments: Vec<(usize, usize, Option<super::Stretch>)> = Vec::new();
         let mut at = 0;
         for s in stretches(list) {
             if s.from > at {

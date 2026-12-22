@@ -104,6 +104,54 @@ pub fn place_of(id: &str) -> Place {
     entry_of(id).map(|e| e.place).unwrap_or(Place::Front)
 }
 
+/// The parts of a document the core makes itself, by what the settings and
+/// the text hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GeneratedPart {
+    HalfTitle,
+    TitlePage,
+    Keywords,
+    Contents,
+    ListOfFigures,
+    ListOfTables,
+    Body,
+    Notes,
+    Bibliography,
+}
+
+impl GeneratedPart {
+    /// The part an element of a kind stands for, where the kind is one of
+    /// what the core makes: the kind is named as the part is. The text and
+    /// the notes are of no kind.
+    pub fn of_kind(kind: &str) -> Option<Self> {
+        Some(match kind {
+            "half-title" => GeneratedPart::HalfTitle,
+            "title-page" => GeneratedPart::TitlePage,
+            "keywords" => GeneratedPart::Keywords,
+            "contents" => GeneratedPart::Contents,
+            "list-of-figures" => GeneratedPart::ListOfFigures,
+            "list-of-tables" => GeneratedPart::ListOfTables,
+            "bibliography" => GeneratedPart::Bibliography,
+            _ => return None,
+        })
+    }
+
+    /// The kind of the elements that stand for the part; nothing for the text and the notes.
+    pub fn kind(self) -> Option<&'static str> {
+        Some(match self {
+            GeneratedPart::HalfTitle => "half-title",
+            GeneratedPart::TitlePage => "title-page",
+            GeneratedPart::Keywords => "keywords",
+            GeneratedPart::Contents => "contents",
+            GeneratedPart::ListOfFigures => "list-of-figures",
+            GeneratedPart::ListOfTables => "list-of-tables",
+            GeneratedPart::Bibliography => "bibliography",
+            GeneratedPart::Body | GeneratedPart::Notes => return None,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -128,7 +176,7 @@ mod tests {
             assert_eq!(styles.iter().filter(|t| t == &s).count(), 1, "the style {s} is named twice");
         }
         // No style named as a kind of passage is, which would be one style for two things.
-        for p in crate::document::kinds::CATALOGUE {
+        for p in crate::kinds::CATALOGUE {
             assert!(!styles.contains(&p.style) || p.style.is_empty(), "{} is also a kind of passage", p.style);
         }
     }

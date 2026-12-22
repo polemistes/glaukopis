@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use crate::tr;
+use glaukopis_base::tr;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RawEntry {

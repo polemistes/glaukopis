@@ -2266,6 +2266,7 @@ dependencies = [
  "fax",
  "flate2",
  "glaukopis-base",
+ "glaukopis-document",
  "hayro",
  "hayro-ccitt",
  "hayro-jbig2",
@@ -2311,6 +2312,16 @@ dependencies = [
  "windows-sys 0.61.2",
  "yrs",
  "zip",
+]
+
+[[package]]
+name = "glaukopis-document"
+version = "0.3.3"
+dependencies = [
+ "glaukopis-base",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
 ]
 
 [[package]]

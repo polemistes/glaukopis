@@ -9,7 +9,6 @@
 //! (the plan of the typesetting, step 22). See ADR 0038.
 
 pub mod file;
-pub mod kinds;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -23,7 +22,8 @@ use crate::error::{Error, IoContext, Result};
 use crate::pages::{Design, TEXT, laid_over};
 use crate::tr;
 
-pub use kinds::Place;
+pub use glaukopis_document::parts as kinds;
+pub use glaukopis_document::parts::{GeneratedPart, Place};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -42,54 +42,6 @@ pub enum Group {
     /// Made by the writer, when they could be: none is listed, and a document
     /// may still hold one, as it was when it was chosen (record 0184).
     Own,
-}
-
-/// The parts of a document the core makes itself, by what the settings and
-/// the text hold.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum GeneratedPart {
-    HalfTitle,
-    TitlePage,
-    Keywords,
-    Contents,
-    ListOfFigures,
-    ListOfTables,
-    Body,
-    Notes,
-    Bibliography,
-}
-
-impl GeneratedPart {
-    /// The part an element of a kind stands for, where the kind is one of
-    /// what the core makes: the kind is named as the part is. The text and
-    /// the notes are of no kind.
-    pub fn of_kind(kind: &str) -> Option<Self> {
-        Some(match kind {
-            "half-title" => GeneratedPart::HalfTitle,
-            "title-page" => GeneratedPart::TitlePage,
-            "keywords" => GeneratedPart::Keywords,
-            "contents" => GeneratedPart::Contents,
-            "list-of-figures" => GeneratedPart::ListOfFigures,
-            "list-of-tables" => GeneratedPart::ListOfTables,
-            "bibliography" => GeneratedPart::Bibliography,
-            _ => return None,
-        })
-    }
-
-    /// The kind of the elements that stand for the part; nothing for the text and the notes.
-    pub fn kind(self) -> Option<&'static str> {
-        Some(match self {
-            GeneratedPart::HalfTitle => "half-title",
-            GeneratedPart::TitlePage => "title-page",
-            GeneratedPart::Keywords => "keywords",
-            GeneratedPart::Contents => "contents",
-            GeneratedPart::ListOfFigures => "list-of-figures",
-            GeneratedPart::ListOfTables => "list-of-tables",
-            GeneratedPart::Bibliography => "bibliography",
-            GeneratedPart::Body | GeneratedPart::Notes => return None,
-        })
-    }
 }
 
 /// One item of the order of a document: a generated part, or every element

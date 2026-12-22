@@ -3,7 +3,7 @@
  * between two parts of the formula. Not within braces, which hold a fraction,
  * a root, what is raised or lowered, or words; nor within brackets that grow
  * or an environment; nor within the name of a command. The core reads it so
- * (`crates/core/src/document/breaks.rs`).
+ * (`crates/document/src/breaks.rs`).
  */
 
 /** The mark, as TeX writes it. */

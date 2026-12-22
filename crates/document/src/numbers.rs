@@ -443,7 +443,7 @@ mod tests {
     // ---- lines, stretches, and the numbers of a stretch ----
     // The same cases as `src/lib/project/model/lines.test.ts`.
 
-    use crate::document::fixtures::{mark, text as w};
+    use crate::fixtures::{mark, text as w};
 
     const BR: Inline = Inline::Break;
 
@@ -470,7 +470,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        let counted = |name: &str| crate::document::kinds::facts(name, &[]).counted;
+        let counted = |name: &str| crate::kinds::facts(name, &[]).counted;
         shown_of(stretch_numbers(&paras, numbering, every, only, None, &counted))
     }
 
@@ -488,7 +488,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        let counted = |name: &str| crate::document::kinds::facts(name, &[]).counted;
+        let counted = |name: &str| crate::kinds::facts(name, &[]).counted;
         assert_eq!(
             shown_of(stretch_numbers(&paras, Numbering::Counted, 2, None, Some("1"), &counted)),
             ["-", "- 2 -", "4 40! -"]
@@ -526,7 +526,7 @@ mod tests {
             counted("speaker", None, "Nurse"),
             counted("line", None, "a"),
             counted("text", Some(2), "b"),
-            Block::Break { what: crate::document::BreakKind::Page },
+            Block::Break { what: crate::BreakKind::Page },
             counted("line", Some(2), "c"),
             counted("line", Some(2), "d").counting_only("line"),
         ];
