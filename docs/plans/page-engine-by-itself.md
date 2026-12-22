@@ -3,7 +3,7 @@
 A plan for one or more sessions, written 2026-12-22. The owner reads it before
 anything is built, and says when to begin.
 
-The page engine, `crates/core/src/pages/`, makes the pages of a document: it
+The page engine, `crates/pages/`, makes the pages of a document: it
 reads the document and its design, chooses where lines and pages end, draws the
 pages for the window and writes the PDF. It works. It is to become a part that
 can be changed by someone who has read only it.
