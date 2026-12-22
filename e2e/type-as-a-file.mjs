@@ -29,7 +29,7 @@ function check(name, ok, detail = '') {
 }
 
 const OWN = 'Own Letters X';
-/** A font with another name in its file, as one of a writer's own: as `crates/core/tests/common/own_font.rs` makes it. */
+/** A font with another name in its file, as one of a writer's own: as `crates/base/src/testing/own_font.rs` makes it. */
 function renamed(file) {
   const bytes = readFileSync(file);
   const wide = (text) => Buffer.from(text, 'utf16le').swap16();

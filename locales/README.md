@@ -50,11 +50,11 @@ Read `TRANSLATING.md`, which says how, and `GLOSSARY.md`, which says what
 the application's own words mean. In short: copy `en/` to a directory named
 by the tag of the language (`de`, `pt-BR`, `sr-Cyrl`), translate every
 file, and give the language its name in `NAMES` in
-`crates/core/src/i18n.rs`. `node scripts/check-locales.mjs <tag>` says what
+`crates/base/src/i18n.rs`. `node scripts/check-locales.mjs <tag>` says what
 is lacking and what is wrong. A language can be read through and mended in a
 spreadsheet, `node scripts/locale-sheet.mjs export <tag>` and `import`; see
 `TRANSLATING.md`. A language is offered in the settings when it is
-complete: it is then named in `OFFERED` in `crates/core/src/i18n.rs`. What
+complete: it is then named in `OFFERED` in `crates/base/src/i18n.rs`. What
 English gains after that is said in English until it is translated, and
 does not take the language away. A language that has only `document.ftl`
 has words for documents and not an interface.

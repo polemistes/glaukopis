@@ -37,5 +37,6 @@ tempfile.workspace = true
 # The application's own way of talking to the server, to try the two together.
 # Without the fonts of Typst: the tests set no pages.
 glaukopis-core = { path = "../core", default-features = false }
+glaukopis-base = { path = "../base", features = ["testing"] }
 tokio-tungstenite = "0.30"
 ureq = { version = "3", default-features = false, features = ["json"] }

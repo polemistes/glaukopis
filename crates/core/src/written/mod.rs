@@ -9,4 +9,4 @@ pub mod identifiers;
 pub mod languages;
 pub mod locators;
 pub mod pages;
-pub mod roman;
+pub use glaukopis_base::roman;

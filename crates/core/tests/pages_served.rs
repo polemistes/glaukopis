@@ -10,9 +10,6 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, Once, PoisonError};
 use std::time::{Duration, Instant};
 
-#[path = "common/own_font.rs"]
-mod own_font;
-
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Contributor, Document, Inline, Part, Placed, Section};
 use glaukopis_core::pages::{
@@ -170,12 +167,16 @@ fn a_document_that_looks_otherwise_has_other_pages() {
 
 #[test]
 fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
-    use own_font::OWN;
+    use glaukopis_base::testing::OWN;
 
     let _turn = one_at_a_time();
     let work = tempfile::tempdir().unwrap();
     let own = work.path().join("own.ttf");
-    std::fs::write(&own, own_font::renamed(&resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"))).unwrap();
+    std::fs::write(
+        &own,
+        glaukopis_base::testing::renamed(&resources().join("fonts/courier-prime/CourierPrime-Regular.ttf")),
+    )
+    .unwrap();
     let mut wanted = wanted(written(6));
     wanted.changes[0].insert("styles/text/font".into(), OWN.into());
     let make = |wanted: &Wanted, fonts: &[PathBuf]| {
@@ -212,7 +213,7 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
 #[cfg(target_os = "linux")]
 #[test]
 fn a_document_that_carries_its_font_has_the_same_pages_as_where_the_font_is_installed() {
-    use own_font::{OWN, renamed};
+    use glaukopis_base::testing::{OWN, renamed};
 
     let _turn = one_at_a_time();
     let work = tempfile::tempdir().unwrap();

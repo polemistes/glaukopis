@@ -8,12 +8,9 @@ pub mod changes;
 mod children;
 pub mod document;
 pub mod duplicates;
-pub mod error;
 pub mod export;
 pub mod found;
-pub mod fsutil;
 pub mod history;
-pub mod i18n;
 pub mod import;
 pub mod isolated;
 pub mod languages;
@@ -42,4 +39,4 @@ pub mod templates;
 pub(crate) mod testing;
 pub mod written;
 
-pub use error::{Error, Result};
+pub use glaukopis_base::{Error, Result, error, fsutil, i18n, tr};

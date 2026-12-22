@@ -8,6 +8,7 @@ authors.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+glaukopis-base = { path = "../base" }
 serde.workspace = true
 # The depth of Pandoc's JSON is bounded by the core, not by the parser's 128 levels.
 serde_json = { workspace = true, features = ["unbounded_depth"] }
@@ -47,21 +48,11 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 calamine = "0.36"
 # What a photograph says of when and where it was taken, for the notebook (BSD-2-Clause).
 kamadak-exif = "0.6.1"
-# The parts of a JPEG, a PNG and a WebP, cut out of an image to give it
-# without what it says of itself (MIT or Apache-2.0).
-img-parts = "0.4.2"
 # OneNote's own files, read for the notebook in a process of its own (MPL-2.0);
 # typed-path is how a path is handed to it.
 onenote_parser = "2.1"
 typed-path = "0.12"
 encoding_rs = "0.8"
-fluent-bundle = "0.16"
-# The parser fluent-bundle reads with, and the plural rules it says by: for
-# checking own words before they are laid over the words built in (ADR 0035).
-fluent-syntax = "0.12"
-intl_pluralrules = "7"
-unic-langid = "0.9"
-sys-locale = "0.3"
 # Spellbook as its repository has it, not yet released: 0.4.2 takes any two
 # words as one with a letter dropped where they meet, so that `sansynlig`
 # passes in Norwegian (the addendum of 2026-12-09 to record 0019). To be a
@@ -129,5 +120,6 @@ default = []
 bundled-sqlite = ["rusqlite/bundled"]
 
 [dev-dependencies]
+glaukopis-base = { path = "../base", features = ["testing"] }
 # A little page for a test, and what the PDF of the pages is held to.
 typst-pdf = "0.15.1"

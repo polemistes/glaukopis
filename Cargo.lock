@@ -2236,6 +2236,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "glaukopis-base"
+version = "0.3.3"
+dependencies = [
+ "base64 0.22.1",
+ "fluent-bundle",
+ "fluent-syntax",
+ "image",
+ "img-parts",
+ "intl_pluralrules",
+ "kamadak-exif",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sys-locale",
+ "tempfile",
+ "tracing",
+ "unic-langid",
+]
+
+[[package]]
 name = "glaukopis-core"
 version = "0.3.3"
 dependencies = [
@@ -2245,8 +2265,7 @@ dependencies = [
  "encoding_rs",
  "fax",
  "flate2",
- "fluent-bundle",
- "fluent-syntax",
+ "glaukopis-base",
  "hayro",
  "hayro-ccitt",
  "hayro-jbig2",
@@ -2257,8 +2276,6 @@ dependencies = [
  "icu_properties",
  "icu_segmenter",
  "image",
- "img-parts",
- "intl_pluralrules",
  "kamadak-exif",
  "krilla",
  "krilla-svg",
@@ -2277,7 +2294,6 @@ dependencies = [
  "sha2",
  "spellbook",
  "strsim",
- "sys-locale",
  "tempfile",
  "time",
  "tracing",
@@ -2288,7 +2304,6 @@ dependencies = [
  "typst-layout",
  "typst-pdf",
  "typst-svg",
- "unic-langid",
  "unicode-normalization",
  "unicode-segmentation",
  "ureq",
@@ -2325,6 +2340,7 @@ dependencies = [
  "clap",
  "futures-util",
  "getrandom 0.3.4",
+ "glaukopis-base",
  "glaukopis-core",
  "serde",
  "serde_json",

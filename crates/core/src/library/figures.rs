@@ -25,13 +25,16 @@ use crate::tr;
 
 use super::{Library, attachments};
 
+pub(crate) use glaukopis_base::pictures::{Kind, kind_of, not_a_picture, unreadable};
+pub use glaukopis_base::pictures::{file_of, is_svg, without_details};
+#[cfg(test)]
+pub(crate) use glaukopis_base::testing::pictures as fixtures;
+
 pub mod batch;
-mod details;
 pub mod fold;
 pub mod rotate;
 pub mod skew;
 mod split;
-pub use details::without_details;
 pub use split::{Split, halves, split_in_two};
 
 /// An image of the library, as what shows it, sends it or carries it needs it.
@@ -59,14 +62,6 @@ impl From<&super::FileView> for Image {
             alt: view.alt.clone(),
         }
     }
-}
-
-/// The file of the library with this hash, in the library at `library_dir`,
-/// where it is there: what a figure that names it shows. The library need
-/// not be held for it.
-pub fn file_of(library_dir: &Path, hash: &str) -> Option<PathBuf> {
-    let stored = attachments::find_by_hash(library_dir, hash)?;
-    attachments::absolute(library_dir, &stored).ok().filter(|p| p.is_file())
 }
 
 /// Where the images of figures are found: the library, held or behind its lock.
@@ -125,67 +120,8 @@ impl KeepImages for Mutex<Library> {
 /// The most one image may hold: what a server takes, unless it says otherwise.
 pub const MAX_BYTES: u64 = 50 * 1024 * 1024;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Kind {
-    Png,
-    Jpeg,
-    Svg,
-    /// A kind that is read, and shown as PNG.
-    Other(ImageFormat),
-}
-
-/// Whether what a file holds is a drawing (SVG).
-pub fn is_svg(bytes: &[u8]) -> bool {
-    let head = &bytes[..bytes.len().min(8192)];
-    let Ok(text) = std::str::from_utf8(head).or_else(|e| std::str::from_utf8(&head[..e.valid_up_to()])) else {
-        return false;
-    };
-    let text = text.trim_start_matches('\u{feff}').trim_start();
-    if !text.starts_with('<') {
-        return false;
-    }
-    // What stands before the picture itself: the declaration, remarks, the kind of document.
-    let mut rest = text;
-    loop {
-        rest = rest.trim_start();
-        if rest.starts_with("<?") {
-            let Some(end) = rest.find("?>") else { return false };
-            rest = &rest[end + 2..];
-        } else if rest.starts_with("<!--") {
-            let Some(end) = rest.find("-->") else { return false };
-            rest = &rest[end + 3..];
-        } else if rest.starts_with("<!") {
-            let Some(end) = rest.find('>') else { return false };
-            rest = &rest[end + 1..];
-        } else {
-            break;
-        }
-    }
-    let Some(tag) = rest.strip_prefix('<') else { return false };
-    let name: String = tag.chars().take_while(|c| !c.is_whitespace() && *c != '>' && *c != '/').collect();
-    name == "svg" || name.ends_with(":svg")
-}
-
-/// What kind of image the bytes are, by what they hold and not by a name.
-pub(crate) fn kind_of(bytes: &[u8]) -> Option<Kind> {
-    match image::guess_format(bytes) {
-        Ok(ImageFormat::Png) => Some(Kind::Png),
-        Ok(ImageFormat::Jpeg) => Some(Kind::Jpeg),
-        Ok(f @ (ImageFormat::Gif | ImageFormat::WebP | ImageFormat::Tiff | ImageFormat::Bmp)) => Some(Kind::Other(f)),
-        _ => is_svg(bytes).then_some(Kind::Svg),
-    }
-}
-
-pub(crate) fn not_a_picture() -> Error {
-    Error::invalid(tr!("core-pictures-not-a-picture"))
-}
-
 pub(crate) fn too_large() -> Error {
     Error::invalid(tr!("core-pictures-too-large", most = MAX_BYTES >> 20))
-}
-
-fn unreadable(e: image::ImageError) -> Error {
-    Error::invalid(tr!("core-pictures-unreadable", error = e.to_string()))
 }
 
 pub(crate) fn decode(bytes: &[u8], format: ImageFormat) -> Result<(DynamicImage, bool)> {
@@ -763,7 +699,7 @@ pub fn smaller(bytes: &[u8], longest: u32) -> Result<Prepared> {
 /// A copy of an image without what it says of itself (`without_details`),
 /// kept as a copy of a file is: of the kind it was, measured.
 pub fn without_details_copy(bytes: &[u8]) -> Result<Prepared> {
-    let ending = details::ending_of(bytes)?;
+    let ending = glaukopis_base::pictures::ending_of(bytes)?;
     let content = without_details(bytes)?;
     let measured = match image::guess_format(&content) {
         Ok(format) => dimensions(&content, format),
@@ -801,158 +737,9 @@ fn counted<'a>(stem: &'a str, word: &str) -> Option<(&'a str, u32)> {
 }
 
 #[cfg(test)]
-pub(crate) mod fixtures {
-    /// A picture of four points by three, in one colour.
-    pub const PNG: [u8; 73] = [
-        137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 4, 0, 0, 0, 3, 8, 2, 0, 0, 0, 59, 150,
-        57, 145, 0, 0, 0, 16, 73, 68, 65, 84, 120, 218, 99, 56, 17, 160, 1, 71, 12, 56, 57, 0, 44, 54, 15, 1, 74, 169,
-        232, 210, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
-    ];
-
-    pub const SVG: &str = "<?xml version=\"1.0\"?>\n<!-- a circle -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" \
-                           width=\"120\" height=\"80\" viewBox=\"0 0 120 80\"><circle cx=\"60\" cy=\"40\" r=\"30\" \
-                           fill=\"#a33\"/></svg>";
-
-    /// A picture of colour that does not repeat, as a photograph is: a
-    /// PNG of it is large, a JPEG of it much smaller. `alpha` says how
-    /// see-through each point is.
-    pub fn grainy(width: u32, height: u32, alpha: impl Fn(u32, u32) -> u8) -> image::DynamicImage {
-        let mut seed = 0x2545_f491_u32;
-        let mut next = move || {
-            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            (seed >> 24) as u8
-        };
-        image::DynamicImage::ImageRgba8(image::RgbaImage::from_fn(width, height, |x, y| {
-            let base = ((x * 255 / width) as u8 / 2).saturating_add((y * 255 / height) as u8 / 2);
-            image::Rgba([base.saturating_add(next() / 8), base, base.saturating_add(next() / 8), alpha(x, y)])
-        }))
-    }
-
-    use exif::experimental::Writer;
-    use exif::{Field, In, Rational, Tag, Value};
-    use image::ImageEncoder;
-
-    /// What a colour profile holds does not matter here, only that it is kept.
-    pub fn profile() -> Vec<u8> {
-        b"a profile of colours, as a camera writes one ".repeat(20)
-    }
-
-    pub fn ascii(tag: Tag, text: &str) -> Field {
-        Field { tag, ifd_num: In::PRIMARY, value: Value::Ascii(vec![text.as_bytes().to_vec()]) }
-    }
-
-    pub fn rationals(tag: Tag, parts: &[(u32, u32)]) -> Field {
-        let value = Value::Rational(parts.iter().map(|&(num, denom)| Rational { num, denom }).collect());
-        Field { tag, ifd_num: In::PRIMARY, value }
-    }
-
-    /// What a telephone says of a photograph: where, when, with what, by
-    /// whom, and which way it was held.
-    pub fn photograph_fields(orientation: u16) -> Vec<Field> {
-        vec![
-            ascii(Tag::Make, "Samsung"),
-            ascii(Tag::Model, "Galaxy S22 Ultra"),
-            ascii(Tag::DateTime, "2026:11:15 14:03:22"),
-            ascii(Tag::Artist, "Someone"),
-            ascii(Tag::GPSLatitudeRef, "N"),
-            rationals(Tag::GPSLatitude, &[(59, 1), (54, 1), (3000, 100)]),
-            ascii(Tag::GPSLongitudeRef, "E"),
-            rationals(Tag::GPSLongitude, &[(10, 1), (45, 1), (0, 1)]),
-            Field { tag: Tag::Orientation, ifd_num: In::PRIMARY, value: Value::Short(vec![orientation]) },
-        ]
-    }
-
-    /// The Exif of those, as a TIFF.
-    pub fn photograph_exif(orientation: u16) -> Vec<u8> {
-        let fields = photograph_fields(orientation);
-        let mut writer = Writer::new();
-        for field in &fields {
-            writer.push_field(field);
-        }
-        let mut tiff = std::io::Cursor::new(Vec::new());
-        writer.write(&mut tiff, false).unwrap();
-        tiff.into_inner()
-    }
-
-    /// The fields of the Exif an image holds, where it holds one.
-    pub fn exif_tags(bytes: &[u8]) -> Option<Vec<Tag>> {
-        let exif = exif::Reader::new().read_from_container(&mut std::io::Cursor::new(bytes)).ok()?;
-        Some(exif.fields().map(|f| f.tag).collect())
-    }
-
-    /// Fails where the image says anything of where, when, with what or
-    /// by whom it was made, as `photograph` and its kin say it.
-    pub fn says_nothing_of_where_or_with_what(bytes: &[u8]) {
-        let tags = exif_tags(bytes).unwrap_or_default();
-        for tag in [Tag::Make, Tag::Model, Tag::DateTime, Tag::Artist, Tag::GPSLatitude, Tag::GPSLongitude] {
-            assert!(!tags.contains(&tag), "{tag} is still there: {tags:?}");
-        }
-        let text = String::from_utf8_lossy(bytes);
-        for word in ["Samsung", "Galaxy", "Someone", "2026:11:15", "xmpmeta", "Photoshop", "a remark"] {
-            assert!(!text.contains(word), "{word} is still there");
-        }
-    }
-
-    pub fn segment(marker: u8, contents: &[u8]) -> Vec<u8> {
-        let mut out = vec![0xff, marker];
-        out.extend_from_slice(&((contents.len() + 2) as u16).to_be_bytes());
-        out.extend_from_slice(contents);
-        out
-    }
-
-    /// A JPEG of a picture with a colour profile, and nothing else said.
-    pub fn plain_jpeg() -> Vec<u8> {
-        let mut plain = std::io::Cursor::new(Vec::new());
-        let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut plain, 90);
-        encoder.set_icc_profile(profile()).unwrap();
-        image::DynamicImage::ImageRgb8(grainy(48, 32, |_, _| 255).to_rgb8()).write_with_encoder(encoder).unwrap();
-        plain.into_inner()
-    }
-
-    /// A JPEG as a telephone writes one: its picture with a colour profile,
-    /// and before it an Exif of where, when and with what, XMP, IPTC, a
-    /// remark and what says another picture follows; after its end that
-    /// other picture, with an Exif of its own.
-    pub fn photograph(orientation: u16) -> Vec<u8> {
-        photograph_of(&plain_jpeg(), orientation)
-    }
-
-    /// The JPEG `plain` as `photograph` makes one.
-    pub fn photograph_of(plain: &[u8], orientation: u16) -> Vec<u8> {
-        let mut said = Vec::new();
-        said.extend(segment(0xe1, &[b"Exif\0\0".as_slice(), &photograph_exif(orientation)].concat()));
-        said.extend(segment(
-            0xe1,
-            b"http://ns.adobe.com/xap/1.0/\0<x:xmpmeta><dc:creator>Someone</dc:creator></x:xmpmeta>",
-        ));
-        said.extend(segment(0xed, b"Photoshop 3.0\08BIM\x04\x04\0\0\0\0\0\x0cSomeone, Oslo"));
-        said.extend(segment(0xfe, b"a remark by Someone"));
-        said.extend(segment(0xe2, b"MPF\0MM\0\x2a\0\0\0\x08\0\0"));
-        let mut out = plain[..2].to_vec();
-        out.extend(said);
-        out.extend_from_slice(&plain[2..]);
-        let mut other = vec![0xff, 0xd8];
-        other.extend(segment(0xe1, &[b"Exif\0\0".as_slice(), &photograph_exif(1)].concat()));
-        other.extend_from_slice(&plain[2..]);
-        out.extend(other);
-        out
-    }
-}
-
-#[cfg(test)]
 mod tests {
     use super::fixtures::{PNG, SVG, grainy};
     use super::*;
-
-    #[test]
-    fn what_is_a_drawing() {
-        assert!(is_svg(SVG.as_bytes()));
-        assert!(is_svg(b"\xef\xbb\xbf<svg xmlns=\"http://www.w3.org/2000/svg\"/>"));
-        assert!(is_svg(b"<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"x\"><svg:svg/>"));
-        assert!(!is_svg(b"<svgx/>"));
-        assert!(!is_svg(b"svg"));
-        assert!(!is_svg(b"<?xml version=\"1.0\"?><html/>"));
-    }
 
     #[test]
     fn what_a_figure_shows_of_an_image() {

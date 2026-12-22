@@ -44,7 +44,7 @@ pub fn without_details(bytes: &[u8]) -> Result<Vec<u8>> {
 
 /// The ending of what `without_details` makes of an image of this kind:
 /// the kind it was.
-pub(super) fn ending_of(bytes: &[u8]) -> Result<&'static str> {
+pub fn ending_of(bytes: &[u8]) -> Result<&'static str> {
     Ok(match kind_of(bytes).ok_or_else(not_a_picture)? {
         Kind::Jpeg => "jpg",
         Kind::Png => "png",
@@ -575,7 +575,7 @@ fn without_attributes(tag: &str) -> Cow<'_, str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::figures::fixtures::{
+    use crate::testing::pictures::{
         exif_tags as exif_of, grainy, photograph, photograph_exif, photograph_fields, plain_jpeg, profile,
         says_nothing_of_where_or_with_what, segment,
     };
@@ -875,7 +875,7 @@ mod tests {
         ] {
             assert!(made.contains(kept), "{kept} is gone:\n{made}");
         }
-        assert!(crate::library::figures::is_svg(made.as_bytes()));
+        assert!(crate::pictures::is_svg(made.as_bytes()));
     }
 
     #[test]

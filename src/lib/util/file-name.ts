@@ -3,7 +3,7 @@
  * every system the application runs on, for the names a save dialog
  * proposes, and the ending of a file's name, by which a file is taken for
  * a document, a table, a picture or a PDF. The rule of the first is the
- * core's `safe_file_name` (crates/core/src/fsutil.rs), kept here once for
+ * core's `safe_file_name` (crates/base/src/fsutil.rs), kept here once for
  * the page, with what Windows refuses beyond its signs: the names of its
  * devices.
  */

@@ -12,9 +12,6 @@ use glaukopis_core::sharing::{Remote, Used};
 use glaukopis_server::{Config, Server, serve};
 use tokio::sync::oneshot;
 
-#[path = "../../core/tests/common/own_font.rs"]
-mod own_font;
-
 const ROOM: &str = "0a1b2c3d-0000-4000-8000-000000000001";
 
 /// A picture of four points by three, in one colour.
@@ -188,7 +185,7 @@ async fn the_fonts_a_project_carries_go_to_the_others_with_its_pictures() {
         let open = |name: &str| Mutex::new(Library::open_at(&root.path().join(name)).unwrap());
         let (hers, his) = (open("hers"), open("his"));
         let fonts = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/fonts");
-        let own = own_font::renamed(&fonts.join("courier-prime/CourierPrime-Regular.ttf"));
+        let own = glaukopis_base::testing::renamed(&fonts.join("courier-prime/CourierPrime-Regular.ttf"));
         let large = std::fs::read(fonts.join("andika/Andika-Regular.ttf")).unwrap();
         // One that only says that it is a font is sent as it is, and is nothing to whoever is given it.
         let none = b"#!/bin/sh".to_vec();

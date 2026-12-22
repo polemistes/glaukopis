@@ -1,4 +1,4 @@
-//! A font of a writer's own, which no computer has. Shared by the tests of the core and those beside it.
+//! A font of a writer's own, which no computer has.
 
 /// What [`renamed`] calls a font, which no computer has one of.
 pub const OWN: &str = "Own Letters X";

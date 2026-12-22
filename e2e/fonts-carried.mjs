@@ -31,7 +31,7 @@ const OWN = 'Own Letters X';
 /** A font whose maker does not let it be handed on, and one larger than the server takes. */
 const RESTRICTED = 'Own Letters R';
 const LARGE = 'Own Letters L';
-/** A font with another name in its file, as one of a writer's own: as `crates/core/tests/common/own_font.rs` makes it. */
+/** A font with another name in its file, as one of a writer's own: as `crates/base/src/testing/own_font.rs` makes it. */
 function renamed(file, name = OWN, short = 'OwnLettersXY') {
   const bytes = readFileSync(file);
   const wide = (text) => Buffer.from(text, 'utf16le').swap16();
@@ -43,7 +43,7 @@ function renamed(file, name = OWN, short = 'OwnLettersXY') {
       for (let at = bytes.indexOf(as(from)); at >= 0; at = bytes.indexOf(as(from), at + 1)) as(to).copy(bytes, at);
   return bytes;
 }
-/** The same font, whose maker does not let it be handed on: its table OS/2 says so (`restricted` in `crates/core/src/testing.rs`). */
+/** The same font, whose maker does not let it be handed on: its table OS/2 says so (`restricted` in `crates/base/src/testing.rs`). */
 function restricted(bytes) {
   const tables = bytes.readUInt16BE(4);
   for (let n = 0; n < tables; n++) {
