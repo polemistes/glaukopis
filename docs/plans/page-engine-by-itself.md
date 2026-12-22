@@ -100,12 +100,28 @@ away.** Measured 2026-12-22 on the first computer, in seconds:
    themselves take. It reckons 2 GB for each compiler, while one of the core takes
    5: the number of compilers it gives is to follow that. Then find by trying what
    cap the core's tests need, and write it in `CLAUDE.md` and `docs/checking.md`.
-5. **The books the tests read.** At least nine tests read whole books that lie in
-   `docs/plans/typesetting-anew/trial/text/` on the first computer alone, outside
-   git. Elsewhere, on GitHub too, they pass without having tried anything. The
-   books get a place beside the core's tests, and a test that does not find its
-   book says so as the others that are passed over do (`testing.rs`). Whether the
-   books go into git is the first question at the end.
+5. **The books the tests read go into git** (the owner, 2026-12-22). At least nine
+   tests read whole books that lie in `docs/plans/typesetting-anew/trial/text/` on
+   the first computer alone. Elsewhere, on GitHub too, they pass without having
+   tried anything. The six prepared texts, 2.7 MB, get a place beside the core's
+   tests; what they were made from (`pg*.txt`) stays out. All are typed from
+   editions that are out of copyright. A `README.md` beside them says which:
+   - `gibbon.txt`, Gibbon's *Decline and Fall*, volume 1; `pride.txt`, Austen's
+     *Pride and Prejudice*, the edition of 1894; `sult.txt`, Hamsun's *Sult*, 1890;
+     `story.txt`, a piece of Nansen's *Farthest North*, 1897. They were fetched from
+     Project Gutenberg, whose terms let a text like these be passed on freely where
+     its name is taken out of it. It is out of these files: do not put it back,
+     nor in the README.
+   - `greek.txt` and `english.txt`, Plato's *Apology* in Burnet's edition of 1905 and
+     Fowler's translation of 1914, from the Perseus Digital Library. These are under
+     the licence CC BY-SA 4.0: the README names it, with links to it and to
+     <https://www.perseus.tufts.edu/>, and says that the texts were changed (the
+     markup taken out).
+
+   A test that does not find its text then fails on GitHub, as the others that are
+   passed over do (`testing.rs`). When GitHub's tests have passed with the books,
+   what `CLAUDE.md` and `docs/checking.md` say of books that GitHub lacks is taken
+   out.
 
 *Done when* the core's tests take less than three minutes on the first computer
 and are as many as before, a capped build says once a minute what it is doing, and
@@ -267,10 +283,3 @@ works with the pages made anew, and the window divided a part at a time.
 - step 6 shows that most of the tests cannot move with the engine.
 
 What has been done until then is of use in any case, and stays.
-
-## Question for the owner
-
-May the books that the tests read be put into git, which is public? They are Gibbon's
-*Decline and Fall*, Austen's *Pride and Prejudice* and Hamsun's *Sult*, some 2.5 MB. Then
-GitHub and the other computer try what now only the first does. If not, those tests
-are run on the first computer alone, at the end of each step.
