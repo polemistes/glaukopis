@@ -593,7 +593,7 @@ impl<'a> Reader<'a> {
     /// in as the widest of them needs.
     fn bibliography(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
         let works: Vec<(Arc<str>, Vec<Value>)> =
-            self.asked.works(n).map(|work| (work.key.clone(), work.words.clone())).collect();
+            self.asked.works(n).iter().map(|work| (work.key.clone(), work.words.clone())).collect();
         let parted: Vec<(String, &[Value])> = works.iter().map(|work| parted(&work.1)).collect();
         let mut under = self.under(Stands::of(REFERENCE));
         if under.look.sign_apart {

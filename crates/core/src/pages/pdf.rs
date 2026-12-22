@@ -168,6 +168,7 @@ impl About {
 }
 
 /// The pages of a book as a PDF, with what is told of the document in it.
+#[cfg(test)]
 pub fn written(book: &Book, about: &About) -> Result<Vec<u8>> {
     of(&book.flow, &book.pages, &book.running, about)
 }
@@ -195,6 +196,7 @@ pub fn asked(book: &Book, about: &About, asked: &Made) -> Result<Vec<u8>> {
 }
 
 /// The same of pages that are in no book.
+#[cfg(test)]
 pub(super) fn of(flow: &Flow, pages: &[Page], running: &[Running], about: &About) -> Result<Vec<u8>> {
     made(flow, pages, running, about, &Kind::Screen)
 }

@@ -1,9 +1,9 @@
 use serde_json::{Value, json};
 
+use super::asked::questions;
 use super::asking::{Means, ask};
 use super::design::Design;
 use super::flow_tests::{look_at, prose, small, with};
-use super::order::in_order;
 use super::page_tests::made_of;
 use super::reading::*;
 use super::reading_tests::{IN_PARTS, in_parts, pandoc, read_in, resources, tree};
@@ -547,12 +547,11 @@ fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
             tools: &tools,
             resources: &resources,
             library: None,
-            pictures: None,
             style: &style,
             work: work.path(),
             stop: &stop,
         };
-        ask(doc, &in_order(doc, &Design::plain()), &means).unwrap().asked
+        ask(doc, &questions(doc, &Design::plain()), &means).unwrap().1
     };
     let mut doc = cited();
     assert_eq!((asked(&doc), asked(&doc)), (2, 0));

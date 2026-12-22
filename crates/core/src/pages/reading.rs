@@ -4,7 +4,7 @@
 //!
 //! Nothing here knows of pages. What is printed of the document and in what
 //! order is `order.rs`; what each thing looks like is said by the design;
-//! what is asked of other programs is `asking.rs`; what a box on a page is to
+//! what is asked of other programs is `asked.rs`; what a box on a page is to
 //! carry, and so is no part of the running text, is `carried.rs`; what the
 //! program makes itself, a contents, a bibliography, is `made.rs`; the notes
 //! that stand at the end are put there in `ends.rs`.
@@ -21,7 +21,7 @@ use super::adjusting::{
     Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, NumbersAt, NumbersHold, NumbersSaid, On,
     Pin, There, line_of, said_of_words,
 };
-use super::asking::{self, Asked, Means};
+use super::asked::Answers;
 use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
@@ -52,7 +52,6 @@ use crate::document::{
     Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, plain,
     stretch_numbers, stretches, term, walk,
 };
-use crate::error::Result;
 use crate::tr;
 
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.
@@ -502,23 +501,16 @@ impl Read {
     }
 }
 
-/// Reads a document, with what is said of less than the whole of it.
-pub fn read_nearer(doc: &Document, design: &Design, nearer: &Nearer, means: &Means) -> Result<Read> {
-    let row = in_order(doc, design);
-    let asked = asking::ask(doc, &row, means)?;
-    Ok(read_with(doc, design, nearer, &row, asked, means.pictures))
-}
-
-/// Reads a document for which all has been asked.
-fn read_with(
+/// Reads a document, with what is said of less than the whole of it, and what was answered to all that was asked of it
+/// ([`super::asked::questions`]). `pictures` is the folder that the files of pictures are in.
+pub fn read(
     doc: &Document,
     design: &Design,
     nearer: &Nearer,
-    row: &[Stretch],
-    asked: Asked,
+    answers: Answers,
     pictures: Option<&std::path::Path>,
 ) -> Read {
-    read_counted(doc, design, nearer, row, asked, pictures).0
+    read_counted(doc, design, nearer, &in_order(doc, design), answers, pictures).0
 }
 
 /// What the kinds of file that have no pages of ours are told of an element
@@ -574,7 +566,7 @@ pub struct Byline {
 pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, HashMap<String, Written>) {
     let row = in_order(doc, design);
     let within = Within::of(&row, design, &nearer.within);
-    let (read, headings, things) = read_counted(doc, design, nearer, &row, Asked::default(), None);
+    let (read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
     let mut on = None;
     let mut numbers = super::numbered::in_files(&read, design);
     let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
@@ -633,7 +625,7 @@ fn read_counted(
     design: &Design,
     nearer: &Nearer,
     row: &[Stretch],
-    asked: Asked,
+    asked: Answers,
     pictures: Option<&std::path::Path>,
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let within = Within::of(row, design, &nearer.within);
@@ -858,7 +850,7 @@ pub(super) struct Reader<'a> {
     marks: usize,
     own: &'a [OwnKind],
     pub(super) language: Option<&'a str>,
-    pub(super) asked: Asked,
+    pub(super) asked: Answers,
     /// Where the files of pictures are.
     pictures: Option<&'a std::path::Path>,
     /// What became of each element.

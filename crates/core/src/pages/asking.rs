@@ -1,15 +1,9 @@
-//! What is asked of Pandoc before a document is read into paragraphs: what
-//! the reference style makes of its citations, with the works each
-//! bibliography lists, and its formulas as Typst writes them. Nothing is
-//! asked where there is none.
-//!
-//! Citations are worked out for each bibliography by themselves, which are
-//! those under the element that it stands under and under no other
-//! bibliography further in: so their numbers, their *ibid.* and the letters
-//! after a year begin anew there. One further out lists what
-//! is cited under those within it too, without working those citations out.
+//! What a document must have asked before it is read into paragraphs
+//! (`asked.rs`), asked of Pandoc: what the reference style makes of its
+//! citations, with the works each bibliography lists, and its formulas as
+//! Typst writes them. Nothing is asked where there is none.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashSet, VecDeque};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -17,28 +11,22 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use serde_json::{Map, Value, json};
 
-use super::made::Details;
-use super::order::Stretch;
+use super::{Answers, Questions, Range, Work, citations_of};
 use crate::document::bibliography::{Bibliography, gather};
-use crate::document::breaks;
-use crate::document::kinds;
 use crate::document::pandoc::{Converter, meta_bool, meta_string};
-use crate::document::{Block, Document, Inline, walk};
+use crate::document::{Document, Inline};
 use crate::error::{Error, IoContext, Result};
-use crate::export::asked::{self, Turned};
+use crate::export::asked;
 use crate::export::tools::Tools;
 use crate::fsutil::write_atomic;
 use crate::library::Library;
-use crate::templates::GeneratedPart;
 use crate::tr;
 
-/// What a document is read with.
+/// What a document is asked with.
 pub struct Means<'a> {
     pub tools: &'a Tools,
     pub resources: &'a Path,
     pub library: Option<&'a Library>,
-    /// The folder the files of pictures are in.
-    pub pictures: Option<&'a Path>,
     /// The file of the reference style.
     pub style: &'a Path,
     /// Where files for Pandoc may be put.
@@ -46,151 +34,23 @@ pub struct Means<'a> {
     pub stop: &'a AtomicBool,
 }
 
-/// A work as a bibliography has it.
-#[derive(Debug)]
-pub struct Listed {
-    pub key: Arc<str>,
-    /// What the style writes of it, in Pandoc's tree.
-    pub words: Vec<Value>,
-}
-
-/// What was answered.
-#[derive(Debug, Default)]
-pub struct Asked {
-    /// What the style wrote of a citation, by where the citation stands in
-    /// memory, and the bibliography that has its works, by the number of its element.
-    citations: HashMap<*const Inline, (Value, Option<usize>)>,
-    /// What each bibliography has, by the number of its element.
-    lists: HashMap<usize, Arc<Answer>>,
-    formulas: HashMap<(bool, String), Turned>,
-    /// The works cited that nothing is known of.
-    pub missing: Vec<String>,
-    /// What there is to say of it to the writer.
-    pub said: Vec<String>,
-    /// How many bibliographies Pandoc was asked to work out, and not found among what it answered before.
-    pub asked: usize,
-}
-
-impl Asked {
-    /// What the reference style wrote of a citation, in Pandoc's tree: words,
-    /// or a note. Nothing for one whose works are not found.
-    pub fn citation(&self, citation: &Inline) -> Option<&[Value]> {
-        self.citations.get(&std::ptr::from_ref(citation))?.0.as_array().map(Vec::as_slice)
-    }
-
-    /// The bibliography that the works of a citation are listed in, by the number of its element.
-    pub fn listed(&self, citation: &Inline) -> Option<usize> {
-        self.citations.get(&std::ptr::from_ref(citation))?.1
-    }
-
-    /// The works that the bibliography which an element is has, in their order.
-    pub fn works(&self, element: usize) -> impl ExactSizeIterator<Item = &Listed> {
-        self.lists.get(&element).map_or(&[][..], |answer| &answer.works).iter()
-    }
-
-    /// A formula as Typst writes it; nothing where it could not be read.
-    pub fn formula(&self, display: bool, tex: &str) -> Option<&str> {
-        let (typst, problem) = self.formulas.get(&(display, asked_as(tex)))?;
-        problem.is_none().then_some(typst.as_str())
-    }
-
-    /// The parts of a formula between the places where the writer said that
-    /// it may break, each as Typst writes it: nothing where it has no such
-    /// places, or one of its parts could not be read by itself.
-    pub fn parts(&self, display: bool, tex: &str) -> Option<Vec<&str>> {
-        let parts = breaks::parts(tex);
-        if parts.len() < 2 {
-            return None;
-        }
-        parts.into_iter().map(|part| self.formula(display, part)).collect()
-    }
-}
-
-/// What is asked of a formula: what was written, without the places where it may break, which Pandoc does not read
-/// everywhere and which the formula is set by apart.
-fn asked_as(tex: &str) -> String {
-    breaks::unmarked(tex).trim().to_owned()
-}
-
-/// Goes through what is printed of an element, every line of text and every
-/// block, in the order it is read in.
-fn through<'a>(s: &Stretch<'a>, doc: &Document, line: &mut dyn FnMut(&'a [Inline]), tex: &mut dyn FnMut(&str)) {
-    if let Some(heading) = s.heading {
-        line(heading);
-    }
-    // A note to oneself is in no document.
-    let draft = std::cell::Cell::new(false);
-    walk(
-        s.blocks,
-        &mut |block| {
-            draft.set(matches!(block, Block::Paragraph { name, .. } if kinds::facts(name, &doc.kinds).base == "draft"));
-            if let Block::Equation { tex: written, .. } = block {
-                tex(written);
-            }
-        },
-        &mut |content| {
-            if !draft.get() {
-                line(content);
-            }
-        },
-    );
-}
-
-/// Asks for all there is to ask for.
-pub fn ask(doc: &Document, stretches: &[Stretch], means: &Means) -> Result<Asked> {
-    let mut wanted: Vec<(bool, String)> = Vec::new();
-    let mut lines: Vec<Vec<&[Inline]>> = Vec::new();
-    let mut display = Vec::new();
-    fn inline(line: &[Inline], wanted: &mut Vec<(bool, String)>) {
-        for i in line {
-            match i {
-                Inline::Math { tex } => wanted.push((false, tex.trim().to_owned())),
-                Inline::Footnote { content, .. } => inline(content, wanted),
-                _ => {}
-            }
-        }
-    }
-    for stretch in stretches {
-        let mut here = Vec::new();
-        through(stretch, doc, &mut |line| here.push(line), &mut |tex| display.push((true, tex.trim().to_owned())));
-        here.iter().for_each(|line| inline(line, &mut wanted));
-        // The title that a title page prints stands nowhere else.
-        if stretch.makes {
-            inline(Details::of(stretch, doc).title, &mut wanted);
-        }
-        lines.push(here);
-    }
-    wanted.extend(display);
-    // Those that may break, as they were written; and all as they are asked for.
-    let marked: Vec<(bool, String)> = wanted.iter().filter(|(_, tex)| tex.contains(breaks::MARK)).cloned().collect();
-    wanted.iter_mut().for_each(|(_, tex)| *tex = asked_as(tex));
-    wanted.retain(|(_, tex)| !tex.is_empty());
-    let mut seen = HashSet::new();
-    wanted.retain(|w| seen.insert(w.clone()));
-    // The parts of a formula that may break are set each by itself: what keeps one of them from being read is
-    // nothing to say to the writer, as the formula is then set whole.
-    let parts = marked.iter().flat_map(|(display, tex)| {
-        let parts = breaks::parts(tex);
-        let parts = if parts.len() > 1 { parts } else { Vec::new() };
-        parts.into_iter().map(|part| (*display, asked_as(part)))
-    });
-    let parts: Vec<(bool, String)> = parts.filter(|part| seen.insert(part.clone())).collect();
-    let all = [&wanted[..], &parts[..]].concat();
+/// Asks for all that is to be asked of a document. Says too how many
+/// bibliographies Pandoc was asked to work out, and not found among what it answered before.
+pub fn ask(doc: &Document, questions: &Questions, means: &Means) -> Result<(Answers, usize)> {
+    let all = [&questions.formulas[..], &questions.parts[..]].concat();
     let formulas = asked::turned(means.tools, means.resources, &all, means.stop)?;
-    let mut out = Asked { said: asked::unread(&wanted, &formulas), formulas, ..Default::default() };
-    citations(doc, stretches, &lines, means, &mut out)?;
-    Ok(out)
+    let mut out = Answers::of(asked::unread(&questions.formulas, &formulas), formulas);
+    let asked = citations(doc, &questions.ranges, means, &mut out)?;
+    Ok((out, asked))
 }
 
-/// The citations that are worked out by themselves, and who lists them.
+/// What is asked for one of the ranges.
 #[derive(Default)]
-struct Range<'a> {
-    /// The element that they are cited in or under; none for the document.
-    of: Option<usize>,
-    /// The bibliographies there, by the numbers of their elements: each has the same works.
-    lists: Vec<usize>,
+struct Cited<'a> {
+    /// The bibliographies that have its works, by the numbers of their elements.
+    lists: &'a [usize],
     /// The citations, and what they are made in.
-    cites: Vec<*const Inline>,
+    cites: Vec<&'a Inline>,
     blocks: Vec<Value>,
     /// The works cited, by their keys, in their order.
     cited: Vec<&'a str>,
@@ -198,27 +58,12 @@ struct Range<'a> {
     also: Vec<&'a str>,
 }
 
-/// Each bibliography with what it is about. What none is over stands first.
-fn ranges<'a>(stretches: &[Stretch], over: &[Option<usize>]) -> Vec<Range<'a>> {
-    let mut out = vec![Range::default()];
-    for (n, stretch) in stretches.iter().enumerate() {
-        if GeneratedPart::of_kind(stretch.as_.unwrap_or_default()) != Some(GeneratedPart::Bibliography) {
-            continue;
-        }
-        match out.iter_mut().find(|range| range.of == over[n]) {
-            Some(range) => range.lists.push(n),
-            None => out.push(Range { of: over[n], lists: vec![n], ..Range::default() }),
-        }
-    }
-    out
-}
-
 /// What was answered of one range.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct Answer {
     /// What was made of each citation, in their order.
     cites: Vec<Value>,
-    works: Vec<Listed>,
+    works: Arc<[Work]>,
 }
 
 /// What was answered, by all that was asked, what was used last in front.
@@ -239,73 +84,47 @@ fn remembered() -> std::sync::MutexGuard<'static, Answered> {
 }
 
 /// Has the citations made, each a paragraph of its own, but those of a note
-/// together in a note with its words: what a style writes of a work depends
-/// on what was cited before it, on whether that was in the same note, and on
-/// whether words of the note stand before it. Notes that cite nothing are
-/// among them, since they are counted too.
-fn citations(
-    doc: &Document,
-    stretches: &[Stretch],
-    lines: &[Vec<&[Inline]>],
-    means: &Means,
-    out: &mut Asked,
-) -> Result<()> {
+/// together in a note with its words, for what [`Range::lines`] says. Gives how many ranges Pandoc was asked for.
+fn citations(doc: &Document, ranges: &[Range], means: &Means, out: &mut Answers) -> Result<usize> {
     let bibliography = gather(doc, means.library);
     if bibliography.keys.is_empty() {
         out.missing = bibliography.missing;
-        return Ok(());
+        return Ok(0);
     }
     let keys = &bibliography.keys;
     let converter =
         Converter { keys, language: doc.language.as_deref(), begins: Default::default(), extras: Default::default() };
-    let over = over(stretches);
-    let about = |n: usize| std::iter::successors(Some(n), |&n| over[n]);
-    let mut ranges = ranges(stretches, &over);
-    for (n, lines) in lines.iter().enumerate() {
-        // The nearest bibliography over it is the one they belong to.
-        let range = about(n).find_map(|of| ranges.iter().position(|range| range.of == Some(of))).unwrap_or(0);
-        let range = &mut ranges[range];
-        for inline in lines.iter().copied().flatten() {
-            let within = match inline {
-                Inline::Citation { .. } => std::slice::from_ref(inline),
-                Inline::Footnote { content, .. } if !content.is_empty() => content,
-                _ => continue,
-            };
-            let before = range.cites.len();
-            for inline in within {
-                let Inline::Citation { items, .. } = inline else { continue };
-                let known: Vec<&str> = items.iter().filter_map(|i| keys.get(&i.id)).map(String::as_str).collect();
-                if !known.is_empty() {
-                    range.cites.push(inline);
-                    range.cited.extend(known);
-                }
-            }
-            if range.cites.len() > before || matches!(inline, Inline::Footnote { .. }) {
-                range.blocks.push(json!({"t": "Para", "c": converter.inlines(std::slice::from_ref(inline))}));
-            }
-        }
-    }
     let once = |keys: &mut Vec<&str>, not: &[&str]| {
         let mut seen: HashSet<String> = not.iter().map(|key| (*key).to_owned()).collect();
         keys.retain(|key| seen.insert((*key).to_owned()));
     };
-    ranges.iter_mut().for_each(|range| once(&mut range.cited, &[]));
-    for n in 0..ranges.len() {
-        if ranges[n].lists.is_empty() {
-            continue;
+    let mut asked_for: Vec<Cited> = Vec::new();
+    for Range { lists, lines, also } in ranges {
+        let mut of = Cited { lists, ..Cited::default() };
+        for &inline in lines {
+            let before = of.cites.len();
+            for citation in citations_of(inline) {
+                let Inline::Citation { items, .. } = citation else { continue };
+                let known: Vec<&str> = items.iter().filter_map(|i| keys.get(&i.id)).map(String::as_str).collect();
+                if !known.is_empty() {
+                    of.cites.push(citation);
+                    of.cited.extend(known);
+                }
+            }
+            if of.cites.len() > before || matches!(inline, Inline::Footnote { .. }) {
+                of.blocks.push(json!({"t": "Para", "c": converter.inlines(std::slice::from_ref(inline))}));
+            }
         }
-        let of = ranges[n].of;
-        let is_within = |range: &&Range| {
-            range.of != of && (of.is_none() || range.of.is_some_and(|m| about(m).any(|m| Some(m) == of)))
-        };
-        let mut also: Vec<&str> = ranges.iter().filter(is_within).flat_map(|range| range.cited.clone()).collect();
-        once(&mut also, &ranges[n].cited);
-        ranges[n].also = also;
+        once(&mut of.cited, &[]);
+        of.also = also.iter().filter_map(|id| keys.get(*id)).map(String::as_str).collect();
+        once(&mut of.also, &of.cited);
+        if !of.cites.is_empty() || !of.also.is_empty() {
+            asked_for.push(of);
+        }
     }
-    ranges.retain(|range| !range.cites.is_empty() || !range.also.is_empty());
 
     let style = std::fs::read(means.style).ok();
-    let asks: Vec<Ask> = ranges.iter_mut().map(|range| Ask::of(range, doc, means, &bibliography, &style)).collect();
+    let asks: Vec<Ask> = asked_for.iter_mut().map(|range| Ask::of(range, doc, means, &bibliography, &style)).collect();
     let before = asks.iter().map(|ask| {
         let mut kept = remembered();
         let at = kept.iter().position(|a| a.0 == ask.key)?;
@@ -315,7 +134,7 @@ fn citations(
     });
     let mut answers: Vec<Option<Arc<Answer>>> = before.collect();
     let new: Vec<usize> = (0..asks.len()).filter(|&n| answers[n].is_none()).collect();
-    out.asked = new.len();
+    let count = new.len();
     if !new.is_empty() {
         std::fs::create_dir_all(means.work).context(|| tr!("io-creating", path = means.work))?;
     }
@@ -339,32 +158,20 @@ fn citations(
             answers[n] = Some(made);
         }
     }
-    for (range, answer) in ranges.into_iter().zip(answers.into_iter().flatten()) {
+    for (range, answer) in asked_for.into_iter().zip(answers.into_iter().flatten()) {
         if answer.cites.len() == range.cites.len() {
             let list = range.lists.first().copied();
-            out.citations.extend(range.cites.into_iter().zip(answer.cites.iter().map(|made| (made.clone(), list))));
+            for (citation, made) in range.cites.into_iter().zip(&answer.cites) {
+                out.cites(citation, made.clone(), list);
+            }
         } else {
             let (asked, answered) = (range.cites.len(), answer.cites.len());
             tracing::error!(asked, answered, "the citations are not those asked for");
         }
-        out.lists.extend(range.lists.into_iter().map(|list| (list, answer.clone())));
+        range.lists.iter().for_each(|list| out.lists(*list, answer.works.clone()));
     }
     out.missing = bibliography.missing;
-    Ok(())
-}
-
-/// The element right over each in the row.
-fn over(stretches: &[Stretch]) -> Vec<Option<usize>> {
-    let mut open: Vec<usize> = Vec::new();
-    let one = |(n, stretch): (usize, &Stretch)| {
-        while open.last().is_some_and(|&m| stretches[m].depth >= stretch.depth) {
-            open.pop();
-        }
-        let over = open.last().copied();
-        open.push(n);
-        over
-    };
-    stretches.iter().enumerate().map(one).collect()
+    Ok(count)
 }
 
 /// What Pandoc is asked of one range.
@@ -377,7 +184,7 @@ struct Ask {
 }
 
 impl Ask {
-    fn of(range: &mut Range, doc: &Document, means: &Means, works: &Bibliography, style: &Option<Vec<u8>>) -> Ask {
+    fn of(range: &mut Cited, doc: &Document, means: &Means, works: &Bibliography, style: &Option<Vec<u8>>) -> Ask {
         let mut meta = Map::new();
         if let Some(lang) = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty()) {
             meta.insert("lang".into(), meta_string(lang));
@@ -415,24 +222,24 @@ impl Ask {
         for line in said.lines().filter(|l| !l.trim().is_empty()) {
             tracing::warn!("of the citations: {line}");
         }
-        let mut answer = Answer::default();
+        let (mut cites, mut works) = (Vec::new(), Vec::new());
         for block in tree["blocks"].as_array().into_iter().flatten() {
             if block["t"] == "Div" && block["c"][0][0] == "refs" {
-                answer.works.extend(block["c"][1].as_array().into_iter().flatten().filter_map(listed));
+                works.extend(block["c"][1].as_array().into_iter().flatten().filter_map(listed));
             } else {
-                cites_in(block, &mut answer.cites);
+                cites_in(block, &mut cites);
             }
         }
-        Ok(answer)
+        Ok(Answer { cites, works: works.into() })
     }
 }
 
 /// A work of a bibliography, as it stands in what Pandoc answers.
-fn listed(entry: &Value) -> Option<Listed> {
+fn listed(entry: &Value) -> Option<Work> {
     let key = entry["c"][0][0].as_str()?.strip_prefix("ref-")?.into();
     let blocks = entry["c"][1].as_array().into_iter().flatten();
     let words = blocks.filter_map(|block| block["c"].as_array()).flatten().cloned().collect();
-    Some(Listed { key, words })
+    Some(Work { key, words })
 }
 
 /// What was made of each citation in a tree, in the order of the text.

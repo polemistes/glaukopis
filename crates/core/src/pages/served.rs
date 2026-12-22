@@ -22,24 +22,12 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::adjusting::Nearer;
-use super::asking::Means;
-use super::book::Book;
-use super::booklet::{self, Booklet, Told as BookletTold};
-use super::design::Design;
-use super::designs::{DesignShown, designs_of};
-use super::drawing;
-use super::everything::{AskedOf, everything};
-use super::lacks::{self, Lack};
-use super::laying::{self, Laid, Laying};
-use super::letters;
-use super::map::{self, BoxOn, Found, LookTold, PageMap, Spot};
-use super::on_pages;
-use super::pdf::{self, About, Made};
-use super::reading::{self, Read};
-use super::settings::Said;
-use super::ties::Found as InStep;
-use super::told::{self, PagesMade, Trouble};
+use super::asking::{Means, ask as ask_of_others};
+use super::{
+    About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, Found, InStep, Lack, Laid, Laying,
+    LookTold, Made, Nearer, PageMap, PagesMade, Read, Said, Spot, Trouble, let_go_of_letters, questions,
+    read as read_with,
+};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
 use crate::error::{Error, IoContext, Result};
@@ -243,35 +231,34 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         };
     }
     let Some(Kept { book, about, .. }) = kept.as_ref() else { return Answer::Failed(Failure::NotMade) };
-    let there = |number: &usize| number.checked_sub(1).filter(|n| *n < book.pages.len());
     match ask {
         Ask::Make => {}
         Ask::Drawn(numbers) => {
-            for n in numbers.iter().filter_map(there) {
-                let svg = job.place.join(format!("page-{}.svg", n + 1));
-                let drawn = drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
+            for number in numbers {
+                let Some((stamp, drawn)) = book.drawn(number) else { continue };
+                let svg = job.place.join(format!("page-{number}.svg"));
                 if let Err(e) = std::fs::write(&svg, drawn) {
                     return Answer::Failed(Failure::Other(format!("{}: {e}", svg.display())));
                 }
-                tell(&Answer::Page { number: n + 1, stamp: told::stamp_of(book, n), svg });
+                tell(&Answer::Page { number, stamp, svg });
             }
         }
-        Ask::Maps(numbers) => numbers.iter().filter_map(there).for_each(|n| tell(&Answer::Map(map::map(book, n)))),
-        Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
-        Ask::Look(asked) => return Answer::Look(everything(book, &asked).map(Box::new)),
-        Ask::Boxes(id) => return Answer::Boxes(map::boxes_of(book, &id)),
-        Ask::Lay(page, laying) => return Answer::Laid(laying::lay(book, page, &laying)),
-        Ask::Designs => return Answer::Designs(designs_of(&book.design)),
+        Ask::Maps(numbers) => {
+            numbers.iter().filter_map(|&number| book.map(number)).for_each(|map| tell(&Answer::Map(map)));
+        }
+        Ask::Find(spot, from) => return Answer::Found(book.find(&spot, from)),
+        Ask::Look(asked) => return Answer::Look(book.look(&asked).map(Box::new)),
+        Ask::Boxes(id) => return Answer::Boxes(book.boxes_of(&id)),
+        Ask::Lay(page, laying) => return Answer::Laid(book.lay(page, &laying)),
+        Ask::Designs => return Answer::Designs(book.designs()),
         Ask::InStep(a, b) => {
-            let found = book.flow.found(&a, &b);
+            let found = book.in_step(&a, &b);
             return Answer::InStep(found.map(|found| (found.numbers, found.paragraphs, found.by_hand)));
         }
-        Ask::Lacks => return Answer::Lacks(lacks::of(book)),
-        Ask::Booklet(asked) => return Answer::Booklet(book.imposed(&asked).told),
+        Ask::Lacks => return Answer::Lacks(book.lacks()),
+        Ask::Booklet(asked) => return Answer::Booklet(book.booklet(&asked)),
         Ask::Sides(asked, numbers) => {
-            let imposed = book.imposed(&asked);
-            for number in numbers {
-                let Some(drawn) = number.checked_sub(1).and_then(|n| booklet::svg(book, &imposed, n)) else { continue };
+            for (number, drawn) in book.sides(&asked, numbers) {
                 let svg = job.place.join(format!("side-{number}.svg"));
                 if let Err(e) = std::fs::write(&svg, drawn) {
                     return Answer::Failed(Failure::Other(format!("{}: {e}", svg.display())));
@@ -282,7 +269,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         Ask::Pdf(made) => {
             let path = job.place.join("pages.pdf");
             let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
-            return match pdf::asked(book, about, &made).and_then(write) {
+            return match book.pdf(about, &made).and_then(write) {
                 Ok(()) => Answer::Pdf(path),
                 Err(e) => Answer::Failed(Failure::of(e)),
             };
@@ -318,7 +305,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     took.reading = lap();
 
     match kept.as_mut() {
-        Some(kept) if kept.read_with == read_with && kept.book.design == design => {
+        Some(kept) if kept.read_with == read_with && kept.book.is_by(&design) => {
             took.made = kept.book.follow(read).len();
             kept.about = about;
         }
@@ -326,15 +313,14 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
             // What was measured for the book before is of use to this.
             let before = kept.take().map(|kept| kept.book);
             let book = Book::after(read, design, before.as_ref());
-            took.made = book.pages.len();
+            took.made = book.count();
             *kept = Some(Kept { book, about, read_with });
         }
     }
-    letters::let_go();
+    let_go_of_letters();
     took.making = lap();
     let Some(Kept { book, .. }) = kept else { return Err(none()) };
-    let mut made = told::told(book, &said);
-    on_pages::tell(&mut made, book, &wanted.nearer.adjusted);
+    let made = book.told(&said, &wanted.nearer.adjusted);
     took.telling = lap();
     Ok((made, took))
 }
@@ -348,12 +334,13 @@ fn read(wanted: &Wanted, design: &Design, dir: &Path, stop: &AtomicBool) -> Resu
         tools: &wanted.tools,
         resources: &wanted.resources,
         library: None,
-        pictures: wanted.pictures.as_deref(),
         style: &wanted.style,
         work: dir,
         stop,
     };
-    reading::read_nearer(&wanted.document.for_readers(), design, &wanted.nearer, &means)
+    let document = wanted.document.for_readers();
+    let (answers, _) = ask_of_others(&document, &questions(&document, design), &means)?;
+    Ok(read_with(&document, design, &wanted.nearer, answers, wanted.pictures.as_deref()))
 }
 
 /// The pages of a short document as a PDF, made here and not by a child, and
@@ -362,8 +349,8 @@ pub fn pdf_here(wanted: &Wanted, dir: &Path, stop: &AtomicBool) -> Result<(Vec<u
     let mut said = Vec::new();
     let design = design_of(wanted, &mut said);
     let book = Book::new(read(wanted, &design, dir, stop)?, design);
-    let bytes = pdf::written(&book, &About::of(&wanted.document.for_readers()))?;
-    Ok((bytes, told::told(&book, &said).trouble))
+    let bytes = book.pdf(&About::of(&wanted.document.for_readers()), &Made::Screen)?;
+    Ok((bytes, book.trouble(&said)))
 }
 
 /// The design with its changes. One that cannot be read is said, and left out.

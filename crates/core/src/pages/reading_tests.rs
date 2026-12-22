@@ -6,7 +6,8 @@ use std::sync::atomic::AtomicBool;
 use serde_json::{Value, json};
 
 use super::adjusting::Nearer;
-use super::asking::Means;
+use super::asked::questions;
+use super::asking::{Means, ask};
 use super::design::{Design, laid_over};
 use super::flow_tests::with;
 use super::letters::Shaped;
@@ -58,16 +59,10 @@ pub(super) fn read_whole(
     let style = resources().join(format!("csl/styles/{style}.csl"));
     assert!(style.exists());
     let stop = AtomicBool::new(false);
-    let means = Means {
-        tools: tools(),
-        resources: &resources(),
-        library: None,
-        pictures: pictures.as_deref(),
-        style: &style,
-        work: work.path(),
-        stop: &stop,
-    };
-    read_nearer(doc, design, nearer, &means).unwrap()
+    let means =
+        Means { tools: tools(), resources: &resources(), library: None, style: &style, work: work.path(), stop: &stop };
+    let (answers, _) = ask(doc, &questions(doc, design), &means).unwrap();
+    read(doc, design, nearer, answers, pictures.as_deref())
 }
 
 /// The plain design with headings that are numbered.

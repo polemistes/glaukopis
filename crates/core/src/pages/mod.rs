@@ -125,6 +125,43 @@ pub(crate) use served::{TASK, serve_task};
 pub(crate) use served::pdf_here;
 
 // ---------------------------------------------------------------------------
+// Pages for whoever keeps them himself, as the child process does
+// ---------------------------------------------------------------------------
+
+/// What must be asked of another program before a document is read.
+pub(crate) use asked::questions;
+
+/// The formulas and the citations that are to be asked for.
+pub(crate) use asked::Questions;
+
+/// The citations that are worked out by themselves, and who lists them.
+pub(crate) use asked::Range;
+
+/// The citations of one of the lines of those.
+pub(crate) use asked::citations as citations_of;
+
+/// What was answered, for the reading.
+pub(crate) use asked::Answers;
+
+/// A work, as a bibliography has it.
+pub(crate) use asked::Work;
+
+/// Reads a document into what its pages are made of.
+pub(crate) use reading::read;
+
+/// What came of that.
+pub(crate) use reading::Read;
+
+/// A document with its pages, which follow it, and are asked by its functions (`telling.rs`).
+pub(crate) use book::Book;
+
+/// What a document says of itself, for its PDF.
+pub(crate) use pdf::About;
+
+/// Lets go of what Typst remembers of the letters it was asked for: when pages are made.
+pub(crate) use letters::let_go as let_go_of_letters;
+
+// ---------------------------------------------------------------------------
 // What the above is made of. The window reads every part of it (`src/lib/api/pages.ts`),
 // and the test of the contract makes one of each.
 // ---------------------------------------------------------------------------
@@ -395,6 +432,7 @@ mod adjusting_tests;
 mod around;
 #[cfg(test)]
 mod as_before_tests;
+mod asked;
 mod asking;
 mod blocks;
 mod book;
@@ -506,6 +544,7 @@ mod sheet;
 mod table;
 #[cfg(test)]
 mod table_tests;
+mod telling;
 mod ties;
 #[cfg(test)]
 mod ties_tests;

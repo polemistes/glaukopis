@@ -75,14 +75,16 @@ told.
 
 1. **The elements in order** (`order.rs`, `in_order`): the tree becomes one row of
    elements, each with its level.
-2. **What other programs must answer** (`asking.rs`): citations and formulas, from
-   Pandoc, in few rounds. It is slow beside all the rest, so what was answered is
-   remembered, and nothing is asked where there is none of either.
+2. **What other programs must answer** (`asked.rs`): citations and formulas. The engine
+   asks nobody: it says what must be asked (`questions`), and is handed the `Answers`
+   for the reading. Outside it, `asking.rs` asks Pandoc, in few rounds. That is slow
+   beside all the rest, so what was answered is remembered there, and nothing is asked
+   where there is none of either.
 3. **What a box is to carry** (`carried.rs`, `settle`): which element each page is
    of, and what of the document stands in a box of its own and so is no part of
    the running text. Settled by the design and the tree alone, before anything is
    read.
-4. **Reading** (`reading.rs`, `read_nearer`): out comes `Read`, a row of things
+4. **Reading** (`reading.rs`, `read`): out comes `Read`, a row of things
    (paragraphs, pictures, tables, breaks), each with its *place* in the writer's
    text and its look, everything said. What the program makes, a contents or a
    bibliography, is put in the row as paragraphs like any other (`made.rs`), and
@@ -145,7 +147,7 @@ and an odd page is at the right.
 | `within.rs` | The design that holds within one element |
 | `carried.rs` | What boxes carry, and whose pages an element stands on; what is counted anew at a level (`AsDeep`) |
 | `adjusting.rs` | What is said of one place alone |
-| `asking.rs` | Pandoc asked for citations and formulas |
+| `asked.rs`, `asking.rs` | What must be asked before the reading, and what was answered; Pandoc asked for it |
 | `reading.rs`, `ready.rs` | The document into things; a paragraph ready for its lines, with where each letter came from |
 | `made.rs`, `ends.rs` | What the program makes; the notes at the end |
 | `cells.rs` | What is said of columns, rows and cells |
@@ -181,7 +183,8 @@ and an odd page is at the right.
 | `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
-| `served.rs` | The child process, and all that is asked of it |
+| `telling.rs` | All that is asked of a book whose pages are made, for whoever keeps one |
+| `served.rs` | The child process, which keeps one |
 
 `tried/` has the designs and texts of the tests.
 
@@ -435,8 +438,8 @@ line is counted.
 - **Something new that a box can carry**: `Carries` (`sheet.rs`), then `boxes` in
   `filling.rs`; what is of the document besides in `carried.rs`, which has it out of the
   running text; and what the map says of it (`map.rs`).
-- **Something new asked of the pages by the window**: `Ask` and `Answer` in `served.rs`, and
-  what is asked and answered with at the door.
+- **Something new asked of the pages by the window**: a function of `Book` in `telling.rs`, `Ask`
+  and `Answer` in `served.rs`, and what is asked and answered with at the door.
 - **Something that others in the core need to know**: a function that answers it, let out
   at the door, and not the things that it is worked out from.
 
