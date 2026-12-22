@@ -6,16 +6,22 @@
 # and the code is this script's own too. Before that line it says the most
 # memory the command took, and whether it was stopped at its cap: a command
 # stopped there ends as if it had failed of itself, as a compiler with an error.
+# The memory is what the processes themselves took, looked at every second; the
+# files that the system keeps at hand for them are not counted, since it lets go
+# of those where the memory is needed.
 # A cap is given by what a command needs, never lowered below that because
-# little is free: then wait. The tests of the core need some 6 GB with one
-# compiler, in the last step of building them.
+# little is free: then wait.
+#
+# Once a minute it says on the screen what goes on: the last line of the log, or
+# what is waited for, which is memory or another build that holds the folder.
 #
 #   ./capped.sh <name> <command> [arguments…]   the command as it is given
 #   ./capped.sh <name> '<a line of shell>'      one argument is a line for sh
 #
 # CAPPED_MEMORY is the cap (6G, 900M); where nothing is said it is half of the
-# machine's memory. Cargo gets one compiler for every 2 GB of the cap, never
-# more than there are processors, unless CARGO_BUILD_JOBS says how many.
+# machine's memory. Cargo gets one compiler for every 5 GB of the cap, which is
+# what one that builds the core takes, never more than there are processors,
+# unless CARGO_BUILD_JOBS says how many.
 # Nothing else of the environment goes with the command: give it by
 # `env NAME=… `.
 #
@@ -46,7 +52,7 @@ max=$(numfmt --from=iec "${CAPPED_MEMORY:-$((total_kb / 2))K}")
 
 jobs="${CARGO_BUILD_JOBS:-}"
 if [ -z "$jobs" ]; then
-  jobs=$((max / 2147483648))
+  jobs=$((max / 5368709120))
   processors=$(nproc)
   [ "$jobs" -ge 1 ] || jobs=1
   [ "$jobs" -le "$processors" ] || jobs=$processors
@@ -84,7 +90,7 @@ young() {
       current = ($2 ~ /^[0-9]+$/) ? $2 : 0; if ($1 > current) sum += $1 - current } END { print sum + 0 }'
 }
 exec 9> "$lock"
-told=""
+waited=0
 while :; do
   flock 9
   coming=$(young)
@@ -97,27 +103,67 @@ while :; do
     exit 2
   fi
   flock -u 9
-  if [ -z "$told" ]; then
-    echo "waiting its turn: $(iec "$free") is free, of which units begun just now may take $(iec "$coming"); it needs $(iec $((max + margin)))" >&2
-    told=1
+  if [ $((waited % 60)) -eq 0 ]; then
+    echo "$((waited / 60)) min: waits for memory: $(iec "$free") is free, of which units begun just now may take $(iec "$coming"); it needs $(iec $((max + margin)))" >&2
   fi
   sleep 20
+  waited=$((waited + 20))
 done
 stall="${CAPPED_STALL:-50}"
 
-# The share of the last minute in which everything of the unit waited for memory, every minute; five minutes over
+# Who holds the folder that a Cargo of the unit waits for: the name of its unit where it is a capped one, else its command.
+holder() {
+  lslocks -rn -o PID,BLOCKER 2>/dev/null | while read -r pid blocker; do
+    [ -n "$blocker" ] && [ "$blocker" != 0 ] && grep -qx "$pid" "$group/cgroup.procs" 2>/dev/null || continue
+    of=$(sed -n 's/.*\/glaukopis-\(.*\)-[0-9]*\.service.*/\1/p' "/proc/$blocker/cgroup" 2>/dev/null)
+    [ -n "$of" ] || of=$(tr '\0' ' ' < "/proc/$blocker/cmdline" 2>/dev/null | cut -c1-80)
+    echo ": ${of:-unknown} (process $blocker)"
+    break
+  done
+}
+
+# What goes on in the unit, on the screen: the last line of its log, and since when where it is an old one; or what it waits for.
+say_what_goes_on() {
+  line=$(tail -n 1 "$log" 2>/dev/null | tr '\r' '\n' | tail -n 1 | sed "s/$(printf '\033')\[[0-9;]*[A-Za-z]//g; s/^ *//" | cut -c1-160)
+  quiet=$((($(date +%s) - $(stat -c %Y "$log" 2>/dev/null || date +%s)) / 60))
+  if [ -z "$line" ]; then line="nothing said yet"; elif [ "$quiet" -gt 0 ]; then line="$line (said $quiet min ago)"; fi
+  case "$line" in
+    "Blocking waiting for file lock on "*) line="waits for another build that holds the ${line#Blocking waiting for file lock on }$(holder)" ;;
+  esac
+  [ "${stood:-0}" -le "$stall" ] || line="waits for memory $stood % of the time; $line"
+  echo "$minutes min: $line; $(iec "$taken") taken" >&2
+}
+
+# Looks at the unit every second for the memory its processes take, whose most goes into a file. Every minute it says what
+# goes on, and looks at the share of the last minute in which everything of the unit waited for memory; five minutes over
 # half of it, and the unit is stopped. A unit that waits for something else, as Cargo for the lock of a folder, is let be.
 watch() {
-  over=0
-  while sleep 60; do
-    group=$(systemctl --user show "$unit" -p ControlGroup --value 2>/dev/null) || continue
-    pressure="/sys/fs/cgroup$group/memory.pressure"
-    [ -n "$group" ] && [ -r "$pressure" ] || continue
-    waited=$(awk '/^full/ { sub("avg60=", "", $3); print int($3) }' "$pressure")
-    if [ "${waited:-0}" -gt "$stall" ]; then over=$((over + 1)); else over=0; fi
+  over=0 seconds=0 minutes=0 taken=0 at_most=0
+  group=$(systemctl --user show "$unit" -p ControlGroup --value 2>/dev/null)
+  [ -n "$group" ] || return 0
+  group="/sys/fs/cgroup$group"
+  while sleep 1; do
+    [ -r "$group/memory.stat" ] || continue
+    now=0
+    # What is no file: the memory of the processes, and what they hold in /tmp.
+    while read -r what bytes; do
+      case "$what" in anon | shmem) now=$((now + bytes)) ;; esac
+    done 2>/dev/null < "$group/memory.stat" || true
+    taken=$now
+    if [ "$taken" -gt "$at_most" ]; then
+      at_most=$taken
+      echo "$at_most" > "$most"
+    fi
+    seconds=$((seconds + 1))
+    [ "$seconds" -ge 60 ] || continue
+    seconds=0
+    minutes=$((minutes + 1))
+    stood=$(awk '/^full/ { sub("avg60=", "", $3); print int($3) }' "$group/memory.pressure" 2>/dev/null || true)
+    say_what_goes_on
+    if [ "${stood:-0}" -gt "$stall" ]; then over=$((over + 1)); else over=0; fi
     if [ "$over" -ge 5 ]; then
       free=$(awk '/^MemAvailable:/ { print $2 * 1024 }' /proc/meminfo)
-      echo "stopped: it waited for memory ${waited} % of the time for five minutes, under a cap of $(iec "$max") with $(iec "$free") free on the machine; give it fewer jobs, or free memory" >> "$log"
+      echo "stopped: it waited for memory $stood % of the time for five minutes, under a cap of $(iec "$max") with $(iec "$free") free on the machine; give it fewer jobs, or free memory" >> "$log"
       systemctl --user stop "$unit"
       return
     fi
@@ -125,8 +171,10 @@ watch() {
 }
 
 code=0
-# What systemd says of the unit as it ends: how it ended, and the most memory it took.
+# What systemd says of the unit as it ends, and the most memory its processes took.
 ended="$log.unit"
+most="$log.most"
+rm -f "$most"
 # shellcheck disable=SC2016  # the line is for the shell inside the unit
 systemd-run --user --unit="$unit" --collect --wait \
   -p MemoryMax="$max" -p MemorySwapMax=0 -p OOMPolicy=stop \
@@ -151,10 +199,10 @@ kill "$watching" 2>/dev/null || true
 # with an error (2026-12-16: the tests of the core were taken to have failed so, again and again): say so, and how much
 # it took, so that the next cap is given by what the command needs and not by what happens to be free.
 result=$(sed -n 's/.*Finished with result: *//p' "$ended" 2>/dev/null | tail -n 1)
-peak=$(sed -n 's/.*Memory peak: *\([^ ]*\).*/\1/p' "$ended" 2>/dev/null | tail -n 1)
-rm -f "$ended"
+peak=$(cat "$most" 2>/dev/null || true)
+rm -f "$ended" "$most"
 said=""
-[ -z "$peak" ] || said="memory at most $peak under a cap of $(iec "$max")"
+[ -z "$peak" ] || said="memory at most $(iec "$peak") under a cap of $(iec "$max")"
 if [ "$result" = "oom-kill" ]; then
   said="${said:+$said
 }stopped at its cap of $(iec "$max"): it needs more than that; wait for memory to be free rather than give it less"

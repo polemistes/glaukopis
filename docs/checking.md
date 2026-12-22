@@ -8,8 +8,9 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
 2. **The interface.** `pnpm check` (svelte-check) and `pnpm test` (vitest);
    about half a minute each. The tests check that every message name used
    is in both languages with the same variables.
-3. **The core.** `cargo test --workspace` (more than ten minutes, measured
-   2026-12-22), a part of it (`cargo test -p glaukopis-core --lib pages::`), or one
+3. **The core.** `cargo test --workspace`, the core's own tests
+   (`cargo test -p glaukopis-core --lib`, two and a half to three minutes
+   when they are built, by how warm the computer is), a part of them (`cargo test -p glaukopis-core --lib pages::`), or one
    test (`cargo test -p glaukopis-core --lib <its whole name> -- --exact`); and
    `cargo clippy --workspace --all-targets -- -D warnings`. The contract test
    rewrites `contract.generated.ts`: commit it with the change.
@@ -33,20 +34,29 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
    the whole editor down, and with it the session. **The cap is what the
    command needs, never less because little is free**: then wait, or run
    fewer at once (the owner, 2026-12-16, after days of builds stopped at
-   caps too small for them, each taken for a failure of the code). Building
-   the core's tests takes some 6 to 8 GB with one compiler, in its last step,
-   whatever the jobs (7.7 GB for the tests of `pages::`, `export::` and
-   `document::` together), so a cap of 8 GB leaves it no room:
-   `CAPPED_MEMORY=12G` with one or two compilers (`CARGO_BUILD_JOBS`), never
-   three (the owner, again the same day: *Make sure the compilers have enough
-   memory*, after compilers froze or stopped at caps too tight). On the first
-   computer some 15 to 16 GB is free with nothing else running, and a unit
-   begins only where its cap and 2 GB more are free: a cap of 16 GB never
-   begins there, and one of 12 GB runs alone. The window's program built for
-   the scripts takes 7 GB with two compilers. The log says the most a command took and
+   caps too small for them, each taken for a failure of the code). A
+   compiler that builds the core takes up to 5 GB, whatever the jobs, so the
+   script gives one for every 5 GB of the cap. What was measured 2026-12-22:
+
+   | What is run | It took | Its cap |
+   | --- | --- | --- |
+   | The core's own tests (`-p glaukopis-core --lib`), built and run | 4.9 GB, and 3.3 to run | `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8` |
+   | All tests of the workspace (`--workspace`), built with two compilers | 6.7 GB | `CAPPED_MEMORY=10G` |
+   | The window's program for the scripts, with eight | 4.8 GB | `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8` |
+
+   Only one compiler of the core is at work in the first and the last, and the
+   jobs are the threads it may use: there eight are safe, and quicker. In the
+   second there are several of them. (The owner, 2026-12-16: *Make sure the
+   compilers have enough memory*, after compilers froze or stopped at caps too
+   tight.) On the first computer some 15 to 19 GB is free with nothing else
+   running, and a unit begins only where its cap and 2 GB more are free. The
+   log says the most memory a command's processes took, without the files the
+   system keeps at hand for them, and
    whether it was stopped at its cap (`memory at most …`, `stopped at its
    cap …`): a cap is given by that, and a run stopped there is no fault of
-   the code. The script waits by itself, saying so, until the memory that is
+   the code. Once a minute the script says on the screen what goes on: the last
+   line of the log, or what is waited for, which is memory or another build
+   that holds the folder. It waits by itself until the memory that is
    free covers its cap and 2 GB more, counting a unit begun in the last five
    minutes at its whole cap; caps are not added up, since a unit rarely takes
    its cap (the owner, 2026-12-16: *Just make sure it stops*, and then, that

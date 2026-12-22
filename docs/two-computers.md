@@ -104,7 +104,7 @@ compressed swap kept in that memory, pages of 4 kB.
   heavy commands go through `capped.sh`. Half of the memory, which is its
   cap where nothing is said, is too much when the desktop is full: give the
   cap that the command needs, which its log says after a run (`memory at
-  most …`; the core's tests some 6 GB with one compiler), read
+  most …`; `docs/checking.md` has what was measured), read
   `MemAvailable` first, and wait where less is free than that. A cap below
   what a command needs stops it, and it ends as if the code had failed.
 - Installed for the tests: Tesseract 5.5.5 with the data of Danish, German, English,
@@ -112,7 +112,7 @@ compressed swap kept in that memory, pages of 4 kB.
   Typst; Xvfb and WebKitWebDriver for the scripts of `e2e/`; the SDK and
   the NDK of Android (`packaging/android/env.sh`).
 - What things take there: the tests of the interface and the check of its
-  types half a minute each; the tests of the workspace more than ten minutes (2026-12-22); a
+  types half a minute each; the core's tests two and a half to three minutes; a
   script of `e2e/` two to three minutes, and all 156 of them about an hour
   as a capped unit; the Arch packages from the archive of a tag, without
   their tests, five minutes with the memory free and twenty-five with two
@@ -130,8 +130,8 @@ the exact command.
   core's test program in the release profile does not: one compiler takes
   more than 6 GB. So the packages are made with `makepkg --nocheck`, and the
   tests are run in the development profile. A heavy command is run under a
-  cap of 6 GB (`CAPPED_MEMORY=6G ./capped.sh <name> …`, which is three
-  compilers; `CARGO_BUILD_JOBS=4` before it for the four that were used
+  cap of 6 GB (`CAPPED_MEMORY=6G ./capped.sh <name> …`, which is one
+  compiler; `CARGO_BUILD_JOBS=4` before it for the four that were used
   there); a cap of two thirds of the memory once ran the whole machine out
   of it.
 - Arch Linux ARM has no Pandoc: `pandoc-bin` from
@@ -154,8 +154,14 @@ it says to `run-<name>.log`, whose last line is `exit <code>`.
 
 - The cap is `CAPPED_MEMORY` (`6G`), and half of the machine's memory where
   nothing is said. The unit gets no swap, so the cap is what it says.
-- Cargo gets one compiler for every 2 GB of the cap, unless
+- Cargo gets one compiler for every 5 GB of the cap, unless
   `CARGO_BUILD_JOBS` says how many.
+- Once a minute it says on the screen the last line of the log and how much
+  memory is taken, or what is waited for: memory, or another build that holds
+  the folder, and which.
+- The memory it reports is what the processes themselves took. The files that
+  the system keeps at hand for them are not counted: it lets go of those where
+  the memory is needed.
 - A unit is not slowed down at its cap but stopped there, and the last line
   of its log says so. A unit that waited for memory more than half the time
   for five minutes (the share its cgroup's `memory.pressure` tells) is

@@ -91,8 +91,9 @@ after (`cargo fmt --all`, `pnpm format`).
   a list; test and commit once, when they say the round is over.
 - **A helper with a build folder of its own** runs no Rust tests: it type-checks,
   and says which tests it wrote that have not been run.
-- **One heavy build at a time**, through `./capped.sh`. The tests of the core get
-  `CAPPED_MEMORY=12G` and one or two compilers.
+- **One heavy build at a time**, through `./capped.sh`. All tests of the workspace
+  get `CAPPED_MEMORY=10G`; the core's own (`-p glaukopis-core --lib`) get
+  `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8`.
 - No more tests than are needed, and none that shows what another already does.
 
 `docs/checking.md` has the commands and the reasons.
