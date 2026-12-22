@@ -1007,12 +1007,13 @@ mod tests {
             let of = serde_json::json!({"designs": designs, "besides": besides, "choices": choices, "style": t.style});
             laid.insert(t.id, of);
         }
-        let now = serde_json::to_string_pretty(&laid).unwrap() + "\n";
+        let now = serde_json::to_value(&laid).unwrap();
         let kept = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pages/src/tried/types.json");
         if std::env::var_os("GLAUKOPIS_TYPES_ANEW").is_some_and(|anew| anew == "1") {
-            return fs::write(&kept, now).unwrap();
+            return fs::write(&kept, serde_json::to_string_pretty(&now).unwrap() + "\n").unwrap();
         }
-        assert!(fs::read_to_string(&kept).unwrap() == now, "a type stands on others than it did: see over this test");
+        let kept: Value = serde_json::from_slice(&fs::read(&kept).unwrap()).unwrap();
+        assert!(kept == now, "a type stands on others than it did: see over this test");
     }
 
     #[test]

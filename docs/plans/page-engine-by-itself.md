@@ -209,7 +209,7 @@ function that answers it.
 
 *Done when* no one outside names an inner module, and the pages are the same.
 
-## Step 6. Crates of their own
+## Step 6. Crates of their own: done 2026-12-22
 
 From below and up, each a commit or more of its own:
 
