@@ -5,7 +5,7 @@
  * `on: 'tie'`, one in each of the two elements, which say the same tie and
  * the element of the other (`said.tie`, `said.with`; the form is in
  * `project/model/changing/designs.ts`, and what the engine makes of it in
- * `crates/core/src/pages/ties.rs`). They are made and let go together, in
+ * `crates/pages/src/ties.rs`). They are made and let go together, in
  * one step of undo. A half whose other half is gone ties nothing.
  *
  * Plain functions over adjustments and the project, tested on their own;

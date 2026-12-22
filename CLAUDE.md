@@ -28,7 +28,10 @@ unchanged.
 | Place | What it is |
 | --- | --- |
 | `src/` | The window, one folder for each part under `src/lib/`. `src/lib/api/` has the calls to Rust; `contract.generated.ts` there is written by a test, never by hand |
-| `crates/core/` | Everything that is data and not interface. The page engine is `src/pages/` in it |
+| `crates/core/` | Everything that is data and not interface, but the three under it |
+| `crates/pages/` | The page engine: a document and its design made into pages. Its door is `src/lib.rs`. The process that keeps the pages for the window, and Pandoc asked for citations and formulas, are in `crates/core/src/pages/` |
+| `crates/document/` | The document as the window hands it over, with the kinds of paragraph and of parts, and BibLaTeX |
+| `crates/base/` | What all of these stand on: errors, writing files, the words that are said and printed, where the files of a library lie, what a picture is; and what the tests share |
 | `src-tauri/`, `src-phone/` | The shell: windows and thin commands into the core; the same for Android |
 | `crates/server/` | The server for working together and for synchronization |
 | `crates/krilla/`, `crates/pdf-text/` | Borrowed code, changed: writing PDFs, reading them |
@@ -95,8 +98,8 @@ after (`cargo fmt --all`, `pnpm format`).
 - **A helper with a build folder of its own** runs no Rust tests: it type-checks,
   and says which tests it wrote that have not been run.
 - **One heavy build at a time**, through `./capped.sh`. All tests of the workspace
-  get `CAPPED_MEMORY=10G`; the core's own (`-p glaukopis-core --lib`) get
-  `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8`.
+  get `CAPPED_MEMORY=10G`; the engine's (`-p glaukopis-pages`) and the core's own
+  (`-p glaukopis-core --lib`) get `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8`.
 - No more tests than are needed, and none that shows what another already does.
 
 `docs/checking.md` has the commands and the reasons.

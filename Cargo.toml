@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/base", "crates/core", "crates/document", "crates/pdf-text", "crates/server", "src-tauri", "src-phone"]
+members = ["crates/base", "crates/core", "crates/document", "crates/pages", "crates/pdf-text", "crates/server", "src-tauri", "src-phone"]
 # The trial of how each system gives a program its screen, with a lock of
 # its own (stage 1 of docs/plans/a-part-of-the-screen-cut.md).
 exclude = ["scripts/try-screen", "crates/krilla"]
@@ -35,8 +35,8 @@ panic = "unwind"
 [profile.dev.package."*"]
 opt-level = 1
 
-# The core too, whose tests make thousands of pages, and with no more for the
-# debugger than the lines of a panic: so its compiler takes 3.4 GB and not 4.4.
-[profile.dev.package.glaukopis-core]
+# The page engine too, whose tests make thousands of pages, and with no more for
+# the debugger than the lines of a panic, which its compiler takes less memory for.
+[profile.dev.package.glaukopis-pages]
 opt-level = 1
 debug = "line-tables-only"

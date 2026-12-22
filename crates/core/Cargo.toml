@@ -10,6 +10,7 @@ rust-version.workspace = true
 [dependencies]
 glaukopis-base = { path = "../base" }
 glaukopis-document = { path = "../document" }
+glaukopis-pages = { path = "../pages" }
 serde.workspace = true
 # The depth of Pandoc's JSON is bounded by the core, not by the parser's 128 levels.
 serde_json = { workspace = true, features = ["unbounded_depth"] }
@@ -60,37 +61,6 @@ encoding_rs = "0.8"
 # plain version again when one is released with the mend.
 spellbook = { git = "https://github.com/helix-editor/spellbook", rev = "119625e5b6fb374e818e2372c8860aa7202e16bb" }
 icu_properties = "2"
-# Typst, within the application, as a library: the pages that Glaukopis makes
-# (`pages/`) ask it for letters, formulas and fonts, and it writes their
-# pictures for the window (ADR 0023, 0201).
-typst = "0.15.1"
-typst-svg = "0.15.1"
-typst-layout = "0.15.1"
-typst-kit = { version = "0.15.1", default-features = false, features = ["scan-fonts"] }
-comemo = "0.5"
-# The pages Glaukopis makes itself (`pages/`): where a line may end, words
-# told apart, and words divided. All of them are what Typst itself uses, and
-# come with it.
-icu_segmenter = "2"
-# The order of the alphabet of a language, for a contents in that order
-# (`pages/made.rs`). It is what Typst sorts a bibliography by, and comes with it.
-icu_collator = "2"
-icu_locale_core = "2"
-unicode-segmentation = "1"
-hypher = "0.1"
-# Whether the maker of a font lets its file be handed on, as it says itself
-# (`pages/fonts.rs`). Typst reads fonts with it.
-ttf-parser = { version = "0.25", default-features = false }
-# What can be seen through in a drawn picture, so that text goes along its
-# own outline. It is what Typst puts such a picture into a PDF with.
-resvg = { version = "0.47", default-features = false }
-# What writes the file of a PDF, and drawings into it (`pages/pdf.rs`), in the
-# version and with the features that Typst's own step has them.
-krilla = { version = "0.8.2", default-features = false, features = ["raster-images", "comemo", "rayon", "pdf"] }
-krilla-svg = "0.8.1"
-# The colours of a screen made the inks of a printing press, by its profile
-# (`pages/pdf/press.rs`): the version that `image` brings.
-moxcms = "0.8"
 # Yjs, for what is synchronized between the writer's computers (record 0120): the
 # changes of a document worked with as bytes, and the documents the core makes
 # itself. The version the server has; with `sync`, a document may pass between threads.
@@ -123,5 +93,11 @@ bundled-sqlite = ["rusqlite/bundled"]
 [dev-dependencies]
 glaukopis-base = { path = "../base", features = ["testing"] }
 glaukopis-document = { path = "../document", features = ["testing"] }
-# A little page for a test, and what the PDF of the pages is held to.
+glaukopis-pages = { path = "../pages", features = ["testing"] }
+# Little pages that a test has Typst set, in no way of the page engine's.
+typst = "0.15.1"
+typst-kit = { version = "0.15.1", default-features = false }
+typst-layout = "0.15.1"
 typst-pdf = "0.15.1"
+# The profile of a screen, which is none of a press.
+moxcms = "0.8"

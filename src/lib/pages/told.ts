@@ -3,7 +3,7 @@
  * typesetting, step 9): what it is called on the path, and the few things
  * most asked of it, as they are. An element is called by its own name, and
  * nothing is called a chapter: what a document is divided into is the
- * document's (`levels` in its design, `crates/core/src/pages/README.md`).
+ * document's (`levels` in its design, `crates/pages/README.md`).
  */
 
 import { languages, t } from '$lib/i18n';

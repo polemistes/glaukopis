@@ -10,11 +10,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::asking::{Means, ask};
-use super::{Answers, Design, Questions, Range, Work, citations_of, questions};
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{Block, CarriedReference, Document, Inline, Made, Part, Placed, Section};
 use crate::export::tools::discover;
 use crate::testing::{passed_over, side_by_side};
+use glaukopis_pages::{Answers, Design, Questions, Range, Work, citations_of, questions};
 
 #[test]
 fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
@@ -154,7 +154,7 @@ fn pandoc_answers_as_is_kept_for_the_tests_of_the_pages() {
     if discover(&Default::default()).pandoc.is_none() {
         return passed_over("Pandoc is not installed");
     }
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/pages/tried/answers");
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pages/src/tried/answers");
     let mut files: Vec<PathBuf> = std::fs::read_dir(&folder).unwrap().map(|file| file.unwrap().path()).collect();
     files.sort();
     assert!(!files.is_empty());

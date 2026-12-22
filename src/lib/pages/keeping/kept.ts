@@ -4,7 +4,7 @@
  * by its first letter, one adjustment for each page that has text (`on:
  * 'kept'`, with the number the page had then); the engine then holds each
  * page to end where the next began, by setting paragraphs near a line shorter
- * or longer (`crates/core/src/pages/keeping.rs`), and tells what it gave and
+ * or longer (`crates/pages/src/keeping.rs`), and tells what it gave and
  * which pages moved all the same. Turned off, all of them are let go.
  *
  * They are no adjustment the writer made by hand: never listed among those,

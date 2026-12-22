@@ -23,11 +23,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::asking::{Means, ask as ask_of_others};
-use super::{
-    About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, Found, InStep, Lack, Laid, Laying,
-    LookTold, Made, Nearer, PageMap, PagesMade, Read, Said, Spot, Trouble, let_go_of_letters, questions,
-    read as read_with,
-};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
 use crate::error::{Error, IoContext, Result};
@@ -36,6 +31,11 @@ use crate::export::tools::STOPPED;
 use crate::fsutil::write_atomic;
 use crate::isolated::Ended;
 use crate::tr;
+use glaukopis_pages::{
+    About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, Found, InStep, Lack, Laid, Laying,
+    LookTold, Made, Nearer, PageMap, PagesMade, Read, Said, Spot, Trouble, let_go_of_letters, questions,
+    read as read_with,
+};
 
 /// The name of the task of the child, as `isolated::task` knows it.
 pub const TASK: &str = "pages-serve";

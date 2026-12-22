@@ -1,6 +1,6 @@
 //! What the tests share.
 
-pub use glaukopis_base::testing::{OWN, passed_over, renamed, restricted, side_by_side};
+pub use glaukopis_base::testing::{OWN, passed_over, renamed, side_by_side};
 
 /// Little documents written for Typst and set by it, where a test needs a
 /// PDF or a page of something, in no way of Glaukopis' own. Nothing of the
@@ -17,7 +17,7 @@ pub mod by_typst {
     use typst_kit::files::{FileLoader, FileStore, FsRoot};
     use typst_layout::PagedDocument;
 
-    use crate::pages::{fonts, library};
+    use glaukopis_pages::testing::{fonts, library};
 
     /// The files of the folder a document is in, and no packages.
     struct Files(FsRoot);

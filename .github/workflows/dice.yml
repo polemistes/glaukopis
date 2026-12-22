@@ -1,5 +1,5 @@
 # The long dice of the pages, on every push to the branch modular: the
-# tests of `crates/core/src/pages/book_tests.rs` thrown twenty times as long
+# tests of `crates/pages/src/book_tests.rs` thrown twenty times as long
 # (GLAUKOPIS_DICE=20), in a build that is optimized. They make thousands of
 # changes to documents of every design and type, and hold the pages kept
 # after each to those made from the start. Run here rather than on the
@@ -28,24 +28,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
-      GH_TOKEN: ${{ github.token }}
       GLAUKOPIS_TESTS_NEED_ALL: '1'
       GLAUKOPIS_DICE: '20'
       CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v4
 
-      - name: What the core is built with
+      # The engine asks no other program, but the fonts of the computer are found by this.
+      - name: What the engine is run with
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libssl-dev fontconfig
-
-      # As in tests.yml: Ubuntu's Pandoc is older than the application asks for.
-      - name: Pandoc, as new as the application asks for
-        run: |
-          gh release download -R jgm/pandoc --pattern '*-1-amd64.deb' -D /tmp
-          sudo dpkg -i /tmp/pandoc-*-amd64.deb
-          pandoc --version | head -1
+          sudo apt-get install -y --no-install-recommends fontconfig
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -53,8 +46,8 @@ jobs:
           key: dice
 
       - name: The optimized test program
-        run: cargo test --release --locked -p glaukopis-core --lib --no-run
+        run: cargo test --release --locked -p glaukopis-pages --lib --no-run
 
       - name: The dice, twenty times as long
-        working-directory: crates/core
-        run: cargo test --release --locked -p glaukopis-core --lib pages::book_tests
+        working-directory: crates/pages
+        run: cargo test --release --locked -p glaukopis-pages --lib book_tests

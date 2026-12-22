@@ -11,7 +11,6 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use serde_json::{Map, Value, json};
 
-use super::{Answers, Questions, Range, Work, citations_of};
 use crate::document::bibliography::{Bibliography, gather};
 use crate::document::pandoc::{Converter, meta_bool, meta_string};
 use crate::document::{Document, Inline};
@@ -21,6 +20,7 @@ use crate::export::tools::Tools;
 use crate::fsutil::write_atomic;
 use crate::library::Library;
 use crate::tr;
+use glaukopis_pages::{Answers, Questions, Range, Work, citations_of};
 
 /// What a document is asked with.
 pub struct Means<'a> {

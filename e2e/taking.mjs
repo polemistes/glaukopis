@@ -121,7 +121,7 @@ try {
   check('a click beside the pages lets go', !(await bar(app)));
 
   // --- in a design with more on its pages ---
-  const tried = JSON.parse(readFileSync(join(root, 'crates/core/src/pages/tried/margin.json'), 'utf8'));
+  const tried = JSON.parse(readFileSync(join(root, 'crates/pages/src/tried/margin.json'), 'utf8'));
   const stamps = () => stampsOf(app);
   const were = await stamps();
   await app.exec(

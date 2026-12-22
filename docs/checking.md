@@ -9,18 +9,19 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
    about half a minute each. The tests check that every message name used
    is in both languages with the same variables.
 3. **The core.** `cargo test --workspace`, the core's own tests
-   (`cargo test -p glaukopis-core --lib`, two and a half to three minutes
-   when they are built, by how warm the computer is), a part of them
-   (`cargo test -p glaukopis-core --lib pages::`), or one test
+   (`cargo test -p glaukopis-core --lib`, under a minute when they are built), the page
+   engine's (`cargo test -p glaukopis-pages`, two minutes), those of the two that both
+   stand on (`-p glaukopis-document`, `-p glaukopis-base`, a second), a part of them
+   (`cargo test -p glaukopis-core --lib export::`), or one test
    (`cargo test -p glaukopis-core --lib <its whole name> -- --exact`); and
    `cargo clippy --workspace --all-targets -- -D warnings`. The contract test
    rewrites `contract.generated.ts`: commit it with the change.
    After a change of the page engine that is not meant to be seen, as where code
-   is moved, `cargo test -p glaukopis-core --lib pages::as_before_tests` holds
+   is moved, `cargo test -p glaukopis-pages --lib as_before_tests` holds
    every page of 118 documents to how it was, in about ten seconds, and says which
    pages differ. Where a change is meant to be seen, `GLAUKOPIS_PAGES_ANEW=1`
    before it writes anew what they are held to
-   (`crates/core/src/pages/as_before.txt`), which is committed with the change.
+   (`crates/pages/src/as_before.txt`), which is committed with the change.
 4. **The running application, off-screen.** `pnpm e2e:build` (Vite, then
    `cargo build -p glaukopis --features custom-protocol`), then
    `timeout 300 node e2e/<name>.mjs > <log> 2>&1`, or `pnpm e2e <word>` for
@@ -47,13 +48,14 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
 
    | What is run | It took | Its cap |
    | --- | --- | --- |
-   | The core's own tests (`-p glaukopis-core --lib`), built and run | 4.9 GB, and 3.3 to run | `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8` |
+   | The core's own tests (`-p glaukopis-core --lib`), built and run | 3.4 GB for its compiler | `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8` |
+   | The page engine's (`-p glaukopis-pages`), built and run | 4.3 GB, of which 2.6 for its compiler | the same |
    | All tests of the workspace (`--workspace`), built with two compilers | 6.7 GB | `CAPPED_MEMORY=10G` |
    | The window's program for the scripts, with eight | 4.8 GB | `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=8` |
 
-   Only one compiler of the core is at work in the first and the last, and the
+   Only one large compiler is at work in all but the third, and the
    jobs are the threads it may use: there eight are safe, and quicker. In the
-   second there are several of them. (The owner, 2026-12-16: *Make sure the
+   third there are several of them. (The owner, 2026-12-16: *Make sure the
    compilers have enough memory*, after compilers froze or stopped at caps too
    tight.) On the first computer some 15 to 19 GB is free with nothing else
    running, and a unit begins only where its cap and 2 GB more are free. The

@@ -1,0 +1,558 @@
+use std::collections::HashMap;
+
+use serde_json::json;
+
+use super::book::Book;
+use super::design::Design;
+use super::feet_tests::note;
+use super::figure_tests::shot;
+use super::flow_tests::{prose, say, small};
+use super::map::*;
+use super::order::in_order;
+use super::page_tests::{STYLE, part};
+use super::reading::{Place, Step};
+use super::reading_tests::{of, read_in, section, written_at};
+use super::ready::{Came, Ready};
+use glaukopis_document::fixtures::{cite, kind, mark, marked, para, reference, text};
+use glaukopis_document::{Block, Document, Inline, Stand};
+
+/// What a thing in the text is told by, where its letters are gone through.
+const THING: u16 = 0xfffc;
+
+/// What was written, as the places in it are counted.
+fn units(line: &[Inline]) -> Vec<u16> {
+    let of = |inline: &Inline| match inline {
+        Inline::Text { text, .. } => text.encode_utf16().collect(),
+        _ => vec![THING],
+    };
+    line.iter().flat_map(of).collect()
+}
+
+/// The same of a paragraph that the program made, whose letters are its own: each stands where it says that it came from.
+fn units_of_made(ready: &Ready) -> Vec<u16> {
+    let mut out: Vec<u16> = Vec::new();
+    for (at, c) in ready.text.char_indices() {
+        let (from, to, came) = ready.came(at..at + c.len_utf8());
+        out.resize(out.len().max(to as usize), THING);
+        if came == Came::Letters {
+            let mut units = [0; 2];
+            out[from as usize..to as usize].copy_from_slice(c.encode_utf16(&mut units));
+        }
+    }
+    out
+}
+
+/// Holds of the maps of all pages that every letter of the text that is
+/// printed is in a word, once; that the place a word says gives that word back;
+/// and that all that is told of a thing stands within it.
+pub(super) fn maps_are_right(doc: &Document, book: &Book) {
+    let row = in_order(doc, &book.design);
+    // Of every text, as it is printed: how often each of its places is in a word.
+    let mut come: HashMap<Place, (Vec<u16>, Vec<u32>)> = HashMap::new();
+    let mut printed: HashMap<Place, &str> = HashMap::new();
+    let mut made: HashMap<Place, &Ready> = HashMap::new();
+    book.flow.read.each_text(&mut |place, text| {
+        printed.insert(place.clone(), text.ready.text.as_str());
+        made.insert(place.clone(), &*text.ready);
+    });
+    for n in 0..book.pages.len() {
+        let map = map(book, n);
+        assert_eq!(map.number, n + 1);
+        for of in &map.boxes {
+            assert!(!matches!(of.carries.as_str(), "words" | "nothing") || of.things.is_empty());
+            for thing in &of.things {
+                let here = format!("{:?} in {} on {}", thing.place, of.name, map.number);
+                assert!(thing.width > 0.0 && thing.height > 0.0, "{here}: {thing:?}");
+                let is_text = !matches!(thing.kind, Kind::Picture | Kind::Formula | Kind::Table);
+                assert_eq!(thing.lines.is_some(), is_text, "{here}");
+                assert_eq!(thing.cells.is_some(), thing.kind == Kind::Table, "{here}");
+                for cell in thing.cells.iter().flatten() {
+                    let within = |at: f64, long: f64, from: f64, all: f64| {
+                        at > from - 0.03 && long > 0.0 && at + long < from + all + 0.03
+                    };
+                    assert!(within(cell.x, cell.width, thing.x, thing.width), "{here}: {cell:?} of {thing:?}");
+                    assert!(within(cell.y, cell.height, thing.y, thing.height), "{here}: {cell:?} of {thing:?}");
+                }
+                // What is in a cell comes after its table, and stands in that cell.
+                if let Some(at) = thing.place.steps.iter().rposition(|step| matches!(step, Step::Cell(..)))
+                    && thing.kind == Kind::Text
+                {
+                    let parts = of.things.iter().filter(|of| of.place.steps == thing.place.steps[..at]);
+                    let Step::Cell(row, nth) = thing.place.steps[at] else { unreachable!() };
+                    let of_table = |of: &'_ MapThing| (of.x + of.width / 2.0, of.y + of.height / 2.0);
+                    let cells = parts.flat_map(|of| of.cells.iter().flatten().map(move |cell| (of, cell)));
+                    let cells = cells.filter(|(_, cell)| cell.at == (row, nth));
+                    // Where both stand sideways, each is told of as if it were turned about its own middle.
+                    let has = |(table, cell): (&MapThing, &MapCell)| {
+                        assert_eq!(table.turn, thing.turn, "{here}");
+                        let (about, own) = (of_table(table), of_table(thing));
+                        let y =
+                            if thing.turn == 0.0 { thing.y } else { about.1 + own.0 - about.0 - thing.height / 2.0 };
+                        y > cell.y - 0.1 && y + thing.height < cell.y + cell.height + 0.1
+                    };
+                    assert!(cells.clone().any(has), "{here}: {thing:?} in {:?}", cells.collect::<Vec<_>>());
+                }
+                let Some(lines) = &thing.lines else { continue };
+                assert!(!lines.is_empty(), "{here}");
+                for line in lines {
+                    let within = |a: f64, b: f64, x: f64, width: f64| x >= a - 0.03 && x + width <= b + 0.03;
+                    let (right, foot) = (thing.x + thing.width, thing.y + thing.height);
+                    assert!(within(thing.x, right, line.x, line.width), "{here}: {line:?} of {thing:?}");
+                    assert!(within(thing.y, foot, line.y, line.height), "{here}: {line:?} of {thing:?}");
+                    assert!(within(line.y, line.y + line.height, line.base, 0.0), "{here}: {line:?}");
+                    let mut before = f64::NEG_INFINITY;
+                    for &(x, width, ..) in &line.words {
+                        assert!(within(line.x, line.x + line.width, x, width), "{here}: {x} {width} in {line:?}");
+                        assert!(x >= before - 0.03 && width > 0.0, "{here}: {line:?}");
+                        before = x + width;
+                    }
+                }
+                // What the program made is no text of the writer's.
+                if thing.style == "line-margin" || is_made(&thing.place) {
+                    continue;
+                }
+                let (written, seen) = come.entry(thing.place.clone()).or_insert_with(|| {
+                    let is_made = thing.place.steps.iter().any(|step| matches!(step, Step::Made(_)));
+                    let written =
+                        if is_made { units_of_made(made[&thing.place]) } else { units(written_at(&row, &thing.place)) };
+                    let none = vec![0; written.len()];
+                    (written, none)
+                });
+                for &(.., from, to) in lines.iter().flat_map(|line| &line.words) {
+                    let (from, to) = (from as usize, to as usize);
+                    assert!(from <= to && to <= written.len(), "{here}: {from} {to} of {}", written.len());
+                    seen[from..to].iter_mut().for_each(|n| *n += 1);
+                    let word = &written[from..to];
+                    if word.is_empty() || word.contains(&THING) {
+                        assert!(word.len() < 2, "{here}: a thing and more in one word");
+                        continue;
+                    }
+                    let word = String::from_utf16(word).expect("no letter is cut in two");
+                    assert!(!word.contains(char::is_whitespace), "{here}: {word:?}");
+                }
+            }
+        }
+    }
+    let mut letters = 0;
+    // The head of a table stands again on every page that the table goes on to.
+    let stands_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(0, _)));
+    // A row divided in a room wider than the column it goes on in begins again there, whole.
+    let begun_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(..)));
+    for (place, text) in printed.into_iter().filter(|(place, _)| !is_made(place)) {
+        // What a box had no room for is left out, which it says, and in no map; nor is what no box is made for yet.
+        let elements = &book.flow.read.elements;
+        let element = elements.iter().position(|e| e.id == place.element);
+        let left = element.is_some_and(|e| super::page_tests::may_be_left_out(&book.flow, &book.pages, e));
+        let Some((written, seen)) = come.get(&place) else {
+            let made = book.flow.read.notes.iter().any(|note| note.made && note.place == place);
+            assert!(made || left, "{place:?} is in no map");
+            continue;
+        };
+        for (at, unit) in written.iter().enumerate() {
+            let is_space = char::from_u32(u32::from(*unit)).is_some_and(|c| c.is_whitespace() || c == '\u{ad}');
+            if !is_space && *unit != THING {
+                letters += 1;
+                let once = seen[at] == 1 || (seen[at] == 0 && left);
+                let again = (seen[at] > 1 && stands_again(&place)) || (seen[at] == 2 && begun_again(&place));
+                assert!(once || again, "{at} of {place:?}: {text}");
+            }
+        }
+    }
+    assert!(letters > 0 || doc.sections.is_empty());
+}
+
+/// It is a text that the program makes, as the words over the notes at the end.
+fn is_made(place: &Place) -> bool {
+    matches!(place.steps.last(), Some(Step::Made(_)))
+}
+
+/// The pages with what their maps say drawn over them, to be looked at: `GLAUKOPIS_MAPS=<folder>` says where they are put.
+pub(super) fn look_at_maps(book: &Book, name: &str) {
+    let Some(folder) = std::env::var_os("GLAUKOPIS_MAPS").map(std::path::PathBuf::from) else { return };
+    std::fs::create_dir_all(&folder).unwrap();
+    for n in 0..book.pages.len().min(12) {
+        let mut over = String::new();
+        let mut room = |of: [f64; 4], turn: (f64, f64, f64), colour: &str, fill: bool| {
+            let [x, y, width, height] = of;
+            let (turn, cx, cy) = turn;
+            let fill = if fill { "fill-opacity=\"0.25\"" } else { "fill=\"none\"" };
+            over.push_str(&format!(
+                "<rect x=\"{x}\" y=\"{y}\" width=\"{width}\" height=\"{height}\" stroke=\"{colour}\" stroke-width=\"0.4\" {fill} style=\"fill: {}\" transform=\"rotate({turn} {cx} {cy})\"/>",
+                if fill.contains("none") { "none" } else { colour }
+            ));
+        };
+        for of in map(book, n).boxes {
+            let about = |x: f64, y: f64, width: f64, height: f64, turn: f64| (turn, x + width / 2.0, y + height / 2.0);
+            let box_turn = about(of.x, of.y, of.width, of.height, of.turn);
+            room([of.x, of.y, of.width, of.height], box_turn, "#d02020", false);
+            for thing in of.things {
+                let MapThing { x, y, width, height, turn, .. } = thing;
+                let turn = if turn == 0.0 { box_turn } else { about(x, y, width, height, turn) };
+                room([x, y, width, height], turn, "#2060d0", false);
+                for line in thing.lines.iter().flatten() {
+                    for (n, word) in line.words.iter().enumerate() {
+                        let colour = if n % 2 == 0 { "#20a040" } else { "#e0a000" };
+                        room([word.0, line.y, word.1, line.height], turn, colour, true);
+                    }
+                }
+            }
+        }
+        // Some of them are in `tests/page-maps/`, on which the window's way inwards is tried.
+        std::fs::write(folder.join(format!("{name}-{}.json", n + 1)), serde_json::to_string(&map(book, n)).unwrap())
+            .unwrap();
+        let svg = super::drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
+        let svg = svg.replace("</svg>", &format!("{over}</svg>"));
+        std::fs::write(folder.join(format!("{name}-{}.svg", n + 1)), svg).unwrap();
+    }
+}
+
+/// Every text that stands on the pages says how it is set, and every word of it.
+pub(super) fn looks_are_told(book: &Book) {
+    for of in (0..book.pages.len()).flat_map(|n| map(book, n).boxes) {
+        for MapThing { kind, place, style, lines, .. } in of.things {
+            let ask = |at: u32, letter: bool| {
+                let spot = Spot { place: place.clone(), at };
+                look(book, &Asked { kind, style: style.clone(), spot, letter, to: None, cell: None })
+            };
+            let here = format!("{kind:?} {style} {place:?}");
+            let words: Vec<u32> = lines.iter().flatten().flat_map(|line| &line.words).map(|word| word.2).collect();
+            match kind {
+                Kind::Picture | Kind::Formula => assert!(ask(0, false).is_some(), "{here}"),
+                _ => {
+                    let first = words.first().copied().unwrap_or_default();
+                    let of_text = ask(first, false).unwrap_or_else(|| panic!("{here} is not told of"));
+                    assert!(of_text.look().size > 0.0 && !of_text.look().font.starts_with('@'), "{here}");
+                    assert!(words.iter().all(|at| ask(*at, true).is_some()), "{here}");
+                }
+            }
+        }
+    }
+}
+
+fn book(doc: &Document, design: &Design) -> Book {
+    Book::new(read_in(doc, design, STYLE), design.clone())
+}
+
+fn at(element: &str, steps: &[Step]) -> Place {
+    Place { element: Some(element.into()), steps: steps.to_vec() }
+}
+
+/// The words of a text on a page, each as it was written.
+fn words(doc: &Document, book: &Book, place: &Place, page: usize) -> Vec<String> {
+    let row = in_order(doc, &book.design);
+    let written = units(written_at(&row, place));
+    let map = map(book, page - 1);
+    let things = map.boxes.iter().flat_map(|of| &of.things).filter(|thing| thing.place == *place);
+    let lines = things.flat_map(|thing| thing.lines.iter().flatten());
+    lines.flat_map(|line| &line.words).map(|w| String::from_utf16_lossy(&written[w.2 as usize..w.3 as usize])).collect()
+}
+
+#[test]
+fn a_word_leads_back_to_what_was_written_however_it_is_printed() {
+    let mut doc = of(vec![
+        para(vec![
+            marked("An  office", &["smallcaps"]),
+            text(" of straße and "),
+            marked("Straße", &["smallcaps"]),
+            text(", said "),
+            Inline::Text { text: "owl".into(), marks: [("kind".to_owned(), json!({"name": "mention"}))].into() },
+            text("—so—well-known."),
+        ]),
+        para(vec![text("Before "), text("שלום עולם"), text(" and after.")]),
+        para(vec![text("One"), note(4, 1), text(", two.")]),
+        kind("item", vec![text("An item")]),
+    ]);
+    doc.sections[0].heading = Some(vec![text("A Name")]);
+    let design = small(300.0, 400.0, json!({"smallcaps": {"caps": "upper"}, "heading": {"numbered": true}}));
+    let book = book(&doc, &design);
+    maps_are_right(&doc, &book);
+    let said = |steps: &[Step]| words(&doc, &book, &at("e1", steps), 1);
+    let first = said(&[Step::Block(0)]);
+    assert_eq!(
+        first,
+        ["An", "office", "of", "straße", "and", "Straße,", "said", "owl—", "so—", "well-", "known."],
+        "{first:?}"
+    );
+    // From left to right, as they are seen.
+    assert_eq!(said(&[Step::Block(1)]), ["Before", "עולם", "שלום", "and", "after."]);
+    // The sign of a note is a thing of its own, and the note has its own sign before it.
+    let noted = said(&[Step::Block(2)]);
+    assert_eq!(noted, ["One", "\u{fffc}", ",", "two."]);
+    assert_eq!(said(&[Step::Block(2), Step::Note(3)])[0], "", "the sign of the note, which leads to it");
+    assert_eq!(said(&[Step::Block(3)])[..2], ["", "An"]);
+    assert_eq!(said(&[Step::Name])[..2], ["", "A"]);
+}
+
+/// The things of a page of a kind, in all its boxes.
+fn things(book: &Book, page: usize, kind: Kind) -> Vec<MapThing> {
+    let all = map(book, page - 1).boxes.into_iter().flat_map(|of| of.things);
+    all.filter(|thing| thing.kind == kind).collect()
+}
+
+#[test]
+fn both_halves_of_a_word_that_is_divided_lead_back_to_it() {
+    let doc = of(vec![para(vec![text(&"considerable misunderstanding notwithstanding ".repeat(8))])]);
+    let book = book(&doc, &small(150.0, 400.0, json!({})));
+    maps_are_right(&doc, &book);
+    let all = things(&book, 1, Kind::Text);
+    let lines = all.iter().find(|thing| thing.place == at("e1", &[Step::Block(0)])).unwrap().lines.as_ref().unwrap();
+    let mut divided = 0;
+    for two in lines.windows(2) {
+        let (first, second) = (two[0].words.last().unwrap(), &two[1].words[0]);
+        if first.3 == second.2 {
+            divided += 1;
+            // The hyphen is with the half that has it.
+            assert!((first.0 + first.1 - two[0].x - two[0].width).abs() < 0.02, "{first:?} {:?}", two[0]);
+        }
+    }
+    assert!(divided > 1, "{lines:?}");
+}
+
+#[test]
+fn a_large_first_letter_is_of_the_first_word_and_a_sign_leads_to_its_paragraph() {
+    let doc = of(vec![
+        para(vec![text("Once there was nothing more to say of it than this, and it was said again and again.")]),
+        kind("item", vec![text("An item of a list.")]),
+        kind("item", vec![]),
+    ]);
+    let styles =
+        json!({"text-after-heading-1": {"dropLines": 2}, "item": {"sign": "–", "signApart": true, "indentStart": 20}});
+    let book = book(&doc, &small(160.0, 400.0, styles));
+    maps_are_right(&doc, &book);
+    let all = things(&book, 1, Kind::Text);
+    let of = |n: u32| all.iter().find(|thing| thing.place == at("e1", &[Step::Block(n)])).unwrap();
+    let lines = of(0).lines.as_ref().unwrap();
+    let (first, second) = (lines[0].words[0], lines[1].words[0]);
+    assert_eq!((first.2, first.3), (0, 4), "{lines:?}");
+    assert!(first.0 < second.0 - 5.0 && first.0 + first.1 > second.0, "{first:?} {second:?}");
+    let item = of(1);
+    let [sign, word, ..] = item.lines.as_ref().unwrap()[0].words[..] else { panic!("{item:?}") };
+    assert_eq!((sign.2, sign.3, word.2, word.3, item.style.as_str()), (0, 0, 0, 2, "item"));
+    assert!(item.x <= sign.0 && sign.0 + sign.1 < word.0);
+    // One that nothing is written in is there by its sign.
+    assert_eq!(of(2).lines.as_ref().unwrap()[0].words.len(), 1);
+}
+
+#[test]
+fn pictures_stand_where_they_are_drawn_each_with_what_is_said_of_it() {
+    let row = Block::Row { items: vec![shot(100, None, None, "The one."), shot(100, None, None, "The other.")] };
+    let doc = of(vec![prose(12, 0), row, shot(50, Some(Stand::Right), None, "")]);
+    let mut design = small(300.0, 400.0, json!({"figure": {"turn": 10}}));
+    let turned = json!({"width": 360, "outer": 80, "boxes": {
+        "words": {"carries": {"words": "Look"}, "outer": -70, "width": 60, "top": 0},
+        "nothing": {"carries": "nothing", "outer": -70, "width": 60, "top": 100, "height": 4, "turn": 30}
+    }});
+    say(&mut design, turned);
+    let book = book(&doc, &design);
+    maps_are_right(&doc, &book);
+    let places = |kind: Kind| things(&book, 1, kind).into_iter().map(|of| of.place).collect::<Vec<_>>();
+    let pictures = [&[Step::Block(1), Step::Of(0)][..], &[Step::Block(1), Step::Of(1)], &[Step::Block(2)]];
+    assert_eq!(places(Kind::Picture), pictures.map(|steps| at("e1", steps)));
+    let said = pictures[..2].iter().map(|steps| at("e1", steps).to(Step::Caption));
+    assert_eq!(places(Kind::Caption), said.collect::<Vec<_>>());
+    assert!(things(&book, 1, Kind::Picture).iter().all(|of| of.turn == 10.0 && of.style == "figure"));
+    assert!(things(&book, 1, Kind::Caption).iter().all(|of| of.style == "caption-figure" && of.turn == 0.0));
+    let boxes = map(&book, 0).boxes;
+    let carries: Vec<(&str, &str, f64)> = boxes.iter().map(|b| (&*b.name, &*b.carries, b.turn)).collect();
+    assert_eq!(carries, [("nothing", "nothing", 30.0), ("text", "text", 0.0), ("words", "words", 0.0)]);
+}
+
+#[test]
+fn words_in_the_margin_lead_to_the_line_they_stand_beside() {
+    let line = |margin: &'static str, words: &str| kind("line", vec![mark().margin(margin).done(), text(words)]);
+    let doc = of(vec![line("sic", "Sing, goddess, the anger"), kind("line", vec![text("of Peleus’ son Achilles")])]);
+    let mut design = small(220.0, 300.0, json!({}));
+    say(&mut design, json!({"outer": 90, "width": 330}));
+    let book = book(&doc, &design);
+    maps_are_right(&doc, &book);
+    let all = things(&book, 1, Kind::Text);
+    let beside: Vec<&MapThing> = all.iter().filter(|thing| thing.style == "line-margin").collect();
+    assert_eq!(beside.len(), 1, "{all:?}");
+    assert_eq!(beside[0].place, at("e1", &[Step::Block(0)]));
+    let words = &beside[0].lines.as_ref().unwrap()[0].words;
+    assert_eq!((words.len(), words[0].2, words[0].3), (1, 1, 1));
+}
+
+#[test]
+fn a_citation_is_one_thing_in_all_its_words_and_its_note_is_of_it() {
+    let mut doc = of(vec![para(vec![text("As was said "), cite("r1", Some("5")), text(" of it.")])]);
+    let nagy = "@book{nagy1979, author={Nagy, Gregory}, title={The Best of the Achaeans}, date={1979}}";
+    doc.references = vec![reference("r1", "nagy1979", nagy)];
+    let design = small(400.0, 400.0, json!({}));
+    let place = at("e1", &[Step::Block(0)]);
+    let cited = |book: &Book, kind: Kind| {
+        let all = things(book, 1, kind);
+        let words = all.iter().filter(|thing| thing.place == place).flat_map(|thing| thing.lines.iter().flatten());
+        words.flat_map(|line| &line.words).filter(|word| (word.2, word.3) == (12, 13)).count()
+    };
+    let in_text = book(&doc, &design);
+    maps_are_right(&doc, &in_text);
+    assert_eq!(cited(&in_text, Kind::Text), 3, "Nagy 1979, 5");
+    let read = read_in(&doc, &design, "chicago-notes-bibliography");
+    let in_note = Book::new(read, design.clone());
+    maps_are_right(&doc, &in_note);
+    assert_eq!(cited(&in_note, Kind::Text), 1, "the sign of the note");
+    assert!(cited(&in_note, Kind::Note) > 5, "all of the note");
+    // And the letter is found in the text, not in the note.
+    let found = find(&in_note, &Spot { place: place.clone(), at: 12 }, 1).unwrap();
+    assert!(found.y < 200.0 && found.height < 30.0, "{found:?}");
+
+    // A full stop right after it, which the style puts before the sign, is a word of its own beside that.
+    doc.sections[0].blocks = vec![para(vec![text("As was said "), cite("r1", Some("5")), text(".")])];
+    let read = read_in(&doc, &design, "chicago-notes-bibliography");
+    let in_note = Book::new(read, design);
+    maps_are_right(&doc, &in_note);
+    assert_eq!(cited(&in_note, Kind::Text), 1, "the sign of the note");
+}
+
+#[test]
+fn a_letter_is_found_where_it_stands() {
+    let mut doc = of((0..30).map(|n| prose(40 + n, n)).collect());
+    doc.sections[0].blocks.insert(20, para(vec![text("Before it"), note(30, 3), text(" and  after.")]));
+    doc.sections[0].blocks.insert(21, Block::Table(Default::default()));
+    doc.sections.push(section("e2", 2, "Second", vec![shot(60, None, None, "It is said.")]));
+    doc.sections.push(section("e3", 2, "", vec![]));
+    doc.sections.push(section("e4", 3, "Under it", vec![prose(9, 1)]));
+    let mut design = small(220.0, 300.0, json!({}));
+    say(&mut design, json!({"outer": 100, "width": 340}));
+    design.others.push("Aside".into());
+    let aside =
+        json!({"boxes": {"aside": {"carries": {"part": "Aside"}, "outer": -80, "width": 70, "top": 40, "turn": 90}}});
+    say(&mut design, aside);
+    doc.sections.push(part("e5", 2, "Aside", "", vec![para(vec![text("Turned")])]));
+    let book = book(&doc, &design);
+    maps_are_right(&doc, &book);
+
+    // Every word of every map is found where it stands, by its first letter and its last.
+    let mut words = 0;
+    for n in 0..book.pages.len() {
+        for of in map(&book, n).boxes {
+            for thing in of.things.iter().filter(|thing| of.turn == 0.0 && thing.lines.is_some()) {
+                for (line, word) in thing.lines.iter().flatten().flat_map(|l| l.words.iter().map(move |w| (l, w))) {
+                    for at in [word.2, word.3.saturating_sub(1)] {
+                        if word.2 == word.3 {
+                            continue;
+                        }
+                        let found = find(&book, &Spot { place: thing.place.clone(), at }, 1).unwrap();
+                        let there = Found { page: n + 1, x: word.0, y: line.y, width: word.1, height: line.height };
+                        assert_eq!(found, there, "{at} of {:?}", thing.place);
+                        words += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(words > 2000, "{words}");
+
+    let found =
+        |element: &str, steps: &[Step], letter: u32| find(&book, &Spot { place: at(element, steps), at: letter }, 1);
+    let paragraph = |n: u32, letter: u32| found("e1", &[Step::Block(n)], letter).unwrap();
+    // The second of two spaces, of which one is printed, is where the next word begins; and past the end is the last.
+    assert_eq!(paragraph(20, 15), paragraph(20, 16));
+    assert_eq!(paragraph(20, 999), paragraph(20, 18));
+    // A letter in a cell, and the table itself.
+    let cell = found("e1", &[Step::Block(21), Step::Cell(0, 0), Step::Block(0)], 3).unwrap();
+    let table = found("e1", &[Step::Block(21)], 0).unwrap();
+    assert!(table.page == cell.page && table.y <= cell.y && cell.y + cell.height <= table.y + table.height);
+    // A picture, what is said of it, and the note that is not there.
+    let picture = found("e2", &[Step::Block(0)], 0).unwrap();
+    assert!((picture.width - 132.0).abs() < 0.1, "{picture:?}");
+    assert!(found("e2", &[Step::Block(0), Step::Caption], 0).unwrap().y > picture.y);
+    assert_eq!(found("e1", &[Step::Block(20), Step::Note(3)], 5), Some(paragraph(20, 3)));
+    // An element with nothing of its own begins with what is under it, and one that is not there is nowhere.
+    let [over, under] = ["e3", "e4"].map(|id| found(id, &[Step::Name], 0).unwrap());
+    assert_eq!((over.page, over.x, over.y), (under.page, under.x, under.y));
+    assert_eq!(found("gone", &[Step::Name], 0), None);
+    // In a box that is turned, what the word takes as it is seen.
+    let turned = found("e5", &[Step::Block(0)], 0).unwrap();
+    assert!(turned.height > turned.width * 2.0, "{turned:?}");
+}
+
+#[test]
+fn a_letter_that_is_printed_twice_is_found_at_the_page_that_is_read_or_after_it() {
+    let once = |id: &str| section(id, 1, "A chapter", (0..12).map(|n| prose(50, n)).collect());
+    let doc = Document { sections: vec![once("e1"), once("e2"), once("e1")], ..Default::default() };
+    let book = book(&doc, &small(220.0, 300.0, json!({"heading-1": {"begins": "page"}})));
+    let pages: Vec<usize> =
+        (1..=book.pages.len()).filter(|&n| !words(&doc, &book, &at("e1", &[Step::Name]), n).is_empty()).collect();
+    let [first, second] = pages[..] else { panic!("{pages:?}") };
+    let from = |page: usize| find(&book, &Spot { place: at("e1", &[Step::Name]), at: 2 }, page).unwrap().page;
+    assert_eq!(
+        [from(1), from(first), from(first + 1), from(second), from(second + 1)],
+        [first, first, second, second, first]
+    );
+}
+
+#[test]
+fn a_text_says_how_it_is_set_and_so_does_a_word_of_it() {
+    let line = kind("line", vec![mark().margin("sic").done(), text("Sing, goddess")]);
+    let noted = para(vec![text("As "), marked("it", &["smallcaps"]), text(" is"), note(4, 1), text(".")]);
+    let mut doc = of(vec![noted, line]);
+    doc.sections[0].heading = Some(vec![text("A name")]);
+    let styles = json!({"heading-1": {"size": 20}, "smallcaps": {"size": 8}, "note": {"size": 7}, "line-margin": {"size": 6, "scale": 1}});
+    let mut design = small(300.0, 400.0, styles);
+    say(&mut design, json!({"outer": 90}));
+    let book = book(&doc, &design);
+    let size = |kind: Kind, style: &str, steps: &[Step], at_: u32, letter: bool| {
+        let spot = Spot { place: at("e1", steps), at: at_ };
+        look(&book, &Asked { kind, style: style.into(), spot, letter, to: None, cell: None })
+            .map(|look| look.look().size)
+    };
+    let text_size = design.look(&design.paragraph("text", 0, &[])).size;
+    let first = [Step::Block(0)];
+    assert_eq!(size(Kind::Text, "heading-1", &[Step::Name], 0, false), Some(20.0));
+    assert_eq!(size(Kind::Text, "text", &first, 3, false), Some(text_size));
+    assert_eq!(size(Kind::Text, "text", &first, 3, true), Some(8.0), "the word in small capitals");
+    assert_eq!(size(Kind::Text, "text", &first, 0, true), Some(text_size));
+    let called = first.iter().copied().chain([Step::Note(8)]).collect::<Vec<_>>();
+    assert_eq!(size(Kind::Note, "note", &called, 0, false), Some(7.0));
+    assert_eq!(size(Kind::Text, "line-margin", &[Step::Block(1)], 1, false), Some(6.0));
+    assert_eq!(size(Kind::Picture, "figure", &first, 0, false), None);
+    assert_eq!(size(Kind::Text, "text", &[Step::Block(7)], 0, false), None);
+    looks_are_told(&book);
+}
+
+#[test]
+fn a_map_says_what_its_page_its_boxes_and_its_lines_are() {
+    let doc = of((0..9).map(|n| prose(40, n)).collect());
+    let mut design = small(200.0, 300.0, json!({"text": {"align": "justified", "letterMin": 0, "letterMax": 0}}));
+    let boxes = json!({"aside": {"carries": {"words": "{page}"}, "foot": -20}});
+    say(&mut design, json!({"inner": 30, "outer": 20, "top": 25, "foot": 35, "boxes": boxes}));
+    let mut book = book(&doc, &design);
+    let first = map(&book, 0);
+    assert_eq!(first.margins, Some(Margins { inner: 30.0, outer: 20.0, top: 25.0, foot: 35.0 }));
+    assert_eq!((first.left, map(&book, 1).left), (false, true));
+    let of = |name: &str| first.boxes.iter().find(|of| of.name == name).unwrap().said.clone();
+    assert_eq!((of("text"), of("aside")), (None, Some("{page}".into())));
+    // The text begins at the spine, on the one side and the other.
+    let x = |n: usize| map(&book, n).boxes.iter().find(|of| of.carries == "text").unwrap().x;
+    assert_eq!((x(0), x(1)), (30.0, 20.0));
+    // The last line of a paragraph has its spaces as they are in the font, and others more or less.
+    let things = things(&book, 1, Kind::Text);
+    let lines = things[1].lines.as_ref().unwrap();
+    assert_eq!(lines.last().unwrap().spaces, 0.0);
+    assert!(lines.iter().any(|line| line.spaces != 0.0), "{lines:?}");
+    book.design.single = true;
+    assert!(!map(&book, 1).left);
+}
+
+#[test]
+fn a_map_tells_where_the_boxes_are_that_show_nothing() {
+    let doc = of((0..3).map(|n| prose(20, n)).collect());
+    let mut design = small(200.0, 300.0, json!({}));
+    let boxes = json!({
+        "lost": {"carries": {"element": "not-there"}, "inner": 10, "top": 10, "width": 50, "height": 40, "turn": 90},
+        "plain": {"carries": "nothing", "inner": 70, "top": 10, "width": 30, "height": 20},
+    });
+    say(&mut design, json!({"inner": 30, "outer": 20, "top": 25, "foot": 35, "boxes": boxes}));
+    let book = book(&doc, &design);
+    let first = map(&book, 0);
+    // One that names what is not there shows nothing, and is told apart from those that show something.
+    let lost = first.empty.iter().find(|of| of.name == "lost").expect("the box with nothing in it is told");
+    // Told as it is set before it is turned about its middle, as a box that shows something is.
+    assert_eq!((lost.x, lost.y, lost.width, lost.height, lost.turn), (45.0, 30.0, 40.0, 50.0, 90.0));
+    assert!(first.boxes.iter().all(|of| of.name != "lost"));
+    // One that carries nothing is seen, if only by its ground, and is among the boxes as before.
+    assert!(first.boxes.iter().any(|of| of.name == "plain") && first.empty.iter().all(|of| of.name != "plain"));
+    assert!(first.boxes.iter().any(|of| of.carries == "text"));
+}

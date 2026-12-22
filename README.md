@@ -46,7 +46,9 @@ in [docs/server.md](docs/server.md).
 | `CLAUDE.md` | The map of the code and of how it is worked on, for whoever works on it. |
 | `resources/brand/` | The owl, as the author of the application has drawn it, with its licence, which is not that of the program. `scripts/icons.sh` makes the icons of it; nothing in the application that is drawn is made by a machine. |
 | `docs/research/` | What was found out about publishers' requirements and about the services that are asked for references. |
-| `crates/core/` | Everything that is data and not interface: the library, BibLaTeX, duplicates, import, lookup, documents on disk, export. Does not depend on Tauri. |
+| `crates/core/` | Everything that is data and not interface: the library, duplicates, import, lookup, documents on disk, export. Does not depend on Tauri. |
+| `crates/pages/` | The page engine, which makes the pages of a document. |
+| `crates/document/`, `crates/base/` | The document as the interface hands it over, with BibLaTeX; and what all of these stand on. |
 | `crates/server/` | The collaboration server. |
 | `src-tauri/` | The desktop application: a window, and commands that call the core. |
 | `src/` | The interface, in Svelte. |

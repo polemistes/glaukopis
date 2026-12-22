@@ -11,7 +11,7 @@
  * with `holds` among what it says; what is said of every element of a kind,
  * of all pages and from where the levels begin is said in the design, under
  * `numbering/<id | all | levels>`. The core works out what each page comes to
- * (`crates/core/src/pages/numbered.rs`). Plain functions over the project, tested on their own.
+ * (`crates/pages/src/numbered.rs`). Plain functions over the project, tested on their own.
  */
 
 import type { NumbersHold, NumbersTold, PageNumbers, Spot } from '$lib/api/pages';

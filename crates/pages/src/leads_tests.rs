@@ -1,0 +1,375 @@
+use serde_json::json;
+use typst::model::Destination;
+
+use super::book::Book;
+use super::design::Design;
+use super::drawing::pressed;
+use super::feet_tests::note;
+use super::figure_tests::shot;
+use super::flow_tests::{look_at, prose, say, small};
+use super::leads::NOWHERE;
+use super::map::{self, Found, Kind, Leads, MapLine, Spot};
+use super::map_tests::maps_are_right;
+use super::reading::{Place, Step, What};
+use super::reading_tests::{of, read_in, section};
+use super::ready::{Came, Ready, To};
+use super::told::{Trouble, told};
+use glaukopis_document::fixtures::{cite, para, reference, text};
+use glaukopis_document::{Block, Document, Inline, RefForm};
+
+fn page_of(target: &str) -> Inline {
+    Inline::CrossRef { target: target.into(), form: RefForm::Page }
+}
+
+fn refers(target: &str) -> Inline {
+    Inline::CrossRef { target: target.into(), form: RefForm::Full }
+}
+
+fn called(id: &str, mut of: Block) -> Block {
+    if let Block::Figure { id: own, .. } = &mut of {
+        *own = id.into();
+    }
+    of
+}
+
+fn at(element: &str, steps: &[Step]) -> Place {
+    Place { element: Some(element.into()), steps: steps.to_vec() }
+}
+
+fn made(doc: &Document, design: &Design) -> Book {
+    Book::new(read_in(doc, design, "chicago-author-date"), design.clone())
+}
+
+/// The words of a text as they stand on the pages, line by line.
+fn lines(book: &Book, place: &Place) -> Vec<(MapLine, String)> {
+    let mut out = Vec::new();
+    for at in map::all_put(&book.pages) {
+        let super::flow::Stands::Line(line) = &at.put.what else { continue };
+        let Some(source) = map::source_of(&book.flow, at.put.of).filter(|source| source.place == *place) else {
+            continue;
+        };
+        let numbers = &book.running[at.page].numbers;
+        let said = match numbers.put_in(&book.flow, at.put.of, line) {
+            Some((set, line)) => set.ready.text[line.start..line.end].to_owned(),
+            None => source.text.ready.text[line.start..line.end].to_owned(),
+        };
+        let y = at.piece.at(at.put).1;
+        let things = map::map(book, at.page).boxes.into_iter().flat_map(|of| of.things);
+        let of = things.filter(|thing| thing.place == *place).flat_map(|thing| thing.lines.unwrap_or_default());
+        out.push((of.into_iter().find(|line| (line.base - y).abs() < 0.02).unwrap(), said));
+    }
+    out
+}
+
+fn whole(book: &Book, place: &Place) -> String {
+    lines(book, place).into_iter().map(|line| line.1).collect::<Vec<_>>().join(" ")
+}
+
+/// A book of some pages, whose first paragraph says on which pages things are.
+fn pointing() -> Document {
+    let mut doc = of(vec![
+        para(vec![
+            text("The owl is on page "),
+            page_of("owl"),
+            text(", beside it another on "),
+            page_of("other"),
+            text(", and how it flies is told from page "),
+            page_of("e3"),
+            text(" on, where much more is said of the night and of all that is heard in it."),
+        ]),
+        prose(220, 1),
+    ]);
+    let row = Block::Row { items: vec![shot(40, None, None, ""), called("other", shot(40, None, None, "Two."))] };
+    doc.sections[0].blocks.extend([called("owl", shot(90, None, None, "An owl.")), prose(160, 2), row]);
+    doc.sections.push(section("e2", 1, "Between", vec![prose(300, 3)]));
+    doc.sections.push(section("e3", 1, "How it flies", vec![prose(100, 4)]));
+    doc
+}
+
+fn pages_of(numbers: &str) -> Design {
+    let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "page"}}));
+    design.uses.insert("all".into(), serde_json::from_value(json!({"page": "text"})).unwrap());
+    design.numbering.insert("all".into(), serde_json::from_value(json!({"written": numbers})).unwrap());
+    design
+}
+
+#[test]
+fn a_number_of_a_page_is_that_of_the_page_where_it_stands() {
+    let doc = pointing();
+    for form in ["1", "i"] {
+        let book = made(&doc, &pages_of(form));
+        maps_are_right(&doc, &book);
+        let label = |id: &str, steps: &[Step]| {
+            let found = map::find(&book, &Spot { place: at(id, steps), at: 0 }, 1).unwrap();
+            assert!(found.page > 1, "{id} is on the first page");
+            book.running[found.page - 1].page.clone()
+        };
+        let [owl, other, flies] =
+            [label("e1", &[Step::Block(2)]), label("e1", &[Step::Block(4), Step::Of(1)]), label("e3", &[Step::Name])];
+        assert!(form == "1" || flies.contains(['i', 'v', 'x']), "{flies}");
+        let said = whole(&book, &at("e1", &[Step::Block(0)]));
+        let all = format!("on page {owl}, beside it another on {other}, and how it flies is told from page {flies} on");
+        assert!(said.contains(&all), "{said}");
+        assert!(told(&book, &[]).trouble.iter().all(|of| matches!(of, Trouble::Picture { .. })));
+        look_at(&book.flow, &book.pages, &pages_of(form), &format!("pointing-{form}"));
+    }
+}
+
+#[test]
+fn a_line_ends_where_it_did_whatever_its_numbers_are_and_is_as_wide() {
+    let mut design = pages_of("1");
+    design.styles.get_mut("text").unwrap().insert("align".into(), "justified".into());
+    let doc = pointing();
+    let mut ways = Vec::new();
+    for count in [1, 60, 4_990] {
+        let used = json!({"page": "text"});
+        design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        design.numbering.insert("all".into(), serde_json::from_value(json!({"from": count})).unwrap());
+        let book = made(&doc, &design);
+        maps_are_right(&doc, &book);
+        let lines = lines(&book, &at("e1", &[Step::Block(0)]));
+        let numbers = lines.iter().filter(|(_, said)| said.chars().any(|c| c.is_ascii_digit())).count();
+        assert!(numbers > 1, "{lines:?}");
+        for (line, said) in &lines[..lines.len() - 1] {
+            // The spaces have taken up what a number is wider than its noughts, or narrower, as far as they may.
+            let room = line.room.unwrap_or(line.width);
+            assert!(line.width <= room + 4.0 && line.width > room - 1.0, "{said:?}: {line:?}");
+        }
+        ways.push((book.pages, lines.iter().map(|(_, said)| said.split(' ').count()).collect::<Vec<_>>()));
+    }
+    // Where the pages are numbered from so many on, there is room for that.
+    assert!(ways[0] == ways[1] && ways[1].0 != ways[2].0);
+}
+
+#[test]
+fn a_tab_is_filled_up_to_the_number() {
+    // A chapter begins a page.
+    let styles = json!({
+        "text": {"tabs": [{"at": 0, "align": "end", "fill": "."}], "indentFirst": 0},
+        "heading-1": {"begins": "page"}
+    });
+    let entry = |name: &str, id: &str| para(vec![text(name), text("\t"), page_of(id)]);
+    let mut doc = of(vec![entry("Between", "e2"), entry("A longer name than that", "e3")]);
+    doc.sections.push(section("e2", 1, "Between", vec![prose(900, 3)]));
+    doc.sections.push(section("e3", 1, "How it flies", vec![prose(100, 4)]));
+    let mut design = small(220.0, 300.0, styles);
+    let mut ends = Vec::new();
+    for count in [1, 96] {
+        let used = json!({"page": "text"});
+        design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        design.numbering.insert("all".into(), serde_json::from_value(json!({"from": count})).unwrap());
+        let book = made(&doc, &design);
+        for n in 0..2 {
+            let (line, said) = &lines(&book, &at("e1", &[Step::Block(n)]))[0];
+            let number = said.rsplit('\t').next().unwrap();
+            assert!(number.parse::<usize>().is_ok_and(|n| n > count), "{said:?}");
+            let last = line.words.last().unwrap();
+            ends.push(last.0 + last.1);
+        }
+        look_at(&book.flow, &book.pages, &design, &format!("tab-{count}"));
+    }
+    assert!(ends.iter().all(|end| (end - 240.0).abs() < 0.1), "{ends:?}");
+}
+
+#[test]
+fn what_stands_on_no_page_has_none_and_it_is_said_once() {
+    let line = para(vec![text("See page "), page_of("owl"), text(" and "), page_of("owl"), text(".")]);
+    // A picture whose place the text never comes to, as it is carried by a box of which there is none here.
+    let doc = of(vec![line, called("owl", shot(50, None, None, "An owl."))]);
+    let design = small(220.0, 300.0, json!({}));
+    let mut read = read_in(&doc, &design, "chicago-author-date");
+    read.items.retain(|item| !matches!(item.what, What::Picture(_)));
+    read.elements[0].items.end -= 1;
+    let book = Book::new(read, design);
+    assert_eq!(whole(&book, &at("e1", &[Step::Block(0)])), format!("See page {NOWHERE} and {NOWHERE}."));
+    let said: Vec<String> = told(&book, &[])
+        .trouble
+        .into_iter()
+        .map(|of| if let Trouble::Said { words } = of { words } else { panic!("{of:?}") })
+        .collect();
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].starts_with("2 references to pages"), "{said:?}");
+}
+
+#[test]
+fn a_page_that_comes_to_say_another_number_is_another_and_no_page_is_made_for_it() {
+    let design = pages_of("1");
+    let mut doc = pointing();
+    let mut book = made(&doc, &design);
+    let stamps = |book: &Book| told(book, &[]).pages.iter().map(|page| page.stamp).collect::<Vec<_>>();
+    let before = stamps(&book);
+    let said = whole(&book, &at("e1", &[Step::Block(0)]));
+    // The second chapter comes to be longer, and the third begins further on.
+    doc.sections[1].blocks.push(prose(400, 9));
+    let again = book.follow(read_in(&doc, &design, "chicago-author-date"));
+    assert!(!again.is_empty() && again.iter().all(|page| *page > 1), "{again:?}");
+    assert_ne!(whole(&book, &at("e1", &[Step::Block(0)])), said);
+    let after = stamps(&book);
+    assert!(before[0] != after[0] && before[1] == after[1]);
+    let new = made(&doc, &design);
+    assert!(book.pages == new.pages && book.running == new.running);
+    assert_eq!(told(&book, &[]), told(&new, &[]));
+}
+
+/// What words of a text lead to, by the place of the first of them.
+fn leads(book: &Book, place: &Place, kind: Kind, from: u32, to: Option<u32>) -> Option<Leads> {
+    let style = if kind == Kind::Note { "note" } else { "text" };
+    let spot = Spot { place: place.clone(), at: from };
+    map::look(book, &map::Asked { kind, style: style.into(), spot, letter: true, to, cell: None }).unwrap().leads
+}
+
+fn there(of: Option<Leads>) -> (Spot, Found) {
+    match of {
+        Some(Leads::There { spot, at }) => (spot, at),
+        of => panic!("{of:?}"),
+    }
+}
+
+#[test]
+fn a_letter_says_where_it_leads() {
+    let linked = Inline::Text {
+        text: "elsewhere".into(),
+        marks: [("link".to_owned(), json!({"href": "https://example.org/owl"}))].into(),
+    };
+    let mut doc = pointing();
+    doc.sections[0].blocks.push(para(vec![
+        text("See "),
+        refers("owl"),
+        text(" or "),
+        linked,
+        text(" and here"),
+        note(30, 2),
+        text("."),
+    ]));
+    let book = made(&doc, &pages_of("1"));
+    let first = at("e1", &[Step::Block(0)]);
+    // The page of a picture: where that is written, and where it stands.
+    let (spot, found) = there(leads(&book, &first, Kind::Text, 19, None));
+    assert_eq!(spot, Spot { place: at("e1", &[Step::Block(2)]), at: 0 });
+    assert_eq!(Some(found), map::find(&book, &spot, 1));
+    let (spot, found) = there(leads(&book, &first, Kind::Text, 80, None).or_else(|| {
+        // The third of them, wherever it is.
+        (20..120).find_map(|at| {
+            leads(&book, &first, Kind::Text, at, None)
+                .filter(|of| matches!(of, Leads::There { spot, .. } if spot.place.steps == [Step::Name]))
+        })
+    }));
+    assert_eq!(
+        (spot.place, found.page),
+        (
+            at("e3", &[Step::Name]),
+            book.pages.iter().position(|p| p.from.at.item == book.flow.read.elements[2].items.start).unwrap() + 1
+        )
+    );
+    assert_eq!(leads(&book, &first, Kind::Text, 4, None), None);
+    // A picture by its name, an address, and the sign of a note.
+    let last = at("e1", &[Step::Block(5)]);
+    assert_eq!(there(leads(&book, &last, Kind::Text, 4, None)).0.place, at("e1", &[Step::Block(2)]));
+    let address = Leads::Address { address: "https://example.org/owl".into() };
+    assert_eq!(leads(&book, &last, Kind::Text, 12, Some(14)), Some(address));
+    let sign = 5 + 4 + 9 + 9;
+    let (spot, found) = there(leads(&book, &last, Kind::Text, sign, None));
+    let of_note = last.to(Step::Note(sign));
+    assert_eq!(spot, Spot { place: of_note.clone(), at: 0 });
+    assert!(found.y > 100.0, "{found:?}");
+    // And the sign before that leads back, which no letter of the note does.
+    let (spot, back) = there(leads(&book, &of_note, Kind::Note, 0, Some(0)));
+    assert_eq!(spot, Spot { place: last.clone(), at: sign });
+    assert_eq!(Some(back), map::find(&book, &spot, 1));
+    assert_eq!(leads(&book, &of_note, Kind::Note, 0, None), None);
+}
+
+#[test]
+fn what_leads_somewhere_is_pressed_in_the_pdf() {
+    let mut doc = pointing();
+    doc.sections[2].blocks.push(para(vec![text("As was said"), note(12, 1), text(" of "), refers("owl"), text(".")]));
+    for (apart, by_line) in [(false, false), (true, false), (false, true)] {
+        let mut design = pages_of("1");
+        design.styles.get_mut("note").unwrap().insert("signApart".into(), apart.into());
+        (design.notes.lines, design.lines.pages) = (by_line, by_line);
+        say(&mut design, json!({"past": 9}));
+        let book = made(&doc, &design);
+        look_at(&book.flow, &book.pages, &design, &format!("pressed-{apart}-{by_line}"));
+        let all = pressed(&book.flow, &book.pages, &book.running);
+        assert_eq!(all[0].len(), 3, "{:?}", all[0]);
+        let last = all.len() - 1;
+        let place = |to: &Destination| match to {
+            Destination::Position(at) => (at.page.get(), at.point.x.to_pt(), at.point.y.to_pt()),
+            to => panic!("{to:?}"),
+        };
+        // Every one of them leads to where the thing is seen, and is as high as its line.
+        let owl = map::find(&book, &Spot { place: at("e1", &[Step::Block(2)]), at: 0 }, 1).unwrap();
+        let (page, x, y) = place(&all[0][0].1);
+        assert_eq!(page, owl.page);
+        assert!((x - owl.x - 9.0).abs() < 0.02 && (y - owl.y - 9.0).abs() < 0.02, "{x} {y} {owl:?}");
+        assert!(all[0].iter().all(|(room, _)| room.height > 8.0 && room.width > 3.0));
+        // The sign of the note leads to the note, and the one before that back to the line of the first.
+        let here = &all[last];
+        assert_eq!(here.len(), if by_line { 2 } else { 3 }, "{here:?}");
+        let (sign, back) = (here.first().unwrap(), here.last().unwrap());
+        let to = place(&back.1);
+        assert_eq!(to.0, last + 1);
+        assert!((to.2 - 9.0 - sign.0.y).abs() < 1.0, "{here:?}");
+        if !by_line {
+            let to = place(&sign.1);
+            assert!(to.0 == last + 1 && (to.2 - 9.0 - back.0.y).abs() < 3.0, "{here:?}");
+        }
+    }
+}
+
+#[test]
+fn a_citation_and_its_note_lead_to_each_other() {
+    let mut doc = of(vec![para(vec![text("As was said"), cite("r1", Some("5")), text(" of it.")])]);
+    let nagy = "@book{nagy1979, author={Nagy, Gregory}, title={The Best of the Achaeans}, date={1979}}";
+    doc.references = vec![reference("r1", "nagy1979", nagy)];
+    let design = small(300.0, 400.0, json!({}));
+    let book = Book::new(read_in(&doc, &design, "chicago-notes-bibliography"), design);
+    let place = at("e1", &[Step::Block(0)]);
+    let (spot, found) = there(leads(&book, &place, Kind::Text, 11, None));
+    assert_eq!(spot, Spot { place, at: 11 });
+    assert!(found.y > 300.0, "{found:?}");
+    assert_eq!(pressed(&book.flow, &book.pages, &book.running)[0].len(), 2);
+}
+
+/// Words that are put in by the program are asked of by the place they were put in at.
+#[test]
+fn what_the_program_made_leads_by_any_of_its_words() {
+    let look = std::sync::Arc::new(super::settings::Look::default());
+    let mut ready = Ready::new(look.clone());
+    ready.given("The tides\t", &look, 0);
+    ready.field("00", To::Element(3), &look, 0, Came::Nothing);
+    ready.links.push((0..ready.text.len(), To::Element(3)));
+    let ready = ready.done();
+    assert_eq!(super::leads::lead_of(&ready, 0, None), Some(&To::Element(3)));
+    assert_eq!(super::leads::lead_of(&ready, 0, Some(0)), Some(&To::Element(3)));
+    assert_eq!(super::leads::lead_of(&ready, 4, None), None);
+}
+
+#[test]
+fn a_number_is_no_large_first_letter() {
+    let styles = json!({"text-after-heading-1": {"dropLines": 2}});
+    let first = |content: Vec<Inline>| {
+        let doc = of(vec![para(content), prose(300, 1), called("owl", shot(50, None, None, "An owl."))]);
+        let book = made(&doc, &small(220.0, 300.0, styles.clone()));
+        let item = book.flow.read.items.iter().position(|item| item.place.steps == [Step::Block(0)]).unwrap();
+        (book.flow.initial(super::flow::Of::Item(item)).is_some(), whole(&book, &at("e1", &[Step::Block(0)])))
+    };
+    let (large, said) = first(vec![page_of("owl"), text(" is the page of the owl, and nothing else is on it.")]);
+    assert!(!large && said.starts_with(char::is_numeric) && !said.starts_with('0'), "{said}");
+    assert!(first(vec![text("The owl is on page "), page_of("owl"), text(".")]).0);
+}
+
+#[test]
+fn words_are_copied_with_the_numbers_of_pages_they_show() {
+    let doc = pointing();
+    let book = made(&doc, &pages_of("1"));
+    let owl = map::find(&book, &Spot { place: at("e1", &[Step::Block(2)]), at: 0 }, 1).unwrap();
+    let owl = book.running[owl.page - 1].page.clone();
+    let spot = Spot { place: at("e1", &[Step::Block(0)]), at: 0 };
+    let asked = map::Asked { kind: Kind::Text, style: "text".into(), spot, letter: true, to: Some(40), cell: None };
+    let told = map::look(&book, &asked).unwrap();
+    let printed = told.printed.expect("the words have a number of a page in them");
+    assert!(printed.starts_with(&format!("The owl is on page {owl},")), "{printed}");
+    // What is kept to know a line again has the noughts still.
+    assert!(!told.words.unwrap().contains(&format!("page {owl},")));
+}

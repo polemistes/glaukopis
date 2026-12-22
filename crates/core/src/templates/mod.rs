@@ -974,7 +974,7 @@ mod tests {
     }
 
     /// The tests of the pages know no types: they have the designs of those that come with the application laid together
-    /// as `pages/tried/types.json` says (`types_tests.rs` there). That file is held to what a document is given of
+    /// as `crates/pages/src/tried/types.json` says (`types_tests.rs` there). That file is held to what a document is given of
     /// its type, and written anew with `GLAUKOPIS_TYPES_ANEW=1`.
     #[test]
     fn the_tests_of_the_pages_lay_the_types_together_as_they_are() {
@@ -1008,7 +1008,7 @@ mod tests {
             laid.insert(t.id, of);
         }
         let now = serde_json::to_string_pretty(&laid).unwrap() + "\n";
-        let kept = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/pages/tried/types.json");
+        let kept = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pages/src/tried/types.json");
         if std::env::var_os("GLAUKOPIS_TYPES_ANEW").is_some_and(|anew| anew == "1") {
             return fs::write(&kept, now).unwrap();
         }

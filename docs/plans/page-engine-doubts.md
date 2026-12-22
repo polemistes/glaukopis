@@ -10,7 +10,7 @@ code by reading it, and a few things were tried. Where nothing is said, it is st
 so. **Not tried** means that only the running program can tell.
 
 The numbers are only for speaking of them. *Where* is for whoever mends it: files
-without a folder are in `crates/core/src/pages/`, and those of the window in
+without a folder are in `crates/pages/src/`, and those of the window in
 `src/lib/pages/`.
 
 ## What I would look at first

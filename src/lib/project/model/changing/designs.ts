@@ -75,12 +75,12 @@ export interface Adjustment {
    */
   drawn?: true;
   /**
-   * What is said: settings by name, as a style says them. Of half of a tie (`on: 'tie'`, `crates/core/src/pages/ties.rs`):
+   * What is said: settings by name, as a style says them. Of half of a tie (`on: 'tie'`, `crates/pages/src/ties.rs`):
    * `tie`, the same in both halves, which are made and let go together; `with`, the element of the other half; `pages:
    * 'same'` where the two stand on the same page and not only on two that face each other; and, of a half without a
    * place, which keeps two elements in step all through, `ways`, some of `numbers`, `paragraphs` and `evenly`. Of a
    * line, `pageEnds: true` ends the page after it. Of where a page began when the pages were kept (`on: 'kept'`, one at
-   * the first letter of each page, `crates/core/src/pages/keeping.rs`): `page`, the number it had then.
+   * the first letter of each page, `crates/pages/src/keeping.rs`): `page`, the number it had then.
    */
   said: Record<string, unknown>;
   /** It was asked for in these surroundings, and does nothing in others; else it holds until it is let go. */

@@ -2,6 +2,10 @@
 //!
 //! This crate does not depend on Tauri. The desktop application and the
 //! command-line tools both call it.
+//!
+//! What it stands on are crates of their own: `crates/base/`, `crates/document/`
+//! and the page engine, `crates/pages/`. What others need of them is let
+//! through here.
 
 pub mod changes;
 mod children;

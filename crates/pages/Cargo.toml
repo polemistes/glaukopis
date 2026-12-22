@@ -1,0 +1,67 @@
+[package]
+name = "glaukopis-pages"
+description = "The page engine of Glaukopis: a document and its design made into pages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+glaukopis-base = { path = "../base" }
+glaukopis-document = { path = "../document" }
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+time.workspace = true
+tracing.workspace = true
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+# Typst as a library: it is asked for letters, formulas and fonts, and it
+# writes the drawings of pages for the window.
+typst = "0.15.1"
+typst-svg = "0.15.1"
+typst-layout = "0.15.1"
+typst-kit = { version = "0.15.1", default-features = false, features = ["scan-fonts"] }
+comemo = "0.5"
+# Where a line may end, words told apart, and words divided. All of them are
+# what Typst itself uses, and come with it.
+icu_segmenter = "2"
+# The order of the alphabet of a language, for a contents in that order
+# (`made.rs`). It is what Typst sorts a bibliography by, and comes with it.
+icu_collator = "2"
+icu_locale_core = "2"
+unicode-segmentation = "1"
+hypher = "0.1"
+# Whether the maker of a font lets its file be handed on, as it says itself
+# (`fonts.rs`). Typst reads fonts with it.
+ttf-parser = { version = "0.25", default-features = false }
+# What can be seen through in a drawn picture, so that text goes along its
+# own outline. It is what Typst puts such a picture into a PDF with.
+resvg = { version = "0.47", default-features = false }
+# What writes the file of a PDF, and drawings into it (`pdf.rs`), in the
+# version and with the features that Typst's own step has them.
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images", "comemo", "rayon", "pdf"] }
+krilla-svg = "0.8.1"
+# The colours of a screen made the inks of a printing press, by its profile
+# (`pdf/press.rs`): the version that `image` brings.
+moxcms = "0.8"
+
+[features]
+# What the tests of other crates have of this one's (`src/testing.rs`).
+testing = ["glaukopis-document/testing"]
+
+[dev-dependencies]
+glaukopis-base = { path = "../base", features = ["testing"] }
+glaukopis-document = { path = "../document", features = ["testing"] }
+# What reads the PDFs that the tests make, and draws them.
+hayro = "0.7.1"
+lopdf = { version = "0.42", default-features = false }
+pdf-text = { path = "../pdf-text" }
+sha2 = "0.10"
+tempfile.workspace = true
+# What the PDF of the pages is held to.
+typst-pdf = "0.15.1"
+
+# How much memory a long book takes (`memory_tests.rs`).
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"

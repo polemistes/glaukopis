@@ -310,7 +310,7 @@ fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
 /// A book of some hundred pages with thousands of notes, for knowing how long a
 /// writer waits.
 fn long_book() -> Document {
-    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/books/gibbon.txt");
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pages/tests/books/gibbon.txt");
     let written = std::fs::read_to_string(file).expect("the book, which is in git");
     let notes: HashMap<&str, &str> =
         written.lines().filter_map(|line| line.strip_prefix("N\t")?.split_once('\t')).collect();

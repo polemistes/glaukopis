@@ -54,7 +54,8 @@ check() {
   cd "$srcdir/$pkgbase-$pkgver"
   export CARGO_TARGET_DIR="$srcdir/target"
   pnpm test
-  cargo test --release --frozen -p glaukopis-core -p glaukopis-server
+  cargo test --release --frozen -p glaukopis-base -p glaukopis-document -p glaukopis-pages \
+    -p glaukopis-core -p glaukopis-server
   # The tests build the server once more, together with the core and with
   # what the tests themselves depend on, and leave that program where the
   # one built above stood. The one built above is put back, which builds

@@ -2,7 +2,7 @@
  * Pages laid one by one, by hand (the plan of the new typesetting, step 20):
  * a page added, its boxes copied to a new one, taken away, moved, given
  * another design, a design made of it. What that comes to is worked out by
- * the core as changes of the design (`pagesLay`, `crates/core/src/pages/laying.rs`),
+ * the core as changes of the design (`pagesLay`, `crates/pages/src/laying.rs`),
  * and written here as the writer's own, on the element whose design it is,
  * as one step of undo.
  *
