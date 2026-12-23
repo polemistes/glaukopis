@@ -731,7 +731,7 @@ function paint() {
   const doc = D();
   const view = $('#pages');
   const across = doc.facing ? 2 : 1;
-  const fit = Math.min((view.clientWidth - 70) / (across * doc.w), S.at === 'novel' ? 1.5 : (view.clientHeight - 66) / doc.h);
+  const fit = Math.min((view.clientWidth - 70) / (across * doc.w), S.at === 'novel' ? 1.5 : (view.clientHeight - 74) / doc.h);
   scale = S.zoom[S.at] ?? fit;
   const want = `${S.at}|${doc.pages.map((p) => p.id + !!p.auto).join()}|${scale.toFixed(4)}|${doc.w}|${doc.h}`;
   if (want !== shape) {
@@ -831,6 +831,38 @@ const scopeHtml = (ref) => {
 };
 const titleNow = () => (S.sel.length > 1 ? `${S.sel.length} selected` : nameOf(S.sel[0]));
 
+/**
+ * What lies over each other, from front to back: of a box, all that it lies over or under, and of a page all that is on
+ * it. So what is hidden is seen here, and is selected by its line; dragged up or down it comes further to the front or back.
+ */
+function orderRows() {
+  const ref = S.sel.length === 1 ? S.sel[0] : null;
+  if (!ref || !['box', 'page'].includes(ref.k)) return [];
+  const all = [...(set[pageNo(ref.p)]?.boxes ?? [])].reverse().map((one) => one.b);
+  if (ref.k === 'page') return all;
+  const mine = around(boxNow(ref));
+  return all.filter((b) => {
+    const r = around(b);
+    return r.x < mine.x + mine.w && mine.x < r.x + r.w && r.y < mine.y + mine.h && mine.y < r.y + r.h;
+  });
+}
+const rowRef = (b) => ({ k: 'box', p: S.sel[0].p, b, up: { k: 'page', p: S.sel[0].p } });
+function orderHtml() {
+  const rows = orderRows();
+  if (rows.length < (S.sel[0]?.k === 'page' ? 1 : 2)) return '';
+  const icons = { words: 'type', main: 'text-align-justify', picture: 'image', line: 'slash', shape: 'shapes' };
+  return `<section class="order"><h3>${S.sel[0].k === 'page' ? 'On this page' : 'Order'}</h3><div>${rows
+    .map((b) => `<button data-row="${b.id}" class="${b.id === S.sel[0].b ? 'on' : ''}">${icon(icons[b.kind])}<span>${clean(nameOf(rowRef(b.id)))}${wordsIn(rowRef(b.id))}</span></button>`)
+    .join('')}</div></section>`;
+}
+/** A thing put right before or after another, from front to back, among all that is on its page. */
+function putInOrder(b, beside, after) {
+  const page = S.sel[0].p;
+  const all = [...set[pageNo(page)].boxes].reverse().map((one) => one.b.id).filter((one) => one !== b);
+  all.splice(all.indexOf(beside) + (after ? 1 : 0), 0, b);
+  change(() => all.reverse().forEach((one, z) => sayOfBox(rowRef(one), { z }, 'one')));
+}
+
 function drawPanel() {
   const panel = $('#panel');
   if (panel.hidden) return;
@@ -842,7 +874,7 @@ function drawPanel() {
   shownFields = new Map(groups.flatMap(([, fs]) => fs.map((f) => [f.id, f])));
   const acts = actionsHtml();
   panel.innerHTML = `<header><nav>${pathHtml()}</nav><h2>${clean(titleNow())}${S.sel.length === 1 && S.sel[0].k === 'page' ? `<small>${D().pages[pageNo(S.sel[0].p)]?.auto ? 'Text page' : 'Layout page'}</small>` : ''}</h2></header>
-    ${acts ? `<div class="acts">${acts}</div>` : ''}${scopeHtml(S.sel[0])}
+    ${acts ? `<div class="acts">${acts}</div>` : ''}${scopeHtml(S.sel[0])}${orderHtml()}
     ${groups.map(([name, fs]) => `<section>${name ? `<h3>${clean(name)}</h3>` : ''}${fs.map(fieldHtml).join('')}</section>`).join('')}`;
   panel.scrollTop = top;
   if (S.flash) {
@@ -1189,6 +1221,39 @@ $('#pages').addEventListener('contextmenu', (event) => {
 const zoomBy = (k) => ((S.zoom[S.at] = Math.max(0.2, Math.min(4, scale * k))), draw());
 
 // ---- buttons, fields and keys ----
+
+let row = null;
+$('#panel').addEventListener('pointerdown', (event) => {
+  const el = event.target.closest('[data-row]');
+  if (el && event.button === 0) row = { b: el.dataset.row, y: event.clientY, to: null };
+});
+$('#panel').addEventListener('pointermove', (event) => {
+  const over = event.target.closest('[data-row]');
+  if (!row) {
+    const ref = over ? rowRef(over.dataset.row) : null;
+    if (same(ref, S.hover) || (!ref && !S.hover)) return;
+    S.hover = ref;
+    return drawOver();
+  }
+  if (!row.to && Math.abs(event.clientY - row.y) < 4) return;
+  document.body.classList.add('dragging');
+  const all = [...document.querySelectorAll('[data-row]')];
+  for (const el of all) el.classList.remove('over', 'under');
+  const middle = (el) => el.getBoundingClientRect().top + el.offsetHeight / 2;
+  const el = all.reduce((x, y) => (Math.abs(middle(y) - event.clientY) < Math.abs(middle(x) - event.clientY) ? y : x));
+  row.to = { b: el.dataset.row, after: event.clientY > middle(el) };
+  el.classList.add(row.to.after ? 'under' : 'over');
+});
+window.addEventListener('pointerup', () => {
+  if (!row) return;
+  const { b, to } = row;
+  row = null;
+  document.body.classList.remove('dragging');
+  if (!to) return take([rowRef(b)]);
+  if (to.b !== b) putInOrder(b, to.b, to.after);
+  else draw();
+});
+$('#panel').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
 
 function useField(f, value) {
   change(() => f.set(value), `${f.id}|${JSON.stringify(S.sel[0] ?? null)}|${S.scope}`);

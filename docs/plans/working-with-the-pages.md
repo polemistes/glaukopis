@@ -169,8 +169,12 @@ and not explained.
    place on the page goes back into the text.
 3. **How the box of the running text is selected and changed**, and how one sees whether it is
    changed on this page or on all pages like it.
-4. **How one reaches what lies behind something else.** In the sketch: *Select* in the menu of a
-   right click.
+4. **How one reaches what lies behind something else.** The owner lost a small circle behind
+   the owl on the poster, and had to move the owl to get at it: *Select* in the menu of a right
+   click was not found, and nothing showed that anything lay there. So what is hidden is now
+   seen: beside the pages stands a list of what lies over each other where the selected thing is,
+   from front to back, and of a page all that is on it. A line of it selects the thing, and is
+   dragged up or down to change the order.
 5. **What a right click gives**: the actions of the thing under the pointer, the same as beside
    the pages and in the same order.
 6. **Whether one search finds everything**, actions as well as settings.
