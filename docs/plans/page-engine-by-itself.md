@@ -248,7 +248,7 @@ those that are simple. The rest stand in the list for later.
 
 *Done when* the test holds, and the README says what is left in its list.
 
-## Step 8. What came of it
+## Step 8. What came of it: done 2026-12-23
 
 A short report to the owner in the reply, not a file:
 
