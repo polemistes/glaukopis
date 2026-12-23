@@ -1,7 +1,7 @@
 /**
  * The form of the texts: a number that rises each time the
  * texts may hold something an earlier version of the application does not
- * know, a block or a mark that is not in its schema (`schema.ts`).
+ * know, a block or a mark that is not in its schema (`editor/schema.ts`).
  *
  * Why it must be known before a text is shown: the binding of the editor to
  * the document (y-prosemirror) takes out of the document whatever its

@@ -49,7 +49,7 @@ async function until(what, fn, ms = 10000) {
   }
 }
 
-/** A form of the texts that no version knows yet: see `FORM` in `src/lib/editor/form.ts`. */
+/** A form of the texts that no version knows yet: see `FORM` in `src/lib/project/model/form.ts`. */
 const LATER = 99;
 const OWNERS = 'Sing, goddess, the wrath.';
 const GUESTS = 'Of Achilles, son of Peleus.';

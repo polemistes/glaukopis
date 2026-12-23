@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { formOf } from '$lib/editor/form';
+import { formOf } from './form';
 import { blockElements, writeBody, writeName } from './blocks';
 import {
   bodyFacts,

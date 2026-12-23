@@ -7,7 +7,7 @@
  * along when the server is reached again. See ADR 0006.
  *
  * What the others send is not taken in where it is of a later form of the
- * texts than this version knows (ADR 0111, `editor/form.ts`): the editor
+ * texts than this version knows (ADR 0111, `project/model/form.ts`): the editor
  * would take out of the project, for everyone, what it does not know.
  */
 
@@ -27,7 +27,7 @@ import {
   writeUpdate,
 } from 'y-protocols/sync';
 import type * as Y from 'yjs';
-import { FORM, formInUpdate } from '$lib/editor/form';
+import { FORM, formInUpdate } from '$lib/project/model/form';
 
 const SYNC = 0;
 const AWARENESS = 1;

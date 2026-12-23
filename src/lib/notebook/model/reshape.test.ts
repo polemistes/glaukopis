@@ -8,7 +8,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { formInUpdate, formOf } from '$lib/editor/form';
+import { formInUpdate, formOf } from '$lib/project/model/form';
 import { LOAD } from '$lib/project/model/origins';
 import { blocksText } from '$lib/project/model/text';
 import { nameFor } from './names';

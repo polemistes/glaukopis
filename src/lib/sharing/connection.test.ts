@@ -4,7 +4,7 @@ import * as encoding from 'lib0/encoding';
 import { applyAwarenessUpdate, Awareness } from 'y-protocols/awareness';
 import { writeSyncStep1 } from 'y-protocols/sync';
 import * as Y from 'yjs';
-import { FORM, formOf, raiseForm } from '$lib/editor/form';
+import { FORM, formOf, raiseForm } from '$lib/project/model/form';
 import { Connection } from './connection.svelte';
 
 /** A socket as the browser gives one, opened and closed by the test. */

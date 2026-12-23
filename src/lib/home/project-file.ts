@@ -23,7 +23,7 @@ import {
   type FoundWork,
   type ProjectInfo,
 } from '$lib/api/projects';
-import { formOf } from '$lib/editor/form';
+import { formOf } from '$lib/project/model/form';
 import { recordOf } from '$lib/editor/references.svelte';
 import { gather } from '$lib/org/folder';
 import { writeProject } from '$lib/org/write';

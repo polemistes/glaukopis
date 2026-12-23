@@ -61,7 +61,7 @@
   import LineNumberingDialog from './LineNumberingDialog.svelte';
   import { kindName } from './kinds';
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
-  import { saysForm } from './form';
+  import { saysForm } from '$lib/project/model/form';
   import { RefMarkView } from './refmarks';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
   import { HeldFileView } from '$lib/notebook/file-view';
@@ -593,7 +593,7 @@
     const created = untrack(() => {
       const plugins = [
         ySyncPlugin(f),
-        // The document says the form of what is put into the text, before it is put in: see `form.ts`.
+        // The document says the form of what is put into the text, before it is put in: see `project/model/form.ts`.
         ...(kind === 'body' ? [saysForm(f)] : []),
         yCursorPlugin(holder.awareness),
         sharedUndo(holder.undoManager),

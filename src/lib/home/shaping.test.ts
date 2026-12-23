@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { FORM } from '$lib/editor/form';
+import { FORM } from '$lib/project/model/form';
 import { needsMigration } from '$lib/project/model/migrate';
 import { Project } from '$lib/project/model/project.svelte';
 import { fillTitle } from '$lib/project/model/text';

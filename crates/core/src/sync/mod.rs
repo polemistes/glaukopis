@@ -48,7 +48,7 @@ pub fn notebook_refused(data: &DataDir) -> bool {
 }
 
 /// The form of the texts this version of the application writes and reads,
-/// as the interface says it in `src/lib/editor/form.ts`; a
+/// as the interface says it in `src/lib/project/model/form.ts`; a
 /// test holds the two to be the same. The server is told it with every
 /// exchange, and sends nothing of a project in a later form. The third is
 /// the notebook reshaped into snippets: a device of an earlier version stops
@@ -129,9 +129,9 @@ mod tests {
 
     #[test]
     fn the_form_of_the_texts_is_the_one_the_interface_says() {
-        let said = include_str!("../../../../src/lib/editor/form.ts");
+        let said = include_str!("../../../../src/lib/project/model/form.ts");
         let line = said.lines().find(|l| l.starts_with("export const FORM = ")).expect("the interface says its form");
         let form: u32 = line.trim_start_matches("export const FORM = ").trim_end_matches(';').trim().parse().unwrap();
-        assert_eq!(FORM, form, "raise `sync::FORM` with `FORM` in src/lib/editor/form.ts");
+        assert_eq!(FORM, form, "raise `sync::FORM` with `FORM` in src/lib/project/model/form.ts");
     }
 }

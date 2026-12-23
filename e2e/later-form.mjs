@@ -31,7 +31,7 @@ async function until(probe, ok, ms = 8000) {
   return got;
 }
 
-/** A form of the texts that no version knows yet: see `FORM` in `src/lib/editor/form.ts`. */
+/** A form of the texts that no version knows yet: see `FORM` in `src/lib/project/model/form.ts`. */
 const LATER = 99;
 
 /** The change by which a later version says that the texts are of a form not known here. */

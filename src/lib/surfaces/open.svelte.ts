@@ -17,7 +17,7 @@
  */
 
 import { onSurfaceUpdate, surfaceAppend, surfaceLoad, surfaceSaveState } from '$lib/api/surfaces';
-import { FORM, formOfStored, LaterForm } from '$lib/editor/form';
+import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import { markUnlisted } from '$lib/project/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';

@@ -434,7 +434,7 @@ pub const LATER_FORM: &str = "the project was written in by a later version of G
 
 /// The form the texts of a document are in. The application says it in a
 /// map of the document, `form`, with the number as a key (its
-/// `editor/form.ts`, ADR 0111): the highest of the keys, and the first where
+/// `project/model/form.ts`, ADR 0111): the highest of the keys, and the first where
 /// there is none. A version of the application takes out of a project, for
 /// everyone, what its texts hold that it does not know; so one who does not
 /// know the form of a project is not let into it, and those present are let
@@ -1271,7 +1271,7 @@ mod tests {
     }
 
     /// A project as the application's own library writes it (Yjs, in
-    /// `src/lib/editor/form.ts`): named, and said to be of the second form.
+    /// `src/lib/project/model/form.ts`): named, and said to be of the second form.
     const AS_THE_APPLICATION_SAYS_IT: [u8; 40] = [
         1, 2, 7, 0, 40, 1, 4, 109, 101, 116, 97, 4, 110, 97, 109, 101, 1, 119, 9, 65, 32, 112, 114, 111, 106, 101, 99,
         116, 40, 1, 4, 102, 111, 114, 109, 1, 50, 1, 120, 0,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { formOf } from '$lib/editor/form';
+import { formOf } from '$lib/project/model/form';
 import { Notebook, SNIPPETS_FORM } from './notebook.svelte';
 
 const HASH = 'a'.repeat(64);

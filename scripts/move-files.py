@@ -47,6 +47,8 @@ SAID_IN = (".ts", ".svelte", ".js", ".mjs", ".css", ".rs", ".md", ".py", ".sh", 
 
 #: A path in quotes, as an import, a mock or a worker names a file.
 QUOTED = re.compile(r"""(['"`])((?:\$lib|\.\.?|/src)/[^'"`\n$*{}?]+)(\?[a-z&]+)?\1""")
+#: A file named by its whole path, wherever it is read from.
+WHOLE = re.compile(r"src/lib/(?:[\w-]+/)*[\w-]+(?:\.[\w-]+)*\.(?:ts|svelte|css|png)(?![\w-])")
 #: A file named in a comment, by its path or by its name alone.
 NAMED = re.compile(r"(?<![\w$/.@-])((?:[\w-]+/)*[\w-]+(?:\.[\w-]+)*\.(?:ts|svelte|css|png))(?![\w/-])")
 #: The same without its ending, which is only known for one where it is marked as code.
@@ -170,7 +172,7 @@ def mend_said(old_at, new_at, text, moved, files):
 
     def where(name):
         if name.startswith("src/"):
-            return (name, "whole") if name in files else None
+            return None
         if name.startswith("$lib/"):
             return (LIB + name[5:], "lib") if LIB + name[5:] in files else None
         if in_window:
@@ -189,8 +191,6 @@ def mend_said(old_at, new_at, text, moved, files):
             return None
         to, how = led
         new = moved.get(to, to)
-        if how == "whole":
-            return new
         if how == "lib":
             return "$lib/" + new[len(LIB) :]
         if to == new and (old_at == new_at or how == "of the window"):
@@ -201,6 +201,7 @@ def mend_said(old_at, new_at, text, moved, files):
             return new[len(LIB + first(new)) + 1 :]
         return new[len(LIB) :] if new.startswith(LIB) else new
 
+    text = WHOLE.sub(lambda m: moved.get(m[0], m[0]), text)
     text = NAMED.sub(lambda m: told(m[1]) or m[1], text)
 
     def without_end(m):
@@ -227,7 +228,7 @@ def said_in(leave):
 def formatted(paths):
     paths = [p for p in paths if p.startswith("src/") and p.endswith((".ts", ".svelte", ".js", ".json"))]
     if paths:
-        subprocess.run(["pnpm", "exec", "prettier", "--write", "--log-level", "warn", *paths], cwd=ROOT, check=True)
+        subprocess.run(["node_modules/.bin/prettier", "--write", "--log-level", "warn", *paths], cwd=ROOT, check=True)
 
 
 def move(asked, leave, only_said):

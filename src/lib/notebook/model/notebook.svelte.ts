@@ -53,7 +53,7 @@ import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/sa
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
 import { generateNKeysBetween } from 'fractional-indexing';
-import { raiseForm } from '$lib/editor/form';
+import { raiseForm } from '$lib/project/model/form';
 import { blocksText } from '$lib/project/model/text';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
@@ -109,7 +109,7 @@ import { wentsOf } from './went';
 
 /**
  * The form of the texts a document of Snippets is of once a snippet of the
- * new shape is in it (`editor/form.ts`): what an earlier version must not do
+ * new shape is in it (`project/model/form.ts`): what an earlier version must not do
  * is write notes of the old shape into it, or read its snippets as notes.
  */
 export const SNIPPETS_FORM = 3;

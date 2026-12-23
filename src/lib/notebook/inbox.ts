@@ -19,7 +19,7 @@
 
 import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
 import type { InboxItem, InboxPart, NotebookFile, PageMeta } from '$lib/api/notebook';
-import { formOfText, raiseForm } from '$lib/editor/form';
+import { formOfText, raiseForm } from '$lib/project/model/form';
 import { bodySchema, safeHref } from '$lib/editor/schema';
 import {
   aboutOfFile,

@@ -39,7 +39,7 @@ use crate::tr;
 
 /// The latest form of the file this version reads. A file is written in the
 /// form of the texts it holds, which the interface says (`FORM` in its
-/// `editor/form.ts`, the same number: a test of the interface holds the two
+/// `project/model/form.ts`, the same number: a test of the interface holds the two
 /// alike). So a project in which nothing of a later form was used is written
 /// as a file every version opens, and one whose words have colours behind
 /// them, of the second form, as a file that a version which would lose them

@@ -14,7 +14,7 @@
 
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
-import { formOfMark, raiseForm } from '$lib/editor/form';
+import { formOfMark, raiseForm } from './form';
 import { figureWidth, foundAttrs, GROUND, tableWidth } from '$lib/editor/schema';
 import { colourOf } from '$lib/ui/colours';
 import { newId } from '$lib/util/id';

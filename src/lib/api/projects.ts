@@ -333,7 +333,7 @@ export interface ProjectFileWriting {
   /** The works cited. */
   records: WorkRecord[];
   /**
-   * The form of the texts the document holds (`editor/form.ts`). The file
+   * The form of the texts the document holds (`project/model/form.ts`). The file
    * is written in it, so that a version that does not know the form refuses
    * the file, and does not open it and lose what it does not know.
    */

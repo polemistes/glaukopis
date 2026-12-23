@@ -28,7 +28,7 @@ import {
   type Folder,
   type ProjectInfo,
 } from '$lib/api/projects';
-import { FORM, formOfStored, LaterForm } from '$lib/editor/form';
+import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import { Project, type Persistence, type Summary } from '$lib/project/model/project.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';

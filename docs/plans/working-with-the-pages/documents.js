@@ -1,84 +1,125 @@
-// The three documents of the sketch, and the wishes it is tried by. Lengths are in points.
+// The projects of the sketch, and the wishes it is tried by. Lengths are in points.
 const MM = 72 / 25.4;
 let made = 0;
 const id = (what) => `${what}${++made}`;
 const para = (s, t, o = {}) => ({ type: 'para', id: id('p'), s, t, o });
-const box = (kind, x, y, w, h, more = {}) => ({
-  id: id('b'), kind, x, y, w, h, z: 1, turn: 0, wrap: 'none', away: 9, inset: 0, paras: [], ...more,
-});
+/** A box: a place, that contains an element (`text`), words, or nothing. */
+const box = (x, y, w, h, more = {}) => ({ id: id('b'), x, y, w, h, z: 1, turn: 0, wrap: 'none', away: 9, inset: 0, cols: 1, gap: 14, ...more });
+const element = (id, name, blocks = [], more = {}) => ({ id, in: null, title: para('name', name), blocks, heading: false, type: null, ...more });
+const sheet = (boxes, more = {}) => ({ id: id('page'), over: {}, boxes, ...more });
+const picture = (w, ratio, caption, more = {}) => ({ type: 'picture', id: id('f'), src: 'owl', w, ratio, at: 'center', wrap: 'over', caption: para('caption', caption), ...more });
 
 const text = (font, size, lead, more = {}) => ({
   font, size, lead, align: 'left', colour: '#1f2528', indent: 0, before: 0, after: 0, bold: false, italic: false, ...more,
 });
+/** A long paragraph in shorter ones, parted between sentences. */
+function parted(t, words = 120) {
+  const out = [''];
+  for (const s of t.match(/[^.!?]+[.!?]+[’”)]*\s*/g) ?? [t]) {
+    if (out.at(-1) && `${out.at(-1)}${s}`.split(' ').length > words) out.push('');
+    out[out.length - 1] += s;
+  }
+  return out.map((one) => one.trim());
+}
+const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? 'body' : 'first', t));
+
+/** What a document type gives: its page, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
+const TYPES = {
+  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center' },
+  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left' },
+  Report: { font: 'Libertinus Sans', align: 'left', name: 'left' },
+  Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left' },
+  Poster: { font: 'Libertinus Sans', align: 'center', name: 'center' },
+};
+function design(type, of) {
+  const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
+  const { font, align, name } = TYPES[type];
+  const [w, h] = { Novel: [148, 210], 'Academic book': [160, 240], Report: [210, 297], Magazine: [210, 280], Poster: [297, 420] }[type].map((v) => v * MM);
+  const size = { Novel: 10.5, 'Academic book': 10.5, Report: 11, Magazine: 11, Poster: 25 }[type];
+  const lead = { Novel: 1.12, Magazine: 1.27, Poster: 1.35 }[type] ?? 1.25;
+  const k = size / 10.5;
+  const styles = {
+    body: text(font, size, lead, { align, indent: type === 'Poster' ? 0 : 14 }),
+    first: { like: 'body', indent: 0 },
+    free: text(font, size, lead, { of: 'body' }),
+    name: text(font, type === 'Magazine' ? 15 : 27, 1.15, { align: name, ...(type === 'Magazine' ? { font: sans, bold: true, before: 12, after: 3 } : { before: 60, after: 34, newPage: true }) }),
+    title: text(type === 'Magazine' ? sans : font, 20 * k, 1.12, { align: name, bold: type === 'Magazine', after: 7 * k }),
+    caption: text(type === 'Magazine' ? sans : font, 9 * Math.min(k, 1.6), 1.25, { align: name, italic: type !== 'Magazine' }),
+    cell: text(sans, 9.5, 1.25), cellHead: text(sans, 9.5, 1.25, { bold: true }),
+    head: text(font, 9, 1.2, { align: 'center', italic: true }),
+    number: text(font, 10, 1.2, { align: 'center' }),
+  };
+  const book = { Novel: [11, 10, 13, 16], 'Academic book': [20, 16, 20, 22], Report: [25, 25, 24, 26], Magazine: [17, 17, 19, 20], Poster: [20, 20, 20, 20] }[type].map((v) => v * MM);
+  const [inner, outer, top, foot] = book;
+  const words = (id, y, s, t) => box(inner, y, w - inner - outer, 13, { id, z: 0, words: t, s });
+  const poster = type === 'Poster';
+  return {
+    marked: true, type, w, h, facing: !poster && type !== 'Report', first: 1, bg: '#ffffff', styles, ties: [],
+    margins: { inner, outer, top, foot },
+    master: poster ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'head', '{title}')]), words('number', h - foot * 0.78, 'number', '{page}')],
+    row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
+  };
+}
+const project = (name, els, of, plan, more = {}) => ({ name, els, docs: { [of]: plan }, doc: of, at: of, seen: of, newIn: null, loose: [], loosePages: [], ...more });
 
 function novel() {
-  const serif = 'Libertinus Serif';
-  const [w, h] = [148 * MM, 210 * MM];
-  const pic = { type: 'picture', id: id('f'), src: 'owl', w: 0.42, ratio: 1.25, caption: para('caption', 'The owl at the bow') };
-  return {
-    type: 'Novel', w, h, facing: true, first: 1, bg: '#ffffff',
-    styles: {
-      body: text(serif, 10.5, 1.12, { align: 'justify', indent: 14 }),
-      first: text(serif, 10.5, 1.12, { align: 'justify', like: 'body' }),
-      name: text(serif, 27, 1.15, { align: 'center', before: 60, after: 34, newPage: true }),
-      caption: text(serif, 9, 1.25, { align: 'center', italic: true }),
-      head: text(serif, 9, 1.2, { align: 'center', italic: true }),
-      number: text(serif, 10, 1.2, { align: 'center' }),
-      free: text(serif, 12, 1.3),
-    },
-    master: [
-      box('main', 11 * MM, 13 * MM, w - 21 * MM, h - 29 * MM, { id: 'main', z: 0, cols: 1, gap: 14 }),
-      box('words', 11 * MM, 6.5 * MM, w - 21 * MM, 12, { id: 'head', z: 0, paras: [para('head', 'Farthest North')] }),
-      box('words', 11 * MM, h - 12.5 * MM, w - 21 * MM, 13, { id: 'number', z: 0, paras: [para('number', '{page}')] }),
-    ],
-    pages: [],
-    flow: [
-      para('name', 'September'), para('first', NANSEN[0]), para('body', NANSEN[1]), para('body', NANSEN[2]),
-      pic, para('body', NANSEN[3]), para('body', NANSEN[4].split('Here follows')[0]), para('body', NANSEN[6]),
-      para('name', 'October'), para('first', NANSEN[7]), para('body', NANSEN[8]), para('body', NANSEN[9]),
-      para('body', NANSEN[10]), para('body', NANSEN[11]), para('body', NANSEN[12]),
-    ],
-    elements: [{ name: 'Dedication', paras: [para('free', 'To her who christened the ship and had the courage to wait')] }],
-  };
+  const pic = picture(0.42, 1.25, 'The owl at the bow');
+  const [n0, n1, ...rest] = running(...NANSEN.slice(0, 4), NANSEN[4].split('Here follows')[0], NANSEN[6]);
+  return project(null, [
+    element('novel', 'Farthest North'),
+    element('september', 'September', [n0, n1, ...rest.slice(0, 4), pic, ...rest.slice(4)], { in: 'novel' }),
+    element('october', 'October', running(...NANSEN.slice(7, 13)), { in: 'novel' }),
+    element('dedication', 'Dedication', [para('free', 'To her who christened the ship and had the courage to wait')]),
+  ], 'novel', design('Novel', 'novel'));
 }
 
 function poster() {
-  const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
-  const [w, h] = [297 * MM, 420 * MM];
-  return {
-    type: 'Poster', w, h, facing: false, first: 1, bg: '#ffffff',
-    styles: {
-      title: text(serif, 118, 1, { bold: true, align: 'center' }),
-      under: text(sans, 34, 1.2, { align: 'center' }),
-      when: text(sans, 42, 1.2, { bold: true, align: 'center' }),
-      body: text(sans, 25, 1.35, { align: 'center' }),
-      sign: text(sans, 27, 1.1, { bold: true, align: 'center', colour: '#ffffff' }),
-      free: text(sans, 28, 1.3),
-    },
-    master: [], flow: [],
-    pages: [{
-      id: id('page'), over: {}, boxes: [
-        box('words', 60, 70, w - 120, 125, { z: 1, paras: [para('title', 'Night Owls')] }),
-        box('words', 60, 196, w - 120, 44, { z: 6, paras: [para('under', 'An evening walk in the forest')] }),
-        box('shape', 150, 300, 560, 610, { z: 2, bg: '#dcd8cf' }),
-        box('picture', 196, 158, 450, 620, { z: 3, src: 'owl' }),
-        box('words', 60, 930, w - 120, 54, { z: 4, paras: [para('when', 'Saturday 16 January at 19')] }),
-        box('line', 300, 1000, w - 600, 2, { z: 4, bg: '#1f2528' }),
-        box('words', 120, 1020, w - 240, 110, { z: 4, paras: [para('body', 'We meet at the old mill. Bring a torch and warm clothes, and something hot to drink.')] }),
-        box('shape', 650, 660, 118, 118, { z: 5, bg: '#b9832a', round: true, inset: 8, paras: [para('sign', 'Free')] }),
-      ],
-    }],
-    elements: [{ name: 'The way there', paras: [para('free', 'Bus 12 stops at the mill.')] }],
-  };
+  const plan = design('Poster', 'poster');
+  const { w } = plan;
+  const sans = 'Libertinus Sans';
+  Object.assign(plan.styles, {
+    big: text('Libertinus Serif', 118, 1, { bold: true, align: 'center' }),
+    under: text(sans, 34, 1.2, { align: 'center' }),
+    when: text(sans, 42, 1.2, { bold: true, align: 'center' }),
+    sign: text(sans, 27, 1.1, { bold: true, align: 'center', colour: '#ffffff' }),
+  });
+  const of = (id, s, t) => element(id, t.split(' ').slice(0, 5).join(' ').replace(/\.$/, ''), [para(s, t)], { in: 'poster' });
+  plan.row = [sheet([
+    box(60, 70, w - 120, 125, { text: 'big' }),
+    box(60, 196, w - 120, 44, { z: 6, text: 'under' }),
+    box(150, 300, 560, 610, { z: 2, bg: '#dcd8cf' }),
+    box(196, 158, 450, 620, { z: 3, text: 'owl' }),
+    box(60, 930, w - 120, 54, { z: 4, text: 'when' }),
+    box(300, 1000, w - 600, 2, { z: 4, kind: 'line', bg: '#1f2528' }),
+    box(120, 1020, w - 240, 110, { z: 4, text: 'body' }),
+    box(650, 660, 118, 118, { z: 5, bg: '#b9832a', round: true, inset: 8, text: 'free' }),
+  ])];
+  return project('Night Owls', [
+    element('poster', 'Poster'),
+    of('big', 'big', 'Night Owls'), of('under', 'under', 'An evening walk in the forest'),
+    element('owl', 'owl', [], { in: 'poster', pic: { src: 'owl' } }),
+    of('when', 'when', 'Saturday 16 January at 19'),
+    of('body', 'body', 'We meet at the old mill. Bring a torch and warm clothes, and something hot to drink.'),
+    of('free', 'sign', 'Free'),
+    element('way', 'The way there', [para('body', 'Bus 12 stops at the mill.')]),
+  ], 'poster', plan, { newIn: 'poster' });
 }
 
 function magazine() {
-  const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
-  const [w, h] = [210 * MM, 280 * MM];
-  const [m, top] = [17 * MM, 19 * MM];
+  const plan = design('Magazine', 'magazine');
+  const { w, h } = plan;
+  const sans = 'Libertinus Sans';
+  const [m, top, foot] = [17 * MM, 19 * MM, h - 20 * MM];
+  Object.assign(plan, { firstLeft: true, first: 12 });
+  Object.assign(plan.styles, {
+    quote: text(sans, 17, 1.25, { bold: true }),
+    side: text(sans, 10, 1.2, { bold: true, align: 'center', colour: '#3f7174' }),
+    goes: text(sans, 9.5, 1.2, { align: 'right', italic: true, colour: '#4b555a' }),
+    advert: text(sans, 21, 1.3, { align: 'center' }),
+  });
   const cell = (t, s = 'cell') => ({ ...para(s, t), bg: null });
   const table = {
-    type: 'table', id: id('f'), cols: [0.22, 0.4, 0.38],
+    type: 'table', id: id('f'), cols: [0.22, 0.4, 0.38], w: 1, at: 'center', wrap: 'over',
     rows: [
       [cell('Day', 'cellHead'), cell('What was done', 'cellHead'), cell('Frost', 'cellHead')],
       [cell('30 September'), cell('The ship was warped into better ice'), cell('12.6°')],
@@ -86,46 +127,73 @@ function magazine() {
       [cell('4 October'), cell('Soundings to 800 fathoms'), cell('14°')],
     ],
   };
-  const pic = { type: 'picture', id: id('f'), src: 'owl', w: 1, ratio: 0.8, caption: para('caption', 'One of the ship’s company') };
-  const page = (boxes, over = {}) => ({ id: id('page'), boxes, over });
-  return {
-    type: 'Magazine', w, h, facing: true, firstLeft: true, first: 12, bg: '#ffffff',
-    styles: {
-      body: text(serif, 11, 1.27, { indent: 11 }),
-      first: text(serif, 11, 1.27, { like: 'body' }),
-      name: text(sans, 15, 1.2, { bold: true, before: 12, after: 3 }),
-      title: text(sans, 50, 1, { bold: true }),
-      quote: text(sans, 17, 1.25, { bold: true }),
-      side: text(sans, 10, 1.2, { bold: true, align: 'center', colour: '#3f7174' }),
-      caption: text(sans, 9, 1.3, { colour: '#4b555a' }),
-      cell: text(sans, 9.5, 1.25), cellHead: text(sans, 9.5, 1.25, { bold: true }),
-      number: text(sans, 10, 1.2, { align: 'center' }),
-      free: text(sans, 13, 1.3),
-    },
-    master: [
-      box('main', m, top, w - 2 * m, h - top - 20 * MM, { id: 'main', z: 0, cols: 3, gap: 15 }),
-      box('words', m, h - 14 * MM, w - 2 * m, 14, { id: 'number', z: 0, paras: [para('number', '{page}')] }),
-    ],
-    pages: [
-      page([
-        box('words', m, top, w - 2 * m, 54, { z: 1, paras: [para('title', 'A bear at the tent')] }),
-        box('words', -54, 210, 150, 14, { z: 1, turn: -90, paras: [para('side', 'FARTHEST NORTH')] }),
-      ], { main: { y: top + 68, h: h - top - 20 * MM - 68 } }),
-      page([
-        box('words', 232, 205, 190, 118, { z: 2, bg: '#f3d675', inset: 13, paras: [para('quote', 'What sort of insect can that be?')] }),
-      ]),
-    ],
-    flow: [
-      para('first', NANSEN[8]), para('body', NANSEN[9]), pic, para('body', NANSEN[10]), para('body', NANSEN[11]),
-      para('body', NANSEN[12]), para('name', 'The dogs are let loose'), para('first', NANSEN[3]), table,
-      para('body', NANSEN[13]), para('name', 'Sandhoppers'), para('first', NANSEN[1]), para('body', NANSEN[2]),
-      para('body', NANSEN[14]), para('body', NANSEN[15]), para('body', NANSEN[6]),
-    ],
-    elements: [{ name: 'The cook', paras: [para('free', 'Nordahl was cook that day.')] }],
-  };
+  const [b0, ...bear] = running(...NANSEN.slice(8, 13));
+  const [d0, d1, ...dogs] = running(NANSEN[3], NANSEN[13], NANSEN[6], NANSEN[7], NANSEN[14]);
+  const wide = w - 2 * m;
+  const three = { cols: 3, gap: 15 };
+  const bearBox = box(m, top + 66, wide, 340, { ...three, text: 'bear' });
+  const bearOn = box(m, top + 20, wide, 250, { ...three, text: 'bear' });
+  plan.row = [
+    sheet([
+      box(m, top, wide, 60, { text: 'bear' }), bearBox,
+      box(m, top + 410, wide, 13, { words: 'Continued on page {next}', s: 'goes', of: bearBox.id }),
+      box(m, top + 440, wide, foot - top - 440, { ...three, text: 'cook' }),
+      box(-54, 210, 150, 14, { turn: -90, words: 'FARTHEST NORTH', s: 'side' }),
+    ]),
+    sheet([
+      box(0, 0, 0, 0, { z: 0, fill: true, ...three, text: 'dogs' }),
+      box(232, 265, 190, 74, { z: 2, bg: '#f3d675', inset: 13, text: 'quote' }),
+    ]),
+    sheet([box(m, top, wide, foot - top, { bg: '#e4ecec', inset: 40, text: 'advert' }), box(m + 130, top + 250, wide - 260, 300, { z: 2, text: 'photo' })]),
+    sheet([
+      box(m, top, wide, 13, { words: 'Continued from page {previous}', s: 'goes', of: bearOn.id }), bearOn,
+      box(m, top + 300, wide, foot - top - 300, { ...three, text: 'hoppers' }),
+    ]),
+  ];
+  const own = { in: 'magazine', heading: true };
+  const bears = element('bear', 'A bear at the tent', [b0, ...bear.slice(0, 2), picture(1, 0.8, 'One of the ship’s company'), ...bear.slice(2)], own);
+  bears.title.o = { size: 50, lead: 1 };
+  return project('The Fram', [
+    element('magazine', 'The Fram, no. 3'), bears,
+    element('dogs', 'The dogs are let loose', [d0, d1, table, ...dogs], own),
+    element('cook', 'A birthday', running(NANSEN[4], NANSEN[5]), own),
+    element('hoppers', 'Sandhoppers', running(NANSEN[1], NANSEN[2], NANSEN[15]), own),
+    element('quote', 'What sort of insect', [para('quote', 'What sort of insect can that be?')], { in: 'magazine' }),
+    element('advert', 'Advertisement', [para('advert', 'Coats and caps of wolfskin, made to measure. Møller’s, by the harbour.')]),
+    element('photo', 'owl', [], { pic: { src: 'owl' } }),
+    element('letters', 'Letters', [para('free', 'Write to us before the end of the month.')]),
+  ], 'magazine', plan);
 }
 
-const DOCUMENTS = { novel: ['Novel', novel], poster: ['Poster', poster], magazine: ['Magazine', magazine] };
+/** A text and its translation, on pages that face each other. */
+function translation() {
+  const plan = design('Novel', 'war');
+  const { w, h } = plan;
+  Object.assign(plan, { firstLeft: true, first: 2 });
+  Object.assign(plan.margins, { inner: 15 * MM, outer: 13 * MM, top: 18 * MM, foot: 19 * MM });
+  Object.assign(plan.styles.body, { size: 11, lead: 1.2 });
+  for (const b of plan.master) Object.assign(b, { x: 15 * MM, w: w - 28 * MM, y: b.id === 'head' ? 9.5 * MM : h - 13 * MM });
+  const room = () => box(0, 0, 0, 0, { z: 0, fill: true });
+  plan.row = [sheet([{ ...room(), text: 'latin' }], { repeat: 'both' }), sheet([{ ...room(), text: 'english' }])];
+  const [latin, english] = CAESAR.map((ts) => ts.map((t) => para('first', t)));
+  for (const p of [...latin, ...english]) p.o = { after: 6 };
+  const tie = (k, a, b) => ({ a: { i: latin[k].id, at: latin[k].t.indexOf(a) }, b: { i: english[k].id, at: english[k].t.indexOf(b) } });
+  plan.ties = [
+    tie(0, 'Eorum una', 'One part'), tie(1, 'Apud', 'Among'), tie(1, 'Pro multitudine', 'They thought'), tie(2, 'His rebus', 'Induced'),
+    tie(3, 'Ea res', 'When this'), tie(3, 'Cum civitas', 'While the state'), tie(4, 'Post eius', 'After his'),
+  ];
+  return project(null, [
+    element('war', 'The Gallic War'),
+    element('latin', 'De bello Gallico', latin, { in: 'war' }),
+    element('english', 'The war in Gaul', english, { in: 'war' }),
+    element('note', 'Note', [para('free', 'The translation is that of W. A. McDevitte and W. S. Bohn, 1869.')]),
+  ], 'war', plan);
+}
+
+/** A new project: one element, that is typeset, and is written in at once. */
+const empty = () => project(null, [element('new', '', [para('first', '')])], 'new', { ...design('Novel', 'new'), fresh: true });
+
+const DOCUMENTS = { novel: ['Novel', novel], poster: ['Poster', poster], magazine: ['Magazine', magazine], translation: ['Translation', translation], empty: ['New', empty] };
 
 const WISHES = {
   novel: [
@@ -134,7 +202,7 @@ const WISHES = {
     'There should be no number on the first page.',
     'The picture should stand at the foot of the page.',
     'The lines stand too close together.',
-    'The second page should come before the first.',
+    'The dedication should have a page before the first.',
   ],
   poster: [
     'The owl hides a part of the title.',
@@ -150,6 +218,14 @@ const WISHES = {
     'The words at the side should not be turned.',
     'The page at the right should come first.',
     'One more page after these two.',
+    'There is no room for all of the birthday.',
     'The yellow box should stand on the other page too.',
   ],
+  translation: [
+    'The translation should stand at the left.',
+    'The owl should stand by the words about the Rhine.',
+    'A page with a picture after the first two.',
+    'The translation should be smaller than the Latin.',
+  ],
+  empty: ['A page with the title alone, before the text.', 'Two columns.', 'A picture at the top of every page.'],
 };

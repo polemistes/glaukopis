@@ -26,7 +26,7 @@ import {
   projectLoad,
   type ProjectInfo,
 } from '$lib/api/projects';
-import { FORM, formOfStored } from '$lib/editor/form';
+import { FORM, formOfStored } from '$lib/project/model/form';
 import { newTextLanguage, t, term } from '$lib/i18n';
 import { openProjects } from '$lib/project/open-projects.svelte';
 import { migrate, needsMigration } from '$lib/project/model/migrate';

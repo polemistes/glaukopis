@@ -2,7 +2,7 @@
 
 import type { ProjectInfo, Sharing } from '$lib/api/projects';
 import { sharingEnd, sharingForget, sharingPublish, sharingTicket } from '$lib/api/sharing';
-import { FORM } from '$lib/editor/form';
+import { FORM } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { projects } from '$lib/state/projects.svelte';
