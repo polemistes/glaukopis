@@ -27,12 +27,12 @@ try {
   await app.waitFor('.text-view .section.level-0', 8000);
   await sleep(600);
 
-  /** The elements in the text: the part, the name, and how the text begins and ends. */
+  /** The elements in the text: the name, and how the text begins and ends. A part is named after what it is. */
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => {
          const paragraphs = Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.replaceAll('¶', '').trim()).filter(Boolean);
-         return { part: s.querySelector('.heading [data-what-it-is]')?.textContent.trim() ?? '', name: (s.querySelector('.heading .prose')?.textContent.trim() ?? '').replace(/^Name of the element$/, ''), first: paragraphs[0] ?? '', last: paragraphs.at(-1) ?? '', count: paragraphs.length };
+         return { name: (s.querySelector('.heading .prose')?.textContent.trim() ?? '').replace(/^Name of the element$/, ''), first: paragraphs[0] ?? '', last: paragraphs.at(-1) ?? '', count: paragraphs.length };
        })`,
     );
   /** The lines of the pages, as they are printed. */
@@ -66,7 +66,7 @@ try {
     await app.keys(['Control', 'z']);
     await sleep(600);
   };
-  const said = (list) => JSON.stringify(list.map((s) => [s.part, s.name, s.first, s.last, s.count]));
+  const said = (list) => JSON.stringify(list.map((s) => [s.name, s.first, s.last, s.count]));
 
   // ---- a title block put into a text longer than the window ----
   for (let i = 1; i <= 24; i++) {
@@ -78,7 +78,7 @@ try {
   await sleep(300);
 
   const isBefore = (s) =>
-    s.length === 3 && s[0].count === 0 && s[1].part === 'Title block' && s[1].count === 0 && s[2].name === '' && s[2].first.startsWith('Paragraph 1 ') && s[2].count === 24;
+    s.length === 3 && s[0].count === 0 && s[1].name === 'Title block' && s[1].count === 0 && s[2].name === '' && s[2].first.startsWith('Paragraph 1 ') && s[2].count === 24;
   await app.insert('Part');
   await choosePart('Title block');
   let now = await sections();
@@ -106,7 +106,7 @@ try {
   await app.insert('Part');
   await choosePart('Bibliography');
   now = await sections();
-  check('a bibliography stands after the text', now.length === 2 && now[0].count === 24 && now[1].part === 'Bibliography', said(now));
+  check('a bibliography stands after the text', now.length === 2 && now[0].count === 24 && now[1].name === 'Bibliography', said(now));
   check('and is gone to', await inView('Bibliography'));
   await undo();
 

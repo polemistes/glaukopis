@@ -32,11 +32,6 @@ way. Three things decide it:
 | 7 | A cross-reference to a place in the text | below | with 6 |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **2 is on `modular`, and not in `main` yet.** Of the 193 scripts of `e2e/`, fifteen fail, and failed the same way
-  before anything was moved: `booklet`, `choosing-a-type`, `delete-keeping`, `drafts`, `export`, `found`, `from-a-file`,
-  `insert-part`, `labels-in-files`, `number-at-the-name`, `ocr`, `templates`, `types`, `what-it-has`, `what-it-is`. In
-  some the script is behind the program. Whether that is so of all is not looked into. The owner says whether they are
-  mended first.
 - **3 waits for the sketch.** The engine is divided already.
 - **4 waits for nothing more**: new documents, import and the list at the left, which it changes, are divided.
 - **5 waits for 3 and 4**: a box needs something outside the text to contain.

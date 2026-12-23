@@ -869,11 +869,15 @@ try {
     `return Array.from(document.querySelectorAll('dialog [data-outline] li')).map((l) => l.dataset.outlineLevel + ' ' + l.textContent.trim())`,
   );
   check(
-    'its outline nests the headings as the file and their numbers say, without the numbers',
+    'its outline nests the headings as the file and their numbers say, with the names as they are written',
     JSON.stringify(treatise) ===
-      JSON.stringify(['0 A Short Treatise', '1 Beginnings', '2 The First Part', '2 The Second Part', '1 Endings']),
+      JSON.stringify(['0 A Short Treatise', '1 1 Beginnings', '2 1.1 The First Part', '2 1.2 The Second Part', '1 2 Endings']),
     JSON.stringify(treatise),
   );
+  // The numbers are left out where the writer says so.
+  check('the numbers in the names are said, and not left out unasked', (await app.exec(`return document.querySelector('dialog [data-numbers] input')?.checked`)) === false);
+  await app.click('dialog [data-numbers] input');
+  await sleep(200);
   const titleField = () => app.exec(`return document.querySelector('dialog form input').value`);
   check('the title found is the title offered', (await titleField()) === 'A Short Treatise', await titleField());
   check(

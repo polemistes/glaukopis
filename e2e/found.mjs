@@ -539,7 +539,7 @@ try {
   // ---- one is changed by the picker ----
   check(
     'what Mendeley made is said to be so',
-    /^Made by Mendeley/.test(await app.text(`${W} .by`)) && (await current()) === '(West 1988)',
+    /^Mendeley/.test(await app.text(`${W} .by`)) && (await current()) === '(West 1988)',
   );
   await press(await mean(0, 'Another…'));
   await app.waitFor('.picker input');

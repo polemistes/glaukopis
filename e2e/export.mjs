@@ -104,9 +104,9 @@ try {
   const pages = await app.piecesOnPages();
   const pageOf = (words) => pages.findIndex((page) => page.pieces.some((piece) => piece.words.includes(words)));
   check(
-    'a chapter of a novel begins a new page',
-    pageOf('The poem begins') >= 0 && pageOf('The word') === pageOf('It names a wrath') && pageOf('The word') > pageOf('The poem begins'),
-    `${pageOf('The poem begins')} ${pageOf('The word')}`,
+    'what stands at the top of a novel is a part: its name alone on a page at the right, and its text on the next',
+    pageOf('The poem begins') >= 0 && pageOf('The word') > pageOf('The poem begins') && pageOf('The word') % 2 === 0 && pageOf('It names a wrath') === pageOf('The word') + 1,
+    `${pageOf('The poem begins')} ${pageOf('The word')} ${pageOf('It names a wrath')}`,
   );
   check(
     'and the pages are those of a book, 125 by 195 mm',

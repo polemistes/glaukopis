@@ -1027,6 +1027,19 @@ export class App {
     await this.click(item);
   }
 
+  /** What an element is set as, by what is ticked in its menu Set as; the menu is closed again. */
+  async setAs(name) {
+    await this.elementMenu(name, 'Set as');
+    await sleep(250);
+    const ticked = await this.exec(
+      `const menus = document.querySelectorAll('.menu');
+       return Array.from(menus[menus.length - 1].querySelectorAll('[role^="menuitem"]')).find((i) => i.querySelector('.check svg'))?.querySelector('.label .truncate')?.textContent.trim() ?? null`,
+    );
+    for (let n = 0; n < 3 && (await this.exists('.menu')); n++) await this.press('Escape');
+    await sleep(150);
+    return ticked;
+  }
+
   /** Puts a part into the document from the text the cursor is in, by Insert › Part: it stands where such a part belongs beside that text. */
   async insertPart(name) {
     await this.insert('Part');
@@ -1325,8 +1338,9 @@ export class App {
     await sleep(150);
   }
 
+  /** What went wrong in the page. That a size is told in the next frame is said as an error by the browser, and is none. */
   async pageErrors() {
-    const all = await this.exec(`return (window.__glaukopisErrors || []).slice();`);
+    const all = (await this.exec(`return (window.__glaukopisErrors || []).slice();`)).filter((m) => !m.includes('ResizeObserver loop'));
     const counts = new Map();
     for (const m of all) counts.set(m, (counts.get(m) ?? 0) + 1);
     return [...counts].map(([m, n]) => (n > 1 ? `${m} (×${n})` : m));

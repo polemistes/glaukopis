@@ -1,14 +1,14 @@
 // What an element is, seen where the element is and changed there, and its
 // number in its menu. A book of the type Textbook, its pages open beside the
 // text: every row of the list and of the outline and every name in the text says
-// Chapter, Section, also where it is one by its place alone, as deep as it
-// stands (step 29), and says nothing once the pages are closed, but what was said; the
+// Part, Chapter, also where it is one by its place alone, as deep as it
+// stands, and says nothing once the pages are closed; the
 // same while Document properties are open. The word pressed is the menu Set as:
-// the three boxes chosen in the diagram are all three set as parts at once, and
-// what stands under them are chapters; from the keyboard by the menu key of a
+// the three boxes chosen in the diagram are all three set as chapters at once, and
+// what stands under them are sections; from the keyboard by the menu key of a
 // row. What stands in a preface, which is like a chapter, is a section, with no
 // number since the preface has none. The number is
-// taken from a chapter by its menu and is gone on its page, in the list and in
+// taken from a section by its menu and is gone on its page, in the list and in
 // the text, and those after it count on; it is given back on the page, and the
 // menu has it as the document has it; taken there, the menu says so. And in a
 // plain document, which numbers nothing, one name is given a number.
@@ -142,7 +142,7 @@ try {
   await app.view('pages');
   await drawn(app);
   list = await inList();
-  check('nor does it say anything in a document that is divided into nothing', !list.some((row) => row.includes(':')), list.join(' | '));
+  check('nor is anything something in a document that has no levels', list.length === 8 && list.every((row) => row.endsWith(': –')), list.join(' | '));
 
   // --- a number in a plain document, on a page and in the list ---
   await app.view('text');
@@ -174,8 +174,8 @@ try {
   await app.waitFor('.text-view .section', 8000);
   await drawn(app);
   await sleep(600);
-  // The book came as one element, The Sea, which is a part by its place: what stands under it are chapters.
-  const chapters = ['1 Northern waters: (Chapter)', '1.1 Tides: (Section)', '1.2 Winds: (Section)', '2 Southern waters: (Chapter)', '2.1 Currents: (Section)', '2.2 Shores: (Section)', '3 Western waters: (Chapter)', '3.1 Harbours: (Section)'];
+  // The book came as one element, The Sea, which is the document: what stands straight under it are parts, and under them chapters.
+  const chapters = ['I Northern waters: (Part)', '1 Tides: (Chapter)', '2 Winds: (Chapter)', 'II Southern waters: (Part)', '3 Currents: (Chapter)', '4 Shores: (Chapter)', 'III Western waters: (Part)', '5 Harbours: (Chapter)'];
   const bare = chapters.map((row) => row.replace(/^\S+ /, ''));
   check('the pages open, each row says what it is by its place', same(await inList(), bare), (await inList()).join(' | '));
   check('and each name in the text, after its number', same(await inText(), chapters), (await inText()).join(' | '));
@@ -191,15 +191,15 @@ try {
 
   // --- what is pressed in the list is the menu Set as ---
   const names = { name: await app.exec(`return arguments[0].getAttribute('aria-label')`, await wordOf(rowOf('Tides'))) };
-  check('who cannot see the word hears what is what', names.name === 'Tides: Section', names.name);
+  check('who cannot see the word hears what is what', names.name === 'Tides: Chapter', names.name);
   await app.click(await wordOf(rowOf('Tides')));
   await app.waitFor('.menu');
-  check('the word pressed is the menu Set as', same((await menu()).slice(0, 4), ['As it stands', 'Part', 'Chapter', 'Section']) && (await menu()).includes('A part of your own…'), (await menu()).join(' | '));
+  check('the word pressed is the menu Set as', same((await menu()).slice(0, 4), ['✓ As it stands', 'Part', 'Chapter', 'Section']) && (await menu()).includes('A part of your own…'), (await menu()).join(' | '));
   await app.screenshot('what-it-is-menu-in-the-list');
   await shut();
   check('and the element was not entered', (await app.inView()) === 'The Sea', await app.inView());
 
-  // --- three made parts at once, in the diagram ---
+  // --- three made chapters at once, in the diagram ---
   await app.keys(['Control', 'Shift', 'o']);
   await app.waitGone('.outline');
   await app.view('diagram');
@@ -207,7 +207,7 @@ try {
   await sleep(500);
   await app.click('.controls button:last-child');
   await sleep(500);
-  check('the boxes of the diagram say it too', (await inDiagram()).some((row) => row === '1 Northern waters: (Chapter)'), (await inDiagram()).join(' | '));
+  check('the boxes of the diagram say it too', (await inDiagram()).some((row) => row === 'I Northern waters: (Part)'), (await inDiagram()).join(' | '));
   const boxOf = (name) => found('.diagram .node', '.caption .name', name);
   await app.click(await app.exec(`return arguments[0].querySelector('.name')`, await boxOf('Northern waters')));
   for (const name of ['Southern waters', 'Western waters'])
@@ -217,11 +217,11 @@ try {
   await app.click(await wordOf(boxOf('Southern waters')));
   await app.waitFor('.menu');
   await app.screenshot('what-it-is-2-three-chosen');
-  await remade(app, () => choose('Part'));
-  const parts = ['Northern waters: Part', 'Tides: (Chapter)', 'Winds: (Chapter)', 'Southern waters: Part', 'Currents: (Chapter)', 'Shores: (Chapter)', 'Western waters: Part', 'Harbours: (Chapter)'];
-  await until('the parts', async () => same(await inList(), parts)).catch(() => {});
-  check('the three are parts at once, and what stands under them are chapters', same(await inList(), parts), (await inList()).join(' | '));
-  await shots('3-parts-in-the-diagram');
+  await remade(app, () => choose('Chapter'));
+  const three = ['Northern waters: Chapter', 'Tides: (Section)', 'Winds: (Section)', 'Southern waters: Chapter', 'Currents: (Section)', 'Shores: (Section)', 'Western waters: Chapter', 'Harbours: (Section)'];
+  await until('the chapters', async () => same(await inList(), three)).catch(() => {});
+  check('the three are chapters at once, and what stands under them are sections', same(await inList(), three), (await inList()).join(' | '));
+  await shots('3-chapters-in-the-diagram');
 
   // --- from the keyboard, in the list ---
   const key = async (row, which) =>
@@ -232,7 +232,7 @@ try {
   await remade(app, () => choose('Glossary'));
   check('and one is made a glossary, by the word of it', (await inList()).at(-1) === 'Harbours: Glossary', (await inList()).at(-1));
   await remade(app, () => app.keys(['Control', 'z']));
-  check('undone from the list, where it was done', (await inList()).at(-1) === 'Harbours: (Chapter)', (await inList()).at(-1));
+  check('undone from the list, where it was done', (await inList()).at(-1) === 'Harbours: (Section)', (await inList()).at(-1));
   await remade(app, () => app.keys(['Control', 'Shift', 'z']));
   check('and done again', (await inList()).at(-1) === 'Harbours: Glossary', (await inList()).at(-1));
   await remade(app, () => app.keys(['Control', 'z']));
@@ -243,19 +243,19 @@ try {
   await app.waitFor('.outline', 3000);
   await app.waitFor('.text-view .section', 8000);
   await sleep(600);
-  const numbered = ['I Northern waters: Part', '1 Tides: (Chapter)', '2 Winds: (Chapter)', 'II Southern waters: Part', '3 Currents: (Chapter)', '4 Shores: (Chapter)', 'III Western waters: Part', '5 Harbours: (Chapter)'];
+  const numbered = ['1 Northern waters: Chapter', '1.1 Tides: (Section)', '1.2 Winds: (Section)', '2 Southern waters: Chapter', '2.1 Currents: (Section)', '2.2 Shores: (Section)', '3 Western waters: Chapter', '3.1 Harbours: (Section)'];
   check('the text says the same', same(await inText(), numbered), (await inText()).join(' | '));
-  await shots('4-parts');
+  await shots('4-chapters');
 
   // --- the number taken from one by its menu ---
-  await app.elementMenu('Winds');
+  await app.elementMenu('Tides');
   await remade(app, () => choose('Number', 'Without a number'));
-  const without = ['1 Tides: (Chapter)', 'Winds: (Chapter)', '2 Currents: (Chapter)', '3 Shores: (Chapter)', '4 Harbours: (Chapter)'];
-  const chaptersNow = async () => (await inText()).filter((row) => row.includes('(Chapter)'));
-  await until('the numbers', async () => same(await chaptersNow(), without)).catch(() => {});
-  check('it is gone in the text, and the rest count on', same(await chaptersNow(), without), (await chaptersNow()).join(' | '));
+  const without = ['Tides: (Section)', '1.1 Winds: (Section)', '2.1 Currents: (Section)', '2.2 Shores: (Section)', '3.1 Harbours: (Section)'];
+  const sectionsNow = async () => (await inText()).filter((row) => row.includes('(Section)'));
+  await until('the numbers', async () => same(await sectionsNow(), without)).catch(() => {});
+  check('it is gone in the text, and the rest count on', same(await sectionsNow(), without), (await sectionsNow()).join(' | '));
   await toSide('.pages-view');
-  at = await wordAt(app, 'Winds');
+  at = await wordAt(app, 'Tides');
   await click(app, at);
   taken = await bar(app);
   const numberOf = (b) => b?.facts.find((f) => f.startsWith('Number')) ?? null;
@@ -269,11 +269,11 @@ try {
   await remade(app, () => app.click('[data-taken-bar] [data-let-go]'));
   await letGo(app);
   await toSide('.text-view');
-  await app.elementMenu('Winds');
+  await app.elementMenu('Tides');
   await choose('Number');
   check('given back on the page, the menu has it as the document has it', same(await menu(), ['✓ As the document has it', 'With a number', 'Without a number']), (await menu()).join(' | '));
   await shut();
-  check('and the text has its number again', (await chaptersNow()).includes('2 Winds: (Chapter)'), (await chaptersNow()).join(' | '));
+  check('and the text has its number again', (await sectionsNow()).includes('1.1 Tides: (Section)'), (await sectionsNow()).join(' | '));
 
   // --- what stands in a preface, which is like a chapter, is a section ---
   await toSide('.text-view');
@@ -291,11 +291,11 @@ try {
   list = await inList();
   check('the pages closed, the rows are their names alone', !list.some((row) => row.includes(':')), list.join(' | '));
   const left = (await inText()).filter((row) => row.includes(':'));
-  check('and over the names stands what was said, as before', same(left, ['I Northern waters: Part', 'II Southern waters: Part', 'Western waters: Preface']), left.join(' | '));
-  check('the outline has its dots', (await app.count('.outline .dot')) === 3 && !(await inOutline()).some((row) => row.includes(':')));
+  check('and so are the names in the text', left.length === 0, left.join(' | '));
+  check('and the outline', !(await inOutline()).some((row) => row.includes(':')), (await inOutline()).join(' | '));
   await shots('8-pages-closed');
 
-  const errors = (await app.pageErrors()).filter((e) => !/ResizeObserver/.test(JSON.stringify(e)));
+  const errors = await app.pageErrors();
   check('nothing went wrong in the page', errors.length === 0, JSON.stringify(errors).slice(0, 500));
 } catch (error) {
   await app.screenshot('what-it-is-failed').catch(() => {});

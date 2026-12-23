@@ -296,8 +296,9 @@ try {
     !wrong.length && onSides.length > 10,
     wrong.join('; '),
   );
-  const firstFront = onSides.filter((w) => w.page === 1 && w.left >= half);
-  check('the first page stands at the right of the first side, from the fold', firstFront.length > 0 && Math.min(...firstFront.map((w) => w.left)) > half, `${firstFront.map((w) => w.word).join(' ')}`);
+  // The novel begins with a part, whose name stands alone on its page.
+  const first = (await app.wordsOnPages(exported)).filter((w) => w.page === 1 && !w.word.startsWith('Paragraph') && /booklet/i.test(w.word));
+  check('the first page stands at the right of the first side, from the fold', first.length === 1 && first[0].left > half, JSON.stringify(first));
 
   // The printed sides, held to the file by how they look.
   // Each printed side is held to every side of the file: most like its own, and much less like any other.

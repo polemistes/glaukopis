@@ -173,8 +173,8 @@ try {
     JSON.stringify(novel.choices),
   );
   check(
-    'and named as the sketch names them',
-    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Chapters begin | Page numbers | Running head' && novel.choices[0].shown === '125 × 195 mm',
+    'and named',
+    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Each begins | Page numbers | Running head' && novel.choices[0].shown === '125 × 195 mm',
     novel.choices.map((c) => `${c.label}: ${c.shown}`).join(' | '),
   );
   const listed = await app.exec(`return [...document.querySelectorAll('[data-choosing] [data-type]')].map((t) => t.dataset.type)`);
@@ -235,14 +235,15 @@ try {
     return m?.sum && m.sum !== before ? m : null;
   }, 60000);
   check('a page size changed, the textbook’s page is set again with it', again.sum !== before, `${before} → ${again.sum}`);
-  // The title at the top of pages is not on the page shown, the first of a chapter, which has none.
+  // The page shown is that of a part, with its name alone: neither the title at the top nor the number is on it, but the font is.
   await set('head', 'title');
   await set('numbers', 'foot');
-  const numbered = await until('the textbook’s page made with its number at the foot', async () => {
+  await set('font', 'literata');
+  const numbered = await until('the textbook’s page made in the other font', async () => {
     const m = (await made())?.textbook;
     return m?.sum && m.sum !== again.sum ? m : null;
   }, 60000);
-  check('and again with its page number at the foot', numbered.sum !== again.sum);
+  check('and again in another font', numbered.sum !== again.sum);
   await app.exec(`${typeEl('textbook')}.scrollIntoView({ block: 'center' })`);
   await sleep(700);
   await app.screenshot('choosing-a-type-3-textbook-otherwise');
@@ -276,7 +277,7 @@ try {
   const told = await panel();
   check(
     'opened anew, the textbook is taken with the options the document has',
-    told.choices.map((c) => `${c.id}=${c.value}`).join(' ') === 'page=a4 font=libertinus-serif begins=next numbers=foot head=title',
+    told.choices.map((c) => `${c.id}=${c.value}`).join(' ') === 'page=a4 font=literata begins=next numbers=foot head=title',
     JSON.stringify(told.choices),
   );
   check('the button of the size says what is shown', (await app.exec(`return document.querySelector('[data-pages-zoom]').textContent.trim()`)) === 'Document types');
@@ -312,7 +313,7 @@ try {
   check('a double click on a type is the same as Use this', !!doubled && (await app.whatIs()) === 'Textbook');
 
   }
-  const errors = await app.exec(`return window.__glaukopisErrors ?? []`);
+  const errors = await app.pageErrors();
   check('no errors in the page', !errors.length, errors.join(' | '));
 } catch (error) {
   console.log(`FAIL  ${error.message}`);

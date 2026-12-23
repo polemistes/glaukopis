@@ -198,8 +198,8 @@ try {
   await app.screenshot('number-at-the-name-2');
   // A number of one's own, written under Number and left by a click on the page, without Enter.
   await app.click(`${P} [data-setting="number"] button[aria-haspopup]`);
-  await app.waitFor('[aria-label="Own"]', 5000);
-  await app.exec(`const f = document.querySelector('[aria-label="Own"]'); f.focus(); f.value = '§ 1'; f.dispatchEvent(new Event('input', { bubbles: true }));`);
+  await app.waitFor('[aria-label="Custom"]', 5000);
+  await app.exec(`const f = document.querySelector('[aria-label="Custom"]'); f.focus(); f.value = '§ 1'; f.dispatchEvent(new Event('input', { bubbles: true }));`);
   const away = await app.exec(`const s = document.querySelector('.pages-view .scroller').getBoundingClientRect(); return { x: Math.round(s.left + 30), y: Math.round(s.top + s.height / 2) };`);
   await remade(app, () => click(app, away)).catch(() => {});
   const written = await app.printed();

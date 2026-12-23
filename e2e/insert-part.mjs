@@ -26,11 +26,10 @@ try {
   await app.clickText('dialog footer button', 'Create');
   await app.waitFor('.text-view .section', 8000);
 
-  /** The elements in the text under the document, in their order: the name, and the label of the part. */
+  /** The names of the elements in the text under the document, in their order. What each is set as is ticked in its menu (`setAs`), since no pages are open. */
   const sections = () =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section .heading')).map((h) => (
-         (h.querySelector('[data-what-it-is]')?.textContent.trim() ?? '—') + ': ' + (h.querySelector('.prose')?.textContent.trim() ?? '')))`,
+      `return Array.from(document.querySelectorAll('.text-view .section .heading')).map((h) => h.querySelector('.prose')?.textContent.trim() ?? '')`,
     );
   /** Opens Insert › Part and says what stands in it. */
   const partMenu = async () => {
@@ -73,14 +72,14 @@ try {
   await app.screenshot('insert-part-1-menu');
   await choosePart('Bibliography');
   let now = await sections();
-  check('from the text of the document, the part stands first under it', now.length === 1 && /^Bibliography: /.test(now[0]), now.join(' | '));
+  check('from the text of the document, the part stands first under it', now.join() === 'Bibliography' && (await app.setAs('Bibliography')) === 'Bibliography', now.join(' | '));
 
   await app.click('.text-view .section .body');
   await sleep(200);
   await partMenu();
   await choosePart('Dedication');
   now = await sections();
-  check('one that belongs in front, from the same place, before the text', now.length === 3 && now[0] === 'Dedication: Dedication' && /^—: /.test(now[1]) && /^Bibliography/.test(now[2]), now.join(' | '));
+  check('one that belongs in front, from the same place, before the text', now.join() === 'Dedication,Name of the element,Bibliography' && (await app.setAs('Dedication')) === 'Dedication', now.join(' | '));
 
   // ---- from the text of an element, and undone ----
   const bodyOf = async (name) =>
@@ -92,7 +91,7 @@ try {
   await partMenu();
   await choosePart('Abstract');
   now = await sections();
-  check('from the text of an element, the part stands after it', now.length === 4 && now[1] === 'Abstract: Abstract' && /^Bibliography/.test(now[3]), now.join(' | '));
+  check('from the text of an element, the part stands after it', now.join() === 'Dedication,Abstract,Name of the element,Bibliography' && (await app.setAs('Abstract')) === 'Abstract', now.join(' | '));
   await app.screenshot('insert-part-2-placed');
   await app.click(await bodyOf('Dedication'));
   await app.keys(['Control', 'z']);
@@ -102,7 +101,7 @@ try {
   await app.keys(['Control', 'Shift', 'z']);
   await sleep(500);
   now = await sections();
-  check('and Redo brings it back, a part', now.length === 4 && now[1] === 'Abstract: Abstract', now.join(' | '));
+  check('and Redo brings it back, a part', now.length === 4 && now[1] === 'Abstract' && (await app.setAs('Abstract')) === 'Abstract', now.join(' | '));
   await app.click(await bodyOf('Abstract'));
   await sleep(300);
   await app.keys('It is about anger.');
@@ -122,7 +121,7 @@ try {
   await sleep(250);
   await choosePart('As it stands');
   now = await sections();
-  check('the element has no part now', now.includes('—: Abstract'), now.join(' | '));
+  check('the element has no part now', now[1] === 'Abstract' && (await app.setAs('Abstract')) === 'As it stands', `${now.join(' | ')}, ${await app.setAs('Abstract')}`);
 
   // ---- a type that suggests parts ----
   await app.chooseWhat('Academic book');

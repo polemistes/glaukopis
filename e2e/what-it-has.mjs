@@ -152,11 +152,10 @@ try {
     `const e = ${app.chooserEntry('Novel')}; e.scrollIntoView({ block: 'center' }); return Math.round(e.getBoundingClientRect().top)`,
   );
   await app.click(await app.exec(`return ${app.chooserEntry('Novel')}.querySelector('.choose')`));
+  // It asks before it is chosen: a novel has no glossary, which was set in the document.
+  await app.waitUntil(`return [...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('.message'))`, 5000, 'the question');
+  await app.exec(`[...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message')).querySelector('footer button:last-child').click()`);
   await app.waitUntil(`return document.querySelector('dialog[open] .template.chosen .name')?.textContent.trim() === 'Novel'`, 5000, 'the novel to be chosen');
-  // Another type asks first where the document says something that goes with it.
-  const question = await app.exec(`return [...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('.message'))`);
-  if (question)
-    await app.exec(`[...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message')).querySelector('footer button:last-child').click()`);
   await sleep(400);
   const novel = await inUse();
   check('a novel chosen, it stays where it was pressed, and is in view', novel?.type === 'Novel' && novel.inView && Math.abs(novel.top - top) < 3, `${top}, ${JSON.stringify(novel)}`);

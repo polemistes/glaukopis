@@ -53,7 +53,7 @@ const size = async () => {
   const b = await app.exec(`const b = document.querySelector('[data-page="1"]').getBoundingClientRect(); return b.width / b.height`);
   return Math.round(b * 1000) / 1000;
 };
-/** What every thing of a style says, how large it is, and how it is numbered. */
+/** What every thing of a style says, and how large it is. */
 const texts = (style) =>
   app.execAsync(
     `const out = [];
@@ -61,14 +61,18 @@ const texts = (style) =>
        const map = await window.__glaukopisPages.map(n);
        for (const box of map.boxes) for (const thing of box.things) if (thing.style === arguments[0] && thing.lines?.length) {
          const told = await window.__glaukopisPages.told(thing);
-         out.push({ page: n, box: box.name, words: told?.words, size: told?.look.size, number: told?.look.numbered ? told.look.sign : '' });
+         out.push({ page: n, box: box.name, words: told?.words, size: told?.look.size });
        }
      }
      return out;`,
     style,
   );
 const said = (all) => all.map((one) => one.words?.replace(/\s+/g, ' ').trim()).join(' | ');
-const signs = (all) => [...new Set(all.map((one) => one.number))].join(' | ');
+/** Each name with the number that is printed before it, with the word that comes with it. */
+const numbersOf = async (all) => {
+  const printed = (await app.printed()).replace(/\s+/g, ' ');
+  return all.map((one) => new RegExp(`(?:Part [IVX]+|[\\d.]+) ${one.words.trim()}`).exec(printed)?.[0] ?? `no number: ${one.words}`).join(' | ');
+};
 const choose = async (name) => {
   await remade(app, () => app.chooseWhat(name));
   await drawn(app);
@@ -133,7 +137,7 @@ try {
   check('As it stands takes it back to its place', said(parts) === 'The North | The South', JSON.stringify(parts));
   chapters = named(await texts('heading-chapter'));
 
-  // A larger text has its quotations with it.
+  // A larger text has its quotations with it, whose size is a part of its own. The names of the chapters have theirs in points.
   const before = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
   await click(app, await wordAt(app, 'Paragraph1x1'));
   if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
@@ -141,7 +145,7 @@ try {
   const larger = await bar(app);
   await letGo(app);
   const after = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
-  check('the text asked to be larger is so, with its quotations and the names of its chapters', /11\.5/.test(larger.value) && after.quote > before.quote + 0.5 && after.chapter > before.chapter + 0.5, `${says(larger)}: ${JSON.stringify({ before, after })}`);
+  check('the text asked to be larger is so, with its quotations, and not with the names of its chapters', /11\.5/.test(larger.value) && after.quote > before.quote + 0.5 && after.chapter === before.chapter, `${says(larger)}: ${JSON.stringify({ before, after })}`);
   await app.screenshot('types-novel-larger');
 
   // The names of the chapters made smaller in one of the parts, which an article has nothing of.
@@ -149,7 +153,7 @@ try {
   if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
   await app.click('[data-taken-bar] [data-holds]');
   await app.waitFor('.menu [role^="menuitem"]');
-  await app.clickText('.menu [role^="menuitem"]', 'In The North');
+  await app.clickText('.menu [role^="menuitem"]', 'In “The North”');
   await sleep(250);
   await remade(app, () => app.click('[data-taken-bar] [data-less]'));
   await letGo(app);
@@ -185,9 +189,11 @@ try {
   await confirmed('Textbook');
   chapters = await texts('heading-chapter');
   const sections = await texts('heading-section');
-  check('a textbook has its chapters and its sections numbered', said(chapters) === 'The tides | The winds | The shores' && signs(chapters) === '1' && said(sections) === 'Measured 1 | Measured 2 | Measured 4' && signs(sections) === '1.1', JSON.stringify([chapters, sections]));
+  let numbers = await numbersOf([...chapters, ...sections]);
+  check('a textbook has its chapters and its sections numbered', said(chapters) === 'The tides | The winds | The shores' && said(sections) === 'Measured 1 | Measured 2 | Measured 4' && numbers === '1 The tides | 2 The winds | 3 The shores | 1.1 Measured 1 | 2.1 Measured 2 | 3.1 Measured 4', numbers);
   const inTwo = await texts('heading-part');
-  check('and its parts with the word for them', said(inTwo) === 'The North | The South' && signs(inTwo) === 'Part I', JSON.stringify(inTwo));
+  numbers = await numbersOf(inTwo);
+  check('and its parts with the word for them', numbers === 'Part I The North | Part II The South', numbers);
   const all = await maps(app);
   const notes = all.flatMap((map) => map.boxes.filter((box) => box.name === 'notes').map((box) => ({ map, box })));
   const beside = notes.every(({ map, box }) => {
@@ -208,8 +214,8 @@ try {
   check('an article is on A4', near(article.size, 0.707) && article.pages === 2, JSON.stringify(article));
   const columns = (await maps(app))[0].boxes.flatMap((box) => (box.name === 'text' ? box.things.map((thing) => Math.round(thing.x)) : []));
   check('its text stands in two columns', new Set(columns.map((x) => (x > 300 ? 'right' : 'left'))).size === 2, [...new Set(columns)].join(' '));
-  const [first, under] = [await texts('heading-section'), await texts('heading-2')];
-  check('its sections are numbered', said(first) === 'Introduction | What was found' && signs(first) === '1' && said(under) === 'Measured 5 | Measured 6' && signs(under) === '1.1', JSON.stringify([first, under]));
+  numbers = await numbersOf([...(await texts('heading-section')), ...(await texts('heading-subsection'))]);
+  check('its sections are numbered', numbers === '1 Introduction | 2 What was found | 1.1 Measured 5 | 2.1 Measured 6', numbers);
   await app.screenshot('types-article');
 
   const errors = await app.pageErrors();

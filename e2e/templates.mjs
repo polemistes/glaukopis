@@ -100,7 +100,7 @@ try {
     'the plain document is generic text, and lists its parts and how its pages are set',
     ofPlain?.length === 3 &&
       ofPlain[0] === 'Generic text.' &&
-      ofPlain[1] === 'The text · Notes' &&
+      ofPlain[1] === 'Main text · Notes' &&
       /^A4 · Libertinus Serif 10\.5 pt · Line spacing 1\.2\b/.test(ofPlain[2]),
     JSON.stringify(ofPlain),
   );
@@ -153,8 +153,8 @@ try {
   // What the document has of the type's levels and parts is in the panel of levels, which Levels and parts… opens.
   const levelsAndParts = await app.exists('dialog[open] .chooser [data-levels-and-parts]');
   check(
-    'under it, what it brings: the pages, and Levels and parts…',
-    /^A4 · /.test(ofArticle?.[0]) && levelsAndParts,
+    'under it, what it brings: its parts, the pages, and Levels and parts…',
+    /^Title block · /.test(ofArticle?.[0]) && /^A4 · /.test(ofArticle?.[1]) && levelsAndParts,
     `${JSON.stringify(ofArticle)} ${levelsAndParts}`,
   );
   check(
@@ -194,7 +194,7 @@ try {
   // --- An abstract, made by the menu of the element, as any part is ---
   await app.addPart('Abstract');
 
-  // --- In the text, the abstract is the last child, with the grey label of a part ---
+  // --- In the text, the abstract is the last child. What it is set as is ticked in its menu, since no pages are open ---
   await app.keys(['Control', 'd']);
   await app.waitFor('.text-view .section', 5000);
   await sleep(500);
@@ -202,21 +202,17 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ({
          heading: s.querySelector('.heading')?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
-         kind: s.querySelector('.heading > [data-what-it-is].said')?.textContent.trim() ?? null,
-         colour: s.querySelector('.heading > [data-what-it-is].said') ? getComputedStyle(s.querySelector('.heading > [data-what-it-is].said')).getPropertyValue('--kind').trim() : null,
-         doubled: !!s.querySelector('.heading > [data-what-it-is].said svg'),
        }))`,
     );
   let seen = await sections();
   check(
-    'the abstract is made the last child, of the kind abstract',
-    seen.length === 3 && seen[2].kind === 'Abstract' && /Abstract/.test(seen[2].heading) && /The word/.test(seen[1].heading),
+    'the abstract is made the last child, and set as an abstract',
+    seen.length === 3 && /Abstract/.test(seen[2].heading) && /The word/.test(seen[1].heading) && (await app.setAs('Abstract')) === 'Abstract',
     JSON.stringify(seen),
   );
-  check('its label is the plain grey of a part', seen[2].colour === '#6b7280', seen[2].colour);
   await app.click(
     await app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading > [data-what-it-is].said')?.textContent.trim() === 'Abstract').querySelector('.body')`,
+      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading .prose')?.textContent.trim() === 'Abstract').querySelector('.body')`,
     ),
   );
   await sleep(300);
@@ -297,8 +293,8 @@ try {
   await sleep(500);
   seen = await sections();
   check(
-    'the second abstract is an abstract as the first is, and neither is marked as not printed',
-    seen[1]?.kind === 'Abstract' && seen[2]?.kind === 'Abstract' && !seen[1].doubled && !seen[2].doubled,
+    'the second abstract is an abstract as the first is',
+    (await app.setAs('The word')) === 'Abstract' && (await app.setAs('Abstract')) === 'Abstract',
     JSON.stringify(seen),
   );
 

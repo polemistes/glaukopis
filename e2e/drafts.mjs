@@ -217,7 +217,7 @@ try {
   // The tools of one's own note come when the pointer rests on it.
   await app.hover('.thread .note');
   await sleep(150);
-  await app.click('.thread .note .own button[aria-label="Change"]');
+  await app.click('.thread .note .own button[aria-label="Edit"]');
   await app.waitFor(changing, 3000);
   await sleep(150);
   await app.keys(['Control', 'a']);

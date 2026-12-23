@@ -75,8 +75,8 @@ try {
          { kind: 'paragraph', content: [t('See '), to('f-vase'), t(', '), to('f-islands'), t(', '), to('t-poems'), t(' and '), to('e-sum'), t('.')] },
        ] }],
        parts: [
-         { kind: 'list-of-figures', element: 'p-lof', title: [t('Figures')], sections: [] },
-         { kind: 'list-of-tables', element: 'p-lot', title: [t('Tables')], sections: [] },
+         { as: 'list-of-figures', element: 'p-lof', title: [t('Figures')], sections: [] },
+         { as: 'list-of-tables', element: 'p-lot', title: [t('Tables')], sections: [] },
        ],
        order: [{ part: 0 }, { part: 1 }, { sections: [0, 1] }],
      };
