@@ -136,6 +136,16 @@ the files when a reference is deleted.
 2. Where a file opens that is chosen in *Files* in a side: in the other side, or
    where the writer chooses.
 
+## A cross-reference to a place in the text
+
+The owner's wish, 2026-12-23. Today a cross-reference points to an image, a table, an equation or an
+element, and to nothing within a text.
+
+- **Words can be selected and made a target.** The cross-reference then shows the number of the page
+  they stand on, as they have neither a number nor a name of their own.
+- **The place follows the words** when the text is changed, as that of a comment does.
+- **Where the words are deleted**, it is shown as **?** in red, as for other things that are gone.
+
 ## The rest of the window
 
 Counted 2026-12-22, tests left out: 940 files, 222,000 lines, 45 folders. 40 of

@@ -69,7 +69,7 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 20. **A page that begins in a contents, or in anything else the program makes, is not kept.** Where: `begins` in
     `told.rs`.
 21. **What no longer fits is looked for in the running text only**, not in texts in boxes: too few lines, a heading
-    alone, a picture put off. Where: `on_pages.rs`.
+    alone, a picture put off. Where: `on_pages.rs`. **To be mended**: step 3 of `working-with-the-pages.md`.
 
 ## Notes and numbers
 
@@ -109,8 +109,10 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
     `Around` in `shapes.rs`.
 36. **A page break written in a text that stands in a box does nothing**, and in boxes lines are not numbered and notes do
     not go into the box for notes. *Begins a new page* and *The page ends here* do work. Where: `flow.rs`, `filling.rs`.
+    **To be mended**: step 3 of `working-with-the-pages.md`.
 37. **The box of the running text cannot be as high as what is in it, nor have a text style.** So the band of words in the
     picture book is of one height, and is there where there are no words. Where: the window's `everything/groups.ts`.
+    **To be mended**: step 3 of `working-with-the-pages.md`.
 38. **The lines about a paragraph or a box are all alike**: not thick over it and thin under it. And a line cannot end in
     an arrow. Where: `settings.rs`, `sheet.rs`.
 39. **A ground is a colour or a shading, never an image** (which another box behind can give). Where: `colour.rs`.
