@@ -51,7 +51,7 @@ Range.prototype.getClientRects ??= none;
 Range.prototype.getBoundingClientRect ??= () => new DOMRect();
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
-const { editorUi, viewsByDom } = await import('$lib/editor/ui.svelte');
+const { editorUi, viewsByDom } = await import('$lib/editor/base/ui.svelte');
 const { default: SnippetWindow } = await import('./SnippetWindow.svelte');
 
 const { closeMenu } = await import('$lib/ui/menu.svelte');

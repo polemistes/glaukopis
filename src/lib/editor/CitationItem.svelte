@@ -12,9 +12,9 @@
   import NoteButton from '$lib/references/shown/NoteButton.svelte';
   import ShowFileButton from '$lib/sides/ShowFileButton.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { lookup } from './references.svelte';
+  import { lookup } from './base/references.svelte';
   import { LOCATOR_LABELS } from '$lib/project/model/schema';
-  import { type CiteMode } from '$lib/api/text';
+  import type { CiteMode } from '$lib/api/text';
 
   /** What is said of the place in the work, and around it. */
   interface Said {

@@ -14,7 +14,7 @@ import { DOCUMENT_ENDINGS, OTHER_ENDINGS } from '$lib/api/imported';
 import { libraryGetMany } from '$lib/api/library';
 import { PICTURE_ENDINGS } from '$lib/api/ocr';
 import type { ProjectInfo } from '$lib/api/projects';
-import { recordOf } from '$lib/editor/references.svelte';
+import { recordOf } from '$lib/editor/base/references.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';

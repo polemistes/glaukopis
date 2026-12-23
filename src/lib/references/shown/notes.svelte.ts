@@ -14,7 +14,7 @@
  */
 
 import { libraryGet, type Draft, type Reference } from '$lib/api/library';
-import { currentProject } from '$lib/editor/references.svelte';
+import { currentProject } from '$lib/editor/base/references.svelte';
 import { library } from '../library.svelte';
 import type { RectLike } from '$lib/ui/floating';
 

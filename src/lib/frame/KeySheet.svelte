@@ -1,6 +1,6 @@
 <!-- All the keys of the application, by where they hold: Ctrl+/. -->
 <script lang="ts">
-  import { KEY_DIGITS, kindKeysOf, kindName } from '$lib/editor/kinds';
+  import { KEY_DIGITS, kindKeysOf, kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
   import { templateUsedCached } from '$lib/document/documents.svelte';
   import { openProjects } from '$lib/opened/open-projects.svelte';

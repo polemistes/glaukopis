@@ -484,7 +484,7 @@ body.dragging * {
    that what it comes to in a paragraph is what its widgets take from it.
    The cues of each kind are the editor's own, and reach no document:
    every look lives in a layout. Their measures, `--inset` among them, are
-   set in one place, the cues of editor/kinds.ts, from which the page makes
+   set in one place, the cues of editor/base/kinds.ts, from which the page makes
    a style sheet of the catalogue's kinds when it starts; here is only what
    depends on the paragraphs around, and the signs before a list's items. */
 @property --inset {
@@ -1041,7 +1041,7 @@ span.math.selected {
 /* Tables, as they will be in a book: lines over and under the table and
    under its headings, unless the format of the document has others. The
    word and the number, where what is said of the table stands, and the
-   lines are those of the document: see tables/look.ts. */
+   lines are those of the document: see figures/table-look.ts. */
 /* Over a table there is room for its tools, which are shown over it while
    the cursor is in it: see tables/views.svelte.ts. */
 .tabular {
@@ -1592,7 +1592,7 @@ span.math.selected {
 }
 
 /* A file a note holds, which is no image: a block by itself, shown by its
-   name (notebook/HeldFile.svelte). */
+   name (figures/HeldFile.svelte). */
 .prose .held-file {
   margin: 0.6em 0;
   line-height: 1.3;
@@ -1645,7 +1645,7 @@ span.math.selected {
   -webkit-box-decoration-break: clone;
 }
 /* A paragraph of any kind begins at its edge; the rest of each kind's
-   look is in the cues of editor/kinds.ts. */
+   look is in the cues of editor/base/kinds.ts. */
 .prose p[data-kind] {
   text-indent: 0;
 }

@@ -2,7 +2,7 @@ import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
-import { insertEquation, insertFigure, insertMath, leaveCaption } from '$lib/editor/commands';
+import { insertEquation, insertFigure, insertMath, leaveCaption } from '$lib/editor/base/commands';
 import { widthFor } from '$lib/project/model/picture-width';
 import { bodySchema } from '$lib/project/model/schema';
 import { buildDocument } from '$lib/project/model/document';

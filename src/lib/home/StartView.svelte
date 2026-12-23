@@ -22,7 +22,7 @@
   import Mark from '$lib/shell/Mark.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
-  import { type MapMode } from '$lib/api/arrangement';
+  import type { MapMode } from '$lib/api/arrangement';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { dropTarget } from '$lib/ui/drag.svelte';

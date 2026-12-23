@@ -10,7 +10,7 @@
   import { commentsUi } from '$lib/comments/ui.svelte';
   import { widthFor } from '$lib/project/model/picture-width';
   import { colourOf, initials } from '$lib/sharing/connection.svelte';
-  import type { KeyAction } from '$lib/editor/plugins';
+  import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { settings as writerSettings } from '$lib/state/settings.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
@@ -37,7 +37,7 @@
     type DocumentMark,
     type ElementActions,
   } from '$lib/project/elements';
-  import { type ElementsPayload } from '$lib/projects/elements-of';
+  import type { ElementsPayload } from '$lib/projects/elements-of';
   import { carryAcross } from '$lib/projects/elsewhere';
   import { notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import ElementTooltip from '$lib/project/ElementTooltip.svelte';

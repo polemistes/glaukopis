@@ -13,7 +13,7 @@ import {
   languageItems,
   type DocumentLanguageChoice,
   type LanguageChoice,
-} from '$lib/editor/language-menu';
+} from '$lib/editor/base/language-menu';
 import { t } from '$lib/i18n';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 

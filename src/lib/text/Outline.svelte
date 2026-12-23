@@ -28,7 +28,7 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
   import { indent, outdent, putDragged, setAsItems, shift } from '$lib/project/elements';
-  import { type ElementsPayload } from '$lib/projects/elements-of';
+  import type { ElementsPayload } from '$lib/projects/elements-of';
   import { kindColour } from '$lib/project/model/kinds';
   import { kindLabel } from '$lib/project/model/parts';
   import PartWord from '$lib/project/PartWord.svelte';

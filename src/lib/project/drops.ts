@@ -9,9 +9,9 @@
 
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
 import { isReadPath } from '$lib/api/ocr';
-import { insertFigure } from '$lib/editor/commands';
+import { insertFigure } from '$lib/editor/base/commands';
 import { widthFor } from './model/picture-width';
-import { viewsByDom } from '$lib/editor/ui.svelte';
+import { viewsByDom } from '$lib/editor/base/ui.svelte';
 import { isPicturePath, pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
 import { importDropped } from '$lib/references/references.svelte';

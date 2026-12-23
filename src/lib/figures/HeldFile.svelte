@@ -9,7 +9,7 @@
   import { KIND_ICONS } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
   import { fileEnding } from '$lib/util/file-name';
-  import { heldFile, openHeldFile } from './files';
+  import { heldFile, openHeldFile } from './held-files';
 
   let { hash, name }: { hash: string; name: string } = $props();
 

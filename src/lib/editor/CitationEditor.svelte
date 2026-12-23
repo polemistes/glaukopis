@@ -8,7 +8,7 @@
   import Popover from '$lib/ui/Popover.svelte';
   import CitationItem from './CitationItem.svelte';
   import type { CiteItem, CiteMode } from '$lib/api/text';
-  import { editorUi, type CitationRequest } from './ui.svelte';
+  import { editorUi, type CitationRequest } from './base/ui.svelte';
 
   interface Props {
     request: CitationRequest;

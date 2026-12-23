@@ -9,7 +9,7 @@ import { documentOf } from '$lib/sides/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { isMap, sides } from '$lib/sides/sides.svelte';
-import { type MapSide } from '$lib/api/arrangement';
+import type { MapSide } from '$lib/api/arrangement';
 import { isMade } from '$lib/project/model/spots';
 import { pagesApart } from './window/apart.svelte';
 

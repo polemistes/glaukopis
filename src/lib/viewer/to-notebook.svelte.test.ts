@@ -21,7 +21,7 @@ vi.mock('$lib/files/store.svelte', () => ({
 vi.mock('$lib/files/tools/doing.svelte', () => ({
   referenceWords: (r: { authors: string; year: string }) => `${r.authors} ${r.year}`,
 }));
-vi.mock('$lib/notebook/files', () => ({ heldFile: async () => null }));
+vi.mock('$lib/figures/held-files', () => ({ heldFile: async () => null }));
 const menus = vi.hoisted(() => ({
   open: vi.fn(),
 }));

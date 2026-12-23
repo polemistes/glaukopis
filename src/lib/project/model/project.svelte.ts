@@ -36,7 +36,7 @@ import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
 import { cleanFont, fontChanges } from './changing/fonts';
-import { type CarriedFont, type CarriedProfile } from '$lib/api/pages';
+import type { CarriedFont, CarriedProfile } from '$lib/api/pages';
 import { cleanProfile, profileChanges } from './changing/profiles';
 import { designChanges, isOfPages } from './changing/designs';
 import { designPictureChanges } from './changing/design-pictures';
@@ -81,7 +81,7 @@ import { Copying } from './copying';
 import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } from './composition';
 import { migrate, needsMigration } from './migrate';
 import { BodyReading, inlineText, readBody, readTitle, titleHtml, type BodyFacts } from './text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
 import {
@@ -102,7 +102,7 @@ import {
   type RefRecord,
   type Thread,
 } from './types';
-import { type Person } from '$lib/api/people';
+import type { Person } from '$lib/api/people';
 
 export { HISTORY, LOAD, LOCAL, TIDY } from './origins';
 export type { Me } from './people';

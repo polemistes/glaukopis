@@ -23,7 +23,7 @@ const shared = import.meta.glob(
     '/src/lib/ui/MenuList.svelte',
     '/src/lib/editor/WritingTools.svelte',
     '/src/lib/notebook/TagsField.svelte',
-    '/src/lib/notebook/HeldFile.svelte',
+    '/src/lib/figures/HeldFile.svelte',
     '/src/lib/files/Thumb.svelte',
     '/src/lib/sync/SyncSettings.svelte',
     '/src/app.css',

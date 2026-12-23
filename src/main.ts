@@ -6,7 +6,7 @@ import './placing.css';
 import './settings.css';
 import { mount } from 'svelte';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { showCatalogueKinds } from '$lib/editor/kinds';
+import { showCatalogueKinds } from '$lib/editor/base/kinds';
 import { nameLanguagesBy } from '$lib/project/model/schema';
 import { languageName } from '$lib/i18n';
 import { inTauri } from '$lib/api/backend';
@@ -22,7 +22,7 @@ import { missingFromWebView, sayTooOld } from '$lib/shell/web-view';
 
 nameLanguagesBy(languageName);
 
-// The kinds of paragraph and of words are seen by the cues of editor/kinds.ts,
+// The kinds of paragraph and of words are seen by the cues of editor/base/kinds.ts,
 // made into a style sheet after app.css, before anything is drawn.
 showCatalogueKinds();
 

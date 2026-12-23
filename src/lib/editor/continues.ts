@@ -18,7 +18,7 @@ import type { Node } from 'prosemirror-model';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { BasedKind } from '$lib/project/model/families';
-import { changedRanges } from './changes';
+import { changedRanges } from './base/changes';
 import { lineBefore } from './numbers';
 
 const key = new PluginKey<number[]>('continues');

@@ -20,7 +20,7 @@
   import { PROJECT } from '$lib/project/model/types';
   import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
-  import { type MapMode } from '$lib/api/arrangement';
+  import type { MapMode } from '$lib/api/arrangement';
   import Divider from '$lib/ui/Divider.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';

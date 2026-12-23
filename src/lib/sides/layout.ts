@@ -15,7 +15,7 @@
 import { readMark, type ReadMark } from '$lib/project/model/chat-read';
 import { keptBeginning, readBeginning, type Beginning, type StoredBeginning } from './unsent';
 import { modeOf } from '$lib/state/router.svelte';
-import { type MapMode } from '$lib/api/arrangement';
+import type { MapMode } from '$lib/api/arrangement';
 import type { Camera } from '$lib/ui/camera';
 import { keptZoom } from '$lib/ui/zoom';
 import { PROJECT } from '$lib/project/model/types';

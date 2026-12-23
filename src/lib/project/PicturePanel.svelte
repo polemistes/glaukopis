@@ -13,8 +13,8 @@
   import Search from '@lucide/svelte/icons/search';
   import SquarePen from '@lucide/svelte/icons/square-pen';
   import X from '@lucide/svelte/icons/x';
-  import { insertFigure } from '$lib/editor/commands';
-  import { editorUi } from '$lib/editor/ui.svelte';
+  import { insertFigure } from '$lib/editor/base/commands';
+  import { editorUi } from '$lib/editor/base/ui.svelte';
   import {
     pictureMatches,
     pictures,

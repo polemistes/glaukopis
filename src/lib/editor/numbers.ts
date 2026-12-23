@@ -21,7 +21,7 @@ import {
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import { countedKind, type BasedKind } from '$lib/project/model/families';
-import { type Numbering, type Side } from '$lib/api/text';
+import type { Numbering, Side } from '$lib/api/text';
 import {
   countedIn,
   linesOf,
@@ -31,10 +31,10 @@ import {
 } from '$lib/project/model/lines';
 import type { Block, ParagraphBlock } from '$lib/api/text';
 import { bracketsKey } from './brackets';
-import { withinLines } from './changes';
-import { paragraphsIn } from './commands';
-import { amongOthers } from './kinds';
-import { cursorLine, lineAtPos } from './keys';
+import { withinLines } from './base/changes';
+import { paragraphsIn } from './base/commands';
+import { amongOthers } from './base/kinds';
+import { cursorLine, lineAtPos } from './base/keys';
 import {
   blockOf,
   eachHolder,
@@ -45,7 +45,8 @@ import {
   STRETCH_ATTRS,
   type LineAt,
   type Placed,
-} from './shape';
+} from './base/shape';
+import type { NumbersLayout } from './base/ui.svelte';
 
 /** How a stretch numbers its lines: see `paragraph` in `project/model/schema.ts`. */
 export interface StretchNumbering {
@@ -522,19 +523,6 @@ export function lineAsked(
 }
 
 // ---- the numbers in the margin ----
-
-/**
- * How the design shows the numbers of a stretch that does not say: every
- * how many, and on which side; on which side the annotations stand,
- * nothing for across from the numbers; and the step of an indent, in
- * points, by which lines and paragraphs are set in.
- */
-export interface NumbersLayout {
-  every: number;
-  side: Side;
-  annotations: Side | null;
-  step: number;
-}
 
 /** 0.6 cm, the step of the layouts that ship, in points. */
 export const LAYOUT_STEP = (0.6 * 72) / 2.54;

@@ -19,13 +19,16 @@
   import { library } from '$lib/references/library.svelte';
   import type { ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
-  import { insertCitation } from './commands';
+  import { insertCitation } from './base/commands';
+  import { bodyPlugins, placeholder as placeholderPlugin, titlePlugins } from './plugins';
   import {
-    bodyPlugins,
-    placeholder as placeholderPlugin,
-    titlePlugins,
     type KeyAction,
-  } from './plugins';
+    editorUi,
+    rectAt,
+    hooksOf,
+    viewsByDom,
+    type NumbersLayout,
+  } from './base/ui.svelte';
   import {
     copiedHtml,
     copiedOf,
@@ -39,9 +42,8 @@
   import { keyOf } from '$lib/shell/keys.svelte';
   import { bodySchema, titleSchema } from '$lib/project/model/schema';
   import { dropTarget } from '$lib/ui/drag.svelte';
-  import { editorUi, rectAt } from './ui.svelte';
   import { sharedUndo } from './undo';
-  import { markActive, setLanguage } from './commands';
+  import { markActive, setLanguage } from './base/commands';
   import {
     LAYOUT_GAPS,
     LAYOUT_NUMBERS,
@@ -54,17 +56,16 @@
     redrawShape,
     type LineAsked,
     type NumberingAsked,
-    type NumbersLayout,
   } from './numbers';
   import LanguageDialog from './LanguageDialog.svelte';
   import LineDialog from './LineDialog.svelte';
   import LineNumberingDialog from './LineNumberingDialog.svelte';
-  import { kindName } from './kinds';
+  import { kindName } from './base/kinds';
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from '$lib/project/model/form';
   import { RefMarkView } from './refmarks';
   import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
-  import { HeldFileView } from '$lib/notebook/file-view';
+  import { HeldFileView } from '$lib/figures/file-view';
   import { pastedPage, pastedPaths } from '$lib/shell/paste';
   import {
     choosePicture,
@@ -73,9 +74,8 @@
     FormulaView,
     pointedIn,
   } from '$lib/figures/views.svelte';
-  import { insertCrossRef, insertFigure } from './commands';
+  import { insertCrossRef, insertFigure } from './base/commands';
   import { refForm } from '$lib/project/model/text';
-  import { hooksOf, viewsByDom } from './ui.svelte';
   import { pressedFound } from '$lib/sides/found.svelte';
   import { searchMarks } from '$lib/search/decorations';
   import { spellingFor } from '$lib/spelling/menu';

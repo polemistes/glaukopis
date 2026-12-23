@@ -13,7 +13,7 @@ import { documentOf } from '$lib/sides/layout';
 import { PROJECT } from '$lib/project/model/types';
 import { openProjects } from '$lib/opened/open-projects.svelte';
 import { isMap, sides } from '$lib/sides/sides.svelte';
-import { type MapSide } from '$lib/api/arrangement';
+import type { MapSide } from '$lib/api/arrangement';
 import { notifyError } from '$lib/ui/toast.svelte';
 import type { KindOf } from '$lib/api/pages';
 import { ownLabel, pagesLabel, PLACE, SHOW, tell, type GoAsked } from './between';

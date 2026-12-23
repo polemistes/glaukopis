@@ -7,7 +7,7 @@ vi.mock('$lib/api/library', async (original) => ({
 }));
 
 const { libraryGet } = await import('$lib/api/library');
-const { keepReference } = await import('./references.svelte');
+const { keepReference } = await import('./base/references.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 
 const project = () =>

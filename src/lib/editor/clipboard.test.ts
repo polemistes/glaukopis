@@ -10,7 +10,7 @@ import {
   pastedTextSlice,
   seenText,
 } from './clipboard';
-import { citationLabel } from './references.svelte';
+import { citationLabel } from './base/references.svelte';
 import { citationWritten } from '$lib/references/written';
 import { bodySchema } from '$lib/project/model/schema';
 

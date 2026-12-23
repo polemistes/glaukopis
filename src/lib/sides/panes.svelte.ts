@@ -5,7 +5,7 @@
  */
 
 import { paneParts, type PaneParts } from './sides.svelte';
-import { type Arrangement, type DocumentTab } from '$lib/api/arrangement';
+import type { Arrangement, DocumentTab } from '$lib/api/arrangement';
 
 export class Panes {
   /** Whether the document pane is open. */

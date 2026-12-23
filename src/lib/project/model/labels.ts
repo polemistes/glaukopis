@@ -3,7 +3,7 @@
  * short form ("Nagy 1979, 45"), and the words that point to a figure, a
  * table, an equation or a part ("Figure 3", "(2)"). One rule, without the
  * interface: the editor gives it the words of the interface and of the
- * document's format and language (`editor/references.svelte.ts`,
+ * document's format and language (`editor/base/references.svelte.ts`,
  * `figures/numbering.svelte.ts`), and the search through everything, in a
  * worker that has neither, is given the same words with what it is asked
  * (`search/everything.ts`). Each had its own copy of the rule before, and
@@ -12,7 +12,7 @@
  */
 
 import { LOCATOR_LABELS } from './schema';
-import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 import type { RefForm } from '$lib/api/text';
 
 // ---- citations ----

@@ -9,7 +9,7 @@
 
 import type { CarriesSaid, MapBox, PageOf } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
-import { inHand, kindName, specOf } from '$lib/editor/kinds';
+import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { levelsAt } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';

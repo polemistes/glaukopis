@@ -9,7 +9,7 @@
 import type { Node } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
-import { withinLines } from './changes';
+import { withinLines } from './base/changes';
 
 /** The number a point of a numbered list was given by hand; nothing, where it was given none. */
 export function givenNumber(paragraph: Node): string | null {

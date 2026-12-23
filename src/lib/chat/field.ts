@@ -8,7 +8,7 @@
 
 import { baseKeymap, splitBlock, toggleMark } from 'prosemirror-commands';
 import { keymap } from 'prosemirror-keymap';
-import { movesDragged } from '$lib/editor/dragged';
+import { movesDragged } from '$lib/editor/base/dragged';
 import type { Command, EditorState, Plugin } from 'prosemirror-state';
 import { chatSchema } from '$lib/project/model/schema';
 import type { ChatMarkKind } from '$lib/project/model/types';

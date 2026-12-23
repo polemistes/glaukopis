@@ -33,7 +33,7 @@ import { keyAt, makeNode } from '$lib/project/model/changing/elements';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import type { HeldFile } from '$lib/project/model/files';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
-import { type CarriedFont } from '$lib/api/pages';
+import type { CarriedFont } from '$lib/api/pages';
 import type { CarriedProfile } from '$lib/api/pages';
 import { ownPicturesIn } from '$lib/project/model/changing/design-pictures';
 import { isOfPages, kindRenamed, type PagesSaid } from '$lib/project/model/changing/designs';
@@ -42,7 +42,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
 import { plain, sourceOf, type NewSource, type Source } from '$lib/project/model/sources';
 import { inlineText, readTitle } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { topmost } from '$lib/project/model/tree';
 import {
   PROJECT,

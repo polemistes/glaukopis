@@ -4,7 +4,7 @@ import { closedHere, closesHere, openHere } from '$lib/projects/elsewhere';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { toasts } from '$lib/ui/toast.svelte';
 

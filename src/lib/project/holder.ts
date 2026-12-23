@@ -6,7 +6,7 @@
  */
 
 import type { TextHolder } from '$lib/editor/holder';
-import { kindKeysOf } from '$lib/editor/kinds';
+import { kindKeysOf } from '$lib/editor/base/kinds';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/files/pictures.svelte';
 import { citationWrittenIn } from '$lib/references/copying';

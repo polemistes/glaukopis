@@ -42,7 +42,7 @@ import type {
 } from '$lib/api/text';
 import { labelOf, type Labelled } from '$lib/project/model/schema';
 import { groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
-import { type Numbering } from '$lib/api/text';
+import type { Numbering } from '$lib/api/text';
 import { escapeCodeLine, isConstruct, isEscapedLine, slug, unescapeCodeLine } from './escape';
 import { readGrid, writeGrid } from './grid';
 import {

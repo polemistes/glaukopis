@@ -9,7 +9,7 @@
 import type { Node } from 'prosemirror-model';
 import { NodeSelection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
-import { OPEN, editorUi, rectAt } from './ui.svelte';
+import { OPEN, editorUi, rectAt } from './base/ui.svelte';
 
 /**
  * The label that follows another: the last number in it counted on

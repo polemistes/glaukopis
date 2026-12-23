@@ -17,7 +17,8 @@
 import type { Node } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
-import { bodyPlugins, type EditorHooks } from './plugins';
+import { bodyPlugins } from './plugins';
+import type { EditorHooks } from './base/ui.svelte';
 import { bodySchema } from '$lib/project/model/schema';
 
 const { doc, paragraph, hard_break, linemark, pagebreak } = bodySchema.nodes;

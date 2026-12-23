@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { libraryGet, librarySetNote } from '$lib/api/library';
-  import { currentProject, lookup, recordOf } from '$lib/editor/references.svelte';
+  import { currentProject, lookup, recordOf } from '$lib/editor/base/references.svelte';
   import { t } from '$lib/i18n';
   import { library } from '../library.svelte';
   import Popover from '$lib/ui/Popover.svelte';

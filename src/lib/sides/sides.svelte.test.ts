@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '$lib/api/arrangement';
 import { emptySources } from './sources';
-import { type Sources, type MapSide, type SideSpec } from '$lib/api/arrangement';
+import type { Sources, MapSide, SideSpec } from '$lib/api/arrangement';
 import type { SourcesOf } from './sources.svelte';
 import { Sides, besideOnArrival, isMap, paneParts } from './sides.svelte';
 

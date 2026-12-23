@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FoundItem, FoundOptions, Passage, Proposal, Suggestion } from '$lib/api/found';
 import { readBody } from '$lib/project/model/text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { Going, type Commands, type Kept } from './going.svelte';
 import { note, p, project, t, zotero } from './testing';
 import { zoteroKey } from './works';

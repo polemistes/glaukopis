@@ -14,7 +14,7 @@ import { bodySchema } from '$lib/project/model/schema';
 import { HASH, cell, note, p, project, t } from '$lib/found/testing';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph, readBody } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { readProject, searchProject } from './everything';
 import { Matcher, NO_OPTIONS, type SearchOptions } from './matching';
 import { PARAGRAPH, bodyPassages, joined } from './passages';

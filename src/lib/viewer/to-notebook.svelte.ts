@@ -15,7 +15,7 @@ import type { FileFacts } from '$lib/api/viewer';
 import { files } from '$lib/files/store.svelte';
 import { referenceWords } from '$lib/files/tools/doing.svelte';
 import { t } from '$lib/i18n';
-import { heldFile } from '$lib/notebook/files';
+import { heldFile } from '$lib/figures/held-files';
 import {
   cutOut,
   joinLines,

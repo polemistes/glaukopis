@@ -5,7 +5,7 @@
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import type { RefMarkRequest } from './ui.svelte';
+  import type { RefMarkRequest } from './base/ui.svelte';
 
   interface Props {
     request: RefMarkRequest;

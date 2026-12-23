@@ -4,7 +4,7 @@
  * groups paragraphs of a kind that stand together, whether a numbering
  * counts their lines, and whether a kind may also stand on words. Read by
  * the readers of texts, the search in its thread of its own and the editor
- * alike; the editor's catalogue (`editor/kinds.ts`) adds the words. See
+ * alike; the editor's catalogue (`editor/base/kinds.ts`) adds the words. See
  * ADR 0041.
  *
  * A kind is a label and nothing more: no kind follows another, joins what

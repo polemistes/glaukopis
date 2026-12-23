@@ -16,7 +16,7 @@ import * as Y from 'yjs';
 import { noteWindowAddBytes, noteWindowAddFiles, type Added } from '$lib/api/notewindow';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { TextHolder } from '$lib/editor/holder';
-import { kindKeysOf } from '$lib/editor/kinds';
+import { kindKeysOf } from '$lib/editor/base/kinds';
 import { newTextLanguage, t } from '$lib/i18n';
 import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/types';
 import { notifyError } from '$lib/ui/toast.svelte';

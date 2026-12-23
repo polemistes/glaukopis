@@ -3,24 +3,33 @@
 import { baseKeymap } from 'prosemirror-commands';
 import { inputRules, InputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
-import { movesDragged } from './dragged';
+import { movesDragged } from './base/dragged';
 import type { Node } from 'prosemirror-model';
 import { EditorState, NodeSelection, Plugin, TextSelection, type Command } from 'prosemirror-state';
 import { StepMap } from 'prosemirror-transform';
 import { EditorView, type NodeView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import { place } from '$lib/ui/floating';
-import { insertMath, splitCitation, toggle, updateCitation } from './commands';
-import { openSelected, passes, placeholder, type EditorHooks } from './plugins';
+import { insertMath, splitCitation, toggle, updateCitation } from './base/commands';
+import { openSelected, passes, placeholder } from './plugins';
+import {
+  type EditorHooks,
+  editorUi,
+  hooksOf,
+  OPEN,
+  passing,
+  SHOW,
+  viewsByDom,
+  type ShowIn,
+} from './base/ui.svelte';
 import { pressedFound } from '$lib/sides/found.svelte';
 import { pastedTextSlice } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
-import { citationLabel, currentProject, isMissing, languageOf } from './references.svelte';
+import { citationLabel, currentProject, isMissing, languageOf } from './base/references.svelte';
 import { notePlace } from '$lib/project/model/schema';
-import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 import { NO_NOTES_BEFORE, numberNotes, type NotesBefore } from '$lib/project/model/note-numbers';
 import { untrack } from 'svelte';
-import { editorUi, hooksOf, OPEN, passing, SHOW, viewsByDom, type ShowIn } from './ui.svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
 import { CrossRefView, FormulaView } from '$lib/figures/views.svelte';
 import { markIn, searchMarks } from '$lib/search/decorations';

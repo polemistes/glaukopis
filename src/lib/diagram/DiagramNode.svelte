@@ -13,7 +13,7 @@
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
-  import type { KeyAction } from '$lib/editor/plugins';
+  import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { initials } from '$lib/sharing/connection.svelte';

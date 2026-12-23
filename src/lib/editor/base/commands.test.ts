@@ -14,9 +14,9 @@ import {
   toggleKind,
 } from './commands';
 import { settings } from '$lib/state/settings.svelte';
-import { bodyPlugins } from './plugins';
+import { bodyPlugins } from '../plugins';
 import { bodySchema } from '$lib/project/model/schema';
-import { editorOf, press, shapeOf, type } from './testing';
+import { editorOf, press, shapeOf, type } from '../testing';
 
 let view: EditorView | undefined;
 const views: EditorView[] = [];
@@ -34,7 +34,7 @@ function editor(text = '', own: { id: string; basedOn: string }[] = []): EditorV
   return view;
 }
 
-/** An editor holding a text written out as `testing.ts` writes it. */
+/** An editor holding a text written out as `editor/testing.ts` writes it. */
 function at(blocks: string[], own: { id: string; basedOn: string }[] = []): EditorView {
   const v = editorOf(blocks, { passageKinds: () => own });
   views.push(v);

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { bodySchema } from '$lib/project/model/schema';
 import { linemark, paragraph, readBody } from '$lib/project/model/text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { bodyPassages } from '$lib/search/passages';
 import { readBodyDoc } from '$lib/search/prosemirror';
 import { readBodyY } from '$lib/search/replacing';

@@ -7,7 +7,7 @@ import { makeOwnPart } from '$lib/project/own-part.svelte';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from '$lib/project/model/project.svelte';
 import { linemark, paragraph } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
 
 const HASH = 'b'.repeat(64);

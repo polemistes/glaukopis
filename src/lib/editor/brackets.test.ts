@@ -12,7 +12,7 @@ import {
   runToText,
   selectRun,
 } from './brackets';
-import { runsIn } from './shape';
+import { runsIn } from './base/shape';
 import { LAYOUT_NUMBERS } from './numbers';
 import { editorOf, shapeOf, text } from './testing';
 

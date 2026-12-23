@@ -10,7 +10,7 @@
  */
 
 import { LOCATOR_LABELS } from '$lib/project/model/schema';
-import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 import type { InlineCitation } from '$lib/api/text';
 import { escapeSigns, unescapeSigns } from './escape';
 

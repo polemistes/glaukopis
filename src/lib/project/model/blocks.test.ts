@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 import { formOf } from './form';
 import { blockElements, writeBody, writeName } from './blocks';
 import { bodyFacts, linemark, pagebreak, paragraph, readBody, readTitle } from './text';
-import { type Block, type Inline, type ParagraphBlock } from '$lib/api/text';
+import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 
 const HASH = 'a'.repeat(64);
 

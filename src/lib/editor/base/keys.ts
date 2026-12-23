@@ -30,7 +30,7 @@ import {
   type Transaction,
 } from 'prosemirror-state';
 import { ySyncPluginKey } from 'y-prosemirror';
-import { type BasedKind } from '$lib/project/model/families';
+import type { BasedKind } from '$lib/project/model/families';
 import { catalogueKindOf } from './kinds';
 import { changedRanges } from './changes';
 import { kindOfNode, linesOfNode, marksAnything, STRETCH_ATTRS, type LineAt } from './shape';

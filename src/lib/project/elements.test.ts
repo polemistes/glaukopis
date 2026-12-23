@@ -9,7 +9,7 @@ import {
   shift,
   standsAt,
 } from './elements';
-import { type ElementsPayload } from '$lib/projects/elements-of';
+import type { ElementsPayload } from '$lib/projects/elements-of';
 import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from './model/project.svelte';
 import { PROJECT } from './model/types';

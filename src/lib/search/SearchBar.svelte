@@ -10,7 +10,7 @@
   import WholeWord from '@lucide/svelte/icons/whole-word';
   import X from '@lucide/svelte/icons/x';
   import { onMount, untrack } from 'svelte';
-  import { editorUi } from '$lib/editor/ui.svelte';
+  import { editorUi } from '$lib/editor/base/ui.svelte';
   import { t } from '$lib/i18n';
   import { keyOf, keysFor } from '$lib/shell/keys.svelte';
   import Button from '$lib/ui/Button.svelte';

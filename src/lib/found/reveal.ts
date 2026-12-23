@@ -14,7 +14,7 @@
 
 import { NodeSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { quietly, SHOW, type ShowIn } from '$lib/editor/ui.svelte';
+import { quietly, SHOW, type ShowIn } from '$lib/editor/base/ui.svelte';
 import { editorRange, readEditor } from '$lib/search/marking';
 import { pieceAt, type Passage } from '$lib/search/passages';
 import { positionOf, readLine, type ReadDoc } from '$lib/search/prosemirror';

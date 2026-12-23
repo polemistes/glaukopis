@@ -14,7 +14,7 @@
  */
 
 import type { EditorView } from 'prosemirror-view';
-import { viewsByDom } from '$lib/editor/ui.svelte';
+import { viewsByDom } from '$lib/editor/base/ui.svelte';
 import { pieceAt, type Labels, type Passage } from './passages';
 import { positionOf, readBodyDoc, readTitleDoc, type ReadDoc } from './prosemirror';
 import { markIn, type Marked } from './decorations';

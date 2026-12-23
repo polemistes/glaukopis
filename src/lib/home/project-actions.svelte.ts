@@ -48,7 +48,7 @@ import {
 } from '$lib/api/projects';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
-import { currentProject } from '$lib/editor/references.svelte';
+import { currentProject } from '$lib/editor/base/references.svelte';
 import { goThroughWhenOpen } from '$lib/sides/found.svelte';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
@@ -56,7 +56,7 @@ import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { surfaces } from '$lib/projects/surfaces.svelte';
 import { formatRoute, router } from '$lib/state/router.svelte';
-import { type MapMode } from '$lib/api/arrangement';
+import type { MapMode } from '$lib/api/arrangement';
 import { askTicked } from '$lib/ui/confirm.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { describeError, notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';

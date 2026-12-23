@@ -2,7 +2,7 @@
  * The shape of a text as the editor finds it in its nodes: the
  * lines of a paragraph, each with the line mark that begins it, and the
  * runs of paragraphs of one kind. Nothing here is stored: a run is seen,
- * and drawn by its bracket (`brackets.ts`); the numbers of a stretch are
+ * and drawn by its bracket (`editor/brackets.ts`); the numbers of a stretch are
  * counted by `project/model/lines.ts` over the paragraphs as blocks.
  */
 

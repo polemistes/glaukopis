@@ -10,9 +10,9 @@ import { documentWord, primary, t } from '$lib/i18n';
 import { library } from '$lib/references/library.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { RefRecord } from '$lib/project/model/types';
-import terms from '../../../resources/csl/locator-terms.json';
+import terms from '../../../../resources/csl/locator-terms.json';
 import { LOCATOR_LABELS } from '$lib/project/model/schema';
-import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 import {
   citationText,
   itemText,

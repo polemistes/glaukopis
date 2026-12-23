@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { paragraph } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { htmlToBlocks, nameHtml, nameOfHtml, notesHtml, notesPlain, plainToBlocks } from './html';
 import type { LeftOut } from './map';
 

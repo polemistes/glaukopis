@@ -24,7 +24,7 @@
 
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { refForm } from '$lib/project/model/text';
-import { type Block, type Inline, type RefForm } from '$lib/api/text';
+import type { Block, Inline, RefForm } from '$lib/api/text';
 
 /** What stands in a passage for what is not text. */
 export const NO_TEXT = '￼';

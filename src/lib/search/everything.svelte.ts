@@ -13,7 +13,7 @@
 
 import { projectLoad, type ProjectInfo } from '$lib/api/projects';
 import type { LabelWords } from '$lib/project/model/labels';
-import { citationWordsData } from '$lib/editor/references.svelte';
+import { citationWordsData } from '$lib/editor/base/references.svelte';
 import { documentWord, t } from '$lib/i18n';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/projects/projects.svelte';

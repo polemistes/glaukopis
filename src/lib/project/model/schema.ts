@@ -42,7 +42,7 @@ export function safeHref(href: unknown): href is string {
  * Kinds of locator, as CSL names them, with the short form a text in English
  * shows for each. The menu of a citation names them in the language of the
  * interface (`editor-locator-<kind>`); a text in another language shows the
- * words of CSL for them (`locatorWord` in `editor/references.svelte.ts`).
+ * words of CSL for them (`locatorWord` in `editor/base/references.svelte.ts`).
  */
 export const LOCATOR_LABELS: [string, string][] = [
   ['page', 'p.'],
@@ -118,7 +118,7 @@ const marks: Record<string, MarkSpec> = {
   /**
    * A kind of words: foreign words, the title of a work, a term, a mention,
    * a highlight, or a kind of the writer's own. `name` is the id of the
-   * kind (`editor/kinds.ts`); `lang` the language of foreign words, as a
+   * kind (`editor/base/kinds.ts`); `lang` the language of foreign words, as a
    * tag, and empty where none is said. A run of words has one kind.
    */
   kind: {
@@ -345,7 +345,7 @@ export function onlyAttr(value: unknown): string | null {
 const bodyNodes: Record<string, NodeSpec> = {
   doc: { content: 'block+' },
   /**
-   * A paragraph of a kind. `kind` is the id of its kind (`editor/kinds.ts`,
+   * A paragraph of a kind. `kind` is the id of its kind (`editor/base/kinds.ts`,
    * `project/model/families.ts`), `text` by default; `indent` its steps in,
    * from none to eight. A paragraph is lines, parted by `hard_break`; what
    * is said of one line by hand stands in a `linemark` at its start.

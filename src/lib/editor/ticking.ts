@@ -6,13 +6,13 @@
  * no node of its own, so the press is found by where it fell: left of the
  * paragraph's words, on its first line. Typing `[ ] ` at the start of a
  * paragraph of text or of a point makes a point to tick, `[x] ` one that
- * is ticked. Ctrl+Enter ticks from the keys (`commands.ts`, `toggleDone`).
+ * is ticked. Ctrl+Enter ticks from the keys (`base/commands.ts`, `toggleDone`).
  */
 
 import { InputRule } from 'prosemirror-inputrules';
 import { Plugin } from 'prosemirror-state';
 import type { BasedKind } from '$lib/project/model/families';
-import { toggleDoneAt } from './commands';
+import { toggleDoneAt } from './base/commands';
 
 /** What prosemirror-inputrules puts for a leaf, such as a line mark, in the text it matches. */
 const LEAF = '\uFFFC';

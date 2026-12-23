@@ -47,7 +47,7 @@ import { partOf, type PartSpec } from './parts';
 import { ownKindsOf } from './changing/passage-kinds';
 import type { Project } from './project.svelte';
 import { readTitle } from './text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import type { Contributor } from '$lib/api/people';
 
 const DEEPEST = 12;

@@ -1,4 +1,4 @@
-// What is dragged within a text is moved (`src/lib/editor/dragged.ts`).
+// What is dragged within a text is moved (`src/lib/editor/base/dragged.ts`).
 // Words that are selected, pressed and dragged to another place stand there
 // and no longer where they stood, and undo takes the move back in one step;
 // with Ctrl held when they are dropped, a copy is put there. A picture

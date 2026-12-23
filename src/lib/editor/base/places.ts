@@ -10,7 +10,7 @@ import type { Node } from 'prosemirror-model';
 import { NodeSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { Spot, Step } from '$lib/api/pages';
-import { quietly, SHOW, type ShowIn } from '$lib/editor/ui.svelte';
+import { quietly, SHOW, type ShowIn } from './ui.svelte';
 import { at, far, into, name, texts, type Reading, type Standing } from '$lib/project/model/spots';
 
 /** A node of the text of an editor, and where it begins there: before it, as a selection of it is. */

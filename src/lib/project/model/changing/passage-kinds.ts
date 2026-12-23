@@ -3,7 +3,7 @@
  * them, saying what each is based on, deleting them. How a kind looks is
  * the design's, under its id, and said in the panel of everything about it.
  * These are methods of `Project`, which takes them in (see there). The
- * kinds of the catalogue are not here: see `editor/kinds.ts`. See ADR 0029.
+ * kinds of the catalogue are not here: see `editor/base/kinds.ts`. See ADR 0029.
  */
 
 import { generateKeyBetween } from 'fractional-indexing';

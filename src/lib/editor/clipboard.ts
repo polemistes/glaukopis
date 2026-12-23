@@ -29,7 +29,7 @@ import type { OrgTextOptions } from '$lib/org/types';
 import { blockElements } from '$lib/project/model/blocks';
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
 import type { Block, CiteItem, CiteMode } from '$lib/api/text';
-import { citationLabel } from './references.svelte';
+import { citationLabel } from './base/references.svelte';
 
 /**
  * Whether pasted text is Org: a block of Org, a headline, an item of a

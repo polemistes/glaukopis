@@ -12,7 +12,7 @@
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import CloudDownload from '@lucide/svelte/icons/cloud-download';
   import { bringIn } from '$lib/documents/bringing.svelte';
-  import { keepReference } from '$lib/editor/references.svelte';
+  import { keepReference } from '$lib/editor/base/references.svelte';
   import { goThrough } from '$lib/sides/found.svelte';
   import PastView from '$lib/history/PastView.svelte';
   import type { Looking } from '$lib/history/looking';
@@ -47,7 +47,7 @@
   import SideBar from './SideBar.svelte';
   import { sideApis, type SideApi } from '$lib/opened/side-api.svelte';
   import { sides } from '$lib/sides/sides.svelte';
-  import { type MapSide } from '$lib/api/arrangement';
+  import type { MapSide } from '$lib/api/arrangement';
   import MapText from '$lib/text/MapText.svelte';
   import Outline from '$lib/text/Outline.svelte';
 

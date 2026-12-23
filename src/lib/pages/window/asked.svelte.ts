@@ -12,12 +12,12 @@ import type { PagesLeft } from '$lib/api/pages';
 import { PROJECT } from '$lib/project/model/types';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { sides } from '$lib/sides/sides.svelte';
-import { type MapSide } from '$lib/api/arrangement';
+import type { MapSide } from '$lib/api/arrangement';
 import { router } from '$lib/state/router.svelte';
 import { showInTextOf } from '../going.svelte';
 import { pagesApart } from './apart.svelte';
 import { BACK, CLOSED, hear, READY, TEXT, type TextAsked } from './between';
-import { type Shown } from '$lib/api/pages';
+import type { Shown } from '$lib/api/pages';
 
 /** What is asked: the document, as the pages have it, with a word of it to show in its text; or, without one, its pages. */
 interface Asked {

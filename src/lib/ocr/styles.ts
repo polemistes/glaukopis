@@ -7,7 +7,7 @@
  */
 
 import type { StyleFoundView } from '$lib/api/imported';
-import { CATALOGUE, GROUPS } from '$lib/editor/kinds';
+import { CATALOGUE, GROUPS } from '$lib/editor/base/kinds';
 import { t, worded } from '$lib/i18n';
 
 /** A size this much from the body's, the body's being 1, is smaller or larger. */

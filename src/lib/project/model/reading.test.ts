@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 import { writeBody } from './blocks';
 import { Project } from './project.svelte';
 import { bodyFacts, paragraph, readBody } from './text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from './types';
 
 const t = (text: string, marks: Record<string, object> = {}): Inline => ({

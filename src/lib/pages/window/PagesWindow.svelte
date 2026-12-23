@@ -35,8 +35,8 @@
   import PagesTools from '../PagesTools.svelte';
   import PagesView from '../PagesView.svelte';
   import { BACK, hear, PLACE, READY, SHOW, tell, TEXT, type GoAsked } from './between';
-  import { type MadeWith } from '$lib/shell/windows/pages';
-  import { type Shown } from '$lib/api/pages';
+  import type { MadeWith } from '$lib/shell/windows/pages';
+  import type { Shown } from '$lib/api/pages';
   import { pagesOpener } from './opener';
 
   let { made }: { made: MadeWith } = $props();

@@ -16,9 +16,9 @@ import {
 } from 'prosemirror-tables';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount } from 'svelte';
-import { currentProject } from '$lib/editor/references.svelte';
+import { currentProject } from '$lib/editor/base/references.svelte';
 import { tableWidth, type Stand } from '$lib/project/model/schema';
-import { hooksOf } from '$lib/editor/ui.svelte';
+import { hooksOf } from '$lib/editor/base/ui.svelte';
 import { captionLabel, numbering, topOf } from '$lib/figures/numbering.svelte';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
 import { labelChoices, labelChosen, NEW_LABEL } from '$lib/figures/labels';
@@ -36,7 +36,7 @@ import {
   tableNow,
   type TableNow,
 } from './commands';
-import { dress, say } from './look';
+import { dress, say } from '$lib/figures/table-look';
 import TableBar from './TableBar.svelte';
 import TablePanel from './TablePanel.svelte';
 

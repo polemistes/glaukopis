@@ -19,7 +19,7 @@ import type { CiteItem, CiteMode } from '$lib/api/text';
 import { bodySchema } from '$lib/project/model/schema';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph, readBody } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { tablesOfHtml } from '$lib/tables/commands';
 import { leave, type LeftOut } from './map';
 

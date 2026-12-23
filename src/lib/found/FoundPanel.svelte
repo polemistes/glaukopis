@@ -28,7 +28,7 @@
   import StickyNote from '@lucide/svelte/icons/sticky-note';
   import X from '@lucide/svelte/icons/x';
   import type { FoundBy } from '$lib/api/found';
-  import { editorUi } from '$lib/editor/ui.svelte';
+  import { editorUi } from '$lib/editor/base/ui.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
   import { truncate } from '$lib/references/format';

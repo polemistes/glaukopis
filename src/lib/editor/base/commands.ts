@@ -14,7 +14,7 @@ import type { RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
-import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 import { type FigureOf, widthFor } from '$lib/project/model/picture-width';
 
 export function markActive(state: EditorState, type: MarkType): boolean {
@@ -77,7 +77,7 @@ export function paragraphsIn(state: EditorState): { node: Node; pos: number }[] 
 /**
  * The id of the kind of paragraph the cursor is in, or that the selection
  * begins in: text, or any kind of the catalogue or the writer's own. See
- * `editor/kinds.ts` and ADR 0040.
+ * `editor/base/kinds.ts` and ADR 0040.
  */
 export function kindOf(state: EditorState): string {
   const at = paragraphAt(state);

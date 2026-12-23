@@ -19,13 +19,13 @@ import { figureWidth, foundAttrs, GROUND, tableWidth } from './schema';
 import { colourOf } from '$lib/util/colours';
 import { newId } from '$lib/util/id';
 import { blocksText, indentOf } from './text';
-import {
-  type Block,
-  type Inline,
-  type InlineText,
-  type InlineLineMark,
-  type ParagraphBlock,
-  type TableCell,
+import type {
+  Block,
+  Inline,
+  InlineText,
+  InlineLineMark,
+  ParagraphBlock,
+  TableCell,
 } from '$lib/api/text';
 
 /** Where a line stands: in the text, in a note, or in what is said of a figure or a table. */

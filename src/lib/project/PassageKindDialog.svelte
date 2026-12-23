@@ -7,7 +7,7 @@
    */
   import { tick, untrack } from 'svelte';
   import type { KindFamily } from '$lib/api/documents';
-  import { CATALOGUE, GROUPS } from '$lib/editor/kinds';
+  import { CATALOGUE, GROUPS } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
   import { lookOfKind } from '$lib/sides/looks';
   import Button from '$lib/ui/Button.svelte';

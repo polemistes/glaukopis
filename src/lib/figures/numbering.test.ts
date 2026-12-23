@@ -2,7 +2,7 @@ import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { insertCrossRef, insertEquation, insertFigure } from '$lib/editor/commands';
+import { insertCrossRef, insertEquation, insertFigure } from '$lib/editor/base/commands';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { buildDocument } from '$lib/project/model/document';

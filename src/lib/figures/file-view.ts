@@ -8,7 +8,7 @@ import { NodeSelection } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount } from 'svelte';
 import HeldFile from './HeldFile.svelte';
-import { openHeldFile } from './files';
+import { openHeldFile } from './held-files';
 
 export class HeldFileView implements NodeView {
   dom: HTMLElement;

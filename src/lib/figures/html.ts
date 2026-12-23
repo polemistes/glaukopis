@@ -9,7 +9,7 @@
  * holds its paragraph. A page or column break is a `div.pagebreak`.
  */
 
-import { citationLabel, isMissing } from '$lib/editor/references.svelte';
+import { citationLabel, isMissing } from '$lib/editor/base/references.svelte';
 import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/project/model/schema';
 import { isPictureName } from '$lib/files/pictures.svelte';
 import { languageName, t } from '$lib/i18n';

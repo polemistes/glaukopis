@@ -158,7 +158,7 @@ export interface MoreSettings {
   /**
    * What the Enter key makes in a text: a paragraph break, unless the
    * writer chose a line break, and then one more Enter where a line break
-   * stands makes the paragraph break of the two (`editor/keys.ts`).
+   * stands makes the paragraph break of the two (`editor/base/keys.ts`).
    * Shift+Enter makes the other.
    */
   enterBreaks: 'paragraph' | 'line';

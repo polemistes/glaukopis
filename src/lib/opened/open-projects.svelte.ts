@@ -34,7 +34,7 @@ import {
   type Left,
   type Memory,
 } from '$lib/sides/layout';
-import { type PagesLeft } from '$lib/api/pages';
+import type { PagesLeft } from '$lib/api/pages';
 import type { Camera } from '$lib/ui/camera';
 import { Drafts } from '$lib/sides/drafts.svelte';
 import type { Project } from '$lib/project/model/project.svelte';

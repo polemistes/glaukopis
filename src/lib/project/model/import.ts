@@ -11,7 +11,7 @@ import { t, term } from '$lib/i18n';
 import { writeBody, writeName } from './blocks';
 import type { Project } from './project.svelte';
 import { inlineText, paragraph } from './text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import type { DocumentSettings } from './types';
 
 export interface Made {

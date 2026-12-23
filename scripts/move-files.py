@@ -283,7 +283,13 @@ def names(old, new, wanted):
             stays = [one for one in each if one not in goes]
             end = next(end for end in [".ts", ".js", ""] if new.endswith(end))
             way = written(path, new, name).removesuffix(end)
-            line = lambda some, to: f"{space}{verb}{types} {{ {', '.join(some)} }} from {quote}{to}{quote};\n"
+
+            def line(some, to):
+                # Where only types are left, nothing is to be loaded for them.
+                alone = not types and all(one.startswith("type ") for one in some)
+                some = [one.removeprefix("type ").strip() for one in some] if alone else some
+                return f"{space}{verb}{' type' if alone else types} {{ {', '.join(some)} }} from {quote}{to}{quote};\n"
+
             return (line(stays, name) if stays else "") + line(goes, way)
 
         mended = merged(path, IMPORT.sub(one, text), new, files)

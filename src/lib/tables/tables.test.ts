@@ -15,7 +15,12 @@ import {
 } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { insertCitation, insertEquation, insertMath, leaveCaption } from '$lib/editor/commands';
+import {
+  insertCitation,
+  insertEquation,
+  insertMath,
+  leaveCaption,
+} from '$lib/editor/base/commands';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { languages, t } from '$lib/i18n';
@@ -24,7 +29,7 @@ import { blocksHtml } from '$lib/figures/html';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { bodyFacts, readBody } from '$lib/project/model/text';
-import { type TableBlock } from '$lib/api/text';
+import type { TableBlock } from '$lib/api/text';
 import { addTable } from './ask';
 import {
   alignCells,

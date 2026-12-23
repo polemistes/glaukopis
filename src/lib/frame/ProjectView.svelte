@@ -37,9 +37,9 @@
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import EditorHost from '$lib/editor/EditorHost.svelte';
-  import { kindsShownCss, passageKindsCss } from '$lib/editor/kinds';
+  import { kindsShownCss, passageKindsCss } from '$lib/editor/base/kinds';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
-  import { editorUi, hooksOf } from '$lib/editor/ui.svelte';
+  import { editorUi, hooksOf } from '$lib/editor/base/ui.svelte';
   import { library } from '$lib/references/library.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { jumpFor } from '$lib/search/everything.svelte';
@@ -94,7 +94,7 @@
   import { panes } from '$lib/sides/panes.svelte';
   import { sideApis } from '$lib/opened/side-api.svelte';
   import { besideOnArrival, isFile, isMap, sides } from '$lib/sides/sides.svelte';
-  import { type MapSide, type SideSpec } from '$lib/api/arrangement';
+  import type { MapSide, SideSpec } from '$lib/api/arrangement';
 
   // ---- the arrangement, as it was kept and as it changes ----
 

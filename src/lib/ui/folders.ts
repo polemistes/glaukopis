@@ -3,7 +3,7 @@
  * tested without the interface.
  */
 
-import { type Folder, type ProjectInfo } from '$lib/api/projects';
+import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { inTreeOrder } from './tree-menu';
 
 /** The parent of a folder, where that is a folder that exists; else the top. */

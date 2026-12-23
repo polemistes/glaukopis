@@ -20,7 +20,7 @@ import { str } from './origins';
 import { sheetsOf, sheetsOut } from './sheets';
 import { fillBody, fillTitle, inlineText, readTitle } from './text';
 import { PROJECT, type DocumentSettings, type TimelineSettings } from './types';
-import { type Contributor, type Person } from '$lib/api/people';
+import type { Contributor, Person } from '$lib/api/people';
 
 type YNode = Y.Map<unknown>;
 

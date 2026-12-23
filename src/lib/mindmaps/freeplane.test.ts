@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { inlineText } from '$lib/project/model/text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { fixture } from './fixtures';
 import { readFreeplane, writeFreeplane } from './freeplane';
 import { notesHtml } from './html';

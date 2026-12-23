@@ -8,13 +8,13 @@
   import Search from '@lucide/svelte/icons/search';
   import Sigma from '@lucide/svelte/icons/sigma';
   import Table from '@lucide/svelte/icons/table';
-  import type { TargetRequest } from '$lib/editor/ui.svelte';
+  import type { TargetRequest } from '$lib/editor/base/ui.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel } from '$lib/shell/keys.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import { numbering, pointerText } from './numbering.svelte';
-  import { type Pointed } from '$lib/project/model/labels';
+  import type { Pointed } from '$lib/project/model/labels';
   import { pictures } from '$lib/files/pictures.svelte';
 
   interface Props {

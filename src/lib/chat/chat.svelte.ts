@@ -15,7 +15,7 @@ import { me } from '$lib/history/me.svelte';
 import type { OpenProject } from '$lib/opened/open-projects.svelte';
 import { panes } from '$lib/sides/panes.svelte';
 import { sides } from '$lib/sides/sides.svelte';
-import { type DocumentTab } from '$lib/api/arrangement';
+import type { DocumentTab } from '$lib/api/arrangement';
 import { arrivals, unread } from '$lib/project/model/chat-read';
 
 class ChatUi {

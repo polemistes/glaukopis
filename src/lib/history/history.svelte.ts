@@ -11,7 +11,7 @@
 
 import * as Y from 'yjs';
 import { historyCut, historyMerge, historyRead, historyRoom } from '$lib/api/history';
-import { citationLabel } from '$lib/editor/references.svelte';
+import { citationLabel } from '$lib/editor/base/references.svelte';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { HISTORY, type Project } from '$lib/project/model/project.svelte';
 import { toBase64 } from '$lib/util/base64';

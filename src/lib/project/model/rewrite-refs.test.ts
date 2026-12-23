@@ -4,7 +4,7 @@ import { writeBody, writeName } from './blocks';
 import { Project } from './project.svelte';
 import { citedIds, citedRecords, keepRecords, rewriteReferences } from './rewrite-refs';
 import { paragraph } from './text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from './types';
 
 const t = (text: string): Inline => ({ kind: 'text', text, marks: {} });

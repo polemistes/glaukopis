@@ -17,7 +17,7 @@
 
 import * as Y from 'yjs';
 import { figureWidth, labelOf, flow, stand, tableWidth, type Labelled } from './schema';
-import { type CiteItem, type Numbering, type Side } from '$lib/api/text';
+import type { CiteItem, Numbering, Side } from '$lib/api/text';
 import { factsOf, NUMBERINGS, renamed, type BasedKind } from './families';
 import type {
   InlineText,

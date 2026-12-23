@@ -24,7 +24,7 @@ import {
   type ProjectInfo,
 } from '$lib/api/projects';
 import { formOf } from '$lib/project/model/form';
-import { recordOf } from '$lib/editor/references.svelte';
+import { recordOf } from '$lib/editor/base/references.svelte';
 import { gather } from '$lib/org/folder';
 import { writeProject } from '$lib/org/write';
 import { TIDY } from '$lib/project/model/origins';

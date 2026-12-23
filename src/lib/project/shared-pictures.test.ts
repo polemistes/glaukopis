@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 import { writeBody } from './model/blocks';
 import { Project } from './model/project.svelte';
 import { paragraph } from './model/text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { PROJECT } from './model/types';
 import { PictureSync, pictureSet } from './shared-pictures';
 

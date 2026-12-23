@@ -14,7 +14,7 @@ import { projectSaveSources, projectSources } from '$lib/api/projects';
 import { beforeClose } from '$lib/ui/closing';
 import type { Place } from '$lib/api/arrangement';
 import { emptySources, readSources } from './sources';
-import { type Sources } from '$lib/api/arrangement';
+import type { Sources } from '$lib/api/arrangement';
 
 /** What the sides ask of the sources of a project. */
 export interface SourcesOf {

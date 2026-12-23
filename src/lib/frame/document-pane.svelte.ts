@@ -27,7 +27,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { arrivals } from '$lib/project/pane-adding.svelte';
 import { panes } from '$lib/sides/panes.svelte';
 import { sides } from '$lib/sides/sides.svelte';
-import { type DocumentTab } from '$lib/api/arrangement';
+import type { DocumentTab } from '$lib/api/arrangement';
 
 /** What the document pane asks of the window: the active side and its project. */
 export interface DocumentPaneHost {

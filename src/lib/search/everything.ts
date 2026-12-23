@@ -39,7 +39,7 @@ import {
   refForm,
   type SetOff,
 } from '$lib/project/model/text';
-import { type Block } from '$lib/api/text';
+import type { Block } from '$lib/api/text';
 import { buildTree, pathTo, type FlatNode, type Tree } from '$lib/project/model/tree';
 import {
   OWN_SETTINGS,

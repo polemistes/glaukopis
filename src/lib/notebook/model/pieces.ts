@@ -11,7 +11,7 @@
 
 import * as Y from 'yjs';
 import { blocksOfElement, blocksText } from '$lib/project/model/text';
-import { type Block, type Inline, type ParagraphBlock } from '$lib/api/text';
+import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import type { Holds, Piece } from './types';
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');

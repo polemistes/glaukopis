@@ -5,7 +5,7 @@ import type { Node } from 'prosemirror-model';
 import { NodeSelection, Selection, TextSelection, type Command } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount, untrack } from 'svelte';
-import { currentProject } from '$lib/editor/references.svelte';
+import { currentProject } from '$lib/editor/base/references.svelte';
 import type { DesignShown, Written as NumberWritten } from '$lib/api/design';
 import { labelsAt } from '$lib/document/designs';
 import {
@@ -17,7 +17,7 @@ import {
   withLabel,
   type Labelled,
 } from '$lib/project/model/schema';
-import { hooksOf, OPEN, passing } from '$lib/editor/ui.svelte';
+import { hooksOf, OPEN, passing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
 import { refForm } from '$lib/project/model/text';

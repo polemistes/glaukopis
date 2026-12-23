@@ -7,16 +7,16 @@ import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { Project } from '$lib/project/model/project.svelte';
 import { readBody } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import {
   around,
   intoCitation,
   leaveAsText,
   makeCitation,
   makeCitations,
-  nodeOf,
   type Target,
 } from './change';
+import { nodeOf } from '$lib/search/nodes';
 import { gather, type Marked } from './gather';
 import { HASH, cell, note, p, project, t, zotero } from './testing';
 

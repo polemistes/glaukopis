@@ -7,7 +7,7 @@
    * with the colour it had then.
    */
   import { untrack } from 'svelte';
-  import { CATALOGUE } from '$lib/editor/kinds';
+  import { CATALOGUE } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
   import { PARAGRAPH_KINDS } from './model/families';
   import { settings } from '$lib/state/settings.svelte';

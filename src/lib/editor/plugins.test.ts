@@ -1,7 +1,7 @@
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
-import { kindOf, setKind } from './commands';
+import { kindOf, setKind } from './base/commands';
 import { bodyPlugins } from './plugins';
 import { DOMSerializer } from 'prosemirror-model';
 import { bodySchema, safeHref } from '$lib/project/model/schema';

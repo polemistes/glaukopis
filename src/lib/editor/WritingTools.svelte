@@ -103,7 +103,7 @@
     setLanguage,
     toggle,
     toggleKind,
-  } from './commands';
+  } from './base/commands';
   import {
     digitOfKind,
     fellowsOf,
@@ -115,10 +115,10 @@
     specOf,
     WORD_KINDS,
     type KindGroup,
-  } from './kinds';
+  } from './base/kinds';
   import LanguageDialog from './LanguageDialog.svelte';
   import { editPassageKind, newPassageKind } from './own-kinds.svelte';
-  import { editorUi, hooksOf } from './ui.svelte';
+  import { editorUi, hooksOf } from './base/ui.svelte';
   import { askRefMark } from './refmarks';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
   import { insertParallel } from './parallel';

@@ -11,12 +11,12 @@
   import X from '@lucide/svelte/icons/x';
   import type { EditorView } from 'prosemirror-view';
   import { onDestroy, tick, untrack } from 'svelte';
-  import type { KeyAction } from '$lib/editor/plugins';
-  import { citationLabel } from '$lib/editor/references.svelte';
+  import type { KeyAction } from '$lib/editor/base/ui.svelte';
+  import { citationLabel } from '$lib/editor/base/references.svelte';
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
   import WritingTools from '$lib/editor/WritingTools.svelte';
-  import { editorUi } from '$lib/editor/ui.svelte';
+  import { editorUi } from '$lib/editor/base/ui.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
   import SearchBar from '$lib/search/SearchBar.svelte';

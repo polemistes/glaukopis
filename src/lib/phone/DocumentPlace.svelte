@@ -24,7 +24,7 @@
   import ImagePlus from '@lucide/svelte/icons/image-plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { INBOX, type ProjectInfo } from '$lib/api/projects';
-  import { insertFigure } from '$lib/editor/commands';
+  import { insertFigure } from '$lib/editor/base/commands';
   import RichText from '$lib/editor/RichText.svelte';
   import Thumb from '$lib/files/Thumb.svelte';
   import { deleteThings, renameProject } from '$lib/projects/changes/changes';

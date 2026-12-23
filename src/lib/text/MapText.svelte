@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { select as selectPlace, spotAt } from '$lib/editor/places';
+  import { select as selectPlace, spotAt } from '$lib/editor/base/places';
   import { notify, notifyOk } from '$lib/ui/toast.svelte';
   import {
     canPaste,
@@ -26,12 +26,12 @@
   import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
   import { continueLine, continuesAt } from '$lib/editor/numbers';
   import { widthFor } from '$lib/project/model/picture-width';
-  import type { KeyAction } from '$lib/editor/plugins';
+  import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import type RichText from '$lib/editor/RichText.svelte';
   import type { FocusAt } from '$lib/editor/RichText.svelte';
   import { bodySchema } from '$lib/project/model/schema';
-  import { editorUi, hooksOf, viewsByDom } from '$lib/editor/ui.svelte';
-  import { citationLabel } from '$lib/editor/references.svelte';
+  import { editorUi, hooksOf, viewsByDom } from '$lib/editor/base/ui.svelte';
+  import { citationLabel } from '$lib/editor/base/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
@@ -61,7 +61,7 @@
     type DocumentMark,
     type ElementActions,
   } from '$lib/project/elements';
-  import { type ElementsPayload } from '$lib/projects/elements-of';
+  import type { ElementsPayload } from '$lib/projects/elements-of';
   import { openDrawnWordMenu } from '$lib/spelling/drawn';
   import { replaceWhenShown } from '$lib/spelling/menu';
   import type { Project } from '$lib/project/model/project.svelte';

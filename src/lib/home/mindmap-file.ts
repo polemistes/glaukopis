@@ -10,7 +10,7 @@
 
 import type { FileChoice, FoundWork, ProjectInfo } from '$lib/api/projects';
 import { fileRead, fileWrite, systemInfo, zipRead, zipWrite } from '$lib/api/system';
-import { citationWordsData } from '$lib/editor/references.svelte';
+import { citationWordsData } from '$lib/editor/base/references.svelte';
 import { citationText, citationWordsOf } from '$lib/project/model/labels';
 import type { CiteItem, CiteMode } from '$lib/api/text';
 import { t } from '$lib/i18n';

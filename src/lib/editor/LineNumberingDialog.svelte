@@ -14,7 +14,8 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import type { NumbersLayout, StretchNumbering } from './numbers';
+  import type { StretchNumbering } from './numbers';
+  import type { NumbersLayout } from './base/ui.svelte';
 
   interface Props {
     /** How the paragraphs from here are numbered now, or how they would be. */

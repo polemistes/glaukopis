@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SourcesStore } from './sources.svelte';
 import { withFile } from './sources';
-import { type Sources } from '$lib/api/arrangement';
+import type { Sources } from '$lib/api/arrangement';
 
 describe('the tabs of the projects', () => {
   it('tell what came of a change asked of a project whose tabs have not come, once they come', async () => {

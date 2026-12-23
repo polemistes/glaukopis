@@ -22,7 +22,7 @@
     noteWindowStart,
     type NoteText,
   } from '$lib/api/notewindow';
-  import { insertFigure } from '$lib/editor/commands';
+  import { insertFigure } from '$lib/editor/base/commands';
   import RichText from '$lib/editor/RichText.svelte';
   import { bodySchema } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';

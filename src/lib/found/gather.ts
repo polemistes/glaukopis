@@ -15,6 +15,7 @@ import { bodySchema, foundAttrs } from '$lib/project/model/schema';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { NodeRecord } from '$lib/project/model/types';
 import { NO_TEXT, signOf } from '$lib/search/passages';
+import { markName } from '$lib/search/nodes';
 
 export { NO_TEXT };
 
@@ -71,14 +72,6 @@ export interface Gathered {
   places: Place[];
   /** The citations that were found and not left as text, in the order of the text. */
   marked: Marked[];
-}
-
-/**
- * The name of a mark as the schema has it: y-prosemirror keeps a mark that
- * may overlap itself under its name and eight signs more.
- */
-export function markName(name: string): string {
-  return /^(.*)--[a-zA-Z0-9+/=]{8}$/.exec(name)?.[1] ?? name;
 }
 
 /** What the mark `found` holds, among the marks of a piece of text. */

@@ -41,7 +41,7 @@ import {
   type Status,
   type TimelineSettings,
 } from '$lib/project/model/types';
-import { type Contributor, type Person, type Role } from '$lib/api/people';
+import type { Contributor, Person, Role } from '$lib/api/people';
 import type { CompositionChanges } from '$lib/project/model/composition';
 import type { When } from '$lib/project/model/solve';
 import { escapeCodeLine, slug, unescapeCodeLine } from './escape';

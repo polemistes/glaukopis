@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blocksHtml } from '$lib/figures/html';
 import { paragraph } from './text';
-import { type Inline } from '$lib/api/text';
+import type { Inline } from '$lib/api/text';
 import { letters, NO_NOTES_BEFORE, numberNotes } from './note-numbers';
 
 const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({

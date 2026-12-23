@@ -1,7 +1,7 @@
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setKind, toggleDone, toggleDoneAt } from './commands';
+import { setKind, toggleDone, toggleDoneAt } from './base/commands';
 import { onTheBox } from './ticking';
 import { editorOf, press, shapeOf, type } from './testing';
 

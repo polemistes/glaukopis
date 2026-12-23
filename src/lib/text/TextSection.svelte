@@ -32,13 +32,13 @@
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { EditorView } from 'prosemirror-view';
-  import type { KeyAction } from '$lib/editor/plugins';
+  import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import type { TextDepth } from '$lib/api/system';
   import type { Says } from '$lib/document/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
-  import { editorUi } from '$lib/editor/ui.svelte';
+  import { editorUi } from '$lib/editor/base/ui.svelte';
   import { blocksHtml } from '$lib/figures/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';
   import { pressedFound } from '$lib/sides/found.svelte';

@@ -12,7 +12,7 @@
 import { NodeSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { Project } from '$lib/project/model/project.svelte';
-import { quietly, SHOW, type ShowIn } from '$lib/editor/ui.svelte';
+import { quietly, SHOW, type ShowIn } from '$lib/editor/base/ui.svelte';
 import { editorOf, Marking, rangeOf, readEditor, type Shown } from './marking';
 import { Matcher, NO_OPTIONS, type SearchOptions } from './matching';
 import { pieceAt, translate, type Labels } from './passages';

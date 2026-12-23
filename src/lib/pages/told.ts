@@ -8,7 +8,7 @@
 
 import { languages, t } from '$lib/i18n';
 import type { MapBox, Margin, PageOf, TextLook } from '$lib/api/pages';
-import { kindName, specOf } from '$lib/editor/kinds';
+import { kindName, specOf } from '$lib/editor/base/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { stepOf, type There, type Way } from './ways';
 

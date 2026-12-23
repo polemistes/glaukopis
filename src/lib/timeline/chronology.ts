@@ -11,7 +11,7 @@ import { saidWords } from '$lib/project/model/said-words';
 import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
-import { type Block, type Inline, type TableCell } from '$lib/api/text';
+import type { Block, Inline, TableCell } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { timelineOf, type Event } from './lanes';
 import { describeWhen } from '$lib/project/model/solve';

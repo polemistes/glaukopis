@@ -13,7 +13,7 @@
 import type { Node } from 'prosemirror-model';
 import { Plugin, PluginKey, type Command } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
-import { changedRanges } from './changes';
+import { changedRanges } from './base/changes';
 
 /** The hard space, a space at which a line does not break. */
 export const HARD_SPACE = ' ';

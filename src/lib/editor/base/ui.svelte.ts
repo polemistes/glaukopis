@@ -1,14 +1,16 @@
 /**
  * What the editors ask of the interface around them: a place to pick a work
  * to cite, to change a citation, to write a note. The panels are mounted once,
- * by `EditorHost.svelte`.
+ * by `editor/EditorHost.svelte`.
  */
 
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
 import type { Pointed } from '$lib/project/model/labels';
 import type { RefForm, CiteItem, CiteMode } from '$lib/api/text';
-import type { EditorHooks } from './plugins';
+import type { Cited } from '$lib/api/documents';
+import type { FigureOf } from '$lib/project/model/picture-width';
+import type { Side } from '$lib/api/text';
 
 export interface PickRequest {
   anchor: RectLike;
@@ -229,4 +231,92 @@ export function rectAt(view: EditorView, pos: number): RectLike {
     width: c.right - c.left,
     height: c.bottom - c.top,
   };
+}
+
+export interface EditorHooks {
+  undo: () => void;
+  redo: () => void;
+  /** Keys that may mean something outside the text. Returns whether it took the key. */
+  action?: (action: KeyAction, view: EditorView) => boolean;
+  /** Asks for a work to cite. `typed` is true when the user typed "@". */
+  cite?: (view: EditorView, typed: boolean) => void;
+  /** Asks for a picture, and puts a figure with it where the cursor is. */
+  picture?: (view: EditorView) => void;
+  /** Whether the text holds tables and formulas: where it does not, they are not offered. */
+  tablesAndFormulas?: boolean;
+  /** Takes in an image chosen among the files of this computer, as what holds the text takes its images in. */
+  takePicture?: (path: string) => Promise<FigureOf | null>;
+  /**
+   * Asks what the text is to point to, and puts the words where the cursor
+   * is; or, with `at`, in place of the words that stand there.
+   */
+  point?: (view: EditorView, at?: number) => void;
+  /** The element whose text the editor holds, by which what stands in it is numbered. */
+  element?: string;
+  /**
+   * The element in view, in whose document what stands in the text is
+   * numbered and pointed to. Where it is not given, the tree under the
+   * project the element stands in.
+   */
+  at?: string;
+  /**
+   * The element in view, where a citation that was found is gone through
+   * when it is pressed; `at`, where it is not given.
+   */
+  inView?: string;
+  /**
+   * The kinds of paragraph of the writer's own, by which Tab knows a line
+   * of verse, the count which lines are counted, and the brackets the
+   * names of runs: as the kind it is based on has it. None, where they are
+   * not given.
+   */
+  passageKinds?: () => { id: string; name?: string; basedOn: string }[];
+  /** Asks how the lines are numbered from the paragraph the cursor is in, in *Line numbering from here*. */
+  askNumbering?: (view: EditorView) => void;
+  /** Asks what is said of the line the cursor is in, in *Numbering of this line*. */
+  askLine?: (view: EditorView) => void;
+  /** Asks for the language of what is selected, by its tag; `tag` is the one it has now. */
+  askLanguage?: (view: EditorView, tag: string | null) => void;
+  /** The language of the document whose text the editor holds, as a tag; nothing where it is not known. */
+  language?: () => string | null;
+  /**
+   * Whether others may be in the text through a server. Where they may,
+   * what an earlier version of the application does not know is asked
+   * about before it is first put in: those who have such a
+   * version are kept out of the project from then on.
+   */
+  shared?: () => boolean;
+  /** Copies a citation of the text as the reference style of its document writes it. */
+  copyCitation?: (said: Cited) => void;
+  /** What the document's layout says of the numbers of a stretch that does not say: every how many, on which side, and where the annotations stand. */
+  numbers?: () => NumbersLayout;
+  /**
+   * The kinds of paragraph Ctrl+Alt with a digit gives, by the digit: those
+   * of the document type of the element written in, with text for 0
+   * (`kindKeysOf`). Only text where it is not given.
+   */
+  kindKeys?: () => Readonly<Record<string, string>>;
+}
+
+export type KeyAction =
+  | 'enter'
+  | 'escape'
+  | 'up-out'
+  | 'down-out'
+  | 'backspace-at-start'
+  | 'delete-at-end'
+  | 'tab'
+  | 'shift-tab';
+
+/**
+ * How the design shows the numbers of a stretch that does not say: every
+ * how many, and on which side; on which side the annotations stand,
+ * nothing for across from the numbers; and the step of an indent, in
+ * points, by which lines and paragraphs are set in.
+ */
+export interface NumbersLayout {
+  every: number;
+  side: Side;
+  annotations: Side | null;
+  step: number;
 }

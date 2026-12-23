@@ -16,8 +16,8 @@ import {
   stretchAt,
   stretchesIn,
   type LineMarks,
-  type NumbersLayout,
 } from './numbers';
+import type { NumbersLayout } from './base/ui.svelte';
 import { editorOf, shapeOf, text } from './testing';
 
 const views: EditorView[] = [];

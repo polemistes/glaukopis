@@ -10,7 +10,7 @@
  */
 
 import { modeOf, type Route } from '$lib/state/router.svelte';
-import { type MapMode, type SourceTab, type Sources } from '$lib/api/arrangement';
+import type { MapMode, SourceTab, Sources } from '$lib/api/arrangement';
 import type { Beside } from './layout';
 import { FILE, keptZoom } from '$lib/ui/zoom';
 import type {

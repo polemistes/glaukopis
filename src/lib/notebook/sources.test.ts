@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { languages } from '$lib/i18n';
 
-vi.mock('$lib/editor/references.svelte', () => ({
+vi.mock('$lib/editor/base/references.svelte', () => ({
   itemLabel: vi.fn(
     (item: { id: string; locator?: string }) =>
       `Nagy 1979${item.locator ? `, ${item.locator}` : ''}`,

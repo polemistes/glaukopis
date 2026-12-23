@@ -4,7 +4,7 @@
  * by a thin line at their left and a small label at its head with the name
  * of the kind, and "numbered" where the run lies in a numbered stretch.
  * Nothing is stored: the run is found anew from the kinds of the
- * paragraphs (`shape.ts`). Text has a bracket only where it is numbered,
+ * paragraphs (`base/shape.ts`). Text has a bracket only where it is numbered,
  * one beside each numbered stretch, and not along all the text standing
  * together; speakers and directions of their own have none.
  *
@@ -41,11 +41,18 @@ import type { Node } from 'prosemirror-model';
 import type { BasedKind } from '$lib/project/model/families';
 import type { Side } from '$lib/api/text';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
-import { languageItems } from './language-menu';
-import { withinLines } from './changes';
-import type { NumbersLayout } from './numbers';
-import { eachHolder, kindOfNode, numberedNode, numberedStretches, runsIn, type Run } from './shape';
-import { hooksOf } from './ui.svelte';
+import { languageItems } from './base/language-menu';
+import { withinLines } from './base/changes';
+import type { NumbersLayout } from './base/ui.svelte';
+import {
+  eachHolder,
+  kindOfNode,
+  numberedNode,
+  numberedStretches,
+  runsIn,
+  type Run,
+} from './base/shape';
+import { hooksOf } from './base/ui.svelte';
 
 export const bracketsKey = new PluginKey<Drawn>('run-brackets');
 

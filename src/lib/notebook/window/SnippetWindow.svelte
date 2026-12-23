@@ -32,7 +32,7 @@
   import * as Y from 'yjs';
   import { inTauri } from '$lib/api/backend';
   import { noteWindowKeep, noteWindowSend, type Added, type NoteText } from '$lib/api/notewindow';
-  import { insertFigure, placeForBlock } from '$lib/editor/commands';
+  import { insertFigure, placeForBlock } from '$lib/editor/base/commands';
   import type { TextHolder } from '$lib/editor/holder';
   import RichText from '$lib/editor/RichText.svelte';
   import WritingTools from '$lib/editor/WritingTools.svelte';

@@ -12,7 +12,7 @@ import {
   paragraph,
   readBody,
 } from './text';
-import { type Block, type Inline, type InlineText } from '$lib/api/text';
+import type { Block, Inline, InlineText } from '$lib/api/text';
 
 const t = (text: string, marks: InlineText['marks'] = {}): Inline => ({
   kind: 'text',

@@ -10,7 +10,7 @@
   import TypeIcon from '$lib/references/TypeIcon.svelte';
   import { library, search, sortEntries } from '$lib/references/library.svelte';
   import Popover from '$lib/ui/Popover.svelte';
-  import type { PickRequest } from './ui.svelte';
+  import type { PickRequest } from './base/ui.svelte';
 
   interface Props {
     request: PickRequest;

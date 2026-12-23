@@ -12,7 +12,7 @@
  */
 
 import type { Template } from '$lib/api/templates';
-import { points, specOf } from '$lib/editor/kinds';
+import { points, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { countWords } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';

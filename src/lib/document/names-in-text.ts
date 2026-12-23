@@ -17,7 +17,7 @@
 import { walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { readTitle } from '$lib/project/model/text';
-import { type Block, type Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import type { Contributor } from '$lib/api/people';
 import { Matcher, NO_OPTIONS, type Made } from '$lib/search/matching';
 import { bodyPassages, titlePassage } from '$lib/search/passages';

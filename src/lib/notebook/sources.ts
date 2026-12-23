@@ -5,7 +5,7 @@
  */
 
 import type { Draft } from '$lib/api/library';
-import { itemLabel, locatorWord } from '$lib/editor/references.svelte';
+import { itemLabel, locatorWord } from '$lib/editor/base/references.svelte';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import type { Place } from '$lib/api/notebook';
 import type { Source } from './model/types';
