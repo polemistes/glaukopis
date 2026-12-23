@@ -3,9 +3,14 @@
 A plan, written 2026-12-23. The owner reads it before anything is built, and says
 when to begin.
 
-How one works with the pages is to become one simple thing: **a thing on a page is
-selected, and then changed**, in the same way whatever it is. The box that holds the
-text of a novel is selected and changed as a box on a poster is.
+**It is to be easy to understand how to get to the result one wants.** The owner, of how
+it is today: it was difficult even to know whether certain things were possible, and that
+made one reluctant to find out. Someone who wants something done is to find the way to it
+without getting confused. Everything below serves this, and is judged by it.
+
+The means is one way of working: **a thing on a page is selected, and then changed**, in
+the same way whatever it is. The box that holds the text of a novel is selected and
+changed as a box on a poster is.
 
 There are three steps. First the code is moved, with nothing changed for the writer.
 Then the owner gets a sketch that can be clicked, and judges it. Only then is anything
@@ -16,12 +21,27 @@ built, and that step is written out when the sketch is judged.
 - The pages, the PDF and what a document says of its design. This is about the
   window alone, `src/lib/pages/`; the page engine is not touched. Where something is
   wanted that the engine cannot give, the owner is asked first.
-- All that can be said of a thing (*Everything*), levels, page numbers, ties, texts in
-  step, document types, *Keep page breaks*. They stay as they are, and are reached
-  from what is selected, as now.
+- What can be said of a thing (*All settings*), and what levels, page numbers, ties, texts
+  in step, document types and *Keep page breaks* do. Where they are found may be another,
+  if the sketch shows that it should.
 - **A commit either moves code or changes what the program does, never both.**
 
 ## How it stands today
+
+### Why it is hard to know what is possible
+
+- **What cannot be done is not shown at all.** On a page that cannot be laid by hand a
+  right click gives no menu, and nothing says why. So one cannot tell whether something
+  is impossible, or stands elsewhere.
+- **Before something is clicked, nothing says what can be done**, but for *Add* and *Levels*
+  in the bar over the pages.
+- **Actions stand where one would not look.** *Delete the box* is last in the menu *Applies
+  to*. *Document types* is in the menu for the size of the pages. To put a box behind
+  another is a number, *In front of others*, in the group *Place* under the three dots. A
+  page is added from the menu of a page, not from *Add*.
+- **What belongs together stands apart**: the bar at a thing, the three dots, the bar over the
+  pages, *Levels*, *All pages* and the right click each have some of it.
+- **The search finds settings and no actions**, and is seen only after the three dots.
 
 ### What can be done with a thing
 
@@ -87,24 +107,40 @@ It looks as Glaukopis does, and its pages are made by Glaukopis. There are three
   and a box that is turned.
 
 On all of them things can be selected, moved, resized, put in front and behind, copied
-and deleted, and it can be undone. Settings are only shown. Where there are two sensible
-ways, a switch at the top changes between them, so that both can be tried.
+and deleted, and it can be undone. Several things can be selected, and moved or deleted
+together. The arrow keys move what is selected a little at a time, and turn the pages
+where nothing is. Settings are only shown. Where there are two sensible ways, a switch at
+the top changes between them, so that both can be tried.
+
+**It is judged by wishes, not by functions.** Beside the pages stands a list of some fifteen
+things that one could want, in the words of someone who does not know the program: *the
+picture should be at the foot of the page*, *the text should not go so near the edge*, *this
+should be behind the picture*, *no page number here*, *all chapter names smaller*, *one more
+page*. A few are not possible, and that too is to be seen quickly. Nothing says how any is
+done. Where the owner looks in the wrong place first, or is in doubt, the sketch is changed
+and not explained.
 
 **What it is to settle:**
 
-1. **What the first click takes**: the words, as now, with the box a step out; or the box
+1. **Where one sees what can be done.** Either one fixed place beside the pages that always
+   shows it: of what is selected, and of the page and the document where nothing is. Or as now,
+   only the pages, and a bar at what is selected. The second was chosen in the first sketches of
+   the pages, so that they could be read as a book in peace; both can be tried again.
+2. **What the first click takes**: the words, as now, with the box a step out; or the box
    first and the words with the next click, as in programs for layout.
-2. **How the box of the running text is selected and changed**, and how one sees whether
+3. **How the box of the running text is selected and changed**, and how one sees whether
    it is changed on this page or on all pages like it, before it is done.
-3. **How one reaches what lies behind something else.**
-4. **Where the actions stand**: in the bar, in the menu of a right click, or both. The
-   right click is then of the thing under the pointer.
-5. **What is shown where something cannot be done**, as a page that cannot be moved: the
-   reason, in a few words.
-6. **The table itself**: whether each *yes* and each empty place in
+4. **How one reaches what lies behind something else.**
+5. **What a right click gives**: the actions of the thing under the pointer, the same as
+   elsewhere and in the same order.
+6. **What is shown where something cannot be done.** It stands in its place, grey, with the
+   reason in a few words, so that one need not look further.
+7. **Whether one search finds everything**, actions as well as settings, and leads to where it is
+   done.
+8. **The table itself**: whether each *yes* and each empty place in
    `the-rest-of-the-program.md` is as the owner wants it.
 
-*Done when* the owner has judged each of them. What is settled is then written here in
+*Done when* the owner finds the way to the wishes on the list, and has judged each of these. What is settled is then written here in
 place of this list, and step 3 is written out by it. **Nothing of step 3 is built before
 that.**
 
@@ -122,7 +158,10 @@ What is certain already, whatever the sketch settles:
    tests first, so that none of it comes back.
 4. **Each action is made once**, for everything that has it. What there is today of it, in
    several places, is taken out in the same step.
-5. **Deleting a box or a page deletes no text.**
+5. **What cannot be done says so**, from the same table: no action is left out in silence.
+6. **Several things can be selected**, and moved or deleted together, as one step of undo.
+7. **The arrow keys** move what is selected.
+8. **Deleting a box or a page deletes no text.**
 
 Each thing on the list is of use by itself, and goes into `main` when it is done. The guide
 and the words in English and Bokmål go with it.
@@ -134,11 +173,3 @@ and the words in English and Bokmål go with it.
 - The 591 tests are run after every change. The 20 scripts are run once at the end of each
   step, four at a time, which takes about four minutes.
 - A fault found on the way in step 1 is told to the owner, and not mended there.
-
-## Asked of the owner
-
-Not in the plan before it is answered:
-
-1. Should several things be selected at once, to be moved or deleted together?
-2. Should the arrow keys move what is selected a little at a time?
-3. Are there things on the pages that are a trouble to you and are not named here?
