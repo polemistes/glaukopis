@@ -33,11 +33,11 @@ use super::without::{
     is_script, marking, name_of,
 };
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::STOPPED;
 use crate::import::pdf::{page_text, text_string, xmp_packet};
 use crate::ocr::drawing::Frame;
 use crate::ocr::layer::unpacked_within;
 use crate::ocr::searchable::{INLINE, decoded_contents, inherited, quarters, rectangle, shown, take_inline_images};
+use crate::tools::STOPPED;
 use crate::tr;
 
 /// How many things of a kind are given at the most.

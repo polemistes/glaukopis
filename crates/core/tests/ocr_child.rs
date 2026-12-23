@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Once;
 use std::sync::atomic::AtomicBool;
 
-use glaukopis_core::export::tools::{self, Configured, Tools};
 use glaukopis_core::ocr::{self, Asked, Progress, TextChoice};
+use glaukopis_core::tools::{self, Configured, Tools};
 use glaukopis_core::tr;
 use lopdf::{Document, Object, Stream, dictionary};
 

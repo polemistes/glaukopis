@@ -11,7 +11,7 @@ use base64::Engine;
 
 use super::*;
 use crate::document::Inline;
-use crate::export::tools::{self, Tools};
+use crate::tools::{self, Tools};
 
 struct Setup {
     tmp: tempfile::TempDir,

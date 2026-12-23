@@ -8,8 +8,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::tools::{self, Tools};
 use crate::error::Result;
+use crate::tools::{self, Tools};
 use crate::tr;
 
 /// The most formulas read in one run.

@@ -178,7 +178,7 @@ pub fn import_pdfs_stop(ticket: String) {
 fn plan_pdfs(app: &AppHandle, state: &AppState, paths: &[String], ask: bool, work: &Work) -> CommandResult<Plan> {
     let stop = &*work.stop;
     let stopped = || glaukopis_core::Error::Refused {
-        kind: glaukopis_core::export::tools::STOPPED,
+        kind: glaukopis_core::tools::STOPPED,
         message: tr!("core-import-pdfs-stopped"),
     };
     let name_of = |path: &Path| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();

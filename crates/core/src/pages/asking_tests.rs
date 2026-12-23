@@ -12,8 +12,8 @@ use serde_json::Value;
 use super::asking::{Means, ask};
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{Block, CarriedReference, Document, Inline, Made, Part, Placed, Section};
-use crate::export::tools::discover;
 use crate::testing::{passed_over, side_by_side};
+use crate::tools::discover;
 use glaukopis_pages::{Answers, Design, Questions, Range, Work, citations_of, questions};
 
 #[test]

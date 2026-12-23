@@ -16,9 +16,9 @@ use crate::document::{Document, Inline};
 use crate::error::{Error, IoContext, Result};
 use crate::export::asked;
 use crate::export::pandoc::{Converter, meta_bool, meta_string};
-use crate::export::tools::Tools;
 use crate::fsutil::write_atomic;
 use crate::library::Library;
+use crate::tools::Tools;
 use crate::tr;
 use glaukopis_pages::{Answers, Questions, Range, Work, citations_of};
 

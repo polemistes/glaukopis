@@ -330,13 +330,13 @@ fn measure_a_file_in_a_view() {
     let tmp = tempfile::tempdir().unwrap();
     let work = tmp.path().join("work");
     let cache = tmp.path().join("cache");
-    let tools = crate::export::tools::discover(&crate::export::tools::Configured::default());
+    let tools = crate::tools::discover(&crate::tools::Configured::default());
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut files: Vec<PathBuf> =
         ["porson.pdf", "shape.pdf", "structure.pdf"].iter().map(|f| root.join("e2e/fixtures").join(f)).collect();
     files.push(porson(tmp.path()));
     // A book of four hundred pages of text, set by Typst where it is installed.
-    if let Some(typst) = crate::export::tools::find("typst", None, &[]) {
+    if let Some(typst) = crate::tools::find("typst", None, &[]) {
         let source = tmp.path().join("book.typ");
         let paragraph = "The wrath of Achilles is the subject of the Iliad, and Homer sings of the quarrel \
                          between the king and the hero, and of all that came of it. "

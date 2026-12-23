@@ -11,8 +11,8 @@ use lopdf::{Document, Object, Stream, dictionary};
 
 use super::*;
 use crate::error::Error;
-use crate::export::tools::STOPPED;
 use crate::pdf::{holds, smaller, without};
+use crate::tools::STOPPED;
 
 #[test]
 fn each_is_done_in_turn_and_told_as_it_comes() {

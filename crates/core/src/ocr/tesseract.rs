@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use crate::error::{Error, Result};
-use crate::export::tools::{self, Tool};
+use crate::tools::{self, Tool};
 use crate::tr;
 
 /// What Tesseract made of a picture.

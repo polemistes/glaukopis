@@ -21,7 +21,7 @@ use hayro::vello_cpu::color::palette::css::WHITE;
 use hayro::{RenderCache, RenderSettings};
 
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::{self, Tool};
+use crate::tools::{self, Tool};
 use crate::tr;
 
 /// Tesseract reads best what is drawn at 300 dots to the inch.

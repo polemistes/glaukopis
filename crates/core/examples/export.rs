@@ -7,8 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
-use glaukopis_core::export::{self, Context, ExportOptions, Request, Target, tools};
+use glaukopis_core::export::{self, Context, ExportOptions, Request, Target};
 use glaukopis_core::styles::Styles;
+use glaukopis_core::tools;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();

@@ -23,10 +23,10 @@ use super::fold::{self, Fold};
 use super::skew;
 use super::{Edit, MAX_BYTES, Split, decode, editable_format, edited, split_in_two};
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::STOPPED;
 use crate::isolated::{self, Ended, Limits};
 use crate::ocr::Progress;
 use crate::pdf::work::{Failure, place_in};
+use crate::tools::STOPPED;
 use crate::tr;
 
 /// The names of the tasks the child does.

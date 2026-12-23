@@ -9,7 +9,7 @@ use std::sync::atomic::AtomicBool;
 use lopdf::{Document, Object, dictionary};
 
 use super::*;
-use crate::export::tools::{Configured, discover};
+use crate::tools::{Configured, discover};
 
 /// A page of text, with a word broken at the end of a line.
 const PAGE: &str = r#"#set page(width: 150mm, height: 100mm, margin: 14mm)
@@ -33,7 +33,7 @@ struct Kit {
 /// not installed: the test is then passed over.
 fn kit(reading: bool) -> Option<Kit> {
     let tools = discover(&Configured::default());
-    let Some(typst) = crate::export::tools::find("typst", None, &[]) else {
+    let Some(typst) = crate::tools::find("typst", None, &[]) else {
         crate::testing::passed_over("The program Typst is not installed");
         return None;
     };

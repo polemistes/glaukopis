@@ -35,11 +35,11 @@ use serde::{Deserialize, Serialize};
 use super::holds::{self, Chosen, Holds, Kind};
 use super::work::{Failure, place_in};
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::STOPPED;
 use crate::isolated::{self, Ended, Limits};
 use crate::ocr::Progress;
 use crate::ocr::layer::{LARGEST_UNPACKED, unpacked_within};
 use crate::ocr::searchable::{INLINE, decoded_contents, from_letters, inherited, take_inline_images};
+use crate::tools::STOPPED;
 use crate::tr;
 
 /// The name of the task the child does.

@@ -15,8 +15,8 @@ use std::sync::{Mutex, OnceLock};
 use serde_json::{Value, json};
 
 use super::math;
-use super::tools::{self, Tools};
 use crate::error::{Error, Result};
+use crate::tools::{self, Tools};
 use crate::tr;
 
 /// A formula as it was turned: as Typst, and what kept it from being read,

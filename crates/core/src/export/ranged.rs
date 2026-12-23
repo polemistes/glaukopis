@@ -31,9 +31,9 @@ use sha2::{Digest, Sha256};
 
 use super::asked;
 use super::made::{self, Here};
-use super::tools::Tools;
 use crate::error::Result;
 use crate::templates::GeneratedPart;
+use crate::tools::Tools;
 
 /// The most runs remembered: a few long books' worth.
 const REMEMBERED: usize = 2_000;

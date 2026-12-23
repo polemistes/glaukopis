@@ -50,9 +50,9 @@ use serde::{Deserialize, Serialize};
 use super::drawn::Drawn;
 use super::work::{Failure, place_in};
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::STOPPED;
 use crate::isolated::{self, Ended, Limits};
 use crate::ocr::Progress;
+use crate::tools::STOPPED;
 use crate::tr;
 
 /// The name of the task the child does.

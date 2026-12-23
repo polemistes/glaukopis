@@ -21,8 +21,8 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use image::ImageFormat;
 
 use crate::error::{Error, IoContext, Result};
-use crate::export::Tools;
 use crate::fsutil::write_atomic;
+use crate::tools::Tools;
 use crate::tr;
 
 use super::attachments;

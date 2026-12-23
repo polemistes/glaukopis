@@ -165,7 +165,7 @@ fn run_in<T: DeserializeOwned>(
         .tempdir()
         .map_err(|e| Ended::NotStarted(e.to_string()))?;
     let output = dir.path().join("out.json");
-    let mut c = crate::export::tools::command(program);
+    let mut c = crate::tools::command(program);
     c.arg(FLAG).arg(task).arg(input).arg(&output);
     c.env(PARENT, std::process::id().to_string());
     c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -369,7 +369,7 @@ pub fn start_serving_with(program: &Path, task: &str, input: &Path, memory: u64)
     let not_started = |e: &dyn std::fmt::Display| Ended::NotStarted(e.to_string());
     let place = tempfile::Builder::new().prefix("glaukopis-served-").tempdir().map_err(|e| not_started(&e))?;
     let output = place.path().join("out.json");
-    let mut c = crate::export::tools::command(program);
+    let mut c = crate::tools::command(program);
     c.arg(FLAG).arg(task).arg(input).arg(&output);
     c.env(PARENT, std::process::id().to_string());
     c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());

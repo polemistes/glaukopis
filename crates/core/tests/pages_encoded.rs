@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use glaukopis_core::export::tools;
 use glaukopis_core::ocr::drawing::{self, Pages};
+use glaukopis_core::tools;
 use image::ImageEncoder;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 

@@ -33,8 +33,8 @@ use super::searchable;
 use super::tesseract;
 use super::{Progress, Reader, several, workers};
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::{self, Tool};
 use crate::isolated::{self, Ended, Limits};
+use crate::tools::{self, Tool};
 use crate::tr;
 
 // ---------------------------------------------------------------------------

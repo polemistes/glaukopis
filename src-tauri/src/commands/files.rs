@@ -370,7 +370,7 @@ pub async fn file_find_reference(
         let proposal = finding.find_out(&state, file, true, &searching);
         if work.stopped() {
             return Err(glaukopis_core::Error::Refused {
-                kind: glaukopis_core::export::tools::STOPPED,
+                kind: glaukopis_core::tools::STOPPED,
                 message: tr!("core-import-pdfs-stopped"),
             }
             .into());

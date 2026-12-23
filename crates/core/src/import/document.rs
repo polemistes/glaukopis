@@ -71,11 +71,10 @@ use serde_json::{Value, json};
 
 use crate::document::{self, Block, Cell, CiteItem, CiteMode, Contributor as Author, Inline, Stand, Table};
 use crate::error::{Error, IoContext, Result};
-use crate::export::Tools;
-use crate::export::tools;
 use crate::found::{self, By, FoundItem};
 use crate::library::Library;
 use crate::library::figures::Image;
+use crate::tools::{self, Tools};
 use crate::tr;
 
 /// The largest file that is read.

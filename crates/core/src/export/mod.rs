@@ -28,7 +28,6 @@ mod placing;
 mod ranged;
 #[cfg(test)]
 mod tests;
-pub mod tools;
 pub mod web;
 pub mod word;
 pub mod writer;
@@ -54,11 +53,11 @@ use crate::pages::{Adjusted, Design, Nearer, Said};
 use crate::styles::Styles;
 use crate::templates::kinds::{Place as PartPlace, place_of};
 use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
+use crate::tools::{self, Tools};
 use crate::tr;
 
 use form::{Form, There};
 use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
-pub use tools::{Tool, Tools};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

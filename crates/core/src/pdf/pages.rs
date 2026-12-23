@@ -45,11 +45,11 @@ use super::drawn::{Contents, Matrix, PageContent};
 use super::smaller::{self, Stored};
 use super::work::{Failure, place_in};
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::{STOPPED, Tool};
 use crate::isolated::{self, Ended, Limits};
 use crate::ocr::drawing::Pages;
 use crate::ocr::layer::{self, Verdict};
 use crate::ocr::{Progress, searchable};
+use crate::tools::{STOPPED, Tool};
 use crate::tr;
 
 /// The name of the task the child does.

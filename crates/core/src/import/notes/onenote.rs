@@ -479,7 +479,7 @@ fn seen(job: &Job, work: &Path, told: &mut dyn FnMut(usize, usize, &str), stop: 
         None => Ok(read_here(job, told)),
         Some(Ok(seen)) => Ok(seen),
         Some(Err(Ended::Stopped)) => {
-            Err(Error::Refused { kind: crate::export::tools::STOPPED, message: tr!("core-notes-stopped") })
+            Err(Error::Refused { kind: crate::tools::STOPPED, message: tr!("core-notes-stopped") })
         }
         Some(Err(Ended::NotStarted(why))) => {
             tracing::error!(%why, "no process could be started for reading OneNote's files; they are not read");
@@ -857,7 +857,7 @@ mod tests {
 
         /// The notes of what was read, and what was said of what could not be.
         fn notes(&self, seen: Seen) -> (Vec<ReadNote>, Vec<String>) {
-            let tools = crate::export::tools::Tools::default();
+            let tools = crate::tools::Tools::default();
             let stop = AtomicBool::new(false);
             let dir = self.library.lock().unwrap().dir().to_owned();
             let mut reading = Reading {
@@ -1100,7 +1100,7 @@ mod tests {
         assert_eq!(seen.tally().0, files);
         let name = sample.file_name().unwrap().to_string_lossy().into_owned();
         let origins = HashMap::from([(name.clone(), sample.display().to_string())]);
-        let tools = crate::export::tools::Tools::default();
+        let tools = crate::tools::Tools::default();
         let stop = AtomicBool::new(false);
         let dir = s.library.lock().unwrap().dir().to_owned();
         let mut reading = Reading {

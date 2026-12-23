@@ -4,8 +4,6 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
-use glaukopis_core::export::Tools;
-use glaukopis_core::export::tools::{self, Configured};
 use glaukopis_core::import::searched::PdfsRead;
 use glaukopis_core::import::zotero::ZoteroCopy;
 use glaukopis_core::library::Library;
@@ -23,6 +21,7 @@ use glaukopis_core::spelling::Spelling;
 use glaukopis_core::styles::Styles;
 use glaukopis_core::surfaces::Surfaces;
 use glaukopis_core::templates::Templates;
+use glaukopis_core::tools::{self, Configured, Tools};
 
 pub struct AppState {
     pub data: DataDir,

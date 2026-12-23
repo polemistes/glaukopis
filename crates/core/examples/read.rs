@@ -11,9 +11,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use glaukopis_core::export::tools;
 use glaukopis_core::import::document;
 use glaukopis_core::library::Library;
+use glaukopis_core::tools;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();

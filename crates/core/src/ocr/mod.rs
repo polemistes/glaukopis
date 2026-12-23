@@ -50,9 +50,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::document::{Block, Inline};
 use crate::error::{Error, IoContext, Result};
-use crate::export::Tools;
-use crate::export::tools::{self, Tool};
 use crate::import::document::{Counts, Imported, Section, count_words, numbered};
+use crate::tools::{self, Tool, Tools};
 use crate::tr;
 
 use child::Seen;

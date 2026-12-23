@@ -12,9 +12,9 @@ use lopdf::Document;
 
 use super::*;
 use crate::document::{Block, Inline, fixtures};
-use crate::export::tools::{self, Configured, discover};
-use crate::export::{Context, Tools};
+use crate::export::Context;
 use crate::styles::Styles;
+use crate::tools::{self, Configured, Tools, discover};
 
 /// What a book is made with: the tools it is given, and what the making of a document needs besides.
 struct Kit {

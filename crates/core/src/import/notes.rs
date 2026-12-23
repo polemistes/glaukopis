@@ -43,9 +43,8 @@ use serde_json::{Value, json};
 
 use crate::document::Block;
 use crate::error::{Error, IoContext, Result};
-use crate::export::Tools;
-use crate::export::tools;
 use crate::library::Library;
+use crate::tools::{self, Tools};
 use crate::tr;
 
 pub(crate) use onenote::{TASK as ONENOTE_TASK, task as onenote_task};

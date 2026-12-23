@@ -10,8 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, Once, PoisonError};
 use std::time::{Duration, Instant};
 
-use glaukopis_core::export::tools::{self, Configured, Tools};
 use glaukopis_core::ocr::{self, server};
+use glaukopis_core::tools::{self, Configured, Tools};
 use lopdf::{Document, Object, Stream, dictionary};
 
 /// The child, set once for every test of this file.

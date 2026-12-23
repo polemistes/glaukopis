@@ -7,7 +7,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, IoContext, Result};
-use crate::export::tools::STOPPED;
+use crate::tools::STOPPED;
 use crate::tr;
 
 /// How the work failed, in words that can cross between the processes.
