@@ -1,6 +1,6 @@
 //! What the kinds of file that have no pages of ours are made by: one
 //! column in the order of the tree, set as the design of the document says
-//! (`pages/design.rs`), and nothing that only a page of ours can have.
+//! (`crates/pages/src/read/design.rs`), and nothing that only a page of ours can have.
 //!
 //! The design is read once, in one place (`read.rs`), into what Word, Writer,
 //! a page of the web, an e-book and LaTeX can all say: the page and what
@@ -282,7 +282,7 @@ pub struct TextStyle {
 }
 
 /// What is known of a kind of paragraph or of words where a document is
-/// written: how its paragraphs are put together (`document/kinds.rs` has the
+/// written: how its paragraphs are put together (`crates/document/src/kinds.rs` has the
 /// catalogue), what its style is called in Word and Writer, and how it is set.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kind {

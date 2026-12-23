@@ -3,7 +3,7 @@
 //! A paragraph has a kind, which is a meaning and not a look: a quotation,
 //! a line of verse, the heading of a scene, a word in another language. How
 //! each is set is said by the design of the document, by the id of the kind
-//! (`pages/design.rs`), never in the text, and never in the kind itself; a
+//! (`crates/pages/src/read/design.rs`), never in the text, and never in the kind itself; a
 //! kind says only which other it is based on, and is as that one where the
 //! design says nothing of it, so that a kind of the writer's own works in
 //! every design.

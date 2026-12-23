@@ -461,7 +461,7 @@ fn styled(style: &str, blocks: Vec<Value>) -> Value {
     json!({"t": "Div", "c": [["", [], [["custom-style", style]]], blocks]})
 }
 
-/// A title page, as it is on the pages (`pages/made.rs`): the title, the
+/// A title page, as it is on the pages (`crates/pages/src/read/made.rs`): the title, the
 /// subtitle, the authors in one line, the lines of their affiliations, the
 /// lines of the editors and the translators, and the date; nothing where
 /// there is nothing to say. For Word and Writer each is a paragraph in a style of its own.
@@ -792,7 +792,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let heres = made::number(&mut document);
     let style = request.style_summary(ctx.styles);
     // Where a citation stands beside punctuation is the style's to say
-    // (`document/beside.rs`): after it in a style of notes, before it
+    // (`crates/document/src/beside.rs`): after it in a style of notes, before it
     // otherwise. Where the citations are kept as they are, for another
     // program to set, they stand as they were written.
     if !keep_citations {

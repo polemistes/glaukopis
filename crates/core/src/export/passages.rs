@@ -5,7 +5,7 @@
 //! groups them in the text itself: the document does, here. The paragraphs
 //! that stand together are cut into stretches, runs of paragraphs with the
 //! same numbering settings, and within a stretch, and outside any, into
-//! runs by how their kind is grouped (`document/kinds.rs`), a paragraph that
+//! runs by how their kind is grouped (`crates/document/src/kinds.rs`), a paragraph that
 //! says it is new beginning a run of its own:
 //!
 //! - **Lines**: the lines of verse as one block. A paragraph of verse is a
@@ -26,7 +26,7 @@
 //!   after the kind, and elsewhere as plainly as the look can be shown.
 //!
 //! The numbers of a numbered stretch are counted over the whole stretch
-//! (`document/numbers.rs`), across stanzas, speakers and runs, and each
+//! (`crates/document/src/numbers.rs`), across stanzas, speakers and runs, and each
 //! line shows its own beside it. A paragraph of prose is one line unless it
 //! has line breaks.
 //!

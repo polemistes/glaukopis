@@ -1,7 +1,7 @@
 //! Fonts among the files of the library: those that a document is set in and
 //! does not find with Glaukopis on every computer. The document carries them
 //! as it carries its pictures, by their hashes, so that it has the same lines
-//! wherever it goes (`pages/fonts.rs`).
+//! wherever it goes (`crates/pages/src/read/fonts.rs`).
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};

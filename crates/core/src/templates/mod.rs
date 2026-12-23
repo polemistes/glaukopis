@@ -194,7 +194,7 @@ pub struct Template {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub called: BTreeMap<String, String>,
     /// How its text looks and its pages are made, otherwise than its base has
-    /// it, name by name, in the form of a `Design` (`pages/design.rs`): the
+    /// it, name by name, in the form of a `Design` (`crates/pages/src/read/design.rs`): the
     /// plain design is under all. Nothing where it has nothing otherwise.
     /// Never filled in from its base: [`Templates::design_of`] lays them
     /// together.

@@ -2,7 +2,7 @@
 //! printer sent, which the writer adds where a document is exported for a
 //! press. The document carries it as it carries its fonts, by its hash, so
 //! that it is asked for the same press on another computer, and by those it
-//! is shared with (`pages/pdf/press.rs` makes the inks of it).
+//! is shared with (`crates/pages/src/tell/pdf/press.rs` makes the inks of it).
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};

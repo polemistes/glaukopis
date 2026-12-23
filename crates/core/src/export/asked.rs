@@ -2,7 +2,7 @@
 //! and not by it: the citations and the bibliography, which its citeproc
 //! makes as the reference style says, and the formulas, which
 //! are written in the notation of TeX and which it turns into Typst's, whose
-//! letters they are set with (`pages/asking.rs`, `pages/formula.rs`). A
+//! letters they are set with (`pages/asking.rs`, `crates/pages/src/read/formula.rs`). A
 //! document that neither cites nor has a formula asks for no program. The
 //! citations under a bibliography deeper down are asked for so in every kind
 //! of file (`ranged.rs`).
