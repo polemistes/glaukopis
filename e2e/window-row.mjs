@@ -1,4 +1,4 @@
-// The row over the window (records 0096, 0097, 0098): no rail; the
+// The row over the window: no rail; the
 // places of the window in the row at its top, the house, the library
 // and the list's button at its start, Help (where it is offered), the keys and the
 // settings at its end, in that
@@ -220,7 +220,7 @@ try {
   check('the house goes back to the document shown last', (await app.exec('return location.hash')).includes(homer.id), await app.exec('return location.hash'));
   check('no rail anywhere', await noRail(app));
 
-  // ---- the search is the field of the list of documents (record 0098) ----
+  // ---- the search is the field of the list of documents ----
   await app.go('#/library');
   await app.waitFor('.library', 8000);
   await sleep(300);

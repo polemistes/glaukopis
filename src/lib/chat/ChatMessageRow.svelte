@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * One message of the chat (records 0092 and 0107): the words of another
+   * One message of the chat: the words of another
    * message it quotes at its top, which go to that message when pressed;
    * its words as they are set, *changed* after them where it was changed, the circles of who has
    * read it at the end of its last line, the reactions under it, and its

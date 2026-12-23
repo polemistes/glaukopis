@@ -1,6 +1,6 @@
 /**
  * Where an element dragged over the map would go in the order: the slots
- * between the elements that flow beside a parent (record 0083).
+ * between the elements that flow beside a parent.
  *
  * The elements that flow beside a parent stand in a column on its side, in
  * the order of the tree. Between two of them, over the first and under the

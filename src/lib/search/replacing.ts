@@ -1,5 +1,5 @@
 /**
- * Replacing what was found, where the project keeps the text (ADR 0017): in
+ * Replacing what was found, where the project keeps the text: in
  * elements with an editor and without one alike. An editor that is bound to
  * the text takes the change up as it takes up what others write.
  *
@@ -11,7 +11,7 @@
  * with. Only text is replaced: what stands outside it is not searched when
  * text is to be replaced.
  *
- * What makes or takes away a break (ADR 0033) changes more than one
+ * What makes or takes away a break changes more than one
  * paragraph: a paragraph break put in splits the paragraph, and what ran
  * across one joins two. The text is then written anew as a whole, by the
  * same means, which leave what is the same as it was.

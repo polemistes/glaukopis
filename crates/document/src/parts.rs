@@ -80,7 +80,7 @@ pub const CATALOGUE: &[Entry] = {
         entry("about-the-author", Back, Place::Back, "About the Author"),
         entry("signature", Back, Place::Back, "Signature"),
         // What the core makes, each printed where an element of its kind
-        // stands (ADR 0118): the kind is named as the part is
+        // stands: the kind is named as the part is
         // (`GeneratedPart::of_kind`). The name of the element is the heading
         // over the lists and the bibliography; the others have none. The
         // styles are those of the text such an element has of its own.

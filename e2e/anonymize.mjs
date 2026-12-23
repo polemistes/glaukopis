@@ -1,4 +1,4 @@
-// Anonymize, a setting of the document (record 0191): a document with an
+// Anonymize, a setting of the document: a document with an
 // author whose name stands in its preface and in a note of a chapter.
 // Without Anonymize the author is on the pages. Checked in Document
 // properties under Details, the window names the two elements at once; the

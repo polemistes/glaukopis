@@ -5,7 +5,7 @@ use super::*;
 /// A document of a tree is printed in the order of the tree: every part
 /// where its element stands, the text between them, and what the core
 /// makes where an element of its kind stands and nowhere else, the title
-/// page among it, whatever the type suggests (record 0181).
+/// page among it, whatever the type suggests.
 #[test]
 fn the_order_of_a_tree_is_the_documents() {
     use crate::document::Placed;
@@ -50,7 +50,7 @@ fn the_order_of_a_tree_is_the_documents() {
         ]
     );
     // Text no item names is never lost: it stands at the end. Where no element
-    // places it, there is no title page, though the type has one (record 0181).
+    // places it, there is no title page, though the type has one.
     r.document.order = Some(vec![Placed::Part(0)]);
     assert!(r.template.contents.contains(&ContentsItem::Part { part: GeneratedPart::TitlePage }));
     let all = order(&r.template, &r.document);
@@ -456,7 +456,7 @@ fn an_anonymous_document_leaves_the_authors_out_of_what_latex_and_html_say_of_th
 /// A document of a tree with no element of the kind title page has no
 /// title at its head in any kind of file, though its type has a title
 /// page among its parts; and every kind of file still carries the title
-/// as its own, where it has a place for it outside its pages (record 0181).
+/// as its own, where it has a place for it outside its pages.
 #[test]
 fn a_document_without_a_title_page_carries_its_title_and_prints_none() {
     use crate::document::Placed;
@@ -611,7 +611,7 @@ fn works_and_a_citation_as_a_style_writes_them() {
 
 /// A document is set with the style it holds, never with the computer's
 /// style of the same id; a text that is no style is set aside for the
-/// style used where none can be read, and said (record 0183).
+/// style used where none can be read, and said.
 #[test]
 fn a_document_is_set_with_the_style_it_holds() {
     let Some(s) = setup() else { return };
@@ -652,7 +652,7 @@ fn a_document_is_set_with_the_style_it_holds() {
     assert!(written.contains("[1, p. 45]"), "{written}");
 }
 
-/// The three shapes a new style begins from (record 0183) each set a
+/// The three shapes a new style begins from each set a
 /// book, a chapter in an edited book, an article, a thesis, a web page,
 /// and a book with an editor or a translator, with et al., the letters
 /// after a year of one author, and a locator.
@@ -1080,7 +1080,7 @@ fn the_order_of_the_parts_is_the_templates() {
 
 /// A part on a page of its own holds what is made of it and then its
 /// text, and what follows begins on the next page, whatever it is and
-/// whether the part has a text or not (record 0190).
+/// whether the part has a text or not.
 #[test]
 fn a_part_on_a_page_of_its_own_holds_what_it_makes_and_its_text_and_nothing_more() {
     let Some(s) = setup() else { return };
@@ -1143,7 +1143,7 @@ fn a_part_on_a_page_of_its_own_holds_what_it_makes_and_its_text_and_nothing_more
 }
 
 /// In a document of a tree the title page stands where its element does, and
-/// nowhere where none does, whatever the type suggests (record 0181).
+/// nowhere where none does, whatever the type suggests.
 #[test]
 fn the_title_page_stands_where_its_element_does() {
     use crate::document::Placed;
@@ -1201,7 +1201,7 @@ fn headings_are_numbered_level_by_level_in_every_document() {
 #[test]
 fn chapters_counted_through_the_parts_in_every_document() {
     // Three parts in roman, their chapters 1 to 6 counted on through the
-    // document, the sections under them 4.1 (ADR 0078): written into the headings.
+    // document, the sections under them 4.1: written into the headings.
     use crate::document::fixtures::text;
     use crate::document::{Block, Section};
     let Some(s) = setup() else { return };

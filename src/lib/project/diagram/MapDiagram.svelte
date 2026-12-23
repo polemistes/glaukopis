@@ -65,8 +65,7 @@
     at: string;
     /**
      * The element whose document the numbers and the words that point are
-     * of: the element in view, or the one marked as the document (record
-     * 0081).
+     * of: the element in view, or the one marked as the document.
      */
     documentAt: string;
     /** Where the view was when the map was last shown. */
@@ -82,7 +81,7 @@
     reveal?: string | null;
     /**
      * Another project, shown in the other pane: elements dragged from it
-     * are carried here, copied, or moved and taken away there (ADR 0037).
+     * are carried here, copied, or moved and taken away there.
      */
     besideProject?: Project | null;
     /** The element marked as the document, and how the mark is set or taken off: for the menu of an element. */
@@ -196,8 +195,8 @@
   /** The tree seen from the element in view: that element its root, its branch under it. */
   const tree = $derived(project.tree(at));
   /**
-   * The numbers before the names, as the settings have them (records 0079,
-   * 0081, 0083): those the document prints, or those of every element
+   * The numbers before the names, as the settings have them:
+   * those the document prints, or those of every element
    * counted from the element in view, or none.
    */
   const printed = $derived(
@@ -269,8 +268,8 @@
 
   /**
    * Where elements dragged would go in the order, if dropped now: between
-   * two that flow beside a parent, over the first or under the last (record
-   * 0083). Nothing over an element, and nothing with Shift held, which
+   * two that flow beside a parent, over the first or under the last.
+   * Nothing over an element, and nothing with Shift held, which
    * places the element alone where it is dropped.
    */
   const slot = $derived.by(() => {
@@ -345,7 +344,7 @@
     requestAnimationFrame(() => open(id));
   }
 
-  /** The menu of the element in view, for the path over the side (record 0181). */
+  /** The menu of the element in view, for the path over the side. */
   export function menuInView(anchor: HTMLElement): MenuItem[] {
     return menuFor([tree.root], anchor);
   }
@@ -550,7 +549,7 @@
    * Puts an element where it was dropped, placed by hand from the parent it
    * has, as the map `during` the drop had that parent. Its place in the
    * order is kept: where an element stands says nothing of where it comes
-   * in the document (record 0083).
+   * in the document.
    */
   function placeAt(id: string, world: Position, during: Layout) {
     const parent = tree.parent.get(id) ?? null;
@@ -645,7 +644,7 @@
       return;
     }
 
-    // Between two elements that flow beside a parent: that place in the order (record 0083).
+    // Between two elements that flow beside a parent: that place in the order.
     const where =
       target || event.alone
         ? null
@@ -1369,7 +1368,7 @@
     {/each}
 
     {#if slot}
-      <!-- Where what is dragged would go in the order (record 0083): a line across the column, over the boxes, its dot at the parent's side. -->
+      <!-- Where what is dragged would go in the order: a line across the column, over the boxes, its dot at the parent's side. -->
       <svg class="lines over" aria-hidden="true">
         <line x1={slot.x0} y1={slot.y} x2={slot.x1} y2={slot.y} class="slot" data-slot />
         <circle cx={slot.side === 'left' ? slot.x1 : slot.x0} cy={slot.y} r="4" class="slot-dot" />

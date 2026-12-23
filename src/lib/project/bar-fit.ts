@@ -1,6 +1,6 @@
 /**
  * How much of the bar of a side goes into its menu More, so that the bar
- * stays one line (record 0171). The bar is folded by levels, one group of
+ * stays one line. The bar is folded by levels, one group of
  * buttons at a time, the least used first:
  *
  * 1. the marks of whitespace;

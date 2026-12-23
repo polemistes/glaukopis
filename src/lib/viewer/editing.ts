@@ -1,8 +1,8 @@
 /**
- * The settings of an image being edited (ADR 0071), and what they mean for
+ * The settings of an image being edited, and what they mean for
  * the side that shows it. The core applies the same settings to the full
  * image: turns first, then the flips in the turned frame, then the slight
- * turn that straightens it (record 0138), then the crop in the frame that
+ * turn that straightens it, then the crop in the frame that
  * shows, then the colours by the browser's own formulas. What the side shows
  * is what is kept.
  */

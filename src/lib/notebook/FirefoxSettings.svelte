@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Firefox in the settings (record 0102): whether Firefox is told of the
+   * Firefox in the settings: whether Firefox is told of the
    * helper that takes what the plugin hands over, and setting it up or
    * removing it for this user. Where a package has put the file Firefox
    * reads in the system's place, for everyone on the computer, Firefox is

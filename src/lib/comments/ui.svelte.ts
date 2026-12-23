@@ -14,7 +14,7 @@ class CommentsUi {
   /**
    * A thread asked to be begun: its element, and its passage where it is on
    * one. The panel takes it, and the project keeps it from then on with
-   * what is written of it (record 0094).
+   * what is written of it.
    */
   composing = $state<Beginning | null>(null);
   /** Rises each time the panel is asked to open: the view of the project follows it. */

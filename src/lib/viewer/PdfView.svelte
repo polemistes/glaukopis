@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The pages of a PDF of the library in a side (ADR 0069), one under
+   * The pages of a PDF of the library in a side, one under
    * another, scrolled. Each is drawn by the core at exactly the width it is
    * shown and comes as the bytes of a PNG, one page to a call, the nearest
-   * to the view first, a few at a time (ADR 0072); the pictures of forty are
+   * to the view first, a few at a time; the pictures of forty are
    * kept, and only those in view and beside them stand in the document. A
    * page asked for and not yet come shows that it is coming, a moment after
    * it is asked for. The view says now and then that it still shows the
@@ -499,7 +499,7 @@
     transform: translateX(-50%);
     background: #fff;
     /* A line and a drop without blur: a blurred shadow is painted anew at
-       every step of the scrolling, which made it lag (ADR 0072). */
+       every step of the scrolling, which made it lag. */
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.08),
       0 2px 0 rgba(0, 0, 0, 0.05);

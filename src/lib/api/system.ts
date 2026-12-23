@@ -18,8 +18,8 @@ export interface SystemInfo {
 export const systemInfo = () => call<SystemInfo>('system_info');
 
 /**
- * The newest version, where the project's site names one newer than this
- * (record 0099); `server` is another place to ask, an address or a folder.
+ * The newest version, where the project's site names one newer than this;
+ * `server` is another place to ask, an address or a folder.
  */
 export const newerVersion = (server?: string) =>
   call<string | null>('newer_version', { server: server ?? null });
@@ -103,8 +103,8 @@ export type TextDepth = 'numbers' | 'dots' | 'indent';
 
 /**
  * The window's size and place on the screen as it was closed, in logical
- * pixels, and whether it was maximised: given back before it is shown
- * (ADR 0063). The size is that of what is inside the frame, as it is set;
+ * pixels, and whether it was maximised: given back before it is shown.
+ * The size is that of what is inside the frame, as it is set;
  * the place that of the frame's corner.
  */
 export interface WindowPlace {
@@ -170,42 +170,42 @@ export interface Settings {
   /** The font the text editor sets the user's text in; none for that of the interface's text. */
   editorFont: string | null;
   /**
-   * Who this installation is, in the history of projects (ADR 0021): made
+   * Who this installation is, in the history of projects: made
    * once, when the settings are first read.
    */
   person: string | null;
   /** The server that was last used for sharing a project, or joining one. */
   server: string | null;
-  /** The type a document has where its element says nothing (ADR 0038, record 0149). */
+  /** The type a document has where its element says nothing. */
   defaultTemplate: string;
   found: FoundSettings;
   /** Whether spelling is checked as one writes. */
   spelling: boolean;
   /**
    * Where languages of spelling and of OCR are imported from: the address
-   * of a server, or a folder; none for the project's own (ADR 0032).
+   * of a server, or a folder; none for the project's own.
    */
   languagesServer: string | null;
   /** The kinds of elements made in any project, by name, with the colour each had last: offered when a kind is named. */
   kinds: { name: string; colour: string }[];
   /**
-   * Whether the list of projects stands at the left (ADR 0033, 0063). Called
+   * Whether the list of projects stands at the left. Called
    * `projectsPane` while it was hidden unless asked for; the new name shows it
    * once to everyone, as the one tree it now is.
    */
   projectsList: boolean;
-  /** The projects last opened, by id, the latest first: the start screen shows them (ADR 0063). */
+  /** The projects last opened, by id, the latest first: the start screen shows them. */
   recentProjects: string[];
   /**
    * The place the window was at, as the address writes it (`formatRoute`):
-   * gone to at start where the address names none (ADR 0063).
+   * gone to at start where the address names none.
    */
   lastPlace: string | null;
   /** The window's size and place as it was closed; none until it has been closed once. */
   window: WindowPlace | null;
   /** The same of the window that shows the pages of a document (`pages/window/`). */
   pagesWindow: WindowPlace | null;
-  /** The sides of the window and its panes, as they were left (ADR 0064): see `project/sides.svelte.ts`. */
+  /** The sides of the window and its panes, as they were left: see `project/sides.svelte.ts`. */
   arrangement: Partial<Arrangement> | null;
   /** How wide it is, in pixels. */
   projectsPaneWidth: number;
@@ -292,7 +292,7 @@ export const settingsSet = (changed: Partial<Settings>) => call<void>('settings_
 export const logPage = (level: 'error' | 'warn' | 'info', message: string) =>
   call<void>('log_page', { level, message });
 
-/** What a folder chosen for the data holds (ADR 0084), and whether it is the one in use. */
+/** What a folder chosen for the data holds, and whether it is the one in use. */
 export interface DataFolderCheck {
   holds: 'empty' | 'glaukopis' | 'other';
   current: boolean;
@@ -315,7 +315,7 @@ export interface ListPane {
 }
 
 /**
- * A new window, beside this one (ADR 0085): the start screen, or the place
+ * A new window, beside this one: the start screen, or the place
  * `open` names, a route of the page (`formatRoute`); its list of projects
  * as `list` says.
  */

@@ -165,7 +165,7 @@ fn append_to(
     if let Err(error) = window.emit_filter(event, passed, others) {
         tracing::warn!(%error, "a change to the notebook was not passed to the other windows");
     }
-    // And, in a moment, to the writer's other computers (record 0120).
+    // And, in a moment, to the writer's other computers.
     super::sync::touched(window.app_handle());
     Ok(())
 }
@@ -460,7 +460,7 @@ pub fn snippets_say_held(state: State<'_, AppState>, files: Vec<String>) -> Comm
     Ok(state.snippets.say_held(&files)?)
 }
 
-// ---- what the plugin for Firefox hands over (record 0102) ----
+// ---- what the plugin for Firefox hands over ----
 
 /// A thing the plugin for Firefox handed to the helper, a note written in a
 /// window of its own, or what another app handed over on a phone, as it is
@@ -670,8 +670,8 @@ pub struct HeldNamed {
 }
 
 /// Writes the readable copy of the notebook into its folder: the Org form
-/// the interface made, the pictures its notes show and the files they hold
-/// (record 0104). A copy to be read, never read back.
+/// the interface made, the pictures its notes show and the files they hold.
+/// A copy to be read, never read back.
 #[tauri::command(async)]
 pub fn notebook_readable_write(
     state: State<'_, AppState>,
@@ -1059,7 +1059,7 @@ pub(crate) mod tests {
         assert_eq!(thing.files[0].facts.taken.as_deref(), Some("2026-11-15T14:03:22"));
         assert!(thing.files[1].shown.is_none() && thing.files[1].facts.taken.is_none());
         assert!(thing.files.iter().all(|f| f.facts.time.is_none() && f.facts.place.is_none()));
-        // Held by Snippets alone: in the store, shown in the list of files as Snippets' alone (record 0162), none of the library's own.
+        // Held by Snippets alone: in the store, shown in the list of files as Snippets' alone, none of the library's own.
         for hash in &hashes {
             assert!(state.library().file_view(hash).is_some());
             let held = state.library().file_views().into_iter().find(|f| f.hash == *hash).map(|f| f.snippets);

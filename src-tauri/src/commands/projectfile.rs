@@ -1,4 +1,4 @@
-//! Commands for a project as one file (ADR 0036). The document passes
+//! Commands for a project as one file. The document passes
 //! through as bytes, as it does for projects; what is done with it is the
 //! interface's.
 

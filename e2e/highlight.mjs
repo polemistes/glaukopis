@@ -1,4 +1,4 @@
-// The ground of words, a highlight with a colour (record 0116). In the
+// The ground of words, a highlight with a colour. In the
 // text of a document the highlighter in the bar, beside Marks, has None, the
 // colours of marker pens and More colours…; a colour chosen there stands behind
 // the words selected, drawn as it is with dark words on it; another colour

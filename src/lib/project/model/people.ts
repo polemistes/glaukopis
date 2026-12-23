@@ -1,5 +1,5 @@
 /**
- * The people of a project whose full history is on (ADR 0021), as Yjs's
+ * The people of a project whose full history is on, as Yjs's
  * `PermanentUserData` keeps them in the document, so that every copy knows
  * who wrote what: each person, the copies that are theirs (`ids`), what
  * they deleted (`ds`), and their name.

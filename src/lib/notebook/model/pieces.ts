@@ -1,6 +1,6 @@
 /**
  * The pieces of a snippet, read from its text without an editor: what is
- * dragged and what goes somewhere (record 0101). A picture is a piece by
+ * dragged and what goes somewhere. A picture is a piece by
  * itself, and so is a file; paragraphs taken whole from one passage are one
  * piece; the rest, the writer's own (which may hold taken words within a
  * paragraph), tables, formulas and anything else, are pieces in the runs

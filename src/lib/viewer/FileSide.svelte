@@ -1,10 +1,10 @@
 <script lang="ts">
   /**
-   * A side of the window that shows files of the library in tabs (ADR 0069,
-   * 0072): the sources of a project, each tab a PDF, page by page, or an
+   * A side of the window that shows files of the library in tabs:
+   * the sources of a project, each tab a PDF, page by page, or an
    * image, as one page, at a place of its own. Its bar holds what a file
-   * needs: the page, a field to go to one, and the zoom. An image can be edited in it (ADR
-   * 0071): a row of controls under the bar, the image showing the edit over
+   * needs: the page, a field to go to one, and the zoom. An image can be edited in it:
+   * a row of controls under the bar, the image showing the edit over
    * a lighter copy, kept as a new file of the library made from the one in
    * view, which the side then shows. A scan of two facing pages is split in
    * two there too (the plan of the pages of a scan, stage 4): a line over
@@ -103,7 +103,7 @@
     if (view && 'goToPlace' in view) view.goToPlace({ page, at: 0 });
   }
 
-  // ---- the tabs (ADR 0072) ----
+  // ---- the tabs ----
 
   let choosing = $state(false);
 
@@ -146,7 +146,7 @@
     for (const hash of hashes) sides.showFileIn(spec.key, hash);
   }
 
-  // ---- the bookmarks and the contents (ADR 0072) ----
+  // ---- the bookmarks and the contents ----
 
   let pane = $state<HTMLDivElement>();
   let placesAt = $state<HTMLElement | null>(null);
@@ -170,7 +170,7 @@
     else onclose();
   }
 
-  // ---- printing (record 0075) ----
+  // ---- printing ----
 
   /** Whether the file is being drawn or printed: the button waits. */
   let printing = $state(false);

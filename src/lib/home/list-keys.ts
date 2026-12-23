@@ -1,6 +1,6 @@
 /**
  * What the keys do in the list of projects at the left, as they do in the
- * diagram and the text (ADR 0062, 0063): one row is
+ * diagram and the text: one row is
  * selected, and the keys go about the rows, fold, make, move, enter, rename,
  * delete and open the menu. Pure, over a surface the list gives, so that it
  * can be tested without the interface.

@@ -1,8 +1,8 @@
 /**
  * What is copied to the clipboard of references and citations: a citation
  * key, references as BibLaTeX; references as the writer's usual reference
- * style writes them, and a citation as the style of its document does
- * (record 0090). What is copied may have to be asked of the core first, and
+ * style writes them, and a citation as the style of its document does.
+ * What is copied may have to be asked of the core first, and
  * the clipboard may refuse; either way the writer is told, and "Copied" is
  * said only when it was.
  */
@@ -114,7 +114,7 @@ export async function citationWrittenIn(
       const r = project.refs.get(id);
       return r ? [{ id: r.id, key: r.key, type: r.type, fields: r.fields, names: r.names }] : [];
     });
-    // Written by the style as the document holds it, where it does (record 0183).
+    // Written by the style as the document holds it, where it does.
     html = await styleWritten(
       style,
       carried,

@@ -49,7 +49,7 @@ function citedIn(blocks: Block[], out: Set<string>) {
 }
 
 /**
- * What the writer said a style found is (ADR 0045): a kind of the
+ * What the writer said a style found is: a kind of the
  * catalogue or of the project, by its id (`text` for plain text), or a kind
  * of their own to be made, by its name.
  */
@@ -194,7 +194,7 @@ export function makeImported(
     language: imported.language?.trim() || undefined,
   };
 
-  // The abstract is an element, first under the top, set as the part `abstract` (ADR 0038).
+  // The abstract is an element, first under the top, set as the part `abstract`.
   const abstract = imported.abstract?.trim() ?? '';
   if (abstract) {
     for (const part of parts) if (part.under > 0) part.under += 1;

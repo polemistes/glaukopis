@@ -5,7 +5,7 @@
 #![cfg(not(phone_elsewhere))]
 
 // A role registers the commands its page calls. On a phone the others lie
-// unused, and the linker leaves them out (record 0121): that is allowed
+// unused, and the linker leaves them out: that is allowed
 // there, and only there. They are not put behind the desktop one by one,
 // since the phone's page registers more of them as it grows.
 // The system's own window for choosing a program to open a file in.

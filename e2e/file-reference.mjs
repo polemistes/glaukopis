@@ -1,10 +1,10 @@
-// The reference of one file (record 0156): the pane of a file that belongs
+// The reference of one file: the pane of a file that belongs
 // to no reference offers Find its reference…, which opens a window of its
 // own: what was read of the file, the works proposed with why, the words
 // searched in a field, This one, Another reference… and New reference;
 // choosing gives the file to the work, with Undo in the message after. The
-// menu of one file has the same, among the tools of its pane in their order
-// (record 0161); that of several keeps Go through these N….
+// menu of one file has the same, among the tools of its pane in their order;
+// that of several keeps Go through these N….
 // And the going-through has the box Search by title where no number is
 // found, never ticked when it opens.
 //
@@ -193,7 +193,7 @@ try {
     ofOne.indexOf('Find its reference…') >= 0 && ofOne.indexOf('Find its reference…') + 1 === ofOne.indexOf('Assign to a reference…'),
     ofOne.join(' | '),
   );
-  // One list of tools (record 0161): the menu is the pane's tools, in their order, with the references' two.
+  // One list of tools: the menu is the pane's tools, in their order, with the references' two.
   const menuTools = ofOne.filter((m) => m !== 'Find its reference…' && m !== 'Assign to a reference…');
   check(
     'and the tools of its pane, the same and in the same order',

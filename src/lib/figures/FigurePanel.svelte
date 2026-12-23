@@ -45,7 +45,7 @@
       flow?: Flow;
     }) => void;
     onreplace: () => void;
-    /** Another version of the image chosen: the figure shows it, in this document alone (ADR 0071). */
+    /** Another version of the image chosen: the figure shows it, in this document alone. */
     onversion: (file: FileView) => void;
     onremove: () => void;
     onclose: () => void;
@@ -73,7 +73,7 @@
     onclose,
   }: Props = $props();
 
-  // ---- the versions of the image (ADR 0071) ----
+  // ---- the versions of the image ----
 
   /** The file shown, as chosen here since the panel opened. */
   let shown = $state(untrack(() => file));

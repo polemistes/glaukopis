@@ -1,4 +1,4 @@
-//! Commands for the readable copy of a project (ADR 0041): its Org form,
+//! Commands for the readable copy of a project: its Org form,
 //! the works it cites and its pictures, written into the project's own
 //! folder at every save or into a folder the writer chooses, and read back
 //! from one to make a new project. The Org form is the interface's to write

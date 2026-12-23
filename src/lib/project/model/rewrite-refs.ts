@@ -1,7 +1,7 @@
 /**
  * The works a project cites, read from every piece of its text, and
  * written anew: for a project made of a project file, whose works this
- * library may have under other ids than the file (ADR 0036), and for the
+ * library may have under other ids than the file, and for the
  * file itself, which carries the works as the library has them.
  *
  * Citations stand in the names and the texts of elements, and within them

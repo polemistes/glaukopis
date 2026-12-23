@@ -7,7 +7,7 @@
 
 <script lang="ts">
   /**
-   * One file of the library, in order (record 0161): its name, large,
+   * One file of the library, in order: its name, large,
    * renamed by two presses or F2; the file itself, small, which a press
    * shows on this side; of an image its description; what can be done with
    * it (`tools.ts`), in rows of two columns, a line between the groups;
@@ -120,7 +120,7 @@
   const used = $derived(file ? usedIn(file.hash) : []);
   /** The file a copy was made from: to be a figure, by editing, or to be smaller. */
   const madeFrom = $derived(file?.madeFrom ? files.get(file.madeFrom) : undefined);
-  /** The copies made from it (ADR 0071). */
+  /** The copies made from it. */
   const copies = $derived(
     file ? files.files.filter((f) => f.madeFrom === file.hash && f.exists) : [],
   );

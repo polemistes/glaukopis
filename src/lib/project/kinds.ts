@@ -24,7 +24,7 @@ export const KIND_COLOURS: readonly KindColour[] = [
   { name: 'plum', ink: '#86198f', soft: 'rgba(134, 25, 143, 0.14)' },
 ];
 
-/** The plain grey of a kind of the catalogue of parts of a document (ADR 0038), which has no colour of its own. */
+/** The plain grey of a kind of the catalogue of parts of a document, which has no colour of its own. */
 export const PART_COLOUR: KindColour = {
   name: 'part',
   ink: '#6b7280',

@@ -18,7 +18,7 @@ export interface Summary {
   type: string;
   authors: string;
   authorsSort: string;
-  /** The translators, where authors or editors stand first; else empty (ADR 0073). */
+  /** The translators, where authors or editors stand first; else empty. */
   translators: string;
   year: string;
   yearNumber: number | null;
@@ -95,7 +95,7 @@ export type Reason =
   | 'first-page'
   /** The folder it stands in is named as files are, with a year, and says it. */
   | 'folder'
-  /** Found by the services, searched by the file's own words, and borne out by the file (record 0156). */
+  /** Found by the services, searched by the file's own words, and borne out by the file. */
   | 'searched'
   /** Found by the services, searched by the words the writer typed. */
   | 'words'
@@ -226,7 +226,7 @@ export const attachmentRemove = (id: string, path: string) =>
 /** Takes every file from the reference; the files stay in the library. */
 export const attachmentRemoveAll = (id: string) => call<Reference>('attachment_remove_all', { id });
 export const attachmentOpen = (path: string) => call<void>('attachment_open', { path });
-/** Opens a stored file in the program named: where it is, or on macOS an application (record 0161). */
+/** Opens a stored file in the program named: where it is, or on macOS an application. */
 export const attachmentOpenWith = (path: string, program: string) =>
   call<void>('attachment_open_with', { path, program });
 /**

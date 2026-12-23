@@ -1,6 +1,6 @@
 /**
- * What arrives in the inbox, from the plugin for Firefox (record 0102), from
- * the window in which a thing is written by itself (record 0109), from a cut
+ * What arrives in the inbox, from the plugin for Firefox, from
+ * the window in which a thing is written by itself, from a cut
  * of the screen and from a phone: the first window of the application asks
  * for what lies in the inbox when it starts and whenever the shell says
  * something has come, makes documents of it in the folder of the Inbox that

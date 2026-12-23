@@ -6,7 +6,7 @@
  * of the changes after it. It passes as bytes, as it is. The files of notes
  * are in the store of the library's files, each with a record that says the
  * notebook holds it; those it holds alone are in none of the library's
- * lists (record 0101).
+ * lists.
  */
 
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -281,12 +281,12 @@ export const notebookSweep = (held: string[]) => call<number>('notebook_sweep', 
  */
 export const notebookSayHeld = (files: string[]) => call<void>('notebook_say_held', { files });
 
-// ---- what the plugin for Firefox hands over (record 0102) ----
+// ---- what the plugin for Firefox hands over ----
 
 /**
  * What a thing in the inbox is: of the plugin, the page, what was selected
  * in it, an image of it, a part of it as a picture; a note written in a
- * window of its own (record 0109); or what another app handed over on a
+ * window of its own; or what another app handed over on a
  * phone (stage 3 of `docs/plans/an-app-for-android.md`).
  */
 export type InboxKind =
@@ -447,7 +447,7 @@ export const firefoxSetUp = () => call<FirefoxSetup>('firefox_set_up');
 /** Removes it. */
 export const firefoxRemove = () => call<FirefoxSetup>('firefox_remove');
 
-// ---- notes brought in from other programs (record 0105) ----
+// ---- notes brought in from other programs ----
 
 /** Which program's notes a folder or a file holds. */
 export type NotesKind =

@@ -1,4 +1,4 @@
-//! The store of pictures taken into the library, once (ADR 0070).
+//! The store of pictures taken into the library, once.
 //!
 //! Before, images were kept in a store of their own beside the library:
 //!
@@ -12,7 +12,7 @@
 //! Both are taken into the library's store under the hashes they had, so
 //! that every figure finds its image as it did: recorded with their names,
 //! the time they were taken in, their size and what they show, at the top
-//! of the files, since Glaukopis makes no folder (record 0162). What was said of them as a caption, and the notes on them,
+//! of the files, since Glaukopis makes no folder. What was said of them as a caption, and the notes on them,
 //! are not taken: a caption is the document's, and notes belong to works.
 //! The old store is then set aside under another name, never deleted here.
 

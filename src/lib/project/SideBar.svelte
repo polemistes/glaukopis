@@ -1,16 +1,16 @@
 <script lang="ts">
   /**
-   * The bar of a side (ADR 0064): icons with tooltips, in this order: the
+   * The bar of a side: icons with tooltips, in this order: the
    * outline; the views, Diagram, Text, Pages, and Timeline where the element
    * has times; the writing tools with their three menus, undo and redo of the
-   * side's project and Find (record 0098) between them and spelling, and
+   * side's project and Find between them and spelling, and
    * Insert; Document properties, Document, and More, which
-   * holds Print…, Print as a booklet… and Export… (record 0171). Document properties, Print and
-   * Export act on the document of the side (record 0091). The bar is one
+   * holds Print…, Print as a booklet… and Export…. Document properties, Print and
+   * Export act on the document of the side. The bar is one
    * line: what it has no room for goes into More, the least used first
    * (`bar-fit.ts`), and comes back as the room does. The ×
-   * that closes the side stands in the top row, in the side's cell (ADR
-   * 0065). While the side shows no text, the writing tools are disabled,
+   * that closes the side stands in the top row, in the side's cell.
+   * While the side shows no text, the writing tools are disabled,
    * not hidden, so that the bar does not shift; while it shows the pages,
    * the tools of the pages stand in their place (`pages/PagesTools.svelte`).
    */
@@ -57,7 +57,7 @@
     scope: HTMLElement | undefined;
     /** Whether the element in view has anything to show as a timeline. */
     timed: boolean;
-    /** The document of the side: the element marked as the document where there is one, else the element in view (record 0081). */
+    /** The document of the side: the element marked as the document where there is one, else the element in view. */
     documentAt: string;
     /** Whether the search over the text of the side is open. */
     finding: boolean;
@@ -131,7 +131,7 @@
     panes.toggleDocument();
   }
 
-  // ---- one line, and More (record 0171) ----
+  // ---- one line, and More ----
 
   let outer = $state<HTMLElement>();
   let inner = $state<HTMLElement>();
@@ -388,7 +388,7 @@
       data-document
       onclick={onDocument}
     >
-      <!-- A dot while the chat of the project has messages unread (record 0092), seen with the pane closed. -->
+      <!-- A dot while the chat of the project has messages unread, seen with the pane closed. -->
       <span class="with-dot"
         ><PanelRight size={15} />{#if unreadCount(openProjects.get(spec.project))}<span
             class="dot"
@@ -408,7 +408,7 @@
 </div>
 
 <style>
-  /* One line, never wrapped (record 0171): what has no room goes into More, and what still has
+  /* One line, never wrapped: what has no room goes into More, and what still has
      none is cut before the end, which stays whole. The row is as wide as its buttons, so that what
      it needs is measured. */
   .bar {

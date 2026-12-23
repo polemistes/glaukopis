@@ -1,7 +1,7 @@
 /**
  * The sources of the notebook as they are said: in a line, and in the line
  * under it; what reference of the library a source is made; and what the
- * library's record of a file says of where it came from (record 0101).
+ * library's record of a file says of where it came from.
  */
 
 import type { Draft } from '$lib/api/library';

@@ -1,5 +1,5 @@
 /**
- * Whether a newer version of Glaukopis is out (record 0099). Asked at the
+ * Whether a newer version of Glaukopis is out. Asked at the
  * start of the first window, on Windows and macOS only: Linux updates the
  * application with the system's packages. A newer version is told of once,
  * at the foot of the window, with a button to the page of the installers,

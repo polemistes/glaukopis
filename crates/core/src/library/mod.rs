@@ -508,7 +508,7 @@ impl Library {
     }
 
     /// As `insert`, under an id that is given: a work that came with a
-    /// project, whose citations name it by that id (ADR 0036). Where an
+    /// project, whose citations name it by that id. Where an
     /// entry has the id, or it is no id the library could keep, the new
     /// entry is given an id of its own; the caller sees which it has.
     pub(crate) fn insert_with_id(&mut self, id: &str, draft: &Draft) -> Result<Entry> {
@@ -1110,7 +1110,7 @@ impl Library {
         Ok(removed)
     }
 
-    /// The file of the library a figure made of this one shows (ADR 0070):
+    /// The file of the library a figure made of this one shows:
     /// the file itself where it is PNG, SVG, or a JPEG that stands upright;
     /// else a copy made to be shown, PNG or a JPEG turned upright, beside it
     /// in its folder, named after it, which says what it was made from. The
@@ -1146,7 +1146,7 @@ impl Library {
         }
         let name = figures::shown_name(&record.name, ending);
         // A copy made of it before to be a figure is that copy; one made by
-        // editing it is not, and is named otherwise (ADR 0071).
+        // editing it is not, and is named otherwise.
         if let Some(made) = self.files.files().iter().find(|f| f.made_from.as_deref() == Some(hash) && f.name == name) {
             let made = made.clone();
             let there = attachments::absolute(&self.dir, &made.path).is_ok_and(|p| p.is_file());
@@ -1157,8 +1157,8 @@ impl Library {
         self.keep_copy(&record, content, name, measured)
     }
 
-    /// Keeps what was made of the file `source` as a file of its own (ADR
-    /// 0070, 0071): beside it in its folder, under `name`, measured, with
+    /// Keeps what was made of the file `source` as a file of its own:
+    /// beside it in its folder, under `name`, measured, with
     /// what it shows in words, saying it was made from it. What the library
     /// holds already, by its hash, is that file, as it is. An error where it
     /// is larger than an image may be.
@@ -1223,7 +1223,7 @@ impl Library {
     }
 
     /// Keeps what was made of the file with the hash `source` beside it,
-    /// named after it with `word` before the ending (ADR 0071). The file is
+    /// named after it with `word` before the ending. The file is
     /// looked up anew: one that went away while the copy was made is not
     /// found.
     fn keep_named_copy(&mut self, source: &str, made: figures::Prepared, word: &str) -> Result<FileView> {
@@ -1243,7 +1243,7 @@ impl Library {
     /// reference that has the file. Copied into the store, not read whole,
     /// as a PDF may be hundreds of megabytes. The file itself is never
     /// changed; what the library holds already, by its hash, is that file.
-    /// The one way a PDF made from another is kept (records 0134 and 0157).
+    /// The one way a PDF made from another is kept.
     pub fn keep_made_pdf(&mut self, source: &str, made: &Path, word: &str) -> Result<FileView> {
         let (record, _) = self.copy_source(source)?;
         let files = self.files.files();
@@ -1261,7 +1261,7 @@ impl Library {
         self.file_view(&view.hash).ok_or_else(|| Error::not_found(tr!("core-library-the-file-of-library")))
     }
 
-    /// What an edit of the image with this hash begins from (ADR 0071): how
+    /// What an edit of the image with this hash begins from: how
     /// large it is upright, what an edit of it is kept as, whether it can be
     /// edited and whether it is too large to be. Read from the file's head.
     pub fn edit_facts(&self, hash: &str) -> Result<figures::EditFacts> {
@@ -1273,8 +1273,8 @@ impl Library {
     /// in a file, as it is: if it holds what its hash says and is of a kind
     /// a figure shows, PNG, JPEG or SVG. One the library has is the same,
     /// and is given what is known of it where its record does not say it;
-    /// one it lacks is taken in at the top of the files, in no folder
-    /// (record 0162). Whether it is new.
+    /// one it lacks is taken in at the top of the files, in no folder.
+    /// Whether it is new.
     pub fn keep_image(&mut self, image: &figures::Image, bytes: &[u8]) -> Result<bool> {
         if !attachments::is_hash(&image.hash) || attachments::hash_bytes(bytes) != image.hash {
             return Err(Error::invalid(tr!("core-pictures-not-as-asked")));
@@ -1306,7 +1306,7 @@ impl Library {
     /// or one of a document brought in. One of a kind a figure does not
     /// show is made one first, PNG, or a photograph turned upright. Into
     /// `folder`, or at the top of the files where none is given, since
-    /// Glaukopis makes no folder (record 0162); one the library has already
+    /// Glaukopis makes no folder; one the library has already
     /// is that file, where it is. Gives the file, and whether it is new to
     /// the library.
     pub fn add_image(
@@ -1389,14 +1389,14 @@ impl Library {
     }
 
     /// Says what an image of the library shows, in words, for those who do
-    /// not see it (ADR 0070).
+    /// not see it.
     pub fn set_alt(&mut self, hash: &str, alt: &str) -> Result<FileView> {
         let record = self.files.set_alt(hash, alt)?;
         self.save_files()?;
         Ok(self.view_of(&record))
     }
 
-    /// The bookmarks of a file (ADR 0072), in the stead of those it had.
+    /// The bookmarks of a file, in the stead of those it had.
     pub fn set_bookmarks(&mut self, hash: &str, bookmarks: Vec<Bookmark>) -> Result<FileView> {
         let record = self.files.set_bookmarks(hash, bookmarks)?;
         self.save_files()?;
@@ -1529,7 +1529,7 @@ impl Library {
     }
 
     /// Every file of the store, in the order of the record: those Snippets
-    /// holds alone too, which the list shows at the top (record 0162).
+    /// holds alone too, which the list shows at the top.
     pub fn file_views(&self) -> Vec<FileView> {
         let mut by_hash: HashMap<&str, Vec<Summary>> = HashMap::new();
         for e in &self.entries {
@@ -1781,7 +1781,7 @@ fn read_source(path: &Path) -> Result<Vec<u8>> {
 }
 
 /// The image with this hash edited, kept as a new file of the library
-/// beside it (ADR 0071): named after it with *edited*, measured, with what
+/// beside it: named after it with *edited*, measured, with what
 /// it shows in words, made from it whether it is an original or a copy.
 /// The same edit made again is the file made before. The image itself is
 /// never changed. The library is held only while the file is looked up and
@@ -1911,12 +1911,12 @@ pub struct FileView {
     /// Of a file made from another, to be a figure, by editing or to be
     /// smaller, the hash of that one.
     pub made_from: Option<String>,
-    /// Of a PDF, the places marked in it (ADR 0072).
+    /// Of a PDF, the places marked in it.
     pub bookmarks: Vec<Bookmark>,
     /// The references the file belongs to, in the order of the library.
     pub references: Vec<Summary>,
     /// Whether Snippets holds it: beside the library, or alone, when it
-    /// leaves with its last snippet (record 0162).
+    /// leaves with its last snippet.
     pub snippets: Option<files::Held>,
 }
 

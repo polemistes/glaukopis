@@ -1,5 +1,5 @@
 /**
- * What a person has reviewed, as the project keeps it (ADR 0022), so that it
+ * What a person has reviewed, as the project keeps it, so that it
  * holds on every computer they work on and the others can see how far they
  * have come: in the map `reviews` of the project's document, by the id of the
  * person, a map of

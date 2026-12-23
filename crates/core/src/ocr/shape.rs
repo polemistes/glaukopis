@@ -1,4 +1,4 @@
-//! The shape of a page (ADR 0045): what a page is made of, read from the
+//! The shape of a page: what a page is made of, read from the
 //! geometry of its lines, the same for the text a PDF has and for what
 //! Tesseract reads. Headings, lines kept where the page keeps them, numbers
 //! in the margin beside their lines, paragraphs, and styles that recur

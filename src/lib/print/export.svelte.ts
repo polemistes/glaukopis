@@ -1,6 +1,6 @@
 /**
- * The export of a document, asked for from the bar of a side and by its key
- * (record 0091): the dialog of
+ * The export of a document, asked for from the bar of a side and by its key:
+ * the dialog of
  * the kinds of file is shown over the window for the document of the side.
  * The window mounts it once (`ProjectDialogs.svelte`).
  */
@@ -13,7 +13,7 @@ export interface ExportRequest {
   project: Project;
   /** Its id, by which the core knows the making of its documents. */
   projectId: string;
-  /** The element whose branch is the document: that of the side (record 0081). */
+  /** The element whose branch is the document: that of the side. */
   at: string;
   /** The side that asked, whose pages a page of the document is shown in. */
   side?: string;

@@ -1,8 +1,8 @@
 /**
  * Projects other than the one being written in: those open in the view,
- * side by side (ADR 0037), and those that are not open, opened to be
+ * side by side, and those that are not open, opened to be
  * written in and let go when what was written is on disk, for elements
- * sent or moved to them (ADR 0033). A project open in the view is never
+ * sent or moved to them. A project open in the view is never
  * opened a second time from disk: what is written in it is written in the
  * one that is open.
  */
@@ -51,7 +51,7 @@ export function closesHere(close: ((id: string) => void) | null) {
 /**
  * Closes the sides that show a project, as Close in the list does, so that
  * it is let go and `goneHere` says when it is: for a project that goes to
- * the trash (ADR 0080). Whether anything could: nothing, where the window
+ * the trash. Whether anything could: nothing, where the window
  * has no sides.
  */
 export function closeHere(id: string): boolean {
@@ -89,7 +89,7 @@ export function openedHere(id: string): Project | undefined {
 
 /**
  * Trees opened by the project's code that are no project of the list:
- * Snippets (record 0144). What is carried out of one says it came from no
+ * Snippets. What is carried out of one says it came from no
  * project, and what is made in one remembers the project it came from.
  */
 const unlisted = new WeakSet<Project>();
@@ -260,7 +260,7 @@ export function lastStep(p: Project) {
 /**
  * Removes from a project open in the view the elements just made in
  * another from them, in `made`, the step that made them there; the two
- * steps are one, as for a drag from one pane onto the other (ADR 0053), so
+ * steps are one, as for a drag from one pane onto the other, so
  * that undone in either project the elements are back in the other. For
  * cut and paste, and for *Move to*, as for a drag. Where nothing was there
  * to be removed, there is nothing to pair.

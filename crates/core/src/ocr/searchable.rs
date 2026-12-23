@@ -689,7 +689,7 @@ pub fn has_laid(doc: &Document, page: &Dictionary) -> bool {
         .is_some_and(|x| x.iter().any(|(name, _)| name.starts_with(NAME.as_bytes())))
 }
 
-/// The right map of one font of a PDF, from code to text (ADR 0044).
+/// The right map of one font of a PDF, from code to text.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct FontMap {
     /// The font's object.

@@ -1,4 +1,4 @@
-// The history of a shared document (ADR 0021): two people, each with the
+// The history of a shared document: two people, each with the
 // application and a data directory of their own, through the real server.
 // Each keeps the history; each one's changes are theirs, on both computers.
 

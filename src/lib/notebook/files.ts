@@ -1,7 +1,7 @@
 /**
  * The files the snippets of the notebook hold, as the interface asks for
  * them: a file of the store by its hash, whether the library lists it or
- * not, and how one is opened (record 0101).
+ * not, and how one is opened.
  */
 
 import { notebookFile } from '$lib/api/notebook';

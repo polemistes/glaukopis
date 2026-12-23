@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The field of the chat (record 0107): a small editor of its own, not
+   * The field of the chat: a small editor of its own, not
    * bound to the project's document, of lines of words with five marks;
    * under it one row, the buttons of the marks and of the emojis at the
    * left and *Send* at the right. Enter sends, Shift+Enter is a new line,

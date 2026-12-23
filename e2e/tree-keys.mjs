@@ -29,7 +29,7 @@ try {
   );
 
   /** The sections of the text, by name and depth. */
-  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  // The element in view has no name over its text: the last crumb of the path names it.
   const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   const sections = () =>
     app.exec(

@@ -2,7 +2,7 @@
   /**
    * A PDF attached to a reference made searchable: the pages marked to be
    * read are read, and the text is laid unseen over them, in a file that
-   * takes the place of the one that was stored (ADR 0018). The file is
+   * takes the place of the one that was stored. The file is
    * looked at first, and the workbench of a reading (`Workbench.svelte`)
    * shows its pages, what each gets, and the page in view, to be tried; a
    * page that is read loses the unseen text it had, and the others keep

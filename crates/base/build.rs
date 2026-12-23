@@ -1,6 +1,6 @@
 //! Takes the words of the core into the program when it is built: the Fluent
 //! files under `locales/` whose names begin with `core`, for what the core
-//! says, and `document.ftl`, for what documents print (ADR 0020). The files
+//! says, and `document.ftl`, for what documents print. The files
 //! of the interface are read by the interface.
 
 use std::fmt::Write as _;

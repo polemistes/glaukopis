@@ -1,5 +1,5 @@
 /**
- * The page of the window of a snippet (record 0109), mounted by `main.ts` in
+ * The page of the window of a snippet, mounted by `main.ts` in
  * the window the shell labels `note` instead of the application: nothing
  * of the projects, the library or the notebook is loaded. The settings are
  * read, never written, for the window's language and its look (the theme,

@@ -270,7 +270,7 @@ export const elementChanges = {
     set(this, id, 'collapsed', collapsed, false);
   },
 
-  /** Says whether the names of elements are printed as headings; with nothing, as the document says (ADR 0153). */
+  /** Says whether the names of elements are printed as headings; with nothing, as the document says. */
   setPrinted(this: Project, ids: string[], printed: boolean | null) {
     this.transact(() => ids.forEach((id) => set(this, id, 'printed', printed, null)));
   },
@@ -342,7 +342,7 @@ export const elementChanges = {
   },
 
   /**
-   * Makes an element a clone of another (ADR 0065): in the document, the
+   * Makes an element a clone of another: in the document, the
    * other's text and sub-elements stand under the clone's name. A clone of
    * a clone is a clone of its original. Returns false where the element has
    * text or sub-elements of its own, which a clone cannot have, or where

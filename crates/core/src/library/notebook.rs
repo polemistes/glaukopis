@@ -202,8 +202,8 @@ impl Library {
     }
 
     /// Puts a file Snippets holds among the library's own: at the top of
-    /// the files, in no folder, as every file taken in with no folder said
-    /// (record 0162), with the file it was made from where Snippets held
+    /// the files, in no folder, as every file taken in with no folder said,
+    /// with the file it was made from where Snippets held
     /// that alone too.
     /// `origin` is where it came from, kept where the record says nothing,
     /// or no more than the path of a file. Gives the file as the library
@@ -404,7 +404,7 @@ mod tests {
             assert_eq!(mark(&lib, &half.hash), Some(Held::Only), "none of the library's own");
         }
         assert_eq!(listed(&lib), Vec::<String>::new());
-        // The list of files shows them all the same, at the top, as Snippets' alone (record 0162).
+        // The list of files shows them all the same, at the top, as Snippets' alone.
         let shown: Vec<_> = lib.file_views().into_iter().filter(|f| made.iter().any(|m| m.hash == f.hash)).collect();
         assert_eq!(shown.len(), 2);
         assert!(shown.iter().all(|f| f.folder.is_none() && f.snippets == Some(Held::Only)));
@@ -443,7 +443,7 @@ mod tests {
         assert_eq!(mark(&lib, &theirs.hash), Some(Held::Also), "the library had it");
         assert_eq!(theirs.folder.as_deref(), Some(shelf.id.as_str()), "and it stays where it was");
 
-        // What Snippets holds alone is none of the library's own, though the list of files shows it (record 0162).
+        // What Snippets holds alone is none of the library's own, though the list of files shows it.
         assert_eq!(listed(&lib), ["theirs.pdf"]);
         assert!(lib.file_views().iter().any(|f| f.hash == ours.hash && f.snippets == Some(Held::Only)));
         assert!(lib.file_view(&ours.hash).is_some());

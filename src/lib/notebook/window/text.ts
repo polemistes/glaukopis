@@ -1,5 +1,5 @@
 /**
- * The text of a snippet written in a window of its own (record 0109), on both
+ * The text of a snippet written in a window of its own, on both
  * sides of the notebook's inbox: as the window hands it over
  * (`snippetTextOf`), and as the application reads it again, with care
  * (`readSnippetDoc`), since what comes through the inbox is a file that

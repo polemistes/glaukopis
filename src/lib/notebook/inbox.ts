@@ -1,9 +1,9 @@
 /**
  * What comes through the notebook's inbox, made snippets of one kind each
  * (`docs/plans/snippets-and-stacks.md`, stage 3), with what is known of
- * them (`whence.svelte.ts`): what the plugin for Firefox handed over (record
- * 0102), a snippet written in a window of its own (record 0109), and what
- * another app handed over on a phone (record 0124). Words taken in are a
+ * them (`whence.svelte.ts`): what the plugin for Firefox handed over,
+ * a snippet written in a window of its own, and what
+ * another app handed over on a phone. Words taken in are a
  * text snippet that keeps how they first read (`first`) and the page they
  * came from as its source; no passage is made and no word marked. A picture
  * is an image snippet. A thing that holds several is a stack of them in
@@ -406,7 +406,7 @@ function inStack(m: Making, stack: string | null, parts: string[]): Made {
 }
 
 /**
- * Of a snippet written in a window of its own (record 0109): its text read
+ * Of a snippet written in a window of its own: its text read
  * with care (`window/text.ts`), parted into its texts and its pictures in
  * their order. One text, or one picture, is a snippet alone, named as the
  * window named it, else by its time; several are a stack, named so, its
@@ -443,7 +443,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
   }
   if (!parts.length) return null;
   const stack = parts.length > 1 ? m.notebook.addStack({ ...lying(m), name: item.title }) : null;
-  // The name written in the window is the stack's where there is one, else the one snippet's (record 0163).
+  // The name written in the window is the stack's where there is one, else the one snippet's.
   const name = stack ? undefined : item.title;
   const made = parts.flatMap((part): string[] => {
     if (part.kind === 'picture') {
@@ -469,7 +469,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
     }
     const id = m.notebook.addTextSnippet({ ...lying(m), name, about: aboutOf('window') });
     if (part.doc) {
-      // The notebook says the form of what the snippet holds, before it is written (ADR 0111).
+      // The notebook says the form of what the snippet holds, before it is written.
       raiseForm(m.notebook.doc, formOfText(part.doc));
       m.notebook.fillFrom(id, part.doc);
     } else m.notebook.addText(id, plainLines(part.text));
@@ -479,7 +479,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
 }
 
 /**
- * Of what another app handed over on a phone (record 0124), snippets of one
+ * Of what another app handed over on a phone, snippets of one
  * kind each, in the box that receives, not looked at.
  *
  * What the words are is read in one case: an address and nothing else, and
@@ -599,11 +599,11 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 }
 
 /**
- * Of a part of the screen cut (record 0164), an image snippet of its
+ * Of a part of the screen cut, an image snippet of its
  * picture, named by its time, with no source (a screen is no page): what is
  * known of it says that it was cut from the screen, and from which windows,
- * the one in front first, where the system said them (record 0166). The
- * cuts of one marking, the first and each cut again (record 0165), lie in
+ * the one in front first, where the system said them. The
+ * cuts of one marking, the first and each cut again, lie in
  * one stack by their series, as the plugin's do, named by the title of the
  * window in front where there is one, else by the time.
  */

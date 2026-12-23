@@ -1,9 +1,9 @@
-//! Commands for the words of a language written out from a project of words
-//! (ADR 0034): the Fluent files of a folder read, and written. Only files
+//! Commands for the words of a language written out from a project of words:
+//! the Fluent files of a folder read, and written. Only files
 //! named as the application's are (`common.ftl`, `core-bib.ftl`), directly in
 //! the folder chosen.
 //!
-//! And the own words (ADR 0035): Fluent files in `words/<language>/` of the
+//! And the own words: Fluent files in `words/<language>/` of the
 //! data directory, laid over the words built in, by the interface and by the
 //! core. The interface reads and writes them without knowing where they are.
 

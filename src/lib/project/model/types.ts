@@ -9,7 +9,7 @@ import type { SetOff } from './text';
 /**
  * The id of the element at the top of every project: the project itself,
  * whose name is the project's name and whose text its preamble. It has no
- * parent, and everything else stands under it (ADR 0037).
+ * parent, and everything else stands under it.
  */
 export const PROJECT = 'project';
 
@@ -37,7 +37,7 @@ export const ROLES: readonly Role[] = ['author', 'editor', 'translator'];
 export type Contributor = Person & { role: Role };
 
 /**
- * What belongs to an element as a document (ADR 0037). Shown only with
+ * What belongs to an element as a document. Shown only with
  * what is made of it. What an element does not set it takes from the
  * nearest element over it that does (`Project.documentOf`), but for what is
  * its own: see `OWN_SETTINGS`.
@@ -50,7 +50,7 @@ export interface DocumentSettings {
   contributors?: Contributor[];
   keywords?: string[];
   date?: string;
-  /** Id of the template: what the document consists of (ADR 0038). */
+  /** Id of the template: what the document consists of. */
   template?: string;
   /** Id of the reference style; nothing for that of the template. */
   style?: string;
@@ -58,11 +58,11 @@ export interface DocumentSettings {
   language?: string;
   /** What the file formats carry as metadata: isbn, edition, publisher, place, doi. */
   identifiers?: Record<string, string>;
-  /** Whether every line of the page is numbered, over what the design says (ADR 0040). */
+  /** Whether every line of the page is numbered, over what the design says. */
   lineNumbers?: boolean;
   /**
-   * Whether everything made of the document is without its contributors
-   * (record 0191). The document itself keeps them. What holds is what holds
+   * Whether everything made of the document is without its contributors.
+   * The document itself keeps them. What holds is what holds
    * for the element the typesetting starts at.
    */
   anonymous?: boolean;
@@ -73,7 +73,7 @@ export interface DocumentSettings {
   print?: PrintAsked;
   /**
    * What the document requires otherwise than its template, laid over what
-   * the elements above it say (ADR 0054). The name is kept in projects:
+   * the elements above it say. The name is kept in projects:
    * never change it.
    */
   composition?: CompositionChanges;
@@ -202,7 +202,7 @@ export interface NodeRecord {
   collapsed: boolean;
   /**
    * Whether its name is printed as a heading: as the document says where
-   * nothing is said (null), else as said here, which wins (ADR 0153).
+   * nothing is said (null), else as said here, which wins.
    */
   printed: boolean | null;
   /**
@@ -226,8 +226,8 @@ export interface NodeRecord {
   /** What is said of it as a document, of its own: see `Project.documentOf` for what it inherits. */
   document: DocumentSettings;
   /**
-   * The document type it holds, as the type was when it was chosen (record
-   * 0184): read where the element says that type, or is the top; nothing
+   * The document type it holds, as the type was when it was chosen:
+   * read where the element says that type, or is the top; nothing
    * where it holds none.
    */
   heldType: HeldType | null;
@@ -250,7 +250,7 @@ export interface NodeRecord {
   /** The ids of the kinds of paragraph and of words the text uses, each once, in the order of first use. */
   uses: string[];
 
-  // Where it came from (record 0142).
+  // Where it came from.
   /** Its sources, by their ids in the document's map `sources`, in order. */
   sources: string[];
   /** What is known of how it came. */
@@ -258,7 +258,7 @@ export interface NodeRecord {
   /**
    * Where the things of a surface lie, by their ids, kept with its top
    * (`surfaces/cards.ts`). An element of a document written while the
-   * surface was a view of every element (record 0143) may hold such a map
+   * surface was a view of every element may hold such a map
    * still: it is left where it is, and nothing reads it.
    */
   surface: Record<string, Position>;
@@ -354,7 +354,7 @@ export interface Note {
   text: string;
 }
 
-/** The ways a stretch of a message of the chat can be set (record 0107). */
+/** The ways a stretch of a message of the chat can be set. */
 export type ChatMarkKind = 'strong' | 'em' | 'underline' | 'strike' | 'code';
 
 /** How a stretch of a message's words is set: from a sign of `text` up to another (UTF-16 offsets). */
@@ -382,7 +382,7 @@ export interface ChatQuote {
 }
 
 /**
- * A message of the chat of a project (records 0092 and 0107): kept in the
+ * A message of the chat of a project: kept in the
  * project's document as a note of a comment is, with who wrote it and when.
  * Its author may change it, or take it back. What it has not is left out,
  * so that a message of an earlier version is read as before, and an earlier
@@ -405,7 +405,7 @@ export interface ChatMessage {
 }
 
 /**
- * Who has read the chat of a project, and how far (record 0107): kept in
+ * Who has read the chat of a project, and how far: kept in
  * the project, so that the others see it. `read` is the message they read
  * last, by its id and when it was written, as the mark on their computer
  * has it.
@@ -418,7 +418,7 @@ export interface ChatReader {
   when: string;
 }
 
-/** One person's one emoji on one message of the chat (record 0107). */
+/** One person's one emoji on one message of the chat. */
 export interface ChatReaction {
   /** The id of the message. */
   message: string;

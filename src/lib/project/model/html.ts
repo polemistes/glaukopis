@@ -54,7 +54,7 @@ function inlines(list: Inline[], notes: Notes): string {
         if (i.marks.strike) html = `<s>${html}</s>`;
         if (i.marks.underline) html = `<u>${html}</u>`;
         if (i.marks.code) html = `<code>${html}</code>`;
-        // The ground of words, a highlight (ADR 0116).
+        // The ground of words, a highlight.
         const ground = colourOf(i.marks.ground);
         if (ground)
           html = `<mark data-ground="${ground}" style="${escape(groundStyle(ground))}">${html}</mark>`;

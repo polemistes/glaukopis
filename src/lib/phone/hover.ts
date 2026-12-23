@@ -2,7 +2,7 @@
  * Where a style says `:hover` outside `@media (hover: hover)`: what is shown
  * under a pointer, shown where there is none. A touch screen leaves the last
  * thing tapped as if the pointer stayed over it, and a tool turned off again
- * looked on (record 0121). The phone's page draws nothing that does so
+ * looked on. The phone's page draws nothing that does so
  * (`hover.test.ts`).
  */
 

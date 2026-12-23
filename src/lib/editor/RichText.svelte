@@ -181,8 +181,8 @@
   });
 
   // What the design of the document says of the numbers of a stretch that
-  // does not say: every how many, and on which side (ADR 0041), and where
-  // the annotations of lines stand (ADR 0067). The editor
+  // does not say: every how many, and on which side, and where
+  // the annotations of lines stand. The editor
   // is given it through a hook. The numbers of lines and the brackets of
   // runs are not drawn anew on every keystroke, so the editor is told to
   // draw them anew when what they are drawn with changes: the design's
@@ -203,7 +203,7 @@
   });
   /**
    * How far the numbers and the annotations stand from the text, as the
-   * design has them on the page (ADR 0076): the annotations as they stand
+   * design has them on the page: the annotations as they stand
    * across from the numbers, and on their side. Each is measured from the
    * edge the paragraphs share to the near edge of what stands in the margin.
    */
@@ -346,8 +346,8 @@
 
   // The windows the menus and the bracket of a run ask for through the
   // hooks: how the lines are numbered from the cursor on, and what is said
-  // of the line the cursor is in (ADR 0067); and the language of what is
-  // selected (ADR 0020).
+  // of the line the cursor is in; and the language of what is
+  // selected.
   let numbering = $state<(NumberingAsked & { view: EditorView }) | null>(null);
   let numberingLine = $state<(LineAsked & { view: EditorView }) | null>(null);
   let asking = $state<{ view: EditorView; tag: string | null } | null>(null);
@@ -389,7 +389,7 @@
     });
   });
 
-  /** Copies a citation of the text as the reference style of its document writes it (record 0090). */
+  /** Copies a citation of the text as the reference style of its document writes it. */
   function copyCitation(said: Cited) {
     void copyWritten(() => holder.citationWritten(element, said), t('library-copied'));
   }
@@ -636,13 +636,13 @@
             : {},
         attributes: {
           class: `prose ${kind}`,
-          // Spelling is checked by the application, in the language of the text (ADR 0019).
+          // Spelling is checked by the application, in the language of the text.
           spellcheck: 'false',
         },
         handlePaste: (v, event, slice) =>
           kind === 'body' && (pasted(v, event) || received(v, event, slice)),
         // Ctrl+C on a citation selected alone copies it as the reference
-        // style of its document writes it (record 0090), and as all text
+        // style of its document writes it, and as all text
         // is copied where the style cannot write it. The key is taken, so
         // that nothing else writes the clipboard meanwhile: a web view
         // gives up a writing that waits when the clipboard changes under it.

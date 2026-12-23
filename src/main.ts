@@ -27,10 +27,10 @@ showCatalogueKinds();
 
 // What the page says of its faults reaches the log of the run, where it can
 // be read after the window is gone: the console's warnings and errors, and
-// what no one caught; a few lines a second, the rest counted (record 0052).
+// what no one caught; a few lines a second, the rest counted.
 if (inTauri) forwardToLog(logPage);
 
-// WebKitGTK does not paste safely; the Rust side reads the clipboard instead (record 0048).
+// WebKitGTK does not paste safely; the Rust side reads the clipboard instead.
 if (inTauri && pastesThroughGtk) guardPaste();
 
 // The window is made hidden, and shown by the page once it is drawn where it
@@ -53,8 +53,8 @@ if (inTauri && !/\bAndroid\b/i.test(navigator.userAgent))
       .catch((error) => console.error('The window could not be shown', error));
   }, 5000);
 
-// The window of a snippet (record 0109), the phone (docs/plans/an-app-for-android.md),
-// the windows that mark a part of the screen (record 0164) and those that show the
+// The window of a snippet, the phone (docs/plans/an-app-for-android.md),
+// the windows that mark a part of the screen and those that show the
 // pages of a document (lib/pages/window/)
 // have pages of their own, and nothing else of the application: each is loaded
 // only where it is shown. A web view too old for any of them is told of in

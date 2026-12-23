@@ -34,7 +34,7 @@ export interface OrgElement {
   kind: string | null;
   status: Status | null;
   when: When | null;
-  /** Whether its name is printed as a heading; null as the document says (ADR 0153). */
+  /** Whether its name is printed as a heading; null as the document says. */
   printed: boolean | null;
   /** What it is set as in its document, a level or an other part, by its id; null as it stands. */
   as: string | null;
@@ -45,11 +45,11 @@ export interface OrgElement {
   collapsed: boolean;
   document: DocumentSettings;
   timeline: TimelineSettings | null;
-  /** Where it came from, its sources in order, with their ids (record 0142). */
+  /** Where it came from, its sources in order, with their ids. */
   sources?: Source[];
   /** What is known of how it came. */
   about?: About;
-  /** The document type it holds, as it was when chosen (record 0184); none where it holds none. */
+  /** The document type it holds, as it was when chosen; none where it holds none. */
   heldType?: HeldType;
   /** What it says of its pages otherwise than its design, and what was adjusted in it. */
   pages?: PagesSaid;
@@ -96,7 +96,7 @@ export interface OrgProject {
   /** The labels; one of a file of an earlier version may say what it was in the document (`OrgKind`). */
   elementKinds: (KindRecord & { basedOn?: string })[];
   paragraphKinds: PassageKindRecord[];
-  /** The reference styles the project holds, by their ids (record 0183); none where it holds none. */
+  /** The reference styles the project holds, by their ids; none where it holds none. */
   styles?: Record<string, HeldStyle>;
   links: OrgLink[];
   comments: OrgThread[];

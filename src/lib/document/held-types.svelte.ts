@@ -1,5 +1,5 @@
 /**
- * The document types a document holds (record 0184): when a type is taken
+ * The document types a document holds: when a type is taken
  * from this computer, and given to the element whose type it is. A document
  * holds its type as it was when it was chosen, and nothing reaches it
  * afterwards: not a new version of Glaukopis, not the usual type changed in
@@ -186,7 +186,7 @@ export function holdChosen(
 }
 
 /**
- * Chooses a type for the document of `at` (record 0184), as the chooser
+ * Chooses a type for the document of `at`, as the chooser
  * says what the element is to say (`typeSaid`): a type of its own, which it
  * then holds as this computer has it now, with the options of its choices
  * that are taken (`typeToHold`); nothing, so that it follows the element

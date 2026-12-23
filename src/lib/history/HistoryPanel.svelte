@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   /**
-   * The history of the project beside the view (ADR 0021): what each person
+   * The history of the project beside the view: what each person
    * did before a pause, and the moments that were given a name, the newest
    * first. Choosing one shows the element in view as it was then. The
    * settings of the history are here as well.

@@ -1,6 +1,6 @@
 /**
- * The document of a side printed, and written as a PDF (records 0075, 0091
- * and 0201): its pages made as those that are shown are, with the same said
+ * The document of a side printed, and written as a PDF:
+ * its pages made as those that are shown are, with the same said
  * of them, so that what is printed is what was seen. They are made out of
  * sight by a child of their own and let go of when they are done with.
  */
@@ -184,7 +184,7 @@ export function releasePrinting() {
  * Prints the document of an element: its pages made out of sight, printed through the system's dialog, and
  * let go of in every case, as soon as they are fetched or at the latest
  * when the printing is over or has failed, so that the core does not go on
- * keeping the pages of a whole book (record 0087). A notice says at once that the
+ * keeping the pages of a whole book. A notice says at once that the
  * pages are being made; where they cannot be, a notice says so and nothing is
  * printed. Where boxes of them do not show all that is in them, that is said
  * first, each leading to its box in the pages of `side`, and the writer

@@ -1,5 +1,5 @@
 // The numbers of headings as the document prints them, before the names in
-// the map, the text view and the outline (record 0079): nothing in a plain
+// the map, the text view and the outline: nothing in a plain
 // document, whose headings have no numbers; in a document of a type that
 // numbers them, level by level; hidden by the settings, in the text view and
 // in the diagram each on its own.
@@ -74,7 +74,7 @@ try {
   const inText = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ((s.querySelector('.heading .number')?.textContent.trim() ?? '') + ' ' + (s.querySelector('.heading .prose')?.textContent.trim() ?? '')).trim())`,
   );
-  // The document in view has no heading over its text (record 0181): the path names it, with no number.
+  // The document in view has no heading over its text: the path names it, with no number.
   const crumb = await app.exec(`return ${app.path}?.querySelector('[data-crumb-last]')?.textContent.trim() ?? null`);
   check(
     'the headings of the text view carry the same numbers, the title of the document none',

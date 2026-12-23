@@ -1,5 +1,5 @@
 //! An anonymized document names no contributor in anything that is made of
-//! it (record 0191).
+//! it.
 
 use std::fs;
 use std::io::Read;

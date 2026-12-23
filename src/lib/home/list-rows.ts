@@ -1,6 +1,6 @@
 /**
  * The rows of the list at the left as they stand, worked out from what is
- * known and not read from what is drawn (record 0186): of a folder of
+ * known and not read from what is drawn: of a folder of
  * thousands only the rows in view are drawn (`rows-in-view.svelte.ts`), so
  * the keys go about the rows as they are known here, and the list knows
  * where each row begins without having drawn it.

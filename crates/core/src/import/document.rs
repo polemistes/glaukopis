@@ -335,11 +335,11 @@ pub struct Imported {
     pub language: Option<String>,
     pub sections: Vec<Section>,
     /// The styles that recur beside the body, where the shape of the pages
-    /// was kept (ADR 0045): paragraphs of style `n` are named `style:n`
+    /// was kept: paragraphs of style `n` are named `style:n`
     /// until the writer says what each is.
     pub styles: Vec<StyleFoundView>,
     /// Whether its parts are the document's own headings, read from the
-    /// shape of a PDF's pages (ADR 0047), for its outline to be shown before
+    /// shape of a PDF's pages, for its outline to be shown before
     /// it is made; not where they are its pages.
     pub structured: bool,
     /// What the one who brings the document in should know.

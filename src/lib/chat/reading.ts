@@ -1,5 +1,5 @@
 /**
- * What is read of the messages of a chat (records 0092 and 0107), as plain
+ * What is read of the messages of a chat, as plain
  * functions: which of them are unread, how they stand together under one
  * name, where a day begins, where each answer stands, who has read a
  * message, the reactions to it, what is new, and what of them is to be told
@@ -97,7 +97,7 @@ function joins(group: Group, message: ChatMessage, sameDay: boolean, together: n
 }
 
 /**
- * What stands in the list of the chat, one after another (record 0107): a
+ * What stands in the list of the chat, one after another: a
  * group of messages that answer none, under one name, with the answers to
  * its last message under it; or, where a message that has answers was taken
  * back, its place, with its answers under it.

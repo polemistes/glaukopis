@@ -9,7 +9,7 @@
   /**
    * The files of the library that can be shown in a side, PDFs and images,
    * in their folders, as a tree under the field of the menu of files over a
-   * side (ADR 0069): the folders folded until opened. With something written
+   * side: the folders folded until opened. With something written
    * in the field, the files that answer to it alone, in the folders that hold
    * them, unfolded. A file chosen is shown in that side, in the place of what
    * it showed; the one it shows is marked.
@@ -52,7 +52,7 @@
     open: boolean;
     /** The hash of a file. */
     hash?: string;
-    /** What the pointer is told: of a file named by its reference, its title and its name (ADR 0073). */
+    /** What the pointer is told: of a file named by its reference, its title and its name. */
     title?: string;
     icon: typeof FileText;
   }

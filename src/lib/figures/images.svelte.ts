@@ -1,6 +1,6 @@
 /**
- * What the picture panel of a project needs of the images of the library
- * (ADR 0070, record 0095): which it shows, taking images in to be figures, who uses one,
+ * What the picture panel of a project needs of the images of the library:
+ * which it shows, taking images in to be figures, who uses one,
  * and the words for its kind. The images themselves are files of the
  * library, read for figures in `pictures.svelte.ts`.
  */

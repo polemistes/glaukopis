@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The row of an image being edited (ADR 0071), under the viewer's bar:
+   * The row of an image being edited, under the viewer's bar:
    * the turns and the flips, the crop, the slight turn that straightens a
    * crooked scan (`StraightenControl.svelte`, record 0138), the three colours
    * in percent with 100 as the image is, and at the end the keeping and the
@@ -45,7 +45,7 @@
     /** Whether the edit is of the image of a snippet, which it takes the place of: it is not kept as a new file of the library. */
     forSnippet?: boolean;
     /**
-     * Whether the edit can be kept for every image of the stack the snippet lies in (record 0139):
+     * Whether the edit can be kept for every image of the stack the snippet lies in:
      * a button beside Keep, not where the image is split, which is two pages of one image.
      */
     keepsForAll?: boolean;

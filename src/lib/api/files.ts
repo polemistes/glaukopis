@@ -1,4 +1,4 @@
-/** The files of the library and their folders (ADR 0043). Mirrors `commands/files.rs`. */
+/** The files of the library and their folders. Mirrors `commands/files.rs`. */
 
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
@@ -42,18 +42,18 @@ export interface FileView {
   alt: string;
   /** Of a file made from another to be a figure, the hash of that one. */
   madeFrom: string | null;
-  /** Of a PDF, the places marked in it, in the order they stand (ADR 0072). */
+  /** Of a PDF, the places marked in it, in the order they stand. */
   bookmarks: Bookmark[];
   /** The references it belongs to; none for a file that is unassigned. */
   references: Summary[];
   /**
    * Whether Snippets holds it: beside the library, or alone, when it leaves
-   * with its last snippet (record 0162); none where it is the library's alone.
+   * with its last snippet; none where it is the library's alone.
    */
   snippets?: 'also' | 'only' | null;
 }
 
-/** A place marked in a file: of the file, so the same from every project (ADR 0072). */
+/** A place marked in a file: of the file, so the same from every project. */
 export interface Bookmark {
   id: string;
   /** Counted from one. */
@@ -122,7 +122,7 @@ export interface Proposal {
   notes: string[];
   /**
    * What the services describe, searched in words where no number in the
-   * file answered and no work of the library is certain (record 0156): new
+   * file answered and no work of the library is certain: new
    * references, the nearest first, at most five; empty where it was not
    * searched. A work of the library that a hit is stands among `matches`.
    */
@@ -133,7 +133,7 @@ export interface Proposal {
   read: FileRead | null;
 }
 
-/** A work the services describe, proposed as a new reference for a file (record 0156). */
+/** A work the services describe, proposed as a new reference for a file. */
 export interface Described {
   /** What the reference is made of: its `files` name the file in the store. */
   candidate: Candidate;
@@ -243,7 +243,7 @@ export const filesTakeIn = (
 export const filesIdentify = (hashes: string[], ask = true, ticket?: string, words = false) =>
   call<Proposal[]>('files_identify', { hashes, ask, ticket, words });
 /**
- * Finds the reference of one file (record 0156): as `filesIdentify` finds
+ * Finds the reference of one file: as `filesIdentify` finds
  * it out, and where no number answered and no work of the library is
  * certain, searched for at the services by the file's own words, what the
  * file bears out kept. With `words`, those are searched for as typed, and
@@ -255,7 +255,7 @@ export const fileFindReference = (hash: string, words: string | null, ticket?: s
 /** Stops the work on files with this ticket: taking in, finding out, exporting. */
 export const filesStop = (ticket: string) => call<void>('files_stop', { ticket });
 
-// ---- images, as figures show them (ADR 0070) ----
+// ---- images, as figures show them ----
 
 /** An image that a project uses, as the project names it. */
 export interface UsedPicture {
@@ -282,7 +282,7 @@ export const fileSetAlt = (hash: string, alt: string) =>
 /** The file a figure made of this image shows: itself, or a copy made beside it. */
 export const fileForFigure = (hash: string) => call<FileView>('file_for_figure', { hash });
 
-// ---- an image edited (ADR 0071) ----
+// ---- an image edited ----
 
 /** A crop, in fractions of the frame that shows: the image after its turns and flips. */
 export interface Crop {
@@ -442,7 +442,7 @@ export const filePdfSmallerEstimate = (hash: string, settings: SmallerSettings, 
 export const filePdfSmaller = (hash: string, settings: SmallerSettings, ticket?: string) =>
   call<MadeSmaller>('file_pdf_smaller', { hash, settings, ticket });
 
-/** A kind of thing a PDF holds besides its pages, in the order they are listed (record 0157). */
+/** A kind of thing a PDF holds besides its pages, in the order they are listed. */
 export type PdfKind =
   | 'comments'
   | 'repeated'
@@ -493,7 +493,7 @@ export interface PdfHolds {
   filled: boolean;
 }
 
-/** Where a thing lies on its page as the page is drawn: parts of its width and height from its top left (record 0169). */
+/** Where a thing lies on its page as the page is drawn: parts of its width and height from its top left. */
 export interface PdfPlace {
   left: number;
   top: number;
@@ -582,7 +582,7 @@ export const filePdfThings = (hash: string, kind: PdfKind, ticket?: string) =>
 export const filePdfCopyWithout = (hash: string, chosen: PdfChosen, ticket?: string) =>
   call<CopiedWithout>('file_pdf_copy_without', { hash, chosen, ticket });
 
-// ---- many PDFs together (record 0158) ----
+// ---- many PDFs together ----
 
 /** What came of one file among many: its place among those asked for, and what came of it, or why it failed. */
 export interface FileEach<T> {
@@ -633,7 +633,7 @@ export const filesAddImage = (name: string, content: string, folder: string | nu
 export const filesTakeInForFigure = (path: string) =>
   call<FileView>('files_take_in_for_figure', { path });
 /** For the shared project with this id: sends what the server lacks of `used`, fetches what is lacking here. */
-/** With `plain`, no picture that says something of itself is sent (record 0148). */
+/** With `plain`, no picture that says something of itself is sent. */
 export const filesSync = (id: string, used: UsedPicture[], plain = false) =>
   call<Synced>('files_sync', { id, used, plain });
 

@@ -1,7 +1,7 @@
-// The order of the tree (record 0118): a document is printed as its tree
+// The order of the tree: a document is printed as its tree
 // stands, and what Glaukopis makes itself, a title page, a table of
 // contents, is printed only where an element of that kind stands, the title
-// page as the others (record 0181). A new plain document is made with its
+// page as the others. A new plain document is made with its
 // text alone; a title block put last under the document is printed there,
 // after the chapter; moved first in the tree, it is printed first; a table of
 // contents is printed where it stands, headed by the name of its element; and

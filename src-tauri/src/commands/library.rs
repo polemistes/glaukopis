@@ -305,7 +305,7 @@ pub fn attachment_open(app: AppHandle, state: State<'_, AppState>, path: String)
         .map_err(|e| CommandError { kind: "open", message: e.to_string() })
 }
 
-/// Opens a stored file in a program named (record 0161): one the writer
+/// Opens a stored file in a program named: one the writer
 /// chose for files of its type, by where it is (on macOS, an application).
 #[tauri::command(async)]
 pub fn attachment_open_with(

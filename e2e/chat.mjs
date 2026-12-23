@@ -1,4 +1,4 @@
-// The chat of a shared document (record 0092): the real server, and the
+// The chat of a shared document: the real server, and the
 // application running twice, each with a data directory of its own. Neither
 // has the tab of the chat before the document is shared, both have it after;
 // a message of the owner is told to the guest by a toast and a dot on the
@@ -170,7 +170,7 @@ try {
     (await owner.text('[data-chat] [data-chat-name]')) === 'Robert' &&
       (await messages(owner))[0] === 'Shall we begin with the proem?',
   );
-  // The field is an editor of its own (record 0107): what it holds is the words of its lines.
+  // The field is an editor of its own: what it holds is the words of its lines.
   check('and the field is empty again', (await owner.exec(`return document.querySelector('[data-chat-field]').textContent`)) === '');
   await owner.screenshot('chat-1-owner');
 

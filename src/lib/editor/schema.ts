@@ -234,8 +234,8 @@ const marks: Record<string, MarkSpec> = {
   /**
    * Words taken in from elsewhere, in a snippet of the notebook: `passage` is
    * the id of the passage they were taken in as, by which the notebook
-   * knows their source and how they read when they were taken (record
-   * 0101). What is written beside them is the writer's own. A text of a
+   * knows their source and how they read when they were taken.
+   * What is written beside them is the writer's own. A text of a
    * project does not keep the mark: taken words that go into it become a
    * quotation with the citation of their source.
    */
@@ -256,7 +256,7 @@ const marks: Record<string, MarkSpec> = {
     ],
     toDOM: (mark) => ['span', { class: 'taken', 'data-passage': mark.attrs.passage }, 0],
   },
-  // The ground of words (ADR 0116): the colour behind them, a highlight. Of every text, as bold and italic are.
+  // The ground of words: the colour behind them, a highlight. Of every text, as bold and italic are.
   ground: {
     attrs: { value: {} },
     excludes: 'ground',
@@ -932,7 +932,7 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
  * document, a recording. It stands in the snippet as a block by itself, shown
  * by its name, and is opened from there; `hash` is the name the store of
  * files keeps it by, `name` what it is called and `extension` the ending of
- * its name (record 0101). The notebook knows its source by its hash. A text
+ * its name. The notebook knows its source by its hash. A text
  * of a project holds none: a file does not go into a text.
  */
 const heldNodes: Record<string, NodeSpec> = {
@@ -1001,7 +1001,7 @@ export const titleSchema = new Schema({
   marks: titleMarks,
 });
 
-/** The marks a message of the chat can have (record 0107), drawn as the text draws them. */
+/** The marks a message of the chat can have, drawn as the text draws them. */
 const chatMarks: Record<string, MarkSpec> = {
   strong: marks.strong,
   em: marks.em,
@@ -1011,7 +1011,7 @@ const chatMarks: Record<string, MarkSpec> = {
 };
 
 /**
- * What the field of the chat holds (record 0107): lines of words with five
+ * What the field of the chat holds: lines of words with five
  * marks, and nothing else. Whatever block is pasted is a line, a break
  * within one is a break of the line, and all else comes as plain words.
  */

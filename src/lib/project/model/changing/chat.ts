@@ -1,5 +1,5 @@
 /**
- * Changing the chat of a project (records 0092 and 0107): saying something,
+ * Changing the chat of a project: saying something,
  * perhaps as an answer to another message, perhaps quoting words of one;
  * changing one's own message, and taking it back; marking how far one has
  * read, or taking that mark out; reacting to a message with an emoji; and

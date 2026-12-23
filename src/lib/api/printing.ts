@@ -1,5 +1,5 @@
 /**
- * Printing (record 0075): the window's page printed through the system's
+ * Printing: the window's page printed through the system's
  * dialog. Mirrors `src-tauri/src/commands/printing.rs`.
  */
 

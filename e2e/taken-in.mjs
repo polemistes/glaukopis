@@ -1,6 +1,6 @@
 // Images that were kept apart, in the store of pictures and before that by
 // each document, are taken into the library's files when the application
-// starts (ADR 0070): at the top of the files, in no folder (record 0162),
+// starts: at the top of the files, in no folder,
 // with what they show, without the captions and notes once kept with them;
 // the old store set aside.
 

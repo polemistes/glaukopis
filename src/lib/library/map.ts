@@ -2,7 +2,7 @@
  * A map of the library, or of one collection: the collections as elements,
  * nested as they are, and under each the references it holds, every one an
  * element whose text is a citation of it. It is made as a branch under an
- * element of a project (ADR 0037); a document made of it has the
+ * element of a project; a document made of it has the
  * bibliography follow from the citations.
  */
 

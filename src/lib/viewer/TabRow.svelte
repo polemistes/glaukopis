@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The row of tabs over a file side (ADR 0072): each tab a file of the
+   * The row of tabs over a file side: each tab a file of the
    * library at a place of its own, the one shown marked; a close mark on the
    * one shown and the one under the pointer, the middle button closing too;
    * a plus at the end that adds a file. Tabs are moved by dragging; a tab's

@@ -1,7 +1,7 @@
 /**
  * Making a project of the words of a language, and writing its words back
- * as Fluent files into a folder (ADR 0034), or into the own words of the
- * data directory, to be used at once (ADR 0035).
+ * as Fluent files into a folder, or into the own words of the
+ * data directory, to be used at once.
  */
 
 import { projectCreate } from '$lib/api/projects';

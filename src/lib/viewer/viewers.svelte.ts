@@ -1,5 +1,5 @@
 /**
- * What the window knows of the files its sides show (ADR 0069, 0072), by
+ * What the window knows of the files its sides show, by
  * the file, however many tabs show it: its facts once they are fetched, or why they
  * could not be. The path over a side reads its name and count of pages here;
  * the side fetches them.
@@ -41,7 +41,7 @@ class Viewers {
 
   /**
    * Fetches the facts of the file a side shows, a PDF or an image of the
-   * library, once for each file however many tabs show it (ADR 0072).
+   * library, once for each file however many tabs show it.
    */
   async fetch(key: string, file: string): Promise<void> {
     if (this.#sideFile.get(key) !== file) this.#sideFile.set(key, file);

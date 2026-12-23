@@ -33,13 +33,13 @@ pub struct LeanSection {
     /// What the element is set as: a level or an other part, by its id.
     #[serde(default, rename = "as")]
     pub as_: Option<String>,
-    /// Whether the element says its name is printed (ADR 0153).
+    /// Whether the element says its name is printed.
     #[serde(default)]
     pub printed: Option<bool>,
-    /// How deep the element stands in the tree of the document (ADR 0153).
+    /// How deep the element stands in the tree of the document.
     #[serde(default)]
     pub depth: u8,
-    /// Of a kind Glaukopis makes, deeper down than the parts: what it is about (record 0182).
+    /// Of a kind Glaukopis makes, deeper down than the parts: what it is about.
     #[serde(default)]
     pub made: Option<Made>,
     /// The names of the authors its own Document properties say.
@@ -60,7 +60,7 @@ pub struct LeanDocument {
     pub title: Vec<Inline>,
     pub subtitle: Option<String>,
     pub contributors: Vec<Contributor>,
-    /// Anonymized (record 0191): nothing made of it names a contributor.
+    /// Anonymized: nothing made of it names a contributor.
     #[serde(default)]
     pub anonymous: bool,
     pub date: Option<String>,
@@ -70,7 +70,7 @@ pub struct LeanDocument {
     /// The parts of the document, sent whole: they are short.
     pub parts: Vec<Part>,
     pub sections: Vec<LeanSection>,
-    /// Where the parts stand among the runs of the text, as the tree has them (ADR 0118).
+    /// Where the parts stand among the runs of the text, as the tree has them.
     pub order: Option<Vec<Placed>>,
     pub references: Vec<CarriedReference>,
     /// The kinds of paragraph and of words that are the writer's own.

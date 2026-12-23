@@ -125,7 +125,7 @@ export function insertPartItems(
   element: string,
   onadded?: (id: string) => void,
 ): MenuItem[] {
-  // The type as the document holds it (record 0184).
+  // The type as the document holds it.
   const type = typeAtCached(project, element);
   const { suggested, others } = partsOffered(type ? suggestedParts(type) : []);
   const item = (part: string, label: string): MenuItem => ({

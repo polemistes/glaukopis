@@ -1,5 +1,5 @@
 /**
- * The search by title of the going-through (record 0156): where the writer
+ * The search by title of the going-through: where the writer
  * ticks the box, the files with no number that answered and no certain work
  * of the library are searched for in words at the services. What it found is
  * kept here, apart from what the session keeps of the files (`proposals` of

@@ -36,7 +36,7 @@
     spelling.anew();
   }
 
-  /** Whether a word is held to the case the dictionary has it in (record 0170). */
+  /** Whether a word is held to the case the dictionary has it in. */
   function turnCase(on: 'on' | 'off') {
     settings.set('spellingCaseSensitive', on === 'on');
     spelling.anew();

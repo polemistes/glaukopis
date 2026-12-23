@@ -1,4 +1,4 @@
-//! The readable copy of the notebook (record 0104): its Org form, the
+//! The readable copy of the notebook: its Org form, the
 //! pictures its notes show and the files they hold, in the notebook's own
 //! folder, kept up a moment after the notebook is saved:
 //!

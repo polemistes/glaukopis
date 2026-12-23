@@ -4,7 +4,7 @@
  * (`Outline.svelte`). What is folded away in the text is marked as such;
  * what is folded in the outline itself is kept here, for each element
  * viewed, for as long as the application runs: it is about the one who
- * looks, as the text's folding is (ADR 0014), and lighter still. Where
+ * looks, as the text's folding is, and lighter still. Where
  * elements dragged over it would go is worked out here as well, from plain
  * data; the pane measures its rows.
  */

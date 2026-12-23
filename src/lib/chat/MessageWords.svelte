@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The words of a message of the chat, drawn from its words and marks and
-   * never as HTML (record 0107): stretches within `strong`, `em`, `u`, `s`
+   * never as HTML: stretches within `strong`, `em`, `u`, `s`
    * and `code`, and its addresses of the web as links, which open in the
    * system's browser. Nothing but the words is drawn here, so that what is
    * read of it is what was written.

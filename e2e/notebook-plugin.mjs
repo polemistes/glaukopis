@@ -1,4 +1,4 @@
-// The plugin for Firefox, without Firefox (record 0102): the application is
+// The plugin for Firefox, without Firefox: the application is
 // launched with GLAUKOPIS_FIREFOX_HOSTS_DIR, so that Firefox is set up in a
 // folder of the script's own and never in the real ~/.mozilla. Settings ›
 // Firefox says it is not set up; Set up writes org.glaukopis.notebook.json

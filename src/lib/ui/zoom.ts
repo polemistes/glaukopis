@@ -2,7 +2,7 @@
  * The zoom of pages: a factor of their size, a hundred percent being a page
  * as large on the screen as on paper, or none, for pages fitted to their
  * pane. That of the pages of a document goes by tenths within a narrow
- * range; that of a file in a side (ADR 0069) by rungs of a ladder within a
+ * range; that of a file in a side by rungs of a ladder within a
  * wide one.
  */
 

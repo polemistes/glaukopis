@@ -1,5 +1,5 @@
 /**
- * The sentences of a text, as a review of changes goes through it (ADR 0022).
+ * The sentences of a text, as a review of changes goes through it.
  *
  * They are found by `Intl.Segmenter`, in the language of the text, and mended
  * where it breaks wrongly for scholarly writing: after an abbreviation that

@@ -1,4 +1,4 @@
-// Told of a new version (record 0099): on Linux nothing is asked at the
+// Told of a new version: on Linux nothing is asked at the
 // start and the row under Settings › About is not there; a folder of the
 // script's own, asked through the hook as Windows and macOS ask the site,
 // names a newer version, which is told of once at the foot of the window

@@ -1,5 +1,5 @@
 /**
- * Languages of spelling and of OCR that are imported (ADR 0032): those
+ * Languages of spelling and of OCR that are imported: those
  * there are, those a server offers, and the importing and taking away of
  * them. The shapes are those of `crates/core/src/languages.rs`.
  */

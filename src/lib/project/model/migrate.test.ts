@@ -186,7 +186,7 @@ describe('a project brought into one tree', () => {
     expect(migrate(doc, 'ignored')).toBe(true);
     expect(doc.getMap('maps').size).toBe(0);
     expect(doc.getMap('meta').get('language')).toBeUndefined();
-    // The hand of a map goes, as the hand of the project does (ADR 0040).
+    // The hand of a map goes, as the hand of the project does.
     expect(doc.getMap('meta').get('hand')).toBeUndefined();
 
     const p = new Project(null);

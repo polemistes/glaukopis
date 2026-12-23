@@ -66,7 +66,7 @@ pub struct Proposal {
     pub named: Option<Named>,
     pub notes: Vec<String>,
     /// What the services describe, searched in words where no number in the
-    /// file answered and no work of the library is certain (record 0156):
+    /// file answered and no work of the library is certain:
     /// new references, the nearest first, at most five. Empty where it was
     /// not searched.
     pub found: Vec<Described>,

@@ -134,7 +134,7 @@ try {
   await sleep(600);
   // The file is a tree under the document, which is entered, so that its text is the one searched.
   await app.openMap('The wrath');
-  // The element in view is named by the path, not over its text (record 0181): its section has no heading.
+  // The element in view is named by the path, not over its text: its section has no heading.
   await until('the tree of the document', async () => (await app.inView()) === 'The wrath' && (await names()).includes('One'), 8000);
   await sleep(300);
   check(
@@ -162,7 +162,7 @@ try {
   check('Ctrl+F opens the bar over the text', await app.exec(`return document.activeElement === document.querySelector('.search-bar input')`));
   await app.keys('wrath');
   await until('the search', async () => (await said())?.includes('of'), 4000);
-  // The name of the element in view stands in the path, not over its text, and is not searched (record 0181):
+  // The name of the element in view stands in the path, not over its text, and is not searched:
   // the first is in its text, after the cursor at its beginning.
   check('what is found is counted, and the first after the cursor is shown', (await said()) === '1 of 6', await said());
   let m = await marked();
@@ -201,7 +201,7 @@ try {
   m = await marked();
   check('and takes the marks away', m.all === 0 && m.current === 0, JSON.stringify(m));
 
-  // ---- the Find button of the side's bar (record 0098) ----
+  // ---- the Find button of the side's bar ----
   const findLit = () => app.exec(`return document.querySelector('[data-bar-find]')?.getAttribute('aria-pressed') ?? null`);
   await app.click('[data-bar-find]');
   await app.waitFor('.search-bar input', 3000);
@@ -343,7 +343,7 @@ try {
   await sleep(300);
   await app.keys('The anger of Achilles, and his wrath.');
   await sleep(800);
-  // The search through everything is the field of the list of documents (record 0098).
+  // The search through everything is the field of the list of documents.
   check('there is no search in the row at the top', !(await app.exists('[data-place="search"]')));
   await app.keys(['Control', 'Shift', 'f']);
   await app.waitFor('[data-projects-pane] input[data-list-field="texts"]', 5000);

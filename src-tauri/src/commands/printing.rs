@@ -1,4 +1,4 @@
-//! Printing (record 0075): the window's page is printed as the system
+//! Printing: the window's page is printed as the system
 //! prints, the pages to be printed having been laid into it by the page with
 //! a style for print. On Linux through WebKitGTK's print operation, with
 //! GTK's own dialog and the paper of the job set to the document's page

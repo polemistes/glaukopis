@@ -703,7 +703,7 @@ try {
 
   // ---- the document as it is made ----
   await closeWindow();
-  // The document is given a style of notes: the plain document's cites by author and date (record 0183).
+  // The document is given a style of notes: the plain document's cites by author and date.
   let set = await inStyle('chicago-notes-bibliography');
   const around = (t, words) => {
     const at = t.indexOf(words);
@@ -1096,7 +1096,7 @@ try {
 
   // ---- the document as it is made ----
   await closeWindow();
-  // A style of notes, as the check asks: the plain document's cites by author and date (record 0183).
+  // A style of notes, as the check asks: the plain document's cites by author and date.
   set = await inStyle('chicago-notes-bibliography');
   const shown = set.slice(set.indexOf('The wrath is that'), set.indexOf('The wrath is that') + 900);
   check(

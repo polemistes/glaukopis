@@ -1,6 +1,6 @@
 /**
  * The window's size and place on the screen, kept in the settings as the
- * window closes and given back before it is shown (ADR 0063). The
+ * window closes and given back before it is shown. The
  * application keeps them itself rather than through Tauri's plugin for it,
  * which writes a file of its own outside the data folder.
  *

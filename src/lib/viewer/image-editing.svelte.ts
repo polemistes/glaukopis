@@ -204,8 +204,8 @@ export class ImageEditing {
   }
 
   /**
-   * Keeps the edit for every image of the stack the picture lies in (record
-   * 0139). Where it is stopped or fails, nothing is changed and the editing
+   * Keeps the edit for every image of the stack the picture lies in.
+   * Where it is stopped or fails, nothing is changed and the editing
    * goes on.
    */
   async keepForAll() {

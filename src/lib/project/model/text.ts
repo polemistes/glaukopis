@@ -8,7 +8,7 @@
  * it stands in, holding lines parted by line breaks, with a line mark at the
  * start of a line where the writer said something of it; page and column
  * breaks; and what is not text: figures, formulas, tables, rows and texts
- * side by side (ADR 0041). Old shapes are not read well, only without
+ * side by side. Old shapes are not read well, only without
  * falling over: a `passage` is read as the paragraphs it holds, standing
  * where it stands, and the number, count and margin an old paragraph kept
  * become a line mark at its start. Nothing here reads the words of the
@@ -80,15 +80,15 @@ export interface InlineRefMark {
   label: string;
 }
 /**
- * What the writer said of one line by hand, where lines are numbered (ADR
- * 0041): a mark at the start of the line — the first thing in its
+ * What the writer said of one line by hand, where lines are numbered:
+ * a mark at the start of the line — the first thing in its
  * paragraph, or the first after a line break. A number or label given by
  * hand, from which the count goes on (`lines.ts`); `counted: false` for a
  * line the count passes over; `hidden: true` for one that is counted and
  * never shows its number, `shown: true` for one that always does (never
  * both); words in the margin, the annotation; the line's indent, for verse;
  * and `continues: true` for a line that begins where the line before ended,
- * as the second part of a line shared by two speakers (ADR 0067). What is
+ * as the second part of a line shared by two speakers. What is
  * not said is left out. A mark that says nothing is not written.
  */
 export interface InlineLineMark {
@@ -119,7 +119,7 @@ export function refForm(value: unknown): RefForm {
 export type Stand = 'left' | 'center' | 'right';
 
 /**
- * A paragraph, of a kind (ADR 0041). `name` is the id of its kind, `text`
+ * A paragraph, of a kind. `name` is the id of its kind, `text`
  * for plain text; `indent` its steps of indentation, for items of lists and
  * any paragraph that is indented. A paragraph is lines, parted by line
  * breaks (`InlineBreak`); what is said of one line stands in a line mark at

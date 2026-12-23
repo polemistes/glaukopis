@@ -651,7 +651,7 @@ fn shrink(doc: &Document, id: ObjectId, drawn: &Drawn, settings: &Settings) -> O
     dict.remove(b"SMaskInData");
     let content = if two_shades || settings.colour == Colour::BlackAndWhite {
         // Made less dense, an image of one bit is grey, and made black and white again as any grey is: Otsu's
-        // threshold keeps the thinnest strokes, which one that keeps the share of black loses (record 0134).
+        // threshold keeps the thinnest strokes, which one that keeps the share of black loses.
         let threshold = if two_shades && !less_dense { 127 } else { otsu(&pixels.data) };
         let made = packings::black_and_white(&pixels.data, pixels.width, pixels.height, threshold);
         dict.set("BitsPerComponent", 1);

@@ -1,4 +1,4 @@
-//! The pieces of a shaped page made into text (ADR 0045): paragraphs joined
+//! The pieces of a shaped page made into text: paragraphs joined
 //! from their lines with their marks, headings, lines kept with the numbers
 //! given beside them; and the document's sections made of them.
 
@@ -334,7 +334,7 @@ fn block_of(piece: Shaped) -> Block {
 }
 
 // ---------------------------------------------------------------------------
-// The structure of the document (ADR 0047)
+// The structure of the document
 // ---------------------------------------------------------------------------
 
 /// What stands in the row of the document's pieces: a piece, or where a page begins.

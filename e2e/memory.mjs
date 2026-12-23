@@ -1,4 +1,4 @@
-// What the application holds in memory (record 0087): a book of 40,000
+// What the application holds in memory: a book of 40,000
 // words in 12 chapters is brought in from an Org file, read in the text
 // view, printed to a file, and closed, and what each process holds is
 // printed at each state, as a table of PSS, RSS and anonymous memory in

@@ -86,11 +86,11 @@ export interface ExportSection {
   element: string | null;
   /** What the element is set as (*Set as*): a level or an other part of the design, by its id, never read as a word. */
   as?: string;
-  /** Whether the element says its name is printed, which wins over its level (ADR 0153). */
+  /** Whether the element says its name is printed, which wins over its level. */
   printed?: boolean;
-  /** How deep the element stands in the tree of the document, whatever names there are (ADR 0153). */
+  /** How deep the element stands in the tree of the document, whatever names there are. */
   depth?: number;
-  /** Of a kind Glaukopis makes, deeper down than the parts: what it is about (record 0182). */
+  /** Of a kind Glaukopis makes, deeper down than the parts: what it is about. */
   made?: ExportMade;
   /**
    * The names of the authors its own Document properties say, none of those of
@@ -100,8 +100,8 @@ export interface ExportSection {
 }
 
 /**
- * What a part Glaukopis makes deeper down than the parts is about (record
- * 0182): the sections, in the list it stands in, of everything printed of
+ * What a part Glaukopis makes deeper down than the parts is about:
+ * the sections, in the list it stands in, of everything printed of
  * the element directly over it, from one up to another; and that element's
  * details, where it is no top of a list, the document or a part, whose
  * details are the document's.
@@ -122,7 +122,7 @@ export interface ExportAbout {
 
 /**
  * An element of a matter or cover kind among the direct children of the
- * element printed: its text at level 0, its children from level 1 (ADR 0038).
+ * element printed: its text at level 0, its children from level 1.
  */
 export interface ExportPart {
   /** What the element is set as: an other part of the design, by its id. */
@@ -130,13 +130,13 @@ export interface ExportPart {
   element: string | null;
   title: Inline[];
   sections: ExportSection[];
-  /** Whether the element says its name is printed, which wins over its kind (ADR 0153). */
+  /** Whether the element says its name is printed, which wins over its kind. */
   printed?: boolean;
 }
 
 /**
  * One thing of a document, in the order it is printed, which is the order
- * of the tree (ADR 0118): a part, by where it stands among the parts, or a
+ * of the tree: a part, by where it stands among the parts, or a
  * run of the sections of the text, from one up to another.
  */
 export type ExportPlaced = { part: number } | { sections: [number, number] };
@@ -164,14 +164,14 @@ export interface ExportDocument {
   subtitle?: string;
   /** The authors, the editors and the translators, in their order. */
   contributors: ExportContributor[];
-  /** Whether nothing made of it names a contributor (record 0191). */
+  /** Whether nothing made of it names a contributor. */
   anonymous?: boolean;
   date?: string;
   keywords: string[];
   language?: string;
-  /** What the file formats carry as metadata: isbn, edition, publisher, place, doi (ADR 0038). */
+  /** What the file formats carry as metadata: isbn, edition, publisher, place, doi. */
   identifiers: Record<string, string>;
-  /** The elements of a matter or cover kind among the direct children of the element printed (ADR 0038). */
+  /** The elements of a matter or cover kind among the direct children of the element printed. */
   parts: ExportPart[];
   sections: ExportSection[];
   /** Where the parts stand among the runs of the text; without it, the order is that of the template's contents. */
@@ -188,9 +188,9 @@ export interface DocumentRequest extends Pick<
 > {
   document: ExportDocument;
   style: string;
-  /** The reference style as the document holds it (record 0183): used in place of the computer's of the id where it is given. */
+  /** The reference style as the document holds it: used in place of the computer's of the id where it is given. */
   styleXml?: string;
-  /** The template whole (ADR 0038); the plain one where nothing is given. */
+  /** The template whole; the plain one where nothing is given. */
   template?: Template;
   /** Which of the template's outputs: `document` where nothing is given. */
   output?: string;
@@ -235,7 +235,7 @@ export const stylesSearch = (query: string) => call<StyleFound[]>('styles_search
 export const stylesFetch = (id: string) => call<StyleSummary>('styles_fetch', { id });
 export const stylesImport = (path: string) => call<StyleSummary>('styles_import', { path });
 export const stylesRead = (id: string) => call<string>('styles_read', { id });
-/** A shape a new style begins from, as its CSL (record 0183). */
+/** A shape a new style begins from, as its CSL. */
 export type StyleShape = 'author-date' | 'numeric' | 'note';
 export const stylesShape = (name: StyleShape) => call<string>('styles_shape', { name });
 export const stylesSave = (id: string, title: string, xml: string) =>
@@ -263,7 +263,7 @@ export interface Cited {
  * first of a document; without one, the works as the entries of `refs`,
  * and each cited once in a block `gk-sample-…`. A work given by its id
  * alone is the library's. With `xml`, the style as a document holds it,
- * which is used in place of the computer's of the id (record 0183).
+ * which is used in place of the computer's of the id.
  */
 export const styleWritten = (
   style: string,
@@ -280,7 +280,7 @@ export const styleWritten = (
     language: language ?? null,
   });
 
-/** Works as a reference style writes them in a bibliography: the HTML, and the key each was given, by its id (record 0168). */
+/** Works as a reference style writes them in a bibliography: the HTML, and the key each was given, by its id. */
 export interface StyleEntries {
   html: string;
   keys: Record<string, string>;

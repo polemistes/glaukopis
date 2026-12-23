@@ -1,5 +1,5 @@
 /**
- * Where a file is shown from (ADR 0069, 0072): from the library, a
+ * Where a file is shown from: from the library, a
  * reference, the images, a citation or the references of a document, it
  * goes among the sources beside the text: to the file side there is, as a
  * tab, or to its tab where it has one; else the other side becomes a file
@@ -7,7 +7,7 @@
  * source one reads.
  *
  * From the library, a file is added to the tabs of a project chosen from a
- * menu, and nothing on screen changes (ADR 0074): the notice that says so
+ * menu, and nothing on screen changes: the notice that says so
  * shows it there.
  */
 

@@ -1,5 +1,5 @@
 /**
- * The sources of a project (ADR 0072): the tabs of the file side beside its
+ * The sources of a project: the tabs of the file side beside its
  * text, each a place in a file of the library, and which of them is active.
  * Plain functions over plain values, tested on their own: each gives a new
  * value and leaves the one it was given as it was.

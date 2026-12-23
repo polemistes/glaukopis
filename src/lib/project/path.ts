@@ -1,5 +1,5 @@
 /**
- * The path over a side (ADR 0063): the folders the project lies in, the
+ * The path over a side: the folders the project lies in, the
  * project, and the elements from the top of the project down to the
  * element in view; and which of them are shown where the path does not fit
  * its cell. Pure, so that it can be tested without the interface.

@@ -174,7 +174,7 @@ struct AppendHead {
 /// change is the bytes of the request, after what it says of itself.
 ///
 /// The change is passed to every other window, which applies it to the
-/// project where it has it open, as one written there (ADR 0085): a project
+/// project where it has it open, as one written there: a project
 /// open in two windows is one document.
 #[tauri::command(async)]
 pub fn project_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
@@ -195,7 +195,7 @@ pub fn project_append(window: WebviewWindow, state: State<'_, AppState>, request
     if let Err(error) = window.emit_filter(PROJECT_UPDATE, passed, others) {
         tracing::warn!(%error, "a change was not passed to the other windows");
     }
-    // And, in a moment, to the writer's other computers (record 0120).
+    // And, in a moment, to the writer's other computers.
     super::sync::touched(window.app_handle());
     Ok(())
 }
@@ -257,7 +257,7 @@ pub fn project_save_view(state: State<'_, AppState>, id: String, view: serde_jso
 }
 
 /// Where things came from that is kept on this computer for a project,
-/// where it does not follow the project to the others (record 0148): null
+/// where it does not follow the project to the others: null
 /// where nothing is.
 #[tauri::command(async)]
 pub fn project_kept(state: State<'_, AppState>, id: String) -> CommandResult<serde_json::Value> {
@@ -271,7 +271,7 @@ pub fn project_save_kept(state: State<'_, AppState>, id: String, kept: serde_jso
     Ok(state.projects.save_kept(&id, &kept)?)
 }
 
-/// The sources of a project, as the page kept them (ADR 0072): null where
+/// The sources of a project, as the page kept them: null where
 /// none were kept.
 #[tauri::command(async)]
 pub fn project_sources(state: State<'_, AppState>, id: String) -> CommandResult<serde_json::Value> {
@@ -285,9 +285,9 @@ pub fn project_save_sources(state: State<'_, AppState>, id: String, sources: ser
     Ok(())
 }
 
-// ---- folders, and the form of the page of projects (ADR 0031) ----
+// ---- folders, and the form of the page of projects ----
 
-/// Where folders and projects were put by hand on the map of the projects (ADR 0051).
+/// Where folders and projects were put by hand on the map of the projects.
 #[tauri::command(async)]
 pub fn owl_places(state: State<'_, AppState>) -> CommandResult<BTreeMap<String, Place>> {
     Ok(state.projects.places()?)
@@ -302,7 +302,7 @@ pub fn owl_places_set(
     Ok(state.projects.set_places(&changes)?)
 }
 
-/// The favourite projects, by id, in the order they were made favourites (ADR 0086).
+/// The favourite projects, by id, in the order they were made favourites.
 #[tauri::command(async)]
 pub fn favourites_list(state: State<'_, AppState>) -> CommandResult<Vec<String>> {
     Ok(state.projects.favourites()?)

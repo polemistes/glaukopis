@@ -1,5 +1,5 @@
 /**
- * The reference styles a project holds (record 0183): which it uses, when
+ * The reference styles a project holds: which it uses, when
  * a copy is taken from this computer, and when one is let go. A project
  * holds each style its documents use, as the style was when it was taken,
  * and cites with that and never with the computer's style of the same id

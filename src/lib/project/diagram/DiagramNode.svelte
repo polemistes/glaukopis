@@ -32,7 +32,7 @@
   interface Props {
     project: Project;
     node: NodeRecord;
-    /** The number before its name: as the document prints it, or its place in the tree, as the settings say (records 0079, 0083). */
+    /** The number before its name: as the document prints it, or its place in the tree, as the settings say. */
     numberShown?: string | null;
     placed: Placed;
     selected: boolean;
@@ -44,7 +44,7 @@
     hasChildren: boolean;
     /** Inherited: the element or one above it is left out of the document. */
     excluded: boolean;
-    /** Marked as the document (record 0081): its box carries the sign of the typesetting. */
+    /** Marked as the document: its box carries the sign of the typesetting. */
     isDocument?: boolean;
     /** Those of the others who are at this element. */
     others?: Other[];

@@ -1,4 +1,4 @@
-// The top row over the sides (records 0063, 0096): a cell over each side with
+// The top row over the sides: a cell over each side with
 // its path, the places of the window at both ends. The path: the folders the document
 // lies in, the document, the elements down to the one in view, the last in the
 // strongest type; a crumb entered goes there; the chevron opens the tree of

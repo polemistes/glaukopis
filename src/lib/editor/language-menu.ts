@@ -1,9 +1,9 @@
 /**
  * The items of the menu by which a language is given to words or to a
- * passage (ADR 0020): the text's own language first, then the languages
+ * passage: the text's own language first, then the languages
  * texts are written in, and any other by its tag. The menu of spelling in
- * the row of tools has it for what is selected (record 0170), and the
- * bracket of a passage for the whole passage (ADR 0040); the menu of
+ * the row of tools has it for what is selected, and the
+ * bracket of a passage for the whole passage; the menu of
  * spelling has the language of the document as well.
  */
 
@@ -56,8 +56,8 @@ export interface DocumentLanguageChoice {
 }
 
 /**
- * The items of the menu by which a document is given its language (record
- * 0170): the languages of texts, the one in force ticked, and before them
+ * The items of the menu by which a document is given its language:
+ * the languages of texts, the one in force ticked, and before them
  * that one where it is none of them; then any other by its tag.
  */
 export function documentLanguageItems({

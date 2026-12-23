@@ -1,5 +1,5 @@
 /**
- * The window of a note (record 0109): the application in another role,
+ * The window of a note: the application in another role,
  * `glaukopis --snippet` (or `--note`), with one small window to write a snippet in. Mirrors
  * `src-tauri/src/commands/notewindow.rs`.
  */
@@ -16,7 +16,7 @@ export interface HeldFile {
  * The text of a note as the window hands it over: as the texts of the
  * notebook are written (ProseMirror's JSON of the body schema), its plain
  * words beside it, and the files it holds; and the name written over it,
- * empty where none was (record 0163).
+ * empty where none was.
  */
 export interface NoteText {
   doc: unknown;

@@ -82,7 +82,7 @@ export type TextChoice = 'keep' | 'translate' | 'anew';
 /** What the text a page has is like: none worth taking, text that does not read as text, or sound. */
 export type Verdict = 'none' | 'poor' | 'sound';
 
-/** How a font or a text keeps its letters, where it can be translated (ADR 0044). */
+/** How a font or a text keeps its letters, where it can be translated. */
 export type Scheme = 'greek-names' | 'expert-names' | 'beta-code';
 
 /** A scheme that applies in a PDF: in which fonts, on how many pages. */

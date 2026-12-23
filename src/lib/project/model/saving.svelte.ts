@@ -19,7 +19,7 @@ export interface Persistence<S = Summary> {
    * Writes a batch of changes to the log: whether they were made here or
    * came from another, and when, in milliseconds since 1970. `quiet` says
    * that the writer wrote nothing of it: what the program writes into a
-   * project by itself, as who is who in its history (record 0120).
+   * project by itself, as who is who in its history.
    */
   append(update: Uint8Array, here: boolean, time: number, quiet?: boolean): Promise<void>;
   /** With `keep`, where the project's full history is on, the log is kept in it. */
@@ -32,7 +32,7 @@ export interface Persistence<S = Summary> {
   readable?(org: string, beside: { pictures: string[]; records: RefRecord[] }): Promise<void>;
   /**
    * Keeps where things came from with the project on this computer, where it
-   * does not follow the project to the others (record 0148); none where
+   * does not follow the project to the others; none where
    * nothing is kept.
    */
   saveKept?(kept: Kept | null): Promise<void>;

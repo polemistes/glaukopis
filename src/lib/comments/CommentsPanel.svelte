@@ -7,7 +7,7 @@
    * from the text or the diagram. A note is its author's alone to change.
    * What is written here and not yet sent (an answer, a comment being begun,
    * a note being changed) is the project's to keep, so that it is there
-   * again when the panel is (record 0094).
+   * again when the panel is.
    */
   import type { Snippet } from 'svelte';
   import { tick, untrack } from 'svelte';

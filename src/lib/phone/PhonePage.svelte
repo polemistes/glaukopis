@@ -206,7 +206,7 @@
 <Toaster />
 <ConfirmHost />
 <NameHost />
-<!-- The menus of the row of tools over a text (record 0163). -->
+<!-- The menus of the row of tools over a text. -->
 <MenuHost />
 
 <style>

@@ -1,5 +1,5 @@
-//! A writer's computers kept the same through a home on the server (record
-//! 0120), tried with the application's own engine on each computer and the
+//! A writer's computers kept the same through a home on the server,
+//! tried with the application's own engine on each computer and the
 //! server between them, over HTTP: what the two were built to do together.
 //!
 //! A computer here is a folder of data with the stores the application
@@ -773,8 +773,8 @@ async fn the_home_lists_what_the_computers_brought() {
     .await;
 }
 
-/// How quick the rounds are with thousands of small projects in one folder
-/// (record 0186): the first round of the computer that has them, which
+/// How quick the rounds are with thousands of small projects in one folder:
+/// the first round of the computer that has them, which
 /// sends them all; the first of a computer that has nothing, which fetches
 /// them all; a round in which nothing changed; and one after one project
 /// was written in. It measures what the engine and the server do, without

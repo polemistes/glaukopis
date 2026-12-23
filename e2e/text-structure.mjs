@@ -17,7 +17,7 @@ const app = await App.launch({ width: 1360, height: 900 });
 try {
   await app.installErrorHook();
 
-  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  // The element in view has no name over its text: the last crumb of the path names it.
   const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   /** The sections of the text, by name and depth. */
   const sections = () =>

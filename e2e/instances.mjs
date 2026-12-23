@@ -1,6 +1,6 @@
 // A second instance of the application, on data another is already at work in.
-// A second start of Glaukopis opens a new window of the one that runs
-// (record 0085), but not where GLAUKOPIS_DATA_DIR says where the data is, as
+// A second start of Glaukopis opens a new window of the one that runs,
+// but not where GLAUKOPIS_DATA_DIR says where the data is, as
 // the harness does, lest a script reach through the session bus a Glaukopis
 // someone works in: here the claim on the folder meets the second start, as
 // it does where the session bus is missing. The new window was checked by

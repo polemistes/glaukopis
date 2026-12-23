@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   /**
    * The images at the side of a project: those its figures show, or all of
-   * the library (ADR 0070, record 0095). An image is dragged from here into
+   * the library. An image is dragged from here into
    * a text, where it becomes a figure.
    */
   import { onMount, untrack } from 'svelte';
@@ -118,7 +118,7 @@
 
   // What came into the library through a list of the pane and stands among
   // the images is shown: all of the library, nothing searched for, what came
-  // selected and in view (record 0095). It depends on what waits alone.
+  // selected and in view. It depends on what waits alone.
   $effect(() => {
     const arrived = arrivals.waiting;
     if (arrived?.tab !== 'images') return;

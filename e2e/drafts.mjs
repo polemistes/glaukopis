@@ -1,4 +1,4 @@
-// What is written in a field and not yet sent (record 0094): the real
+// What is written in a field and not yet sent: the real
 // server, and the application with a data directory of its own, run twice.
 // A message begun in the chat of a shared document, of two lines, is there
 // when another tab of the document pane has been shown, when the pane has
@@ -69,7 +69,7 @@ const changing = '.thread textarea[data-note-edit]';
 
 /**
  * What stands in a field; null where the field is not there. The field of
- * the chat is an editor of its own (record 0107): its lines, joined by line
+ * the chat is an editor of its own: its lines, joined by line
  * breaks.
  */
 const valueOf = (app, selector) =>

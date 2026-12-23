@@ -1,4 +1,4 @@
-// A part of the screen cut, Glaukopis image grab (record 0164), off-screen in
+// A part of the screen cut, Glaukopis image grab, off-screen in
 // Xvfb by the way of X11: a picture of known pixels is set as the
 // background of the display's root window, and `glaukopis --cut` started
 // with the application not running. The window that marks shows the still

@@ -1,6 +1,6 @@
 /**
- * Elements copied, to be pasted: within a project, or into another (ADR
- * 0033). Within the project they came from, what is held is the elements
+ * Elements copied, to be pasted: within a project, or into another.
+ * Within the project they came from, what is held is the elements
  * themselves, not a copy of them: the copies are made when they are pasted,
  * as copies that remember their original (see `copies.svelte.ts`). For
  * another project, what they were when they were copied is held as well, in

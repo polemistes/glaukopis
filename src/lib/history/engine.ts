@@ -1,5 +1,5 @@
 /**
- * The engine of the history (ADR 0021): the history of a project played into
+ * The engine of the history: the history of a project played into
  * a document that keeps what was deleted, and what it answers. It runs in a
  * worker (`engine.worker.ts`), so that the window never stands still; the
  * tests use it as it is.
@@ -83,7 +83,7 @@ export interface Kept {
   removed: number;
   /**
    * Whether all it made and deleted is in the chat, in who has read it or in
-   * the reactions to it (records 0092 and 0107), or among who deleted what:
+   * the reactions to it, or among who deleted what:
    * no change to the work, and no session of its own.
    */
   aside: boolean;
@@ -163,7 +163,7 @@ export class Engine {
   #snapshots = new Map<number, Y.Snapshot>();
   /**
    * Why the history cannot be read, where a record of it could not be
-   * applied: every question is answered with it (ADR 0052). What came after
+   * applied: every question is answered with it. What came after
    * that record would be played over a document that lacks it, and show text
    * that never was; so the history is not shown at all rather than shown
    * wrong, and the panel says why.
@@ -1011,8 +1011,8 @@ export class Engine {
    * Whether all that was made and deleted is in the chat, in who has read
    * it, in the reactions to it, or among who deleted what: a message said,
    * changed or taken back, a mark of how far someone has read, an emoji
-   * given, and who took what back, which are no change to the work (records
-   * 0092 and 0107). A mark of who has read is written each time someone
+   * given, and who took what back, which are no change to the work.
+   * A mark of who has read is written each time someone
    * reads, and would else be a session each time. Who deleted what is
    * written in a batch after the deleting, so it is a record of its own;
    * the deleting itself, of text, is the change, and its session. Asks no

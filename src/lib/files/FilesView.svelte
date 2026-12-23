@@ -2,7 +2,7 @@
   /**
    * The files of the library, in the library's place: the folders at the
    * left, the files of the folder in view in the middle, the file selected
-   * at the right, its details or the file itself viewed (record 0161).
+   * at the right, its details or the file itself viewed.
    * Files are taken in from the head, or dropped here; any type is taken,
    * and what can be done with one depends on its type (`tools.ts`).
    */
@@ -86,7 +86,7 @@
 
   type SortKey = FileSortKey;
 
-  // How the files are shown, as the settings keep it for every folder (ADR 0070).
+  // How the files are shown, as the settings keep it for every folder.
   const kept = untrack(() => settings.value.filesView);
   /** The files of the folders under the one in view are shown with its own. */
   let below = $state(kept.below);
@@ -95,7 +95,7 @@
   let size = $state(kept.size);
   let sortKey = $state<SortKey>(kept.sort);
   let descending = $state(kept.descending);
-  /** The columns of the list, in their order, with their widths (record 0168). */
+  /** The columns of the list, in their order, with their widths. */
   let listColumns = $state(kept.columns);
   let selection = $state<string[]>([]);
   let searchField = $state<HTMLInputElement>();
@@ -108,7 +108,7 @@
   let choosing = $state<FileView | null>(null);
 
   const route = $derived(router.route.view === 'files' ? router.route : { view: 'files' as const });
-  /** The type of files in view, a row over the folders (record 0162), where one is chosen. */
+  /** The type of files in view, a row over the folders, where one is chosen. */
   const typeShown = $derived(route.type ?? null);
   const folderId = $derived(
     !typeShown && route.folder && files.folder(route.folder) ? route.folder : null,
@@ -163,7 +163,7 @@
     });
   });
 
-  /** A heading pressed (record 0168): sorted by it, or, sorted by it already, the other way. */
+  /** A heading pressed: sorted by it, or, sorted by it already, the other way. */
   function sortBy(key: SortKey) {
     if (sortKey === key) descending = !descending;
     else {
@@ -244,7 +244,7 @@
     if (present.length !== selection.length) selection = present;
   });
 
-  // ---- a file viewed on the side of the details (record 0161) ----
+  // ---- a file viewed on the side of the details ----
 
   /**
    * Whether the file selected is viewed in the place of its details: the
@@ -304,7 +304,7 @@
     router.go({ view: 'files', folder: id ?? undefined });
   }
 
-  /** Shows every file of a type, wherever it lies (record 0162). */
+  /** Shows every file of a type, wherever it lies. */
   function selectType(type: FileKind) {
     named = undefined;
     applied = undefined;
@@ -378,7 +378,7 @@
       icon: FolderOutput,
       action: () => void exportFiles({ kind: 'files', hashes }, hashes.length),
     };
-    // To the tabs of a project chosen in a submenu: the PDFs and images among them (ADR 0074).
+    // To the tabs of a project chosen in a submenu: the PDFs and images among them.
     const readable = chosen.filter((f) => f.exists && (f.kind === 'pdf' || f.kind === 'picture'));
     const toTabs: MenuItem = {
       kind: 'submenu',
@@ -412,14 +412,14 @@
       moving,
       exporting,
       ...outwardItems(outwardOf(chosen.filter((f) => f.exists))),
-      // The PDFs among them made smaller, or copied, together (record 0158).
+      // The PDFs among them made smaller, or copied, together.
       ...smallerManyItems(chosen),
       ...copyManyItems(chosen),
       ...removing,
     ];
   }
 
-  // ---- printing (record 0075) ----
+  // ---- printing ----
 
   /** A PDF whose pages to print are being asked, with what is known of it. */
   let printAsked = $state<{ hash: string; facts: FileFacts } | null>(null);
@@ -528,7 +528,7 @@
 
   /**
    * Which way the files are sorted, in words that fit what they are sorted
-   * by (record 0160), as every list's menu says it: each with whether it is
+   * by, as every list's menu says it: each with whether it is
    * the descending way.
    */
   function whichWay(key: SortKey): [string, boolean][] {

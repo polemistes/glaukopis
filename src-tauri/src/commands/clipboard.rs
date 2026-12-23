@@ -1,5 +1,5 @@
 //! What is pasted, read from the clipboard through GTK on Linux, where the
-//! page would otherwise have WebKitGTK read it (record 0048). WebKitGTK
+//! page would otherwise have WebKitGTK read it. WebKitGTK
 //! 2.54 asks the clipboard which formats it holds and does not look at the
 //! answer when there is none: an empty clipboard, or a program that holds it
 //! and does not answer, ends the whole application. GTK's own answer, read
@@ -26,7 +26,7 @@ pub struct Pasted {
     /// A picture copied as one, and the files of pictures copied in a file manager.
     pub pictures: Vec<PastedPicture>,
     /// The other files copied in a file manager, by where they are: what a
-    /// note written in a window of its own takes in (record 0109).
+    /// note written in a window of its own takes in.
     pub files: Vec<String>,
     /// The address it was copied from, where the program that holds the
     /// clipboard says one, on Linux. Firefox says the site, not the page

@@ -1,4 +1,4 @@
-//! Commands for the full history of a project (ADR 0021). What is kept is
+//! Commands for the full history of a project. What is kept is
 //! given to the interface as the records are written, in bytes; records
 //! merged by the interface come back the same way, in base64.
 

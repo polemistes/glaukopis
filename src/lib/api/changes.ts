@@ -1,7 +1,7 @@
 import { listen } from '@tauri-apps/api/event';
 import { inTauri } from './backend';
 
-/** What the core says changed on disk (ADR 0085): what every window then reads again. */
+/** What the core says changed on disk: what every window then reads again. */
 export type Area =
   'projects' | 'surfaces' | 'library' | 'files' | 'settings' | 'languages' | 'words' | 'types';
 

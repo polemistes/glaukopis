@@ -1,4 +1,4 @@
-// Sorting, the same in every list (record 0160): the menu of Sort says what
+// Sorting, the same in every list: the menu of Sort says what
 // the list is sorted by and then, under a line, which way, in words that fit
 // it, in the list of documents, the references and the files. The documents
 // of the list are by name from A to Z where nothing was chosen, from Z to A,

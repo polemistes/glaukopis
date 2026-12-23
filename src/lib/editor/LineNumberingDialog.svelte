@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Line numbering from here (ADR 0067): how the lines are numbered from
+   * Line numbering from here: how the lines are numbered from
    * the paragraph the cursor is in, or the paragraphs selected: not at all,
    * counted from the first number given, or only by the numbers given; from
    * which number the count begins, every how many a number is shown, on

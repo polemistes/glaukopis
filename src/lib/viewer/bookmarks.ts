@@ -1,5 +1,5 @@
 /**
- * The bookmarks of a file (ADR 0072): places in it with names, kept with the
+ * The bookmarks of a file: places in it with names, kept with the
  * file in the library, the same from every project. Plain functions over
  * plain values, tested on their own; the list is kept in the order the
  * places stand.

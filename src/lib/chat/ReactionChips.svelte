@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The reactions to a message (record 0107): small chips under its words,
+   * The reactions to a message: small chips under its words,
    * an emoji and how many gave it, one's own told apart by the accent; the
    * tooltip names who. Pressed, a chip gives or takes back one's own of that
    * emoji, while the project is shared.

@@ -1,5 +1,5 @@
 /**
- * The window of a snippet as the holder of its one text (record 0109): what
+ * The window of a snippet as the holder of its one text: what
  * an editor asks of whatever holds its text (`editor/holder.ts`), answered
  * for what is written before it is sent, beside the project's
  * (`project/holder.ts`). The text
@@ -64,7 +64,7 @@ export async function addBlob(blob: Blob, name: string): Promise<Added | null> {
 }
 
 /**
- * What the snippet is cleared by in its name (record 0163): the name is typed
+ * What the snippet is cleared by in its name: the name is typed
  * in a field, with its own undo, and is undone with the text only where the
  * whole snippet was cleared.
  */

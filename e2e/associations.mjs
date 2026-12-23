@@ -1,4 +1,4 @@
-// Associations with arrows, colours and words in lines (record 0093): two
+// Associations with arrows, colours and words in lines: two
 // elements associated by the menu; words of two lines written with
 // Shift+Enter, shown as two lines, and Escape leaving them as they were;
 // an arrow given by the menu of the curve and its arrowhead drawn, both

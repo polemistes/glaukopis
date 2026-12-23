@@ -56,7 +56,7 @@ describe('an element as a document', () => {
     p.setPrinted([idea], null);
     expect(buildDocument(p, PROJECT).sections[1].printed).toBeUndefined();
     // Where the typesetting starts at an element, its name is the title and no
-    // heading, and what it says of its name is not read (record 0181).
+    // heading, and what it says of its name is not read.
     p.setPrinted([idea], false);
     const typeset = buildDocument(p, idea);
     expect(typeset.title).toEqual([{ kind: 'text', text: 'an idea of mine', marks: {} }]);
@@ -378,7 +378,7 @@ describe('the kinds of elements that make a document', () => {
     p.setAs([works, again, ofChapter], 'bibliography');
     const d = buildDocument(p, book);
     // As many as the writer has are printed; that of the chapter is printed where it
-    // stands, about the chapter (record 0182), and is a part where the chapter is the document.
+    // stands, about the chapter, and is a part where the chapter is the document.
     expect(d.parts.map((part) => `${part.as} ${inlineText(part.title)}`)).toEqual([
       'title-page Title page',
       'bibliography Works cited',

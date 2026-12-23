@@ -1,5 +1,5 @@
-//! Commands for a file of the library shown in a side of the window (ADR
-//! 0069, 0072): what is known of it before its pages are drawn, a page drawn
+//! Commands for a file of the library shown in a side of the window:
+//! what is known of it before its pages are drawn, a page drawn
 //! at a width in colour, given as the bytes of a PNG, and the lines of a
 //! page with their places, laid over the page so that its text is selected
 //! and copied as text. Mirrors `src/lib/api/viewer.ts`.
@@ -157,7 +157,7 @@ pub async fn file_facts(app: AppHandle, hash: String) -> CommandResult<FileFacts
 }
 
 /// A page of a file of the library, counted from one, drawn `width` dots
-/// wide in colour, as the bytes of a PNG (ADR 0072): from the cache where it
+/// wide in colour, as the bytes of a PNG: from the cache where it
 /// was drawn before, else drawn in the child and kept. With a ticket, it is
 /// stopped by `ocr_stop`. A page the file has not, or one that could not be
 /// drawn, is an error that says why.

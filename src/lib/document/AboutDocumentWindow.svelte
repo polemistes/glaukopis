@@ -7,7 +7,7 @@
    * writing, which is its template; its reference style; its language; and
    * the checklist of what is required of it, with what the document requires
    * otherwise than its type. What the element does not set it takes from the
-   * elements over it (ADR 0037): that is shown, and left for it to set its
+   * elements over it: that is shown, and left for it to set its
    * own.
    *
    * The type, the style, the language and what is required are written as
@@ -167,7 +167,7 @@
       }))
       .filter((c) => c.name);
 
-  // ---- the names of the contributors in the text (record 0191) ----
+  // ---- the names of the contributors in the text ----
 
   /** Where the contributors, as the window names them, stand in an anonymized document. */
   let places = $state.raw<string[]>([]);

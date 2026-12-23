@@ -1,12 +1,12 @@
 /**
- * A project brought into shape when it is opened (ADR 0037): its own
+ * A project brought into shape when it is opened: its own
  * element is made where there is none, and a document written before, as
  * maps with a centre each and loose elements beside them, becomes one tree.
  * An abstract or a cover written into an element's settings becomes an
- * element under it (ADR 0038); the authors of a document become its
+ * element under it; the authors of a document become its
  * contributors in the role of author; and how a document was made to look
  * otherwise than its type is let go, but for its reference style and that it
- * was anonymized, which its document says itself now (records 0191, 0193). What an element was by its kind becomes
+ * was anonymized, which its document says itself now. What an element was by its kind becomes
  * what it is set as (`labelsOut`, step 29 of the typesetting), once. Texts are not written anew, what is read of
  * them taking old shapes without falling over (`text.ts`), but for their sheets
  * of rich text, which are made ordinary text (`sheets.ts`). Done within a
@@ -315,9 +315,9 @@ function labelsOut(
 
 /**
  * How an element's document was made to look otherwise than its type is let
- * go (record 0193). Two things it said are no look, and are kept as the
+ * go. Two things it said are no look, and are kept as the
  * document's own where it does not say them already: the reference style,
- * and that the title block was anonymized (record 0191). The same is written
+ * and that the title block was anonymized. The same is written
  * by every copy of a shared project, as by `contributorsOut`.
  */
 function looksOut(yNodes: Y.Map<YNode>): boolean {
@@ -366,7 +366,7 @@ function contributorsOut(yNodes: Y.Map<YNode>): boolean {
   return changed;
 }
 
-/** Maps become children of the project, in order; loose elements after them (ADR 0037). */
+/** Maps become children of the project, in order; loose elements after them. */
 function oneTree(yMaps: Y.Map<YNode>, yNodes: Y.Map<YNode>) {
   const maps = [...yMaps.entries()]
     .filter((entry): entry is [string, YNode] => entry[1] instanceof Y.Map)
@@ -410,7 +410,7 @@ function oneTree(yMaps: Y.Map<YNode>, yNodes: Y.Map<YNode>) {
       // Folded where it stands under the project, when it holds anything.
       if (hasChildren(root)) centre.set('collapsed', true);
     }
-    // The hand a map had goes, as the hand of the project does (ADR 0040).
+    // The hand a map had goes, as the hand of the project does.
   }
 
   // Loose elements, and any left with no parent to stand under, go under
@@ -474,7 +474,7 @@ function languageOf(yNodes: Y.Map<YNode>, id: string): string | undefined {
 
 /**
  * An abstract or a cover that was written into an element's settings
- * becomes an element under it, first among its children (ADR 0038): the
+ * becomes an element under it, first among its children: the
  * abstract an element set as the part `abstract`, named as documents name it
  * in the language of the document, with the text as paragraphs; the cover
  * an element set as `cover`, whose text is the picture as a figure.

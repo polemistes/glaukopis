@@ -1,4 +1,4 @@
-// The chat answered, set, marked and changed (record 0107): the real
+// The chat answered, set, marked and changed: the real
 // server, and the application running twice, each with a data directory of
 // its own. An answer stands under its message for both, and an answer to
 // the answer after it; bold set by its key in the field is bold for the

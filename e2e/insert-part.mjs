@@ -1,4 +1,4 @@
-// A part added from Insert (record 0190). Insert › Part lists every part in a
+// A part added from Insert. Insert › Part lists every part in a
 // plain document, whose type suggests none; in an academic book those the type
 // suggests first, under its name.
 // From the text of the document itself, the part chosen stands first under

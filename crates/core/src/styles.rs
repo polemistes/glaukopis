@@ -18,12 +18,12 @@ use crate::written::entities::resolve;
 const REPOSITORY: &str = "https://raw.githubusercontent.com/citation-style-language/styles/master";
 
 /// The style used where a document names none that can be read: the plain
-/// document's, as it comes with the application (record 0183).
+/// document's, as it comes with the application.
 pub const FALLBACK: &str = "harvard-cite-them-right";
 
 /// The shapes a new style can begin from, by the kind of citation each
 /// makes: the smallest working style of its kind, in `csl/shapes/` of the
-/// resources, where the list of styles does not show them (record 0183).
+/// resources, where the list of styles does not show them.
 pub const SHAPES: [&str; 3] = ["author-date", "numeric", "note"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -197,7 +197,7 @@ impl Styles {
         fs::read_to_string(&path).context(|| tr!("io-reading", path = &path))
     }
 
-    /// The file a document's style is read from (record 0183): the text the
+    /// The file a document's style is read from: the text the
     /// document holds, where it is given, written into `dir`, and never the
     /// computer's style of the same id; a text that is no style is set
     /// aside for the one used where none can be read, as a file that cannot
@@ -601,7 +601,7 @@ mod tests {
     }
 
     /// The style of a document is the text it holds where it holds one, and
-    /// the computer's of the id only where it does not (record 0183).
+    /// the computer's of the id only where it does not.
     #[test]
     fn the_style_a_document_holds() {
         let (tmp, s) = styles();

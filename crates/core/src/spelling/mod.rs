@@ -1,5 +1,5 @@
 //! Spelling: the words of a text are checked against Hunspell's
-//! dictionaries, which Spellbook reads (ADR 0019).
+//! dictionaries, which Spellbook reads.
 //!
 //! Dictionaries are looked for where the writer may have put one (the data
 //! directory), among the languages imported (`languages`, ADR 0032), where
@@ -8,7 +8,7 @@
 //! one used ([`found`]). A dictionary is read when a text in its language is
 //! first checked, which for Norwegian takes a moment, and is kept.
 //!
-//! A text is checked in the language of its map (ADR 0020). English without
+//! A text is checked in the language of its map. English without
 //! a country is checked with the American and the British dictionary both,
 //! and a word is right if either has it. Norwegian without more is Bokmål.
 //!
@@ -132,7 +132,7 @@ impl Spelling {
     }
 
     /// The dictionaries the writer has put in the data directory, those
-    /// imported (ADR 0032), those of the application, and those of the
+    /// imported, those of the application, and those of the
     /// system, in that order.
     pub fn open(data: &DataDir, resources: &Path) -> Self {
         let imported = crate::languages::Languages::new(data.languages()).dir(crate::languages::Kind::Spelling);

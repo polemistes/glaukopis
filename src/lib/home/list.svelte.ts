@@ -1,6 +1,6 @@
 /**
- * What the list of projects at the left keeps while the application runs
- * (ADR 0033, 0063): which folders are open, and a row it is to put the
+ * What the list of projects at the left keeps while the application runs:
+ * which folders are open, and a row it is to put the
  * focus on. And the list itself: whether it is shown and how wide, which
  * is the window's own, since it is a matter of the room the window has
  * (ADR 0085, addendum): a new window begins as the one it came from has it,
@@ -74,7 +74,7 @@ class ListUi {
   focusRow = $state<string | null>(null);
 
   /**
-   * What the field at the top of the list does (record 0098): it searches
+   * What the field at the top of the list does: it searches
    * what is written in the projects, or it finds a project by its name.
    * The words are those of the search through everything in both.
    */
@@ -146,7 +146,7 @@ export function toggleProjectsPane() {
 }
 
 /**
- * To the search through the projects (record 0098): the list is shown, its
+ * To the search through the projects: the list is shown, its
  * field searches what is written, and it takes the cursor.
  */
 export function toSearch() {
@@ -156,7 +156,7 @@ export function toSearch() {
 }
 
 /**
- * Up from the top of a project, into the list (ADR 0063): the list is shown
+ * Up from the top of a project, into the list: the list is shown
  * where it was hidden, and the project's row takes the focus, so that the
  * keys of the tree go on from there.
  */

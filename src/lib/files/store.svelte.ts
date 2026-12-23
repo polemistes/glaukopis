@@ -341,7 +341,7 @@ export function referenceWords(reference: Summary): string {
 
 /**
  * The words a file is named by where it stands in for its reference: in a
- * tab, the file chooser, the tree under a side's chevron (ADR 0073). Its
+ * tab, the file chooser, the tree under a side's chevron. Its
  * reference's short form, the title and the file's name in the tooltip;
  * the file's name where it belongs to no reference.
  */
@@ -438,7 +438,7 @@ export async function takeIn(
 
 /**
  * The projects in which a file is a figure, by what each said it used when
- * it was last saved (ADR 0070).
+ * it was last saved.
  */
 export function figuresIn(hash: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.pictures ?? []).includes(hash));
@@ -469,7 +469,7 @@ function inTabs(sources: unknown, hash: string): boolean {
 }
 
 /**
- * The projects that use a file (record 0161): those in which it is a
+ * The projects that use a file: those in which it is a
  * figure, a font they are set in or the profile of a press they carry, and those that have it in the tabs of their file side, by what
  * each said when it was last saved, without opening any.
  */

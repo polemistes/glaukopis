@@ -2,11 +2,11 @@
   /**
    * The sign of a project, the same wherever a project is named: on the
    * home page, in the pane of projects, and in the bar of a pane that shows
-   * another project beside (ADR 0037). A book; with a small sign of people
+   * another project beside. A book; with a small sign of people
    * for a project its owner shares, and of a link for one joined. Where the
    * state of the connection is known, as in the path of a side, the sign
    * says it as well: warm where the server cannot be reached, red where it
-   * does not take the latest changes (ADR 0064).
+   * does not take the latest changes.
    */
   import Book from '@lucide/svelte/icons/book';
   import Link2 from '@lucide/svelte/icons/link-2';

@@ -1,5 +1,5 @@
 /**
- * The breaks in search and replace (ADR 0033): `\n` a break within a
+ * The breaks in search and replace: `\n` a break within a
  * paragraph, `\p` a paragraph break, found and made; paragraphs read as one
  * where `\p` is searched for; and the break within a paragraph drawn.
  */

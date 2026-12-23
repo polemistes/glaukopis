@@ -1,5 +1,5 @@
 /**
- * Where a review finds what it needs of the history of a project (ADR 0021):
+ * Where a review finds what it needs of the history of a project:
  * the engine of the contract (`history/types.ts`), who this is, and the
  * moments that can be reviewed from. This is the one place the review
  * reaches the history.

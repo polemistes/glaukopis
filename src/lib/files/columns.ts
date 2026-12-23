@@ -1,5 +1,5 @@
 /**
- * The columns of the list of files (record 0168): which are shown, in what
+ * The columns of the list of files: which are shown, in what
  * order, how wide; the writer arranges them under the row of headings, and
  * they are kept in the settings (`filesView.columns`). From the start:
  * Folder, File name, Size, Reference. Date (when the file was taken in) and

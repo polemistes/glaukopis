@@ -43,7 +43,7 @@
   let server = $state(settings.value.server ?? '');
   let name = $state(settings.value.displayName ?? '');
   let password = $state('');
-  /** Whether where things came from goes to the others: not, where nothing else is chosen (record 0148). */
+  /** Whether where things came from goes to the others: not, where nothing else is chosen. */
   let whence = $state(false);
   let found = $state<ServerInfo | null>(null);
   let problem = $state<string | null>(null);

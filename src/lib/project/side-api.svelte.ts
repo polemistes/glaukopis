@@ -1,5 +1,5 @@
 /**
- * What the window asks of a side (ADR 0064): each side registers itself by
+ * What the window asks of a side: each side registers itself by
  * its key while it is shown, so that the keys, the panes, the list and the
  * dialogs, which are the window's, act on the side they mean, mostly the
  * active one.

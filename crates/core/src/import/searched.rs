@@ -1,4 +1,4 @@
-//! A PDF searched for in words at the services (record 0156).
+//! A PDF searched for in words at the services.
 //!
 //! Where no number printed in a PDF answered, because it has none or the
 //! services do not know it, and the library has no certain match, the
@@ -566,7 +566,7 @@ mod tests {
         assert!(!wanted(&proposal));
     }
 
-    // The trial of how a first page is made a search (record 0156). Run with
+    // The trial of how a first page is made a search. Run with
     //     GLAUKOPIS_TRIAL_PDFS=<a folder of PDFs> cargo test -p glaukopis-core trial_of_real_files -- --ignored --nocapture
     // and, for some of them, GLAUKOPIS_TRIAL_ONLY=<parts of their names, by commas>.
     // Each file's number is looked up for what it is; then the number is

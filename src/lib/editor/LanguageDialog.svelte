@@ -13,7 +13,7 @@
   interface Props {
     /** The language the passage has, if any. */
     tag: string | null;
-    /** Whose language it is: a passage's, or the document's (record 0170). */
+    /** Whose language it is: a passage's, or the document's. */
     of?: 'passage' | 'document';
     onclose: () => void;
     onset: (tag: string) => void;

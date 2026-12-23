@@ -1,5 +1,5 @@
 <!--
-  A window that marks a part of the screen (record 0164): the still picture
+  A window that marks a part of the screen: the still picture
   of the screen as it was read, over its monitor one pixel to one, or the
   whole fitted where it cannot be laid on the monitors. A press and a drag
   mark a rectangle, its size said beside it in pixels; letting go makes the

@@ -1,6 +1,6 @@
 /**
  * What is done with projects and folders from the list at the left and the
- * start screen (ADR 0033, 0063): the menus of a project and a folder; the
+ * start screen: the menus of a project and a folder; the
  * menus of the list's head, which begin, join and open projects and show
  * the deleted ones; and the dialogs these ask for, a name, the earlier
  * versions, the works of a project file, the trash, joining, the project of
@@ -469,7 +469,7 @@ export class ProjectActions {
   }
 
   /**
-   * Saves a project as one file, where the user says (ADR 0036). The
+   * Saves a project as one file, where the user says. The
    * project that is open (`here`) is written to disk first.
    */
   async saveAsFile(p: ProjectInfo, here = false) {
@@ -497,7 +497,7 @@ export class ProjectActions {
 
   /**
    * Asks, once, whether where things came from goes with a project that is
-   * exported (record 0148), where it has anything of it: false where it has
+   * exported, where it has anything of it: false where it has
    * not, nothing where the export is not to be done.
    */
   async #askWhence(p: ProjectInfo, flush?: () => Promise<void>): Promise<boolean | null> {
@@ -520,7 +520,7 @@ export class ProjectActions {
   }
 
   /**
-   * Saves a project as Org into a folder the user chooses (ADR 0041): its
+   * Saves a project as Org into a folder the user chooses: its
    * Org form, the works it cites and its pictures. The project that is
    * open (`here`) is written to disk first.
    */
@@ -794,7 +794,7 @@ export class ProjectActions {
     asking?.resolve(choices);
   }
 
-  /** Makes the project a favourite, or takes it off the favourites (ADR 0086). */
+  /** Makes the project a favourite, or takes it off the favourites. */
   favouriteItem(p: ProjectInfo): MenuItem {
     const on = projects.isFavourite(p.id);
     return {
@@ -808,11 +808,11 @@ export class ProjectActions {
   }
 
   /**
-   * The menu of a project (ADR 0063): open it, beside what is shown, close
+   * The menu of a project: open it, beside what is shown, close
    * it, fold its tree; rename, its Document properties, copy, its history, save it, share it; move it
    * among the folders; delete it. A project shown in a side (`place.shown`) is
    * not opened again from here; it is renamed in its own element, and its
-   * sides close before it goes to the trash (ADR 0080).
+   * sides close before it goes to the trash.
    */
   items(p: ProjectInfo, place: ProjectPlace = {}): MenuItem[] {
     const shown = place.shown ?? [];

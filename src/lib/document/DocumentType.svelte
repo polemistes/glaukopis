@@ -109,8 +109,8 @@
     ofProject?: boolean;
   }
   /**
-   * The types elements of the document hold that this computer lacks
-   * (record 0184): brought by a shared document or a file from a computer
+   * The types elements of the document hold that this computer lacks:
+   * brought by a shared document or a file from a computer
    * that has them, or one of the writer's own from before. They stand first.
    */
   const ofProject = $derived<Listed[]>(
@@ -235,7 +235,7 @@
 
   /**
    * Chooses a template for the element, which the document then holds as
-   * this computer has it now (record 0184), in one step of undo; the type it
+   * this computer has it now, in one step of undo; the type it
    * has already is taken anew. Choosing what the document is without a
    * choice of the element's own, the type of the element over it, leaves the
    * element saying nothing: it is that type, and follows it. What goes with

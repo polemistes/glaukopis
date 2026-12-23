@@ -1,11 +1,11 @@
 /**
- * Finding words in a passage, with the options a search has (ADR 0017):
+ * Finding words in a passage, with the options a search has:
  * capitals as they are written, whole words, letters with and without
  * accents alike, regular expressions, and what is put in the place of what
  * is found.
  *
  * In a regular expression, `\n` is a break within a paragraph and `\p` a
- * paragraph break (ADR 0033), in what is searched for and in what replaces
+ * paragraph break, in what is searched for and in what replaces
  * it. Where what is searched for holds `\p`, the paragraphs of a text are
  * read as one passage, joined by the sign `\p` stands for (`PARAGRAPH`).
  */

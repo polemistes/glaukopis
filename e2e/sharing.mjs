@@ -1,6 +1,6 @@
 // Working together: the real server, and the application running twice,
 // each with a data directory of its own. Where things came from does not go
-// to the others unless it is asked for (record 0148): an element copied
+// to the others unless it is asked for: an element copied
 // from another document, and a picture that says who made it, are shared
 // with the box not ticked, and the one who joins sees the element and no
 // Where it came from…, and is given the picture without what it said; the
@@ -521,7 +521,7 @@ try {
   await until('the guest to be given what the owner wrote', async () => (await titles(guest)).includes('Milton'), 45000);
   check('when the server is back, each is given what the other wrote meanwhile', true);
 
-  // ---- a highlight in a shared document (record 0116): both know the second form of the texts, and go on ----
+  // ---- a highlight in a shared document: both know the second form of the texts, and go on ----
   // They tell the server so: neither is let go when the document comes to be of it.
   await owner.view('text');
   await owner.click('.text-view .section .body');

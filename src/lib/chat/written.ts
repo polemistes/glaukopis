@@ -1,8 +1,8 @@
 /**
- * What is written in the chat, and how a message is drawn (record 0107),
+ * What is written in the chat, and how a message is drawn,
  * as plain functions: the words and marks of the field to a message and back
  * again; what is written and not yet sent, with what it answers or changes
- * and the words it quotes, as the drafts of the project keep it (record 0094); and the stretches a
+ * and the words it quotes, as the drafts of the project keep it; and the stretches a
  * message is drawn as, its addresses of the web as links, and whether it is
  * a few emojis and nothing else.
  */

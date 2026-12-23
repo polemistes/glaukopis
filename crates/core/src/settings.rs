@@ -163,7 +163,7 @@ pub fn save(path: &Path, settings: &Map<String, Value>) -> Result<()> {
 /// Merges `changed` into the settings in the file: each key written as it
 /// is given, a key given as null taken out, the rest of the file as it was.
 /// Each window writes only what it changed, so that no window writes over
-/// what another changed (ADR 0085). One merge at a time; whole or not at all.
+/// what another changed. One merge at a time; whole or not at all.
 pub fn merge(path: &Path, changed: &Map<String, Value>) -> Result<()> {
     static MERGING: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _one = MERGING.lock().unwrap_or_else(std::sync::PoisonError::into_inner);

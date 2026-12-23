@@ -1,5 +1,5 @@
 // A long text of elements under one another, opened where it was left,
-// where WebKitGTK draws with the graphics card (record 0178): the
+// where WebKitGTK draws with the graphics card: the
 // application is closed with the text open and started again, as a writer
 // comes back to it, and the page answers at once while the cursor blinks in
 // the text, the wheel scrolls the text, and words are written as fast as they

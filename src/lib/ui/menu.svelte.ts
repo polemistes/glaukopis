@@ -82,7 +82,7 @@ export interface MenuOptions {
   /**
    * The menu leaves the focus where it is, and a press on it does not take
    * it: for a menu pressed by a finger over a text, so that the cursor stays
-   * in the text and a phone's keyboard stays up (record 0163). Its keys are
+   * in the text and a phone's keyboard stays up. Its keys are
    * then not its own.
    */
   keepFocus?: boolean;

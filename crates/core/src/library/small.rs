@@ -1,5 +1,5 @@
 //! Thumbnails of the files of the library: an image, or the first page of a
-//! PDF, at most so wide, for the lists and the pane of a file (ADR 0070).
+//! PDF, at most so wide, for the lists and the pane of a file.
 //!
 //! ```text
 //! library/small/<hash>.png   of an image that is not a photograph, and of a PDF

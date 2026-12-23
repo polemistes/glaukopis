@@ -7,7 +7,7 @@
 //! this is what is not: the picture held, the part of it a window shows,
 //! the part cut out and written as a PNG, and the thing written into the
 //! notebook's inbox, which the application takes in as it takes a part of a
-//! page the plugin cut (record 0102).
+//! page the plugin cut.
 //!
 //! Nothing of the picture of the whole screen is kept: it is held in memory
 //! until the cut is made or given up, and dropped then. The part cut goes

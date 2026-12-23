@@ -147,7 +147,7 @@ export function joinChosen(project: Project, ids: string[], actions: ElementActi
   });
 }
 
-/** The element of a project marked as the document, and how the mark is set or taken off (record 0081). */
+/** The element of a project marked as the document, and how the mark is set or taken off. */
 export interface DocumentMark {
   readonly marked: string | null;
   mark: (id: string | null) => void;
@@ -332,7 +332,7 @@ function remove(project: Project, tree: Tree, tops: string[], keeping: boolean):
   return gone;
 }
 
-// ---- elements to another project (ADR 0033) ----
+// ---- elements to another project ----
 
 /** The element in view, as the place says. */
 function routeAt(): string | undefined {
@@ -401,7 +401,7 @@ export async function sendElements(
 
   if (move && count) {
     // To a project open beside, the two steps are one, as for a drag: undone
-    // in either, the elements are back in the other (ADR 0053).
+    // in either, the elements are back in the other.
     if (there.here && there.project !== project)
       removeCarried(there.project, step, project, movable);
     else {
@@ -653,7 +653,7 @@ export function elementMenu(
 
   const items: MenuItem[] = [];
 
-  // A clone has nothing of its own but its name (ADR 0065).
+  // A clone has nothing of its own but its name.
   const clone = !!one?.include;
 
   if (one) {
@@ -746,7 +746,7 @@ export function elementMenu(
       icon: Clock,
       action: () => sayWhen(one.id),
     });
-    // Where it came from, where it has anything to say of it (record 0142).
+    // Where it came from, where it has anything to say of it.
     if (saysWhence(project, one.id))
       items.push({
         label: t('project-from'),
@@ -797,8 +797,8 @@ export function elementMenu(
     { kind: 'separator' },
   );
 
-  // Whether the name is printed as a heading: as the document says, or said of the element (ADR 0153).
-  // The top is under nothing, and its name is the title and never a heading (record 0181); nor is
+  // Whether the name is printed as a heading: as the document says, or said of the element.
+  // The top is under nothing, and its name is the title and never a heading; nor is
   // the name of an element the typesetting starts at, whatever it says here.
   if (!isProject) {
     const printed = nodes.every((n) => n.printed === nodes[0].printed)

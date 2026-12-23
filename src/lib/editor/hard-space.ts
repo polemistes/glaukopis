@@ -1,5 +1,5 @@
 /**
- * The hard space (ADR 0064): a space at which a line does not break. It is
+ * The hard space: a space at which a line does not break. It is
  * the character U+00A0 itself, and nothing more is kept of it: it goes into
  * every document as it is, the Org form holds it as it is, search takes it
  * for a space, and one that comes in by pasting is one. The editor rings

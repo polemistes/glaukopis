@@ -34,7 +34,7 @@ export class ProjectSharing {
     return this.sharing !== null;
   }
 
-  /** Whether where things came from goes to the others (record 0148). */
+  /** Whether where things came from goes to the others. */
   get whence(): boolean {
     return !this.#project.whenceHere;
   }
@@ -58,7 +58,7 @@ export class ProjectSharing {
     this.introduce();
     this.connection = new Connection(this.#project.doc, this.#project.awareness, {
       // The server is told which form of the texts this version knows, and
-      // lets no one in who does not know the project's (ADR 0111).
+      // lets no one in who does not know the project's.
       ticket: async () => (await sharingTicket(this.#id, FORM)).url,
       onended: (why) => void this.#onEnded(why),
       // Told once, when it is found; the sharing window says it for as long as it holds.
@@ -70,7 +70,7 @@ export class ProjectSharing {
           cancel: '',
         }),
       // What arrives may be an old document, with maps, or one not yet begun;
-      // a project in shape is left as it is (ADR 0037).
+      // a project in shape is left as it is.
       onsynced: () => void this.#project.begin(this.#project.name || this.#name),
     });
   }
@@ -111,7 +111,7 @@ export class ProjectSharing {
   /**
    * Puts the project on a server. Where `whence` is false, where things
    * came from does not go to the others: it is taken out first and kept
-   * here (record 0148).
+   * here.
    */
   async publish(server: string, password: string | null, whence = false) {
     this.#whence(whence);

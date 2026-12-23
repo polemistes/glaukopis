@@ -83,7 +83,7 @@ export const fileChanges = {
   /**
    * Every figure of the project that shows the picture `from` shows `to`
    * in its place, by a change that is not undone: a copy of it without what
-   * it says of itself, where that does not go to the others (record 0148);
+   * it says of itself, where that does not go to the others;
    * and so does every page whose design holds it. What is known of the file
    * follows it. Gives how many figures changed, and places in designs.
    */

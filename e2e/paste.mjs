@@ -1,5 +1,5 @@
 // Pasting on Linux goes past WebKitGTK, which ends the whole application
-// when it pastes from an empty clipboard (record 0048): from an empty
+// when it pastes from an empty clipboard: from an empty
 // clipboard and an empty selection nothing comes and the application lives;
 // what is copied in the text comes back with its marks; the middle button
 // pastes what is selected; a field takes text as it did.

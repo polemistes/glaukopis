@@ -106,7 +106,7 @@ export class App {
   /**
    * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[], sessionBus?: boolean, onDisplay?: (display: string) => unknown, place?: boolean }} options
    *
-   * `args` are given to the program, as `--snippet` for the window of a snippet (record 0109).
+   * `args` are given to the program, as `--snippet` for the window of a snippet.
    * `sessionBus: true` starts a session bus of the run's own at the address the program is given.
    * `onDisplay(display)` is awaited once the X display is there, before the program starts.
    * `place: false` leaves the first window where the program put it, at the size it gave it.
@@ -123,7 +123,7 @@ export class App {
     app.ownsData = !options.dataDir && !options.keepData;
     app.dataDir = options.dataDir ?? mkdtempSync(join(tmpdir(), 'glaukopis-e2e-'));
     // The settings place of the system, where the file that says where the
-    // data is stands (ADR 0084): a folder of the run beside the data, so that
+    // data is stands: a folder of the run beside the data, so that
     // no script reads or writes the one of the computer it runs on.
     app.configDir = `${app.dataDir}-config`;
     mkdirSync(app.configDir, { recursive: true });
@@ -666,7 +666,7 @@ export class App {
     await sleep(150);
   }
 
-  /** To the start screen, where no document is open (record 0063): the document open is let go. */
+  /** To the start screen, where no document is open: the document open is let go. */
   async home() {
     // A dialog over the view, such as the settings, is closed first, as Ctrl+1 used to close it.
     if (await this.exists('dialog[open]')) {
@@ -718,7 +718,7 @@ export class App {
 
   /** Messages the page wrote to the console as errors, collected by a hook installed at launch. */
   /** Each different message once, with how often it came. */
-  // ---- the path over a side (record 0063): the crumbs ----
+  // ---- the path over a side: the crumbs ----
 
   /** The path of the side that has the focus, else of the first, as a script finds it in the page: an expression. */
   get path() {
@@ -799,7 +799,7 @@ export class App {
     await sleep(300);
   }
 
-  // ---- a side's bar (record 0064): the views, the menus of kinds and marks, Insert ----
+  // ---- a side's bar: the views, the menus of kinds and marks, Insert ----
 
   /** The side that has the focus, else the only one, as a script finds it in the page: an expression. */
   get side() {
@@ -855,8 +855,8 @@ export class App {
 
   /**
    * Opens the menu of the element in view, by a right click on its name, the
-   * last crumb of the path, which the text does not show over its text
-   * (record 0181); else on its node in the diagram; and chooses in it where
+   * last crumb of the path, which the text does not show over its text;
+   * else on its node in the diagram; and chooses in it where
    * told.
    */
   async thisElement(item) {
@@ -1145,7 +1145,7 @@ export class App {
     }
   }
 
-  // ---- the document pane beside the sides (record 0064) ----
+  // ---- the document pane beside the sides ----
 
   /** The key of each tab of the document pane, which opens the pane at it. */
   static TAB_KEYS = { references: 'r', images: 'p', comments: 'm', found: 't', history: 'h', changes: 'e' };
@@ -1348,7 +1348,7 @@ export class App {
       }`);
   }
 
-  /** The handles of the windows of the application, as the driver sees them (record 0085). */
+  /** The handles of the windows of the application, as the driver sees them. */
   windows() {
     return this.cmd('GET', '/window/handles');
   }

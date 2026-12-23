@@ -100,7 +100,7 @@ export function entriesWritten(html: string): Written | null {
  * Each work's entry in what a style wrote of a bibliography, by the id of
  * the work: the entry is the block `ref-<key>`, the key the one it was given
  * (`keys`, by id). A number in the margin is left out: it is the work's place
- * in a bibliography that does not exist (record 0168).
+ * in a bibliography that does not exist.
  */
 export function entriesApart(html: string, keys: Record<string, string>): Map<string, Written> {
   const doc = parsed(html);

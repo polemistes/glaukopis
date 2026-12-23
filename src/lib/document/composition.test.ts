@@ -22,7 +22,7 @@ describe('the parts a document type suggests', () => {
       'acknowledgements',
       'bibliography',
     ]);
-    // The plain document suggests none: a blank page (record 0181).
+    // The plain document suggests none: a blank page.
     expect(suggestedParts(plain())).toEqual([]);
   });
 

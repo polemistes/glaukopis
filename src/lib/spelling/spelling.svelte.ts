@@ -1,5 +1,5 @@
 /**
- * Spelling as the interface keeps it (ADR 0019): how each language is
+ * Spelling as the interface keeps it: how each language is
  * checked, what is known of each word, and the words that are still to be
  * asked about, which are asked in batches. What is known is kept for all
  * the editors and for the text that is drawn without one, so that a word is
@@ -68,7 +68,7 @@ class Spelling {
     return settings.value.spelling !== false;
   }
 
-  /** Whether a word is right only in the case the dictionary has it in: the setting, which is on at first (record 0170). */
+  /** Whether a word is right only in the case the dictionary has it in: the setting, which is on at first. */
   get caseSensitive(): boolean {
     return settings.value.spellingCaseSensitive !== false;
   }

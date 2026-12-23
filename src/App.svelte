@@ -90,10 +90,10 @@
       }
     }
     if (!goOn) return void leave();
-    // Whether a newer version is out, asked once, by the first window (record 0099).
+    // Whether a newer version is out, asked once, by the first window.
     if (!madeAfterTheFirst()) void askIfToldHere();
     // What waits to be taken in is taken in by the first window: what the plugin for Firefox
-    // handed over (record 0102), and what was written in the window Quick document (record 0109).
+    // handed over, and what was written in the window Quick document.
     if (!madeAfterTheFirst()) watchInbox();
   });
 
@@ -174,7 +174,7 @@
       .catch((error) =>
         console.warn('The languages of the application could not be read: English is used', error),
       );
-    // The own words, laid over those built in, by the interface and the core (ADR 0035).
+    // The own words, laid over those built in, by the interface and the core.
     const own = readOwnWords().catch((error) => console.warn('Own words not read', error));
     await Promise.all([settings.load(), known, own]);
     // The list of projects of this window begins as the one it came from has it, or as it was left.
@@ -197,7 +197,7 @@
 
   /**
    * At start, where the address names no place: the place the window was at
-   * when it was closed (ADR 0063). An address that names one wins, as a
+   * when it was closed. An address that names one wins, as a
    * link does. A project that is gone gives the start screen.
    *
    * The place is forgotten as it is gone to, and kept again when it is
@@ -303,7 +303,7 @@
     }
   }
 
-  // What another window writes is read again here (ADR 0085).
+  // What another window writes is read again here.
   onMount(() => {
     const stop = followChanges();
     return () => void stop.then((f) => f());
@@ -448,7 +448,7 @@
       settings: () => settingsUi.toggle(),
       // The user's guide, at the part about where one is.
       help: () => toggleHelp(),
-      // To the field of the list of projects, which searches them (record 0098): where the
+      // To the field of the list of projects, which searches them: where the
       // view has no list, to the projects first.
       'search-everything': () => {
         const view = router.route.view;
@@ -483,7 +483,7 @@
 />
 
 {#if ready}
-  <!-- The places of the window stand in the row at its top, at both ends (ADR 0096): in the
+  <!-- The places of the window stand in the row at its top, at both ends: in the
        project's top row and the head of the list of projects, and over the other views. -->
   <div class="app">
     <main>
@@ -553,7 +553,7 @@
   <ElementFrom />
   <!-- What is being done with pictures, wherever they stand, and Stop. -->
   <ReadingLine />
-  <!-- What is told of a project written in on two computers apart (record 0120). -->
+  <!-- What is told of a project written in on two computers apart. -->
   <ApartHost />
   {#if keysUi.sheet}<KeySheet onclose={() => (keysUi.sheet = false)} />{/if}
   {#if keysUi.palette}<Palette onclose={() => (keysUi.palette = false)} />{/if}

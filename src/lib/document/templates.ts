@@ -1,5 +1,5 @@
 /**
- * Templates as the interface speaks of them (ADR 0038): the words for
+ * Templates as the interface speaks of them: the words for
  * their groups and for the parts the core makes itself, and what an element
  * is to say of its type when one is chosen.
  */

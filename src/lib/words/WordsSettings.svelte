@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * At the foot of the settings, under its heading: the words of a language made into a
-   * project, to be read through and mended in Glaukopis (ADR 0034); and the
-   * languages that have own words in use, which can be taken away (ADR 0035).
+   * project, to be read through and mended in Glaukopis; and the
+   * languages that have own words in use, which can be taken away.
    */
   import { languageName, languages, localeTags, t } from '$lib/i18n';
   import { settingsUi } from '$lib/settings/settings-ui.svelte';

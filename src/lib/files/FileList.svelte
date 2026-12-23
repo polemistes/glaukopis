@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * The files of the folder in view (ADR 0043, 0070, 0073): one line each,
+   * The files of the folder in view: one line each,
    * the icon of its kind and then the columns the writer arranged under the
-   * row of headings (record 0168): Folder, File name, Size, Reference, Date
+   * row of headings: Folder, File name, Size, Reference, Date
    * added, Type, in their order and at their widths. A press on a heading
    * sorts by it, again the other way; its right border is dragged to make it
    * wider; a heading is dragged among the others; a right press on the row
@@ -58,7 +58,7 @@
     folders?: boolean;
     /** The projects in which a file is a figure, by name, where it is one. */
     figuresIn?: (hash: string) => string[];
-    /** The columns of the list, in their order, with their widths (record 0168). */
+    /** The columns of the list, in their order, with their widths. */
     columns?: ColumnSetting[];
     /** What the files are sorted by, and which way. */
     sort?: { key: FileColumn; descending: boolean };
@@ -383,7 +383,7 @@
     reveal(next);
   }
 
-  // ---- the row of headings (record 0168) ----
+  // ---- the row of headings ----
 
   let heads = $state<HTMLDivElement>();
 

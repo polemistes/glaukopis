@@ -1,6 +1,6 @@
 /**
  * The trees of projects that are not open, as the pane of projects shows
- * them under their rows (ADR 0037): read from disk as the search reads a
+ * them under their rows: read from disk as the search reads a
  * project, and changed in memory only. A project written before ADR 0037 is
  * read in the shape it opens in; nothing is written back. What is read is
  * kept, and read again only when the project's `modified` changes.

@@ -470,7 +470,7 @@
               class="open"
               disabled={!file.exists}
               onclick={() => {
-                // A PDF or an image is shown in the library (ADR 0097); another kind opens in its
+                // A PDF or an image is shown in the library; another kind opens in its
                 // own program.
                 if (onshow && (file.kind === 'pdf' || file.kind === 'picture')) onshow(file.hash);
                 else

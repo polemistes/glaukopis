@@ -1,6 +1,6 @@
 /**
  * The pictures of a project where what they say of themselves does not go
- * to the others (record 0148): before they are sent, each picture this
+ * to the others: before they are sent, each picture this
  * computer holds is given a copy that shows the same and says nothing of
  * where, when or with what it was made, kept beside it in the library as
  * *Remove metadata* keeps one, and the copy takes its place in every

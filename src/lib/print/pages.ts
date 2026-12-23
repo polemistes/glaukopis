@@ -1,5 +1,5 @@
 /**
- * Pages printed through the window's own page (record 0075). The pictures of
+ * Pages printed through the window's own page. The pictures of
  * the pages are laid into the page in a container that the screen never
  * shows, and a style for print shows that container alone, each page one
  * sheet of its size with no margins; the system's dialog prints it, and the

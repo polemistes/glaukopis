@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The text of a picture of the store, read by Tesseract (ADR 0018): shown,
+   * The text of a picture of the store, read by Tesseract: shown,
    * to be copied, or, where the picture is looked at in a project, made an
    * element of under the element in view, named after the picture, with the
    * text as its text. Also of a picture that is a file of the library, which

@@ -1,6 +1,6 @@
 /**
  * The words of a text, as spelling is checked by them: found with
- * `Intl.Segmenter`, and without those that are not checked (ADR 0019).
+ * `Intl.Segmenter`, and without those that are not checked.
  *
  * Not checked: words with digits in them (1990s, H2O), what stands in an
  * address (of a web page or a mail box), and words written in another

@@ -47,7 +47,7 @@ export function lowResolution(looked: { resolution?: number | null }): boolean {
 }
 
 /**
- * What every page takes at first, all one way (ADR 0061): read by Tesseract
+ * What every page takes at first, all one way: read by Tesseract
  * where half or more of the pages that have text have text that does not
  * read as text, and the scan is not too coarse to be read anew; the text
  * the PDF has otherwise, and always where Tesseract is not there to read.

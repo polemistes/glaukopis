@@ -1,4 +1,4 @@
-//! Notes brought into the notebook from other programs (record 0105): what
+//! Notes brought into the notebook from other programs: what
 //! their exports hold, looked at first, and then read note by note.
 //!
 //! What is read, and how it is told apart:

@@ -1,5 +1,5 @@
 <!--
-  New style… (record 0183): a name, and what the style begins from, which
+  New style…: a name, and what the style begins from, which
   is a shape (the smallest working style of its kind) or a style there is
   on this computer, found by the words of its name as the browser of
   styles finds them. It is saved as a style of the writer's own under the

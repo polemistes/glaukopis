@@ -1,5 +1,5 @@
 /**
- * Pasting on Linux, past WebKitGTK (record 0048). WebKitGTK 2.54 ends the
+ * Pasting on Linux, past WebKitGTK. WebKitGTK 2.54 ends the
  * whole application when it pastes from a clipboard that is empty or whose
  * holder does not answer. So every paste is stopped before WebKit reads
  * anything, the clipboard is read by the Rust side through GTK, and the
@@ -81,7 +81,7 @@ const FILES = 'application/x-glaukopis-file-paths';
 
 /**
  * The address on the web what is pasted was copied from, where the
- * clipboard said one, read by the Rust side (record 0101). Firefox says the
+ * clipboard said one, read by the Rust side. Firefox says the
  * site, not the page: `http://host`, with nothing after it. Nothing where
  * it is not known, as for a paste WebKit made itself.
  */
@@ -118,7 +118,7 @@ export function pastedPaths(data: DataTransfer | null): (string | null)[] {
 /**
  * Where the files of a paste that are no pictures are on this computer:
  * those copied in a file manager, which a snippet written in a window of its
- * own takes in (record 0109). Nothing for a paste that WebKit made itself.
+ * own takes in. Nothing for a paste that WebKit made itself.
  */
 export function pastedFiles(data: DataTransfer | null): string[] {
   try {

@@ -1,10 +1,10 @@
 <script lang="ts">
   /**
-   * The bar of a file side (ADR 0069): the page in view, with the number it
+   * The bar of a file side: the page in view, with the number it
    * has in print where that differs from its count; a field to go to a page
    * by either; and the zoom, in a field that takes any percent and a menu
    * of steps. Nothing of a map: no views, no writing tools. An image that
-   * has pixels has *Edit* after the zoom (ADR 0071). *To the notebook*
+   * has pixels has *Edit* after the zoom. *To the notebook*
    * sends what is selected, or a part marked, to the notebook (its plan,
    * stage 3).
    */
@@ -36,7 +36,7 @@
     /** Whether it is being edited. */
     editing?: boolean;
     onedit?: () => void;
-    /** Opens the bookmarks and the contents of a PDF, by the button (ADR 0072). */
+    /** Opens the bookmarks and the contents of a PDF, by the button. */
     onplaces?: (anchor: HTMLElement) => void;
     /** Sends what is selected in the pages to the notebook, or begins to mark a part of a page; given the button. */
     ontonotebook?: (anchor: HTMLElement) => void;
@@ -44,7 +44,7 @@
     marking?: boolean;
     /** Whether nothing can be sent now: an image being edited, or a drawing. */
     notebookDisabled?: boolean;
-    /** Prints the file (record 0075). */
+    /** Prints the file. */
     onprint?: () => void;
     /** Whether it is being printed: the button waits. */
     printing?: boolean;

@@ -100,19 +100,18 @@
     project: Project;
     /**
      * The element in view, whose branch is the text: its name is the title
-     * and is not drawn, its text begins the view (record 0181).
+     * and is not drawn, its text begins the view.
      */
     at: string;
     /**
      * The element whose document the numbers and the words that point are
-     * of: the element in view, or the one marked as the document (record
-     * 0081).
+     * of: the element in view, or the one marked as the document.
      */
     documentAt: string;
     onkeep: (id: string) => void;
     /** Enters an element: it becomes the one in view. */
     onenter: (id: string) => void;
-    /** Makes the name of the element in view editable where it stands, in the path over the side (record 0181). */
+    /** Makes the name of the element in view editable where it stands, in the path over the side. */
     onrename?: () => void;
     /** Shows a place of the text on its page. */
     onpage?: (spot: Spot) => void;
@@ -136,7 +135,7 @@
     top?: string | null;
     /**
      * Another project, shown in the other pane: elements dragged from it
-     * are carried here, copied, or moved and taken away there (ADR 0037).
+     * are carried here, copied, or moved and taken away there.
      */
     besideProject?: Project | null;
     /** The element marked as the document, and how the mark is set or taken off: for the menu of an element. */
@@ -176,7 +175,7 @@
    * pointer: WebKitGTK works out where such listeners apply from every line
    * of text under them, and from 2.54.4 it went on doing so after they were
    * taken away, at each redraw, which made a long text stand still for
-   * seconds at a time (record 0178). That the reader scrolls is seen from
+   * seconds at a time. That the reader scrolls is seen from
    * the scrolling itself.
    */
   const READING = ['mousedown', 'keydown'] as const;
@@ -217,7 +216,7 @@
   >();
 
   const tree = $derived(project.tree(at));
-  /** The numbers of the headings as the document prints them (record 0079), unless the settings hide them. */
+  /** The numbers of the headings as the document prints them, unless the settings hide them. */
   const printed = $derived(
     settings.value.headingNumbersText === false ? null : numbering.of(project, documentAt),
   );
@@ -556,7 +555,7 @@
     const made = project.transact(() => {
       const newId = madeFrom(id, under);
       if (!newId) return null;
-      // Divided, both halves keep the sources (record 0142).
+      // Divided, both halves keep the sources.
       project.shareSources(id, newId);
       const title = name ? project.fragment(newId, 'title') : null;
       if (name && title) prosemirrorToYXmlFragment(nameDoc(name), title);
@@ -732,7 +731,7 @@
       // text, Tab that nothing else takes does nothing: the cursor stays in
       // the text. Shift+Tab that nothing else takes folds or unfolds all
       // under the element in view, from a name or a text: the element in
-      // view has no name to do it from (record 0181).
+      // view has no name to do it from.
       case 'tab':
         if (part === 'title') fold(id);
         return true;
@@ -892,7 +891,7 @@
       return project;
     },
     elements: () => project.tree(at).sequence,
-    // The name of the element in view is in the path, not over its text (record 0181).
+    // The name of the element in view is in the path, not over its text.
     nameless: () => at,
     labels: () => ({
       citation: citationLabel,
@@ -982,7 +981,7 @@
   });
 
   // And while it is shown already: what is found is chosen in the list of
-  // projects beside it (record 0098). It depends on what is asked and on the
+  // projects beside it. It depends on what is asked and on the
   // element in view.
   $effect(() => {
     void jumpAsked();

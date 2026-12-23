@@ -1,5 +1,5 @@
 /**
- * The list of all projects, in folders (ADR 0031): the rows it shows, one
+ * The list of all projects, in folders: the rows it shows, one
  * for each folder that is open and each project, in the order they stand.
  * Pure, so that it can be tested without the interface.
  */
@@ -25,11 +25,11 @@ export interface ProjectRow {
   kind: 'project';
   project: ProjectInfo;
   depth: number;
-  /** A row under the heading of the favourites, not the project's row in the tree (ADR 0086). */
+  /** A row under the heading of the favourites, not the project's row in the tree. */
   favourite?: true;
 }
 
-/** The heading of the favourite projects, at the top of the list (ADR 0086). */
+/** The heading of the favourite projects, at the top of the list. */
 export interface FavouritesRow {
   kind: 'favourites';
   /** At the top, always. */
@@ -163,7 +163,7 @@ export interface RowsOptions {
   favourites?: readonly string[];
   /** Words a project's name must hold to be shown; nothing shows all. */
   filter?: string;
-  /** How the projects in each folder are sorted (record 0160): by name from A to Z where nothing is said. */
+  /** How the projects in each folder are sorted: by name from A to Z where nothing is said. */
   sort?: ProjectsSort;
 }
 

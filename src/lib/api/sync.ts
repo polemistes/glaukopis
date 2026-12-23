@@ -1,5 +1,5 @@
 /**
- * The synchronization between the writer's computers (record 0120). Mirrors
+ * The synchronization between the writer's computers. Mirrors
  * `src-tauri/src/commands/sync.rs`.
  */
 

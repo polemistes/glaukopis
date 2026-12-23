@@ -1,5 +1,5 @@
 /**
- * What can be done with one file of the library (record 0161): one list,
+ * What can be done with one file of the library: one list,
  * made here for a file of each type, shown in its pane as rows and as the
  * menu of the file in the list, the same and in the same order. In groups:
  *
@@ -79,9 +79,9 @@ export interface ToolGroup {
 
 /** What the tools ask of the view they are shown in. */
 export interface ToolsHost {
-  /** Shows a PDF or an image on the side of the details (record 0161). */
+  /** Shows a PDF or an image on the side of the details. */
   view?: (hash: string) => void;
-  /** Prints a PDF or an image through the system's dialog (record 0075). */
+  /** Prints a PDF or an image through the system's dialog. */
   print?: (hash: string) => void;
   /** Begins renaming the file by its name at the head of its pane. */
   rename: (hash: string) => void;

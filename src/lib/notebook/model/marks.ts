@@ -3,7 +3,7 @@
  * found, read as they read now, made the writer's own (the mark taken
  * away), and brought back to how they read when they were taken. The text
  * is changed in the document itself, as y-prosemirror keeps it: a mark is
- * an attribute of the runs of an `XmlText` (record 0101).
+ * an attribute of the runs of an `XmlText`.
  */
 
 import * as Y from 'yjs';

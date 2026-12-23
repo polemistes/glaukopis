@@ -1,4 +1,4 @@
-//! Commands of a part of the screen cut (record 0164): those of the windows
+//! Commands of a part of the screen cut: those of the windows
 //! that mark, in the role `glaukopis --cut` (`crate::cut`). Mirrors
 //! `src/lib/api/cut.ts`.
 

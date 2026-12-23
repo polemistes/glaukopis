@@ -1,7 +1,7 @@
 // Checks the templates that come with the application, resources/templates/:
 // that every file reads as JSON and is named by its id, that it uses only
 // the fields of src/lib/api/templates.ts, that its contents name only the
-// generated parts and the kinds of elements of the catalogue (ADR 0038), its
+// generated parts and the kinds of elements of the catalogue, its
 // kinds of passage only those of ADR 0029, the keys of its kinds digits that
 // give kinds of paragraph of the catalogue or of its own (0 only text,
 // ADR 0066), its group one of the groups, its

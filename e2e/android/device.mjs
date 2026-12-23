@@ -15,7 +15,7 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** The app's id, which is its own beside a full Glaukopis (record 0145); its code keeps the namespace org.glaukopis.app. */
+/** The app's id, which is its own beside a full Glaukopis; its code keeps the namespace org.glaukopis.app. */
 export const PACKAGE = 'org.glaukopis.snippets';
 /** The activity the launcher starts, by its name in the code's namespace. */
 export const START = 'org.glaukopis.app.StartActivity';

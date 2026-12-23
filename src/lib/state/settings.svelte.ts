@@ -13,18 +13,18 @@ import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { beforeClose } from './closing';
 
-/** How the files of the library are shown (ADR 0070): kept for every folder, not one by one. */
+/** How the files of the library are shown: kept for every folder, not one by one. */
 export interface FilesViewSettings {
   /** One line each, or their thumbnails. */
   mode: 'list' | 'grid';
   /** How large the thumbnails are. */
   size: 'small' | 'medium' | 'large';
-  /** What the files are sorted by: a column (record 0168). */
+  /** What the files are sorted by: a column. */
   sort: FileColumn;
   descending: boolean;
   /** Whether a folder shows the files of the folders under it as well. */
   below: boolean;
-  /** The columns of the list, in their order, with their widths (record 0168). */
+  /** The columns of the list, in their order, with their widths. */
   columns: ColumnSetting[];
 }
 
@@ -54,7 +54,7 @@ export function filesViewOf(kept: unknown): FilesViewSettings {
   };
 }
 
-/** What the projects of the list are sorted by (record 0160): their names, or when each was last changed. */
+/** What the projects of the list are sorted by: their names, or when each was last changed. */
 export interface ProjectsSortSettings {
   by: 'name' | 'changed';
   /** Whether the other way: by name from Z to A, or the last changed first. */
@@ -93,19 +93,19 @@ export function snippetImagesOf(kept: unknown): SnippetImages {
   return { format: k.format === 'jpeg' ? 'jpeg' : 'png', quality };
 }
 
-/** How the diagram numbers its boxes (record 0083): as the document prints the headings, every element from the element in view, or not at all. */
+/** How the diagram numbers its boxes: as the document prints the headings, every element from the element in view, or not at all. */
 export type DiagramNumbers = 'printed' | 'tree' | 'hidden';
 
 /** What is kept in the settings beyond what `api/system.ts` declares. */
 export interface MoreSettings {
   /**
    * Whether the number a heading will print stands before its name in the
-   * text view (records 0079, 0081). Shown, unless turned off; the outline
+   * text view. Shown, unless turned off; the outline
    * has it always.
    */
   headingNumbersText: boolean;
   /**
-   * The numbers before the names in the diagram (records 0079, 0081, 0083):
+   * The numbers before the names in the diagram:
    * as the document prints them, of every element from the element in
    * view, or hidden. As printed, unless chosen otherwise.
    */
@@ -120,7 +120,7 @@ export interface MoreSettings {
   pagesBorders: boolean;
   /**
    * Whether Glaukopis asks at its start, on Windows and macOS, whether a
-   * newer version is out (record 0099). On, unless turned off.
+   * newer version is out. On, unless turned off.
    */
   newVersions: boolean;
   /** The newer version last told of, so that each is told of once. */
@@ -166,7 +166,7 @@ export interface MoreSettings {
    * Whether spelling holds a word to the case the dictionary has it in: on,
    * unless turned off, and then a word is right where the dictionary has it
    * in small letters, with a first capital or in capitals, as a poem written
-   * in small letters only needs (record 0170).
+   * in small letters only needs.
    */
   spellingCaseSensitive: boolean;
   /**
@@ -184,13 +184,13 @@ export interface MoreSettings {
   phonePhotographs: PhonePhotographs;
   /**
    * The program chosen for each type of file, by the ending of its name, in
-   * which the files of the store of that type are opened (record 0161). On
+   * which the files of the store of that type are opened. On
    * this computer: the programs are its own.
    */
   openWith: Record<string, { program: string; name: string }>;
   /**
-   * How wide the side of the files is while a file is viewed in it (record
-   * 0161), kept apart from the width of the details; none until it is dragged.
+   * How wide the side of the files is while a file is viewed in it,
+   * kept apart from the width of the details; none until it is dragged.
    */
   libraryViewerWidth: number;
 }
@@ -328,7 +328,7 @@ class SettingsState {
   /**
    * The keys changed and not yet written: only they are written, merged
    * into the file by the core, so that what another window changed is not
-   * written over (ADR 0085).
+   * written over.
    */
   #changed = new Set<keyof AllSettings>();
   /** The keys being written now: kept over what is read again, as those not yet written are. */

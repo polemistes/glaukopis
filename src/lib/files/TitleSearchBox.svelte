@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The box at the head of the going-through that searches by title where
-   * no number is found (record 0156), never ticked from the start; while it
+   * no number is found, never ticked from the start; while it
    * searches, how far it has come and Stop.
    */
   import { t } from '$lib/i18n';

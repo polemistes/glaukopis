@@ -360,7 +360,7 @@
         depth={settings.value.textDepth ?? 'numbers'}
         size={settings.value.textSize}
       />
-      <!-- The number before a name: in the text view as the document prints it, or hidden; in the diagram as printed, of every element, or hidden (records 0079, 0081, 0083). -->
+      <!-- The number before a name: in the text view as the document prints it, or hidden; in the diagram as printed, of every element, or hidden. -->
       <div class="numbers" data-heading-numbers>
         <div class="label">{t('settings-heading-numbers')}</div>
         <div class="row" data-heading-numbers-view="text">
@@ -510,7 +510,7 @@
           onblur={() => !orcidProblem && keep('orcid', orcid)}
         />
       </div>
-      <!-- Whether the others see how far one has read in the chat of a shared project (record 0107). -->
+      <!-- Whether the others see how far one has read in the chat of a shared project. -->
       <div class="row top" data-chat-read-setting>
         <div class="what">
           <div class="label">{t('settings-chat-read')}</div>
@@ -617,7 +617,7 @@
           </div>
         </div>
       </div>
-      <!-- Whether a newer version is out (record 0099): asked on Windows and macOS only. -->
+      <!-- Whether a newer version is out: asked on Windows and macOS only. -->
       {#if toldOn(system?.platform) || newVersion.version}
         {@const out = settings.value.newVersions ? newVersion.version : null}
         <div class="row top" data-new-versions>

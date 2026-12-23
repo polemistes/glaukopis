@@ -1,6 +1,6 @@
 /**
  * Where the contributors of a document are named in what would be printed
- * of it (record 0191): said where the document is anonymized, which takes
+ * of it: said where the document is anonymized, which takes
  * them out of everything Glaukopis makes of them and leaves what the writer
  * wrote as it is. Asked by the window of Document properties, of the
  * contributors as they stand there, and by the checklist, of those that are

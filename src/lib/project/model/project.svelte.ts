@@ -3,8 +3,8 @@
  *
  * What changes it is in files of their own, whose methods the project takes
  * in (`changing/`): its elements, what it keeps of references, and
- * associations. It is one tree, with the project's own element at the top
- * (ADR 0037); `migrate.ts` brings a document written before into that shape. Who else has it open is told by `presence.svelte.ts`; it is
+ * associations. It is one tree, with the project's own element at the top;
+ * `migrate.ts` brings a document written before into that shape. Who else has it open is told by `presence.svelte.ts`; it is
  * written to disk by `saving.svelte.ts`; the people of its full history are
  * kept by `people.ts`.
  *
@@ -120,7 +120,7 @@ export type { Me } from './people';
 export type { Other } from './presence.svelte';
 export type { Follower, Persistence, SaveStatus, Summary } from './saving.svelte';
 
-/** How the full history of a project is kept (ADR 0021): in the document, so that every copy keeps it alike. */
+/** How the full history of a project is kept: in the document, so that every copy keeps it alike. */
 export interface HistorySettings {
   on: boolean;
   /** After how many weeks the changes of each hour are merged into one. */
@@ -283,7 +283,7 @@ export class Project {
   readonly yNodes: Y.Map<YNode>;
   readonly yLinks: Y.Map<YNode>;
   readonly yRefs: Y.Map<RefRecord>;
-  /** Where elements came from, each source once, by its id (record 0142). See `changing/sources.ts`. */
+  /** Where elements came from, each source once, by its id. See `changing/sources.ts`. */
   readonly ySources: Y.Map<unknown>;
   /** What is known of the files the elements hold, each once, by its hash. See `changing/files.ts`. */
   readonly yFiles: Y.Map<unknown>;
@@ -299,18 +299,18 @@ export class Project {
   /** The comments: threads by their id, each on an element. See `changing/comments.ts`. */
   readonly yComments: Y.Map<Y.Map<unknown>>;
   /**
-   * The chat: its messages as plain objects, the oldest first (record
-   * 0092). See `changing/chat.ts`. Not in the scope of undo.
+   * The chat: its messages as plain objects, the oldest first.
+   * See `changing/chat.ts`. Not in the scope of undo.
    */
   readonly yChat: Y.Array<ChatMessage>;
   /**
    * Who has read the chat, and how far: by the id of the person, their name,
-   * the message they read last and when (record 0107). Not in the scope of undo.
+   * the message they read last and when. Not in the scope of undo.
    */
   readonly yChatRead: Y.Map<unknown>;
   /**
    * The reactions to the messages of the chat: one entry for each person's
-   * one emoji on one message, by `reactionKey` (record 0107). Not in the
+   * one emoji on one message, by `reactionKey`. Not in the
    * scope of undo.
    */
   readonly yChatReactions: Y.Map<unknown>;
@@ -319,8 +319,8 @@ export class Project {
   /** The kinds of paragraph and of words of the writer's own, by their id. See `changing/passage-kinds.ts`. */
   readonly yPassageKinds: Y.Map<Y.Map<unknown>>;
   /**
-   * The reference styles the project holds, as plain records by their id
-   * (record 0183). See `changing/styles.ts`. Not in the scope of undo.
+   * The reference styles the project holds, as plain records by their id.
+   * See `changing/styles.ts`. Not in the scope of undo.
    */
   readonly yStyles: Y.Map<unknown>;
   /** The fonts the project carries, as plain records by the hashes of their files. See `changing/fonts.ts`. Not in the scope of undo. */
@@ -464,13 +464,13 @@ export class Project {
     this.#releaseClose = persistence ? beforeClose(() => this.#writeBeforeClose(), 'first') : null;
 
     // Undo follows every part of the project that a change of one's own may
-    // touch, so that it takes back the whole of a change (ADR 0053): a kind
+    // touch, so that it takes back the whole of a change: a kind
     // deleted comes back as a kind, not only as a name on its elements, and
     // an element removed comes back with its comments. What is changed there
     // that is not to be undone has an origin of its own (see `origins.ts`).
     // The chat is not among them, nor who has read it, nor the reactions to
     // it: no change of one's own to the work touches them, and nothing in
-    // them is undone (records 0092 and 0107).
+    // them is undone.
     this.undoManager = new Y.UndoManager(
       [this.yMeta, this.yNodes, this.yLinks, this.yKinds, this.yPassageKinds, this.yComments],
       {
@@ -547,7 +547,7 @@ export class Project {
         // What came from another copy is applied as a change that is not local.
         // What the program writes by itself, who is who in the history and
         // what is put in order when a project is read, is none of the
-        // writer's writing: the writer's other computers are told so (record 0120).
+        // writer's writing: the writer's other computers are told so.
         this.#saving.change(
           update,
           transaction.local,
@@ -1038,7 +1038,7 @@ export class Project {
 
   /**
    * Applies what another window of this program wrote into the project, open
-   * in both (ADR 0085): drawn here, not saved again, not undone here.
+   * in both: drawn here, not saved again, not undone here.
    */
   applyFromWindow(update: Uint8Array) {
     if (this.#closed) return;
@@ -1416,7 +1416,7 @@ export class Project {
   /**
    * What an element's document requires otherwise than its template: what
    * the elements over it say, laid over by its own, one requirement at a
-   * time; and which element says each (ADR 0054).
+   * time; and which element says each.
    */
   compositionOf(id: string): { changes: CompositionChanges; from: Map<Required, string> } {
     const requirements: Record<string, unknown> = {};
@@ -1739,7 +1739,7 @@ export class Project {
   }
 
   /**
-   * The language of the project's text, as its element says it (ADR 0020):
+   * The language of the project's text, as its element says it:
    * what every element inherits that says nothing itself. Null where none
    * is said, and the settings of each writer decide.
    */

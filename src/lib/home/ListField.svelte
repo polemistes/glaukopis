@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The field at the top of the list of projects (record 0098). In the list
+   * The field at the top of the list of projects. In the list
    * at the left it searches what is written in the projects, all of them or
    * the one opened last, and what is found stands in the list in the place
    * of the tree; or, chosen from the menu of its glass, it finds a project

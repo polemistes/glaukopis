@@ -150,7 +150,7 @@ impl Entry {
     pub fn summary(&self) -> Summary {
         let creators = self.creators();
         let is_editor = self.get("author").is_none() && self.get("editor").is_some();
-        // The translators, where those who stand first are others: authors or editors (ADR 0073).
+        // The translators, where those who stand first are others: authors or editors.
         let translators = if self.get("author").is_some() || self.get("editor").is_some() {
             short_list(&self.people("translator"))
         } else {
@@ -323,7 +323,7 @@ pub struct Summary {
     pub authors: String,
     pub authors_sort: String,
     /// The translators, where authors or editors stand first; else none:
-    /// where they stand first themselves, they are the `authors` (ADR 0073).
+    /// where they stand first themselves, they are the `authors`.
     pub translators: String,
     pub year: String,
     pub year_number: Option<i32>,

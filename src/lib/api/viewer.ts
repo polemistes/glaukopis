@@ -1,5 +1,5 @@
 /**
- * A file of the library shown in a side of the window (ADR 0069, 0072): what
+ * A file of the library shown in a side of the window: what
  * the core tells of it, a page drawn at a width as the bytes of a PNG, and
  * the lines of a page with their places. Mirrors
  * `src-tauri/src/commands/viewer.rs`.
@@ -23,7 +23,7 @@ export interface FileFacts {
   labels: string[];
   /** Whether it asks for a password, and cannot be shown. */
   locked: boolean;
-  /** The contents the file carries of its own headings, in their order (ADR 0072). */
+  /** The contents the file carries of its own headings, in their order. */
   outline: ContentsEntry[];
 }
 

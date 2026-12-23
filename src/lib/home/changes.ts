@@ -37,12 +37,12 @@ const projectNamed = (id: string) => projects.list.find((p) => p.id === id);
 const shown = (folder: string | null) => listUi.reveal(ancestors(projects.folders, folder));
 
 /**
- * Names a project. Its name is that of its own element (ADR 0037), and the
+ * Names a project. Its name is that of its own element, and the
  * list's copy of it is written at each save; so the copy is written first,
  * which shows the name in the list at once and refuses a name that will not
  * do before anything else is written, and then the element is named: in the
  * project open in the view, as one step its undo takes back, or in the
- * project opened from disk for it and let go (ADR 0080).
+ * project opened from disk for it and let go.
  */
 async function nameProject(p: ProjectInfo, name: string) {
   await projects.rename(p.id, name);
@@ -85,8 +85,8 @@ export async function bringBack(id: string) {
 /**
  * Puts a project in the trash, where it is deleted and where what is undone
  * or done again takes it away: a project open in the window is never taken
- * away from under the writer (ADR 0053). The sides that show it close, as
- * Close in the list does (ADR 0080), or the view is left for the home where
+ * away from under the writer. The sides that show it close, as
+ * Close in the list does, or the view is left for the home where
  * the window has no sides; it is put in the trash once it is closed and on
  * disk; where it is still open after that, nothing is done, and the writer
  * is told why.

@@ -1,4 +1,4 @@
-// Reviewing changes afterwards (ADR 0022): the panel of changes beside the
+// Reviewing changes afterwards: the panel of changes beside the
 // text, with two people through the real server as `e2e/sharing.mjs` has
 // them. One writes; the other reviews, accepts, rejects, leaves for later,
 // writes in the text and accepts it as it then stands, opens the history of

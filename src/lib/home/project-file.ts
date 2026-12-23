@@ -1,5 +1,5 @@
 /**
- * A project as one file (ADR 0036): a project saved as a `.glaukopis`
+ * A project as one file: a project saved as a `.glaukopis`
  * file, to be carried elsewhere; and a new project made of one, whose
  * works are resolved against the library first. The file is written and
  * read by the core (`projectfile.rs`); the document, which the core does
@@ -73,8 +73,8 @@ export function given(finding: Finding): FileChoice | null {
 
 /**
  * A project as it is on disk, read and not written, brought into shape as
- * it is when opened (ADR 0037), with where things came from that is kept
- * on this computer (record 0148).
+ * it is when opened, with where things came from that is kept
+ * on this computer.
  */
 export async function read(info: ProjectInfo): Promise<Project> {
   await projects.closed(info.id);
@@ -99,7 +99,7 @@ export function hasWhence(project: Project): boolean {
 }
 
 /**
- * A project read from disk made what goes to others (record 0148): with
+ * A project read from disk made what goes to others: with
  * where things came from, put back from this computer where it was kept
  * here, where `whence`; else without it, and with its pictures given copies
  * without what they say of themselves.

@@ -427,7 +427,7 @@ impl Page {
 }
 
 /// How well a page bears out a work found elsewhere, as a search of the
-/// services found it (record 0156): its title, of three words at least,
+/// services found it: its title, of three words at least,
 /// stands on the page, in a line
 /// or in up to three lines one after the other, as alike as a title on a
 /// first page must be, and the family name of one of its people stands

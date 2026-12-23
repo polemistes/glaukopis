@@ -1,4 +1,4 @@
-//! What Glaukopis makes, wherever it stands (record 0182).
+//! What Glaukopis makes, wherever it stands.
 //!
 //! A title page, a half title, the keywords, a table of contents, a list of
 //! figures or of tables, a bibliography: among the direct children of the

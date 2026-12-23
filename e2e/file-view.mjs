@@ -1,4 +1,4 @@
-// A file in a view (ADR 0069): a PDF and an image of the library shown in a side of the window,
+// A file in a view: a PDF and an image of the library shown in a side of the window,
 // turned and zoomed, its text copied, kept with the window, and shown from the ways in.
 
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -347,7 +347,7 @@ try {
   check('the file at the page it was left at', again.page === 2, `page ${again.page}`);
   await app.screenshot('file-view-5-as-left');
 
-  // ---- from the files of the library: Add to a document's tabs…, a menu of documents (ADR 0074) ----
+  // ---- from the files of the library: Add to a document's tabs…, a menu of documents ----
   // Two more PDFs, neither among the document's tabs.
   const more = await invoke(app, 'files_take_in', { paths: [shape, porson, dot], folder: null, structure: true, ticket: null });
   shapeHash = more.files.find((f) => f.name.startsWith('shape'))?.hash ?? '';
@@ -429,7 +429,7 @@ try {
   await app.press('Escape');
   await sleep(300);
 
-  // ---- the plus of the tabs: files of the library, several chosen by name (ADR 0074); Split view offers none ----
+  // ---- the plus of the tabs: files of the library, several chosen by name; Split view offers none ----
   await app.click('.top button[data-side-by-side]');
   await app.waitFor('.menu [role="menuitem"]', 3000);
   const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);

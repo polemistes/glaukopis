@@ -1,4 +1,4 @@
-// Printing (records 0075 and 0091), tried through the interface: the
+// Printing, tried through the interface: the
 // Print… and Export… in More of the bar of a side, Ctrl+P and Ctrl+E, which
 // set the document of the side out of sight, and a file's Print….
 //

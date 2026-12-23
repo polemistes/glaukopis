@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The outline a PDF read by its headings will make (ADR 0047): its title,
+   * The outline a PDF read by its headings will make: its title,
    * and its headings set in by their levels, as they will nest in the map,
    * shown before it is made, so that the structure is seen first.
    */

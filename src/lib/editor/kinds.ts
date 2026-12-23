@@ -6,7 +6,7 @@
  * too — is said once, in `project/model/families.ts`, and taken from there;
  * a kind carries no look, which every layout has. A kind is a label and
  * nothing more: no kind follows another on Enter, and Tab does the same in
- * every kind (ADR 0041). Also the kinds at hand of a project, and the cues
+ * every kind. Also the kinds at hand of a project, and the cues
  * on screen of a kind of the writer's own. The core has the same catalogue
  * (`document/kinds.rs`); a test holds the two alike.
  */
@@ -204,7 +204,7 @@ export const KEY_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as 
 
 /**
  * The kinds of paragraph Ctrl+Alt with a digit gives in a document type, by
- * the digit: what the type says, and text for 0, said or not (ADR 0066).
+ * the digit: what the type says, and text for 0, said or not.
  * Only text, where the type is not known yet.
  */
 export function kindKeysOf(
@@ -229,7 +229,7 @@ export type OwnKindLike = BasedKind;
  * The kinds at hand of a project, by id: the plain kinds, every kind the
  * project's texts use, and those the template brings; in the catalogue's
  * order, the writer's own kinds after, each once. Text is always at hand.
- * There is no pinning: the menu learns from use (ADR 0040).
+ * There is no pinning: the menu learns from use.
  */
 export function inHand(project: Project, templateKinds: readonly string[] = []): string[] {
   const wanted = new Set<string>(PLAIN_KINDS);
@@ -278,7 +278,7 @@ interface Cue {
  * Only what is set off from the text by nature stands in on screen: a
  * quotation, its attribution, code and an epigraph, and the lists, whose
  * signs hang; the lines of a verse and the parts of a play or a script are
- * not set in, as they would be on the page (ADR 0066).
+ * not set in, as they would be on the page.
  */
 const CUES: Record<string, Cue> = {
   quote: { indentLeft: '16.5pt', size: 11.5 },

@@ -1,4 +1,4 @@
-// Document properties where it is easy to find (record 0191): its button at
+// Document properties where it is easy to find: its button at
 // the end of the row over the text, before Document, opens the window for
 // what is typeset of the side, from the text and from the diagram; of two
 // sides, each button opens it for its own, and in narrow sides the button

@@ -1,5 +1,5 @@
-//! A PDF that keeps its Greek as the Oxford text of Aristophanes does
-//! (ADR 0044): a font whose glyphs are named by what they are
+//! A PDF that keeps its Greek as the Oxford text of Aristophanes does:
+//! a font whose glyphs are named by what they are
 //! (`etaasperacute`, `alphatildeiota`), and a map from glyph to Unicode that
 //! gives the plain letters rightly, Latin signs for the accented ones, and a
 //! control character for the sigmas. For the tests, the contract, and the

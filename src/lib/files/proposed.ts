@@ -1,7 +1,7 @@
 /**
  * What a file of the library may be, as the windows that give files to
  * their references show it: the going-through of many and the finding of
- * one (record 0156). Each work proposed is a work of the library, or a new
+ * one. Each work proposed is a work of the library, or a new
  * reference the services describe, by the number printed in the file or
  * by a search in words.
  */

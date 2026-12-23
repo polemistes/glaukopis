@@ -1,4 +1,4 @@
-// The chain under the element in view (record 0082): a document whose one
+// The chain under the element in view: a document whose one
 // element has nothing under it has it beside the document's box; given three
 // parts, that element stands under the document and the parts go to both
 // sides of it, drawn as the first level, their chapters as the second; the

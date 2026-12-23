@@ -1,5 +1,5 @@
 /**
- * The own words (ADR 0035): Fluent files in the data directory, a folder for
+ * The own words: Fluent files in the data directory, a folder for
  * each language, laid over the words built in, by the interface and by the
  * core. Read at the start, and again when they are changed or taken away.
  */

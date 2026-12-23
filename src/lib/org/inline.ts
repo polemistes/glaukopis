@@ -416,7 +416,7 @@ function spanSpec(name: string, value: unknown, w: Writing): string {
       return 'sc';
     case 'lang':
       return `lang=${specValue(String(held.tag ?? ''))}`;
-    // The ground of words, a highlight (ADR 0116): what is said, with no name before it, as the language of some words is.
+    // The ground of words, a highlight: what is said, with no name before it, as the language of some words is.
     case 'ground':
       return `ground=${specValue(String(held.value ?? ''))}`;
     case 'link':

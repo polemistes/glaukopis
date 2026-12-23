@@ -279,7 +279,7 @@ describe('how the files are shown, as it was kept', () => {
       below: true,
       columns: [{ id: 'added', width: 120 }],
     });
-    // The sorts by year, title and publisher went with their columns (record 0168).
+    // The sorts by year, title and publisher went with their columns.
     const wrong = filesViewOf({ mode: 'tiles', size: 9, sort: 'year', below: 'yes', columns: 3 });
     expect({ ...wrong, columns: wrong.columns.map((c) => c.id) }).toEqual({
       mode: 'list',

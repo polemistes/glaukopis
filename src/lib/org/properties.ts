@@ -19,7 +19,7 @@
  * the words, and a line break in them is written `\n`. Where the
  * association has an arrow or a colour, they follow the link in braces:
  * `[[id:…][words]]{to teal}`, the arrow `to`, `from` or `both`, the colour
- * by its name, either or both (record 0093). A reader that does not know
+ * by its name, either or both. A reader that does not know
  * the braces passes them over.
  */
 
@@ -752,7 +752,7 @@ export function readParagraphKinds(lines: string[]): {
 
 // ---- the document type an element holds ----
 
-/** The document type an element holds (record 0184), as a block of JSON. */
+/** The document type an element holds, as a block of JSON. */
 export function writeHeldType(held: HeldType): string[] {
   const body = JSON.stringify(held, null, 2).split('\n').map(escapeCodeLine);
   return ['#+BEGIN_SRC json :type', ...body, '#+END_SRC'];
@@ -776,7 +776,7 @@ export function readPages(lines: string[]): PagesSaid | null {
 
 // ---- reference styles ----
 
-/** A reference style the project holds (record 0183), as a block of its CSL named by its id. */
+/** A reference style the project holds, as a block of its CSL named by its id. */
 export function writeStyle(id: string, style: HeldStyle): string[] {
   return [
     `#+BEGIN_SRC xml :style ${id}`,

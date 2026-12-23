@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The styles of text found to recur beside the body of a PDF whose shape
-   * was kept (ADR 0045), shown after the reading for the one who brings it
+   * was kept, shown after the reading for the one who brings it
    * in to say what each is: a sample of each in its look, how often it
    * occurs and on how many pages, and a choice of text (where nothing is
    * said), a kind of paragraph of the catalogue, or a kind of their own,

@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * The chat of a project, a tab of the document pane (records 0092 and
-   * 0107): its messages from the oldest to the newest, each answer under the
+   * The chat of a project, a tab of the document pane:
+   * its messages from the oldest to the newest, each answer under the
    * message it answers, those of one person written close together under
    * one name, a line with the date where the day changes; under them the
    * field (`ChatField`), where Enter sends and Shift+Enter makes a new line,
@@ -10,7 +10,7 @@
    * quoted at the top of what is sent; pressed there, the quote goes to the
    * message it is from. What is written and not yet sent is its holder's to
    * keep (`draft`), with what it answers, quotes or changes, so that it is
-   * there again when the panel is (record 0094). New messages are marked,
+   * there again when the panel is. New messages are marked,
    * and a button over the foot of the list leads to those not yet seen.
    * While the project is not shared, the messages are shown without the
    * field, nothing can be written, and the whole conversation can be

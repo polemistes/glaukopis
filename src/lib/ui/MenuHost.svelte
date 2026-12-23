@@ -10,7 +10,7 @@
   };
 
   /**
-   * Escape closes an open menu whoever has the focus (ADR 0065): the menu's
+   * Escape closes an open menu whoever has the focus: the menu's
    * own keys handle it while the menu has the focus, as in a submenu, and
    * where something else took the focus, the window does, before what has
    * the focus acts on the key too.

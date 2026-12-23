@@ -2,7 +2,7 @@
 //!
 //! Everything lives under one data directory. `GLAUKOPIS_DATA_DIR` overrides
 //! the location, which the tests and a portable installation use. The writer
-//! may choose another folder (ADR 0084): a small file in the place the system
+//! may choose another folder: a small file in the place the system
 //! keeps a program's settings says which, and where the data is being moved
 //! from while a move is under way.
 
@@ -168,7 +168,7 @@ impl DataDir {
     }
 
     /// What this computer keeps of being synchronized with the writer's
-    /// others (record 0120): made when it is first written to.
+    /// others: made when it is first written to.
     pub fn sync(&self) -> PathBuf {
         self.root.join("sync")
     }

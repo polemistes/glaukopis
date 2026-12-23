@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The editor of an image (record 0071), drawn: its row of controls, and
+   * The editor of an image, drawn: its row of controls, and
    * the image showing the edit over a lighter copy, with the frame of the
    * crop, the line that splits a double page and the level lines of the
    * straightening over it. What it knows and does is `ImageEditing`'s; where

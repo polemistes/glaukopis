@@ -1,5 +1,5 @@
 // What Glaukopis makes is about the element it stands under, wherever that
-// is (record 0182). A document of two chapters, each citing and each with
+// is. A document of two chapters, each citing and each with
 // an element Bibliography under it, and a table of contents under the
 // first: the pages of its PDF show each chapter's own bibliography with its
 // own works, and the first chapter's contents list its sections alone; typeset

@@ -1,6 +1,6 @@
 /**
  * What the history of a project says of its text: the contract between the
- * history (ADR 0021), which finds it, and the review of changes (ADR 0022),
+ * history, which finds it, and the review of changes,
  * which groups it into changes and shows them.
  *
  * Everything here is in the terms of Yjs, which every copy of a shared
@@ -154,7 +154,7 @@ export interface ObjectChange {
 export interface ElementChange {
   element: string;
   kind: 'added' | 'removed' | 'moved' | 'printed' | 'excluded' | 'included' | string;
-  /** Of a change of whether its name is printed: what it said before (ADR 0153). */
+  /** Of a change of whether its name is printed: what it said before. */
   was?: boolean | null;
   /** Under what it stood, and after what, then and now; of what is added or removed, one of them. */
   before?: { parent: string | null; after: string | null };

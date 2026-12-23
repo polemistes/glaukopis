@@ -1,5 +1,5 @@
 /**
- * Numbered lines in the editor (ADR 0041, ADR 0067). A numbered stretch is
+ * Numbered lines in the editor. A numbered stretch is
  * a run of paragraphs with the same numbering settings, whatever their
  * kinds; the count runs through all of it, over its lines, as
  * `project/model/lines.ts` counts them. What is said of one line by hand

@@ -8,8 +8,8 @@
 // (the subject names only an address shared alone), its picture byte for
 // byte in the phone's library, listed by its name with its picture small,
 // and opened it shows its text: each part under its name. New snippet: words
-// written; the row over the keyboard is the one row of every text (record
-// 0163), for a finger, in one line that cannot be scrolled: the kinds,
+// written; the row over the keyboard is the one row of every text,
+// for a finger, in one line that cannot be scrolled: the kinds,
 // Bold, Italic, Undo, Redo, More, Picture and Photograph, whole within the
 // window at 412 and at 360; a word made bold by the button Bold, at one
 // press, the text keeping the cursor; the highlighter reached through More,
@@ -130,7 +130,7 @@ try {
   await phone.click('[data-phone-write-place] .ProseMirror');
   await phone.keys('Grey-eyed Athena');
   await sleep(600);
-  // The row over the keyboard is the one row of every text (record 0163), for a finger, with the phone's two at its end:
+  // The row over the keyboard is the one row of every text, for a finger, with the phone's two at its end:
   // one line that cannot be scrolled, whole within the window (the addendum of 2026-12-01).
   const rowAt = () => phone.exec(
     `const row = document.querySelector('[data-phone-tools] [role="toolbar"]');

@@ -94,7 +94,7 @@
   );
   const single = $derived(selection.length === 1 ? selection[0] : null);
 
-  /** A file of the reference selected, read in the place of the list (ADR 0097). */
+  /** A file of the reference selected, read in the place of the list. */
   let reading = $state<string | null>(null);
   // Another reference, or another collection, ends the reading. It depends on those alone.
   $effect(() => {
@@ -381,7 +381,7 @@
         option('added', t('library-sort-added')),
         option('modified', t('library-sort-modified')),
         { kind: 'separator' },
-        // Which way, in words that fit what it is sorted by (record 0160).
+        // Which way, in words that fit what it is sorted by.
         ...(libraryUi.sortKey === 'authors' || libraryUi.sortKey === 'title'
           ? [way(t('library-sort-a-z'), false), way(t('library-sort-z-a'), true)]
           : [way(t('library-sort-newest'), true), way(t('library-sort-oldest'), false)]),

@@ -1,5 +1,5 @@
 /**
- * The reference styles a project holds (record 0183): each style its look
+ * The reference styles a project holds: each style its look
  * uses, as its CSL, so that the project is typeset with the style as it was
  * when it was taken, wherever the project goes and whatever comes of the
  * style of the same id on a computer. The copies are plain records in the

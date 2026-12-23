@@ -35,7 +35,7 @@ pub struct PagesRequest {
     /// Tells the pages from others that are shown at the same time.
     pub key: String,
     pub document: LeanDocument,
-    /// The reference style by its id, and as the document holds it (record 0183).
+    /// The reference style by its id, and as the document holds it.
     pub style: String,
     #[serde(default)]
     pub style_xml: Option<String>,

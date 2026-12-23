@@ -41,7 +41,7 @@
   }
 
   onMount(loadImported);
-  // Imported or taken away in another window (ADR 0085).
+  // Imported or taken away in another window.
   $effect(() => {
     if (changes.counts.languages) void untrack(loadImported);
   });

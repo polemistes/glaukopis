@@ -1,5 +1,5 @@
 /**
- * A review of the changes within the element in view (ADR 0022): what is
+ * A review of the changes within the element in view: what is
  * compared with, the changes worked out from what the history says, the one
  * looked at, and what is decided of each.
  *

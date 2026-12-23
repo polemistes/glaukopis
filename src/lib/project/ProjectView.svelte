@@ -1,7 +1,7 @@
 <script module lang="ts">
   import type { Project } from './model/project.svelte';
 
-  /** A side of the view, as the list of projects is told of it (ADR 0063). */
+  /** A side of the view, as the list of projects is told of it. */
   export interface ShownSide {
     /** The project's id. */
     id: string;
@@ -11,7 +11,7 @@
     at: string;
     /** Whether the side has the focus. */
     focused: boolean;
-    /** The element marked as the document of the project, or none (record 0081). */
+    /** The element marked as the document of the project, or none. */
     document?: string | null;
   }
 
@@ -38,8 +38,8 @@
 
 <script lang="ts">
   /**
-   * The window while projects are shown (ADR 0064): the top row with the
-   * places of the window, the path of each side and Split view (ADR 0096);
+   * The window while projects are shown: the top row with the
+   * places of the window, the path of each side and Split view;
    * the sides, each a project of its own (`SideView`); the
    * document pane, of the active side's
    * document. What is of the window (the
@@ -260,7 +260,7 @@
   /**
    * The side whose document the panes, the dialogs and the keys of a project
    * are about: the active side where it shows a project, else the other
-   * where that does (ADR 0069).
+   * where that does.
    */
   const active = $derived(sides.map);
   /** Whether the side that has the focus shows a project: the keys of the tree, the views and writing act only then. */
@@ -274,7 +274,7 @@
   const at = $derived(active?.at ?? PROJECT);
   /**
    * The document of the active side: the element marked as the document
-   * where there is one, else the element in view (record 0081). What the
+   * where there is one, else the element in view. What the
    * keys of the document open.
    */
   const activeDocument = $derived(
@@ -285,7 +285,7 @@
 
   const openOf = (spec: SideSpec) => (isMap(spec) ? openProjects.get(spec.project) : undefined);
 
-  // ---- a project comes back as it was shown (ADR 0073) ----
+  // ---- a project comes back as it was shown ----
 
   // Each project shown keeps what stands beside it where that is its own:
   // its tabs, or itself at another element or the other way; else nothing,
@@ -458,7 +458,7 @@
   // ---- the document of the side printed and exported ----
 
   /**
-   * Prints what the side that has the focus shows (records 0075 and 0091): a
+   * Prints what the side that has the focus shows: a
    * file side its file; else the document of the side.
    */
   async function printActive() {
@@ -693,7 +693,7 @@
     for (const spec of sides.maps.filter((s) => s.project === id)) closeSideOf(spec.key);
   }
 
-  /** Every side of a project closes, its file sides too: before it goes to the trash (ADR 0080). */
+  /** Every side of a project closes, its file sides too: before it goes to the trash. */
   function closeAllOf(id: string) {
     for (const spec of sides.sides.filter((s) => s.project === id)) closeSideOf(spec.key);
   }
@@ -778,7 +778,7 @@
   /** The file sides as they are drawn, by their keys: Ctrl+W closes the tab one shows. */
   const fileSideViews: Record<string, FileSide | undefined> = {};
 
-  /** Shows a file of the library in a side, as its tree chooses it: as a tab, or the side made a file side (ADR 0072). */
+  /** Shows a file of the library in a side, as its tree chooses it: as a tab, or the side made a file side. */
   function fileIn(spec: SideSpec, hash: string) {
     sides.showFileIn(spec.key, hash);
   }
@@ -1054,7 +1054,7 @@
       'side-changes': () => documentPane.toggleReview(),
       'side-panel': () => panes.toggleDocument(),
       'side-by-side': () => sideBySideMenu(),
-      // On a file side, the tab shown closes first, and the side with its last (ADR 0072).
+      // On a file side, the tab shown closes first, and the side with its last.
       'close-side': {
         run: () => {
           const side = sides.active;
@@ -1091,7 +1091,7 @@
 <svelte:window {onblur} {onkeydown} />
 
 <div class="project">
-  <!-- the top row: the start of the row while the list of projects is hidden; over each side a cell with its path and its ×, as wide as the side, with Split view before the × of one side or on the join of two; the end of the row at the right end (ADR 0096). -->
+  <!-- the top row: the start of the row while the list of projects is hidden; over each side a cell with its path and its ×, as wide as the side, with Split view before the × of one side or on the join of two; the end of the row at the right end. -->
   <div class="top" data-top bind:this={topEl}>
     {#if !listPane.shown}
       <div class="start" bind:offsetWidth={startWidth}><RowStart /></div>

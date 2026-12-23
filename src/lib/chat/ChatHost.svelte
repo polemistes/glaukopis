@@ -1,6 +1,6 @@
 <!--
-  What the chats of the projects open do while no one looks at them (records
-  0092 and 0107): a message of another that arrives while the chat of its
+  What the chats of the projects open do while no one looks at them:
+  a message of another that arrives while the chat of its
   project is not shown is told by a toast, with Show, which opens the chat;
   several that arrive at once are told by one toast that counts them. While
   the chat is shown with the window in front, its messages are counted as

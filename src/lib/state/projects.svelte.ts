@@ -39,7 +39,7 @@ class ProjectsState {
   /** The folders as the core has them. */
   #stored = $state.raw<Folder[]>([]);
   /**
-   * The folders the projects are put in (ADR 0031), the Inbox among them
+   * The folders the projects are put in, the Inbox among them
    * under its name in the writer's language, which the core does not know.
    */
   folders = $derived.by(() => {
@@ -48,7 +48,7 @@ class ProjectsState {
       f.id === INBOX && f.name !== inbox ? { ...f, name: inbox } : f,
     );
   });
-  /** The favourite projects, by id, in the order they were made favourites (ADR 0086). */
+  /** The favourite projects, by id, in the order they were made favourites. */
   favourites = $state.raw<string[]>([]);
   loaded = $state(false);
   /** The project that was opened last while the application has run. */
@@ -216,7 +216,7 @@ let listening: Promise<unknown> | null = null;
 
 /**
  * Applies what another window wrote into a project to every copy of it open
- * in this window (ADR 0085); the closed are forgotten as they are met.
+ * in this window; the closed are forgotten as they are met.
  */
 export function fromAnotherWindow(id: string, update: Uint8Array) {
   const here = openHere.get(id);
@@ -244,7 +244,7 @@ export async function openProject(id: string): Promise<OpenProject> {
   projects.lastOpened = id;
   const [loaded, kept] = await Promise.all([projectLoad(id), projectKept(id)]);
   // A project of a later form of the texts is not opened: its editors would
-  // take out of it what this version does not know (ADR 0111). Asked of
+  // take out of it what this version does not know. Asked of
   // what is on disk, before anything is made of it.
   if (formOfStored(loaded.state, loaded.updates) > FORM) throw new LaterForm(t('project-later'));
   const persistence: Persistence = {
@@ -267,7 +267,7 @@ export async function openProject(id: string): Promise<OpenProject> {
   project.load(loaded.state, loaded.updates);
   heldOpen(id, project);
   // A new project begins with its own element, named after it, and one
-  // written before is brought into one tree (ADR 0037). One that was joined
+  // written before is brought into one tree. One that was joined
   // and has not been fetched is left empty: what it holds is on its way.
   if (!(loaded.info.sharing && project.nodes.size === 0)) {
     // A new project is the writer's own, as their details in the settings say.

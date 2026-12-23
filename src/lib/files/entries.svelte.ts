@@ -1,9 +1,8 @@
 /**
  * The references of the files as the usual reference style writes them in a
- * bibliography, for the column Reference of the list of files (record
- * 0168): the style of the plain document, with the writer's changes of it,
- * in the language new texts are given, as references are copied (record
- * 0090).
+ * bibliography, for the column Reference of the list of files:
+ * the style of the plain document, with the writer's changes of it,
+ * in the language new texts are given, as references are copied.
  *
  * Writing goes through Pandoc with the library held, one call at a time, so
  * entries are asked only for the lines drawn, in small batches, after the

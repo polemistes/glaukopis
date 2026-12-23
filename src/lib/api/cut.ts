@@ -1,5 +1,5 @@
 /**
- * A part of the screen cut (record 0164): the windows that mark, in the
+ * A part of the screen cut: the windows that mark, in the
  * role `glaukopis --cut`. Mirrors `src-tauri/src/commands/cut.rs`.
  */
 

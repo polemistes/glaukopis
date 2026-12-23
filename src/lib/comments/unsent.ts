@@ -1,5 +1,5 @@
 /**
- * What is written in the panel of comments and not yet sent (record 0094):
+ * What is written in the panel of comments and not yet sent:
  * the fields it is written in, as the project keeps them (`Drafts`), and
  * the comment that is being begun, as it is kept with the view of the
  * project from one opening to the next.

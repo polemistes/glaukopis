@@ -1,5 +1,5 @@
 /**
- * The bracket of a run (ADR 0041): paragraphs of one kind standing
+ * The bracket of a run: paragraphs of one kind standing
  * together, with the speakers and directions among them, are seen as one,
  * by a thin line at their left and a small label at its head with the name
  * of the kind, and "numbered" where the run lies in a numbered stretch.

@@ -1,6 +1,6 @@
 /**
- * The name of where one is, made editable in the path over a side (record
- * 0181). The element in view has no name drawn over its text: F2 in its
+ * The name of where one is, made editable in the path over a side.
+ * The element in view has no name drawn over its text: F2 in its
  * text, or Rename in its menu, asks the path of its side to do it, which a
  * press on the last crumb does too.
  */

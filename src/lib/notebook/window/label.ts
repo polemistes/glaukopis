@@ -1,6 +1,6 @@
 /**
  * Which page a window shows: the window the shell labels `note` is the
- * window of a snippet (record 0109), whose page is `mount.ts`; every other is
+ * window of a snippet, whose page is `mount.ts`; every other is
  * the application's. Kept apart from the page itself, so that knowing
  * which loads neither.
  */

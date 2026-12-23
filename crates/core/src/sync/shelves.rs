@@ -156,7 +156,7 @@ impl Store for SpellingWords {
     }
 }
 
-/// The words of the interface the writer changed (record 0035): Fluent
+/// The words of the interface the writer changed: Fluent
 /// files in a folder for each language under `words/`, each file a name,
 /// the language and the file (`nb/common.ftl`).
 pub struct InterfaceWords {

@@ -1,5 +1,5 @@
 //! Paragraphs, how each kind of document groups them, and texts side by
-//! side (ADR 0041).
+//! side.
 //!
 //! A text is paragraphs, each of a kind, and a paragraph is lines. Nothing
 //! groups them in the text itself: the document does, here. The paragraphs
@@ -101,7 +101,7 @@ impl Beside<'_> {
     }
 }
 
-/// The line before a line that begins where it ended (ADR 0067), as much
+/// The line before a line that begins where it ended, as much
 /// as is needed to know where it ended: how many steps its own start
 /// stands in from the edge of the text, what set its words further in where
 /// it too began where the line before it ended, measured from `base` steps
@@ -661,7 +661,7 @@ impl Converter<'_> {
     /// numbers unless it says otherwise. In LaTeX they are placed in the
     /// margin, each at the design's length from the text, the annotations
     /// outside the numbers where both stand on one side, by the length the
-    /// design gives them there (ADR 0076); in Word, Writer and the kinds of
+    /// design gives them there; in Word, Writer and the kinds of
     /// file made from a line block they stand at the head of the line or at
     /// its end. What sets the line in stands after what hangs at its left,
     /// before its words: in LaTeX after the command that begins the line too.
@@ -686,7 +686,7 @@ impl Converter<'_> {
         if let Some(margin) = beside.margin {
             if notes == Side::Left { &mut left } else { &mut right }.push((margin, true));
         }
-        // How far each stands from the text, as the design says it (ADR 0076): the same on every
+        // How far each stands from the text, as the design says it: the same on every
         // line, so that an annotation stands where it does whether or not the line shows its number.
         let numbers_gap = self.extras.form.verse.numbers_gap;
         let annotations_gap = self.extras.form.verse.annotations_gap(beside.side);
@@ -841,7 +841,7 @@ impl Converter<'_> {
     /// of a quotation is a plain paragraph, which what calls this puts where
     /// it belongs; one of code a code block; a break the sign of its look.
     /// What stands beside its lines, where they are numbered, goes in. A
-    /// paragraph set in with Tab is set in by so many steps (ADR 0067): in
+    /// paragraph set in with Tab is set in by so many steps: in
     /// LaTeX by its left skip, on a page of the web within a division, and in
     /// Word and Writer by spaces at the head of each line; Markdown has
     /// nothing to set it in by.

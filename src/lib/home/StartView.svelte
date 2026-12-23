@@ -1,9 +1,9 @@
 <script lang="ts">
   import { INBOX } from '$lib/api/projects';
   /**
-   * The start screen (ADR 0063), shown beside the list while no project is
+   * The start screen, shown beside the list while no project is
    * open: the owl, a button for a new project, the favourite projects in the
-   * order they were made favourites (ADR 0086), and the projects last opened,
+   * order they were made favourites, and the projects last opened,
    * newest first, each opened with a click and with its menu on the right
    * button. With no project at all, the
    * welcome and the ways to begin. A document or a mind map of another

@@ -1,5 +1,5 @@
 /**
- * What is known of how a thing came, in words (record 0142): the way it
+ * What is known of how a thing came, in words: the way it
  * came, the window, the program, the device and what else was kept with it
  * when it was taken in, and what a page said of itself. Nothing explained,
  * and what this version cannot say is not shown.
@@ -63,7 +63,7 @@ function aboutValue(key: string, value: unknown): string {
   return '';
 }
 
-/** What is known of how an element came, each a name and a value, as the list *About* says it (record 0142). */
+/** What is known of how an element came, each a name and a value, as the list *About* says it. */
 export function aboutWords(known: About): { name: string; value: string }[] {
   const lines: { name: string; value: string }[] = [];
   const about = known as Record<string, unknown>;

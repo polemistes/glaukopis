@@ -1,4 +1,4 @@
-//! The readable copy of a project (ADR 0041): its Org form, the works it
+//! The readable copy of a project: its Org form, the works it
 //! cites as BibLaTeX, and the pictures it shows, in a folder: the project's
 //! own, kept up at every save, or one the writer chooses. Anyone can read it
 //! without this application, and Org mode, Pandoc and the like open it.

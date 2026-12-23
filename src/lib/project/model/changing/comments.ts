@@ -9,7 +9,7 @@
  * is done here is outside undo, by its own origin (`COMMENTS`): the comments
  * are not the text, and Ctrl+Z while one writes must not take a comment
  * away. The threads of an element removed go in the step that removes it,
- * and come back with it on undo (ADR 0053).
+ * and come back with it on undo.
  */
 
 import * as Y from 'yjs';

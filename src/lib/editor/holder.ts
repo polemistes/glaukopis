@@ -2,7 +2,7 @@
  * What an editor asks of whatever holds its text. A project answers as
  * `project/holder.ts` says; the notebook, whose texts belong to no element
  * and to no document, answers in its own small way. The editor knows
- * nothing else of where its text is kept (record 0100).
+ * nothing else of where its text is kept.
  *
  * What is asked by an element is asked for the text of that element: the
  * language its document is written in, the design that numbers its lines,
@@ -78,7 +78,7 @@ export interface TextHolder {
   topOf(element: string): string;
   /** The threads of comments on an element. */
   threadsOf(element: string): readonly Thread[];
-  /** A citation as the reference style of the document of an element writes it, alone (record 0090). */
+  /** A citation as the reference style of the document of an element writes it, alone. */
   citationWritten(element: string | null | undefined, said: Cited): Promise<Written>;
   /** Whether its texts cite works: they do, where it does not say they do not. */
   readonly cites?: boolean;

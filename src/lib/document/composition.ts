@@ -1,5 +1,5 @@
 /**
- * What a document requires otherwise than its template (ADR 0054), each
+ * What a document requires otherwise than its template, each
  * limit present only where the document says it, and the parts a type
  * suggests. What an element says is laid over what the elements above it
  * say (`Project.compositionOf`), and the result over the template: that is
@@ -77,8 +77,8 @@ export function partsInOrder(template: Template): string[] {
 }
 
 /**
- * The kinds of elements a document type suggests, in its usual order (ADR
- * 0118): what its contents list, a part Glaukopis makes by the kind of
+ * The kinds of elements a document type suggests, in its usual order:
+ * what its contents list, a part Glaukopis makes by the kind of
  * element that places it, then the kinds it names without listing them.
  * The text and the notes are of no kind. Each once.
  */

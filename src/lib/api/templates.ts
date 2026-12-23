@@ -1,5 +1,5 @@
 /**
- * Templates: what a document of a kind consists of (ADR 0038). Mirrors
+ * Templates: what a document of a kind consists of. Mirrors
  * `commands/templates.rs` and `crates/core/src/templates/`.
  */
 
@@ -113,7 +113,7 @@ export interface Template {
   passageKinds: string[];
   /**
    * The kinds of paragraph Ctrl+Alt with a digit gives, by the digit, "1"
-   * to "9" (ADR 0066); Ctrl+Alt+0 is text, said or not. Nothing where no
+   * to "9"; Ctrl+Alt+0 is text, said or not. Nothing where no
    * digit gives a kind.
    */
   kindKeys?: Record<string, string>;

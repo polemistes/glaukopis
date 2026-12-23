@@ -1,11 +1,11 @@
 /**
- * What a document is made of, as it stands under its element (ADR 0118):
+ * What a document is made of, as it stands under its element:
  * each kind of part once, where its first element stands, and the text
  * where it begins. The checklist reads it for the order of the parts, and
  * a part of a type is added where the type has it (`adding-parts.ts`).
  *
  * Only what stands directly under the element is a part of its document: a
- * bibliography under a chapter is the chapter's (record 0182).
+ * bibliography under a chapter is the chapter's.
  */
 
 import type { Project } from '$lib/project/model/project.svelte';

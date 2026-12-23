@@ -1,6 +1,6 @@
 //! What the core has to tell the one who uses the application without
 //! having been asked: that a file of its own could not be read and was set
-//! aside, say (ADR 0052). Such a thing happens while a store opens, often
+//! aside, say. Such a thing happens while a store opens, often
 //! before the page is there to hear it, so it is kept here until the page
 //! takes it, and the application is told that there is something to take.
 //!

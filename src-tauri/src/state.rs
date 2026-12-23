@@ -83,9 +83,9 @@ pub struct AppState {
     pub reading: Mutex<Option<KeptReading>>,
     /// What was found out of the PDFs of the library, by their hashes, so
     /// that one searched for in words after it was found out is not read
-    /// again (record 0156).
+    /// again.
     pub pdfs_read: PdfsRead,
-    /// Whether the data folder is the one the writer chose (ADR 0084), not
+    /// Whether the data folder is the one the writer chose, not
     /// the usual one or that of `GLAUKOPIS_DATA_DIR`.
     pub data_folder_chosen: bool,
     /// Whether the application starts again when its windows have closed,
@@ -150,7 +150,7 @@ impl AppState {
         tracing::info!(entries = library.len(), "library read");
         let projects = Projects::new(&data);
         // Images were once kept in a store of their own, and before that by
-        // each project: they are taken into the library, once (ADR 0070).
+        // each project: they are taken into the library, once.
         let of_projects = projects.picture_directories();
         if data.pictures().exists() || !of_projects.is_empty() {
             match library.take_in_pictures(&data.pictures(), &of_projects) {
@@ -327,7 +327,7 @@ impl AppState {
         found
     }
 
-    /// The languages of spelling and of OCR that are imported (ADR 0032).
+    /// The languages of spelling and of OCR that are imported.
     pub fn languages(&self) -> glaukopis_core::languages::Languages {
         glaukopis_core::languages::Languages::new(self.data.languages())
     }

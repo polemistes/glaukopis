@@ -3,8 +3,8 @@
   among those there are, by how they cite; more of them searched for, and
   one made or changed, each in a window of its own. What is chosen is
   written at once, a step of undo of its own, and the document takes the
-  style as this computer has it now, the same style chosen again too
-  (record 0183). Where the element says none, its style is that of the
+  style as this computer has it now, the same style chosen again too.
+  Where the element says none, its style is that of the
   element over it that says one, else that of its document type.
 -->
 <script lang="ts">
@@ -48,7 +48,7 @@
   /** The style in the editor, by its id. */
   let editing = $state<string | null>(null);
 
-  /** A style by its name: as the document holds it (record 0183), else as this computer has it. */
+  /** A style by its name: as the document holds it, else as this computer has it. */
   const nameOf = (id: string) => project.styleCopy(id)?.title || documents.style(id)?.title || id;
 
   function choose(id: string) {

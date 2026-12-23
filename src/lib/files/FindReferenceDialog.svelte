@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The reference of one file (record 0156), shown as one file: what was
+   * The reference of one file, shown as one file: what was
    * read of it, the works proposed for it with why, and the words searched,
    * which can be changed and searched again. Choosing gives the file to the
    * reference, a new one made where it came from the services, and closes,

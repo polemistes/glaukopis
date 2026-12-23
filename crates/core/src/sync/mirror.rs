@@ -1,5 +1,5 @@
 //! What is no document on disk brought to be the same as a map of the home
-//! document (record 0120): the folders, the settings, what the list shows
+//! document: the folders, the settings, what the list shows
 //! of each project.
 //!
 //! A store holds names and values, and so does its map. Two computers may
@@ -66,7 +66,7 @@ pub trait Store {
 /// for each store, and written when it is kept. A computer that fetches its
 /// thousands of projects adopts each as it comes; were what was agreed on
 /// read and written for each, a round would read and write it thousands of
-/// times, each time all of it (record 0186).
+/// times, each time all of it.
 ///
 /// What is held and not yet kept is lost where the application is ended
 /// before it is: the names adopted since are then not among what was agreed
@@ -205,7 +205,7 @@ pub fn inward(home: &HomeDoc, kept: &Kept, store: &dyn Store, outward: Outward) 
     }
     // Written where it is another than was kept, and the first time they
     // meet: a round in which nothing changed, which is nearly every round,
-    // writes nothing (record 0186).
+    // writes nothing.
     if kept_before.as_ref() == Some(&agreed) {
         return Ok(());
     }

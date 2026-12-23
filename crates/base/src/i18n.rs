@@ -1,4 +1,4 @@
-//! The words of the application, in the languages it has (ADR 0020).
+//! The words of the application, in the languages it has.
 //!
 //! What the core says to the one who uses it is said in the language of the
 //! interface, which the application sets ([`set_language`]), with [`tr!`].
@@ -83,7 +83,7 @@ const NAMES: &[(&str, &str)] = &[
 /// tells. What English has gained since is said in English until it is
 /// translated, and does not take a language away. The others stay under
 /// `locales/` while they are translated, and are added here when they are
-/// complete (ADR 0020).
+/// complete.
 const OFFERED: &[&str] = &["da", "de", "en", "fr", "it", "ja", "nb", "nn", "sv"];
 
 /// The languages the interface is in: the tag, and the name of the language
@@ -117,7 +117,7 @@ struct Words {
 }
 
 /// The folder of own words, `words/` of the data directory, once it is
-/// known (ADR 0035).
+/// known.
 static OWN: RwLock<Option<PathBuf>> = RwLock::new(None);
 
 /// The words, made when they are first asked for, and made anew when the

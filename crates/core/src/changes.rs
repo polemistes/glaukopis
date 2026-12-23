@@ -1,5 +1,5 @@
 //! What the core says has changed on disk, by area, so that every window of
-//! the application can read it again (ADR 0085): a project renamed in one
+//! the application can read it again: a project renamed in one
 //! window is seen in the list of another. Each store says so where it writes
 //! its file, once, and only when the file was written.
 

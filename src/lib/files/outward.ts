@@ -58,7 +58,7 @@ async function pathOf(hash: string): Promise<string> {
   return (await notebookFile(hash)).path;
 }
 
-/** Opens a file of the store in the program chosen for its type, else the system's (record 0161). */
+/** Opens a file of the store in the program chosen for its type, else the system's. */
 export async function openElsewhere(hash: string) {
   try {
     await openStored(await pathOf(hash));

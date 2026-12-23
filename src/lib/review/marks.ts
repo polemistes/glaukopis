@@ -1,5 +1,5 @@
 /**
- * What the text shows of the changes while they are reviewed (ADR 0022): what
+ * What the text shows of the changes while they are reviewed: what
  * was added, marked in the colour of who added it; what was deleted, struck
  * through, where it was; formatting changed, underlined; the number of a note
  * whose text changed; a figure, an equation or a table changed as a whole.

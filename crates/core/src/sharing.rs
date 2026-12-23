@@ -209,8 +209,8 @@ pub fn is_encrypted(server: &str) -> bool {
 /// The address the interface opens its socket at. `form` is the form of the
 /// texts the interface knows: a server that knows of forms lets no one into
 /// a project who does not know the form its texts are in, since their editor
-/// would take out of the project, for everyone, what it does not know (ADR
-/// 0111). An address that says none is taken as saying the first.
+/// would take out of the project, for everyone, what it does not know.
+/// An address that says none is taken as saying the first.
 pub fn socket_url(server: &str, room: &str, ticket: &str, form: u32) -> String {
     let base = match server.split_once("://") {
         Some(("https", rest)) => format!("wss://{rest}"),
@@ -661,7 +661,7 @@ impl Remote<'_> {
     }
 
     /// As `sync_pictures`, for a project where what a picture says of
-    /// itself does not go to the others (record 0148): a picture that says
+    /// itself does not go to the others: a picture that says
     /// something is not sent. The interface gives each picture a copy that
     /// says nothing before it asks; this holds where it could not.
     pub fn sync_plain_pictures(

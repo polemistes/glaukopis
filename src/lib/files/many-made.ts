@@ -1,5 +1,5 @@
 /**
- * What is said when many PDFs were made smaller or copied (record 0158): how
+ * What is said when many PDFs were made smaller or copied: how
  * many were made and what they come to together, with *Undo*, which removes
  * the files this made and only those, and *Show*, which shows the first of
  * them in Files, in its folder. No PDF is removed or replaced for many at

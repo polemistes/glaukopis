@@ -1,4 +1,4 @@
-//! Commands for the files of the library and their folders (ADR 0043).
+//! Commands for the files of the library and their folders.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -264,7 +264,7 @@ use crate::commands::sources::identify;
 /// up where `ask` (the default); every file is known by its name as well.
 /// With `words`, a file whose number did not answer and that no work of the
 /// library is certainly is searched for in words too, at the services, and
-/// what the file bears out of what they found is proposed (record 0156); not
+/// what the file bears out of what they found is proposed; not
 /// otherwise. The library is held only while what is needed of it is copied,
 /// so that it is free while the files are read and looked up. With a ticket,
 /// the interface is told how far it has come (`files-progress`), and it can
@@ -341,7 +341,7 @@ pub fn files_identify(
 }
 
 /// Finds the reference of one file of the library, as the writer asks from
-/// its pane (record 0156): the file is read, its number looked up, and it is
+/// its pane: the file is read, its number looked up, and it is
 /// compared with the library; where no number answered and no work of the
 /// library is certain, the services are searched by the file's own words,
 /// and what the file bears out of what they found is proposed. With
@@ -382,7 +382,7 @@ pub async fn file_find_reference(
 
 /// The files of these hashes, with what is needed of the library to compare
 /// them with it, copied so that it is let go at once. One Snippets holds
-/// alone is among them: the list shows it (record 0162), and given a
+/// alone is among them: the list shows it, and given a
 /// reference it is the library's own.
 fn wanted_of(state: &AppState, hashes: &[String]) -> CommandResult<(Vec<Entry>, Index, Vec<Wanted>)> {
     let mut library = state.library();
@@ -536,7 +536,7 @@ pub fn files_take_in(
     Ok(out)
 }
 
-// ---- images, as figures show them (ADR 0070) ----
+// ---- images, as figures show them ----
 
 /// The thumbnail of a file: an image, or the first page of a PDF, at most
 /// so wide; made once and kept. The library is let go before it is made.
@@ -560,7 +560,7 @@ pub fn file_set_alt(state: State<'_, AppState>, hash: String, alt: String) -> Co
     Ok(state.library().set_alt(&hash, &alt)?)
 }
 
-/// Keeps the bookmarks of a file of the library (ADR 0072), in the stead of
+/// Keeps the bookmarks of a file of the library, in the stead of
 /// those it had.
 #[tauri::command(async)]
 pub fn file_bookmarks_set(
@@ -577,7 +577,7 @@ pub fn file_for_figure(state: State<'_, AppState>, hash: String) -> CommandResul
     Ok(state.library().for_figure(&hash)?)
 }
 
-// ---- an image edited (ADR 0071) ----
+// ---- an image edited ----
 
 /// What an edit of an image begins from: how large it is upright, what an
 /// edit of it is kept as, whether it can be edited and whether it is too
@@ -774,7 +774,7 @@ pub async fn file_pdf_smaller(
 }
 
 /// What a PDF of the library holds besides its pages, each kind counted and
-/// weighed, read in a process of its own (record 0157). Stopped by
+/// weighed, read in a process of its own. Stopped by
 /// `ocr_stop` with its ticket.
 #[tauri::command]
 pub async fn file_pdf_holds(app: AppHandle, hash: String, ticket: Option<String>) -> CommandResult<holds::Holds> {
@@ -788,7 +788,7 @@ pub async fn file_pdf_holds(app: AppHandle, hash: String, ticket: Option<String>
 }
 
 /// What a PDF of the library holds of one kind, thing by thing, so that it
-/// is seen before a copy is made without it (record 0169); read in a process
+/// is seen before a copy is made without it; read in a process
 /// of its own as the kinds are. Stopped by `ocr_stop` with its ticket.
 #[tauri::command]
 pub async fn file_pdf_things(
@@ -855,7 +855,7 @@ pub async fn file_pdf_copy_without(
     .await
 }
 
-// ---- many PDFs together (record 0158) ----
+// ---- many PDFs together ----
 
 /// What came of one file among many: its place among those asked for, its
 /// hash, and what came of it, or why it failed.
@@ -1012,8 +1012,8 @@ pub fn files_add_image(
 }
 
 /// Takes in an image that is a file on this computer, dropped on a text or
-/// chosen to be a figure, at the top of the files, in no folder (record
-/// 0162), and gives the file a figure shows of it: itself, or a copy made
+/// chosen to be a figure, at the top of the files, in no folder,
+/// and gives the file a figure shows of it: itself, or a copy made
 /// beside it. One the library has already stays where it is. The file is
 /// copied before the library is held.
 #[tauri::command(async)]
@@ -1051,7 +1051,7 @@ pub fn files_sync(
     };
     let client = state.client();
     let remote = Remote::new(&client, &sharing.server)?;
-    // Where what a picture says of itself does not go to the others, no picture that says something is sent (record 0148).
+    // Where what a picture says of itself does not go to the others, no picture that says something is sent.
     if plain.unwrap_or(false) {
         return Ok(remote.sync_plain_pictures(&sharing.room, &token, state.library_lock(), &used)?);
     }

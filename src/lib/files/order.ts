@@ -9,7 +9,7 @@ import type { FileView } from '$lib/api/files';
 import type { FileColumn } from './columns';
 import { referenceWords } from './store.svelte';
 
-/** What the files are sorted by: a column of the list (record 0168). */
+/** What the files are sorted by: a column of the list. */
 export type FileSortKey = FileColumn;
 
 /** One for all the lists: made once, not for every sort. */

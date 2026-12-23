@@ -293,7 +293,7 @@ pub struct Layer {
     /// The pages that have the text that was laid over them here.
     pub laid: Vec<bool>,
     /// The pages' lines as translated by the schemes (`schemes/`), where
-    /// any applied on the page; nothing where none did (ADR 0044).
+    /// any applied on the page; nothing where none did.
     pub translated: Vec<Option<Vec<Line>>>,
     /// The schemes that applied on each page, each with the font it applied in.
     pub schemes: Vec<Vec<(Scheme, String)>>,
@@ -308,7 +308,7 @@ pub struct Layer {
     /// The width and height of each page, in points: what its lines' places are counted in.
     pub sizes: Vec<(f32, f32)>,
     /// The outline the file carries of its own headings, its bookmarks, in
-    /// their order (ADR 0047); empty where it has none.
+    /// their order; empty where it has none.
     pub outline: Vec<OutlineEntry>,
     /// The pages, counted from one, whose text could not be read to its
     /// end: what was read of them is kept, and the rest is not there.
@@ -452,7 +452,7 @@ fn sample_of(lines: &[Line]) -> Vec<String> {
 ///
 /// Each character is put twice, in step: as the PDF's own map gives it, and
 /// as translated by the name of its glyph where a scheme knows the name and
-/// the map is wrong (ADR 0044).
+/// the map is wrong.
 #[derive(Default)]
 struct Gatherer {
     /// The lines, with where they stand; their text is made of `parts` at the end.
@@ -1295,7 +1295,7 @@ pub(crate) fn labels(doc: &Document, pages: usize) -> Vec<String> {
 
 /// The numbers the pages of the PDF in `bytes` have in print, `pages` of
 /// them, and the outline the file carries of its headings, without reading
-/// its text: what a view needs before its pages are drawn (ADR 0072). The
+/// its text: what a view needs before its pages are drawn. The
 /// counts from one and no outline, where the file cannot be opened so.
 pub fn labels_and_outline(bytes: &[u8], pages: usize) -> (Vec<String>, Vec<OutlineEntry>) {
     match catch_unwind(|| Document::load_mem(bytes)) {

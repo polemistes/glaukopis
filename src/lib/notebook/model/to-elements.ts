@@ -9,7 +9,7 @@
  *
  * What lies in a box is in the order the notebook reads it: what lies on
  * its surface from the top down and from the left, then the strip, the
- * newest first; where each lies is the box's surface (record 0143). What lies
+ * newest first; where each lies is the box's surface. What lies
  * in a stack: its snippets, then its stacks. A snippet's name, when it was
  * collected, its sources and what is known of it, its tags, whether it has
  * been looked at, its first reading and the size of its card go with it;

@@ -140,7 +140,7 @@ function state(): Uint8Array {
   return Y.encodeStateAsUpdate(p.doc);
 }
 
-/** The document type the top holds (record 0184), which goes with it into the file and out of it. */
+/** The document type the top holds, which goes with it into the file and out of it. */
 const HELD_TYPE: HeldType = {
   type: {
     id: 'mine',
@@ -156,7 +156,7 @@ const HELD_TYPE: HeldType = {
   },
 };
 
-/** The reference style the project holds (record 0183), which goes with it into the file and out of it. */
+/** The reference style the project holds, which goes with it into the file and out of it. */
 const HELD = {
   id: 'harvard-cite-them-right',
   title: 'Cite Them Right',

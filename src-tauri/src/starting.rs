@@ -23,7 +23,7 @@ pub(crate) const COMPOSITOR_SWITCH: &str = "WEBKIT_USE_SKIA_FOR_COMPOSITION";
 /// compositor shows stale frames while something fades or moves: a menu that
 /// opens seems to open, close and open again. Until that is fixed upstream the
 /// previous compositor is asked for, before anything of GTK or WebKit starts;
-/// one who has set the variable themselves is not overruled (ADR 0049).
+/// one who has set the variable themselves is not overruled.
 /// Returns whether the application set it.
 #[cfg(target_os = "linux")]
 pub(crate) fn previous_compositor() -> bool {
@@ -104,7 +104,7 @@ pub(crate) fn opening(
 
 /// The core speaks the language of the interface from the start: the one
 /// chosen in the settings, or that of the system; with the words the writer
-/// has changed, where there are any (ADR 0035). Without a data directory, in
+/// has changed, where there are any. Without a data directory, in
 /// that of the system, which is what a failure to start is said in.
 pub(crate) fn speak_as_chosen(data: Option<&DataDir>) {
     let chosen = data
@@ -132,9 +132,9 @@ pub(crate) fn testing() -> bool {
 /// What every role tells its windows of what happens outside them: what the
 /// core tells without being asked (a file set aside while the stores open,
 /// say), which waits for the page, and the page is told when more comes; and
-/// what changed on disk, which every window reads again (ADR 0085), and
+/// what changed on disk, which every window reads again, and
 /// which the engine of the synchronization sends to the writer's other
-/// devices (record 0120).
+/// devices.
 pub(crate) fn tell_the_windows(app: &AppHandle) {
     let handle = app.clone();
     glaukopis_core::notices::on_told(move || {

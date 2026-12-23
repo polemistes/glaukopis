@@ -189,7 +189,7 @@ try {
       `return Array.from(document.querySelectorAll('dialog .remarks li')).map((e) => e.textContent.trim())`,
     );
   /** The parts of the text of the element in view: the level of each with its name. */
-  // The element in view has no name over its text: it is named by the last crumb of the path (record 0181).
+  // The element in view has no name over its text: it is named by the last crumb of the path.
   const inViewName = `(${app.path}?.querySelector('[data-crumb-last] .name')?.textContent.trim() ?? '')`;
   const parts = () =>
     app.exec(

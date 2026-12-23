@@ -5,7 +5,7 @@
  * after each node with the attributes the node has, and a text of XML for
  * each run of words, whose formatting attributes are the marks. The inverse
  * of `readBody` and `readTitle`. Only the shape texts are written in now is
- * written (ADR 0041): paragraphs with their kind, indent and stretch
+ * written: paragraphs with their kind, indent and stretch
  * settings, line marks at the start of lines, and page and column breaks.
  *
  * What the schema has no place for is not written: a note within a note, a
@@ -48,7 +48,7 @@ const BODY_MARKS = new Set([
   'lang',
   'link',
   'found',
-  // The ground of words, a highlight (ADR 0116): of every text.
+  // The ground of words, a highlight: of every text.
   GROUND,
 ]);
 
@@ -368,7 +368,7 @@ export function nameElement(name: Inline[]): Y.XmlElement {
 
 /**
  * Has the document of a text say the form of what is about to be written
- * into the text, where an earlier form does not know it (ADR 0111): asked
+ * into the text, where an earlier form does not know it: asked
  * by whatever writes elements into a text without an editor, before it
  * writes them. An editor asks it itself (`saysForm`).
  */

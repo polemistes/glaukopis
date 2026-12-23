@@ -1,5 +1,5 @@
 /**
- * The versions of an image (ADR 0071): the file it was first made from, and
+ * The versions of an image: the file it was first made from, and
  * every copy made from that or from a copy of it, by editing, to be smaller,
  * or to be a figure. A figure's panel offers them, to be chosen by hand.
  */

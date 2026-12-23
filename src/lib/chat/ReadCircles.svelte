@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Who has read a message (record 0107): the small circles of those people,
+   * Who has read a message: the small circles of those people,
    * with their initials on their colour, three at most and then how many
    * more; the tooltip names them all.
    */

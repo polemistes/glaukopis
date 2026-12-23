@@ -1,5 +1,5 @@
 /**
- * What the window knows of the chats of the projects open (record 0092):
+ * What the window knows of the chats of the projects open:
  * whether a project has one to show, how many of its messages are unread,
  * whether its chat is shown, and what is asked of the window from a toast
  * (that the chat of a project be shown). Read by the document pane's tabs,
@@ -28,7 +28,7 @@ class ChatUi {
    */
   inFront = $state(true);
   /**
-   * The new messages of each project whose chat is shown (record 0107): of
+   * The new messages of each project whose chat is shown: of
    * others, unread when the chat came to be shown, or arrived since. Kept
    * by `ChatHost`; none once the chat is not shown, or one's own message is
    * sent.
@@ -74,7 +74,7 @@ export function unreadOf(open: OpenProject | null | undefined) {
 const known = new Map<string, Set<string>>();
 
 /**
- * Keeps what is new in a project's chat (record 0107), in `chatUi.fresh`:
+ * Keeps what is new in a project's chat, in `chatUi.fresh`:
  * when the chat comes to be shown, the unread messages of others; while it
  * is shown, those of others that arrive; nothing once one's own is sent,
  * or the chat is not shown. Called by `ChatHost` whenever the messages or

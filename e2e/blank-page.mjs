@@ -1,4 +1,4 @@
-// A plain document is a blank page (record 0181). A new document has no name
+// A plain document is a blank page. A new document has no name
 // over its text, and the cursor is in its text, also back from the diagram,
 // where its empty text takes a press, a press on the sheet below it, and
 // typing; made a PDF, its page is blank:

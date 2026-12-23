@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The tools for writing, where they can be seen: in a side's bar and in
-   * the box of an element (ADR 0064). The menus Paragraph kind and Words
+   * the box of an element. The menus Paragraph kind and Words
    * kind, naming the kind the cursor is in; Bold and Italic, a press each;
    * the menu Marks, with the other marks, and the highlighter; what
    * stands between them and the rest, where the bar gives it (undo and
@@ -12,11 +12,11 @@
    *
    * The kind menu shows the kinds written together with the run the cursor
    * is in, then the kinds at hand, then the whole catalogue under "More…",
-   * and at its foot names the design that sets them (ADR 0041). The bar that
+   * and at its foot names the design that sets them. The bar that
    * appears over a selection does the same as the marks for what is
    * selected; the keys do it without either.
    *
-   * It is the one row of every place a text is written in (record 0163): a
+   * It is the one row of every place a text is written in: a
    * side's bar, the box of an element, a snippet beside the page of
    * Snippets, the window of a snippet and the phone's place for writing. It
    * is told what it stands in: how much room it has, a finger or a pointer,
@@ -157,7 +157,7 @@
     /** Whether Insert offers a picture: not where the place has a way of its own to pictures at its end, as the phone has. */
     pictures?: boolean;
     /**
-     * What the bar of a side has no room for (record 0171): the button of
+     * What the bar of a side has no room for: the button of
      * the marks of whitespace, and that of spelling, are left out, and
      * `tuckedItems` gives their menus for the bar's menu More.
      */
@@ -284,11 +284,11 @@
   $effect(() => {
     if (project) documents.load();
   });
-  // The kinds Ctrl+Alt with a digit gives in the document type of the element, for the menu to show (ADR 0066).
+  // The kinds Ctrl+Alt with a digit gives in the document type of the element, for the menu to show.
   const kindKeys = $derived(
     kindKeysOf(project && element && ofDocument ? templateUsedCached(project, element) : null),
   );
-  // The kinds the type the document holds puts in hand (ADR 0038); nothing until it is read.
+  // The kinds the type the document holds puts in hand; nothing until it is read.
   const suggests = $derived(
     (project && element && ofDocument ? typeAtCached(project, element) : null)?.passageKinds ?? [],
   );
@@ -482,7 +482,7 @@
           action: () => run(insertBreak('column'), view),
         },
       ]),
-      // A part of the document, an element of its own, after the one written in (record 0190).
+      // A part of the document, an element of its own, after the one written in.
       ...(project && element
         ? [
             { kind: 'separator' as const },
@@ -508,7 +508,7 @@
    */
   function marksItems(view: EditorView, on: Record<string, boolean>): MenuItem[] {
     const schema = view.state.schema;
-    // The highlight, turned on in the colour last chosen and off, as the marks above are (ADR 0116); its colours are beside the menu.
+    // The highlight, turned on in the colour last chosen and off, as the marks above are; its colours are beside the menu.
     const highlight: MenuItem[] = schema.marks.ground
       ? [
           {
@@ -630,8 +630,8 @@
   }
 
   /**
-   * The menus of the buttons the bar has left out for want of room (record
-   * 0171), each a submenu of the bar's menu More, in the order of the row.
+   * The menus of the buttons the bar has left out for want of room,
+   * each a submenu of the bar's menu More, in the order of the row.
    */
   export function tuckedItems(): MenuItem[] {
     if (alone) return [];
@@ -666,7 +666,7 @@
     spelling.anew();
   }
 
-  /** Turns the holding of words to their case off or on, as the settings do (record 0170). */
+  /** Turns the holding of words to their case off or on, as the settings do. */
   function turnCase() {
     settings.set('spellingCaseSensitive', !spelling.caseSensitive);
     spelling.anew();
@@ -675,7 +675,7 @@
   /**
    * Gives the document of the cursor's text a language: where the language
    * in force is set, the element or the project, so that what the menu
-   * ticks is what it changes (record 0170). As Document properties sets it.
+   * ticks is what it changes. As Document properties sets it.
    */
   function setDocumentLanguage(tag: string) {
     if (!project || !ofDocument) return;
@@ -688,7 +688,7 @@
   let askingDocument = $state(false);
 
   /**
-   * The menu of spelling (record 0170): whether it is checked, whether case
+   * The menu of spelling: whether it is checked, whether case
    * is held to, the language of the document and that of what is selected.
    */
   function spellingItems(): MenuItem[] {
@@ -863,8 +863,7 @@
    * The kinds of words: roles whose look the design gives, so that a term
    * is a term in every format. Foreign words with their language, those of
    * the catalogue, the writer's own; then the making of a kind. The language
-   * of a passage is no kind, and is set from the menu of spelling (record
-   * 0170).
+   * of a passage is no kind, and is set from the menu of spelling.
    */
   function wordsItems(view: EditorView): MenuItem[] {
     const ofWords = (id: string): MenuItem => ({
@@ -889,7 +888,7 @@
       })),
     };
     // The kinds of words, then a speaker and a direction within a line.
-    // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
+    // The highlight that was a kind of words is a mark with a colour now.
     const catalogued = WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight');
     return [
       foreign,
@@ -1010,7 +1009,7 @@
       <Underline {size} />
       <ChevronDown size={12} />
     </button>
-    <!-- The highlight: the colour behind the words selected (ADR 0116). -->
+    <!-- The highlight: the colour behind the words selected. -->
     <button
       type="button"
       class="opens"
@@ -1046,7 +1045,7 @@
     {/if}
 
     {#if !tuck.spelling}
-      <!-- The menu of spelling (record 0170): on or off and case hold everywhere, cursor or no cursor; the
+      <!-- The menu of spelling: on or off and case hold everywhere, cursor or no cursor; the
        languages are of the document and of what is selected. The button shows whether it is on. -->
       <button
         type="button"

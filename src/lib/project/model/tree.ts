@@ -104,7 +104,7 @@ export function buildTree(nodes: Iterable<FlatNode>, rootId: string = PROJECT): 
  * The number of every element under the root of a tree, counted among its
  * siblings from the root down: the children of the root 1, 2, 3, theirs
  * 1.1, 1.2, and so on. The root has none. What the diagram shows when its
- * numbers are of every element (record 0083).
+ * numbers are of every element.
  */
 export function numbered(tree: Tree): Map<string, string> {
   const out = new Map<string, string>();

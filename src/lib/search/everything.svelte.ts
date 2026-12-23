@@ -1,6 +1,6 @@
 /**
- * The search through everything, as the field of the list of projects has it
- * (record 0098): the words, the options, whether all projects or the one
+ * The search through everything, as the field of the list of projects has it:
+ * the words, the options, whether all projects or the one
  * opened last are searched, and what was found in each. The projects are read and
  * searched by the engine (`engine.ts`), in a thread of its own; a project
  * that has not changed since it was read is not read again.
@@ -76,7 +76,7 @@ const WORDS_AT_ONCE = 150_000;
 /**
  * The projects in the runs they are searched in, in their order: a writer's
  * thousands of small documents many at once, so that the worker is asked a
- * few times and not once for each (record 0186), and a few long ones at a
+ * few times and not once for each, and a few long ones at a
  * time, so that what is found in the first is shown before the last is
  * searched. Each run has one project at the least.
  */
@@ -119,7 +119,7 @@ export function labelWordsOf({ language }: DocumentSettings): LabelWords {
 
 class Everything {
   words = $state('');
-  /** All projects, unless the one opened last is chosen (record 0098). */
+  /** All projects, unless the one opened last is chosen. */
   scope = $state<Scope>('all');
   options = $state<SearchOptions>({ ...NO_OPTIONS });
   /** What was found, by project, in the order the projects are searched. */

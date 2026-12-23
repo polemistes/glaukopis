@@ -1,4 +1,4 @@
-//! What this computer keeps of being synchronized (record 0120).
+//! What this computer keeps of being synchronized.
 //!
 //! ```text
 //! sync/sync.json          the server, the home, who this computer is in it, and what it takes of it (`Takes`)

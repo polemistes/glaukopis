@@ -1,5 +1,5 @@
 //! The citations under each bibliography made deeper down than the parts,
-//! worked out by themselves (record 0182): their numbers, their *ibid.* and
+//! worked out by themselves: their numbers, their *ibid.* and
 //! the letters after a year begin anew there, as in a book whose chapters
 //! each have their references.
 //!

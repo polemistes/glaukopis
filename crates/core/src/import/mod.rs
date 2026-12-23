@@ -12,12 +12,12 @@ pub mod bibfile;
 pub mod decoding;
 /// Documents, which become maps: apart from the references, and not in three steps.
 pub mod document;
-/// Notes of other programs, brought into the notebook (record 0105).
+/// Notes of other programs, brought into the notebook.
 pub mod notes;
 pub mod pdf;
 /// What the files of the library may be: the finding-out of the going-through.
 pub mod proposals;
-/// A PDF searched for in words at the services, where no number in it answered (record 0156).
+/// A PDF searched for in words at the services, where no number in it answered.
 pub mod searched;
 pub mod tables;
 pub mod zotero;
@@ -93,7 +93,7 @@ pub enum ReasonWord {
     FirstPage,
     Folder,
     /// Found by the services, searched by the file's own words, and borne
-    /// out by the file (record 0156).
+    /// out by the file.
     Searched,
     /// Found by the services, searched by the words the writer typed.
     Words,

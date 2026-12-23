@@ -109,7 +109,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         &std::sync::atomic::AtomicBool::new(false),
     );
     let taken_in = library.enter_taken(&taken, Some(&shelf.id)).unwrap();
-    // A place marked in it (ADR 0072).
+    // A place marked in it.
     library
         .set_bookmarks(
             &taken_in.files[0].hash,
@@ -140,7 +140,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         },
     )];
     assert!(!proposals[0].matches.is_empty() && proposals[0].lookup.is_some());
-    // And one searched for in words (record 0156): what was read of it, and a work the services describe.
+    // And one searched for in words: what was read of it, and a work the services describe.
     let mut proposals = proposals;
     let mut searched = glaukopis_core::import::proposals::propose(
         library.entries(),
@@ -222,7 +222,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     let greek = projects.folder_create("Greek", None).unwrap();
     let folder = projects.folder_create("Epic", Some(&greek.id)).unwrap();
     let project = projects.move_to_folder(&project.id, Some(&folder.id)).unwrap();
-    // With the files read beside it (ADR 0072).
+    // With the files read beside it.
     let project = projects
         .update_info(&project.id, |info| info.sources = serde_json::json!({ "tabs": [], "active": null }))
         .unwrap();
@@ -521,7 +521,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         }],
         invitations: vec![glaukopis_core::sharing::Invitation { code: None, ..invitation.clone() }],
     };
-    // The synchronization between the writer's computers (record 0120).
+    // The synchronization between the writer's computers.
     let sync_status = glaukopis_core::sync::Status {
         on: true,
         server: Some("https://example.org".into()),
@@ -1118,7 +1118,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         before: 84_000_000,
         after: 83_800_000,
     };
-    // Many PDFs together (record 0158): each file's answer, or why it failed.
+    // Many PDFs together: each file's answer, or why it failed.
     use crate::commands::files::Each;
     let each = |index: usize, failed: bool| (index, "a".repeat(64), failed);
     let many_of = |value: &dyn Fn() -> serde_json::Value| -> Vec<Value> {
@@ -1295,7 +1295,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             app: String::new(),
             windows: Vec::new(),
         },
-        // A note written in a window of its own (record 0109): a text of a bold word, and a file it holds.
+        // A note written in a window of its own: a text of a bold word, and a file it holds.
         crate::commands::notebook::InboxItem {
             id: "1763294400000-cdefghij".into(),
             kind: glaukopis_core::notebook::inbox::Kind::Note,

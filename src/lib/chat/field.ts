@@ -1,5 +1,5 @@
 /**
- * The field of the chat as an editor of its own (record 0107): what its keys
+ * The field of the chat as an editor of its own: what its keys
  * do, the marks at the cursor, and its own small undo. It is not bound to
  * the project's document, and its undo is not the project's: Ctrl+Z in the
  * chat takes back what was written in the field, never what was written in

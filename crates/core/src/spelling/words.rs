@@ -1,7 +1,7 @@
 //! What a word may be: which of the words of a text are checked, and in
 //! what form they are given to the dictionary.
 //!
-//! Not checked (ADR 0019): words with digits in them (`1990s`, `H2O`),
+//! Not checked: words with digits in them (`1990s`, `H2O`),
 //! addresses (`post@example.org`, `example.org`), and words written in
 //! another script than the dictionary's, such as Greek in an English text.
 //! The interface leaves out much of this before it asks; what it asks about

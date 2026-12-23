@@ -1,6 +1,6 @@
 /**
  * The styles found beside the body of a PDF whose shape was kept, as the
- * one who brings it in is asked to name them (ADR 0045): what each can be
+ * one who brings it in is asked to name them: what each can be
  * made, and the first guess of a name for a kind of their own, which is
  * its look in words. Nothing is guessed of what a style means: only how it
  * looks.

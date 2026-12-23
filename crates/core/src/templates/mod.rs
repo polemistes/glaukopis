@@ -40,7 +40,7 @@ pub enum Group {
     Publisher,
     StyleGuide,
     /// Made by the writer, when they could be: none is listed, and a document
-    /// may still hold one, as it was when it was chosen (record 0184).
+    /// may still hold one, as it was when it was chosen.
     Own,
 }
 
@@ -266,7 +266,7 @@ impl Template {
             id: PLAIN.into(),
             name: "Plain document".into(),
             group: Group::Plain,
-            // The text and where the notes go: it suggests no part (record 0181).
+            // The text and where the notes go: it suggests no part.
             contents: [Body, Notes].into_iter().map(|part| ContentsItem::Part { part }).collect(),
             // The kinds most writers reach for, after text, which is 0.
             kind_keys: [
@@ -784,7 +784,7 @@ impl Templates {
     /// pages: those who ask for a manuscript do not ask for the pages they
     /// make of it, and it has those of the general manuscript. What the plain
     /// document says is its own alone: it is a blank page, with nothing on it
-    /// that the writer did not put there (record 0181), and every other type is something.
+    /// that the writer did not put there, and every other type is something.
     fn designed(&self, first: Template) -> Vec<Template> {
         let sent = |t: &Template| matches!(t.group, Group::Journal | Group::Publisher | Group::StyleGuide);
         let to_be_sent = sent(&first);
@@ -1344,7 +1344,7 @@ mod bundled {
         assert!(named >= 4 * 4, "the novel, the textbook, the article and the manuscript name their choices");
     }
 
-    /// A presentation is a type among the others, based on the plain document (ADR 0155).
+    /// A presentation is a type among the others, based on the plain document.
     #[test]
     fn a_presentation_is_a_type_among_the_others() {
         let templates = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));

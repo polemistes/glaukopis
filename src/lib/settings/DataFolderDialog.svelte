@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * Change… beside the data folder in the settings, and what follows it
-   * (ADR 0084): a folder is chosen, and what it holds decides. An empty
+   * Change… beside the data folder in the settings, and what follows it:
+   * a folder is chosen, and what it holds decides. An empty
    * folder has everything moved to it; one holding Glaukopis's data is used
    * as it is; anything else is refused, since two sets of data are not
    * merged. Either way Glaukopis then closes, saving everything, and starts

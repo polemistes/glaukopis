@@ -1,4 +1,4 @@
-// A document holds the reference styles it uses (record 0183). A citation
+// A document holds the reference styles it uses. A citation
 // put into a new document is set as author and date, Harvard's, the plain
 // document's style, and the document then holds that style. New style…,
 // under Reference style in Document properties, makes a style of one's own

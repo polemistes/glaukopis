@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * Messages of one person written close together, under one name (records
-   * 0092 and 0107): the initials of who wrote them on their colour, their
+   * Messages of one person written close together, under one name:
+   * the initials of who wrote them on their colour, their
    * name and the time of the first; an answer written on another day than
    * the day line it stands under shows its date as well. The time of each
    * message after the first is in its tooltip.

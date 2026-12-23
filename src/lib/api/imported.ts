@@ -51,7 +51,7 @@ export interface Imported {
   /**
    * The styles that recur beside the body, where the shape of the pages was
    * kept: paragraphs of style `n` are named `style:n` until the writer says
-   * what each is (ADR 0045).
+   * what each is.
    */
   styles: StyleFoundView[];
   /** Whether its parts are the document's own headings, read from the shape of a PDF's pages: its outline is shown before it is made. */

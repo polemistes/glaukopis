@@ -1,4 +1,4 @@
-// What a document is exported as (record 0091), made through the interface:
+// What a document is exported as, made through the interface:
 // a text with a citation in the line and one in a note, as the style of a
 // plain document writes them; the same as a novel, whose chapters begin a
 // page, and as a paper for a journal, with its page and its style; what
@@ -131,7 +131,7 @@ try {
   // Its pages are those of the plain document until it has a design of its own.
   check('the document is made with its style', /\(Nagy, 1979, p\. 73\)/.test(printed), printed.match(/\(Nagy[^)]*\)/)?.[0]);
 
-  // --- The particulars of the document, on its title block, which is an element of its own (record 0118) ---
+  // --- The particulars of the document, on its title block, which is an element of its own ---
   await app.click('.text-view .section .body');
   await sleep(300);
   await app.insertPart('Title block');

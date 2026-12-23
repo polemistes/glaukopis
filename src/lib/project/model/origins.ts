@@ -12,7 +12,7 @@ export const LOAD = 'load';
 
 /**
  * Origin of what another window of this program wrote into a project open in
- * both (ADR 0085): that window saved it, and it is not undone here.
+ * both: that window saved it, and it is not undone here.
  */
 export const WINDOW = 'window';
 
@@ -28,12 +28,12 @@ export const TIDY = 'tidy';
  * one writes must not take a comment away, and the comments have an undo of
  * their own where a note is taken back. What a change of the elements does
  * to the comments, such as the threads of an element removed, is LOCAL and
- * is undone with it (ADR 0053).
+ * is undone with it.
  */
 export const COMMENTS = 'comments';
 
 /**
- * Origin of what is written in the chat of a project (record 0092): a
+ * Origin of what is written in the chat of a project: a
  * message said, taken back, or the conversation deleted. Saved, but not
  * undone; the chat is not in the scope of undo at all, so that Ctrl+Z in
  * the text never takes a message back.
@@ -42,14 +42,14 @@ export const CHAT = 'chat';
 
 /**
  * Origin of a document type an element is given to hold where the document
- * lacked it (record 0184): saved, but not undone. It is no change of the
+ * lacked it: saved, but not undone. It is no change of the
  * writer's to the document, as a work cited is not. A type chosen is held in
  * the change that chose it, and is undone with it.
  */
 export const TYPE_HELD = 'type-held';
 
 /**
- * Origin of the copy of a reference style the project holds (record 0183):
+ * Origin of the copy of a reference style the project holds:
  * saved, but not undone, as a type held where it was lacking is.
  */
 export const STYLE_COPY = 'style-copy';
@@ -72,7 +72,7 @@ export const RECORD = 'record';
 
 /**
  * Origin of where things came from taken out of a project's document and
- * kept here, or put back (record 0148): saved, and not undone.
+ * kept here, or put back: saved, and not undone.
  */
 export const WHENCE = 'whence';
 

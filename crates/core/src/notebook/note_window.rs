@@ -1,4 +1,4 @@
-//! A note written in a window of its own (record 0109): the application in
+//! A note written in a window of its own: the application in
 //! another role, started with `--snippet` (or `--note`, as it was first
 //! called, which is still taken), opens one small window to write
 //! in, and what is sent from it is written into the notebook's inbox
@@ -97,7 +97,7 @@ fn root_in(place: &Path, environment: Option<PathBuf>, usual: impl FnOnce() -> P
 /// The text of a note as the window hands it over: as the texts of the
 /// notebook are written (ProseMirror's JSON of the body schema), its plain
 /// words beside it, and the files it holds; and the name written over it,
-/// empty where none was (record 0163).
+/// empty where none was.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct NoteText {
@@ -384,7 +384,7 @@ impl NoteWindow {
         let note = Collected {
             kind: Kind::Note,
             url: String::new(),
-            // The name written over the text, where one was: the snippet's, or the stack's (record 0163).
+            // The name written over the text, where one was: the snippet's, or the stack's.
             title: text.title.trim().to_owned(),
             when: crate::library::now(),
             text: text.words.clone(),

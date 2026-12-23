@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * One work proposed for a file, as the going-through and the finding of
-   * one file show it (record 0156): where it is from and why, and the
+   * one file show it: where it is from and why, and the
    * work; the words sent where a search in words found it. What stands in
    * place of the work, a list to choose among several, is given as children.
    */

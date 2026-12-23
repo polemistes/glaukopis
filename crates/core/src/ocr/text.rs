@@ -26,7 +26,7 @@ pub struct Line {
     pub right: f32,
     pub top: f32,
     pub bottom: f32,
-    /// Its look, as far as it can be told (ADR 0045).
+    /// Its look, as far as it can be told.
     pub style: Style,
     /// The runs of its text in one look, where the font says more than the
     /// line's style: italic, bold, small capitals. Empty for one look throughout.

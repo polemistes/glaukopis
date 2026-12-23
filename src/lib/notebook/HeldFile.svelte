@@ -2,7 +2,7 @@
   /**
    * A file a snippet holds, as it stands in the snippet: its name, with the icon
    * of its kind. It is opened by two presses, or by Enter where it is
-   * selected (record 0101).
+   * selected.
    */
   import FileIcon from '@lucide/svelte/icons/file';
   import type { FileView } from '$lib/api/files';

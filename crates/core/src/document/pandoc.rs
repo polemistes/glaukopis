@@ -99,7 +99,7 @@ pub struct Extras {
     /// Whether the numbers of the names are written into them: not where what reads the file numbers them so itself.
     pub written_numbers: bool,
     /// The line last written that has words in it, of no speaker or
-    /// direction, for a line that begins where it ended (ADR 0067); nothing
+    /// direction, for a line that begins where it ended; nothing
     /// at the start of a section.
     pub(super) line_before: RefCell<Option<super::passages::Before>>,
     /// Whether the document can carry the classes of kinds, as a page of the web can.
@@ -505,7 +505,7 @@ impl Converter<'_> {
         out
     }
 
-    /// A reference mark, raised (ADR 0039): in Word and Writer in a
+    /// A reference mark, raised: in Word and Writer in a
     /// character style of its own that can be changed there.
     fn refmark(&self, label: &str, out: &mut Vec<Value>) {
         if label.is_empty() {
@@ -603,7 +603,7 @@ impl Converter<'_> {
     /// Writes a section: what is made of it where it holds a part made
     /// deeper down than the parts, else its heading and its text; with the
     /// marks of what the parts made deeper down are about where they begin,
-    /// after its heading, and where they end, after its text (record 0182).
+    /// after its heading, and where they end, after its text.
     pub fn section(&self, section: &Section, out: &mut Vec<Value>) {
         if section.bounds.is_empty() {
             return self.written(section, out);
@@ -1095,8 +1095,8 @@ impl Converter<'_> {
         }
     }
 
-    /// Words with the colour behind them that their writer gave them (ADR
-    /// 0116), about everything else that is said of them. Markdown has the
+    /// Words with the colour behind them that their writer gave them,
+    /// about everything else that is said of them. Markdown has the
     /// words alone; Word and Writer are given them in a named style, which
     /// the pattern document is given (`export/word/styles.rs`, `export/writer.rs`).
     fn grounded(&self, current: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {

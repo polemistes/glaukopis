@@ -32,7 +32,7 @@ function checksum(bytes: Uint8Array): number {
  * (`decode` in `history.rs`), and written them anew for the window; so their
  * sums are not checked again here, and a record that does not read is not
  * damage on disk but the two readers disagreeing. That throws, with where
- * and why: the history is not to be cut short without a word (ADR 0052).
+ * and why: the history is not to be cut short without a word.
  */
 export function readRecords(bytes: Uint8Array): HistoryRecord[] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

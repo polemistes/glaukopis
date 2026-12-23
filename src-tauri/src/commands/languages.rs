@@ -1,5 +1,5 @@
-//! Commands for the languages of spelling and of OCR that are imported
-//! (ADR 0032): those there are, those a server offers, importing one from
+//! Commands for the languages of spelling and of OCR that are imported:
+//! those there are, those a server offers, importing one from
 //! the server or from files, and taking one away. What fetches or writes is
 //! done away from the window.
 
@@ -39,7 +39,7 @@ fn changed(state: &AppState, kinds: impl IntoIterator<Item = Kind>) {
     if kinds.contains(&Kind::Ocr) {
         state.discover_tools();
     }
-    // The other windows read the languages again (ADR 0085).
+    // The other windows read the languages again.
     glaukopis_core::changes::changed(glaukopis_core::changes::Area::Languages);
 }
 

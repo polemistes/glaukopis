@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The window of a snippet (record 0109): one text, the text's own editor
+   * The window of a snippet: one text, the text's own editor
    * over the body schema as the notebook's snippets have it, with its marks,
    * its lists, its keys and its undo; over it the one row of tools of every
    * place a text is written in (`WritingTools`, record 0163), with undo and
@@ -409,7 +409,7 @@
 
 <!-- The window's own keys and pastes, seen before the editor sees them. -->
 <div class="note-window" onkeydowncapture={onkeydown} onpastecapture={onpaste} role="presentation">
-  <!-- The one row of tools (record 0163), with what the window adds at its end. -->
+  <!-- The one row of tools, with what the window adds at its end. -->
   <div class="tools" data-note-window-tools>
     <WritingTools project={null} narrow alone>
       {#snippet middle()}

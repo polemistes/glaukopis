@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The library, or one collection, as a tree of elements (ADR 0031): made
+   * The library, or one collection, as a tree of elements: made
    * at the top of a project, new and named after it, or chosen, and opened
    * there.
    */

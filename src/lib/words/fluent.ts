@@ -374,7 +374,7 @@ export function apply(
 }
 
 /**
- * Changes to be put over the own words of a language (ADR 0035), as `apply`
+ * Changes to be put over the own words of a language, as `apply`
  * takes them. `there` are the files of own words as they are, `builtIn` the
  * language's files as they are built in. A message a change touches that the
  * own words lack is first given as it is built in, whole, so that a part is

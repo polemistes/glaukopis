@@ -1,4 +1,4 @@
-// Favourite documents (record 0086): Add to favourites in a document's menu
+// Favourite documents: Add to favourites in a document's menu
 // puts it under the heading Favourites at the top of the list, in the order
 // added; the heading folds as a folder does, by a click and by the keys; a
 // favourite's row opens the document, has its menu with no fold, is not moved
@@ -157,7 +157,7 @@ try {
   await app.press('Escape');
   await sleep(150);
 
-  // ---- the filter: the field finds documents by name when its menu says so (record 0098) ----
+  // ---- the filter: the field finds documents by name when its menu says so ----
   await app.click('[data-projects-pane] [data-list-field-menu]');
   await app.waitFor('[role="menu"]', 3000);
   await app.clickText('[role="menu"] [role^="menuitem"]', 'Find a document');

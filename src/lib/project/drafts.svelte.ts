@@ -1,5 +1,5 @@
 /**
- * What is written in the fields of a project and not yet sent (record 0094):
+ * What is written in the fields of a project and not yet sent:
  * the message of the chat that is being written, an answer to a comment, a
  * comment that is being begun, a note that is being changed. It is there
  * until it is sent or given up, whatever the window shows meanwhile and

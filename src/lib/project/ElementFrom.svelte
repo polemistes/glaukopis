@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Where an element came from, in a window of its own (record 0142): *From*,
+   * Where an element came from, in a window of its own: *From*,
    * its sources, each line by line (`notebook/sources.ts`); and
    * *About*, what is known of how it came. Nothing here is printed.
    */

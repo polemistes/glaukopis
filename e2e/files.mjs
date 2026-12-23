@@ -1,14 +1,14 @@
-// The files of the library (ADR 0043), through their view in the library's
+// The files of the library, through their view in the library's
 // place, in parts, each going on from what the one before left:
 //
 // 1. a tree of folders and files dropped on it, taken in with its
 //    structure; the folders, the list, the filters; a file given to a
-//    reference through the pane and the chooser; the columns of the list
-//    (record 0168): its headings, Folder left out in one folder, a sort by
+//    reference through the pane and the chooser; the columns of the list:
+//    its headings, Folder left out in one folder, a sort by
 //    a press, columns taken out and put back by the menu of the headings, a
 //    column made wider by its border, and the reference written as the
-//    usual style writes it in a bibliography; the pane in order (record
-//    0161): the name at its head renamed by two presses and by F2, its
+//    usual style writes it in a bibliography; the pane in order:
+//    the name at its head renamed by two presses and by F2, its
 //    sections and its tools in groups, and the file viewed on the side of
 //    the details while the list stays, another file shown in its turn; and
 //    a reference deleted while its file stays, unassigned;
@@ -260,7 +260,7 @@ try {
   await app.clickText('[data-file-folders] .item.all', 'All files');
   await sleep(250);
 
-  // The types of files, rows over the folders (record 0162): no folder, each with every file of its type.
+  // The types of files, rows over the folders: no folder, each with every file of its type.
   const typeRows = await app.exec(`return Array.from(document.querySelectorAll('[data-file-folders] [data-file-type]')).map((e) => e.dataset.fileType + ':' + e.querySelector('.name').textContent.trim() + ':' + e.querySelector('.count').textContent.trim())`);
   check('under All files, the rows of the types, each with how many', JSON.stringify(typeRows) === JSON.stringify(['picture:Images:1', 'pdf:PDFs:1', 'document:Text files:1', 'font:Fonts:0', 'other:Other files:0']), JSON.stringify(typeRows));
   await app.click('[data-file-folders] [data-file-type="pdf"]');
@@ -444,7 +444,7 @@ try {
     return /Lord 1960/.test(r?.reference ?? '') ? r : null;
   }, 5000).catch(() => null);
   check('an image is given to a reference as any file is', !!given, given?.reference);
-  // Its line says the reference as the usual style writes it in a bibliography, once written (record 0168):
+  // Its line says the reference as the usual style writes it in a bibliography, once written:
   // the plain document's style, Harvard (Cite Them Right), which writes titles in sentence case.
   const writtenRow = await until('the reference to be written in the style', async () => {
     const r = (await rows()).find((x) => x.hash === plate.hash);
@@ -464,7 +464,7 @@ try {
     /The singer of tales/.test((await app.exec(`return document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"]').getAttribute('title')`, plate.hash)) ?? ''),
   );
   check('and the file’s own name in its own column', given?.name === 'plate.png' && given?.nameShown === true, JSON.stringify(given));
-  // The pane names it by its own name, large, at its head; the reference stands under References (record 0161).
+  // The pane names it by its own name, large, at its head; the reference stands under References.
   const head = () => app.exec(`const h = document.querySelector('.file-pane [data-field="heading"]'); return h ? h.textContent.trim() : null`);
   const plateHead = await until('the pane to name the file', async () => ((await head()) === 'plate.png' ? head() : null), 5000).catch(() => null);
   check('the pane names the file by its own name at its head', plateHead === 'plate.png', JSON.stringify(plateHead));
@@ -482,7 +482,7 @@ try {
   const groups = await app.exec(`return Array.from(document.querySelectorAll('.file-pane [data-tools]')).map((g) => g.dataset.tools + ':' + Array.from(g.querySelectorAll('[data-action]')).map((b) => b.dataset.action).join(','))`);
   check('its tools lined up in groups, Rename, Move and Remove among them', JSON.stringify(groups) === JSON.stringify(['looking:view,open,open-with,reveal', 'out:show,copy,print,export', 'type:map,without-details', 'file:rename,name-by-reference,move,remove']), JSON.stringify(groups));
   await app.screenshot('files-2i-pane-in-order');
-  // Named by its reference on request, as export would name it (ADR 0074).
+  // Named by its reference on request, as export would name it.
   const nameOf = (hash) => record().files.find((f) => f.hash === hash)?.name;
   const toastWith = (re) => until('the notice', async () => (await toasts()).find((t) => re.test(t)), 5000).catch(() => '');
   await app.click('.file-pane [data-action="name-by-reference"]');
@@ -519,7 +519,7 @@ try {
   check('a file of no reference keeps its name first, and says it has none', noReference?.name.endsWith('.pdf') && noReference?.nameShown && noReference?.reference === 'No reference', JSON.stringify(noReference));
   await sleep(500);
   await app.screenshot('files-2e-columns');
-  // ---- the columns (record 0168) ----
+  // ---- the columns ----
   const headings = () =>
     app.exec(`return Array.from(document.querySelectorAll('[data-file-heads] [data-column]')).map((h) => h.dataset.column + (h.getAttribute('aria-sort') ? ':' + h.getAttribute('aria-sort') : ''))`);
   const heads = await headings();
@@ -590,7 +590,7 @@ try {
   const pdfShown = await until('the first page of the PDF', () => app.exists('.file-pane [data-preview] img[src^="blob:"]'), 20000).catch(() => false);
   check('the pane of a PDF shows its first page', pdfShown);
   await app.screenshot('files-2d-pane-pdf');
-  // ---- a file viewed on the side of the details, the list staying (record 0161) ----
+  // ---- a file viewed on the side of the details, the list staying ----
   const reader = () =>
     app.exec(`
       const r = document.querySelector('[data-reader]');
@@ -967,7 +967,7 @@ try {
   await app.rightClick(`[data-file-list] [data-hash="${chapter.hash}"]`);
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
-  // One file has its reference found as one file (record 0156); the window may ask the services by the folder's words.
+  // One file has its reference found as one file; the window may ask the services by the folder's words.
   await app.clickText('[role="menuitem"]', 'Find its reference');
   await app.waitFor('dialog [data-find-reference][data-finding="no"] [data-proposals]', 40000);
   const byFolder = await app
@@ -1007,7 +1007,7 @@ try {
   await until('the pane to have it', async () => (await paneFiles()) === had + 1, 5000).catch(() => {});
   check('the reference has the chapter now', (await paneFiles()) === had + 1, `${had} → ${await paneFiles()}`);
   // A PDF of the reference is shown in the library by a press on its name, in the place of the list, the
-  // reference beside it (ADR 0097), and has no eye of its own beside the name (ADR 0098).
+  // reference beside it, and has no eye of its own beside the name.
   check('a PDF of the reference has no Show button beside its name', !(await app.exists('.pane .file button[aria-label="Show"]')));
   await app.exec(`Array.from(document.querySelectorAll('.pane .file button.open')).find((b) => b.textContent.includes('chapter 3.pdf')).dataset.pick = '1'`);
   await app.click('.pane .file button.open[data-pick]');

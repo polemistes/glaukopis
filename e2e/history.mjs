@@ -1,4 +1,4 @@
-// The full history of a document (ADR 0021), in the running application: it
+// The full history of a document, in the running application: it
 // is turned on, what is written is kept, and the history answers as the
 // review asks it (`src/lib/history/types.ts`).
 

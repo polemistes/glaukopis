@@ -1,4 +1,4 @@
-/** The full history of a project (ADR 0021). Mirrors `src-tauri/src/commands/history.rs`. */
+/** The full history of a project. Mirrors `src-tauri/src/commands/history.rs`. */
 
 import { invoke } from '@tauri-apps/api/core';
 import { call, inTauri } from './backend';

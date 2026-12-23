@@ -11,7 +11,7 @@
 
 <script lang="ts">
   /**
-   * The workbench of a reading (ADR 0061), wherever a PDF or a picture is
+   * The workbench of a reading, wherever a PDF or a picture is
    * read: the pages at the top as a strip, each marked with what it gets,
    * the PDF's text or a reading by Tesseract; the page in view in panes, its
    * picture, the text the PDF has and what Tesseract read; and the settings

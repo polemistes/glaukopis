@@ -1,7 +1,7 @@
 //! The files a store keeps of its own beside what it stores: what the
 //! library knows of its collections and its files, the record of the
 //! pictures, the folders of the projects, the writer's own words, what a
-//! language that was imported says of itself (ADR 0052).
+//! language that was imported says of itself.
 //!
 //! One that cannot be read or understood is never taken for empty, which
 //! the next change would write over, and never stops the store from

@@ -1,5 +1,5 @@
 // Many small documents, most of them in one folder, as a writer has who
-// collects (record 0186): what they cost at the start of the program, in the
+// collects: what they cost at the start of the program, in the
 // list at the left, in the search through everything and in the
 // synchronization, measured, and held to what the record found after the
 // mending. It says its numbers.

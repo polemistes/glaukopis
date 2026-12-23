@@ -1,5 +1,5 @@
 /**
- * Adding to the lists of the document pane (record 0095). The references and
+ * Adding to the lists of the document pane. The references and
  * the images are added to from their own lists, and files dropped on either
  * list go where their kind belongs; what came is shown where it now stands,
  * which may be the other list. Whoever adds says what came and where it

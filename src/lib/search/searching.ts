@@ -2,8 +2,8 @@
  * Searching the elements of a project, as the text in view or the edit box
  * of an element does: what is found, in the order of the text.
  *
- * What is searched is read from the project, not from the editors (ADR
- * 0017). The passages of each element are kept while its name and text
+ * What is searched is read from the project, not from the editors.
+ * The passages of each element are kept while its name and text
  * stay as they are, so that a search after a change reads again only what
  * was changed.
  */
@@ -274,8 +274,8 @@ function findOne(
 /**
  * What is found in elements, one after the other: in each, its name first and
  * then its text. The name of the element that is `nameless` is not searched:
- * the text view does not show the name of the element in view over its text
- * (record 0181), and what is found must be where it can be shown and replaced
+ * the text view does not show the name of the element in view over its text,
+ * and what is found must be where it can be shown and replaced
  * in sight.
  */
 export function search(

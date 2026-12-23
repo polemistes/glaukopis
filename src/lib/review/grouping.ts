@@ -1,6 +1,6 @@
 /**
- * The changes within the element in view, as a review goes through them
- * (ADR 0022): what the history says changed there, grouped into what is
+ * The changes within the element in view, as a review goes through them:
+ * what the history says changed there, grouped into what is
  * decided at once.
  *
  * - A sentence is one change, with the words that changed marked in it,

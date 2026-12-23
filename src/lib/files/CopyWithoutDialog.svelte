@@ -5,7 +5,7 @@
    * on the pages each shown, what is lost besides where it holds, and at the
    * foot what the copy comes to (`copy-without.svelte.ts`). A kind unfolded
    * by its chevron lists what it holds, thing by thing, so that it is seen
-   * what goes (record 0169); a thing that lies on a page shows that page
+   * what goes; a thing that lies on a page shows that page
    * beside the list, with a frame where it lies.
    */
   import ChevronRight from '@lucide/svelte/icons/chevron-right';

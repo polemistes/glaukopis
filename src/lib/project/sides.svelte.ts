@@ -1,7 +1,7 @@
 /**
- * The sides of the window (ADR 0064): one or two, each showing a project of
+ * The sides of the window: one or two, each showing a project of
  * its own at an element, as diagram, text or timeline, or the sources of a
- * project in tabs, each a place in a file of the library (ADR 0069, 0072).
+ * project in tabs, each a place in a file of the library.
  * Nothing is the project of the view: what is of the window reads the
  * active side, the one that has the focus. The window keeps its arrangement
  * (the sides, the focus, whether they are switched, how the room is shared,
@@ -51,7 +51,7 @@ export interface MapSide {
   /**
    * Whether the project has just come into this side, opened from the list,
    * a link or the start screen: it brings what stood beside it when it was
-   * left, where the other side is free (ADR 0073). Not kept.
+   * left, where the other side is free. Not kept.
    */
   arriving?: boolean;
   /**
@@ -64,8 +64,8 @@ export interface MapSide {
 }
 
 /**
- * A side of the window that shows files of the library in tabs (ADR 0069,
- * 0072): the sources of a project, the one beside it or the one the window
+ * A side of the window that shows files of the library in tabs:
+ * the sources of a project, the one beside it or the one the window
  * was last in; or, where there is no project at all, tabs of its own.
  */
 export interface FileSide {
@@ -88,7 +88,7 @@ export const isFile = (side: SideSpec | null | undefined): side is FileSide =>
 
 /**
  * What comes beside a project arriving in a side, of what stood beside it
- * when it was left (ADR 0073): its tabs, or itself the other way, where the
+ * when it was left: its tabs, or itself the other way, where the
  * other side is free: none, a file side, or what the project it took the
  * place of left there (`freed`). A project remembers what was not there too
  * (addendum of 2026-12-01): left with nothing beside it, it comes with
@@ -157,7 +157,7 @@ const fileSide = (project: string | null, own: Sources | null = null): FileSide 
 /**
  * A side as it is kept, read with care: what is not a side is none. A side
  * kept before files were shown is a map; a file side kept before it had
- * tabs is one of no project, with one tab at its page (ADR 0072).
+ * tabs is one of no project, with one tab at its page.
  */
 function readSide(kept: unknown): SideSpec | null {
   if (!kept || typeof kept !== 'object') return null;
@@ -205,7 +205,7 @@ export class Sides {
   focused = $state(0);
   mirrored = $state(false);
   split = $state(0.5);
-  /** The project the window was last in (ADR 0072). */
+  /** The project the window was last in. */
   lastProject = $state<string | null>(null);
   /** Whether a project is there still: one deleted is not given a file side. */
   exists: (project: string) => boolean = () => true;
@@ -410,7 +410,7 @@ export class Sides {
     if (isMap(side)) side.outline = !side.outline;
   }
 
-  // ---- files in tabs (ADR 0069, 0072) ----
+  // ---- files in tabs ----
 
   /** The sources a file side shows: its project's, or its own. */
   sourcesOf(side: FileSide): Sources {
@@ -446,7 +446,7 @@ export class Sides {
   }
 
   /**
-   * Shows a file of the library (ADR 0072): in the file side there is,
+   * Shows a file of the library: in the file side there is,
    * the active one first, as a new tab or in its tab where it has one; else
    * the other side becomes a file side of the project beside it, in the
    * place of what it showed, or one is made beside the one there is; with
@@ -460,8 +460,8 @@ export class Sides {
   }
 
   /**
-   * Shows a file among the tabs of a project, with the project beside it
-   * (ADR 0074): what *Show* does in the notice of a file added to a
+   * Shows a file among the tabs of a project, with the project beside it:
+   * what *Show* does in the notice of a file added to a
    * project's tabs from the library. The project's map there is gets the
    * focus; else the active side shows the project, as it was left, with
    * nothing beside it but its tabs: what stood beside it when it was left
@@ -484,7 +484,7 @@ export class Sides {
   }
 
   /**
-   * Opens the tabs of the project beside the text as they were (ADR 0073):
+   * Opens the tabs of the project beside the text as they were:
    * the file side there is gets the focus; else one is made where
    * `showFile` would make it, with no tab added. Gives its key.
    */
@@ -526,7 +526,7 @@ export class Sides {
   /**
    * Shows a file in a side, as the trees under its chevron do: a file side
    * takes it as a tab; a map side becomes a file side of the project the
-   * map beside it shows, else of its own (ADR 0072). Where that project has
+   * map beside it shows, else of its own. Where that project has
    * a file side already, the file goes there.
    */
   showFileIn(key: string, file: string) {
@@ -601,14 +601,14 @@ export class Sides {
     this.#changeOf(key, (s) => zoomed(s, id, zoom));
   }
 
-  /** Puts another file into the tab shown, at its top and fitted: an image edited, kept as a new file (ADR 0071). */
+  /** Puts another file into the tab shown, at its top and fitted: an image edited, kept as a new file. */
   setFile(key: string, file: string) {
     const id = this.activeTab(key)?.id;
     if (id) this.#changeOf(key, (s) => replaced(s, id, file));
   }
 
   /**
-   * What follows a change of the sides (ADR 0072): a file side beside a map
+   * What follows a change of the sides: a file side beside a map
    * shows that map's project, and gives it the tabs it had of its own; the
    * project the window was last in is that of the active map, else of the
    * other side.
@@ -678,7 +678,7 @@ export class Sides {
    * active side that was kept showed (as it does when the window opens, or
    * the house goes back to the projects); else one side, at the project,
    * element and view the place names. A file the place names is shown where
-   * files are shown, the window otherwise as it was kept (ADR 0072). Sides
+   * files are shown, the window otherwise as it was kept. Sides
    * of projects that are gone are left out.
    */
   arrange(

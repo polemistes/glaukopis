@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * A side of the window (ADR 0064): a project of its own, opened as the
+   * A side of the window: a project of its own, opened as the
    * sides share it (`open-projects`), at an element, as diagram, text,
    * pages or timeline, with its outline and its bar. It registers itself by its key,
    * so that what is of the window acts on it (`side-api`). Where the element
@@ -79,7 +79,7 @@
 
   const project = $derived(open.project);
   const at = $derived(spec.at ?? PROJECT);
-  /** The document of this side: the element marked as the document where there is one, else the element in view (record 0081). */
+  /** The document of this side: the element marked as the document where there is one, else the element in view. */
   const documentAt = $derived(project ? documentOf(open.document, project.nodes, at) : at);
   /** The mark, for the menus of elements: set on an element, moved, taken off; saved with the view a moment after. */
   const marking: DocumentMark = {

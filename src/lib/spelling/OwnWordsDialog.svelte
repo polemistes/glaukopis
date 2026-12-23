@@ -40,7 +40,7 @@
     }
   }
 
-  // Changed in another window (ADR 0085).
+  // Changed in another window.
   $effect(() => {
     if (changes.counts.words) void untrack(load);
   });

@@ -1,5 +1,5 @@
-//! The tests of what Glaukopis makes deeper down than the parts (record
-//! 0182): printed where it stands, about the element directly over it, in
+//! The tests of what Glaukopis makes deeper down than the parts:
+//! printed where it stands, about the element directly over it, in
 //! every kind of document.
 
 use std::fs;

@@ -1,6 +1,6 @@
 /**
- * Reference styles and document types, as the interface holds them (record
- * 0149), and what a document reads of the type it holds (record 0184).
+ * Reference styles and document types, as the interface holds them,
+ * and what a document reads of the type it holds.
  *
  * A document holds its type as it was when it was chosen: the nearest
  * element at or over the one typeset that says a type holds it, or the top,
@@ -55,7 +55,7 @@ export interface Choice {
 }
 
 /**
- * Where the type of a document is said and held (record 0184): the nearest
+ * Where the type of a document is said and held: the nearest
  * element at or over the one typeset that says a type, with the type it
  * says; else the top, which says none and holds the type it was given.
  */
@@ -158,7 +158,7 @@ class Documents {
   }
 
   /**
-   * A type as a document is to hold it (record 0184): as this computer has
+   * A type as a document is to hold it: as this computer has
    * it now, the type and the design of its pages, with the options of the few
    * choices it names that are taken, by the ids of the choices, laid over
    * that (sketch 1 of the typesetting); where this computer lacks it, as an
@@ -187,7 +187,7 @@ class Documents {
   }
 
   /**
-   * A style as a document of a project uses it (record 0183): as the
+   * A style as a document of a project uses it: as the
    * project holds it, where it does, else as this computer has it.
    */
   styleOf(project: Project | null | undefined, id: string | undefined): StyleSummary | undefined {
@@ -334,8 +334,8 @@ class Documents {
 export const documents = new Documents();
 
 /**
- * The type of the document typeset from `at`, whole, as it holds it
- * (record 0184): what it suggests, offers and requires.
+ * The type of the document typeset from `at`, whole, as it holds it:
+ * what it suggests, offers and requires.
  * Where it holds none yet, the type it names as this computer has it, else
  * the plain document.
  */
@@ -354,7 +354,7 @@ export function typeAtCached(project: Project, at: string = PROJECT): Template |
 }
 
 /**
- * The template of an element's document as it is to be used (ADR 0054): the
+ * The template of an element's document as it is to be used: the
  * type it holds, with what the document requires otherwise laid over it, as the
  * elements over it and its own say (`Project.compositionOf`). What every file
  * and the checklist are made with; the core knows nothing of changes.
@@ -438,7 +438,7 @@ export async function documentRequest(
 
 /**
  * The reference style of a request for a document of a project: its id,
- * and the style as the project holds it, where it does (record 0183), which
+ * and the style as the project holds it, where it does, which
  * the core then uses and never the computer's style of the id.
  */
 export function styleAsked(project: Project, style: string): { style: string; styleXml?: string } {

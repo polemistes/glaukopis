@@ -1,6 +1,6 @@
 /**
- * Bringing documents in from files, each to become a tree of elements
- * (ADR 0012): under the element in view, or under the project itself.
+ * Bringing documents in from files, each to become a tree of elements:
+ * under the element in view, or under the project itself.
  *
  * The dialog is `DocumentDialog.svelte`, which is there wherever documents
  * are brought in: in a project, where the tree is made under the element in

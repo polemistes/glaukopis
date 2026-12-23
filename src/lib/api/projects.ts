@@ -44,11 +44,11 @@ export interface ProjectInfo {
   /** The folder the project is in on this computer. Not there for one in no folder. */
   folder?: string;
   view?: unknown;
-  /** The sources of the project: the tabs of its file side (ADR 0072), as `viewer/sources.ts` reads them. */
+  /** The sources of the project: the tabs of its file side, as `viewer/sources.ts` reads them. */
   sources?: unknown;
 }
 
-/** A folder of projects, on this computer alone (ADR 0031). It may lie in another. */
+/** A folder of projects, on this computer alone. It may lie in another. */
 /**
  * The id of the Inbox: the folder that is always among the folders, at the
  * top, the same on every computer, in which what comes from outside is put
@@ -165,8 +165,8 @@ export interface ProjectUpdate {
 }
 
 /**
- * Listens for what another window of this program writes into a project
- * (ADR 0085). The shell passes it to every window but the one that wrote
+ * Listens for what another window of this program writes into a project.
+ * The shell passes it to every window but the one that wrote
  * it, so this window listens as itself. Gives what ends the listening.
  */
 export async function onProjectUpdate(
@@ -188,12 +188,12 @@ export const projectSaveState = (
 export const projectSaveView = (id: string, view: unknown) =>
   call<void>('project_save_view', { id, view });
 
-/** The sources of a project as they were kept (ADR 0072); null where none were. */
+/** The sources of a project as they were kept; null where none were. */
 export const projectSources = (id: string) => call<unknown>('project_sources', { id });
 /** Keeps the sources of a project, on this computer alone. */
 export const projectSaveSources = (id: string, sources: unknown) =>
   call<void>('project_save_sources', { id, sources });
-/** Where things came from, kept on this computer where it does not follow the project (record 0148); null where nothing is. */
+/** Where things came from, kept on this computer where it does not follow the project; null where nothing is. */
 export const projectKept = (id: string) => call<unknown>('project_kept', { id });
 /** Keeps where things came from for a project on this computer; null where nothing is to be kept. */
 export const projectSaveKept = (id: string, kept: unknown) =>
@@ -237,7 +237,7 @@ export const projectHistory = (id: string) => call<HistoryEntry[]>('project_hist
 export const projectHistoryState = (id: string, entry: string) =>
   call<string>('project_history_state', { id, entry });
 
-// ---- a project as one file (ADR 0036): see `commands/projectfile.rs` ----
+// ---- a project as one file: see `commands/projectfile.rs` ----
 
 /** What a project file says of itself. */
 export interface ProjectFileManifest {
@@ -363,7 +363,7 @@ export async function projectFileRead(path: string): Promise<ProjectFile> {
 }
 
 /**
- * Writes the readable copy of a project (ADR 0041): its Org form, the works
+ * Writes the readable copy of a project: its Org form, the works
  * it cites as BibLaTeX and the pictures it shows. Into the project's own
  * folder, by its id, or into a folder the writer chose.
  */

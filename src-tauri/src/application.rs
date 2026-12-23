@@ -19,7 +19,7 @@ pub fn run() {
     #[cfg(target_os = "linux")]
     let compositor_asked = starting::previous_compositor();
     // Where the data is: the folder the writer chose, where a file in the
-    // settings place says so, else the usual one (ADR 0084). A move under
+    // settings place says so, else the usual one. A move under
     // way is finished first, before anything is open in either folder.
     let place = paths::settings_place();
     let from_environment = paths::data_dir_from_environment();
@@ -62,7 +62,7 @@ pub fn run() {
     starting::say_compositor(compositor_asked);
 
     // Started again while it runs, Glaukopis opens a new window of the one
-    // that runs (ADR 0085), first of the plugins, as the plugin asks. Not
+    // that runs, first of the plugins, as the plugin asks. Not
     // where GLAUKOPIS_DATA_DIR says where the data is: the scripts set it,
     // and must never reach a Glaukopis someone works in through the session
     // bus they share; and a portable installation keeps to its folder. There
@@ -457,7 +457,7 @@ pub fn run() {
             if let Some(state) = app.try_state::<state::AppState>() {
                 state.zotero_done();
             }
-            // The children that keep files open for the views end with it (ADR 0072).
+            // The children that keep files open for the views end with it.
             glaukopis_core::ocr::server::end_all();
             // And those that keep the pages of documents.
             glaukopis_core::pages::end_all();
@@ -478,13 +478,13 @@ impl Start {
     /// Opens the data folder at `root` and makes the windows; says what went
     /// wrong and ends where it cannot. A folder the writer chose that cannot
     /// be opened, a disk not plugged in, is asked about: the usual folder
-    /// for this run, or quit (ADR 0084).
+    /// for this run, or quit.
     fn open(&self, app: &AppHandle, root: PathBuf, chosen: bool) {
         match starting::opening(root.clone(), chosen, self.resources.clone(), starting::speak_as_chosen) {
             starting::Opening::Ready(mut state) => {
                 state.data_folder_chosen = chosen;
                 // The engine that keeps this computer the same as the
-                // writer's others (record 0120): made with the stores it
+                // writer's others: made with the stores it
                 // shares with the commands, and started once the windows are.
                 let sync = commands::sync::engine(app, &state, glaukopis_core::sync::Takes::Everything);
                 app.manage(*state);
@@ -574,7 +574,7 @@ fn window_builder<'a>(
     Ok(builder)
 }
 
-/// Makes a new window (ADR 0085), like the first, with the start screen or
+/// Makes a new window, like the first, with the start screen or
 /// the place `open` names, and the list of projects as `list` says (shown or
 /// not, and how wide, as in the window it came from; as the settings say
 /// where nothing is said), beside `beside` and a little down and to the

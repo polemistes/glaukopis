@@ -1,5 +1,5 @@
 //! Languages of spelling and of reading text in pictures (OCR) that are
-//! imported, rather than coming with the application (ADR 0032).
+//! imported, rather than coming with the application.
 //!
 //! A language comes as a package: a zip file that holds a `manifest.json`,
 //! which says what it is, and the files themselves; for spelling a

@@ -1,5 +1,5 @@
 /**
- * The projects the sides of the window show (ADR 0064): each opened once,
+ * The projects the sides of the window show: each opened once,
  * however many sides show it, with its own sharing, so that one that is
  * shared stays in touch; with what it keeps of how it was looked at (the
  * cameras of its diagrams, what is folded in its text, where each text was
@@ -88,7 +88,7 @@ export const opener: Opener = {
   here(id, project) {
     openHere(id, project);
     project.setMe(me());
-    // The document types and the reference styles it uses are kept in it while it is open (records 0183, 0184).
+    // The document types and the reference styles it uses are kept in it while it is open.
     const types = holdTypes(project);
     const styles = holdStyles(project);
     stylesKept.set(project, () => {
@@ -133,28 +133,28 @@ export class OpenProject {
   outlineWidth = $state(240);
   /** Where it was left: the element and the view of the side that showed it last. */
   left = $state.raw<Left | null>(null);
-  /** What stood beside it then, where that was its own (ADR 0073). */
+  /** What stood beside it then, where that was its own. */
   beside = $state.raw<Beside | null>(null);
   /**
    * The element marked as the document, or none: the document of every side
    * that shows the project, wherever it is in it, while the element is there;
-   * the element in view otherwise (record 0081). Kept with the view on this
+   * the element in view otherwise. Kept with the view on this
    * computer, not in the project.
    */
   document = $state.raw<string | null>(null);
   /**
    * The message of its chat that was read last, or none: kept with the view
-   * on this computer, as the mark of the document is (record 0092).
+   * on this computer, as the mark of the document is.
    */
   chatRead = $state.raw<ReadMark | null>(null);
   /**
    * What is written in its fields and not yet sent: the message of the chat
    * being written, an answer to a comment. There until it is sent or given
    * up, whatever is shown meanwhile; kept with the view on this computer,
-   * not in the project, so that nobody else sees it (record 0094).
+   * not in the project, so that nobody else sees it.
    */
   readonly drafts = new Drafts();
-  /** The comment that is being begun in it, or none: kept as what is written of it is (record 0094). */
+  /** The comment that is being begun in it, or none: kept as what is written of it is. */
   commenting = $state.raw<Beginning | null>(null);
   /** How many sides show it. */
   refs = 0;

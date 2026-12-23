@@ -1,7 +1,7 @@
 /**
  * Where the picture of the screen lies in a window that marks, and the
- * rectangle a press and a drag mark on it, in the picture's own pixels
- * (record 0164). Over a monitor the picture lies one pixel of it to one of
+ * rectangle a press and a drag mark on it, in the picture's own pixels.
+ * Over a monitor the picture lies one pixel of it to one of
  * the screen, from the window's corner; fitted, it is made as large as the
  * window holds, never larger than one to one, in its middle.
  */

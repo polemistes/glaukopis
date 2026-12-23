@@ -56,8 +56,7 @@
     at: string;
     /**
      * The element whose document the numbers and the words that point are
-     * of: the element in view, or the one marked as the document (record
-     * 0081).
+     * of: the element in view, or the one marked as the document.
      */
     documentAt: string;
     items: OutlineItem[];
@@ -86,7 +85,7 @@
   const folded = $derived(outlineFolds(at));
   /** The items that are listed: not those under a folded one. */
   const items = $derived(listed(all, folded));
-  /** The numbers of the headings as the document prints them (record 0079). */
+  /** The numbers of the headings as the document prints them. */
   const printed = $derived(numbering.of(project, documentAt));
   const numberOf = (id: string) => {
     const p = printed.byId.get(id);

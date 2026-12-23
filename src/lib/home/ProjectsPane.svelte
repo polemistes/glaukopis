@@ -1,10 +1,10 @@
 <script lang="ts">
   /**
-   * The list of projects at the left (ADR 0033, 0063): the one place where
+   * The list of projects at the left: the one place where
    * the folders, the projects and the elements are shown as a tree. One
    * click opens a project; the project of each side of the window is marked,
    * with its tree under it down to the element in view there. Its head has
-   * the start of the row at the top of the window (ADR 0096), and begins,
+   * the start of the row at the top of the window, and begins,
    * joins and opens projects, and shows the deleted ones and the project of
    * all the projects. It stands outside the view of a project, so
    * that it stays as it was when another is opened; whether it is shown, and

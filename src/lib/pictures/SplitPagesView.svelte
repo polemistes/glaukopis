@@ -14,7 +14,7 @@
    * an image, or its button, show it large in the same view, to put the line
    * exactly, with the one before and the one after; back, or Escape, leave it.
    * Where *Straighten each page* is on, each image is drawn turned by the
-   * angle found for it (record 0138), and large its angle can be set by hand
+   * angle found for it, and large its angle can be set by hand
    * with the slider of the image editor. What is chosen is
    * `split-pages.svelte.ts`'s.
    */

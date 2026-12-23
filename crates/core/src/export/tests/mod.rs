@@ -119,8 +119,8 @@ fn request(style: &str) -> Request {
     r
 }
 
-/// The plain document as it was before it suggested no part (record
-/// 0181): a title page, the text, the notes and the bibliography. The
+/// The plain document as it was before it suggested no part:
+/// a title page, the text, the notes and the bibliography. The
 /// documents of the tests are made elsewhere than of a tree, and are
 /// printed in the order of the template they are given.
 fn with_title_page() -> Template {

@@ -28,7 +28,7 @@
 
   /**
    * The kinds Ctrl+Alt with a digit gives, as the document type of the
-   * element in view on the side that has the focus gives them (ADR 0066):
+   * element in view on the side that has the focus gives them:
    * by the digit, with the kinds of the writer's own for their names.
    * Nothing where no document is in view.
    */

@@ -137,7 +137,7 @@ describe('a table is put into the text', () => {
     expect($from.pos).toBe(cell(v, 0) + 2);
     // It can be pointed to.
     expect(v.state.doc.child(1).attrs.id).toMatch(/^[0-9A-Za-z]{12}$/);
-    // It is numbered as the document says (record 0140).
+    // It is numbered as the document says.
     expect(v.state.doc.child(1).attrs.numbered).toBeNull();
   });
 

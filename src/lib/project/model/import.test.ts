@@ -103,7 +103,7 @@ describe('a document made into a branch', () => {
     )!;
 
     expect(trees(project)).toEqual(['The first', 'Wrath and the hero']);
-    // The abstract is an element, first under the top, set as the part `abstract` (ADR 0038).
+    // The abstract is an element, first under the top, set as the part `abstract`.
     expect(outline(project, made.top)).toEqual([
       '0 Wrath and the hero',
       '1 Abstract',

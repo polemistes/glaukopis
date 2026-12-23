@@ -7,8 +7,8 @@
  *
  * The copy is made through the form in which elements are carried between
  * documents (`project/model/portable.ts`), so that it is on the surface what
- * it was where it came from, and remembers where that was as every copy does
- * (record 0142). **Nothing is written into the document it came from**: one
+ * it was where it came from, and remembers where that was as every copy does.
+ * **Nothing is written into the document it came from**: one
  * that is not open is opened to be read, and let go (`readElsewhere`). A
  * whole document is one thing: the document's name, its own text, and its
  * elements under it (`portableWhole`). A picture is the same file in the

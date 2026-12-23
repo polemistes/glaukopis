@@ -1,5 +1,5 @@
-// References and citations copied as a reference style writes them (record
-// 0090): references from the library in the usual style, by Ctrl+C and by
+// References and citations copied as a reference style writes them:
+// references from the library in the usual style, by Ctrl+C and by
 // the menu, as words and as HTML; a citation in the style of its document,
 // by the button where it is opened, and by Ctrl+C when it is selected
 // alone; references from the pane of a document, in the usual style still;

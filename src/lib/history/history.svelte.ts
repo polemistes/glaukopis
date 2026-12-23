@@ -1,5 +1,5 @@
 /**
- * The history of a project that is open (ADR 0021), as the window has it: the
+ * The history of a project that is open, as the window has it: the
  * `History` of the contract, answered by the engine in a worker, which reads
  * the history only when it is first asked something, never when the project
  * is opened. What changes the project is done here, in the document that is

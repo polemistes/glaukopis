@@ -1,5 +1,5 @@
 /**
- * The images figures show, as the window holds them (ADR 0070).
+ * The images figures show, as the window holds them.
  *
  * Images are files of the library, as every other file is; a figure in a
  * text names its file by what the file holds. Here is what figures need of
@@ -143,7 +143,7 @@ class Pictures {
   /**
    * Done before the pictures are sent: where what they say of themselves
    * does not go to the others, each is given a copy without it, and true is
-   * given, so that the core sends none that says something (record 0148).
+   * given, so that the core sends none that says something.
    */
   #plain: () => Promise<boolean> = async () => false;
   /** Whether the project is shared, so that images can come from elsewhere. */
@@ -158,7 +158,7 @@ class Pictures {
   /**
    * Where the bytes of a picture a figure shows are read from: the
    * library's store; in the window of a note, which has no library, the
-   * files of the note (record 0109).
+   * files of the note.
    */
   readFrom: (hash: string) => Promise<Uint8Array> = async (hash) => fileRead(await filePath(hash));
 

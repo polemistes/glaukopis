@@ -1,9 +1,9 @@
 /**
- * A map of the projects (ADR 0031): a new project that has the folders as
+ * A map of the projects: a new project that has the folders as
  * elements, nested as the folders are, and under each folder the projects
  * in it; or, when everything is wanted, under each project its trees and
  * under each tree its whole branch of elements, names and texts. Since a
- * project is one tree (ADR 0037), it is all under the new project's own
+ * project is one tree, it is all under the new project's own
  * element.
  */
 
@@ -48,7 +48,7 @@ function copyFragment(from: Y.XmlFragment | null, to: Y.XmlFragment | null) {
 
 /**
  * A project as it is on disk, read and not written: brought into one tree
- * as it is when opened (ADR 0037), which is not written back.
+ * as it is when opened, which is not written back.
  */
 async function read(info: ProjectInfo): Promise<Project> {
   await projects.closed(info.id);

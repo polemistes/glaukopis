@@ -3,7 +3,7 @@
  * `chi_sim`, `script/Latin`), with their names in the language of the
  * interface; and those that are chosen to read with at first: those of the
  * settings, and where none are set there, the language of the text and that
- * of the interface (ADR 0018).
+ * of the interface.
  */
 
 import { languageName, languages, primary, t } from '$lib/i18n';

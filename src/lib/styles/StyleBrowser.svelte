@@ -14,7 +14,7 @@
   interface Props {
     /** Called with the id of the style chosen. */
     onchoose: (id: string) => void;
-    /** New style…: a style of one's own made from a shape or from another (record 0183). */
+    /** New style…: a style of one's own made from a shape or from another. */
     onnew?: () => void;
     onclose: () => void;
   }

@@ -141,7 +141,7 @@ try {
   await app.waitGone('dialog[open]', 15000);
   await app.waitForText('.text-view .section .heading .prose.title', 'The book', 8000);
   await app.openMap('The book');
-  // The book in view is named by the path, not over its text (record 0181); its elements are the headings.
+  // The book in view is named by the path, not over its text; its elements are the headings.
   await until('the book in view', async () => (await app.inView()) === 'The book' && (await shown()).includes('One'));
   await sleep(600);
   for (const name of ['One', 'Two', 'Three', 'Four']) await section(name);

@@ -1,7 +1,7 @@
 /**
  * The Fluent files of a folder, read and written, for the words of a
- * language written out from a project of words (ADR 0034); and the own
- * words of the data directory, laid over those built in (ADR 0035).
+ * language written out from a project of words; and the own
+ * words of the data directory, laid over those built in.
  */
 
 import { call } from './backend';

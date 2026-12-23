@@ -1,5 +1,5 @@
-// The lists of the document pane are added to as the Library page is (record
-// 0095): the references of the pane have two choices, Cited and All; the +
+// The lists of the document pane are added to as the Library page is:
+// the references of the pane have two choices, Cited and All; the +
 // opens the menu with New reference and the four of the page, and New
 // reference opens the form, and a reference made there is shown among all,
 // selected; a .bib file dropped on the list makes references, and the list

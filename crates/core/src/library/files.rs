@@ -1,5 +1,5 @@
 //! What is known of the files of the library, and the folders they are kept
-//! in: `library/files.json`, beside the store (ADR 0043).
+//! in: `library/files.json`, beside the store.
 //!
 //! The store itself (`attachments.rs`) keeps every file by the hash of its
 //! content, and the entries name the files they have by their stored paths.
@@ -55,7 +55,7 @@ pub struct FileRecord {
     /// in the store without a record, the time of the file.
     pub added: String,
     /// Of an image, how large it is in its pixels, where that can be told:
-    /// not of a drawing (ADR 0070).
+    /// not of a drawing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub width: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -66,11 +66,11 @@ pub struct FileRecord {
     pub alt: String,
     /// Of a file made from another, the hash of the one it was made from:
     /// an image made to be a figure (turned upright, or made into PNG),
-    /// edited, or made smaller (ADR 0070, 0071). It does not say which.
+    /// edited, or made smaller. It does not say which.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub made_from: Option<String>,
-    /// Of a PDF, the places marked in it, in the order they stand (ADR
-    /// 0072): of the file, so the same from every project.
+    /// Of a PDF, the places marked in it, in the order they stand:
+    /// of the file, so the same from every project.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub bookmarks: Vec<Bookmark>,
     /// Whether Snippets holds the file: beside the library, or alone, when
@@ -87,14 +87,14 @@ pub enum Held {
     /// The notebook holds it, and the library has it too.
     Also,
     /// Snippets holds it alone: the list of files shows it, at the top and
-    /// in no folder, but it is none of the library's own (record 0162).
+    /// in no folder, but it is none of the library's own.
     Only,
 }
 
 impl FileRecord {
     /// Whether the file is the library's own: every file but one Snippets
-    /// holds alone, which the list of files shows all the same (record
-    /// 0162), and which leaves the store with its last snippet.
+    /// holds alone, which the list of files shows all the same,
+    /// and which leaves the store with its last snippet.
     pub fn own(&self) -> bool {
         self.notebook != Some(Held::Only)
     }
@@ -390,7 +390,7 @@ impl Files {
 
     /// Puts a file in a folder, or at the top in none. One Snippets held
     /// alone, put in a folder, is the library's own from then on, and stays
-    /// when no snippet holds it (record 0162).
+    /// when no snippet holds it.
     pub fn move_file(&mut self, hash: &str, folder: Option<&str>) -> Result<FileRecord> {
         if let Some(folder) = folder {
             self.folder(folder)?;
@@ -985,7 +985,7 @@ mod tests {
     }
 
     /// What Snippets holds alone is no file of the library's own until the writer
-    /// puts it in a folder; at the top it is still Snippets' alone (record 0162).
+    /// puts it in a folder; at the top it is still Snippets' alone.
     #[test]
     fn a_file_snippets_holds_alone_is_the_librarys_once_put_in_a_folder() {
         let mut files = Files::default();

@@ -996,7 +996,7 @@ enum Asked {
         out: PathBuf,
         chosen: Chosen,
     },
-    /// What the file holds of one kind, thing by thing (record 0169).
+    /// What the file holds of one kind, thing by thing.
     Things {
         kind: Kind,
     },
@@ -1088,7 +1088,7 @@ pub fn holds(path: &Path, work: &Path, stop: &AtomicBool) -> Result<Holds> {
     }
 }
 
-/// What the PDF at `path` holds of one kind, thing by thing (record 0169),
+/// What the PDF at `path` holds of one kind, thing by thing,
 /// read in a child with limits as the kinds are; `work` is where the child's
 /// place is made. Stopped by `stop`.
 pub fn things(path: &Path, kind: Kind, work: &Path, stop: &AtomicBool) -> Result<super::things::Things> {

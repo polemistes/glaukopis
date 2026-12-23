@@ -1,7 +1,7 @@
 /**
  * The words of a language as a project of Glaukopis, to be read through and
  * mended in the application itself, with its spelling, its search and its
- * history, and written back as Fluent files (ADR 0034).
+ * history, and written back as Fluent files.
  *
  * The project has a tree for each Fluent file (`common`, `editor`, …),
  * under its own element, and under that an element for each part of a

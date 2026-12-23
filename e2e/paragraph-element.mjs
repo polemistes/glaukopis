@@ -1,4 +1,4 @@
-// A paragraph made an element, in the text (record 0108). Alt+Enter with the
+// A paragraph made an element, in the text. Alt+Enter with the
 // cursor in a paragraph, wherever in it, makes the whole paragraph the name
 // of a new element after this one, the paragraphs below it the new element's
 // text, the paragraphs above staying; with words selected, the words are the
@@ -31,7 +31,7 @@ try {
   const MARKED = 'The wrath of achilles.';
 
   /** The sections of the text, by name and depth. */
-  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  // The element in view has no name over its text: the last crumb of the path names it.
   const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   const sections = () =>
     app.exec(

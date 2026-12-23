@@ -1,5 +1,5 @@
 /**
- * The menu of a misspelt word (ADR 0019): what it may be, "Add to my
+ * The menu of a misspelt word: what it may be, "Add to my
  * words", and "Ignore in this project". It is opened by the right button on
  * the word, or by F7 at the cursor, in the editors and in the text that is
  * drawn without one.

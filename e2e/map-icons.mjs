@@ -1,6 +1,6 @@
 // The small round buttons that enter an element and go up again, in the
 // diagram; in the text no such button, the element in view having no name
-// over its text (record 0181), and Alt+Shift+Up going up from its text; an
+// over its text, and Alt+Shift+Up going up from its text; an
 // element with no text is written in at once; and the keys that make new
 // elements work in an empty text.
 
@@ -19,7 +19,7 @@ try {
   await app.installErrorHook();
 
   /** Where the focus is: the element whose section holds it, and which part. */
-  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  // The element in view has no name over its text: the last crumb of the path names it.
   const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   const where = () =>
     app.exec(

@@ -1,4 +1,4 @@
-//! The window of a note (record 0109): the application in another role,
+//! The window of a note: the application in another role,
 //! `glaukopis --note`, one small window to write a note in and nothing else.
 
 use glaukopis_core::notebook::note_window::{self, NoteWindow};
@@ -13,7 +13,7 @@ use crate::{commands, starting};
 /// (`capabilities/note-window.json`).
 const NOTE_WINDOW: &str = "note";
 
-/// The application in another role (record 0109): one small window to write
+/// The application in another role: one small window to write
 /// a note in, whose words go into the notebook's inbox when they are sent,
 /// and nothing else of the application. Beside the application and never
 /// through it: no part in the single instance, so that it opens while

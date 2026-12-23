@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * What is to be done with the works of a project file that the library
-   * has otherwise (ADR 0036): one of the same id that differs, or one that
+   * has otherwise: one of the same id that differs, or one that
    * is the same work under another id. What is not asked is said below.
    */
   import type { SummaryLite } from '$lib/api/library';

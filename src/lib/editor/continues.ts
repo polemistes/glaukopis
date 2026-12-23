@@ -1,5 +1,5 @@
 /**
- * Lines that begin where the line before ended (ADR 0067), as the second
+ * Lines that begin where the line before ended, as the second
  * part of a line of verse shared by two speakers is set: the mark at the
  * start of such a line (`continues` in `schema.ts`) is given the width of
  * the line before, as it is drawn, and an em, so that the line's words

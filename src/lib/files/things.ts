@@ -1,6 +1,6 @@
 /**
- * What a thing a PDF holds is called, in the window of *Unclutter file…*
- * (record 0169): a line that can be read for each, by its kind. A comment
+ * What a thing a PDF holds is called, in the window of *Unclutter file…*:
+ * a line that can be read for each, by its kind. A comment
  * by its kind and who wrote it, with what is written in it; a link by where
  * it leads; a bookmark by its title; an attached file by its name; a field
  * of a form by its name, with what is written or chosen in it; a script by

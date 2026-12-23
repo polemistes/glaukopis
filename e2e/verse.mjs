@@ -1,4 +1,4 @@
-// Verse and texts side by side (ADR 0041): a poem typed as one types any
+// Verse and texts side by side: a poem typed as one types any
 // text, Shift+Enter for a line and Enter for a stanza, made Verse from the
 // kind menu; a speaker before it; Tab indenting one line; the lines
 // numbered through the speaker and across the stanza from Line numbering

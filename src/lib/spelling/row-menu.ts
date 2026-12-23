@@ -1,5 +1,5 @@
 /**
- * The menu of spelling in the row of writing tools (record 0170): whether
+ * The menu of spelling in the row of writing tools: whether
  * spelling is checked, whether case is held to, and the two languages that
  * spelling follows, the document's and that of what is selected. The
  * language of words is no kind of words, so it stands here, beside what it

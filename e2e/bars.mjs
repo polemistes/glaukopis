@@ -1,4 +1,4 @@
-// The bar of a side on one line (record 0171): in a wide window everything
+// The bar of a side on one line: in a wide window everything
 // stands in the bar but Print…, Print as a booklet… and Export…, which are in More at its end and
 // still open the print dialog's pages and the dialog of the kinds of file.
 // Narrowed step by step, the bar keeps its height: the least used go into

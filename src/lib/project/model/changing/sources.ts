@@ -1,5 +1,5 @@
 /**
- * Where an element came from (record 0142): its sources, each kept once in
+ * Where an element came from: its sources, each kept once in
  * the map `sources` of the document and named by the elements, in order,
  * and what is known of how it came, as a snippet has them
  * (`../sources.ts`). Written where an element is made of something that

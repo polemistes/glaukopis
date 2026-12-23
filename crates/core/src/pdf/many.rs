@@ -1,4 +1,4 @@
-//! Many PDFs, one after another (record 0158): what each would come to made
+//! Many PDFs, one after another: what each would come to made
 //! smaller, what each holds, each made smaller or copied without what is
 //! chosen. One file at a time, so that never two children read PDFs at
 //! once: a child may take much memory for a large scan, and two of them

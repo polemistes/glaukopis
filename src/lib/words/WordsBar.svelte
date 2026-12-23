@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * Over a project of the words of a language (ADR 0034): what it is, and
+   * Over a project of the words of a language: what it is, and
    * the writing of what was changed in it into Fluent files, with what was
    * and was not written; or into the own words of the data directory, to be
-   * used at once (ADR 0035).
+   * used at once.
    */
   import Languages from '@lucide/svelte/icons/languages';
   import { open as chooseFolder } from '@tauri-apps/plugin-dialog';

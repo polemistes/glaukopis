@@ -1,5 +1,5 @@
 /**
- * The pane of the window beside the sides (ADR 0064): the document pane,
+ * The pane of the window beside the sides: the document pane,
  * which shows the document of the active side. Its
  * state is the window's, kept with its arrangement, not a project's.
  */

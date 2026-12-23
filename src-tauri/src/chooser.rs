@@ -1,5 +1,5 @@
-//! The system's own window for choosing the program a file is opened in
-//! (record 0161), where the system has one: on Linux the chooser of the
+//! The system's own window for choosing the program a file is opened in,
+//! where the system has one: on Linux the chooser of the
 //! desktop portal (`org.freedesktop.portal.OpenURI.OpenFile` asked with
 //! `ask`), on Windows its *Open with*. macOS has none, nor a phone: the
 //! interface then chooses the program as a file.

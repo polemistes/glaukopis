@@ -1,12 +1,12 @@
-//! Commands for the synchronization between the writer's computers (record
-//! 0120), and the engine as the application runs it. Mirrors
+//! Commands for the synchronization between the writer's computers,
+//! and the engine as the application runs it. Mirrors
 //! `src/lib/api/sync.ts`.
 //!
 //! The engine is the core's (`glaukopis_core::sync`), one thread that brings
 //! this computer to be the same as its home. What it has to tell goes to
 //! every window as an event; what another computer wrote into a project or
-//! the notebook is handed to the windows as a change of another window is
-//! (record 0085), and is in the log already.
+//! the notebook is handed to the windows as a change of another window is,
+//! and is in the log already.
 
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 

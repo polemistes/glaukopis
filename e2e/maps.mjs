@@ -339,7 +339,7 @@ try {
   const headings = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section .heading .title')).map((e) => e.textContent.trim())`,
   );
-  // The element in view is named by the path, not over its text (record 0181): the headings are those under it.
+  // The element in view is named by the path, not over its text: the headings are those under it.
   const inView = await app.inView();
   check(
     'the text has the elements as headings, in order, under the one in view that the path names',
@@ -571,7 +571,7 @@ try {
   await app.click('.pane-bar [data-paragraph-kind]');
   await app.clickText('[role="menuitem"]', 'Quotation');
   await sleep(200);
-  // A paragraph set to a quotation is labelled so, and seen as a run of quotations (ADR 0041).
+  // A paragraph set to a quotation is labelled so, and seen as a run of quotations.
   check(
     'the kind of paragraph is chosen from a list',
     /<p[^>]*data-kind="quote"/.test(await written()) && /<p[^>]*data-run="quote"/.test(await written()),

@@ -1,4 +1,4 @@
-// Breaks, elements across documents, and the pane of documents (ADR 0033): the
+// Breaks, elements across documents, and the pane of documents: the
 // break within a paragraph is drawn with a sign that is not text; a regular
 // expression finds across a paragraph break with \p, and a replacement joins
 // and splits paragraphs and takes a break away; the pane of documents opens

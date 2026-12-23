@@ -12,7 +12,7 @@ const MODES: readonly MapMode[] = ['diagram', 'text', 'pages', 'timeline'];
 /**
  * The view a place that was kept names, as an address, a side or what a
  * document remembers of its view does; none where it names none. The
- * surface of an element was a view once (record 0143) and is none any more:
+ * surface of an element was a view once and is none any more:
  * a place left on it is read as the text.
  */
 export function modeOf(kept: unknown): MapMode | undefined {
@@ -20,24 +20,24 @@ export function modeOf(kept: unknown): MapMode | undefined {
   return MODES.find((m) => m === kept);
 }
 
-/** The types of files, in the order of their rows over the folders (record 0162). */
+/** The types of files, in the order of their rows over the folders. */
 export const FILE_TYPES: readonly FileKind[] = ['picture', 'pdf', 'document', 'font', 'other'];
 
 export type Route =
-  /** The start screen, while no project is open (ADR 0063). */
+  /** The start screen, while no project is open. */
   | { view: 'home' }
   | { view: 'library'; collection?: string; entry?: string }
   /**
    * The files of the library, in the library's place: the folder in view,
-   * or the type of file, a row over the folders (record 0162), and the
+   * or the type of file, a row over the folders, and the
    * file selected.
    */
   | { view: 'files'; folder?: string; type?: FileKind; file?: string }
-  /** A project, and the element in view within it (ADR 0037): the project itself where none is named. */
+  /** A project, and the element in view within it: the project itself where none is named. */
   | { view: 'project'; project: string; at?: string; mode?: MapMode }
   /**
-   * A file of the library shown in a side of the window (ADR 0069), at a page;
-   * among the tabs of the project named, with that project beside it (ADR 0074),
+   * A file of the library shown in a side of the window, at a page;
+   * among the tabs of the project named, with that project beside it,
    * else of the window's.
    */
   | { view: 'file'; file: string; page?: number; project?: string }
@@ -70,7 +70,7 @@ export function parseRoute(hash: string): Route {
         collection: params.get('collection') ?? undefined,
         entry: params.get('entry') ?? undefined,
       };
-    // The images had a view of their own; they are files of the library now (ADR 0070).
+    // The images had a view of their own; they are files of the library now.
     case 'pictures':
       return params.get('picture')
         ? { view: 'files', file: params.get('picture') ?? undefined }

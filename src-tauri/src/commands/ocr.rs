@@ -1,4 +1,4 @@
-//! Commands for text read from PDFs and pictures (ADR 0018): into a map, a
+//! Commands for text read from PDFs and pictures: into a map, a
 //! PDF of the library made searchable, the text of a picture of the store.
 //!
 //! A reading takes a while. It is asked for with a ticket, by which it can

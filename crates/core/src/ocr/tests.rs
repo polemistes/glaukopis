@@ -884,7 +884,7 @@ fn the_shape_of_a_file_is_found() {
 }
 
 /// A file made from a written document, with an outline of its own
-/// headings (ADR 0047): its title names it, its author and year stand
+/// headings: its title names it, its author and year stand
 /// before the first heading, the headings nest as the outline and their
 /// numbers say, and the paragraph that runs over the edge of the page is
 /// one, with the mark of the second page within it.

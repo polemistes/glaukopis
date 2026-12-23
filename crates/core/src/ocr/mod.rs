@@ -1,4 +1,4 @@
-//! Text read from PDFs and pictures (ADR 0018).
+//! Text read from PDFs and pictures.
 //!
 //! Tesseract reads the text: an installed program, as Pandoc is.
 //! A PDF is looked at first ([`look`]): how many pages it has, and which of
@@ -144,7 +144,7 @@ pub enum TextChoice {
     Anew,
 }
 
-/// How a PDF read with its shape kept becomes a map (ADR 0047).
+/// How a PDF read with its shape kept becomes a map.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Structure {
@@ -163,7 +163,7 @@ pub struct Asked {
     /// Tesseract's names of the languages the text is in, the likeliest
     /// first: `nor`, `eng`. English, where none are given.
     pub languages: Vec<String>,
-    /// What becomes of the text the PDF has (ADR 0044): kept, translated by
+    /// What becomes of the text the PDF has: kept, translated by
     /// what its fonts say of their glyphs, or not taken from any page, every
     /// page read anew by Tesseract (where `read` is not given). In a PDF
     /// made searchable, a page that is read loses the unseen text it had,
@@ -179,7 +179,7 @@ pub struct Asked {
     /// Whether the page is made black and white before it is read, for
     /// faint or uneven print.
     pub contrast: bool,
-    /// Whether the shape of the pages is found as they are read (ADR 0045):
+    /// Whether the shape of the pages is found as they are read:
     /// headings, lines kept as lines, numbers in the margin, the styles that
     /// recur. What is made of it, the shape kept or plain paragraphs, is
     /// chosen after the reading (`Making`).
@@ -291,7 +291,7 @@ pub struct Looked {
     /// those with most glyphs first.
     pub fonts: Vec<String>,
     /// The schemes that apply: how the text keeps its letters, where it can
-    /// be translated (ADR 0044).
+    /// be translated.
     pub schemes: Vec<SchemeFound>,
     /// The first lines of the first page that has text, as the PDF has them,
     /// to be seen before they are taken.
@@ -396,8 +396,8 @@ pub struct PageText {
     /// How sure Tesseract was of what it read, from 0 to 100, where it read
     /// the page and any word on it (`text::page_confidence`).
     pub confidence: Option<f32>,
-    /// What the page was found to be made of, where its shape was kept
-    /// (ADR 0045): what the document is made of then, in the place of the
+    /// What the page was found to be made of, where its shape was kept:
+    /// what the document is made of then, in the place of the
     /// paragraphs.
     #[serde(skip)]
     pub pieces: Vec<shaped::Shaped>,
@@ -661,7 +661,7 @@ fn several<T: Send>(
 /// What was seen of the files that were looked at last, by the file, its
 /// size and when it was changed, and the Poppler it was looked at with: what
 /// was read when a file was looked at is not read again when it is read, nor
-/// when a view goes back to it from another (ADR 0072).
+/// when a view goes back to it from another.
 struct Kept {
     path: PathBuf,
     size: u64,
@@ -675,8 +675,8 @@ const LOOKS_KEPT: usize = 3;
 
 /// The files being looked at now, each with what lets one look at it at a
 /// time: the text over each page of a view asks for the file's text at
-/// once, and only the first reads it, the others waiting for what it read
-/// (ADR 0072). Another file is not kept waiting.
+/// once, and only the first reads it, the others waiting for what it read.
+/// Another file is not kept waiting.
 static LOOKING: Mutex<Vec<(PathBuf, Arc<Mutex<()>>)>> = Mutex::new(Vec::new());
 
 /// What a look at the PDF at `path`, of `size`, finds: kept from the last
@@ -1595,7 +1595,7 @@ pub struct FileFacts {
     /// Whether it asks for a password, and cannot be shown.
     pub locked: bool,
     /// The outline the file carries of its headings, those entries that lead
-    /// to a page it has, in their order: its own contents (ADR 0072).
+    /// to a page it has, in their order: its own contents.
     pub outline: Vec<shape::OutlineEntry>,
 }
 
@@ -1657,7 +1657,7 @@ fn picture_size(path: &Path) -> Result<(f32, f32)> {
 /// drawn: how many pages it has, the size of each as it is drawn, the number
 /// each has in print, its own contents, and whether it asks for a password.
 /// The file is opened in the child, which does not read its text: the pages
-/// are shown before the text is read (ADR 0072).
+/// are shown before the text is read.
 pub fn file_facts(path: &Path, tools: &Tools, work: &Path) -> Result<FileFacts> {
     // A drawing is one page, as large as it says it is, or as a page of a
     // screen where it does not say: the view shows it as it is.

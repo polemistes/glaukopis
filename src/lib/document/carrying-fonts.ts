@@ -11,7 +11,7 @@
  * have the document open, it may be wanted back, and a computer that has only
  * the document's own files of it could not give it again.
  *
- * Some are carried only as the writer says (record 0204): one whose maker
+ * Some are carried only as the writer says: one whose maker
  * does not let it be handed on, not before a yes; one that is large, or larger
  * than the server the document is shared through takes, until the writer
  * leaves it out. The writer is asked once, by a message that stays until it

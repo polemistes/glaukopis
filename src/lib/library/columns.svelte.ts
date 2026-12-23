@@ -14,7 +14,7 @@ export interface Limits {
 
 export const SIDE: Limits = { width: 224, min: 150, max: 560 };
 export const DETAIL: Limits = { width: 400, min: 280, max: 820 };
-/** The side of the files while a file is viewed in it (record 0161): wider, and kept apart. */
+/** The side of the files while a file is viewed in it: wider, and kept apart. */
 export const VIEWER: Limits = { width: 640, min: 320, max: 1600 };
 
 /** A width after a drag of `dx` pixels, within its limits; a width not known is the given one. */

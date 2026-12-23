@@ -1,4 +1,4 @@
-// Kinds of paragraph and of words, as labels (ADR 0041): a paragraph made
+// Kinds of paragraph and of words, as labels: a paragraph made
 // an epigraph from the kind menu; Enter after it making another epigraph,
 // which is made the attribution from the kinds of its run; Enter on an
 // empty paragraph of a kind making it text; a headword and, after Enter,

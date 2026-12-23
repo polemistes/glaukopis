@@ -35,8 +35,8 @@ export type Asked =
     }
   /**
    * Which of these projects hold the words, and how many times: where a
-   * writer has thousands of documents, they are asked about many at once
-   * (record 0186). What holds them is then searched with the words around
+   * writer has thousands of documents, they are asked about many at once.
+   * What holds them is then searched with the words around
    * what is found (`search-many`). Not asked where what stands outside the
    * texts is searched, which is read with the words each document shows.
    */

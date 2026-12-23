@@ -1,5 +1,5 @@
 /**
- * A file of the library printed (record 0075): its pages drawn at the
+ * A file of the library printed: its pages drawn at the
  * resolution print wants and laid into the window's page for the system's
  * dialog (`pages.ts`). One way for every place a file is printed from: a side
  * of the window, the reader of the files view, and the menu of a file among

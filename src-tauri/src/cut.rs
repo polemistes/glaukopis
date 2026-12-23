@@ -1,4 +1,4 @@
-//! A part of the screen cut (record 0164): the application in another role,
+//! A part of the screen cut: the application in another role,
 //! `glaukopis --cut`, beside the application and never through it, whether
 //! it runs or not. The whole screen is read once, before any window of
 //! Glaukopis shows (`screen`); then over each monitor a window with no

@@ -288,7 +288,7 @@ try {
   s = await shown(app);
   check('closing the last tab closes the side', s.kinds.join() === 'map', s.kinds.join());
 
-  // ---- a document comes back as it was shown: alone, with its tabs, or both ways (ADR 0073) ----
+  // ---- a document comes back as it was shown: alone, with its tabs, or both ways ----
   const layout = () =>
     app.exec(`return Array.from(document.querySelectorAll('[data-side-key]')).map((p, i) => {
       const cell = document.querySelector('.top .cell[data-side="' + i + '"]');

@@ -35,7 +35,7 @@ pub use numbers::{Counted, Line, Mark, Shown, Stretch, lines_of, numbers, stretc
 pub use people::{affiliation_lines, joined, role_lines};
 
 /// A word the document prints, in the language of the document; in English
-/// where documents have no words in that language (ADR 0020).
+/// where documents have no words in that language.
 pub fn term(language: Option<&str>, id: &str) -> String {
     i18n::term(language, id).or_else(|| i18n::term(None, id)).unwrap_or_else(|| id.to_owned())
 }
@@ -91,7 +91,7 @@ pub enum Inline {
     Break,
     /// A reference mark: a verse of the Bible, a page of Stephanus, a
     /// number of Bekker. No part of the words; the design says how it is
-    /// set (ADR 0039).
+    /// set.
     RefMark {
         label: String,
     },
@@ -103,7 +103,7 @@ pub enum Inline {
     /// for one that always does; words in the margin, the annotation; the
     /// line's indent, for verse; and `continues` for a line that begins
     /// where the line before ended, as the second part of a line shared by
-    /// two speakers (ADR 0067). No part of the words.
+    /// two speakers. No part of the words.
     #[serde(rename = "linemark")]
     LineMark {
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -537,16 +537,16 @@ pub struct Section {
     #[serde(rename = "as", skip_serializing_if = "Option::is_none")]
     pub as_: Option<String>,
     /// Whether the element says its name is printed as a heading, which wins
-    /// over what its level says; nothing where it says nothing (ADR 0153).
+    /// over what its level says; nothing where it says nothing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub printed: Option<bool>,
     /// How deep the element stands in the tree of the document, whatever
     /// names there are: 1 directly under the element printed; nought where
-    /// it is not said, and the level is read for it (ADR 0153).
+    /// it is not said, and the level is read for it.
     #[serde(skip_serializing_if = "is_nought")]
     pub depth: u8,
     /// Of a kind the core makes, deeper down than the parts: what is made
-    /// here is about what this says (record 0182). The section's heading is
+    /// here is about what this says. The section's heading is
     /// the name over what is made, its blocks its own text after it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub made: Option<Made>,
@@ -571,8 +571,8 @@ fn is_nought(n: &u8) -> bool {
     *n == 0
 }
 
-/// What a part the core makes deeper down than the parts is about (record
-/// 0182): the sections of everything printed of the element directly over
+/// What a part the core makes deeper down than the parts is about:
+/// the sections of everything printed of the element directly over
 /// it, by where they stand in the list it stands in, from one up to
 /// another; and that element's details, where it is no top of a list. Where
 /// it is (the document itself, or a part), the details are the document's.
@@ -632,12 +632,12 @@ impl Section {
 /// An element of a kind of the catalogue among the direct children of the
 /// element printed, in tree order: its text at level 0, its children from
 /// level 1. Of a kind of what the core makes, it says where that is printed,
-/// and its name is the heading over it (ADR 0118).
+/// and its name is the heading over it.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Part {
     /// Whether the element says its name is printed as a heading, which wins
-    /// over what its kind says; nothing where it says nothing (ADR 0153).
+    /// over what its kind says; nothing where it says nothing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub printed: Option<bool>,
     /// What the element is set as, by the id of an other part: one of the
@@ -656,7 +656,7 @@ pub struct Part {
 
 /// One thing of a document, in the order it is printed: a part, by where it
 /// stands among the parts, or a run of the sections of the text, from one
-/// up to another. The order is that of the tree (ADR 0118).
+/// up to another. The order is that of the tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Placed {
@@ -740,7 +740,7 @@ pub struct Document {
     /// as one whose contributors are its authors.
     #[serde(alias = "authors")]
     pub contributors: Vec<Contributor>,
-    /// Anonymized, in Document properties (record 0191): nothing made of the
+    /// Anonymized, in Document properties: nothing made of the
     /// document names a contributor ([`Document::for_readers`]), and its
     /// pictures go in without what they say of themselves.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -762,7 +762,7 @@ pub struct Document {
     /// of the tree: a part where its element stands, and among the parts
     /// those of what the core makes, a title page, a table of contents, a
     /// bibliography, each printed where it stands and nowhere where there
-    /// is none (ADR 0118). Without it, a document made elsewhere than of a
+    /// is none. Without it, a document made elsewhere than of a
     /// tree, the order is that of the template's contents.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order: Option<Vec<Placed>>,
@@ -780,7 +780,7 @@ impl Document {
     /// contributor left in it, neither its own nor those of an element under
     /// it, which a title page deeper down would name. Asked once, before
     /// anything is made of it, so that nothing written of it need ask
-    /// whether it may name them (record 0191).
+    /// whether it may name them.
     pub fn for_readers(&self) -> Cow<'_, Document> {
         if !self.anonymous {
             return Cow::Borrowed(self);

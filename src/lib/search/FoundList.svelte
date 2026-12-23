@@ -6,7 +6,7 @@
 <script lang="ts">
   /**
    * What the search through everything found, in the list of projects in the
-   * place of the tree while the field there has words (record 0098): the
+   * place of the tree while the field there has words: the
    * options of the search, what was found and where, and for each project
    * what was found in it, by the tree and the element it is in, with the
    * words around it. Choosing one opens the project at it, beside the list,
@@ -34,8 +34,8 @@
    * How many of the projects something was found in are drawn at first, and
    * how many more each time the foot of what is drawn comes near the view:
    * a word that thousands of small documents hold is found in thousands of
-   * projects, and drawing them all at once holds the window still (record
-   * 0186). All are counted in what is said over them.
+   * projects, and drawing them all at once holds the window still.
+   * All are counted in what is said over them.
    */
   const AT_FIRST = 60;
   let drawn = $state(AT_FIRST);

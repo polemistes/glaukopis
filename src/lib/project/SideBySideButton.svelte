@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Split view (ADR 0096): one button in the top row, whose menu chooses
+   * Split view: one button in the top row, whose menu chooses
    * what the other side shows. With one side it stands in the side's cell
    * just before its ×, of its size; with two, on the join of the two cells,
    * round. It is never lit: where it stands says whether the view is split.

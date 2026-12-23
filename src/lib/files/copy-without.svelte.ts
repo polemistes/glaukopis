@@ -114,7 +114,7 @@ export function warnings(holds: PdfHolds, choice: Choice): string[] {
 export type Reading =
   { state: 'trying' } | { state: 'told'; holds: PdfHolds } | { state: 'failed'; message: string };
 
-/** What a kind unfolded holds, thing by thing (record 0169): asked for, told, or not to be had. */
+/** What a kind unfolded holds, thing by thing: asked for, told, or not to be had. */
 export type Unfolded =
   { state: 'trying' } | { state: 'told'; things: PdfThings } | { state: 'failed'; message: string };
 
@@ -201,7 +201,7 @@ class CopyWithout {
 
   /**
    * Unfolds a kind, asking what it holds thing by thing the first time, or
-   * folds it again (record 0169). Read in a process of its own, as the kinds are.
+   * folds it again. Read in a process of its own, as the kinds are.
    */
   async unfold(kind: PdfKind) {
     const asked = this.asking;

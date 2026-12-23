@@ -47,8 +47,8 @@ pub fn notebook_refused(data: &DataDir) -> bool {
     kept::Kept::new(data).noted::<bool>(engine::NOTEBOOK_REFUSED).unwrap_or(false)
 }
 
-/// The form of the texts this version of the application writes and reads
-/// (record 0111), as the interface says it in `src/lib/editor/form.ts`; a
+/// The form of the texts this version of the application writes and reads,
+/// as the interface says it in `src/lib/editor/form.ts`; a
 /// test holds the two to be the same. The server is told it with every
 /// exchange, and sends nothing of a project in a later form. The third is
 /// the notebook reshaped into snippets: a device of an earlier version stops

@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * Synchronization in the settings (record 0120): turned on once for this
+   * Synchronization in the settings: turned on once for this
    * device, by starting on a server or by joining with a code made on
    * another device; and, while it is on, how it stands, the devices, a code
    * for one more, and leaving. What the server cannot be asked is said where
    * it was asked.
    *
-   * The one section for a computer and for a phone (record 0122): `takes`
+   * The one section for a computer and for a phone: `takes`
    * says what the device takes of what is synchronized, as the engine names
    * it. A phone takes the Inbox, its documents and the files they show
    * (`docs/plans/the-inbox-on-the-phone.md`), and says so in its own words;

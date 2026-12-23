@@ -83,7 +83,7 @@ pub struct Configured {
     pub tesseract: Option<String>,
     /// Directories to look in after the path: beside the application.
     pub beside: Vec<PathBuf>,
-    /// The languages imported, which Tesseract is given (ADR 0032).
+    /// The languages imported, which Tesseract is given.
     pub languages: Option<crate::languages::Languages>,
 }
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The path over a file side (ADR 0069, 0072): the chevron of all projects,
+   * The path over a file side: the chevron of all projects,
    * as over a map side, a project chosen there opening in this side; the
    * menu of the files of the library, as over a map side, a file chosen
    * there shown in this side; then the name of the file shown, and nothing

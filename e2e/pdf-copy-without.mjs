@@ -211,7 +211,7 @@ try {
   check('at its foot it says what the copy comes to', /^About .+ → .+/.test(comesTo), comesTo);
   await app.screenshot('pdf-copy-without-2-window');
 
-  // What a kind holds, thing by thing (record 0169).
+  // What a kind holds, thing by thing.
   await app.click(await app.find('[data-copy-without] [data-unfold="links"]'));
   const things = await until(
     () => app.exec(`return Array.from(document.querySelectorAll('[data-things="links"] [data-thing]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`),

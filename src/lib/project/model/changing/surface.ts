@@ -7,7 +7,7 @@
  * is done on a surface is `surfaces/arranging.ts`; these are the writes it
  * rests on, as methods of `Project`, which takes them in (see there).
  *
- * The surface was once a view of every element of a document (record 0143),
+ * The surface was once a view of every element of a document,
  * and documents written then hold such maps with their elements still:
  * they are left where they are, and nothing reads or writes them.
  */

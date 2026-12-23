@@ -9,7 +9,7 @@ export const AROUND = { top: 16, side: 18, between: 12 };
 export const KEPT = 40;
 /** So many pages before and after those in view are fetched with them, and stand in the document. */
 export const BESIDE = 2;
-/** At most so many pages are asked of the core at once (ADR 0072). */
+/** At most so many pages are asked of the core at once. */
 export const IN_FLIGHT = 4;
 /**
  * So often, in milliseconds, a view says that it still shows the file, so
@@ -115,7 +115,7 @@ export function pagesSeen(placed: Placed, from: number, to: number, beside = BES
 /**
  * The width a page is asked to be drawn at: exactly its shown width in the
  * screen's own dots, so that its picture is painted as it is, not scaled
- * at every paint (ADR 0072).
+ * at every paint.
  */
 export function widthWanted(shown: number, ratio = 1): number {
   return Math.min(WIDEST, Math.max(1, Math.ceil(shown * Math.max(ratio, 1))));

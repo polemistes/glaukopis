@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The row at the top of a view that has none of its own (ADR 0096): the
+   * The row at the top of a view that has none of its own: the
    * library and its files, the start screen. The start of the
    * row, what the view puts between, the end of the row; as high as the
    * project's top row and the head of the list of projects, so that their

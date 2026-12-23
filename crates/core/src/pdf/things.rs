@@ -1,5 +1,5 @@
 //! What a PDF holds of one kind, thing by thing, so that what a copy is made
-//! without can be read before it goes (record 0169). The window of
+//! without can be read before it goes. The window of
 //! *Unclutter file…* lists the kinds ([`holds`](super::holds)); a kind
 //! unfolded asks for its things here, in a child with limits as the kinds
 //! are read ([`without::things`](super::without::things)).

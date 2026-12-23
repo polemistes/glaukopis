@@ -1,9 +1,9 @@
 /**
- * The other parts of a document that come with the application (ADR 0038):
+ * The other parts of a document that come with the application:
  * the abstract, a dedication, an appendix, the cover; and what Glaukopis
  * makes itself, a title page, a table of contents, a bibliography, each
- * printed where an element set as it stands and nowhere where there is none
- * (ADR 0118). An element is set as one by its id (`as`, *Set as*), which is
+ * printed where an element set as it stands and nowhere where there is none.
+ * An element is set as one by its id (`as`, *Set as*), which is
  * never read as a word; as many as the writer has are printed. The core has
  * the same catalogue (`crates/document/src/parts.rs`), and a test holds the ids alike.
  * The writer's own labels (`KindRecord`) are none of these, and change nothing
@@ -19,7 +19,7 @@ import type { Project } from './model/project.svelte';
 
 export interface PartSpec {
   id: string;
-  /** The group the core has it in; the menus list the parts in one list (ADR 0065). */
+  /** The group the core has it in; the menus list the parts in one list. */
   group: PartGroup;
   place: PartPlace;
   /** What Glaukopis makes where an element set as it stands: it is named as the part is. */
@@ -84,7 +84,7 @@ export function partOf(
 /**
  * Where a kind puts an element in the document, in words, where that is
  * more than an order: on the cover only, or nowhere. Nothing for the
- * front and the back, whose order the document type says (ADR 0065), nor
+ * front and the back, whose order the document type says, nor
  * for a kind that leaves it where it stands. `short` for the tag beside the
  * element's kind in the text.
  */

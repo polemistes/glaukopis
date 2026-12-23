@@ -1,6 +1,6 @@
 /**
  * Spelling in an editor: words that the dictionary of the text's language
- * does not have are underlined where they stand (ADR 0019). Foreign words,
+ * does not have are underlined where they stand. Foreign words,
  * a kind of words with a language of their own, are checked in that
  * language where there is a dictionary for it, and left alone where there
  * is none.

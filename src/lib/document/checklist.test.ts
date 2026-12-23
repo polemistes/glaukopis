@@ -95,7 +95,7 @@ describe('the checklist of a document', () => {
     expect(checklist(p, article, template())).toEqual([]);
     p.setExcluded(works, true);
     expect(checklist(p, article, template()).map((r) => r.kind)).toEqual(['no-bibliography']);
-    // One under an element is over what stands under it, and nothing else (record 0182).
+    // One under an element is over what stands under it, and nothing else.
     const chapter = p.addChild(article, { title: 'Chapter' })!;
     const ofChapter = p.addChild(chapter, { title: 'Works of the chapter' })!;
     p.setAs([ofChapter], 'bibliography');

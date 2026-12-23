@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Show the file of a work, from within a map (ADR 0069, 0072): from a
+   * Show the file of a work, from within a map: from a
    * citation's editor and from the references of a document. The file is
    * shown among the sources beside the text, so that the text one writes
    * stays where it is. Where the

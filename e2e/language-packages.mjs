@@ -1,4 +1,4 @@
-// Languages of spelling and of OCR imported (ADR 0032): the server is a
+// Languages of spelling and of OCR imported: the server is a
 // folder holding the packages that scripts/make-language-packages.py makes;
 // Norwegian Bokmål is imported from it in the settings of spelling and is
 // then what Norwegian is checked with; Danish is imported from a file; the

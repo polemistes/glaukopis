@@ -1,13 +1,13 @@
 /**
- * What a project keeps of how it was looked at, from one opening to the next
- * (ADR 0064): where each diagram was looked at, what is folded away in its
+ * What a project keeps of how it was looked at, from one opening to the next:
+ * where each diagram was looked at, what is folded away in its
  * text, where the text of each element was read, how wide its outline
  * stands, where it was left, the element and the way it was shown, and what
  * stood beside it then where that was its own: its tabs, or itself the other
- * way (ADR 0073), the element marked as the document (record 0081), the
- * message of the chat that was read last (record 0092), what is written
- * in a field and not yet sent, with the comment that is being begun (record
- * 0094), and where the pages of each document were read, and how.
+ * way, the element marked as the document, the
+ * message of the chat that was read last, what is written
+ * in a field and not yet sent, with the comment that is being begun,
+ * and where the pages of each document were read, and how.
  * What the window shows, its sides and its panes, is the
  * window's, kept with the settings (`sides.svelte.ts`).
  */
@@ -39,7 +39,7 @@ export interface Left {
 /**
  * What stood beside a project when it was left, where it was its own: its
  * tabs, or the project itself at another element or the other way. A
- * project opened again brings it, where the other side is free (ADR 0073).
+ * project opened again brings it, where the other side is free.
  */
 export type Beside = { kind: 'tabs' } | { kind: 'map'; at: string; mode: MapMode };
 
@@ -73,13 +73,13 @@ export interface StoredView {
   /** Where the project was left. */
   at?: string;
   mode?: MapMode;
-  /** The element marked as the document, where one is (record 0081). */
+  /** The element marked as the document, where one is. */
   document?: string;
-  /** The message of the chat read last, where one was (record 0092). */
+  /** The message of the chat read last, where one was. */
   chat?: ReadMark;
-  /** What is written in a field and not yet sent, by the field (record 0094). */
+  /** What is written in a field and not yet sent, by the field. */
   drafts?: Record<string, string>;
-  /** The comment that is being begun, where one is (record 0094). */
+  /** The comment that is being begun, where one is. */
   commenting?: StoredBeginning;
   /** Where the pages of each document were left, by the element that is the document. */
   pages?: Record<string, PagesLeft>;
@@ -200,7 +200,7 @@ export function leftAt(memory: Memory, elements: Elements): Left {
 
 /**
  * The document of a side: the element marked as the document where the
- * project has one and it is there, else the element in view (record 0081).
+ * project has one and it is there, else the element in view.
  * The mark is tested against the elements, not against the way down to the
  * element in view: it holds wherever one is in the project.
  */

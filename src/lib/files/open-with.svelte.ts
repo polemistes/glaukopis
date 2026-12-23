@@ -1,5 +1,5 @@
 /**
- * A file of the store opened in another program (record 0161): the one the
+ * A file of the store opened in another program: the one the
  * system has for it, unless a program was chosen for files of its type on
  * this computer, which *Open in another program* then names (*Open in
  * GIMP*). *Open with…* asks by the system's own window where it has one

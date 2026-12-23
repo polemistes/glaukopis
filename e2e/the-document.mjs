@@ -1,4 +1,4 @@
-// An element marked as where the typesetting starts (record 0081): Typeset
+// An element marked as where the typesetting starts: Typeset
 // from here in an element's menu, on the document's own element and on a part
 // of a book; with a mark, the element entered beneath it carries the number
 // that what is typeset gives it in the diagram (the text draws no name over the
@@ -24,8 +24,8 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-the-document-'));
 
 /**
  * The number of the element in view, or null: in the diagram, at its centre,
- * since the text draws no name over the text of the element in view (record
- * 0181). The text is shown again after.
+ * since the text draws no name over the text of the element in view.
+ * The text is shown again after.
  */
 const titleNumber = async (app) => {
   await app.view('diagram');
@@ -122,7 +122,7 @@ try {
   check('without a mark, the chapter entered carries no number', (await titleNumber(app)) === null);
   const alone = await pagesText(app);
   // The chapter's own title is that of what is typeset, which stands on a title
-  // page only where the tree places one (record 0118): its pages hold nothing of
+  // page only where the tree places one: its pages hold nothing of
   // the rest of the book.
   check('and the pages are of the chapter alone', !alone.includes('Beta') && !alone.includes('Gamma'), alone.slice(0, 80));
   check('nothing carries the sign', !(await app.exists('[data-document-sign]')));

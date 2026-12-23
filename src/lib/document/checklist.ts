@@ -1,12 +1,12 @@
 /**
- * The checklist of a document (ADR 0038): what the template requires and
+ * The checklist of a document: what the template requires and
  * what the tree says, as remarks. Words over the limit, the words of the
  * abstract, the keywords, a second element of a kind the document has one
  * of, and parts of a kind the template has no place for; works cited where
  * no bibliography is placed, and parts that stand in another order than the
- * type has them, which is said and never mended (ADR 0118); a document not
+ * type has them, which is said and never mended; a document not
  * anonymized where the template asks for an anonymous one; one that is, and
- * names its contributors in its text (record 0191); and
+ * names its contributors in its text; and
  * quotations in the text long enough for the design to set them off. Nothing
  * is refused: every remark names what it is about.
  */
@@ -167,7 +167,7 @@ export function checklist(
 
   // Works cited with no bibliography over them: none is printed where no element
   // of the kind stands. One under an element is over what stands under that
-  // element (record 0182); one directly under the element printed, over all.
+  // element; one directly under the element printed, over all.
   const holdsBibliography = (id: string) =>
     children(id).some((c) => partOf(project, c)?.id === 'bibliography');
   const covered = (id: string): boolean => {

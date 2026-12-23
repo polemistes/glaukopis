@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The crop of an image being edited (ADR 0071), drawn over the frame that
+   * The crop of an image being edited, drawn over the frame that
    * shows: a rectangle with eight handles, moved by its inside, the outside
    * shaded. Given and changed in fractions of the frame, so that it means
    * the same on the lighter copy and on the full image. Without handles, it

@@ -53,7 +53,7 @@ export function picture(canvas: HTMLCanvasElement, url: string | null) {
 /**
  * The colour of the border of the picture in a canvas, the median of its
  * outermost pixels, as a CSS colour: what the core fills the corners with
- * when an image is turned by a slight angle (record 0138), so that the
+ * when an image is turned by a slight angle, so that the
  * preview shows them as they will be kept. Nothing where the canvas has
  * nothing drawn or cannot be read.
  */

@@ -1,5 +1,5 @@
 /**
- * Where the list of the chat stands (records 0092 and 0107): at its foot
+ * Where the list of the chat stands: at its foot
  * while messages arrive there, if it was at its foot; at the first new
  * message when the chat comes to be shown; at one's own answer once it is
  * sent; and which of the new messages have been within what is shown, so

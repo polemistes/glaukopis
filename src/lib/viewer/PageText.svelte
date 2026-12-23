@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The text a page of a PDF has, laid over its picture (ADR 0069): each line
+   * The text a page of a PDF has, laid over its picture: each line
    * where it stands, as high as it is and stretched to its width, unseen, so
    * that what is selected lies over the words printed and what is copied is
    * letters, a line to each line. A page without text has none.
@@ -42,7 +42,7 @@
     void width;
     const el = layer;
     if (!el || !lines?.lines.length) return;
-    // In three passes, so that the page is laid out twice, not twice for each line (ADR 0072).
+    // In three passes, so that the page is laid out twice, not twice for each line.
     const frame = requestAnimationFrame(() => {
       const spans = Array.from(el.querySelectorAll<HTMLElement>('.line > span'));
       for (const span of spans) span.style.transform = '';

@@ -60,7 +60,7 @@
 
   // What came into the library through a list of the pane and stands among
   // the references is shown: all of the library, nothing searched for, what
-  // came selected and in view (record 0095). It depends on what waits alone.
+  // came selected and in view. It depends on what waits alone.
   $effect(() => {
     const arrived = arrivals.waiting;
     if (arrived?.tab !== 'references') return;
@@ -117,7 +117,7 @@
 
   async function context(event: MouseEvent, entries: Summary[]) {
     const one = entries.length === 1 ? entries[0] : null;
-    // A work's files that can be shown, beside the map (ADR 0069): one item each, named where there are several.
+    // A work's files that can be shown, beside the map: one item each, named where there are several.
     const files = one?.attachments
       ? await libraryGet(one.id)
           .then((r) =>

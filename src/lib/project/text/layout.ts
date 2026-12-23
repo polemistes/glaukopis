@@ -43,7 +43,7 @@ export function textRows(
     if (!node) return;
     const out_ = excluded || node.excluded;
     const under = tree.children.get(id) ?? [];
-    // The element in view has no name to show of it folded: it is never folded here (record 0181).
+    // The element in view has no name to show of it folded: it is never folded here.
     const foldable = level > 0 && (under.length > 0 || !node.empty || !!node.include);
     const hides = !away && foldable && folded(id);
     const row: Row = {

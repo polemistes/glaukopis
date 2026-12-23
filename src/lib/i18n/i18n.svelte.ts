@@ -1,5 +1,5 @@
 /**
- * The words of the interface, in the languages it has (ADR 0020).
+ * The words of the interface, in the languages it has.
  *
  * Every word shown is looked up by a name in the Fluent files under
  * `locales/<language>/`, which are taken into the program when it is built.
@@ -23,7 +23,7 @@
  * language of the document, not of the interface: see `documentWord`. Those
  * are small, and are at hand in every language.
  *
- * Own words (ADR 0035), Fluent files of the data directory, are laid over the
+ * Own words, Fluent files of the data directory, are laid over the
  * words built in: a message there takes the place of the one of the same
  * name, where it fits the English built in (`setOwnWords`).
  */
@@ -427,7 +427,7 @@ class Languages {
   newTexts = $state('en-US');
   /** The one new texts are given when none is chosen. */
   textDefault = $state('en-US');
-  /** The languages that have own words laid over those built in (ADR 0035). */
+  /** The languages that have own words laid over those built in. */
   own = $state.raw<string[]>([]);
 }
 

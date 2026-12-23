@@ -1,6 +1,6 @@
 /**
  * What the page says of its faults, written into the log of the run as
- * well (record 0052): `console.warn` and `console.error`, errors that no
+ * well: `console.warn` and `console.error`, errors that no
  * one caught and promises that failed with no one to hear. In a window the
  * console is seen by no one, and is gone with the window; the log stays.
  *

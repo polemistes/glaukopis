@@ -1,4 +1,4 @@
-// Runs and what is said of them (ADR 0041): paragraphs of one kind standing
+// Runs and what is said of them: paragraphs of one kind standing
 // together are seen as one run, with a bracket and a label that names the
 // kind while the cursor is in it; the label's menu, which begins a new run
 // at a paragraph, joins it again and makes a run text, its line breaks

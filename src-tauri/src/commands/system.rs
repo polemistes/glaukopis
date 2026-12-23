@@ -41,7 +41,7 @@ pub fn system_info(state: State<'_, AppState>) -> CommandResult<SystemInfo> {
 }
 
 /// The newest version of Glaukopis, where the project's site names one newer
-/// than this (record 0099); `server` is another place to ask, for the tests.
+/// than this; `server` is another place to ask, for the tests.
 /// The page asks only on Windows and macOS.
 #[tauri::command]
 pub async fn newer_version(server: Option<String>) -> CommandResult<Option<String>> {
@@ -78,7 +78,7 @@ pub fn settings_load(state: State<'_, AppState>) -> CommandResult<glaukopis_core
 }
 
 /// Writes the settings a window changed, merged into the file: the rest
-/// as it is, written by whichever window changed it (ADR 0085).
+/// as it is, written by whichever window changed it.
 #[tauri::command(async)]
 pub fn settings_set(
     state: State<'_, AppState>,
@@ -94,7 +94,7 @@ pub struct Language {
     pub name: &'static str,
 }
 
-/// The languages of the application, and what the system says (ADR 0020).
+/// The languages of the application, and what the system says.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Languages {
@@ -253,7 +253,7 @@ pub fn log_page(level: String, message: String) {
     }
 }
 
-/// What a folder chosen for the data holds (ADR 0084): `empty`, where
+/// What a folder chosen for the data holds: `empty`, where
 /// everything can be moved; `glaukopis`, data of Glaukopis to be used as it
 /// is; `other`, refused. A folder inside the data folder is `other`; the
 /// folder in use is `current`, which there is nothing to do with.
@@ -357,7 +357,7 @@ pub fn app_restart(app: AppHandle, state: State<'_, AppState>) {
     }
 }
 
-/// A new window, beside the one that asked (ADR 0085): the start screen, or
+/// A new window, beside the one that asked: the start screen, or
 /// the place `open` names, a route of the page; its list of projects as
 /// `list` says, which is how the asking window has it.
 #[cfg(desktop)]

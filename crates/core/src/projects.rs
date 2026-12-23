@@ -1,6 +1,6 @@
 //! Projects on disk.
 //!
-//! A project is a CRDT document owned by the interface (ADR 0002). Here it is
+//! A project is a CRDT document owned by the interface. Here it is
 //! stored without being interpreted:
 //!
 //! ```text
@@ -16,7 +16,7 @@
 //!
 //! How the projects are arranged on this computer, the folders they are put
 //! in and which form the page of projects shows, is kept beside them in
-//! `projects/folders.json` (ADR 0031). A project says which folder it is in
+//! `projects/folders.json`. A project says which folder it is in
 //! in its own `project.json`; the folders themselves are in the one file.
 
 use std::collections::BTreeMap;
@@ -42,7 +42,7 @@ pub(crate) const HISTORY: &str = "history";
 const TRASH: &str = ".trash";
 const TOKEN: &str = "sharing.key";
 /// Where things came from, kept on this computer where it does not follow a
-/// shared project to the others (record 0148). The interface owns its shape.
+/// shared project to the others. The interface owns its shape.
 const KEPT: &str = "kept.json";
 const FOLDERS: &str = "folders.json";
 
@@ -67,7 +67,7 @@ static INFO_LOCK: Mutex<()> = Mutex::new(());
 /// it said. A project whose file lies as it did is not read and understood
 /// again: the list of a writer's thousands of documents is asked for by
 /// every window whenever any of them is saved, and several times by each
-/// round of the synchronization (record 0186).
+/// round of the synchronization.
 ///
 /// What this process writes itself is forgotten as it is written
 /// (`write_info`), so that a file written twice within what the disk tells
@@ -154,8 +154,8 @@ pub struct ProjectInfo {
     #[serde(skip_serializing_if = "serde_json::Value::is_null")]
     pub view: serde_json::Value,
     /// The sources of the project: the tabs of the file side beside it, each
-    /// a place in a file of the library, and which of them is active (ADR
-    /// 0072). On this computer alone, as `view` is; the interface owns their
+    /// a place in a file of the library, and which of them is active.
+    /// On this computer alone, as `view` is; the interface owns their
     /// shape.
     #[serde(skip_serializing_if = "serde_json::Value::is_null")]
     pub sources: serde_json::Value,
@@ -200,7 +200,7 @@ pub struct Arrangement {
     /// each from what holds it, by its key there: `folder:<id>` or `project:<id>`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub places: BTreeMap<String, Place>,
-    /// The favourite projects, by id, in the order they were made favourites (ADR 0086).
+    /// The favourite projects, by id, in the order they were made favourites.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub favourites: Vec<String>,
 }
@@ -308,7 +308,7 @@ impl Projects {
         out
     }
 
-    /// Where the readable copy of a project is kept: its own folder, beside its state (ADR 0041).
+    /// Where the readable copy of a project is kept: its own folder, beside its state.
     pub fn readable_dir(&self, id: &str) -> Result<PathBuf> {
         self.existing_dir(id)
     }
@@ -459,8 +459,8 @@ impl Projects {
         Ok(info)
     }
 
-    /// Makes a project that another computer of the writer's holds (record
-    /// 0120), under its id, with all it holds: the state is written before
+    /// Makes a project that another computer of the writer's holds,
+    /// under its id, with all it holds: the state is written before
     /// what is known of the project, so that it is never in the list empty,
     /// where opening it would begin it anew. A folder left by a making that
     /// was cut short, with a state and nothing known of it, is made again.
@@ -500,7 +500,7 @@ impl Projects {
 
     /// Keeps a whole state of the project among its earlier versions: the
     /// project as it stood here before what another computer wrote came
-    /// into it (record 0120). See `keep_whole`.
+    /// into it. See `keep_whole`.
     pub fn keep_version(&self, id: &str, whole: &[u8], always: bool) -> Result<Option<String>> {
         keep_whole(&self.existing_dir(id)?, whole, always)
     }
@@ -563,7 +563,7 @@ impl Projects {
     }
 
     /// Where things came from that is kept on this computer for a project,
-    /// where it does not follow the project to the others (record 0148):
+    /// where it does not follow the project to the others:
     /// null where nothing is. A file that cannot be read is set aside, and
     /// said to be, and nothing is kept until it is written again.
     pub fn kept(&self, id: &str) -> Result<serde_json::Value> {
@@ -1141,7 +1141,7 @@ fn next_order(last: Option<&str>) -> String {
 #[serde(rename_all = "camelCase", default)]
 pub struct Summary {
     pub name: Option<String>,
-    /// The first words of the project's text, shown on its card (ADR 0037).
+    /// The first words of the project's text, shown on its card.
     pub description: Option<String>,
     pub maps: Vec<MapInfo>,
     pub words: usize,
@@ -1210,7 +1210,7 @@ fn thin(history: &Path, now_unix: i64) {
 
 /// Keeps `whole`, a document as one update, among the earlier states in
 /// `dir`: what it held before something came into it from another computer
-/// of the writer's (record 0120). As `keep_history`, not within ten minutes
+/// of the writer's. As `keep_history`, not within ten minutes
 /// of the newest kept, unless `always`: where two computers wrote apart,
 /// the document as it stood here is kept whatever was kept before. Returns
 /// the name of what was kept.

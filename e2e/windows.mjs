@@ -1,4 +1,4 @@
-// More than one window (record 0085): New window from the ⋯ at the head of
+// More than one window: New window from the ⋯ at the head of
 // the list of documents; the same document open in two windows, a line typed
 // in one read in the other; a document renamed in one, its new name in the
 // other's list; a favourite made in one, in the other's list; a reference

@@ -12,7 +12,7 @@ export interface PastedPicture {
   path: string | null;
 }
 
-/** What the clipboard holds, read by the Rust side (record 0048). */
+/** What the clipboard holds, read by the Rust side. */
 export interface Pasted {
   text: string | null;
   html: string | null;

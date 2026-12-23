@@ -79,7 +79,7 @@
     /** What opens a project, its menu, and the dialog that asks for a name: the place's own. */
     actions: ProjectActions;
     /**
-     * The sides of the window and the projects they show (ADR 0063): each
+     * The sides of the window and the projects they show: each
      * is marked, the one with the focus most, and its tree stands under its
      * row, folded but along the way to the element in view there.
      */
@@ -98,8 +98,8 @@
     /** What cannot be chosen, where the list chooses: greyed, said to be open. */
     unavailable?: readonly string[];
     /**
-     * Where the list opens at a place, as the dropdown of a path does (ADR
-     * 0064): an element of a project, whose folders and tree are unfolded
+     * Where the list opens at a place, as the dropdown of a path does:
+     * an element of a project, whose folders and tree are unfolded
      * along the way to it and which is marked and scrolled to; or a folder,
      * unfolded.
      */
@@ -113,8 +113,7 @@
     surfaces?: boolean;
     /**
      * Whether the field searches what is written in the projects as well,
-     * showing what it found in the place of the tree: the list at the left
-     * (record 0098).
+     * showing what it found in the place of the tree: the list at the left.
      */
     search?: boolean;
   }
@@ -157,7 +156,7 @@
   );
 
   /**
-   * The menu of how the projects are sorted (record 0160), as every list's
+   * The menu of how the projects are sorted, as every list's
    * is: what they are sorted by, and then which way, in words that fit it.
    * The folders stand first in each folder, by name, and the favourites in
    * the order they were made favourites.
@@ -424,7 +423,7 @@
     enter: (id: string) => void;
     /** The project itself, where it is shown in a side, rather than read from disk: its elements move as in its map. */
     live: Project | null;
-    /** The element marked as the document, where the project is shown and has one (record 0081). */
+    /** The element marked as the document, where the project is shown and has one. */
     document: string | null;
   }
 
@@ -571,7 +570,7 @@
     });
   }
 
-  // ---- the keys of the tree, in the list (ADR 0062): see `list-keys` ----
+  // ---- the keys of the tree, in the list: see `list-keys` ----
 
   /** The row selected, by its key: `f:<folder>`, `p:<project>`, `e:<project>/<element>`. */
   let selected = $state<string | null>(null);
@@ -580,7 +579,7 @@
   const tabOf = (key: string) =>
     selected === key || (!selected && rows[0] && key === rowKey(rows[0])) ? 0 : -1;
 
-  // ---- only the rows in view are drawn (record 0186): see `list-rows` and `rows-in-view` ----
+  // ---- only the rows in view are drawn: see `list-rows` and `rows-in-view` ----
 
   /** The tree that stands under a project's row: live, or as it was read from disk; none while it is read. */
   function treeUnder(id: string): TreeUnder | null {
@@ -937,7 +936,7 @@
   {#if finding}
     <FoundList onup={() => listEl?.querySelector<HTMLInputElement>('.tools input')?.focus()} />
   {:else}
-    <!-- Only the rows in view are drawn (record 0186): the rest is room kept above and below them. -->
+    <!-- Only the rows in view are drawn: the rest is room kept above and below them. -->
     <div class="room" bind:this={head} style:height="{inView.above}px"></div>
     {#each drawn as row (rowKey(row))}
       {#if row.kind === 'favourites'}

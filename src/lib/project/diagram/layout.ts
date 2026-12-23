@@ -166,7 +166,7 @@ export function layout(
 
   // The chain: from the element in view down through single children that
   // have children of their own, each standing under the one before. The
-  // last, the hub, is what the map spreads from (record 0082).
+  // last, the hub, is what the map spreads from.
   const root = tree.root;
   const chain: string[] = [];
   let hub = root;

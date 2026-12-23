@@ -1,5 +1,5 @@
-// A document that a later version has written in (record
-// 0111): it says which form its texts are in, and one of a later form
+// A document that a later version has written in:
+// it says which form its texts are in, and one of a later form
 // than this version knows is not opened, since the editor would take out of
 // it what it does not know. Two documents are made; the change a later
 // version would make, saying a form not known yet, is written into the log of

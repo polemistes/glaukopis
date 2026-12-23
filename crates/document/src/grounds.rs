@@ -1,4 +1,4 @@
-//! The ground of words (ADR 0116): the colour behind them, a highlight.
+//! The ground of words: the colour behind them, a highlight.
 //! A mark of words as bold and italic are, with the colour it holds, and
 //! set in every kind of document wherever it stands: in a text, in a note at
 //! the foot, in what is said of a figure, in a cell of a table. The writers

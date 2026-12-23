@@ -1,5 +1,5 @@
 //! The pages of a file shown in a view, drawn by a child that keeps the
-//! file open (ADR 0072): the file is read and taken apart once, when its
+//! file open: the file is read and taken apart once, when its
 //! first page is asked for, and not again for every few pages, which for a
 //! book cost half a second before each.
 //!

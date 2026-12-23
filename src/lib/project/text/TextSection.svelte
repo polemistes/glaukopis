@@ -66,19 +66,19 @@
     project: Project;
     /** The element in view: where a citation that was found is gone through. */
     at: string;
-    /** The element whose document this is part of: where what stands in its text is numbered and pointed to (record 0081). */
+    /** The element whose document this is part of: where what stands in its text is numbered and pointed to. */
     documentAt: string;
     node: NodeRecord;
     /**
      * 0 for the element in view, whose name is the title and no heading: it
-     * is not drawn over its text, which begins the view (record 0181).
+     * is not drawn over its text, which begins the view.
      */
     level: number;
     /** How deep it stands is shown: by its number, by dots, or set in, with lines. On the screen only. */
     depthShown?: TextDepth;
     /** Its number, as in an outline, where it has one: its name is printed as a heading. */
     number?: string | null;
-    /** Its number as the document prints it, before its name, where the look numbers the headings (record 0079). */
+    /** Its number as the document prints it, before its name, where the look numbers the headings. */
     headingNumber?: string | null;
     /** What it is in the document, while that is said of what is by its place too, and of what is nothing. */
     says?: Says | null;
@@ -169,7 +169,7 @@
     const own = project.passageKinds;
     return body ? blocksHtml(project.blocksOf(node.id), language, own) : '';
   });
-  /** The original, where the element is a clone: its text is read there (ADR 0065). */
+  /** The original, where the element is a clone: its text is read there. */
   const included = $derived(node.include ? project.node(node.include) : undefined);
   /** What it is a clone of, with the original's name in bold. */
   const includedWords = $derived(
@@ -189,7 +189,7 @@
    * closely: it opens when the cursor goes into it, by a press under the
    * name or by Enter in it, and closes when the cursor leaves it with nothing
    * written. The text of the element in view is never closed: it has no
-   * name over it, and is all there is to press on an empty sheet (record 0181).
+   * name over it, and is all there is to press on an empty sheet.
    */
   const closed = $derived(!top && node.empty && !(writing && active) && !(lent && asking));
 
@@ -317,7 +317,7 @@
   style:--by={changedAsElement?.colour}
 >
   <div class="gutter">
-    <!-- The element in view has no row of its name: no grip, no fold, no number (record 0181). -->
+    <!-- The element in view has no row of its name: no grip, no fold, no number. -->
     {#if depthShown === 'indent' && level > 1}
       <!-- A faint line for each level over it, down from the names of those it is under. -->
       {#each Array.from({ length: level - 1 }, (_, i) => i + 1) as over (over)}
@@ -701,7 +701,7 @@
     font-family: var(--font-text);
     color: var(--ink);
   }
-  /* The name, with its number before it where the document prints one (record 0079). */
+  /* The name, with its number before it where the document prints one. */
   .named {
     display: flex;
     align-items: baseline;
@@ -778,7 +778,7 @@
     overflow: hidden;
   }
 
-  /* The element in view: its text, with no name over it, begins the view (record 0181). */
+  /* The element in view: its text, with no name over it, begins the view. */
   .level-0 {
     --grip-top: 0px;
   }

@@ -57,7 +57,7 @@ export interface WordsSource extends SourceBase {
 /**
  * An element of another project, or another tree, that this one was copied
  * from: the project and the element by their ids, with the names they had
- * then, and when the copy was made (record 0142).
+ * then, and when the copy was made.
  */
 export interface ElementSource extends SourceBase {
   sort: 'element';

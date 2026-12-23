@@ -16,7 +16,7 @@
  * shown, a formula as it is written in TeX, and words that point as what
  * they say; a note is one sign still, since its text is a passage of its own.
  *
- * Where a search crosses paragraphs (ADR 0033), the lines of a text that
+ * Where a search crosses paragraphs, the lines of a text that
  * follow one another are read as one, joined by a paragraph separator
  * (`joined`). The name, a note, an equation, what is said of a figure or a
  * table and the paragraphs of a cell stand apart, and are never joined.

@@ -1,4 +1,4 @@
-//! Commands for templates: what a document of a kind consists of (ADR 0038).
+//! Commands for templates: what a document of a kind consists of.
 
 use std::collections::BTreeMap;
 use std::path::Path;

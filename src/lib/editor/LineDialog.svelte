@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Numbering of this line (ADR 0067): what is said by hand of the line the
+   * Numbering of this line: what is said by hand of the line the
    * cursor is in: a number or a label of its own, whether it is counted,
    * whether its number is shown as the others are, always or never, and
    * its annotation, named by the margin it goes to. In a paragraph whose

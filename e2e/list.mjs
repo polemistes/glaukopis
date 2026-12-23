@@ -1,10 +1,10 @@
-// The list of documents at the left is the one tree (record 0063): it is
+// The list of documents at the left is the one tree: it is
 // shown from the start; its head begins, joins and opens documents and has
 // the deleted ones; a folder folds and is not entered; a document is opened,
 // opened beside and marked; the keys of the tree move things and undo; up
 // from the top of a document comes to its row; the start screen shows the
 // documents last opened; an open document is renamed and deleted from the
-// list, its sides closing first (record 0080).
+// list, its sides closing first.
 
 import { App, sleep } from './harness.mjs';
 
@@ -242,7 +242,7 @@ try {
   await app.waitFor('.project', 8000);
   check('the house goes back to the document shown last', (await app.exec('return location.hash')).includes('/project/'));
 
-  // ---- an open document is renamed and deleted from the list (record 0080) ----
+  // ---- an open document is renamed and deleted from the list ----
   // Notes is open, from the start screen. The field of the dialog holds the old name: it is emptied first.
   const nameIn = async (name) => {
     await app.waitFor('dialog input');

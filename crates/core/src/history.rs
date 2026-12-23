@@ -1,4 +1,4 @@
-//! The full history of a project (ADR 0021): every change, kept while the
+//! The full history of a project: every change, kept while the
 //! project's history is on. It is not the earlier versions, whole states kept
 //! now and then in `history/`, which are kept whether it is on or not.
 //!

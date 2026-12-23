@@ -4,7 +4,7 @@
 // by a small … at the end of its name, with nothing under it, and the mark
 // opens it. What is folded away is no part of how far the text is scrolled.
 // The element in view has no name over its text, and is named by the last
-// crumb of the path; its menu is opened there (record 0181).
+// crumb of the path; its menu is opened there.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -83,7 +83,7 @@ try {
       x,
       y,
     );
-  /** The name of a section: of the element in view, which has no name over its text, the last crumb of the path's (record 0181). */
+  /** The name of a section: of the element in view, which has no name over its text, the last crumb of the path's. */
   const nameOf = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .prose.title')?.textContent ?? '').trim())`;
   /** The names of the elements that are shown, in the order of the text. */
   const shown = () =>
@@ -145,7 +145,7 @@ try {
   const foldable = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).filter((s) => s.querySelector(':scope > .gutter .fold')).map((s) => s.querySelector('.heading .prose.title').textContent.trim())`,
   );
-  // The element in view is never folded: it has no name over its text to be folded under (record 0181).
+  // The element in view is never folded: it has no name over its text to be folded under.
   check('every element under the one in view that has text or something under it can be folded', JSON.stringify(foldable) === JSON.stringify(ALL.slice(1)), JSON.stringify(foldable));
   const seen = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section > .gutter .fold')).map((f) => Number(getComputedStyle(f).opacity)).filter((o) => o < 0.3).length`,

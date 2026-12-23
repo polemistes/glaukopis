@@ -1,5 +1,5 @@
 //! Files of the library as figures: what an image holds, how large it is,
-//! and the file a figure shows (ADR 0070).
+//! and the file a figure shows.
 //!
 //! A figure names its file by the hash of what it holds. Every kind of
 //! document that is made can hold PNG, JPEG and SVG, so a file of those kinds
@@ -8,7 +8,7 @@
 //! shown is turned; what is made is a file of its own beside the one it was
 //! made from, which stays as it was.
 //!
-//! An image is edited here too (ADR 0071): turned, flipped, cropped and
+//! An image is edited here too: turned, flipped, cropped and
 //! made lighter, darker or paler by the formulas the browser previews it
 //! with; what is made is likewise a file of its own.
 
@@ -384,7 +384,7 @@ pub fn shown_name(name: &str, extension: &str) -> String {
     }
 }
 
-// ---- an image edited (ADR 0071) ----
+// ---- an image edited ----
 
 /// A rectangle cut out of the frame that shows, the image after its turns
 /// and flips: fractions from 0 to 1 of that frame's width and height, so

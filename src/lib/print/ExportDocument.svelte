@@ -1,6 +1,6 @@
 <!--
   The dialog of the kinds of file a document is exported as, for the
-  document of a side (record 0091): the document made anew when it is asked
+  document of a side: the document made anew when it is asked
   for, its name, and the kinds of file that its template makes. It is shown once those are known, so that the
   kinds do not change under the eye.
 -->

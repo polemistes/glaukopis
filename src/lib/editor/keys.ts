@@ -1,5 +1,5 @@
 /**
- * The keys of a text, the same in every kind of paragraph (ADR 0041):
+ * The keys of a text, the same in every kind of paragraph:
  *
  * - Enter parts the paragraph where the cursor is; the new one is of the
  *   same kind, with the same indent and numbering. On an empty paragraph of

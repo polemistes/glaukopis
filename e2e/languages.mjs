@@ -238,7 +238,7 @@ try {
   await sleep(400);
   await app.press('Escape');
   await sleep(200);
-  // The menu of the element in view, by its name in the path, which the text does not show (record 0181).
+  // The menu of the element in view, by its name in the path, which the text does not show.
   await app.thisElement();
   await english('the menu of an element in the text');
   await app.press('Escape');
@@ -402,7 +402,7 @@ try {
   await app.keys(['Control', 'Shift', 'h']);
   await sleep(300);
 
-  // ---- the changes to review (ADR 0022) ----
+  // ---- the changes to review ----
   await app.keys(['Control', 'Shift', 'e']);
   await app.waitFor('.review-panel', 8000);
   await sleep(600);
@@ -485,7 +485,7 @@ try {
   await app.keys(['Control', '4']);
   await sleep(500);
   await english('the files of the library');
-  // An image edited (ADR 0071): the row, the crop and the question on leaving.
+  // An image edited: the row, the crop and the question on leaving.
   const owl = (
     await app.execAsync(
       `return await window.__TAURI_INTERNALS__.invoke('files_take_in', { paths: [arguments[0]], folder: null, structure: false, ticket: null });`,
@@ -529,7 +529,7 @@ try {
   await sleep(200);
   await app.keys(['Control', '4']);
   await sleep(500);
-  // The search through everything is the field of the list of documents (record 0098): its menu, and what it finds.
+  // The search through everything is the field of the list of documents: its menu, and what it finds.
   await app.keys(['Control', 'Shift', 'F']);
   await sleep(500);
   await app.click('[data-projects-pane] [data-list-field-menu]').catch(() => {});

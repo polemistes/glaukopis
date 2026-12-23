@@ -32,7 +32,7 @@
   interface Props {
     /** The style to begin from. */
     id: string;
-    /** The style itself, where it is not read from this computer: as a document holds it (record 0183). */
+    /** The style itself, where it is not read from this computer: as a document holds it. */
     xml?: string;
     /** Ids of references to show the style on: those of the project. */
     references?: string[];

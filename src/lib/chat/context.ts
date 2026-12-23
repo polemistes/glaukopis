@@ -1,6 +1,6 @@
 /**
- * What a message of the chat drawn in the panel knows and can ask for
- * (record 0107): handed down by the panel to its groups and messages as one
+ * What a message of the chat drawn in the panel knows and can ask for:
+ * handed down by the panel to its groups and messages as one
  * object, whose parts are read where they are drawn, so that each follows
  * what it reads.
  */
@@ -17,7 +17,7 @@ export interface MessageContext {
   readersOf(id: string): ChatReader[];
   /** The reactions to a message, one chip for each emoji. */
   chipsOf(id: string): Chip[];
-  /** Whether a message is new (record 0107): of another, unread when the chat came to be shown, or arrived since. */
+  /** Whether a message is new: of another, unread when the chat came to be shown, or arrived since. */
   isNew(id: string): boolean;
   /** Whether a message is lit for a moment, having been gone to from a quote of it. */
   isLit(id: string): boolean;

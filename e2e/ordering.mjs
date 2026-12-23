@@ -1,4 +1,4 @@
-// The order of the document is its own (record 0083): an element dragged to
+// The order of the document is its own: an element dragged to
 // the background of the map is placed there and keeps its place in the
 // order; dragged between two of those beside it, over the first or under the
 // last, with the line that shows where it goes, it takes that place and
@@ -46,7 +46,7 @@ try {
   };
   /**
    * The names of the elements as the text has them, in order, after the name of the one in view,
-   * which the path says and not the text (record 0181); the diagram shown again after.
+   * which the path says and not the text; the diagram shown again after.
    */
   const textOrder = async () => {
     await app.view('text');

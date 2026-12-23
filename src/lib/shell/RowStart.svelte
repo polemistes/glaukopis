@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The start of the row at the top of the window (ADR 0096): the house, the
+   * The start of the row at the top of the window: the house, the
    * library, then the list's button. It stands in the head of the list of
    * projects while the list is shown, else at the left end of the row over
    * the view.

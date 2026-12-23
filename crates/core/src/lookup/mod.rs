@@ -316,7 +316,7 @@ const PAGE_WORDS: usize = 40;
 const PAGE_WORDS_FOR_CATALOGUES: usize = 5;
 
 /// What the services know of the work whose first page is `page`, where
-/// nothing tells which of its lines is the title (record 0156). Crossref,
+/// nothing tells which of its lines is the title. Crossref,
 /// which takes a reference as it is written, is given the beginning of the
 /// page, and none of what it answers is left out here: whoever asks keeps
 /// what the page bears out. The catalogues, which want every word they are

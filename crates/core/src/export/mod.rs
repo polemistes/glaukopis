@@ -103,7 +103,7 @@ impl Target {
         }
     }
 
-    /// What the target writes to begin a page (ADR 0057): Word begins a
+    /// What the target writes to begin a page: Word begins a
     /// section, whose first page takes the opener's head and foot, where
     /// those are others than the rest have or the page is one at the right;
     /// LaTeX gives the opener its own style of page.
@@ -150,7 +150,7 @@ pub struct Request {
     pub document: Document,
     /// The id of the reference style.
     pub style: String,
-    /// The reference style as the document holds it, its CSL (record 0183):
+    /// The reference style as the document holds it, its CSL:
     /// where it is given, it is used, and the computer's style of the id is
     /// never looked at. Where it is not, the computer's.
     #[serde(default)]
@@ -166,7 +166,7 @@ pub struct Request {
     pub within: BTreeMap<String, Said>,
     #[serde(default)]
     pub adjusted: Vec<Adjusted>,
-    /// The template whole (ADR 0038); the plain one where nothing is given.
+    /// The template whole; the plain one where nothing is given.
     #[serde(default = "Template::plain")]
     pub template: Template,
     /// Which of the template's outputs: the document where nothing is given.
@@ -225,7 +225,7 @@ impl Request {
     }
 
     /// What the reference style says of itself: as the document holds it,
-    /// else as the computer has it (record 0183).
+    /// else as the computer has it.
     fn style_summary(&self, styles: &Styles) -> Option<crate::styles::StyleSummary> {
         styles.summary_for(&self.style, self.style_xml.as_deref())
     }
@@ -286,7 +286,7 @@ pub struct Context<'a> {
     /// Where work in progress is kept.
     pub work: PathBuf,
     /// The library's directory, where the files of the figures are kept by
-    /// their hashes (ADR 0070).
+    /// their hashes.
     pub pictures: Option<&'a Path>,
 }
 
@@ -406,7 +406,7 @@ pub struct Particulars {
     /// The text goes round something in it.
     pub flows: bool,
     pub tables: bool,
-    /// Words of it have a ground that is set in it (ADR 0116): LaTeX is given a command for it.
+    /// Words of it have a ground that is set in it: LaTeX is given a command for it.
     pub grounds: bool,
     /// The colours behind words, each with a style of its own, where the document is written for Word or Writer.
     pub highlights: std::collections::BTreeSet<String>,
@@ -444,7 +444,7 @@ fn para_text(text: &str) -> Value {
     json!({"t": "Para", "c": v["c"]})
 }
 
-/// What a file says of itself outside its pages (ADR 0055): its title, and
+/// What a file says of itself outside its pages: its title, and
 /// who made it, every author with a name, whether a title page names them or not.
 fn properties(doc: &Document) -> after::Properties {
     after::Properties { title: doc.title_plain(), creators: doc.authors().map(|a| a.name.trim().to_owned()).collect() }
@@ -561,7 +561,7 @@ fn list_mark(target: Target, name: &str) -> Option<Value> {
 
 struct Prepared {
     json: Value,
-    /// The parts made deeper down than the parts, by their numbers (record 0182).
+    /// The parts made deeper down than the parts, by their numbers.
     heres: Vec<made::Here>,
     /// How the document is set, and what else its writer must know of it.
     form: Arc<Form>,
@@ -588,7 +588,7 @@ enum Item<'a> {
 
 /// The order of a document. That of the tree, where the document says it
 /// (`order_of_tree`), in which a title page stands where an element of its
-/// kind does and nowhere else, whatever the type suggests (record 0181);
+/// kind does and nowhere else, whatever the type suggests;
 /// else that of the template's contents.
 fn order<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>> {
     match &doc.order {
@@ -597,7 +597,7 @@ fn order<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>> {
     }
 }
 
-/// The order of a document as its tree has it (ADR 0118): each part where
+/// The order of a document as its tree has it: each part where
 /// it stands, the text between them, and what the core makes where an
 /// element of its kind stands and nowhere else. As many of a part as the
 /// writer has are printed; a kind of the cover is on no page. Sections no
@@ -698,7 +698,7 @@ fn order_of_template<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>
 fn part_sections(part: &Part, form: &Form) -> Vec<Section> {
     let own: Vec<Block> =
         part.sections.iter().filter(|s| s.level == 0).flat_map(|s| s.blocks.iter().cloned()).collect();
-    // What begins or ends at the part's own text begins or ends at its head (record 0182).
+    // What begins or ends at the part's own text begins or ends at its head.
     let mut bounds = crate::document::Bounds::default();
     for s in part.sections.iter().filter(|s| s.level == 0) {
         bounds.opens.extend(&s.bounds.opens);
@@ -781,7 +781,7 @@ fn identifier_meta(meta: &mut Map<String, Value>, doc: &Document, target: Target
 }
 
 /// Makes the document that Pandoc reads: the parts in the order the
-/// template says (ADR 0038), the body among them, and the bibliography
+/// template says, the body among them, and the bibliography
 /// where it is listed.
 fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: bool, placed: Placed) -> Result<Prepared> {
     request.check_output()?;
@@ -911,12 +911,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         match item {
             Item::Made(GeneratedPart::HalfTitle, _) => blocks.extend(half_title(&converter, &doc.title)),
             // The title page where the order puts it, and nowhere where it puts none:
-            // Pandoc is given no title to set a block of its own from (ADR 0055).
+            // Pandoc is given no title to set a block of its own from.
             Item::Made(GeneratedPart::TitlePage, _) => {
                 blocks.extend(title_page(target, &converter, made::Details::of(None, doc)));
             }
             Item::Made(GeneratedPart::Keywords, _) => blocks.extend(keywords(&converter, &doc.keywords)),
-            // The lists, where the order places them (ADR 0055): LaTeX is given
+            // The lists, where the order places them: LaTeX is given
             // its commands there; Pandoc makes them for Word, Writer and the web at
             // the head, whatever the order says, whence they are moved to
             // the mark left here (`after::placed_lists`).
@@ -1027,7 +1027,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     if wants_bibliography && !bibliography_placed {
         if of_tree {
             // A document of a tree has a bibliography where an element of that kind stands, and none
-            // where there is none (ADR 0118): Pandoc is told to add none at the end of its own.
+            // where there is none: Pandoc is told to add none at the end of its own.
             meta.insert("suppress-bibliography".into(), json!({"t": "MetaBool", "c": true}));
         } else {
             // Elsewhere it is never lost: where the template has no place for it, it stands at the end.
@@ -1039,7 +1039,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     // The title, the subtitle, the authors and the date as metadata only where
     // the core writes no title page of its own: elsewhere a writer of Pandoc's
     // would set a title block of its own from them, at the head, whatever the
-    // template says (ADR 0055). Word and Writer have them in their properties,
+    // template says. Word and Writer have them in their properties,
     // written after (`after::Properties`).
     let title_as_meta = matches!(target, Target::Markdown | Target::Epub);
     // What a page of the web says of itself in its head: its title, its authors, its date.
@@ -1276,7 +1276,7 @@ fn files_beside(ctx: &Context, request: &Request, target: Target, path: &Path, n
 }
 
 /// What is done to the tree of a document that Pandoc writes, for the parts
-/// made deeper down than the parts (record 0182): where Pandoc makes the
+/// made deeper down than the parts: where Pandoc makes the
 /// citations, those under each bibliography made deeper down are worked out
 /// by themselves before (`ranged`), the run of the whole document, which
 /// Pandoc makes as it writes the document, is told of what they cite, and
@@ -1397,7 +1397,7 @@ pub fn export_until(
             }
             let header = dir.join("header.tex");
             let mut said = settings.header;
-            // What the parts made deeper down need of the preamble (record 0182).
+            // What the parts made deeper down need of the preamble.
             said.push_str(&made::latex_preamble(&prepared.heres, &prepared.bibliography.keys, biblatex));
             write_atomic(&header, said.as_bytes())?;
             args.push("--include-in-header".into());
@@ -1528,13 +1528,13 @@ pub struct Cited {
 }
 
 /// What a reference style writes of works, or of one citation of them, for
-/// what is copied (record 0090): as HTML. A citation stands alone in the
+/// what is copied: as HTML. A citation stands alone in the
 /// block `gk-sample-1`, written as the first of a document is, a note where
 /// it is made; without one, the works are the entries of `refs`, as the
 /// bibliography has them, in its order.
 ///
 /// `style` is the id of a style, and `held` the style as a document holds
-/// it, which is used where it is given (record 0183). The works are read from the library where
+/// it, which is used where it is given. The works are read from the library where
 /// it has them, and from `references` otherwise, as a document's are; one
 /// that neither has, or that is given by its id alone and is not the
 /// library's, is an error, since what was written of it would be a question

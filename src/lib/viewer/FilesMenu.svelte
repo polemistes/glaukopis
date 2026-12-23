@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The menu of the files of the library over a side (ADR 0069): a button
+   * The menu of the files of the library over a side: a button
    * beside the chevron of all projects, which has a menu of its own. It opens
    * the PDFs and images of the library in their folders, under a field that
    * finds a file by its name or by the work it belongs to, with the cursor in

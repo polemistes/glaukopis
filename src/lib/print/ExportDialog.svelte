@@ -32,7 +32,7 @@
     make: (target: Target, path: string, asked: ExportAsked) => Promise<Exported>;
     /** A name for the file, without extension. */
     name: string;
-    /** The kinds of file the template makes the document as (ADR 0038); every kind where nothing is said. */
+    /** The kinds of file the template makes the document as; every kind where nothing is said. */
     targets?: OutputTarget[];
     /** The document, where a PDF is asked what it is made for. */
     pdf?: PdfOf;

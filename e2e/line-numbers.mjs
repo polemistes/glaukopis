@@ -1,4 +1,4 @@
-// Marks on lines, and reference marks (ADR 0041, ADR 0039, ADR 0067). Ten
+// Marks on lines, and reference marks. Ten
 // lines of verse in two stanzas are numbered from 1, every 5 as the layout
 // says, through Line numbering from here: the count begins from 1, which
 // is a setting of the stretch, not a number on a line, and is not shown,

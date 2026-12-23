@@ -2,15 +2,15 @@
 // in Norwegian, and not those that are right; the menu of a word puts in what
 // it may be, adds it to one's words, or ignores it in the document; F7 finds
 // the next; a note is checked; and the underline is there in text that is
-// drawn without an editor. The button of spelling in the bar opens its menu
-// (record 0170): Check spelling turns it off and on, and Case sensitive
+// drawn without an editor. The button of spelling in the bar opens its menu:
+// Check spelling turns it off and on, and Case sensitive
 // turned off lets a name written in small letters be right.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
 
-// The dictionaries are imported (ADR 0032), from the packages that
+// The dictionaries are imported, from the packages that
 // scripts/make-language-packages.py makes.
 const packages = join(root, 'packaging/languages/out');
 const dictionaries = existsSync(packages)
@@ -302,7 +302,7 @@ try {
     again.join(' '),
   );
 
-  // The menu of spelling in the bar of the side (record 0170) turns it off and on as well.
+  // The menu of spelling in the bar of the side turns it off and on as well.
   const button = '[data-bar] button[data-spelling]';
   /** The items of the menu of spelling, each with ✓ where it is ticked. */
   const spellingMenu = async () => {

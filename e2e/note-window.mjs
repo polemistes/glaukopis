@@ -226,7 +226,7 @@ try {
   await win.keys(['Escape']);
   await sleep(200);
 
-  // The highlight (record 0116), from its button in the row.
+  // The highlight, from its button in the row.
   await win.exec(
     `const p = Array.from(document.querySelectorAll('${FIELD} p')).find((p) => p.textContent.includes('A bold word'));
      const n = Array.from(p.childNodes).find((c) => c.nodeType === 3 && c.data.includes('word'));

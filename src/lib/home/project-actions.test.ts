@@ -206,7 +206,7 @@ describe('what is done with a project from a list of them', () => {
     expect(open).toHaveBeenCalledWith(p, undefined);
     expect(aboutDocumentUi.wanted).toBe('p');
 
-    // A project shown in a side is closed from here and not opened again; it is renamed and deleted (ADR 0080).
+    // A project shown in a side is closed from here and not opened again; it is renamed and deleted.
     const close = vi.fn();
     const here = actions.items(p, { shown: ['p'], close, beside: () => {} });
     expect(item(here, t('home-open')).disabled).toBe(true);

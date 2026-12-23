@@ -1,5 +1,5 @@
 /**
- * The form of the texts (ADR 0111): a number that rises each time the
+ * The form of the texts: a number that rises each time the
  * texts may hold something an earlier version of the application does not
  * know, a block or a mark that is not in its schema (`schema.ts`).
  *
@@ -25,7 +25,7 @@ import * as Y from 'yjs';
 
 /**
  * The form of the texts this version writes and reads. The second came with
- * the ground of words, a highlight (ADR 0116), and the sheets of rich text,
+ * the ground of words, a highlight, and the sheets of rich text,
  * which are no more: one in a document is made ordinary text before a text
  * is shown (`project/model/sheets.ts`). The third is the notebook reshaped into
  * snippets (`docs/plans/snippets-and-stacks.md`, stage 3): no mark

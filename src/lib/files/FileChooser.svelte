@@ -2,8 +2,8 @@
   /**
    * Files of the library chosen by name, several at once: for one reference
    * to have, the parts of one work, a book scanned chapter by chapter, a
-   * work and its supplement; or for the tabs of a project, PDFs and images
-   * (ADR 0074). The files that belong to no reference come first. What is
+   * work and its supplement; or for the tabs of a project, PDFs and images.
+   * The files that belong to no reference come first. What is
    * chosen stays chosen while the search changes, and the button says how
    * many are added.
    */

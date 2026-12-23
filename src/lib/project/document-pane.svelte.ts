@@ -1,10 +1,10 @@
 /**
- * The document pane (ADR 0064), what the panel at the side became: the
+ * The document pane, what the panel at the side became: the
  * references, the images, the comments, the citations that were found, the
  * history, the changes of the document in the active side and the chat of
  * its project, one at a time, as tabs. Whether it is open and what it shows are the window's
  * (`panes`); this holds what the pane does: the review of the changes while
- * their tab is shown (ADR 0022), the moment of the history that is looked
+ * their tab is shown, the moment of the history that is looked
  * at, which images are shown, the reference the library asked to be shown,
  * and the answers to what is asked of the pane from elsewhere: the
  * comments, the citations found, the images and the chat, and what came into
@@ -47,7 +47,7 @@ export interface DocumentPaneHost {
 }
 
 export class DocumentPane {
-  /** The review of the changes of the element in view, while their tab is shown (ADR 0022). */
+  /** The review of the changes of the element in view, while their tab is shown. */
   review = $state<Review | null>(null);
   /** A moment of the history that is looked at, in place of the map as it is. */
   looking = $state.raw<Looking | null>(null);
@@ -218,8 +218,8 @@ export class DocumentPane {
       });
     });
 
-    // The chat of a project is asked for by the toast that tells of a message
-    // (record 0092): a side of that project is given the focus, where it is
+    // The chat of a project is asked for by the toast that tells of a message:
+    // a side of that project is given the focus, where it is
     // not the active one, and the pane is opened at the chat. What was asked
     // before this window was made is not for it. It depends on the count of
     // the asks alone; a project no side shows any more is not shown.
@@ -251,7 +251,7 @@ export class DocumentPane {
     });
 
     // What came into the library through a list of the pane is shown where it
-    // stands (record 0095): the tab of that list, which takes what came as it
+    // stands: the tab of that list, which takes what came as it
     // is made. It depends on what waits alone.
     $effect(() => {
       const arrived = arrivals.waiting;

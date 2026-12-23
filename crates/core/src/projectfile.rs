@@ -1,4 +1,4 @@
-//! A project as one file (ADR 0036): saved to be carried elsewhere, and
+//! A project as one file: saved to be carried elsewhere, and
 //! opened as a new project.
 //!
 //! A project file is a zip:
@@ -12,7 +12,7 @@
 //! references.bib           the works it cites, as BibLaTeX, for anyone who would read them
 //! ```
 //!
-//! The document is the interface's (ADR 0002), and is not read here: the
+//! The document is the interface's, and is not read here: the
 //! interface sends it whole, with the records of the works it cites, and is
 //! given it back. What is done here is the file, the pictures, and the
 //! references, which are resolved against the library before a project is
@@ -43,7 +43,7 @@ use crate::tr;
 /// alike). So a project in which nothing of a later form was used is written
 /// as a file every version opens, and one whose words have colours behind
 /// them, of the second form, as a file that a version which would lose them
-/// refuses, by the guard it has always had (ADR 0111, 0116). The third form
+/// refuses, by the guard it has always had. The third form
 /// is the notebook's reshaped into snippets, which no project says: a file
 /// is never written in it, and is read in it as in the second.
 pub const FORMAT: u32 = 3;
@@ -185,7 +185,7 @@ pub fn references_bib(records: &[Record], library: Option<&Library>) -> String {
 
 /// What a project file says of a picture that comes with it: what the
 /// library knows of it. Files written before kept a caption and notes here
-/// too; they are not read (ADR 0070).
+/// too; they are not read.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Picture {

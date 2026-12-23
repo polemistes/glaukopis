@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The importing of languages of a kind from a server (ADR 0032), in the
+   * The importing of languages of a kind from a server, in the
    * settings of spelling and of OCR: a button, and the languages the server
    * offers, shown until they are closed. The server is the project's own
    * unless another is said; it may be a folder. The languages there are,
@@ -52,7 +52,7 @@
   }
 
   onMount(reload);
-  // Imported or taken away in another window (ADR 0085).
+  // Imported or taken away in another window.
   $effect(() => {
     if (changes.counts.languages) void untrack(reload);
   });

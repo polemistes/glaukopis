@@ -1,6 +1,6 @@
 /**
  * The menu of an association, one and the same in the diagram and in the
- * margin of the text (record 0093): its words, its arrow, its colour, and
+ * margin of the text: its words, its arrow, its colour, and
  * taking it away. The margin puts the two ends to go to before it. It asks
  * what it needs of whatever holds the links (`LinkHolder`): a project
  * answers through `linkHolderOf`, and so can the notebook.

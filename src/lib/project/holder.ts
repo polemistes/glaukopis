@@ -57,7 +57,7 @@ function made(project: Project): TextHolder {
     topOf: (element) => topOf(project, element),
     threadsOf: (element) => project.threadsOf(element),
     citationWritten: (element, said) => citationWrittenIn(project, element, said),
-    // An image of a text of a project is one of the library's images (record 0070).
+    // An image of a text of a project is one of the library's images.
     pictureFromFile: (path) => pictures.addFile(path),
     pictureFromBlob: (blob, name) => pictures.addBlob(blob, name),
     // What was said on the pages of a table, an image or a formula goes with it where it is moved.

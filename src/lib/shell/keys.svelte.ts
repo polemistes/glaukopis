@@ -116,20 +116,20 @@ const ENTRIES = [
   { id: 'pages-or-text', keys: 'Ctrl+T', place: 'project', bound: true },
   // L for the list of projects.
   { id: 'projects-pane', keys: 'Ctrl+Shift+L', place: 'project', bound: true },
-  // P prints, as in every program (record 0075).
+  // P prints, as in every program.
   { id: 'print', keys: 'Ctrl+P', place: 'project', bound: true },
   // No key of its own: the palette finds it, beside Print.
   { id: 'print-booklet', keys: '', place: 'project', bound: true },
-  // E exports, beside P printing: both act on the document of the side (record 0091).
+  // E exports, beside P printing: both act on the document of the side.
   { id: 'export', keys: 'Ctrl+E', place: 'project', bound: true },
   { id: 'document-settings', keys: 'Ctrl+Shift+D', place: 'project', bound: true },
   { id: 'what-document', keys: '', place: 'project', bound: true },
   { id: 'mark-document', keys: '', place: 'project', bound: true },
   { id: 'side-references', keys: 'Ctrl+Shift+R', place: 'project', bound: true },
   { id: 'side-pictures', keys: 'Ctrl+Shift+P', place: 'project', bound: true },
-  // No key of its own: the palette finds it (record 0101).
+  // No key of its own: the palette finds it.
   { id: 'side-comments', keys: 'Ctrl+Shift+M', place: 'project', bound: true },
-  // No key of its own: the palette finds it, while the project has a chat (record 0092).
+  // No key of its own: the palette finds it, while the project has a chat.
   { id: 'side-chat', keys: '', place: 'project', bound: true },
   { id: 'comment', keys: 'Ctrl+Alt+C', place: 'project', bound: true },
   { id: 'side-history', keys: 'Ctrl+Shift+H', place: 'project', bound: true },
@@ -229,8 +229,8 @@ const ENTRIES = [
   { id: 'writing-redo-y', keys: 'Ctrl+Y', place: 'writing', over: ['redo-y'] },
 
   // Stage 4 of the settings, the zoom and the keys of the kinds: the kinds
-  // of paragraph the document type gives the digits, 0 being text (ADR
-  // 0066). Done by the editor (`kindKeyOf`), as Word and Google Docs have them.
+  // of paragraph the document type gives the digits, 0 being text.
+  // Done by the editor (`kindKeyOf`), as Word and Google Docs have them.
   { id: 'writing-kind-0', keys: 'Ctrl+Alt+0', place: 'writing' },
   { id: 'writing-kind-1', keys: 'Ctrl+Alt+1', place: 'writing' },
   { id: 'writing-kind-2', keys: 'Ctrl+Alt+2', place: 'writing' },
@@ -250,7 +250,7 @@ const ENTRIES = [
   // Among the files of the library.
   { id: 'files-find', keys: 'Ctrl+F', place: 'files', bound: true },
 
-  // In the window Quick document, a window of its own (record 0109), done by the window: S sends, as it saves elsewhere.
+  // In the window Quick document, a window of its own, done by the window: S sends, as it saves elsewhere.
   { id: 'notebook-note-window-send', keys: 'Ctrl+S', place: 'everywhere' },
 
   // On a surface, a thing of its own (the plan of the Inbox and surfaces, stage 2): done by its page (`surfaces/keys.ts`), and shown here.
@@ -271,7 +271,7 @@ const ENTRIES = [
   { id: 'pages-last', keys: 'End', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-all', keys: 'Ctrl+Shift+A', place: 'pages', bound: true },
 
-  // A file shown in a side (ADR 0069): how large it is, and its pages.
+  // A file shown in a side: how large it is, and its pages.
   { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },
   // Where + is over the =, as on an English keyboard, as the browsers have it.
   { id: 'viewer-zoom-in-equal', keys: 'Ctrl+=', place: 'viewer', bound: true },
@@ -281,7 +281,7 @@ const ENTRIES = [
   { id: 'viewer-previous', keys: 'PageUp', place: 'viewer', bound: true, notInFields: true },
   { id: 'viewer-first', keys: 'Home', place: 'viewer', bound: true, notInFields: true },
   { id: 'viewer-last', keys: 'End', place: 'viewer', bound: true, notInFields: true },
-  // The tabs of a file side, and a bookmark at the place in view (ADR 0072).
+  // The tabs of a file side, and a bookmark at the place in view.
   { id: 'viewer-tab-next', keys: 'Ctrl+PageDown', place: 'viewer', bound: true },
   { id: 'viewer-tab-previous', keys: 'Ctrl+PageUp', place: 'viewer', bound: true },
   { id: 'viewer-bookmark', keys: 'Ctrl+Shift+B', place: 'viewer', bound: true },

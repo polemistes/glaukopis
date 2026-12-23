@@ -1,6 +1,6 @@
 // The start screen, its welcome when there is no document; the list at the
 // left, its head with the plus and the ⋯, folders, finding a document; and
-// the document of all the documents (records 0031, 0063).
+// the document of all the documents.
 
 import { App, sleep } from './harness.mjs';
 
@@ -54,7 +54,7 @@ try {
   };
   await begin('Alpha');
   check('a new document opens in the text view', await app.exists('.text-view .section'));
-  // A new document is a blank page: its name stands in the path, not over its text (record 0181).
+  // A new document is a blank page: its name stands in the path, not over its text.
   check(
     'with no heading over its text, and the path naming it',
     JSON.stringify(await headingsOf(app)) === '[]' && (await app.inView()) === 'Alpha',
@@ -155,7 +155,7 @@ try {
   check('and opens it again', (await rowsOf(app)).length === 4);
   await app.screenshot('projects-3-list-with-folder');
 
-  // Found by name, which the field does when its menu says so (record 0098).
+  // Found by name, which the field does when its menu says so.
   await app.click('[data-projects-pane] [data-list-field-menu]');
   await app.waitFor('[role="menu"]', 3000);
   await app.clickText('[role="menu"] [role^="menuitem"]', 'Find a document');

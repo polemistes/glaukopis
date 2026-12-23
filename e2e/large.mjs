@@ -11,9 +11,9 @@
 //
 // With GLAUKOPIS_E2E_BINARY another build of the application is measured,
 // so that two can be compared on the same document. With GLAUKOPIS_E2E_HISTORY
-// the full history of the document is kept while it is measured (ADR 0021),
+// the full history of the document is kept while it is measured,
 // and how long the history takes to be read is measured as well, with the
-// panel of changes open beside the text (ADR 0022).
+// panel of changes open beside the text.
 // With GLAUKOPIS_E2E_OUTLINE the outline stands beside the text.
 
 import { execFileSync } from 'node:child_process';
@@ -368,7 +368,7 @@ async function measure() {
         `${read.sessions} sessions, ${read.passages} passages`,
       );
 
-      // ---- with the panel of changes open (ADR 0022) ----
+      // ---- with the panel of changes open ----
       await app.keys(['Control', 'Shift', 'e']);
       await app.waitFor('.review-panel', 15000);
       const opened = Date.now();

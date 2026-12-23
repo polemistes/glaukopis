@@ -1,5 +1,5 @@
 /**
- * The sources of the projects, as the window shows them (ADR 0072): read
+ * The sources of the projects, as the window shows them: read
  * from each project's record when first asked for, and kept there, on this
  * computer alone, a moment after they change and before the window closes.
  *

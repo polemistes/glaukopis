@@ -1,4 +1,4 @@
-// A simple image editor (ADR 0071): an image of the library edited in its side, turned,
+// A simple image editor: an image of the library edited in its side, turned,
 // coloured and cropped over a lighter copy, kept as a new file made from the one in view,
 // which is never changed; an edit of the copy made from the copy; an edit left; and the
 // versions of a figure's image chosen by hand in its panel.
@@ -239,7 +239,7 @@ try {
   check('the pane of the image lists the copy made from it', copies.length === 1 && copies[0] === 'The shield (edited).png', copies.join(' | '));
   await app.go(`#/files?file=${copy.hash}`);
   await app.waitFor('[data-made-from]', 8000);
-  // The pane is a list of terms (record 0161): Made from is the term, the image its value.
+  // The pane is a list of terms: Made from is the term, the image its value.
   const from = await app.exec(`const d = document.querySelector('[data-made-from]'); return d.previousElementSibling.textContent.trim() + ': ' + d.textContent.trim()`);
   check('and that of the copy says what it was made from, and what was made from it', from === 'Made from: The shield.png' && (await app.exists('[data-copies]')), from);
   await app.screenshot('image-editing-5-pane');

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The pages of a file to be printed (record 0075): all of them, or from
+   * The pages of a file to be printed: all of them, or from
    * one to another. Asked before anything is drawn, since the pages of a
    * scan take a while to draw at the resolution print wants, and then the
    * system's dialog opens.

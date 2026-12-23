@@ -1,14 +1,14 @@
 <script lang="ts">
   /**
-   * The path over a side (ADR 0063): where one is, from the top down. First
+   * The path over a side: where one is, from the top down. First
    * a chevron, which opens the menu of all projects; then the crumbs: the
    * folders the project lies in, small; the project, in bold with its badge;
    * the elements from the top of the project down to the element in view,
    * the last in the strongest type. A folder opens the menu of all projects
    * at that folder, the project shows the project at its top, an element
    * enters it. What can be done with an element is in its menu, in the
-   * diagram and the text (ADR 0064). The last crumb is where one is, whose
-   * name is drawn nowhere over the text (record 0181): a press makes it
+   * diagram and the text. The last crumb is where one is, whose
+   * name is drawn nowhere over the text: a press makes it
    * editable in place, and a right-click opens the menu of the element in
    * view. Where the project could not be saved,
    * its crumb has a sign, Not saved, with the fault in its tooltip.
@@ -47,7 +47,7 @@
     info: ProjectInfo;
     /** The element in view in this side. */
     at: string;
-    /** The element marked as the document of the project, or none: its crumb carries the sign of the typesetting (record 0081). */
+    /** The element marked as the document of the project, or none: its crumb carries the sign of the typesetting. */
     marked?: string | null;
     /** How the project is shared, and how it is connected, for its badge. */
     sharing?: { owner: boolean; status?: 'connected' | 'offline' | 'refused' } | null;
@@ -58,7 +58,7 @@
     onselect: (id: string) => void;
     /** Shows another project in this side, at its top or at an element of it. */
     onproject: (id: string, at?: string) => void;
-    /** Shows a file of the library in this side, chosen in the menu of files (ADR 0069). */
+    /** Shows a file of the library in this side, chosen in the menu of files. */
     onfile: (hash: string) => void;
     /** The side the path is over: where its text asks for the name of where one is to be written (`pathRenaming`). */
     side?: string;
@@ -157,7 +157,7 @@
   // ---- what the crumbs do ----
 
   /**
-   * The tree of all projects, which the chevron opens (ADR 0064): the list
+   * The tree of all projects, which the chevron opens: the list
    * of projects as the list at the left has it, with its field, unfolded
    * along the path to the element in view, which is marked; a folder's crumb
    * opens it unfolded at that folder. A project chosen opens at its top, an

@@ -474,7 +474,7 @@ body.dragging * {
 .prose p + p {
   margin-top: 0.62em;
 }
-/* Runs: paragraphs of one kind standing together (ADR 0041). Nothing is
+/* Runs: paragraphs of one kind standing together. Nothing is
    stored of them: the editor draws a thin faint line at their left, the
    bracket, by a widget at the start of each paragraph (editor/brackets.ts),
    with a label at its head that names the kind. The line stands where the
@@ -720,14 +720,14 @@ body.dragging * {
   border-radius: 2px 2px 0 0;
 }
 
-/* The marks of whitespace (ADR 0064), shown or not by the toggle with the
+/* The marks of whitespace, shown or not by the toggle with the
    pilcrow in a side's bar: ¶ at the end of every paragraph of a text, ↵ at
    a break within one, and a ring over a hard space. Ordinary spaces are not
    marked: the ring alone tells the hard from the soft. The marks are the
    style sheet's and no text, so they are not copied, searched or printed;
    they take no room, so the lines wrap as they would without them.
 
-   The break within a paragraph (ADR 0033): a faint sign at the end of its
+   The break within a paragraph: a faint sign at the end of its
    line, no taller than the line. */
 :root[data-marks='on'] .hard-break::before {
   content: '↵';
@@ -1394,7 +1394,7 @@ span.math.selected {
    drawn from `data-n` on a `.line-number` before the line. Each stands at
    the height of its line, where it would be in the line, and as far from
    the edge the paragraphs share as the layout says, whatever the indent of
-   their kind (ADR 0076): `--numbers-gap`, and for the annotations
+   their kind: `--numbers-gap`, and for the annotations
    `--annotations-gap-across` and `--annotations-gap-beside`, which the text
    view sets from the layout in force; the defaults are the core's. */
 .prose.static p:has(.line-number) {
@@ -1572,7 +1572,7 @@ span.math.selected {
   color: var(--accent-strong);
 }
 
-/* Words taken in from elsewhere, in a snippet of the notebook (record 0101):
+/* Words taken in from elsewhere, in a snippet of the notebook:
    a faint dotted line under them where they stand among the writer's own
    words, and a faint line beside a paragraph that was taken whole, which
    the notebook's plugin marks (notebook/taken-lines.ts). */
@@ -1633,7 +1633,7 @@ span.math.selected {
   margin-top: 0;
 }
 
-/* The ground of words, a highlight (ADR 0116): the colour its mark says,
+/* The ground of words, a highlight: the colour its mark says,
    behind the words, as every kind of document sets it. A highlight is made
    to be read on with dark ink, so the words on it are dark whatever the
    scheme of the window. */
@@ -1667,7 +1667,7 @@ span.math.selected {
   font-variant-numeric: lining-nums;
 }
 
-/* The language of a passage (ADR 0020) is no look: a faint dotted line
+/* The language of a passage is no look: a faint dotted line
    under it, below where spelling draws its wave, and its name on hover,
    as the title. */
 .prose .lang {

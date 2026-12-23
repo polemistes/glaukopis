@@ -1,7 +1,7 @@
 /**
  * The ways references are brought in from files and text, as the items of a
  * menu. The Library page and the lists of the document pane add references
- * in the same ways (record 0095), so the four stand here and both call them.
+ * in the same ways, so the four stand here and both call them.
  */
 
 import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';

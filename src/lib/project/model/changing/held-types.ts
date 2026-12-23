@@ -1,5 +1,5 @@
 /**
- * The document type an element holds (record 0184): the type as it was when
+ * The document type an element holds: the type as it was when
  * it was chosen, or when the document first lacked it, kept with the element
  * whose type it is, so that nothing reaches the document afterwards: not a
  * new version of Glaukopis. It is the element's own value `heldType` in the
@@ -43,7 +43,7 @@ const record = (value: unknown): Record<string, unknown> | null =>
     ? (value as Record<string, unknown>)
     : null;
 
-/** The keys of the kinds, digits to kinds (ADR 0066), as an element can hold them: nothing where there are none. */
+/** The keys of the kinds, digits to kinds, as an element can hold them: nothing where there are none. */
 function kindKeysOf(value: unknown): { kindKeys?: Record<string, string> } {
   const given = record(value);
   if (!given) return {};

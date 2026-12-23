@@ -1,5 +1,5 @@
 /**
- * Where an element came from, shown from its menu (record 0142): its
+ * Where an element came from, shown from its menu: its
  * sources and what is known of it, as *From* and *About* are shown for a
  * snippet. Asked for here; the host in App shows it. Never printed.
  */

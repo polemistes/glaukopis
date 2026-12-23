@@ -1,4 +1,4 @@
-/** Texts side by side: a block of two sides, each a text of its own, as an original and its translation (ADR 0027). */
+/** Texts side by side: a block of two sides, each a text of its own, as an original and its translation. */
 
 import type { Node } from 'prosemirror-model';
 import { TextSelection, type Command, type EditorState } from 'prosemirror-state';

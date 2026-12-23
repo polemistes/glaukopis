@@ -1,19 +1,19 @@
 <script lang="ts">
   /**
-   * An image of the library's files in a side
-   * (ADR 0069): as one page in the middle of the side, fitted to it, the
+   * An image of the library's files in a side:
+   * as one page in the middle of the side, fitted to it, the
    * whole of it seen, or at a factor of its size; zoomed with its keys and Ctrl
    * and the wheel, about the pointer, which stays over the same place of
    * the image. While the wheel turns, the image is shown scaled as it is, a
    * transform and nothing laid out anew; once the zoom rests it is laid out
    * at the new size (addendum of 2026-10-31). Its pixels are held in a
    * canvas, a drawing (SVG) alone shown as an image, so that it stays sharp.
-   * While it is edited (ADR 0071), it is shown turned, flipped, turned
+   * While it is edited, it is shown turned, flipped, turned
    * a little to straighten it and coloured as the edit says, from a lighter
    * copy, with what is drawn over it (the crop) the size of the frame that
    * shows. The frame keeps its size under a slight turn: what the turn takes
    * out of it is cut off, and what it uncovers has the colour of the image's
-   * border, as the core fills it (record 0138).
+   * border, as the core fills it.
    */
   import { flushSync, onDestroy, onMount, type Snippet } from 'svelte';
   import type { Edit } from '$lib/api/files';
@@ -295,7 +295,7 @@
     margin: auto;
     background: #fff;
     /* A line and a drop without blur: a blurred shadow is painted anew at
-       every step of the scrolling, which made it lag (ADR 0072). */
+       every step of the scrolling, which made it lag. */
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.08),
       0 2px 0 rgba(0, 0, 0, 0.05);

@@ -4,7 +4,7 @@
  * by piece, their figures, equations and tables, and the elements
  * themselves. See `types.ts` for what each part says.
  *
- * The tree at a moment is read as the project opens it (ADR 0037): every
+ * The tree at a moment is read as the project opens it: every
  * element then, and what had no parent to stand under, as the centres and
  * loose elements of the maps of old had none, under the project's own
  * element, which is made up where it was not there yet. So a moment before

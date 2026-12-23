@@ -1,5 +1,5 @@
 //! What the core has to tell without having been asked: a file of its own
-//! that could not be read and was set aside, say (ADR 0052). The page takes
+//! that could not be read and was set aside, say. The page takes
 //! it when it starts, and again whenever it hears "notices".
 
 /// The event that tells the page there is something to take.

@@ -104,8 +104,8 @@ const KEEPS_INDENT = ['item', 'numbered', 'todo', 'line'];
 
 /**
  * Makes the paragraphs the selection touches of one kind, or the one the
- * cursor is in: never more, never less, and nothing but the label changes
- * (ADR 0041). The indent is kept where the kind is an item or a line of
+ * cursor is in: never more, never less, and nothing but the label changes.
+ * The indent is kept where the kind is an item or a line of
  * verse, or based on one, and taken away otherwise; the numbering, the line
  * marks and every word stay. Ticked is said of a point to tick only, and
  * goes where the paragraph becomes of another kind. A kind of words is
@@ -546,7 +546,7 @@ export function widthFor(picture: FigureOf): number {
 /**
  * A figure with this picture. `at` is where in the text, when that is not
  * where the cursor is. The cursor is put into what is said of the figure,
- * which is the document's own and begins empty (ADR 0070).
+ * which is the document's own and begins empty.
  */
 export function insertFigure(picture: FigureOf, at?: number): Command {
   return (state, dispatch) => {

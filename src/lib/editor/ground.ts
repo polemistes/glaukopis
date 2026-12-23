@@ -1,5 +1,5 @@
 /**
- * The ground of words (ADR 0116): the colour behind them, a highlight. A
+ * The ground of words: the colour behind them, a highlight. A
  * mark of words as bold and italic are, with the colour it holds. It is
  * set of the words selected in any text, by a key, from the Marks menu and
  * from a tool of its own with the colours in the bar of a text; and every

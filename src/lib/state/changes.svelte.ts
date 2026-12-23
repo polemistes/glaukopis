@@ -1,5 +1,5 @@
 /**
- * The windows follow each other (ADR 0085): what one window writes, the
+ * The windows follow each other: what one window writes, the
  * others read again. The core says which area changed, at every write of
  * its file; each is read again here a moment after the last of a run of
  * writes, since bringing something in writes many times. The window that

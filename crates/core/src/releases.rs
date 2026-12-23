@@ -1,5 +1,5 @@
-//! The newest version of Glaukopis, as the project's site says it (record
-//! 0099), so that the installations of Windows and macOS can say that a
+//! The newest version of Glaukopis, as the project's site says it,
+//! so that the installations of Windows and macOS can say that a
 //! newer one is out. Those of Linux are updated by the system's packages,
 //! and do not ask.
 //!

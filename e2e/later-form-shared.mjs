@@ -1,4 +1,4 @@
-// A shared document that a later version writes in (record 0111): the real
+// A shared document that a later version writes in: the real
 // server, the application running twice, and the script itself standing in
 // for a later version of Glaukopis, which speaks to the server as the
 // application does and says that it knows a form of the texts that no

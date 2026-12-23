@@ -2,7 +2,7 @@
   /**
    * The folders of the files of the library, at the left of the files view,
    * as the collections stand at the left of the references: all the files
-   * at the top, the types of files under it (record 0162), each showing
+   * at the top, the types of files under it, each showing
    * every file of its type wherever it lies, then the folders, each with how
    * many files are in it and under it. A type is no folder: it is not
    * renamed, moved or deleted, and nothing is dropped on it. Files and
@@ -287,7 +287,7 @@
         disabled: !files.inFolder(f.id).length,
         action: () => void exportFiles({ kind: 'folder', id: f.id }, files.inFolder(f.id).length),
       },
-      // The PDFs in it and in the folders within it, made smaller or copied together (record 0158).
+      // The PDFs in it and in the folders within it, made smaller or copied together.
       ...smallerManyItems(files.inFolder(f.id)),
       ...copyManyItems(files.inFolder(f.id)),
       { kind: 'separator' },

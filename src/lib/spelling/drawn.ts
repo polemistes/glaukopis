@@ -1,5 +1,5 @@
 /**
- * Spelling in the text that is drawn without an editor (ADR 0019): its
+ * Spelling in the text that is drawn without an editor: its
  * misspelt words are wrapped in spans that underline them as the editors
  * do. The text is put in whole by Svelte (`{@html}` is the only child of its
  * element), which sweeps the spans away with the old text when it is drawn

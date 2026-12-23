@@ -1,5 +1,5 @@
 /**
- * Elements in a form that another project can take (ADR 0033): what they
+ * Elements in a form that another project can take: what they
  * are, not where they are. Each element with all under it, its name and its
  * text as the document model (`Block`), and what else is said of it; the
  * links among them; the labels, the kinds of paragraph and of words of the
@@ -12,7 +12,7 @@
  * that a copy is a copy of an original; and the map an element stands for.
  * What crosses of where each element came from: its sources, as records,
  * and what is known of it; and, where it is made in another project, a
- * source more, the project and the element it was copied from (record 0142).
+ * source more, the project and the element it was copied from.
  * Words that point to an element left behind point to nothing, as when it
  * is deleted. Pictures are in the store, which all projects share; what the
  * project knows of each file its texts show (what it is called, when it was

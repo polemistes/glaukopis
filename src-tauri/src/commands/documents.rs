@@ -61,7 +61,7 @@ pub fn styles_read(state: State<'_, AppState>, id: String) -> CommandResult<Stri
     Ok(state.styles.read(&id)?)
 }
 
-/// A shape a new style begins from, `author-date`, `numeric` or `note`, as its CSL (record 0183).
+/// A shape a new style begins from, `author-date`, `numeric` or `note`, as its CSL.
 #[tauri::command(async)]
 pub fn styles_shape(state: State<'_, AppState>, name: String) -> CommandResult<String> {
     Ok(state.styles.shape(&name)?)
@@ -152,7 +152,7 @@ pub fn style_sample(
 
 /// What a reference style writes of works, or of one citation of them, as
 /// HTML: for what is copied. The style by its id, or as the document holds
-/// it where `xml` is given (record 0183); the works from the library where
+/// it where `xml` is given; the works from the library where
 /// it has them, and from `references` otherwise.
 #[tauri::command(async)]
 pub fn style_written(
@@ -169,7 +169,7 @@ pub fn style_written(
 }
 
 /// Works of the library as a reference style writes them in a bibliography,
-/// each told apart by the key it was given (record 0168): for the column
+/// each told apart by the key it was given: for the column
 /// Reference of the list of files.
 #[tauri::command(async)]
 pub fn style_entries(

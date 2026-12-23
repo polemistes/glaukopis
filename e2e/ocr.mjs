@@ -1,6 +1,6 @@
-// Text read from PDFs and pictures by Tesseract (ADR 0018): a scanned PDF
-// and a picture brought into a document as trees under the element in view
-// (ADR 0037), through the workbench of a reading (ADR 0061): the pages, the
+// Text read from PDFs and pictures by Tesseract: a scanned PDF
+// and a picture brought into a document as trees under the element in view,
+// through the workbench of a reading: the pages, the
 // panes of the page in view, a page tried and tried again, stretches made by
 // selecting, what each page takes, and what is made of it chosen after the
 // reading; a reading stopped, a PDF
@@ -192,7 +192,7 @@ try {
   /** Waits for the text view to read the element of this name as its document. */
   const inView = (name) =>
     app.waitUntil(
-      // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+      // The element in view has no name over its text: the last crumb of the path names it.
       `return !!document.querySelector('.text-view .section.level-0') && ${app.path}?.querySelector('[data-crumb-last] .name')?.textContent.trim() === ${JSON.stringify(name)}`,
       8000,
       `${name} in view`,
@@ -1152,7 +1152,7 @@ try {
   await app.waitFor('[data-file-list] [data-hash][data-kind="picture"]', 10000);
   await sleep(300);
   await app.click('[data-file-list] [data-hash][data-kind="picture"]');
-  // Imported as a map as a PDF is (record 0161): an image read as a PDF of one page.
+  // Imported as a map as a PDF is: an image read as a PDF of one page.
   await app.waitFor('[data-actions] [data-action="map"]', 5000);
   check(
     'the pane of an image says Import the text as a map…, as a PDF’s does',

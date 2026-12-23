@@ -18,7 +18,7 @@ use crate::i18n::Tag;
 pub enum Source {
     /// Put in the data directory by the writer.
     Own,
-    /// Imported as a language package (ADR 0032).
+    /// Imported as a language package.
     Imported,
     /// Came with the application.
     Application,
@@ -189,7 +189,7 @@ fn usual_region(language: &str) -> Option<&'static str> {
 /// and the British both; for another language, the one that stands for it
 /// as a whole (`de-DE` for `de`), or else the first there is. None, where
 /// there is no dictionary of the language. A text without a language is in
-/// English (ADR 0020).
+/// English.
 pub fn choose<'a>(found: &'a [Found], language: Option<&str>) -> Vec<&'a Found> {
     let tag = normalise(language.filter(|l| !l.trim().is_empty()).unwrap_or("en"));
     if let Some(exact) = found.iter().find(|f| f.tag.eq_ignore_ascii_case(&tag)) {

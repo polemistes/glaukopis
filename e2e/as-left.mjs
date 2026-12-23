@@ -1,7 +1,7 @@
-// The window opens as it was left (record 0063): the place it was at, a
+// The window opens as it was left: the place it was at, a
 // document with both its sides, the element at the top of a text, the side
-// that had the focus, and the window's size; the document pane at its tab
-// (record 0064), which stays as a side closes; the library where it was left
+// that had the focus, and the window's size; the document pane at its tab,
+// which stays as a side closes; the library where it was left
 // there; the start screen where the document left at is gone, without it
 // among the documents last opened.
 //

@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * A file read in the files view (ADR 0073), or in the library from the
-   * files of a reference (ADR 0097): a PDF page by page, or an
+   * A file read in the files view, or in the library from the
+   * files of a reference: a PDF page by page, or an
    * image, large, with the viewer of the window (its bar, its pages, its
    * zoom, the text over the pages to be selected and copied), in the place of
    * the list, the pane of the file staying beside it so that a reference is
@@ -83,7 +83,7 @@
       await attachmentOpen(path).catch((e) => notifyError(t('library-file-open-failed'), e));
   }
 
-  // ---- printing (record 0075): the file read prints as a file in a view does ----
+  // ---- printing: the file read prints as a file in a view does ----
 
   let printing = $state(false);
   let askingRange = $state(false);

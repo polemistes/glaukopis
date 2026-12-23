@@ -118,7 +118,7 @@ fn code_is_of(state: &AppState, project: &ProjectInfo, code: &str) -> bool {
 /// A ticket for the socket of a project. A refusal of the kinds `no-room` and
 /// `not-admitted` means that the server has no place for this copy any more.
 /// `form` is the form of the texts the interface knows, which the address
-/// of the socket tells the server (ADR 0111).
+/// of the socket tells the server.
 #[tauri::command(async)]
 pub fn sharing_ticket(state: State<'_, AppState>, id: String, form: u32) -> CommandResult<Ticket> {
     let (sharing, token) = state.projects.shared(&id)?;

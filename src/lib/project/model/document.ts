@@ -6,14 +6,14 @@
  * - The name of the element at the top is the title; its text stands before
  *   the first section.
  * - What is excluded is left out, with everything under it.
- * - A clone has its original's branch in its place (ADR 0065): its own name
+ * - A clone has its original's branch in its place: its own name
  *   is the heading, the original's text follows, and then the original's
  *   sections, one level below. Of its own a clone has nothing but its name:
  *   text or sub-elements an older project gave it are not printed.
  * - An element without a name gives its text only, and does not deepen
  *   what is under it.
- * - The children of every element stand in the order of the tree (ADR
- *   0118): nothing an element is set as moves it, and as many of a part as
+ * - The children of every element stand in the order of the tree:
+ *   nothing an element is set as moves it, and as many of a part as
  *   the writer has are printed; one printed nowhere is left out. Those set as
  *   a part of the catalogue (`project/parts.ts`) among the direct children of
  *   the element at the top are the parts of the document, each a branch of its
@@ -25,7 +25,7 @@
  *   of the element directly over it, by where that stands in the same list,
  *   with that element's details; where that element is the top of the list,
  *   the document itself or a part, the whole list and the document's
- *   details (record 0182).
+ *   details.
  * - `order` says where the parts stand among the runs of the text.
  * - What every element is set as (`as`, an id of a level or an other part) is
  *   sent with it, and nothing of the writer's labels, which print nothing.
@@ -55,11 +55,11 @@ export interface Placed {
   id: string;
   /** The level of its heading; 0 for what stands before the first section. */
   level: number;
-  /** How deep it stands under the top of its branch, whatever names there are (ADR 0153). */
+  /** How deep it stands under the top of its branch, whatever names there are. */
   depth: number;
   /** Whether it has a name, which is its heading. */
   printed: boolean;
-  /** Whether it says its name is printed, which wins over what its level says (ADR 0153). */
+  /** Whether it says its name is printed, which wins over what its level says. */
   said?: boolean;
   /** A clone, whose own text is not printed: its original's follows it. */
   clone?: boolean;

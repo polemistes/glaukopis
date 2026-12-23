@@ -1,5 +1,5 @@
-//! Exporting the files of the library into a folder of the writer's choice
-//! (ADR 0043): the folders of the store become folders on disk, every file
+//! Exporting the files of the library into a folder of the writer's choice:
+//! the folders of the store become folders on disk, every file
 //! is named by its reference where it has one, and a `references.bib` beside
 //! them names the exported files, so that another program reads the export
 //! whole. The store itself keeps its files by hash; this is where the
@@ -223,7 +223,7 @@ impl Library {
                     if !seen.insert(hash) {
                         continue;
                     }
-                    // Any file chosen in the list, one Snippets holds alone among them (record 0162).
+                    // Any file chosen in the list, one Snippets holds alone among them.
                     match self.files.get(hash) {
                         Some(record) => chosen.push((record, Vec::new())),
                         None => {
