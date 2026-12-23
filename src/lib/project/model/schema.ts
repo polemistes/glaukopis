@@ -7,7 +7,7 @@
  * content is stored in the project document, so they must not be changed.
  */
 
-import { colourOf } from '$lib/ui/colours';
+import { colourOf } from '$lib/util/colours';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 import type { CiteItem, CiteMode } from '$lib/api/text';

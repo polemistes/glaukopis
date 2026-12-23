@@ -24,7 +24,7 @@ import { fontsCarry, type FontUsed } from '$lib/api/pages';
 import { sharingServer, type ServerInfo } from '$lib/api/sharing';
 import { files } from '$lib/files/store.svelte';
 import { typeHolders } from '$lib/document/held-types.svelte';
-import { isPagesWindow } from '$lib/pages/before';
+import { isPagesWindow } from '$lib/shell/windows/pages';
 import { isOfPages } from '$lib/project/model/changing/designs';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';

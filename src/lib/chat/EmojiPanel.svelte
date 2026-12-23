@@ -18,9 +18,10 @@
   import Utensils from '@lucide/svelte/icons/utensils';
   import { t } from '$lib/i18n';
   import { settings } from '$lib/state/settings.svelte';
-  import { EMOJI_COLUMNS, movedInGrid, recentEmojisOf, rememberEmoji } from './emoji';
+  import { EMOJI_COLUMNS, movedInGrid } from './emoji';
+  import { recentEmojisOf, rememberEmoji } from '$lib/state/emojis';
   import { EMOJIS, EMOJI_GROUP_IDS, type EmojiGroupId } from './emoji-list.generated';
-  import { tooltip } from './tooltip';
+  import { tooltip } from '$lib/ui/tooltip';
 
   interface Props {
     onpick: (emoji: string) => void;

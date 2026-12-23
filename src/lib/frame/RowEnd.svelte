@@ -8,10 +8,10 @@
   import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
   import Keyboard from '@lucide/svelte/icons/keyboard';
   import Settings from '@lucide/svelte/icons/settings';
-  import { HELP_OFFERED, helpUi } from '$lib/help/help-ui.svelte';
+  import { HELP_OFFERED, helpUi } from '$lib/shell/help-ui.svelte';
   import { toggleHelp } from '$lib/help/open';
   import { t } from '$lib/i18n';
-  import { settingsUi } from '$lib/settings/settings-ui.svelte';
+  import { settingsUi } from '$lib/shell/settings-ui.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { keysFor, keysUi } from '$lib/shell/keys.svelte';
 </script>

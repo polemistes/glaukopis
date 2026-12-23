@@ -33,6 +33,7 @@
     type TextPlace,
     type Place,
     type Zoom,
+    type KindOf,
   } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
@@ -88,7 +89,7 @@
   import Selected from './selecting/Selected.svelte';
   import { Selecting } from './selecting/selecting.svelte';
   import { elementTaken } from './through/dropping';
-  import { thereOn, type KindOf, type LevelOf } from './ways';
+  import { thereOn, type LevelOf } from './ways';
   import Levels from './levels/Levels.svelte';
   import { levelsAsked, levelsTaken } from './levels/asked.svelte';
   import { keyOf } from '$lib/shell/keys.svelte';

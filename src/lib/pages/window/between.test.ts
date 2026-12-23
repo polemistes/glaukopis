@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isPagesWindow, madeWith, pagesLabel } from './between';
+import { pagesLabel } from './between';
+import { isPagesWindow, madeWith } from '$lib/shell/windows/pages';
 
 const told = window as { __glaukopisPagesWindow?: unknown };
 afterEach(() => delete told.__glaukopisPagesWindow);

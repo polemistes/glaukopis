@@ -5,7 +5,7 @@
  * the projects. One window lies over the view at a time: opening the
  * settings closes Help.
  */
-import { helpUi } from '$lib/help/help-ui.svelte';
+import { helpUi } from './help-ui.svelte';
 
 class SettingsUi {
   open = $state(false);

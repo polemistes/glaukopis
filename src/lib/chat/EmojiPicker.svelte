@@ -7,8 +7,8 @@
    */
   import { t } from '$lib/i18n';
   import EmojiPanel from './EmojiPanel.svelte';
-  import type { Align, Side } from './floating';
-  import Popover from './Popover.svelte';
+  import type { Align, Side } from '$lib/ui/floating';
+  import Popover from '$lib/ui/Popover.svelte';
 
   interface Props {
     open: boolean;

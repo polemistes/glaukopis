@@ -11,10 +11,10 @@
   import Palette from '@lucide/svelte/icons/palette';
   import Plus from '@lucide/svelte/icons/plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
-  import { nameTold } from '$lib/document/design-names';
+  import { nameTold } from '$lib/fonts/design-names';
   import { t } from '$lib/i18n';
   import Opened from '$lib/ui/Opened.svelte';
-  import { PLAIN_COLOURS } from '$lib/ui/colours';
+  import { PLAIN_COLOURS } from '$lib/util/colours';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import { tooltip } from '$lib/ui/tooltip';

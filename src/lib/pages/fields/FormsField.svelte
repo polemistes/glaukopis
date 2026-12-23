@@ -1,7 +1,7 @@
 <script lang="ts">
   /** The other forms that a font has of its letters, each turned on and off by itself. */
   import { untrack } from 'svelte';
-  import { filesOf, type Carried } from '$lib/editor/fonts.svelte';
+  import { filesOf, type Carried } from '$lib/fonts/fonts.svelte';
   import { t } from '$lib/i18n';
   import { fontHas } from './font-has.svelte';
   import { formsOf, formTold } from './forms';

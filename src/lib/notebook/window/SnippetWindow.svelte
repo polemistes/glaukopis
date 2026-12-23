@@ -40,7 +40,7 @@
   import { t } from '$lib/i18n';
   import { keyOf, keysFor } from '$lib/shell/keys.svelte';
   import { testHook } from '$lib/shell/testing';
-  import { beforeClose } from '$lib/state/closing';
+  import { beforeClose } from '$lib/ui/closing';
   import Button from '$lib/ui/Button.svelte';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
   import {
@@ -55,7 +55,7 @@
   import Toaster from '$lib/ui/Toaster.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { pastedFiles, pastedPaths } from '$lib/util/paste';
+  import { pastedFiles, pastedPaths } from '$lib/shell/paste';
   import { addBlob, addPaths, CLEARED, figureOfAdded, snippetHolder } from './holder';
   import { isEmptySnippet, snippetTextOf } from './text';
 

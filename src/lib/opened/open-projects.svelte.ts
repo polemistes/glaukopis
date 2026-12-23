@@ -19,7 +19,7 @@ import { holdStyles } from '$lib/styles/held-styles.svelte';
 import { holdTypes } from '$lib/document/held-types.svelte';
 import { me } from '$lib/history/me.svelte';
 import { ProjectSharing } from '$lib/sharing/sharing.svelte';
-import { beforeClose } from '$lib/state/closing';
+import { beforeClose } from '$lib/ui/closing';
 import { openProject, projects, rememberOpened } from '$lib/state/projects.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { closedHere, openHere } from '$lib/project/elsewhere';

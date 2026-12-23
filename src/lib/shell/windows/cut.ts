@@ -1,6 +1,6 @@
 /**
  * Which page a window shows: a window the shell labels `cut-<n>` marks a
- * part of the screen, whose page is `mount.ts`. Kept apart
+ * part of the screen, whose page is `cut/mount.ts`. Kept apart
  * from the page itself, so that knowing which loads neither.
  */
 

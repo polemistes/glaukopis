@@ -7,7 +7,7 @@
  * the field can say why; the others say it themselves.
  */
 
-import { isPhone } from '$lib/phone/label';
+import { isPhone } from '$lib/shell/windows/phone';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { INBOX, projectTrash } from '$lib/api/projects';
 import { sharingRename } from '$lib/api/sharing';

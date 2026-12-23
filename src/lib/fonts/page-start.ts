@@ -8,7 +8,7 @@
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { inTauri } from '$lib/api/backend';
 import { languagesInfo, type Settings } from '$lib/api/system';
-import { setEditorFont } from '$lib/editor/letters';
+import { setEditorFont } from './letters';
 import { languages, load, t } from '$lib/i18n';
 import { applyOwn, clearOwn } from '$lib/theme/own';
 

@@ -5,15 +5,13 @@
  * wait for them as it starts. All else is in `index.ts`.
  */
 
-import type { KindOf } from './ways';
+import { showsLooks } from '$lib/sides/looks';
 
-/** Whether this window is the one that shows the pages of a document by themselves. */
-export { isPagesWindow } from './window/between';
-
-/** Mounts the page of that window. */
+/** Mounts the page of the window that shows the pages of a document by themselves. */
 export const mountPagesWindow = (target: HTMLElement) =>
   import('./window/mount').then((page) => page.mountPagesWindow(target));
 
-/** Shows how a kind of paragraph or of words looks on the pages of a project, in the panel of everything about it. */
-export const lookOfKind = (project: string, kind: KindOf): Promise<void> =>
-  import('./going.svelte').then((going) => going.lookOfKind(project, kind));
+// How a kind looks is shown on the pages, in the panel of everything about it.
+showsLooks((project, kind) =>
+  import('./going.svelte').then((going) => going.lookOfKind(project, kind)),
+);

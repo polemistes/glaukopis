@@ -6,7 +6,7 @@
  * own where the value is not simply there.
  */
 
-import type { Carried } from '$lib/editor/fonts.svelte';
+import type { Carried } from '$lib/fonts/fonts.svelte';
 
 /** The paths in an object that lead to a value of the given kind, as `page.size`; not into lists. */
 export type PathTo<T, V> = {

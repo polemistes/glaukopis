@@ -29,7 +29,7 @@
  */
 
 import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
-import { fault, readFile } from '$lib/words/fluent';
+import { fault, readFile } from './fluent';
 
 export type Args = Record<string, FluentVariable>;
 

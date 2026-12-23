@@ -7,10 +7,10 @@
 import { mount } from 'svelte';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { inTauri } from '$lib/api/backend';
-import { look, speak } from '$lib/shell/page-start';
+import { look, speak } from '$lib/fonts/page-start';
 import { settings } from '$lib/state/settings.svelte';
 import { placeWindow } from '$lib/state/window-place';
-import { madeWith } from './between';
+import { madeWith } from '$lib/shell/windows/pages';
 import PagesWindow from './PagesWindow.svelte';
 
 /** Mounts the window of the pages in `target`, once its settings are read and its words loaded. */

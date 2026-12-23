@@ -9,7 +9,7 @@ import {
   toggled,
   WIDTHS,
   type ColumnSetting,
-} from './columns';
+} from './file-columns';
 
 const ids = (columns: ColumnSetting[]) => columns.map((c) => c.id);
 

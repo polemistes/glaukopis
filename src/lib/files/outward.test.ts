@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const linux = vi.hoisted(() => ({ on: true }));
-vi.mock('$lib/util/paste', () => ({
+vi.mock('$lib/shell/paste', () => ({
   get pastesThroughGtk() {
     return linux.on;
   },

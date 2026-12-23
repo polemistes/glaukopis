@@ -18,11 +18,11 @@
  * The worker's side is `serve`, which answers the same messages. What the
  * worker says on its console as a warning or an error is sent to the
  * window too, and said there on the window's console under the worker's
- * name, from where it reaches the log of the run (`shell/page-log.ts`):
+ * name, from where it reaches the log of the run (`util/page-log.ts`):
  * the log hears only the window's console, and a worker has its own.
  */
 
-import { line } from '$lib/shell/page-log';
+import { line } from './page-log';
 
 /** How a question to a worker failed. */
 export type WorkerFailure =

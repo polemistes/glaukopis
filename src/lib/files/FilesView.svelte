@@ -62,7 +62,7 @@
   import Divider from '$lib/ui/Divider.svelte';
   import ExportDialog from './ExportDialog.svelte';
   import { sortFiles, type FileSortKey } from './order';
-  import { ALL_COLUMNS, canTakeOut, firstDescending, toggled } from './columns';
+  import { ALL_COLUMNS, canTakeOut, firstDescending, toggled } from '$lib/state/file-columns';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import FileReader from './FileReader.svelte';
   import { anyProject, tabsItems } from '$lib/sides/show';

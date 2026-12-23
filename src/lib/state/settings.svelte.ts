@@ -5,13 +5,13 @@ import {
   type FoundSettings,
   type Settings,
 } from '$lib/api/system';
-import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from '$lib/files/columns';
+import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from './file-columns';
 import type { SnippetImages } from '$lib/api/notebook';
 import type { Person } from '$lib/api/people';
-import { recentEmojisOf } from '$lib/ui/emoji';
+import { recentEmojisOf } from './emojis';
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { beforeClose } from './closing';
+import { beforeClose } from '$lib/ui/closing';
 
 /** How the files of the library are shown: kept for every folder, not one by one. */
 export interface FilesViewSettings {
@@ -146,7 +146,7 @@ export interface MoreSettings {
   surfacesUnfolded: boolean;
   /** How the projects of the list at the left are sorted. */
   projectsSort: ProjectsSortSettings;
-  /** The emojis chosen last, the newest first: the picker offers them first (`ui/EmojiPicker.svelte`). */
+  /** The emojis chosen last, the newest first: the picker offers them first (`chat/EmojiPicker.svelte`). */
   recentEmojis: string[];
   /**
    * Whether one's mark of how far one has read in the chat of a shared

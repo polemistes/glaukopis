@@ -20,7 +20,7 @@
   import { templatesList, type TemplateSummary } from '$lib/api/templates';
   import { templateGroupWords, TEMPLATE_GROUPS } from '$lib/document/templates';
   import { calledName } from '$lib/document/documents.svelte';
-  import { fonts } from '$lib/editor/fonts.svelte';
+  import { fonts } from '$lib/fonts/fonts.svelte';
   import { languageName, languages, t, TEXT_LANGUAGES } from '$lib/i18n';
   import {
     systemInfo,

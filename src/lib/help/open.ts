@@ -7,9 +7,9 @@
 
 import { router } from '$lib/state/router.svelte';
 import { sides } from '$lib/sides/sides.svelte';
-import { settingsUi } from '$lib/settings/settings-ui.svelte';
+import { settingsUi } from '$lib/shell/settings-ui.svelte';
 import { keysUi } from '$lib/shell/keys.svelte';
-import { helpUi } from './help-ui.svelte';
+import { helpUi } from '$lib/shell/help-ui.svelte';
 import { headingFor } from './where';
 
 export function openHelp() {

@@ -30,7 +30,7 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import type { ChatMessage, ChatQuote, ChatWords } from '$lib/project/model/types';
   import { confirm } from '$lib/ui/confirm.svelte';
-  import EmojiPicker from '$lib/ui/EmojiPicker.svelte';
+  import EmojiPicker from './EmojiPicker.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { toasts } from '$lib/ui/toast.svelte';

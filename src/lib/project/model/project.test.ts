@@ -5,7 +5,7 @@ import type { HeldType } from './changing/held-types';
 import { Project, type Persistence, type Summary } from './project.svelte';
 import { fillBody, paragraph } from './text';
 import { PROJECT } from './types';
-import { finishBeforeClose } from '$lib/state/closing';
+import { finishBeforeClose } from '$lib/ui/closing';
 
 /** A project begun: its own element at the top, named after it. */
 function project() {

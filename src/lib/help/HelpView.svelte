@@ -3,7 +3,7 @@
   import { t } from '$lib/i18n';
   import Dialog from '$lib/ui/Dialog.svelte';
   import HelpReader from './HelpReader.svelte';
-  import { helpUi } from './help-ui.svelte';
+  import { helpUi } from '$lib/shell/help-ui.svelte';
 </script>
 
 <Dialog

@@ -10,7 +10,7 @@ import type { Command, EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import { testHook } from '$lib/shell/testing';
-import { colourOf } from '$lib/ui/colours';
+import { colourOf } from '$lib/util/colours';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { GROUND, MARKER } from '$lib/project/model/schema';
 

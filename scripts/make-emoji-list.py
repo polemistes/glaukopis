@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the list of emojis the picker offers (src/lib/ui/EmojiPicker.svelte).
+"""Writes the list of emojis the picker offers (src/lib/chat/EmojiPicker.svelte).
 
     python3 -I scripts/make-emoji-list.py <emoji-test.txt> [<module.ts>]
 
@@ -11,7 +11,7 @@ directory is loaded as code. The file is not kept in the repository; the
 module this writes is, and is not changed by hand: change this script, or
 fetch a newer file, and make the list again.
 
-The module is written to src/lib/ui/emoji-list.generated.ts unless another
+The module is written to src/lib/chat/emoji-list.generated.ts unless another
 path is given.
 
 What is taken: the fully qualified emojis of Emoji 14.0 or earlier, which the
@@ -166,7 +166,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         fail("usage: make-emoji-list.py <emoji-test.txt> [<module.ts>]")
     here = Path(__file__).resolve().parent
-    out = sys.argv[2] if len(sys.argv) == 3 else here.parent / "src/lib/ui/emoji-list.generated.ts"
+    out = sys.argv[2] if len(sys.argv) == 3 else here.parent / "src/lib/chat/emoji-list.generated.ts"
     version, date, taken = read(sys.argv[1])
     for i, emojis in taken.items():
         if not emojis:

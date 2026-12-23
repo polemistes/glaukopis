@@ -11,9 +11,9 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { tick, untrack } from 'svelte';
   import type { Whose } from '$lib/api/pages';
-  import { nameTold } from '$lib/document/design-names';
-  import { familyKey, fonts as known, grouped, type Carried } from '$lib/editor/fonts.svelte';
-  import { bringLetters, inLetters } from '$lib/editor/letters';
+  import { nameTold } from '$lib/fonts/design-names';
+  import { familyKey, fonts as known, grouped, type Carried } from '$lib/fonts/fonts.svelte';
+  import { bringLetters, inLetters } from '$lib/fonts/letters';
   import { languages, t } from '$lib/i18n';
   import FixedRows from '$lib/ui/FixedRows.svelte';
   import { tooltip } from '$lib/ui/tooltip';

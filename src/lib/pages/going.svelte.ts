@@ -4,14 +4,13 @@
  * asks of the other waits here until that is shown and takes it.
  */
 
-import type { Found, Spot } from '$lib/api/pages';
+import type { Found, Spot, KindOf } from '$lib/api/pages';
 import { documentOf } from '$lib/sides/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { isMap, sides } from '$lib/sides/sides.svelte';
 import { type MapSide } from '$lib/api/arrangement';
 import { isMade } from '$lib/project/model/spots';
-import type { KindOf } from './ways';
 import { pagesApart } from './window/apart.svelte';
 
 // ---- to the pages ----

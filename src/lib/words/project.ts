@@ -20,7 +20,7 @@ import { TIDY, type Project } from '$lib/project/model/project.svelte';
 import { fillTitle, paragraph } from '$lib/project/model/text';
 import { type Block, type Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
-import { readFile, tidy, type Change } from './fluent';
+import { readFile, tidy, type Change } from '$lib/i18n/fluent';
 
 /** The name under which a project says it holds the words of a language, and an element which part it is. */
 export const WORDS = 'words';

@@ -25,7 +25,7 @@ import { t } from '$lib/i18n';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
-import { pastesThroughGtk } from '$lib/util/paste';
+import { pastesThroughGtk } from '$lib/shell/paste';
 import type { FileView } from '$lib/api/files';
 import { openAsking, openLabel, openStored, openWithItems } from './open-with.svelte';
 

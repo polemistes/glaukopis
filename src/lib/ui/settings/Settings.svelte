@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
   import FontField from '$lib/ui/FontField.svelte';
-  import { PLAIN_COLOURS } from '$lib/ui/colours';
+  import { PLAIN_COLOURS } from '$lib/util/colours';
   import { t } from '$lib/i18n';
   import { fromCm, setValue, shownCm, toCm, valueOf, type Row } from './rows';
 

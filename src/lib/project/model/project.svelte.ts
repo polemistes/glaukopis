@@ -67,7 +67,7 @@ import {
   type KeptElement,
   type KeptFile,
 } from './whence';
-import { beforeClose } from '$lib/state/closing';
+import { beforeClose } from '$lib/ui/closing';
 import { People, type Me } from './people';
 import { Presence, type Other } from './presence.svelte';
 import {

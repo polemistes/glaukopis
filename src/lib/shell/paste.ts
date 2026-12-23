@@ -7,7 +7,7 @@
  * editors, the tables and the fields take it as they took WebKit's.
  */
 import { clipboardRead, type Pasted } from '$lib/api/clipboard';
-import { fromBase64 } from './base64';
+import { fromBase64 } from '$lib/util/base64';
 
 /** Whether the page runs in WebKitGTK, which pastes so. */
 export const pastesThroughGtk =

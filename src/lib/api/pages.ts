@@ -10,6 +10,7 @@
 
 import { call } from './backend';
 import type { LeanDocument } from './documents';
+import type { KindFamily } from './documents';
 
 /** One step of the way to a text within an element: see `Step` in `crates/pages/src/read/reading.rs`. */
 export type Step =
@@ -1177,4 +1178,10 @@ export interface Shown {
   at: string;
   /** Where its pages are to stand, where that is said. */
   left?: PagesLeft | null;
+}
+
+/** A kind of paragraph or of words, of those that come with Glaukopis or of the writer's own, by its id. */
+export interface KindOf {
+  id: string;
+  family: KindFamily;
 }

@@ -7,7 +7,7 @@
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import X from '@lucide/svelte/icons/x';
   import { tick, type Snippet } from 'svelte';
-  import { nameSaid, nameTold } from '$lib/document/design-names';
+  import { nameSaid, nameTold } from '$lib/fonts/design-names';
   import { t } from '$lib/i18n';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Add from './Add.svelte';

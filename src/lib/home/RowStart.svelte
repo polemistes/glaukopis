@@ -11,7 +11,7 @@
   import { listPane, toggleProjectsPane } from '$lib/sides/list.svelte';
   import { t } from '$lib/i18n';
   import { router } from '$lib/state/router.svelte';
-  import { settingsUi } from '$lib/settings/settings-ui.svelte';
+  import { settingsUi } from '$lib/shell/settings-ui.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { keysFor } from '$lib/shell/keys.svelte';
 

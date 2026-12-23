@@ -6,7 +6,7 @@
   import { languageSet, languagesInfo, logPage } from '$lib/api/system';
   import { listPane, newWindow, toSearch } from '$lib/sides/list.svelte';
   import { noticesTake, onNotices } from '$lib/api/notices';
-  import { setEditorFont } from '$lib/editor/letters';
+  import { setEditorFont } from '$lib/fonts/letters';
   import { languageName, languages, load, t } from '$lib/i18n';
   import { notifyError, toasts } from '$lib/ui/toast.svelte';
   import { readOwnWords } from '$lib/words/own';
@@ -15,7 +15,7 @@
   import { projects } from '$lib/state/projects.svelte';
   import { surfaces } from '$lib/surfaces/list.svelte';
   import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
-  import { asItCloses } from '$lib/state/closing';
+  import { asItCloses } from '$lib/ui/closing';
   import { followChanges } from '$lib/state/changes.svelte';
   import { madeAfterTheFirst, placeWindow, windowPlace, windowSays } from '$lib/state/window-place';
   import { watchDrawn } from '$lib/shell/as-drawn';
@@ -59,9 +59,9 @@
   import { panes } from '$lib/sides/panes.svelte';
   import SettingsDialog from '$lib/settings/SettingsDialog.svelte';
   import ApartHost from '$lib/sync/apart/ApartHost.svelte';
-  import { settingsUi } from '$lib/settings/settings-ui.svelte';
+  import { settingsUi } from '$lib/shell/settings-ui.svelte';
   import HelpView from '$lib/help/HelpView.svelte';
-  import { HELP_OFFERED, helpUi } from '$lib/help/help-ui.svelte';
+  import { HELP_OFFERED, helpUi } from '$lib/shell/help-ui.svelte';
   import { toggleHelp } from '$lib/help/open';
   import { hearPagesWindow } from '$lib/pages';
   // The ways a file is shown in a side, with the hook of the e2e scripts.

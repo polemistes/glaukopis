@@ -1,7 +1,7 @@
 <script lang="ts">
   /** How heavy letters are: the weights that the font has, by their usual names. */
   import { untrack } from 'svelte';
-  import { filesOf, type Carried } from '$lib/editor/fonts.svelte';
+  import { filesOf, type Carried } from '$lib/fonts/fonts.svelte';
   import { t } from '$lib/i18n';
   import Select from '$lib/ui/Select.svelte';
   import { fontHas } from './font-has.svelte';

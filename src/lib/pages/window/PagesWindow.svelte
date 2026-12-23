@@ -20,9 +20,9 @@
   import { PROJECT } from '$lib/project/model/types';
   import { OpenProjects, type OpenProject } from '$lib/opened/open-projects.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
-  import { look, speak } from '$lib/shell/page-start';
+  import { look, speak } from '$lib/fonts/page-start';
   import { followChanges } from '$lib/state/changes.svelte';
-  import { asItCloses, beforeClose } from '$lib/state/closing';
+  import { asItCloses, beforeClose } from '$lib/ui/closing';
   import { projects } from '$lib/state/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { windowPlace } from '$lib/state/window-place';
@@ -34,17 +34,8 @@
   import { wantOnPages } from '../going.svelte';
   import PagesTools from '../PagesTools.svelte';
   import PagesView from '../PagesView.svelte';
-  import {
-    BACK,
-    hear,
-    PLACE,
-    READY,
-    SHOW,
-    tell,
-    TEXT,
-    type MadeWith,
-    type GoAsked,
-  } from './between';
+  import { BACK, hear, PLACE, READY, SHOW, tell, TEXT, type GoAsked } from './between';
+  import { type MadeWith } from '$lib/shell/windows/pages';
   import { type Shown } from '$lib/api/pages';
   import { pagesOpener } from './opener';
 

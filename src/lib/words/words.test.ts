@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { apply, dedent, fault, indent, overOwn, readFile } from './fluent';
+import { apply, dedent, fault, indent, overOwn, readFile } from '$lib/i18n/fluent';
 import { changesIn, elementText, fillWords, projectWords, wordsIn, written } from './project';
 import { growth } from '$lib/util/growth';
 

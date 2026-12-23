@@ -12,7 +12,7 @@ import { fileRead } from '$lib/api/system';
 import { noteWindowFilePath, noteWindowStart, type NoteWindowStart } from '$lib/api/notewindow';
 import { pictures } from '$lib/figures/pictures.svelte';
 import { files } from '$lib/files/store.svelte';
-import { look, speak } from '$lib/shell/page-start';
+import { look, speak } from '$lib/fonts/page-start';
 import { settings } from '$lib/state/settings.svelte';
 import SnippetWindow from './SnippetWindow.svelte';
 

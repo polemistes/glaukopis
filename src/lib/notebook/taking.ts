@@ -17,7 +17,7 @@ import { nowIso } from '$lib/project/model/origins';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { fileEnding } from '$lib/util/file-name';
-import { pastedPage, pastedPaths } from '$lib/util/paste';
+import { pastedPage, pastedPaths } from '$lib/shell/paste';
 import {
   aboutOfFile,
   forFiles,

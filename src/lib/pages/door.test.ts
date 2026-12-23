@@ -39,10 +39,7 @@ describe('the pages, as the rest of the window has them', () => {
       (name) => `/src/${name}`,
     );
     expect(starts.filter((file) => !window.has(file))).toEqual([]);
-    expect([...reached(starts, withIt)].filter(isPages).sort()).toEqual([
-      `${PAGES}before.ts`,
-      `${PAGES}window/between.ts`,
-    ]);
+    expect([...reached(starts, withIt)].filter(isPages)).toEqual([`${PAGES}before.ts`]);
   });
 
   it('have no files that depend on each other in a circle', () => {

@@ -20,7 +20,7 @@ import { blocksText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { takeFiles, takePasted } from '$lib/notebook/taking';
 import { testHook } from '$lib/shell/testing';
-import { pastedByMiddle } from '$lib/util/paste';
+import { pastedByMiddle } from '$lib/shell/paste';
 import { projects } from '$lib/state/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
@@ -139,7 +139,7 @@ export function pasteIsTheLists(event: Event, list: HTMLElement | null | undefin
 /**
  * Takes the pastes made while a row of the list has the focus, for as long
  * as the list is shown. On Linux a paste comes as an event the page makes,
- * with what the Rust side read (`util/paste.ts`), aimed where the focus
+ * with what the Rust side read (`shell/paste.ts`), aimed where the focus
  * was. WebKit pastes where nothing can be written only where `beforepaste`
  * was cancelled, which says the page takes the paste itself. The paste is
  * taken on its way down, before a text it is aimed at hears it. Gives what

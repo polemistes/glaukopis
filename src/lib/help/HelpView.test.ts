@@ -14,9 +14,9 @@ vi.mock(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: HelpView } = await import('./HelpView.svelte');
-const { helpUi } = await import('./help-ui.svelte');
+const { helpUi } = await import('$lib/shell/help-ui.svelte');
 const { openHelp, toggleHelp } = await import('./open');
-const { settingsUi } = await import('$lib/settings/settings-ui.svelte');
+const { settingsUi } = await import('$lib/shell/settings-ui.svelte');
 const { keysUi } = await import('$lib/shell/keys.svelte');
 const { router } = await import('$lib/state/router.svelte');
 const { languages } = await import('$lib/i18n');

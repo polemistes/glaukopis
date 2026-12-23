@@ -22,7 +22,7 @@
     type Found,
     type Guide,
   } from './guide';
-  import { helpUi } from './help-ui.svelte';
+  import { helpUi } from '$lib/shell/help-ui.svelte';
   import { markWords, unmark } from './marks';
 
   /** Where in the chapter drawn the page is to be brought: how far down, a part's heading, or the first hit in a part. */

@@ -65,7 +65,7 @@
   import { RefMarkView } from './refmarks';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
   import { HeldFileView } from '$lib/notebook/file-view';
-  import { pastedPage, pastedPaths } from '$lib/util/paste';
+  import { pastedPage, pastedPaths } from '$lib/shell/paste';
   import {
     choosePicture,
     CrossRefView,

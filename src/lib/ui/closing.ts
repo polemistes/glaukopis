@@ -22,7 +22,7 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { inTauri } from '$lib/api/backend';
 import { t } from '$lib/i18n';
-import { notifyError, toasts } from '$lib/ui/toast.svelte';
+import { notifyError, toasts } from './toast.svelte';
 
 type Task = () => Promise<void> | void;
 

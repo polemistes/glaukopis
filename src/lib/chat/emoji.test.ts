@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOST_RECENT_EMOJIS, movedInGrid, recentEmojisOf, rememberEmoji } from './emoji';
+import { movedInGrid } from './emoji';
+import { MOST_RECENT_EMOJIS, recentEmojisOf, rememberEmoji } from '$lib/state/emojis';
 
 describe('the emojis chosen last', () => {
   it('are read as they were kept, each once, the newest first, and only so many', () => {

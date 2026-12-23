@@ -11,7 +11,7 @@
 
 import { SvelteMap } from 'svelte/reactivity';
 import { projectSaveSources, projectSources } from '$lib/api/projects';
-import { beforeClose } from '$lib/state/closing';
+import { beforeClose } from '$lib/ui/closing';
 import type { Place } from '$lib/api/arrangement';
 import { emptySources, readSources } from './sources';
 import { type Sources } from '$lib/api/arrangement';

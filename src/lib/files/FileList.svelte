@@ -36,7 +36,14 @@
   import { keyOf } from '$lib/shell/keys.svelte';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
-  import { drawn, moved, resized, WIDTHS, type ColumnSetting, type FileColumn } from './columns';
+  import {
+    drawn,
+    moved,
+    resized,
+    WIDTHS,
+    type ColumnSetting,
+    type FileColumn,
+  } from '$lib/state/file-columns';
   import { entries } from './entries.svelte';
   import Thumb from './Thumb.svelte';
 

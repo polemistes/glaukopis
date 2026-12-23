@@ -22,8 +22,8 @@ import type {
   PageMap,
   TextPlace,
   LevelLook,
+  KindOf,
 } from '$lib/api/pages';
-import type { KindFamily } from '$lib/api/documents';
 import { given, numberOf, samePlace, spaceAt, under } from './under';
 
 /** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */
@@ -45,12 +45,6 @@ export interface ThingOf {
   style: string;
   /** Of a note that a citation made: where in the text of its place that stands. */
   cited?: number;
-}
-
-/** A kind of paragraph or of words, of those that come with Glaukopis or of the writer's own, by its id. */
-export interface KindOf {
-  id: string;
-  family: KindFamily;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELP_OFFERED } from '$lib/help/help-ui.svelte';
+import { HELP_OFFERED } from './help-ui.svelte';
 import { has } from '$lib/i18n';
 import {
   KEYS,

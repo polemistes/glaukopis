@@ -1,12 +1,12 @@
 /**
  * Whether Help is open: the user's guide, in a window laid over whatever
  * view is open, as the settings are. It opens at the part of the guide
- * about where the writer is (`where.ts`); and where it was left, if it was
+ * about where the writer is (`help/where.ts`); and where it was left, if it was
  * closed while the writer was at the same place, so that one can read a
  * step, close it, do it, and open it again. That is kept for the run.
  *
  * One window lies over the view at a time: what opens Help closes the
- * settings and the sheet of keys (`open.ts`), and they close Help.
+ * settings and the sheet of keys (`help/open.ts`), and they close Help.
  */
 
 /**

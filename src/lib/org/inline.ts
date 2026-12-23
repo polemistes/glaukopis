@@ -32,7 +32,7 @@
 
 import { linesOf } from '$lib/project/model/lines';
 import type { Inline, InlineLineMark, InlineText } from '$lib/api/text';
-import { colourOf } from '$lib/ui/colours';
+import { colourOf } from '$lib/util/colours';
 import { readCitation, writeCitation } from './cite';
 import {
   ESCAPABLE,

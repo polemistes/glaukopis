@@ -22,7 +22,7 @@
   import type { ChatMarkKind, ChatWords } from '$lib/project/model/types';
   import { keysFor } from '$lib/shell/keys.svelte';
   import Button from '$lib/ui/Button.svelte';
-  import EmojiPicker from '$lib/ui/EmojiPicker.svelte';
+  import EmojiPicker from './EmojiPicker.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { FieldUndo, fieldPlugins, isEmpty, markOn, toggle } from './field';
   import { docOf, sameWords, wordsOf } from './written';

@@ -3,7 +3,7 @@
   import { t } from '$lib/i18n';
   import Dialog from '$lib/ui/Dialog.svelte';
   import SettingsView from './SettingsView.svelte';
-  import { settingsUi } from './settings-ui.svelte';
+  import { settingsUi } from '$lib/shell/settings-ui.svelte';
 </script>
 
 <Dialog

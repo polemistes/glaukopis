@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker } from './fake-worker';
-import { forwardToLog } from '$lib/shell/page-log';
+import { forwardToLog } from './page-log';
 import { wasEnded, WorkerClient, WorkerError, type Answerer } from './worker-client';
 
 type Question =

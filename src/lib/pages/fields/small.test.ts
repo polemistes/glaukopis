@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameSaid, nameTold } from '$lib/document/design-names';
+import { nameSaid, nameTold } from '$lib/fonts/design-names';
 import { dashId, dashOf } from './dashes';
 import { formsOf, formTold } from './forms';
 import { added as panelAdded, panelsOf, spineAt, widened, without } from './panels';

@@ -16,7 +16,7 @@
  * the table is the one place a key is written.
  */
 
-import { HELP_OFFERED, helpUi } from '$lib/help/help-ui.svelte';
+import { HELP_OFFERED, helpUi } from './help-ui.svelte';
 import { onMac } from './platform.svelte';
 
 /** Where a key holds. */

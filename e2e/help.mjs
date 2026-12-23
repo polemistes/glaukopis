@@ -15,7 +15,7 @@
 // the step to the next chapter). No errors in the page. Screenshots in
 // e2e/output/help-<n>-<what>.png.
 //
-// While Help is not offered (the switch in src/lib/help/help-ui.svelte.ts,
+// While Help is not offered (the switch in src/lib/shell/help-ui.svelte.ts,
 // off since 2026-11-16), the script holds only that it is not there: no
 // question mark in the row, F1 opens nothing, and the palette has no Help.
 

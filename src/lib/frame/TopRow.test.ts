@@ -12,7 +12,7 @@ const { flushSync, mount, unmount } = await import('svelte');
 const { router } = await import('$lib/state/router.svelte');
 const { listPane } = await import('$lib/sides/list.svelte');
 const { default: TopRow } = await import('./TopRow.svelte');
-const { HELP_OFFERED } = await import('$lib/help/help-ui.svelte');
+const { HELP_OFFERED } = await import('$lib/shell/help-ui.svelte');
 
 /** The end of the row: with Help where Help is offered (it is not, for now). */
 const END = HELP_OFFERED ? ['help', 'keys', 'settings'] : ['keys', 'settings'];

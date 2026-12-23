@@ -5,7 +5,7 @@
    * languages that have own words in use, which can be taken away.
    */
   import { languageName, languages, localeTags, t } from '$lib/i18n';
-  import { settingsUi } from '$lib/settings/settings-ui.svelte';
+  import { settingsUi } from '$lib/shell/settings-ui.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Select from '$lib/ui/Select.svelte';

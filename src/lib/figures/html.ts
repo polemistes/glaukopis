@@ -13,7 +13,7 @@ import { citationLabel, isMissing } from '$lib/editor/references.svelte';
 import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/project/model/schema';
 import { isPictureName } from './pictures.svelte';
 import { languageName, t } from '$lib/i18n';
-import { colourOf } from '$lib/ui/colours';
+import { colourOf } from '$lib/util/colours';
 import { groupingOf, type BasedKind } from '$lib/project/model/families';
 import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
 import type { Block, Inline, InlineLineMark, ParagraphBlock } from '$lib/api/text';

@@ -80,7 +80,7 @@
   import { insertPartItems } from '$lib/project/adding-parts';
   import { panes } from '$lib/sides/panes.svelte';
   import { openProjects } from '$lib/opened/open-projects.svelte';
-  import { lookOfKind } from '$lib/pages/before';
+  import { lookOfKind } from '$lib/sides/looks';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
   import { spellingRowItems } from '$lib/spelling/row-menu';

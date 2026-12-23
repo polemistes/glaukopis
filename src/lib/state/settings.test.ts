@@ -16,7 +16,7 @@ vi.mock('$lib/api/system', async (original) => ({
 const { authorOf, settings } = await import('./settings.svelte');
 const { settingsLoad } = await import('$lib/api/system');
 const { toasts } = await import('$lib/ui/toast.svelte');
-const { finishBeforeClose } = await import('./closing');
+const { finishBeforeClose } = await import('$lib/ui/closing');
 
 /** Lets what waits on settled promises go on. */
 const settle = () => new Promise((r) => setTimeout(r, 0));

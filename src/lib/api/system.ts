@@ -286,7 +286,7 @@ export const settingsLoad = () => call<SettingsLoaded>('settings_load');
 export const settingsSet = (changed: Partial<Settings>) => call<void>('settings_set', { changed });
 
 /**
- * Writes into the log of the run what went wrong in the page (`shell/page-log.ts`),
+ * Writes into the log of the run what went wrong in the page (`util/page-log.ts`),
  * and, as `info`, what the page has of the window it is drawn in (`shell/as-drawn.ts`).
  */
 export const logPage = (level: 'error' | 'warn' | 'info', message: string) =>
