@@ -12,9 +12,14 @@ The means is one way of working: **a thing on a page is selected, and then chang
 the same way whatever it is. The box that holds the text of a novel is selected and
 changed as a box on a poster is.
 
-There are three steps. First the code is moved, with nothing changed for the writer.
-Then the owner gets a sketch that can be clicked, and judges it. Only then is anything
-built, and that step is written out when the sketch is judged.
+There are three steps. The code is moved, with nothing changed for the writer. The owner
+gets a sketch that can be clicked, and judges it; it does not wait for the moving. Only then
+is anything built, and that step is written out when the sketch is judged.
+
+**Nothing is explained in the interface** unless one would not understand what happens without
+it (the owner, 2026-12-23). It is to be understood by where things stand and what they are
+called. The sketches of the pages from December 2026 settle nothing: they were an earlier
+model's suggestions.
 
 ## What must not change
 
@@ -98,10 +103,12 @@ the writer sees is another.
 
 ## Step 2. A sketch that can be clicked
 
-One file that opens in the browser, outside the program: `docs/plans/working-with-the-pages/sketch.html`.
-It looks as Glaukopis does, and its pages are made by Glaukopis. There are three:
+It opens in the browser, outside the program: `docs/plans/working-with-the-pages/sketch.html`.
+Made 2026-12-23, and to be judged by the owner. It looks as Glaukopis does. Its text is set
+simply by the sketch itself, so that it moves as things are moved; it is not as good as
+Glaukopis' own. There are three documents:
 
-- a page of a novel, with its running text, a head and a page number;
+- a novel, with its running text, a head and a page number;
 - a poster, where boxes, a picture and a shape lie over each other;
 - two pages of a magazine that face each other, with a picture and a table in the text,
   and a box that is turned.
@@ -109,7 +116,7 @@ It looks as Glaukopis does, and its pages are made by Glaukopis. There are three
 On all of them things can be selected, moved, resized, put in front and behind, copied
 and deleted, and it can be undone. Several things can be selected, and moved or deleted
 together. The arrow keys move what is selected a little at a time, and turn the pages
-where nothing is. Settings are only shown. Where there are two sensible ways, a switch at
+where nothing is. The most used settings are there and work. Where there are two sensible ways, a switch at
 the top changes between them, so that both can be tried.
 
 **It is judged by wishes, not by functions.** Beside the pages stands a list of some fifteen
@@ -123,9 +130,8 @@ and not explained.
 **What it is to settle:**
 
 1. **Where one sees what can be done.** Either one fixed place beside the pages that always
-   shows it: of what is selected, and of the page and the document where nothing is. Or as now,
-   only the pages, and a bar at what is selected. The second was chosen in the first sketches of
-   the pages, so that they could be read as a book in peace; both can be tried again.
+   shows it: of what is selected, and of the document where nothing is. Or as now, only the
+   pages, and a bar at what is selected.
 2. **What the first click takes**: the words, as now, with the box a step out; or the box
    first and the words with the next click, as in programs for layout.
 3. **How the box of the running text is selected and changed**, and how one sees whether
@@ -133,16 +139,16 @@ and not explained.
 4. **How one reaches what lies behind something else.**
 5. **What a right click gives**: the actions of the thing under the pointer, the same as
    elsewhere and in the same order.
-6. **What is shown where something cannot be done.** It stands in its place, grey, with the
-   reason in a few words, so that one need not look further.
+6. **What is shown where something cannot be done.** It stands in its place, grey, and says
+   nothing more.
 7. **Whether one search finds everything**, actions as well as settings, and leads to where it is
    done.
 8. **The table itself**: whether each *yes* and each empty place in
    `the-rest-of-the-program.md` is as the owner wants it.
 
-*Done when* the owner finds the way to the wishes on the list, and has judged each of these. What is settled is then written here in
-place of this list, and step 3 is written out by it. **Nothing of step 3 is built before
-that.**
+*Done when* the owner finds the way to the wishes on the list, and has judged each of these.
+What is settled is then written here in place of this list, and step 3 is written out by it.
+**Nothing of step 3 is built before that.**
 
 ## Step 3. Built, one thing at a time
 
@@ -158,7 +164,7 @@ What is certain already, whatever the sketch settles:
    tests first, so that none of it comes back.
 4. **Each action is made once**, for everything that has it. What there is today of it, in
    several places, is taken out in the same step.
-5. **What cannot be done says so**, from the same table: no action is left out in silence.
+5. **What cannot be done is grey**, from the same table: no action is left out.
 6. **Several things can be selected**, and moved or deleted together, as one step of undo.
 7. **The arrow keys** move what is selected.
 8. **Deleting a box or a page deletes no text.**

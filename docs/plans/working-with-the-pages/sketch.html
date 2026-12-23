@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Working with the pages: a sketch</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<div id="outside">
+  <strong>Sketch</strong>
+  <span class="group"><button data-doc="novel">Novel</button><button data-doc="poster">Poster</button><button data-doc="magazine">Magazine</button></span>
+  <span class="label">What can be done stands</span>
+  <span class="group"><button data-place="panel">beside the pages</button><button data-place="bar">at the thing</button></span>
+  <span class="label">The first click takes</span>
+  <span class="group"><button data-first="words">the words</button><button data-first="box">the box</button></span>
+  <button id="again">Start again</button>
+</div>
+<aside id="wishes">
+  <button id="fold" aria-label="Wishes">Wishes</button>
+  <ol></ol>
+</aside>
+<main>
+  <div id="title"><span id="name"></span></div>
+  <div id="tools">
+    <button id="add"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span>Add</span></button>
+    <i class="sep"></i>
+    <button id="undo" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="redo" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <i class="sep"></i>
+    <span class="page-no">Page <b id="where"></b></span>
+    <button id="smaller" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="zoom"></button>
+    <button id="larger" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <span class="grow"></span>
+    <button id="document">Document</button>
+    <span class="find"><svg class="i" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="find" placeholder="Actions and settings" autocomplete="off" spellcheck="false"><div id="found" hidden></div></span>
+  </div>
+  <div id="work">
+    <div id="stage"><div id="pages" tabindex="-1"><div id="sheet"></div></div><div id="bar" hidden></div></div>
+    <div id="panel" hidden></div>
+  </div>
+</main>
+<div id="menu" hidden></div>
+<div id="round" hidden></div>
+<script src="material.js"></script>
+<script src="documents.js"></script>
+<script src="setting.js"></script>
+<script src="sketch.js"></script>
+</body>
+</html>
