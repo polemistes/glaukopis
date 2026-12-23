@@ -172,7 +172,7 @@ const writeIn = (t) =>
     return to;
   }, t.includes('\n') || t.length > 3 ? undefined : 'writing');
 
-/** Backspace and Delete: a letter, or with Ctrl a word; at the end of a paragraph the next is joined to it, and a picture or a table that stands there goes. */
+/** Backspace and Delete: a letter, or with Ctrl a word; at the end of a paragraph the next is joined to it, and an image or a table that stands there goes. */
 function rub(way, whole) {
   write((ref) => {
     if (!span(ref).none) return takeOutMarked(ref);

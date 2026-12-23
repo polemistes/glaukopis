@@ -182,7 +182,7 @@ function runField(ref) {
 }
 
 const WRAPS = [['none', 'None'], ['round', 'Around'], ['over', 'Above and below']];
-/** A picture or a table of a text: in line, where it is written, or anywhere on the page of the text before or after it. */
+/** An image or a table of a text: in line, where it is written, or anywhere on the page of the text before or after it. */
 function figureGroups(ref, block) {
   const f = block.fixed;
   const beside = textBeside(block);
@@ -261,11 +261,11 @@ function containsField(ref) {
   const tree = (i, deep) => under(i).flatMap((e) => [[`e:${e.id}`, `${'\u2003'.repeat(deep)}${nameOfEl(e)}`, e.id !== b.text && !isFree(e) && !freeWithout(e, ref)], ...tree(e.id, deep + 1)]);
   return {
     id: 'holds', label: 'Contains', type: 'select', full: true, off: b.kind === 'line',
-    options: [['', 'Nothing'], ['words', 'Own words'], ['picture', 'New picture'], { group: 'Elements', options: tree(null, 0) }, { group: 'Goes on from', options }],
+    options: [['', 'Nothing'], ['words', 'Own words'], ['image', 'New image'], { group: 'Elements', options: tree(null, 0) }, { group: 'Goes on from', options }],
     get: () => (b.paras ? 'words' : of ? `on:${of}` : b.text ? `e:${b.text}` : ''),
     set: (v) => {
       if (v.startsWith('on:')) return goOnFrom(ref, v.slice(3));
-      const text = v === 'picture' ? newElement('owl', [], { pic: { src: 'owl' } }).id : v.startsWith('e:') ? v.slice(2) : null;
+      const text = v === 'image' ? newElement('owl', [], { pic: { src: 'owl' } }).id : v.startsWith('e:') ? v.slice(2) : null;
       const paras = v === 'words' ? [{ ...para('free', ''), m: [] }] : null;
       say('holds', (sc) => sayOfBox(ref, { text, paras, seq: null }, sc));
       if (paras) S.sel = [{ k: 'text', i: paras[0].id, a: 0, j: paras[0].id, b: 0, up: ref }];
@@ -311,6 +311,7 @@ function boxGroups(ref) {
   if (paras.length) out.push(['Text', textFields(() => styleOf(D(), paras[0]), (said) => paras.forEach((p) => Object.assign(p.o, said)))]);
 
   out.push(['Place', [
+    { id: 'mirror', label: 'Mirror on facing pages', type: 'switch', off: !canMirror(ref), get: () => canMirror(ref) && !boxNow(ref).same, set: (v) => mirror(ref, v) },
     ...(line ? [] : [{ id: 'fill', label: 'Fill the margins', type: 'switch', get: () => !!boxNow(ref).fill, set: (v) => put('place', v ? { fill: true, turn: 0 } : { x: boxNow(ref).x }) }]),
     mm(() => boxNow(ref).x, (v) => put('place', { x: v }), 'Left', 'x'), mm(() => boxNow(ref).y, (v) => put('place', { y: v }), 'Top', 'y'),
     mm(() => boxNow(ref).w, (v) => put('place', { w: Math.max(v, 1) }), 'Width', 'w'), mm(() => boxNow(ref).h, (v) => put('place', { h: Math.max(v, 0.3) }), 'Height', 'h'),
@@ -321,7 +322,7 @@ function boxGroups(ref) {
     out.push(['Columns', [
       f('cols', 'Columns', 'num', { step: 1, least: 1, most: 5, whole: true, off, get: () => boxNow(ref).cols ?? 1 }),
       mm(() => boxNow(ref).gap ?? 0, (v) => put('gap', { gap: v }), 'Between columns', 'gap', { off: off || (b.cols ?? 1) < 2 }),
-      mm(() => boxNow(ref).inset, (v) => put('inset', { inset: v }), 'Room inside', 'inset', { off: what === 'picture' }),
+      mm(() => boxNow(ref).inset, (v) => put('inset', { inset: v }), 'Room inside', 'inset', { off: what === 'image' }),
     ]]);
   }
   out.push(['Text wrap', [
@@ -346,7 +347,7 @@ const FIND = [
   ...Object.entries({
     add: 'new insert extra', cut: 'move', copy: 'duplicate again same', paste: 'insert', delete: 'remove take away trash gone', front: 'over above layer order hidden forward',
     back: 'behind under below layer order backward', earlier: 'order before first move', later: 'order after move', goOn: 'continue link thread next box text room full', field: 'page number title insert continued on words', tie: 'step together translation same height', untie: 'loose',
-  }).map(([act, words]) => ({ label: DO[act].name, words, act, of: act === 'add' ? 'Document' : ['earlier', 'later'].includes(act) ? 'Page' : ['front', 'back'].includes(act) ? 'Box, picture' : ['tie', 'untie', 'field'].includes(act) ? 'Text' : act === 'goOn' ? 'Text box' : 'Box, picture, page' })),
+  }).map(([act, words]) => ({ label: DO[act].name, words, act, of: act === 'add' ? 'Document' : ['earlier', 'later'].includes(act) ? 'Page' : ['front', 'back'].includes(act) ? 'Box, image' : ['tie', 'untie', 'field'].includes(act) ? 'Text' : act === 'goOn' ? 'Text box' : 'Box, image, page' })),
   { label: 'Document type', words: 'template kind novel report', f: 'type', k: kinds('box', 'doc'), of: 'Document, text box' },
   { label: 'Name', words: 'title element called rename', f: 'name', k: kinds('text', 'box', 'doc'), of: 'Element' },
   { label: 'New texts in', words: 'place elements tree under', f: 'new-in', k: kinds('doc'), of: 'Document' },
@@ -361,6 +362,7 @@ const FIND = [
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'doc'), of: 'Document, page' },
   { label: 'Fill the margins', words: 'whole page room size', f: 'fill', k: kinds('box'), of: 'Box' },
+  { label: 'Mirror on facing pages', words: 'same side left right outer inner margin opposite', f: 'mirror', k: kinds('box'), of: 'Box' },
   { label: 'Repeat', words: 'again every more pages text page', f: 'repeat', k: kinds('page'), of: 'Page' },
   { label: 'Pages of its own', words: 'chapter opening first', f: 'own-pages', k: kinds('page'), of: 'Page of a chapter' },
   { label: 'Page number', words: 'numbers folio', f: 'shown-number', k: kinds('page', 'doc'), of: 'Document, page' },
@@ -370,16 +372,16 @@ const FIND = [
   { label: 'Border', words: 'frame line edge', f: 'border', k: kinds('box'), of: 'Box' },
   { label: 'Shape', words: 'round circle square', f: 'round', k: kinds('box'), of: 'Box' },
   { label: 'Rotation', words: 'turn turned angle rotate', f: 'turn', k: kinds('box'), of: 'Box' },
-  { label: 'Text wrap', words: 'around round text flow hide hides over beside', f: 'wrap', k: kinds('box', 'pic', 'table'), of: 'Box, picture, table' },
-  { label: 'Position', words: 'move foot bottom top place text page anchor fixed', f: 'position', k: kinds('pic', 'table', 'box'), of: 'Picture, table' },
+  { label: 'Text wrap', words: 'around round text flow hide hides over beside', f: 'wrap', k: kinds('box', 'pic', 'table'), of: 'Box, image, table' },
+  { label: 'Position', words: 'move foot bottom top place text page anchor fixed', f: 'position', k: kinds('pic', 'table', 'box'), of: 'Image, table' },
   { label: 'Follows the text', words: 'anchor fixed page position', f: 'follow', k: kinds('box', 'page'), of: 'Box, page' },
-  { label: 'Width', words: 'size wide larger smaller', f: 'w', k: kinds('box', 'pic', 'table'), of: 'Box, picture, table' },
+  { label: 'Width', words: 'size wide larger smaller', f: 'w', k: kinds('box', 'pic', 'table'), of: 'Box, image, table' },
   { label: 'Column width', words: 'table column wider', f: 'col', k: kinds('cell'), of: 'Cell' },
   { label: 'Columns', words: 'text column number two', f: 'cols', k: kinds('box'), of: 'Box' },
   { label: 'Room inside', words: 'padding inset', f: 'inset', k: kinds('box'), of: 'Box' },
   { label: 'Contains', words: 'element content text goes on from continue', f: 'holds', k: kinds('box'), of: 'Box' },
-  { label: 'Centre on page', words: 'center middle horizontally vertically align', f: 'centre', k: kinds('box', 'pic'), of: 'Box, picture' },
-  ...[['Text box', 'words'], ['Picture box', 'picturebox'], ['Picture', 'picture'], ['Line', 'line'], ['Shape', 'shape']].map(([label, add]) => ({ label: `Add ${label.toLowerCase()}`, words: 'new insert box image circle', add, of: 'Page' })),
+  { label: 'Centre on page', words: 'center middle horizontally vertically align', f: 'centre', k: kinds('box', 'pic'), of: 'Box, image' },
+  ...[['Text box', 'words'], ['Image box', 'imagebox'], ['Image', 'image'], ['Line', 'line'], ['Shape', 'shape']].map(([label, add]) => ({ label: `Add ${label.toLowerCase()}`, words: 'new insert box image picture circle', add, of: 'Page' })),
 ];
 /** Where a setting that was found is: at what is selected, at what that is in, or of the document; nowhere, and it is grey. */
 function whereOf(one) {

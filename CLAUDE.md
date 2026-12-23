@@ -77,6 +77,8 @@ written where it holds, in the text of the part, as if it had always been so.
   thing without it. An action on a project never requires closing it first.
 - **Words.** Every word the user sees is a Fluent message, written in English
   and Bokmål together: `t('…')` in the window, `tr!("core-…")` in the core.
+  An image is called *image*, never *picture*: in the interface, the guide, the plans
+  and what is said to the owner.
 - **Large documents stay quick**: nothing works in proportion to the whole
   text at every keystroke.
 - **What an earlier version wrote** needs no compatible code. Where it could

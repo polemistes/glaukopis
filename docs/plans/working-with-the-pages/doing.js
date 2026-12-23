@@ -9,7 +9,7 @@ const spliced = (list, one) => list.splice(list.indexOf(one), 1);
 
 /**
  * The box itself and what it belongs to: a page alone, those that come again and are alike (`like`), all pages (`master`),
- * the text that it follows (`text`), or the text that it is a picture or a table of (`home`).
+ * the text that it follows (`text`), or the text that it is an image or a table of (`home`).
  */
 function keptBox(ref) {
   const page = pg(ref.p);
@@ -42,6 +42,23 @@ const listWith = (src) => allLists().find((list) => list.includes(src));
 const overs = (src) => [src, ...(src.like ? [src.like] : []), ...Object.values(src.copies ?? {})];
 const saidOfAlike = (page) => (page.src.like ??= { over: {}, boxes: [] });
 
+/** Whether a box that comes on many pages stands the other way round on this one. */
+const turnsOn = (from, page) => (from === 'master' ? isLeft(D(), page.n) : from === 'like' && mirrored(D(), page));
+const canMirror = (ref) => {
+  const b = boxNow(ref);
+  return !!b && D().facing && !b.fill && (b.from === 'master' || (b.from === 'like' && !pg(ref.p).both));
+};
+/** At the same place on every page, or mirrored on those at the other side; on the page one is at it stays where it is. */
+function mirror(ref, on) {
+  const { b, from } = keptBox(ref);
+  const turned_ = (o) => 'x' in o && (o.x = D().w - o.x - (o.w ?? b.w));
+  for (const page of set) {
+    const o = page.blank ? null : saidOf(page).over?.[b.id];
+    if (o && page.src.boxes && (from === 'master' || page.src === pg(ref.p).src) && turnsOn(from, page)) turned_(o);
+  }
+  if (turnsOn(from, pg(ref.p))) turned_(b);
+  b.same = !on;
+}
 /** Something said of a box: of this page alone, or of all pages that have it. */
 function sayOfBox(ref, said, scope = S.scope) {
   const kept = keptBox(ref);
@@ -57,7 +74,7 @@ function sayOfBox(ref, said, scope = S.scope) {
     return void Object.assign(block.fixed, to);
   }
   if (placed && here?.fill) Object.assign(to, { x: here.x, y: here.y, w: here.w, h: here.h, fill: false }, said);
-  const turn = from === 'master' ? isLeft(D(), page.n) : from === 'like' && mirrored(D(), page);
+  const turn = !here?.same && turnsOn(from, page);
   if (turn && ('x' in to || 'w' in to)) {
     const r = { ...here, ...to };
     to.x = D().w - r.x - r.w;
@@ -188,9 +205,11 @@ function putOn(b, n, fixed = false) {
   b.follow = { i: near.i, at: near.at };
   P().loose.push(b);
 }
+/** Text goes round what is new on a page, but on a poster, where things lie over each other. */
+const wrapNew = () => (S.at === 'poster' ? 'none' : 'round');
 const topOf = (n) => Math.max(0, ...set[n].boxes.map((one) => one.b.z)) + 1;
 
-// ---- pictures and tables of a text ----
+// ---- images and tables of a text ----
 
 const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 /** The text that a square of a page is drawn on, if any. */
@@ -198,7 +217,7 @@ function textUnder(n, r) {
   const on = set[n].boxes.filter((one) => one.what === 'text' && one.items.some((i) => i.lines) && !one.b.turn && overlap(one.b, r) > 0);
   return on.reduce((a, b) => (!a || overlap(b.b, r) > overlap(a.b, r) ? b : a), null);
 }
-/** A picture or a table fixed where it is drawn, in the text there: after what ends on the page, so that it stays on it. */
+/** An image or a table fixed where it is drawn, in the text there: after what ends on the page, so that it stays on it. */
 function fixInText(block, n, r, one) {
   const ps = one.items.filter((i) => i.type === 'para' && i.p.type === 'para' && one.run.blocks.includes(i.p) && elementOf(i.p.id).title !== i.p);
   const off = (i) => Math.abs(i.y + i.h - r.y) + (i.x > r.x + r.w || i.x + i.w < r.x ? 60 : 0);
@@ -509,7 +528,7 @@ function goOnIn(at, drawn) {
     if (!ref) {
       const { w, h, cols, gap, inset } = boxNow(from);
       const r = drawn ?? { x: Math.min(at.x, D().w - w), y: Math.min(at.y, D().h - h), w, h };
-      const b = box(r.x, r.y, r.w, r.h, { z: topOf(at.n), wrap: S.at === 'poster' ? 'none' : 'round', ...(drawn ? {} : { cols, gap, inset }) });
+      const b = box(r.x, r.y, r.w, r.h, { z: topOf(at.n), wrap: wrapNew(), ...(drawn ? {} : { cols, gap, inset }) });
       fixOn(b, set[at.n]);
       set = setPages(D());
       ref = boxRef(set[at.n].id, b.id);
@@ -657,7 +676,7 @@ function paste() {
   S.clip.things.forEach((one) => (one.cut = false));
   take(refs.filter(Boolean));
 }
-/** A picture or a table: in the text where the cursor is, or fixed on the page it is pasted on. */
+/** An image or a table: in the text where the cursor is, or fixed on the page it is pasted on. */
 function pasteFigure({ block, at }, n, by, cursor) {
   const made = anewBlock(block);
   if (cursor && !cursor.make && listOf(cursor.j)) {
@@ -671,7 +690,7 @@ function pasteFigure({ block, at }, n, by, cursor) {
 /** The text of a page that is nearest to a place on it. */
 const textBesideOf = (n, r) => touching(r, set[n].boxes.filter((one) => one.what === 'text' && one.items.some((i) => i.lines) && !one.b.turn));
 /**
- * A picture or a table on a page: in the text that it is put on, or else in a box, with an element of its own. `way` says
+ * An image or a table on a page: in the text that it is put on, or else in a box, with an element of its own. `way` says
  * which, where the writer has said it: `text` is then the nearest text of the page.
  */
 function putFigure(block, n, r, way = null) {
@@ -679,7 +698,7 @@ function putFigure(block, n, r, way = null) {
   const ref = on && fixInText(block, n, r, on);
   if (ref) return ref;
   const e = block.type === 'table' ? newElement('Table', [block]) : newElement(block.src, [], { pic: { src: block.src } });
-  const b = box(r.x, r.y, r.w, r.h, { z: topOf(n), text: e.id });
+  const b = box(r.x, r.y, r.w, r.h, { z: topOf(n), text: e.id, wrap: wrapNew() });
   putOn(b, n);
   return boxRef(set[n].id, b.id);
 }
@@ -724,7 +743,7 @@ function remove() {
       else if (ref.k !== 'box') removeBlock(blockOf(ref.i));
       else {
         const { b, from, list, block } = keptBox(ref) ?? {};
-        // A picture is what is deleted, also out of the text; of a box with an element, the box.
+        // An image is what is deleted, also out of the text; of a box with an element, the box.
         if (from === 'home') removeBlock(block);
         else if (from === 'master' || (from === 'like' && S.scope === 'one')) sayOfBox(ref, { gone: true });
         else if (b) spliced(list, b);

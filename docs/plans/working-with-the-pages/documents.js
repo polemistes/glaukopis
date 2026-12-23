@@ -10,7 +10,7 @@ const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', 
 const box = (x, y, w, h, more = {}) => ({ id: id('b'), x, y, w, h, z: 1, turn: 0, wrap: 'none', away: 9, inset: 0, cols: 1, gap: 14, ...more });
 const element = (id, name, blocks = [], more = {}) => ({ id, in: null, title: para('name', name), blocks, heading: false, type: null, ...more });
 const sheet = (boxes, more = {}) => ({ id: id('page'), over: {}, boxes, ...more });
-const picture = (w, ratio, caption, more = {}) => ({ type: 'picture', id: id('f'), src: 'owl', w, ratio, at: 'center', wrap: 'over', caption: para('caption', caption), ...more });
+const image = (w, ratio, caption, more = {}) => ({ type: 'image', id: id('f'), src: 'owl', w, ratio, at: 'center', wrap: 'over', caption: para('caption', caption), ...more });
 
 const text = (font, size, lead, more = {}) => ({
   font, size, lead, align: 'left', colour: '#1f2528', indent: 0, before: 0, after: 0, bold: false, italic: false, ...more,
@@ -66,7 +66,7 @@ function design(type, of) {
 const project = (name, els, of, plan, more = {}) => ({ name, els, docs: { [of]: plan }, doc: of, at: of, seen: of, newIn: null, loose: [], loosePages: [], ...more });
 
 function novel() {
-  const pic = picture(0.42, 1.25, 'The owl at the bow');
+  const pic = image(0.42, 1.25, 'The owl at the bow');
   const [n0, n1, ...rest] = running(...NANSEN.slice(0, 4), NANSEN[4].split('Here follows')[0], NANSEN[6]);
   return project(null, [
     element('novel', 'Farthest North'),
@@ -154,7 +154,7 @@ function magazine() {
     ]),
   ];
   const own = { in: 'magazine', heading: true };
-  const bears = element('bear', 'A bear at the tent', [b0, ...bear.slice(0, 2), picture(1, 0.8, 'One of the ship’s company'), ...bear.slice(2)], own);
+  const bears = element('bear', 'A bear at the tent', [b0, ...bear.slice(0, 2), image(1, 0.8, 'One of the ship’s company'), ...bear.slice(2)], own);
   bears.title.o = { size: 50, lead: 1 };
   return project('The Fram', [
     element('magazine', 'The Fram, no. 3'), bears,
@@ -203,7 +203,7 @@ const WISHES = {
     'The text goes too near the edges of the pages.',
     'The names of the chapters are too large.',
     'There should be no number on the first page.',
-    'The picture should stand at the foot of the page.',
+    'The image should stand at the foot of the page.',
     'The lines stand too close together.',
     'The dedication should have a page before the first.',
   ],
@@ -227,8 +227,8 @@ const WISHES = {
   translation: [
     'The translation should stand at the left.',
     'The owl should stand by the words about the Rhine.',
-    'A page with a picture after the first two.',
+    'A page with an image after the first two.',
     'The translation should be smaller than the Latin.',
   ],
-  empty: ['A page with the title alone, before the text.', 'Two columns.', 'A picture at the top of every page.'],
+  empty: ['A page with the title alone, before the text.', 'Two columns.', 'An image at the top of every page.'],
 };

@@ -61,16 +61,16 @@ function nameOf(ref) {
       const one = boxSet(ref);
       if (!one) return '';
       const { b } = one;
-      if (b.home) return blockOf(b.home)?.type === 'table' ? 'Table' : 'Picture';
+      if (b.home) return blockOf(b.home)?.type === 'table' ? 'Table' : 'Image';
       if (one.what === 'words') return { head: 'Header', number: 'Page number' }[b.id] ?? 'Words';
-      return { text: 'Text box', picture: 'Picture', line: 'Line' }[one.what] ?? (b.bg || b.border ? 'Shape' : 'Box');
+      return { text: 'Text box', image: 'Image', line: 'Line' }[one.what] ?? (b.bg || b.border ? 'Shape' : 'Box');
     }
     case 'text': {
       if (ref.make) return nameOf(ref.up);
       const p = paraOf(ref.i);
       return p && !span(ref).none ? 'Words' : p && ROOT.get(p.id)?.title === p ? 'Heading' : (heads[p?.s] ?? 'Paragraph');
     }
-    case 'pic': return 'Picture';
+    case 'pic': return 'Image';
     case 'table': return 'Table';
     case 'cell': return 'Cell';
   }
@@ -87,10 +87,10 @@ const turned = (b, x, y, way = -1) => {
 };
 const inside = (q, r, by = 0) => q.x >= r.x - by && q.x <= r.x + r.w + by && q.y >= r.y - by && q.y <= r.y + r.h + by;
 
-/** What is at a point among what is set in a box. A picture or a table that is fixed on the page is the box itself. */
+/** What is at a point among what is set in a box. An image or a table that is fixed on the page is the box itself. */
 function inItems(items, q, up, self = null) {
   for (const item of items) {
-    if (item.type === 'picture') {
+    if (item.type === 'image') {
       const pic = item.block.id === self ? up : { k: 'pic', i: item.block.id, up };
       const own = pic === up ? [] : [pic];
       if (inside(q, item)) return own;
@@ -131,7 +131,7 @@ function stackAt(n, x, y) {
     const ref = { k: 'box', p: set[n].id, b: b.id, up: page };
     const within = inItems(one.items, q, ref, b.home);
     const way = [ref, ...(within.length ? within : besideWords(n, x, y, one, ref))];
-    if (within.length || b.bg || ['picture', 'line', 'home'].includes(what)) shows.push(way);
+    if (within.length || b.bg || ['image', 'line', 'home'].includes(what)) shows.push(way);
     else if (way.length > 1 && !way[1].make) bare.push(way);
     else bare.push([ref, ...way.slice(1)]);
   }
@@ -158,7 +158,7 @@ function edgeAt(n, x, y) {
     if (!inside(q, b, near)) continue;
     const deep = Math.min(q.x - b.x, b.x + b.w - q.x, q.y - b.y, b.y + b.h - q.y);
     if (deep < near) return { k: 'box', p: set[n].id, b: b.id, up: { k: 'page', p: set[n].id } };
-    if (b.bg || ['picture', 'home'].includes(one.what)) return null;
+    if (b.bg || ['image', 'home'].includes(one.what)) return null;
   }
   return null;
 }
@@ -193,7 +193,7 @@ function standsAt(ref) {
   if (over?.none) return [caretRect(ref)].filter(Boolean);
   for (const { page, one, item } of pieces()) {
     const put = (r) => out.push({ n: page.n, x: r.x, y: r.y, w: r.w, h: r.h, about: one.b });
-    if (ref.k === 'pic' && item.type === 'picture' && item.block.id === ref.i) put({ ...item, h: item.all });
+    if (ref.k === 'pic' && item.type === 'image' && item.block.id === ref.i) put({ ...item, h: item.all });
     if (ref.k === 'table' && item.type === 'table' && item.block.id === ref.i) put(item);
     if (ref.k === 'cell' && item.type === 'table' && item.block.id === ref.i) put(item.rows[ref.r][ref.c]);
     if (item.type !== 'para' || (on && page.id !== on)) continue;
@@ -250,7 +250,7 @@ function step(from, to) {
 const whereNow = (ref) => {
   if (ref.k === 'text' && ref.up) return ref.up.k === 'box' && !boxNow(ref.up) ? { ...ref, up: whereNow(ref.up) } : ref;
   if (ref.k !== 'box') return ref;
-  // A picture or a table of a text is in its text box, also where it has a place of its own.
+  // An image or a table of a text is in its text box, also where it has a place of its own.
   const there = boxNow(ref);
   if (there?.home) {
     const run = set.runs.get(rootOf(elementOf(there.home)).id);
@@ -283,7 +283,7 @@ function goToElement(i) {
   const e = el(i);
   take([]);
   if (!e) return;
-  const own = set.flatMap((page) => page.boxes.map((one) => ({ page, one }))).find(({ one }) => ['text', 'picture'].includes(one.what) && one.b.text === i);
+  const own = set.flatMap((page) => page.boxes.map((one) => ({ page, one }))).find(({ one }) => ['text', 'image'].includes(one.what) && one.b.text === i);
   if (own && !(D().row.length && own.one.b.fill && i === P().doc)) take([boxRef(own.page.id, own.one.b.id)]);
   const at = own ? own.page.n : [e.title, ...e.blocks].map((p) => placeOf({ i: p.id, at: 0 })).find(Boolean)?.n;
   if (at !== undefined) show(set[at].id);
@@ -443,7 +443,7 @@ function drawOver() {
   }
 }
 
-/** A line from the foot of each box of a text to the top of the next, but between pages that are alike. */
+/** A line from the foot of each box of a text to the top of the next. */
 function drawThrough(through) {
   let svg = $('#through');
   if (!svg) {
@@ -458,7 +458,6 @@ function drawThrough(through) {
   };
   const lines = through.slice(1).map((next, k) => {
     const last = through[k];
-    if (last.one.b.id === next.one.b.id && last.pg.src === next.pg.src) return '';
     const [from, to] = [at(last, true), at(next, false)];
     return from && to ? `<path d="M${from} L${to}" marker-end="url(#arrow)"/><circle cx="${from[0]}" cy="${from[1]}" r="3.5"/>` : '';
   }).join('');
@@ -479,7 +478,7 @@ const tableOf = (ref) => {
 // ---- the tree at the left ----
 
 const pageOfElement = (e) => {
-  const boxed = set.find((page) => page.boxes.some((one) => ['text', 'picture'].includes(one.what) && one.b.text === e.id));
+  const boxed = set.find((page) => page.boxes.some((one) => ['text', 'image'].includes(one.what) && one.b.text === e.id));
   return boxed?.label ?? [e.title, ...e.blocks].map((p) => placeOf({ i: p.id, at: 0 })).find(Boolean)?.pg.label;
 };
 let tree = '';
@@ -604,7 +603,7 @@ function drawPile() {
     box.innerHTML = pile = html;
     $('.on', box)?.scrollIntoView({ block: 'nearest' });
   }
-  // A small picture of each, so that several of one kind are told apart.
+  // A small image of each, so that several of one kind are told apart.
   [...box.children].forEach((el, i) => {
     const c = $('canvas', el).getContext('2d');
     const r = around(all[i].b);
@@ -720,8 +719,8 @@ function drawMenu() {
     const no = set.length ? '' : ' disabled';
     const texts = set.some((page) => page.boxes.some((one) => one.what === 'text')) ? '' : ' disabled';
     const kinds_ = (list, off) => list.map(([a, name, mark]) => item(`data-add="${a}"${off}`, name, mark)).join('');
-    html = kinds_([['words', 'Text box', 'type'], ['picturebox', 'Picture box', 'image'], ['line', 'Line', 'slash'], ['shape', 'Shape', 'shapes']], no);
-    html += `<hr><h4>In the text</h4>${kinds_([['picture', 'Picture', 'image']], texts)}${item(`data-add="field"${writing() ? '' : ' disabled'}`, 'Field', 'brackets')}`;
+    html = kinds_([['words', 'Text box', 'type'], ['imagebox', 'Image box', 'image'], ['line', 'Line', 'slash'], ['shape', 'Shape', 'shapes']], no);
+    html += `<hr><h4>In the text</h4>${kinds_([['image', 'Image', 'image']], texts)}${item(`data-add="field"${writing() ? '' : ' disabled'}`, 'Field', 'brackets')}`;
     html += asksWhere() ? `<hr><h4>Page</h4>${places()}` : `<hr>${item('data-where="page"', 'Page', 'file-plus')}`;
   } else if (S.menu.ask) {
     html = `<p>Bring the pages of “${clean(nameOfEl(el(S.menu.ask.from)))}” along?</p><div class="ask"><button data-along="1">Bring along</button><button data-along="">New pages</button><button data-along="no">Cancel</button></div>`;
@@ -751,7 +750,7 @@ const elsewhere = () => {
 const wordsIn = (r) => {
   const one = r.k === 'box' ? boxSet(r) : null;
   const printed = () => one.items.flatMap((i) => i.lines ?? []).flatMap((l) => l.words).map((w) => w.pieces.map((p) => p.shown ?? p.t).join('')).join(' ');
-  const t = ['text', 'picture'].includes(one?.what) ? nameOfEl(el(one.b.text)) : one?.what === 'home' ? nameOfEl(elementOf(one.b.home)) : one?.what === 'words' ? printed() || shownWords(one.b.paras.map((p) => p.t).join(' ')) : null;
+  const t = ['text', 'image'].includes(one?.what) ? nameOfEl(el(one.b.text)) : one?.what === 'home' ? nameOfEl(elementOf(one.b.home)) : one?.what === 'words' ? printed() || shownWords(one.b.paras.map((p) => p.t).join(' ')) : null;
   return t ? ` <q>${clean(t)}</q>` : '';
 };
 
@@ -774,7 +773,7 @@ function startAdding(kind) {
   S.adding = { kind, at: null };
   draw();
 }
-const SIZES = { words: [60, 40], picture: [45, 60], picturebox: [45, 60], line: [60, 0.5], shape: [35, 35] };
+const SIZES = { words: [60, 40], image: [45, 60], imagebox: [45, 60], line: [60, 0.5], shape: [35, 35] };
 function comingAt(at, from) {
   const k = S.at === 'poster' ? 2 : 1;
   const [w, h] = SIZES[S.adding.kind].map((v) => v * MM * k);
@@ -790,11 +789,11 @@ function add() {
   const { kind, at } = S.adding;
   const { n } = at;
   S.adding = null;
-  const wrap = S.at === 'poster' ? 'none' : 'round';
+  const wrap = wrapNew();
   let ref;
   change(() => {
     // Which it is, the writer has said: one of the text there, or one in a box of its own.
-    if (['picture', 'picturebox'].includes(kind)) return void (ref = putFigure(picture(1, at.h / at.w, 'Caption'), n, at, kind === 'picture' ? 'text' : 'box'));
+    if (['image', 'imagebox'].includes(kind)) return void (ref = putFigure(image(1, at.h / at.w, 'Caption'), n, at, kind === 'image' ? 'text' : 'box'));
     const made = box(at.x, at.y, at.w, at.h, { z: topOf(n), wrap, ...{ words: {}, line: { kind: 'line', bg: '#1f2528' }, shape: { bg: '#dcd8cf' } }[kind] });
     putOn(made, n);
     ref = boxRef(set[n].id, made.id);
@@ -838,7 +837,7 @@ $('#pages').addEventListener('pointerdown', (event) => {
   // Shift takes more things, or, where what is pressed is dragged, moves it straight.
   if (event.shiftKey) return void (S.drag = { what: 'more', ref: movable(would) ? would : (pathOf(would).findLast(movable) ?? would), ...from });
   if (on && movable(on)) return void (S.drag = { what: 'move', refs: S.sel, would, ...from });
-  // The side of a box that fills the margins is dragged at once, and so is a picture in a text.
+  // The side of a box that fills the margins is dragged at once, and so is an image in a text.
   if (would.k === 'box' && boxNow(would).fill && edgeAt(at.n, at.x, at.y)) {
     const b = boxNow(would);
     const off = { w: Math.abs(at.x - b.x), e: Math.abs(at.x - b.x - b.w), n: Math.abs(at.y - b.y), s: Math.abs(at.y - b.y - b.h) };
@@ -889,7 +888,7 @@ function begin(d) {
     delete D().fresh;
   }
   if (d.what === 'move') {
-    // A picture or a table of a text that is dragged is fixed where it is let go.
+    // An image or a table of a text that is dragged is fixed where it is let go.
     d.refs = d.refs.filter((ref) => movable(ref) && (ref.k === 'box' || canFix(blockOf(ref.i)))).map((ref) => (ref.k === 'box' ? ref : fixFigure(ref)));
     set = setPages(D());
     S.sel = d.refs = d.refs.map(whereNow);
@@ -999,7 +998,7 @@ function onPage(d, n) {
   const page = document.querySelector(`.page[data-n="${n}"]`)?.getBoundingClientRect();
   return page ? { x: (d.now.x - page.left) / scale - d.at.x + d.was[0].x, y: (d.now.y - page.top) / scale - d.at.y + d.was[0].y } : {};
 }
-/** A box goes to the page that the pointer is over; a picture of a text to that of the text before or after it, and no other. */
+/** A box goes to the page that the pointer is over; an image of a text to that of the text before or after it, and no other. */
 function toPage(d, ref, at) {
   const kept = keptBox(ref);
   if (!kept || ['like', 'master'].includes(kept.from)) return ref;
@@ -1057,15 +1056,15 @@ function sizeTo(d, dx, dy, event) {
     if (blockOf(b.home).fixed.spot !== 'free') return void (blockOf(b.home).fixed.w = wide);
     return void sayOfBox(ref, { w: wide, x: w ? b.x + b.w - wide : b.x, y: n ? b.y + b.h - high : b.y });
   }
-  const picture = d.what_ === 'picture' && h.length === 2 && !event.shiftKey;
-  if (!b.turn && !picture) {
+  const image = d.what_ === 'image' && h.length === 2 && !event.shiftKey;
+  if (!b.turn && !image) {
     const moved = { x: b.x + (w ? lx : 0), y: b.y + (n ? ly : 0), w: b.w + (e ? lx : 0) - (w ? lx : 0), h: b.h + (s ? ly : 0) - (n ? ly : 0) };
     const by = snapTo(moved, pageNo(ref.p), { x: (r) => (e ? [r.x + r.w] : w ? [r.x] : []), y: (r) => (s ? [r.y + r.h] : n ? [r.y] : []) }, [ref.b]);
     (lx += by.x), (ly += by.y);
   }
   let [nw, nh] = [b.w + (e ? lx : w ? -lx : 0), b.h + (s ? ly : n ? -ly : 0)];
   const least = b.kind === 'line' ? 0.3 : 8;
-  if (picture) {
+  if (image) {
     const k = Math.max(nw / b.w, nh / b.h, 0.08);
     [nw, nh] = [b.w * k, b.h * k];
   }
@@ -1206,7 +1205,7 @@ window.addEventListener('pointerup', () => {
   change(() => {
     if (ref) return sayOfBox(ref, { text: c.i, paras: null }, 'one');
     const { n, x, y, w, h } = into.at;
-    const b = box(x, y, w, h, { z: topOf(n), text: c.i, wrap: S.at === 'poster' ? 'none' : 'round' });
+    const b = box(x, y, w, h, { z: topOf(n), text: c.i, wrap: wrapNew() });
     putOn(b, n);
     ref = boxRef(set[n].id, b.id);
   });
@@ -1436,7 +1435,7 @@ function drawWishes() {
 window.addEventListener('resize', () => ((shape = ''), draw()));
 const owl = new Image();
 owl.src = 'owl.jpg';
-PICTURES.owl = owl;
+IMAGES.owl = owl;
 drawWishes();
 Promise.all([
   owl.decode().catch(() => {}),

@@ -14,7 +14,7 @@ const nameOfTop = () => P().name || nameOfEl(P().els.find((e) => P().docs[e.id]?
 const textOf = (e, top = true) =>
   e.pic ? [] : [...(!top || e.heading ? [e.title] : []), ...e.blocks, ...under(e.id).flatMap((c) => textOf(c, false))];
 
-/** The paragraphs of a piece of text: itself, the words under a picture, the cells of a table. */
+/** The paragraphs of a piece of text: itself, the words under an image, the cells of a table. */
 const parasIn = (b) => (b.type === 'para' ? [b] : b.type === 'table' ? b.rows.flat() : b.caption ? [b.caption] : []);
 const allParas = () => P().els.flatMap((e) => [e.title, ...e.blocks.flatMap(parasIn)]);
 

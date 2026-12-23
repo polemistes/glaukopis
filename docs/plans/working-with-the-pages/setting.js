@@ -47,20 +47,20 @@ function roomOf(doc, pg) {
 }
 /** Whether what comes again on this page stands the other way round there, since the page is on the other side. */
 const mirrored = (doc, pg) => doc.facing && pg.mirror && isLeft(doc, pg.n) !== !!pg.src.left;
-/** What a box contains: a text, a picture, words, or nothing; or it is a picture or a table of a text, or a line. */
+/** What a box contains: a text, an image, words, or nothing; or it is an image or a table of a text, or a line. */
 function contentOf(b) {
   if (b.home) return 'home';
   if (b.kind === 'line') return 'line';
   if (b.paras) return 'words';
   const e = b.text && el(b.text);
-  return e ? (e.pic ? 'picture' : 'text') : null;
+  return e ? (e.pic ? 'image' : 'text') : null;
 }
 function boxesOf(doc, pg, pins) {
   const said = saidOf(pg);
   const at = (b, from, turn = false) => {
     const r = { ...b, ...alikeOf(pg).over?.[b.id], ...said.over?.[b.id], from };
     if (r.fill) Object.assign(r, roomOf(doc, pg));
-    else if (turn) r.x = doc.w - r.x - r.w;
+    else if (turn && !r.same) r.x = doc.w - r.x - r.w;
     return r;
   };
   const all = [
@@ -72,7 +72,7 @@ function boxesOf(doc, pg, pins) {
   all.push(...own.filter((p) => !p.block).map((p) => ({ ...p.b, from: 'text' })), ...own.filter((p) => p.block).map((p) => fixedBox(doc, p, own, pg)));
   return all.filter((b) => !b.gone).sort((a, b) => a.z - b.z);
 }
-/** A picture or a table that has a place of its own on the page of its text: at the top, at the foot, or where it was dragged. */
+/** An image or a table that has a place of its own on the page of its text: at the top, at the foot, or where it was dragged. */
 function fixedBox(doc, pin, beside, pg) {
   const { block, region: R } = pin;
   const f = block.fixed;
@@ -124,14 +124,14 @@ function clear(R, x, w, from, h) {
   return from;
 }
 
-/** A picture with the words under it, or a table, set to a width, with its top at nought. */
+/** An image with the words under it, or a table, set to a width, with its top at nought. */
 function figure(doc, block, x, w, says) {
-  if (block.type === 'picture') {
+  if (block.type === 'image') {
     const h = w * block.ratio;
     const cap = [];
     const under = block.caption ? pourIn(doc, [block.caption], { x, y: 0, w, h: 1e9, items: cap, says }) : 0;
     for (const c of cap) shift(c, h + 5);
-    return { type: 'picture', block, x, y: 0, w, h, all: h + 5 + under, cap };
+    return { type: 'image', block, x, y: 0, w, h, all: h + 5 + under, cap };
   }
   const rows = [];
   let top = 0;
@@ -166,8 +166,11 @@ let stirred = 0;
  */
 function* pour(doc, blocks, run = {}) {
   const waiting = [];
+  const tried = new Map();
   let R = yield;
   let y = R.y;
+  // What tells that a page has taken some of the text; the words under an image and in a table are set to be measured too.
+  const stir = () => R.page !== undefined && stirred++;
   const last = () => R.y + R.h + 0.5;
   function* next() {
     R = yield;
@@ -181,14 +184,28 @@ function* pour(doc, blocks, run = {}) {
   function* put(block) {
     run.head = block;
     if (block.type === 'para') return yield* words(block);
-    const w = Math.min(1, block.w ?? 1) * R.w;
-    const x = R.x + (R.w - w) * { left: 0, center: 0.5, right: 1 }[block.at ?? 'center'];
-    const item = figure(doc, block, x, w, R.says);
-    const from = clear(R, x, w, y > R.y ? y + 7 : y, item.all);
-    if (from + item.all > last() && from > R.y + 0.1) return void waiting.push(block);
+    const sized = (k) => {
+      const w = Math.min(1, block.w ?? 1) * R.w * k;
+      const x = R.x + (R.w - w) * { left: 0, center: 0.5, right: 1 }[block.at ?? 'center'];
+      const item = figure(doc, block, x, w, R.says);
+      const from = clear(R, x, w, y > R.y ? y + 7 : y, item.all);
+      return { w, x, item, from, fits: from + item.all <= last() };
+    };
+    let one = sized(1);
+    if (!one.fits && one.from > R.y + 0.1) {
+      // It waits for the next place. Where something stands in its way there too, as an image that is on every page, it is
+      // made smaller to the room there is, and does not wait for ever.
+      const times = y === R.y ? (tried.get(block) ?? 0) + 1 : 0;
+      if (times) tried.set(block, times);
+      let k = 1;
+      if (block.type === 'image') while (times && !one.fits && k > (times > 2 ? 0.1 : 0.5)) one = sized((k -= 0.05));
+      if (!one.fits && times < 3) return void waiting.push(block);
+      if (!one.fits) one = { ...sized(1), from: y };
+    }
+    const { w, x, item, from } = one;
     shift(item, from);
     R.items.push(item);
-    stirred++;
+    stir();
     const away = block.away ?? 9;
     if (block.wrap === 'round') R.obs = [...(R.obs ?? []), { x: x - away, y: from - 2, w: w + 2 * away, h: item.all + away }];
     else y = from + item.all + 9;
@@ -279,7 +296,7 @@ function* pour(doc, blocks, run = {}) {
         line.w = x - space_ - line.x;
         if (!item) R.items.push((item = { type: 'para', p, s, lines: [], x: R.x, y, w: R.w, h: 0, region: R }));
         item.lines.push(line);
-        stirred++;
+        stir();
         item.h = y + lh - item.y;
         i = j;
         first = false;
@@ -422,10 +439,19 @@ function layOnce(doc, pins, gaps, told) {
     unit();
     if (L.repeat) {
       const runs_ = srcs.flatMap(textsOf).map((i) => runOf(el(i)));
-      for (let still = 0; out.length < MOST && still < 3 && runs_.some((run) => !run.done); ) {
+      let [still, upTo] = [0, 0];
+      while (out.length < MOST && still < 3 && runs_.some((run) => !run.done)) {
         const was = stirred;
+        const n = out.length;
         unit();
-        still = was === stirred ? still + 1 : 0;
+        if (was !== stirred) still = 0;
+        else if (!still++) upTo = n;
+      }
+      // Pages that take nothing of the text, since something covers all its room, are not made: that is told at the box.
+      if (still === 3) {
+        out.length = upTo;
+        for (const run of runs.values()) run.boxes = run.boxes.filter((at) => at.pg.n < upTo);
+        for (const src of srcs) count.set(src, Math.max(1, count.get(src) - still));
       }
       if (chapter) chapter.row.forEach((src) => rest([src], !!src.again));
     }
@@ -447,7 +473,7 @@ function moveTo_(item, by) {
   for (const c of item.rows?.flat() ?? []) (c.x += by), c.items.forEach((one) => moveTo_(one, by));
 }
 
-/** The text before and after a picture or a table, in the same element. */
+/** The text before and after an image or a table, in the same element. */
 function textBeside(block) {
   const { e } = found(block.id);
   const k = e.blocks.indexOf(block);
@@ -537,7 +563,7 @@ function setOnce(doc, told) {
   const now_ = toldBy(out);
   for (const pg of out)
     for (const one of pg.boxes) {
-      if (one.what === 'picture') one.src = el(one.b.text).pic.src;
+      if (one.what === 'image') one.src = el(one.b.text).pic.src;
       if (one.what !== 'words') continue;
       const { b } = one;
       const R = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: 1e9, items: one.items, first: true, says: (f) => fieldSays(now_, pg, b, f) };
@@ -553,15 +579,15 @@ function setOnce(doc, told) {
     for (let k = 1; k < 40 && !run.done; k++) run.done = run.gen.next({ x: 0, y: 0, w, h: 1e9, items: rest, page: -k, first: true }).done;
     at.one.full = rest.reduce((sum, i) => sum + (i.lines?.length ?? 0), 0) || 1;
   }
-  const boxed = new Set(out.flatMap((pg) => pg.boxes.filter((one) => ['text', 'picture'].includes(one.what)).map((one) => one.b.text)));
+  const boxed = new Set(out.flatMap((pg) => pg.boxes.filter((one) => ['text', 'image'].includes(one.what)).map((one) => one.b.text)));
   return Object.assign(out, { sides, boxed, told: now_ });
 }
 
-const PICTURES = {};
+const IMAGES = {};
 function drawItems(c, items) {
   for (const item of items) {
-    if (item.type === 'picture') {
-      drawPicture(c, item.block.src, item.x, item.y, item.w, item.h);
+    if (item.type === 'image') {
+      drawImage(c, item.block.src, item.x, item.y, item.w, item.h);
       drawItems(c, item.cap);
     } else if (item.type === 'table') {
       for (const cells of item.rows)
@@ -585,8 +611,8 @@ function drawItems(c, items) {
         }
   }
 }
-function drawPicture(c, src, x, y, w, h) {
-  const img = PICTURES[src];
+function drawImage(c, src, x, y, w, h) {
+  const img = IMAGES[src];
   if (!img?.naturalWidth || w <= 0 || h <= 0) return;
   const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const [sw, sh] = [w / k, h / k];
@@ -606,7 +632,7 @@ function drawBox(c, { b, items, src }) {
   if (src) {
     c.save();
     if (b.round) c.clip();
-    drawPicture(c, src, b.x, b.y, b.w, b.h);
+    drawImage(c, src, b.x, b.y, b.w, b.h);
     c.restore();
   }
   if (b.border) (c.strokeStyle = b.borderColour ?? '#1f2528'), (c.lineWidth = b.border), c.stroke();

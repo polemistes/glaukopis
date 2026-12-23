@@ -45,7 +45,7 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
 
 ### What a box contains
 
-- **A box is a place, and contains something**: a text, a picture, words such as the number of
+- **A box is a place, and contains something**: a text, an image, words such as the number of
   the page, or nothing. What can be done with a box, and what can be said of it, is the same
   whatever it contains.
 - **A box has a text of its own, or goes on from another box.** The boxes that a text runs
@@ -101,7 +101,7 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
   two would otherwise move each other without end.
 - **One that is not in the text is in a box** (the owner, 2026-12-23), and is then outside of the
   element that is typeset: an element of its own, named after its file, as on a poster, in an
-  advertisement, or at the top of every page. *Add* has both, *Picture box* and *Picture* in the text,
+  advertisement, or at the top of every page. *Add* has both, *Image box* and *Image* in the text,
   so that it is the writer who says which.
 
 ### Pages
@@ -125,7 +125,7 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
   longer comes so far, it stands right after the last page of the run, and moves out again when
   the text grows. After a run, it always comes after the last page of that.
 - **A page that is added has the same choice as a box**: it is fixed, or follows the text, as a page
-  with a picture that belongs to a scene.
+  with an image that belongs to a scene.
 - **A document type is pages of this kind, made beforehand.** In a type with no pages and no boxes
   nothing of the text is on a page before the writer adds a page, puts a box on it and gives it a
   text.
@@ -184,7 +184,7 @@ By its code and its tests:
   four texts on pages that face each other, two over each other on each.
 - Two pages that repeat together are to it one design, with what is otherwise at the left
   (`left`).
-- What is said of a line, a word, a picture or a tie is kept with the text it is said of, and so is
+- What is said of a line, a word, an image or a tie is kept with the text it is said of, and so is
   a box drawn on a page that the text has made.
 - An image that was dragged out of the text keeps its place on the page, goes along when its text
   comes to another page, and stays where it is when it pushes that text on (`filling.rs`).
@@ -215,8 +215,8 @@ By the guide and the code. What is in bold is missing, or can be done only at ti
 | Thing on a page | Look | Move | Resize | In front or behind | Copy | Delete |
 | --- | --- | --- | --- | --- | --- | --- |
 | Box | yes | **not the box of the running text, a turned one, or one that stands beside its line** | **the same** | **only as a number, under the three dots** | **no** | yes |
-| Picture, line or shape placed on the page | yes | yes, **not one that is turned** | **the same** | **only as a number** | **no** | yes |
-| Picture, table or formula in the text | yes | to a place on the page and back, **not from a cell or beside another** | by dragging; **a formula only by the size of its letters** | | | |
+| Image, line or shape placed on the page | yes | yes, **not one that is turned** | **the same** | **only as a number** | **no** | yes |
+| Image, table or formula in the text | yes | to a place on the page and back, **not from a cell or beside another** | by dragging; **a formula only by the size of its letters** | | | |
 | Cell of a table | yes | | its column by dragging, **its row only as a number** | | | |
 | Paragraph, line, word | yes | | | | | |
 | Element | yes | into a box | | | | |
@@ -291,7 +291,7 @@ Glaukopis' own. It follows *One kind of page and one kind of box*, and has the l
 the left, with the number of the page that each stands on. There are five projects:
 
 - a novel, with a page that repeats, chapters, and a dedication that stands on no page yet;
-- a poster, where each text and the picture is an element in a box of its own;
+- a poster, where each text and the image is an element in a box of its own;
 - four pages of a magazine, with several articles in boxes of their own. One goes on on a later page,
   with *Continued on page* under it, and one has no room for all of its text;
 - a text and its translation, on two pages that face each other and repeat together, with words that
@@ -310,8 +310,8 @@ the top changes between them, so that both can be tried.
 
 **It is judged by wishes, not by functions.** Beside the pages stands a list of some twenty-five
 things that one could want, in the words of someone who does not know the program: *the
-picture should be at the foot of the page*, *the text should not go so near the edge*, *this
-should be behind the picture*, *no page number here*, *all chapter names smaller*, *one more
+image should be at the foot of the page*, *the text should not go so near the edge*, *this
+should be behind the image*, *no page number here*, *all chapter names smaller*, *one more
 page*. A few are not possible, and that too is to be seen quickly. Nothing says how any is
 done. Where the owner looks in the wrong place first, or is in doubt, the sketch is changed
 and not explained.
@@ -327,14 +327,14 @@ and not explained.
   together on a line under them, and a page that can be moved has a grip there that it is dragged
   by. The owner found that clear. The line begins at the page that repeats.
 - **All that is on a page lies in one pile**, and the pile is always in view: *Layers*, under
-  what can be done, lists it from front to back, with a small picture of each thing. The list is
+  what can be done, lists it from front to back, with a small image of each thing. The list is
   the same whatever is selected, which is marked in it. A line selects its thing, however well
-  hidden, and is dragged up or down to change the order. (The owner lost a small circle behind a
-  picture, and then found that a list of only what lay under the selected thing changed with each
+  hidden, and is dragged up or down to change the order. (The owner lost a small circle behind an
+  image, and then found that a list of only what lay under the selected thing changed with each
   selection and gave no clear view.)
-- **What is selected is what *Delete* deletes**: a picture or a table is gone from the document,
+- **What is selected is what *Delete* deletes**: an image or a table is gone from the document,
   whether it stands in the text or has a place of its own on the page. (Before one could write on
-  the pages the owner wanted a picture of the text deleted in the text alone; with a cursor that
+  the pages the owner wanted an image of the text deleted in the text alone; with a cursor that
   takes it out, it was unexpected that selecting it and pressing *Delete* did nothing.)
 - **It feels good to write on the pages, and two clicks to get there are right.** That the lines of
   a paragraph move as one writes is acceptable: the pages are not to be the main editor.
@@ -345,7 +345,7 @@ and not explained.
    cannot be edited there, and ways of doing it are needed. In the sketch, for the owner to try:
    the first click takes the box, the next puts the cursor in its words, and then one writes. The
    panel is of the paragraph the cursor is in, or of the words that are marked; *Paragraph* and
-   *Word* are no things to select any more. A new text box is written in at once. With the cursor in the text a picture there can be deleted, as
+   *Word* are no things to select any more. A new text box is written in at once. With the cursor in the text an image there can be deleted, as
    in the text itself. The engine is quick enough: in a book of 588 pages the pages follow a
    changed word in some 7 ms, after 30 to 50 ms in which the document is read. The third of a
    second that one waits today is a pause that is waited for on purpose (`AFTER` in
@@ -372,7 +372,7 @@ and not explained.
    of the document types that come with Glaukopis has such a box.
 
 9. **What the sketch does where the rules above say nothing**, or say two things:
-   - A picture that is pasted on a text goes into that text, and one that is pasted beside all texts
+   - An image that is pasted on a text goes into that text, and one that is pasted beside all texts
      gets a box.
    - A box that is copied takes a copy of its text along, as a new element, where the whole text
      stands in that box. Where the text goes through several boxes, it goes on in the copy.
@@ -382,6 +382,8 @@ and not explained.
      that is put between them and those that come after stands with a blank one beside it, so that the
      two still face each other.
    - A new page has the page number and no header.
+   - An image in line that has no room on any page, since something that comes on every page stands in
+     its way, is made smaller to the room there is.
    - A page that is made to repeat takes what was said of it alone, as that it has no header, along to
      the pages that come of it.
    - *Cut* is an action beside *Copy*, so that an image can be moved in its text: it is pasted where the
@@ -406,6 +408,11 @@ and not explained.
 13. **Moving straight.** What is dragged up or down keeps its place across, and the other way, until it is
    taken well aside; with *Shift* it always does. *Centre on page* puts one thing, or several together, in
    the middle, across or up and down.
+
+14. **Mirrored, or at the same place.** A box that comes on every page is mirrored on the pages at the other
+   side, as the margins are, so that what stands at the outer edge does so on all. The owner found no
+   way to have it at the same place on every page. In the sketch *Mirror on facing pages* is a switch
+   at the box, and is on from the start; on the page one is at, the box stays where it is.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 5 is written out by it.
