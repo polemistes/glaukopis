@@ -21,9 +21,9 @@
  */
 
 import { letGoAt } from './geometry';
-import { inLines, PER_LINE, type Point } from './layout';
-import type { LaidCard } from './cards';
-import { HEAD, targetInside } from './inside';
+import { inLines, PER_LINE, type Point } from './model/layout';
+import type { LaidCard } from './model/cards';
+import { HEAD, targetInside } from './model/inside';
 
 /** Something dragged: where it lies on the ground now (none where it lies inside another, or is not made yet), and its size as it will lie. */
 export interface Dragged {

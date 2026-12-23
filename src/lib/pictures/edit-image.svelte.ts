@@ -26,7 +26,7 @@ import { showFile } from '$lib/sides/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { groupOf, nameOf, ofPixels } from './elements';
-import { intoLibraryOf } from './library';
+import { intoLibraryOf } from '$lib/notebook/into-library';
 import { replaceByHalves } from './splitting';
 
 /** Whether the picture of this element can be edited: it is a picture of pixels, not a drawing. */

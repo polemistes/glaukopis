@@ -23,10 +23,10 @@ import { t } from '$lib/i18n';
 import { dialogs } from '$lib/references/references.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import { CUTS, type CutName, clampedAngle, clampedLine } from '$lib/viewer/editing';
+import { CUTS, type CutName, clampedAngle, clampedLine } from './editing';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isGroup, nameOf, pixelPicturesIn } from './elements';
-import { intoLibraryOf } from './library';
+import { intoLibraryOf } from '$lib/notebook/into-library';
 import { showMade } from './show';
 import {
   afterOfSplit,

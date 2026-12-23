@@ -29,7 +29,7 @@ import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { clampedLine, firstSplit, isNothing, nothing, splitFollowing } from './editing';
+import { clampedLine, firstSplit, isNothing, nothing, splitFollowing } from '$lib/pictures/editing';
 
 /** An image being edited. */
 export interface Editing {

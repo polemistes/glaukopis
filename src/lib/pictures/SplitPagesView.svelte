@@ -32,10 +32,10 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { CUTS, type CutName } from '$lib/viewer/editing';
-  import SplitLine from '$lib/viewer/SplitLine.svelte';
-  import StraightenControl from '$lib/viewer/StraightenControl.svelte';
-  import StraightGuides from '$lib/viewer/StraightGuides.svelte';
+  import { CUTS, type CutName } from './editing';
+  import SplitLine from './SplitLine.svelte';
+  import StraightenControl from './StraightenControl.svelte';
+  import StraightGuides from './StraightGuides.svelte';
   import { angleOf, type SplitCard } from './split-pages';
   import { splitPages } from './split-pages.svelte';
 

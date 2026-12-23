@@ -49,8 +49,8 @@ const { closedHere, openHere } = await import('$lib/projects/elsewhere');
 const { picker } = await import('$lib/project/picker.svelte');
 const { dropTarget, outsideDrop } = await import('$lib/ui/drag.svelte');
 const { menuState } = await import('$lib/ui/menu.svelte');
-const layout = await import('./layout');
-const { HEAD } = await import('./inside');
+const layout = await import('./model/layout');
+const { HEAD } = await import('./model/inside');
 const { draggedSurfaceThings } = await import('./dragged');
 const { default: SurfacePage } = await import('./SurfacePage.svelte');
 

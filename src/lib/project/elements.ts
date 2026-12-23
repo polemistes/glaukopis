@@ -34,7 +34,7 @@ import { numbering } from '$lib/figures/numbering.svelte';
 import { goThrough } from '$lib/sides/found.svelte';
 import { truncate } from '$lib/references/format';
 import { confirm } from '$lib/ui/confirm.svelte';
-import { sayWhen } from '$lib/timeline/when.svelte';
+import { sayWhen } from './when.svelte';
 import { insertPartItems } from '$lib/document/adding-parts';
 import { kindColour } from './model/kinds';
 import { manageKinds, newKind } from './kinds.svelte';

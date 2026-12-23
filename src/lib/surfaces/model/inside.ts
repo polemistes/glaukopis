@@ -11,7 +11,7 @@
  * out here as one flat list, each with where it stands from the top of what
  * scrolls and how high it is, an expanded one as a frame with the cards it
  * holds drawn over it. A card inside is as high as what it shows: its height
- * is measured once it is drawn (`measured.svelte.ts`, all that was drawn
+ * is measured once it is drawn (`surfaces/measured.svelte.ts`, all that was drawn
  * together), and reckoned from its words until then. Nothing here reads the
  * page.
  *

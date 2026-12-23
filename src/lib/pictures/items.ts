@@ -37,7 +37,7 @@ import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
 import { bookItemsIn, bookMaking, makeTextOf } from './book.svelte';
 import { canEditImage, snippetImageEdit } from './edit-image.svelte';
 import { heldPicturesIn, isGroup, picturesIn, pixelPicturesIn } from './elements';
-import { intoLibraryOf } from './library';
+import { intoLibraryOf } from '$lib/notebook/into-library';
 import { imageReading } from './reading.svelte';
 import { splitPages } from './split-pages.svelte';
 

@@ -54,7 +54,7 @@
   import { kindLabel, placeOf, placeWords } from '$lib/project/model/parts';
   import PartWord from '$lib/project/PartWord.svelte';
   import { describeWhen } from '$lib/project/model/solve';
-  import { pieces } from '$lib/project/pieces';
+  import { pieces } from '$lib/ui/pieces';
   import { reviewing } from '$lib/review/context';
   import { reviewDrawn } from '$lib/review/drawn';
   import { markReview } from '$lib/review/editor';

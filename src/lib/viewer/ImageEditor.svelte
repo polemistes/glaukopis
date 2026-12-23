@@ -12,8 +12,8 @@
   import EditRow from './EditRow.svelte';
   import type { ImageEditing } from './image-editing.svelte';
   import ImageView from './ImageView.svelte';
-  import SplitLine from './SplitLine.svelte';
-  import StraightGuides from './StraightGuides.svelte';
+  import SplitLine from '$lib/pictures/SplitLine.svelte';
+  import StraightGuides from '$lib/pictures/StraightGuides.svelte';
   import type { ImageSource } from './viewers.svelte';
 
   interface Props {

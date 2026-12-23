@@ -44,7 +44,7 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import { isAncestor, numbered, subtree } from '$lib/project/model/tree';
   import type { Position } from '$lib/project/model/types';
-  import { pieces } from '$lib/project/pieces';
+  import { pieces } from '$lib/ui/pieces';
   import type { Camera } from '$lib/ui/camera';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';

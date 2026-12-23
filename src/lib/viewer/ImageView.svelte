@@ -21,7 +21,7 @@
   import { t } from '$lib/i18n';
   import { clampZoom, FILE, rung, wheeled } from '$lib/ui/zoom';
   import { shortcuts } from '$lib/shell/keys.svelte';
-  import { cssFilter, cssTransform, shownSize } from './editing';
+  import { cssFilter, cssTransform, shownSize } from '$lib/pictures/editing';
   import { AROUND, boxTransform, REST, STILL, turned, under, type Gesture } from '$lib/ui/pages';
   import { paper, picture } from './picture';
   import type { ImageSource } from './viewers.svelte';

@@ -28,7 +28,7 @@ import {
 } from './collecting';
 import type { Snippets } from './tree/snippets.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { intoLibraryOf } from '$lib/pictures/library';
+import { intoLibraryOf } from './into-library';
 import type { NewSource, Way } from './model/types';
 import { aboutOf } from './whence.svelte';
 
@@ -231,7 +231,7 @@ export async function takeFiles(
  * each that is text or an image an element under it, as Snippets makes them
  * (`takeFiles`), with the file as its source and not yet looked at; in a
  * project the files are among the library's, as its pictures are
- * (`pictures/library.ts`). Any other file is put in Files. One step of undo.
+ * (`notebook/into-library.ts`). Any other file is put in Files. One step of undo.
  * Gives the ids of the elements, in the order of the files.
  */
 export async function elementsOfFiles(

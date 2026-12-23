@@ -38,9 +38,9 @@ import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { t } from '$lib/i18n';
 import { inStep } from './arranging';
-import { layCards } from './cards';
+import { layCards } from './model/cards';
 import { holdSurface } from './open.svelte';
-import { cardsSource } from './source';
+import { cardsSource } from './model/source';
 
 /** What is brought to a surface. */
 export type Brought =

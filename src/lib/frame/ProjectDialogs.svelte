@@ -20,7 +20,7 @@
   import ShortDialog from '$lib/print/ShortDialog.svelte';
   import { shortUi } from '$lib/print/short.svelte';
   import WhenDialog from '$lib/timeline/WhenDialog.svelte';
-  import { whenUi } from '$lib/timeline/when.svelte';
+  import { whenUi } from '$lib/project/when.svelte';
   import { comparing } from '$lib/project/copies.svelte';
   import CopyDialog from '$lib/project/CopyDialog.svelte';
   import KindDialog from '$lib/project/KindDialog.svelte';

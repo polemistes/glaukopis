@@ -13,7 +13,7 @@ vi.mock(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { languages, t } = await import('$lib/i18n');
-const { ocrLanguageName } = await import('./languages');
+const { ocrLanguageName } = await import('$lib/languages/languages');
 const { paragraphText } = await import('./trials');
 const { default: PagePanes } = await import('./PagePanes.svelte');
 const { default: ReadSettings } = await import('./ReadSettings.svelte');

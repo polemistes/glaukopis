@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Tried, TriedWord } from '$lib/api/ocr';
 import { languages, t } from '$lib/i18n';
-import { ocrLanguageName } from './languages';
+import { ocrLanguageName } from '$lib/languages/languages';
 import type { PageSettings } from './plan';
 import {
   KEPT,

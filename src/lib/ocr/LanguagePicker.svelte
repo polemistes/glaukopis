@@ -7,7 +7,7 @@
    */
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
-  import { frakturHint, ocrLanguageName } from './languages';
+  import { frakturHint, ocrLanguageName } from '$lib/languages/languages';
 
   interface Props {
     /** Tesseract's names of the languages chosen, in order. */

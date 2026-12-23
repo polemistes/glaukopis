@@ -7,7 +7,7 @@
    */
   import Thumb from '$lib/files/Thumb.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { pictureShown } from './shapes.svelte';
+  import { pictureShown } from './model/shapes.svelte';
 
   interface Props {
     project: Project;

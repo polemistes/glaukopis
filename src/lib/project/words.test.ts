@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { languages, t } from '$lib/i18n';
-import { pieces } from './pieces';
+import { pieces } from '$lib/ui/pieces';
 
 afterEach(() => {
   languages.current = 'en';

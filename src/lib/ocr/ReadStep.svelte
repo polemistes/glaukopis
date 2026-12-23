@@ -6,7 +6,7 @@
    * each takes, and the page in view, to be tried; the dialog's button reads
    * it (`action`). The pages are shown as they are read. What is read is
    * handed to the dialog, which makes the map. Also for a PDF of the library
-   * (`PdfMapDialog.svelte`), by its path in the store.
+   * (`documents/PdfMapDialog.svelte`), by its path in the store.
    *
    * The workbench stays while the pages are read, so that a reading stopped
    * or failed comes back to it as it was, with its trials and its marks.

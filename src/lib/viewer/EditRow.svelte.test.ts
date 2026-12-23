@@ -11,7 +11,7 @@ vi.mock(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: EditRow } = await import('./EditRow.svelte');
-const { nothing } = await import('./editing');
+const { nothing } = await import('$lib/pictures/editing');
 
 let done = () => {};
 

@@ -6,7 +6,7 @@
 
 import { toolsInfo, type ToolsInfo } from '$lib/api/documents';
 import { settings } from '$lib/state/settings.svelte';
-import { byName, firstLanguages } from './languages';
+import { byName, firstLanguages } from '$lib/languages/languages';
 
 class Reader {
   tools = $state.raw<ToolsInfo | null>(null);

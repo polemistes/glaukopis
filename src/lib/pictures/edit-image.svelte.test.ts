@@ -26,7 +26,7 @@ vi.mock('$lib/notebook/tree/open.svelte', () => ({
   theSnippets: { open: async () => opened.notebook },
 }));
 // The files made going among a project's library is no part of what is tried here.
-vi.mock('./library', () => ({ intoLibraryOf: async () => {} }));
+vi.mock('$lib/notebook/into-library', () => ({ intoLibraryOf: async () => {} }));
 const all = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock('./edit-all.svelte', async (original) => ({
   ...(await original<typeof import('./edit-all.svelte')>()),

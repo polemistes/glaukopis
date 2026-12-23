@@ -245,7 +245,7 @@ export interface NodeRecord {
   about: About;
   /**
    * Where the things of a surface lie, by their ids, kept with its top
-   * (`surfaces/cards.ts`). An element of a document written while the
+   * (`surfaces/model/cards.ts`). An element of a document written while the
    * surface was a view of every element may hold such a map
    * still: it is left where it is, and nothing reads it.
    */
@@ -263,7 +263,7 @@ export interface NodeRecord {
   /** The width and the most height of its card on a surface, in pixels; none for the usual. */
   card: { width: number | null; height: number | null };
   /**
-   * Whether its card is expanded on a surface of cards (`surfaces/cards.ts`),
+   * Whether its card is expanded on a surface of cards (`surfaces/model/cards.ts`),
    * and the size it has expanded where the writer gave it one: kept with the
    * element as `card` is, so that a surface looks the same on the writer's
    * other computers.

@@ -1,6 +1,6 @@
 /**
  * Saying when an element is, asked for from its menu wherever it is shown.
- * The view of the project shows the dialog (`WhenDialog.svelte`).
+ * The view of the project shows the dialog (`timeline/WhenDialog.svelte`).
  */
 
 class WhenUi {

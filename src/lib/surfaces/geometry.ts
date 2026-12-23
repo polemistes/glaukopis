@@ -7,7 +7,7 @@
  */
 
 import type { Bounds, View } from '$lib/ui/camera';
-import type { Point } from './layout';
+import type { Point } from './model/layout';
 
 /** How far round the view cards are drawn too, in pixels of the screen. */
 export const AROUND = 240;

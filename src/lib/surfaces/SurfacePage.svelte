@@ -12,14 +12,14 @@
    * its own, on which copies of documents and of their elements lie as cards,
    * to be laid out, gathered, ordered and put into one another for an
    * overview. It is given open as a document of a project's shape: the top
-   * is the surface, and **what is seen is that tree** (`cards.ts`,
+   * is the surface, and **what is seen is that tree** (`model/cards.ts`,
    * `arranging.ts`). Nothing done here changes any document.
    *
    * - **Onto it** comes what is dragged from the list at the left or out of
    *   a document's views, always as a copy (`taking.ts`).
    * - **On it** a card is collapsed or expanded by the arrow in its head; an
    *   expanded one scrolls, and one with elements under it shows them as
-   *   cards inside it (`GroundCard.svelte`, `inside.ts`). A drag shows what
+   *   cards inside it (`GroundCard.svelte`, `model/inside.ts`). A drag shows what
    *   it will do before it is let go (`dropping.ts`). What is dragged
    *   follows the pointer as a small copy and stays, faint, where it was.
    *   *Gather* (Ctrl+G) puts what is chosen under a new element, whose name
@@ -51,8 +51,8 @@
     type CardBox,
     type CardEdge,
   } from './geometry';
-  import { CARD_HEIGHT, CARD_WIDTH, inLines, PER_LINE, type Point } from './layout';
-  import { shapeOf } from './shapes.svelte';
+  import { CARD_HEIGHT, CARD_WIDTH, inLines, PER_LINE, type Point } from './model/layout';
+  import { shapeOf } from './model/shapes.svelte';
   import { sizedBy } from './sizing';
   import type { Bounds } from '$lib/ui/camera';
   import {
@@ -67,7 +67,7 @@
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
-  import { layCards, readingOrder, sizedCard, type LaidCard } from './cards';
+  import { layCards, readingOrder, sizedCard, type LaidCard } from './model/cards';
   import {
     gather,
     inStep,
@@ -82,11 +82,11 @@
   import { surfaceThings } from './dragged';
   import { dropAt, landing, type Dragged, type Drop, type Shown } from './dropping';
   import GroundCard from './GroundCard.svelte';
-  import { HEAD } from './inside';
+  import { HEAD } from './model/inside';
   import { cardKey } from './keys';
   import { Heights } from './measured.svelte';
   import { KEYS, thingMenu } from './menu';
-  import { cardsSource, type Sizing } from './source';
+  import { cardsSource, type Sizing } from './model/source';
   import { broughtBy, carriedOf, makeOn, type Brought } from './taking';
 
   interface Props {

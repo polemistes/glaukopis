@@ -41,7 +41,7 @@
   import { describeError } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
   import { firstSource, howFromSettings } from './how';
-  import { ocrLanguageName } from './languages';
+  import { ocrLanguageName } from '$lib/languages/languages';
   import PagePanes from './PagePanes.svelte';
   import PagesBar from './PagesBar.svelte';
   import ReadSummary from './ReadSummary.svelte';

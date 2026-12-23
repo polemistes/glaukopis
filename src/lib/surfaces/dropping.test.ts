@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LET_GO } from './geometry';
-import { CARD_HEIGHT, CARD_WIDTH, type Point } from './layout';
-import { layCards, type CardsSource } from './cards';
+import { CARD_HEIGHT, CARD_WIDTH, type Point } from './model/layout';
+import { layCards, type CardsSource } from './model/cards';
 import { dropAt, UNDER, type Dragged } from './dropping';
-import { HEAD } from './inside';
+import { HEAD } from './model/inside';
 
 function source(
   tree: Record<string, string[]>,

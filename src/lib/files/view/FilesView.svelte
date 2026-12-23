@@ -31,7 +31,7 @@
   import { openStored } from '../tools/open-with.svelte';
   import { smallerManyItems } from '../tools/smaller-many.svelte';
   import { copyManyItems } from '../tools/copy-many.svelte';
-  import PdfMapDialog from '$lib/ocr/PdfMapDialog.svelte';
+  import PdfMapDialog from '$lib/documents/PdfMapDialog.svelte';
   import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
   import { fileFacts, type FileFacts } from '$lib/api/viewer';
   import { printFile } from '../printing';

@@ -19,7 +19,7 @@
     type OfferedLanguage,
   } from '$lib/api/languages';
   import { languageName, languages, t } from '$lib/i18n';
-  import { ocrLanguageName } from '$lib/ocr/languages';
+  import { ocrLanguageName } from './languages';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import TextField from '$lib/ui/TextField.svelte';

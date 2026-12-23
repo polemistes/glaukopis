@@ -23,7 +23,7 @@
 import type { Fold } from '$lib/api/files';
 import type { ImageFold, ImageSplit, ImageToSplit } from '$lib/api/splitting';
 import { t } from '$lib/i18n';
-import { clampedLine } from '$lib/viewer/editing';
+import { clampedLine } from './editing';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isGroup, nameOf, thingOf, type Thing } from './elements';
 import { addHalf, halfNames } from './splitting';

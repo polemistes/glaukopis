@@ -2,7 +2,7 @@
   /**
    * A PDF or an image of the library read into a project (ADR 0018; an
    * image as a PDF of one page, record 0161): the file is read where it is
-   * stored, as a file brought in is (`ReadStep.svelte`), and what is read
+   * stored, as a file brought in is (`ocr/ReadStep.svelte`), and what is read
    * becomes a tree of elements in a project that is chosen: under the
    * element in view of the one the pane stands in, or at the top of
    * another, or of a new one named after the file. The title is the one the
@@ -26,14 +26,14 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
   import { usualType } from '$lib/document/documents.svelte';
-  import Numbers from '$lib/documents/Numbers.svelte';
-  import { mayBeNamelessAt, withoutNumbers } from '$lib/documents/numbers';
-  import { giveType, typeMayBeNameless } from '$lib/documents/type';
-  import TypeField from '$lib/documents/TypeField.svelte';
-  import MadeOf from './MadeOf.svelte';
-  import ReadStep from './ReadStep.svelte';
-  import Outline from './Outline.svelte';
-  import StylesFound from './StylesFound.svelte';
+  import Numbers from './Numbers.svelte';
+  import { mayBeNamelessAt, withoutNumbers } from './numbers';
+  import { giveType, typeMayBeNameless } from './type';
+  import TypeField from './TypeField.svelte';
+  import MadeOf from '$lib/ocr/MadeOf.svelte';
+  import ReadStep from '$lib/ocr/ReadStep.svelte';
+  import Outline from '$lib/ocr/Outline.svelte';
+  import StylesFound from '$lib/ocr/StylesFound.svelte';
 
   interface Props {
     file: StoredFile;

@@ -17,7 +17,7 @@
   import { howFromSettings } from './how';
   import HowControls from './HowControls.svelte';
   import LanguagePicker from './LanguagePicker.svelte';
-  import { byName, ocrLanguageName } from './languages';
+  import { byName, ocrLanguageName } from '$lib/languages/languages';
 
   interface Props {
     /** What the settings found of the programs; nothing while they look. */

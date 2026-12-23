@@ -8,7 +8,7 @@
    */
   import type { Crop } from '$lib/api/files';
   import { t } from '$lib/i18n';
-  import { clampedCrop } from './editing';
+  import { clampedCrop } from '$lib/pictures/editing';
 
   interface Props {
     crop: Crop;

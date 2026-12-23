@@ -26,7 +26,7 @@ import { dialogs } from '$lib/references/references.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
-import { intoLibraryOf } from './library';
+import { intoLibraryOf } from '$lib/notebook/into-library';
 import type { Project } from '$lib/project/model/project.svelte';
 import { groupOf, nameOf, pixelPicturesIn, type Thing } from './elements';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_NAME, PICTURE_INSET } from './layout';
+import { CARD_NAME, PICTURE_INSET } from './model/layout';
 import { sizedBy } from './sizing';
 
 describe('the size of what is dragged by an edge', () => {

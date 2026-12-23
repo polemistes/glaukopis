@@ -52,7 +52,7 @@
     writeYear,
     type Precision,
   } from '$lib/project/model/time';
-  import { sayWhen } from './when.svelte';
+  import { sayWhen } from '$lib/project/when.svelte';
 
   interface Props {
     project: Project;

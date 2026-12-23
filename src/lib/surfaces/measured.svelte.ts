@@ -6,7 +6,7 @@
  * never one at a time (`diagram/measuring.ts`; `CLAUDE.md`, *Many of
  * a thing*), and what was measured is kept while the surface is shown, also
  * of what is no longer drawn, so that a card scrolled out of view and in
- * again stands as it stood. The layout (`inside.ts`, `cards.ts`) reads the
+ * again stands as it stood. The layout (`model/inside.ts`, `model/cards.ts`) reads the
  * heights through `of`, and follows `version`, which rises whenever any of
  * them changed.
  */

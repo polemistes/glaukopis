@@ -3,7 +3,7 @@
    * A card inside another on a surface of cards
    * (`docs/plans/the-inbox-and-surfaces.md`, stage 2): an element that
    * stands under the one whose card it is in, at the place the layout gave
-   * it in what scrolls (`inside.ts`). Collapsed it shows its name, how its
+   * it in what scrolls (`model/inside.ts`). Collapsed it shows its name, how its
    * text begins and how many it holds; expanded, all of its text, and where
    * it holds elements it is a frame over which their cards are drawn, a
    * little narrower. It is as high as what it shows and never scrolls by
@@ -13,14 +13,14 @@
    */
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { shapeOf } from './shapes.svelte';
+  import { shapeOf } from './model/shapes.svelte';
   import CardHead from './CardHead.svelte';
   import CardPicture from './CardPicture.svelte';
   import CardText from './CardText.svelte';
-  import { countUnder } from './cards';
-  import { BEGINS, HEAD, measureKey, pictureHeight, type InsideBox } from './inside';
+  import { countUnder } from './model/cards';
+  import { BEGINS, HEAD, measureKey, pictureHeight, type InsideBox } from './model/inside';
   import type { Heights } from './measured.svelte';
-  import { saysOf } from './source';
+  import { saysOf } from './model/source';
 
   interface Props {
     project: Project;

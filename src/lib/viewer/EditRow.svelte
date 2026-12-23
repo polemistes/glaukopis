@@ -2,7 +2,7 @@
   /**
    * The row of an image being edited, under the viewer's bar:
    * the turns and the flips, the crop, the slight turn that straightens a
-   * crooked scan (`StraightenControl.svelte`, record 0138), the three colours
+   * crooked scan (`pictures/StraightenControl.svelte`, record 0138), the three colours
    * in percent with 100 as the image is, and at the end the keeping and the
    * leaving. And, beside
    * the crop, the split of a double page in two (the plan of the pages of a
@@ -33,8 +33,8 @@
     nothing,
     shownSize,
     turned,
-  } from './editing';
-  import StraightenControl from './StraightenControl.svelte';
+  } from '$lib/pictures/editing';
+  import StraightenControl from '$lib/pictures/StraightenControl.svelte';
 
   interface Props {
     edit: Edit;

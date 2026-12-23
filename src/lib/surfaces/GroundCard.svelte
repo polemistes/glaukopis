@@ -2,7 +2,7 @@
   /**
    * A card that lies on the ground of a surface of cards
    * (`docs/plans/the-inbox-and-surfaces.md`, stage 2), at the place and of
-   * the size the layout gave it (`cards.ts`). **Collapsed** it is a card as
+   * the size the layout gave it (`model/cards.ts`). **Collapsed** it is a card as
    * cards are: its name, how its text begins, how many it holds; a picture,
    * the picture whole. **Expanded** it scrolls, and is the one card that
    * does: under its head all of its text, and under that the elements it
@@ -21,10 +21,10 @@
   import CardHead from './CardHead.svelte';
   import CardPicture from './CardPicture.svelte';
   import CardText from './CardText.svelte';
-  import type { LaidCard } from './cards';
+  import type { LaidCard } from './model/cards';
   import type { Shown } from './dropping';
   import InnerCard from './InnerCard.svelte';
-  import { boxesIn, EDGES, HEAD, measureKey } from './inside';
+  import { boxesIn, EDGES, HEAD, measureKey } from './model/inside';
   import type { Heights } from './measured.svelte';
 
   interface Props {

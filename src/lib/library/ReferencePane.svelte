@@ -49,7 +49,7 @@
   import { toLines, withNoteAsItIs } from '$lib/references/shown/notes.svelte';
   import ReferenceForm from './ReferenceForm.svelte';
   import ScanText from '@lucide/svelte/icons/scan-text';
-  import PdfMapDialog from '$lib/ocr/PdfMapDialog.svelte';
+  import PdfMapDialog from '$lib/documents/PdfMapDialog.svelte';
   import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
   import FileChooser from '$lib/files/tools/FileChooser.svelte';
   import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -308,7 +308,7 @@
 
   /** The PDF that is being made searchable (`ocr/SearchableDialog.svelte`). */
   let searchable = $state<StoredFile | null>(null);
-  /** The PDF whose text is becoming a map (`ocr/PdfMapDialog.svelte`). */
+  /** The PDF whose text is becoming a map (`documents/PdfMapDialog.svelte`). */
   let mapping = $state<StoredFile | null>(null);
   /** The picture whose text is being read (`ocr/PictureTextDialog.svelte`). */
   let reading = $state<StoredFile | null>(null);

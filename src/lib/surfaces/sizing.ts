@@ -6,7 +6,13 @@
  */
 
 import type { CardEdge } from './geometry';
-import { aroundPicture, cardHeight, cardWidth, PICTURE_INSET, pictureCardHeight } from './layout';
+import {
+  aroundPicture,
+  cardHeight,
+  cardWidth,
+  PICTURE_INSET,
+  pictureCardHeight,
+} from './model/layout';
 
 export interface Sized {
   width: number;

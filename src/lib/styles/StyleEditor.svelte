@@ -14,7 +14,7 @@
   } from '$lib/api/documents';
   import { libraryGetMany } from '$lib/api/library';
   import { languageName, primary, t } from '$lib/i18n';
-  import { pieces } from '$lib/project/pieces';
+  import { pieces } from '$lib/ui/pieces';
   import { library, sortEntries } from '$lib/references/library.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';

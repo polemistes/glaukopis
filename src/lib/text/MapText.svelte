@@ -66,7 +66,7 @@
   import { replaceWhenShown } from '$lib/spelling/menu';
   import type { Project } from '$lib/project/model/project.svelte';
   import { isAncestor } from '$lib/project/model/tree';
-  import { pieces } from '$lib/project/pieces';
+  import { pieces } from '$lib/ui/pieces';
   import type { Folding } from '$lib/opened/folding.svelte';
   import { headingOfSelection, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
