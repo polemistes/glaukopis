@@ -90,9 +90,12 @@ describe('the numbers written into names', () => {
   });
 
   it('leave a name empty where a level shows its number where there is no name', () => {
-    expect(mayBeNameless({ parts: { section: { numbered: 'named' } } })).toBe(false);
-    expect(mayBeNameless({ parts: { chapter: { numbered: 'nameless' } } })).toBe(true);
-    expect(mayBeNameless({ parts: { chapter: { numbered: 'always' } } })).toBe(true);
+    const type = (numbered: string) => ({ levels: ['chapter'], parts: { chapter: { numbered } } });
+    expect(mayBeNameless(type('named'))).toBe(false);
+    expect(mayBeNameless(type('nameless'))).toBe(true);
+    expect(mayBeNameless(type('always'))).toBe(true);
+    // An appendix with its number is no level: in a plain document nothing would stand for the name.
+    expect(mayBeNameless({ parts: { appendix: { numbered: 'always' } } })).toBe(false);
     expect(mayBeNameless({})).toBe(false);
     expect(mayBeNameless(null)).toBe(false);
   });

@@ -15,7 +15,7 @@
 
 import type { CaptionFound, Imported, ImportedSection } from '$lib/api/imported';
 import type { Design } from '$lib/api/pages';
-import { designOf } from '$lib/document/designs';
+import { designReader } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
@@ -23,28 +23,32 @@ import type { Block, Inline } from '$lib/api/text';
 /** Where a level's number is shown that may stand for a name: always, or where there is no name. */
 const ALONE = new Set(['always', 'nameless']);
 
-/** Whether a level of the design shows its number where an element of it has no name. */
+/**
+ * Whether a level shows its number where an element of it has no name, of a
+ * design read by its paths. Only the levels are asked: what is brought in
+ * becomes levels, and an other part, as an appendix, says nothing of them.
+ */
+function namelessLevel(read: (path: string) => unknown): boolean {
+  const levels = read('levels');
+  return (
+    Array.isArray(levels) && levels.some((id) => ALONE.has(String(read(`parts/${id}/numbered`))))
+  );
+}
+
+/** The same of the design of a type. */
 export function mayBeNameless(design: Design | null | undefined): boolean {
-  const parts = (design as { parts?: Record<string, { numbered?: unknown }> } | null | undefined)
-    ?.parts;
-  return Object.values(parts ?? {}).some((said) => ALONE.has(String(said?.numbered)));
+  const { levels, parts } = (design ?? {}) as {
+    levels?: unknown;
+    parts?: Record<string, { numbered?: unknown }>;
+  };
+  return namelessLevel((path) =>
+    path === 'levels' ? levels : parts?.[path.split('/')[1]]?.numbered,
+  );
 }
 
 /** The same of the document that a file is brought into, at an element of it: what the writer said of its levels holds over its type. */
-export function mayBeNamelessAt(project: Project, at: string): boolean {
-  const { design, changes = [] } = designOf(project, at);
-  const numbered = new Map<string, unknown>();
-  for (const [id, said] of Object.entries(
-    (design as { parts?: Record<string, { numbered?: unknown }> })?.parts ?? {},
-  ))
-    numbered.set(id, said?.numbered);
-  for (const said of changes)
-    for (const [path, value] of Object.entries(said as Record<string, unknown>)) {
-      const id = /^parts\/([^/]+)\/numbered$/.exec(path)?.[1];
-      if (id) numbered.set(id, value);
-    }
-  return [...numbered.values()].some((value) => ALONE.has(String(value)));
-}
+export const mayBeNamelessAt = (project: Project, at: string): boolean =>
+  namelessLevel(designReader(project, at));
 
 /** A name without the signs it begins with. */
 function without(heading: Inline[], signs: number): Inline[] {
