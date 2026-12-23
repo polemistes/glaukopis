@@ -107,7 +107,7 @@ pub enum Kind {
     /// of `docs/plans/a-general-writing-program.md`): its files are the
     /// pictures, as those of a thing shared lie, and it says nothing else.
     Camera,
-    /// A part of the screen cut (`cut`, record 0164): its one file is the
+    /// A part of the screen cut (`cut`): its one file is the
     /// part, as a PNG, lying as a note's files do; it says when, and of no
     /// page. Never what the plugin hands over.
     Screen,

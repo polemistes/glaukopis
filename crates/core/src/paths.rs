@@ -162,7 +162,7 @@ impl DataDir {
 
     /// The writer's own words: a list for each language, for spelling (see
     /// `spelling`); and, in a folder for each language (`words/nb/`), Fluent
-    /// files laid over the words of the application (see `i18n`, ADR 0035).
+    /// files laid over the words of the application (see `i18n`).
     pub fn words(&self) -> PathBuf {
         self.root.join("words")
     }

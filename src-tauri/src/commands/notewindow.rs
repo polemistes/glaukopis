@@ -1,5 +1,5 @@
-//! Commands of a note written in a window of its own (record 0109,
-//! `glaukopis_core::notebook::note_window`): the application in another
+//! Commands of a note written in a window of its own
+//! (`glaukopis_core::notebook::note_window`): the application in another
 //! role, `glaukopis --note`, which has these, the few of the application's
 //! that need nothing of it (the languages, the clipboard, a file read, the
 //! page's log). Mirrors `src/lib/api/notewindow.ts`.

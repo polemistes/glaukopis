@@ -1,5 +1,4 @@
-//! A home that is full, and a file that cannot be sent (the addendum of
-//! 2026-11-23 to record 0120; items 8 and 10 of *After stage 2* in the plan
+//! A home that is full, and a file that cannot be sent (items 8 and 10 of *After stage 2* in the plan
 //! `docs/plans/an-app-for-android.md`), tried with the application's own
 //! engine on each device and the server between them, over HTTP, as
 //! `synchronized_library.rs` and `collecting.rs` try the rest.

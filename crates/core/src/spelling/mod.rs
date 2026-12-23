@@ -2,7 +2,7 @@
 //! dictionaries, which Spellbook reads.
 //!
 //! Dictionaries are looked for where the writer may have put one (the data
-//! directory), among the languages imported (`languages`, ADR 0032), where
+//! directory), among the languages imported (`languages`), where
 //! the application has its own (none now, in its resources), and where the
 //! system has them (`/usr/share/hunspell` and its like), in that order; the first of a language that is found is the
 //! one used ([`found`]). A dictionary is read when a text in its language is
@@ -17,7 +17,7 @@
 //! [`words`].
 //!
 //! Case is the dictionary's to say, unless the writer said otherwise
-//! ([`Case::Any`], record 0170): then a word is right where the dictionary
+//! ([`Case::Any`]): then a word is right where the dictionary
 //! has it in small letters, with a first capital, or in capitals, as a poem
 //! written in small letters only needs.
 

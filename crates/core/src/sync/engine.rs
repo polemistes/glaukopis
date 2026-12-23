@@ -27,7 +27,7 @@
 //! what fails for the server as a whole ends the round, which is tried again.
 //!
 //! Where the form has changed, the synchronization stops (the owner's rule
-//! of 2026-11-23; the addendum of that day to record 0120). A device that
+//! of 2026-11-23). A device that
 //! meets any document of its home in a later form than its version knows,
 //! the home document, the library's, the notebook or a project, ends its
 //! round there and makes no other: nothing more is sent, fetched or taken

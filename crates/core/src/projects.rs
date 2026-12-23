@@ -474,7 +474,7 @@ impl Projects {
     /// anything about it is written (`known`): what the writer's home says
     /// of a project that is fetched, its folder and what the list shows of
     /// it, is then written with it, once, and not in a writing of its own
-    /// for each (record 0186: a computer that fetches thousands waits for
+    /// for each (a computer that fetches thousands waits for
     /// the disk at every writing). The id and the dates are not `known`'s to say.
     pub fn create_from_with(
         &self,
@@ -900,7 +900,7 @@ impl Projects {
         Ok(copy)
     }
 
-    // ---- folders: see `Folder` and ADR 0031 ----
+    // ---- folders: see `Folder` ----
 
     /// The folders and the places of the map. A file that cannot be read
     /// is set aside (see `sidefile`), and the projects stand in no folder

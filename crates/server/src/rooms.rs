@@ -434,7 +434,7 @@ pub const LATER_FORM: &str = "the project was written in by a later version of G
 
 /// The form the texts of a document are in. The application says it in a
 /// map of the document, `form`, with the number as a key (its
-/// `project/model/form.ts`, ADR 0111): the highest of the keys, and the first where
+/// `project/model/form.ts`): the highest of the keys, and the first where
 /// there is none. A version of the application takes out of a project, for
 /// everyone, what its texts hold that it does not know; so one who does not
 /// know the form of a project is not let into it, and those present are let

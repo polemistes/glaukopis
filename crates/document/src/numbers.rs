@@ -1,7 +1,7 @@
 //! The numbers of the lines of a numbered stretch: which show one, and what
 //! it says; and the lines and stretches of a text. The same rules are kept
 //! in TypeScript (`src/lib/project/model/lines.ts`), which the editor
-//! follows; the documents are made by these. See ADR 0039, 0041 and 0067.
+//! follows; the documents are made by these.
 //!
 //! A text is paragraphs, and a paragraph is lines, parted by line breaks.
 //! A stretch is consecutive paragraphs with the same numbering settings,

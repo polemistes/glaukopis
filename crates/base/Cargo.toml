@@ -16,7 +16,7 @@ sha2 = "0.10"
 base64 = "0.22"
 fluent-bundle = "0.16"
 # The parser fluent-bundle reads with, and the plural rules it says by: for
-# checking own words before they are laid over the words built in (ADR 0035).
+# checking own words before they are laid over the words built in.
 fluent-syntax = "0.12"
 intl_pluralrules = "7"
 unic-langid = "0.9"

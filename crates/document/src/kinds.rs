@@ -6,7 +6,7 @@
 //! (`pages/design.rs`), never in the text, and never in the kind itself; a
 //! kind says only which other it is based on, and is as that one where the
 //! design says nothing of it, so that a kind of the writer's own works in
-//! every design. See ADR 0029 and 0040.
+//! every design.
 //!
 //! The catalogue here is the kinds that come with the application: how the
 //! document groups paragraphs of each that stand together, whether a
@@ -121,7 +121,7 @@ pub const CATALOGUE: &[Entry] = {
     ]
 };
 
-/// The ids kinds had before ADR 0040, and what they are now.
+/// The ids that some kinds had once, and what they are now.
 pub fn renamed(id: &str) -> &str {
     match id {
         "verse" => "line",

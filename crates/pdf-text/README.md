@@ -8,7 +8,7 @@ Why: Glaukopis reads the text a PDF has with it. A font may name its glyphs
 in ways the standard list of Adobe does not know (the Greek of scholarly
 editions: `etaasper`, `alphatildelenisiota`), and pdf-extract then gives
 nothing for them. Glaukopis can make the letters out of the names, if it is
-given them (ADR 0044).
+given them.
 
 What is changed from 0.12.1 (see the history of this folder; the first commit
 is the crate as it was):

@@ -165,7 +165,7 @@ struct AppendHead {
     here: Option<bool>,
     time: Option<i64>,
     /// Whether the writer wrote nothing of it: what the application writes
-    /// into a project by itself (record 0120, `sync::wrote`).
+    /// into a project by itself (`sync::wrote`).
     quiet: Option<bool>,
 }
 

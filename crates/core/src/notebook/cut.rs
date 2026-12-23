@@ -1,4 +1,4 @@
-//! A part of the screen cut as an image snippet (record 0164; stage 2 of
+//! A part of the screen cut as an image snippet (stage 2 of
 //! `docs/plans/a-part-of-the-screen-cut.md`): the application in another
 //! role, started with `--cut`, reads the whole screen once by the way the
 //! system gives every program (the shell's `screen`), shows that picture

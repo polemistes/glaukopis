@@ -1,5 +1,5 @@
 //! The screen read once, whole, by the way each kind of system gives every
-//! program (record 0164; *What a system gives* in
+//! program (*What a system gives* in
 //! `docs/plans/a-part-of-the-screen-cut.md`): Windows by its drawing
 //! interface (GDI), macOS by `screencapture`, Linux on X11 through X, and
 //! Linux on Wayland through the desktop portal, or `grim` where the desktop

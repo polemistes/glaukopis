@@ -535,7 +535,7 @@ impl Start {
 
 /// Whether a new window's page is put in the web process of a window there
 /// is already, on Linux, where every web view is otherwise a process of its
-/// own with its own copy of the engine (ADR 0087, decision 3). One line, so
+/// own with its own copy of the engine. One line, so
 /// that the other way is measured as easily.
 #[cfg(target_os = "linux")]
 const SHARED_WEB_PROCESS: bool = true;

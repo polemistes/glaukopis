@@ -4,7 +4,7 @@
 //! is here is the rest: publishing, inviting, joining, and the tickets that
 //! open the socket, and the pictures of the figures, which are files and are
 //! sent and fetched one by one. The token of a project is used here and
-//! nowhere else; the interface never holds it. See ADR 0006.
+//! nowhere else; the interface never holds it.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -608,7 +608,7 @@ impl Remote<'_> {
 
     /// The files of a store of the server, by the path of what holds it:
     /// a project (`/api/rooms/<room>`), or the home of the writer's
-    /// computers (`/api/homes/<home>`, record 0120), which keeps its files
+    /// computers (`/api/homes/<home>`), which keeps its files
     /// as a room does.
     pub(crate) fn files_in(&self, store: &str, token: &str) -> Result<(Vec<RemoteFile>, u64)> {
         let value = self.ask("GET", &format!("{store}/files"), Some(token), None)?;

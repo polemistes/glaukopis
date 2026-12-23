@@ -3,11 +3,10 @@
 //! Markdown.
 //!
 //! The document is made one tree, in the shape of Pandoc's JSON, which Pandoc
-//! writes as the kind of file that is asked for. See ADR 0005. Its pages, and
-//! the PDF of them, are made elsewhere (`pages/`), where of all this only the
-//! citations and the formulas are asked for (`asked`). The tree is made in
-//! `pandoc`, with the kinds of paragraph in `passages`, and the figures, tables
-//! and equations in `placing`.
+//! writes as the kind of file that is asked for. Its pages, and the PDF of them,
+//! are made elsewhere (`pages/`), where of all this only the citations and the
+//! formulas are asked for (`asked`). The tree is made in `pandoc`, with the kinds
+//! of paragraph in `passages`, and the figures, tables and equations in `placing`.
 
 pub mod after;
 #[cfg(test)]
@@ -1583,7 +1582,7 @@ pub fn style_written(
 /// apart: the HTML Pandoc makes, in which each entry is the block
 /// `ref-<key>`, and the key each work was given there, by its id. A work by
 /// its id alone is the library's; one nothing has is left out, with no key
-/// (record 0168: the column Reference of the list of files).
+/// (the column Reference of the list of files).
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StyleEntries {

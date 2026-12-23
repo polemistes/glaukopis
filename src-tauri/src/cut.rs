@@ -484,7 +484,7 @@ fn say(message: String) {
 /// screen, since they have no frame and stand in no list of windows, but a
 /// desktop that lets the user say how windows of a name are treated, as a
 /// compositor that animates every new window does, can be told of these by
-/// it (the addendum of 2026-12-08 to record 0164).
+/// it.
 const WINDOW_TITLE: &str = "Glaukopis, a part of the screen";
 
 /// Makes a window that marks over its monitor: no frame, filling it, above
@@ -493,8 +493,7 @@ const WINDOW_TITLE: &str = "Glaukopis, a part of the screen";
 /// desktop puts a window on the screen before the page's first frame is
 /// there, and a window with a ground then lies over the monitor as a dark
 /// or a light sheet for a moment: without one, what is seen until the still
-/// screen is there is the screen itself (the addendum of 2026-12-08 to
-/// record 0164). Not on macOS, where a window without a ground is had only
+/// screen is there is the screen itself. Not on macOS, where a window without a ground is had only
 /// by an interface that is not the one the system gives programs. Placed and sized as the monitor is, and asked
 /// to be fullscreen there: what places it on X11 and Windows, where a
 /// program places its windows, and on Wayland, where it can only ask to be

@@ -171,7 +171,7 @@ pub enum Block {
     /// in: consecutive paragraphs with the same settings are numbered
     /// together, whatever their kinds. `new` begins a new run of its kind,
     /// where two runs of one kind stand together. `done` is said of a
-    /// point to tick that is ticked, and nothing where it is not. See ADR 0041.
+    /// point to tick that is ticked, and nothing where it is not.
     Paragraph {
         #[serde(default = "text_kind")]
         name: String,
@@ -754,7 +754,7 @@ pub struct Document {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub identifiers: BTreeMap<String, String>,
     /// The elements of a matter or cover kind among the direct children of
-    /// the element printed, in tree order. See ADR 0038.
+    /// the element printed, in tree order.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<Part>,
     pub sections: Vec<Section>,

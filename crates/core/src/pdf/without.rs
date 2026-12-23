@@ -1,4 +1,4 @@
-//! A copy of a PDF without what the writer chooses (record 0157; stage 2 of
+//! A copy of a PDF without what the writer chooses (stage 2 of
 //! `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`).
 //!
 //! What a file holds besides its pages is read by [`holds`](super::holds);

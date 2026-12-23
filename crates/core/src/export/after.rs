@@ -8,7 +8,7 @@ use super::package::xml;
 /// What a file of Word or Writer says of itself outside its pages: its
 /// title and who made it. Pandoc is given neither for these, so that it
 /// sets no title block of its own at the head of the document (the core
-/// writes the title page where the template puts it, ADR 0055); they are
+/// writes the title page where the template puts it); they are
 /// written into the file's properties here instead.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Properties {

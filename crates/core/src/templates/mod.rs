@@ -6,7 +6,7 @@
 //! It is a delta on the template it is based on, as kinds of passage are.
 //! They come with the application, in `resources/templates/`; and the writer's
 //! own, saved of a document, are in `types/` of the data folder, each whole
-//! (the plan of the typesetting, step 22). See ADR 0038.
+//! (the plan of the typesetting, step 22).
 
 pub mod file;
 

@@ -92,7 +92,7 @@ pub fn run() {
 
 /// Makes the window of a note, about 500 by 320 and resizable (500 wide
 /// so that its row of tools, with Bold and Italic as buttons, stands in
-/// one line: record 0163's addendum of 2026-12-01), hidden
+/// one line), hidden
 /// until its page has its words and its look and shows it (`show_late`
 /// shows it all the same after a while). Its title is the page's, in the
 /// language of the settings. Files dropped on it come to the page by their

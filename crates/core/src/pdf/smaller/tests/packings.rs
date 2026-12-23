@@ -2,8 +2,7 @@
 //! bit to the pixel), and black and white written as fax.
 //!
 //! The JBIG2 and JPEG 2000 streams are fixtures in `tests/fixtures/images`,
-//! made for these tests from pictures made for them (record 0134's addendum
-//! says how): a stretch of a page of `e2e/fixtures/structure.pdf` drawn at
+//! made for these tests from pictures made for them: a stretch of a page of `e2e/fixtures/structure.pdf` drawn at
 //! 600 dots to the inch and made black and white, 1600 by 1000, as JBIG2 in
 //! one generic region (`text-generic.jb2`), as two pages of its halves that
 //! share a dictionary of symbols in globals (`text-shared-*`), and its first

@@ -3,7 +3,7 @@
 //! A project that is shared is a *room* here. The server keeps the state of
 //! each room and passes changes between those who have it open. It speaks the
 //! synchronisation protocol of Yjs over WebSocket, so that the application
-//! needs nothing of its own to talk to it. See ADR 0006.
+//! needs nothing of its own to talk to it.
 //!
 //! Who may do what is decided by tokens. Publishing a project yields the
 //! owner's token; the owner makes invitation codes; presenting a code yields a
@@ -14,7 +14,7 @@
 //!
 //! A writer's computers keep the same things through a *home* here (see
 //! `homes.rs`): its computers, its documents, each kept as a room is, and
-//! one store of files. See ADR 0120.
+//! one store of files.
 
 pub mod api;
 pub mod files;

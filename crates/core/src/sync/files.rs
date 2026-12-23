@@ -22,7 +22,7 @@
 //! computer knows what there is to fetch without asking, and a round in
 //! which nothing changed asks nothing of the files at all.
 //!
-//! The order (the addendum of 2026-11-23 to record 0120). What is taken off
+//! The order. What is taken off
 //! the server goes first, since it makes room there. Then the files are
 //! sent and fetched in one order, whichever way each goes: those the notes
 //! hold before the library's, and of each the smaller before the larger

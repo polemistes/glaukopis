@@ -57,11 +57,11 @@ typed-path = "0.12"
 encoding_rs = "0.8"
 # Spellbook as its repository has it, not yet released: 0.4.2 takes any two
 # words as one with a letter dropped where they meet, so that `sansynlig`
-# passes in Norwegian (the addendum of 2026-12-09 to record 0019). To be a
+# passes in Norwegian. To be a
 # plain version again when one is released with the mend.
 spellbook = { git = "https://github.com/helix-editor/spellbook", rev = "119625e5b6fb374e818e2372c8860aa7202e16bb" }
 icu_properties = "2"
-# Yjs, for what is synchronized between the writer's computers (record 0120): the
+# Yjs, for what is synchronized between the writer's computers: the
 # changes of a document worked with as bytes, and the documents the core makes
 # itself. The version the server has; with `sync`, a document may pass between threads.
 yrs = { version = "0.28", features = ["sync"] }
