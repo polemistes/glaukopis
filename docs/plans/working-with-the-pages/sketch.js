@@ -380,10 +380,9 @@ function canRemove() {
   if (!S.sel.length) return false;
   return S.sel.every((ref) => {
     if (ref.k === 'page') return D().pages.length > 1 && !D().pages[pageNo(ref.p)]?.auto;
-    // A picture and a table that belong to the text are deleted there, also where they have a place on the page.
     // A text page is there because of its text, and has no page without it.
     if (ref.b === 'main') return S.scope !== 'all' && !D().pages[pageNo(ref.p)]?.auto;
-    return ref.k === 'box' && !boxNow(ref)?.home;
+    return ['box', 'pic', 'table'].includes(ref.k);
   });
 }
 function remove() {
@@ -392,9 +391,12 @@ function remove() {
   change(() => {
     for (const ref of those) {
       if (ref.k === 'page') D().pages.splice(pageNo(ref.p), 1);
+      // A picture is what is deleted, also out of the text; of a box with words, the box.
+      else if (ref.k !== 'box') D().flow = D().flow.filter((b) => b.id !== ref.i);
       else if (ownBox(ref)) {
         const page = D().pages[pageNo(ref.p)];
         const gone = ownBox(ref);
+        if (gone.home) D().flow = D().flow.filter((b) => b.id !== gone.home);
         page.boxes = page.boxes.filter((b) => b !== gone);
       } else sayOfBox(ref, { gone: true });
     }

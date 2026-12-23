@@ -167,8 +167,12 @@ and not explained.
   hidden, and is dragged up or down to change the order. (The owner lost a small circle behind a
   picture, and then found that a list of only what lay under the selected thing changed with each
   selection and gave no clear view.)
-- **A picture or a table that belongs to the text is not deleted on the page**, also where it has
-  a place of its own there. It is deleted in the text.
+- **What is selected is what *Delete* deletes**: a picture or a table is gone from the document,
+  whether it stands in the text or has a place of its own on the page. (Before one could write on
+  the pages the owner wanted a picture of the text deleted in the text alone; with a cursor that
+  takes it out, it was unexpected that selecting it and pressing *Delete* did nothing.)
+- **It feels good to write on the pages, and two clicks to get there are right.** That the lines of
+  a paragraph move as one writes is acceptable: the pages are not to be the main editor.
 
 **Still to be settled:**
 
