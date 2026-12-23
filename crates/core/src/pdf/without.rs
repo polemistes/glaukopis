@@ -37,10 +37,10 @@ use super::work::{Failure, place_in};
 use crate::error::{Error, IoContext, Result};
 use crate::isolated::{self, Ended, Limits};
 use crate::ocr::Progress;
-use crate::ocr::layer::{LARGEST_UNPACKED, unpacked_within};
 use crate::ocr::searchable::{INLINE, decoded_contents, from_letters, inherited, take_inline_images};
 use crate::tools::STOPPED;
 use crate::tr;
+use crate::unpacking::{LARGEST_UNPACKED, unpacked_within};
 
 /// The name of the task the child does.
 pub const TASK: &str = "pdf-without";

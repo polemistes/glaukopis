@@ -1159,7 +1159,7 @@ impl OutputDev for Lines {
 /// and encodings it does not know; what it had read by then is kept, since
 /// an identifier stands more often at the head of a page than at its foot.
 pub(crate) fn page_text(doc: &Document, number: u32) -> String {
-    if crate::ocr::layer::too_large(doc, number, LARGEST_PAGE) {
+    if crate::unpacking::too_large(doc, number, LARGEST_PAGE) {
         return String::new();
     }
     let mut lines = Lines::default();

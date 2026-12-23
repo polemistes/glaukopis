@@ -35,10 +35,10 @@ use super::without::{
 use crate::error::{Error, IoContext, Result};
 use crate::import::pdf::{page_text, text_string, xmp_packet};
 use crate::ocr::drawing::Frame;
-use crate::ocr::layer::unpacked_within;
 use crate::ocr::searchable::{INLINE, decoded_contents, inherited, quarters, rectangle, shown, take_inline_images};
 use crate::tools::STOPPED;
 use crate::tr;
+use crate::unpacking::{LARGEST_UNPACKED, unpacked_within};
 
 /// How many things of a kind are given at the most.
 pub const MOST_THINGS: usize = 500;
@@ -1096,9 +1096,7 @@ fn unseen(doc: &mut Document, pages: &Pages, stop: &AtomicBool) -> Result<Gather
             return Err(stopped());
         }
         let Ok(stream) = doc.get_object(id).and_then(Object::as_stream) else { continue };
-        let Some((written, any)) =
-            unpacked_within(stream, crate::ocr::layer::LARGEST_UNPACKED).and_then(|c| only_unseen(&c))
-        else {
+        let Some((written, any)) = unpacked_within(stream, LARGEST_UNPACKED).and_then(|c| only_unseen(&c)) else {
             continue;
         };
         if any {

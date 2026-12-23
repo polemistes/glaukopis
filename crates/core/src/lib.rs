@@ -46,6 +46,7 @@ pub mod templates;
 #[cfg(test)]
 pub(crate) mod testing;
 pub mod tools;
+mod unpacking;
 pub mod written;
 
 pub use glaukopis_base::{Error, Result, error, fsutil, i18n, tr};

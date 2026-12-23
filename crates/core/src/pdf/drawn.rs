@@ -23,8 +23,8 @@ use std::collections::{HashMap, HashSet};
 use lopdf::content::Content;
 use lopdf::{Dictionary, Document, Object, ObjectId};
 
-use crate::ocr::layer::{LARGEST_UNPACKED, unpacked_within};
 use crate::ocr::searchable::{decoded_contents, inherited, rectangle, take_inline_images, unseen};
+use crate::unpacking::{LARGEST_UNPACKED, unpacked_within};
 
 /// A transformation matrix, as the six numbers of `cm`: `a b c d e f`.
 pub type Matrix = [f32; 6];

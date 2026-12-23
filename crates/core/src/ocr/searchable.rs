@@ -24,9 +24,9 @@ use std::io::Write;
 use lopdf::content::{Content, Operation};
 use lopdf::{Dictionary, Document, IncrementalDocument, Object, ObjectId, Stream, dictionary};
 
-use super::layer;
 use crate::error::{Error, Result};
 use crate::tr;
+use crate::unpacking::{LARGEST_UNPACKED, unpacked_within};
 
 /// The name the text is given among the XObjects of a page; a number is
 /// added where a page has one of that name already.
@@ -342,7 +342,7 @@ pub(crate) fn unseen(render_mode: i64) -> bool {
 /// The content of a page decoded, its streams one after another. Nothing
 /// where a stream is packed in a way that cannot be unpacked here, or where
 /// they unpack to more than a page of text may be when it is read for its
-/// text ([`layer::LARGEST_UNPACKED`]): this is done in the application's
+/// text ([`LARGEST_UNPACKED`]): this is done in the application's
 /// own process, and a stream that packs small and unpacks without end would
 /// take its memory. What could not be read whole is not written anew.
 pub(crate) fn decoded_contents(doc: &Document, page: &Dictionary) -> Option<Vec<u8>> {
@@ -353,8 +353,8 @@ pub(crate) fn decoded_contents(doc: &Document, page: &Dictionary) -> Option<Vec<
             other => other,
         };
         let Ok(stream) = stream.as_stream() else { continue };
-        let left = layer::LARGEST_UNPACKED.saturating_sub(out.len() as u64);
-        out.extend(layer::unpacked_within(stream, left)?);
+        let left = LARGEST_UNPACKED.saturating_sub(out.len() as u64);
+        out.extend(unpacked_within(stream, left)?);
         out.push(b'\n');
     }
     Some(out)
@@ -930,7 +930,7 @@ mod tests {
     /// as it is, as a page that could not be read whole.
     #[test]
     fn a_content_that_unpacks_without_end_is_not_unpacked_to_be_stripped() {
-        let large = crate::ocr::fixture::inflating_pdf(layer::LARGEST_UNPACKED as usize + (8 << 20));
+        let large = crate::ocr::fixture::inflating_pdf(LARGEST_UNPACKED as usize + (8 << 20));
         let doc = Document::load_mem(&large).unwrap();
         let page = doc.get_dictionary(doc.get_pages()[&1]).unwrap();
         assert!(decoded_contents(&doc, page).is_none());
@@ -973,8 +973,8 @@ mod tests {
             dictionary! { "Filter" => vec![Object::from("ASCII85Decode"), Object::from("FlateDecode")] },
             letters,
         );
-        assert_eq!(layer::unpacked_within(&stream, 1 << 20).as_deref(), Some(content.as_slice()));
-        assert_eq!(layer::unpacked_within(&stream, 100), None);
+        assert_eq!(unpacked_within(&stream, 1 << 20).as_deref(), Some(content.as_slice()));
+        assert_eq!(unpacked_within(&stream, 100), None);
     }
 
     #[test]

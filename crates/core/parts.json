@@ -25,6 +25,7 @@
     "references",
     "spelling",
     "releases",
+    "unpacking",
     "isolated",
     "tools",
     "languages",
@@ -37,7 +38,5 @@
     "notices",
     "net"
   ],
-  "wrong": {
-    "import/pdf.rs -> ocr": ""
-  }
+  "wrong": {}
 }
