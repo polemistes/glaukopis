@@ -12,14 +12,18 @@ into the core; Pandoc and Tesseract are installed programs. GPL-3.0-or-later.
 
 The program is being divided into parts, so that each can be changed without
 reading the others (the owner, 2026-12-22). This is done on the branch
-`modular`, which goes into `main` after each finished step. The first part, the
-page engine, is done (`docs/plans/page-engine-by-itself.md`). The next is how one
-works with the pages in the window: `docs/plans/working-with-the-pages.md`, of
-which nothing is built before the owner says so. The direction for what comes
-after it is `docs/plans/the-rest-of-the-program.md`, read when a plan for the
-next part is to be made; nothing is built from it. What is not done, not
-right or not certain about the pages is in `docs/plans/page-engine-doubts.md`:
-the owner decides about each, and nothing of it is mended before.
+`modular`, which goes into `main` after each finished step. All that is left to
+do, and its order, is in `docs/plans/the-rest-of-the-program.md`. The page engine
+is done (`docs/plans/page-engine-by-itself.md`). How one works with the pages is
+in `docs/plans/working-with-the-pages.md`, and how the rest is divided in
+`docs/plans/dividing-the-rest.md`. The owner says when each step begins, and
+nothing of it is built before. What is not done, not right or not certain about
+the pages is in `docs/plans/page-engine-doubts.md`: the owner decides about each,
+and nothing of it is mended before.
+
+**The program is not used before all of it is finished** (the owner, 2026-12-23):
+the order is the one that finishes the whole soonest and most safely, and nothing
+is made to be of use by itself on the way.
 
 **A commit either moves code or changes what the program does, never both.**
 The hundreds of small things the owner has tuned by hand must come through
@@ -52,7 +56,7 @@ unchanged.
   are needed. `docs/guide.md` is the user's guide.
 
 **History is not a guide to how things should be.** `docs/old/`, `docs/adr/`,
-`docs/brief.md`, `PLAN.md` and every plan but the four named above tell how the
+`docs/brief.md`, `PLAN.md` and every plan but the five named above tell how the
 program came to be; much in them has been replaced since. Look there only for
 the reason of something you are about to change and cannot explain, and then
 only for that. `docs/archive/` is never opened, listed or searched unless the

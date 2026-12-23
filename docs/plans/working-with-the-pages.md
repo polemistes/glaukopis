@@ -421,8 +421,8 @@ All that is said under *Documents* above of the top, of new documents and of the
 beyond the pages, to new documents, import, the list at the left and the phone: the code names the
 top of the tree (`PROJECT`) in some 150 places in 55 files, though not all of them need a change.
 
-**What it touches is divided first**, in commits that change nothing for the writer, as the page
-engine and the pages in the window were.
+**What it touches is divided first**, by `dividing-the-rest.md`. It can be made at the same time as step
+3, by another session: that is the engine, and this is the window.
 
 ## Step 5. The window, one thing at a time
 

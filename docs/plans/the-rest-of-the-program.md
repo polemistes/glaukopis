@@ -1,69 +1,51 @@
-# The rest of the program, after the page engine
+# The rest of the program
 
-The direction for what comes after `page-engine-by-itself.md`, written
-2026-12-22. **Nothing is built from this file.** Each part gets a plan of its
-own when its turn comes, written with what the page engine has taught, and the
-owner says when to begin. Where `CLAUDE.md` says otherwise, it holds.
+What is left to do, and in which order, written 2026-12-22 and made whole 2026-12-23. **Nothing is
+built from this file.** Each part has a plan of its own, or gets one when its turn comes, and the
+owner says when each begins. Where `CLAUDE.md` says otherwise, it holds.
 
 The aim is that a part can be changed by someone who has read only that part, so
-that a change in one place makes no fault in another. Above all it is to become
-possible to work on how one works with the pages. The hundreds of small things
-the owner has tuned by hand come through unchanged.
+that a change in one place makes no fault in another, and that it becomes easy to work with the
+pages. The hundreds of small things the owner has tuned by hand come through unchanged.
 
 ## The order
 
-1. **The page engine**: done.
-2. **How one works with the pages**, made anew on the same engine. It has its own
-   plan, `working-with-the-pages.md`.
-3. **The rest of the core**, divided in the same way, and in it the library made
-   two stores.
-4. **The rest of the window**, a part at a time, when it is to be worked on
-   anyway.
+**The program is not used before all of this is finished** (the owner, 2026-12-23). So the order is the
+one that finishes the whole soonest and most safely, and nothing is made to be of use by itself on the
+way. Three things decide it:
 
-## What holds for every part
+- **What only moves code comes before what changes the program.** The tests that are there say whether a
+  move went well only for as long as the program does what it did.
+- **What others stand on comes before what stands on it**, so that nothing is built twice.
+- **What the owner is to judge is sketched early**, since a sketch waits for no code, and a change of mind
+  costs least there.
 
-- **One folder, one door.** The part's code, words, tests and `README.md` are
-  together, and others use one file of it and nothing else.
-- **The build watches.** A test fails on any other way in. What goes another way
-  today stands in a list in that test, and the list may only shrink.
-- **No circles.** What lies under does not know what lies over it.
-- **A commit either moves code or changes what the program does.**
-- **History goes out of the code as a part is reached.** Comments name the old
-  records of decisions 573 times, and steps and sketches of old plans besides.
-  What still holds is written in the part's `README.md` as it stands today.
-- **Rethink before mending again.** Where something needs one mending after
-  another, ask first whether it should be made anew. What is replaced is then
-  taken out whole before the new is built.
+| | What | Its plan | Can go at the same time |
+| --- | --- | --- | --- |
+| Done | The page engine divided off, and the pages in the window behind one door | `page-engine-by-itself.md`, `working-with-the-pages.md`, step 1 | |
+| 1 | The sketch of how one works with the pages, until the owner has judged it | `working-with-the-pages.md`, step 2 | with 2 |
+| 2 | **The rest divided**, the window and the core | `dividing-the-rest.md` | with 1; the window beside the core |
+| 3 | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | with 4 |
+| 4 | Typesetting from an element under the top of the tree | `working-with-the-pages.md`, step 4 | with 3 |
+| 5 | The window with the pages | `working-with-the-pages.md`, step 5 | |
+| 6 | References and files as two places, and any view in a side | to be written, with a sketch; below | its sketch with 3 to 5 |
+| 7 | A cross-reference to a place in the text | below | with 6 |
+| 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-## The rest of the core
+- **3 waits for the sketch** and not for 2: the engine is divided already.
+- **4 waits for 2**: it changes new documents, import and the list at the left, which hang together with
+  the rest.
+- **5 waits for 3 and 4**: a box needs something outside the text to contain.
+- **6 waits for 5**, since both change what a side of the window is.
 
-Counted 2026-12-22, tests left out: 38 parts, 127,000 lines, 185 links between
-parts. 20 of the parts, with 119,000 of the lines, are in one circle, and there
-are two small ones. Cutting 28 links undoes them all; the script below lists
-them. Most name the other part once or twice. The heavy ones tell where things
-lie wrong:
+Each goes into `main` when it is finished.
 
-| Link | Named | What it comes from |
-| --- | --- | --- |
-| `document` to `export` | 25 | Nearly all of it is in `pandoc.rs`, `passages.rs` and `placing.rs` (4,200 lines), which write a document for Pandoc. They belong to `export` |
-| `isolated` to `pdf` and `ocr` | 10 | What runs dangerous work in a child process has a list of all such work. It could be handed the list by the shell, and know none of it |
-| `pages` to `export` | 6 | Undone by the page engine's plan |
-| `library` to `pages`, `ocr`, `export` and four more | 12 | 16 parts use the library, and it should use few. It asks for small things: what a font file is, which endings are pictures. See *The library becomes two stores* |
-| `lookup` to `library`, `import` to `found` and `isolated` | 13 | Not looked into |
+**Rethink before mending again.** Where something needs one mending after another, ask first whether it
+should be made anew. What is replaced is then taken out whole before the new is built.
 
 ## How one works with the pages
 
-This is what the owner most wants better: some of the last faults mended were
-boxes that could not be selected. `src/lib/pages/` has 160 files and 31,500
-lines, tests left out, and other parts reach into 21 of the files.
-
-**First it is moved, then changed.** It becomes a part with one door, with
-nothing changed. Then the owner is shown sketches that can be clicked, and
-judges them before anything is built.
-
-**One way of working:** a thing on a page is selected, and then changed. The
-frame that holds the text of a novel is selected and changed as a box on a poster
-is. This is the table to begin from, to be settled with the sketches:
+Its plan is `working-with-the-pages.md`. This is the table to begin from, to be settled with the sketches:
 
 | Thing on a page | Look | Move | Resize | In front or behind | Copy | Delete |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -76,20 +58,6 @@ is. This is the table to begin from, to be settled with the sketches:
 | Margin | | | yes | | | |
 | Page | yes | yes | yes | | yes | yes |
 | The whole document | yes | | | | | |
-
-- **The table is data in the code.** Each action is built once, for everything
-  that has it, and one test goes through the table and tries each on each.
-- **Everything on a page can be selected**, also what something else lies over.
-- **Deleting a box or a page deletes no text.**
-
-**What is there today.** The same is done for the *settings* already: each is
-said once in `everything/settings.ts`, and `groups.ts` says what has which. The
-*actions* have no such place. Deleting is in `boxes/back.ts`, moving and resizing
-in `moving/`, `dragging.ts` and `drawn-boxes.ts`, what is done to a page in
-`all/menu.ts`, and much of it meets in `adjusting.svelte.ts` and
-`PagesView.svelte`. Most of the table can be done today. By the guide and the
-code, a box alone cannot be copied, and a page is moved or taken away only where
-it was laid by hand.
 
 ## The library becomes two stores
 
@@ -104,14 +72,7 @@ known nothing needs to be converted. But a view takes the whole window: a side h
 only a document, or files open in tabs (`SideSpec` in `project/sides.svelte.ts`).
 And in the core they are one part, whose `mod.rs` does the work of both.
 
-**In the core**, with nothing changed for the writer:
-
-- **The file store stands alone**, and knows nothing of references. The pages and
-  the pictures of a text need files and never a reference.
-- **The reference store lies over it.** It knows which files belong to a work, and
-  gives the list of files what it shows of that.
-- 11 of the 12 places where the library names a part it should not are in the code
-  of the files. They are undone as the file store is parted off.
+**In the core** the two are parted in `dividing-the-rest.md`, with nothing changed for the writer.
 
 **On the screen**, as a step of its own, with sketches for the owner first:
 
@@ -146,25 +107,10 @@ element, and to nothing within a text.
 - **The place follows the words** when the text is changed, as that of a comment does.
 - **Where the words are deleted**, it is shown as **?** in red, as for other things that are gone.
 
-## The rest of the window
-
-Counted 2026-12-22, tests left out: 940 files, 222,000 lines, 45 folders. 40 of
-the folders are in one circle. Between single files there is far less: circles of
-54, 21, 12, 8 and a few small ones, and of 5, 5 and 2 where imports of types
-alone are not counted. So the code is mostly sound, and things lie in the wrong
-place.
-
-- **The knot of 54 files is where to begin.** 30 of them are the project itself
-  (`project/`), with 7 of `api/` and 6 of `org/`. It is nearly all types: `api/`
-  takes the types of texts from the project, and the project its own from `api/`.
-  Types that lie in files which import nothing would undo most of it.
-- **Then the doors.** Others reach into 54 of the 117 files of `project/`, 28 of
-  the 45 of `notebook/`, and 21 of the 41 of `editor/`.
-
 ## What is only possible
 
-Nothing here is decided. Each changes what the program does or how much is built
-anew, and is put to the owner before it gets a plan.
+Nothing here is decided, and none of it is among what is to be done above. It is put to the owner
+when that is finished; nothing above makes it harder.
 
 **Kinds of content.** What the program knows of a table is spread: 25 folders of
 the window name tables, 36 notes, 27 figures, 23 citations, 20 formulas, 5 verse.

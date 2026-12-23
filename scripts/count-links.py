@@ -11,7 +11,9 @@ Nothing is written, and nothing but the source is read. Run anywhere:
   python3 scripts/count-links.py core      the parts of the core, their circles,
                                            and which links to cut to undo them
   python3 scripts/count-links.py window    the folders of the window, the circles
-                                           of folders and of files, and how many
+                                           of folders and of files, the order in
+                                           which the fewest imports go the wrong
+                                           way, and those that do, and how many
                                            files of each folder others reach into
   python3 scripts/count-links.py kinds     how many folders of the window name
                                            each kind of content
@@ -88,6 +90,34 @@ def to_cut(links):
         cut.append((a, b, times))
         del left[a][b]
     return cut
+
+
+def in_layers(links):
+    """The parts from top to bottom, so that few links go up: what nobody uses first and what uses nobody last, and then
+    each part moved to where the fewest of its own go wrong, for as long as that helps. A good order and not always the
+    best."""
+    top, bottom, left = [], [], set(links)
+    times = lambda a, b: links[a].get(b, 0)
+    while left:
+        ends = [(p, not any(times(p, q) for q in left - {p})) for p in sorted(left)]
+        if last := next((p for p, uses_none in ends if uses_none), None):
+            bottom.insert(0, last)
+        elif last := next((p for p in sorted(left) if not any(times(q, p) for q in left - {p})), None):
+            top.append(last)
+        else:
+            last = max(sorted(left), key=lambda p: sum(times(p, q) - times(q, p) for q in left))
+            top.append(last)
+        left.discard(last)
+    order, better = top + bottom, True
+    while better:
+        better = False
+        for part in list(order):
+            others = [p for p in order if p != part]
+            wrong = lambda n: sum(times(p, part) for p in others[n:]) + sum(times(part, p) for p in others[:n])
+            best = min(range(len(order)), key=wrong)
+            if wrong(best) < wrong(order.index(part)):
+                order, better = others[:best] + [part] + others[best:], True
+    return order
 
 
 def table(lines, tests, links):
@@ -173,6 +203,12 @@ def window():
     table(lines, None, links)
     for circle in circles(links):
         print(f"\na circle of {len(circle)} folders, {sum(lines[p] for p in circle)} lines")
+    order = in_layers(links)
+    up = [(links[a][b], a, b) for n, a in enumerate(order) for b in order[:n] if links[a][b]]
+    print("\nfrom top to bottom, so that few imports go up:", ", ".join(order))
+    print(f"\n{sum(n for n, _, _ in up)} imports go up all the same, between {len(up)} pairs of folders:")
+    for n, a, b in sorted(up, key=lambda one: (-one[0], one[1:])):
+        print(f"  {a} -> {b}: {n}")
     print("\ncircles of files, by the folders they lie in")
     for circle in circles(every):
         print(f"  {len(circle)}:", ", ".join(f"{a} {n}" for a, n in collections.Counter(map(folder, circle)).most_common()))
