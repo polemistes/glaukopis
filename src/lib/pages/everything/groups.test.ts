@@ -354,6 +354,17 @@ describe('everything about one thing', () => {
     expect(saidAt(named, 'setTogether', 'before', here)[1]).toEqual({ setTogether: 'before' });
   });
 
+  it('of a kind can be based on the running text or another style, each offered once', () => {
+    const kind = { over: 'kind', kind: { id: 'letter', family: 'paragraph' } } as const;
+    for (const based of ['text', 'quote']) {
+      const one = dial(taken(kind, told({ based }, { path: 'styles/letter' })), 'based');
+      const offered = one.choices!.map(({ value }) => value);
+      expect(offered[0]).toBe('text');
+      expect(offered).toContain(based);
+      expect(offered.length).toBe(new Set(offered).size);
+    }
+  });
+
   it('of notes has all that is said of them, also that they stand in the margin', () => {
     const note = thing({ kind: 'note', style: 'note' });
     const of = taken(textOf(note), told(), page({ boxes: [box([note])] }));

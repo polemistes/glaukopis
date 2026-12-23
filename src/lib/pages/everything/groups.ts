@@ -432,7 +432,8 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return [
         { value: 'text', label: styleName(about.project, 'text') },
         ...styles
-          .filter((row) => row.name !== self)
+          // What it is based on now is among the styles, whatever it is: the running text stands first already.
+          .filter((row) => row.name !== self && row.name !== 'text')
           .map(({ name, label }) => ({ value: name, label })),
       ];
     }
