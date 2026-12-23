@@ -24,13 +24,14 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use glaukopis_core::library::files::store_paths;
-use glaukopis_core::library::{Library, attachments, draft_from_source};
+use glaukopis_core::library::{Library, attachments};
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;
 use glaukopis_core::notebook::into_document::{self, Came};
 use glaukopis_core::notebook::shared::{self, Shared, SharedFile};
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::{INBOX, Projects};
+use glaukopis_core::references::draft_from_source;
 use glaukopis_core::sync::{self, Hears, Sync, Takes, whole};
 use glaukopis_server::{Config, Server, serve};
 use serde_json::{Map, Value, json};

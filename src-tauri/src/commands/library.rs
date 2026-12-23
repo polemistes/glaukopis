@@ -9,7 +9,8 @@ use tauri_plugin_opener::OpenerExt;
 use glaukopis_core::duplicates::{self, Group};
 use glaukopis_core::i18n::tr;
 use glaukopis_core::import::{PlanMatch, SummaryLite, fill_missing};
-use glaukopis_core::library::{Collection, Draft, Entry, EntryView, Library, StoredFile, Summary};
+use glaukopis_core::library::{Library, StoredFile};
+use glaukopis_core::references::{Collection, Draft, Entry, EntryView, Summary};
 
 use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;
@@ -140,7 +141,7 @@ pub fn library_draft_source(draft: Draft) -> CommandResult<String> {
 
 #[tauri::command(async)]
 pub fn library_parse_source(source: String) -> CommandResult<Draft> {
-    Ok(glaukopis_core::library::draft_from_source(&source)?)
+    Ok(glaukopis_core::references::draft_from_source(&source)?)
 }
 
 /// The key an entry would be given.

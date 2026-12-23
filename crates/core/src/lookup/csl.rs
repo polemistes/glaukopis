@@ -11,7 +11,7 @@
 use serde_json::Value;
 
 use crate::bib::names::Person;
-use crate::library::entry::Draft;
+use crate::references::entry::Draft;
 use crate::tr;
 use crate::written::{
     identifiers::{doi, isbn},

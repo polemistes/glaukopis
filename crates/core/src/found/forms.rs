@@ -1858,7 +1858,7 @@ pub(super) fn propose(library: &Library, passages: &[Passage], options: &Options
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
 
     /// A small library, such as a classicist may have.
     fn library() -> (tempfile::TempDir, Library) {
@@ -2678,7 +2678,7 @@ mod tests {
 
         use crate::bib::names::Person;
         use crate::found::{FoundItem, suggest};
-        use crate::library::entry::Draft;
+        use crate::references::entry::Draft;
 
         let first = ["Na", "Lor", "Wes", "Par", "Kir", "Bur", "Ver", "Det", "Fol", "Mar", "Jan", "Gri", "Hai", "Mue"];
         let second =

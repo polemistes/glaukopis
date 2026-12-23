@@ -4,8 +4,8 @@ use serde_json::json;
 
 use super::*;
 use crate::library::attachments::hash_bytes;
-use crate::library::draft_from_source;
 use crate::library::figures::fixtures::{PNG, SVG};
+use crate::references::draft_from_source;
 
 fn library(tmp: &tempfile::TempDir) -> Library {
     Library::open_at(&tmp.path().join("library")).unwrap()

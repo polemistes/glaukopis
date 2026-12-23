@@ -38,12 +38,13 @@ use std::time::Duration;
 
 use glaukopis_core::Error;
 use glaukopis_core::library::files::store_paths;
-use glaukopis_core::library::{Entry, Library, attachments, draft_from_source};
+use glaukopis_core::library::{Library, attachments};
 use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notices;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
+use glaukopis_core::references::{Entry, draft_from_source};
 use glaukopis_core::sync::home::HomeDoc;
 use glaukopis_core::sync::kept::Kept;
 use glaukopis_core::sync::remote::Home;

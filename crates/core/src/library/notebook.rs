@@ -348,8 +348,8 @@ mod tests {
     use std::sync::atomic::AtomicBool;
 
     use super::*;
-    use crate::library::draft_from_source;
     use crate::library::export::ExportSelection;
+    use crate::references::draft_from_source;
 
     fn library() -> (tempfile::TempDir, Library) {
         let tmp = tempfile::tempdir().unwrap();

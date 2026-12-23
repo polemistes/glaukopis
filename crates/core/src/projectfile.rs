@@ -33,8 +33,9 @@ use crate::library::attachments::is_hash;
 use crate::library::figures::{self, Image, Images, KeepImages};
 use crate::library::files::{FileKind, kind_of};
 use crate::library::profiles::is_profile;
-use crate::library::{Draft, Entry, Library, now};
+use crate::library::{Library, now};
 use crate::notices;
+use crate::references::{Draft, Entry};
 use crate::tr;
 
 /// The latest form of the file this version reads. A file is written in the

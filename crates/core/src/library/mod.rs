@@ -1,18 +1,14 @@
 //! The reference library: one BibLaTeX file for all projects.
 
 pub mod attachments;
-pub mod collections;
 pub mod elsewhere;
-pub mod entry;
 pub mod export;
 pub mod figures;
 pub mod files;
 pub mod fonts;
-pub mod keys;
 pub mod migration;
 mod notebook;
 pub mod profiles;
-pub mod schema;
 pub mod small;
 
 use std::collections::{HashMap, HashSet};
@@ -27,12 +23,11 @@ use crate::bib::{self, RawEntry};
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::{clean_file_name, write_atomic_with_backup};
 use crate::paths::DataDir;
+use crate::references::{Collection, Collections, Draft, Entry, Summary, draft_from_source, entry, keys};
 use crate::sidefile;
 use crate::{notices, tr};
 
 pub use attachments::StoredFile;
-pub use collections::{Collection, Collections};
-pub use entry::{Draft, Entry, EntryView, Summary};
 pub use files::{Bookmark, FileFolder, FileKind, FileRecord, Files, Held};
 
 const HEADER: &str = "\
@@ -1742,20 +1737,6 @@ fn stored_entry(raw: &RawEntry) -> Entry {
 /// it is said.
 fn key_error(message: String) -> Error {
     Error::Refused { kind: "key", message }
-}
-
-/// Reads exactly one entry from source typed by the user.
-pub fn draft_from_source(source: &str) -> Result<Draft> {
-    let parsed = bib::parse(source);
-    if let Some(w) = parsed.warnings.first() {
-        return Err(Error::invalid(tr!("core-library-line-sentence", line = w.line, message = &w.message)));
-    }
-    let mut entries = parsed.into_entries();
-    match entries.len() {
-        0 => Err(Error::invalid(tr!("core-library-no-entry"))),
-        1 => Ok(Draft::from_raw(&entries.remove(0))),
-        n => Err(Error::invalid(tr!("core-library-many-entries", count = n))),
-    }
 }
 
 /// A note as it is kept. What the user writes as lines are paragraphs to

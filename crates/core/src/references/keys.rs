@@ -138,7 +138,7 @@ fn letters(mut n: usize) -> String {
 mod tests {
     use super::*;
     use crate::bib::parse;
-    use crate::library::entry::Draft;
+    use crate::references::entry::Draft;
 
     fn entry(src: &str) -> Entry {
         Draft::from_raw(parse(src).entries().next().unwrap()).to_entry()

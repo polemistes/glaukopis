@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::bib::latex::fold;
-use crate::library::entry::Entry;
-use crate::library::schema::is_whole_book;
+use crate::references::entry::Entry;
+use crate::references::schema::is_whole_book;
 use crate::written::identifiers::{doi, isbn};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -538,7 +538,7 @@ pub fn find_groups(entries: &[Entry]) -> Vec<Group> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
 
     /// A library of many works, many of whose titles share the words a field
     /// uses, with some duplicates in it: what finding them costs.

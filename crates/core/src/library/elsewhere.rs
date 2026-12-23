@@ -17,7 +17,8 @@ use crate::error::{Error, IoContext, Result};
 use crate::tr;
 
 use super::files::FileFolder;
-use super::{Collection, Entry, FileRecord, Library, attachments, keys};
+use super::{FileRecord, Library, attachments};
+use crate::references::{Collection, Entry, keys};
 
 /// An entry as it came from elsewhere: whole, with the files of the store
 /// it has, by the hashes of what they hold, in their order. Where a file
@@ -261,7 +262,7 @@ impl Library {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
 
     fn library() -> (tempfile::TempDir, Library) {
         let tmp = tempfile::tempdir().unwrap();

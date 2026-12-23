@@ -12,9 +12,9 @@ use glaukopis_core::duplicates;
 use glaukopis_core::i18n::tr;
 use glaukopis_core::import::zotero::{self, Options, ZoteroCollection, ZoteroInfo};
 use glaukopis_core::import::{self, Candidate, Plan, SummaryLite, pdf};
-use glaukopis_core::library::entry::Draft;
 use glaukopis_core::lookup::{self, Hit, Query, Scope};
 use glaukopis_core::ocr;
+use glaukopis_core::references::entry::Draft;
 
 use super::work::{self, Count, Work};
 use crate::error::CommandResult;

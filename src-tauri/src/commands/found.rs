@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::State;
 
 use glaukopis_core::found::{self, FoundItem, Options, Passage, Proposal, Suggestion};
-use glaukopis_core::library::entry::Draft;
+use glaukopis_core::references::entry::Draft;
 
 use crate::error::CommandResult;
 use crate::state::AppState;

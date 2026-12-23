@@ -45,7 +45,8 @@ use serde::{Deserialize, Serialize};
 use crate::error::Result;
 use crate::library::elsewhere::Arrived;
 use crate::library::files::{Bookmark, FileFolder, Held};
-use crate::library::{Collection, Entry, FileRecord, Library, attachments, entry};
+use crate::library::{FileRecord, Library, attachments};
+use crate::references::{Collection, Entry, entry};
 
 use super::home::HomeDoc;
 use super::kept::Kept;
@@ -776,7 +777,7 @@ impl Store for Records<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
     use crate::sync::mirror::{inward, outward};
 
     /// A computer: its library, its copy of the library's document, and what it keeps.
@@ -859,7 +860,7 @@ mod tests {
 
         fn update(&self, id: &str, field: &str, value: &str) {
             let mut lib = self.lib();
-            let mut draft = crate::library::Draft::from_entry(lib.get(id).unwrap());
+            let mut draft = crate::references::Draft::from_entry(lib.get(id).unwrap());
             draft.fields.insert(field.into(), value.into());
             lib.update(id, &draft).unwrap();
         }

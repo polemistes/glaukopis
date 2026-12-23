@@ -24,8 +24,8 @@ use serde::Serialize;
 
 use crate::duplicates::{self, Index, TITLES_ALIKE};
 use crate::error::Result;
-use crate::library::entry::{Draft, Entry};
 use crate::lookup::{Hit, Outcome};
+use crate::references::entry::{Draft, Entry};
 use crate::tr;
 
 use super::pdf::{Named, PdfFacts};
@@ -325,8 +325,8 @@ impl PdfsRead {
 mod tests {
     use super::*;
     use crate::import::proposals::{Known, propose};
-    use crate::library::draft_from_source;
     use crate::lookup::{crossref_hits, k10plus_hits, samples};
+    use crate::references::draft_from_source;
 
     fn library_of(sources: &[&str]) -> Vec<Entry> {
         sources

@@ -33,8 +33,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::bib::latex::fold;
 use crate::error::{Error, Result};
-use crate::library::entry::Draft;
 use crate::net::Client;
+use crate::references::entry::Draft;
 use crate::tr;
 use crate::written::identifiers::{arxiv as arxiv_number, doi as doi_number, isbn as isbn_number};
 

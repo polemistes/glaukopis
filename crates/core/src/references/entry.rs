@@ -14,7 +14,11 @@ pub const FIELD_ID: &str = "glaukopis-id";
 pub const FIELD_ADDED: &str = "glaukopis-added";
 pub const FIELD_MODIFIED: &str = "glaukopis-modified";
 pub const FIELD_MERGED: &str = "glaukopis-merged";
-pub use crate::found::FIELD_ZOTERO;
+/// Where an entry of the library has what it is in Zotero: the key of the
+/// item, as Zotero has it in the addresses of its items
+/// (`http://zotero.org/users/123/items/ABCD2345` has `ABCD2345`). Several
+/// are parted by spaces, as of an entry that others were merged into.
+pub const FIELD_ZOTERO: &str = "glaukopis-zotero";
 
 /// The keys of items in Zotero that a field holds, parted by spaces. What is
 /// no key of Zotero's is left out.

@@ -16,7 +16,8 @@ use crate::error::{Error, IoContext, Result};
 use crate::fsutil::{clean_file_name, safe_file_name, write_atomic};
 use crate::tr;
 
-use super::{Entry, FileRecord, Library, attachments};
+use super::{FileRecord, Library, attachments};
+use crate::references::Entry;
 
 /// What is exported.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -379,7 +380,8 @@ impl Library {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::{Named, draft_from_source, files};
+    use crate::library::{Named, files};
+    use crate::references::draft_from_source;
 
     struct Desk {
         _tmp: tempfile::TempDir,

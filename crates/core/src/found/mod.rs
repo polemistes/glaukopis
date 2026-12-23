@@ -28,7 +28,7 @@ use serde_json::Value;
 
 use crate::document::CiteMode;
 use crate::library::Library;
-use crate::library::entry::Draft;
+use crate::references::entry::Draft;
 
 mod forms;
 mod matching;
@@ -36,12 +36,6 @@ mod matching;
 /// The name of the mark, and of the field an entry has the key of its item
 /// in Zotero in.
 pub const MARK: &str = "found";
-
-/// Where an entry of the library has what it is in Zotero: the key of the
-/// item, as Zotero has it in the addresses of its items
-/// (`http://zotero.org/users/123/items/ABCD2345` has `ABCD2345`). Several
-/// are parted by spaces, as of an entry that others were merged into.
-pub const FIELD_ZOTERO: &str = "glaukopis-zotero";
 
 /// By what a citation was found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

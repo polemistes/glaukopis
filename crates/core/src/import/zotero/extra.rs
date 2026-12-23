@@ -8,7 +8,7 @@
 
 use crate::bib::is_verbatim_field;
 use crate::bib::latex::decode;
-use crate::library::keys::sanitise_key;
+use crate::references::keys::sanitise_key;
 
 use super::dates::{self, Date};
 use super::{markup, text};

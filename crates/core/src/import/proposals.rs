@@ -20,7 +20,7 @@ use serde::Serialize;
 use crate::bib::names::Person;
 use crate::duplicates::{self, Certainty, Index, Match, Reason};
 use crate::library::attachments;
-use crate::library::entry::{Draft, Entry};
+use crate::references::entry::{Draft, Entry};
 
 use super::pdf::{self, Named, PdfFacts};
 use super::searched::Described;
@@ -273,7 +273,8 @@ mod tests {
     use std::sync::atomic::AtomicBool;
 
     use super::*;
-    use crate::library::{Library, draft_from_source, files};
+    use crate::library::{Library, files};
+    use crate::references::draft_from_source;
 
     /// A picture of one dot, as a PNG.
     const DOT: &[u8] = &[

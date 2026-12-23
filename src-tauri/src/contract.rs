@@ -22,9 +22,10 @@ use serde::Serialize;
 use serde_json::Value;
 
 use glaukopis_core::import::{self, bibfile};
-use glaukopis_core::library::{Library, attachments, draft_from_source};
+use glaukopis_core::library::{Library, attachments};
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::{MapInfo, Projects, Summary};
+use glaukopis_core::references::draft_from_source;
 use glaukopis_core::styles::Styles;
 use glaukopis_core::templates::Templates;
 use glaukopis_core::tools::{Tool, Tools};
@@ -314,7 +315,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         },
         pictures: 1,
     };
-    let drafted = glaukopis_core::library::entry::Draft::from_entry(&work);
+    let drafted = glaukopis_core::references::entry::Draft::from_entry(&work);
     let records = vec![
         // As the library has it, and as another file has it.
         glaukopis_core::projectfile::Record {

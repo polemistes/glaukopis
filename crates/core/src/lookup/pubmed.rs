@@ -10,8 +10,8 @@
 
 use crate::bib::names::Person;
 use crate::error::{Error, Result};
-use crate::library::entry::Draft;
 use crate::net::{Client, encode};
+use crate::references::entry::Draft;
 use crate::tr;
 use crate::written::{identifiers::doi, languages};
 

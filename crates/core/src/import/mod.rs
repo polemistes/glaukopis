@@ -29,7 +29,7 @@ use serde::{Deserialize, Serialize};
 use crate::duplicates::{self, Agreement, Certainty, Reason};
 use crate::error::Result;
 use crate::library::Library;
-use crate::library::entry::{Draft, Entry, FIELD_ZOTERO, Summary};
+use crate::references::entry::{Draft, Entry, FIELD_ZOTERO, Summary};
 use crate::tr;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -480,7 +480,7 @@ fn describe(item: &PlanItem) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
 
     fn candidate(src: &str) -> Candidate {
         Candidate { draft: draft_from_source(src).unwrap(), ..Default::default() }

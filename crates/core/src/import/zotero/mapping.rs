@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, HashSet};
 use crate::bib::is_name_field;
 use crate::bib::names::{Person, parse_list};
 use crate::bib::parser::normalise_space;
-use crate::library::entry::{Draft, FIELD_ZOTERO};
+use crate::references::entry::{Draft, FIELD_ZOTERO};
 use crate::tr;
 use crate::written::{languages, pages};
 
@@ -364,7 +364,8 @@ pub(super) fn entry(item: &Item) -> (Draft, Vec<String>) {
         }
     }
 
-    if let Some(key) = fields.take(&["citationKey"]).and_then(crate::library::keys::sanitise_key).or(extra.key.clone())
+    if let Some(key) =
+        fields.take(&["citationKey"]).and_then(crate::references::keys::sanitise_key).or(extra.key.clone())
     {
         draft.key = key;
     }

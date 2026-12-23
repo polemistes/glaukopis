@@ -12,11 +12,12 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use glaukopis_core::library::Library;
 use glaukopis_core::library::files::{Bookmark, Held, store_paths};
-use glaukopis_core::library::{Draft, Entry, Library, draft_from_source};
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
+use glaukopis_core::references::{Draft, Entry, draft_from_source};
 use glaukopis_core::sync::{self, Hears, Sync};
 use glaukopis_server::{Config, Server, serve};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};

@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::library::Library;
-use crate::library::entry::{Draft, Entry};
-use crate::library::keys::{sanitise_key, unique_key};
+use crate::references::entry::{Draft, Entry};
+use crate::references::keys::{sanitise_key, unique_key};
 
 use super::{CarriedReference, Document};
 
@@ -196,7 +196,7 @@ pub fn carry(document: &mut Document, library: Option<&Library>) {
 mod tests {
     use super::super::fixtures::*;
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
 
     #[test]
     fn from_what_the_project_carries() {

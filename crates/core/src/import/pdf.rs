@@ -25,7 +25,7 @@ use unicode_normalization::UnicodeNormalization;
 use crate::bib::names::parse_one;
 use crate::bib::parser::normalise_space;
 use crate::error::{Error, IoContext, Result};
-use crate::library::entry::Draft;
+use crate::references::entry::Draft;
 use crate::tr;
 use crate::written::identifiers::{arxiv, doi, isbn};
 

@@ -22,9 +22,10 @@
     "projects",
     "library",
     "pages",
+    "duplicates",
+    "references",
     "changes",
     "settings",
-    "duplicates",
     "isolated",
     "tools",
     "languages",
@@ -36,11 +37,9 @@
     "net"
   ],
   "wrong": {
-    "duplicates.rs -> library": "",
     "export/mod.rs -> import": "",
     "import/pdf.rs -> ocr": "",
     "languages.rs -> spelling": "",
-    "library/entry.rs -> found": "",
     "library/figures/batch.rs -> ocr": "",
     "library/figures/batch.rs -> pdf": "",
     "library/files.rs -> import": "",

@@ -250,10 +250,10 @@ use std::sync::atomic::AtomicUsize;
 use glaukopis_core::duplicates::Index;
 use glaukopis_core::import::proposals::{self, Known, Proposal};
 use glaukopis_core::import::searched::{self, Asking, PdfRead};
-use glaukopis_core::library::entry::Entry;
 use glaukopis_core::library::files::FileKind;
 use glaukopis_core::lookup::{self, Query, Scope};
 use glaukopis_core::net::Client;
+use glaukopis_core::references::entry::Entry;
 
 use crate::commands::sources::identify;
 

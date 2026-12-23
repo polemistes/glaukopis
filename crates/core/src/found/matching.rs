@@ -16,8 +16,8 @@ use crate::bib::latex::{fold, plain};
 use crate::bib::names::{Person, short_list};
 use crate::duplicates::{self, Agreement, Certainty, Reason, without_article};
 use crate::library::Library;
-use crate::library::entry::{Draft, Entry};
 use crate::lookup::csl;
+use crate::references::entry::{Draft, Entry};
 use crate::tr;
 
 /// How many references are given for one work at most.
@@ -639,7 +639,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::library::draft_from_source;
+    use crate::references::draft_from_source;
 
     /// A small library, such as a classicist may have.
     fn library() -> (tempfile::TempDir, Library) {
@@ -902,7 +902,7 @@ mod tests {
     #[ignore = "a measure, to be run in release: cargo test --release -p glaukopis-core -- --ignored many_found_looked_up"]
     fn many_found_looked_up() {
         use crate::bib::names::Person;
-        use crate::library::entry::Draft;
+        use crate::references::entry::Draft;
 
         let tmp = tempfile::tempdir().unwrap();
         let mut library = Library::open_at(&tmp.path().join("library")).unwrap();

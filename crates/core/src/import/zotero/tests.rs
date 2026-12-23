@@ -8,7 +8,7 @@ use rusqlite::{Connection, params};
 
 use super::*;
 use crate::bib::names::Person;
-use crate::library::entry::{Draft, FIELD_ZOTERO};
+use crate::references::entry::{Draft, FIELD_ZOTERO};
 
 /// The tables that are read, as Zotero's `userdata.sql` and `system.sql`
 /// define them.

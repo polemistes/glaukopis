@@ -31,6 +31,7 @@ pub mod pdf;
 pub mod projectfile;
 pub mod projects;
 pub mod readable;
+pub mod references;
 pub mod releases;
 pub mod settings;
 pub mod sharing;

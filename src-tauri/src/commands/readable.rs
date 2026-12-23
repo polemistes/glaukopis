@@ -11,9 +11,9 @@ use tauri::State;
 use tauri::ipc::Request;
 
 use glaukopis_core::bib;
-use glaukopis_core::library::entry::Draft;
 use glaukopis_core::projectfile::{self, Record};
 use glaukopis_core::readable::{self, Readable};
+use glaukopis_core::references::entry::Draft;
 
 use super::projects::with_head;
 use crate::error::CommandResult;

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use crate::bib;
 use crate::error::{IoContext, Result};
 use crate::found::zotero_key;
-use crate::library::entry::{Draft, FIELD_ZOTERO, zotero_keys};
+use crate::references::entry::{Draft, FIELD_ZOTERO, zotero_keys};
 use crate::tr;
 
 use super::Candidate;
