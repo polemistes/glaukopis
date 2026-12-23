@@ -4,11 +4,11 @@
  * turns to its pages, where the view of them takes it (`PagesView.svelte`).
  */
 
-import { documentOf } from '$lib/project/layout';
+import { documentOf } from '$lib/sides/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { sideApis } from '$lib/project/side-api.svelte';
-import { sides } from '$lib/project/sides.svelte';
+import { sideApis } from '$lib/opened/side-api.svelte';
+import { sides } from '$lib/sides/sides.svelte';
 
 /** The side whose pages are to show the choosing, until they have taken it. */
 let asked = $state<string | null>(null);

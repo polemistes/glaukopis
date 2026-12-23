@@ -31,7 +31,7 @@
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Tree } from '$lib/project/model/tree';
-  import { viewing, type ShownSide } from '$lib/project/ProjectView.svelte';
+  import { viewing, type ShownSide } from '$lib/sides/viewing.svelte';
   import { router } from '$lib/state/router.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { PROJECT } from '$lib/project/model/types';
@@ -43,14 +43,14 @@
   import { everything } from '$lib/search/everything.svelte';
   import FoundList from '$lib/search/FoundList.svelte';
   import { tick, untrack } from 'svelte';
-  import { ancestors, FAVOURITES, folderOf, rowKey, rows as makeRows } from './folders';
+  import { ancestors, folderOf, rowKey, rows as makeRows } from './folders';
+  import { FAVOURITES, listUi } from '$lib/sides/list.svelte';
   import { moveThings, thingsOf, wouldMove } from './changes';
   import { closedTrees } from './closed.svelte';
   import { INBOX, receiving } from './inbox';
   import { filesInto } from './taking-in';
   import { documentInto, elementsInto } from './into-document';
   import { elementsIntoFolder } from './into-folder';
-  import { listUi } from './list.svelte';
   import ListField from './ListField.svelte';
   import { pressed, type ListRow, type ListSurface } from './list-keys';
   import { projectOfElement, ROW, standing, type TreeUnder } from './list-rows';

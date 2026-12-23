@@ -11,7 +11,7 @@ import {
   outlineItems,
   outlinePlace,
 } from './outline';
-import { Folding } from './text/folding.svelte';
+import { Folding } from '$lib/opened/folding.svelte';
 
 describe('the outline', () => {
   it('lists every element as deep as it stands, and leaves out what is under a folded one', () => {

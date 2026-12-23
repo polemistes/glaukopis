@@ -42,7 +42,7 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { foundUi } from './found.svelte';
+  import { foundUi } from '$lib/sides/found.svelte';
   import FoundWork from './FoundWork.svelte';
   import { NO_TEXT } from './gather';
   import { Going, type Entry, type Work } from './going.svelte';

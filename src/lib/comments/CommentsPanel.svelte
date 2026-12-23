@@ -17,7 +17,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import { languages, t } from '$lib/i18n';
-  import { Drafts } from '$lib/project/drafts.svelte';
+  import { Drafts } from '$lib/sides/drafts.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Note, Thread } from '$lib/project/model/types';
   import { colourOf, initials } from '$lib/sharing/connection.svelte';
@@ -30,7 +30,7 @@
   import { ago } from '$lib/util/time';
   import { passageGone } from './marks';
   import { commentsUi } from './ui.svelte';
-  import { answerField, BEGINNING_FIELD, noteField, type Beginning } from './unsent';
+  import { answerField, BEGINNING_FIELD, noteField, type Beginning } from '$lib/sides/unsent';
 
   interface Props {
     project: Project;

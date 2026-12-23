@@ -405,7 +405,7 @@ kbd {
   font-size: var(--text-xs);
 }
 
-/* The places of the row at the top of the window (lib/shell/RowStart.svelte
+/* The places of the row at the top of the window (home/RowStart.svelte
    and RowEnd.svelte), here because the two groups share them: a square that
    is lit while one is at its place. */
 :is([data-row-start], [data-row-end]) .place {

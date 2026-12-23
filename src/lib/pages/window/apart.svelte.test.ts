@@ -39,15 +39,15 @@ vi.mock('$lib/api/pages', async (original) => ({
 }));
 /** The documents that are open, by id. */
 const open = vi.hoisted(() => new Map<string, unknown>());
-vi.mock('$lib/project/open-projects.svelte', () => ({
+vi.mock('$lib/opened/open-projects.svelte', () => ({
   openProjects: { get: (id: string) => open.get(id) },
 }));
 
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { sides } = await import('$lib/project/sides.svelte');
-const { sideApis } = await import('$lib/project/side-api.svelte');
+const { sides } = await import('$lib/sides/sides.svelte');
+const { sideApis } = await import('$lib/opened/side-api.svelte');
 const { router } = await import('$lib/state/router.svelte');
 const { takeForText, showOnPage, wantedOnPages } = await import('../going.svelte');
 const { pagesApart } = await import('./apart.svelte');

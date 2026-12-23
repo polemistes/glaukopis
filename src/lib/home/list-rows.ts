@@ -15,7 +15,8 @@
 import type { ProjectInfo } from '$lib/api/projects';
 import type { Tree } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
-import { FAVOURITES, rowKey, type Row } from './folders';
+import { rowKey, type Row } from './folders';
+import { FAVOURITES } from '$lib/sides/list.svelte';
 import type { ListRow } from './list-keys';
 
 /** How high a row of the list is, in pixels: a folder, a project, a favourite. */

@@ -18,7 +18,7 @@
   import { keysFor } from '$lib/shell/keys.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { pageAsked } from './pages';
+  import { pageAsked } from '$lib/ui/pages';
 
   interface Props {
     page: number;

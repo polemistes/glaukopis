@@ -76,7 +76,7 @@
   import { insertCrossRef, insertFigure } from './commands';
   import { refForm } from '$lib/project/model/text';
   import { hooksOf, viewsByDom } from './ui.svelte';
-  import { pressedFound } from '$lib/found/found.svelte';
+  import { pressedFound } from '$lib/sides/found.svelte';
   import { searchMarks } from '$lib/search/decorations';
   import { spellingFor } from '$lib/spelling/menu';
   import { lookAgain, spellingPlugin } from '$lib/spelling/plugin';

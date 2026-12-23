@@ -28,7 +28,7 @@ import {
 } from '$lib/api/projects';
 import { FORM, formOfStored } from '$lib/project/model/form';
 import { newTextLanguage, t, term } from '$lib/i18n';
-import { openProjects } from '$lib/project/open-projects.svelte';
+import { openProjects } from '$lib/opened/open-projects.svelte';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';

@@ -46,10 +46,10 @@ import {
   type ProjectInfo,
   type Trashed,
 } from '$lib/api/projects';
-import { aboutDocumentUi } from '$lib/document/about-document.svelte';
+import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { currentProject } from '$lib/editor/references.svelte';
-import { goThroughWhenOpen } from '$lib/found/found.svelte';
+import { goThroughWhenOpen } from '$lib/sides/found.svelte';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { projects } from '$lib/state/projects.svelte';
@@ -72,7 +72,7 @@ import {
 } from './changes';
 import { folderOf, folderTree, foldersOpenTo } from './folders';
 import { INBOX, inInbox, receiveIn, receiving } from './inbox';
-import { newWindow } from './list.svelte';
+import { newWindow } from '$lib/sides/list.svelte';
 import { addFiles } from './taking-in';
 import {
   isMindMapPath,

@@ -41,7 +41,7 @@
   import { editorUi } from '$lib/editor/ui.svelte';
   import { blocksHtml } from '$lib/figures/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';
-  import { pressedFound } from '$lib/found/found.svelte';
+  import { pressedFound } from '$lib/sides/found.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { drawnWordAt, spellingMarks } from '$lib/spelling/drawn';

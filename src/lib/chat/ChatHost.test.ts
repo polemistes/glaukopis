@@ -18,10 +18,10 @@ vi.mock(
 const panes = { document: true, tab: 'chat' };
 const sides = { map: { project: 'a' } };
 const opens: { id: string }[] = [];
-vi.mock('$lib/project/panes.svelte', () => ({ panes }));
-vi.mock('$lib/project/sides.svelte', () => ({ sides }));
+vi.mock('$lib/sides/panes.svelte', () => ({ panes }));
+vi.mock('$lib/sides/sides.svelte', () => ({ sides }));
 vi.mock('$lib/history/me.svelte', () => ({ me: () => ({ id: 'hector', name: 'Hector' }) }));
-vi.mock('$lib/project/open-projects.svelte', () => ({
+vi.mock('$lib/opened/open-projects.svelte', () => ({
   openProjects: { all: () => opens, get: (id: string) => opens.find((o) => o.id === id) },
 }));
 

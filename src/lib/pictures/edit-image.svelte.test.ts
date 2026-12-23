@@ -9,7 +9,7 @@ const where = vi.hoisted(() => ({
 }));
 vi.mock('$lib/state/router.svelte', () => where);
 const shown = vi.hoisted(() => ({ showFile: vi.fn() }));
-vi.mock('$lib/viewer/show', () => shown);
+vi.mock('$lib/sides/show', () => shown);
 const said = vi.hoisted(() => ({
   shown: [] as {
     kind: string;

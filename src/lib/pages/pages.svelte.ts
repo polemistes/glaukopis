@@ -44,7 +44,7 @@ import { documents } from '$lib/document/documents.svelte';
 import { documentMark } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
-import { KEPT } from '$lib/viewer/pages';
+import { KEPT } from '$lib/ui/pages';
 import { pagesAsked } from './request';
 
 /** So long after the last change the pages are made anew, in milliseconds, at the least and at the most. */

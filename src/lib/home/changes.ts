@@ -29,7 +29,7 @@ import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notify, notifyError } from '$lib/ui/toast.svelte';
 import { closedTrees } from './closed.svelte';
 import { ancestors, descendants, folderOf, parentOf, topmost } from './folders';
-import { listUi } from './list.svelte';
+import { listUi } from '$lib/sides/list.svelte';
 import { homeUndo, NotNow } from './undo.svelte';
 
 const folderName = (id: string | null) => (id ? projects.folder(id)?.name : undefined);

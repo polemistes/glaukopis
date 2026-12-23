@@ -15,8 +15,8 @@
   import Plus from '@lucide/svelte/icons/plus';
   import type { ProjectInfo } from '$lib/api/projects';
   import { t } from '$lib/i18n';
-  import RowStart from '$lib/shell/RowStart.svelte';
-  import type { ShownSide } from '$lib/project/ProjectView.svelte';
+  import RowStart from './RowStart.svelte';
+  import type { ShownSide } from '$lib/sides/viewing.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { projects } from '$lib/state/projects.svelte';
   import { router } from '$lib/state/router.svelte';
@@ -24,7 +24,7 @@
   import Divider from '$lib/ui/Divider.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { listPane, PANE_WIDTH, paneWidth } from './list.svelte';
+  import { listPane, PANE_WIDTH, paneWidth } from '$lib/sides/list.svelte';
   import { ProjectActions } from './project-actions.svelte';
   import ProjectActionsHost from './ProjectActionsHost.svelte';
   import ProjectList from './ProjectList.svelte';

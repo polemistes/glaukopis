@@ -6,6 +6,7 @@
 
 import { INBOX, type Folder, type ProjectInfo } from '$lib/api/projects';
 import { byName, inTreeOrder } from '$lib/ui/tree-menu';
+import { FAVOURITES } from '$lib/sides/list.svelte';
 
 export { byName };
 
@@ -41,11 +42,6 @@ export interface FavouritesRow {
 }
 
 export type Row = FavouritesRow | FolderRow | ProjectRow;
-
-/** What folds the heading of the favourites, kept among the folders that are closed. */
-export const FAVOURITES = 'favourites';
-/** What folds the row of the surfaces, among what was folded and unfolded by hand. */
-export const SURFACES = 'surfaces';
 
 /** A row's key in the list: `h:` the heading of the favourites, `v:` a favourite, `f:` a folder, `p:` a project. */
 export function rowKey(row: Row): string {

@@ -26,7 +26,7 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Select from '$lib/ui/Select.svelte';
-  import { ABOUT_SECTIONS, type AboutSection } from './about-document.svelte';
+  import { ABOUT_SECTIONS, type AboutSection } from '$lib/sides/about-document.svelte';
   import { checklist, type Remark } from './checklist';
   import { namesInText } from './names-in-text';
   import DocumentType from './DocumentType.svelte';

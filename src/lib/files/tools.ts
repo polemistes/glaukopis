@@ -42,7 +42,7 @@ import { t } from '$lib/i18n';
 import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
-import { anyProject, tabsItems } from '$lib/viewer/show';
+import { anyProject, tabsItems } from '$lib/sides/show';
 import { copyWithoutItems } from './copy-without.svelte';
 import { openLabel, openStored, typeOf } from './open-with.svelte';
 import { canCopy, copyFiles, openWithItem, outwardOf, revealFile } from './outward';

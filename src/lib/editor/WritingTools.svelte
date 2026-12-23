@@ -78,8 +78,8 @@
   import { showPictures } from '$lib/figures/images.svelte';
   import { documents, templateUsedCached, typeAtCached } from '$lib/document/documents.svelte';
   import { insertPartItems } from '$lib/project/adding-parts';
-  import { panes } from '$lib/project/panes.svelte';
-  import { openProjects } from '$lib/project/open-projects.svelte';
+  import { panes } from '$lib/sides/panes.svelte';
+  import { openProjects } from '$lib/opened/open-projects.svelte';
   import { lookOfKind } from '$lib/pages/before';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';

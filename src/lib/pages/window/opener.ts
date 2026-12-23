@@ -6,7 +6,7 @@
  * looked at is not written: that is the window's the pages belong to.
  */
 
-import { opener, type Opener } from '$lib/project/open-projects.svelte';
+import { opener, type Opener } from '$lib/opened/open-projects.svelte';
 import { openProject } from '$lib/state/projects.svelte';
 
 export const pagesOpener: Opener = {

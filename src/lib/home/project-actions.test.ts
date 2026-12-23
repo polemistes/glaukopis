@@ -42,7 +42,7 @@ vi.mock('$lib/ui/toast.svelte', async (original) => ({
   notifyError,
 }));
 
-import { aboutDocumentUi } from '$lib/document/about-document.svelte';
+import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { namingAction, namingTitle, ofFolder, ProjectActions } from './project-actions.svelte';
 
 const project = (id: string, name: string, more: Partial<ProjectInfo> = {}): ProjectInfo => ({

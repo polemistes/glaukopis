@@ -12,7 +12,7 @@ import { t } from '$lib/i18n';
 import { place } from '$lib/ui/floating';
 import { insertMath, splitCitation, toggle, updateCitation } from './commands';
 import { openSelected, passes, placeholder, type EditorHooks } from './plugins';
-import { pressedFound } from '$lib/found/found.svelte';
+import { pressedFound } from '$lib/sides/found.svelte';
 import { pastedTextSlice } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
 import { citationLabel, currentProject, isMissing, languageOf } from './references.svelte';

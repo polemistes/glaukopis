@@ -14,7 +14,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
   import { t } from '$lib/i18n';
-  import { openProjects, type OpenProject } from '$lib/project/open-projects.svelte';
+  import { openProjects, type OpenProject } from '$lib/opened/open-projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { toasts } from '$lib/ui/toast.svelte';
   import { chatShown, chatUi, keepFresh, unreadOf } from './chat.svelte';

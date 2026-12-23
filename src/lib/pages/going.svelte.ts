@@ -5,10 +5,10 @@
  */
 
 import type { Found, Spot } from '$lib/api/pages';
-import { documentOf } from '$lib/project/layout';
+import { documentOf } from '$lib/sides/layout';
 import type { Project } from '$lib/project/model/project.svelte';
-import { sideApis } from '$lib/project/side-api.svelte';
-import { isMap, sides } from '$lib/project/sides.svelte';
+import { sideApis } from '$lib/opened/side-api.svelte';
+import { isMap, sides } from '$lib/sides/sides.svelte';
 import { type MapSide } from '$lib/api/arrangement';
 import { isMade } from '$lib/project/model/spots';
 import type { KindOf } from './ways';

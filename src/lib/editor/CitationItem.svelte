@@ -10,7 +10,7 @@
   import { t } from '$lib/i18n';
   import { truncate } from '$lib/library/format';
   import NoteButton from '$lib/library/NoteButton.svelte';
-  import ShowFileButton from '$lib/viewer/ShowFileButton.svelte';
+  import ShowFileButton from '$lib/sides/ShowFileButton.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { lookup } from './references.svelte';
   import { LOCATOR_LABELS } from '$lib/project/model/schema';

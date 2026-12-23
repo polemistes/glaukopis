@@ -42,7 +42,7 @@
   import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
-  import { listUi } from './list.svelte';
+  import { listUi } from '$lib/sides/list.svelte';
   import type { ListRow } from './list-keys';
   import { SURFACES_KEY, surfaceKey, surfacesKeyRows, surfacesThing } from './surfaces-rows';
   import TrashDialog from './TrashDialog.svelte';

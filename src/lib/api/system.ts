@@ -205,7 +205,7 @@ export interface Settings {
   window: WindowPlace | null;
   /** The same of the window that shows the pages of a document (`pages/window/`). */
   pagesWindow: WindowPlace | null;
-  /** The sides of the window and its panes, as they were left: see `project/sides.svelte.ts`. */
+  /** The sides of the window and its panes, as they were left: see `sides/sides.svelte.ts`. */
   arrangement: Partial<Arrangement> | null;
   /** How wide it is, in pixels. */
   projectsPaneWidth: number;

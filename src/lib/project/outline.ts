@@ -12,7 +12,7 @@
 import { SvelteSet } from 'svelte/reactivity';
 import type { Project } from './model/project.svelte';
 import { isAncestor } from './model/tree';
-import type { Folding } from './text/folding.svelte';
+import type { Folding } from '$lib/opened/folding.svelte';
 import { dropChoices, nearestChoice, type DropChoice } from './text/layout';
 
 export interface OutlineItem {

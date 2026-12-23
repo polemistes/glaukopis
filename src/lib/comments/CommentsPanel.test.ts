@@ -17,11 +17,11 @@ const { flushSync, mount, tick, unmount } = await import('svelte');
 const { SvelteMap } = await import('svelte/reactivity');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { Drafts } = await import('$lib/project/drafts.svelte');
+const { Drafts } = await import('$lib/sides/drafts.svelte');
 const { commentsUi } = await import('./ui.svelte');
-const { answerField, BEGINNING_FIELD, noteField } = await import('./unsent');
+const { answerField, BEGINNING_FIELD, noteField } = await import('$lib/sides/unsent');
 const { default: CommentsPanel } = await import('./CommentsPanel.svelte');
-type Beginning = import('./unsent').Beginning;
+type Beginning = import('$lib/sides/unsent').Beginning;
 
 /** What the open project keeps for the panel, and is followed: what is written, and the comment being begun. */
 function keeper() {

@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const panes = { document: true, tab: 'chat' };
 const sides = { map: { project: 'a' } as { project: string } | null };
-vi.mock('$lib/project/panes.svelte', () => ({ panes }));
-vi.mock('$lib/project/sides.svelte', () => ({ sides }));
+vi.mock('$lib/sides/panes.svelte', () => ({ panes }));
+vi.mock('$lib/sides/sides.svelte', () => ({ sides }));
 vi.mock('$lib/history/me.svelte', () => ({ me: () => ({ id: 'hector', name: 'Hector' }) }));
 
 const { chatShown, chatUi, hasChat, keepFresh, tabShown, unreadCount } =

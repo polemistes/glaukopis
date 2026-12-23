@@ -65,7 +65,7 @@
   import { ALL_COLUMNS, canTakeOut, firstDescending, toggled } from './columns';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import FileReader from './FileReader.svelte';
-  import { anyProject, tabsItems } from '$lib/viewer/show';
+  import { anyProject, tabsItems } from '$lib/sides/show';
   import {
     assign,
     exportFiles,

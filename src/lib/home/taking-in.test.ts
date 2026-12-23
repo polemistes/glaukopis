@@ -31,7 +31,7 @@ const list = vi.hoisted(() => ({
 }));
 vi.mock('$lib/state/projects.svelte', () => ({ projects: list.projects }));
 vi.mock('./inbox', () => ({ receiving: () => list.receives }));
-vi.mock('./list.svelte', () => ({ listUi: list.listUi }));
+vi.mock('$lib/sides/list.svelte', () => ({ listUi: list.listUi }));
 
 const said = vi.hoisted(() => ({
   shown: [] as { message: string; action?: { label: string; run: () => void } }[],

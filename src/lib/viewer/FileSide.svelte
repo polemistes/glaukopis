@@ -23,7 +23,7 @@
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { t } from '$lib/i18n';
   import type { FileSide } from '$lib/api/arrangement';
-  import { sides } from '$lib/project/sides.svelte';
+  import { sides } from '$lib/sides/sides.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -36,8 +36,8 @@
   import PdfView from './PdfView.svelte';
   import PlacesPopover from './PlacesPopover.svelte';
   import PrintRangeDialog from './PrintRangeDialog.svelte';
-  import { showFile } from './show';
-  import { activeTab, START } from './sources';
+  import { showFile } from '$lib/sides/show';
+  import { activeTab, START } from '$lib/sides/sources';
   import TabRow from './TabRow.svelte';
   import { ToNotebook } from './to-notebook.svelte';
   import ViewerBar from './ViewerBar.svelte';

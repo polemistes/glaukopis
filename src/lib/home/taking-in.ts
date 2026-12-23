@@ -26,7 +26,7 @@ import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { ancestors } from './folders';
 import { receiving } from './inbox';
-import { listUi } from './list.svelte';
+import { listUi } from '$lib/sides/list.svelte';
 
 /** How long what was made is said. */
 const SAID_FOR = 8000;

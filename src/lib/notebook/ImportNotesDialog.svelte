@@ -26,7 +26,7 @@
     type NotesLook,
   } from '$lib/api/notebook';
   import { INBOX } from '$lib/home/inbox';
-  import { listPane, listUi } from '$lib/home/list.svelte';
+  import { listPane, listUi } from '$lib/sides/list.svelte';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/state/projects.svelte';
   import Button from '$lib/ui/Button.svelte';

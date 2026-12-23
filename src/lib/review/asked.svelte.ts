@@ -3,7 +3,7 @@
  * a moment given, as when a project was written in on two computers while
  * they were apart. The document pane opens its tab of changes
  * once a side of that project is the active one, and gives the review the
- * moment (`project/document-pane.svelte.ts`).
+ * moment (`frame/document-pane.svelte.ts`).
  */
 
 import type { Choice } from './source';

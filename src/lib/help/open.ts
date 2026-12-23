@@ -6,7 +6,7 @@
  */
 
 import { router } from '$lib/state/router.svelte';
-import { sides } from '$lib/project/sides.svelte';
+import { sides } from '$lib/sides/sides.svelte';
 import { settingsUi } from '$lib/settings/settings-ui.svelte';
 import { keysUi } from '$lib/shell/keys.svelte';
 import { helpUi } from './help-ui.svelte';

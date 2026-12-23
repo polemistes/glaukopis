@@ -28,10 +28,10 @@ import Trash2 from '@lucide/svelte/icons/trash-2';
 import { languages, t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { commentsUi } from '$lib/comments/ui.svelte';
-import { aboutDocumentUi } from '$lib/document/about-document.svelte';
+import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { numbering } from '$lib/figures/numbering.svelte';
-import { goThrough } from '$lib/found/found.svelte';
+import { goThrough } from '$lib/sides/found.svelte';
 import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
@@ -64,8 +64,8 @@ import { PROJECT, STATUSES } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
 import { elementFrom, saysWhence } from './from.svelte';
 import { carriedWithin, pickElement } from './picker.svelte';
-import { sideApis } from './side-api.svelte';
-import { sides } from './sides.svelte';
+import { sideApis } from '$lib/opened/side-api.svelte';
+import { sides } from '$lib/sides/sides.svelte';
 import { pictureItems } from '$lib/pictures/items';
 
 /** What is dragged when elements are. */

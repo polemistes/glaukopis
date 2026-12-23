@@ -15,7 +15,7 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import type { Project } from './model/project.svelte';
-  import { openProjects } from './open-projects.svelte';
+  import { openProjects } from '$lib/opened/open-projects.svelte';
 
   interface Props {
     project: Project;

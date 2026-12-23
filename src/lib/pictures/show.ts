@@ -4,7 +4,7 @@
  */
 
 import type { Project } from '$lib/project/model/project.svelte';
-import { sideApis } from '$lib/project/side-api.svelte';
+import { sideApis } from '$lib/opened/side-api.svelte';
 
 export function showMade(project: Project, id: string) {
   for (const api of sideApis.values())

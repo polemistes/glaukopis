@@ -2,7 +2,7 @@
   import Copy from '@lucide/svelte/icons/copy';
   import Eye from '@lucide/svelte/icons/eye';
   import { libraryGet } from '$lib/api/library';
-  import { showFile } from '$lib/viewer/show';
+  import { showFile } from '$lib/sides/show';
   import type { Snippet } from 'svelte';
   import { onMount, tick, untrack } from 'svelte';
   import Plus from '@lucide/svelte/icons/plus';

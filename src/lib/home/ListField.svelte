@@ -16,7 +16,7 @@
   import { openMenu } from '$lib/ui/menu.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { listUi } from './list.svelte';
+  import { listUi } from '$lib/sides/list.svelte';
 
   interface Props {
     /** Whether the field searches what is written in the projects as well: the list at the left. */

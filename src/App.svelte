@@ -4,7 +4,7 @@
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
   import { languageSet, languagesInfo, logPage } from '$lib/api/system';
-  import { listPane, newWindow, toSearch } from '$lib/home/list.svelte';
+  import { listPane, newWindow, toSearch } from '$lib/sides/list.svelte';
   import { noticesTake, onNotices } from '$lib/api/notices';
   import { setEditorFont } from '$lib/editor/letters';
   import { languageName, languages, load, t } from '$lib/i18n';
@@ -21,8 +21,8 @@
   import { watchDrawn } from '$lib/shell/as-drawn';
   import { askIfToldHere } from '$lib/state/new-version.svelte';
   import { keysUi, shortcuts } from '$lib/shell/keys.svelte';
-  import KeySheet from '$lib/shell/KeySheet.svelte';
-  import Palette from '$lib/shell/Palette.svelte';
+  import KeySheet from '$lib/frame/KeySheet.svelte';
+  import Palette from '$lib/frame/Palette.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { applyOwn, clearOwn } from '$lib/theme/own';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
@@ -32,7 +32,7 @@
   import ReferenceHost from '$lib/library/ReferenceHost.svelte';
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
-  import TopRow from '$lib/shell/TopRow.svelte';
+  import TopRow from '$lib/frame/TopRow.svelte';
   import LibrarySwitch from '$lib/files/LibrarySwitch.svelte';
   import ProjectsPane from '$lib/home/ProjectsPane.svelte';
   import StartView from '$lib/home/StartView.svelte';
@@ -51,20 +51,21 @@
   import ShapingFirst from '$lib/home/ShapingFirst.svelte';
   import { convertSnippets, type ConvertingNow } from '$lib/notebook/converting';
   import ConvertingFirst from '$lib/notebook/ConvertingFirst.svelte';
-  import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
-  import { openProjects } from '$lib/project/open-projects.svelte';
-  import { sides } from '$lib/project/sides.svelte';
+  import ProjectView from '$lib/frame/ProjectView.svelte';
+  import { viewing } from '$lib/sides/viewing.svelte';
+  import { openProjects } from '$lib/opened/open-projects.svelte';
+  import { sides } from '$lib/sides/sides.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { panes } from '$lib/project/panes.svelte';
+  import { panes } from '$lib/sides/panes.svelte';
   import SettingsDialog from '$lib/settings/SettingsDialog.svelte';
-  import ApartHost from '$lib/sync/ApartHost.svelte';
+  import ApartHost from '$lib/sync/apart/ApartHost.svelte';
   import { settingsUi } from '$lib/settings/settings-ui.svelte';
   import HelpView from '$lib/help/HelpView.svelte';
   import { HELP_OFFERED, helpUi } from '$lib/help/help-ui.svelte';
   import { toggleHelp } from '$lib/help/open';
   import { hearPagesWindow } from '$lib/pages';
   // The ways a file is shown in a side, with the hook of the e2e scripts.
-  import '$lib/viewer/show';
+  import '$lib/sides/show';
 
   const route = $derived(router.route);
 

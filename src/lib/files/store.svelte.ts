@@ -43,7 +43,7 @@ import { libraryRemove, type StoredFile, type Summary } from '$lib/api/library';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { bringIn } from '$lib/documents/bringing.svelte';
-import { goThroughWhenOpen } from '$lib/found/found.svelte';
+import { goThroughWhenOpen } from '$lib/sides/found.svelte';
 import { descendants } from '$lib/home/folders';
 import { listed, t } from '$lib/i18n';
 import { shortLabel } from '$lib/library/format';

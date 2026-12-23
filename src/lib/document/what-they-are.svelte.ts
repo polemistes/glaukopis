@@ -8,11 +8,11 @@
 
 import { numbering } from '$lib/figures/numbering.svelte';
 import { pagesApart } from '$lib/pages';
-import { documentOf } from '$lib/project/layout';
+import { documentOf } from '$lib/sides/layout';
 import type { Project } from '$lib/project/model/project.svelte';
-import { openProjects } from '$lib/project/open-projects.svelte';
-import { isMap, sides } from '$lib/project/sides.svelte';
-import { aboutDocumentUi } from './about-document.svelte';
+import { openProjects } from '$lib/opened/open-projects.svelte';
+import { isMap, sides } from '$lib/sides/sides.svelte';
+import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { levelsAt, whatIs, type Is } from '$lib/project/levels';
 
 /** What is said of an element in its place: what it is, or that it is nothing, which it can be made something from. */

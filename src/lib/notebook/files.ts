@@ -9,7 +9,7 @@ import type { FileView } from '$lib/api/files';
 import { attachmentOpen } from '$lib/api/library';
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { showFile } from '$lib/viewer/show';
+import { showFile } from '$lib/sides/show';
 
 const asked = new Map<string, Promise<FileView | null>>();
 

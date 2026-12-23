@@ -6,7 +6,7 @@
  */
 
 import type { Thread } from '$lib/project/model/types';
-import type { Beginning } from './unsent';
+import type { Beginning } from '$lib/sides/unsent';
 
 class CommentsUi {
   /** The thread the panel is to show, when it was asked for. */

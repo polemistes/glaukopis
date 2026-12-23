@@ -67,7 +67,7 @@
   import type { Project } from '../model/project.svelte';
   import { isAncestor } from '../model/tree';
   import { pieces } from '../pieces';
-  import type { Folding } from './folding.svelte';
+  import type { Folding } from '$lib/opened/folding.svelte';
   import { headingOfSelection, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
   import {

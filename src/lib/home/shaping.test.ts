@@ -43,7 +43,7 @@ vi.mock('$lib/state/settings.svelte', () => ({
   },
 }));
 vi.mock('$lib/state/projects.svelte', () => ({ projects: { closed: async () => {} } }));
-vi.mock('$lib/project/open-projects.svelte', () => ({
+vi.mock('$lib/opened/open-projects.svelte', () => ({
   openProjects: { get: (id: string) => (api.open.has(id) ? {} : undefined) },
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({

@@ -7,7 +7,7 @@
    * what there is to know of the pages, where there is anything; and whether
    * the pages are kept as they are (`keeping/`). It reads the
    * view of the pages and acts on it. What the bar has no room for goes into
-   * its menu More (`tuckedItems`, `project/bar-fit.ts`). The window of the pages
+   * its menu More (`tuckedItems`, `frame/bar-fit.ts`). The window of the pages
    * has the same in its row (`window/PagesWindow.svelte`).
    */
   import type { Snippet } from 'svelte';
@@ -29,7 +29,7 @@
   import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { percent, ZOOMS } from '$lib/ui/zoom';
-  import { pageAsked } from '$lib/viewer/pages';
+  import { pageAsked } from '$lib/ui/pages';
   import type PagesView from './PagesView.svelte';
   import AddButton from './adding/AddButton.svelte';
 

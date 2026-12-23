@@ -20,7 +20,7 @@ import { notifyError } from '$lib/ui/toast.svelte';
 import { bringBack, trash } from './changes';
 import { closedTrees } from './closed.svelte';
 import { ancestors } from './folders';
-import { listUi } from './list.svelte';
+import { listUi } from '$lib/sides/list.svelte';
 import { homeUndo } from './undo.svelte';
 
 /** A document made of an element, and the element as it stood, for the way back of a move. */

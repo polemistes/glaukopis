@@ -22,7 +22,7 @@ import { t } from '$lib/i18n';
 import { router, type Route } from '$lib/state/router.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
-import { showFile } from '$lib/viewer/show';
+import { showFile } from '$lib/sides/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { groupOf, nameOf, ofPixels } from './elements';

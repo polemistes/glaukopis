@@ -14,7 +14,7 @@ import { bodySchema } from '$lib/project/model/schema';
 import { nodeOf } from '$lib/found/change';
 import type { Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import { pageAsked } from '$lib/viewer/pages';
+import { pageAsked } from '$lib/ui/pages';
 import * as Y from 'yjs';
 
 /** What was written: a page by its number, or words to find. */

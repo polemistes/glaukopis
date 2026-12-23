@@ -10,7 +10,7 @@
  * white in between.
  */
 
-import { widthWanted } from '$lib/viewer/pages';
+import { widthWanted } from '$lib/ui/pages';
 import { outlined } from './outlined';
 import { painted } from './painted';
 

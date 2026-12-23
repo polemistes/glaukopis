@@ -5,7 +5,7 @@ const told = vi.hoisted(() => ({
   open: new Map<string, unknown>(),
   is: {} as Record<string, string>,
 }));
-vi.mock('$lib/project/open-projects.svelte', () => ({
+vi.mock('$lib/opened/open-projects.svelte', () => ({
   openProjects: { get: (id: string) => told.open.get(id) },
 }));
 vi.mock('$lib/figures/numbering.svelte', async (original) => ({
@@ -17,8 +17,8 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { cleanType } = await import('$lib/project/model/changing/held-types');
 const { pagesApart } = await import('$lib/pages');
-const { sides } = await import('$lib/project/sides.svelte');
-const { aboutDocumentUi } = await import('./about-document.svelte');
+const { sides } = await import('$lib/sides/sides.svelte');
+const { aboutDocumentUi } = await import('$lib/sides/about-document.svelte');
 const { whatTheyAre } = await import('./what-they-are.svelte');
 
 /** A book of two chapters, the first with a section, and one that is nothing; open in the text. */

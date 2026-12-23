@@ -11,7 +11,7 @@ vi.mock('$lib/api/projects', async (original) => ({
   projectSaveView: async () => void kept.views++,
 }));
 
-const { opener } = await import('$lib/project/open-projects.svelte');
+const { opener } = await import('$lib/opened/open-projects.svelte');
 const { pagesOpener } = await import('./opener');
 
 it('a document whose pages are shown in their own window is opened, but not as something the writer opened', async () => {

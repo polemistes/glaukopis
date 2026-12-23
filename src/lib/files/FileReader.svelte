@@ -28,7 +28,7 @@
   import PdfView from '$lib/viewer/PdfView.svelte';
   import PrintRangeDialog from '$lib/viewer/PrintRangeDialog.svelte';
   import ViewerBar from '$lib/viewer/ViewerBar.svelte';
-  import { START } from '$lib/viewer/sources';
+  import { START } from '$lib/sides/sources';
   import { ToNotebook } from '$lib/viewer/to-notebook.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { viewers } from '$lib/viewer/viewers.svelte';

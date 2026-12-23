@@ -18,7 +18,7 @@
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/api/pages';
   import { PROJECT } from '$lib/project/model/types';
-  import { OpenProjects, type OpenProject } from '$lib/project/open-projects.svelte';
+  import { OpenProjects, type OpenProject } from '$lib/opened/open-projects.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { look, speak } from '$lib/shell/page-start';
   import { followChanges } from '$lib/state/changes.svelte';
