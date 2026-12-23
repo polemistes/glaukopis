@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildTree, viewOf, type FlatNode } from '../model/tree';
-import type { NodeRecord } from '../model/types';
+import { buildTree, viewOf, type FlatNode } from '$lib/project/model/tree';
+import type { NodeRecord } from '$lib/project/model/types';
 import {
   ARROWHEAD,
   arrowheadsOf,

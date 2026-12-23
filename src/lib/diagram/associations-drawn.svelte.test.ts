@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock(
   'svelte',
   // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
-  () => import('../../../../node_modules/svelte/src/index-client.js'),
+  () => import('../../../node_modules/svelte/src/index-client.js'),
 );
 
 const { flushSync, mount, unmount } = await import('svelte');

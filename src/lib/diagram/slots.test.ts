@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildTree, type FlatNode } from '../model/tree';
-import type { NodeRecord, Position } from '../model/types';
+import { buildTree, type FlatNode } from '$lib/project/model/tree';
+import type { NodeRecord, Position } from '$lib/project/model/types';
 import { layout, type Size } from './layout';
 import { columns, slotAt, SLOT_END, SLOT_REACH } from './slots';
 

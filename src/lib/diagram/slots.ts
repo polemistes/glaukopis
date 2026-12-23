@@ -12,8 +12,8 @@
  * is placed by hand and keeps its order.
  */
 
-import type { Tree } from '../model/tree';
-import type { Position, Side } from '../model/types';
+import type { Tree } from '$lib/project/model/tree';
+import type { Position, Side } from '$lib/project/model/types';
 import type { Layout, Placed } from './layout';
 
 export interface Slot {

@@ -33,22 +33,22 @@
   import { drag, dropTarget } from '$lib/ui/drag.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import MapDiagram from '$lib/project/diagram/MapDiagram.svelte';
+  import MapDiagram from '$lib/diagram/MapDiagram.svelte';
   import { filesDropped, mapOfIt } from '$lib/project/drops';
   import type { DocumentMark, ElementsPayload } from '$lib/project/elements';
   import { documentOf } from '$lib/sides/layout';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { openProjects } from '$lib/opened/open-projects.svelte';
-  import { outlineItems } from '$lib/project/outline';
+  import { outlineItems } from '$lib/text/outline';
   import { panes } from '$lib/sides/panes.svelte';
   import { pathRenaming } from './path-rename.svelte';
   import SideBar from './SideBar.svelte';
   import { sideApis, type SideApi } from '$lib/opened/side-api.svelte';
   import { sides } from '$lib/sides/sides.svelte';
   import { type MapSide } from '$lib/api/arrangement';
-  import MapText from '$lib/project/text/MapText.svelte';
-  import Outline from '$lib/project/text/Outline.svelte';
+  import MapText from '$lib/text/MapText.svelte';
+  import Outline from '$lib/text/Outline.svelte';
 
   interface Props {
     spec: MapSide;

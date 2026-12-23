@@ -9,11 +9,11 @@
  * yet be written in is the diagram's.
  */
 
-import { canJoinElements, joinChosen } from '../elements';
+import { canJoinElements, joinChosen } from '$lib/project/elements';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
-import { indent, outdent, removeElements, shift, type ElementActions } from '../elements';
-import type { Project } from '../model/project.svelte';
-import type { Tree } from '../model/tree';
+import { indent, outdent, removeElements, shift, type ElementActions } from '$lib/project/elements';
+import type { Project } from '$lib/project/model/project.svelte';
+import type { Tree } from '$lib/project/model/tree';
 import { neighbour, type Layout } from './layout';
 import { keyOf } from '$lib/shell/keys.svelte';
 

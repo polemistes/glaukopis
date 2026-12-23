@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Project } from '../model/project.svelte';
-import { PROJECT } from '../model/types';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { layout } from './layout';
 import { foldAll, pressed, type Diagram } from './keys';
 

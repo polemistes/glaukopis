@@ -8,7 +8,7 @@
   import Minimize2 from '@lucide/svelte/icons/minimize-2';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import { commentsUi } from '$lib/comments/ui.svelte';
-  import { widthFor } from '../model/picture-width';
+  import { widthFor } from '$lib/project/model/picture-width';
   import { colourOf, initials } from '$lib/sharing/connection.svelte';
   import type { KeyAction } from '$lib/editor/plugins';
   import { numbering } from '$lib/figures/numbering.svelte';
@@ -20,9 +20,9 @@
   import type { RectLike } from '$lib/ui/floating';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { whatTheyAre } from '$lib/document/what-they-are.svelte';
-  import { associationMenu, linkHolderOf } from '../associations';
+  import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { tooltip } from '$lib/ui/tooltip';
-  import ElementBox from '../ElementBox.svelte';
+  import ElementBox from '$lib/project/ElementBox.svelte';
   import {
     canPaste,
     clipboard,
@@ -30,21 +30,21 @@
     cutElements,
     pasteElements,
     pastesUnderItself,
-  } from '../clipboard.svelte';
+  } from '$lib/project/clipboard.svelte';
   import {
     elementMenu,
     setAsItems,
     type DocumentMark,
     type ElementActions,
     type ElementsPayload,
-  } from '../elements';
-  import { carryAcross } from '../elsewhere';
+  } from '$lib/project/elements';
+  import { carryAcross } from '$lib/project/elsewhere';
   import { notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import ElementTooltip from '../ElementTooltip.svelte';
-  import type { Project } from '../model/project.svelte';
-  import { isAncestor, numbered, subtree } from '../model/tree';
-  import type { Position } from '../model/types';
-  import { pieces } from '../pieces';
+  import ElementTooltip from '$lib/project/ElementTooltip.svelte';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import { isAncestor, numbered, subtree } from '$lib/project/model/tree';
+  import type { Position } from '$lib/project/model/types';
+  import { pieces } from '$lib/project/pieces';
   import type { Camera } from '$lib/ui/camera';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
@@ -52,7 +52,7 @@
   import AssociationLabels from './AssociationLabels.svelte';
   import DiagramNode from './DiagramNode.svelte';
   import { foldAll, pressed, type Diagram } from './keys';
-  import { progressOf, progressWords } from '../status';
+  import { progressOf, progressWords } from '$lib/project/status';
   import { associationsOf, drawing, linesOf } from './lines';
   import { layout, type Layout, type Size } from './layout';
   import { Measuring } from './measuring';

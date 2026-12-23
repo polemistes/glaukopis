@@ -34,12 +34,12 @@
     setAsItems,
     shift,
     type ElementsPayload,
-  } from '../elements';
-  import { kindColour } from '../model/kinds';
-  import { kindLabel } from '../model/parts';
-  import PartWord from '../PartWord.svelte';
-  import type { Project } from '../model/project.svelte';
-  import { subtree } from '../model/tree';
+  } from '$lib/project/elements';
+  import { kindColour } from '$lib/project/model/kinds';
+  import { kindLabel } from '$lib/project/model/parts';
+  import PartWord from '$lib/project/PartWord.svelte';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import { subtree } from '$lib/project/model/tree';
   import {
     depthWanted,
     listed,
@@ -47,7 +47,7 @@
     outlineIndent,
     outlinePlace,
     type OutlineItem,
-  } from '../outline';
+  } from './outline';
   import { placeAt } from './layout';
 
   interface Props {

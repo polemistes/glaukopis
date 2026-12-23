@@ -8,8 +8,8 @@
  * page or at Svelte, so that each decision can be tested by itself.
  */
 
-import type { LinkRecord, NodeRecord } from '../model/types';
-import type { Tree } from '../model/tree';
+import type { LinkRecord, NodeRecord } from '$lib/project/model/types';
+import type { Tree } from '$lib/project/model/tree';
 
 /** What a row needs to know of its element. */
 export type RowFacts = Pick<NodeRecord, 'excluded' | 'empty' | 'include' | 'words'>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kindColour } from '../model/kinds';
+import { kindColour } from '$lib/project/model/kinds';
 import { arrowheadsOf, associationCurve, type Box } from './layout';
 import { associationDrawn } from './lines';
 

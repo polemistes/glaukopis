@@ -18,8 +18,8 @@
  * the centre of each element.
  */
 
-import type { Tree } from '../model/tree';
-import type { NodeRecord, Position, Side } from '../model/types';
+import type { Tree } from '$lib/project/model/tree';
+import type { NodeRecord, Position, Side } from '$lib/project/model/types';
 import { clearance, joined, moved, piece, reach, type Outline } from './contour';
 
 export interface Size {

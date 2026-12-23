@@ -4,9 +4,9 @@
  * to be seen of its ends.
  */
 
-import { kindColour } from '../model/kinds';
-import type { Tree } from '../model/tree';
-import type { LinkRecord, Position } from '../model/types';
+import { kindColour } from '$lib/project/model/kinds';
+import type { Tree } from '$lib/project/model/tree';
+import type { LinkRecord, Position } from '$lib/project/model/types';
 import {
   arrowheadsOf,
   associationCurve,

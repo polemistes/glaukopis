@@ -7,7 +7,7 @@
     cutElements,
     pasteElements,
     pastesUnderItself,
-  } from '../clipboard.svelte';
+  } from '$lib/project/clipboard.svelte';
   import { TextSelection } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
@@ -25,11 +25,11 @@
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
   import { continueLine, continuesAt } from '$lib/editor/numbers';
-  import { widthFor } from '../model/picture-width';
+  import { widthFor } from '$lib/project/model/picture-width';
   import type { KeyAction } from '$lib/editor/plugins';
   import type RichText from '$lib/editor/RichText.svelte';
   import type { FocusAt } from '$lib/editor/RichText.svelte';
-  import { bodySchema } from '../model/schema';
+  import { bodySchema } from '$lib/project/model/schema';
   import { editorUi, hooksOf, viewsByDom } from '$lib/editor/ui.svelte';
   import { citationLabel } from '$lib/editor/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
@@ -48,10 +48,10 @@
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import LinesField from '$lib/ui/LinesField.svelte';
-  import { associationMenu, linkHolderOf } from '../associations';
-  import { kindColour } from '../model/kinds';
-  import { endsWritten } from '../model/changing/links';
-  import { holdsNothing } from '../model/changing/texts';
+  import { associationMenu, linkHolderOf } from '$lib/project/associations';
+  import { kindColour } from '$lib/project/model/kinds';
+  import { endsWritten } from '$lib/project/model/changing/links';
+  import { holdsNothing } from '$lib/project/model/changing/texts';
   import {
     elementMenu,
     indent as indentElement,
@@ -61,12 +61,12 @@
     type DocumentMark,
     type ElementActions,
     type ElementsPayload,
-  } from '../elements';
+  } from '$lib/project/elements';
   import { openDrawnWordMenu } from '$lib/spelling/drawn';
   import { replaceWhenShown } from '$lib/spelling/menu';
-  import type { Project } from '../model/project.svelte';
-  import { isAncestor } from '../model/tree';
-  import { pieces } from '../pieces';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import { isAncestor } from '$lib/project/model/tree';
+  import { pieces } from '$lib/project/pieces';
   import type { Folding } from '$lib/opened/folding.svelte';
   import { headingOfSelection, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
@@ -89,7 +89,7 @@
     type Row,
   } from './layout';
   import TextSection, { type Part } from './TextSection.svelte';
-  import { progressOf, progressWords } from '../status';
+  import { progressOf, progressWords } from '$lib/project/status';
   import { settings } from '$lib/state/settings.svelte';
   import { reviewing } from '$lib/review/context';
   import type { Spot } from '$lib/api/pages';

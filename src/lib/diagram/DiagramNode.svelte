@@ -19,13 +19,13 @@
   import { initials } from '$lib/sharing/connection.svelte';
   import type { MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { compareCopy } from '../copies.svelte';
-  import { kindColour } from '../model/kinds';
-  import { kindLabel } from '../model/parts';
-  import PartWord from '../PartWord.svelte';
-  import { number, statusWords } from '../status';
-  import type { Other, Project } from '../model/project.svelte';
-  import type { NodeRecord } from '../model/types';
+  import { compareCopy } from '$lib/project/copies.svelte';
+  import { kindColour } from '$lib/project/model/kinds';
+  import { kindLabel } from '$lib/project/model/parts';
+  import PartWord from '$lib/project/PartWord.svelte';
+  import { number, statusWords } from '$lib/project/status';
+  import type { Other, Project } from '$lib/project/model/project.svelte';
+  import type { NodeRecord } from '$lib/project/model/types';
   import type { Placed } from './layout';
   import type { Measuring } from './measuring';
 

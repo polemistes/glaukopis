@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildTree, isAncestor, type FlatNode } from '../model/tree';
-import type { LinkRecord } from '../model/types';
+import { buildTree, isAncestor, type FlatNode } from '$lib/project/model/tree';
+import type { LinkRecord } from '$lib/project/model/types';
 import {
   bracketsOf,
   depthAt,

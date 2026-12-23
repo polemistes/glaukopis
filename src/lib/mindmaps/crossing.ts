@@ -7,7 +7,7 @@
  * two measure them otherwise, and a map is tidied in a moment.
  */
 
-import { balance } from '$lib/project/diagram/layout';
+import { balance } from '$lib/diagram/layout';
 import { KIND_COLOURS, kindColour, nextKindColour } from '$lib/project/model/kinds';
 import type { Portable, PortableElement } from '$lib/project/model/portable';
 import type { Block, Inline } from '$lib/api/text';

@@ -10,10 +10,10 @@
  */
 
 import { SvelteSet } from 'svelte/reactivity';
-import type { Project } from './model/project.svelte';
-import { isAncestor } from './model/tree';
+import type { Project } from '$lib/project/model/project.svelte';
+import { isAncestor } from '$lib/project/model/tree';
 import type { Folding } from '$lib/opened/folding.svelte';
-import { dropChoices, nearestChoice, type DropChoice } from './text/layout';
+import { dropChoices, nearestChoice, type DropChoice } from './layout';
 
 export interface OutlineItem {
   id: string;

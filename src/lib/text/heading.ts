@@ -22,7 +22,7 @@
 
 import { Fragment, type Node } from 'prosemirror-model';
 import { TextSelection, type Selection } from 'prosemirror-state';
-import { titleSchema } from '../model/schema';
+import { titleSchema } from '$lib/project/model/schema';
 
 /** The marks a name may have: those of the title's schema. */
 const NAME_MARKS = new Set(Object.keys(titleSchema.marks));
