@@ -1,5 +1,5 @@
 // A title block put into a plain document that has a text, and an element
-// deleted with its text kept (the addendum of 2026-12-12 to record 0190).
+// deleted with its text kept.
 // From Insert › Part, and from Part in the menu a right-click in the text
 // opens, the title block stands before the text, in the text view and where it
 // is printed, and is in view; one Undo takes it away and leaves the text as it

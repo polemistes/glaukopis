@@ -1,4 +1,4 @@
-// An image split in two in the image editor (record 0136; stage 4 of
+// An image split in two in the image editor (stage 4 of
 // docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md). A double page
 // is drawn (two blocks of text with a white gutter between them at 0.46 of
 // the width), taken into Files, and:

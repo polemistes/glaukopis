@@ -1,8 +1,8 @@
-// A thing written in the window Quick document (record 0109; the Inbox,
+// A thing written in the window Quick document (the Inbox,
 // docs/plans/the-inbox-and-surfaces.md, stage 4): the program is launched
 // with --snippet in a data folder of the run, with the application not
 // running. The window opens with its title, the row over the field (the one
-// row of every text, record 0163: the menus of kinds, Bold and Italic, the
+// row of every text: the menus of kinds, Bold and Italic, the
 // menu of marks, the highlighter, undo and redo, Insert, and at its end Add
 // a file, Clear and To the Inbox, in one line in a window of 500 by 320; no
 // spelling and no breaks, which write the settings), an
@@ -192,7 +192,7 @@ try {
   );
   check('the word is bold by Ctrl+B', (await win.exec(`return document.querySelector('${FIELD} strong')?.textContent ?? ''`)) === 'bold');
   check('To the Inbox can be pressed now', (await sendDisabled(win)) === false);
-  // A word made italic by the button Italic of the row, a press (the addendum of 2026-12-01 to record 0163); then the cursor back at the end.
+  // A word made italic by the button Italic of the row, a press; then the cursor back at the end.
   await win.exec(
     `const walk = document.createTreeWalker(document.querySelector('${FIELD}'), NodeFilter.SHOW_TEXT);
      let n = walk.nextNode(); while (n && !n.data.includes('First')) n = walk.nextNode();

@@ -1,5 +1,5 @@
 /**
- * A project: the shared document, and its reactive reading. See ADR 0002.
+ * A project: the shared document, and its reactive reading.
  *
  * What changes it is in files of their own, whose methods the project takes
  * in (`changing/`): its elements, what it keeps of references, and
@@ -681,7 +681,7 @@ export class Project {
 
   /**
    * A project begins with its own element, named `name`; one written before
-   * ADR 0037, as maps with a centre each and loose elements beside, is
+   * a project was one tree, as maps with a centre each and loose elements beside, is
    * brought into one tree. Done once, saved but not undone; nothing happens
    * to a project that is in shape. Not for a joined project that has not
    * arrived yet: its element is on its way. A project that begins now, with

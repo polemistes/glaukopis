@@ -1,5 +1,5 @@
-// What the log of a run says of the size and the scale a window is drawn at
-// (record 0052, the addendum of 2026-12-09): the page says what it has of
+// What the log of a run says of the size and the scale a window is drawn at:
+// the page says what it has of
 // the window as it is shown, a second and five seconds after, and so does
 // the shell of what GTK has of it; here, where nothing is amiss, the two
 // agree. A window given another size is said again when its size has

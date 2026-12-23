@@ -1,6 +1,6 @@
 /**
  * What a window with a page of its own begins with, where it is no window of
- * the application (the window of a snippet, record 0109, and that of the pages): the language of the settings, or that of
+ * the application (the window of a snippet, and that of the pages): the language of the settings, or that of
  * the system, and the look of the settings. Either may be done again, where
  * the settings were changed.
  */

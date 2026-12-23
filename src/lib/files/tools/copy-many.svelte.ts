@@ -1,5 +1,5 @@
 /**
- * Copies of many PDFs without what is chosen (record 0158; stage 4 of
+ * Copies of many PDFs without what is chosen (stage 4 of
  * `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`).
  *
  * *Make a copy without…* in the menu of several files chosen, or of a folder,

@@ -2,7 +2,7 @@
 // from here in an element's menu, on the document's own element and on a part
 // of a book; with a mark, the element entered beneath it carries the number
 // that what is typeset gives it in the diagram (the text draws no name over the
-// text of the element in view, record 0181), what is exported from the side is
+// text of the element in view), what is exported from the side is
 // what is marked, and the sign of the typesetting stands on the marked
 // element's box in the diagram, on its crumb in the path and on its row in the
 // list; an element outside what is typeset carries no number; chosen again on

@@ -1,6 +1,6 @@
 /**
  * What is said where a paragraph or a selection is not made an element
- * because it holds what a name cannot (`Heading.holds`, record 0108): a
+ * because it holds what a name cannot (`Heading.holds`): a
  * citation, a note, a formula, an inline number, a cross-reference, or a
  * number or words set by hand in the margin of a line. The message names
  * what it holds, so that the writer knows what to take out first.

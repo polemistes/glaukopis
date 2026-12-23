@@ -77,7 +77,7 @@ export function paragraphsIn(state: EditorState): { node: Node; pos: number }[] 
 /**
  * The id of the kind of paragraph the cursor is in, or that the selection
  * begins in: text, or any kind of the catalogue or the writer's own. See
- * `editor/base/kinds.ts` and ADR 0040.
+ * `editor/base/kinds.ts`.
  */
 export function kindOf(state: EditorState): string {
   const at = paragraphAt(state);

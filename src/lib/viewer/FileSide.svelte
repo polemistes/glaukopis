@@ -222,7 +222,7 @@
     }),
   );
 
-  // ---- editing an image (ADR 0071; what it knows and does is `image-editing.svelte.ts`'s) ----
+  // ---- editing an image (what it knows and does is `image-editing.svelte.ts`'s) ----
 
   const editor = new ImageEditing(() => ({
     replaced: (hash) => sides.setFile(spec.key, hash),

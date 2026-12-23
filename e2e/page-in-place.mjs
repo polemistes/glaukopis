@@ -1,5 +1,5 @@
-// The page as a whole never moves in its window (the addendum of 2026-12-12
-// to record 0052). With the document pane open beside a text with a section
+// The page as a whole never moves in its window.
+// With the document pane open beside a text with a section
 // taller than the window, nothing of the page is higher than the window; the
 // section brought into view, and the page asked to scroll, leave the row at
 // the top where it is; and started again with the cursor in that section, the

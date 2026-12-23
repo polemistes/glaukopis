@@ -106,7 +106,7 @@ const str = (value: unknown, fallback = ''): string =>
 
 /**
  * Reads a project from its state and the changes after it, as the disk
- * keeps them. A project written before ADR 0037, as maps, is read in the
+ * keeps them. A project written before a project was one tree, as maps, is read in the
  * shape it opens in; nothing is written back.
  */
 export function readProject(

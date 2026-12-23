@@ -1,5 +1,4 @@
-// The pages of a PDF made pictures, in a document of the Inbox (record 0135;
-// stage 3 of docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, and
+// The pages of a PDF made pictures, in a document of the Inbox (stage 3 of docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, and
 // stage 4 of docs/plans/the-inbox-and-surfaces.md). Two PDFs are made here:
 // Book.pdf of three pages, with the page labels i, 1 and 2, the first a scan
 // (a JPEG of 600 by 800 dots drawn in the page's canvas), the second a scan

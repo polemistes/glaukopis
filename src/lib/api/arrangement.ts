@@ -52,7 +52,7 @@ export interface MapSide {
    * Whether the other side was of the project this one took the place of,
    * its tabs or its second view: it went with that project, so that it is
    * this one's to fill, or to close where this one was left with nothing
-   * beside it (ADR 0073, addendum of 2026-12-01). Not kept.
+   * beside it. Not kept.
    */
   freed?: boolean;
 }

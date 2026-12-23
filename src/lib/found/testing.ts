@@ -55,7 +55,7 @@ export function project(...texts: Block[][]) {
 }
 
 /**
- * A document as it was written before ADR 0037: a map named Wrath, its
+ * A document as it was written before a project was one tree: a map named Wrath, its
  * centre The poem with an element Part 1 under it, and a loose element
  * Beside, each with a text. The ids are those given.
  */

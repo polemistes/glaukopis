@@ -1,7 +1,7 @@
 /**
  * Citations made at once of what was read from a file, before a branch is
  * made of it: those that Zotero made, of works the library has for certain. All
- * else waits for the writer. See ADR 0015.
+ * else waits for the writer.
  */
 
 import type { Imported } from '$lib/api/imported';

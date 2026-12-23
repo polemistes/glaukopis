@@ -1,6 +1,6 @@
 /**
- * The one way the window asks a worker (ADR 0052, "a worker answers or
- * fails"): the search through everything, the history and the writer of
+ * The one way the window asks a worker:
+ * the search through everything, the history and the writer of
  * the readable copy all go through it.
  *
  * Each question is numbered and answered on its own. A worker that throws,

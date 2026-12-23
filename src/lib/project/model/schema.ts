@@ -145,7 +145,7 @@ const marks: Record<string, MarkSpec> = {
    * other mark, a kind of words among them; where foreign words say a
    * language as well, this one holds. A passage over several paragraphs is
    * marked in each. It stands inside a kind of words, so that the nearest
-   * language is its own. See ADR 0020.
+   * language is its own.
    */
   lang: {
     attrs: { tag: { default: '' } },
@@ -359,7 +359,7 @@ const bodyNodes: Record<string, NodeSpec> = {
    * counted. `new` is true where the paragraph begins a
    * new run of its kind beside another of the same kind. `done` is true
    * where a point to tick is ticked. What is not said
-   * is nothing, never false, so that it is not stored. See ADR 0041.
+   * is nothing, never false, so that it is not stored.
    */
   paragraph: {
     group: 'block',
@@ -583,7 +583,7 @@ const bodyNodes: Record<string, NodeSpec> = {
    * A reference mark: a verse of the Bible (3:16), a page of Stephanus
    * (327a), a number of Bekker. It is no part of the words: spelling, search
    * and the count of words pass over it. How it is set, raised in the line or
-   * in the margin, the design says. See ADR 0039.
+   * in the margin, the design says.
    */
   refmark: {
     group: 'inline',

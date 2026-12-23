@@ -1,7 +1,7 @@
 /**
  * One edit to all the images of a stack (the plan
  * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, later stage
- * 8; record 0139). In the image editor opened for an image snippet that lies
+ * 8). In the image editor opened for an image snippet that lies
  * in a stack with more than one image of pixels in it, **Keep for all in the
  * stack** gives every one of those images, at every depth, the edit that was
  * set on this one: the turns, the flips, the slight turn that straightens,

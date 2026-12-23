@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * A PDF or an image of the library read into a project (ADR 0018; an
-   * image as a PDF of one page, record 0161): the file is read where it is
+   * A PDF or an image of the library read into a project (an
+   * image as a PDF of one page): the file is read where it is
    * stored, as a file brought in is (`ocr/ReadStep.svelte`), and what is read
    * becomes a tree of elements in a project that is chosen: under the
    * element in view of the one the pane stands in, or at the top of

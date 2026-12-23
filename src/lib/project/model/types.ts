@@ -154,7 +154,7 @@ export interface KindRecord {
 /**
  * A kind of paragraph or of words of the writer's own: a name and what it is
  * based on. How it looks is the design's, under its id (`styles/<id>`), as
- * every kind's is. Kept in the project, as the kinds of elements are. See ADR 0029.
+ * every kind's is. Kept in the project, as the kinds of elements are.
  */
 export interface PassageKindRecord {
   id: string;
@@ -359,8 +359,8 @@ export interface ChatWords {
 }
 
 /**
- * Words of another message quoted at the top of a message (record 0107,
- * added to): the message they are from, and the words themselves, plain,
+ * Words of another message quoted at the top of a message:
+ * the message they are from, and the words themselves, plain,
  * kept in the message that quotes, so that they stay as they were quoted
  * when the message they are from is changed or taken back.
  */

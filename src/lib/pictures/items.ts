@@ -134,7 +134,7 @@ export function pictureItems(project: Project, ids: readonly string[]): MenuItem
       disabled: busy(),
       action: () => void bookMaking.make(project, one),
     });
-  // The pages of a stack of pictures cut in two, in a new stack beside it (record 0137; the plan of
+  // The pages of a stack of pictures cut in two, in a new stack beside it (the plan of
   // the surface anew, part 6): one stack that holds pictures of pixels, never a picture, pictures
   // chosen or a folder; pictures chosen loose are made a stack first.
   if (one && isGroup(project, one) && pixelPicturesIn(project, [one]).length)

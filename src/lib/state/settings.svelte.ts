@@ -150,8 +150,8 @@ export interface MoreSettings {
   recentEmojis: string[];
   /**
    * Whether one's mark of how far one has read in the chat of a shared
-   * project is written into the project, so that the others see it (record
-   * 0107, added to). On, unless turned off; off, an earlier mark is taken
+   * project is written into the project, so that the others see it.
+   * On, unless turned off; off, an earlier mark is taken
    * out of a project when its chat is next shown.
    */
   chatReadShown: boolean;

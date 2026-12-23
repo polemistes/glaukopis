@@ -47,7 +47,7 @@ export const chatUi = new ChatUi();
 
 /**
  * The field of the chat, among those of a project in which something is
- * written and not yet sent (`OpenProject.drafts`, record 0094).
+ * written and not yet sent (`OpenProject.drafts`).
  */
 export const CHAT_FIELD = 'chat';
 

@@ -2,7 +2,7 @@
   /**
    * The end of the row at the top of the window: Help, the keys
    * and the settings; the search through everything is in the field of the list of
-   * projects since record 0098. It stands at the right end of the project's
+   * projects. It stands at the right end of the project's
    * top row, and of the row over every other view.
    */
   import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';

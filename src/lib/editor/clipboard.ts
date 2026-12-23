@@ -5,7 +5,7 @@
  * copied beside it has lists as lists and quotations as block quotations
  * for other programs, and says all of each paragraph, so that a paste into
  * Glaukopis is what was copied: its kinds, indents, numbering, citations
- * and notes (record 0041, its addendum of 2026-12-15). Text pasted as text
+ * and notes. Text pasted as text
  * is read as Org where it holds a sign of Org at the start of a line, a
  * block of Org, a citation or a note; otherwise it keeps every line break:
  * a lone one is a break in the paragraph, a blank line parts paragraphs,

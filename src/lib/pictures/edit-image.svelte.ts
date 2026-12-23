@@ -2,7 +2,7 @@
  * The picture of an element edited (the plan
  * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3):
  * *Edit* on a picture opens it in a side of the window, in the image editor
- * that files have (`viewer/FileSide.svelte`, record 0071), editing begun at
+ * that files have (`viewer/FileSide.svelte`), editing begun at
  * once. There *Keep* makes the edited image a new file of the store, made
  * from the first, and the element shows that in the place of the first, in
  * one step of undo; the words read in the first are not carried to it,

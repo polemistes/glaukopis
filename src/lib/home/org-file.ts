@@ -1,5 +1,5 @@
 /**
- * A project as Org (ADR 0041, section 7): saved as its readable copy in a
+ * A project as Org: saved as its readable copy in a
  * folder the writer chooses, and a new project made of an Org file or of
  * the folder that holds one. The Org form is written and read here; the
  * core puts the folder together and reads it back, with the works cited

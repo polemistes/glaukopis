@@ -1,6 +1,6 @@
 /**
  * The rows of the list at the left that are in view, where not every row is
- * as high as the others (record 0186, *Many of a thing*): a project whose
+ * as high as the others: a project whose
  * tree is unfolded is as high as its row and the rows under it. Only the
  * rows the list's scroll shows, and a few round them, are drawn; the rest
  * is room kept above and below them. Where each row begins is told by the

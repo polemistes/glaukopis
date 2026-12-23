@@ -2,7 +2,7 @@
  * Where a thing came from, for an element of a project and a snippet of
  * Snippets alike: its sources, each kept once in a map of the document and
  * named by what it is the source of, and what is known of how it came
- * (records 0101, 0127, 0142; `docs/plans/a-general-writing-program.md`,
+ * (`docs/plans/a-general-writing-program.md`,
  * *What an element remembers*). What a document holds is read here into
  * what this version knows, and what it does not know is left out.
  */

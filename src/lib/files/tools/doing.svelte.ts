@@ -64,7 +64,7 @@ export interface ExportRequest {
 class FilesUi {
   /** The files being gone through (`view/GoThroughDialog.svelte`). */
   going = $state.raw<string[] | null>(null);
-  /** The file whose reference is being found (`view/FindReferenceDialog.svelte`, record 0156). */
+  /** The file whose reference is being found (`view/FindReferenceDialog.svelte`). */
   finding = $state.raw<string | null>(null);
   exporting = $state.raw<ExportRequest | null>(null);
   /** What the last going-through did, to be undone at once; `null` once it is undone. */

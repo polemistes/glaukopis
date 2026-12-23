@@ -1,6 +1,6 @@
 /**
- * The picture of a page or of an image, drawn into a canvas (ADR 0069,
- * addendum of 2026-10-31): decoded once, off the main thread, and copied in.
+ * The picture of a page or of an image, drawn into a canvas:
+ * decoded once, off the main thread, and copied in.
  * From then on the canvas holds the pixels, which WebKit neither decodes
  * again when the canvas is painted at another size nor lets go of under
  * memory pressure, as it does with the pictures of `<img>` elements, which

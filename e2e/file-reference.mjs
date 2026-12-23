@@ -65,7 +65,7 @@ try {
       `return Array.from(document.querySelectorAll('[data-file-list] [data-hash]')).map((e) => ({
          hash: e.dataset.hash,
          name: e.querySelector('[data-cell="name"]')?.textContent.trim() || e.getAttribute('title') || '',
-         // The reference by its short form, also once the style has written it (record 0168).
+         // The reference by its short form, also once the style has written it.
          reference: (() => { const c = e.querySelector('[data-cell="reference"]'); return c?.dataset.short ?? c?.textContent.trim() ?? ''; })(),
        }))`,
     );

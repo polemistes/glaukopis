@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The slight turn that straightens a crooked scan (the plan of the pages of
-   * a scan, stage 7; record 0138): a slider from −10° to 10° in tenths with the
+   * a scan, stage 7): a slider from −10° to 10° in tenths with the
    * angle shown, moved a tenth by the arrow keys (a degree with Shift) and put
    * back to nothing by the small button, and, where something can look for the
    * angle, *Find*, which sets it by the lines of text. Where none are found

@@ -1,5 +1,5 @@
 /**
- * The Org form of a project, written (ADR 0041, section 6): the file's
+ * The Org form of a project, written: the file's
  * title and language, then every element as a headline at the depth it
  * has in the tree, the project first; under each its drawer of
  * properties, its comments, and its text. The project's headline holds

@@ -1,5 +1,5 @@
 /**
- * An image being edited (record 0071; the plans of the pages of a scan, and
+ * An image being edited (the plans of the pages of a scan, and
  * of the surface anew, part 5): what the editor of images knows and does,
  * apart from where it is shown, so that a side of files and the page of
  * Snippets edit an image the same way (`ImageEditor.svelte` draws it). Given

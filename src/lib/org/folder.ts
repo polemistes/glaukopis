@@ -1,5 +1,5 @@
 /**
- * The readable copy of a project in its folder (ADR 0041, section 7): its
+ * The readable copy of a project in its folder: its
  * Org form, the works it cites and the pictures it shows, written anew
  * after the project is saved as a whole. Never read back, so that it
  * cannot get a project wrong: a copy that fails to be written is said in

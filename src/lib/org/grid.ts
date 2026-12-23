@@ -1,5 +1,5 @@
 /**
- * Grid tables (ADR 0041, "Formulas, figures, tables"), as Org's table
+ * Grid tables, as Org's table
  * package (table.el) and Pandoc read them: a table whose cells hold more
  * than one line, or more than one paragraph, or that span rows or columns.
  *

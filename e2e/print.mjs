@@ -187,7 +187,7 @@ try {
        b.hasAttribute('data-document-properties') ? 'properties' : b.hasAttribute('data-document') ? 'document' : 'more');`,
   );
   check(
-    'the bar of the side ends with Document properties, Document and More (record 0171)',
+    'the bar of the side ends with Document properties, Document and More',
     barOrder.join(' ') === 'properties document more',
     barOrder.join(' '),
   );

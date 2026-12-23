@@ -1,5 +1,5 @@
-// A file larger than the server takes is told of as it is added (record
-// 0120, the addendum of 2026-12-09): the real server, set to take files of
+// A file larger than the server takes is told of as it is added:
+// the real server, set to take files of
 // one megabyte at the most, and the application in a home on it. A small
 // file taken into the library says nothing; a large one is told of at the
 // foot of the window, by its name and with the most the server takes, and

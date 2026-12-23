@@ -1143,7 +1143,7 @@ try {
   await app.clickText('dialog footer button', 'Cancel');
   await app.waitGone('dialog[open]', 5000);
 
-  // ---- the text of an image of the library (the store of pictures is the library's since record 0070) ----
+  // ---- the text of an image of the library (the store of pictures is the library's) ----
   await app.go('#/files');
   await app.waitFor('.files-view .middle .body', 8000);
   await sleep(500);

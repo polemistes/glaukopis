@@ -132,7 +132,7 @@ async function settled(app, state, seconds) {
   return measure(app, state);
 }
 
-/** The summary of every state, by what each process is, PSS in megabytes, as record 0087's table. */
+/** The summary of every state, by what each process is, PSS in megabytes, as a table. */
 function summary() {
   const roles = ['Rust', 'Web', 'Network', 'Typesetting', 'Other'];
   const shown = roles.filter((r) => states.some((s) => s.byRole[r]));

@@ -2,7 +2,7 @@
   /**
    * The row of an image being edited, under the viewer's bar:
    * the turns and the flips, the crop, the slight turn that straightens a
-   * crooked scan (`pictures/StraightenControl.svelte`, record 0138), the three colours
+   * crooked scan (`pictures/StraightenControl.svelte`), the three colours
    * in percent with 100 as the image is, and at the end the keeping and the
    * leaving. And, beside
    * the crop, the split of a double page in two (the plan of the pages of a

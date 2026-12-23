@@ -1,7 +1,5 @@
 /**
- * Words and what stands among them, as Org text and back (ADR 0041, "Marks
- * on words", "Citations and notes", "Verse, with what is said of its
- * lines").
+ * Words and what stands among them, as Org text and back.
  *
  * Org's own marks: `*bold*`, `/italic/`, `_underlined_`, `+struck+`,
  * `~code~`, `^{raised}`, `_{lowered}`, `[[https://…][words]]` for a link.

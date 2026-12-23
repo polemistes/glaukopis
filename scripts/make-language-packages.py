@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the language packages of spelling and of OCR, and the index that
-lists them, for the server Glaukopis imports languages from (ADR 0032):
+lists them, for the server Glaukopis imports languages from:
 
     scripts/make-language-packages.py [--out DIR] [--work DIR] [--fetch] [--version V]
 

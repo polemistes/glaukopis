@@ -3,7 +3,7 @@
    * The window of a snippet: one text, the text's own editor
    * over the body schema as the notebook's snippets have it, with its marks,
    * its lists, its keys and its undo; over it the one row of tools of every
-   * place a text is written in (`WritingTools`, record 0163), with undo and
+   * place a text is written in (`WritingTools`), with undo and
    * redo, and at its end *Add a file…*, *Clear the snippet* and *To
    * Snippets*; between the row and the text a name, empty until one is
    * written, which the snippet is given, or the stack where the text holds

@@ -1,7 +1,7 @@
 /**
  * The images of a stack split together (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5; record
- * 0137; and straightened, stage 7, record 0138): *Split the pages…* in the menu of a stack of
+ * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5;
+ * and straightened, stage 7): *Split the pages…* in the menu of a stack of
  * pictures begins it (the plan of the surface anew, part 6: of a stack alone). First the core looks for the fold of each image, one
  * after another in a process of its own, said in the line at the foot of
  * the window with Stop (a run that is stopped here ends all of it). Then the

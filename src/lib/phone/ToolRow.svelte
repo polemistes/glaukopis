@@ -2,7 +2,7 @@
   /**
    * The row of tools at the foot of a text written on the phone, and so over
    * the keyboard: the one row of every place a text is written in
-   * (`editor/WritingTools.svelte`, record 0163), told that it is pressed by a
+   * (`editor/WritingTools.svelte`), told that it is pressed by a
    * finger in little room, that the phone writes no settings and checks no
    * spelling, and that pictures come by the phone's own way. Undo and Redo
    * stand between Italic and More; *Picture* and *Photograph* at its end.

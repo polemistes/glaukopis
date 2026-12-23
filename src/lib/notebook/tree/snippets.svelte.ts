@@ -1,6 +1,6 @@
 /**
  * Snippets as a tree of elements, and its reading by the page (stage 5 of
- * `docs/plans/a-general-writing-program.md`, record 0144). The document is a
+ * `docs/plans/a-general-writing-program.md`). The document is a
  * project's, opened by the project's own code (`Project`), and belongs to no
  * project: its top is Snippets itself; a box is an element directly under
  * it, the first box (`FIRST_BOX`) first; under a box, an element with

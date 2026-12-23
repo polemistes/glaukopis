@@ -13,7 +13,7 @@
  * been put by hand, or all of them by *Same place for all*, is no longer
  * marked.
  *
- * Each image has an angle too (stage 7, record 0138): the one the core found
+ * Each image has an angle too (stage 7): the one the core found
  * for it, which is used where *Straighten each page* is on, or the one the
  * writer put by hand, which is always. An image to be split is straightened
  * before it is cut, and one that is not split is made again, straightened,

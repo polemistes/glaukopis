@@ -398,7 +398,7 @@ try {
   const bars = await app.exec(
     `return Array.from(document.querySelectorAll('.pane [data-bar]')).map((b) => ({
        views: b.querySelectorAll('[data-view]').length,
-       // Undo and redo stand in the bar, or in More where a side has too little room (record 0171).
+       // Undo and redo stand in the bar, or in More where a side has too little room.
        undo: !!b.querySelector('[data-undo]') || Number(b.dataset.barLevel) >= 4,
        redo: !!b.querySelector('[data-redo]') || Number(b.dataset.barLevel) >= 4,
        more: !!b.querySelector('[data-bar-more]'),

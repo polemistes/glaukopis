@@ -1,5 +1,5 @@
 /**
- * Words of a message marked to be quoted (record 0107, added to): what is
+ * Words of a message marked to be quoted: what is
  * selected, read at the press, before the press itself changes it. A right
  * click selects the word under it on macOS, and a press in the field takes
  * the selection away, so the panel reads it at `pointerdown`, in the capture

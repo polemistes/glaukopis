@@ -1,6 +1,6 @@
 /**
  * An element's text as Org, then and now, for the history and the review
- * to show as a difference of two Org texts (ADR 0041, section 7).
+ * to show as a difference of two Org texts.
  */
 
 import { Project } from '$lib/project/model/project.svelte';

@@ -2,8 +2,8 @@
  * What the list of projects at the left keeps while the application runs:
  * which folders are open, and a row it is to put the
  * focus on. And the list itself: whether it is shown and how wide, which
- * is the window's own, since it is a matter of the room the window has
- * (ADR 0085, addendum): a new window begins as the one it came from has it,
+ * is the window's own, since it is a matter of the room the window has:
+ * a new window begins as the one it came from has it,
  * and the settings keep it as the last window to close had it, for the
  * next start.
  */

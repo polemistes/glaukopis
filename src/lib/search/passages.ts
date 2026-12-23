@@ -1,5 +1,5 @@
 /**
- * What a search reads of a text: its passages. See ADR 0017.
+ * What a search reads of a text: its passages.
  *
  * A passage is a line of text as the writer wrote it: the name of an
  * element, a paragraph (of whatever kind, in a cell as well), what is

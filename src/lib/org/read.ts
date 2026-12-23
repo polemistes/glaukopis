@@ -1,5 +1,5 @@
 /**
- * The Org form of a project, read (ADR 0041, "Reading an Org file"). The
+ * The Org form of a project, read. The
  * reader is tolerant and never fails on what a file holds: a sign it does
  * not know stays the text it is; an unknown keyword line is ignored; an
  * unknown block makes a kind of the writer's own, based on text; Org's own

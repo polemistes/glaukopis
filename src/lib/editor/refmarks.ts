@@ -3,7 +3,7 @@
  * Stephanus (327a), a number of Bekker. A mark is put in from the Insert
  * menu or by its key, with a label the writer gives, which begins as the
  * one that follows the mark before it; it is changed by clicking it. How
- * the marks are set the design says. See ADR 0039.
+ * the marks are set the design says.
  */
 
 import type { Node } from 'prosemirror-model';

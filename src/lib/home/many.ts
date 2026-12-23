@@ -2,7 +2,7 @@
  * Many small documents made at once, as collected things are: a name, a
  * paragraph or two, a few with elements under them or with a picture. It is
  * what the script that measures a writer's thousands of documents makes its
- * material with (`e2e/many-documents-make.mjs`, record 0186): each is made
+ * material with (`e2e/many-documents-make.mjs`): each is made
  * as the application makes a document of one read from a file (`make` of
  * `project-file.ts`), so that what lies on the disk afterwards is what the
  * application writes, with its readable copy and what the list shows of it.

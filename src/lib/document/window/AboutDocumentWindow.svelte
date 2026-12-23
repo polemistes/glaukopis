@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Document properties: what an element's document says of itself, one
-   * window per element (ADR 0038, as it stands since 2026-10-23): the
+   * window per element (as it stands since 2026-10-23): the
    * details that stand on its first page and in the metadata of its files,
    * with whether the lines of its pages are numbered; its type, what you are
    * writing, which is its template; its reference style; its language; and

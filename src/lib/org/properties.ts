@@ -1,6 +1,6 @@
 /**
- * What the program knows of an element, as Org has it (ADR 0041, "The
- * file"): the drawer of its properties, one line each; the kinds of the
+ * What the program knows of an element, as Org has it:
+ * the drawer of its properties, one line each; the kinds of the
  * project in two drawers of their own, a line a kind; the document type an
  * element holds as a block of JSON; the comments in a drawer, one thread
  * an item with its answers under it. Also the settings lines of blocks,

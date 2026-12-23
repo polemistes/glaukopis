@@ -1,8 +1,7 @@
 <script lang="ts">
   /**
    * In the row over the library: its references or its files, which both
-   * stand in its place. Snippets stood between them from 2026-11-19, and
-   * stands with the projects from record 0146.
+   * stand in its place.
    */
   import FileStack from '@lucide/svelte/icons/file-stack';
   import LibraryBig from '@lucide/svelte/icons/library-big';

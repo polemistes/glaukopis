@@ -4,10 +4,10 @@
  * It speaks the synchronisation protocol of Yjs: each side tells the other
  * what it has, and is given what it lacks. A project that cannot reach its
  * server is worked on as any other; what was written meanwhile is brought
- * along when the server is reached again. See ADR 0006.
+ * along when the server is reached again.
  *
  * What the others send is not taken in where it is of a later form of the
- * texts than this version knows (ADR 0111, `project/model/form.ts`): the editor
+ * texts than this version knows (`project/model/form.ts`): the editor
  * would take out of the project, for everyone, what it does not know.
  */
 

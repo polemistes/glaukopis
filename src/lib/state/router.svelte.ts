@@ -108,7 +108,7 @@ export function parseRoute(hash: string): Route {
     default:
       // The start screen, as `#/`; and the old places of the home, `#/owl` and
       // `#/projects`; the search through everything, `#/search`, which is in the
-      // list of projects since record 0098; the page of Snippets, `#/notebook`;
+      // list of projects; the page of Snippets, `#/notebook`;
       // and anything not known.
       return { view: 'home' };
   }

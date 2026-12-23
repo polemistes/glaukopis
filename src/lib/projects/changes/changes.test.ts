@@ -108,7 +108,7 @@ describe('the undo of a project made', () => {
 });
 
 describe('a project deleted from the list', () => {
-  it('is closed first where it is open, and goes to the trash once it is on disk (ADR 0080)', async () => {
+  it('is closed first where it is open, and goes to the trash once it is on disk', async () => {
     api.projects.list = [info('x', 'Iliad')];
     api.confirm.mockResolvedValue(true);
     const p = new Project(null);

@@ -82,7 +82,7 @@ describe('the styles a project uses', () => {
   });
 });
 
-describe('the styles a project holds (record 0183)', () => {
+describe('the styles a project holds', () => {
   it('are none where it cites nothing and nothing was chosen', async () => {
     const p = project();
     const stop = holdStyles(p);

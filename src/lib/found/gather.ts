@@ -1,7 +1,6 @@
 /**
  * What there is to go through in the branch of an element: the passages of
- * its texts, and the citations that were found in them. See `api/found.ts`
- * and ADR 0015.
+ * its texts, and the citations that were found in them. See `api/found.ts`.
  *
  * The texts are read as the project keeps them, and not as `model/text.ts`
  * gives them, because what is gathered is changed later where it stands: a

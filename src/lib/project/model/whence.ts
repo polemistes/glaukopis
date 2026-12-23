@@ -1,6 +1,6 @@
 /**
  * Where things came from, when it does not follow a project to the others
- * (stage 9 of `docs/plans/a-general-writing-program.md`, record 0148).
+ * (stage 9 of `docs/plans/a-general-writing-program.md`).
  *
  * Where things came from is the sources (the map `sources` of the
  * document, and of each element the list of its own), what is known of an

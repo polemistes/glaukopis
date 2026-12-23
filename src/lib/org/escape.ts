@@ -1,5 +1,5 @@
 /**
- * Text that looks like a sign (ADR 0041, "Text that looks like a sign").
+ * Text that looks like a sign.
  * Whatever text the editor can hold is written so that it reads back as
  * the same text: a sign that the words would make is written with a
  * backslash before it, and the reader takes the backslash away. A

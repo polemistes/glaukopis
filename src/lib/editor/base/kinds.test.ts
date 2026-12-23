@@ -29,7 +29,7 @@ import {
 
 describe('the catalogue', () => {
   const core = kinds as KindEntry[] | undefined;
-  // Until the core's catalogue is made anew to ADR 0041 and the contract written again, it has
+  // Until the core's catalogue is made anew and the contract written again, it has
   // the families of before (`joins`, and `text` for the group of text) and not the groupings.
   const stale =
     !core ||

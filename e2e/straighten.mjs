@@ -1,4 +1,4 @@
-// A crooked scan straightened in the image editor (record 0138; later stage 7
+// A crooked scan straightened in the image editor (later stage 7
 // of docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md). A page of
 // lines of text is drawn lying three degrees clockwise, taken into Files, and:
 //

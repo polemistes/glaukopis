@@ -91,7 +91,7 @@ async function aDocument(id: string) {
   return p;
 }
 
-describe('a document holds its type as it was when it was chosen (record 0184)', () => {
+describe('a document holds its type as it was when it was chosen', () => {
   it('is given the design of its pages where it was held before types had any, and is else as it was', async () => {
     fresh();
     await changedOnTheComputer();

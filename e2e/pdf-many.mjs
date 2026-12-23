@@ -1,4 +1,4 @@
-// Many PDFs made smaller and copied together (record 0158; stage 4 of
+// Many PDFs made smaller and copied together (stage 4 of
 // docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md). A
 // folder Scans is made here with four files: two scans (one JPEG each of many
 // small rectangles of random colours at 600 dots to the inch, one larger than

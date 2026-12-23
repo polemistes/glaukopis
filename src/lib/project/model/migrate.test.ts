@@ -7,7 +7,7 @@ import { Project } from './project.svelte';
 import { fillTitle, linemark, paragraph, readBody } from './text';
 import { PROJECT } from './types';
 
-/** A document as it was written before ADR 0037: maps with a centre each, elements naming their map. */
+/** A document as it was written before a project was one tree: maps with a centre each, elements naming their map. */
 function oldDocument() {
   const doc = new Y.Doc();
   const maps = doc.getMap<Y.Map<unknown>>('maps');
@@ -229,7 +229,7 @@ describe('a project brought into one tree', () => {
 });
 
 describe('an abstract or a cover in the settings of an element', () => {
-  /** A project in one tree, with an abstract and a cover said of elements as before ADR 0038. */
+  /** A project in one tree, with an abstract and a cover said of elements as before the parts of a document had ids. */
   function withParts() {
     const p = new Project(null);
     p.begin('Wrath');

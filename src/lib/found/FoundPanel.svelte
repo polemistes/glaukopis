@@ -6,7 +6,7 @@
 <script lang="ts">
   /**
    * The panel at the side in which the citations that were found in the
-   * element in view are gone through, one at a time: see ADR 0015. What there
+   * element in view are gone through, one at a time. What there
    * is and what is done is in `going.svelte.ts`; this shows it, in a narrow
    * column: what is taken for citations at the top, then where in the list
    * the one that is looked at stands, the passage it stands in, the works,

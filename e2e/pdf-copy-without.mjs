@@ -1,11 +1,11 @@
-// A copy of a PDF without what is chosen (record 0157; stage 2 of
+// A copy of a PDF without what is chosen (stage 2 of
 // docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md). A PDF
 // is made here: three pages of a few words, each drawing the same small
 // picture of 24 by 8 dots near its foot and holding a link, with a script on
 // opening and a description of itself; taken into Files with an image beside it.
 //
 // 1. the menu of the PDF in Files has Unclutter file… beside Make
-//    smaller… (record 0169; it was Make a copy without…); that of an image
+//    smaller… (it was Make a copy without…); that of an image
 //    has neither;
 // 2. the window lists what the PDF holds, and only that: the picture
 //    repeated, shown as its picture on 3 pages, the links, the scripts and what

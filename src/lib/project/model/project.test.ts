@@ -1239,7 +1239,7 @@ describe('the fonts the project carries', () => {
   });
 });
 
-describe('the reference styles the project holds (record 0183)', () => {
+describe('the reference styles the project holds', () => {
   const held = (id: string, title = id, xml = `<style><title>${title}</title></style>`) => ({
     id,
     title,
@@ -1296,7 +1296,7 @@ describe('the reference styles the project holds (record 0183)', () => {
   });
 });
 
-describe('the document type an element holds (record 0184)', () => {
+describe('the document type an element holds', () => {
   it('is kept with the element, read as a plain record, and the same object while it is the same', () => {
     const { p, root } = project();
     const a = p.addChild(root, { title: 'A' })!;

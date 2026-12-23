@@ -1,4 +1,4 @@
-// A PDF made smaller by its images (record 0134; stage 2 of
+// A PDF made smaller by its images (stage 2 of
 // docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md). A scan is made
 // here: one JPEG of 1200 by 1600 dots, drawn in the page's canvas from many
 // small rectangles of random colours, laid in a PDF of a page of two inches
@@ -16,7 +16,7 @@
 //    is given to the same reference, and the pane of the reference has the
 //    button Make smaller…;
 // 6. a page of JBIG2 (the stream of crates/core/tests/fixtures/images,
-//    1600 by 1000 dots drawn at 600 to the inch, record 0134's addendum):
+//    1600 by 1000 dots drawn at 600 to the inch):
 //    as it is, nothing comes out smaller, since fax would be larger; at 300
 //    dots it is made smaller, its estimate near what is made, and the new
 //    page is fax;

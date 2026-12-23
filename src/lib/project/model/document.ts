@@ -1,7 +1,6 @@
 /**
  * An element as a document: the elements under it in the order of the
- * text, with the level of each heading, as preview and export want it. See
- * ADRs 0003, 0037 and 0038.
+ * text, with the level of each heading, as preview and export want it.
  *
  * - The name of the element at the top is the title; its text stands before
  *   the first section.

@@ -124,7 +124,7 @@ try {
       `return Array.from(document.querySelectorAll('[data-file-list] [data-hash]')).map((e) => ({
          hash: e.dataset.hash,
          kind: e.dataset.kind,
-         // The file's own name, in its column (record 0168).
+         // The file's own name, in its column.
          name: e.querySelector('[data-cell="name"]')?.textContent.trim() || e.getAttribute('title') || '',
          nameShown: !!e.querySelector('[data-cell="name"]'),
          // The reference by its short form, the people and the year, as the line says it until the
@@ -246,7 +246,7 @@ try {
   const inHomer = await rows();
   check('Homer holds the PDF', inHomer.length === 1 && inHomer[0].name === NAGY, inHomer.map((r) => r.name).join(', '));
   check(
-    'in one folder alone, the column Folder is not drawn (record 0168)',
+    'in one folder alone, the column Folder is not drawn',
     !(await app.exists('[data-file-heads] [data-column="folder"]')) && !(await app.exists('[data-file-list] [data-cell="folder"]')),
   );
   await app.clickText('[data-file-folders] [data-folder] .name', 'Greek');

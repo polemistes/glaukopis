@@ -158,7 +158,7 @@ export function pageAsked(said: string, labels: string[]): number | null {
 export const REST = 250;
 
 /**
- * A zoom in progress (ADR 0069, addendum of 2026-10-31): while the wheel
+ * A zoom in progress: while the wheel
  * turns, nothing is laid out anew; what is drawn is shown scaled by `s` and
  * moved by `t`, as a transform of the view, so that no page is painted or
  * decoded until the zoom rests. A point `p` of the view as laid out is shown

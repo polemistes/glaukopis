@@ -1,5 +1,5 @@
 /**
- * Many PDFs together (record 0158; stage 4 of
+ * Many PDFs together (stage 4 of
  * `docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`):
  * what the windows for many show, worked out from what the core told of each
  * file. *Make smaller* for many lists each PDF with what it would come to, the

@@ -1,6 +1,6 @@
 /**
  * The Org form of a project as the program has it, and a project made of
- * one (ADR 0041, sections 6 and 7). `orgOf` gathers what the Org writer
+ * one. `orgOf` gathers what the Org writer
  * needs from a project: its elements in the order of the tree with the
  * document types they hold, its kinds, its associations and its comments.
  * `intoProject` fills a new project from what the Org reader gives, in one

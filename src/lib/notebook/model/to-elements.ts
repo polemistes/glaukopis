@@ -1,6 +1,6 @@
 /**
- * Snippets made elements (stage 5 of `docs/plans/a-general-writing-program.md`,
- * record 0144): the notebook, as its rules of reading have it, written as a
+ * Snippets made elements (stage 5 of `docs/plans/a-general-writing-program.md`):
+ * the notebook, as its rules of reading have it, written as a
  * tree of a project's document. Its top is Snippets; each box an element
  * directly under it, each stack an element with elements under it, each
  * snippet one with none, every one the element of its own id, so that two

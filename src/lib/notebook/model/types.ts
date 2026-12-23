@@ -1,8 +1,7 @@
 /**
  * What the notebook is made of, as the interface reads it: its snippets, the
  * sources of what was taken in, the passages taken, the files its snippets
- * hold, and the boxes the snippets lie in (record 0101;
- * `docs/plans/the-notebook.md`).
+ * hold, and the boxes the snippets lie in (`docs/plans/the-notebook.md`).
  */
 
 import type { Block } from '$lib/api/text';

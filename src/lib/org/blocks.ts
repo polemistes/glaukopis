@@ -1,7 +1,5 @@
 /**
- * The text of an element as Org, and back (ADR 0041, "Lines and
- * paragraphs", "Kinds of paragraph", "Verse", "Numbered stretches",
- * "Formulas, figures, tables, rows, breaks").
+ * The text of an element as Org, and back.
  *
  * Paragraphs are written by how the document groups them: a run of lines
  * of verse as `#+BEGIN_VERSE`, with speakers and directions among them as

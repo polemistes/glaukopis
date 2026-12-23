@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * The images of a stack split together (the plan
-   * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5;
-   * record 0137), in the place of the page of Snippets while it goes on. At
+   * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5),
+   * in the place of the page of Snippets while it goes on. At
    * its top: what it is of, how many images are to be split, how many of
    * those the fold was not sure of (pressed, it goes to the next), *Same
    * place for all*, the order of the pages and what is cut away, for all, and

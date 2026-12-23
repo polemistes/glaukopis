@@ -169,7 +169,7 @@ describe('the Org form of a project as the program has it', () => {
     expect({ ...back, references: [] }).toEqual({ ...want, references: [] });
   });
 
-  it('the reference styles a project holds are written as Org and read back whole (record 0183)', () => {
+  it('the reference styles a project holds are written as Org and read back whole', () => {
     const first = made();
     const xml = [
       '<?xml version="1.0" encoding="utf-8"?>',

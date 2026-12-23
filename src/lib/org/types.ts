@@ -1,6 +1,6 @@
 /**
- * The Org form of a project, as the writer and the reader of it have it
- * (ADR 0041, section 6): everything that is text or meaning, and nothing
+ * The Org form of a project, as the writer and the reader of it have it:
+ * everything that is text or meaning, and nothing
  * that is only for the program's own displays. The module is pure: it
  * reads no words of the interface and no state of the program, so that the
  * thread of the search can read an Org file too.
@@ -121,7 +121,7 @@ export interface OrgTextOptions {
    * editors do: a space at the end or the start of a line is then written
    * with a backslash, and at the end with empty braces after it. True where
    * not given; the clipboard, where nothing trims, writes such a space as it
-   * is (ADR 0041, addendum of 2026-11-06).
+   * is.
    */
   trimmedLines?: boolean;
 }

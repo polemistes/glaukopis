@@ -1,5 +1,5 @@
-// The number of a chapter said at its name on the pages (record 0223, the
-// addendum of 2026-12-17). In an academic book the bar of a chapter's name says
+// The number of a chapter said at its name on the pages.
+// In an academic book the bar of a chapter's name says
 // the number that is printed, and the number dragged off the name to stand at
 // its left has a box as high as itself: the text stands where it stood, and the
 // page keeps its number. A click on the number takes the number, whose size

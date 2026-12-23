@@ -1,5 +1,4 @@
-// What you are writing (ADR 0038, as the chooser of 2026-10-19 offers it,
-// the Document type tab of Document properties since record 0064): the tab
+// What you are writing (the Document type tab of Document properties): the tab
 // marks what the document is, the plain document until something else is
 // chosen; the
 // plain document stands first and alone, the types follow in their

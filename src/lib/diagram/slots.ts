@@ -7,7 +7,7 @@
  * last there is a slot: an element dropped there takes that place in the
  * order under that parent and flows with the rest. What the user placed by
  * hand stands in no column, nor does the single element that stands under
- * the element in view (the chain of record 0082): a column is of elements
+ * the element in view (a chain): a column is of elements
  * beside their parent. Dropped on the background anywhere else, an element
  * is placed by hand and keeps its order.
  */

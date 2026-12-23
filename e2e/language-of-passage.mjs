@@ -1,5 +1,5 @@
 // The language of a passage: a word given German from the menu of spelling,
-// Language of the selection (record 0170; it was under Words kind),
+// Language of the selection (it was under Words kind),
 // a Greek word given Ancient Greek by its tag in "Other language…", and two
 // paragraphs given German at once. Each is a span with its language and its
 // name on hover, and the menu checks the language of the passage the

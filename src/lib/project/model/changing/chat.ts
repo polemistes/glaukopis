@@ -90,7 +90,7 @@ export function cleanWords(what: string | ChatWords): ChatWords {
 }
 
 /**
- * Words quoted, from what may be a quote (record 0107, added to): the id of
+ * Words quoted, from what may be a quote: the id of
  * the message they are from, and the words, trimmed, cut with an ellipsis
  * where they are longer than `QUOTE_LENGTH`. Nothing where it is no object
  * or has no words; another copy may have written anything there.
@@ -248,7 +248,7 @@ export const chatChanges = {
 
   /**
    * Takes one's own mark of how far one has read out of the project, and
-   * nobody else's (record 0107, added to): for one who has chosen not to
+   * nobody else's: for one who has chosen not to
    * show the others what they have read. Nothing is written where there is
    * none.
    */

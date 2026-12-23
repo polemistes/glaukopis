@@ -3,7 +3,7 @@
    * A kind of paragraph or of words of the writer's own, made or changed: its
    * name and what it is based on. How it looks is said with Look, in the panel
    * of everything about it on the pages, for the whole document; a kind that is
-   * being made is made first. See ADR 0029.
+   * being made is made first.
    */
   import { tick, untrack } from 'svelte';
   import type { KindFamily } from '$lib/api/documents';

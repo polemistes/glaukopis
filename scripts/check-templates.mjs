@@ -2,10 +2,9 @@
 // that every file reads as JSON and is named by its id, that it uses only
 // the fields of src/lib/api/templates.ts, that its contents name only the
 // generated parts and the kinds of elements of the catalogue, its
-// kinds of passage only those of ADR 0029, the keys of its kinds digits that
-// give kinds of paragraph of the catalogue or of its own (0 only text,
-// ADR 0066), its group one of the groups, its
-// outputs only the targets there are, that what it is based on exists, that
+// kinds of passage only those there are, the keys of its kinds digits that
+// give kinds of paragraph of the catalogue or of its own (0 only text),
+// its group one of the groups, its outputs only the targets there are, that what it is based on exists, that
 // the reference style it names exists, that its design is an object, and
 // that each option of its choices is an id with a piece of design (the
 // core's tests hold every design to be one that can be read). The root,

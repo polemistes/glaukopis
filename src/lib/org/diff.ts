@@ -1,6 +1,6 @@
 /**
- * The difference between two Org texts, line by line (ADR 0041, section
- * 7): what the history and the review show of a text when it is seen as
+ * The difference between two Org texts, line by line:
+ * what the history and the review show of a text when it is seen as
  * Org. The lines are compared by their longest common run; a line taken
  * out where another is put in is a line changed, with the words that
  * changed in it marked.

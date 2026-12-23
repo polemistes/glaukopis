@@ -1,5 +1,5 @@
 /**
- * What is accepted of a change, in the terms of the history (ADR 0021, the
+ * What is accepted of a change, in the terms of the history (the
  * contract in `history/types.ts`): the stretch of a block of text it is, as
  * relative positions, and the items that are to be seen in it.
  *

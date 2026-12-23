@@ -1,6 +1,6 @@
 /**
  * The notebook: one document outside all projects, and its reactive
- * reading (record 0101; `docs/plans/the-notebook.md`). It follows a
+ * reading (`docs/plans/the-notebook.md`). It follows a
  * project in small (`project/model/project.svelte.ts`): made, read,
  * undone, saved, loaded and passed between windows as a project is.
  *

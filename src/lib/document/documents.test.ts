@@ -55,7 +55,7 @@ const held = (id: string, style: string): HeldType => ({
   } satisfies Template,
 });
 
-describe('the type of a document (record 0184)', () => {
+describe('the type of a document', () => {
   it('is what the document holds, else the core’s, and a type found nowhere is the plain document', async () => {
     const p = new Project(null);
     p.begin('Wrath');
@@ -115,7 +115,7 @@ describe('the type of a document (record 0184)', () => {
   });
 });
 
-describe('a type of its own for an element (record 0181)', () => {
+describe('a type of its own for an element', () => {
   it('holds where the typesetting starts at the element, and not where it starts higher up', async () => {
     const p = new Project(null);
     p.begin('Wrath');

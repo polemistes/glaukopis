@@ -25,8 +25,7 @@
    * `tablesAndFormulas`), and Insert offers that alone. For a finger the row
    * never scrolls and never takes a second line: the menu of paragraph
    * kinds, Bold, Italic, what the place puts between, More, and what the
-   * place adds at its end; More holds the other menus, each as a submenu
-   * (the addendum of 2026-12-01 to record 0163).
+   * place adds at its end; More holds the other menus, each as a submenu.
    */
   import type { Snippet } from 'svelte';
   import AlignLeft from '@lucide/svelte/icons/align-left';
@@ -230,7 +229,7 @@
 
   /**
    * Bold and italic, the marks most used: a button each in the row, a press
-   * each, in every place (the addendum of 2026-12-01 to record 0163).
+   * each, in every place.
    */
   const BUTTON_MARKS = [
     { name: 'strong', label: () => t('editor-bold'), icon: Bold, key: 'writing-bold' },
@@ -974,7 +973,7 @@
       <ChevronDown size={13} />
     </button>
   {/if}
-  <!-- Bold and italic, a press each (the addendum of 2026-12-01 to record 0163); with their keys, where the place has keys. -->
+  <!-- Bold and italic, a press each; with their keys, where the place has keys. -->
   {#each BUTTON_MARKS as m (m.name)}
     {@const on = !!s?.marks[m.name]}
     <button

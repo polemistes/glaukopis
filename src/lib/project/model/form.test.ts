@@ -118,7 +118,7 @@ describe('the form of the texts', () => {
 
   it('is the third in this version, in which the notebook is reshaped into snippets', () => {
     // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
-    // the snippets of the new shape, which no block or mark needs; see ADR 0111.
+    // the snippets of the new shape, which no block or mark needs.
     expect(FORM).toBe(3);
   });
 
@@ -181,7 +181,7 @@ describe('the form of the texts', () => {
 /**
  * Why the form is asked before a text is shown. These hold the binding to
  * what it does today; should one fail after an update of y-prosemirror, the
- * binding has changed, and ADR 0111 is to be read again.
+ * binding has changed, and `form.ts` is to be thought through again.
  */
 describe('what the binding does with what its schema does not know', () => {
   it('takes a block it does not know out of the document, for everyone', () => {
