@@ -4,14 +4,16 @@ const projectsLoad = vi.fn(async () => {});
 vi.mock('$lib/projects/projects.svelte', () => ({ projects: { load: projectsLoad, trashed: 0 } }));
 vi.mock('$lib/references/library.svelte', () => ({ library: { loaded: false, reload: vi.fn() } }));
 vi.mock('$lib/files/store.svelte', () => ({ files: { loaded: false, reload: vi.fn() } }));
-vi.mock('./settings.svelte', () => ({ settings: { reload: vi.fn(async () => {}) } }));
+vi.mock('$lib/state/settings.svelte', () => ({ settings: { reload: vi.fn(async () => {}) } }));
 vi.mock('$lib/words/own', () => ({ readOwnWords: vi.fn(async () => []) }));
 const typesReload = vi.fn(async () => {});
 vi.mock('$lib/document/documents.svelte', () => ({
   documents: { loaded: true, reload: typesReload },
 }));
 
-const { changes, SETTLE_MS } = await import('./changes.svelte');
+const { changes, SETTLE_MS } = await import('$lib/state/changes.svelte');
+const { readAgain } = await import('./read-again');
+changes.read = readAgain;
 
 describe('what another window changed', () => {
   it('is read again once, a moment after a run of writes to it', async () => {

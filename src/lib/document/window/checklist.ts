@@ -21,8 +21,8 @@ import type { PassageKindRecord } from '$lib/project/model/types';
 import { partOf, partSpec } from '$lib/project/model/parts';
 import { partsInOrder } from '$lib/project/model/composition';
 import { namesInText } from './names-in-text';
-import { partsStanding } from './stands';
-import { generatedPartWords } from './templates';
+import { partsStanding } from '../stands';
+import { generatedPartWords } from '../templates';
 
 export type RemarkKind =
   | 'words'

@@ -40,7 +40,7 @@
   import { truncate } from '$lib/references/format';
   import { t } from '$lib/i18n';
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
-  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
+  import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';

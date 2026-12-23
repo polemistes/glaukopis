@@ -11,9 +11,9 @@ import { t } from '$lib/i18n';
 import { confirm } from '$lib/ui/confirm.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { calledName } from './documents.svelte';
-import { deleteOwnType } from './own-types';
-import { typeFileItems } from './type-file';
+import { calledName } from '../documents.svelte';
+import { deleteOwnType } from '../own-types';
+import { typeFileItems } from '../type-file';
 
 /** A type of the writer's own, as the list names it. */
 export interface OwnTypeListed {

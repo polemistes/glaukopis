@@ -9,7 +9,7 @@
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { EditorView } from 'prosemirror-view';
   import { untrack } from 'svelte';
-  import type { Says } from '$lib/document/what-they-are.svelte';
+  import type { Says } from '$lib/document/window/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';

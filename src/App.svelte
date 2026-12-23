@@ -17,6 +17,7 @@
   import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
   import { asItCloses } from '$lib/ui/closing';
   import { followChanges } from '$lib/state/changes.svelte';
+  import { readAgain } from '$lib/opened/read-again';
   import { madeAfterTheFirst, placeWindow, windowPlace, windowSays } from '$lib/state/window-place';
   import { watchDrawn } from '$lib/shell/as-drawn';
   import { askIfToldHere } from '$lib/state/new-version.svelte';
@@ -306,7 +307,7 @@
 
   // What another window writes is read again here.
   onMount(() => {
-    const stop = followChanges();
+    const stop = followChanges(readAgain);
     return () => void stop.then((f) => f());
   });
 

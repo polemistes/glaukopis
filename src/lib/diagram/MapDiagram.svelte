@@ -19,7 +19,7 @@
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import type { RectLike } from '$lib/ui/floating';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
-  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
+  import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { tooltip } from '$lib/ui/tooltip';
   import ElementBox from '$lib/project/ElementBox.svelte';

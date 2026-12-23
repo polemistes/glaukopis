@@ -31,7 +31,7 @@
   import { namesInText } from './names-in-text';
   import DocumentType from './DocumentType.svelte';
   import Requirements from './Requirements.svelte';
-  import { documents, templateUsedCached, typeAtCached } from './documents.svelte';
+  import { documents, templateUsedCached, typeAtCached } from '../documents.svelte';
   import ReferenceStyle from '$lib/styles/ReferenceStyle.svelte';
 
   interface Props {

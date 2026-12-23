@@ -5,7 +5,7 @@
   their groups; then, as a second step, those of journals, publishers and
   style guides, narrowed to those made for the type in use. The search finds
   every one. Under each name stands what the type brings, worked out from
-  the type itself (`brings.ts`), and nothing that explains; and under the one
+  the type itself (`document/brings.ts`), and nothing that explains; and under the one
   in use the way to what each of its levels and other parts does, which opens
   beside the pages (`pages/levels/`). That one is in
   view as the tab is opened and when it is chosen. Choosing writes at once, as
@@ -31,8 +31,8 @@
   import { styleChosen } from '$lib/styles/held-styles.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
-  import { limitsBrought, pagesBrought, partsBrought } from './brings';
-  import { documents, PLAIN_TEMPLATE, templateName, typeAtCached } from './documents.svelte';
+  import { limitsBrought, pagesBrought, partsBrought } from '../brings';
+  import { documents, PLAIN_TEMPLATE, templateName, typeAtCached } from '../documents.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -44,12 +44,12 @@
     saveOwnType,
     typeName,
     type PartsOfType,
-  } from './own-types';
+  } from '../own-types';
   import OwnTypeNaming from './OwnTypeNaming.svelte';
   import OwnTypeSaving from './OwnTypeSaving.svelte';
   import { chooseOnPages, chooseTypeTold, levelsOnPages } from '$lib/pages';
-  import { confidenceWords, templateGroupWords } from './templates';
-  import { takeInType } from './type-file';
+  import { confidenceWords, templateGroupWords } from '../templates';
+  import { takeInType } from '../type-file';
 
   interface Props {
     project: Project;

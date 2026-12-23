@@ -22,6 +22,7 @@
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { look, speak } from '$lib/fonts/page-start';
   import { followChanges } from '$lib/state/changes.svelte';
+  import { readAgain } from '$lib/opened/read-again';
   import { asItCloses, beforeClose } from '$lib/ui/closing';
   import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
@@ -149,7 +150,7 @@
 
   // What another window writes is read again here: the settings, and which documents there are.
   onMount(() => {
-    const stop = followChanges();
+    const stop = followChanges(readAgain);
     return () => void stop.then((f) => f());
   });
 

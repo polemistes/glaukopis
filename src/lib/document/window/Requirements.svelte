@@ -14,7 +14,7 @@
     type Required,
     type RequirementChanges,
   } from '$lib/project/model/composition';
-  import { templateUsedCached } from './documents.svelte';
+  import { templateUsedCached } from '../documents.svelte';
 
   interface Props {
     project: Project;

@@ -1,0 +1,40 @@
+/**
+ * What every window holds of an area, read again where another window wrote it, or the synchronization did
+ * (`state/changes.svelte.ts`): the projects, the surfaces, the library, the files, the settings, the own words of
+ * the interface, the types of one's own (with the reference styles).
+ */
+
+import type { Area } from '$lib/api/changes';
+import { library } from '$lib/references/library.svelte';
+import { files } from '$lib/files/store.svelte';
+import { readOwnWords } from '$lib/words/own';
+import { projects } from '$lib/projects/projects.svelte';
+import { surfaces } from '$lib/projects/surfaces.svelte';
+import { settings } from '$lib/state/settings.svelte';
+import { documents } from '$lib/document/documents.svelte';
+
+/** Reads again what every window holds of an area. */
+export async function readAgain(area: Area) {
+  switch (area) {
+    case 'projects':
+      // The list, its folders and favourites; and the trash, which is read where it is shown.
+      projects.trashed++;
+      return projects.load();
+    case 'surfaces':
+      // Which there are and what they are called; and those deleted, which are read where they are shown.
+      return surfaces.loaded ? surfaces.reload() : undefined;
+    case 'library':
+      return library.loaded ? library.reload() : undefined;
+    case 'files':
+      return files.loaded ? files.reload() : undefined;
+    case 'settings':
+      return settings.reload();
+    case 'words':
+      return readOwnWords();
+    case 'types':
+      // The types of the writer's own, saved, renamed or deleted in another window or on another computer.
+      return documents.loaded ? documents.reload() : undefined;
+    case 'languages':
+      return;
+  }
+}

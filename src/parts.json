@@ -15,6 +15,7 @@
     "mindmaps",
     "diagram",
     "text",
+    "document/window",
     "timeline",
     "project",
     "documents",
@@ -93,6 +94,7 @@
     "mindmaps": ["crossing.ts", "freeplane.ts", "html.ts", "map.ts", "opml.ts", "xmind.ts"],
     "diagram": ["MapDiagram.svelte", "layout.ts", "measuring.ts"],
     "text": ["MapText.svelte", "Outline.svelte", "outline.ts"],
+    "document/window": ["AboutDocumentWindow.svelte", "what-they-are.svelte.ts"],
     "timeline": ["TimelineView.svelte", "WhenDialog.svelte"],
     "project": [
       "CopyDialog.svelte",
@@ -215,7 +217,12 @@
       "review.svelte.ts",
       "source.ts"
     ],
-    "opened": ["folding.svelte.ts", "open-projects.svelte.ts", "side-api.svelte.ts"],
+    "opened": [
+      "folding.svelte.ts",
+      "open-projects.svelte.ts",
+      "read-again.ts",
+      "side-api.svelte.ts"
+    ],
     "history": [
       "HistoryPanel.svelte",
       "PastView.svelte",
@@ -351,8 +358,8 @@
       "surfaces.svelte.ts"
     ],
     "document": [
-      "AboutDocumentWindow.svelte",
       "adding-parts.ts",
+      "brings.ts",
       "carrying-fonts.ts",
       "design-paths.ts",
       "designs.ts",
@@ -361,10 +368,12 @@
       "held-types.svelte.ts",
       "idle.ts",
       "levels.ts",
+      "own-types.ts",
       "papers.ts",
       "profiles.ts",
+      "stands.ts",
       "templates.ts",
-      "what-they-are.svelte.ts"
+      "type-file.ts"
     ],
     "files": [
       "Thumb.svelte",
@@ -547,27 +556,5 @@
     "i18n": ["fluent.ts", "index.ts"],
     "theme": ["own.ts"]
   },
-  "wrong": {
-    "document/AboutDocumentWindow.svelte -> sides/about-document.svelte.ts": "",
-    "document/AboutDocumentWindow.svelte -> styles/ReferenceStyle.svelte": "",
-    "document/DocumentType.svelte -> pages/index.ts": "",
-    "document/DocumentType.svelte -> styles/choosing.ts": "",
-    "document/DocumentType.svelte -> styles/held-styles.svelte.ts": "",
-    "document/OwnTypeSaving.svelte -> figures/numbering.svelte.ts": "",
-    "document/checklist.ts -> editor/base/kinds.ts": "",
-    "document/names-in-text.ts -> search/matching.ts": "",
-    "document/names-in-text.ts -> search/passages.ts": "",
-    "document/what-they-are.svelte.ts -> figures/numbering.svelte.ts": "",
-    "document/what-they-are.svelte.ts -> opened/open-projects.svelte.ts": "",
-    "document/what-they-are.svelte.ts -> pages/index.ts": "",
-    "document/what-they-are.svelte.ts -> sides/about-document.svelte.ts": "",
-    "document/what-they-are.svelte.ts -> sides/layout.ts": "",
-    "document/what-they-are.svelte.ts -> sides/sides.svelte.ts": "",
-    "state/changes.svelte.ts -> document/documents.svelte.ts": "",
-    "state/changes.svelte.ts -> files/store.svelte.ts": "",
-    "state/changes.svelte.ts -> projects/projects.svelte.ts": "",
-    "state/changes.svelte.ts -> projects/surfaces.svelte.ts": "",
-    "state/changes.svelte.ts -> references/library.svelte.ts": "",
-    "state/changes.svelte.ts -> words/own.ts": ""
-  }
+  "wrong": {}
 }

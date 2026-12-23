@@ -8,14 +8,14 @@
 <script lang="ts">
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
-  import { levelsAt } from './levels';
+  import { levelsAt } from '../levels';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { pagesBrought } from './brings';
-  import { documents } from './documents.svelte';
-  import { partsForType, type PartsOfType } from './own-types';
+  import { pagesBrought } from '../brings';
+  import { documents } from '../documents.svelte';
+  import { partsForType, type PartsOfType } from '../own-types';
 
   interface Props {
     project: Project;

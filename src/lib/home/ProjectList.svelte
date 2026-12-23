@@ -27,7 +27,7 @@
   import Star from '@lucide/svelte/icons/star';
   import type { Folder as FolderInfo, ProjectInfo } from '$lib/api/projects';
   import { t } from '$lib/i18n';
-  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
+  import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Tree } from '$lib/project/model/tree';

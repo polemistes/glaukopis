@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import AboutDocumentWindow from '$lib/document/AboutDocumentWindow.svelte';
+  import AboutDocumentWindow from '$lib/document/window/AboutDocumentWindow.svelte';
   import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import BookletDialog from '$lib/print/BookletDialog.svelte';
