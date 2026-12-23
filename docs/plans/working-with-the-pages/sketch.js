@@ -189,6 +189,7 @@ function standsAt(ref) {
 
 // ---- changing ----
 
+let row = null;
 let lastKey = null;
 let lastTime = 0;
 function keepBefore(key) {
@@ -358,8 +359,8 @@ function canRemove() {
   if (!S.sel.length) return false;
   return S.sel.every((ref) => {
     if (ref.k === 'page') return D().pages.length > 1 && !D().pages[pageNo(ref.p)]?.auto;
-    if (ref.k === 'box') return !(ref.b === 'main' && S.scope === 'all');
-    return ref.k === 'pic' || ref.k === 'table';
+    // A picture and a table that belong to the text are deleted there, also where they have a place on the page.
+    return ref.k === 'box' && !boxNow(ref)?.home && !(ref.b === 'main' && S.scope === 'all');
   });
 }
 function remove() {
@@ -368,11 +369,9 @@ function remove() {
   change(() => {
     for (const ref of those) {
       if (ref.k === 'page') D().pages.splice(pageNo(ref.p), 1);
-      else if (ref.k !== 'box') D().flow = D().flow.filter((b) => b.id !== ref.i);
       else if (ownBox(ref)) {
         const page = D().pages[pageNo(ref.p)];
         const gone = ownBox(ref);
-        if (gone.home) D().flow = D().flow.filter((b) => b.id !== gone.home);
         page.boxes = page.boxes.filter((b) => b !== gone);
       } else sayOfBox(ref, { gone: true });
     }
@@ -744,6 +743,7 @@ function paint() {
   drawPages();
   drawOver();
   drawPanel();
+  drawPile();
   drawTop();
   drawMenu();
 }
@@ -832,35 +832,40 @@ const scopeHtml = (ref) => {
 const titleNow = () => (S.sel.length > 1 ? `${S.sel.length} selected` : nameOf(S.sel[0]));
 
 /**
- * What lies over each other, from front to back: of a box, all that it lies over or under, and of a page all that is on
- * it. So what is hidden is seen here, and is selected by its line; dragged up or down it comes further to the front or back.
+ * All that is on a page, in the one pile that it lies in, from front to back: the page of what is selected, or the one
+ * in view. The list is the same whatever is selected there, which is marked. A line of it selects a thing, however well
+ * hidden, and dragged up or down it brings that further to the front or back.
  */
-function orderRows() {
-  const ref = S.sel.length === 1 ? S.sel[0] : null;
-  if (!ref || !['box', 'page'].includes(ref.k)) return [];
-  const all = [...(set[pageNo(ref.p)]?.boxes ?? [])].reverse().map((one) => one.b);
-  if (ref.k === 'page') return all;
-  const mine = around(boxNow(ref));
-  return all.filter((b) => {
-    const r = around(b);
-    return r.x < mine.x + mine.w && mine.x < r.x + r.w && r.y < mine.y + mine.h && mine.y < r.y + r.h;
+const pileRef = (b) => ({ k: 'box', p: set[pageHere()].id, b, up: { k: 'page', p: set[pageHere()].id } });
+let pile = '';
+function drawPile() {
+  const page = set[pageHere()];
+  if (!page || row?.to) return;
+  const all = [...page.boxes].reverse();
+  const on = S.sel.map((r) => holding(r)?.b);
+  const html = all.map(({ b }) => `<button data-row="${b.id}" class="${on.includes(b.id) ? 'on' : ''}"><canvas width="52" height="52"></canvas><span>${clean(nameOf(pileRef(b.id)))}${wordsIn(pileRef(b.id))}</span></button>`).join('');
+  const box = $('#pile div');
+  $('#pile h3 em').textContent = nameOf({ k: 'page', p: page.id });
+  if (html !== pile) {
+    box.innerHTML = pile = html;
+    $('.on', box)?.scrollIntoView({ block: 'nearest' });
+  }
+  // A small picture of each, so that several of one kind are told apart.
+  [...box.children].forEach((el, i) => {
+    const c = $('canvas', el).getContext('2d');
+    const r = around(all[i].b);
+    const k = 48 / Math.max(r.w, r.h, 1);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, 52, 52);
+    c.setTransform(k, 0, 0, k, 26 - (r.x + r.w / 2) * k, 26 - (r.y + r.h / 2) * k);
+    drawBox(c, all[i]);
   });
 }
-const rowRef = (b) => ({ k: 'box', p: S.sel[0].p, b, up: { k: 'page', p: S.sel[0].p } });
-function orderHtml() {
-  const rows = orderRows();
-  if (rows.length < (S.sel[0]?.k === 'page' ? 1 : 2)) return '';
-  const icons = { words: 'type', main: 'text-align-justify', picture: 'image', line: 'slash', shape: 'shapes' };
-  return `<section class="order"><h3>${S.sel[0].k === 'page' ? 'On this page' : 'Order'}</h3><div>${rows
-    .map((b) => `<button data-row="${b.id}" class="${b.id === S.sel[0].b ? 'on' : ''}">${icon(icons[b.kind])}<span>${clean(nameOf(rowRef(b.id)))}${wordsIn(rowRef(b.id))}</span></button>`)
-    .join('')}</div></section>`;
-}
-/** A thing put right before or after another, from front to back, among all that is on its page. */
-function putInOrder(b, beside, after) {
-  const page = S.sel[0].p;
-  const all = [...set[pageNo(page)].boxes].reverse().map((one) => one.b.id).filter((one) => one !== b);
+/** A thing put right before or after another, from front to back. */
+function putInPile(b, beside, after) {
+  const all = [...set[pageHere()].boxes].reverse().map((one) => one.b.id).filter((one) => one !== b);
   all.splice(all.indexOf(beside) + (after ? 1 : 0), 0, b);
-  change(() => all.reverse().forEach((one, z) => sayOfBox(rowRef(one), { z }, 'one')));
+  change(() => all.reverse().forEach((one, z) => sayOfBox(pileRef(one), { z }, 'one')));
 }
 
 function drawPanel() {
@@ -874,7 +879,7 @@ function drawPanel() {
   shownFields = new Map(groups.flatMap(([, fs]) => fs.map((f) => [f.id, f])));
   const acts = actionsHtml();
   panel.innerHTML = `<header><nav>${pathHtml()}</nav><h2>${clean(titleNow())}${S.sel.length === 1 && S.sel[0].k === 'page' ? `<small>${D().pages[pageNo(S.sel[0].p)]?.auto ? 'Text page' : 'Layout page'}</small>` : ''}</h2></header>
-    ${acts ? `<div class="acts">${acts}</div>` : ''}${scopeHtml(S.sel[0])}${orderHtml()}
+    ${acts ? `<div class="acts">${acts}</div>` : ''}${scopeHtml(S.sel[0])}
     ${groups.map(([name, fs]) => `<section>${name ? `<h3>${clean(name)}</h3>` : ''}${fs.map(fieldHtml).join('')}</section>`).join('')}`;
   panel.scrollTop = top;
   if (S.flash) {
@@ -1201,7 +1206,7 @@ function letGo() {
 $('#pages').addEventListener('pointerup', letGo);
 $('#pages').addEventListener('pointercancel', letGo);
 $('#pages').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
-$('#pages').addEventListener('scroll', () => (drawPages(), ($('#where').textContent = `${D().first + pageHere()}`)));
+$('#pages').addEventListener('scroll', () => (drawPages(), drawPile(), ($('#where').textContent = `${D().first + pageHere()}`)));
 $('#pages').addEventListener('wheel', (event) => {
   if (!event.ctrlKey) return;
   event.preventDefault();
@@ -1222,15 +1227,14 @@ const zoomBy = (k) => ((S.zoom[S.at] = Math.max(0.2, Math.min(4, scale * k))), d
 
 // ---- buttons, fields and keys ----
 
-let row = null;
-$('#panel').addEventListener('pointerdown', (event) => {
+$('#pile').addEventListener('pointerdown', (event) => {
   const el = event.target.closest('[data-row]');
   if (el && event.button === 0) row = { b: el.dataset.row, y: event.clientY, to: null };
 });
-$('#panel').addEventListener('pointermove', (event) => {
+$('#pile').addEventListener('pointermove', (event) => {
   const over = event.target.closest('[data-row]');
   if (!row) {
-    const ref = over ? rowRef(over.dataset.row) : null;
+    const ref = over ? pileRef(over.dataset.row) : null;
     if (same(ref, S.hover) || (!ref && !S.hover)) return;
     S.hover = ref;
     return drawOver();
@@ -1249,11 +1253,13 @@ window.addEventListener('pointerup', () => {
   const { b, to } = row;
   row = null;
   document.body.classList.remove('dragging');
-  if (!to) return take([rowRef(b)]);
-  if (to.b !== b) putInOrder(b, to.b, to.after);
-  else draw();
+  pile = '';
+  if (!to) return take([pileRef(b)]);
+  const page = set[pageHere()].id;
+  if (to.b !== b) putInPile(b, to.b, to.after);
+  take([{ k: 'box', p: page, b, up: { k: 'page', p: page } }]);
 });
-$('#panel').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
+$('#pile').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
 
 function useField(f, value) {
   change(() => f.set(value), `${f.id}|${JSON.stringify(S.sel[0] ?? null)}|${S.scope}`);
@@ -1295,6 +1301,7 @@ document.addEventListener('click', (event) => {
     case 'larger': return zoomBy(1.15);
     case 'zoom': return delete S.zoom[S.at], draw();
     case 'again': return (DOCS[S.at] = { doc: DOCUMENTS[S.at][1](), past: [], next: [] }), take([]);
+    case 'fold-pile': return $('#pile').classList.toggle('folded');
     case 'fold': return $('#wishes').classList.toggle('folded'), (shape = ''), draw();
   }
 });

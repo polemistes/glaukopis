@@ -159,26 +159,31 @@ and not explained.
   made by the text: there are as many as it needs, and they cannot be moved or deleted. A
   *layout page* the writer has made, and it can. In the sketch the text pages hang together on
   a line under them, a layout page has a grip there that it is dragged by, and the name of the
-  kind stands beside that of the page.
+  kind stands beside that of the page. The owner finds
+  the difference clear so.
+- **All that is on a page lies in one pile**, and the pile is always in view: *Layers*, under
+  what can be done, lists it from front to back, with a small picture of each thing. The list is
+  the same whatever is selected, which is marked in it. A line selects its thing, however well
+  hidden, and is dragged up or down to change the order. (The owner lost a small circle behind a
+  picture, and then found that a list of only what lay under the selected thing changed with each
+  selection and gave no clear view.)
+- **A picture or a table that belongs to the text is not deleted on the page**, also where it has
+  a place of its own there. It is deleted in the text.
 
 **Still to be settled:**
 
-1. **Whether the two kinds of page are seen well enough so**, and what they are called.
-2. **What *Delete* does to a picture that stands in the text.** In the sketch it is gone from the
-   text too. In Glaukopis today it cannot be deleted on the pages, and one that was given a
-   place on the page goes back into the text.
-3. **How the box of the running text is selected and changed**, and how one sees whether it is
+1. **Writing on the pages.** The owner, 2026-12-23: people will find it frustrating that the text
+   cannot be edited there, and ways of doing it are needed. This decides what a click in words
+   does, so it is settled before selecting is made anew. The engine is quick enough: in a book of
+   588 pages the pages follow a changed word in some 7 ms, after 30 to 50 ms in which the document
+   is read. The third of a second that one waits today is a pause that is waited for on purpose
+   (`AFTER` in `pages.svelte.ts`). From a key to what is seen has not been measured.
+2. **How the box of the running text is selected and changed**, and how one sees whether it is
    changed on this page or on all pages like it.
-4. **How one reaches what lies behind something else.** The owner lost a small circle behind
-   the owl on the poster, and had to move the owl to get at it: *Select* in the menu of a right
-   click was not found, and nothing showed that anything lay there. So what is hidden is now
-   seen: beside the pages stands a list of what lies over each other where the selected thing is,
-   from front to back, and of a page all that is on it. A line of it selects the thing, and is
-   dragged up or down to change the order.
-5. **What a right click gives**: the actions of the thing under the pointer, the same as beside
+3. **What a right click gives**: the actions of the thing under the pointer, the same as beside
    the pages and in the same order.
-6. **Whether one search finds everything**, actions as well as settings.
-7. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
+4. **Whether one search finds everything**, actions as well as settings.
+5. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
    is as the owner wants it.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
