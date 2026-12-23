@@ -71,7 +71,7 @@ function nameOfBox(b) {
   if (!b) return '';
   const what = contentOf(b);
   if (what === 'home') return blockOf(b.home)?.type === 'table' ? 'Table' : 'Image';
-  if (what === 'words') return { head: 'Header', number: 'Page number' }[b.id] ?? 'Words';
+  if (what === 'words') return { head: 'Header', number: 'Page number' }[b.id] ?? 'Text box';
   return { text: 'Text box', image: 'Image', line: 'Line' }[what] ?? (b.bg || b.border ? 'Shape' : 'Box');
 }
 const nameWithin = (b) => (b.text && el(b.text) ? nameOfEl(el(b.text)) : '');

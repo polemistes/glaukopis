@@ -274,7 +274,7 @@ function containsField(ref) {
   const tree = (i, deep) => under(i).flatMap((e) => [[`e:${e.id}`, `${'\u2003'.repeat(deep)}${nameOfEl(e)}`, e.id !== b.text && !isFree(e) && !freeWithout(e, ref)], ...tree(e.id, deep + 1)]);
   return {
     id: 'holds', label: 'Contains', type: 'select', full: true, off: b.kind === 'line',
-    options: [['', 'Nothing'], ['words', 'Own words'], ['image', 'New image'], { group: 'Elements', options: tree(null, 0) }, { group: 'Goes on from', options }],
+    options: [['', 'Nothing'], ['words', 'Own text'], ['image', 'New image'], { group: 'Elements', options: tree(null, 0) }, { group: 'Goes on from', options }],
     get: () => (b.paras ? 'words' : of ? `on:${of}` : b.text ? `e:${b.text}` : ''),
     set: (v) => {
       if (v.startsWith('on:')) return goOnFrom(ref, v.slice(3));

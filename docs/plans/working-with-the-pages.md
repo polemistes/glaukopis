@@ -400,6 +400,7 @@ and not explained.
    next box* and *Page of the previous box*. A field is as one letter of the text. The page number and
    the header are boxes with such words, and are written in as any other; what is written there holds
    on every page that has the box.
+   Any box with a text is called *Text box*, whether the text is an element or the box's own (*Own text*).
 11. **A text in a box that comes on every page** goes on from box to box, from the first letter and however
    short it is: a box is drawn beside another text, *Every page like this* is chosen, also while the box is
    empty, and what is written in it runs through all of them (the owner, 2026-12-24). A press in one that
