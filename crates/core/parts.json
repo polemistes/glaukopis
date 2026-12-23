@@ -27,8 +27,8 @@
     "tools",
     "languages",
     "styles",
-    "changes",
     "settings",
+    "changes",
     "written",
     "sidefile",
     "paths",
@@ -43,7 +43,6 @@
     "library/files.rs -> import": "",
     "library/files.rs -> ocr": "",
     "library/small.rs -> ocr": "",
-    "notebook.rs -> sync": "",
-    "settings.rs -> changes": ""
+    "notebook.rs -> sync": ""
   }
 }

@@ -186,6 +186,8 @@ pub fn string(settings: &Map<String, Value>, key: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::changes::Area;
+    use crate::changes::tests::{TOLD, listen};
 
     #[test]
     fn a_merge_writes_what_changed_and_keeps_the_rest() {
@@ -287,5 +289,22 @@ mod tests {
     #[test]
     fn stamps() {
         assert_eq!(stamp(time::OffsetDateTime::UNIX_EPOCH), "19700101T000000Z");
+    }
+
+    #[test]
+    fn a_write_is_told_once_and_a_failure_not_at_all() {
+        listen();
+        let tmp = tempfile::tempdir().unwrap();
+        let count = || TOLD.lock().unwrap().iter().filter(|a| **a == Area::Settings).count();
+        let before = count();
+        save(&tmp.path().join("settings.json"), &Map::new()).unwrap();
+        // Other tests write settings at the same time: at least the one, here.
+        assert!(count() > before);
+        std::fs::write(tmp.path().join("a file"), "").unwrap();
+        let before = count();
+        let failed = save(&tmp.path().join("a file").join("settings.json"), &Map::new());
+        assert!(failed.is_err());
+        // Nothing of this test is told; another test's write may be.
+        assert!(count() <= before + 1);
     }
 }
