@@ -24,6 +24,7 @@ pub mod net;
 pub mod notebook;
 pub mod notices;
 pub mod ocr;
+pub mod onefile;
 pub mod pages;
 #[cfg(test)]
 mod parts_tests;

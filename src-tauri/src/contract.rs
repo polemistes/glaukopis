@@ -307,7 +307,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     }];
     let place = glaukopis_core::projects::Place { x: 1.5, y: -2.0 };
     let head = crate::commands::projectfile::ReadHead {
-        manifest: glaukopis_core::projectfile::Manifest {
+        manifest: glaukopis_core::onefile::Manifest {
             format: 1,
             name: "Wrath".into(),
             description: "Of Achilles.".into(),

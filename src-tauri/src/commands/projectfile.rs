@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 use tauri::ipc::{Request, Response};
 use tauri::{AppHandle, State};
 
-use glaukopis_core::projectfile::{self, Choice, Contents, Found, Manifest, Record};
+use glaukopis_core::onefile::Manifest;
+use glaukopis_core::projectfile::{self, Choice, Contents, Found, Record};
 
 use super::library::{EntryFull, full};
 use super::projects::{put_part, with_head};

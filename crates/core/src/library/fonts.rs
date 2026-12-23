@@ -27,14 +27,6 @@ pub struct FontFile {
     pub families: Vec<String>,
 }
 
-/// The most a file of a font may hold, wherever one passes: taken in, kept as
-/// it comes from elsewhere, read out of the file of a project. Far more than
-/// any font has, only so that what says that it is one cannot take all the
-/// memory. The limit of Glaukopis' own, `figures::MAX_BYTES`, is for pictures:
-/// a font larger than that is carried all the same, and the writer is told so
-/// and may leave it out (`document/carrying-fonts.ts`).
-pub const MOST_BYTES: u64 = 1 << 29;
-
 /// Takes files of fonts of this computer into the library, for a document to
 /// carry: each once, at the top of the files, in no folder. What is no font
 /// of the computer is never taken in, whoever asks. One that could not be
@@ -60,7 +52,7 @@ fn take_in_one(library: &Mutex<Library>, path: &Path) -> Result<Option<FontFile>
     let held = || library.lock().unwrap_or_else(PoisonError::into_inner);
     let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
     let size = std::fs::metadata(path).context(|| tr!("io-reading", path = path))?.len();
-    if size > MOST_BYTES {
+    if size > files::MOST_FONT_BYTES {
         tracing::warn!(name, size, "a file is too large to be a font");
         return Ok(None);
     }
@@ -118,7 +110,7 @@ impl Library {
     /// hash says: at the top of the files, in no folder. Whether it is new.
     pub fn keep_font(&mut self, hash: &str, name: &str, bytes: &[u8]) -> Result<bool> {
         let ending = glaukopis_pages::font_ending(bytes).ok_or_else(|| Error::invalid("the file is not a font"))?;
-        if bytes.len() as u64 > MOST_BYTES || attachments::hash_bytes(bytes) != hash {
+        if bytes.len() as u64 > files::MOST_FONT_BYTES || attachments::hash_bytes(bytes) != hash {
             return Err(Error::invalid("what arrived is not the font that was asked for"));
         }
         let new = self.files.get(hash).is_none();

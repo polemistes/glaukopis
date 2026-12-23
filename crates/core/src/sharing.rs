@@ -10,11 +10,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
-use crate::files::attachments::hash_bytes;
-use crate::files::attachments::is_hash;
+use crate::files::attachments::{hash_bytes, is_hash};
 use crate::files::figures::{self, Image, KeepImages};
-use crate::files::{FileKind, kind_of as file_kind};
-use crate::library::fonts;
+use crate::files::{FileKind, MOST_FONT_BYTES, kind_of as file_kind};
 use crate::net::{self, Client};
 use crate::tr;
 
@@ -743,7 +741,7 @@ impl Remote<'_> {
         for file in &there {
             let known = used.iter().find(|u| u.hash == file.hash);
             // A font may be larger than a picture, which Glaukopis takes of no more than its own limit.
-            let most = if known.is_some_and(Used::is_font) { fonts::MOST_BYTES } else { figures::MAX_BYTES };
+            let most = if known.is_some_and(Used::is_font) { MOST_FONT_BYTES } else { figures::MAX_BYTES };
             if !is_hash(&file.hash) || file.size > most || images.image(&file.hash).is_some() {
                 continue;
             }

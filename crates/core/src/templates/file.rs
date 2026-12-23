@@ -1,6 +1,6 @@
 //! A document type of the writer's own as one file, to be given to others
 //! and taken in from (the plan of the typesetting, step 22): written and
-//! read by the means a project as one file is (`projectfile.rs`), a zip:
+//! read by the means a project as one file is (`onefile.rs`), a zip:
 //!
 //! ```text
 //! manifest.json            the form, the type's name, when and by what it was written
@@ -28,7 +28,7 @@ use crate::error::{Error, IoContext, Result};
 use crate::files::attachments::{hash_bytes, is_hash};
 use crate::files::figures::{self, Images, KeepImages};
 use crate::fsutil::write_atomic;
-use crate::projectfile::{
+use crate::onefile::{
     Holds, MANIFEST, MOST_SAID, Manifest, files_in, packed, part_of, put_files, put_part, take_pictures,
 };
 use crate::styles::{Styles, check_style};

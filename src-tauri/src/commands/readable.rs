@@ -68,7 +68,7 @@ pub struct ReadOrg {
 #[tauri::command(async)]
 pub fn project_readable_read(state: State<'_, AppState>, path: String) -> CommandResult<ReadOrg> {
     let read = readable::read(Path::new(&path))?;
-    let pictures = projectfile::take_pictures(state.library_lock(), &read.pictures);
+    let pictures = glaukopis_core::onefile::take_pictures(state.library_lock(), &read.pictures);
     let records = bib::parser::parse(&read.bib)
         .entries()
         .map(|raw| {

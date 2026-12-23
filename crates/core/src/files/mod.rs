@@ -830,6 +830,14 @@ pub const DOCUMENT_ENDINGS: [&str; 33] = [
 /// The endings of the files of fonts that pages can be set in.
 const FONT_ENDINGS: [&str; 4] = ["ttf", "otf", "ttc", "otc"];
 
+/// The most a file of a font may hold, wherever one passes: taken in, kept as
+/// it comes from elsewhere, read out of the file of a project. Far more than
+/// any font has, only so that what says that it is one cannot take all the
+/// memory. The limit of Glaukopis' own, `figures::MAX_BYTES`, is for pictures:
+/// a font larger than that is carried all the same, and the writer is told so
+/// and may leave it out (`document/carrying-fonts.ts`).
+pub const MOST_FONT_BYTES: u64 = 1 << 29;
+
 pub fn kind_of(name: &str) -> FileKind {
     let ending = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
     if ending == "pdf" {

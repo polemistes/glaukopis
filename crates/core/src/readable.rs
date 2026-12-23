@@ -24,7 +24,8 @@ use crate::files::attachments::is_hash;
 use crate::files::figures::Images;
 use crate::fsutil::write_atomic;
 use crate::library::Library;
-use crate::projectfile::{Picture, Record, references_bib};
+use crate::onefile::Picture;
+use crate::projectfile::{Record, references_bib};
 use crate::tr;
 
 /// The name of the Org form in the folder.
