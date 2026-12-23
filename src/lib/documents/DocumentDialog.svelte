@@ -3,7 +3,7 @@
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import { documentForget, documentRead, documentReadStop, type Imported } from '$lib/api/imported';
   import { isBackendError } from '$lib/api/backend';
-  import { pictures } from '$lib/figures/pictures.svelte';
+  import { pictures } from '$lib/files/pictures.svelte';
   import { citeAtOnceIn } from '$lib/found/atonce';
   import { languages, t } from '$lib/i18n';
   import { settings } from '$lib/state/settings.svelte';

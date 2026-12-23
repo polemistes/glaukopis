@@ -18,7 +18,8 @@
   import FileText from '@lucide/svelte/icons/file-text';
   import Folder from '@lucide/svelte/icons/folder';
   import type { FileFolder, FileView } from '$lib/api/files';
-  import { fileLabel, fileMatches, files, KIND_ICONS } from '$lib/files/store.svelte';
+  import { files, KIND_ICONS } from '$lib/files/store.svelte';
+  import { fileLabel, fileMatches } from '$lib/files/tools/doing.svelte';
   import { t } from '$lib/i18n';
 
   interface Props {

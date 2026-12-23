@@ -5,7 +5,7 @@
  */
 
 import type { Summary } from '$lib/api/library';
-import { fold } from '$lib/state/library.svelte';
+import { fold } from '$lib/references/library.svelte';
 
 export interface Filters {
   /** The entry types that are let through; none means all. */

@@ -23,7 +23,7 @@ vi.mock('./map', async (actual) => {
 });
 
 const { flushSync, mount, unmount } = await import('svelte');
-const { library } = await import('$lib/state/library.svelte');
+const { library } = await import('$lib/references/library.svelte');
 const { planMap } = await import('./map');
 const { default: MapDialog } = await import('./MapDialog.svelte');
 

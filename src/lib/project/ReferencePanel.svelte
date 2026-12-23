@@ -10,12 +10,12 @@
   import X from '@lucide/svelte/icons/x';
   import type { Summary } from '$lib/api/library';
   import { t } from '$lib/i18n';
-  import { addingItems } from '$lib/library/adding';
-  import { copyReferences } from '$lib/library/copying';
-  import ReferenceList from '$lib/library/ReferenceList.svelte';
-  import { editReference, newReference } from '$lib/library/references.svelte';
+  import { addingItems } from '$lib/references/adding';
+  import { copyReferences } from '$lib/references/copying';
+  import ReferenceList from '$lib/references/shown/ReferenceList.svelte';
+  import { editReference, newReference } from '$lib/references/references.svelte';
   import { keysFor } from '$lib/shell/keys.svelte';
-  import { library, search, sortEntries } from '$lib/state/library.svelte';
+  import { library, search, sortEntries } from '$lib/references/library.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { dropTarget } from '$lib/ui/drag.svelte';

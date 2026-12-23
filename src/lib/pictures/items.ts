@@ -13,7 +13,7 @@
  * - **Split the pages…**, on one stack that holds pictures of pixels;
  * - **Pages to the Inbox…**, on one element whose text holds a PDF;
  * - the pictures themselves opened in another program, copied, shown in
- *   their folder (`files/outward.ts`).
+ *   their folder (`files/tools/outward.ts`).
  */
 
 import BookImage from '@lucide/svelte/icons/book-image';
@@ -25,7 +25,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
 import ScanText from '@lucide/svelte/icons/scan-text';
 import * as Y from 'yjs';
 import { fileWithoutDetails } from '$lib/api/files';
-import { outwardItems } from '$lib/files/outward';
+import { outwardItems } from '$lib/files/tools/outward';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';

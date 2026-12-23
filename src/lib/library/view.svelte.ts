@@ -5,7 +5,7 @@
  * was scrolled. The collection and the entry are in the place (`router`).
  */
 
-import type { SortKey } from '$lib/state/library.svelte';
+import type { SortKey } from '$lib/references/library.svelte';
 import { noFilters, type Filters } from './filters';
 
 class LibraryUi {

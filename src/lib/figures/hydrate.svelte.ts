@@ -11,7 +11,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { refForm } from '$lib/project/model/text';
 import { showFormula } from './math.svelte';
 import { captionLabel, numbering, pointerText, topOf } from './numbering.svelte';
-import { pictures, showPicture } from './pictures.svelte';
+import { pictures, showPicture } from '$lib/files/pictures.svelte';
 import { dress } from '$lib/tables/look';
 import { NO_NOTES_BEFORE, numberNotes } from '$lib/project/model/note-numbers';
 import { usualOf } from './placing';

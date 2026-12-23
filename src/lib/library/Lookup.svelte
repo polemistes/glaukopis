@@ -8,7 +8,7 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
-  import TypeIcon from './TypeIcon.svelte';
+  import TypeIcon from '$lib/references/TypeIcon.svelte';
 
   interface Props {
     /**

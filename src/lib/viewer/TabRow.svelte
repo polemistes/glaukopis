@@ -14,11 +14,12 @@
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
-  import { outwardItems } from '$lib/files/outward';
-  import { smallerItems } from '$lib/files/smaller.svelte';
-  import { copyWithoutItems } from '$lib/files/copy-without.svelte';
+  import { outwardItems } from '$lib/files/tools/outward';
+  import { smallerItems } from '$lib/files/tools/smaller.svelte';
+  import { copyWithoutItems } from '$lib/files/tools/copy-without.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
-  import { fileLabel, files, KIND_ICONS } from '$lib/files/store.svelte';
+  import { files, KIND_ICONS } from '$lib/files/store.svelte';
+  import { fileLabel } from '$lib/files/tools/doing.svelte';
   import { t } from '$lib/i18n';
   import { router } from '$lib/state/router.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';

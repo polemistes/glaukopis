@@ -13,7 +13,7 @@
  */
 
 import { onChanged, type Area } from '$lib/api/changes';
-import { library } from './library.svelte';
+import { library } from '$lib/references/library.svelte';
 import { files } from '$lib/files/store.svelte';
 import { readOwnWords } from '$lib/words/own';
 import { projects } from '$lib/projects/projects.svelte';

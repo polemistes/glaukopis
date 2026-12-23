@@ -4,7 +4,7 @@
   import Scissors from '@lucide/svelte/icons/scissors';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { t } from '$lib/i18n';
-  import { editReference } from '$lib/library/references.svelte';
+  import { editReference } from '$lib/references/references.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import CitationItem from './CitationItem.svelte';
   import type { CiteItem, CiteMode } from '$lib/api/text';

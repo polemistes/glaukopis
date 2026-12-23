@@ -47,7 +47,7 @@ vi.mock('$lib/ocr/reader.svelte', () => ({
   },
 }));
 vi.mock('$lib/files/store.svelte', () => ({ files: { put: api.put } }));
-vi.mock('$lib/state/library.svelte', () => ({ library: { reload: api.reload } }));
+vi.mock('$lib/references/library.svelte', () => ({ library: { reload: api.reload } }));
 vi.mock('$lib/state/router.svelte', () => ({ router: { go: api.go } }));
 
 const { bookItemsIn, bookMaking, makeTextOf, referenceOf, textOfImages } =

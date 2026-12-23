@@ -8,10 +8,10 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
-  import { reasonWords } from './format';
-  import { carryOut, type ImportRequest } from './references.svelte';
-  import { fieldLabel } from './schema';
-  import TypeIcon from './TypeIcon.svelte';
+  import { reasonWords } from '$lib/references/format';
+  import { carryOut, type ImportRequest } from '$lib/references/references.svelte';
+  import { fieldLabel } from '$lib/references/schema';
+  import TypeIcon from '$lib/references/TypeIcon.svelte';
 
   let { request, onclose }: { request: ImportRequest; onclose: () => void } = $props();
 

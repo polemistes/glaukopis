@@ -13,8 +13,8 @@
     yearSpan,
     type Filters,
   } from './filters';
-  import { typeLabel } from './schema';
-  import TypeIcon from './TypeIcon.svelte';
+  import { typeLabel } from '$lib/references/schema';
+  import TypeIcon from '$lib/references/TypeIcon.svelte';
 
   interface Props {
     open: boolean;

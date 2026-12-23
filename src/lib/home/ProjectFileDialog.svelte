@@ -7,9 +7,9 @@
   import type { SummaryLite } from '$lib/api/library';
   import type { FileChoice, FoundWork } from '$lib/api/projects';
   import { t } from '$lib/i18n';
-  import { reasonWords } from '$lib/library/format';
-  import { fieldLabel } from '$lib/library/schema';
-  import TypeIcon from '$lib/library/TypeIcon.svelte';
+  import { reasonWords } from '$lib/references/format';
+  import { fieldLabel } from '$lib/references/schema';
+  import TypeIcon from '$lib/references/TypeIcon.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import type { Asking } from './project-actions.svelte';

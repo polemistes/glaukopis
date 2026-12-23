@@ -12,7 +12,8 @@
  */
 
 import type { FileFacts } from '$lib/api/viewer';
-import { files, referenceWords } from '$lib/files/store.svelte';
+import { files } from '$lib/files/store.svelte';
+import { referenceWords } from '$lib/files/tools/doing.svelte';
 import { t } from '$lib/i18n';
 import { heldFile } from '$lib/notebook/files';
 import {

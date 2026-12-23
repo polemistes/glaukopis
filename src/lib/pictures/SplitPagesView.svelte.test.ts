@@ -15,7 +15,7 @@ vi.mock(
   () => import('$lib/../../node_modules/svelte/src/reactivity/index-client.js'),
 );
 // A small picture of the store is asked of the Rust side: here it is none.
-vi.mock('$lib/figures/pictures.svelte', () => ({
+vi.mock('$lib/files/pictures.svelte', () => ({
   pictures: { of: () => ({ url: null, state: 'absent' }) },
 }));
 /** jsdom measures nothing: the list is as high as it says, and told so once. */
@@ -46,7 +46,7 @@ vi.mock('$lib/api/ocr', () => ({
 const line = vi.hoisted(() => ({
   dialogs: { working: null as string | null, stop: null as (() => void) | null },
 }));
-vi.mock('$lib/library/references.svelte', () => line);
+vi.mock('$lib/references/references.svelte', () => line);
 vi.mock('$lib/ui/toast.svelte', () => ({ toasts: { show: vi.fn() }, notifyError: vi.fn() }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('$lib/notebook/tree/open.svelte', () => ({

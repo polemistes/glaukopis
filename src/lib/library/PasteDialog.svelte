@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
-  import { importText, type PasteRequest } from './references.svelte';
+  import { importText, type PasteRequest } from '$lib/references/references.svelte';
 
   let { request, onclose }: { request: PasteRequest; onclose: () => void } = $props();
 

@@ -42,8 +42,8 @@ vi.mock('$lib/pages', async (original) => ({
   ...(await original<object>()),
   pagesRequest: api.pagesRequest,
 }));
-vi.mock('./pages', async (original) => ({
-  ...(await original<typeof import('./pages')>()),
+vi.mock('$lib/files/print-pages', async (original) => ({
+  ...(await original<typeof import('$lib/files/print-pages')>()),
   printPages: api.printPages,
 }));
 

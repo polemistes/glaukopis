@@ -32,7 +32,7 @@ vi.mock('$lib/files/store.svelte', () => ({
 const line = vi.hoisted(() => ({
   dialogs: { working: null as string | null, stop: null as (() => void) | null },
 }));
-vi.mock('$lib/library/references.svelte', () => line);
+vi.mock('$lib/references/references.svelte', () => line);
 const where = vi.hoisted(() => ({
   router: { route: { view: 'files' } as { view: string }, go: vi.fn() },
 }));

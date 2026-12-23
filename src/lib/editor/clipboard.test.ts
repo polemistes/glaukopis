@@ -11,7 +11,7 @@ import {
   seenText,
 } from './clipboard';
 import { citationLabel } from './references.svelte';
-import { citationWritten } from '$lib/library/written';
+import { citationWritten } from '$lib/references/written';
 import { bodySchema } from '$lib/project/model/schema';
 
 /** What is pasted into an empty paragraph of a text, as the editor then holds it. */

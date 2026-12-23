@@ -36,7 +36,7 @@ import {
   rewriteReferences,
 } from '$lib/project/model/rewrite-refs';
 import { plainPictures } from '$lib/pictures/plain';
-import { library } from '$lib/state/library.svelte';
+import { library } from '$lib/references/library.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { safeFileName } from '$lib/util/file-name';
 

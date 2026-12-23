@@ -11,7 +11,7 @@ import { t } from '$lib/i18n';
 import { writeBody, writeName } from '$lib/project/model/blocks';
 import { paragraph } from '$lib/project/model/text';
 import type { Project } from '$lib/project/model/project.svelte';
-import { sortEntries, type SortKey } from '$lib/state/library.svelte';
+import { sortEntries, type SortKey } from '$lib/references/library.svelte';
 
 /** An element of the map to be: a collection, or a reference. */
 export interface Part {

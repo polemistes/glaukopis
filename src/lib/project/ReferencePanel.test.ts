@@ -21,8 +21,8 @@ vi.mock('$lib/figures/images.svelte', () => ({
     return [];
   },
 }));
-vi.mock('$lib/library/references.svelte', async (actual) => {
-  const real = await actual<typeof import('$lib/library/references.svelte')>();
+vi.mock('$lib/references/references.svelte', async (actual) => {
+  const real = await actual<typeof import('$lib/references/references.svelte')>();
   return {
     ...real,
     importDropped: async (paths: string[]) => {
@@ -39,7 +39,7 @@ globalThis.ResizeObserver ??= class {
 };
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
-const { library } = await import('$lib/state/library.svelte');
+const { library } = await import('$lib/references/library.svelte');
 const { menuState, closeMenu } = await import('$lib/ui/menu.svelte');
 const { outsideDrop } = await import('$lib/ui/drag.svelte');
 const { Project } = await import('./model/project.svelte');

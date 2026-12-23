@@ -33,7 +33,7 @@ import { newId } from '$lib/util/id';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { sidesOf, type Printing } from './booklet';
 import { shortOfMade } from './for-print.svelte';
-import { printPages, type PrintablePage } from './pages';
+import { printPages, type PrintablePage } from '$lib/files/print-pages';
 import { shortUi } from './short.svelte';
 
 /** So many pages are asked of the core at a time for printing. */

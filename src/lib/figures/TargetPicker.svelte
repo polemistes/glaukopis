@@ -15,7 +15,7 @@
   import Popover from '$lib/ui/Popover.svelte';
   import { numbering, pointerText } from './numbering.svelte';
   import { type Pointed } from '$lib/project/model/labels';
-  import { pictures } from './pictures.svelte';
+  import { pictures } from '$lib/files/pictures.svelte';
 
   interface Props {
     project: Project;

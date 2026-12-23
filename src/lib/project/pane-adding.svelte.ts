@@ -12,8 +12,8 @@
  */
 
 import { takeIn } from '$lib/figures/images.svelte';
-import { isPicturePath } from '$lib/figures/pictures.svelte';
-import { importDropped } from '$lib/library/references.svelte';
+import { isPicturePath } from '$lib/files/pictures.svelte';
+import { importDropped } from '$lib/references/references.svelte';
 
 /** The two lists of the pane that are added to. */
 export type ListTab = 'references' | 'images';

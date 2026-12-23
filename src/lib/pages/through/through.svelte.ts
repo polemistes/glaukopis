@@ -33,7 +33,7 @@ import { elementName } from '../told';
 import { stepOf, thereOn, type Way } from '../ways';
 import { keptOf, type BoxesOfText, type Kept } from './all-boxes';
 import { textOf } from './text-of';
-import { pictures } from '$lib/figures/pictures.svelte';
+import { pictures } from '$lib/files/pictures.svelte';
 import {
   boxUnder,
   elementDragged,

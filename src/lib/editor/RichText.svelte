@@ -16,7 +16,7 @@
   import type * as Y from 'yjs';
   import type { Came, TextHolder } from './holder';
   import type { RefRecord } from '$lib/project/model/types';
-  import { library } from '$lib/state/library.svelte';
+  import { library } from '$lib/references/library.svelte';
   import type { ResolvedPos, Slice } from 'prosemirror-model';
   import { languages, t } from '$lib/i18n';
   import { insertCitation } from './commands';
@@ -34,7 +34,7 @@
     pastedTextSlice,
     seenText,
   } from './clipboard';
-  import { copyWritten, putWritten } from '$lib/library/copying';
+  import { copyWritten, putWritten } from '$lib/references/copying';
   import type { Cited } from '$lib/api/documents';
   import { keyOf } from '$lib/shell/keys.svelte';
   import { bodySchema, titleSchema } from '$lib/project/model/schema';
@@ -63,7 +63,7 @@
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from '$lib/project/model/form';
   import { RefMarkView } from './refmarks';
-  import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
+  import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
   import { HeldFileView } from '$lib/notebook/file-view';
   import { pastedPage, pastedPaths } from '$lib/shell/paste';
   import {

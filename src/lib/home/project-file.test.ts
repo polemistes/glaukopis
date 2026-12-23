@@ -51,7 +51,7 @@ vi.mock('$lib/api/files', async (original) => ({
 }));
 vi.mock('$lib/files/store.svelte', () => ({ files: { reload: vi.fn() } }));
 vi.mock('$lib/projects/projects.svelte', () => ({ projects: api.projects }));
-vi.mock('$lib/state/library.svelte', () => ({ library: api.library }));
+vi.mock('$lib/references/library.svelte', () => ({ library: api.library }));
 
 import { fileName, freeName, given, makeFromFile, writeProjectFile } from './project-file';
 

@@ -10,7 +10,7 @@
   import { lookup } from '$lib/editor/references.svelte';
   import type { CiteMode } from '$lib/api/text';
   import { languages, t } from '$lib/i18n';
-  import { truncate, wordsAround } from '$lib/library/format';
+  import { truncate, wordsAround } from '$lib/references/format';
   import { certain, describeItem } from './works';
   import type { Work } from './going.svelte';
 

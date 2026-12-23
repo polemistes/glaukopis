@@ -20,7 +20,7 @@ vi.mock('$lib/api/ocr', () => ({
 const line = vi.hoisted(() => ({
   dialogs: { working: null as string | null, stop: null as (() => void) | null },
 }));
-vi.mock('$lib/library/references.svelte', () => line);
+vi.mock('$lib/references/references.svelte', () => line);
 const said = vi.hoisted(() => ({ failed: [] as string[] }));
 vi.mock('$lib/ui/toast.svelte', () => ({
   toasts: { show: vi.fn() },

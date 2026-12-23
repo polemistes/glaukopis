@@ -10,7 +10,7 @@
   import { languageName, languages, load, t } from '$lib/i18n';
   import { notifyError, toasts } from '$lib/ui/toast.svelte';
   import { readOwnWords } from '$lib/words/own';
-  import { library } from '$lib/state/library.svelte';
+  import { library } from '$lib/references/library.svelte';
   import { formatRoute, parseRoute, router, type Route } from '$lib/state/router.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { surfaces } from '$lib/projects/surfaces.svelte';
@@ -33,13 +33,13 @@
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import TopRow from '$lib/frame/TopRow.svelte';
-  import LibrarySwitch from '$lib/files/LibrarySwitch.svelte';
+  import LibrarySwitch from '$lib/files/view/LibrarySwitch.svelte';
   import ProjectsPane from '$lib/home/ProjectsPane.svelte';
   import StartView from '$lib/home/StartView.svelte';
   import LibraryView from '$lib/library/LibraryView.svelte';
-  import FilesView from '$lib/files/FilesView.svelte';
-  import { outwardItems, storeFileAt } from '$lib/files/outward';
-  import { smallerItems } from '$lib/files/smaller.svelte';
+  import FilesView from '$lib/files/view/FilesView.svelte';
+  import { outwardItems, storeFileAt } from '$lib/files/tools/outward';
+  import { smallerItems } from '$lib/files/tools/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import ReadingLine from '$lib/pictures/ReadingLine.svelte';

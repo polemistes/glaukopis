@@ -20,13 +20,13 @@
     pictures,
     PICTURES_DRAGGED,
     type Picture,
-  } from '$lib/figures/pictures.svelte';
+  } from '$lib/files/pictures.svelte';
   import { t } from '$lib/i18n';
   import { addPictures, type PictureScope } from '$lib/figures/images.svelte';
   import { files, storedOf } from '$lib/files/store.svelte';
   import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
   import Thumb from '$lib/files/Thumb.svelte';
-  import { outwardItems } from '$lib/files/outward';
+  import { outwardItems } from '$lib/files/tools/outward';
   import { router } from '$lib/state/router.svelte';
   import { dropTarget, startDrag } from '$lib/ui/drag.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';

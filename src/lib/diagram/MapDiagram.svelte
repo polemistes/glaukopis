@@ -13,7 +13,7 @@
   import type { KeyAction } from '$lib/editor/plugins';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { settings as writerSettings } from '$lib/state/settings.svelte';
-  import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
+  import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';

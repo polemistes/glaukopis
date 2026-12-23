@@ -34,9 +34,9 @@
   import { t } from '$lib/i18n';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import DocumentHost from '$lib/documents/DocumentHost.svelte';
-  import FileReader from '$lib/files/FileReader.svelte';
+  import FileReader from '$lib/files/view/FileReader.svelte';
   import { files as filesState } from '$lib/files/store.svelte';
-  import { library, search, sortEntries, type SortKey } from '$lib/state/library.svelte';
+  import { library, search, sortEntries, type SortKey } from '$lib/references/library.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { ask } from '$lib/ui/confirm.svelte';
@@ -46,20 +46,20 @@
   import { treeMenu } from '$lib/ui/tree-menu';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import { copyOut, copyReferences } from './copying';
+  import { copyOut, copyReferences } from '$lib/references/copying';
   import { safeFileName } from '$lib/util/file-name';
   import { citing } from './citing.svelte';
   import CollectionTree from './CollectionTree.svelte';
-  import { columns } from './columns.svelte';
+  import { columns } from '$lib/references/columns.svelte';
   import Divider from '$lib/ui/Divider.svelte';
   import FilterPopover from './FilterPopover.svelte';
   import { activeFilters, applyFilters, noFilters } from './filters';
   import { libraryUi } from './view.svelte';
   import MapDialog from './MapDialog.svelte';
-  import ReferenceList from './ReferenceList.svelte';
+  import ReferenceList from '$lib/references/shown/ReferenceList.svelte';
   import ReferencePane from './ReferencePane.svelte';
-  import { addingItems } from './adding';
-  import { importDropped, importFile, newReference } from './references.svelte';
+  import { addingItems } from '$lib/references/adding';
+  import { importDropped, importFile, newReference } from '$lib/references/references.svelte';
 
   let findingDuplicates = $state(false);
   /** A map is being made of the library, or of a collection. */

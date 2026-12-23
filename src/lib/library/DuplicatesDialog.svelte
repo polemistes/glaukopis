@@ -9,14 +9,14 @@
     type Summary,
   } from '$lib/api/library';
   import { t } from '$lib/i18n';
-  import { library } from '$lib/state/library.svelte';
+  import { library } from '$lib/references/library.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
-  import { reasonWords } from './format';
-  import TypeIcon from './TypeIcon.svelte';
+  import { reasonWords } from '$lib/references/format';
+  import TypeIcon from '$lib/references/TypeIcon.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
 

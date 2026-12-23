@@ -27,7 +27,7 @@
   import { plainPictures } from '$lib/pictures/plain';
   import type { Entry } from '$lib/found/going.svelte';
   import { revealFound } from '$lib/found/reveal';
-  import { pictures } from '$lib/figures/pictures.svelte';
+  import { pictures } from '$lib/files/pictures.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
   import CommentsPanel from '$lib/comments/CommentsPanel.svelte';
@@ -40,7 +40,7 @@
   import { kindsShownCss, passageKindsCss } from '$lib/editor/kinds';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import { editorUi, hooksOf } from '$lib/editor/ui.svelte';
-  import { library } from '$lib/state/library.svelte';
+  import { library } from '$lib/references/library.svelte';
   import { projects } from '$lib/projects/projects.svelte';
   import { jumpFor } from '$lib/search/everything.svelte';
   import { takeCitations } from '$lib/library/citing.svelte';

@@ -33,11 +33,11 @@
   import { editorUi, hooksOf, viewsByDom } from '$lib/editor/ui.svelte';
   import { citationLabel } from '$lib/editor/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
-  import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
+  import { pictures, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { remembered, TextSearch, type Surface } from '$lib/search/text.svelte';
-  import { truncate } from '$lib/library/format';
+  import { truncate } from '$lib/references/format';
   import { t } from '$lib/i18n';
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
   import { whatTheyAre } from '$lib/document/what-they-are.svelte';

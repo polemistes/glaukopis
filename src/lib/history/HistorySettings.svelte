@@ -8,7 +8,7 @@
   import { save } from '@tauri-apps/plugin-dialog';
   import { historyDelete } from '$lib/api/history';
   import { languages, t } from '$lib/i18n';
-  import { fileSize } from '$lib/library/format';
+  import { fileSize } from '$lib/references/format';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';

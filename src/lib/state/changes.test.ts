@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const projectsLoad = vi.fn(async () => {});
 vi.mock('$lib/projects/projects.svelte', () => ({ projects: { load: projectsLoad, trashed: 0 } }));
-vi.mock('./library.svelte', () => ({ library: { loaded: false, reload: vi.fn() } }));
+vi.mock('$lib/references/library.svelte', () => ({ library: { loaded: false, reload: vi.fn() } }));
 vi.mock('$lib/files/store.svelte', () => ({ files: { loaded: false, reload: vi.fn() } }));
 vi.mock('./settings.svelte', () => ({ settings: { reload: vi.fn(async () => {}) } }));
 vi.mock('$lib/words/own', () => ({ readOwnWords: vi.fn(async () => []) }));

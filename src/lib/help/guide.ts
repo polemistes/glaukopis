@@ -9,7 +9,7 @@
  * opened rather than at the start (`loadGuide`).
  */
 
-import { fold } from '$lib/state/library.svelte';
+import { fold } from '$lib/references/library.svelte';
 import { blockHtml, blockText, inlineText, readMarkdown, type Block } from './markdown';
 
 export interface Part {

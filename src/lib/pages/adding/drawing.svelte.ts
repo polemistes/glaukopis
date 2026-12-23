@@ -12,7 +12,7 @@
 import { untrack } from 'svelte';
 import { open } from '@tauri-apps/plugin-dialog';
 import type { CarriesSaid, PageMap } from '$lib/api/pages';
-import { PICTURE_ENDINGS, pictures } from '$lib/figures/pictures.svelte';
+import { PICTURE_ENDINGS, pictures } from '$lib/files/pictures.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { notify } from '$lib/ui/toast.svelte';

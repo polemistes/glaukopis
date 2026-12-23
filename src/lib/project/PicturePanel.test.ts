@@ -27,8 +27,8 @@ vi.mock('$lib/figures/images.svelte', async (actual) => {
     },
   };
 });
-vi.mock('$lib/library/references.svelte', async (actual) => {
-  const real = await actual<typeof import('$lib/library/references.svelte')>();
+vi.mock('$lib/references/references.svelte', async (actual) => {
+  const real = await actual<typeof import('$lib/references/references.svelte')>();
   return {
     ...real,
     importDropped: async (paths: string[]) => {

@@ -2,7 +2,7 @@
  * What the picture panel of a project needs of the images of the library:
  * which it shows, taking images in to be figures, who uses one,
  * and the words for its kind. The images themselves are files of the
- * library, read for figures in `pictures.svelte.ts`.
+ * library, read for figures in `files/pictures.svelte.ts`.
  */
 
 import { open } from '@tauri-apps/plugin-dialog';
@@ -11,7 +11,7 @@ import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { projects } from '$lib/projects/projects.svelte';
 import { notifyOk } from '$lib/ui/toast.svelte';
-import { isPicturePath, pictures, PICTURE_ENDINGS, type Picture } from './pictures.svelte';
+import { isPicturePath, pictures, PICTURE_ENDINGS, type Picture } from '$lib/files/pictures.svelte';
 
 /** Which images the panel of a project shows: those its figures show, or all of the library. */
 export type PictureScope = 'project' | 'library';

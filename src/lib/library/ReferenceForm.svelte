@@ -17,7 +17,7 @@
     typeGroupLabel,
     typeHint,
     typeOptions,
-  } from './schema';
+  } from '$lib/references/schema';
 
   interface Props {
     draft: Draft;
@@ -90,7 +90,7 @@
     for (const name of added) rest.add(name);
     for (const name of primary) rest.delete(name);
     rest.delete('file');
-    // What the user writes about the work has a place of its own (see notes.svelte.ts).
+    // What the user writes about the work has a place of its own (see references/shown/notes.svelte.ts).
     rest.delete('annotation');
     // What identifies the entry to the application is kept with it, and is nothing to fill in.
     for (const name of [...rest]) if (name.startsWith('glaukopis-')) rest.delete(name);

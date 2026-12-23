@@ -15,17 +15,17 @@
   } from '$lib/api/library';
   import { isBackendError } from '$lib/api/backend';
   import { t } from '$lib/i18n';
-  import { library } from '$lib/state/library.svelte';
+  import { library } from '$lib/references/library.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
   import DuplicateNotice from './DuplicateNotice.svelte';
   import { fillEmpty } from './filling';
   import Lookup from './Lookup.svelte';
-  import NoteButton from './NoteButton.svelte';
-  import { withNoteAsItIs } from './notes.svelte';
+  import NoteButton from '$lib/references/shown/NoteButton.svelte';
+  import { withNoteAsItIs } from '$lib/references/shown/notes.svelte';
   import ReferenceForm from './ReferenceForm.svelte';
-  import { rememberType, type FormRequest } from './references.svelte';
+  import { rememberType, type FormRequest } from '$lib/references/references.svelte';
 
   let { request, onclose }: { request: FormRequest; onclose: () => void } = $props();
 

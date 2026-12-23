@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
 import { isReadPath } from '$lib/api/ocr';
-import { isPicturePath } from '$lib/figures/pictures.svelte';
+import { isPicturePath } from '$lib/files/pictures.svelte';
 import { isTablePath } from '$lib/tables/ask';
 import { fileEnding, safeFileName } from './file-name';
 

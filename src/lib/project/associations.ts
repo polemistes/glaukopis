@@ -15,7 +15,7 @@ import Palette from '@lucide/svelte/icons/palette';
 import Pencil from '@lucide/svelte/icons/pencil';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import { t } from '$lib/i18n';
-import { truncate } from '$lib/library/format';
+import { truncate } from '$lib/references/format';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Component } from 'svelte';
 import { KIND_COLOURS } from './model/kinds';

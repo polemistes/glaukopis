@@ -22,7 +22,7 @@ import type { Edit } from '$lib/api/files';
 import { ocrStop, onProgress } from '$lib/api/ocr';
 import { notebookEditImages } from '$lib/api/splitting';
 import { t } from '$lib/i18n';
-import { dialogs } from '$lib/library/references.svelte';
+import { dialogs } from '$lib/references/references.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';

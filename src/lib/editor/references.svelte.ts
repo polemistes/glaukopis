@@ -7,7 +7,7 @@
 import { isNotFound } from '$lib/api/backend';
 import { libraryGet, type Reference, type Summary } from '$lib/api/library';
 import { documentWord, primary, t } from '$lib/i18n';
-import { library } from '$lib/state/library.svelte';
+import { library } from '$lib/references/library.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { RefRecord } from '$lib/project/model/types';
 import terms from '../../../resources/csl/locator-terms.json';

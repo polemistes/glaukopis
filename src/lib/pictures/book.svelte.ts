@@ -23,7 +23,7 @@ import { files } from '$lib/files/store.svelte';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import { howFromSettings } from '$lib/ocr/how';
 import { reader } from '$lib/ocr/reader.svelte';
-import { library } from '$lib/state/library.svelte';
+import { library } from '$lib/references/library.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notify, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';

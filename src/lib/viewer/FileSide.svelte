@@ -16,8 +16,8 @@
   import FileX from '@lucide/svelte/icons/file-x';
   import Lock from '@lucide/svelte/icons/lock';
   import { attachmentOpen } from '$lib/api/library';
-  import { printFile, printable, type Printed } from '$lib/print/file';
-  import FileChooser from '$lib/files/FileChooser.svelte';
+  import { printFile, printable, type Printed } from '$lib/files/printing';
+  import FileChooser from '$lib/files/tools/FileChooser.svelte';
   import { files } from '$lib/files/store.svelte';
   import { snippetImageEdit } from '$lib/pictures/edit-image.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
@@ -187,7 +187,7 @@
     else askingRange = true;
   }
 
-  /** Prints the pages `from` to `to` of the file shown (`print/file.ts`); with `toFile`, to a PDF there for the e2e scripts. */
+  /** Prints the pages `from` to `to` of the file shown (`files/printing.ts`); with `toFile`, to a PDF there for the e2e scripts. */
   async function printShown(from: number, to: number, toFile?: string): Promise<Printed | null> {
     const hash = file;
     const shown = facts;

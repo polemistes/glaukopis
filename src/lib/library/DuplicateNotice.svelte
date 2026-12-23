@@ -2,7 +2,7 @@
   import Copy from '@lucide/svelte/icons/copy';
   import type { Match } from '$lib/api/library';
   import { t } from '$lib/i18n';
-  import { describe, reasonWords } from './format';
+  import { describe, reasonWords } from '$lib/references/format';
 
   interface Props {
     matches: Match[];

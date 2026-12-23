@@ -36,7 +36,7 @@ import {
   topOf,
   type Numbers,
 } from './numbering.svelte';
-import { pictures, PICTURE_ENDINGS, showPicture } from './pictures.svelte';
+import { pictures, PICTURE_ENDINGS, showPicture } from '$lib/files/pictures.svelte';
 import {
   canStandBeside,
   inRow,

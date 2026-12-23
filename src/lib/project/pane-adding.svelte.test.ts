@@ -16,7 +16,7 @@ vi.mock('$lib/figures/images.svelte', () => ({
     return made.images;
   },
 }));
-vi.mock('$lib/library/references.svelte', () => ({
+vi.mock('$lib/references/references.svelte', () => ({
   importDropped: async (paths: string[]): Promise<ImportOutcome | null> => {
     made.imported.push(paths);
     return made.outcome

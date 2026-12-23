@@ -31,10 +31,10 @@
   import { editorUi } from '$lib/editor/ui.svelte';
   import { t } from '$lib/i18n';
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
-  import { truncate } from '$lib/library/format';
-  import { editReference, newReference } from '$lib/library/references.svelte';
+  import { truncate } from '$lib/references/format';
+  import { editReference, newReference } from '$lib/references/references.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { library } from '$lib/state/library.svelte';
+  import { library } from '$lib/references/library.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';

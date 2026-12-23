@@ -17,6 +17,8 @@ const store = vi.hoisted(() => ({
 }));
 vi.mock('$lib/files/store.svelte', () => ({
   files: { get: () => ({ references: store.references }) },
+}));
+vi.mock('$lib/files/tools/doing.svelte', () => ({
   referenceWords: (r: { authors: string; year: string }) => `${r.authors} ${r.year}`,
 }));
 vi.mock('$lib/notebook/files', () => ({ heldFile: async () => null }));

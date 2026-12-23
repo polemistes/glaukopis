@@ -20,7 +20,7 @@ import { isBackendError } from '$lib/api/backend';
 import { ocrStop, onProgress } from '$lib/api/ocr';
 import { type ImageFold, notebookImageFolds, notebookSplitImages } from '$lib/api/splitting';
 import { t } from '$lib/i18n';
-import { dialogs } from '$lib/library/references.svelte';
+import { dialogs } from '$lib/references/references.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import { CUTS, type CutName, clampedAngle, clampedLine } from '$lib/viewer/editing';

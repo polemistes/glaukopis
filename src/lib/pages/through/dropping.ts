@@ -13,7 +13,7 @@
 
 import type { BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
 import { FILES_DRAGGED } from '$lib/files/store.svelte';
-import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
+import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
 import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
 import type { ElementsPayload } from '$lib/projects/elements-of';
 import type { Project } from '$lib/project/model/project.svelte';

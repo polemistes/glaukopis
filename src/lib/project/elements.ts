@@ -32,7 +32,7 @@ import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { numbering } from '$lib/figures/numbering.svelte';
 import { goThrough } from '$lib/sides/found.svelte';
-import { truncate } from '$lib/library/format';
+import { truncate } from '$lib/references/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
 import { insertPartItems } from '$lib/document/adding-parts';

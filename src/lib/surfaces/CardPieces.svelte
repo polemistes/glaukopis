@@ -6,7 +6,7 @@
    * it.
    */
   import { showFormula } from '$lib/figures/math.svelte';
-  import { pictures, showPicture } from '$lib/figures/pictures.svelte';
+  import { pictures, showPicture } from '$lib/files/pictures.svelte';
   import Thumb from '$lib/files/Thumb.svelte';
   import { newTextLanguage } from '$lib/i18n';
   import { blocksHtml } from '$lib/figures/html';

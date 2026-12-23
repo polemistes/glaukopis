@@ -17,7 +17,7 @@ import type { PageMap } from '$lib/api/pages';
 import { copiedOf } from '$lib/editor/clipboard';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { numbering, pointerText } from '$lib/figures/numbering.svelte';
-import { putWritten } from '$lib/library/copying';
+import { putWritten } from '$lib/references/copying';
 import { walkDocument } from '$lib/project/model/document';
 import { refForm } from '$lib/project/model/text';
 import type { Project } from '$lib/project/model/project.svelte';

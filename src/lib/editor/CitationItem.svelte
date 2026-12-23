@@ -8,8 +8,8 @@
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { t } from '$lib/i18n';
-  import { truncate } from '$lib/library/format';
-  import NoteButton from '$lib/library/NoteButton.svelte';
+  import { truncate } from '$lib/references/format';
+  import NoteButton from '$lib/references/shown/NoteButton.svelte';
   import ShowFileButton from '$lib/sides/ShowFileButton.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { lookup } from './references.svelte';

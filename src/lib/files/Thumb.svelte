@@ -5,7 +5,7 @@
    * is read or when it is not on this computer.
    */
   import ImageOff from '@lucide/svelte/icons/image-off';
-  import { pictures } from '$lib/figures/pictures.svelte';
+  import { pictures } from './pictures.svelte';
   import { t } from '$lib/i18n';
 
   interface Props {
@@ -32,7 +32,7 @@
   const shown = $derived(pictures.of(hash, extension, small));
 </script>
 
-<!-- Marked as a file of the store, which the right button takes out of Glaukopis (`outward.ts`). -->
+<!-- Marked as a file of the store, which the right button takes out of Glaukopis (`tools/outward.ts`). -->
 <div
   class="thumb"
   class:small

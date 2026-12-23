@@ -7,7 +7,7 @@
  * belongs to no element and to no document, cites nothing, has no
  * comments and no words to pass over; its pictures and files are copied
  * beside it (`api/notewindow.ts`), and a figure shows its picture from
- * there (`figures/pictures.svelte.ts`).
+ * there (`files/pictures.svelte.ts`).
  */
 
 import { Awareness } from 'y-protocols/awareness';

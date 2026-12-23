@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { t } from '$lib/i18n';
-  import { fold } from '$lib/state/library.svelte';
+  import { fold } from '$lib/references/library.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { KEYS, keyLabel, keysFor, shortcuts } from '$lib/shell/keys.svelte';
 

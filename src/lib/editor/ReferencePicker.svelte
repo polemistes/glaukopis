@@ -5,10 +5,10 @@
   import type { Summary } from '$lib/api/library';
   import { t } from '$lib/i18n';
   import { keyLabel } from '$lib/shell/keys.svelte';
-  import { importFile, newReference } from '$lib/library/references.svelte';
-  import NoteButton from '$lib/library/NoteButton.svelte';
-  import TypeIcon from '$lib/library/TypeIcon.svelte';
-  import { library, search, sortEntries } from '$lib/state/library.svelte';
+  import { importFile, newReference } from '$lib/references/references.svelte';
+  import NoteButton from '$lib/references/shown/NoteButton.svelte';
+  import TypeIcon from '$lib/references/TypeIcon.svelte';
+  import { library, search, sortEntries } from '$lib/references/library.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import type { PickRequest } from './ui.svelte';
 

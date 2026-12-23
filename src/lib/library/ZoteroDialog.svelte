@@ -19,8 +19,8 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { indented } from '$lib/ui/tree-menu';
   import { describeError } from '$lib/ui/toast.svelte';
-  import { wordsAround } from './format';
-  import { importPlan, type ZoteroRequest } from './references.svelte';
+  import { wordsAround } from '$lib/references/format';
+  import { importPlan, type ZoteroRequest } from '$lib/references/references.svelte';
 
   let { request, onclose }: { request: ZoteroRequest; onclose: () => void } = $props();
 
