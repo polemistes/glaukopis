@@ -29,7 +29,7 @@ for (const [name, [, make]] of Object.entries(DOCUMENTS)) DOCS[name] = { doc: ma
 
 const S = {
   at: 'novel', sel: [], scope: 'one', since: new Map(), hover: null, clip: null, adding: null, drag: null, guides: [],
-  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '', tying: null, goingOn: null, wrote: null, into: null, naming: null, lines: kept_('lines', false),
+  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '', tying: null, goingOn: null, telling: null, wrote: null, into: null, naming: null, lines: kept_('lines', false),
 };
 let set = [];
 let scale = 1;
@@ -442,6 +442,10 @@ function drawOver() {
   const within = S.sel.length === 1 && holding(S.sel[0]) && boxNow(holding(S.sel[0]))?.text;
   for (const { a, b } of D().ties ?? []) if (S.tying || [a, b].some((one) => ROOT.get(one.i)?.id === within)) tied(a), tied(b);
   if (S.tying) tied(S.tying, ' first');
+  // The text box that this one tells about.
+  const told = S.telling ? null : tellsOf(S.sel.length === 1 && holding(S.sel[0]));
+  if (told) for (const at of standsAt(told[1])) put(at.n, `<i class="through told" style="${styleAt(at)}"></i>`);
+  if (S.telling) for (const at of standsAt(S.telling)) put(at.n, `<i class="through" style="${styleAt(at)}"></i>`);
   if (S.goingOn) for (const at of standsAt(S.goingOn)) put(at.n, `<i class="through" style="${styleAt(at)}"></i>`);
   if (S.into) for (const at of S.into.box ? standsAt(S.into.box) : [S.into.at]) put(at.n, `<i class="coming" style="${styleAt(at)}"></i>`);
   const table = S.sel.length === 1 && tableOf(S.sel[0]);
@@ -458,8 +462,8 @@ function drawOver() {
   }
   $('#sheet').classList.toggle('adding', !!S.adding || !!S.goingOn);
   // A text never goes back: the pages before are out of reach while one says where it goes on.
-  for (const el of document.querySelectorAll('.page')) el.classList.toggle('past', !!S.goingOn && Number(el.dataset.n) < pageNo(S.goingOn.p));
-  drawThrough(S.lines && through[0]?.one.run ? through : []);
+  for (const el of document.querySelectorAll('.page')) el.classList.toggle('past', (!!S.goingOn && Number(el.dataset.n) < pageNo(S.goingOn.p)) || (!!S.telling && Number(el.dataset.n) !== pageNo(S.telling.p)));
+  drawThrough(S.lines && through[0]?.one.run ? through : [], told);
   const taken = S.sel.filter((r) => r.k === 'page').map((r) => pageNo(r.p));
   for (const el of document.querySelectorAll('.tab')) {
     const n = Number(el.dataset.tab);
@@ -470,7 +474,7 @@ function drawOver() {
 }
 
 /** A line from the foot of each box of a text to the top of the next. */
-function drawThrough(through) {
+function drawThrough(through, told = null) {
   let svg = $('#through');
   if (!svg) {
     svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -487,10 +491,27 @@ function drawThrough(through) {
     const [from, to] = [at(last, true), at(next, false)];
     return from && to ? `<path d="M${from} L${to}" marker-end="url(#arrow)"/><circle cx="${from[0]}" cy="${from[1]}" r="3.5"/>` : '';
   }).join('');
-  const html = lines && `<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>${lines}`;
+  // From the one to the nearest place of the other, where they do not touch.
+  let points = '';
+  const page = told && document.querySelector(`.page[data-n="${pageNo(told[0].p)}"]`)?.getBoundingClientRect();
+  if (page) {
+    const [a, b] = told.map((ref) => around(boxNow(ref)));
+    const near = (v, from, size) => Math.min(Math.max(v, from), from + size);
+    const from = [near(b.x + b.w / 2, a.x, a.w), near(b.y + b.h / 2, a.y, a.h)];
+    const to = [near(from[0], b.x, b.w), near(from[1], b.y, b.h)];
+    const on = ([x, y]) => [page.left - sheet_.left + x * scale, page.top - sheet_.top + y * scale];
+    if (Math.hypot(from[0] - to[0], from[1] - to[1]) * scale > 4) points = `<path class="told" d="M${on(from)} L${on(to)}" marker-end="url(#arrow)"/>`;
+  }
+  const html = (lines || points) && `<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>${lines}${points}`;
   if (svg.innerHTML !== html) svg.innerHTML = html;
 }
 
+/** A box that tells where another text goes on, and the box of that text. */
+function tellsOf(ref) {
+  const one = ref ? boxSet(ref) : null;
+  const of = one?.b.of && pg(ref.p).boxes.find((at) => at.b.id === one.b.of);
+  return of ? [ref, boxRef(ref.p, of.b.id)] : null;
+}
 /** The table that is selected, or that what is selected is in. */
 const tableOf = (ref) => {
   for (const r of pathOf(ref).reverse()) {
@@ -711,8 +732,8 @@ function drawTop() {
   $('#zoom').textContent = `${Math.round((scale / (96 / 72)) * 100)} %`;
   $('#where').textContent = set[pageHere()]?.label ?? '';
   $('#name').textContent = nameOfTop();
-  $('#tying').hidden = !S.tying && !S.goingOn;
-  $('#tying span').textContent = S.goingOn ? 'Press a box, or draw a new one' : 'Press a word in another text';
+  $('#tying').hidden = !S.tying && !S.goingOn && !S.telling;
+  $('#tying span').textContent = S.goingOn ? 'Press a box, or draw a new one' : S.telling ? 'Press the text box it tells about' : 'Press a word in another text';
   const list = $('#found');
   const those = foundNow();
   list.hidden = !S.find.trim() || document.activeElement !== $('#find');
@@ -740,7 +761,6 @@ function drawMenu() {
   let html;
   if (S.menu.where) html = places();
   else if (S.menu.fields) {
-    // Where a text goes on is told beside it, so only in a box that is another than that text's.
     html = Object.entries(FIELDS).map(([f, name]) => item(`data-field="${f}"${['next', 'previous'].includes(f) && !elsewhere() ? ' disabled' : ''}`, name)).join('');
   } else if (S.menu.add) {
     const no = set.length ? '' : ' disabled';
@@ -768,10 +788,10 @@ function drawMenu() {
   menu.style.left = `${Math.min(S.menu.x, innerWidth - menu.offsetWidth - 8)}px`;
   menu.style.top = `${Math.min(S.menu.y, innerHeight - menu.offsetHeight - 8)}px`;
 }
-/** Whether there is a text in another box of the page, that words here can tell of. */
+/** Whether there is a text that goes on, which a field here can tell of: that of the box itself, or of another on the page. */
 const elsewhere = () => {
   const ref = holding(S.sel[0]);
-  return !!ref && pg(ref.p).boxes.some((one) => one.what === 'text' && one.b.id !== ref.b);
+  return !!ref && (goesOn(ref) || pg(ref.p).boxes.some((one) => one.what === 'text' && one.b.id !== ref.b));
 };
 /** Which of several alike it is: by the name of its element, or its words as they stand on the page. */
 const wordsIn = (r) => {
@@ -859,6 +879,10 @@ $('#pages').addEventListener('pointerdown', (event) => {
   const col = event.target.closest?.('[data-c]');
   if (col) return void (S.drag = { what: 'col', c: Number(col.dataset.c), ...from });
   if (!at) return void (S.drag = { what: 'around', ...from });
+  if (S.telling) {
+    const to = toldAt(at);
+    return void (to && tellAbout(to));
+  }
   if (S.tying) {
     const word = stackAt(at.n, at.x, at.y)[0].find((r) => r.k === 'text' && !r.make);
     if (word) tieTo({ i: word.i, at: word.a });
@@ -938,6 +962,11 @@ $('#pages').addEventListener('pointermove', (event) => {
   if (S.adding && d?.what === 'add') S.adding.at = comingAt(pointAt(event, pageEl(d.at.n)), d.at, event.shiftKey);
   if (!d) {
     if (S.adding) return;
+    if (S.telling) {
+      const on = at && toldAt(at);
+      S.into = on ? { box: on } : null;
+      return drawOver();
+    }
     if (S.goingOn) {
       const on = at && boxToGoOnIn(at);
       S.into = on ? { box: on } : null;
@@ -1299,7 +1328,7 @@ const written = (t) => {
 const kept = (f, v) => Math.min(f.most ?? 1e6, Math.max(f.least ?? -1e6, f.whole ? Math.round(v) : Math.round(v * 100) / 100));
 /** A project is opened. A new one opens in its element, to be written in at once. */
 function openProject(name) {
-  Object.assign(S, { at: name, sel: [], adding: null, hover: null, tying: null, goingOn: null, wrote: null, menu: null });
+  Object.assign(S, { at: name, sel: [], adding: null, hover: null, tying: null, goingOn: null, telling: null, wrote: null, menu: null });
   $('#pages').scrollTop = 0;
   drawWishes();
   set = setPages(D());
@@ -1353,7 +1382,7 @@ document.addEventListener('click', (event) => {
     case 'larger': return zoomBy(1.15);
     case 'zoom': return delete S.zoom[S.at], draw();
     case 'again': return (DOCS[S.at] = { doc: DOCUMENTS[S.at][1](), past: [], next: [] }), openProject(S.at);
-    case 'untying': return (S.tying = S.goingOn = S.into = null), draw();
+    case 'untying': return (S.tying = S.goingOn = S.telling = S.into = null), draw();
     case 'fold-pile': return $('#pile').classList.toggle('folded');
     case 'fold': return $('#wishes').classList.toggle('folded'), (shape = ''), draw();
   }
@@ -1421,7 +1450,7 @@ document.addEventListener('keydown', (event) => {
   if (key === 'Escape') {
     if (S.menu) return (S.menu = null), draw();
     if (S.adding) return (S.adding = null), (S.drag = null), draw();
-    if (S.tying || S.goingOn) return (S.tying = S.goingOn = S.into = null), draw();
+    if (S.tying || S.goingOn || S.telling) return (S.tying = S.goingOn = S.telling = S.into = null), draw();
     if (S.sel.length) return take([]);
     return;
   }

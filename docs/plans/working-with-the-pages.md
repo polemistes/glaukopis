@@ -161,9 +161,13 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
 
 ### Continued on page 5
 
-A box of words can have two more fields: *Page of the next box* and *Page of the previous box*. Such
-a box takes the box of a run that it touches when the field is added; the panel shows which, and
-another can be chosen. A box of words prints nothing already where none of its fields has anything
+There are two more fields: *Page of the next box* and *Page of the previous box*. In a box whose text
+goes on in others the field tells of that text. A line under a text stands in a box of its own, since it
+would otherwise move with the text, and that box does not go on anywhere. So when the field is added
+there the writer presses the text box that it is to tell about; nothing is chosen for them. *Tells about*
+in the panel says which, and where the box is selected, the one it tells about is outlined with a line to
+it. (The owner, 2026-12-24, found the field telling of a box that they had not chosen.) The page number
+is always that of the page it stands on. A box of words prints nothing already where none of its fields has anything
 to say (`running.rs`), so the line is gone when the text does not go on.
 
 ### A newspaper, as an example

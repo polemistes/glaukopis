@@ -609,19 +609,33 @@ function askField(from) {
   S.menu = { fields: true, x: r.left, y: r.bottom + 4 };
   draw();
 }
-/** A field put in where the cursor is. One that tells where a text goes on or comes from is of the box that this one touches. */
+/**
+ * A field put in where the cursor is. One that tells where a text goes on or comes from is of the text it stands in; where
+ * that does not go on, the writer is asked which text box it tells about.
+ */
 function putField(f) {
   S.menu = null;
   if (!writing()) return draw();
-  if (['next', 'previous'].includes(f)) {
-    const ref = holding(S.sel[0]);
-    const b = boxNow(ref);
-    if (!b.of) {
-      const of = touching(b, pg(ref.p).boxes.filter((one) => one.what === 'text' && one.b.id !== b.id));
-      if (of) keptBox(ref).b.of = of;
-    }
-  }
   writeIn(FIELD[f]);
+  const ref = holding(S.sel[0]);
+  if (['next', 'previous'].includes(f) && !boxNow(ref).of && !goesOn(ref)) askTold(ref);
+}
+/** Whether the text of a box goes on in others, or would if there were one. */
+const goesOn = (ref) => {
+  const one = boxSet(ref);
+  return !!one?.run && (one.run.boxes.length > 1 || !!one.full);
+};
+/** The writer presses the text box, on the same page, that this one is to tell about. */
+function askTold(ref) {
+  Object.assign(S, { telling: ref, menu: null, tying: null, goingOn: null, adding: null });
+  draw();
+}
+const toldAt = (at) =>
+  at.n !== pageNo(S.telling.p) ? null : (stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && r.b !== S.telling.b && boxSet(r).what === 'text') ?? null);
+function tellAbout(to) {
+  const from = S.telling;
+  Object.assign(S, { telling: null, into: null });
+  change(() => (keptBox(from).b.of = to.b));
 }
 /** The box with a text that is selected, or that the cursor is in. */
 const boxToGoOn = () => {
@@ -630,7 +644,7 @@ const boxToGoOn = () => {
 };
 function goOnFromHere(ref = boxToGoOn()) {
   if (!ref) return;
-  Object.assign(S, { goingOn: ref, sel: [ref], menu: null, tying: null, adding: null });
+  Object.assign(S, { goingOn: ref, sel: [ref], menu: null, tying: null, telling: null, adding: null });
   draw();
 }
 /** Whether a text can go on in the box at a point: in one that is empty or one it goes through already, and never on a page before. */

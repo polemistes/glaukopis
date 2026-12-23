@@ -538,9 +538,11 @@ function toldBy(pages) {
   const boxes = new Map();
   for (const pg of pages)
     for (const { b } of pg.boxes) {
-      const all = b.of && [...pages.runs.values()].find((r) => r.boxes.some((at) => at.pg === pg && at.one.b.id === b.of))?.boxes;
+      // Of the text of the box itself, or of the text box that it was told to tell about.
+      const of = b.of || b.id;
+      const all = [...pages.runs.values()].find((r) => r.boxes.some((at) => at.pg === pg && at.one.b.id === of))?.boxes;
       if (!all) continue;
-      const k = all.findIndex((at) => at.pg === pg && at.one.b.id === b.of);
+      const k = all.findIndex((at) => at.pg === pg && at.one.b.id === of);
       const label = (list) => (all[k].had ? (list.find((at) => at.had)?.pg.label ?? '') : '');
       boxes.set(`${pg.id}|${b.id}`, { next: label(all.slice(k + 1)), previous: label(all.slice(0, k).reverse()) });
     }

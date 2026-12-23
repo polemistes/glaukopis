@@ -307,7 +307,7 @@ function boxGroups(ref) {
   const written = what === 'words' ? b.paras : e && !e.pic ? textOf(e).filter((p) => p.type === 'para') : [];
   if (written.some((p) => fieldsIn(p.t).some((f_) => ['next', 'previous'].includes(f_)))) {
     const texts = page.boxes.filter((one) => one.what === 'text' && one.b.id !== b.id);
-    first.push({ id: 'of', label: 'Text box', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v }), options: [...(b.of ? [] : [['', '']]), ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] });
+    first.push({ id: 'of', label: 'Tells about', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v || null }), options: [['', goesOn(ref) ? 'This box' : 'Nothing'], ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] }, { id: 'told', label: '', type: 'buttons', go: true, get: () => null, options: [['press', 'Choose on the page', 'link', !texts.length]], set: () => askTold(ref) });
   }
   if (goesThrough(ref).length > 1) first.push(runField(ref), ...(what === 'text' ? [linesField] : []));
   if (b.from === 'like')
@@ -386,6 +386,7 @@ const FIND = [
   { label: 'Begins here', words: 'first start from here on range', f: 'first', k: kinds('box'), of: 'Box' },
   { label: 'Ends here', words: 'last stop until range no more', f: 'last', k: kinds('box'), of: 'Box' },
   { label: 'On the next page', words: 'same every page repeat goes on continue runs text', f: 'each', k: kinds('box'), of: 'Text box' },
+  { label: 'Tells about', words: 'continued on page next previous box field points', f: 'of', k: kinds('box'), of: 'Text box' },
   { label: 'Line between boxes', words: 'run thread connected follows order link', f: 'lines', k: kinds('box'), of: 'Text box' },
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'doc'), of: 'Document, page' },

@@ -257,7 +257,7 @@ function textKey(event) {
   if (!ref) return false;
   const { key, shiftKey: mark } = event;
   const ctrl = event.ctrlKey || event.metaKey;
-  if (S.tying && key === 'Escape') return (S.tying = null), draw(), true;
+  if ((S.tying || S.telling) && key === 'Escape') return (S.tying = S.telling = S.into = null), draw(), true;
   if (ref.make) {
     if (key === 'Escape') take([ref.up]);
     else if (['Enter', 'Tab', 'Backspace', 'Delete'].includes(key) || key.startsWith('Arrow')) event.preventDefault();
