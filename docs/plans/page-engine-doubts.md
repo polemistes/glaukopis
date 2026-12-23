@@ -249,6 +249,3 @@ Found in the same notes. They are here only so as not to be lost.
      `made_tests.rs`.
 101. **Some 65 comments outside the engine still name the sketches or plans of the old notes.** `grep -rnE
      "levels\.md|sketch [0-9]" crates src e2e` finds them.
-103. **The script of the authors of a chapter is older than the levels**, and stops where it looks for the line of
-     authors. It puts three elements straight under an academic book, which are its parts now, *Part I*; the line is
-     printed for chapters alone. Nothing is wrong with the pages. Where: `e2e/pages-authors.mjs`.

@@ -1,5 +1,5 @@
-// The authors of a chapter (typesetting anew, step 27e): a book of three
-// chapters made in the window, as an academic book, whose own author is written in its Document
+// The authors of a chapter: a book of three elements made in the window, as an
+// academic book, and set as chapters, whose own author is written in its Document
 // properties, and one chapter's author in that chapter's own. The chapters
 // show the book's author in grey there, and only the chapter that says one
 // has a line of its authors on the pages, under its name, in the byline
@@ -61,6 +61,13 @@ try {
   await app.waitFor('.text-view .section', 8000);
   for (const name of ['The aurora', 'The bear', 'The return']) await element(app, name, words(name));
   check('the academic book is chosen', await app.chooseWhat('Academic book'));
+  // What stands straight under an academic book is a part of it, and only chapters have a line of authors.
+  for (const name of ['The aurora', 'The bear', 'The return']) {
+    await app.elementMenu(name, 'Set as');
+    await sleep(250);
+    await app.choosePart('Chapter');
+    await sleep(400);
+  }
 
   // ---- the book's author, and one chapter's own ----
   await app.openAbout('Details');
