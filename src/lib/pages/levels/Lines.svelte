@@ -5,11 +5,11 @@
    * where it stands. What each can be and where it is written is `lines.ts`.
    */
   import { tick } from 'svelte';
+  import { asStep } from '$lib/document/design-paths';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
-  import { asStep } from '../changes-told';
   import { designName } from '../everything/groups';
   import { signSaid, signTold } from '../fields/signs';
   import Written from '../fields/Written.svelte';

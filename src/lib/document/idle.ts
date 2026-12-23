@@ -2,14 +2,14 @@
  * What was adjusted in the elements of a document, and what they are set as,
  * that does nothing once the document is of another type: the writer is told
  * of it before another is chosen, beside what goes with the old one
- * (`changes-told.ts`).
+ * (`pages/changes-told.ts`).
  */
 
 import type { Design, DesignChanges } from '$lib/api/pages';
-import { asStep, stepOf } from '$lib/pages/changes-told';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { partSpec } from '$lib/project/parts';
+import { asStep, fromStep } from './design-paths';
 import { hasDesignOfItsOwn } from './designs';
 import { documents } from './documents.svelte';
 import { isAnother } from './held-types.svelte';
@@ -35,7 +35,7 @@ export function idleUnder(
   /** A box is there where any of the designs of pages has it. */
   const hasBox = (name: string) => designs.some((of) => has('pages', of, 'boxes', name));
   const there = (path: string) => {
-    const [part, name, ...rest] = path.split('/').map(stepOf);
+    const [part, name, ...rest] = path.split('/').map(fromStep);
     if (part === 'styles') return has('styles', name);
     // What is said of all that is of a level or an other part does nothing where there is none such.
     if (part === 'uses' || part === 'parts')

@@ -31,7 +31,7 @@ const { all, clear, key, named, one, open, press, settled, show, stubBrowser, wr
   await import('./testing');
 const { fontsFile, pagesFont } = await import('$lib/api/pages');
 const { fontHas } = await import('./font-has.svelte');
-const { default: FontField } = await import('./FontField.svelte');
+const { default: FontField } = await import('$lib/ui/FontField.svelte');
 const { default: FontsList } = await import('./FontsList.svelte');
 const { default: FormsField } = await import('./FormsField.svelte');
 const { default: WeightField } = await import('./WeightField.svelte');

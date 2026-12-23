@@ -80,7 +80,7 @@
   import { insertPartItems } from '$lib/project/adding-parts';
   import { panes } from '$lib/project/panes.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
-  import { lookOfKind } from '$lib/pages/going.svelte';
+  import { lookOfKind } from '$lib/pages/before';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
   import { spellingRowItems } from '$lib/spelling/row-menu';
@@ -789,7 +789,7 @@
     const item = (id: string): MenuItem => ({
       label: nameOf(id),
       icon: iconOf(id),
-      action: () => lookOfKind(of, { id, family }),
+      action: () => void lookOfKind(of, { id, family }),
     });
     const own = family === 'paragraph' ? ownParagraphs : ownWords;
     return [

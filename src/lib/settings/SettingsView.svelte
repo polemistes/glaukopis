@@ -39,12 +39,12 @@
   } from '$lib/state/new-version.svelte';
   import Button from '$lib/ui/Button.svelte';
   import DataFolderDialog from './DataFolderDialog.svelte';
+  import FontField from '$lib/ui/FontField.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import Mark from '$lib/shell/Mark.svelte';
-  import FontField from '$lib/pages/fields/FontField.svelte';
   import OcrLanguageSettings from '$lib/ocr/OcrLanguageSettings.svelte';
   import OcrSettings from '$lib/ocr/OcrSettings.svelte';
   import CreditsDialog from './CreditsDialog.svelte';

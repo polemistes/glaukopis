@@ -7,7 +7,7 @@
 <script lang="ts">
   import type { Found } from '$lib/api/pages';
   import { t } from '$lib/i18n';
-  import { showPagePart } from '$lib/pages/going.svelte';
+  import { showPagePart } from '$lib/pages';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import ShortBoxes from './ShortBoxes.svelte';

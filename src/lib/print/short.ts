@@ -13,9 +13,7 @@
 import type { Found, MapBox, PageMap, PageOf, PastThing, TextPlace, Trouble } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { elementName, pageName } from '$lib/pages/told';
-import { troubleArea } from '$lib/pages/told/areas';
-import type { Area } from '$lib/pages/ways';
+import { elementName, pageName, troubleArea, type Area } from '$lib/pages';
 
 /** A box that has more than it has room for, as the engine tells it. */
 export type Over = Extract<Trouble, { kind: 'over' }>;

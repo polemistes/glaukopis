@@ -11,7 +11,7 @@
 
 import { pressProfileTakeIn } from '$lib/api/pages';
 import { files } from '$lib/files/store.svelte';
-import { isPagesWindow } from '$lib/pages/window/between';
+import { isPagesWindow } from '$lib/pages/before';
 import type { CarriedProfile } from '$lib/project/model/changing/profiles';
 import type { Project } from '$lib/project/model/project.svelte';
 

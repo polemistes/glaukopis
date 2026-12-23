@@ -1,9 +1,9 @@
 <script lang="ts">
   /** Whether a line is whole, dashed or dotted, or has strokes and gaps that are written (`dashes.ts`). */
   import { t } from '$lib/i18n';
+  import Opened from '$lib/ui/Opened.svelte';
   import { dashId, dashOf, type DashId } from './dashes';
   import { numbersRead, numberTold } from './numbers';
-  import Opened from './Opened.svelte';
   import Written from './Written.svelte';
 
   interface Props {

@@ -11,7 +11,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { pagesBooklet, type Found } from '$lib/api/pages';
-  import { showPagePart } from '$lib/pages/going.svelte';
+  import { showPagePart } from '$lib/pages';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';

@@ -15,8 +15,8 @@
 
 import { Fragment, Slice, type Node, type Schema } from 'prosemirror-model';
 import type { Step } from '$lib/api/pages';
+import { selectedAt } from '$lib/editor/places';
 import { isMade } from '$lib/project/model/spots';
-import { selectedAt } from '../places';
 import type { Stretch } from './selecting';
 
 /** The texts that what is copied is taken from. */

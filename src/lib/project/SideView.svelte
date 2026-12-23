@@ -18,9 +18,14 @@
   import type { Looking } from '$lib/history/looking';
   import { toList } from '$lib/home/list.svelte';
   import { t } from '$lib/i18n';
-  import { readInText, readOnPage, showInText, showOnPage } from '$lib/pages/going.svelte';
-  import PagesView from '$lib/pages/PagesView.svelte';
-  import { pagesApart } from '$lib/pages/window/apart.svelte';
+  import {
+    pagesApart,
+    PagesView,
+    readInText,
+    readOnPage,
+    showInText,
+    showOnPage,
+  } from '$lib/pages';
   import type { MapMode } from '$lib/state/router.svelte';
   import TimelineView from '$lib/timeline/TimelineView.svelte';
   import Button from '$lib/ui/Button.svelte';

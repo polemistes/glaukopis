@@ -24,14 +24,13 @@ import { fontsCarry, type FontUsed } from '$lib/api/pages';
 import { sharingServer, type ServerInfo } from '$lib/api/sharing';
 import { files } from '$lib/files/store.svelte';
 import { typeHolders } from '$lib/document/held-types.svelte';
-import { isPagesWindow } from '$lib/pages/window/between';
+import { isPagesWindow } from '$lib/pages/before';
 import { isOfPages } from '$lib/project/model/changing/designs';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { letGoProfiles } from '$lib/print/profiles';
 import { sharedThrough } from '$lib/project/shared-through';
-import { fontWords } from '$lib/pages/remarks';
 import { t } from '$lib/i18n';
 import { toasts } from '$lib/ui/toast.svelte';
 import { heldBy } from './documents.svelte';
@@ -150,6 +149,37 @@ export function fontsTold(project: Project, used: readonly FontUsed[]): FontTold
     };
     if (told.restricted || told.large || told.server || told.chosen === false) out.push(told);
   }
+  return out;
+}
+
+/** Bytes in megabytes, as the writer reads them: whole, and never nought for something. */
+const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / (1024 * 1024)));
+
+/**
+ * What the writer is told of a font that a document carries only as the
+ * writer says: why, and whether it does. A sentence or two: the first is what
+ * a message that asks says, the second its detail.
+ */
+export function fontWords(told: FontTold): string[] {
+  const font = told.family;
+  if (told.chosen === false) return [t('pages-font-left-out', { font })];
+  const out: string[] = [];
+  if (told.restricted) {
+    out.push(t(told.chosen ? 'pages-font-restricted-kept' : 'pages-font-restricted', { font }));
+    // Not carried until the writer says so: of no size to tell.
+    if (!told.chosen) return out;
+  }
+  const size = megabytes(told.size);
+  if (told.server)
+    out.push(
+      t('pages-font-server', {
+        font,
+        size,
+        host: told.server.host,
+        most: megabytes(told.server.most),
+      }),
+    );
+  else if (told.large) out.push(t('pages-font-large', { font, size }));
   return out;
 }
 

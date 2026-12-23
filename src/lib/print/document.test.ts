@@ -38,7 +38,10 @@ vi.mock('$lib/document/documents.svelte', () => ({
   documents: { choiceRead: api.choiceRead },
 }));
 vi.mock('$lib/document/carrying-fonts', () => ({ carryFonts: api.carry, fontsTold: () => [] }));
-vi.mock('$lib/pages/request', () => ({ pagesRequest: api.pagesRequest }));
+vi.mock('$lib/pages', async (original) => ({
+  ...(await original<object>()),
+  pagesRequest: api.pagesRequest,
+}));
 vi.mock('./pages', async (original) => ({
   ...(await original<typeof import('./pages')>()),
   printPages: api.printPages,

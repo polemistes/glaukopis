@@ -16,10 +16,10 @@
   import type { DesignShown } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
+  import Opened from '$lib/ui/Opened.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import type { Adjusting } from '../adjusting.svelte';
-  import Opened from '../fields/Opened.svelte';
   import type { Taking } from '../taking.svelte';
   import { stepOf } from '../ways';
   import { designWord, holdsOf, laidWord, smallOf } from './designs';

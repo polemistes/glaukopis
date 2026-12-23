@@ -9,7 +9,7 @@
   import type { KindFamily } from '$lib/api/documents';
   import { CATALOGUE, GROUPS } from '$lib/editor/kinds';
   import { t } from '$lib/i18n';
-  import { lookOfKind } from '$lib/pages/going.svelte';
+  import { lookOfKind } from '$lib/pages/before';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -89,7 +89,7 @@
     const of = openProjects.all().find((open) => open.project === project)?.id;
     onclose();
     void tick().then(() => {
-      if (of) lookOfKind(of, { id: kept, family });
+      if (of) void lookOfKind(of, { id: kept, family });
     });
   }
 

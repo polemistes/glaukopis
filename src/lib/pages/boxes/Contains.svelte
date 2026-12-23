@@ -16,8 +16,8 @@
   import type { CarriesSaid, MapBox } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import FixedRows from '$lib/ui/FixedRows.svelte';
+  import Opened from '$lib/ui/Opened.svelte';
   import type { Adjusting } from '../adjusting.svelte';
-  import Opened from '../fields/Opened.svelte';
   import {
     containsNow,
     containsTold,

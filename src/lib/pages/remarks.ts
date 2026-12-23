@@ -4,7 +4,7 @@
  */
 
 import type { PageOf, Trouble } from '$lib/api/pages';
-import type { FontTold } from '$lib/document/carrying-fonts';
+import { fontWords, type FontTold } from '$lib/document/carrying-fonts';
 import { languages, t } from '$lib/i18n';
 
 /** Something that can be done of what there is to know: a word, and what it does. */
@@ -18,37 +18,6 @@ export interface Remark {
   page?: number;
   words: string;
   choices?: Choice[];
-}
-
-/** Bytes in megabytes, as the writer reads them: whole, and never nought for something. */
-const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / (1024 * 1024)));
-
-/**
- * What the writer is told of a font that a document carries only as the
- * writer says: why, and whether it does. A sentence or two: the first is what
- * a message that asks says, the second its detail.
- */
-export function fontWords(told: FontTold): string[] {
-  const font = told.family;
-  if (told.chosen === false) return [t('pages-font-left-out', { font })];
-  const out: string[] = [];
-  if (told.restricted) {
-    out.push(t(told.chosen ? 'pages-font-restricted-kept' : 'pages-font-restricted', { font }));
-    // Not carried until the writer says so: of no size to tell.
-    if (!told.chosen) return out;
-  }
-  const size = megabytes(told.size);
-  if (told.server)
-    out.push(
-      t('pages-font-server', {
-        font,
-        size,
-        host: told.server.host,
-        most: megabytes(told.server.most),
-      }),
-    );
-  else if (told.large) out.push(t('pages-font-large', { font, size }));
-  return out;
 }
 
 /**

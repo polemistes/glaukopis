@@ -62,7 +62,7 @@
   import HelpView from '$lib/help/HelpView.svelte';
   import { HELP_OFFERED, helpUi } from '$lib/help/help-ui.svelte';
   import { toggleHelp } from '$lib/help/open';
-  import { hearPagesWindow } from '$lib/pages/window/asked.svelte';
+  import { hearPagesWindow } from '$lib/pages';
   // The ways a file is shown in a side, with the hook of the e2e scripts.
   import '$lib/viewer/show';
 

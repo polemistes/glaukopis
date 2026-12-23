@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { nameSaid, nameTold } from '$lib/document/design-names';
 import { dashId, dashOf } from './dashes';
 import { formsOf, formTold } from './forms';
-import { nameSaid, nameTold } from './names';
 import { added as panelAdded, panelsOf, spineAt, widened, without } from './panels';
 import { SHAPES, shapeId } from './shapes';
 import { added, inOrder, type Tab } from './tabs';

@@ -16,9 +16,9 @@
   import type { InStepFound, MapBox } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import { testHook } from '$lib/shell/testing';
+  import Opened from '$lib/ui/Opened.svelte';
   import type { Adjusting } from '../adjusting.svelte';
   import { containsNow, pagesTold } from '../boxes/contained';
-  import Opened from '../fields/Opened.svelte';
   import { elementName } from '../told';
   import {
     foundTold,

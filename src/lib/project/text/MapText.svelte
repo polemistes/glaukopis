@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { select as selectPlace, spotAt } from '$lib/editor/places';
   import { notify, notifyOk } from '$lib/ui/toast.svelte';
   import {
     canPaste,
@@ -92,8 +93,7 @@
   import { settings } from '$lib/state/settings.svelte';
   import { reviewing } from '$lib/review/context';
   import type { Spot } from '$lib/api/pages';
-  import { takeForText, type WantedInText } from '$lib/pages/going.svelte';
-  import { select as selectPlace, spotAt } from '$lib/pages/places';
+  import { takeForText, type WantedInText } from '$lib/pages';
   import type { Change } from '$lib/review/grouping';
 
   interface Props {

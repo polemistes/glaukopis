@@ -2,7 +2,7 @@
   /** The document's fonts, by the names they are said by elsewhere. */
   import { t } from '$lib/i18n';
   import type { Carried } from '$lib/editor/fonts.svelte';
-  import FontField from './FontField.svelte';
+  import FontField from '$lib/ui/FontField.svelte';
   import Named from './Named.svelte';
 
   interface Props {

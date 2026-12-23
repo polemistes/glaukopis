@@ -10,6 +10,7 @@
 
 import { pagesKnown } from '$lib/api/contract.generated';
 import { partsInOrder } from '$lib/document/composition';
+import { asStep } from '$lib/document/design-paths';
 import { holderOf, typeAtCached } from '$lib/document/documents.svelte';
 import { term } from '$lib/i18n';
 import { addPartOfType, firstName } from '$lib/project/adding-parts';
@@ -17,7 +18,6 @@ import { designReader } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { newStyle } from '../boxes/contained';
-import { asStep } from '../changes-told';
 import type { Words } from '../fields/signs';
 
 /** A line of a level, by what it is called here. */

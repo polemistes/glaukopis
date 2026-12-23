@@ -41,7 +41,10 @@ vi.mock('$lib/api/files', async (original) => ({
   ...(await original<object>()),
   filePath: api.filePath,
 }));
-vi.mock('$lib/pages/request', () => ({ pagesRequest: api.request }));
+vi.mock('$lib/pages', async (original) => ({
+  ...(await original<object>()),
+  pagesRequest: api.request,
+}));
 vi.mock('$lib/document/carrying-fonts', () => ({ carryFonts: vi.fn() }));
 vi.mock('@tauri-apps/plugin-dialog', () => ({ save: api.save, open: api.open }));
 

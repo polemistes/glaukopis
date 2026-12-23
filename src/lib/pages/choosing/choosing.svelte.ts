@@ -29,9 +29,9 @@ import {
 } from '$lib/api/templates';
 import { carriedLooked } from '$lib/document/carrying-fonts';
 import { documents, heldAt, typeIdAt } from '$lib/document/documents.svelte';
-import { chooseTypeTold } from '$lib/document/type-chosen';
 import type { Project } from '$lib/project/model/project.svelte';
 import { pagesAsked } from '../request';
+import { chooseTypeTold } from './chosen';
 import {
   firstOfText,
   offeredTypes,

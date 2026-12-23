@@ -44,7 +44,7 @@ import { manageKinds, newKind } from './kinds.svelte';
 import { holderOf } from '$lib/document/documents.svelte';
 import { addCataloguePart, levelByPlace, levelsAt } from './levels';
 import { askOwnPart } from './own-part.svelte';
-import { pageNumbersItem } from '$lib/pages/numbers/asked.svelte';
+import { pageNumbersItem } from '$lib/pages';
 import { PARTS } from './parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { compareCopy } from './copies.svelte';

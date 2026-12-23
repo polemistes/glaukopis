@@ -7,7 +7,7 @@
  */
 
 import { numbering } from '$lib/figures/numbering.svelte';
-import { pagesApart } from '$lib/pages/window/apart.svelte';
+import { pagesApart } from '$lib/pages';
 import { documentOf } from '$lib/project/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { openProjects } from '$lib/project/open-projects.svelte';

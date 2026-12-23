@@ -13,8 +13,8 @@
  */
 
 import type { MapBox, PageMap } from '$lib/api/pages';
+import { asStep } from '$lib/document/design-paths';
 import type { Project } from '$lib/project/model/project.svelte';
-import { asStep } from '../changes-told';
 import { drawnBy, pathFor, sayOfDrawn } from '../drawn-boxes';
 
 /** A box of a text, as far as it must be known to say something of it where it is kept. */

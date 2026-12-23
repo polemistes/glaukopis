@@ -20,7 +20,7 @@ import {
   type Trouble,
 } from '$lib/api/pages';
 import { carryFonts } from '$lib/document/carrying-fonts';
-import { pagesRequest } from '$lib/pages/request';
+import { pagesRequest } from '$lib/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { oversOf, pagesOfOvers, pastOf, shortOf, shortOfPast, type Short } from './short';

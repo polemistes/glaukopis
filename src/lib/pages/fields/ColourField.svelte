@@ -11,7 +11,9 @@
   import Palette from '@lucide/svelte/icons/palette';
   import Plus from '@lucide/svelte/icons/plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
+  import { nameTold } from '$lib/document/design-names';
   import { t } from '$lib/i18n';
+  import Opened from '$lib/ui/Opened.svelte';
   import { PLAIN_COLOURS } from '$lib/ui/colours';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
@@ -33,9 +35,7 @@
     type Shading,
     type Stop,
   } from './colours';
-  import { nameTold } from './names';
   import { numberRead, numberTold } from './numbers';
-  import Opened from './Opened.svelte';
   import ShareField from './ShareField.svelte';
   import Stepped from './Stepped.svelte';
   import Swatch from './Swatch.svelte';

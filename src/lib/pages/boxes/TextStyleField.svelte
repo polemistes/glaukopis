@@ -11,7 +11,7 @@
   import { tick } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import Opened from '../fields/Opened.svelte';
+  import Opened from '$lib/ui/Opened.svelte';
   import { styleName, textStylesOf } from './contained';
 
   interface Props {

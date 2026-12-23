@@ -5,6 +5,7 @@
  * them in the text (`search/`), each then found on the pages where it stands.
  */
 
+import { spotAt } from '$lib/editor/places';
 import { Texts, search, type Match } from '$lib/search/searching';
 import { Matcher } from '$lib/search/matching';
 import { positionOf, readBodyDoc } from '$lib/search/prosemirror';
@@ -14,7 +15,6 @@ import { nodeOf } from '$lib/found/change';
 import type { Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { pageAsked } from '$lib/viewer/pages';
-import { spotAt } from '../places';
 import * as Y from 'yjs';
 
 /** What was written: a page by its number, or words to find. */

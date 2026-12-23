@@ -27,8 +27,7 @@ import {
 import { t } from '$lib/i18n';
 import { carryFonts, fontsTold } from '$lib/document/carrying-fonts';
 import { documentRequest, documents } from '$lib/document/documents.svelte';
-import { remarksOf } from '$lib/pages/remarks';
-import { pagesRequest } from '$lib/pages/request';
+import { pagesRequest, remarksOf } from '$lib/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';

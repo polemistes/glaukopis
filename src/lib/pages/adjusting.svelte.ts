@@ -26,6 +26,7 @@ import {
   type Laid,
   type MapThing,
 } from '$lib/api/pages';
+import { asStep, fromStep } from '$lib/document/design-paths';
 import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/editor/fonts.svelte';
@@ -64,7 +65,6 @@ import {
   type Taken,
   type Target,
 } from './adjusting';
-import { asStep, stepOf as fromStep } from './changes-told';
 import {
   carriedOf,
   carryBox,

@@ -10,18 +10,18 @@
  * reference style follows it (record 0183).
  */
 
+import { documents, templateName, usualType } from '$lib/document/documents.svelte';
+import { chooseType, goesWith } from '$lib/document/held-types.svelte';
+import { idleWith } from '$lib/document/idle';
+import { typeSaid } from '$lib/document/templates';
 import { t } from '$lib/i18n';
-import { changesTold } from '$lib/pages/changes-told';
+import { levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { styleChosen } from '$lib/styles/held-styles.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { documents, templateName, usualType } from './documents.svelte';
-import { chooseType, goesWith } from './held-types.svelte';
-import { idleWith } from './idle';
-import { levelsAt } from '$lib/project/levels';
-import { typeSaid } from './templates';
+import { changesTold } from '../changes-told';
 
 /** The nearest element over `at` that says a type itself, whatever `at` says; nothing where none does. */
 function over(project: Project, at: string): string | null {

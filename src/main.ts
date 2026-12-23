@@ -16,7 +16,7 @@ import { forwardToLog } from '$lib/shell/page-log';
 import { isSnippetWindow } from '$lib/notebook/window/label';
 import { isPhone } from '$lib/phone/label';
 import { isCutWindow } from '$lib/cut/label';
-import { isPagesWindow } from '$lib/pages/window/between';
+import { isPagesWindow, mountPagesWindow } from '$lib/pages/before';
 import { missingFromWebView, sayTooOld } from '$lib/shell/web-view';
 
 nameLanguagesBy(languageName);
@@ -70,7 +70,7 @@ const app = missing.length
       : isCutWindow()
         ? import('$lib/cut/mount').then((page) => page.mountCutWindow(target))
         : isPagesWindow()
-          ? import('$lib/pages/window/mount').then((page) => page.mountPagesWindow(target))
+          ? mountPagesWindow(target)
           : import('./App.svelte').then(({ default: App }) => mount(App, { target }));
 
 export default app;

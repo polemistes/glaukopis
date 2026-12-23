@@ -11,7 +11,7 @@
   import { documents, templateUsed } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { exportDocument } from './document';
-  import { showPagePart } from '$lib/pages/going.svelte';
+  import { showPagePart } from '$lib/pages';
   import ExportDialog from './ExportDialog.svelte';
   import type { Found } from '$lib/api/pages';
 

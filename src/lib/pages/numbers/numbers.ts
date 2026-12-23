@@ -15,12 +15,12 @@
  */
 
 import type { NumbersHold, NumbersTold, PageNumbers, Spot } from '$lib/api/pages';
+import { saidIn } from '$lib/document/design-paths';
 import { designOf } from '$lib/document/designs';
 import { heldAt } from '$lib/document/documents.svelte';
 import { t } from '$lib/i18n';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { saidIn } from '../drawn-boxes';
 
 /** Where what is said holds, as it is chosen. */
 export type Hold = 'page' | 'on' | 'in' | 'every' | 'levels' | 'all';

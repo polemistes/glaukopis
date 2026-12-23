@@ -6,15 +6,12 @@
  */
 
 import type { DesignChanges } from '$lib/api/pages';
+import { fromStep } from '$lib/document/design-paths';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { GROUPS, settingName, type Kind } from './everything/groups';
 import { namesOf, SETTINGS } from './everything/settings';
 import { textName } from './told';
-
-/** A name in the path of a change, as it is; and as it stands in the path. */
-export const stepOf = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
-export const asStep = (name: string) => name.replace(/~/g, '~0').replace(/\//g, '~1');
 
 /** What the settings of a thing of some kind are called, by the names that the design has for them. */
 const names = new Map<Kind, Map<string, string>>();
@@ -47,7 +44,7 @@ const BOXES: readonly Kind[] = ['box', 'words-box', 'image-box'];
 
 /** What a change is of, and what of that: nothing where there are no words for it. */
 function told(project: Project, path: string): [of: string, what: string] | null {
-  const [part, name, ...rest] = path.split('/').map(stepOf);
+  const [part, name, ...rest] = path.split('/').map(fromStep);
   const last = rest.at(-1) ?? '';
   const pair = (of: string, what: string | null): [string, string] | null =>
     what === null ? null : [of, what];

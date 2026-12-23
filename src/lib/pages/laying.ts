@@ -14,12 +14,12 @@
  */
 
 import { pagesLay, type Laid, type Laying, type PageLaid } from '$lib/api/pages';
+import { asStep } from '$lib/document/design-paths';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 
 /** The path of a design of pages, as the core escapes a name in a path. */
-export const designPath = (name: string) =>
-  `pages/${name.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+export const designPath = (name: string) => `pages/${asStep(name)}`;
 
 /**
  * Writes what the core worked out into the design that `at` holds: all that

@@ -9,13 +9,13 @@
  */
 
 import type { CarriesSaid, MapBox, PageOf } from '$lib/api/pages';
+import { asStep, fromStep } from '$lib/document/design-paths';
 import { inHand, kindName, specOf } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
 import { levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { documents } from '$lib/document/documents.svelte';
 import { partSpec } from '$lib/project/parts';
-import { asStep, stepOf } from '../changes-told';
 import { calledOnPages, carried, elementName, pageName, type About } from '../told';
 
 /**
@@ -183,7 +183,7 @@ function ownStyles(project: Project, at: string): string[] {
   return Object.entries(project.designSaid(at)).flatMap(([path, value]) => {
     const [first, name, last, more] = path.split('/');
     return first === 'styles' && last === 'based' && !more && value === 'text'
-      ? [stepOf(name)]
+      ? [fromStep(name)]
       : [];
   });
 }

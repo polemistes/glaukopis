@@ -34,7 +34,7 @@ vi.mock('$lib/api/pages', async (original) => ({
   pagesBookletDrawn: api.drawn,
 }));
 vi.mock('$lib/api/printing', () => ({ printPaper: api.paper }));
-vi.mock('$lib/pages/request', () => ({ pagesRequest: api.request }));
+vi.mock('$lib/pages', () => ({ pagesRequest: api.request }));
 vi.mock('$lib/document/carrying-fonts', () => ({ carryFonts: vi.fn() }));
 vi.mock('./pages', async (original) => ({
   ...(await original<typeof import('./pages')>()),

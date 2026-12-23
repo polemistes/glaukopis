@@ -46,10 +46,10 @@
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
+import { asStep, saidIn } from '$lib/document/design-paths';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
-import { asStep } from './changes-told';
 import { designPath } from './laying';
 
 /** A part of a page, in points from its top left corner. */
@@ -297,36 +297,8 @@ export const pathFor = (path: string, design = 'text') =>
 /** What says where a box stands and how large it is, which a page that it is carried to says anew. */
 const PLACE = ['from', 'inner', 'outer', 'top', 'foot', 'width', 'height'] as const;
 
-/** A name in a path of a design, as it is in the design itself. */
-const nameOf = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
-
-/**
- * What the changes of a design come to at a path: each that is said there,
- * above it or under it laid on the one before, in the order the core lays
- * them (that of their paths). Nothing where nothing is said there.
- */
-export function saidIn(changes: Readonly<Record<string, unknown>>, path: string): unknown {
-  const root: Record<string, unknown> = {};
-  const touches = (key: string) =>
-    key === path || key.startsWith(`${path}/`) || path.startsWith(`${key}/`);
-  for (const key of Object.keys(changes).sort()) {
-    if (!touches(key)) continue;
-    const steps = key.split('/').map(nameOf);
-    let at = root;
-    for (const step of steps.slice(0, -1)) {
-      if (!isRecord(at[step])) at[step] = {};
-      at = at[step] as Record<string, unknown>;
-    }
-    at[steps[steps.length - 1]] = structuredClone(changes[key]);
-  }
-  return path
-    .split('/')
-    .map(nameOf)
-    .reduce<unknown>((at, step) => (isRecord(at) ? at[step] : undefined), root);
-}
 
 /** Where the design of a page says one of its boxes. */
 const boxPath = (design: string, name: string) => `${designPath(design)}/boxes/${asStep(name)}`;

@@ -15,11 +15,11 @@
  */
 
 import type { BoxSaid, Laid, MapThing, PageMap } from '$lib/api/pages';
+import { asStep } from '$lib/document/design-paths';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldAt } from '$lib/document/documents.svelte';
 import { designReader } from '$lib/project/levels';
-import { asStep } from '../changes-told';
 import { letBoxGo } from '../drawn-boxes';
 import { designPath, writeLaid } from '../laying';
 import type { Rect } from '../drawn-boxes';

@@ -19,7 +19,7 @@ import {
   type Beginning,
   type StoredBeginning,
 } from '$lib/comments/unsent';
-import type { Place, Zoom } from '$lib/pages/laid';
+import type { Place, Zoom } from '$lib/pages/before';
 import { modeOf, type MapMode } from '$lib/state/router.svelte';
 import type { Camera } from '$lib/ui/camera';
 import { keptZoom } from '$lib/ui/zoom';

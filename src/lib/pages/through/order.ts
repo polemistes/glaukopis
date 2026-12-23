@@ -10,8 +10,8 @@
  */
 
 import type { MapBox, PageMap } from '$lib/api/pages';
+import { asStep } from '$lib/document/design-paths';
 import type { Project } from '$lib/project/model/project.svelte';
-import { asStep } from '../changes-told';
 import { drawnBy, pathFor, sayOfDrawn, type Rect } from '../drawn-boxes';
 import { keptOf, type Kept } from './all-boxes';
 

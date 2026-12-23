@@ -29,7 +29,6 @@
   import { t } from '$lib/i18n';
   import { whatTheyAre } from '$lib/document/what-they-are.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
-  import { boxedPages } from '$lib/pages/boxes/in-the-list.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Tree } from '$lib/project/model/tree';
   import { viewing, type ShownSide } from '$lib/project/ProjectView.svelte';
@@ -64,7 +63,7 @@
     shift as shiftElement,
   } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
-  import { pageNumbersItem } from '$lib/pages/numbers/asked.svelte';
+  import { boxedPages, pageNumbersItem } from '$lib/pages';
   import { lastStep } from '$lib/project/elsewhere';
   import { ELEMENTS_OF, elementsOf } from './elements-of';
   import { notifyError } from '$lib/ui/toast.svelte';

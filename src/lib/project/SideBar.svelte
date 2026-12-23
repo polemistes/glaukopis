@@ -31,8 +31,7 @@
   import { aboutDocumentUi } from '$lib/document/about-document.svelte';
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { t } from '$lib/i18n';
-  import type PagesView from '$lib/pages/PagesView.svelte';
-  import PagesTools from '$lib/pages/PagesTools.svelte';
+  import { PagesTools, type PagesView } from '$lib/pages';
   import { bookletUi } from '$lib/print/booklet.svelte';
   import { printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';

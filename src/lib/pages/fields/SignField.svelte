@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A sign before something, or how it is numbered, by an example: one that is offered, or any that is written (`signs.ts`). */
   import { t } from '$lib/i18n';
-  import Opened from './Opened.svelte';
+  import Opened from '$lib/ui/Opened.svelte';
   import { signSaid, signsOffered, signTold, type Words } from './signs';
   import Written from './Written.svelte';
 

@@ -47,9 +47,7 @@
   } from './own-types';
   import OwnTypeNaming from './OwnTypeNaming.svelte';
   import OwnTypeSaving from './OwnTypeSaving.svelte';
-  import { chooseTypeTold } from './type-chosen';
-  import { chooseOnPages } from '$lib/pages/choosing/asked.svelte';
-  import { levelsOnPages } from '$lib/pages/levels/asked.svelte';
+  import { chooseOnPages, chooseTypeTold, levelsOnPages } from '$lib/pages';
   import { confidenceWords, templateGroupWords } from './templates';
   import { takeInType } from './type-file';
 

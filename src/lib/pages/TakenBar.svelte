@@ -27,6 +27,7 @@
   import { tick, untrack } from 'svelte';
   import type { Leads } from '$lib/api/pages';
   import { t } from '$lib/i18n';
+  import FontField from '$lib/ui/FontField.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -37,7 +38,6 @@
   import { offersContains } from './boxes/contained';
   import { barPlace, type Frame } from './bar-place';
   import ColourField from './fields/ColourField.svelte';
-  import FontField from './fields/FontField.svelte';
   import InStep from './in-step/InStep.svelte';
   import type { Laid } from './laid';
   import Placed from './moving/Placed.svelte';

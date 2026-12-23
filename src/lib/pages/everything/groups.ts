@@ -7,6 +7,7 @@
  */
 
 import type { AllTold, MapBox } from '$lib/api/pages';
+import { asStep } from '$lib/document/design-paths';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
   asSaid,
@@ -28,7 +29,6 @@ import { styleName, textStylesOf } from '../boxes/contained';
 import { panelsOf } from '../fields/panels';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { levelsAt } from '$lib/project/levels';
-import { asStep } from '../changes-told';
 import { isPictureBox, stepOf, type Step, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 

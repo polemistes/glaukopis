@@ -12,7 +12,7 @@ import { call } from './backend';
 import type { LeanDocument } from './documents';
 import type { CarriedFont } from '$lib/project/model/changing/fonts';
 import type { CarriedProfile } from '$lib/project/model/changing/profiles';
-import type { Shown } from '$lib/pages/window/between';
+import type { Shown } from '$lib/pages/before';
 
 /** One step of the way to a text within an element: see `Step` in `crates/pages/src/read/reading.rs`. */
 export type Step =

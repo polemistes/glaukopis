@@ -23,7 +23,6 @@
   import DashField from '../fields/DashField.svelte';
   import DesignsField from '../fields/DesignsField.svelte';
   import FieldsText from '../fields/FieldsText.svelte';
-  import FontField from '../fields/FontField.svelte';
   import FontsList from '../fields/FontsList.svelte';
   import FormsField from '../fields/FormsField.svelte';
   import PanelsField from '../fields/PanelsField.svelte';
@@ -40,6 +39,7 @@
   import TextStyleField from '../boxes/TextStyleField.svelte';
   import Written from '../fields/Written.svelte';
   import { t } from '$lib/i18n';
+  import FontField from '$lib/ui/FontField.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';

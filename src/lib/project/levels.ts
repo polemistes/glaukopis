@@ -8,10 +8,10 @@
  * with an id that is made up.
  */
 
+import { saidIn } from '$lib/document/design-paths';
 import { designOf } from '$lib/document/designs';
 import { holderOf } from '$lib/document/documents.svelte';
 import { term } from '$lib/i18n';
-import { saidIn } from '$lib/pages/drawn-boxes';
 import { newId } from '$lib/util/id';
 import type { Project } from './model/project.svelte';
 import { partSpec } from './parts';
