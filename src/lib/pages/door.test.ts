@@ -1,58 +1,10 @@
 import { describe, expect, it } from 'vitest';
-
-const texts = import.meta.glob<string>('/src/**/*.{ts,svelte}', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-/** What a file takes from another: which, and whether only its types, or only once it is wanted. */
-interface Taken {
-  to: string;
-  types: boolean;
-  later: boolean;
-}
+import { readImports } from '../../test-imports';
 
 const PAGES = '/src/lib/pages/';
 const DOORS = ['index.ts', 'before.ts'].map((name) => PAGES + name);
 
-/** Every file of the window, with what it takes from the others. */
-function read(): Map<string, Taken[]> {
-  /** The file that a name leads to; nothing where it is none of these, as a package. */
-  const found = (from: string, name: string): string | undefined => {
-    const at = name.startsWith('$lib')
-      ? name.replace('$lib', '/src/lib')
-      : name.startsWith('.')
-        ? new URL(name, `file://${from}`).pathname
-        : null;
-    return at === null ? undefined : [at, `${at}.ts`, `${at}/index.ts`].find((one) => one in texts);
-  };
-  return new Map(
-    Object.entries(texts).map(([file, text]) => {
-      const all = [
-        ...text.matchAll(/^\s*(?:import|export)\s+(?:([^;'"]*?)\sfrom\s+)?'([^']+)'/gm),
-      ].map(([, what = '', name]) => {
-        const names = /^\{([^}]*)\}$/.exec(what.trim())?.[1].split(',') ?? [];
-        const each = names.map((one) => one.trim()).filter(Boolean);
-        const types =
-          /^type\s/.test(what) || (!!each.length && each.every((one) => one.startsWith('type ')));
-        return { name, types, later: false };
-      });
-      const later = [...text.matchAll(/\b(?:import|mock|importActual)\(\s*'([^']+)'/g)].map(
-        ([, name]) => ({ name, types: false, later: true }),
-      );
-      return [
-        file,
-        [...all, ...later].flatMap(({ name, ...how }) => {
-          const to = found(file, name);
-          return to ? [{ to, ...how }] : [];
-        }),
-      ] as const;
-    }),
-  );
-}
-
-const window = read();
+const window = readImports();
 const isPages = (file: string) => file.startsWith(PAGES);
 /** What is loaded with a file, at once. */
 const withIt = (file: string) =>

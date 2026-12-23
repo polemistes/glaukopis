@@ -24,6 +24,8 @@ pub mod notebook;
 pub mod notices;
 pub mod ocr;
 pub mod pages;
+#[cfg(test)]
+mod parts_tests;
 pub mod paths;
 pub mod pdf;
 pub mod projectfile;
