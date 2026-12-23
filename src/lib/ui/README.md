@@ -1,0 +1,25 @@
+# Widgets
+
+What the whole window is made with: buttons, fields, dialogs, menus, popovers, messages, tooltips,
+drags, a view that pans and zooms, a list that draws only the rows in view.
+
+- **Asked by a function, shown by a host.** `openMenu`, `confirm`, `ask`, `notify`, `startDrag` can
+  be called from anywhere. Their hosts stand once in `App.svelte` and in each window that has its
+  own page.
+- `settings/` is a form of settings as data: rows, each with a field.
+- `closing.ts` is what is to be done before the window closes: what must not be lost first, then the
+  rest.
+- `folders.ts`, `tree-menu.ts`, `pieces.ts`, `pages.ts`, `selecting.ts`, `camera.ts` and `zoom.ts`
+  are plain functions that several views share.
+
+## What must be kept
+
+- Look here before a new widget is made. A widget knows nothing of documents.
+- The browser's own drag and drop is not used: it fights with files dropped from the desktop.
+- Escape closes the thing that lies over the others, and that alone. What opens says so (`over.ts`),
+  so that *Back* on a phone closes it.
+- Icons come from Lucide. A tooltip that repeats its button is not made.
+- Never `display: contents` where there may be thousands: WebKit goes through all of them for each
+  one under which something moves.
+
+Tests beside the files. Scripts: `keys`, `window-row`, `sorting`.

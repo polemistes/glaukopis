@@ -1,0 +1,21 @@
+# What is done to documents and folders
+
+Made, renamed, moved, copied, deleted and brought back, from the list, from the path, from the phone
+and by what is taken in.
+
+| File | What it does |
+| --- | --- |
+| `changes.ts` | Each change, made, said and remembered |
+| `undo.svelte.ts` | The undo of the list |
+| `inbox.ts` | The Inbox, and the folder in it that receives |
+| `document-of.ts` | A document made of an element, which becomes its top |
+| `closed.svelte.ts` | The elements of documents that are not open |
+
+## What must be kept
+
+- Each change goes to `homeUndo` with its way back. One that cannot be undone now says why and is
+  kept (`NotNow`).
+- A document that is open is closed and saved before it goes to the trash.
+- The core keeps the Inbox: it cannot be renamed, moved or deleted.
+
+Tests beside the files. Scripts: `list`, `inbox`, `housekeeping`.

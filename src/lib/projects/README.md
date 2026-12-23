@@ -1,0 +1,20 @@
+# The projects there are
+
+| File | What it does |
+| --- | --- |
+| `projects.svelte.ts` | The list, the folders and the favourites, and how one is opened (`openProject`) |
+| `surfaces.svelte.ts` | The surfaces, which are kept as projects are and are in no list of them |
+| `elsewhere.ts` | A project other than the one that is written in: which are open here, one opened to be written in and let go, elements carried between two |
+| `portable.ts` | Elements in the form in which they go from one project to another |
+| `elements-of.ts` | What elements are dragged as |
+
+## What must be kept
+
+- **A project that is open is never opened a second time from the disk.** `elsewhere.ts` gives the
+  one that is open.
+- A project of a later form of the texts is not opened (`project/model/form.ts`).
+- What goes from one project to another goes by `portable.ts`, with its pictures, kinds, parts and
+  works. Something new that an element can have is taken into it, or is lost on the way.
+- Moved from one to another is one step of undo in both.
+
+Tests beside the files. Scripts: `projects`, `into-document`, `breaks-and-projects`, `copies`.

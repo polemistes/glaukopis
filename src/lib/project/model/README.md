@@ -1,0 +1,43 @@
+# What a project is
+
+The shared document of a project (Yjs), its reactive reading, and every change that can be made to
+it. A project is one tree of elements under its own element (`PROJECT`). Nearly all of the window
+reads it.
+
+| File | What it does |
+| --- | --- |
+| `project.svelte.ts` | `Project`: opened, read, changed, undone, saved, closed |
+| `types.ts` | The records of a project as they are read |
+| `changing/` | The changes, by what they change. `Project` has them all as its own |
+| `tree.ts` | The tree, read from the flat table of elements |
+| `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
+| `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, how lines are numbered, and the parts of a table |
+| `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
+| `labels.ts`, `note-numbers.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
+| `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
+| `spots.ts`, `things-said.ts` | A place in a text as the pages know it, and what was said there |
+| `saving.svelte.ts`, `copying.ts` | Written to the disk, and the readable copy after |
+| `sources.ts`, `files.ts`, `whence.ts` | Where a thing came from, and what is known of its files |
+| `migrate.ts`, `import.ts`, `sheets.ts` | An earlier version's project brought into shape, and what was read from a file made elements |
+| `people.ts`, `presence.svelte.ts`, `threads.ts`, `chat-read.ts` | Who wrote what, who is there, comments and chat |
+
+## What must be kept
+
+- **The names of nodes, marks and maps are what is stored.** They are not changed.
+- **A new block, mark or attribute raises `FORM`.** Else an earlier version takes it out of the
+  document for everyone. The number stands in the core and in the server as well, and tests hold
+  them alike.
+- Every change is made in `Project.transact` with an origin (`origins.ts`), which says how it is
+  saved and undone. One action is one step of undo.
+- Two may change the same at once. What is read must come out alike in every copy, and nothing is
+  written to mend what is read (`tree.ts`).
+- An element is known by its id, a place in a text by Yjs's relative positions, and never by a
+  number of letters.
+- The core reads the same text by the same rules (`crates/document/`): kinds, parts, lines and spots
+  each have a test that holds the two alike.
+- Nothing here knows the interface but for words (`i18n`), and nothing knows an editor.
+
+## Tests
+
+Beside the files, all of them quick. Scripts: nearly all. For what is stored: `later-form`,
+`projects-shaped`, `instances`, `synchronization`.

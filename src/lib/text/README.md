@@ -1,0 +1,29 @@
+# The document as text
+
+The element in view and all under it, one text under another, each written in its place.
+`MapText.svelte` is the view, `TextSection.svelte` one element of it, and `Outline.svelte` with
+`outline.ts` the outline beside it.
+
+| File | What it does |
+| --- | --- |
+| `layout.ts` | Which elements are shown, how deep, and where one that is dragged may go |
+| `heading.ts`, `holds.ts` | A paragraph made an element, and why it cannot be |
+| `place.ts` | The place kept when the text becomes wider or narrower |
+
+What is folded is in `opened/folding.svelte.ts`, since it is kept with the project however many
+sides show it.
+
+## What must be kept
+
+- **Only the elements that were written in last have an editor.** The others are drawn as HTML
+  (`figures/html.ts`, `figures/hydrate.svelte.ts`), and must look the same.
+- What another part marks in the text (a search, a review, spelling, comments) is marked both in an
+  editor and in the drawn text.
+- WebKit gives the same HTML back with the marks of the last time on it: marks are taken off before
+  new ones are put.
+- The keys are the same as in the diagram.
+
+## Tests
+
+Beside the files. Scripts: `text-structure`, `folding`, `outline`, `text-width`, `passing`,
+`empty-texts`, `paragraph-element`, `tree-keys`, `large`, `long-text-with-the-card`.

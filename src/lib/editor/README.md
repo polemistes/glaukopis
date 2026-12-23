@@ -1,0 +1,36 @@
+# The editor of a text
+
+ProseMirror, bound to the shared document by y-prosemirror. The text of an element, its name, a
+caption, a note and the text of a snippet are all written in it.
+
+| File | What it does |
+| --- | --- |
+| `RichText.svelte`, `plugins.ts` | An editor, and how it behaves |
+| `views.svelte.ts` | How citations and notes stand in the text. Figures, formulas and tables have theirs in `figures/` and `tables/` |
+| `WritingTools.svelte` | The row of tools over the text |
+| `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, a language, a line |
+| `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
+| `clipboard.ts` | What is copied and pasted |
+| `brackets.ts`, `numbers.ts`, `given-numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `hard-space.ts` | One thing each that a text can have |
+| `undo.ts` | Undo by the project's own history |
+
+Commands, kinds and keys are under it, in `editor/base/`. What a text may hold is
+`project/model/schema.ts`.
+
+## What must be kept
+
+- **Nothing works in proportion to the whole text at a keystroke.** A plugin that draws over the
+  text maps what it drew, and looks only at the paragraph that was changed
+  (`editor/base/changes.ts`). `large` measures it.
+- The holder answers for what is outside the text. Two hold texts now: a project
+  (`project/holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
+- What the cursor passes on its way is selected and not opened (`passing` in
+  `editor/base/ui.svelte.ts`).
+- A paste on Linux comes from the core and not from WebKit (`shell/paste.ts`).
+- A new block or mark in the schema raises `FORM` in `project/model/form.ts`.
+
+## Tests
+
+Beside the files. `testing.ts` writes a text in one line for each block. Scripts: `enter-key`,
+`verse`, `line-numbers`, `brackets`, `runs`, `kinds-of-passage`, `highlight`, `language-of-passage`,
+`todo`, `dragging`, `paste`, `pointers`, `notes-placed`, `copied-as-seen`, `large`.

@@ -1,0 +1,25 @@
+# What is done to a text
+
+All that the editor and those that work on a text need, without the editor itself.
+
+| File | What it does |
+| --- | --- |
+| `commands.ts` | What can be done to a text |
+| `kinds.ts`, `shape.ts`, `keys.ts` | The kinds of paragraph and of words, a text as paragraphs and lines, and the keys in it |
+| `ui.svelte.ts` | What an editor asks of the window around it, and what each editor was handed (`EditorHooks`) |
+| `references.svelte.ts` | The works that are cited: what a citation says, and the project whose texts are written |
+| `places.ts` | A place in a text, as the pages know it, found in an editor |
+| `changes.ts` | What a change touched |
+| `dragged.ts`, `language-menu.ts` | What is dragged within a text, and the menu of languages |
+
+## What must be kept
+
+- A command says whether it can be done without doing it (`dispatch` missing), as ProseMirror has
+  it.
+- What a kind is for the shape of a text is said once, in `project/model/families.ts`. Here it gets
+  its words, its icon and its look.
+- `ui.svelte.ts` is state and requests. The windows it asks for are shown by
+  `editor/EditorHost.svelte`.
+- Nothing here goes through a whole text at a keystroke.
+
+Tests beside the files. Scripts: those of `editor/`.

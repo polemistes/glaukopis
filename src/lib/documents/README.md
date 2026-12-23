@@ -1,0 +1,24 @@
+# Documents brought in from files
+
+The window *Import a document*: a file of a word processor, a PDF or a picture, made a tree of
+elements, under the element in view or as a document of its own.
+
+| File | What it does |
+| --- | --- |
+| `bringing.svelte.ts` | The door: asked for files or given them, it opens the window and gives what came |
+| `bring-in-file.ts` | The same for a file of the library |
+| `DocumentHost.svelte`, `DocumentDialog.svelte` | The window, once in each view that can bring something in |
+| `Numbers.svelte`, `numbers.ts` | Numbers that stand in the names, *3. The sea*, left out where the writer says so |
+| `TypeField.svelte`, `type.ts` | The type that a document of its own is to have |
+| `PdfMapDialog.svelte` | A PDF or an image of the library made a document |
+
+What the core made of a file is written into the project by `project/model/import.ts`. The steps in
+which a PDF is read are in `ocr/`, and the citations that were found in it in `found/`.
+
+## What must be kept
+
+- Nothing is left out unasked. The numbers are off until the writer checks the box.
+- What could not be read is told, with the file it was in.
+- The references that came along are put in the library only as the writer answers.
+
+Tests beside the files. Scripts: `documents`, `from-a-file`, `whole-way`, `lists-brought-in`, `ocr`.

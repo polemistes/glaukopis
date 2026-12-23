@@ -1,0 +1,34 @@
+# The list of documents, and the start screen
+
+The list at the left is the one tree of all there is: the Inbox first, then folders and documents,
+the favourites, the elements unfolded under a document, and the surfaces. Beside it the start
+screen, shown while nothing is open.
+
+| File | What it does |
+| --- | --- |
+| `ProjectsPane.svelte`, `ProjectList.svelte` | The pane, and the list in it with its menus, keys (`list-keys.ts`) and drags |
+| `folders.ts`, `list-rows.ts`, `rows-in-view.svelte.ts` | The rows: which there are, where each begins, and which are in view |
+| `SurfacesRows.svelte`, `surfaces-rows.ts` | The rows of the surfaces |
+| `project-actions.svelte.ts`, `ProjectActionsHost.svelte` | What is done with a document from its menu, and the dialogs of it |
+| `into-document.ts`, `into-folder.ts`, `taking-in.ts` | What is dropped on a document, on a folder, and what comes from outside |
+| `project-file.ts`, `org-file.ts`, `mindmap-file.ts` | A document as one file, as Org, and as a mind map |
+| `shaping.ts`, `ShapingFirst.svelte` | What an earlier version wrote, brought into the shape of this one at the first start, asked first |
+| `StartView.svelte`, `TrashDialog.svelte`, `HistoryDialog.svelte` | The start screen, what was deleted, earlier versions |
+
+What the list remembers while the program runs is in `sides/list.svelte.ts`, and what is done to
+folders and documents, each with its way back, in `projects/changes/`, since others need both.
+
+## What must be kept
+
+- **Only the rows in view are drawn.** There may be thousands. Where a row begins is worked out from
+  what is known, and never read from what is drawn.
+- **One rule for a drag between documents**: it moves, and Ctrl copies. A whole document is asked
+  about first.
+- Every change can be undone from the list, and says so.
+- Nothing is shown or opened before what an earlier version wrote is brought into shape.
+
+## Tests
+
+Beside the files. Scripts: `list`, `projects`, `favourites`, `inbox`, `inbox-taking`,
+`into-document`, `surfaces-list`, `many-documents` (which measures thousands), `projects-shaped`,
+`housekeeping`, `org`, `mindmaps`.

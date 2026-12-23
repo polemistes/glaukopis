@@ -24,7 +24,7 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
   siccome il programma scrive il numero in cifre, il testo di `[many]` è
   lo stesso di `[other]`.
 - **Puntini**: il carattere `…`, non tre punti.
-- **I tempi della linea del tempo**: il programma (`src/lib/timeline/time.ts`)
+- **I tempi della linea del tempo**: il programma (`src/lib/project/model/time.ts`)
   legge per ora solo le forme inglesi e norvegesi (`431 BC`, `May 1453`,
   `5th century BC`, `5 years`), non `a.C.`, `maggio`, `V secolo`, `anni`. I
   suggerimenti e i segnaposto di `timeline.ftl` mostrano perciò le forme

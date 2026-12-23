@@ -1,0 +1,25 @@
+# Document properties
+
+The window in which an element says what it is as a document: title, people, language, type,
+reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
+`sides/about-document.svelte.ts`.
+
+| File | What it does |
+| --- | --- |
+| `DocumentType.svelte`, `own-type-menu.ts` | The type, and the way to its pages and levels |
+| `OwnTypeSaving.svelte`, `OwnTypeNaming.svelte` | A type of the writer's own, saved with its levels and parts |
+| `Requirements.svelte`, `checklist.ts` | What the type asks for, and what the document lacks of it |
+| `names-in-text.ts` | Where an anonymized document names its people all the same |
+| `what-they-are.svelte.ts` | What each element is (*Chapter*, *Abstract*), said where it stands while the pages or this window are open |
+
+## What must be kept
+
+- One window for each element: an article within a collection has its own.
+- What an element does not say, it takes from the nearest over it that does.
+- The checklist informs. Nothing is refused for it.
+- What an element is, is told by the core and never worked out here.
+
+## Tests
+
+Beside the files. Scripts: `document-properties`, `templates`, `anonymize`, `type-of-ones-own`,
+`what-it-is`, `choosing-a-type`.
