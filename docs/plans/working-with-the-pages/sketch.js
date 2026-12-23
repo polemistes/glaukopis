@@ -1,7 +1,7 @@
 // How one works with the pages: a sketch to try. Nothing here is of the program.
 //
-// `CAN` is the table of what can be done with what; the panel, the bar at a thing, the menu of a right click and
-// the search all read it. A thing is told by a small object, `{ k: 'box', p: page, b: box }`, with what it is in as `up`.
+// `CAN` is the table of what can be done with what; the panel, the menu of a right click and the search
+// all read it. A thing is told by a small object, `{ k: 'box', p: page, b: box }`, with what it is in as `up`.
 
 const $ = (s, r = document) => r.querySelector(s);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -13,7 +13,7 @@ for (const [name, [, make]] of Object.entries(DOCUMENTS)) DOCS[name] = { doc: ma
 
 const S = {
   at: 'novel', sel: [], scope: 'one', since: new Map(), hover: null, clip: null, adding: null, drag: null, guides: [],
-  place: 'panel', first: 'words', more: false, zoom: {}, flash: null, menu: null, find: '',
+  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '',
 };
 let set = [];
 let scale = 1;
@@ -142,7 +142,7 @@ function edgeAt(n, x, y) {
   return null;
 }
 
-/** What a click takes of a way in: the first by what is chosen above, or a step further in than what is selected. */
+/** What a click takes of a way in: the first by what is chosen above the window, or a step further in than what is selected. */
 function further(way) {
   const words = way.findIndex((r) => ['para', 'cell', 'pic'].includes(r.k));
   const small = way[0].k === 'box' && isSmall(way[0].b);
@@ -697,7 +697,6 @@ function go(found) {
   if (found.act) return DO[found.act].run();
   if (!same(at.ref, S.sel[0]) || !at.ref) take(at.ref ? [at.ref] : []);
   S.flash = found.f;
-  if (S.place === 'bar') S.more = true;
   draw();
 }
 
@@ -710,6 +709,16 @@ function rowsOf(doc) {
   for (let i = doc.firstLeft ? 0 : 1; i < n; i += 2) out.push(i + 1 < n ? [i, i + 1] : [i, -1]);
   return out;
 }
+/**
+ * What stands under a page on the desk: its number, by which it is selected. The pages that the text makes hang together
+ * on one line, in the order of the text; one of the writer's own stands by itself, with a grip that it is moved by.
+ */
+function tabOf(doc, n) {
+  const own = !doc.pages[n].auto;
+  const beside = (k) => doc.pages[k] && doc.pages[k].auto;
+  const line = own ? '' : `<i class="${n && beside(n - 1) ? 'before' : ''} ${beside(n + 1) ? 'after' : ''}"></i>`;
+  return `<div class="tab ${own ? 'laid' : 'made'}" data-tab="${n}">${line}<span>${own ? icon('grip-vertical') : ''}${doc.first + n}</span></div>`;
+}
 let shape = '';
 let waiting = false;
 function draw() {
@@ -718,24 +727,23 @@ function draw() {
   requestAnimationFrame(() => ((waiting = false), paint()));
 }
 function paint() {
-  $('#panel').hidden = !(S.place === 'panel' || S.more);
   set = setPages(D());
   const doc = D();
   const view = $('#pages');
   const across = doc.facing ? 2 : 1;
-  const fit = Math.min((view.clientWidth - 70) / (across * doc.w), S.at === 'novel' ? 1.5 : (view.clientHeight - 40) / doc.h);
+  const fit = Math.min((view.clientWidth - 70) / (across * doc.w), S.at === 'novel' ? 1.5 : (view.clientHeight - 66) / doc.h);
   scale = S.zoom[S.at] ?? fit;
-  const want = `${S.at}|${doc.pages.map((p) => p.id).join()}|${scale.toFixed(4)}|${doc.w}|${doc.h}`;
+  const want = `${S.at}|${doc.pages.map((p) => p.id + !!p.auto).join()}|${scale.toFixed(4)}|${doc.w}|${doc.h}`;
   if (want !== shape) {
     shape = want;
-    const cell = (n) => `<div class="${n < 0 ? 'none' : 'page'}" ${n < 0 ? '' : `data-n="${n}"`} style="width:${doc.w * scale}px;height:${doc.h * scale}px">${n < 0 ? '' : '<canvas></canvas><div class="over"></div>'}</div>`;
+    const size = `width:${doc.w * scale}px;height:${doc.h * scale}px`;
+    const cell = (n) => (n < 0 ? `<div style="${size}"></div>` : `<div class="stand"><div class="page" data-n="${n}" style="${size}"><canvas></canvas><div class="over"></div></div>${tabOf(doc, n)}</div>`);
     $('#sheet').innerHTML = rowsOf(doc).map((r) => `<div class="row">${r.map(cell).join('')}</div>`).join('');
   }
   S.sel = S.sel.filter((r) => standsAt(r).length);
   drawPages();
   drawOver();
   drawPanel();
-  drawBar();
   drawTop();
   drawMenu();
 }
@@ -744,7 +752,9 @@ function drawPages() {
   for (const el of document.querySelectorAll('.page')) {
     const r = el.getBoundingClientRect();
     if (r.bottom < view.top - 200 || r.top > view.bottom + 200) continue;
-    drawPage($('canvas', el), D(), set[Number(el.dataset.n)], scale);
+    // Between a change and its drawing the pages on the screen may be others than those there are.
+    const n = Number(el.dataset.n);
+    if (set[n] && D().pages[n]) drawPage($('canvas', el), D(), set[n], scale);
   }
 }
 const styleAt = ({ x, y, w, h, about }) => {
@@ -779,6 +789,13 @@ function drawOver() {
     if (over.innerHTML !== html) over.innerHTML = html;
   }
   $('#sheet').classList.toggle('adding', !!S.adding);
+  const taken = S.sel.filter((r) => r.k === 'page').map((r) => pageNo(r.p));
+  for (const el of document.querySelectorAll('.tab')) {
+    const n = Number(el.dataset.tab);
+    el.classList.toggle('on', taken.includes(n));
+    el.parentElement.classList.toggle('drop-before', S.drop?.beside === n && !S.drop.after);
+    el.parentElement.classList.toggle('drop-after', S.drop?.beside === n && !!S.drop.after);
+  }
 }
 
 const show1 = (v) => String(Math.round(v * 100) / 100);
@@ -801,8 +818,8 @@ function fieldHtml(f) {
   }
 }
 let shownFields = new Map();
-const actionsHtml = (words) =>
-  CAN[kindNow()].map((a) => `<button data-act="${a}"${DO[a].can() ? '' : ' disabled'}${words ? '' : ` title="${DO[a].name}" aria-label="${DO[a].name}"`}>${icon(DO[a].icon)}${words ? `<span>${DO[a].name}</span>` : ''}</button>`).join('');
+const actionsHtml = () =>
+  CAN[kindNow()].map((a) => `<button data-act="${a}"${DO[a].can() ? '' : ' disabled'}>${icon(DO[a].icon)}<span>${DO[a].name}</span></button>`).join('');
 const pathHtml = () => {
   if (S.sel.length > 1) return '';
   const way = [null, ...pathOf(S.sel[0])];
@@ -823,8 +840,8 @@ function drawPanel() {
   const top = panel.scrollTop;
   const groups = S.sel.length > 1 ? [] : groupsOf(S.sel[0]);
   shownFields = new Map(groups.flatMap(([, fs]) => fs.map((f) => [f.id, f])));
-  const acts = actionsHtml(true);
-  panel.innerHTML = `<header><nav>${pathHtml()}</nav><h2>${clean(titleNow())}</h2>${S.place === 'bar' ? `<button class="close" data-close aria-label="Close">${icon('x')}</button>` : ''}</header>
+  const acts = actionsHtml();
+  panel.innerHTML = `<header><nav>${pathHtml()}</nav><h2>${clean(titleNow())}${S.sel.length === 1 && S.sel[0].k === 'page' ? `<small>${D().pages[pageNo(S.sel[0].p)]?.auto ? 'Text page' : 'Layout page'}</small>` : ''}</h2></header>
     ${acts ? `<div class="acts">${acts}</div>` : ''}${scopeHtml(S.sel[0])}
     ${groups.map(([name, fs]) => `<section>${name ? `<h3>${clean(name)}</h3>` : ''}${fs.map(fieldHtml).join('')}</section>`).join('')}`;
   panel.scrollTop = top;
@@ -836,50 +853,13 @@ function drawPanel() {
   } else if (back) $(`[data-f="${back}"] :is(input, select)`, panel)?.focus({ preventScroll: true });
 }
 
-function drawBar() {
-  const bar = $('#bar');
-  const at = S.sel.length ? S.sel.flatMap(standsAt) : [];
-  bar.hidden = S.place !== 'bar' || !at.length || !!S.drag || S.more;
-  if (bar.hidden) return;
-  const all = S.sel.length > 1 ? [] : groupsOf(S.sel[0]).flatMap(([, fs]) => fs);
-  // Beside what can be done with it, one setting; of words, which have no actions, three.
-  const most = CAN[kindNow()].length ? ['position', 'cols', 'size', 'turn', 'shown-number'] : ['font', 'size', 'lead'];
-  const has = most.map((m) => all.find((f) => f.id === m)).filter(Boolean);
-  const fields = CAN[kindNow()].length ? has.slice(0, 1) : has;
-  if (fields.length) shownFields = new Map(fields.map((f) => [f.id, f]));
-  const acts = actionsHtml(false);
-  bar.innerHTML = `<nav>${pathHtml()}<strong>${clean(titleNow())}</strong></nav><div class="line">${acts ? `<div class="acts small">${acts}</div>` : ''}${fields.map(fieldHtml).join('')}<button class="more" data-more aria-label="All settings">${icon('ellipsis')}</button></div>${scopeHtml(S.sel[0])}`;
-  const view = $('#pages');
-  const box = view.getBoundingClientRect();
-  const spots = at.map((a) => {
-    const el = document.querySelector(`.page[data-n="${a.n}"]`)?.getBoundingClientRect();
-    const r = a.about?.turn ? around(a.about) : a;
-    return el && { x: el.left - box.left + r.x * scale, y: el.top - box.top + r.y * scale, w: r.w * scale, h: r.h * scale };
-  }).filter((s) => s && s.y + s.h > 0 && s.y < box.height);
-  if (!spots.length) return void (bar.hidden = true);
-  const top = Math.min(...spots.map((s) => s.y));
-  const foot = Math.max(...spots.map((s) => s.y + s.h));
-  const [bw, bh] = [bar.offsetWidth, bar.offsetHeight];
-  const right = Math.max(...spots.map((s) => s.x + s.w));
-  let [x, y] = [spots[0].x + spots[0].w / 2 - bw / 2, top - bh - 12];
-  // Over it, or beside it, or under it; of what fills the view, under where it was pressed.
-  if (y < 4 && right + bw + 34 < box.width) [x, y] = [right + 14, Math.max(8, top)];
-  else if (y < 4 && foot + bh + 14 < box.height) y = foot + 12;
-  else if (y < 4) [x, y] = [(S.point?.x ?? x + bw / 2) - bw / 2, Math.min((S.point?.y ?? top) + 34, box.height - bh - 8)];
-  bar.style.left = `${Math.max(8, Math.min(box.width - bw - 20, x))}px`;
-  bar.style.top = `${y}px`;
-}
-
 function drawTop() {
   for (const b of document.querySelectorAll('[data-doc]')) b.classList.toggle('on', b.dataset.doc === S.at);
-  for (const b of document.querySelectorAll('[data-place]')) b.classList.toggle('on', b.dataset.place === S.place);
   for (const b of document.querySelectorAll('[data-first]')) b.classList.toggle('on', b.dataset.first === S.first);
   $('#undo').disabled = !now().past.length;
   $('#redo').disabled = !now().next.length;
   $('#zoom').textContent = `${Math.round((scale / (96 / 72)) * 100)} %`;
   $('#where').textContent = `${D().first + pageHere()}`;
-  $('#document').hidden = S.place === 'panel';
-  $('#document').classList.toggle('on', S.more && !S.sel.length);
   $('#name').textContent = { novel: 'Farthest North', poster: 'Night Owls', magazine: 'The Fram' }[S.at];
   const list = $('#found');
   const found = foundNow();
@@ -950,15 +930,18 @@ function add() {
 }
 
 $('#pages').addEventListener('pointerdown', (event) => {
-  if (event.button !== 0 || event.target.closest('#bar')) return;
+  if (event.button !== 0) return;
   document.activeElement?.blur?.();
   S.menu = null;
   const at = pointAt(event);
   const view = $('#pages');
-  const in_ = view.getBoundingClientRect();
-  S.point = { x: event.clientX - in_.left, y: event.clientY - in_.top };
   view.setPointerCapture(event.pointerId);
   const from = { cx: event.clientX, cy: event.clientY, at };
+  const tab = event.target.closest?.('[data-tab]');
+  if (tab && !S.adding) {
+    const page = { k: 'page', p: D().pages[Number(tab.dataset.tab)].id };
+    return void (S.drag = { what: D().pages[Number(tab.dataset.tab)].auto ? 'more-none' : 'page', ref: page, would: page, ...from });
+  }
   if (S.adding) return at && (S.drag = { what: 'add', ...from, sat: true });
   const handle = event.target.closest?.('[data-h]');
   if (handle) return void (S.drag = { what: 'size', h: handle.dataset.h, ref: S.sel[0], was: standsAt(S.sel[0])[0], ...from });
@@ -1028,7 +1011,7 @@ $('#pages').addEventListener('pointermove', (event) => {
   if (S.adding && at) S.adding.at = comingAt(at, d?.at);
   if (!d) {
     if (S.adding) return drawOver();
-    const hover = at && !event.target.closest('#bar') ? wouldTake(at.n, at.x, at.y) : null;
+    const hover = at ? wouldTake(at.n, at.x, at.y) : null;
     const big = event.target.closest?.('[data-h], [data-c]');
     $('#sheet').style.cursor = big ? '' : at && S.sel.some((r) => movable(r) && holds(r, at)) ? 'move' : 'default';
     if (same(hover, S.hover) || (!hover && !S.hover)) return;
@@ -1038,7 +1021,14 @@ $('#pages').addEventListener('pointermove', (event) => {
   if (d.what === 'add') return drawOver();
   const [dx, dy] = [(event.clientX - d.cx) / scale, (event.clientY - d.cy) / scale];
   if (!d.moves && Math.hypot(dx, dy) * scale < 4) return;
-  if (d.what === 'more') return;
+  if (d.what === 'more' || d.what === 'more-none') return;
+  if (d.what === 'page') {
+    d.moves = true;
+    S.sel = [d.ref];
+    S.drop = dropAt(event);
+    document.body.classList.add('dragging');
+    return draw();
+  }
   begin(d);
   if (d.what === 'move') moveTo(d, dx, dy, at);
   else if (d.what === 'size') sizeTo(d, dx, dy, event);
@@ -1134,8 +1124,33 @@ function sizeTo(d, dx, dy, event) {
   const said = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh };
   say('place', (sc) => sayOfBox(ref, said, sc));
 }
+/** Where a page that is dragged would come: before or after the page nearest to the pointer. */
+function dropAt(event) {
+  let [best, least] = [null, Infinity];
+  for (const el of document.querySelectorAll('.page')) {
+    const r = el.getBoundingClientRect();
+    const [x, y] = [event.clientX, event.clientY];
+    const off = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom - 30));
+    if (off < least) [best, least] = [{ beside: Number(el.dataset.n), after: x > r.left + r.width / 2 }, off];
+  }
+  return best;
+}
 function letGo() {
   const d = S.drag;
+  const drop = S.drop;
+  S.drop = null;
+  document.body.classList.remove('dragging');
+  if (d?.what === 'page' && d.moves) {
+    S.drag = null;
+    const n = pageNo(d.ref.p);
+    const to = drop.beside + (drop.after ? 1 : 0);
+    if (to === n || to === n + 1) return draw();
+    change(() => {
+      const [one] = D().pages.splice(n, 1);
+      D().pages.splice(to > n ? to - 1 : to, 0, one);
+    });
+    return show(d.ref.p);
+  }
   S.drag = null;
   S.guides = [];
   $('#round').hidden = true;
@@ -1154,7 +1169,7 @@ function letGo() {
 $('#pages').addEventListener('pointerup', letGo);
 $('#pages').addEventListener('pointercancel', letGo);
 $('#pages').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
-$('#pages').addEventListener('scroll', () => (drawPages(), drawBar(), ($('#where').textContent = `${D().first + pageHere()}`)));
+$('#pages').addEventListener('scroll', () => (drawPages(), ($('#where').textContent = `${D().first + pageHere()}`)));
 $('#pages').addEventListener('wheel', (event) => {
   if (!event.ctrlKey) return;
   event.preventDefault();
@@ -1162,7 +1177,6 @@ $('#pages').addEventListener('wheel', (event) => {
 }, { passive: false });
 $('#pages').addEventListener('contextmenu', (event) => {
   event.preventDefault();
-  if (event.target.closest('#bar')) return;
   const at = pointAt(event);
   if (!at) return;
   const stack = stackAt(at.n, at.x, at.y);
@@ -1196,10 +1210,7 @@ document.addEventListener('click', (event) => {
   if (d.scope) return setScope(d.scope);
   if (d.found) return go(FIND[Number(d.found)]);
   if (d.doc) return (S.at = d.doc), (S.sel = []), (S.adding = null), (S.hover = null), ($('#pages').scrollTop = 0), drawWishes(), take([]);
-  if (d.place) return (S.place = d.place), (S.more = false), (shape = ''), draw();
   if (d.first) return (S.first = d.first), take([]);
-  if ('more' in d) return (S.more = true), (shape = ''), draw();
-  if ('close' in d) return (S.more = false), (shape = ''), draw();
   const f = shownFields.get(b.closest('[data-f]')?.dataset.f);
   if (f) {
     if (d.by) return useField(f, kept(f, f.get() + Number(d.by) * f.step));
@@ -1218,7 +1229,6 @@ document.addEventListener('click', (event) => {
     case 'smaller': return zoomBy(1 / 1.15);
     case 'larger': return zoomBy(1.15);
     case 'zoom': return delete S.zoom[S.at], draw();
-    case 'document': return (S.more = !(S.more && !S.sel.length)), (shape = ''), take([]);
     case 'again': return (DOCS[S.at] = { doc: DOCUMENTS[S.at][1](), past: [], next: [] }), take([]);
     case 'fold': return $('#wishes').classList.toggle('folded'), (shape = ''), draw();
   }
@@ -1279,7 +1289,6 @@ document.addEventListener('keydown', (event) => {
     if (S.menu) return (S.menu = null), draw();
     if (S.adding) return (S.adding = null), (S.drag = null), draw();
     if (S.sel.length) return take([]);
-    if (S.more) return (S.more = false), (shape = ''), draw();
     return;
   }
   const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];

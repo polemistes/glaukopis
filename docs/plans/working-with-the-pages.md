@@ -148,24 +148,34 @@ page*. A few are not possible, and that too is to be seen quickly. Nothing says 
 done. Where the owner looks in the wrong place first, or is in doubt, the sketch is changed
 and not explained.
 
-**What it is to settle:**
+**Settled by the owner, who tried it, 2026-12-23:**
 
-1. **Where one sees what can be done.** Either one fixed place beside the pages that always
-   shows it: of what is selected, and of the document where nothing is. Or as now, only the
-   pages, and a bar at what is selected.
-2. **What the first click takes**: the words, as now, with the box a step out; or the box
-   first and the words with the next click, as in programs for layout.
-3. **How the box of the running text is selected and changed**, and how one sees whether
-   it is changed on this page or on all pages like it, before it is done.
-4. **How one reaches what lies behind something else.**
-5. **What a right click gives**: the actions of the thing under the pointer, the same as
-   elsewhere and in the same order.
-6. **What is shown where something cannot be done.** It stands in its place, grey, and says
-   nothing more.
-7. **Whether one search finds everything**, actions as well as settings, and leads to where it is
-   done.
-8. **The table itself**: whether each *yes* and each empty place in
-   `the-rest-of-the-program.md` is as the owner wants it.
+- **What can be done stands beside the pages**, in one fixed place: of what is selected, and of
+  the document where nothing is. There is no bar at the thing.
+- **What cannot be done is grey** in its place, with no word of why.
+- **The first click takes the box**, the next the words in it. The owner is not certain of this;
+  the sketch can do both.
+- **That two pages are of different kinds is seen on them**, and not explained. A *text page* is
+  made by the text: there are as many as it needs, and they cannot be moved or deleted. A
+  *layout page* the writer has made, and it can. In the sketch the text pages hang together on
+  a line under them, a layout page has a grip there that it is dragged by, and the name of the
+  kind stands beside that of the page.
+
+**Still to be settled:**
+
+1. **Whether the two kinds of page are seen well enough so**, and what they are called.
+2. **What *Delete* does to a picture that stands in the text.** In the sketch it is gone from the
+   text too. In Glaukopis today it cannot be deleted on the pages, and one that was given a
+   place on the page goes back into the text.
+3. **How the box of the running text is selected and changed**, and how one sees whether it is
+   changed on this page or on all pages like it.
+4. **How one reaches what lies behind something else.** In the sketch: *Select* in the menu of a
+   right click.
+5. **What a right click gives**: the actions of the thing under the pointer, the same as beside
+   the pages and in the same order.
+6. **Whether one search finds everything**, actions as well as settings.
+7. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
+   is as the owner wants it.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 3 is written out by it.
@@ -176,7 +186,7 @@ What is settled is then written here in place of this list, and step 3 is writte
 What is certain already, whatever the sketch settles:
 
 1. **The table is data in the code**: for each kind of thing, what can be done with it. The
-   bar, the menu and the keys all read it, so that they never say different things.
+   panel, the menu and the keys all read it, so that they never say different things.
 2. **One test goes through the table** and tries each action on each thing. What does not hold
    yet stands in a list in the test, which can only grow shorter.
 3. **Selecting is made anew, not mended again.** From what the engine tells of a page comes one
