@@ -71,7 +71,8 @@ written where it holds, in the text of the part, as if it had always been so.
   made for one type of document.
 - **The plain, conventional interface first.** Things are named, not
   described: *Caption*, *Zoom in*. Few words, no hints, no tooltip that
-  repeats its button. An action on a project never requires closing it first.
+  repeats its button. A help text is there only where one could not use the
+  thing without it. An action on a project never requires closing it first.
 - **Words.** Every word the user sees is a Fluent message, written in English
   and Bokmål together: `t('…')` in the window, `tr!("core-…")` in the core.
 - **Large documents stay quick**: nothing works in proportion to the whole
