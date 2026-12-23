@@ -3,7 +3,7 @@
  * `a)`, `§ 1.1`. `@` and a name stands for a word of the document, `@chapter I`,
  * so that the sign is right in every language; here it is shown as that word.
  * What the writer types is kept as it is typed. The core reads them in
- * `pages/counting.rs`.
+ * `crates/pages/src/read/counting.rs`.
  */
 
 /** What the words said by a name after `@` come to in the document. */

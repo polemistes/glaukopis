@@ -1,14 +1,15 @@
 <script lang="ts">
   /**
-   * The pages of a document in a side (typesetting anew, step 8), or in a window
-   * of their own (`window/PagesWindow.svelte`), read and scrolled as a book: one under another, or two that face each other
-   * beside each other. Nothing stands here but the pages, until something on
-   * them is clicked: then that is marked out (`Marked.svelte`), with a small
-   * bar at it, by which it is adjusted (`TakenBar.svelte`; what can be taken,
-   * and what a click takes, is in `ways.ts`, what can be adjusted in
-   * `adjusting.ts`), and by which one goes where words lead (`leading.ts`), as
-   * Ctrl and a click does at once. How the pages are shown is chosen in the bar of the side
-   * (`PagesTools.svelte`), which reads this view (`PagesBar`).
+   * The pages of a document in a side, or in a window of their own
+   * (`window/PagesWindow.svelte`), read and scrolled as a book: one under
+   * another, or two that face each other beside each other. Nothing stands here
+   * but the pages, until something on them is clicked: then that is marked out
+   * (`Marked.svelte`), with a small bar at it, by which it is adjusted
+   * (`TakenBar.svelte`; what can be taken, and what a click takes, is in
+   * `ways.ts`, what can be adjusted in `adjusting.ts`), and by which one goes
+   * where words lead (`leading.ts`), as Ctrl and a click does at once. How the
+   * pages are shown is chosen in the bar of the side (`PagesTools.svelte`),
+   * which reads this view by the functions it exports.
    *
    * Each page has its place from its size, and only those in view and near it
    * stand in the document, so that a book of a thousand pages is scrolled as
@@ -860,7 +861,7 @@
       // What a text on a page says, also one that the program made, and where it leads.
       told: ({ place, kind, style }: MapThing) =>
         pages.setting({ ...place, kind, style, at: 0, to: 2 ** 32 - 1, letter: true }),
-      // No document type has a design of its own yet: what is tried is said here.
+      // The design changed by its paths, as what is adjusted for the whole document is.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
       // The files of fonts the document carries, by their names, and whether there is something to undo.

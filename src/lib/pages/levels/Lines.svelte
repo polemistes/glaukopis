@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * The lines of one level or other part, opened in the panel of levels
-   * (sketches 29, 29a, 29b and 31): each says what it is now and is changed
-   * where it stands. What each can be and where it is written is `lines.ts`.
+   * The lines of one level or other part, opened in the panel of levels: each
+   * says what it is now and is changed where it stands. What each can be and
+   * where it is written is `lines.ts`.
    */
   import { tick } from 'svelte';
   import { asStep } from '$lib/document/design-paths';

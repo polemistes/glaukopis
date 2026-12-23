@@ -1,11 +1,10 @@
 <script lang="ts">
   /**
-   * The marks on one page (step 20 of the typesetting anew): a small sign in
-   * the colour of a warning beside a box that is full (sketch 22) and beside
-   * what no longer fits (sketch 9), pressed for its words; what is told whose
-   * words are shown, outlined; and what was adjusted by hand that is pointed
-   * at in the list (sketch 11), outlined as what is taken is. Nothing of it
-   * is printed. Drawn in the page, and only for a page that is in view.
+   * The marks on one page: a small sign in the colour of a warning beside a box
+   * that is full and beside what no longer fits, pressed for its words; what is
+   * told whose words are shown, outlined; and what was adjusted by hand that is
+   * pointed at in the list, outlined as what is taken is. Nothing of it is
+   * printed. Drawn in the page, and only for a page that is in view.
    */
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import type { PageMap, PageOf } from '$lib/api/pages';

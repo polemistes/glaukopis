@@ -1,10 +1,10 @@
 /**
- * Adjusting what is taken of the pages (the plan of the new typesetting, step
- * 10). What can be adjusted, and where it can hold, is in `adjusting.ts`; here
- * is what is chosen of that while something is taken, what is said there now,
- * and the changes: asking for less or more, fixing, letting go, and having it
- * hold elsewhere. Each is one step of undo of the project, and the pages are
- * made anew at once (`Pages`), while what is taken stays taken (`Taking`).
+ * Adjusting what is taken of the pages. What can be adjusted, and where it can
+ * hold, is in `adjusting.ts`; here is what is chosen of that while something is
+ * taken, what is said there now, and the changes: asking for less or more,
+ * fixing, letting go, and having it hold elsewhere. Each is one step of undo of
+ * the project, and the pages are made anew at once (`Pages`), while what is
+ * taken stays taken (`Taking`).
  *
  * What was said since something was taken is remembered, so that it can go
  * along where another place to hold is chosen. It is known by what stands in
@@ -124,7 +124,7 @@ interface Since {
 /** The way to the document, where nothing is taken. */
 const DOCUMENT: Way = { over: 'document', page: 1 };
 
-/** The colours and the fonts that every document has (`plain.json` in the core). */
+/** The colours and the fonts that every document has (`crates/pages/src/read/plain.json`). */
 const ALWAYS = { colours: ['text'], fonts: ['text', 'heading', 'code'] } as const;
 
 /** A dial and what is to be said of it at a place. */
@@ -718,15 +718,15 @@ export class Adjusting {
   }
 
   /**
-   * The number of the name that is taken stands by itself from now on, in a
-   * box of its own where it was let go of, and the name in one where it stood
-   * (sketch 29c): of every element like it, or of it alone where the writer
-   * chose that what is said of the name holds there. One step of undo. Gives
-   * what the box of the number is called; nothing where it was not done.
+   * The number of the name that is taken stands by itself from now on, in a box
+   * of its own where it was let go of, and the name in one where it stood: of
+   * every element like it, or of it alone where the writer chose that what is
+   * said of the name holds there. One step of undo. Gives what the box of the
+   * number is called; nothing where it was not done.
    */
   async apart(
     number: Rect,
-    // Of every element like it, as the sketch has it, unless what is said of the name was chosen to hold here alone.
+    // Of every element like it, unless what is said of the name was chosen to hold here alone.
     every = !(this.#mine?.place && this.place?.at === 'here'),
   ): Promise<string | null> {
     const now = this.#now;

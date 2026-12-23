@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
    * What the bar at what is taken of a page says of where it stands and how
-   * text goes about it (the plan of the new typesetting, step 19, sketches 9,
-   * 16 and 23). Of a thing placed fixed, a picture that was dragged out of its
-   * text: where it stands, in a word, the pin that is on, and the arrow that
-   * lets it go, after which it stands in its text again. Of a picture in the
-   * text, and of a box: how the text goes about it and how far it keeps, with
-   * Nearer and Farther (`around.ts`). The rest of the bar is `TakenBar.svelte`.
+   * text goes about it. Of a thing placed fixed, a picture that was dragged out
+   * of its text: where it stands, in a word, the pin that is on, and the arrow
+   * that lets it go, after which it stands in its text again. Of a picture in
+   * the text, and of a box: how the text goes about it and how far it keeps,
+   * with Nearer and Farther (`around.ts`). The rest of the bar is
+   * `TakenBar.svelte`.
    */
   import Minus from '@lucide/svelte/icons/minus';
   import Pin from '@lucide/svelte/icons/pin';

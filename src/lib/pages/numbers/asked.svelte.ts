@@ -1,9 +1,9 @@
 /**
- * *Page numbers…* in the menu of an element (sketch 32a): it is offered while
- * the pages of the element's document are shown, which tell here what they
- * know of the numbers of pages and how one goes to a page of them; and it asks
- * for the popover that the pages show (`PageNumbersPopover.svelte`), at the
- * place where the menu was opened.
+ * *Page numbers…* in the menu of an element: it is offered while the pages of
+ * the element's document are shown, which tell here what they know of the
+ * numbers of pages and how one goes to a page of them; and it asks for the
+ * popover that the pages show (`PageNumbersPopover.svelte`), at the place where
+ * the menu was opened.
  */
 
 import Hash from '@lucide/svelte/icons/hash';

@@ -1,8 +1,7 @@
 /**
- * What stands under a point of a page, by the map of the page: the way
- * inwards, from the box to the thing in it, the line and the word. Clicking,
- * outlining and going to the text read this and nothing else (the plan of
- * the new typesetting, *How the parts fit together*).
+ * What stands under a point of a page, by the map of the page: the way inwards,
+ * from the box to the thing in it, the line and the word. Clicking, outlining
+ * and going to the text read this and nothing else.
  */
 
 import type {

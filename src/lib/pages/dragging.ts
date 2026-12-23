@@ -1,10 +1,8 @@
 /**
- * What is taken of a page, taken hold of by an edge and dragged (the plan of
- * the new typesetting, step 10): which edges there are, and what a dial comes
- * to where an edge is moved. A margin is dragged by its edge, a box as
- * `moving/sizing.ts` has it, an image and a table by the side that stands free, a column of a table
- * by its end, and the space between two words by its end. What is turned is not dragged. In points of the page, as its map
- * is; tested on its own.
+ * What is taken of a page, taken hold of by an edge and dragged: which edges there are, and what a dial comes to where an
+ * edge is moved. A margin is dragged by its edge, a box as `moving/sizing.ts` has it, an image and a table by the side
+ * that stands free, a column of a table by its end, and the space between two words by its end. What is turned is not
+ * dragged. In points of the page, as its map is; tested on its own.
  */
 
 import type { MapBox, MapLine, MapThing } from '$lib/api/pages';

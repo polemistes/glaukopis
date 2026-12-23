@@ -1,8 +1,7 @@
 /**
- * A box that is drawn on a page, and how it is kept (the plan of the new
- * typesetting, step 19). Plain functions over the project and the map of a
- * page, tested on their own; whoever calls them makes the step of undo
- * (`Adjusting.change`).
+ * A box that is drawn on a page, and how it is kept. Plain functions over the
+ * project and the map of a page, tested on their own; whoever calls them
+ * makes the step of undo (`Adjusting.change`).
  *
  * **For its page alone** a box is one adjustment, `drawn`, whose `said` is
  * all of it as a design says a box (`BoxSaid`): what it carries, its place
@@ -20,10 +19,10 @@
  *   part of the text it was drawn beside (`letterOf`);
  * - *the document*, where the page has no letter: the first page.
  *
- * **On a page laid by hand** (`PageMap.own`, step 20) it is no adjustment: the
- * page has a design of its own, and the box is said there, as a box of the
- * design, `pages/<its design>/boxes/<name>` (`laying.ts`). Such a page may hold
- * nothing but boxes, whose letters move where those do.
+ * **On a page laid by hand** (`PageMap.own`) it is no adjustment: the page has
+ * a design of its own, and the box is said there, as a box of the design,
+ * `pages/<its design>/boxes/<name>` (`laying.ts`). Such a page may hold nothing
+ * but boxes, whose letters move where those do.
  *
  * **Said to hold elsewhere**, in an element or everywhere, it is no
  * adjustment any more: each thing that was said of it is a change of the
@@ -35,14 +34,14 @@
  * written in, and begins in the first box that names it; what has no room
  * goes on in the next. Deleting the last box that names it puts it back.
  *
- * **Carried to another page** (`carryBox`, step 27b), by dragging it there, a
- * box stands where it was let go, said from that page's margins, and is kept
- * as a box drawn there is, worked out anew with the map of that page: it goes
- * with the text of that page from then on, also where what it names was
- * written elsewhere. A box of a page laid by hand goes from the design of the
- * one page to that of the other, or becomes an adjustment where the other is
- * not laid by hand, and the other way. A box of a design that holds for more
- * pages than one is not carried.
+ * **Carried to another page** (`carryBox`), by dragging it there, a box stands
+ * where it was let go, said from that page's margins, and is kept as a box
+ * drawn there is, worked out anew with the map of that page: it goes with the
+ * text of that page from then on, also where what it names was written
+ * elsewhere. A box of a page laid by hand goes from the design of the one page
+ * to that of the other, or becomes an adjustment where the other is not laid by
+ * hand, and the other way. A box of a design that holds for more pages than one
+ * is not carried.
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';

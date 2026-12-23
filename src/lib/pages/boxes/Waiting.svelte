@@ -1,10 +1,10 @@
 <script lang="ts">
   /**
-   * The boxes of a page that wait for an image or an element (sketch 35): a
-   * dashed frame each, with what is to be dragged into it. In the window
-   * alone: nothing of it is printed, and no text goes round it. What is
-   * dragged onto it, or chosen in its bar where it is pressed, fills it; the
-   * frame takes no press of its own, which goes to the page under it.
+   * The boxes of a page that wait for an image or an element: a dashed frame
+   * each, with what is to be dragged into it. In the window alone: nothing of
+   * it is printed, and no text goes round it. What is dragged onto it, or
+   * chosen in its bar where it is pressed, fills it; the frame takes no press
+   * of its own, which goes to the page under it.
    */
   import FileText from '@lucide/svelte/icons/file-text';
   import Image from '@lucide/svelte/icons/image';

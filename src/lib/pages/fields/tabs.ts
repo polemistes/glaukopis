@@ -1,4 +1,4 @@
-/** The places in a line that a tab goes to, as a style says them (`Tab` in `pages/settings.rs`). */
+/** The places in a line that a tab goes to, as a style says them (`Tab` in `crates/pages/src/read/settings.rs`). */
 
 export interface Tab {
   /** From the start of the line, in points; nought is where the line ends. */

@@ -1,7 +1,7 @@
 /**
- * The pages of a document in groups, for the view of all pages (sketches 17
- * and 24): by what the pages are of, as the document itself says it, and
- * nothing guessed of what it is. Plain functions, tested on their own.
+ * The pages of a document in groups, for the view of all pages: by what the
+ * pages are of, as the document itself says it, and nothing guessed of what it
+ * is. Plain functions, tested on their own.
  *
  * - The pages of an element that has pages of its own (`PageOf.on`) are a
  *   group, named as the list names the element: of elements within others,

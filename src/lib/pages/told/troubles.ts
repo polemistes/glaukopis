@@ -1,9 +1,9 @@
 /**
- * What is told beside a place on the pages (step 20 of the typesetting anew):
- * a box that is full (sketch 22), and a rule of how pages end that something
- * adjusted by hand has a page break (sketch 9); each in words, with the ways
- * that mend it where they are plain. Leaving it is always one of them. Plain
- * functions, tested on their own; what each way does is `mending.ts`.
+ * What is told beside a place on the pages: a box that is full, and a rule of
+ * how pages end that something adjusted by hand has a page break; each in
+ * words, with the ways that mend it where they are plain. Leaving it is always
+ * one of them. Plain functions, tested on their own; what each way does is
+ * `mending.ts`.
  */
 
 import type { MapBox, PageMap, Trouble } from '$lib/api/pages';

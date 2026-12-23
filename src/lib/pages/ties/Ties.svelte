@@ -1,13 +1,12 @@
 <script lang="ts">
   /**
-   * The ties that are shown on the pages (step 21 of the typesetting anew,
-   * sketches 26 and 26a; which they are is `Tying.shown`): their two words
-   * outlined and joined by a line with the tie's mark on it, which, pressed,
-   * takes the tie; where one word is on no page in view, the line goes to the
-   * edge of the view it is beyond (`drawing.ts`). While a word waits to be
-   * tied, a press on a page is a press of a word there, and takes nothing,
-   * and a dashed line goes from the word to the pointer; Escape gives it up.
-   * A tie that is taken has its bar (`TieBar.svelte`).
+   * The ties that are shown on the pages (which they are is `Tying.shown`):
+   * their two words outlined and joined by a line with the tie's mark on it,
+   * which, pressed, takes the tie; where one word is on no page in view, the
+   * line goes to the edge of the view it is beyond (`drawing.ts`). While a word
+   * waits to be tied, a press on a page is a press of a word there, and takes
+   * nothing, and a dashed line goes from the word to the pointer; Escape gives
+   * it up. A tie that is taken has its bar (`TieBar.svelte`).
    *
    * It stands in what is scrolled, over the pages; nothing but the marks and
    * the bar takes the pointer.

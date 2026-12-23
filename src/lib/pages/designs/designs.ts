@@ -1,10 +1,9 @@
 /**
- * Another design for a page, a new design, and a design made of a page (the
- * plan of the new typesetting, step 20, sketches 15, 25 and 25a): plain
+ * Another design for a page, a new design, and a design made of a page: plain
  * functions, tested on their own. What a design is called where a page is
  * taken; where a choice of one holds; what the pages would be asked for with,
- * were it chosen, so that the page can be shown made by it before it is; and
- * a page as a small page of boxes, as the designs are shown.
+ * were it chosen, so that the page can be shown made by it before it is; and a
+ * page as a small page of boxes, as the designs are shown.
  *
  * Nothing here is of a chapter: where a choice holds for the first page of
  * every element of a division, that is said in the document's own word for it

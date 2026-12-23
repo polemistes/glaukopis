@@ -1,10 +1,10 @@
 <script lang="ts">
   /**
    * The words of what is told beside a place on the pages, with the ways that
-   * mend it (step 20 of the typesetting anew, sketches 9 and 22): beside it,
-   * at the right where there is room and else at the left. One at a time, that
-   * which `Telling.shown` says. Over the pages and not in one, so that a page
-   * does not cut it off; it goes with them as they are scrolled.
+   * mend it: beside it, at the right where there is room and else at the left.
+   * One at a time, that which `Telling.shown` says. Over the pages and not in
+   * one, so that a page does not cut it off; it goes with them as they are
+   * scrolled.
    */
   import Expand from '@lucide/svelte/icons/expand';
   import MoveDown from '@lucide/svelte/icons/move-down';

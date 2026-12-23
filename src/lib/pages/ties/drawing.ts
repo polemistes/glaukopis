@@ -1,10 +1,10 @@
 /**
- * How a tie is drawn over the pages (sketch 26a): the line from one of its
- * words to the other, from the side of each that faces the other, with its
- * mark in the middle of what is seen of it. Where one of the words is beyond
- * what is in view, the line goes to the edge of the view it is beyond, and
- * the mark stands in the middle of what is seen. All in pixels of what the
- * pages are scrolled in. Plain functions, tested on their own.
+ * How a tie is drawn over the pages: the line from one of its words to the
+ * other, from the side of each that faces the other, with its mark in the
+ * middle of what is seen of it. Where one of the words is beyond what is in
+ * view, the line goes to the edge of the view it is beyond, and the mark stands
+ * in the middle of what is seen. All in pixels of what the pages are scrolled
+ * in. Plain functions, tested on their own.
  */
 
 /** A part of what is scrolled, in pixels. */

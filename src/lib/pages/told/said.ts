@@ -1,8 +1,8 @@
 /**
- * What was adjusted by hand, in words (step 20 of the typesetting anew, sketch
- * 11): what it was made at, the words that stand there, and what was said of
- * them. "Line", "likely that he may fall in love…", "Looser". Plain functions
- * over the project and an adjustment, tested on their own.
+ * What was adjusted by hand, in words: what it was made at, the words that
+ * stand there, and what was said of them. "Line", "likely that he may fall in
+ * love…", "Looser". Plain functions over the project and an adjustment, tested
+ * on their own.
  */
 
 import * as Y from 'yjs';

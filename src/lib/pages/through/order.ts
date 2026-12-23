@@ -1,12 +1,11 @@
 /**
- * The boxes that a text runs through, numbered in the order it runs (the
- * plan of the new typesetting, step 19, sketches 21 and 21a): through the
- * pages in their order, and on a page through its boxes in the order that
+ * The boxes that a text runs through, numbered in the order it runs: through
+ * the pages in their order, and on a page through its boxes in the order that
  * each says (`textOrder`), or else in that in which they are drawn. Another
  * order is said by hand by pressing the boxes in it: since a text cannot run
- * backwards through the pages, that is an order of the boxes on each page,
- * and a box on a later page than the one before is where the next page
- * begins. Plain functions, tested on their own.
+ * backwards through the pages, that is an order of the boxes on each page, and
+ * a box on a later page than the one before is where the next page begins.
+ * Plain functions, tested on their own.
  */
 
 import type { MapBox, PageMap } from '$lib/api/pages';

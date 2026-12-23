@@ -1,24 +1,23 @@
 <script lang="ts">
   /**
-   * What is taken of a page, dragged on it (the plan of the new typesetting,
-   * step 19): a box by its sides and corners to another size and by its
-   * inside to another place (`sizing.ts`); a picture, a table or a formula
-   * out of its text to a place of its own (`placing.ts`); and the dashed line
-   * that is how near text may come to a picture or a box, out and in
-   * (`around.ts`). Each takes hold of the edges of what is there, shows what
-   * it comes to while it is dragged, and is one step of undo when it is let
-   * go of; Escape leaves it as it was. A press that moves nothing is a click
-   * on the page, as it is anywhere else on it.
+   * What is taken of a page, dragged on it: a box by its sides and corners to
+   * another size and by its inside to another place (`sizing.ts`); a picture, a
+   * table or a formula out of its text to a place of its own (`placing.ts`);
+   * and the dashed line that is how near text may come to a picture or a box,
+   * out and in (`around.ts`). Each takes hold of the edges of what is there,
+   * shows what it comes to while it is dragged, and is one step of undo when it
+   * is let go of; Escape leaves it as it was. A press that moves nothing is a
+   * click on the page, as it is anywhere else on it.
    *
    * A box that was drawn, or that a page laid by hand has of its own, can be
-   * dragged by its inside past its page to another (`across.ts`, step 27b):
-   * the pages scroll where the pointer comes to the top or the foot of the
-   * view, what it comes to is shown on the page it is over, and let go of
-   * there it stands there (`Adjusting.carryBox`).
+   * dragged by its inside past its page to another (`across.ts`): the pages
+   * scroll where the pointer comes to the top or the foot of the view, what it
+   * comes to is shown on the page it is over, and let go of there it stands
+   * there (`Adjusting.carryBox`).
    *
-   * The number of a name that is taken is dragged off it (step 29, sketch
-   * 29c): let go of, the number and the name stand each by itself, each in a
-   * box of its own, the number where it was let go of (`Adjusting.apart`).
+   * The number of a name that is taken is dragged off it: let go of, the number
+   * and the name stand each by itself, each in a box of its own, the number
+   * where it was let go of (`Adjusting.apart`).
    */
   import { onDestroy } from 'svelte';
   import type { PageMap } from '$lib/api/pages';

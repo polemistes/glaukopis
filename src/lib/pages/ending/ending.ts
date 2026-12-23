@@ -1,11 +1,10 @@
 /**
- * Where a page ends, said by hand (step 21 of the typesetting anew, sketch
- * 28): an adjustment of a line, `said: { pageEnds: true }`, which ends the
- * page after that line wherever it comes to stand. It is asked in no
- * surroundings (`asked`), so it never sleeps for the words about it changing,
- * and it is kept apart from what else is said of the line, which is asked in
- * the surroundings it was said in. Plain functions over the project, tested
- * on their own.
+ * Where a page ends, said by hand: an adjustment of a line, `said: { pageEnds:
+ * true }`, which ends the page after that line wherever it comes to stand. It
+ * is asked in no surroundings (`asked`), so it never sleeps for the words about
+ * it changing, and it is kept apart from what else is said of the line, which
+ * is asked in the surroundings it was said in. Plain functions over the
+ * project, tested on their own.
  */
 
 import type { PageMap } from '$lib/api/pages';

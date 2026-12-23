@@ -1,9 +1,8 @@
 /**
- * What the ways that mend what is told of a page say (step 20 of the
- * typesetting anew, sketches 9 and 22), worked out of the map of the page:
- * what a box that goes on from a full one contains, how much smaller its text
- * may be made, and where a picture placed by hand comes to stand. Plain
- * functions, tested on their own; `telling.svelte.ts` does them.
+ * What the ways that mend what is told of a page say, worked out of the map of
+ * the page: what a box that goes on from a full one contains, how much smaller
+ * its text may be made, and where a picture placed by hand comes to stand.
+ * Plain functions, tested on their own; `telling.svelte.ts` does them.
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, PageMap, TextPlace } from '$lib/api/pages';

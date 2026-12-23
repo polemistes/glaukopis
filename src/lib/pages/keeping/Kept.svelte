@@ -1,11 +1,11 @@
 <script lang="ts">
   /**
-   * What was done since the pages were kept (sketch 12): a card beside the
-   * pages while they are kept, with a line for each paragraph that was given
-   * a line, by its page, and for the pages that moved all the same, or that
-   * none did. A line that is pressed goes to its place; one that is pointed
-   * at has its paragraph marked more strongly on its page. Its title folds it
-   * away and opens it again.
+   * What was done since the pages were kept: a card beside the pages while they
+   * are kept, with a line for each paragraph that was given a line, by its
+   * page, and for the pages that moved all the same, or that none did. A line
+   * that is pressed goes to its place; one that is pointed at has its paragraph
+   * marked more strongly on its page. Its title folds it away and opens it
+   * again.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';

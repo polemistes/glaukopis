@@ -1,10 +1,9 @@
 /**
- * Pages laid one by one, by hand (the plan of the new typesetting, step 20):
- * a page added, its boxes copied to a new one, taken away, moved, given
- * another design, a design made of it. What that comes to is worked out by
- * the core as changes of the design (`pagesLay`, `crates/pages/src/tell/laying.rs`),
- * and written here as the writer's own, on the element whose design it is,
- * as one step of undo.
+ * Pages laid one by one, by hand: a page added, its boxes copied to a new one, taken
+ * away, moved, given another design, a design made of it. What that comes to is
+ * worked out by the core as changes of the design (`pagesLay`,
+ * `crates/pages/src/tell/laying.rs`), and written here as the writer's own, on the
+ * element whose design it is, as one step of undo.
  *
  * **A page that is laid by hand has a design of its own** (`PageLaid.own`):
  * what is said of that page alone is said there, by its path

@@ -114,7 +114,7 @@ export interface MoreSettings {
   filesView: FilesViewSettings;
   /**
    * Whether a thin line is shown round every box on the pages, also round
-   * one with nothing in it (`pages/Borders.svelte`): on the screen alone,
+   * one with nothing in it (`pages/borders/Borders.svelte`): on the screen alone,
    * on this computer. Off, unless turned on.
    */
   pagesBorders: boolean;

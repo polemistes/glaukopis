@@ -1,12 +1,12 @@
 /**
- * Drawing what is added to the pages (the plan of the new typesetting, step
- * 19, *Add*): what was chosen in the menu Add, the drawing itself while the
- * pointer is pressed, and what comes of it when it is let go. A picture is
- * chosen first, and then drawn. One thing is drawn, and then the pointer is
- * as it was; Escape gives it up. What is drawn is one step of undo, and is
- * taken as soon as the pages have been made with it, so that its bar stands
- * at it. What each thing says is in `adding.ts`, and how a picture goes into
- * the text in `picture.ts`; the overlay that shows it is `Coming.svelte`.
+ * Drawing what is added to the pages: what was chosen in the menu Add, the
+ * drawing itself while the pointer is pressed, and what comes of it when it is
+ * let go. A picture is chosen first, and then drawn. One thing is drawn, and
+ * then the pointer is as it was; Escape gives it up. What is drawn is one step
+ * of undo, and is taken as soon as the pages have been made with it, so that
+ * its bar stands at it. What each thing says is in `adding.ts`, and how a
+ * picture goes into the text in `picture.ts`; the overlay that shows it is
+ * `Coming.svelte`.
  */
 
 import { untrack } from 'svelte';

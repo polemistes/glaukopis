@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * What each level of a document does, and its other parts (sketches 29 and
-   * 31), beside the pages as everything about a thing is, and in its place.
-   * A level is how deep an element stands, and nothing else; each is a row with
-   * its place among them, what the writer calls it and an example of its
-   * number, and opened has its lines (`Lines.svelte`). Under the levels stand
-   * the other parts the document may have, each with how many it has, or Add.
-   * What each is called and what each element is are the design's and the
-   * core's (`project/levels.ts`, `DesignNumbers.is`); nothing is worked out here.
+   * What each level of a document does, and its other parts, beside the pages as
+   * everything about a thing is, and in its place. A level is how deep an element
+   * stands, and nothing else; each is a row with its place among them, what the
+   * writer calls it and an example of its number, and opened has its lines
+   * (`Lines.svelte`). Under the levels stand the other parts the document may
+   * have, each with how many it has, or Add. What each is called and what each
+   * element is are the design's and the core's (`project/levels.ts`,
+   * `DesignNumbers.is`); nothing is worked out here.
    */
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';

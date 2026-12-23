@@ -1,11 +1,10 @@
 /**
- * The numbers of pages, said where they are (`levels.md` of the typesetting,
- * *Page numbers*; sketches 32 and 32a): at the number of a page, or from an
- * element. What is said is whether they are shown, whether a page is
- * counted, the number of the first page and how they are written; what is
- * not said goes on as before it. It holds on one page, from there on, in an
- * element, in every element of a level or an other part, from where the
- * levels begin, or on all pages.
+ * The numbers of pages, said where they are: at the number of a page, or from
+ * an element. What is said is whether they are shown, whether a page is
+ * counted, the number of the first page and how they are written; what is not
+ * said goes on as before it. It holds on one page, from there on, in an
+ * element, in every element of a level or an other part, from where the levels
+ * begin, or on all pages.
  *
  * What is said of a page or of an element is an adjustment `on: 'numbers'`,
  * with `holds` among what it says; what is said of every element of a kind,

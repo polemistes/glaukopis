@@ -1,13 +1,12 @@
 <script lang="ts">
   /**
-   * What was adjusted by hand on a page (step 20 of the typesetting anew,
-   * sketch 11), at the head of everything about the page, which its own three
-   * dots open: each that acts on the page, in plain words, by what it was
-   * made at and what was said; pointed at, it is shown on the page, and its
-   * arrow lets it go, one step of undo. Under them what does nothing now, of
-   * the elements on the page, with why where that is known; and under that the
-   * whole document, how many on how many pages, which lists them all, page by
-   * page.
+   * What was adjusted by hand on a page, at the head of everything about the
+   * page, which its own three dots open: each that acts on the page, in plain
+   * words, by what it was made at and what was said; pointed at, it is shown on
+   * the page, and its arrow lets it go, one step of undo. Under them what does
+   * nothing now, of the elements on the page, with why where that is known; and
+   * under that the whole document, how many on how many pages, which lists them
+   * all, page by page.
    */
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';

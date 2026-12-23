@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The paragraphs on one page that were given a line while the pages are
-   * kept (sketch 12), laid under in a quiet colour; the one whose line in the
-   * panel is pointed at, more strongly. Nothing of it is printed. Drawn in the
-   * page, and only for a page that is in view.
+   * The paragraphs on one page that were given a line while the pages are kept,
+   * laid under in a quiet colour; the one whose line in the panel is pointed
+   * at, more strongly. Nothing of it is printed. Drawn in the page, and only
+   * for a page that is in view.
    */
   import type { Given, PageMap, Spot } from '$lib/api/pages';
   import type { Pages } from '../pages.svelte';

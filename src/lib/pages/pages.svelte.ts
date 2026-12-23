@@ -1,10 +1,9 @@
 /**
- * The pages of a document as the window has them (typesetting anew, step 8):
- * how many there are, how large, and the pictures and the maps of those that
- * are looked at. They are made and kept by the core (`api/pages.ts`); here
- * the document is sent when something in it has changed, a moment after the
- * writing pauses, or at once where it is of the pages themselves; and what is
- * in view is asked for.
+ * The pages of a document as the window has them: how many there are, how
+ * large, and the pictures and the maps of those that are looked at. They are
+ * made and kept by the core (`api/pages.ts`); here the document is sent when
+ * something in it has changed, a moment after the writing pauses, or at once
+ * where it is of the pages themselves; and what is in view is asked for.
  *
  * A picture is kept by the stamp of its page, so that a page that only has
  * another number than it had is not drawn again. A map is kept only until the
@@ -127,12 +126,12 @@ export class Pages {
   readonly #maps = new Map<number, PageMap>();
   readonly #mapping = new Map<number, Promise<void>>();
 
-  /** The pages of the document of an element; the key tells them from others that are shown at the same time. */
   /** What the pages are made under, which what is asked of them goes by. */
   get key(): string {
     return this.#key;
   }
 
+  /** The pages of the document of an element; the key tells them from others that are shown at the same time. */
   constructor(key: string, project: Project, at: string) {
     this.#key = key;
     this.#project = project;

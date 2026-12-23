@@ -1,9 +1,9 @@
 /**
- * The menu of a page (sketch 24a): a page added after it or before it, its
- * boxes copied to a new page, another design for it, and the page taken away.
- * Only what can be done on that page is offered: nothing on one that cannot
- * be laid by hand, and *Take the page away* only where it has a place of its
- * own (`PageLaid.once`). What is done is the core's (`laying.ts`).
+ * The menu of a page: a page added after it or before it, its boxes copied to a
+ * new page, another design for it, and the page taken away. Only what can be
+ * done on that page is offered: nothing on one that cannot be laid by hand, and
+ * *Take the page away* only where it has a place of its own (`PageLaid.once`).
+ * What is done is the core's (`laying.ts`).
  */
 
 import Copy from '@lucide/svelte/icons/copy';

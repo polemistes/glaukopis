@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The page ends here, in the bar of a line that is taken (sketch 28):
-   * pressed, the page ends after the line, and the button is shown as on;
-   * pressed again, or its arrow, lets that go. One step of undo each.
-   * Nothing of it where the line has no letters of the writer's.
+   * The page ends here, in the bar of a line that is taken: pressed, the
+   * page ends after the line, and the button is shown as on; pressed again,
+   * or its arrow, lets that go. One step of undo each. Nothing of it where
+   * the line has no letters of the writer's.
    */
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import SeparatorHorizontal from '@lucide/svelte/icons/separator-horizontal';

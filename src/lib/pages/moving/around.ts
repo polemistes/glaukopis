@@ -1,8 +1,7 @@
 /**
- * How near text may come (the plan of the new typesetting, step 19, sketches
- * 16 and 23): how a text goes about a picture in it, or about a box, and how
- * far it keeps; and the dashed line on the page, which is how near it may
- * come, by whose edges that is dragged (`Edge` of `dragging.ts`). Plain
+ * How near text may come: how a text goes about a picture in it, or about a
+ * box, and how far it keeps; and the dashed line on the page, which is how near
+ * it may come, by whose edges that is dragged (`Edge` of `dragging.ts`). Plain
  * functions, tested on their own.
  *
  * Of a picture in the text these are settings of its style, `around`

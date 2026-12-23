@@ -1,11 +1,10 @@
 <script lang="ts">
   /**
-   * Everything that can be said of what is taken of the pages (the plan of the
-   * new typesetting, stage 5), at the right of them: the path to it, what it is
-   * called, where what is said holds, and then what is asked for most, open, and
-   * the rest in groups that each say what they are set to. What has which is in
-   * `groups.ts`, and a row of it in `Row.svelte`. With nothing taken it is of the
-   * document.
+   * Everything that can be said of what is taken of the pages, at the right of
+   * them: the path to it, what it is called, where what is said holds, and then
+   * what is asked for most, open, and the rest in groups that each say what they
+   * are set to. What has which is in `groups.ts`, and a row of it in
+   * `Row.svelte`. With nothing taken it is of the document.
    *
    * What is written over them finds a setting by its name or by what the trade
    * calls it: of what is taken, to be turned at once; and after those of what

@@ -1,14 +1,13 @@
 /**
- * The number of an element dragged off its name (step 29 of the typesetting,
- * sketch 29c): the number and the name then stand each by itself, each in a
- * box of its own on the first page of the element, which says the same as
- * choosing *No, each by itself* for its level. The core works out what that
- * comes to (`Laying::Apart` in `laying.rs`): a design of its own for that page
- * made on the one it had, with a box `number` and, where it has none, a box
- * `name`. Here the boxes are put where the number was let go of and where the
- * name stood, and it is written as one step of undo. *Back to the name* undoes
- * it. Plain functions over the project and the map of a page, tested on their
- * own.
+ * The number of an element dragged off its name: the number and the name then
+ * stand each by itself, each in a box of its own on the first page of the
+ * element, which says the same as choosing *No, each by itself* for its level.
+ * The core works out what that comes to (`Laying::Apart` in `crates/pages/src/tell/laying.rs`): a
+ * design of its own for that page made on the one it had, with a box `number`
+ * and, where it has none, a box `name`. Here the boxes are put where the number
+ * was let go of and where the name stood, and it is written as one step of
+ * undo. *Back to the name* undoes it. Plain functions over the project and the
+ * map of a page, tested on their own.
  *
  * Said of every element of its level, it is said of the level; said here
  * alone, by hand of the name of that element alone, as anything is.

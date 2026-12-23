@@ -1,9 +1,8 @@
 /**
- * Choosing a document type on the pages of a side (sketch 1 of the
- * typesetting, step 22): every type that is a kind of thing made, each as a
- * page of the document's own text set in it (`offered.ts`); the one pressed
- * taken, with the few choices it names for itself at the right, and *Use
- * this*, which chooses it (`chooseTypeTold`).
+ * Choosing a document type on the pages of a side: every type that is a kind
+ * of thing made, each as a page of the document's own text set in it
+ * (`offered.ts`); the one pressed taken, with the few choices it names for
+ * itself at the right, and *Use this*, which chooses it (`chooseTypeTold`).
  *
  * Each type's pages are made as the document's are, from the same request
  * with the type's design in its place and nothing of what the document says

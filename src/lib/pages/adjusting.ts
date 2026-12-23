@@ -1,8 +1,8 @@
 /**
- * What can be adjusted of what is taken of a page, and where it can hold (the
- * plan of the new typesetting, step 10). Plain functions over the map of the
- * page and what the core tells of a text, tested on their own; what is said
- * now, and the changes, are in `adjusting.svelte.ts`.
+ * What can be adjusted of what is taken of a page, and where it can hold. Plain
+ * functions over the map of the page and what the core tells of a text, tested
+ * on their own; what is said now, and the changes, are in
+ * `adjusting.svelte.ts`.
  *
  * Everything that can be adjusted is a dial: a name, its value as it is now,
  * how far one step of less or more goes, and by which settings it is said. A
@@ -445,7 +445,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       ];
     }
     case 'thing':
-      // The number of an element, by itself or with its name: its font, how large it is, and its colour (sketch 29c).
+      // The number of an element, by itself or with its name: its font, how large it is, and its colour.
       if (isNumberOf(way.thing!)) return [...letters(['font', 'size']), ...colour()];
       if (way.thing!.kind === 'formula') return [...letters(['size']), ...fitting(), ...labelled()];
       if (way.thing!.kind !== 'picture')
@@ -850,7 +850,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
   return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];
 }
 
-/** The lengths that can be said as a part of what they would be, each with the name that says that (`SCALES` of the core's `settings.rs`). */
+/** The lengths that can be said as a part of what they would be, each with the name that says that (`SCALES` in `crates/pages/src/read/settings.rs`). */
 const PARTS: Readonly<Record<string, string>> = { size: 'scale', lineSpacing: 'lineScale' };
 
 /**

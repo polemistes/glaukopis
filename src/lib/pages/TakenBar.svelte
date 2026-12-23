@@ -1,14 +1,13 @@
 <script lang="ts">
   /**
-   * The small bar at what is taken of a page (the plan of the new
-   * typesetting, steps 9 and 10): over, the path to it from outside in,
-   * whose steps lead out again; under that what can be adjusted of it. Each
-   * dial is there by its name and how it is now, and the one that is chosen
-   * has what turns it: a field to write in, less and more, the pin, and what
-   * lets go of what was said. Last is where it holds. What can be adjusted is
-   * in `adjusting.ts`; what is not is only told. Words that lead somewhere
-   * have a button that goes there (`leading.ts`). Of the number of an element
-   * that stands by itself, *Back to the name* sets it with its name again.
+   * The small bar at what is taken of a page: over, the path to it from outside
+   * in, whose steps lead out again; under that what can be adjusted of it. Each
+   * dial is there by its name and how it is now, and the one that is chosen has
+   * what turns it: a field to write in, less and more, the pin, and what lets
+   * go of what was said. Last is where it holds. What can be adjusted is in
+   * `adjusting.ts`; what is not is only told. Words that lead somewhere have a
+   * button that goes there (`leading.ts`). Of the number of an element that
+   * stands by itself, *Back to the name* sets it with its name again.
    *
    * It stands where `bar-place.ts` says, in what is scrolled, and goes with
    * it. While the pointer is on it and presses, it stays where it is, though

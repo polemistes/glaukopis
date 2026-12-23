@@ -1,8 +1,7 @@
 /**
- * What is drawn or dragged on a page takes hold of the edges of what is there
- * (the plan of the new typesetting, step 19): the margins, the boxes and
- * their columns, and the pictures. Plain functions over the map of a page,
- * in points from its top left corner.
+ * What is drawn or dragged on a page takes hold of the edges of what is there:
+ * the margins, the boxes and their columns, and the pictures. Plain functions
+ * over the map of a page, in points from its top left corner.
  */
 
 import type { PageMap } from '$lib/api/pages';

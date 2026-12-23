@@ -1,11 +1,10 @@
 /**
- * The pages kept (step 27 of the typesetting anew, sketches 12 and 13): when
- * the writer turns *Keep the pages* on, where each page begins is remembered
- * by its first letter, one adjustment for each page that has text (`on:
- * 'kept'`, with the number the page had then); the engine then holds each
- * page to end where the next began, by setting paragraphs near a line shorter
- * or longer (`crates/pages/src/set/keeping.rs`), and tells what it gave and
- * which pages moved all the same. Turned off, all of them are let go.
+ * The pages kept: when the writer turns *Keep the pages* on, where each page
+ * begins is remembered by its first letter, one adjustment for each page that
+ * has text (`on: 'kept'`, with the number the page had then); the engine then
+ * holds each page to end where the next began, by setting paragraphs near a
+ * line shorter or longer (`crates/pages/src/set/keeping.rs`), and tells what it
+ * gave and which pages moved all the same. Turned off, all of them are let go.
  *
  * They are no adjustment the writer made by hand: never listed among those,
  * and never carried into another document (`portable.ts`), where the place of

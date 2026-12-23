@@ -1,12 +1,11 @@
 /**
- * Texts that are tied by hand (step 21 of the typesetting anew, sketches 26
- * and 26a): a word of one text that is to stand on the same page as a word of
- * another, or on the two pages that face each other. A tie is two adjustments,
- * `on: 'tie'`, one in each of the two elements, which say the same tie and
- * the element of the other (`said.tie`, `said.with`; the form is in
- * `project/model/changing/designs.ts`, and what the engine makes of it in
- * `crates/pages/src/set/ties.rs`). They are made and let go together, in
- * one step of undo. A half whose other half is gone ties nothing.
+ * Texts that are tied by hand: a word of one text that is to stand on the same
+ * page as a word of another, or on the two pages that face each other. A tie is
+ * two adjustments, `on: 'tie'`, one in each of the two elements, which say the
+ * same tie and the element of the other (`said.tie`, `said.with`; the form is
+ * in `project/model/changing/designs.ts`, and what the engine makes of it in
+ * `crates/pages/src/set/ties.rs`). They are made and let go together, in one
+ * step of undo. A half whose other half is gone ties nothing.
  *
  * Plain functions over adjustments and the project, tested on their own;
  * what is tied and taken while the pages are shown is `tying.svelte.ts`.

@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * Choosing a document type (sketch 1): every type that is a kind of thing
-   * made, each as a page of the document's own text set in it, under its
-   * name, over the pages of the side, which stay as they were under it. The
-   * one pressed is taken; at the right stand its name, the few choices it
-   * names for itself and *Use this*. A double click on a type is the same as
-   * *Use this*; Escape, or the cross at the right, goes back to the pages
-   * without choosing. What is made and chosen is `choosing.svelte.ts`.
+   * Choosing a document type: every type that is a kind of thing made, each as
+   * a page of the document's own text set in it, under its name, over the pages
+   * of the side, which stay as they were under it. The one pressed is taken; at
+   * the right stand its name, the few choices it names for itself and *Use
+   * this*. A double click on a type is the same as *Use this*; Escape, or the
+   * cross at the right, goes back to the pages without choosing. What is made
+   * and chosen is `choosing.svelte.ts`.
    */
   import { onMount, tick, untrack } from 'svelte';
   import X from '@lucide/svelte/icons/x';

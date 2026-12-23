@@ -1,8 +1,8 @@
 /**
- * Choosing a document type on the pages (sketch 1 of the typesetting, step
- * 22): plain functions, tested on their own. Which types are offered, and in
- * which order; what a type's pages are asked for with, made of the request of
- * the document's own; and which of them stands for the type.
+ * Choosing a document type on the pages: plain functions, tested on their own.
+ * Which types are offered, and in which order; what a type's pages are asked
+ * for with, made of the request of the document's own; and which of them stands
+ * for the type.
  *
  * Offered are the kinds of thing that are made: the writer's own types
  * first, with those the document holds that this computer lacks, then the

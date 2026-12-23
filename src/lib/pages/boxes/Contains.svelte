@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * What a box that is taken contains, in its bar, and the list it is chosen
-   * from (sketch 18b): a field to find an element by its name, the elements of
-   * the document in the order of the tree, each with the page where it has a
-   * box; where the box holds for more pages than this, the other parts of the
-   * document by what the writer calls them; and last the text that runs from page to
-   * page and the number of the page. Only the elements in view are drawn, and
-   * they are found by their names alone, however long the document is.
+   * What a box that is taken contains, in its bar, and the list it is chosen from: a
+   * field to find an element by its name, the elements of the document in the order
+   * of the tree, each with the page where it has a box; where the box holds for more
+   * pages than this, the other parts of the document by what the writer calls them;
+   * and last the text that runs from page to page and the number of the page. Only
+   * the elements in view are drawn, and they are found by their names alone, however
+   * long the document is.
    */
   import Check from '@lucide/svelte/icons/check';
   import FileText from '@lucide/svelte/icons/file-text';

@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
    * Whether the name of the element that a box contains is printed as a
-   * heading (sketch 18a): the same as *Name as a heading* in the menu of the
-   * element, of that one element and not of those under it, so that it holds
-   * in every kind of file. One step of undo.
+   * heading: the same as *Name as a heading* in the menu of the element, of
+   * that one element and not of those under it, so that it holds in every kind
+   * of file. One step of undo.
    */
   import { t } from '$lib/i18n';
   import type { Adjusting } from '../adjusting.svelte';

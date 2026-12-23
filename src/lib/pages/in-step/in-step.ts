@@ -1,13 +1,13 @@
 /**
- * Two texts kept in step all through (step 21 of the typesetting anew, sketch
- * 27), as the window reads, writes and tells it. Two elements are in step by
- * a tie with no place, said as two halves, one in each element, the same
- * `tie` in both, each naming the other by `with` and saying the `ways` that
- * were chosen (`Adjustment.said` in `project/model/changing/designs.ts`; the
- * engine reads them in `crates/pages/src/set/ties.rs`). None is on until it
- * is chosen; where the last is taken off, both halves go. What each way finds
- * in two elements is the core's (`pagesInStep`): nothing is counted here.
- * Plain functions over the project, tested on their own.
+ * Two texts kept in step all through, as the window reads, writes and tells it.
+ * Two elements are in step by a tie with no place, said as two halves, one in
+ * each element, the same `tie` in both, each naming the other by `with` and
+ * saying the `ways` that were chosen (`Adjustment.said` in
+ * `project/model/changing/designs.ts`; the engine reads them in
+ * `crates/pages/src/set/ties.rs`). None is on until it is chosen; where the
+ * last is taken off, both halves go. What each way finds in two elements is the
+ * core's (`pagesInStep`): nothing is counted here. Plain functions over the
+ * project, tested on their own.
  */
 
 import type { InStepFound, PageMap } from '$lib/api/pages';

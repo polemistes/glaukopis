@@ -1,12 +1,11 @@
 <script lang="ts">
   /**
-   * What is drawn over the pages of the designs of pages (the plan of the
-   * new typesetting, step 20, sketches 15 and 25a). The page as a design that
-   * is pointed at would make it, in the place of the page until the pointer
-   * leaves the design. And on a page laid by hand, each box that waits to be
-   * told what it contains, as those of a design chosen for it do, as a dashed
-   * frame with *Choose an element* in it: pressed, the box is taken and what
-   * it contains is chosen in its bar (`boxes/Contains.svelte`); an element
+   * What is drawn over the pages of the designs of pages. The page as a design
+   * that is pointed at would make it, in the place of the page until the
+   * pointer leaves the design. And on a page laid by hand, each box that waits
+   * to be told what it contains, as those of a design chosen for it do, as a
+   * dashed frame with *Choose an element* in it: pressed, the box is taken and
+   * what it contains is chosen in its bar (`boxes/Contains.svelte`); an element
    * dragged onto it from the list is given to it as to any box
    * (`through/dropping.ts`), since the frame takes nothing that is dragged.
    *

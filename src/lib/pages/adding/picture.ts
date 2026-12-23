@@ -1,10 +1,10 @@
 /**
- * A picture that is added on a page (the plan of the new typesetting, step
- * 19, *Add*): it is put into the document's text where it was drawn, and
- * then placed. It becomes a figure of the element whose text stands nearest
- * to where it was drawn, after the paragraph there, and a box is drawn that
- * names that figure, kept with it (`drawBox` with `home`): so it goes with
- * its text, and where the box is taken away the picture stands in the text.
+ * A picture that is added on a page: it is put into the document's text where
+ * it was drawn, and then placed. It becomes a figure of the element whose text
+ * stands nearest to where it was drawn, after the paragraph there, and a box
+ * is drawn that names that figure, kept with it (`drawBox` with `home`): so it
+ * goes with its text, and where the box is taken away the picture stands in
+ * the text.
  *
  * After the paragraph, so that the picture is where the text comes to it on
  * the page where it was drawn: where that paragraph goes on to the next

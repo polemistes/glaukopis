@@ -1,11 +1,10 @@
 /**
- * What a box contains, as its bar says it and lets it be chosen (the plan of
- * the new typesetting, step 19, *A text and its box*): an element of the
- * document, an other part of it, the text that runs from
- * page to page, or the number of the page; the style of the text in it; and
- * whether the name of an element that it contains is printed as a heading.
- * Plain functions over the project and the map of a page, tested on their
- * own. Nothing is said of a chapter: only what the document itself says.
+ * What a box contains, as its bar says it and lets it be chosen: an element of
+ * the document, an other part of it, the text that runs from page to page, or
+ * the number of the page; the style of the text in it; and whether the name of
+ * an element that it contains is printed as a heading. Plain functions over the
+ * project and the map of a page, tested on their own. Nothing is said of a
+ * chapter: only what the document itself says.
  */
 
 import type { CarriesSaid, MapBox, PageOf } from '$lib/api/pages';

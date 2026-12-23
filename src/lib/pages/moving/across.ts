@@ -1,10 +1,9 @@
 /**
- * A box dragged past its page to another (step 27b of the typesetting): what
- * the view of the pages tells of itself for that, where the box comes to
- * stand on the page under the pointer, and how fast the pages scroll where
- * the pointer comes to the top or the foot of the view. Plain functions,
- * tested on their own; `Dragged.svelte` drags, and `Adjusting.carryBox`
- * says where the box is then.
+ * A box dragged past its page to another: what the view of the pages tells of
+ * itself for that, where the box comes to stand on the page under the pointer,
+ * and how fast the pages scroll where the pointer comes to the top or the foot
+ * of the view. Plain functions, tested on their own; `Dragged.svelte` drags,
+ * and `Adjusting.carryBox` says where the box is then.
  */
 
 import type { PageMap } from '$lib/api/pages';

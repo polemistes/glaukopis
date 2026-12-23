@@ -1,9 +1,8 @@
 /**
- * Where on a page something stands that is told of (step 20 of the typesetting
- * anew): what was adjusted by hand, outlined while it is pointed at in the
- * list (sketch 11), and what a mark is beside, a box that is full (sketch 22)
- * or the place where a rule is broken (sketch 9). Plain functions over the map
- * of a page, tested on their own.
+ * Where on a page something stands that is told of: what was adjusted by hand,
+ * outlined while it is pointed at in the list, and what a mark is beside, a box
+ * that is full or the place where a rule is broken. Plain functions over the
+ * map of a page, tested on their own.
  */
 
 import type { MapBox, MapLine, MapThing, PageMap, Step, TextPlace, Trouble } from '$lib/api/pages';

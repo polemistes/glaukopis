@@ -1,11 +1,11 @@
 <script lang="ts">
   /**
-   * The bar of the number of a page that is taken, the box that prints it
-   * (sketch 32): whether it is shown, whether the page is counted, what this
-   * page is, how the numbers are written, and where that holds. What is shown
-   * is what the page comes to; what is changed is said at the place chosen,
-   * which is where something is said that decides this page and begins on it,
-   * else from here on. Each change is one step of undo.
+   * The bar of the number of a page that is taken, the box that prints it:
+   * whether it is shown, whether the page is counted, what this page is, how
+   * the numbers are written, and where that holds. What is shown is what the
+   * page comes to; what is changed is said at the place chosen, which is where
+   * something is said that decides this page and begins on it, else from here
+   * on. Each change is one step of undo.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';

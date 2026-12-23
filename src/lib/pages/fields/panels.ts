@@ -1,5 +1,5 @@
 /**
- * The panels of a page, as a design of pages says them (`Panel` in `pages/sheet.rs`): the parts between
+ * The panels of a page, as a design of pages says them (`Panel` in `crates/pages/src/read/sheet.rs`): the parts between
  * its edges and where it is folded, each by its width in points from the inner edge, or the word
  * `spine`, which is as wide as the spine of the book comes to.
  */

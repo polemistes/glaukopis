@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * What the bar of a box that is taken has of what it contains (sketches
-   * 18a, 18b and 19): what that is, chosen there; of an element, whether its
-   * name is printed as a heading; and of a text, the style it is of.
+   * What the bar of a box that is taken has of what it contains: what that is,
+   * chosen there; of an element, whether its name is printed as a heading; and
+   * of a text, the style it is of.
    */
   import type { MapBox } from '$lib/api/pages';
   import { t } from '$lib/i18n';

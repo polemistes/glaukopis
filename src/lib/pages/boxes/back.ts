@@ -1,12 +1,12 @@
 /**
- * A box taken away, and what it contained back in the text (sketch 20a): from
- * the menu of where it holds, under a line, *Back into the text* where it
- * contained something of the text and *Delete the box* last, and by Delete or
- * Backspace while the box is taken. Every box: an empty one, one that the type
- * gave, and that of the running text. Of one that was drawn on its page, that
- * page; of one of the design, all pages that have it by what is said at the
- * place that is shown, or this page alone, which is then laid by hand, or,
- * where it cannot be, says it of itself (`Adjusting.letBoxGo`). One step of undo.
+ * A box taken away, and what it contained back in the text: from the menu of
+ * where it holds, under a line, *Back into the text* where it contained something
+ * of the text and *Delete the box* last, and by Delete or Backspace while the box
+ * is taken. Every box: an empty one, one that the type gave, and that of the
+ * running text. Of one that was drawn on its page, that page; of one of the
+ * design, all pages that have it by what is said at the place that is shown, or
+ * this page alone, which is then laid by hand, or, where it cannot be, says it of
+ * itself (`Adjusting.letBoxGo`). One step of undo.
  */
 
 import Trash2 from '@lucide/svelte/icons/trash-2';

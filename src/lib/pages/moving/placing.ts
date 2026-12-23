@@ -1,13 +1,12 @@
 /**
- * A thing placed fixed (the plan of the new typesetting, step 19, sketch 9):
- * a picture in the text, a table or a formula, taken and dragged, has a
- * place of its own on the page from then on. It becomes a box that was drawn
- * there and names it by the id of its block (`{ figure: id }`), as large as
- * it was, kept by the element it was written in (`drawBox` with its home in
- * `drawn-boxes.ts`): so it keeps its place on the page and goes with its text
- * if that comes to another page. Letting the box go puts it back in its text.
- * Plain functions over the project and the map of a page, tested on their
- * own.
+ * A thing placed fixed: a picture in the text, a table or a formula, taken and
+ * dragged, has a place of its own on the page from then on. It becomes a box
+ * that was drawn there and names it by the id of its block (`{ figure: id }`),
+ * as large as it was, kept by the element it was written in (`drawBox` with its
+ * home in `drawn-boxes.ts`): so it keeps its place on the page and goes with
+ * its text if that comes to another page. Letting the box go puts it back in
+ * its text. Plain functions over the project and the map of a page, tested on
+ * their own.
  */
 
 import * as Y from 'yjs';
@@ -76,7 +75,7 @@ export function bounds(all: readonly Rect[]): Rect {
 export const areaWithCaption = (box: MapBox, thing: MapThing): Rect =>
   bounds([thing, ...box.things.filter((one) => isCaptionOf(one, thing.place))]);
 
-/** So far other texts keep from a thing that is placed, where nothing else is said: as far as a picture's own text keeps (`Standing` in `figure.rs`). */
+/** So far other texts keep from a thing that is placed, where nothing else is said: as far as a picture's own text keeps (`Standing` in `crates/pages/src/read/standing.rs`). */
 export const AWAY = 12;
 
 /**

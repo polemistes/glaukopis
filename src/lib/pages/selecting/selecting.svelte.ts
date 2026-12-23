@@ -1,10 +1,10 @@
 /**
- * Words selected on the pages of a document by dragging over them, and
- * copied (step 27a of the new typesetting): the selection as the view holds
- * it, made by the pointer, drawn over the pages as a selection of text is
- * (`Selected.svelte`), and put on the clipboard by Ctrl+C as a copy from the
- * text is, from the text itself (`copied.ts`). Which words a drag goes over
- * is told by the maps of the pages alone (`selecting.ts`).
+ * Words selected on the pages of a document by dragging over them, and copied:
+ * the selection as the view holds it, made by the pointer, drawn over the pages
+ * as a selection of text is (`Selected.svelte`), and put on the clipboard by
+ * Ctrl+C as a copy from the text is, from the text itself (`copied.ts`). Which
+ * words a drag goes over is told by the maps of the pages alone
+ * (`selecting.ts`).
  *
  * A press that is let go of where it was is a click, which does what it
  * did; one that is dragged selects from the letter it was pressed at. A

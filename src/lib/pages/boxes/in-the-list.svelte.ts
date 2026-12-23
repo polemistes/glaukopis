@@ -1,8 +1,8 @@
 /**
  * On which page an element has its box, as the list of documents says it
- * beside its name (sketch 18): `p. 4`. It is known only while the pages of
- * its document are shown, and they say it here; the list reads it here, and
- * knows nothing of pages.
+ * beside its name: `p. 4`. It is known only while the pages of its document
+ * are shown, and they say it here; the list reads it here, and knows nothing
+ * of pages.
  */
 
 import { SvelteSet } from 'svelte/reactivity';

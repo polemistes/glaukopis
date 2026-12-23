@@ -1,9 +1,8 @@
 /**
- * What holds for all the boxes that a text runs through (the plan of the new
- * typesetting, step 19, sketch 21b): one place more where what is said of a
- * box that is taken can hold, beside *Only this page* and the others, *All
- * boxes of “The aurora”*. What is said there is said of each box that
- * contains that element, where each is kept: of one that was drawn on its
+ * What holds for all the boxes that a text runs through: one place more where
+ * what is said of a box that is taken can hold, beside *Only this page* and the
+ * others, *All boxes of “The aurora”*. What is said there is said of each box
+ * that contains that element, where each is kept: of one that was drawn on its
  * page, in the adjustment that it is; of one of the design, by its path, for
  * all pages that are made as its own, said in the document.
  *

@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * In the bar of a box that contains an element (sketch 27): *In step with*,
-   * or *In step with The speech* where its text is kept in step with another,
-   * the first where it is with several. Pressed, the texts it can be in step
-   * with, those it is in step with marked; one chosen, the three ways, each a
-   * check box with what it found under it, told by the core for that pair. A
-   * way checked writes both halves, one step of undo; the last taken off lets
-   * them go. Opened where the text is in step with one, it shows the ways of
-   * that one at once.
+   * In the bar of a box that contains an element: *In step with*, or *In step
+   * with The speech* where its text is kept in step with another, the first
+   * where it is with several. Pressed, the texts it can be in step with, those
+   * it is in step with marked; one chosen, the three ways, each a check box
+   * with what it found under it, told by the core for that pair. A way checked
+   * writes both halves, one step of undo; the last taken off lets them go.
+   * Opened where the text is in step with one, it shows the ways of that one at
+   * once.
    */
   import Check from '@lucide/svelte/icons/check';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';

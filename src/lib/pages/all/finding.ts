@@ -1,8 +1,8 @@
 /**
- * A page found in the view of all pages (sketch 17), by what is written in
- * the field over its list: by its number, as the view's own field for the
- * page finds one (`pageAsked`), or else by words of its text, as Find finds
- * them in the text (`search/`), each then found on the pages where it stands.
+ * A page found in the view of all pages, by what is written in the field over
+ * its list: by its number, as the view's own field for the page finds one
+ * (`pageAsked`), or else by words of its text, as Find finds them in the text
+ * (`search/`), each then found on the pages where it stands.
  */
 
 import { spotAt } from '$lib/editor/places';

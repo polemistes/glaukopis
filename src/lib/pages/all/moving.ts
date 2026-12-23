@@ -1,9 +1,9 @@
 /**
- * Which pages are moved by hand, and where they can go (sketch 24b): a page
- * that is laid by hand (`PageLaid.once`), or two that face each other where
- * both are, among the pages it is one of, before another of them or after the
- * last. Plain functions, tested on their own; the core says whether it can be
- * done (`laying.rs`), and this only offers what it would.
+ * Which pages are moved by hand, and where they can go: a page that is laid by
+ * hand (`PageLaid.once`), or two that face each other where both are, among the
+ * pages it is one of, before another of them or after the last. Plain
+ * functions, tested on their own; the core says whether it can be done
+ * (`crates/pages/src/tell/laying.rs`), and this only offers what it would.
  */
 
 import type { PageOf } from '$lib/api/pages';

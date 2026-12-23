@@ -1,8 +1,7 @@
 /**
- * From the pages to the text, and back (typesetting anew, step 8). A place
- * on a page is known by the letter of the text that stands there
- * (`api/pages.ts`, `Spot`); what one view asks of the other waits here until
- * that is shown and takes it.
+ * From the pages to the text, and back. A place on a page is known by the
+ * letter of the text that stands there (`api/pages.ts`, `Spot`); what one view
+ * asks of the other waits here until that is shown and takes it.
  */
 
 import type { Found, Spot } from '$lib/api/pages';

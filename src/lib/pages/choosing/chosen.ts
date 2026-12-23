@@ -1,13 +1,12 @@
 /**
  * A type chosen for the document of an element by the writer, as Document
- * properties chooses it and the choosing on the pages does (sketch 1 of the
- * typesetting): what the element is to say of its type is worked out from
- * what it says and what is said over it (`typeSaid`); where what was
- * adjusted for the whole document goes with the type it had, or something
- * adjusted in an element is of nothing that the new one has, the writer is
- * told what that is, and asked; then the type is held, with the options of
- * its choices that are taken, in one step of undo (`chooseType`), and the
- * reference style follows it (record 0183).
+ * properties chooses it and the choosing on the pages does: what the element
+ * is to say of its type is worked out from what it says and what is said over
+ * it (`typeSaid`); where what was adjusted for the whole document goes with
+ * the type it had, or something adjusted in an element is of nothing that the
+ * new one has, the writer is told what that is, and asked; then the type is
+ * held, with the options of its choices that are taken, in one step of undo
+ * (`chooseType`), and the reference style follows it.
  */
 
 import { documents, templateName, usualType } from '$lib/document/documents.svelte';
@@ -96,7 +95,7 @@ export async function chooseTypeTold(
     notifyError(t('template-save-failed'), error);
     return false;
   }
-  // The style of the type is the document's, and one no longer named goes (record 0183).
+  // The style of the type is the document's, and one no longer named goes.
   void styleChosen(project);
   return true;
 }

@@ -1,7 +1,7 @@
 /**
- * Words selected on the pages by dragging over them (step 27a of the new
- * typesetting): which words a drag goes over, and what of each, by the maps
- * of the pages alone. Nothing here looks at the text or the window.
+ * Words selected on the pages by dragging over them: which words a drag goes
+ * over, and what of each, by the maps of the pages alone. Nothing here looks
+ * at the text or the window.
  *
  * What is read on a page goes in streams: the running text, with all that
  * stands in it and in boxes of its own; the notes; and each box of what a

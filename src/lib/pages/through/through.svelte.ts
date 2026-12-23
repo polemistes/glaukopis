@@ -1,17 +1,16 @@
 /**
  * What goes on in a view of pages of what is dragged onto them and of the
- * boxes a text runs through (the plan of the new typesetting, step 19,
- * sketches 18 to 21b), held while the pages are shown; `Through.svelte`
- * shows it.
+ * boxes a text runs through, held while the pages are shown;
+ * `Through.svelte` shows it.
  *
  * - **An element dragged onto the pages**, from the list, the text or its
  *   outline beside, or out of the text it stands in on the pages: over a box
  *   that is there, that box is marked to contain it; let go, it does. Where
  *   no box is, one is drawn that contains it, and is then taken
  *   (`dropping.ts`).
- * - **An image of the library dragged onto a box that waits for one** (sketch
- *   35), or one that has a picture of the design's own: let go, the box
- *   has it, as the design's own. Nowhere else on the pages is it taken.
+ * - **An image of the library dragged onto a box that waits for one**, or one
+ *   that has a picture of the design's own: let go, the box has it, as the
+ *   design's own. Nowhere else on the pages is it taken.
  * - **The boxes of a text**, while a box is taken that contains an element,
  *   or the running text where that has more boxes than one on a page: the
  *   others are outlined and numbered in the order the text runs, and the bar

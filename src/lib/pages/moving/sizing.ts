@@ -1,9 +1,8 @@
 /**
- * A box on a page, dragged (the plan of the new typesetting, step 19): by one
- * of its sides or corners to another size, or by its inside to another place,
- * taking hold of the edges of what is there (`snapping.ts`); and what it is
- * then said to be. Plain functions over the map of a page, in points from its
- * top left corner, tested on their own.
+ * A box on a page, dragged: by one of its sides or corners to another size, or
+ * by its inside to another place, taking hold of the edges of what is there
+ * (`snapping.ts`); and what it is then said to be. Plain functions over the map
+ * of a page, in points from its top left corner, tested on their own.
  *
  * A box says its place from the sides it is said by. One that is said from
  * the outer margin, or from the foot, keeps being said from there; one said

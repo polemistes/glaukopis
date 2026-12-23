@@ -1,10 +1,9 @@
 /**
- * Texts tied by hand on the pages (step 21 of the typesetting anew, sketches
- * 26 and 26a): a word that is taken is tied to a word pressed in another
- * text; the ties that are shown, of the box or the word that is taken, of
- * the tie that is pointed at in the list of what was adjusted, or the tie
- * that is taken itself; and what is done to that one, where its words are to
- * stand and letting it go. One for each view of pages, made with it
+ * Texts tied by hand on the pages: a word that is taken is tied to a word
+ * pressed in another text; the ties that are shown, of the box or the word that
+ * is taken, of the tie that is pointed at in the list of what was adjusted, or
+ * the tie that is taken itself; and what is done to that one, where its words
+ * are to stand and letting it go. One for each view of pages, made with it
  * (`PagesView.svelte`), and had by what is in that view through `tyingOf`.
  *
  * A tie is taken by the mark on its line, and is then what is taken of the

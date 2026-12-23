@@ -1,11 +1,10 @@
 /**
- * What is told of the pages beside them (step 20 of the typesetting anew):
- * the marks beside a box that is full (sketch 22) and beside what no longer
- * fits (sketch 9), whose words are shown one at a time with the ways that
- * mend them; and what was adjusted by hand on a page, listed from the page's
- * own three dots (sketch 11), one of which is shown on the page while it is
- * pointed at. One for each view of pages, made with it (`PagesView.svelte`),
- * and had by what is in that view through `tellingOf`.
+ * What is told of the pages beside them: the marks beside a box that is full
+ * and beside what no longer fits, whose words are shown one at a time with the
+ * ways that mend them; and what was adjusted by hand on a page, listed from the
+ * page's own three dots, one of which is shown on the page while it is pointed
+ * at. One for each view of pages, made with it (`PagesView.svelte`), and had by
+ * what is in that view through `tellingOf`.
  *
  * What no longer fits is said at once where it comes of a change near
  * something adjusted by hand, and a box that is full where it is taken; the

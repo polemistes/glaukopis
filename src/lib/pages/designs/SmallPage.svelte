@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * A design of pages drawn small, as it is shown to be chosen (sketches 15
-   * and 25): its boxes, with lines where they carry text, a tone where they
-   * carry a picture, and a dashed frame where they wait to be told what they
-   * contain. No text is set for it.
+   * A design of pages drawn small, as it is shown to be chosen: its boxes, with
+   * lines where they carry text, a tone where they carry a picture, and a
+   * dashed frame where they wait to be told what they contain. No text is set
+   * for it.
    */
   import type { BoxShown, DesignShown } from '$lib/api/pages';
 

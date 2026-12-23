@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * Among what was adjusted by hand on a page (sketch 11): the texts kept in
-   * step all through that have a box there, each pair once, *In step with The
-   * speech*, with the ways it is in step by. Pointed at, the boxes of both are
-   * shown on the page; the arrow lets both halves go, one step of undo.
+   * Among what was adjusted by hand on a page: the texts kept in step all
+   * through that have a box there, each pair once, *In step with The speech*,
+   * with the ways it is in step by. Pointed at, the boxes of both are shown on
+   * the page; the arrow lets both halves go, one step of undo.
    */
   import Link from '@lucide/svelte/icons/link';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';

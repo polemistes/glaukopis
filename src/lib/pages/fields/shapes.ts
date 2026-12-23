@@ -1,4 +1,4 @@
-/** What a box or a picture is cut to (`Shape` in `pages/shapes.rs`), and the shapes that are offered. */
+/** What a box or a picture is cut to (`Shape` in `crates/pages/src/read/shapes.rs`), and the shapes that are offered. */
 
 export type Point = [x: number, y: number];
 /** From point to point, each in parts of the width and the height. */

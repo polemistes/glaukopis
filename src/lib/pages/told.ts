@@ -1,9 +1,9 @@
 /**
- * What the bar over a page says of what is taken (the plan of the new
- * typesetting, step 9): what it is called on the path, and the few things
- * most asked of it, as they are. An element is called by its own name, and
- * nothing is called a chapter: what a document is divided into is the
- * document's (`levels` in its design, `crates/pages/README.md`).
+ * What the bar over a page says of what is taken: what it is called on the
+ * path, and the few things most asked of it, as they are. An element is
+ * called by its own name, and nothing is called a chapter: what a document is
+ * divided into is the document's (`levels` in its design,
+ * `crates/pages/README.md`).
  */
 
 import { languages, t } from '$lib/i18n';
@@ -23,7 +23,7 @@ export interface About {
   called: Readonly<Record<string, string>>;
   /** The elements that boxes contain, by their ids: the first and the last page that each stands on in such a box. */
   boxed?: Readonly<Record<string, readonly [number, number]>>;
-  /** What an other part of the document is called, by its id (`levelsAt`, which is not imported here: it would go round to this). */
+  /** What an other part of the document is called, by its id (`called` of `levelsAt`). */
   part?: (id: string) => string;
 }
 
@@ -201,7 +201,7 @@ export function carried(box: MapBox, about: About): string {
   }
 }
 
-/** How far the spaces of a line must be from their best before that is said: where the choice of lines calls one tight or open (`class` in `lines.rs`). */
+/** How far the spaces of a line must be from their best before that is said: where the choice of lines calls one tight or open (`class` in `crates/pages/src/set/lines.rs`). */
 const APART = 0.5;
 /** How the spaces of a line are, in a word: the name of the message. */
 export const SPACES_TOLD = ['pages-tight', 'pages-normal', 'pages-open'] as const;

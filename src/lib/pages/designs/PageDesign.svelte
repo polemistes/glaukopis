@@ -1,12 +1,11 @@
 <script lang="ts">
   /**
-   * The design of a page that is taken, in its bar (the plan of the new
-   * typesetting, step 20, sketches 15 and 25): what it is made by, which,
-   * pressed, shows the designs of the document as small pages. Pointing at
-   * one shows the page made by it in its place (`Designing.svelte`); choosing
-   * one writes it, for this page alone or for every page like it. The last is
-   * a new design, made of the page as it is, by a name the writer gives it;
-   * of a page laid by hand that stands under the small pages at once.
+   * The design of a page that is taken, in its bar: what it is made by, which,
+   * pressed, shows the designs of the document as small pages. Pointing at one
+   * shows the page made by it in its place (`Designing.svelte`); choosing one
+   * writes it, for this page alone or for every page like it. The last is a new
+   * design, made of the page as it is, by a name the writer gives it; of a page
+   * laid by hand that stands under the small pages at once.
    *
    * Nothing of it where the page cannot be laid by hand, or the bar is not
    * in a view of pages (`designsHere`).

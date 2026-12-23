@@ -1,10 +1,9 @@
 <script lang="ts">
   /**
-   * Tie, in the bar of a word that is taken (sketch 26): pressed, the bar
-   * says that a word in another text is to be pressed, with a way out; the
-   * word pressed there is tied to this one (`Tying.pressAt`). Nothing of it
-   * where the word is none that can be tied, or the bar is not in a view of
-   * pages.
+   * Tie, in the bar of a word that is taken: pressed, the bar says that a word
+   * in another text is to be pressed, with a way out; the word pressed there
+   * is tied to this one (`Tying.pressAt`). Nothing of it where the word is
+   * none that can be tied, or the bar is not in a view of pages.
    */
   import Link from '@lucide/svelte/icons/link';
   import X from '@lucide/svelte/icons/x';

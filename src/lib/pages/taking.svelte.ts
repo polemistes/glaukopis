@@ -1,8 +1,8 @@
 /**
- * What is taken of the pages in a view, and what a click would take (the
- * plan of the new typesetting, step 9). What can be taken, and the way to
- * it, is in `ways.ts`; here it is held while the pages are shown, with the
- * maps of those in view, on which it is marked out, and with how it is set.
+ * What is taken of the pages in a view, and what a click would take. What can
+ * be taken, and the way to it, is in `ways.ts`; here it is held while the
+ * pages are shown, with the maps of those in view, on which it is marked out,
+ * and with how it is set.
  *
  * What is taken stays taken while the pages are made anew, as long as the
  * text it came from is the same: so that an adjustment can be followed by

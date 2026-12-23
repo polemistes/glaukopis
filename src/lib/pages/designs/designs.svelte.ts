@@ -1,9 +1,8 @@
 /**
- * The designs of the pages of a view, while they are shown (the plan of the
- * new typesetting, step 20, sketches 15, 25 and 25a): those the document has,
- * as the core tells them (`pagesDesigns`); another of them chosen for a page,
- * and a design made of one (`layPage`, `laying.ts`); and a page shown made by
- * a design that is pointed at, before it is chosen.
+ * The designs of the pages of a view, while they are shown: those the document
+ * has, as the core tells them (`pagesDesigns`); another of them chosen for a
+ * page, and a design made of one (`layPage`, `laying.ts`); and a page shown
+ * made by a design that is pointed at, before it is chosen.
  *
  * That page is made with the pages under a key of their own, as printing
  * makes its own: with the request of the view and, laid over it, what the

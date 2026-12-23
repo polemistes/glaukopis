@@ -1,8 +1,8 @@
 /**
- * Where the pages stand in the view of all pages (sketch 17): small, in rows,
- * two that face each other together, as many as the width holds, each group
- * under its heading. Plain functions, tested on their own; what is drawn of
- * them is only what is in view (`seenOf`).
+ * Where the pages stand in the view of all pages: small, in rows, two that face
+ * each other together, as many as the width holds, each group under its
+ * heading. Plain functions, tested on their own; what is drawn of them is only
+ * what is in view (`seenOf`).
  */
 
 import type { Size } from '../laid';

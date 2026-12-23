@@ -9,7 +9,7 @@
  * shading goes from one colour to another, and on to others: `linear(90,
  * @accent, #ffffff)`, by the angle in degrees clockwise from left to right, or
  * `round(#fff, @accent 80%, #000)`, from the middle outwards, each colour with
- * its place where that is said. The core reads them in `pages/colour.rs`.
+ * its place where that is said. The core reads them in `crates/pages/src/read/colour.rs`.
  */
 
 /** Cyan, magenta, yellow and black, each in per cent. */

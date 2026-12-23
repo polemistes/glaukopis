@@ -1,12 +1,11 @@
 <script lang="ts">
   /**
-   * *Page numbers…* of an element (sketch 32a): what is said of them from the
-   * page where it begins, whether they are shown, whether its pages are
-   * counted, the number of its first page and how they are written, and where
-   * that holds; and under it every place in the document where something is
-   * said of them, which pressed leads there. What a type says of them is among
-   * them, and is changed or taken away here as anything else. Each change is
-   * one step of undo.
+   * *Page numbers…* of an element: what is said of them from the page where it
+   * begins, whether they are shown, whether its pages are counted, the number
+   * of its first page and how they are written, and where that holds; and under
+   * it every place in the document where something is said of them, which
+   * pressed leads there. What a type says of them is among them, and is changed
+   * or taken away here as anything else. Each change is one step of undo.
    */
   import type { NumbersTold, PageNumbers } from '$lib/api/pages';
   import { numbering } from '$lib/figures/numbering.svelte';

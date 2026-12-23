@@ -1,11 +1,11 @@
 /**
- * The lines of a level or an other part of a document (`levels.md` of the
- * typesetting, *The lines of a level*): what each is now, read from the design
- * the window holds, and where it is written in that design. An other part says
- * what it says of its own, and else what the level it is like says; what nobody
- * says is what the core has where nothing is (`pagesKnown.parts`). Every change
- * is written where the document shown says its design, one step of undo, and
- * the pages follow it as they follow any change of the design.
+ * The lines of a level or an other part of a document: what each is now, read
+ * from the design the window holds, and where it is written in that design. An
+ * other part says what it says of its own, and else what the level it is like
+ * says; what nobody says is what the core has where nothing is
+ * (`pagesKnown.parts`). Every change is written where the document shown says
+ * its design, one step of undo, and the pages follow it as they follow any
+ * change of the design.
  */
 
 import { pagesKnown } from '$lib/api/contract.generated';

@@ -1,13 +1,11 @@
 /**
- * An element dragged onto the pages (the plan of the new typesetting, step
- * 19, sketches 18 and 20): from the list of documents at the left, from the
- * text or its outline beside the pages, or out of the text it stands in on
- * the pages themselves. Over a box that is there, that box is to contain it;
- * elsewhere on the page a box is drawn that contains it, as wide as the
+ * An element dragged onto the pages: from the list of documents at the left,
+ * from the text or its outline beside the pages, or out of the text it stands
+ * in on the pages themselves. Over a box that is there, that box is to contain
+ * it; elsewhere on the page a box is drawn that contains it, as wide as the
  * column of text under the pointer and as high as what is in it, and the text
- * goes round it. Plain functions over the map of a page and the project,
- * tested on their own; `through.svelte.ts` holds what goes on while it is
- * dragged.
+ * goes round it. Plain functions over the map of a page and the project, tested
+ * on their own; `through.svelte.ts` holds what goes on while it is dragged.
  *
  * A box contains an element that is there: nothing is written into a box, and
  * no element is made by drawing one.
@@ -58,10 +56,10 @@ export function elementDragged(
 }
 
 /**
- * The image of the library that is dragged, by the hash of its file: the
- * first of those dragged that is one, from the files of the library or the
- * pictures of the project (sketch 35). Only a box that waits for an image, or
- * has one of the design's own, takes it.
+ * The image of the library that is dragged, by the hash of its file: the first
+ * of those dragged that is one, from the files of the library or the pictures
+ * of the project. Only a box that waits for an image, or has one of the
+ * design's own, takes it.
  */
 export function imageDragged(
   payload: DragPayload,

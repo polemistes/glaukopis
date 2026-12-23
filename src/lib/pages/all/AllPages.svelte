@@ -1,14 +1,14 @@
 <script lang="ts">
   /**
-   * All pages of a document, small, in rows (sketch 17): chosen where the
-   * zoom is chosen, over the pages as they are read, which stay where they
-   * were under it. Those that face each other stand together, as many as the
-   * width holds, in groups by what they are of (`grouped.ts`), with the same
-   * groups at the left as a list, and over that a field in which a page is
-   * found by its number or by words of its text (`finding.ts`). A dot under a
-   * page says that something adjusted by hand acts on it, a triangle that
-   * something there is to be looked at; over the pages, *All*, *Adjusted by
-   * hand* and *Look at these* show only those.
+   * All pages of a document, small, in rows: chosen where the zoom is chosen,
+   * over the pages as they are read, which stay where they were under it. Those
+   * that face each other stand together, as many as the width holds, in groups
+   * by what they are of (`grouped.ts`), with the same groups at the left as a
+   * list, and over that a field in which a page is found by its number or by
+   * words of its text (`finding.ts`). A dot under a page says that something
+   * adjusted by hand acts on it, a triangle that something there is to be
+   * looked at; over the pages, *All*, *Adjusted by hand* and *Look at these*
+   * show only those.
    *
    * A page pressed is gone to: the pages are read again as they were, at it.
    * Its menu, from the three dots at it or its own, adds a page, copies its

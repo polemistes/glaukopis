@@ -1,11 +1,10 @@
 <script lang="ts">
   /**
-   * The bar of a tie that is taken (sketch 26a), at its mark: over, the path
-   * to it, the pages its words stand on and the tie; under that where its two
-   * words are to stand, on the same page or on pages that face each other;
-   * and Let go, which lets both halves go. Where its words do not stand so,
-   * it says so under that, and why (step 28b). Placed as the bar of what is taken
-   * is (`bar-place.ts`).
+   * The bar of a tie that is taken, at its mark: over, the path to it, the pages
+   * its words stand on and the tie; under that where its two words are to stand,
+   * on the same page or on pages that face each other; and Let go, which lets
+   * both halves go. Where its words do not stand so, it says so under that, and
+   * why. Placed as the bar of what is taken is (`bar-place.ts`).
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -47,7 +46,7 @@
   });
 
   let size = $state({ width: 0, height: 0 });
-  /** Under the mark, as the sketch has it, where there is room: the words it joins stand over it. */
+  /** Under the mark, where there is room: the words it joins stand over it. */
   const place = $derived.by(() => {
     const of = { left: mark[0] - 11, top: mark[1] - 11, width: 22, height: 22 };
     const usual = barPlace(of, size, view);

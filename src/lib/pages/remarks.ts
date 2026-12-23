@@ -43,7 +43,7 @@ function ofFontsTold(
   });
 }
 
-/** So many letters that a font has not are shown; the core tells one more, where there are more (`LETTERS` in `pages/told.rs`). */
+/** So many letters that a font has not are shown; the core tells one more, where there are more (`LETTERS` in `crates/pages/src/tell/told.rs`). */
 const LETTERS = 12;
 
 /** What there is to know of a font; nothing where it is not of one. */

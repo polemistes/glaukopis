@@ -1,9 +1,9 @@
 /**
- * What is added to a page by drawing it (the plan of the new typesetting,
- * step 19, *Add*): a box, a picture, a line or a shape. Plain functions,
- * tested on their own: where what is drawn between two points comes to
- * stand, holding on to the edges of what is there (`snapping.ts`), what a
- * box of each kind says (`BoxSaid`), and its size in words.
+ * What is added to a page by drawing it: a box, a picture, a line or a
+ * shape. Plain functions, tested on their own: where what is drawn between
+ * two points comes to stand, holding on to the edges of what is there
+ * (`snapping.ts`), what a box of each kind says (`BoxSaid`), and its size in
+ * words.
  *
  * Each is a box that was drawn on its page (`drawn-boxes.ts`), `empty`, so
  * that it is there though nothing is in it, and `away`, so that the texts of
