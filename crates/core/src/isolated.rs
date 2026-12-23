@@ -8,7 +8,8 @@
 //! memory than it is given, and what it had done is lost but nothing else.
 //!
 //! The child is the application's own program, started with [`FLAG`]: the
-//! program calls [`serve`] before anything else and ends with what it gives.
+//! program calls `tasks::serve` before anything else and ends with what it
+//! gives. That has the list of the tasks there are, and hands it over here.
 //! Where no program is set ([`set_program`]), as in the tests of this crate,
 //! the work is done on a thread as before, and the caller is told so by
 //! [`run`] giving nothing.
@@ -641,32 +642,11 @@ pub fn tell_to(number: u64, line: &str) {
 }
 
 /// What a task of [`serve`] does: from the file it is given, what it gives.
-type Task = fn(&Path) -> Result<Vec<u8>, String>;
+pub(crate) type Task = fn(&Path) -> Result<Vec<u8>, String>;
 
-/// The tasks a child can do, by name.
-fn task(name: &str) -> Option<Task> {
+/// The tasks for the tests of this module, by name, only where they ask for them.
+fn task_for_tests(name: &str) -> Option<Task> {
     match name {
-        "pdf-layer" => Some(|input| answer(&crate::ocr::layer::read_here(input)?)),
-        "pdf-facts" => Some(|input| answer(&crate::import::pdf::read_here(input))),
-        // The look at a PDF, and the work on its pages (`ocr/child.rs`).
-        "pdf-look" => Some(crate::ocr::child::look_task),
-        "pdf-job" => Some(crate::ocr::child::work_task),
-        // A PDF kept open while its pages are drawn to be shown (`ocr/server.rs`).
-        "pdf-serve" => Some(crate::ocr::child::serve_task),
-        // The sections of OneNote, read for the notebook (`import/notes/onenote.rs`).
-        crate::import::notes::ONENOTE_TASK => Some(crate::import::notes::onenote_task),
-        // The images of a PDF made smaller (`pdf/smaller.rs`).
-        crate::pdf::smaller::TASK => Some(crate::pdf::smaller::task),
-        // What a PDF holds, and a copy of it without what is chosen (`pdf/without.rs`).
-        crate::pdf::without::TASK => Some(crate::pdf::without::task),
-        // The pages of a PDF made pictures (`pdf/pages.rs`).
-        crate::pdf::pages::TASK => Some(crate::pdf::pages::task),
-        // The folds and angles of many images looked for, and many images edited and split (`library/figures/batch.rs`).
-        crate::library::figures::batch::FOLDS_TASK => Some(crate::library::figures::batch::folds_task),
-        crate::library::figures::batch::EDIT_TASK => Some(crate::library::figures::batch::edit_task),
-        // The pages of a document made and kept for the window (`pages/served.rs`).
-        crate::pages::TASK => Some(crate::pages::serve_task),
-        // For the tests of this module, only where they ask for them.
         "test-sleep" if testing() => Some(|_| {
             std::thread::sleep(Duration::from_secs(600));
             Ok(Vec::new())
@@ -754,15 +734,16 @@ fn testing() -> bool {
         .unwrap_or(false)
 }
 
-fn answer<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
+pub(crate) fn answer<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
     serde_json::to_vec(value).map_err(|e| e.to_string())
 }
 
 /// Does a task, where the program was started for one: `program FLAG task
 /// input output`. Gives the code to end the program with; nothing where it
 /// was started for anything else. The work is done on a thread with a large
-/// stack, since PDFs are read by recursion.
-pub fn serve(args: &[OsString]) -> Option<i32> {
+/// stack, since PDFs are read by recursion. `task` gives the tasks there are, by
+/// name (`tasks.rs`): this knows none of them.
+pub(crate) fn serve(args: &[OsString], task: fn(&str) -> Option<Task>) -> Option<i32> {
     if args.get(1).is_none_or(|a| a != FLAG) {
         return None;
     }
@@ -770,7 +751,7 @@ pub fn serve(args: &[OsString]) -> Option<i32> {
         eprintln!("{FLAG} wants a task, a file to read, and a file to write");
         return Some(2);
     };
-    let Some(work) = name.to_str().and_then(task) else {
+    let Some(work) = name.to_str().and_then(|name| task(name).or_else(|| task_for_tests(name))) else {
         eprintln!("no such task: {}", name.to_string_lossy());
         return Some(2);
     };

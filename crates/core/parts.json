@@ -1,5 +1,6 @@
 {
   "order": [
+    "tasks",
     "pdf",
     "ocr",
     "readable",
@@ -14,7 +15,6 @@
     "lookup",
     "spelling",
     "children",
-    "isolated",
     "export",
     "templates",
     "document",
@@ -25,6 +25,7 @@
     "changes",
     "settings",
     "duplicates",
+    "isolated",
     "tools",
     "languages",
     "styles",
@@ -38,12 +39,8 @@
     "duplicates.rs -> library": "",
     "export/mod.rs -> import": "",
     "import/pdf.rs -> ocr": "",
-    "isolated.rs -> import": "",
-    "isolated.rs -> ocr": "",
-    "isolated.rs -> pdf": "",
     "languages.rs -> spelling": "",
     "library/entry.rs -> found": "",
-    "library/figures/batch.rs -> isolated": "",
     "library/figures/batch.rs -> ocr": "",
     "library/figures/batch.rs -> pdf": "",
     "library/files.rs -> import": "",
@@ -55,7 +52,6 @@
     "pages/asking.rs -> library": "",
     "pages/served.rs -> children": "",
     "pages/served.rs -> document": "",
-    "pages/served.rs -> isolated": "",
     "projects.rs -> history": "",
     "settings.rs -> changes": "",
     "templates/file.rs -> projectfile": ""

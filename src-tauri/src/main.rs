@@ -20,7 +20,7 @@ fn main() {
             .without_time()
             .try_init();
     }
-    if let Some(code) = glaukopis_core::isolated::serve(&args) {
+    if let Some(code) = glaukopis_core::tasks::serve(&args) {
         std::process::exit(code);
     }
     // Started to write a snippet in a window of its own (`--snippet`, or `--note`,

@@ -36,7 +36,7 @@ use glaukopis_pages::{
     read as read_with,
 };
 
-/// The name of the task of the child, as `isolated::task` knows it.
+/// The name of the task of the child, as `tasks.rs` knows it.
 pub const TASK: &str = "pages-serve";
 
 /// The most documents whose pages are kept at once: one for each side of a window, and some more.

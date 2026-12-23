@@ -39,6 +39,7 @@ pub mod spelling;
 pub mod styles;
 pub mod surfaces;
 pub mod sync;
+pub mod tasks;
 pub mod templates;
 #[cfg(test)]
 pub(crate) mod testing;

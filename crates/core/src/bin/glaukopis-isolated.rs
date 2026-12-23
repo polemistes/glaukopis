@@ -3,5 +3,5 @@
 
 fn main() {
     let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
-    std::process::exit(glaukopis_core::isolated::serve(&args).unwrap_or(2));
+    std::process::exit(glaukopis_core::tasks::serve(&args).unwrap_or(2));
 }

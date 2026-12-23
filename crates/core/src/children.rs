@@ -98,7 +98,7 @@ pub(crate) fn serve<Keeps, Asked: DeserializeOwned, Answer: Serialize>(
 
 /// The children of one kind.
 pub(crate) struct Children {
-    /// The name of their task, as `isolated::task` knows it.
+    /// The name of their task, as `tasks.rs` knows it.
     task: &'static str,
     /// The most that are kept at once.
     most: usize,
