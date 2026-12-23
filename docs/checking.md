@@ -22,6 +22,12 @@ How a change is checked, in this order, and when. The short form is in `CLAUDE.m
    pages differ. Where a change is meant to be seen, `GLAUKOPIS_PAGES_ANEW=1`
    before it writes anew what they are held to
    (`crates/pages/src/as_before.txt`), which is committed with the change.
+   While one small thing after another is changed in the page engine, its tests are
+   built without the light optimization that `Cargo.toml` gives it:
+   `--config profile.dev.package.glaukopis-pages.opt-level=0` after `cargo test`.
+   Then a small change is built in 5 seconds and not in 16 to 29, while the tests
+   run half as fast (`as_before_tests` 20 seconds in place of 9, all of them four
+   minutes in place of two). So all of them are run without it, as they are.
 4. **The running application, off-screen.** `pnpm e2e:build` (Vite, then
    `cargo build -p glaukopis --features custom-protocol`), then
    `timeout 300 node e2e/<name>.mjs > <log> 2>&1`, or `pnpm e2e <word>` for

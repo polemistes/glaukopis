@@ -462,7 +462,9 @@ line is counted.
 
 The tests of a file stand in `<file>_tests.rs` beside it, or at its end, and those of the
 whole engine in `src/`. Run them by their whole name:
-`cargo test -p glaukopis-pages --lib <name> -- --exact`.
+`cargo test --config profile.dev.package.glaukopis-pages.opt-level=0 -p glaukopis-pages --lib <name> -- --exact`.
+What stands after `--config` builds them in 5 seconds after a small change, where it is
+some 25 without. All of them are run without it, since they run twice as fast then.
 
 | Test | Holds |
 | --- | --- |
