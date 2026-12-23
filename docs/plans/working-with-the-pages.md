@@ -89,18 +89,20 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
 
 - **One that belongs to a text stays in it.** It is numbered with the others there, and is in every
   kind of file.
-- **It stands in the text, or is fixed on the page.** In the text it is where it is written, at the
-  left, in the middle or at the right. Fixed, it is at the top of the page, at the foot, or where it
-  is dragged. Its size, and whether the text flows around it, are chosen in both cases.
-- **A switch says which page it is fixed on**: that of the *Text before* or of the *Text after*. It is
+- **It can stand anywhere on the page where the text before or after it is** (the owner,
+  2026-12-23), and is in its text wherever it stands: in line, where it is written, at the top of the
+  page, at the foot, or where it is dragged. Its size, and whether the text flows around it, are
+  chosen in all cases.
+- **A switch says which page that is**: that of the *Text before* or of the *Text after*. It is
   *Text before* from the start. Only text in the same element counts: where there is none before it,
   or none after it, that choice is grey. Dragging it to the other of the two pages turns the switch.
   To have it on another page than these it is moved in the text.
 - **Where it pushes its own text over to the next page, it stays where it is**, as today, since the
   two would otherwise move each other without end.
-- **One that is added to a page with text goes into that text**, as today, and is fixed where it was
-  drawn. One that belongs to no text, as on a poster or in an advertisement, stands in a box. Where
-  the page has no text it becomes an element of its own, named after its file.
+- **One that is not in the text is in a box** (the owner, 2026-12-23), and is then outside of the
+  element that is typeset: an element of its own, named after its file, as on a poster, in an
+  advertisement, or at the top of every page. *Add* has both, *Picture box* and *Picture* in the text,
+  so that it is the writer who says which.
 
 ### Pages
 
@@ -343,8 +345,7 @@ and not explained.
    cannot be edited there, and ways of doing it are needed. In the sketch, for the owner to try:
    the first click takes the box, the next puts the cursor in its words, and then one writes. The
    panel is of the paragraph the cursor is in, or of the words that are marked; *Paragraph* and
-   *Word* are no things to select any more. A new text box is written in at once. The page number
-   and the head are not written in. With the cursor in the text a picture there can be deleted, as
+   *Word* are no things to select any more. A new text box is written in at once. With the cursor in the text a picture there can be deleted, as
    in the text itself. The engine is quick enough: in a book of 588 pages the pages follow a
    changed word in some 7 ms, after 30 to 50 ms in which the document is read. The third of a
    second that one waits today is a pause that is waited for on purpose (`AFTER` in
@@ -371,8 +372,8 @@ and not explained.
    of the document types that come with Glaukopis has such a box.
 
 9. **What the sketch does where the rules above say nothing**, or say two things:
-   - A picture that is drawn on a text goes into that text. One that is drawn beside all texts gets a
-     box with an element of its own, also where the page has text elsewhere, as on a poster.
+   - A picture that is pasted on a text goes into that text, and one that is pasted beside all texts
+     gets a box.
    - A box that is copied takes a copy of its text along, as a new element, where the whole text
      stands in that box. Where the text goes through several boxes, it goes on in the copy.
    - An image that had no room on the page it is written at, and so stands on the next, goes to the
@@ -386,6 +387,25 @@ and not explained.
    - *Cut* is an action beside *Copy*, so that an image can be moved in its text: it is pasted where the
      cursor is.
    - *Applies to* has *Every page like this* for a page that repeats, between *This page* and *All pages*.
+
+10. **Fields in any text.** The owner asked why the page number cannot be written in, and whether the
+   writer can put in such fields: *This is page x*. In the sketch, for the owner to try: *Field* is an
+   action where the cursor is, in any text, with *Page number*, *Number of pages*, *Title*, *Page of the
+   next box* and *Page of the previous box*. A field is as one letter of the text. The page number and
+   the header are boxes with such words, and are written in as any other; what is written there holds
+   on every page that has the box.
+11. **A text that is to be on every page.** A text goes on from page to page, so that a short one stands on the
+   first alone. In the sketch the words of a box become its *Own words*, the same on every page, when
+   *Every page like this* is chosen for a box that has room for its whole text. They are then no
+   element of the tree.
+12. **How one says where a text goes on, and sees it.** The owner did not find how the birthday was to go
+   on in another box. In the sketch the red sign at a box that is full is pressed, or *Go on in another
+   box*, and then a box, or a new one is drawn. Where a box of a text is selected, all its boxes are
+   outlined and numbered, with a line from each to the next, and the panel says *Box 2 of 3*, with
+   *Previous* and *Next*.
+13. **Moving straight.** What is dragged up or down keeps its place across, and the other way, until it is
+   taken well aside; with *Shift* it always does. *Centre on page* puts one thing, or several together, in
+   the middle, across or up and down.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 5 is written out by it.
@@ -415,7 +435,7 @@ one element for the main text.
    empty pages are made up to it (`kept` in `carried.rs`).
 6. **A page that is added can follow the text.**
 7. **The fields** *Page of the next box* and *Page of the previous box*.
-8. **An image that is fixed on the page can go with the text after it.** Today it goes with the place
+8. **An image that is not in line can go with the text after it.** Today it goes with the place
    it is written at.
 
 *Done when* a document with nothing in boxes of its own gives exactly the same pages as before, but
@@ -455,7 +475,8 @@ What is certain already, whatever the sketch settles:
     above.
 11. **Follow the text, or fixed**, is chosen at a box and at a page that is added, and a page is added
     after a page or after a run.
-12. **An image, a table or an equation stands in the text or is fixed on its page**, with the switch.
+12. **An image, a table or an equation stands in line, or anywhere on the page of the text before or
+    after it**, with the switch.
 13. **The row of pages belongs to the document.** Today a chapter that is typeset alone has the pages laid by hand for the book too (`designOf` in
     `src/lib/document/designs.ts`), and those laid by hand for a chapter are not used in the book.
 

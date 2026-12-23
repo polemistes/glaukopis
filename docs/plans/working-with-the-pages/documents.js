@@ -3,7 +3,10 @@ const MM = 72 / 25.4;
 let made = 0;
 const id = (what) => `${what}${++made}`;
 const para = (s, t, o = {}) => ({ type: 'para', id: id('p'), s, t, o });
-/** A box: a place, that contains an element (`text`), words, or nothing. */
+/** What stands in a text and says something of the page: each is one letter of the text, and shown as what it says. */
+const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005' };
+const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', next: 'Page of the next box', previous: 'Page of the previous box' };
+/** A box: a place, that contains an element (`text`), words of its own (`paras`), or nothing. */
 const box = (x, y, w, h, more = {}) => ({ id: id('b'), x, y, w, h, z: 1, turn: 0, wrap: 'none', away: 9, inset: 0, cols: 1, gap: 14, ...more });
 const element = (id, name, blocks = [], more = {}) => ({ id, in: null, title: para('name', name), blocks, heading: false, type: null, ...more });
 const sheet = (boxes, more = {}) => ({ id: id('page'), over: {}, boxes, ...more });
@@ -51,12 +54,12 @@ function design(type, of) {
   };
   const book = { Novel: [11, 10, 13, 16], 'Academic book': [20, 16, 20, 22], Report: [25, 25, 24, 26], Magazine: [17, 17, 19, 20], Poster: [20, 20, 20, 20] }[type].map((v) => v * MM);
   const [inner, outer, top, foot] = book;
-  const words = (id, y, s, t) => box(inner, y, w - inner - outer, 13, { id, z: 0, words: t, s });
+  const words = (id, y, s, t) => box(inner, y, w - inner - outer, 13, { id, z: 0, paras: [para(s, t)] });
   const poster = type === 'Poster';
   return {
     marked: true, type, w, h, facing: !poster && type !== 'Report', first: 1, bg: '#ffffff', styles, ties: [],
     margins: { inner, outer, top, foot },
-    master: poster ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'head', '{title}')]), words('number', h - foot * 0.78, 'number', '{page}')],
+    master: poster ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'head', FIELD.title)]), words('number', h - foot * 0.78, 'number', FIELD.page)],
     row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
   };
 }
@@ -136,9 +139,9 @@ function magazine() {
   plan.row = [
     sheet([
       box(m, top, wide, 60, { text: 'bear' }), bearBox,
-      box(m, top + 410, wide, 13, { words: 'Continued on page {next}', s: 'goes', of: bearBox.id }),
+      box(m, top + 410, wide, 13, { paras: [para('goes', `Continued on page ${FIELD.next}`)], of: bearBox.id }),
       box(m, top + 440, wide, 150, { ...three, text: 'cook' }),
-      box(-54, 210, 150, 14, { turn: -90, words: 'FARTHEST NORTH', s: 'side' }),
+      box(-54, 210, 150, 14, { turn: -90, paras: [para('side', 'FARTHEST NORTH')] }),
     ]),
     sheet([
       box(0, 0, 0, 0, { z: 0, fill: true, ...three, text: 'dogs' }),
@@ -146,7 +149,7 @@ function magazine() {
     ]),
     sheet([box(m, top, wide, foot - top, { bg: '#e4ecec', inset: 40, text: 'advert' }), box(m + 130, top + 250, wide - 260, 300, { z: 2, text: 'photo' })]),
     sheet([
-      box(m, top, wide, 13, { words: 'Continued from page {previous}', s: 'goes', of: bearOn.id }), bearOn,
+      box(m, top, wide, 13, { paras: [para('goes', `Continued from page ${FIELD.previous}`)], of: bearOn.id }), bearOn,
       box(m, top + 300, wide, foot - top - 300, { ...three, text: 'hoppers' }),
     ]),
   ];

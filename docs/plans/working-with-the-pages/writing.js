@@ -27,7 +27,7 @@ function reach(word, letters) {
   let [x, left] = [0, letters];
   for (const piece of word.pieces) {
     if (left <= 0) break;
-    x += wide(piece.t.slice(0, left), piece.st);
+    x += piece.shown === undefined ? wide(piece.t.slice(0, left), piece.st) : piece.w;
     left -= piece.t.length;
   }
   return x;
@@ -55,9 +55,11 @@ function caretNear(n, x, y, wanted) {
   }
   return best;
 }
-const lineAt = (i, at) => {
+/** The words of a box that comes again are on many pages; of those only the page that the cursor is on. */
+const onlyOn = (ref) => (found(ref.j)?.list ? (holding(ref)?.p ?? null) : null);
+const lineAt = (i, at, on = null) => {
   for (const { page, one, item } of pieces()) {
-    if (item.type !== 'para' || item.p.id !== i) continue;
+    if (item.type !== 'para' || item.p.id !== i || (on && page.id !== on)) continue;
     for (const line of item.lines) {
       const last = line.words.at(-1);
       if (at >= line.words[0].at && at <= last.at + last.t.length) return { page, one, item, line };
@@ -73,7 +75,7 @@ function caretRect(ref) {
     return b ? { n: pageNo(ref.up.p), x: b.x + b.inset, y: b.y + b.inset, w: 0, h: Math.min(size * lead, b.h), about: b } : null;
   }
   const { i, at } = caretOf(ref);
-  const there = lineAt(i, at);
+  const there = lineAt(i, at, onlyOn(ref));
   if (there) {
     const { page, one, line } = there;
     const word = line.words.findLast((w) => at >= w.at) ?? line.words[0];
@@ -133,7 +135,7 @@ function part(ref) {
   if (!listOf(ref.j)) return ref;
   const { e, p } = found(ref.j);
   const [t, n] = [p.t, ref.b];
-  const s = p === e.title ? (e.blocks.find((b) => b.type === 'para')?.s ?? 'free') : p.s === 'first' && D().styles.body && e.blocks.some((b) => b.s === 'body') ? 'body' : p.s;
+  const s = !e ? p.s : p === e.title ? (e.blocks.find((b) => b.type === 'para')?.s ?? 'free') : p.s === 'first' && D().styles.body && e.blocks.some((b) => b.s === 'body') ? 'body' : p.s;
   const made = { type: 'para', id: id('p'), s, t: t.slice(n), o: s === p.s ? { ...p.o } : {}, m: (p.m ?? []).filter((m) => m.b > n).map((m) => ({ ...m, a: Math.max(0, m.a - n), b: m.b - n })) };
   for (const a of placesIn(p)) if (a.at >= n && n) (a.i = made.id), (a.at -= n);
   takeOut(p, n, t.length);
@@ -148,7 +150,7 @@ function begin_(ref) {
   if (e) e.blocks.push(p);
   else {
     const made = newElement('', [p]);
-    sayOfBox(ref.up, { text: made.id, words: null });
+    sayOfBox(ref.up, { text: made.id, paras: null });
     if (S.at === 'poster') p.s = 'body';
   }
   return { k: 'text', i: p.id, a: 0, j: p.id, b: 0, up: ref.up };
@@ -162,7 +164,7 @@ function write(fn, key) {
 const writeIn = (t) =>
   write((ref) => {
     let to = takeOutMarked(ref);
-    t.replaceAll('\r', '').split('\n').forEach((line, k) => {
+    readWords(t).replaceAll('\r', '').split('\n').forEach((line, k) => {
       if (k) to = part(to);
       put(paraOf(to.j), to.b, line);
       to = at_(to, to.j, to.b + line.length);
@@ -211,10 +213,11 @@ function sideways(ref, way, whole) {
 }
 /** The line over or under, in the order the text runs; the cursor keeps as far in as it was. */
 function upright(ref, way) {
-  const here = lineAt(ref.j, ref.b);
+  const on = onlyOn(ref);
+  const here = lineAt(ref.j, ref.b, on);
   if (!here) return { i: ref.j, at: ref.b };
   const list = listOf(ref.j)?.map((b) => b.id) ?? [ref.j];
-  const lines = [...pieces()].filter(({ item }) => item.type === 'para' && list.includes(item.p.id)).flatMap(({ page, one, item }) => item.lines.map((line) => ({ page, one, item, line })));
+  const lines = [...pieces()].filter(({ item, page }) => item.type === 'para' && list.includes(item.p.id) && (!on || page.id === on)).flatMap(({ page, one, item }) => item.lines.map((line) => ({ page, one, item, line })));
   const own = lines;
   const k = own.findIndex((l) => l.line === here.line);
   S.goal ??= caretRect(ref).x - here.item.x;
@@ -235,7 +238,7 @@ function toEnd(ref, way, all) {
     const p = way < 0 ? ps[0] : ps.at(-1);
     return { i: p.id, at: way < 0 ? 0 : p.t.length };
   }
-  const line = lineAt(ref.j, ref.b)?.line;
+  const line = lineAt(ref.j, ref.b, onlyOn(ref))?.line;
   if (!line) return { i: ref.j, at: ref.b };
   const last = line.words.at(-1);
   return { i: ref.j, at: way < 0 ? line.words[0].at : last.at + last.t.length };
@@ -322,7 +325,7 @@ const written_ = () => {
 pen_.addEventListener('compositionstart', () => (composing = true));
 pen_.addEventListener('compositionend', () => ((composing = false), written_()));
 pen_.addEventListener('input', written_);
-const markedWords = () => marked(S.sel[0]).map(([p, a, b]) => p.t.slice(a, b)).join('\n');
+const markedWords = () => marked(S.sel[0]).map(([p, a, b]) => shownWords(p.t.slice(a, b))).join('\n');
 for (const what of ['copy', 'cut'])
   pen_.addEventListener(what, (event) => {
     const ref = writing();

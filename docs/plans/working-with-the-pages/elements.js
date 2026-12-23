@@ -6,7 +6,7 @@ const under = (i) => P().els.filter((e) => e.in === i);
 /** An element and those it stands in, from it and up. */
 const upFrom = (e) => (e ? [e, ...upFrom(el(e.in))] : []);
 const isUnder = (e, over) => upFrom(e).some((one) => one.id === over.id);
-const nameOfEl = (e) => e?.title.t || 'Untitled';
+const nameOfEl = (e) => shownWords(e?.title.t ?? '') || 'Untitled';
 /** The top has the name of the element that is typeset, until it is given one of its own. */
 const nameOfTop = () => P().name || nameOfEl(P().els.find((e) => P().docs[e.id]?.marked) ?? P().els[0]);
 
@@ -18,7 +18,39 @@ const textOf = (e, top = true) =>
 const parasIn = (b) => (b.type === 'para' ? [b] : b.type === 'table' ? b.rows.flat() : b.caption ? [b.caption] : []);
 const allParas = () => P().els.flatMap((e) => [e.title, ...e.blocks.flatMap(parasIn)]);
 
-/** Where a piece of text or a paragraph is: its element, and what stands in that. */
+/** The words that boxes have of their own, as a page number: they are in no element, and the same wherever the box comes again. */
+function* ownWords() {
+  const of = function* (one) {
+    for (const b of [...(one?.boxes ?? []), ...Object.values(one?.over ?? {})]) if (b.paras) yield b.paras;
+  };
+  const pages = function* (list) {
+    for (const p of list ?? []) {
+      for (const one of [p, p.like, ...Object.values(p.copies ?? {})]) yield* of(one);
+      yield* pages(p.inserts);
+    }
+  };
+  yield* of({ boxes: P().loose });
+  for (const d of [D(), ...Object.values(P().docs).filter((one) => one !== D())]) {
+    yield* of({ boxes: d.master });
+    yield* pages(d.row);
+  }
+  yield* pages(P().loosePages);
+  for (const e of P().els) yield* pages(e.row);
+}
+/** The same boxes once more, with words of their own, telling of each other as those did. */
+const boxesAnew = (list) => {
+  const made = list.map((b) => ({ ...wordsAnew(clone(b)), id: id('b') }));
+  for (const b of made) if (b.of) b.of = made[list.findIndex((one) => one.id === b.of)]?.id ?? b.of;
+  return made;
+};
+const wordsAnew = (b) => (b.paras ? { ...b, paras: b.paras.map((p) => ({ ...clone(p), id: id('p') })) } : b);
+
+/** Fields as they are told in a list or a name, and read again. */
+const shownWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(c, `[${FIELDS[f]}]`), t);
+const readWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(`[${FIELDS[f]}]`, c), t);
+const fieldsIn = (t) => Object.keys(FIELD).filter((f) => t.includes(FIELD[f]));
+
+/** Where a piece of text or a paragraph is: its element, and what stands in that; or the words of a box (`list`). */
 function found(i) {
   for (const e of P().els) {
     if (e.title.id === i) return { e, b: e.title, p: e.title };
@@ -27,6 +59,10 @@ function found(i) {
       const p = b.type === 'para' ? null : parasIn(b).find((one) => one.id === i);
       if (p) return { e, b, p };
     }
+  }
+  for (const list of ownWords()) {
+    const p = list.find((one) => one.id === i);
+    if (p) return { b: p, p, list };
   }
   return null;
 }
@@ -39,7 +75,7 @@ const rootOf = (e) => upFrom(e).find((one) => set.boxed?.has(one.id)) ?? e;
 /** What a paragraph stands among, from the first to the last; none for the words of a cell or a caption. */
 function listOf(i) {
   const at = found(i);
-  return at && at.b.id === i ? textOf(rootOf(at.e)) : null;
+  return at?.list ?? (at && at.b.id === i ? textOf(rootOf(at.e)) : null);
 }
 
 /** An element can be put in a box where nothing of it is in one, and it stands in no text that is. */
@@ -53,7 +89,7 @@ const newElement = (name, blocks, more = {}) => {
 /** One that was given no name is called by its first words, once it is left. */
 function nameByWords(e) {
   if (!e || e.title.t || e.pic) return;
-  const words = e.blocks.find((b) => b.type === 'para' && b.t.trim())?.t.trim().split(/\s+/) ?? [];
+  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE005]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
   const short = words.slice(0, 5).join(' ').replace(/[.,;:!?–—-]+$/, '');
   if (short) e.title.t = short;
 }
@@ -67,7 +103,8 @@ const places = () => [
 const placesIn = (p) => places().filter((a) => a.i === p.id);
 
 function removeBlock(b, to = null) {
-  const { e } = found(b.id);
+  const { e, list } = found(b.id);
+  if (list) return void list.splice(list.indexOf(b), 1);
   if (b === e.title) return dissolve(e);
   const k = e.blocks.indexOf(b);
   const into = to ?? [...e.blocks.slice(0, k).reverse(), ...e.blocks.slice(k + 1), e.title].find((one) => one.type === 'para' && one !== b);
@@ -86,8 +123,9 @@ function dissolve(e) {
   P().els.splice(P().els.indexOf(e), 1);
 }
 function putAfter(p, made) {
-  const { e } = found(p.id);
-  if (p === e.title) e.blocks.unshift(made);
+  const { e, list } = found(p.id);
+  if (list) list.splice(list.indexOf(p) + 1, 0, made);
+  else if (p === e.title) e.blocks.unshift(made);
   else e.blocks.splice(e.blocks.indexOf(p) + 1, 0, made);
 }
 
@@ -111,7 +149,7 @@ function byItself(i) {
   const first = clone(like.row.find((p) => p.repeat) ?? { boxes: [] });
   const look = first.boxes.find((b) => b.fill) ?? {};
   return {
-    marked: false, type: el(i).type ?? like.type, w, h, facing, bg, styles, margins, master, first: 1, ties: [],
+    marked: false, type: el(i).type ?? like.type, w, h, facing, bg, styles, margins, master: master.map(wordsAnew), first: 1, ties: [],
     row: [{ id: id('page'), over: {}, repeat: 'one', left: false, boxes: [box(0, 0, 0, 0, { z: 0, fill: true, text: i, cols: look.cols ?? 1 })] }],
   };
 }

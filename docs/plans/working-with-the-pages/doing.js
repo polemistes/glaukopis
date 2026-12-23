@@ -98,10 +98,35 @@ function setScope(to) {
       delete b.alone;
       delete b.follow;
       if (mirrored(D(), page)) b.x = D().w - b.x - b.w;
+      wordsOfItsOwn(b);
       page.src.boxes.push(b);
     } else if (WIDER[to] > WIDER[S.scope]) for (const again of S.since.values()) again(to);
     S.scope = to;
   });
+}
+/**
+ * A text that is whole in one box would leave that box empty on all pages but the first. So its words become the box's
+ * own, and are the same on every page, as a page number is.
+ */
+function wordsOfItsOwn(b) {
+  const e = b.text && el(b.text);
+  const run = e && set.runs.get(e.id);
+  if (!e || e.pic || !run || run.boxes.length !== 1 || run.boxes[0].one.full || under(e.id).length || P().docs[e.id] || e.blocks.some((p) => p.type !== 'para' || placesIn(p).length)) return;
+  b.paras = [...(e.heading ? [e.title] : []), ...e.blocks];
+  b.text = null;
+  spliced(P().els, e);
+}
+/** Something said of the words that a box has of its own: on this page alone, where they are then others, or wherever it comes. */
+function sayOfWords(ref, fn, scope) {
+  const { b, from } = keptBox(ref);
+  if (scope === 'one' && ['like', 'master'].includes(from)) {
+    const over = saidHere(pg(ref.p)).over;
+    const mine = (over[b.id] ??= {});
+    mine.paras ??= wordsAnew({ paras: boxNow(ref).paras }).paras;
+    return mine.paras.forEach(fn);
+  }
+  if (saidOf(pg(ref.p)).over?.[b.id]?.paras) sayOfBox(ref, { paras: boxNow(ref).paras }, scope);
+  (b.paras ?? []).forEach(fn);
 }
 const scopesOf = (ref) => {
   if (!ref) return null;
@@ -187,14 +212,14 @@ function fixInText(block, n, r, one) {
   block.fixed = { id: id('b'), x: r.x, y: r.y, w: r.w, z: topOf(n), wrap: 'round', away: 9, spot: 'free', side: at === ends || !starts ? 'before' : 'after' };
   return boxRef(set[n].id, block.fixed.id);
 }
-/** From where it is in the text to a place on the page it is on, or back. */
-function fixFigure(ref) {
+/** From where it is written to a place of its own on the page it is on, or back. */
+function fixFigure(ref, spot = 'free') {
   const block = blockOf(ref.i);
   const at = standsAt(ref)[0];
   const beside = textBeside(block);
   const on = (side) => beside[side] && placeOf(beside[side])?.n === at.n;
   const side = on('before') ? 'before' : on('after') ? 'after' : beside.before ? 'before' : 'after';
-  block.fixed = { id: id('b'), x: at.x, y: at.y, w: at.w, z: topOf(at.n), wrap: block.wrap === 'round' ? 'round' : (block.wrap ?? 'over'), away: block.away ?? 9, spot: 'free', side };
+  block.fixed = { id: id('b'), x: at.x, y: at.y, w: at.w, z: topOf(at.n), wrap: block.wrap === 'round' ? 'round' : (block.wrap ?? 'over'), away: block.away ?? 9, spot, side };
   return boxRef(set[at.n].id, block.fixed.id);
 }
 function backInText(ref) {
@@ -399,7 +424,7 @@ function chapterOn(page) {
 }
 function ownPages(e, page, on) {
   if (!on) return void delete e.row;
-  const like = (more) => sheet(page.src.boxes.filter((b) => !b.alone).map((b) => ({ ...clone(b), id: id('b') })), { left: page.src.left, ...(page.src.like && { like: { ...clone(page.src.like), over: {} } }), ...more });
+  const like = (more) => sheet(boxesAnew(page.src.boxes.filter((b) => !b.alone)), { left: page.src.left, ...(page.src.like && { like: { ...clone(page.src.like), over: {} } }), ...more });
   e.row = [like({}), like({ again: true })];
   marks();
 }
@@ -416,21 +441,83 @@ const DO = {
   back: { name: 'Send to back', icon: 'send-to-back', run: () => order(-1), can: () => canOrder(-1) },
   earlier: { name: 'Move earlier', icon: 'arrow-left', run: () => movePage(-1), can: () => canMovePage(-1) },
   later: { name: 'Move later', icon: 'arrow-right', run: () => movePage(1), can: () => canMovePage(1) },
+  goOn: { name: 'Go on in another box', icon: 'corner-down-right', run: () => goOnFromHere(), can: () => !!boxToGoOn() },
+  field: { name: 'Field', icon: 'brackets', run: (from) => askField(from), can: () => !!writing() },
   tie: { name: 'Tie', icon: 'link', run: () => startTie(), can: canTie },
   untie: { name: 'Untie', icon: 'unlink', run: untie, can: () => !!tieHere() },
 };
 const CAN = {
   doc: ['add', 'paste'],
   page: ['add', 'copy', 'paste', 'delete', 'earlier', 'later'],
-  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back'],
+  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn'],
+  make: ['field', 'cut', 'copy', 'paste', 'delete', 'front', 'back'],
   several: ['cut', 'copy', 'paste', 'delete', 'front', 'back'],
   pic: ['cut', 'copy', 'paste', 'delete'],
   table: ['cut', 'copy', 'paste', 'delete'],
-  text: ['tie', 'untie'],
+  text: ['field', 'tie', 'untie'],
   cell: [],
 };
-const kindNow = () => (S.sel.length > 1 ? 'several' : S.sel[0]?.make ? 'box' : (S.sel[0]?.k ?? 'doc'));
+const kindNow = () => (S.sel.length > 1 ? 'several' : S.sel[0]?.make ? 'make' : (S.sel[0]?.k ?? 'doc'));
 const boxesTaken = () => S.sel.filter((r) => r.k === 'box' && boxNow(r));
+
+// ---- fields, and a text that goes on in another box ----
+
+function askField(from) {
+  const r = from?.getBoundingClientRect?.() ?? { left: innerWidth / 2, bottom: innerHeight / 3 };
+  S.menu = { fields: true, x: r.left, y: r.bottom + 4 };
+  draw();
+}
+/** A field put in where the cursor is. One that tells where a text goes on or comes from is of the box that this one touches. */
+function putField(f) {
+  S.menu = null;
+  if (!writing()) return draw();
+  if (['next', 'previous'].includes(f)) {
+    const ref = holding(S.sel[0]);
+    const b = boxNow(ref);
+    if (!b.of) {
+      const of = touching(b, pg(ref.p).boxes.filter((one) => one.what === 'text' && one.b.id !== b.id));
+      if (of) keptBox(ref).b.of = of;
+    }
+  }
+  writeIn(FIELD[f]);
+}
+/** The box with a text that is selected, or that the cursor is in. */
+const boxToGoOn = () => {
+  const ref = S.sel.length === 1 && holding(S.sel[0]);
+  return ref && boxSet(ref)?.what === 'text' ? ref : null;
+};
+function goOnFromHere(ref = boxToGoOn()) {
+  if (!ref) return;
+  Object.assign(S, { goingOn: ref, sel: [ref], menu: null, tying: null, adding: null });
+  draw();
+}
+/** Whether a text can go on in the box at a point: in one that is empty or one it goes through already, and never on a page before. */
+function boxToGoOnIn(at) {
+  const from = S.goingOn;
+  if (at.n < pageNo(from.p)) return null;
+  const text = boxNow(from).text;
+  return stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && r.b !== from.b && (boxSet(r).what === null || boxNow(r).text === text)) ?? null;
+}
+/** The text goes on: in the box that was pressed, or in a new one that was drawn. */
+function goOnIn(at, drawn) {
+  const from = S.goingOn;
+  let ref = drawn ? null : boxToGoOnIn(at);
+  if (!ref && at.n < pageNo(from.p)) return;
+  S.goingOn = null;
+  if (ref) take([ref]);
+  change(() => {
+    if (!ref) {
+      const { w, h, cols, gap, inset } = boxNow(from);
+      const r = drawn ?? { x: Math.min(at.x, D().w - w), y: Math.min(at.y, D().h - h), w, h };
+      const b = box(r.x, r.y, r.w, r.h, { z: topOf(at.n), wrap: S.at === 'poster' ? 'none' : 'round', ...(drawn ? {} : { cols, gap, inset }) });
+      fixOn(b, set[at.n]);
+      set = setPages(D());
+      ref = boxRef(set[at.n].id, b.id);
+    }
+    goOnFrom(ref, `${from.p}|${from.b}`);
+  });
+  take([ref]);
+}
 
 // ---- words that are tied, in two texts that go through boxes of their own ----
 
@@ -438,7 +525,7 @@ const textsHere = () => [...(set.runs?.values() ?? [])].filter((run) => run.boxe
 function wordHere() {
   const ref = writing();
   const p = ref && !ref.make && paraOf(ref.i);
-  if (!p || !listOf(ref.i)) return null;
+  if (!p || !listOf(ref.i) || !elementOf(ref.i)) return null;
   const { from } = span(ref);
   const word = wordAt(paraOf(from.i).t, from.at);
   return { i: from.i, at: word[0] };
@@ -527,7 +614,7 @@ function copy(cut = false) {
   draw();
 }
 function madeOf({ b, e, cut }, shift = {}) {
-  const made = { ...clone(b), ...shift, id: id('b') };
+  const made = { ...wordsAnew(clone(b)), ...shift, id: id('b') };
   if (e) {
     // What was cut is the same element again, where it is not in another box by now.
     const was = el(e.of);
@@ -542,6 +629,7 @@ function paste() {
     const made = sheet([], { over: clone(S.clip.over), bg: S.clip.bg, ...(S.clip.margins && { margins: clone(S.clip.margins) }) });
     change(() => {
       made.boxes = S.clip.page.map((one) => madeOf(one));
+      for (const b of made.boxes) if (b.of) b.of = made.boxes[S.clip.page.findIndex((one) => one.b.id === b.of)]?.id ?? null;
       made.over = Object.fromEntries(Object.entries(made.over).filter(([b]) => D().master.some((m) => m.id === b)));
       putBeside([made], page, true, true);
       marks();
@@ -580,9 +668,14 @@ function pasteFigure({ block, at }, n, by, cursor) {
   }
   return putFigure(made, n, { ...at, x: at.x + by, y: at.y + by }) ?? null;
 }
-/** A picture or a table on a page: in the text that it is drawn on, or else a box with an element of its own. */
-function putFigure(block, n, r) {
-  const on = textUnder(n, r);
+/** The text of a page that is nearest to a place on it. */
+const textBesideOf = (n, r) => touching(r, set[n].boxes.filter((one) => one.what === 'text' && one.items.some((i) => i.lines) && !one.b.turn));
+/**
+ * A picture or a table on a page: in the text that it is put on, or else in a box, with an element of its own. `way` says
+ * which, where the writer has said it: `text` is then the nearest text of the page.
+ */
+function putFigure(block, n, r, way = null) {
+  const on = way === 'box' ? null : (textUnder(n, r) ?? (way === 'text' ? boxSet({ p: set[n].id, b: textBesideOf(n, r) }) : null));
   const ref = on && fixInText(block, n, r, on);
   if (ref) return ref;
   const e = block.type === 'table' ? newElement('Table', [block]) : newElement(block.src, [], { pic: { src: block.src } });

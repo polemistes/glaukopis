@@ -154,8 +154,35 @@ function sizeColumn(block, c, share) {
   block.cols[beside] = both - block.cols[c];
 }
 
+/** To the middle of the page, across or up and down: one thing, or several together. */
+const centreField = (refs, off = false) => ({
+  id: 'centre', label: 'Centre on page', type: 'buttons', off, options: [['x', 'Horizontally', 'align-center-vertical'], ['y', 'Vertically', 'align-center-horizontal']],
+  get: () => null,
+  set: (c) => {
+    const all = refs.filter((ref) => ref.k === 'box' && boxNow(ref)).map((ref) => ({ ref, b: boxNow(ref), r: around(boxNow(ref)) }));
+    const [side, size] = c === 'x' ? ['w', D().w] : ['h', D().h];
+    const from = Math.min(...all.map(({ r }) => r[c]));
+    const by = (size - Math.max(...all.map(({ r }) => r[c] + r[side])) - from) / 2;
+    all.forEach(({ ref, b }) => say(`centre-${c}-${ref.b}`, (sc) => sayOfBox(ref, { x: b.x, y: b.y, w: b.w, [c]: b[c] + by }, sc)));
+  },
+});
+/** Which box of its text it is, and the way to the one before and the one after. */
+function runField(ref) {
+  const all = boxSet(ref).run?.boxes ?? [];
+  const k = all.findIndex((at) => at.pg.id === ref.p && at.one.b.id === ref.b);
+  return {
+    id: 'run', label: `Box ${k + 1} of ${all.length}`, type: 'buttons', go: true, get: () => null,
+    options: [[-1, 'Previous', 'arrow-left', k < 1], [1, 'Next', 'arrow-right', k >= all.length - 1]],
+    set: (way) => {
+      const { pg: page, one } = all[k + way];
+      take([boxRef(page.id, one.b.id)]);
+      show(page.id);
+    },
+  };
+}
+
 const WRAPS = [['none', 'None'], ['round', 'Around'], ['over', 'Above and below']];
-/** A picture or a table of a text: in the text, or fixed on the page of the text before or after it. */
+/** A picture or a table of a text: in line, where it is written, or anywhere on the page of the text before or after it. */
 function figureGroups(ref, block) {
   const f = block.fixed;
   const beside = textBeside(block);
@@ -165,19 +192,24 @@ function figureGroups(ref, block) {
   const width = f
     ? mm(() => f.w, (v) => (f.w = Math.max(v, 10)), 'Width', 'w', { step: 2 })
     : mm(() => at()?.w ?? 0, (v) => (block.w = Math.min(1, Math.max(0.1, ((block.w ?? 1) * v) / (at()?.w || 1)))), 'Width', 'w', { step: 2 });
+  const none = !beside.before && !beside.after;
+  const to = (v) => {
+    if (v === 'line') return void (f && S.sel.splice(0, 1, backInText(ref)));
+    if (!f) return void S.sel.splice(0, 1, fixFigure(ref, v));
+    Object.assign(f, v === 'free' ? { spot: v, x: at().x, y: at().y } : { spot: v });
+  };
   const out = [
     ['Position', [
       {
-        id: 'position', label: '', type: 'choice', options: [['text', 'In the text'], ['page', 'Fixed on the page', !beside.before && !beside.after]], get: () => (f ? 'page' : 'text'),
-        set: (v) => (v === 'page') !== !!f && S.sel.splice(0, 1, v === 'page' ? fixFigure(ref) : backInText(ref)),
+        id: 'position', label: 'Place', type: 'choice', options: [['line', 'In line'], ['top', 'Top', none], ['foot', 'Bottom', none], ['free', 'Free', none]],
+        get: () => (f ? f.spot : 'line'), set: to,
       },
-      f
-        ? { id: 'spot', label: 'Place', type: 'choice', options: [['top', 'Top'], ['foot', 'Bottom'], ['free', 'Free']], get: () => f.spot, set: (v) => (v === 'free' ? Object.assign(f, { spot: v, x: at().x, y: at().y }) : (f.spot = v)) }
-        : { id: 'at', label: 'Place', type: 'icons', options: ALIGN.slice(0, 3), get: () => block.at ?? 'center', set: (v) => (block.at = v) },
+      { id: 'at', label: 'Alignment', type: 'icons', off: f?.spot === 'free', options: ALIGN.slice(0, 3), get: () => (f?.spot === 'free' ? null : (block.at ?? 'center')), set: (v) => (block.at = v) },
       {
         id: 'side', label: 'On the page of', type: 'choice', options: [['before', 'Text before', !f || !beside.before], ['after', 'Text after', !f || !beside.after]],
         get: () => (f ? sideOf(block) : null), set: (v) => (f.side = v),
       },
+      centreField([ref], f?.spot !== 'free'),
     ]],
     ['Size', [width]],
     ['Text wrap', [
@@ -191,10 +223,6 @@ function figureGroups(ref, block) {
 }
 
 // ---- what a box contains ----
-
-const FIELDS = { page: 'Page number', title: 'Title', next: 'Page of the next box', previous: 'Page of the previous box' };
-const shownWords = (t) => t.replace(/\{(\w+)\}/g, (all, f) => (FIELDS[f] ? `[${FIELDS[f]}]` : all));
-const readWords = (t) => Object.entries(FIELDS).reduce((out, [f, name]) => out.replaceAll(`[${name}]`, `{${f}}`), t);
 
 /** The boxes that a box can go on from: those of each text on its own page, and the last one before. A text never goes back. */
 function goesOnFrom(ref) {
@@ -224,7 +252,7 @@ function goOnFrom(ref, value) {
   const page = pg(ref.p);
   const here = (set.runs.get(from.text)?.boxes ?? []).filter((at) => at.pg === page && at.one.b.id !== ref.b).map((at) => at.one.b.id);
   here.splice(p === page.id ? here.indexOf(b) + 1 : 0, 0, ref.b);
-  say('holds', (sc) => sayOfBox(ref, { text: from.text, words: null, seq: here.indexOf(ref.b) + 1 }, sc));
+  say('holds', (sc) => sayOfBox(ref, { text: from.text, paras: null, seq: here.indexOf(ref.b) + 1 }, sc));
   if (here.length > 1) here.forEach((one, k) => one !== ref.b && sayOfBox({ ...ref, b: one }, { seq: k + 1 }));
 }
 function containsField(ref) {
@@ -233,12 +261,14 @@ function containsField(ref) {
   const tree = (i, deep) => under(i).flatMap((e) => [[`e:${e.id}`, `${'\u2003'.repeat(deep)}${nameOfEl(e)}`, e.id !== b.text && !isFree(e) && !freeWithout(e, ref)], ...tree(e.id, deep + 1)]);
   return {
     id: 'holds', label: 'Contains', type: 'select', full: true, off: b.kind === 'line',
-    options: [['', 'Nothing'], ['words', 'Words'], ['picture', 'New picture'], { group: 'Elements', options: tree(null, 0) }, { group: 'Goes on from', options }],
-    get: () => (b.words != null ? 'words' : of ? `on:${of}` : b.text ? `e:${b.text}` : ''),
+    options: [['', 'Nothing'], ['words', 'Own words'], ['picture', 'New picture'], { group: 'Elements', options: tree(null, 0) }, { group: 'Goes on from', options }],
+    get: () => (b.paras ? 'words' : of ? `on:${of}` : b.text ? `e:${b.text}` : ''),
     set: (v) => {
       if (v.startsWith('on:')) return goOnFrom(ref, v.slice(3));
       const text = v === 'picture' ? newElement('owl', [], { pic: { src: 'owl' } }).id : v.startsWith('e:') ? v.slice(2) : null;
-      say('holds', (sc) => sayOfBox(ref, { text, words: v === 'words' ? '' : null, seq: null }, sc));
+      const paras = v === 'words' ? [{ ...para('free', ''), m: [] }] : null;
+      say('holds', (sc) => sayOfBox(ref, { text, paras, seq: null }, sc));
+      if (paras) S.sel = [{ k: 'text', i: paras[0].id, a: 0, j: paras[0].id, b: 0, up: ref }];
     },
   };
 }
@@ -261,18 +291,12 @@ function boxGroups(ref) {
   const out = [];
 
   const first = line ? [] : [...(e ? [nameField(e)] : []), containsField(ref)];
-  if (what === 'words') {
-    const texts = page.boxes.filter((one) => one.what === 'text');
-    first.push(
-      { id: 'words', label: 'Words', type: 'text', full: true, get: () => shownWords(b.words), set: (v) => put('words', { words: readWords(v) }) },
-      { id: 'field', label: 'Add field', type: 'select', options: [['', ''], ...Object.entries(FIELDS)], get: () => '', set: (v) => {
-        const touched = ['next', 'previous'].includes(v) && !b.of ? touching(b, texts) : null;
-        put('words', { words: `${b.words}${b.words && !b.words.endsWith(' ') ? ' ' : ''}{${v}}`, ...(touched && { of: touched }) });
-      } },
-    );
-    if (/\{(next|previous)\}/.test(b.words))
-      first.push({ id: 'of', label: 'Text box', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v }), options: [...(b.of ? [] : [['', '']]), ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] });
+  const written = what === 'words' ? b.paras : e && !e.pic ? textOf(e).filter((p) => p.type === 'para') : [];
+  if (written.some((p) => fieldsIn(p.t).some((f_) => ['next', 'previous'].includes(f_)))) {
+    const texts = page.boxes.filter((one) => one.what === 'text' && one.b.id !== b.id);
+    first.push({ id: 'of', label: 'Text box', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v }), options: [...(b.of ? [] : [['', '']]), ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] });
   }
+  if (what === 'text' && boxSet(ref).run?.boxes.length > 1) first.push(runField(ref));
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
   if (first.length) out.push(['', first]);
 
@@ -282,7 +306,7 @@ function boxGroups(ref) {
     set: (v) => (v === 'text') !== (b.from === 'text') && follows(ref, v === 'text'),
   }]]);
 
-  if (what === 'words') out.push(['Text', textFields(() => styleOf(D(), { id: '', s: b.s ?? 'number', o: boxNow(ref).o ?? {} }), (said) => put('o', { o: { ...boxNow(ref).o, ...said } }))]);
+  if (what === 'words' && b.paras.length) out.push(['Text', textFields(() => styleOf(D(), boxNow(ref).paras[0]), (said) => say(Object.keys(said)[0], (sc) => sayOfWords(ref, (p) => Object.assign(p.o, said), sc)))]);
   const paras = e && !e.pic ? textOf(e).filter((p) => p.type === 'para' && elementOf(p.id).title !== p) : [];
   if (paras.length) out.push(['Text', textFields(() => styleOf(D(), paras[0]), (said) => paras.forEach((p) => Object.assign(p.o, said)))]);
 
@@ -290,7 +314,7 @@ function boxGroups(ref) {
     ...(line ? [] : [{ id: 'fill', label: 'Fill the margins', type: 'switch', get: () => !!boxNow(ref).fill, set: (v) => put('place', v ? { fill: true, turn: 0 } : { x: boxNow(ref).x }) }]),
     mm(() => boxNow(ref).x, (v) => put('place', { x: v }), 'Left', 'x'), mm(() => boxNow(ref).y, (v) => put('place', { y: v }), 'Top', 'y'),
     mm(() => boxNow(ref).w, (v) => put('place', { w: Math.max(v, 1) }), 'Width', 'w'), mm(() => boxNow(ref).h, (v) => put('place', { h: Math.max(v, 0.3) }), 'Height', 'h'),
-    f('turn', 'Rotation', 'num', { unit: '°', step: 15 }),
+    f('turn', 'Rotation', 'num', { unit: '°', step: 15 }), centreField([ref]),
   ]]);
   if (!line) {
     const off = !['text', null].includes(what);
@@ -321,8 +345,8 @@ const kinds = (...k) => k;
 const FIND = [
   ...Object.entries({
     add: 'new insert extra', cut: 'move', copy: 'duplicate again same', paste: 'insert', delete: 'remove take away trash gone', front: 'over above layer order hidden forward',
-    back: 'behind under below layer order backward', earlier: 'order before first move', later: 'order after move', tie: 'step together translation same height', untie: 'loose',
-  }).map(([act, words]) => ({ label: DO[act].name, words, act, of: act === 'add' ? 'Document' : ['earlier', 'later'].includes(act) ? 'Page' : ['front', 'back'].includes(act) ? 'Box, picture' : ['tie', 'untie'].includes(act) ? 'Text' : 'Box, picture, page' })),
+    back: 'behind under below layer order backward', earlier: 'order before first move', later: 'order after move', goOn: 'continue link thread next box text room full', field: 'page number title insert continued on words', tie: 'step together translation same height', untie: 'loose',
+  }).map(([act, words]) => ({ label: DO[act].name, words, act, of: act === 'add' ? 'Document' : ['earlier', 'later'].includes(act) ? 'Page' : ['front', 'back'].includes(act) ? 'Box, picture' : ['tie', 'untie', 'field'].includes(act) ? 'Text' : act === 'goOn' ? 'Text box' : 'Box, picture, page' })),
   { label: 'Document type', words: 'template kind novel report', f: 'type', k: kinds('box', 'doc'), of: 'Document, text box' },
   { label: 'Name', words: 'title element called rename', f: 'name', k: kinds('text', 'box', 'doc'), of: 'Element' },
   { label: 'New texts in', words: 'place elements tree under', f: 'new-in', k: kinds('doc'), of: 'Document' },
@@ -354,8 +378,8 @@ const FIND = [
   { label: 'Columns', words: 'text column number two', f: 'cols', k: kinds('box'), of: 'Box' },
   { label: 'Room inside', words: 'padding inset', f: 'inset', k: kinds('box'), of: 'Box' },
   { label: 'Contains', words: 'element content text goes on from continue', f: 'holds', k: kinds('box'), of: 'Box' },
-  { label: 'Continued on page', words: 'field next previous box goes on words', f: 'field', k: kinds('box'), of: 'Box of words' },
-  ...[['Text box', 'words'], ['Picture', 'picture'], ['Line', 'line'], ['Shape', 'shape']].map(([label, add]) => ({ label: `Add ${label.toLowerCase()}`, words: 'new insert box image circle', add, of: 'Page' })),
+  { label: 'Centre on page', words: 'center middle horizontally vertically align', f: 'centre', k: kinds('box', 'pic'), of: 'Box, picture' },
+  ...[['Text box', 'words'], ['Picture box', 'picturebox'], ['Picture', 'picture'], ['Line', 'line'], ['Shape', 'shape']].map(([label, add]) => ({ label: `Add ${label.toLowerCase()}`, words: 'new insert box image circle', add, of: 'Page' })),
 ];
 /** Where a setting that was found is: at what is selected, at what that is in, or of the document; nowhere, and it is grey. */
 function whereOf(one) {
