@@ -8,7 +8,7 @@
 //! how it is set. Whoever writes a file asks this and nothing else how
 //! anything looks. How the elements are called and numbered, and where they
 //! begin a page, is told by the engine of the pages itself
-//! ([`crate::pages::told`]), so that it is the same in every kind of
+//! ([`glaukopis_pages::told`]), so that it is the same in every kind of
 //! file. All lengths are in points.
 
 mod read;
@@ -22,8 +22,8 @@ use std::sync::OnceLock;
 pub use crate::document::Stand;
 use crate::document::kinds::Family;
 use crate::document::{Inline, Side};
-pub(crate) use crate::pages::{Align, Begins, Caps};
-use crate::pages::{Flat, Listed, Written};
+pub(crate) use glaukopis_pages::{Align, Begins, Caps};
+use glaukopis_pages::{Flat, Listed, Written};
 
 /// How a paragraph is set, or words in one.
 #[derive(Debug, Clone, PartialEq)]
@@ -223,7 +223,7 @@ impl Default for PageNumbering {
 
 impl PageNumbering {
     /// Of what the engine of the pages tells.
-    pub fn of(told: &crate::pages::InFiles) -> PageNumbering {
+    pub fn of(told: &glaukopis_pages::InFiles) -> PageNumbering {
         PageNumbering { numbers: Numbers::said(&told.written), from: told.from, shown: told.shown }
     }
 }
@@ -513,7 +513,7 @@ pub struct There {
     /// The pages are numbered otherwise from where it begins, which then begins a page ([`Page::numbers`]).
     pub numbers: Option<PageNumbering>,
     /// The line of its authors, over or under its name, in a style of [`Form::texts`].
-    pub authors: Option<crate::pages::Byline>,
+    pub authors: Option<glaukopis_pages::Byline>,
     /// Of a contents that lists what no program makes of the names alone, its entries as they stand on the pages: it
     /// is written out so ([`crate::export::made::written_contents`]).
     pub listed: Option<Vec<Listed>>,

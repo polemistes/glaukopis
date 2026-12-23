@@ -26,9 +26,9 @@ use super::package::xml;
 use super::pandoc::{Converter, anchor_of};
 use super::{Target, half_title, keywords, raw, title_page};
 use crate::document::{About, Contributor, Document, Inline, Role, Section, plain};
-use crate::pages::Listed;
 use crate::templates::GeneratedPart;
 use crate::tr;
+use glaukopis_pages::Listed;
 
 /// A part the core makes deeper down than the parts, as the document is prepared.
 #[derive(Debug, Clone)]

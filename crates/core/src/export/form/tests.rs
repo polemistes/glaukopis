@@ -4,8 +4,8 @@ use serde_json::{Value, json};
 
 use super::*;
 use crate::document::{Block, Document, Inline, Part, Placed, Section};
-use crate::pages::{Design, Nearer, laid_over};
 use crate::templates::Templates;
+use glaukopis_pages::{Design, Nearer, laid_over};
 
 fn words(text: &str) -> Vec<Inline> {
     vec![Inline::Text { text: text.into(), marks: Default::default() }]

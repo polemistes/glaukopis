@@ -25,7 +25,7 @@ use super::form::{Align, Caps, Form, Item, Kind, Margin, Name, Numbers, PageNumb
 use super::pandoc::meta_text;
 use crate::document::Side;
 use crate::document::kinds::Family;
-use crate::pages::reach_of;
+use glaukopis_pages::reach_of;
 
 /// Text as LaTeX, with the characters that mean something to it made harmless.
 pub fn escape(text: &str) -> String {

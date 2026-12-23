@@ -162,7 +162,7 @@ fn the_fonts_a_document_carries_go_with_it() {
     use crate::testing::{OWN, renamed};
     let tmp = tempfile::tempdir().unwrap();
     let there = store(&tmp, "there");
-    let font = renamed(&crate::pages::resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"));
+    let font = renamed(&glaukopis_pages::resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"));
     let hash = crate::library::attachments::hash_bytes(&font);
     there.lock().unwrap().keep_font(&hash, "Own.ttf", &font).unwrap();
     let no_font = there.lock().unwrap().keep_file("No.ttf", b"no font", None).unwrap();
@@ -181,7 +181,7 @@ fn the_fonts_a_document_carries_go_with_it() {
     assert_eq!(pictures, 0, "a font is no picture");
     let (kept, file) = here.image(&hash).unwrap();
     assert_eq!((kept.name.as_str(), std::fs::read(&file).unwrap()), ("Own.ttf", font));
-    assert_eq!(crate::pages::font_families_in(std::fs::read(file).unwrap()), [OWN]);
+    assert_eq!(glaukopis_pages::font_families_in(std::fs::read(file).unwrap()), [OWN]);
     assert!(here.image(&no_font.hash).is_none(), "what only says that it is a font is left out");
 }
 

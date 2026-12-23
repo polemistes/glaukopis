@@ -3,10 +3,10 @@
 //! is what is beside it: the child process that keeps the pages while the window
 //! shows them (`served.rs`), and Pandoc asked for what the engine must know (`asking.rs`).
 //!
-//! What is let through of the engine is named at the end, `pub` what the window's
-//! side uses, and `pub(crate)` what only the core does: the compiler says when
-//! nobody uses it any more. What each of them is, is said at the engine's own
-//! door, `crates/pages/src/lib.rs`.
+//! What the window's side uses of the engine is let through at the end. The core
+//! itself names the engine: only what is asked of the kept pages is asked here.
+//! What each of them is, is said at the engine's own door,
+//! `crates/pages/src/lib.rs`.
 
 mod asking;
 #[cfg(test)]
@@ -88,16 +88,11 @@ pub use served::let_go_idle;
 #[doc(hidden)]
 pub use served::serving;
 
-// What is let through of the engine.
+// What is let through of the engine, for the window's side.
 pub use glaukopis_pages::{
     Adjusted, Asked, AskedOf, Booklet, BookletTold, BoxOn, BoxShown, By, Design, DesignShown, EmptyBox, FacingMap,
     FontFamily, FontHas, FontUsed, ForType, Found, Given, InStep, Lack, Lacking, Laid, Laying, Leads, Look, LookTold,
     Made, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, Nearer, NumbersHold, NumbersOf, NumbersTold, On,
     PageEdge, PageLaid, PageMap, PageNumbers, PageOf, PagesMade, Place, Rule, Spot, Step, There, Thing, Trouble,
     Unheld, Untied, Whose, Why, font_families, font_file, font_has, known, said_of, settle_fonts,
-};
-pub(crate) use glaukopis_pages::{
-    Align, Begins, BoxDesign, Byline, Caps, Carries, Flat, Held, InFiles, Listed, PageDesign, Rect, Said, Sign, TEXT,
-    Told, Written, drawing_as_pdf, font_ending, font_families_in, hex_colour, is_font_of_computer, laid_over, reach_of,
-    resources, said_of_profile, told,
 };

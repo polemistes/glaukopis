@@ -1541,7 +1541,7 @@ mod tests {
             based_on: "text".into(),
         }];
         let mut doc = crate::document::Document { kinds: own, ..Default::default() };
-        let design = crate::pages::Design::plain();
+        let design = glaukopis_pages::Design::plain();
         c.extras.form = std::sync::Arc::new(crate::export::form::Form::of(&mut doc, &design, &Default::default()));
         let blocks = vec![
             kind("code", vec![text("let x = 1;")]),

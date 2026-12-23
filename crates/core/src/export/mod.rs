@@ -49,12 +49,12 @@ use crate::document::{Block, Document, Inline, NotePlace, Part, Role, Section, a
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
 use crate::library::Library;
-use crate::pages::{Adjusted, Design, Nearer, Said};
 use crate::styles::Styles;
 use crate::templates::kinds::{Place as PartPlace, place_of};
 use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
 use crate::tools::{self, Tools};
 use crate::tr;
+use glaukopis_pages::{Adjusted, Design, Nearer, Said};
 
 use form::{Form, There};
 use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
@@ -387,7 +387,7 @@ fn copy_picture(source: &Path, target: &Path, plain: bool) -> Result<()> {
 /// Writes the drawing at `source` to `target` as a PDF of one page; without what it says of itself, where `plain`.
 fn drawing_as_pdf(source: &Path, target: &Path, plain: bool) -> Result<()> {
     let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
-    write_atomic(target, &crate::pages::drawing_as_pdf(&bytes, plain)?)
+    write_atomic(target, &glaukopis_pages::drawing_as_pdf(&bytes, plain)?)
 }
 
 fn safe_key(key: &str) -> String {

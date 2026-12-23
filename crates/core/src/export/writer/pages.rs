@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 use super::styles::pt;
 use crate::export::form::{Form, Item, Margin, Numbers, Sides};
 use crate::export::package::xml;
-use crate::pages::{Flat, Rect};
+use glaukopis_pages::{Flat, Rect};
 
 /// What the pages are called in the file. The first is Writer's name for the usual one.
 pub const USUAL: &str = "Standard";

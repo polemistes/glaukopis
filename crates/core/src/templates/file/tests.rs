@@ -6,8 +6,8 @@ use serde_json::json;
 use super::*;
 use crate::library::Library;
 use crate::library::files::FileKind;
-use crate::pages::resources;
 use crate::testing::{OWN, renamed};
+use glaukopis_pages::resources;
 
 /// A picture of four points by three, in one colour.
 const PNG: [u8; 73] = [

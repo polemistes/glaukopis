@@ -11,8 +11,8 @@ use serde::Serialize;
 
 use super::{Library, attachments, figures, files, now};
 use crate::error::{Error, IoContext, Result};
-use crate::pages::said_of_profile;
 use crate::tr;
+use glaukopis_pages::said_of_profile;
 
 /// A file of a profile of a press, as a document that carries it knows it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -84,7 +84,7 @@ impl Library {
 mod tests {
     use super::*;
     use crate::library::figures::{Image, Images, KeepImages};
-    use crate::pages::resources;
+    use glaukopis_pages::resources;
 
     fn library(dir: &tempfile::TempDir) -> Mutex<Library> {
         Mutex::new(Library::open_at(&dir.path().join("library")).unwrap())

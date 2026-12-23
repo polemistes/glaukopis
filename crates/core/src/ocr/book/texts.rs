@@ -21,8 +21,9 @@ use serde_json::json;
 use crate::document::{Block, Document, Inline, Section, walk};
 use crate::error::{IoContext, Result};
 use crate::export::Context;
-use crate::pages::{self, Nearer, Said, Wanted};
+use crate::pages::{self, Wanted};
 use crate::tr;
+use glaukopis_pages::{Nearer, Said};
 
 /// A text snippet as a book is made of it: its name and its text.
 #[derive(Debug, Clone, Default, Deserialize)]

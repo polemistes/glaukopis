@@ -10,8 +10,8 @@ use serde_json::Value;
 use super::*;
 use crate::document::kinds::{self, OwnKind, facts};
 use crate::document::{Block, Document, NotePlace, Section, term};
-use crate::pages::{self, BoxDesign, Carries, Design, Held, Look, Nearer, PageDesign, Rect, Said, Sign, TEXT, Told};
 use crate::templates::kinds as parts;
+use glaukopis_pages::{BoxDesign, Carries, Design, Held, Look, Nearer, PageDesign, Rect, Said, Sign, TEXT, Told};
 
 /// A font so heavy is bold.
 const BOLD: u16 = 600;
@@ -40,8 +40,12 @@ impl Reading<'_> {
     }
 
     fn set_of(&self, look: &Look) -> Set {
-        let border =
-            look.border.as_deref().and_then(pages::hex_colour).filter(|_| look.border_width > 0.0).map(|colour| {
+        let border = look
+            .border
+            .as_deref()
+            .and_then(glaukopis_pages::hex_colour)
+            .filter(|_| look.border_width > 0.0)
+            .map(|colour| {
                 let sides = look.border_sides.trim();
                 let has = |side: &str| sides.is_empty() || sides.split_whitespace().any(|s| s == side);
                 let width = look.border_width;
@@ -56,8 +60,8 @@ impl Reading<'_> {
             underline: look.underline,
             strike: look.strike,
             caps: look.caps,
-            colour: pages::hex_colour(&look.colour).unwrap_or_else(|| "#000000".into()),
-            ground: look.ground.as_deref().or(look.behind.as_deref()).and_then(pages::hex_colour),
+            colour: glaukopis_pages::hex_colour(&look.colour).unwrap_or_else(|| "#000000".into()),
+            ground: look.ground.as_deref().or(look.behind.as_deref()).and_then(glaukopis_pages::hex_colour),
             border,
             inset: look.inset,
             tracking: look.tracking * look.size,
@@ -358,11 +362,11 @@ impl Reading<'_> {
             sides: of.has("sides"),
             line_width: of.line_width,
             outer_width: of.outer_width,
-            line_colour: pages::hex_colour(&of.line_colour).unwrap_or_else(|| "#000000".into()),
+            line_colour: glaukopis_pages::hex_colour(&of.line_colour).unwrap_or_else(|| "#000000".into()),
             cell_room: of.cell_room,
             cell_sides: of.cell_sides,
-            head_ground: of.head_ground.as_deref().and_then(pages::hex_colour),
-            other_ground: of.other_ground.as_deref().and_then(pages::hex_colour),
+            head_ground: of.head_ground.as_deref().and_then(glaukopis_pages::hex_colour),
+            other_ground: of.other_ground.as_deref().and_then(glaukopis_pages::hex_colour),
             cell: self.set("cell"),
             head_cell: self.set("cell-head"),
         }
@@ -524,7 +528,7 @@ impl Form {
     /// The same with the pictures that the design holds of its own, which are in this folder.
     pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
         name_all(doc);
-        let (told, things) = pages::told(doc, design, nearer);
+        let (told, things) = glaukopis_pages::told(doc, design, nearer);
         let mut form = Form::told(doc, design, &told, things, pictures);
         form.theres = settle(doc, design, &told, pictures);
         form
@@ -637,7 +641,7 @@ impl Form {
                 before: notes.before,
                 line: notes.line,
                 line_width: notes.line_width,
-                line_colour: pages::hex_colour(&notes.line_colour).unwrap_or_else(|| "#000000".into()),
+                line_colour: glaukopis_pages::hex_colour(&notes.line_colour).unwrap_or_else(|| "#000000".into()),
                 after: notes.after,
             },
             bibliography: Bibliography {

@@ -19,7 +19,7 @@ use super::{W, style_id, twips};
 use crate::error::Result;
 use crate::export::form::{Form, Item, Margin, Numbers, PageNumbering, Sides};
 use crate::export::package::{put, put_bytes, text_of, xml};
-use crate::pages::{Flat, Rect};
+use glaukopis_pages::{Flat, Rect};
 
 /// The relation of a part of the document to what is in a file of its own.
 const RELATION: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";

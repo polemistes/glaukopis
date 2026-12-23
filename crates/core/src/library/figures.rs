@@ -105,7 +105,7 @@ impl Images for Mutex<Library> {
 
 impl KeepImages for Mutex<Library> {
     fn keep(&self, image: &Image, bytes: &[u8]) -> Result<bool> {
-        let is_font = crate::pages::font_ending(bytes).is_some();
+        let is_font = glaukopis_pages::font_ending(bytes).is_some();
         let mut library = self.lock().unwrap_or_else(PoisonError::into_inner);
         if is_font {
             library.keep_font(&image.hash, &image.name, bytes)
