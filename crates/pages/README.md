@@ -56,18 +56,17 @@ that a crash or a loop takes nothing else with it.
 ## The door
 
 What others may use of the engine is in `lib.rs`, with a sentence for each thing, and
-they can use nothing else: every module is private. Two kinds of others there are, and
-both have it through `crates/core/src/pages/mod.rs`:
+they can use nothing else: every module is private. Two kinds of others there are:
 
 - **whoever has pages made and asks about them**: the child process of `served.rs`, which
-  keeps a `Book`, and the window's side (`src-tauri/`), which hands on what that gives;
+  keeps a `Book`, and the window's side (`src-tauri/`), which hands on what that gives, and
+  has it through `crates/core/src/pages/mod.rs`;
 - **the rest of the core**, mostly `export/`, reads a design, and is told of a
   document, for the files that have no pages of ours. Fonts are asked for by the
-  library too. What only the core uses is `pub(crate)` there, and the compiler says when
-  nobody uses it any more.
+  library too. These name this crate itself.
 
 Some things have another name at the door than within, where their own says too little
-alone: `ties::Found` is `pages::InStep`, `fonts::settle` is `pages::settle_fonts`.
+alone: `ties::Found` is `InStep`, `fonts::settle` is `settle_fonts`.
 
 A type that is let out has its functions closed (`pub(crate)` or `pub(super)`), but those
 that someone outside asks for. Its fields are open: they are the settings of a design, or what is

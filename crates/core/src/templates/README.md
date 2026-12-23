@@ -1,0 +1,30 @@
+# Document types
+
+What a document of a kind consists of: its parts and their order, the kinds of element and of
+paragraph it puts in hand, its design, its reference style, and what it requires. Those that
+come with Glaukopis are in `resources/templates/`, the writer's own in `types/` of the data
+folder.
+
+- `mod.rs`: `Template`, and `Templates`, which finds, lays together, saves and deletes them.
+- `file.rs`: a type of the writer's own as one file, to give to others and to take in.
+
+The catalogue of the parts is in `crates/document/src/parts.rs`, and is let through as `kinds`.
+
+The shell uses all of it, and the export reads the order of the parts from the template.
+
+## What must be kept
+
+- A type that comes with Glaukopis says only what is other than the type it is based on, one
+  chain down to `plain`. What its design comes to is `design_of`, laid together here before the
+  page engine sees it.
+- A type of the writer's own holds its design whole, as the document had it that it was saved
+  of. Nothing is laid under it but the plain design.
+- A document holds its design as it was when its type was chosen. A type changed later changes
+  no document.
+- A type from someone else is read and found good before anything of it is kept, and no name in
+  its file is ever a path.
+
+## Tests
+
+`cargo test -p glaukopis-core --lib templates::`. That the types which come with Glaukopis can
+be read, and that their designs hold, is tried there too.

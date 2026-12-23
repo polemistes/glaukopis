@@ -1,7 +1,7 @@
 //! The small things the writer has made their own, as stores that are
-//! brought to be the same as maps of the home document (`mirror`, record
-//! 0120): the reference styles and the document types of their own, the
-//! words they added to spelling, and the words of the interface they changed.
+//! brought to be the same as maps of the home document (`mirror`): the
+//! reference styles and the document types of their own, the words they added
+//! to spelling, and the words of the interface they changed.
 //!
 //! A style or a type is one file, and one name of its map, holding the
 //! file's text: changed on two computers apart, one of the two stands. The words of spelling are each a name of their own, so that a
