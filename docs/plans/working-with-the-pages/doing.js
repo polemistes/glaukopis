@@ -105,7 +105,8 @@ function say(id, apply) {
 }
 const WIDER = { one: 0, like: 1, row: 1, col: 1, all: 2 };
 function setScope(to) {
-  const ref = S.sel[0];
+  // In a new box that nothing is written in yet it is the box that it is said of.
+  const ref = S.sel[0]?.make ? S.sel[0].up : S.sel[0];
   change(() => {
     const kept = ref?.k === 'box' && keptBox(ref);
     if (to === 'all' && ['page', 'text'].includes(kept?.from)) {
@@ -115,23 +116,34 @@ function setScope(to) {
       delete b.alone;
       delete b.follow;
       if (mirrored(D(), page)) b.x = D().w - b.x - b.w;
-      wordsOfItsOwn(b);
       page.src.boxes.push(b);
     } else if (WIDER[to] > WIDER[S.scope]) for (const again of S.since.values()) again(to);
     S.scope = to;
   });
 }
-/**
- * A text that is whole in one box would leave that box empty on all pages but the first. So its words become the box's
- * own, and are the same on every page, as a page number is.
- */
-function wordsOfItsOwn(b) {
+/** Whether the text of a box that comes on every page can be the same on each: where it is whole in the first of them. */
+function canBeSame(ref) {
+  const { b, run } = boxSet(ref);
   const e = b.text && el(b.text);
-  const run = e && set.runs.get(e.id);
-  if (!e || e.pic || !run || run.boxes.length !== 1 || run.boxes[0].one.full || under(e.id).length || P().docs[e.id] || e.blocks.some((p) => p.type !== 'para' || placesIn(p).length)) return;
-  b.paras = [...(e.heading ? [e.title] : []), ...e.blocks];
-  b.text = null;
-  spliced(P().els, e);
+  return !!run && !e.pic && run.boxes.filter((at) => at.had).length < 2 && !run.boxes.at(-1).one.full && !under(e.id).length && !P().docs[e.id] && e.blocks.every((p) => p.type === 'para' && !placesIn(p).length);
+}
+/**
+ * What the writer says of a text in a box that comes on every page. It goes on from box to box, from the start and however
+ * short it is, and is an element; or its words are the box's own and the same on each page, as a page number is.
+ */
+function sameOnEach(ref, same_) {
+  const { b } = keptBox(ref);
+  if (same_) {
+    const e = el(b.text);
+    b.paras = [...(e.heading ? [e.title] : []), ...e.blocks];
+    b.text = null;
+    spliced(P().els, e);
+  } else {
+    const made = newElement('', b.paras);
+    b.paras = null;
+    b.text = made.id;
+    nameByWords(made);
+  }
 }
 /** Something said of the words that a box has of its own: on this page alone, where they are then others, or wherever it comes. */
 function sayOfWords(ref, fn, scope) {
@@ -147,6 +159,7 @@ function sayOfWords(ref, fn, scope) {
 }
 const scopesOf = (ref) => {
   if (!ref) return null;
+  if (ref.make) return scopesOf(ref.up);
   // Those that come again are fewer than all where the row has other pages too.
   const pagesOf = (page) => (set.length < 2 || page.blank ? null : [['one', 'This page'], ...(page.alike && set.some((one) => !one.blank && one.src !== page.src) ? [['like', 'Every page like this']] : []), ['all', 'All pages']]);
   if (ref.k === 'page') return pagesOf(pg(ref.p));
@@ -475,7 +488,9 @@ const CAN = {
   cell: [],
 };
 const kindNow = () => (S.sel.length > 1 ? 'several' : S.sel[0]?.make ? 'make' : (S.sel[0]?.k ?? 'doc'));
-const boxesTaken = () => S.sel.filter((r) => r.k === 'box' && boxNow(r));
+/** What is selected; where the cursor is in a box that is still empty, that box. */
+const taken = () => S.sel.map((r) => (r.make ? r.up : r));
+const boxesTaken = () => taken().filter((r) => r.k === 'box' && boxNow(r));
 
 // ---- fields, and a text that goes on in another box ----
 
@@ -519,14 +534,12 @@ function boxToGoOnIn(at) {
 function goOnIn(at, drawn) {
   const from = S.goingOn;
   let ref = drawn ? null : boxToGoOnIn(at);
-  if (!ref && at.n < pageNo(from.p)) return;
+  if (!ref && (!drawn || at.n < pageNo(from.p))) return;
   S.goingOn = null;
   if (ref) take([ref]);
   change(() => {
     if (!ref) {
-      const { w, h, cols, gap, inset } = boxNow(from);
-      const r = drawn ?? { x: Math.min(at.x, D().w - w), y: Math.min(at.y, D().h - h), w, h };
-      const b = box(r.x, r.y, r.w, r.h, { z: topOf(at.n), wrap: 'round', ...(drawn ? {} : { cols, gap, inset }) });
+      const b = box(drawn.x, drawn.y, drawn.w, drawn.h, { z: topOf(at.n), wrap: 'round' });
       fixOn(b, set[at.n]);
       set = setPages(D());
       ref = boxRef(set[at.n].id, b.id);
@@ -606,7 +619,7 @@ const anewBlock = (p) => {
   delete made.fixed;
   return made;
 };
-const canCopy = () => S.sel.some((r) => ['page', 'box', 'pic', 'table'].includes(r.k) && !(r.k === 'page' && pg(r.p).blank));
+const canCopy = () => taken().some((r) => ['page', 'box', 'pic', 'table'].includes(r.k) && !(r.k === 'page' && pg(r.p).blank));
 /** A box with what it contains: a text that is whole in it is copied; one that goes through more boxes goes on in the copy. */
 function boxCopy(one, cut) {
   const { from, follow, alone, item, home, seq, fill, ...b } = clone({ ...one.b, item: undefined });
@@ -615,13 +628,13 @@ function boxCopy(one, cut) {
   return { b: { ...b, ...(fill && { fill }) }, fixed: from !== 'text', e: whole ? { ...clone(e), id: undefined, of: e.id } : null, cut };
 }
 function copy(cut = false) {
-  const ref = S.sel[0];
+  const ref = taken()[0];
   if (!canCopy()) return;
   if (ref.k === 'page') {
     const page = pg(ref.p);
     S.clip = { page: page.boxes.filter((one) => !['master', 'home'].includes(one.b.from)).map((one) => boxCopy(one)), over: { ...clone(alikeOf(page).over ?? {}), ...clone(saidOf(page).over ?? {}) }, bg: saidOf(page).bg ?? alikeOf(page).bg, margins: clone({ ...alikeOf(page).margins, ...saidOf(page).margins }) };
   } else {
-    const things = S.sel.filter((r) => ['box', 'pic', 'table'].includes(r.k)).map((r) => {
+    const things = taken().filter((r) => ['box', 'pic', 'table'].includes(r.k)).map((r) => {
       const at = standsAt(r)[0];
       const block = r.k === 'box' ? (boxNow(r).home ? blockOf(boxNow(r).home) : null) : blockOf(r.i);
       return block ? { block: clone(block), at: { x: at.x, y: at.y, w: at.w, h: at.h } } : boxCopy(boxSet(r), cut);
@@ -705,7 +718,7 @@ function putFigure(block, n, r, way = null) {
 
 function canRemove() {
   if (!S.sel.length) return false;
-  return S.sel.every((ref) => {
+  return taken().every((ref) => {
     if (ref.k === 'page') {
       const page = pg(ref.p);
       return !!page && !page.blank && !page.chapter && !(page.auto && page.needed);
@@ -734,7 +747,7 @@ function removePage(page) {
 }
 function remove() {
   if (!canRemove()) return;
-  const those = S.sel;
+  const those = taken();
   change(() => {
     for (const ref of those) {
       if (ref.k === 'page') removePage(pg(ref.p));
@@ -750,7 +763,7 @@ function remove() {
     S.sel = [];
   });
 }
-const others = (ref) => (pg(ref.p)?.boxes ?? []).filter((one) => !S.sel.some((r) => r.b === one.b.id)).map((one) => one.b.z);
+const others = (ref) => (pg(ref.p)?.boxes ?? []).filter((one) => !taken().some((r) => r.b === one.b.id)).map((one) => one.b.z);
 const canOrder = (way) => boxesTaken().some((ref) => (way > 0 ? Math.max(...others(ref)) >= boxNow(ref).z : Math.min(...others(ref)) <= boxNow(ref).z));
 function order(way) {
   if (!canOrder(way)) return;

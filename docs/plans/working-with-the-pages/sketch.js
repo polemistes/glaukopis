@@ -162,6 +162,13 @@ function besideWords(n, x, y, { b, what, items, run }, ref) {
   if (at) return [{ k: 'text', i: at.i, a: at.at, j: at.i, b: at.at, up: ref, near: true }];
   // Words that say nothing on this page, or that are not written yet.
   if (what === 'words') return [{ k: 'text', i: b.paras[0].id, a: 0, j: b.paras[0].id, b: 0, up: ref, near: true }];
+  // A text that has ended before this box is written on where it ends.
+  const last = what === 'text' && run?.blocks.findLast((p) => p.type === 'para');
+  if (last) {
+    const end = { i: last.id, at: last.t.length };
+    const on = placeOf(end);
+    return [{ k: 'text', i: end.i, a: end.at, j: end.i, b: end.at, up: on ? boxRef(on.pg.id, on.one.b.id) : ref, near: true }];
+  }
   return what === null || !run?.blocks.length ? [{ k: 'text', make: true, near: true, up: ref }] : [];
 }
 
@@ -279,6 +286,7 @@ const whereNow = (ref) => {
 };
 function take(refs) {
   if (isText(refs[0]) && !writing()) S.entered = Date.now();
+  if (isText(refs[0])) S.follow = true;
   lastKey = null;
   S.goal = undefined;
   S.sel = refs;
@@ -789,18 +797,26 @@ function startAdding(kind) {
   S.adding = { kind, at: null };
   draw();
 }
-const SIZES = { words: [60, 40], image: [45, 60], imagebox: [45, 60], line: [60, 0.5], shape: [35, 35] };
-function comingAt(at, from) {
-  const k = Math.max(1, D().w / (210 * MM));
-  const [w, h] = SIZES[S.adding.kind].map((v) => v * MM * k);
-  if (!from) return { n: at.n, x: at.x - w / 2, y: at.y - h / 2, w, h };
-  if (at.n !== from.n) return S.adding.at;
-  const [dx, dy] = [Math.abs(at.x - from.x), Math.abs(at.y - from.y)];
-  if (Math.max(dx, dy) * scale < 5) return comingAt(from);
-  const r = { n: at.n, x: Math.min(at.x, from.x), y: Math.min(at.y, from.y), w: Math.max(dx, 3), h: Math.max(dy, 3) };
-  if (S.adding.kind === 'line') return dx > dy ? { ...r, y: from.y, h: h } : { ...r, x: from.x, w: h };
-  return r;
+/**
+ * What is drawn, from where it was begun: as large and of the form that one draws it. Of an image the program knows the
+ * form, and keeps it; with Shift anything else is as wide as it is high.
+ */
+function comingAt(at, from, even) {
+  const { kind } = S.adding;
+  let [dx, dy] = [at.x - from.x, at.y - from.y];
+  if (Math.hypot(dx, dy) * scale < 5) return null;
+  if (kind === 'line') {
+    const thick = 0.5 * MM;
+    return Math.abs(dx) > Math.abs(dy) ? { n: from.n, x: Math.min(at.x, from.x), y: from.y, w: Math.abs(dx), h: thick } : { n: from.n, x: from.x, y: Math.min(at.y, from.y), w: thick, h: Math.abs(dy) };
+  }
+  const form = ['image', 'imagebox'].includes(kind) ? IMAGES.owl.naturalHeight / IMAGES.owl.naturalWidth : even ? 1 : 0;
+  if (form) {
+    const w = Math.max(Math.abs(dx), Math.abs(dy) / form);
+    [dx, dy] = [dx < 0 ? -w : w, dy < 0 ? -w * form : w * form];
+  }
+  return { n: from.n, x: Math.min(from.x, from.x + dx), y: Math.min(from.y, from.y + dy), w: Math.max(Math.abs(dx), 3), h: Math.max(Math.abs(dy), 3) };
 }
+const pageEl = (n) => document.querySelector(`.page[data-n="${n}"]`);
 function add() {
   const { kind, at } = S.adding;
   const { n } = at;
@@ -915,9 +931,10 @@ $('#pages').addEventListener('pointermove', (event) => {
   const d = S.drag;
   const at = pointAt(event);
   if (d) d.now = { x: event.clientX, y: event.clientY };
-  if (S.adding && at) S.adding.at = comingAt(at, d?.at);
+  // It is drawn on the page where it was begun, and may go past its edges.
+  if (S.adding && d?.what === 'add') S.adding.at = comingAt(pointAt(event, pageEl(d.at.n)), d.at, event.shiftKey);
   if (!d) {
-    if (S.adding) return drawOver();
+    if (S.adding) return;
     if (S.goingOn) {
       const on = at && boxToGoOnIn(at);
       S.into = on ? { box: on } : null;
@@ -935,8 +952,9 @@ $('#pages').addEventListener('pointermove', (event) => {
   const [dx, dy] = [(event.clientX - d.cx) / scale, (event.clientY - d.cy) / scale];
   if (!d.moves && Math.hypot(dx, dy) * scale < 4) return;
   if (d.what === 'on') {
-    if (!at || at.n !== d.at.n || at.n < pageNo(S.goingOn.p)) return;
-    S.into = { at: { n: at.n, x: Math.min(at.x, d.at.x), y: Math.min(at.y, d.at.y), w: Math.max(Math.abs(at.x - d.at.x), 8), h: Math.max(Math.abs(at.y - d.at.y), 8) } };
+    if (d.at.n < pageNo(S.goingOn.p)) return;
+    const to = pointAt(event, pageEl(d.at.n));
+    S.into = { at: { n: d.at.n, x: Math.min(to.x, d.at.x), y: Math.min(to.y, d.at.y), w: Math.max(Math.abs(to.x - d.at.x), 8), h: Math.max(Math.abs(to.y - d.at.y), 8) } };
     return drawOver();
   }
   if (d.what === 'more' && movable(d.ref)) {

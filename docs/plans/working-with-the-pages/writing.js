@@ -150,7 +150,8 @@ function begin_(ref) {
   if (e) e.blocks.push(p);
   else {
     const made = newElement('', [p]);
-    sayOfBox(ref.up, { text: made.id, paras: null });
+    // In a box that comes on every page the text is of all of them, and goes on from the first.
+    sayOfBox(ref.up, { text: made.id, paras: null }, 'all');
   }
   return { k: 'text', i: p.id, a: 0, j: p.id, b: 0, up: ref.up };
 }

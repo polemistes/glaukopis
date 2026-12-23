@@ -299,6 +299,11 @@ function boxGroups(ref) {
     first.push({ id: 'of', label: 'Text box', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v }), options: [...(b.of ? [] : [['', '']]), ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] });
   }
   if (what === 'text' && boxSet(ref).run?.boxes.length > 1) first.push(runField(ref), linesField);
+  if (['like', 'master'].includes(b.from) && ['text', 'words'].includes(what))
+    first.push({
+      id: 'each', label: 'On the next page', type: 'choice', options: [['on', 'Goes on', b.from === 'master'], ['same', 'The same', what === 'text' && !canBeSame(ref)]],
+      get: () => (what === 'words' ? 'same' : 'on'), set: (v) => (v === 'same') !== (what === 'words') && sameOnEach(ref, v === 'same'),
+    });
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
   if (first.length) out.push(['', first]);
 
@@ -360,6 +365,7 @@ const FIND = [
   { label: 'Line spacing', words: 'leading lines distance close room between', f: 'lead', k: kinds('text', 'box', 'doc'), of: 'Paragraph, box, document' },
   { label: 'Alignment', words: 'left right centre center justify middle', f: 'align', k: kinds('text', 'box', 'doc', 'cell'), of: 'Paragraph, box, document' },
   { get label() { return `${levelName()}s`; }, words: 'chapter headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document' },
+  { label: 'On the next page', words: 'same every page repeat goes on continue runs text', f: 'each', k: kinds('box'), of: 'Text box' },
   { label: 'Line between boxes', words: 'run thread connected follows order link', f: 'lines', k: kinds('box'), of: 'Text box' },
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'doc'), of: 'Document, page' },

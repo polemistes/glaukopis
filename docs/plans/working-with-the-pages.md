@@ -396,10 +396,12 @@ and not explained.
    next box* and *Page of the previous box*. A field is as one letter of the text. The page number and
    the header are boxes with such words, and are written in as any other; what is written there holds
    on every page that has the box.
-11. **A text that is to be on every page.** A text goes on from page to page, so that a short one stands on the
-   first alone. In the sketch the words of a box become its *Own words*, the same on every page, when
-   *Every page like this* is chosen for a box that has room for its whole text. They are then no
-   element of the tree.
+11. **A text in a box that comes on every page** goes on from box to box, from the first letter and however
+   short it is: a box is drawn beside another text, *Every page like this* is chosen, also while the box is
+   empty, and what is written in it runs through all of them (the owner, 2026-12-24). A press in one that
+   the text does not reach yet puts the cursor where the text ends. In the sketch, for the owner to try,
+   *On the next page* at the box says *Goes on* or *The same*: with the other the words are the box's own, the
+   same on each page, as a page number is, and are no element of the tree. It can be turned back.
 12. **How one says where a text goes on, and sees it.** The owner did not find how the birthday was to go
    on in another box. In the sketch the red sign at a box that is full is pressed, or *Go on in another
    box*, and then a box, or a new one is drawn. Where a box of a text is selected, all its boxes are
@@ -414,6 +416,10 @@ and not explained.
    side, as the margins are, so that what stands at the outer edge does so on all. The owner found no
    way to have it at the same place on every page. In the sketch *Mirror on facing pages* is a switch
    at the box, and is on from the start; on the page one is at, the box stays where it is.
+
+15. **What is added is drawn** (the owner, 2026-12-24): the pointer is a cross, nothing follows it, and the box
+   is as large and of the form that one draws it. An image keeps its own form. With *Shift* anything else is
+   as wide as it is high.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 5 is written out by it.
