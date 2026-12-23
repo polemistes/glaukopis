@@ -1193,7 +1193,7 @@ pub fn take_files(
 
 /// The folder that receives what comes from outside: the one the settings
 /// chose (`inboxReceives`), while it is there and in the Inbox; else the
-/// Inbox itself (`receiving` of `src/lib/home/inbox.ts`).
+/// Inbox itself (`receiving` of `src/lib/projects/changes/inbox.ts`).
 pub fn receiving(projects: &Projects, settings: &Map<String, Value>) -> String {
     let chosen = settings.get("inboxReceives").and_then(Value::as_str).unwrap_or("").to_owned();
     if chosen.is_empty() {

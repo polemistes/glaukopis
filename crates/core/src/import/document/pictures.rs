@@ -109,7 +109,7 @@ fn read_picture(found: &Path) -> std::result::Result<Vec<u8>, String> {
 }
 
 /// How wide a figure is when the file does not say: as suits what the
-/// picture holds. As `widthFor` in `src/lib/editor/commands.ts`.
+/// picture holds. As `widthFor` in `src/lib/project/model/picture-width.ts`.
 pub(super) fn width_for(picture: &crate::files::figures::Image) -> u8 {
     match picture.width {
         None | Some(0) => {

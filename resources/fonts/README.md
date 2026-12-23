@@ -2,7 +2,7 @@
 
 They are on every computer that has Glaukopis, and the pages of a document are
 set in them before any of the same name that is installed there, so that the
-lines are the same everywhere (`crates/core/src/pages/fonts.rs`). They are as
+lines are the same everywhere (`crates/pages/src/read/fonts.rs`). They are as
 their makers published them, not one changed, and each folder has the licence
 of those in it. The app for Android has none of them.
 

@@ -8,7 +8,7 @@
  * nothing more: no kind follows another on Enter, and Tab does the same in
  * every kind. Also the kinds at hand of a project, and the cues
  * on screen of a kind of the writer's own. The core has the same catalogue
- * (`document/kinds.rs`); a test holds the two alike.
+ * (`crates/document/src/kinds.rs`); a test holds the two alike.
  */
 
 import type { ShownKind } from '$lib/api/design';

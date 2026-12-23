@@ -133,7 +133,7 @@ const locales = new Map<string, string | null>();
 
 /**
  * The locale of CSL whose words stand for a language, chosen as the core
- * chooses it (`locale_for` in `document/pandoc.rs`): the language itself,
+ * chooses it (`locale_for` in `written/locators.rs`): the language itself,
  * the usual variant of it, or the first there is. Nothing, where CSL does
  * not have the language.
  */

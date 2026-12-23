@@ -2,7 +2,7 @@
 
 A profile says how a press prints on a kind of paper, so that the colours of a
 document can be made the inks of that press where a PDF is made for it
-(`crates/core/src/pages/pdf/press.rs`). Each is named here by its file without
+(`crates/pages/src/tell/pdf/press.rs`). Each is named here by its file without
 `.icc`.
 
 They are the profiles of presses of the colord project, all thirteen of them, as

@@ -26,7 +26,7 @@ use tauri::{AppHandle, Manager};
 use crate::{commands, door, starting};
 
 /// The label of the phone's window, by which the page knows it is the
-/// phone's (`src/lib/phone/label.ts`) and is allowed what it does
+/// phone's (`src/lib/shell/windows/phone.ts`) and is allowed what it does
 /// (`capabilities/phone.json`, on a computer and on Android). Not the label
 /// of the window of a note: that window may close itself, and the phone's
 /// must not, since a window that cannot close is how the page knows it

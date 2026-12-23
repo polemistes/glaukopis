@@ -377,7 +377,7 @@ fn plurals(tag: &str) -> (BTreeSet<&'static str>, BTreeSet<&'static str>) {
 
 /// What is wrong with a part of an own message in a language, by what the
 /// English of it uses, or nothing: as the interface checks it
-/// (`words/fluent.ts`, `fault`). It must use the variables of the English,
+/// (`i18n/fluent.ts`, `fault`). It must use the variables of the English,
 /// refer only to what the English refers to, and give every plural form of
 /// the language whole numbers take, and none it has not.
 fn fault(tag: &str, mine: &Uses, theirs: &Uses) -> Option<String> {

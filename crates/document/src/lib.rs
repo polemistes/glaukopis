@@ -4,7 +4,7 @@
 //! The interface walks the map: it follows the hierarchy, leaves out what is
 //! excluded or loose, puts included maps in their place, and works out the
 //! level of each heading. What arrives here is the document in order, as
-//! sections of blocks. The shapes are those of `src/lib/project/model/text.ts`.
+//! sections of blocks. The shapes are those of `src/lib/api/text.ts`.
 //!
 //! Beside it is what whoever makes something of a document needs to know of it: the
 //! kinds of paragraph and of parts there are, the numbers of its lines, and

@@ -235,7 +235,7 @@ def move(asked, leave, only_said):
     moved = pairs_of(asked) if not only_said else dict(asked)
     files = set(under("src")) | set(moved)
     texts = {}
-    for path in sorted(set(said_in(leave)) | set(moved)):
+    for path in sorted(set(said_in(leave)) | (set() if only_said else set(moved))):
         if path.endswith(SAID_IN):
             texts[path] = read(path)
     changed = []
@@ -258,6 +258,8 @@ def move(asked, leave, only_said):
     for _, new_at, text in changed:
         write(new_at, text)
     formatted([new_at for _, new_at, _ in changed])
+    if only_said:
+        return print(f"{len(changed)} files changed")
     for old, new in moved.items():
         print(f"{old} -> {new}")
     print(f"{len(moved)} files moved, {len(changed)} changed")

@@ -107,7 +107,7 @@ pub async fn note_window_add_bytes(app: AppHandle, name: String, content: String
 }
 
 /// Where a file added to the note lies, by what it holds: where the
-/// pictures of its text are read from (`figures/pictures.svelte.ts`).
+/// pictures of its text are read from (`files/pictures.svelte.ts`).
 #[tauri::command(async)]
 pub fn note_window_file_path(state: State<'_, NoteWindowState>, hash: String) -> CommandResult<String> {
     Ok(state.window()?.file_path(&hash)?.display().to_string())

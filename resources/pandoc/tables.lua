@@ -13,7 +13,7 @@
 --
 -- The tables that are meant are those within a block of the class
 -- `gk-tabular`, which says of the table what is to be known: see
--- `crates/core/src/document/placing.rs`. Run after citeproc.
+-- `crates/core/src/export/placing.rs`. Run after citeproc.
 
 -- What is said of the columns, with a line between them and at the sides where
 -- there is one, and the room of the cells at the sides of the table too.

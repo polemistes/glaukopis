@@ -693,7 +693,7 @@ pub(super) enum Answer {
 }
 
 /// The widest a view asks a page to be (`WIDEST` in
-/// `src/lib/viewer/pages.ts`): how many pages a file served draws at once
+/// `src/lib/ui/pages.ts`): how many pages a file served draws at once
 /// is counted for pages so wide.
 const WIDEST_SHOWN: u32 = 4000;
 

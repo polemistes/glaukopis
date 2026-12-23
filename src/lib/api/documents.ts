@@ -53,7 +53,7 @@ export type KindFamily = 'paragraph' | 'words';
 
 /**
  * A kind that comes with the application, as the core has it: see
- * `document/kinds.rs`. How it is set is said by the design of a document.
+ * `crates/document/src/kinds.rs`. How it is set is said by the design of a document.
  */
 export interface KindEntry {
   id: string;

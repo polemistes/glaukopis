@@ -3,7 +3,7 @@
  * said of one is its share of the width of the text, and where one is made
  * wider or narrower the others give way, sharing what is left as they
  * shared the row before, each keeping at least a tenth of it. The pages do
- * the same (`as_asked` in the core's `pages/figure.rs`), and read the widths
+ * the same (`as_asked` in `crates/pages/src/set/figure.rs`), and read the widths
  * this gives as they are said.
  */
 

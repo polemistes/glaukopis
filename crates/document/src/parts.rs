@@ -9,7 +9,7 @@
 //! (`levels.md` of the typesetting). As many of a part as the writer has are
 //! printed.
 //!
-//! The interface has the same catalogue (`src/lib/project/parts.ts`) with
+//! The interface has the same catalogue (`src/lib/project/model/parts.ts`) with
 //! the words; the contract test holds the ids alike.
 
 use serde::{Deserialize, Serialize};

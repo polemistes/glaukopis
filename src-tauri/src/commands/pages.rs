@@ -232,7 +232,7 @@ pub async fn pages_stop(app: AppHandle, key: String) -> CommandResult<()> {
 }
 
 /// Shows the pages of a document of the window that asks in a window of
-/// their own, told what it is to show (`src/lib/pages/window/between.ts`);
+/// their own, told what it is to show (`src/lib/shell/windows/pages.ts`);
 /// where that window is there already, it comes to the front.
 #[cfg(desktop)]
 #[tauri::command]

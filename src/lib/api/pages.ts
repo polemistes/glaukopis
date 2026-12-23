@@ -54,7 +54,7 @@ export interface Spot extends TextPlace {
   at: number;
 }
 
-/** The design of a document: how its text looks and its pages are made. The core's to read (`pages/design.rs`). */
+/** The design of a document: how its text looks and its pages are made. The core's to read (`crates/pages/src/read/design.rs`). */
 export type Design = Record<string, unknown>;
 
 /**
@@ -1009,7 +1009,7 @@ export type SettingsKnown = Record<
 >;
 
 /**
- * Which printing press a PDF is made for (`pages/pdf/press.rs`): a profile that comes with Glaukopis, by its
+ * Which printing press a PDF is made for (`crates/pages/src/tell/pdf/press.rs`): a profile that comes with Glaukopis, by its
  * name, or one of the writer's own, by its file; and whether what is black ink alone is printed over what is
  * under it where nothing else is said.
  */
@@ -1025,7 +1025,7 @@ export interface Marks {
 }
 
 /**
- * What a PDF is made for (`Made` of `pages/pdf.rs`): a screen and one's own printer, in the colours of a screen; a
+ * What a PDF is made for (`Made` of `crates/pages/src/tell/pdf.rs`): a screen and one's own printer, in the colours of a screen; a
  * printing press, in its inks, as PDF/X-4, with the marks asked for; or an archive, as PDF/A-2b.
  */
 export type Made =
@@ -1044,7 +1044,7 @@ export interface BookletPaper {
 export type Thickness = { by: 'weight'; grams: number } | { by: 'said'; millimetres: number };
 
 /**
- * What a booklet is asked with (`Booklet` of `pages/booklet.rs`): the paper it is printed on, either way round,
+ * What a booklet is asked with (`Booklet` of `crates/pages/src/tell/booklet.rs`): the paper it is printed on, either way round,
  * and, where the pages of the inner sheets are to be moved towards the fold, how thick the paper is.
  */
 export interface Booklet {
@@ -1052,7 +1052,7 @@ export interface Booklet {
   moved: Thickness | null;
 }
 
-/** What is told of a booklet before it is printed (`Told` of `pages/booklet.rs`). */
+/** What is told of a booklet before it is printed (`Told` of `crates/pages/src/tell/booklet.rs`). */
 export interface BookletTold {
   /** How many sheets: each has a front and a back, the front of the first sheet the side numbered 1 and its back 2. */
   sheets: number;
@@ -1085,7 +1085,7 @@ export const pagesPdf = (key: string, path: string, made?: Made) =>
 /** An edge of a page; `outer` is the edge away from the spine of a page that faces another. */
 export type Side = 'top' | 'foot' | 'left' | 'right' | 'outer';
 
-/** Something that a page lacks to be printed on a press (`pages/lacks.rs`). */
+/** Something that a page lacks to be printed on a press (`crates/pages/src/tell/lacks.rs`). */
 export interface Lack {
   /** The page, counted from 1. */
   page: number;

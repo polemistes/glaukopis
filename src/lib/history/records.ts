@@ -1,5 +1,5 @@
 /**
- * The records of a history as the core writes them (`crates/core/src/history.rs`):
+ * The records of a history as the core writes them (`crates/core/src/projects/history.rs`):
  * the length with its highest bit set, a checksum, and a body of the kind,
  * whether it was made here, the time (and of merged records the time of the
  * last), and the change.

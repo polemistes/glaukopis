@@ -188,7 +188,7 @@ without a folder are in `crates/pages/src/`, in the folder of their part (`read/
 69. **Where a document is brought in from a file, its type is chosen from a plain list** of some fifty, not seen on pages.
     Where: `src/lib/documents/TypeField.svelte`.
 70. **Chapters without a name are all *Untitled* in the list and the diagram.** Where:
-    `src/lib/project/text/Outline.svelte`.
+    `src/lib/text/Outline.svelte`.
 71. **To be looked at in the running program**: a page that is white for a moment when the wheel is thrown; text beside a
     round picture in narrow pieces; what is taken by a click where two notes, or a heading and its text, stand on one line;
     text a little past the right edge of a box without room at its sides, which may be signs that hang; Greek in the font

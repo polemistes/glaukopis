@@ -268,7 +268,7 @@ What others take today, counted 2026-12-23 in `src/`, tests left out:
 | `request.ts`, `remarks.ts` | `print/`, `document/` |
 | `told.ts`, `told/areas.ts`, `ways.ts` | `print/short.ts` |
 | `changes-told.ts` | `document/` |
-| `choosing/asked.svelte.ts`, `levels/asked.svelte.ts` | `document/DocumentType.svelte` |
+| `choosing/asked.svelte.ts`, `levels/asked.svelte.ts` | `document/window/DocumentType.svelte` |
 | `numbers/asked.svelte.ts`, `boxes/in-the-list.svelte.ts` | `home/`, `project/elements.ts` |
 | `laid.ts`, `places.ts`, `drawn-boxes.ts` | `project/` |
 | `fields/FontField.svelte` | `settings/`, `ui/settings/` |

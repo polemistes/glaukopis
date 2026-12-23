@@ -1,7 +1,7 @@
 /**
  * The numbers of the lines of a numbered stretch: which show one, and what
  * it says; and the lines and stretches of a text. The same rule is kept in
- * Rust (`document/numbers.rs`), by which the documents are made; the editor
+ * Rust (`crates/document/src/numbers.rs`), by which the documents are made; the editor
  * and the text shown without one follow this one.
  *
  * A text is paragraphs, and a paragraph is lines, parted by line breaks.

@@ -11,7 +11,7 @@ import { acceptStretch, blockAt } from '$lib/review/accepting';
 import { accept, forgetIdle, readReview, referenceOf } from '$lib/review/kept';
 import type { Accepted, Passage, Piece, Reference } from './types';
 
-/** A store of history as the core keeps one: see `crates/core/src/history.rs`. */
+/** A store of history as the core keeps one: see `crates/core/src/projects/history.rs`. */
 class Store implements Persistence {
   kept: HistoryRecord[] = [];
   log: HistoryRecord[] = [];

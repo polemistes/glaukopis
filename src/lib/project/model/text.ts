@@ -527,7 +527,7 @@ export function titleHtml(inlines: Inline[]): string {
  * a vowel sign of Hindi, the vowels of Arabic and Hebrew and an accent
  * written apart from its letter (as text from a PDF often has it) would
  * otherwise end the word at every syllable. The core counts by the same
- * rule (`count_words` in crates/core/src/import/document/convert.rs), and
+ * rule (`count_words` in crates/core/src/written/words.rs), and
  * the two are tested against the same texts in
  * crates/core/tests/fixtures/words.json.
  */

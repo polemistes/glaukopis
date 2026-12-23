@@ -1,5 +1,5 @@
 /**
- * A booklet on one's own printer (`pages/booklet.rs`): the pages two to a
+ * A booklet on one's own printer (`crates/pages/src/tell/booklet.rs`): the pages two to a
  * sheet on both sides, in the order in which the sheets are folded once, one
  * inside the other, and stapled through the fold. Asked where a document is
  * printed as one and where a PDF is made for one, the same in both, and kept

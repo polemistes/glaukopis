@@ -349,7 +349,7 @@ impl LibraryLies {
 const PUTTING_IN: i64 = 10 * 60;
 
 /// The endings of the files that are taken for pictures (`PICTURE_ENDINGS` of
-/// `src/lib/figures/pictures.svelte.ts`).
+/// `src/lib/files/pictures.svelte.ts`).
 const PICTURE_ENDINGS: [&str; 9] = ["png", "jpg", "jpeg", "svg", "gif", "webp", "tif", "tiff", "bmp"];
 
 /// Whether a file is a picture, by the ending of its name: one a page may be putting into a

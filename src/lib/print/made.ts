@@ -174,7 +174,7 @@ export function lacksSaid(lacks: readonly Lack[]): LackSaid[] {
 export const sidesOf = (what: { sides: readonly Side[] }) =>
   SIDES.filter((side) => what.sides.includes(side));
 
-/** So near to the edge where a page is cut, in millimetres, words may be cut off (`SAFE` of `pages/lacks.rs`). */
+/** So near to the edge where a page is cut, in millimetres, words may be cut off (`SAFE` of `crates/pages/src/tell/lacks.rs`). */
 export const SAFE_MM = 3;
 
 /** So many dots to an inch a press asks of a picture. */

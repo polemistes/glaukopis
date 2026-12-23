@@ -34,7 +34,7 @@ printed in two columns, and the manuscript that a journal asks for is not. A siz
 size (`scale`, `lineScale`), as the plain design does; the types say theirs in points. The fonts that are named come with
 Glaukopis (`resources/fonts/README.md`): Libertinus Serif and Sans, DejaVu Sans
 Mono for code, Liberation Serif for the manuscript, as wide letter for letter as
-Times New Roman, and Courier Prime for the screenplay. `pages/types_tests.rs` and its neighbours `types_books_tests.rs`,
+Times New Roman, and Courier Prime for the screenplay. `crates/pages/src/types_tests.rs` and its neighbours `types_books_tests.rs`,
 `types_stage_tests.rs`, `types_handed_tests.rs`, `types_pictures_tests.rs`,
 `types_sheets_tests.rs` and `types_covers_tests.rs` make whole documents with
 each, in English and Norwegian, to be looked at.
