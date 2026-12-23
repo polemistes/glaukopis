@@ -10,7 +10,7 @@
 
 import type { Folder } from '$lib/api/projects';
 import { windowNew, type ListPane } from '$lib/api/system';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { madeAfterTheFirst } from '$lib/state/window-place';
 

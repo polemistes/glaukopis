@@ -26,11 +26,11 @@
   import { tick, untrack } from 'svelte';
   import type { ProjectInfo } from '$lib/api/projects';
   import ProjectBadge from '$lib/home/ProjectBadge.svelte';
-  import { renameProject } from '$lib/home/changes';
+  import { renameProject } from '$lib/projects/changes/changes';
   import { ProjectActions } from '$lib/home/project-actions.svelte';
   import ProjectList from '$lib/home/ProjectList.svelte';
   import { t } from '$lib/i18n';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';

@@ -16,7 +16,7 @@ import { paragraphWith } from '$lib/project/model/changing/things';
 import { PROJECT } from '$lib/project/model/types';
 import { elementsOfFiles } from '$lib/notebook/taking';
 import { testHook } from '$lib/shell/testing';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { authorOf, settings } from '$lib/state/settings.svelte';
 import { make } from './project-file';
 

@@ -19,7 +19,7 @@ import { readProject } from '$lib/org/read';
 import { writeProject } from '$lib/org/write';
 import { Project } from '$lib/project/model/project.svelte';
 import type { RefRecord } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { newId } from '$lib/util/id';
 import {
   baseName,

@@ -18,7 +18,7 @@
   import { makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { openProject, projects } from '$lib/state/projects.svelte';
+  import { openProject, projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';

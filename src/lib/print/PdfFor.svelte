@@ -32,7 +32,7 @@
     type Asked,
     type LackSaid,
   } from './made';
-  import { PROFILE_ENDINGS, addProfile } from './profiles';
+  import { PROFILE_ENDINGS, addProfile } from '$lib/document/profiles';
   import ShortBoxes from './ShortBoxes.svelte';
 
   interface Props {

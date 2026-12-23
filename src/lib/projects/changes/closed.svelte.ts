@@ -13,7 +13,7 @@ import { migrate, needsMigration } from '$lib/project/model/migrate';
 import { inlineText, readTitle } from '$lib/project/model/text';
 import { buildTree, type FlatNode, type Tree } from '$lib/project/model/tree';
 import type { Position } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '../projects.svelte';
 
 /** How an element stands in its project's map, as far as that map draws it. */
 export interface ElementLook {

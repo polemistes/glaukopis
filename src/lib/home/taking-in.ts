@@ -15,17 +15,17 @@ import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import { t } from '$lib/i18n';
 import { documentsOf } from '$lib/notebook/into-documents';
 import { eachBlock } from '$lib/notebook/model/pieces';
-import { openElsewhere } from '$lib/project/elsewhere';
+import { openElsewhere } from '$lib/projects/elsewhere';
 import { blocksText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { takeFiles, takePasted } from '$lib/notebook/taking';
 import { testHook } from '$lib/shell/testing';
 import { pastedByMiddle } from '$lib/shell/paste';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
-import { ancestors } from './folders';
-import { receiving } from './inbox';
+import { ancestors } from '$lib/ui/folders';
+import { receiving } from '$lib/projects/changes/inbox';
 import { listUi } from '$lib/sides/list.svelte';
 
 /** How long what was made is said. */

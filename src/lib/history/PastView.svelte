@@ -15,7 +15,7 @@
   import { languages, t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import { colourOf } from '$lib/sharing/connection.svelte';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';

@@ -11,8 +11,9 @@ import * as Y from 'yjs';
 import { projectLoad, type Folder, type ProjectInfo } from '$lib/api/projects';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { openProject, projects } from '$lib/state/projects.svelte';
-import { byName, folderOf, parentOf } from './folders';
+import { openProject, projects } from '$lib/projects/projects.svelte';
+import { byName } from '$lib/ui/tree-menu';
+import { folderOf, parentOf } from '$lib/ui/folders';
 
 export interface Outline {
   kind: 'folder' | 'project';

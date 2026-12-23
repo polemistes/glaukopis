@@ -18,7 +18,7 @@ import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from './schema';
 import { alignCells, headingColumn, headingRow, pasteText } from '$lib/tables/commands';
 import { writeBody } from './blocks';
-import { makePortable, portableWhole } from './portable';
+import { makePortable, portableWhole } from '$lib/projects/portable';
 import { Project } from './project.svelte';
 import type { Block, TableBlock } from '$lib/api/text';
 import { PROJECT } from './types';

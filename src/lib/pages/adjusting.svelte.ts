@@ -31,7 +31,7 @@ import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/fonts/fonts.svelte';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
-import { designReader, levelsAt } from '$lib/project/levels';
+import { designReader, levelsAt } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   asked,

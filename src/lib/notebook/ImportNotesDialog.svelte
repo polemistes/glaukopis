@@ -25,10 +25,10 @@
     onNotesProgress,
     type NotesLook,
   } from '$lib/api/notebook';
-  import { INBOX } from '$lib/home/inbox';
+  import { INBOX } from '$lib/projects/changes/inbox';
   import { listPane, listUi } from '$lib/sides/list.svelte';
   import { t } from '$lib/i18n';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';

@@ -36,7 +36,7 @@
    */
   import { onDestroy, untrack } from 'svelte';
   import { t } from '$lib/i18n';
-  import { markUnlisted } from '$lib/project/elsewhere';
+  import { markUnlisted } from '$lib/projects/elsewhere';
   import { PROJECT } from '$lib/project/model/types';
   import { draggedOf, pressed } from './choosing';
   import {

@@ -4,7 +4,7 @@
  * themselves, not a copy of them: the copies are made when they are pasted,
  * as copies that remember their original (see `copies.svelte.ts`). For
  * another project, what they were when they were copied is held as well, in
- * a form that project can take (`model/portable.ts`), so that they can be
+ * a form that project can take (`projects/portable.ts`), so that they can be
  * pasted there after the one they came from is closed.
  *
  * Elements cut are held as those copied are, and stay where they are until
@@ -15,9 +15,15 @@
 
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { lastStep, openProjectId, openedHere, removeCarried, writeElsewhere } from './elsewhere';
+import {
+  lastStep,
+  openProjectId,
+  openedHere,
+  removeCarried,
+  writeElsewhere,
+} from '$lib/projects/elsewhere';
 import type { Project } from './model/project.svelte';
-import { makePortable, portable, type Place, type Portable } from './model/portable';
+import { makePortable, portable, type Place, type Portable } from '$lib/projects/portable';
 import { isAncestor, topmost } from './model/tree';
 import { PROJECT } from './model/types';
 

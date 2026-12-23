@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Template, TemplateSummary } from '$lib/api/templates';
 import { designAt } from './designs';
-import { makePortable, portable } from '$lib/project/model/portable';
+import { makePortable, portable } from '$lib/projects/portable';
 import { leanDocument } from '$lib/project/model/document';
 import { Project } from '$lib/project/model/project.svelte';
 import { fillBody } from '$lib/project/model/text';

@@ -8,9 +8,9 @@
  */
 
 import { INBOX, type Folder } from '$lib/api/projects';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '../projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
-import { descendants } from './folders';
+import { descendants } from '$lib/ui/folders';
 
 export { INBOX };
 

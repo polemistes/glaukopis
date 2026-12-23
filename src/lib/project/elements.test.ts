@@ -8,13 +8,13 @@ import {
   removeElements,
   shift,
   standsAt,
-  type ElementsPayload,
 } from './elements';
-import { closedHere, openHere } from './elsewhere';
+import { type ElementsPayload } from '$lib/projects/elements-of';
+import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from './model/project.svelte';
 import { PROJECT } from './model/types';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { levelsAt } from './levels';
+import { levelsAt } from '$lib/document/levels';
 import { makeOwnPart } from './own-part.svelte';
 import { PARTS } from './model/parts';
 

@@ -2,19 +2,19 @@
  * The changes of the surfaces made in the list at the left: one made, one
  * renamed, one deleted. Each is made, said in a message, and remembered
  * with its way back, as the changes of folders and projects are
- * (`home/changes.ts`, `home/undo.svelte.ts`), so that it is undone from the
+ * (`projects/changes/changes.ts`, `projects/changes/undo.svelte.ts`), so that it is undone from the
  * message or by the keys of the list. One that asks for a name throws where
  * it fails, so that whoever asked can say why.
  */
 
 import { surfaceTrash, type SurfaceInfo } from '$lib/api/surfaces';
-import { homeUndo } from '$lib/home/undo.svelte';
+import { homeUndo } from '$lib/projects/changes/undo.svelte';
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { tick } from 'svelte';
-import { surfaces } from './list.svelte';
+import { surfaces } from '$lib/projects/surfaces.svelte';
 import { closeSurface, nameSurface } from './open.svelte';
 
 /**

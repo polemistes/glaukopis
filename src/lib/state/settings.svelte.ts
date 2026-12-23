@@ -137,7 +137,7 @@ export interface MoreSettings {
   favouritesUnfolded: boolean;
   /**
    * The folder that receives what comes from outside, by its id: the Inbox
-   * or a folder in it (`home/inbox.ts`). Empty for the Inbox itself.
+   * or a folder in it (`projects/changes/inbox.ts`). Empty for the Inbox itself.
    */
   inboxReceives: string;
   /** What the name of a thing taken in without a name begins with, before the time it came; nothing for none. */

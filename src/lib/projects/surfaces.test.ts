@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The surfaces are kept on a disk in memory, in the place of the core.
 vi.mock('$lib/api/surfaces', async () => {
-  const { calls, theDisk } = await import('./fixtures');
+  const { calls, theDisk } = await import('$lib/surfaces/fixtures');
   const answered = calls(theDisk);
   // The reading of the list can be held back by a test.
   return { ...answered, surfaceList: vi.fn(answered.surfaceList) };
 });
 
-const { theDisk: disk } = await import('./fixtures');
-const { byName, surfaces } = await import('./list.svelte');
+const { theDisk: disk } = await import('$lib/surfaces/fixtures');
+const { byName, surfaces } = await import('./surfaces.svelte');
 
 beforeEach(async () => {
   disk.clear();

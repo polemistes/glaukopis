@@ -7,12 +7,12 @@
  * one that is open.
  */
 
-import { openProject, projects } from '$lib/state/projects.svelte';
+import { openProject, projects } from './projects.svelte';
 import { router } from '$lib/state/router.svelte';
-import { makePortable, portable, type Place, type Portable } from './model/portable';
-import type { Project } from './model/project.svelte';
-import { topmost } from './model/tree';
-import { PROJECT } from './model/types';
+import { makePortable, portable, type Place, type Portable } from './portable';
+import type { Project } from '$lib/project/model/project.svelte';
+import { topmost } from '$lib/project/model/tree';
+import { PROJECT } from '$lib/project/model/types';
 
 export interface Elsewhere {
   project: Project;

@@ -15,7 +15,7 @@ import type { ProjectInfo } from '$lib/api/projects';
 import { t } from '$lib/i18n';
 import { sides } from './sides.svelte';
 import { testHook } from '$lib/shell/testing';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { toasts } from '$lib/ui/toast.svelte';

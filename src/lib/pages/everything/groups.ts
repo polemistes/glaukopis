@@ -28,7 +28,7 @@ import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { panelsOf } from '../fields/panels';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
-import { levelsAt } from '$lib/project/levels';
+import { levelsAt } from '$lib/document/levels';
 import { isPictureBox, stepOf, type Step, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
@@ -330,7 +330,7 @@ export const namesIn = (words: string, about: About): Record<string, string> =>
     [...words.matchAll(/@([\p{L}-]+)/gu)].map(([said, name]) => [name, wordOf(said, about)]),
   );
 
-/** The levels of the document as the core tells them, each by its id with what it is called (`project/levels.ts`). */
+/** The levels of the document as the core tells them, each by its id with what it is called (`document/levels.ts`). */
 export function divisionsOf({ project, at }: About, whole: AllTold | null | undefined): Choice[] {
   const ids = Array.isArray(whole?.look.levels) ? (whole.look.levels as unknown[]) : [];
   const { called } = levelsAt(project, at);

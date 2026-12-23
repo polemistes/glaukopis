@@ -12,7 +12,7 @@
   import ProjectList from '$lib/home/ProjectList.svelte';
   import { ProjectActions } from '$lib/home/project-actions.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
 

@@ -11,23 +11,23 @@
  * each time; and a document that is shared is not moved at all, since
  * others write in it, which is said. A copy asks nothing.
  *
- * Each is one change of the list, undone as one (`undo.svelte.ts`): what
+ * Each is one change of the list, undone as one (`projects/changes/undo.svelte.ts`): what
  * was made is taken away, and a document that went to the trash is brought
  * back.
  */
 
 import { t } from '$lib/i18n';
-import type { ElementsOf } from './elements-of';
-import { readElsewhere, writeElsewhere } from '$lib/project/elsewhere';
-import { makePortable, portable, portableWhole, type Portable } from '$lib/project/model/portable';
+import type { ElementsOf } from '$lib/projects/elements-of';
+import { readElsewhere, writeElsewhere } from '$lib/projects/elsewhere';
+import { makePortable, portable, portableWhole, type Portable } from '$lib/projects/portable';
 import { inlineText } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { ask, confirm } from '$lib/ui/confirm.svelte';
 import { notify, notifyError } from '$lib/ui/toast.svelte';
-import { bringBack, carryElements, trash } from './changes';
-import { closedTrees } from './closed.svelte';
-import { homeUndo, NotNow } from './undo.svelte';
+import { bringBack, carryElements, trash } from '$lib/projects/changes/changes';
+import { closedTrees } from '$lib/projects/changes/closed.svelte';
+import { homeUndo, NotNow } from '$lib/projects/changes/undo.svelte';
 
 /** Where what is dropped goes: a document, and the element of it whose row took the drop; its top where none. */
 export interface Into {

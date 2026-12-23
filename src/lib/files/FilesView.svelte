@@ -40,7 +40,7 @@
   import { t } from '$lib/i18n';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { library } from '$lib/state/library.svelte';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';

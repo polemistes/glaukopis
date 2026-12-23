@@ -7,7 +7,7 @@
  */
 
 import { opener, type Opener } from '$lib/opened/open-projects.svelte';
-import { openProject } from '$lib/state/projects.svelte';
+import { openProject } from '$lib/projects/projects.svelte';
 
 export const pagesOpener: Opener = {
   ...opener,

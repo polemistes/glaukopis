@@ -9,7 +9,7 @@ import { open } from '@tauri-apps/plugin-dialog';
 import type { ProjectInfo } from '$lib/api/projects';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { notifyOk } from '$lib/ui/toast.svelte';
 import { isPicturePath, pictures, PICTURE_ENDINGS, type Picture } from './pictures.svelte';
 

@@ -29,11 +29,11 @@ import {
 import { writeOpml } from '$lib/mindmaps/opml';
 import { isXmind, readXmind, writeXmind } from '$lib/mindmaps/xmind';
 import { writeBody, writeName } from '$lib/project/model/blocks';
-import { makePortable, portable } from '$lib/project/model/portable';
+import { makePortable, portable } from '$lib/projects/portable';
 import { Project } from '$lib/project/model/project.svelte';
 import { inlineText, readTitle } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { baseName, freeName, make, read, withLibraryRecords, type Made } from './project-file';
 
 /** The kinds of mind map a project is saved as, each by the ending of its file. */

@@ -36,10 +36,10 @@
     moveThings,
     renameFolder,
     renameProject,
-  } from '$lib/home/changes';
-  import { receiveIn, receiving } from '$lib/home/inbox';
+  } from '$lib/projects/changes/changes';
+  import { receiveIn, receiving } from '$lib/projects/changes/inbox';
   import { t } from '$lib/i18n';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';

@@ -8,14 +8,14 @@
  */
 
 import { t } from '$lib/i18n';
-import { documentOf } from '$lib/project/document-of';
-import { openElsewhere, writeElsewhere } from '$lib/project/elsewhere';
-import { makePortable, portable } from '$lib/project/model/portable';
+import { documentOf } from '$lib/projects/changes/document-of';
+import { openElsewhere, writeElsewhere } from '$lib/projects/elsewhere';
+import { makePortable, portable } from '$lib/projects/portable';
 import type { Project } from '$lib/project/model/project.svelte';
 import { topmost } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
 import { pickElement } from '$lib/project/picker.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { arriving, NOT_BROUGHT } from './taking';

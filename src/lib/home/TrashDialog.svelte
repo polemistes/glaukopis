@@ -7,7 +7,7 @@
    */
   import { projectPurge } from '$lib/api/projects';
   import { t } from '$lib/i18n';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';

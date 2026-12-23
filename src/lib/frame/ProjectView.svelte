@@ -41,7 +41,7 @@
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import { editorUi, hooksOf } from '$lib/editor/ui.svelte';
   import { library } from '$lib/state/library.svelte';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { jumpFor } from '$lib/search/everything.svelte';
   import { takeCitations } from '$lib/library/citing.svelte';
   import { router } from '$lib/state/router.svelte';
@@ -69,7 +69,7 @@
   import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
   import ListTree from '@lucide/svelte/icons/list-tree';
   import { PROJECT } from '$lib/project/model/types';
-  import { closesHere } from '$lib/project/elsewhere';
+  import { closesHere } from '$lib/projects/elsewhere';
   import PicturePanel from '$lib/project/PicturePanel.svelte';
   import ReferencePanel from '$lib/project/ReferencePanel.svelte';
   import SideBySideButton from './SideBySideButton.svelte';

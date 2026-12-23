@@ -5,7 +5,7 @@
  * are among those of the library, as its fonts are; here they are named, as
  * plain records in the `profiles` map of the document, by their hashes, with
  * what each says that it is. These are methods of `Project`. When one is
- * taken in, and when it is let go, is `print/profiles.ts`'s to say.
+ * taken in, and when it is let go, is `document/profiles.ts`'s to say.
  */
 
 import { PROFILE_CARRIED, str } from '../origins';

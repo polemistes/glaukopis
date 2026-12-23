@@ -10,7 +10,7 @@
   import type { NumbersTold, PageNumbers } from '$lib/api/pages';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
-  import { levelsAt } from '$lib/project/levels';
+  import { levelsAt } from '$lib/document/levels';
   import Popover from '$lib/ui/Popover.svelte';
   import type { RectLike } from '$lib/ui/floating';
   import Select from '$lib/ui/Select.svelte';

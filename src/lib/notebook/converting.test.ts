@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
-import { closedHere, openHere } from '$lib/project/elsewhere';
+import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
@@ -28,7 +28,7 @@ const api = vi.hoisted(() => ({
   filesIntoLibrary: vi.fn(),
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));

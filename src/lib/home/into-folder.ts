@@ -8,20 +8,20 @@
  */
 
 import { t } from '$lib/i18n';
-import type { ElementsOf } from './elements-of';
-import { documentOf } from '$lib/project/document-of';
-import { writeElsewhere } from '$lib/project/elsewhere';
-import { makePortable, portable, type Portable } from '$lib/project/model/portable';
+import type { ElementsOf } from '$lib/projects/elements-of';
+import { documentOf } from '$lib/projects/changes/document-of';
+import { writeElsewhere } from '$lib/projects/elsewhere';
+import { makePortable, portable, type Portable } from '$lib/projects/portable';
 import { inlineText } from '$lib/project/model/text';
 import { topmost } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { bringBack, trash } from './changes';
-import { closedTrees } from './closed.svelte';
-import { ancestors } from './folders';
+import { bringBack, trash } from '$lib/projects/changes/changes';
+import { closedTrees } from '$lib/projects/changes/closed.svelte';
+import { ancestors } from '$lib/ui/folders';
 import { listUi } from '$lib/sides/list.svelte';
-import { homeUndo } from './undo.svelte';
+import { homeUndo } from '$lib/projects/changes/undo.svelte';
 
 /** A document made of an element, and the element as it stood, for the way back of a move. */
 interface Made {

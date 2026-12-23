@@ -23,7 +23,7 @@ import { viewing } from '$lib/sides/viewing.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { reviewAsk } from '$lib/review/asked.svelte';
 import { settingsUi } from '$lib/shell/settings-ui.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { fromBase64 } from '$lib/util/base64';

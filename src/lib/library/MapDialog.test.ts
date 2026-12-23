@@ -13,7 +13,7 @@ vi.mock(
   // @ts-expect-error: the same.
   () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
 );
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: { loaded: true, list: [], load: vi.fn(), create: vi.fn() },
   openProject: vi.fn(),
 }));

@@ -23,7 +23,7 @@
   import { look, speak } from '$lib/fonts/page-start';
   import { followChanges } from '$lib/state/changes.svelte';
   import { asItCloses, beforeClose } from '$lib/ui/closing';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { windowPlace } from '$lib/state/window-place';
   import EmptyState from '$lib/ui/EmptyState.svelte';

@@ -26,7 +26,7 @@ import { designAt } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
-import { levelsAt } from '$lib/project/levels';
+import { levelsAt } from '$lib/document/levels';
 import { partOf } from '$lib/project/model/parts';
 import type { RefForm } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';

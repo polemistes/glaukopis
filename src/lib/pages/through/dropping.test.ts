@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, PageMap } from '$lib/api/pages';
-import { ELEMENTS_OF } from '$lib/home/elements-of';
+import { ELEMENTS_OF } from '$lib/projects/elements-of';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
 import { drawBox, drawnBy, drawnIn } from '../drawn-boxes';

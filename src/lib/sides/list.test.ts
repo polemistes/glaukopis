@@ -11,7 +11,7 @@ vi.mock('$lib/state/settings.svelte', () => ({ settings }));
 const { windowNew } = vi.hoisted(() => ({ windowNew: vi.fn(async () => {}) }));
 vi.mock('$lib/api/system', () => ({ windowNew }));
 
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import {
   FAVOURITES,
   closedOf,

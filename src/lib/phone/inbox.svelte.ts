@@ -1,7 +1,7 @@
 /**
  * The Inbox on the phone (`docs/plans/the-inbox-on-the-phone.md`, part B):
  * the folders and documents of the Inbox as the page reads them, the same
- * list a computer reads (`state/projects.svelte.ts`), and which documents
+ * list a computer reads (`projects/projects.svelte.ts`), and which documents
  * hold something the server was not sent, which the list colours. The list
  * is read when the page begins, when it comes back to the front, and when
  * a round of the synchronization has ended, which may have brought what
@@ -12,9 +12,10 @@
 
 import { INBOX, type Folder, type ProjectInfo } from '$lib/api/projects';
 import { onSyncUnsent, syncUnsent } from '$lib/api/sync';
-import { byName, folderOf, parentOf } from '$lib/home/folders';
-import { inInbox } from '$lib/home/inbox';
-import { projects } from '$lib/state/projects.svelte';
+import { byName } from '$lib/ui/tree-menu';
+import { folderOf, parentOf } from '$lib/ui/folders';
+import { inInbox } from '$lib/projects/changes/inbox';
+import { projects } from '$lib/projects/projects.svelte';
 import { sync } from '$lib/sync/sync.svelte';
 import { readSettingsAgain } from './starting';
 

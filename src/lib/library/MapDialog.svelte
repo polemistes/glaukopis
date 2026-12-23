@@ -11,7 +11,7 @@
   import { languages, t } from '$lib/i18n';
   import { PROJECT } from '$lib/project/model/types';
   import { library, type SortKey } from '$lib/state/library.svelte';
-  import { openProject, projects } from '$lib/state/projects.svelte';
+  import { openProject, projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';

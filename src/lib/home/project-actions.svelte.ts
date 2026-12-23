@@ -52,9 +52,9 @@ import { currentProject } from '$lib/editor/references.svelte';
 import { goThroughWhenOpen } from '$lib/sides/found.svelte';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
-import { surfaces } from '$lib/surfaces/list.svelte';
+import { surfaces } from '$lib/projects/surfaces.svelte';
 import { formatRoute, router } from '$lib/state/router.svelte';
 import { type MapMode } from '$lib/api/arrangement';
 import { askTicked } from '$lib/ui/confirm.svelte';
@@ -69,9 +69,9 @@ import {
   moveThings,
   renameFolder,
   renameProject,
-} from './changes';
-import { folderOf, folderTree, foldersOpenTo } from './folders';
-import { INBOX, inInbox, receiveIn, receiving } from './inbox';
+} from '$lib/projects/changes/changes';
+import { folderOf, folderTree, foldersOpenTo } from '$lib/ui/folders';
+import { INBOX, inInbox, receiveIn, receiving } from '$lib/projects/changes/inbox';
 import { newWindow } from '$lib/sides/list.svelte';
 import { addFiles } from './taking-in';
 import {

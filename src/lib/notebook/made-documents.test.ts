@@ -13,7 +13,7 @@ import * as Y from 'yjs';
 import type { InboxItem } from '$lib/api/notebook';
 import type { ProjectInfo } from '$lib/api/projects';
 import { languages } from '$lib/i18n';
-import { closedHere, openHere } from '$lib/project/elsewhere';
+import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
@@ -43,12 +43,12 @@ const api = vi.hoisted(() => ({
   device: '',
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
-vi.mock('$lib/home/inbox', () => ({ receiving: () => 'receives' }));
+vi.mock('$lib/projects/changes/inbox', () => ({ receiving: () => 'receives' }));
 vi.mock('$lib/state/settings.svelte', () => ({
   settings: {
     get value() {

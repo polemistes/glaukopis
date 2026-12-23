@@ -14,8 +14,8 @@
 import type { BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
 import { FILES_DRAGGED } from '$lib/files/store.svelte';
 import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
-import { ELEMENTS_OF, elementsOf } from '$lib/home/elements-of';
-import type { ElementsPayload } from '$lib/project/elements';
+import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
+import type { ElementsPayload } from '$lib/projects/elements-of';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';

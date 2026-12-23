@@ -8,7 +8,7 @@
 <script lang="ts">
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
-  import { levelsAt } from '$lib/project/levels';
+  import { levelsAt } from './levels';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';

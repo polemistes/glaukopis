@@ -16,8 +16,8 @@ import { onChanged, type Area } from '$lib/api/changes';
 import { library } from './library.svelte';
 import { files } from '$lib/files/store.svelte';
 import { readOwnWords } from '$lib/words/own';
-import { projects } from './projects.svelte';
-import { surfaces } from '$lib/surfaces/list.svelte';
+import { projects } from '$lib/projects/projects.svelte';
+import { surfaces } from '$lib/projects/surfaces.svelte';
 import { settings } from './settings.svelte';
 import { documents } from '$lib/document/documents.svelte';
 

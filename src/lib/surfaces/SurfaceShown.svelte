@@ -15,7 +15,7 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
-  import { surfaces } from './list.svelte';
+  import { surfaces } from '$lib/projects/surfaces.svelte';
   import { holdSurface, type HeldSurface } from './open.svelte';
   import SurfacePage from './SurfacePage.svelte';
 

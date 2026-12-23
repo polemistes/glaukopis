@@ -6,7 +6,7 @@
    * writer calls it and an example of its number, and opened has its lines
    * (`Lines.svelte`). Under the levels stand the other parts the document may
    * have, each with how many it has, or Add. What each is called and what each
-   * element is are the design's and the core's (`project/levels.ts`,
+   * element is are the design's and the core's (`document/levels.ts`,
    * `DesignNumbers.is`); nothing is worked out here.
    */
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -15,7 +15,7 @@
   import X from '@lucide/svelte/icons/x';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { t } from '$lib/i18n';
-  import { levelsAt } from '$lib/project/levels';
+  import { levelsAt } from '$lib/document/levels';
   import type { Project } from '$lib/project/model/project.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';

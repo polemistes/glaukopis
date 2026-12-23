@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectInfo } from '$lib/api/projects';
-import { closedHere, closesHere, openHere } from '$lib/project/elsewhere';
+import { closedHere, closesHere, openHere } from '$lib/projects/elsewhere';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
@@ -27,17 +27,17 @@ const api = vi.hoisted(() => ({
   again: vi.fn(),
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/ui/confirm.svelte', () => ({ confirm: api.confirm, ask: api.ask }));
 vi.mock('$lib/api/projects', () => ({ INBOX: 'inbox', projectTrash: api.projectTrash }));
-vi.mock('./closed.svelte', () => ({ closedTrees: { again: api.again } }));
+vi.mock('$lib/projects/changes/closed.svelte', () => ({ closedTrees: { again: api.again } }));
 
 const { documentInto, elementsInto } = await import('./into-document');
-const { homeUndo } = await import('./undo.svelte');
+const { homeUndo } = await import('$lib/projects/changes/undo.svelte');
 
 const words = (text: string): Block => paragraph([{ kind: 'text', text, marks: {} }]);
 

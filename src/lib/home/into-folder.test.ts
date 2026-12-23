@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectInfo } from '$lib/api/projects';
-import { closedHere, closesHere, openHere } from '$lib/project/elsewhere';
+import { closedHere, closesHere, openHere } from '$lib/projects/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { toasts } from '$lib/ui/toast.svelte';
@@ -24,16 +24,16 @@ const api = vi.hoisted(() => ({
   again: vi.fn(),
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/api/projects', () => ({ INBOX: 'inbox', projectTrash: api.projectTrash }));
-vi.mock('./closed.svelte', () => ({ closedTrees: { again: api.again } }));
+vi.mock('$lib/projects/changes/closed.svelte', () => ({ closedTrees: { again: api.again } }));
 
 const { elementsIntoFolder } = await import('./into-folder');
-const { homeUndo } = await import('./undo.svelte');
+const { homeUndo } = await import('$lib/projects/changes/undo.svelte');
 
 /** The elements under an element, by name, with all under them. */
 function branch(p: Project, id: string = PROJECT): string[] {

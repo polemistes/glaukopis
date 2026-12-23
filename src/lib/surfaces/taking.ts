@@ -6,7 +6,7 @@
  * of a document open or not.
  *
  * The copy is made through the form in which elements are carried between
- * documents (`project/model/portable.ts`), so that it is on the surface what
+ * documents (`projects/portable.ts`), so that it is on the surface what
  * it was where it came from, and remembers where that was as every copy does.
  * **Nothing is written into the document it came from**: one
  * that is not open is opened to be read, and let go (`readElsewhere`). A
@@ -16,23 +16,23 @@
  *
  * What is made is made in one step with where it lies (`arranging.ts`,
  * `inStep`), which is why the step is the surface's and not the one
- * `carryCarried` of `project/elsewhere.ts` makes and ends: the making itself
+ * `carryCarried` of `projects/elsewhere.ts` makes and ends: the making itself
  * is the same.
  */
 
-import { ELEMENTS_OF, elementsOf } from '$lib/home/elements-of';
-import type { ElementsPayload } from '$lib/project/elements';
-import { openProjectId, readElsewhere } from '$lib/project/elsewhere';
+import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
+import type { ElementsPayload } from '$lib/projects/elements-of';
+import { openProjectId, readElsewhere } from '$lib/projects/elsewhere';
 import {
   makePortable,
   portable,
   portableWhole,
   type Portable,
   type PortableElement,
-} from '$lib/project/model/portable';
+} from '$lib/projects/portable';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';

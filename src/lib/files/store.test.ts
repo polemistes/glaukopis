@@ -39,7 +39,7 @@ const {
   undoLast,
   usedIn,
 } = await import('./store.svelte');
-const { projects } = await import('$lib/state/projects.svelte');
+const { projects } = await import('$lib/projects/projects.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 
 describe('undoing a going-through', () => {

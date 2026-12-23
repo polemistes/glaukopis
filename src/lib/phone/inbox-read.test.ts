@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const read = vi.hoisted(() => ({ projects: 0, settings: 0 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: { folders: [], list: [], load: async () => void read.projects++ },
 }));
 const settings = vi.hoisted(() => ({

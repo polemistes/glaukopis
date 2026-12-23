@@ -3,7 +3,7 @@ import * as encoding from 'lib0/encoding';
 import { writeSyncStep1 } from 'y-protocols/sync';
 import * as Y from 'yjs';
 import { Connection } from '$lib/sharing/connection.svelte';
-import { makePortable, portable } from './portable';
+import { makePortable, portable } from '$lib/projects/portable';
 import { Project } from './project.svelte';
 import type { Persistence } from './saving.svelte';
 import { PROJECT } from './types';

@@ -5,7 +5,7 @@ import { sharingEnd, sharingForget, sharingPublish, sharingTicket } from '$lib/a
 import { FORM } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { colourOf, Connection, type Ending } from './connection.svelte';

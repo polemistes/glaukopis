@@ -30,7 +30,7 @@
     type Theme,
   } from '$lib/api/system';
   import { settings, type DiagramNumbers } from '$lib/state/settings.svelte';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import {
     askIfToldHere,
     newVersion,

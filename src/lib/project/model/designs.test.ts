@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import type { Spot } from '$lib/api/pages';
-import { makePortable, portable, portableWhole } from './portable';
+import { makePortable, portable, portableWhole } from '$lib/projects/portable';
 import { Project } from './project.svelte';
 import { writeBody } from './blocks';
 import type { Block } from '$lib/api/text';

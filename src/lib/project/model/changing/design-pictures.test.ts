@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
-import { portable, portableWhole } from '../portable';
+import { portable, portableWhole } from '$lib/projects/portable';
 import { Project } from '../project.svelte';
 import { PROJECT } from '../types';
 import { ownPicturesIn } from './design-pictures';

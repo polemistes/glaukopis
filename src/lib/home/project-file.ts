@@ -37,7 +37,7 @@ import {
 } from '$lib/project/model/rewrite-refs';
 import { plainPictures } from '$lib/pictures/plain';
 import { library } from '$lib/state/library.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { safeFileName } from '$lib/util/file-name';
 
 /** What the name of a project file ends in. */

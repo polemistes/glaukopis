@@ -29,7 +29,7 @@ import { isOfPages } from '$lib/project/model/changing/designs';
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
-import { letGoProfiles } from '$lib/print/profiles';
+import { letGoProfiles } from './profiles';
 import { sharedThrough } from '$lib/project/model/shared-through';
 import { t } from '$lib/i18n';
 import { toasts } from '$lib/ui/toast.svelte';

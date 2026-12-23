@@ -33,7 +33,7 @@ import { t } from '$lib/i18n';
 import { gather, sendCopy } from '$lib/org/folder';
 import { Project, type Persistence, type Summary } from '$lib/project/model/project.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { authorOf, settings } from './settings.svelte';
+import { authorOf, settings } from '$lib/state/settings.svelte';
 
 class ProjectsState {
   list = $state.raw<ProjectInfo[]>([]);

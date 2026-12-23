@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 
 const { load } = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock('$lib/api/projects', () => ({ projectLoad: load }));
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('../projects.svelte', () => ({
   projects: { closed: () => Promise.resolve() },
 }));
 

@@ -2,7 +2,7 @@
  * What is taken in from outside made documents
  * (`docs/plans/the-inbox-and-surfaces.md`, stage 4): everything that made a
  * snippet or a stack makes a document in the folder of the Inbox that
- * receives (`home/inbox.ts`). The thing is made as it always was, a snippet
+ * receives (`projects/changes/inbox.ts`). The thing is made as it always was, a snippet
  * or a stack of them, in a tree of its own that is kept nowhere; what that
  * tree alone holds of the files it shows is put among the library's files;
  * and each thing at its top is then made a document (`documentOf`): a
@@ -13,11 +13,11 @@
  * the settings say (`inboxPrefix`).
  *
  * In the code, the inbox is what waits to be taken in (the core's
- * `notebook/inbox.rs`); the folder of the list is `INBOX` of `home/inbox.ts`.
+ * `notebook/inbox.rs`); the folder of the list is `INBOX` of `projects/changes/inbox.ts`.
  */
 
-import { receiving } from '$lib/home/inbox';
-import { documentOf } from '$lib/project/document-of';
+import { receiving } from '$lib/projects/changes/inbox';
+import { documentOf } from '$lib/projects/changes/document-of';
 import { settings } from '$lib/state/settings.svelte';
 import { filesIntoLibrary } from './to-library';
 import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { makePortable, portable } from './portable';
+import { makePortable, portable } from '$lib/projects/portable';
 import { Project } from './project.svelte';
 import { PROJECT } from './types';
 

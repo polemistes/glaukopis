@@ -18,7 +18,7 @@ import { asStep } from '$lib/document/design-paths';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldAt } from '$lib/document/documents.svelte';
-import { designReader } from '$lib/project/levels';
+import { designReader } from '$lib/document/levels';
 import { letBoxGo } from '../drawn-boxes';
 import { designPath, writeLaid } from '../laying';
 import type { Rect } from '../drawn-boxes';

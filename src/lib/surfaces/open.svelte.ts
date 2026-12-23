@@ -19,9 +19,9 @@
 import { onSurfaceUpdate, surfaceAppend, surfaceLoad, surfaceSaveState } from '$lib/api/surfaces';
 import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
-import { markUnlisted } from '$lib/project/elsewhere';
+import { markUnlisted } from '$lib/projects/elsewhere';
 import { Project } from '$lib/project/model/project.svelte';
-import { surfaces } from './list.svelte';
+import { surfaces } from '$lib/projects/surfaces.svelte';
 
 /** How long a surface that nothing holds stays open, in case it is asked for again. */
 export const LET_GO_AFTER = 2000;
@@ -184,7 +184,7 @@ export async function closeSurface(id: string): Promise<void> {
  * copy of it is written at each save. So the copy is written first, which
  * shows the name in the list at once and refuses a name that will not do,
  * and then the element is named, in the surface as it is open here or
- * opened for it. As a project is named (`home/changes.ts`).
+ * opened for it. As a project is named (`projects/changes/changes.ts`).
  */
 export async function nameSurface(id: string, name: string) {
   await surfaces.rename(id, name);

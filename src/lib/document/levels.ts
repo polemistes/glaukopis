@@ -8,13 +8,13 @@
  * with an id that is made up.
  */
 
-import { saidIn } from '$lib/document/design-paths';
-import { designOf } from '$lib/document/designs';
-import { holderOf } from '$lib/document/documents.svelte';
+import { saidIn } from './design-paths';
+import { designOf } from './designs';
+import { holderOf } from './documents.svelte';
 import { term } from '$lib/i18n';
 import { newId } from '$lib/util/id';
-import type { Project } from './model/project.svelte';
-import { partSpec } from './model/parts';
+import type { Project } from '$lib/project/model/project.svelte';
+import { partSpec } from '$lib/project/model/parts';
 
 /** A level or an other part of a document, by its id, with what it is called. */
 export interface Level {

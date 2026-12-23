@@ -44,7 +44,7 @@ import * as Y from 'yjs';
 import type { NotebookSummary } from '$lib/api/notebook';
 import { widthFor } from '$lib/project/model/picture-width';
 import { writeBody } from '$lib/project/model/blocks';
-import { markUnlisted } from '$lib/project/elsewhere';
+import { markUnlisted } from '$lib/projects/elsewhere';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
 import type { FileToHold } from '$lib/project/model/changing/files';
 import { paragraphWith, pictureIn, type ElementPicture } from '$lib/project/model/changing/things';

@@ -4,7 +4,7 @@
  * text as the document model (`Block`), and what else is said of it; the
  * links among them; the labels, the kinds of paragraph and of words of the
  * project's own that they use, and the parts of the writer's own of their
- * documents that they are set as (`levels.ts`); and what the project keeps of the works
+ * documents that they are set as (`document/levels.ts`); and what the project keeps of the works
  * they cite. It holds nothing of the project it came from, so it can be
  * made again after that project is closed.
  *
@@ -26,24 +26,24 @@
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
-import type { Bound, When } from './solve';
+import type { Bound, When } from '$lib/project/model/solve';
 import { newId } from '$lib/util/id';
-import { writeBody, writeName } from './blocks';
-import { keyAt, makeNode } from './changing/elements';
-import { lookOf, makeLink } from './changing/links';
-import type { HeldFile } from './files';
-import { called, chosenOf, isNamed, textsIn } from './changing/fonts';
+import { writeBody, writeName } from '$lib/project/model/blocks';
+import { keyAt, makeNode } from '$lib/project/model/changing/elements';
+import { lookOf, makeLink } from '$lib/project/model/changing/links';
+import type { HeldFile } from '$lib/project/model/files';
+import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { type CarriedFont } from '$lib/api/pages';
 import type { CarriedProfile } from '$lib/api/pages';
-import { ownPicturesIn } from './changing/design-pictures';
-import { isOfPages, kindRenamed, type PagesSaid } from './changing/designs';
-import { ownPartsOf, takeOwnParts, type CarriedPart } from '../levels';
-import type { Project } from './project.svelte';
-import { nowIso } from './origins';
-import { plain, sourceOf, type NewSource, type Source } from './sources';
-import { inlineText, readTitle } from './text';
+import { ownPicturesIn } from '$lib/project/model/changing/design-pictures';
+import { isOfPages, kindRenamed, type PagesSaid } from '$lib/project/model/changing/designs';
+import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
+import type { Project } from '$lib/project/model/project.svelte';
+import { nowIso } from '$lib/project/model/origins';
+import { plain, sourceOf, type NewSource, type Source } from '$lib/project/model/sources';
+import { inlineText, readTitle } from '$lib/project/model/text';
 import { type Block, type Inline } from '$lib/api/text';
-import { topmost } from './tree';
+import { topmost } from '$lib/project/model/tree';
 import {
   PROJECT,
   type KindRecord,
@@ -51,7 +51,7 @@ import {
   type PassageKindRecord,
   type Position,
   type RefRecord,
-} from './types';
+} from '$lib/project/model/types';
 
 export interface PortableElement {
   /** Its id in the project it came from: links, and words that point, name it so. */

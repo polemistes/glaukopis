@@ -29,8 +29,8 @@ const list = vi.hoisted(() => ({
   receives: 'scans',
   listUi: { reveal: vi.fn() },
 }));
-vi.mock('$lib/state/projects.svelte', () => ({ projects: list.projects }));
-vi.mock('./inbox', () => ({ receiving: () => list.receives }));
+vi.mock('$lib/projects/projects.svelte', () => ({ projects: list.projects }));
+vi.mock('$lib/projects/changes/inbox', () => ({ receiving: () => list.receives }));
 vi.mock('$lib/sides/list.svelte', () => ({ listUi: list.listUi }));
 
 const said = vi.hoisted(() => ({

@@ -29,9 +29,9 @@ const { projects, sharingRename, confirm, notifyOk, notifyError, writeElsewhere 
   }),
 );
 
-vi.mock('$lib/state/projects.svelte', () => ({ projects }));
-vi.mock('$lib/project/elsewhere', async (original) => ({
-  ...(await original<typeof import('$lib/project/elsewhere')>()),
+vi.mock('$lib/projects/projects.svelte', () => ({ projects }));
+vi.mock('$lib/projects/elsewhere', async (original) => ({
+  ...(await original<typeof import('$lib/projects/elsewhere')>()),
   writeElsewhere,
 }));
 vi.mock('$lib/api/sharing', () => ({ sharingRename }));

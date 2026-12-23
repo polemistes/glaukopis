@@ -18,7 +18,7 @@
   import RowStart from './RowStart.svelte';
   import type { ShownSide } from '$lib/sides/viewing.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import { type MapMode } from '$lib/api/arrangement';
   import Divider from '$lib/ui/Divider.svelte';

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$lib/ui/closing', () => ({ beforeClose: () => () => {} }));
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   openProject: vi.fn(),
   projects: {},
   rememberOpened: vi.fn(),

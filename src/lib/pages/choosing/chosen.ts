@@ -14,7 +14,7 @@ import { chooseType, goesWith } from '$lib/document/held-types.svelte';
 import { idleWith } from '$lib/document/idle';
 import { typeSaid } from '$lib/document/templates';
 import { t } from '$lib/i18n';
-import { levelsAt } from '$lib/project/levels';
+import { levelsAt } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { styleChosen } from '$lib/styles/held-styles.svelte';

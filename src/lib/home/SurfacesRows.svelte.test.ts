@@ -52,11 +52,11 @@ const { flushSync, mount, tick, unmount } = await import('svelte');
 const { theDisk: disk } = await import('$lib/surfaces/fixtures');
 const { settings } = await import('$lib/state/settings.svelte');
 const { router } = await import('$lib/state/router.svelte');
-const { surfaces } = await import('$lib/surfaces/list.svelte');
+const { surfaces } = await import('$lib/projects/surfaces.svelte');
 const { closeSurface, holdSurface } = await import('$lib/surfaces/open.svelte');
 const { t } = await import('$lib/i18n');
 const { listUi } = await import('$lib/sides/list.svelte');
-const { homeUndo } = await import('./undo.svelte');
+const { homeUndo } = await import('$lib/projects/changes/undo.svelte');
 const { default: SurfacesRows } = await import('./SurfacesRows.svelte');
 const { SURFACES_KEY, surfaceKey } = await import('./surfaces-rows');
 

@@ -11,7 +11,7 @@
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import type { NumbersOf, PageNumbers } from '$lib/api/pages';
   import { t } from '$lib/i18n';
-  import { levelsAt } from '$lib/project/levels';
+  import { levelsAt } from '$lib/document/levels';
   import { openMenu } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
   import { tooltip } from '$lib/ui/tooltip';

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectInfo } from '$lib/api/projects';
-import { closedHere, openHere } from './elsewhere';
-import { writeBody } from './model/blocks';
-import { Project } from './model/project.svelte';
-import { paragraph } from './model/text';
+import { closedHere, openHere } from '../elsewhere';
+import { writeBody } from '$lib/project/model/blocks';
+import { Project } from '$lib/project/model/project.svelte';
+import { paragraph } from '$lib/project/model/text';
 import { type Block } from '$lib/api/text';
-import { PROJECT } from './model/types';
+import { PROJECT } from '$lib/project/model/types';
 
 const api = vi.hoisted(() => ({
   projects: {
@@ -22,14 +22,14 @@ const api = vi.hoisted(() => ({
   openProject: vi.fn(),
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('../projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 
 const { documentOf, firstWords } = await import('./document-of');
-const { homeUndo } = await import('$lib/home/undo.svelte');
+const { homeUndo } = await import('./undo.svelte');
 
 const words = (text: string): Block => paragraph([{ kind: 'text', text, marks: {} }]);
 

@@ -81,7 +81,7 @@ class SurfacesState {
     return info;
   }
 
-  /** Names a surface as the list shows it; its top element is named by whoever asks (`open.svelte.ts`). */
+  /** Names a surface as the list shows it; its top element is named by whoever asks (`surfaces/open.svelte.ts`). */
   async rename(id: string, name: string): Promise<SurfaceInfo> {
     const info = await surfaceRename(id, name);
     this.put(info);

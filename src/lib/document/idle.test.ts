@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { cleanType, type HeldType } from '$lib/project/model/changing/held-types';
-import { whatIs } from '$lib/project/levels';
+import { whatIs } from './levels';
 import { idleUnder, setAsIdle } from './idle';
 
 const held = (design: HeldType['design']): HeldType => ({

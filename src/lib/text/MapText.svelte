@@ -60,8 +60,8 @@
     shift as shiftElement,
     type DocumentMark,
     type ElementActions,
-    type ElementsPayload,
   } from '$lib/project/elements';
+  import { type ElementsPayload } from '$lib/projects/elements-of';
   import { openDrawnWordMenu } from '$lib/spelling/drawn';
   import { replaceWhenShown } from '$lib/spelling/menu';
   import type { Project } from '$lib/project/model/project.svelte';

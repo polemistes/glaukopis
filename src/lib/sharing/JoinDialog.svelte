@@ -3,7 +3,7 @@
   import type { ProjectInfo } from '$lib/api/projects';
   import { isBackendError } from '$lib/api/backend';
   import { t } from '$lib/i18n';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';

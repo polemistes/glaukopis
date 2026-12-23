@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
 const kept = vi.hoisted(() => ({ opened: [] as string[], remembered: [] as string[], views: 0 }));
-vi.mock('$lib/state/projects.svelte', async (original) => ({
+vi.mock('$lib/projects/projects.svelte', async (original) => ({
   ...(await original<object>()),
   openProject: async (id: string) => void kept.opened.push(id),
   rememberOpened: (id: string) => void kept.remembered.push(id),

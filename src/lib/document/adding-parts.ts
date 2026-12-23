@@ -4,14 +4,14 @@
  * what it is first named, and the menu of the parts. One step of undo.
  */
 
-import { partsInOrder, suggestedParts } from './model/composition';
-import { childrenStanding, standsText } from '$lib/document/stands';
+import { partsInOrder, suggestedParts } from '$lib/project/model/composition';
+import { childrenStanding, standsText } from './stands';
 import type { Template } from '$lib/api/templates';
 import { documentWord, t } from '$lib/i18n';
-import { templateName, typeAtCached } from '$lib/document/documents.svelte';
-import { addCataloguePart, levelsAt } from '$lib/project/levels';
+import { templateName, typeAtCached } from './documents.svelte';
+import { addCataloguePart, levelsAt } from './levels';
 import type { Project } from '$lib/project/model/project.svelte';
-import { partSpec, partsOffered } from './model/parts';
+import { partSpec, partsOffered } from '$lib/project/model/parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
 /**

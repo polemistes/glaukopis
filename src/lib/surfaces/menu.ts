@@ -18,7 +18,7 @@ import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import { t } from '$lib/i18n';
 import { elementFrom, saysWhence } from '$lib/project/from.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { copyInto, saveAsDocuments } from './leaving';

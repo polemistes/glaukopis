@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
-import { ELEMENTS_OF } from '$lib/home/elements-of';
-import { closedHere, openHere } from '$lib/project/elsewhere';
+import { ELEMENTS_OF } from '$lib/projects/elements-of';
+import { closedHere, openHere } from '$lib/projects/elsewhere';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
@@ -24,7 +24,7 @@ const api = vi.hoisted(() => ({
   holdSurface: vi.fn(),
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));
@@ -34,7 +34,7 @@ vi.mock('./open.svelte', () => ({ holdSurface: api.holdSurface }));
 const { inStep } = await import('./arranging');
 const { arriving, broughtBy, carriedOf, documentsIn, makeOn, takeOntoRow } =
   await import('./taking');
-const { portable } = await import('$lib/project/model/portable');
+const { portable } = await import('$lib/projects/portable');
 
 const words = (text: string): Block => paragraph([{ kind: 'text', text, marks: {} }]);
 

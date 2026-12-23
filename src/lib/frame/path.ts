@@ -6,7 +6,7 @@
  */
 
 import type { Folder, ProjectInfo } from '$lib/api/projects';
-import { ancestors, folderOf } from '$lib/home/folders';
+import { ancestors, folderOf } from '$lib/ui/folders';
 import { PROJECT } from '$lib/project/model/types';
 
 export type Crumb =

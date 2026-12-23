@@ -35,7 +35,7 @@
   import { router } from '$lib/state/router.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { dropTarget, startDrag, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
@@ -43,11 +43,12 @@
   import { everything } from '$lib/search/everything.svelte';
   import FoundList from '$lib/search/FoundList.svelte';
   import { tick, untrack } from 'svelte';
-  import { ancestors, folderOf, rowKey, rows as makeRows } from './folders';
+  import { rowKey, rows as makeRows } from './folders';
+  import { ancestors, folderOf } from '$lib/ui/folders';
   import { FAVOURITES, listUi } from '$lib/sides/list.svelte';
-  import { moveThings, thingsOf, wouldMove } from './changes';
-  import { closedTrees } from './closed.svelte';
-  import { INBOX, receiving } from './inbox';
+  import { moveThings, thingsOf, wouldMove } from '$lib/projects/changes/changes';
+  import { closedTrees } from '$lib/projects/changes/closed.svelte';
+  import { INBOX, receiving } from '$lib/projects/changes/inbox';
   import { filesInto } from './taking-in';
   import { documentInto, elementsInto } from './into-document';
   import { elementsIntoFolder } from './into-folder';
@@ -62,10 +63,10 @@
     sendElements,
     shift as shiftElement,
   } from '$lib/project/elements';
-  import type { ElementsPayload } from '$lib/project/elements';
+  import type { ElementsPayload } from '$lib/projects/elements-of';
   import { boxedPages, pageNumbersItem } from '$lib/pages';
-  import { lastStep } from '$lib/project/elsewhere';
-  import { ELEMENTS_OF, elementsOf } from './elements-of';
+  import { lastStep } from '$lib/projects/elsewhere';
+  import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
@@ -73,7 +74,7 @@
   import { draggedSurfaceThings } from '$lib/surfaces/dragged';
   import { copyOnto, saveAsDocuments } from '$lib/surfaces/leaving';
   import { broughtBy, takeOntoRow } from '$lib/surfaces/taking';
-  import { homeUndo } from './undo.svelte';
+  import { homeUndo } from '$lib/projects/changes/undo.svelte';
 
   interface Props {
     /** What opens a project, its menu, and the dialog that asks for a name: the place's own. */

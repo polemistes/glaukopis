@@ -30,7 +30,7 @@ const { theDisk: disk } = await import('./fixtures');
 const { t } = await import('$lib/i18n');
 const { PROJECT } = await import('$lib/project/model/types');
 const { router } = await import('$lib/state/router.svelte');
-const { surfaces } = await import('./list.svelte');
+const { surfaces } = await import('$lib/projects/surfaces.svelte');
 const { closeSurface, LET_GO_AFTER, openedSurface } = await import('./open.svelte');
 const { default: SurfaceShown } = await import('./SurfaceShown.svelte');
 

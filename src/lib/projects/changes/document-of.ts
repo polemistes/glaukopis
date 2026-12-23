@@ -10,14 +10,14 @@
  * words, and one without words as a document without a name is.
  */
 
-import { makeProject } from '$lib/home/changes';
+import { makeProject } from './changes';
 import { t } from '$lib/i18n';
-import { projects } from '$lib/state/projects.svelte';
-import { openProjectId, writeElsewhere } from './elsewhere';
-import { makePortable, portable, type Portable, type PortableElement } from './model/portable';
-import type { Project } from './model/project.svelte';
-import { blocksText, inlineText } from './model/text';
-import { PROJECT } from './model/types';
+import { projects } from '../projects.svelte';
+import { openProjectId, writeElsewhere } from '../elsewhere';
+import { makePortable, portable, type Portable, type PortableElement } from '../portable';
+import type { Project } from '$lib/project/model/project.svelte';
+import { blocksText, inlineText } from '$lib/project/model/text';
+import { PROJECT } from '$lib/project/model/types';
 
 /** How long a name made of the first words may be. */
 const NAME_LENGTH = 60;

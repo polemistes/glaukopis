@@ -77,7 +77,7 @@
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
   import { documents, templateUsedCached, typeAtCached } from '$lib/document/documents.svelte';
-  import { insertPartItems } from '$lib/project/adding-parts';
+  import { insertPartItems } from '$lib/document/adding-parts';
   import { panes } from '$lib/sides/panes.svelte';
   import { openProjects } from '$lib/opened/open-projects.svelte';
   import { lookOfKind } from '$lib/sides/looks';

@@ -38,7 +38,7 @@
   import { router } from '$lib/state/router.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { deleteSurface, makeSurface, renameSurface } from '$lib/surfaces/changes';
-  import { surfaces } from '$lib/surfaces/list.svelte';
+  import { surfaces } from '$lib/projects/surfaces.svelte';
   import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';

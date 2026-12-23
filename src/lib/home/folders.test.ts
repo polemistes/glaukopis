@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { INBOX } from '$lib/api/projects';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
+import { rowKey, rows } from './folders';
 import {
   ancestors,
   descendants,
   folderTree,
   foldersOpenTo,
   pathOf,
-  rowKey,
-  rows,
   topmost,
-} from './folders';
+} from '$lib/ui/folders';
 
 const folder = (id: string, name: string, parent?: string): Folder => ({
   id,

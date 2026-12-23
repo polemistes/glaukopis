@@ -44,12 +44,12 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { bringIn } from '$lib/documents/bringing.svelte';
 import { goThroughWhenOpen } from '$lib/sides/found.svelte';
-import { descendants } from '$lib/home/folders';
+import { descendants } from '$lib/ui/folders';
 import { listed, t } from '$lib/i18n';
 import { shortLabel } from '$lib/library/format';
 import { dialogs } from '$lib/library/references.svelte';
 import { fold, library } from '$lib/state/library.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { ask, confirm } from '$lib/ui/confirm.svelte';
 import { describeError, notify, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
@@ -449,7 +449,7 @@ export function fontIn(hash: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.fonts ?? []).includes(hash));
 }
 
-/** The endings of the files of profiles of presses, as `print/profiles.ts` takes them in. */
+/** The endings of the files of profiles of presses, as `document/profiles.ts` takes them in. */
 const PROFILE_ENDING = /\.ic[cm]$/i;
 
 /**

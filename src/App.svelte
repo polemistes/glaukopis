@@ -12,8 +12,8 @@
   import { readOwnWords } from '$lib/words/own';
   import { library } from '$lib/state/library.svelte';
   import { formatRoute, parseRoute, router, type Route } from '$lib/state/router.svelte';
-  import { projects } from '$lib/state/projects.svelte';
-  import { surfaces } from '$lib/surfaces/list.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
+  import { surfaces } from '$lib/projects/surfaces.svelte';
   import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
   import { asItCloses } from '$lib/ui/closing';
   import { followChanges } from '$lib/state/changes.svelte';
@@ -45,7 +45,7 @@
   import ReadingLine from '$lib/pictures/ReadingLine.svelte';
   import SplitPagesView from '$lib/pictures/SplitPagesView.svelte';
   import { splitPages } from '$lib/pictures/split-pages.svelte';
-  import { isUnlisted } from '$lib/project/elsewhere';
+  import { isUnlisted } from '$lib/projects/elsewhere';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
   import { bringProjectsIntoShape, type ShapingNow } from '$lib/home/shaping';
   import ShapingFirst from '$lib/home/ShapingFirst.svelte';

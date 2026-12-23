@@ -35,11 +35,11 @@ import { goThrough } from '$lib/sides/found.svelte';
 import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
-import { insertPartItems } from '$lib/project/adding-parts';
+import { insertPartItems } from '$lib/document/adding-parts';
 import { kindColour } from './model/kinds';
 import { manageKinds, newKind } from './kinds.svelte';
 import { holderOf } from '$lib/document/documents.svelte';
-import { addCataloguePart, levelByPlace, levelsAt } from './levels';
+import { addCataloguePart, levelByPlace, levelsAt } from '$lib/document/levels';
 import { askOwnPart } from './own-part.svelte';
 import { pageNumbersItem } from '$lib/pages';
 import { PARTS } from './model/parts';
@@ -47,7 +47,7 @@ import type { MenuItem } from '$lib/ui/menu.svelte';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
 import { notify, notifyError, toasts } from '$lib/ui/toast.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import {
   carryAcross,
   lastStep,
@@ -55,10 +55,10 @@ import {
   openProjectId,
   removeCarried,
   type Elsewhere,
-} from './elsewhere';
+} from '$lib/projects/elsewhere';
 import { router } from '$lib/state/router.svelte';
 import type { ProjectInfo } from '$lib/api/projects';
-import { makePortable, portable } from './model/portable';
+import { makePortable, portable } from '$lib/projects/portable';
 import type { Project } from './model/project.svelte';
 import { PROJECT, STATUSES } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
@@ -67,16 +67,7 @@ import { carriedWithin, pickElement } from './picker.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { sides } from '$lib/sides/sides.svelte';
 import { pictureItems } from '$lib/pictures/items';
-
-/** What is dragged when elements are. */
-export interface ElementsPayload {
-  project: Project;
-  /** The element in view where the drag began. */
-  at: string;
-  ids: string[];
-  /** From the centre of the first element to the pointer, on the canvas. */
-  grab: { x: number; y: number };
-}
+import type { ElementsPayload } from '$lib/projects/elements-of';
 
 export interface ElementActions {
   /** Begin writing the name of the element. */

@@ -1,5 +1,5 @@
 // The Inbox as a folder of the list at the left (stage 4 of
-// docs/plans/the-inbox-and-surfaces.md; src/lib/home/inbox.ts,
+// docs/plans/the-inbox-and-surfaces.md; src/lib/projects/changes/inbox.ts,
 // src/lib/home/into-folder.ts): it is there from the start, with nothing
 // made, and the welcome of an empty list is still shown; its menu makes a
 // document and a folder in it and has no Rename, Move or Delete, and F2 and

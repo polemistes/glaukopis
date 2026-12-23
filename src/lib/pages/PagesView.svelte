@@ -46,7 +46,7 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
-  import { levelsAt } from '$lib/project/levels';
+  import { levelsAt } from '$lib/document/levels';
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';

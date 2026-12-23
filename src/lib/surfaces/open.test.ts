@@ -8,10 +8,10 @@ vi.mock('$lib/api/surfaces', async () => {
 });
 
 const { theDisk: disk } = await import('./fixtures');
-const { isUnlisted, openProjectId } = await import('$lib/project/elsewhere');
+const { isUnlisted, openProjectId } = await import('$lib/projects/elsewhere');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { surfaces } = await import('./list.svelte');
+const { surfaces } = await import('$lib/projects/surfaces.svelte');
 const { closeSurface, holdSurface, LET_GO_AFTER, nameSurface, openedSurface, surfaceProject } =
   await import('./open.svelte');
 

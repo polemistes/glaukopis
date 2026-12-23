@@ -35,7 +35,8 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import MapDiagram from '$lib/diagram/MapDiagram.svelte';
   import { filesDropped, mapOfIt } from '$lib/project/drops';
-  import type { DocumentMark, ElementsPayload } from '$lib/project/elements';
+  import type { DocumentMark } from '$lib/project/elements';
+  import type { ElementsPayload } from '$lib/projects/elements-of';
   import { documentOf } from '$lib/sides/layout';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';

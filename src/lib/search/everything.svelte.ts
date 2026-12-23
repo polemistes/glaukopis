@@ -16,7 +16,7 @@ import type { LabelWords } from '$lib/project/model/labels';
 import { citationWordsData } from '$lib/editor/references.svelte';
 import { documentWord, t } from '$lib/i18n';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { Engine } from './engine';
 import type { Found, ProjectFound, ReadDocument } from './everything';

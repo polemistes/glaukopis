@@ -23,7 +23,7 @@ vi.mock('$lib/history/history.svelte', () => ({ historyOf: () => null }));
 
 const { writtenApart } = await import('./apart.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
-const { projects } = await import('$lib/state/projects.svelte');
+const { projects } = await import('$lib/projects/projects.svelte');
 const { t } = await import('$lib/i18n');
 
 const told = () => toasts.list.map((t) => ({ message: t.message, action: t.action?.label }));

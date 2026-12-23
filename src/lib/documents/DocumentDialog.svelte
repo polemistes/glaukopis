@@ -10,7 +10,7 @@
   import { SvelteMap } from 'svelte/reactivity';
   import { makeImported, titleOf, type StyleChoice } from '$lib/project/model/import';
   import { PROJECT } from '$lib/project/model/types';
-  import { openProject, projects } from '$lib/state/projects.svelte';
+  import { openProject, projects } from '$lib/projects/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';

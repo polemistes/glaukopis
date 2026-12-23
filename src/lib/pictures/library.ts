@@ -11,7 +11,7 @@
 import { notebookToLibrary } from '$lib/api/notebook';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
-import { isUnlisted } from '$lib/project/elsewhere';
+import { isUnlisted } from '$lib/projects/elsewhere';
 import type { Project } from '$lib/project/model/project.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 

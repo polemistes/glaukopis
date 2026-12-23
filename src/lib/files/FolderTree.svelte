@@ -30,14 +30,14 @@
     type FileKind,
   } from '$lib/api/files';
   import { FILE_TYPES } from '$lib/state/router.svelte';
-  import { ancestors, byName, parentOf, pathOf } from '$lib/home/folders';
+  import { byName, treeMenu } from '$lib/ui/tree-menu';
+  import { ancestors, parentOf, pathOf } from '$lib/ui/folders';
   import { languages, t } from '$lib/i18n';
   import { library } from '$lib/state/library.svelte';
   import { ask, confirm } from '$lib/ui/confirm.svelte';
   import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
-  import { treeMenu } from '$lib/ui/tree-menu';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import {
     FILES_DRAGGED,

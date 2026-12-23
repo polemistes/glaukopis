@@ -29,12 +29,12 @@ const api = vi.hoisted(() => ({
   documentOf: vi.fn(async () => 'made'),
 }));
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: api.projects,
   openProject: api.openProject,
 }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
-vi.mock('$lib/project/document-of', () => ({ documentOf: api.documentOf }));
+vi.mock('$lib/projects/changes/document-of', () => ({ documentOf: api.documentOf }));
 
 globalThis.ResizeObserver ??= class {
   observe() {}
@@ -45,7 +45,7 @@ globalThis.ResizeObserver ??= class {
 const { flushSync, mount, unmount } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
-const { closedHere, openHere } = await import('$lib/project/elsewhere');
+const { closedHere, openHere } = await import('$lib/projects/elsewhere');
 const { picker } = await import('$lib/project/picker.svelte');
 const { dropTarget, outsideDrop } = await import('$lib/ui/drag.svelte');
 const { menuState } = await import('$lib/ui/menu.svelte');

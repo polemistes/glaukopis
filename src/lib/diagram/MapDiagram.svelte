@@ -36,9 +36,9 @@
     setAsItems,
     type DocumentMark,
     type ElementActions,
-    type ElementsPayload,
   } from '$lib/project/elements';
-  import { carryAcross } from '$lib/project/elsewhere';
+  import { type ElementsPayload } from '$lib/projects/elements-of';
+  import { carryAcross } from '$lib/projects/elsewhere';
   import { notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import ElementTooltip from '$lib/project/ElementTooltip.svelte';
   import type { Project } from '$lib/project/model/project.svelte';

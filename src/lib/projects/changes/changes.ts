@@ -19,16 +19,16 @@ import {
   openedHere,
   openElsewhere,
   writeElsewhere,
-} from '$lib/project/elsewhere';
+} from '../elsewhere';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Position } from '$lib/project/model/types';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '../projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { confirm } from '$lib/ui/confirm.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notify, notifyError } from '$lib/ui/toast.svelte';
 import { closedTrees } from './closed.svelte';
-import { ancestors, descendants, folderOf, parentOf, topmost } from './folders';
+import { ancestors, descendants, folderOf, parentOf, topmost } from '$lib/ui/folders';
 import { listUi } from '$lib/sides/list.svelte';
 import { homeUndo, NotNow } from './undo.svelte';
 

@@ -9,7 +9,7 @@
 
 import { balance } from '$lib/diagram/layout';
 import { KIND_COLOURS, kindColour, nextKindColour } from '$lib/project/model/kinds';
-import type { Portable, PortableElement } from '$lib/project/model/portable';
+import type { Portable, PortableElement } from '$lib/projects/portable';
 import type { Block, Inline } from '$lib/api/text';
 import { STATUSES, type Position, type Status } from '$lib/project/model/types';
 import type { When } from '$lib/project/model/solve';

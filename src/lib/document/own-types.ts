@@ -30,7 +30,7 @@ import {
 import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
-import { levelsAt } from '$lib/project/levels';
+import { levelsAt } from './levels';
 import { designOf } from './designs';
 import { standsText } from './stands';
 import { documents, templateUsed } from './documents.svelte';

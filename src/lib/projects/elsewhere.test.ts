@@ -12,10 +12,10 @@ import {
   writeElsewhere,
 } from './elsewhere';
 import { router } from '$lib/state/router.svelte';
-import { clipboard, cutElements, pasteElements } from './clipboard.svelte';
-import { sendElements } from './elements';
-import { Project } from './model/project.svelte';
-import { PROJECT } from './model/types';
+import { clipboard, cutElements, pasteElements } from '$lib/project/clipboard.svelte';
+import { sendElements } from '$lib/project/elements';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 
 function begun(name: string) {
   const p = new Project(null);

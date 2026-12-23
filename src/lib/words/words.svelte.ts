@@ -8,7 +8,7 @@ import { projectCreate } from '$lib/api/projects';
 import { wordsRead, wordsWrite } from '$lib/api/words';
 import { languageName, localeSources, t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { openProject, projects } from '$lib/state/projects.svelte';
+import { openProject, projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { apply, overOwn, type Applied } from '$lib/i18n/fluent';
 import { ownWordsOf, writeOwnWords } from './own';

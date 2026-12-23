@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { canPaste, clipboard, copyElements, pasteElements } from '../clipboard.svelte';
-import { sendElements } from '../elements';
-import { writeBody } from './blocks';
-import { levelsAt } from '../levels';
-import { makeOwnPart } from '../own-part.svelte';
+import { canPaste, clipboard, copyElements, pasteElements } from '$lib/project/clipboard.svelte';
+import { sendElements } from '$lib/project/elements';
+import { writeBody } from '$lib/project/model/blocks';
+import { levelsAt } from '$lib/document/levels';
+import { makeOwnPart } from '$lib/project/own-part.svelte';
 import { makePortable, portable, portableWhole } from './portable';
-import { Project } from './project.svelte';
-import { linemark, paragraph } from './text';
+import { Project } from '$lib/project/model/project.svelte';
+import { linemark, paragraph } from '$lib/project/model/text';
 import { type Block, type Inline } from '$lib/api/text';
-import { PROJECT, type RefRecord } from './types';
+import { PROJECT, type RefRecord } from '$lib/project/model/types';
 
 const HASH = 'b'.repeat(64);
 

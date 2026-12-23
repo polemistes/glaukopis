@@ -15,7 +15,7 @@
    * picture goes where the cursor is.
    *
    * While it is open, it is the copy other writing goes into
-   * (`project/elsewhere.ts`): a rename, the pictures added after the camera
+   * (`projects/elsewhere.ts`): a rename, the pictures added after the camera
    * screen. Where it is deleted, by its last picture, the place gives way to
    * the folder it was in.
    */
@@ -27,13 +27,13 @@
   import { insertFigure } from '$lib/editor/commands';
   import RichText from '$lib/editor/RichText.svelte';
   import Thumb from '$lib/files/Thumb.svelte';
-  import { deleteThings, renameProject } from '$lib/home/changes';
+  import { deleteThings, renameProject } from '$lib/projects/changes/changes';
   import { t } from '$lib/i18n';
-  import { closedHere, closesHere, openHere } from '$lib/project/elsewhere';
+  import { closedHere, closesHere, openHere } from '$lib/projects/elsewhere';
   import { holderOf } from '$lib/project/holder';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
-  import { openProject, projects } from '$lib/state/projects.svelte';
+  import { openProject, projects } from '$lib/projects/projects.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { collect } from './making';

@@ -10,7 +10,7 @@
 
 import type { ProjectInfo } from '$lib/api/projects';
 import { everything } from '$lib/search/everything.svelte';
-import { projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/projects/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 
 class Citing {

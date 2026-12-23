@@ -20,7 +20,7 @@
   import DocumentHost from '$lib/documents/DocumentHost.svelte';
   import { t } from '$lib/i18n';
   import Mark from '$lib/shell/Mark.svelte';
-  import { projects } from '$lib/state/projects.svelte';
+  import { projects } from '$lib/projects/projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import { type MapMode } from '$lib/api/arrangement';
   import { settings } from '$lib/state/settings.svelte';

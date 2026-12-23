@@ -12,7 +12,7 @@
 
 import { PICTURE_ENDINGS } from '$lib/api/ocr';
 import { t } from '$lib/i18n';
-import { isUnlisted } from '$lib/project/elsewhere';
+import { isUnlisted } from '$lib/projects/elsewhere';
 import type { ElementPicture } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { About } from '$lib/project/model/sources';

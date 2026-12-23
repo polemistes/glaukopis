@@ -18,7 +18,7 @@ vi.mock('$lib/api/projects', () => ({
 
 const info = (id: string) => ({ id, name: id.toUpperCase(), modified: '1' });
 
-vi.mock('$lib/state/projects.svelte', () => ({
+vi.mock('$lib/projects/projects.svelte', () => ({
   projects: {
     list: [info('a'), info('b')],
     loaded: true,
@@ -31,7 +31,7 @@ vi.mock('$lib/state/projects.svelte', () => ({
 vi.mock('$lib/state/router.svelte', () => ({ router: { go: () => {} } }));
 
 const { everything, labelWordsOf, runsOf } = await import('./everything.svelte');
-const { projects } = await import('$lib/state/projects.svelte');
+const { projects } = await import('$lib/projects/projects.svelte');
 
 /** The workers made, each a reader; any of them may be made to die when it is asked to read one project. */
 const made: FakeWorker<Answerer<Asked>>[] = [];

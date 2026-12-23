@@ -6,7 +6,18 @@
  * views of a document, among their elements.
  */
 
+import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
+
+/** What is dragged when elements are. */
+export interface ElementsPayload {
+  project: Project;
+  /** The element in view where the drag began. */
+  at: string;
+  ids: string[];
+  /** From the centre of the first element to the pointer, on the canvas. */
+  grab: { x: number; y: number };
+}
 
 export const ELEMENTS_OF = 'elements-of';
 

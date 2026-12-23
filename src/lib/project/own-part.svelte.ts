@@ -4,7 +4,7 @@
  * (`OwnPartDialog.svelte`).
  */
 
-import { addOwnPart } from './levels';
+import { addOwnPart } from '$lib/document/levels';
 import type { Project } from './model/project.svelte';
 
 class OwnPartUi {
