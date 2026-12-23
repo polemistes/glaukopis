@@ -23,13 +23,13 @@
 
 import { untrack } from 'svelte';
 import { pagesBoxes, type BoxOn, type PageMap } from '$lib/api/pages';
-import { elementName } from '$lib/pages/told';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload, DropEvent } from '$lib/ui/drag.svelte';
 import type { Adjusting } from '../adjusting.svelte';
 import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
+import { elementName } from '../told';
 import { stepOf, thereOn, type Way } from '../ways';
 import { keptOf, type BoxesOfText, type Kept } from './all-boxes';
 import { textOf } from './text-of';

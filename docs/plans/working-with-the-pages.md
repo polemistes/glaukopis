@@ -83,7 +83,7 @@ better than most of the program: only three of its files depend on each other in
 circle. But others reach straight into 21 of its files, 102 comments name old plans and
 sketches, and there is no one place that says what can be done with what.
 
-## Step 1. Moved, with nothing changed
+## Step 1. Moved, with nothing changed: done 2026-12-23
 
 1. **A `README.md`** in `src/lib/pages/`, for someone who is to change it and has read
    nothing else: what comes from the engine, how a click becomes a thing that is

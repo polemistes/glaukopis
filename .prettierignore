@@ -1,2 +1,4 @@
 # Made by the test `contract` in src-tauri, as JSON is written.
 src/lib/api/contract.generated.ts
+# The papers of the parts are written by hand, as those of the crates are: their tables stay narrow.
+src/**/README.md
