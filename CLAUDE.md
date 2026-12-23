@@ -10,14 +10,13 @@ into the core; Pandoc and Tesseract are installed programs. GPL-3.0-or-later.
 
 ## What is being done now
 
-The program is being divided into parts, so that each can be changed without
-reading the others (the owner, 2026-12-22). This is done on the branch
-`modular`, which goes into `main` after each finished step. All that is left to
-do, and its order, is in `docs/plans/the-rest-of-the-program.md`. The page engine
-is done (`docs/plans/page-engine-by-itself.md`). How one works with the pages is
-in `docs/plans/working-with-the-pages.md`, and how the rest is divided in
-`docs/plans/dividing-the-rest.md`. The owner says when each step begins, and
-nothing of it is built before. What is not done, not right or not certain about
+The program is divided into parts, so that each can be changed without reading
+the others (the owner, 2026-12-22): the page engine, the window and the core
+(`docs/plans/page-engine-by-itself.md`, `docs/plans/dividing-the-rest.md`). What
+is left to do, and its order, is in `docs/plans/the-rest-of-the-program.md`, and
+how one works with the pages in `docs/plans/working-with-the-pages.md`. It is
+done on the branch `modular`, which goes into `main` after each finished step.
+The owner says when each step begins, and nothing of it is built before. What is not done, not right or not certain about
 the pages is in `docs/plans/page-engine-doubts.md`: the owner decides about each,
 and nothing of it is mended before.
 
@@ -33,8 +32,8 @@ unchanged.
 
 | Place | What it is |
 | --- | --- |
-| `src/` | The window, one folder for each part under `src/lib/`. `src/lib/api/` has the calls to Rust; `contract.generated.ts` there is written by a test, never by hand |
-| `crates/core/` | Everything that is data and not interface, but the three under it |
+| `src/` | The window: `src/README.md`. One folder for each part under `src/lib/`. `src/lib/api/` has the calls to Rust; `contract.generated.ts` there is written by a test, never by hand |
+| `crates/core/` | Everything that is data and not interface, but the three under it: `crates/core/README.md` |
 | `crates/pages/` | The page engine: a document and its design made into pages. Its door is `src/lib.rs`. The process that keeps the pages for the window, and Pandoc asked for citations and formulas, are in `crates/core/src/pages/` |
 | `crates/document/` | The document as the window hands it over, with the kinds of paragraph and of parts, and BibLaTeX |
 | `crates/base/` | What all of these stand on: errors, writing files, the words that are said and printed, where the files of a library lie, what a picture is; and what the tests share |
@@ -45,10 +44,13 @@ unchanged.
 | `e2e/` | Scripts that drive the real program off-screen |
 | `packaging/`, `scripts/` | Packages and releases; small tools |
 
-- **A part that has a `README.md`**: read that, then its code. It says what
+- **Each part has a `README.md`**: read that, then its code. It says what
   holds today, and is changed in the same commit as what it describes.
-- **A part that has none yet**: find its row in
-  `docs/old/claude-md-until-2026-12-22.md` with grep, and read that row only.
+- **The parts lie in layers, and each uses only what is under it.** The order is
+  in `src/parts.json` and `crates/core/parts.json`, for the window with the files
+  of each part that others may use, and a test for each holds to it. What lies too
+  high is moved down (`scripts/move-files.py` for the window), or is handed in from
+  above. `python3 scripts/count-links.py window` or `core` tells how it stands.
 - **A word the user sees**: grep it in `locales/en/` for the message's name,
   then grep the name in `src/lib` or `crates/`.
 - `docs/checking.md`, `docs/releasing.md`, `docs/two-computers.md` and

@@ -23,8 +23,8 @@ way. Three things decide it:
 | | What | Its plan | Can go at the same time |
 | --- | --- | --- | --- |
 | Done | The page engine divided off, and the pages in the window behind one door | `page-engine-by-itself.md`, `working-with-the-pages.md`, step 1 | |
-| 1 | The sketch of how one works with the pages, until the owner has judged it | `working-with-the-pages.md`, step 2 | with 2 |
-| 2 | **The rest divided**, the window and the core | `dividing-the-rest.md` | with 1; the window beside the core |
+| 2, done | The rest divided, the window and the core | `dividing-the-rest.md` | |
+| 1 | The sketch of how one works with the pages, until the owner has judged it | `working-with-the-pages.md`, step 2 | |
 | 3 | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | with 4 |
 | 4 | Typesetting from an element under the top of the tree | `working-with-the-pages.md`, step 4 | with 3 |
 | 5 | The window with the pages | `working-with-the-pages.md`, step 5 | |
@@ -32,9 +32,13 @@ way. Three things decide it:
 | 7 | A cross-reference to a place in the text | below | with 6 |
 | 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **3 waits for the sketch** and not for 2: the engine is divided already.
-- **4 waits for 2**: it changes new documents, import and the list at the left, which hang together with
-  the rest.
+- **2 is on `modular`, and not in `main` yet.** Of the 193 scripts of `e2e/`, fifteen fail, and failed the same way
+  before anything was moved: `booklet`, `choosing-a-type`, `delete-keeping`, `drafts`, `export`, `found`, `from-a-file`,
+  `insert-part`, `labels-in-files`, `number-at-the-name`, `ocr`, `templates`, `types`, `what-it-has`, `what-it-is`. In
+  some the script is behind the program. Whether that is so of all is not looked into. The owner says whether they are
+  mended first.
+- **3 waits for the sketch.** The engine is divided already.
+- **4 waits for nothing more**: new documents, import and the list at the left, which it changes, are divided.
 - **5 waits for 3 and 4**: a box needs something outside the text to contain.
 - **6 waits for 5**, since both change what a side of the window is.
 
@@ -69,10 +73,11 @@ how one works with the pages.
 a switch between them, and on the disk: `library.bib` and `collections.json` for
 the references, `attachments/` and `files.json` for the files. So as far as is
 known nothing needs to be converted. But a view takes the whole window: a side holds
-only a document, or files open in tabs (`SideSpec` in `project/sides.svelte.ts`).
-And in the core they are one part, whose `mod.rs` does the work of both.
+only a document, or files open in tabs (`SideSpec` in `api/arrangement.ts`).
+In the core they are saved together, by `library/`.
 
-**In the core** the two are parted in `dividing-the-rest.md`, with nothing changed for the writer.
+**In the code** the two are parted now, in the window (`files/`, `references/`) and in the core (`files/`,
+`references/`, with `library/` over both), with nothing changed for the writer.
 
 **On the screen**, as a step of its own, with sketches for the owner first:
 
