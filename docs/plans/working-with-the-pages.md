@@ -173,17 +173,27 @@ and not explained.
 **Still to be settled:**
 
 1. **Writing on the pages.** The owner, 2026-12-23: people will find it frustrating that the text
-   cannot be edited there, and ways of doing it are needed. This decides what a click in words
-   does, so it is settled before selecting is made anew. The engine is quick enough: in a book of
-   588 pages the pages follow a changed word in some 7 ms, after 30 to 50 ms in which the document
-   is read. The third of a second that one waits today is a pause that is waited for on purpose
-   (`AFTER` in `pages.svelte.ts`). From a key to what is seen has not been measured.
-2. **How the box of the running text is selected and changed**, and how one sees whether it is
+   cannot be edited there, and ways of doing it are needed. In the sketch, for the owner to try:
+   the first click takes the box, the next puts the cursor in its words, and then one writes. The
+   panel is of the paragraph the cursor is in, or of the words that are marked; *Paragraph* and
+   *Word* are no things to select any more. A new text box is written in at once. The page number
+   and the head are not written in. With the cursor in the text a picture there can be deleted, as
+   in the text itself. The engine is quick enough: in a book of 588 pages the pages follow a
+   changed word in some 7 ms, after 30 to 50 ms in which the document is read. The third of a
+   second that one waits today is a pause that is waited for on purpose (`AFTER` in
+   `pages.svelte.ts`). From a key to what is seen has not been measured, and is to be tried in the
+   program before it is decided.
+2. **What deleting a box with text does.** The owner deleted the box of the running text on a page
+   of the novel, and got an empty page that could not be deleted, with the text on the next. In the
+   sketch that box is now grey to *Delete* on a text page, which is there because of its text; on a
+   layout page it goes, and the page stays. What becomes of an element whose own box is deleted is
+   not settled: back into the running text, as in Glaukopis today, or off the pages.
+3. **How the box of the running text is selected and changed**, and how one sees whether it is
    changed on this page or on all pages like it.
-3. **What a right click gives**: the actions of the thing under the pointer, the same as beside
+4. **What a right click gives**: the actions of the thing under the pointer, the same as beside
    the pages and in the same order.
-4. **Whether one search finds everything**, actions as well as settings.
-5. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
+5. **Whether one search finds everything**, actions as well as settings.
+6. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
    is as the owner wants it.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.

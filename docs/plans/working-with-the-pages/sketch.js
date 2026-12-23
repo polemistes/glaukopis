@@ -23,7 +23,7 @@ const D = () => now().doc;
 // ---- what is there ----
 
 const same = (a, b) => {
-  const bare = ({ up, ...o }) => JSON.stringify(o, Object.keys(o).sort());
+  const bare = ({ up, near, make, ...o }) => JSON.stringify(o, Object.keys(o).sort());
   return !!a && !!b && bare(a) === bare(b);
 };
 const pathOf = (ref) => (ref?.up ? [...pathOf(ref.up), ref] : ref ? [ref] : []);
@@ -68,8 +68,7 @@ function nameOf(ref) {
       if (b.home) return blockOf(b.home)?.type === 'table' ? 'Table' : 'Picture';
       return { main: 'Main text', head: 'Header', number: 'Page number' }[b.id] ?? { words: 'Text box', shape: 'Shape', picture: 'Picture', line: 'Line' }[b.kind];
     }
-    case 'para': return heads[paraOf(ref.i)?.s] ?? 'Paragraph';
-    case 'words': return ref.i === ref.j && ref.a === ref.b ? 'Word' : 'Words';
+    case 'text': return paraOf(ref.i) && !span(ref).none ? 'Words' : (heads[paraOf(ref.i)?.s] ?? 'Paragraph');
     case 'pic': return 'Picture';
     case 'table': return 'Table';
     case 'cell': return 'Cell';
@@ -98,14 +97,19 @@ function inItems(items, q, up) {
       if (!inside(q, item)) continue;
       const table = { k: 'table', i: item.block.id, up };
       for (const [r, cells] of item.rows.entries())
-        for (const one of cells) if (inside(q, one)) return [table, { k: 'cell', i: item.block.id, r, c: one.c, up: table }];
+        for (const one of cells) {
+          if (!inside(q, one)) continue;
+          const cell = { k: 'cell', i: item.block.id, r, c: one.c, up: table };
+          const n = one.cell.t.length;
+          const words = inItems(one.items, q, cell);
+          return [table, cell, ...(words.length ? words : [{ k: 'text', i: one.cell.id, a: n, j: one.cell.id, b: n, up: cell }])];
+        }
       return [table];
     } else
       for (const line of item.lines) {
         if (q.y < line.y || q.y > line.y + line.h || q.x < line.x - 4 || q.x > line.x + line.w + 4) continue;
-        const p = { k: 'para', i: item.p.id, up };
-        const word = line.words.findLast((w) => w.x <= q.x) ?? line.words[0];
-        return [p, { k: 'words', i: item.p.id, a: word.i, j: item.p.id, b: word.i, up: p }];
+        const at = offsetIn(line, q.x);
+        return [{ k: 'text', i: item.p.id, a: at, j: item.p.id, b: at, up }];
       }
   }
   return [];
@@ -122,10 +126,22 @@ function stackAt(n, x, y) {
     if (b.round && ((q.x - b.x) / b.w - 0.5) ** 2 + ((q.y - b.y) / b.h - 0.5) ** 2 > 0.25) continue;
     const ref = { k: 'box', p: set[n].id, b: b.id, up: page };
     const within = inItems(one.items, q, ref);
-    if (within.length || b.bg || b.kind === 'picture' || b.kind === 'line') shows.push([ref, ...within]);
+    // The page number and the head are the program's own words, and are not written in.
+    const way = [ref, ...(isSmall(b.id) || b.holds ? [] : within.length ? within : besideWords(n, x, y, b, ref))];
+    if (within.length || b.bg || b.kind === 'picture' || b.kind === 'line') shows.push(way);
+    else if (way.length > 1 && !way[1].make) bare.push(way);
     else bare.push([ref]);
   }
   return [...shows, ...bare, [page]];
+}
+
+/** The cursor where a box is pressed beside its words, or in one that has none yet. */
+function besideWords(n, x, y, b, ref) {
+  if (b.home || !['main', 'words', 'shape'].includes(b.kind)) return [];
+  const all = b.kind === 'main' ? D().flow : b.paras;
+  const at = caretNear(n, x, y, (i) => all.some((p) => p.id === i));
+  if (at) return [{ k: 'text', i: at.i, a: at.at, j: at.i, b: at.at, up: ref, near: b.kind !== 'main' }];
+  return b.kind !== 'main' && !b.paras.length ? [{ k: 'text', make: true, near: true, up: ref }] : [];
 }
 
 /** The box whose edge is at a point, where nothing in front covers it. */
@@ -144,7 +160,7 @@ function edgeAt(n, x, y) {
 
 /** What a click takes of a way in: the first by what is chosen above the window, or a step further in than what is selected. */
 function further(way) {
-  const words = way.findIndex((r) => ['para', 'cell', 'pic'].includes(r.k));
+  const words = way.findIndex((r) => ['text', 'cell', 'pic'].includes(r.k) && !r.near);
   const small = way[0].k === 'box' && isSmall(way[0].b);
   const least = S.first === 'box' || small || words < 0 ? 0 : words;
   if (S.sel.length !== 1) return way[least];
@@ -166,22 +182,23 @@ function standsAt(ref) {
     const b = boxNow(ref);
     return b ? [{ n: pageNo(ref.p), x: b.x, y: b.y, w: b.w, h: b.h, about: b }] : [];
   }
-  const order = ref.k === 'words' ? allParas().map((p) => p.id) : [];
-  const [from, to] = [order.indexOf(ref.i), order.indexOf(ref.j)];
+  if (ref.k === 'text' && (ref.make || !paraOf(ref.i) || !paraOf(ref.j))) return out;
+  const over = ref.k === 'text' ? span(ref) : null;
+  if (over?.none) return [caretRect(ref)].filter(Boolean);
   for (const { page, one, item } of pieces()) {
     const put = (r) => out.push({ n: page.n, x: r.x, y: r.y, w: r.w, h: r.h, about: one.b });
     if (ref.k === 'pic' && item.type === 'picture' && item.block.id === ref.i) put({ ...item, h: item.all });
     if (ref.k === 'table' && item.type === 'table' && item.block.id === ref.i) put(item);
     if (ref.k === 'cell' && item.type === 'table' && item.block.id === ref.i) put(item.rows[ref.r][ref.c]);
     if (item.type !== 'para') continue;
-    if (ref.k === 'para' && item.p.id === ref.i) put({ x: item.x, y: item.lines[0]?.y ?? item.y, w: item.w, h: item.h });
-    if (ref.k === 'words') {
-      const at = order.indexOf(item.p.id);
-      if (at < from || at > to) continue;
-      for (const line of item.lines) {
-        const lit = line.words.filter((w) => (at > from || w.i >= ref.a) && (at < to || w.i <= ref.b));
-        if (lit.length) put({ x: lit[0].x, y: line.y, w: lit.at(-1).x + lit.at(-1).w - lit[0].x, h: line.h });
-      }
+    if (!over?.ids.includes(item.p.id)) continue;
+    const [a, b] = [item.p.id === over.from.i ? over.from.at : 0, item.p.id === over.to.i ? over.to.at : item.p.t.length];
+    for (const line of item.lines) {
+      const lit = line.words.filter((w) => w.at + w.t.length >= a && w.at <= b);
+      if (!lit.length) continue;
+      const [first, last] = [lit[0], lit.at(-1)];
+      const x = first.x + reach(first, Math.max(0, a - first.at));
+      put({ x, y: line.y, w: Math.max(last.x + reach(last, Math.min(last.t.length, b - last.at)) - x, 2), h: line.h });
     }
   }
   return out;
@@ -195,7 +212,7 @@ let lastTime = 0;
 function keepBefore(key) {
   if (key && key === lastKey && Date.now() - lastTime < 900) return void (lastTime = Date.now());
   [lastKey, lastTime] = [key ?? null, Date.now()];
-  now().past.push(JSON.stringify(D()));
+  now().past.push(JSON.stringify({ doc: D(), sel: S.sel }));
   now().next = [];
 }
 function change(fn, key) {
@@ -205,10 +222,13 @@ function change(fn, key) {
 }
 function step(from, to) {
   if (!now()[from].length) return;
-  now()[to].push(JSON.stringify(D()));
-  now().doc = JSON.parse(now()[from].pop());
+  now()[to].push(JSON.stringify({ doc: D(), sel: S.sel }));
+  const was = JSON.parse(now()[from].pop());
+  now().doc = was.doc;
   lastKey = null;
-  draw();
+  S.follow = true;
+  set = setPages(D());
+  S.sel = writing() || was.sel.some(isText) ? was.sel : S.sel;
   S.sel = S.sel.filter((r) => standsAt(r).length);
   draw();
 }
@@ -251,8 +271,9 @@ const scopesOf = (ref) => {
   if (!ref) return null;
   if (ref.k === 'page' || ref.k === 'box') return D().pages.length < 2 ? null : [['one', 'This page'], ['all', 'All pages']];
   if (ref.k === 'cell') return [['one', 'Cell'], ['row', 'Row'], ['col', 'Column']];
-  if (ref.k === 'para') {
+  if (ref.k === 'text') {
     const p = paraOf(ref.i);
+    if (!p || !span(ref).none) return null;
     const all = { body: 'All text', first: 'All text', name: S.at === 'novel' ? 'All chapter names' : 'All headings', caption: 'All captions' }[p?.s];
     return all ? [['one', nameOf(ref) === 'Paragraph' ? 'This paragraph' : 'This one'], ['all', all]] : null;
   }
@@ -288,7 +309,7 @@ const CAN = {
   several: ['copy', 'paste', 'delete', 'front', 'back'],
   pic: ['copy', 'paste', 'delete'],
   table: ['copy', 'paste', 'delete'],
-  cell: [], para: [], words: [],
+  cell: [], text: [],
 };
 const kindNow = () => (S.sel.length > 1 ? 'several' : (S.sel[0]?.k ?? 'doc'));
 const boxesTaken = () => S.sel.filter((r) => r.k === 'box' && boxNow(r));
@@ -360,7 +381,9 @@ function canRemove() {
   return S.sel.every((ref) => {
     if (ref.k === 'page') return D().pages.length > 1 && !D().pages[pageNo(ref.p)]?.auto;
     // A picture and a table that belong to the text are deleted there, also where they have a place on the page.
-    return ref.k === 'box' && !boxNow(ref)?.home && !(ref.b === 'main' && S.scope === 'all');
+    // A text page is there because of its text, and has no page without it.
+    if (ref.b === 'main') return S.scope !== 'all' && !D().pages[pageNo(ref.p)]?.auto;
+    return ref.k === 'box' && !boxNow(ref)?.home;
   });
 }
 function remove() {
@@ -497,24 +520,16 @@ function groupsOf(ref) {
     ];
   }
   if (ref.k === 'box') return boxGroups(ref);
-  if (ref.k === 'para') {
+  if (ref.k === 'text') {
+    const some = !span(ref).none;
     const get = () => styleOf(doc, paraOf(ref.i));
-    const put = (said) => say(Object.keys(said)[0], (sc) => sayOfPara(ref.i, said, sc));
+    const each = (said, sc) => (some ? marked(S.sel[0]).forEach(([p]) => sayOfPara(p.id, said, 'one')) : sayOfPara(ref.i, said, sc));
+    const put = (said) => say(Object.keys(said)[0], (sc) => each(said, sc));
     const pt = (id, label) => ({ id, label, type: 'num', unit: 'pt', step: 1, get: () => get()[id], set: (v) => put({ [id]: v }) });
-    return [['', textFields(get, put)], ['Spacing', [pt('before', 'Before'), pt('after', 'After'), mm(() => get().indent, (v) => put({ indent: v }), 'Indent', 'indent')]]];
-  }
-  if (ref.k === 'words') {
-    const ids = allParas().map((p) => p.id);
-    const each = (fn) => {
-      const [from, to] = [ids.indexOf(ref.i), ids.indexOf(ref.j)];
-      for (let k = from; k <= to; k++) {
-        const p = paraOf(ids[k]);
-        const last = p.t.split(' ').length - 1;
-        for (let w = k === from ? ref.a : 0; w <= (k === to ? ref.b : last); w++) fn(p, w);
-      }
-    };
-    const first = paraOf(ref.i);
-    return [['', textFields(() => ({ ...styleOf(doc, first), ...first.w?.[ref.a] }), (said) => each((p, w) => ((p.w ??= {})[w] = { ...p.w[w], ...said })), false)]];
+    // Of the words that are marked, or else of the paragraph that the cursor is in.
+    const letters = some ? textFields(() => lookAt(S.sel[0]), (said) => sayOfMarked(S.sel[0], said), false) : textFields(get, put, false);
+    const whole = textFields(get, put).filter((f) => ['align', 'lead'].includes(f.id));
+    return [['', letters], ['Paragraph', [...whole, pt('before', 'Space before'), pt('after', 'Space after'), mm(() => get().indent, (v) => put({ indent: v }), 'Indent', 'indent')]]];
   }
   const block = blockOf(ref.i);
   if (!block) return [];
@@ -575,7 +590,7 @@ function boxGroups(ref) {
     }]]);
   if (b.kind === 'words' && !isSmall(b.id) && !b.home) {
     const holds = () => (b.holds === 'number' ? 'number' : b.paras.length ? 'own' : '');
-    const own = b.paras.length ? [['own', `“${b.paras[0].t?.split(' ').slice(0, 3).join(' ') ?? 'Table'}…”`]] : [];
+    const own = b.paras.length ? [['own', b.paras[0].t === '' ? 'Own text' : `“${b.paras[0].t?.split(' ').slice(0, 3).join(' ') ?? 'Table'}…”`]] : [];
     out.push(['', [{
       id: 'holds', label: 'Contains', type: 'select', get: holds,
       options: [['', 'Nothing'], ...own, ['number', 'Page number'], ...doc.elements.map((e, i) => [`e${i}`, e.name])],
@@ -624,6 +639,9 @@ function backInText(ref) {
 // ---- selecting ----
 
 function take(refs) {
+  if (isText(refs[0]) && !writing()) S.entered = Date.now();
+  lastKey = null;
+  S.goal = undefined;
   S.sel = refs;
   [S.scope, S.since] = ['one', new Map()];
   S.menu = null;
@@ -644,12 +662,12 @@ const FIND = [
     back: 'behind under below layer order backward', earlier: 'order before first move', later: 'order after move',
   }).map(([act, words]) => ({ label: DO[act].name, words, act, of: act === 'add' ? 'Document' : ['earlier', 'later'].includes(act) ? 'Page' : ['front', 'back'].includes(act) ? 'Box, picture' : 'Box, picture, page' })),
   { label: 'Document type', words: 'template kind novel report', f: 'type', k: kinds('doc'), of: 'Document' },
-  ...[['Paragraph', 'para'], ['Word', 'words'], ['Text box', 'box']].flatMap(([of, k]) => [
+  ...[['Text', 'text'], ['Text box', 'box']].flatMap(([of, k]) => [
     { label: 'Font', words: 'letters typeface', f: 'font', k: [k], of }, { label: 'Size', words: 'larger smaller letters big small', f: 'size', k: [k], of }, { label: 'Colour', words: 'color red', f: 'colour', k: [k], of },
   ]),
   { label: 'Text', words: 'font size letters body larger smaller', f: 'size', k: kinds('doc'), of: 'Document' },
-  { label: 'Line spacing', words: 'leading lines distance close room between', f: 'lead', k: kinds('para', 'doc'), of: 'Paragraph, document' },
-  { label: 'Alignment', words: 'left right centre center justify middle', f: 'align', k: kinds('para', 'doc', 'cell'), of: 'Paragraph, document' },
+  { label: 'Line spacing', words: 'leading lines distance close room between', f: 'lead', k: kinds('text', 'doc'), of: 'Paragraph, document' },
+  { label: 'Alignment', words: 'left right centre center justify middle', f: 'align', k: kinds('text', 'doc', 'cell'), of: 'Paragraph, document' },
   { label: 'Chapter names', words: 'headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document', only: 'novel' },
   { label: 'Headings', words: 'titles size', f: 'name-size', k: kinds('doc'), of: 'Document', only: 'magazine' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'box', 'doc'), of: 'Document, page' },
@@ -744,6 +762,7 @@ function paint() {
   drawOver();
   drawPanel();
   drawPile();
+  placePen();
   drawTop();
   drawMenu();
 }
@@ -767,15 +786,20 @@ function drawOver() {
   const put = (n, html) => on.set(n, (on.get(n) ?? '') + html);
   for (const page of set)
     for (const { b } of page.boxes)
-      if (b.kind === 'words' && !b.paras.length && !b.holds && !b.bg && !b.border) put(page.n, `<i class="empty" style="${styleAt({ ...b, about: b })}"></i>`);
+      if (b.kind === 'words' && !b.paras.some((p) => p.t !== '') && !b.holds && !b.bg && !b.border) put(page.n, `<i class="empty" style="${styleAt({ ...b, about: b })}"></i>`);
   if (S.hover && !S.drag && !S.adding && !S.sel.some((r) => same(r, S.hover))) for (const at of standsAt(S.hover)) put(at.n, `<i class="would${S.hover.k === 'page' ? ' whole' : ''}" style="${styleAt(at)}"></i>`);
   for (const ref of S.sel)
     for (const at of standsAt(ref)) {
       const sized = S.sel.length === 1 && (ref.k === 'box' || ref.k === 'pic') && !(ref.k === 'box' && isSmall(ref.b));
       const line = ref.k === 'box' && boxNow(ref).kind === 'line';
       const handles = sized ? (ref.k === 'pic' ? ['nw', 'ne', 'se', 'sw'] : line ? (at.w > at.h ? ['e', 'w'] : ['n', 's']) : HANDLES).map((h) => `<b class="h ${h}" data-h="${h}"></b>`).join('') : '';
-      put(at.n, `<i class="taken of-${ref.k}" style="${styleAt(at)}">${handles}</i>`);
+      if (ref.k === 'text' && !at.w) put(at.n, `<i class="cursor" style="${styleAt(at)}"></i>`);
+      else put(at.n, `<i class="taken of-${ref.k}" style="${styleAt(at)}">${handles}</i>`);
     }
+  if (writing()) {
+    const box = holding(S.sel[0]);
+    for (const at of box ? standsAt(box) : []) put(at.n, `<i class="written" style="${styleAt(at)}"></i>`);
+  }
   const table = S.sel.length === 1 && pathOf(S.sel[0]).find((r) => r.k === 'table');
   if (table)
     for (const { page, item } of pieces())
@@ -921,7 +945,7 @@ function drawMenu() {
   menu.style.top = `${Math.min(S.menu.y, innerHeight - menu.offsetHeight - 8)}px`;
 }
 const wordsIn = (r) => {
-  const t = r.k === 'box' && !isSmall(r.b) && r.b !== 'main' ? boxNow(r)?.paras[0]?.t : r.k === 'para' ? paraOf(r.i)?.t : null;
+  const t = r.k === 'box' && !isSmall(r.b) && r.b !== 'main' ? boxNow(r)?.paras[0]?.t : null;
   return t ? ` <q>${clean(t.split(' ').slice(0, 4).join(' '))}</q>` : '';
 };
 
@@ -962,8 +986,13 @@ function add() {
   const more = { words: {}, picture: { src: 'owl' }, line: { bg: '#1f2528' }, shape: { bg: '#dcd8cf' } }[kind];
   const made = box(kind, at.x, at.y, at.w, at.h, { z, wrap: S.at === 'poster' ? 'none' : 'round', ...more });
   S.adding = null;
-  change(() => page.boxes.push(made));
-  take([{ k: 'box', p: page.id, b: made.id, up: { k: 'page', p: page.id } }]);
+  change(() => page.boxes.push(made), 'added');
+  const ref = { k: 'box', p: page.id, b: made.id, up: { k: 'page', p: page.id } };
+  // A text box is written in at once.
+  if (kind !== 'words') return take([ref]);
+  let text;
+  change(() => (text = writeNew(ref)), 'added');
+  take([text]);
 }
 
 $('#pages').addEventListener('pointerdown', (event) => {
@@ -987,8 +1016,10 @@ $('#pages').addEventListener('pointerdown', (event) => {
   if (!at) return void (S.drag = { what: 'around', ...from });
   const on = S.sel.find((r) => holds(r, at));
   const would = wouldTake(at.n, at.x, at.y);
+  const near = writing() && isText(would) && !would.make && listOf(would.i) === listOf(writing().i);
+  if (event.shiftKey && near) return moveCursor({ i: would.i, at: would.a }, true);
   if (event.shiftKey) return void (S.drag = { what: 'more', ref: movable(would) ? would : (pathOf(would).findLast((r) => movable(r) && r.b !== 'main') ?? would), ...from });
-  if (on && movable(on)) return void (S.drag = { what: 'move', refs: S.sel, would, ...from });
+  if (on && movable(on) && on.b !== 'main') return void (S.drag = { what: 'move', refs: S.sel, would, ...from });
   // The side of the running text is dragged at once, and so is a picture in it.
   if (would.k === 'box' && would.b === 'main' && edgeAt(at.n, at.x, at.y)) {
     const b = boxNow(would);
@@ -1000,7 +1031,7 @@ $('#pages').addEventListener('pointerdown', (event) => {
   if (pic) return void (S.drag = { what: 'move', refs: [pic], fresh: true, would, ...from });
   // What is no text is moved at once; a drag over words selects them; from anywhere else it draws round things.
   if (movable(would) && would.b !== 'main') return void (S.drag = { what: 'move', refs: [would], fresh: true, would, ...from });
-  const word = stackAt(at.n, at.x, at.y)[0].find((r) => r.k === 'words');
+  const word = stackAt(at.n, at.x, at.y)[0].find((r) => r.k === 'text' && !r.make && (!r.near || writing()));
   S.drag = word ? { what: 'words', word, would, ...from } : { what: 'around', would, ...from };
 });
 
@@ -1050,7 +1081,8 @@ $('#pages').addEventListener('pointermove', (event) => {
     if (S.adding) return drawOver();
     const hover = at ? wouldTake(at.n, at.x, at.y) : null;
     const big = event.target.closest?.('[data-h], [data-c]');
-    $('#sheet').style.cursor = big ? '' : at && S.sel.some((r) => movable(r) && holds(r, at)) ? 'move' : 'default';
+    if (isText(hover)) return ($('#sheet').style.cursor = 'text'), S.hover && ((S.hover = null), drawOver());
+    $('#sheet').style.cursor = big ? '' : at && S.sel.some((r) => movable(r) && r.b !== 'main' && holds(r, at)) ? 'move' : hover?.k === 'text' ? 'text' : 'default';
     if (same(hover, S.hover) || (!hover && !S.hover)) return;
     S.hover = big ? null : hover;
     return drawOver();
@@ -1076,12 +1108,9 @@ $('#pages').addEventListener('pointermove', (event) => {
     d.share ??= block.cols[d.c];
     sizeColumn(block, d.c, d.share + dx / item.w);
   } else if (d.what === 'words') {
-    const to = at && stackAt(at.n, at.x, at.y)[0].find((r) => r.k === 'words');
-    if (to) {
-      const ids = allParas().map((p) => p.id);
-      const [a, b] = [d.word, to].sort((p, q) => ids.indexOf(p.i) - ids.indexOf(q.i) || p.a - q.a);
-      S.sel = [{ k: 'words', i: a.i, a: a.a, j: b.i, b: b.b, up: a.up }];
-    }
+    const list = listOf(d.word.i) ?? [paraOf(d.word.i)];
+    const to = at && caretNear(at.n, at.x, at.y, (i) => list.some((p) => p.id === i));
+    if (to) S.sel = [{ k: 'text', i: d.word.i, a: d.word.a, j: to.i, b: to.at, up: d.word.up }];
   } else if (d.what === 'around') {
     const [x0, x1] = [Math.min(d.cx, event.clientX), Math.max(d.cx, event.clientX)];
     const [y0, y1] = [Math.min(d.cy, event.clientY), Math.max(d.cy, event.clientY)];
@@ -1201,8 +1230,19 @@ function letGo() {
   }
   if ((d.what === 'size' && !d.fresh) || d.what === 'col') return draw();
   if (d.would && same(d.would, S.sel[0]) && S.sel.length === 1) return draw();
+  if (d.would?.make) {
+    let made;
+    change(() => (made = writeNew(d.would.up)));
+    return take([made]);
+  }
   take(d.would ? [d.would] : []);
 }
+// A double click in words that the cursor is in already marks the word.
+$('#pages').addEventListener('dblclick', () => {
+  if (!writing() || Date.now() - S.entered < 700) return;
+  markWord(writing());
+  draw();
+});
 $('#pages').addEventListener('pointerup', letGo);
 $('#pages').addEventListener('pointercancel', letGo);
 $('#pages').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
@@ -1219,7 +1259,7 @@ $('#pages').addEventListener('contextmenu', (event) => {
   const stack = stackAt(at.n, at.x, at.y);
   if (!S.sel.some((r) => holds(r, at) && r.k !== 'page')) take([wouldTake(at.n, at.x, at.y)]);
   // Of each thing at the point that by which it is moved or deleted, and the words of the one in front.
-  const inner = stack[0].filter((r) => ['pic', 'table', 'cell', 'para'].includes(r.k)).reverse();
+  const inner = stack[0].filter((r) => ['pic', 'table', 'cell'].includes(r.k)).reverse();
   S.menu = { x: event.clientX, y: event.clientY, under: [...inner, ...stack.map((way) => way[0])] };
   draw();
 });
@@ -1344,6 +1384,7 @@ document.addEventListener('keydown', (event) => {
     if (key !== 'Escape' && !(event.ctrlKey && key.toLowerCase() === 'z')) return;
     field.blur();
   }
+  if (event.isComposing || textKey(event)) return;
   const ctrl = event.ctrlKey || event.metaKey;
   const low = key.toLowerCase();
   if (ctrl && low === 'z') return event.preventDefault(), event.shiftKey ? step('next', 'past') : step('past', 'next');

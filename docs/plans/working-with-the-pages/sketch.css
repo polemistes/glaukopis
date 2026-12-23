@@ -78,7 +78,11 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .over i.would { outline: 1px solid var(--accent); outline-offset: 1px; opacity: .6; }
 .over i.would.whole { outline-offset: -2px; }
 .over i.taken { outline: 1.5px solid var(--accent); outline-offset: 1px; }
-.over i.taken.of-words { outline: 0; background: rgba(63, 113, 116, .25); }
+.over i.taken.of-text { outline: 0; background: rgba(63, 113, 116, .25); }
+.over i.written { outline: 1px solid var(--accent); outline-offset: 1px; opacity: .45; }
+.over i.cursor { width: 1.5px !important; margin-left: -.75px; background: var(--ink); animation: blink 1.1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+#pen { position: fixed; width: 1px; height: 1em; padding: 0; border: 0; outline: 0; resize: none; opacity: 0; pointer-events: none; }
 .over i.taken.of-page { outline-width: 2.5px; outline-offset: -2px; }
 .over i.empty { outline: 1px dashed var(--ink-4); outline-offset: -1px; }
 .over i.coming { outline: 1.5px solid var(--accent); background: rgba(63, 113, 116, .1); }

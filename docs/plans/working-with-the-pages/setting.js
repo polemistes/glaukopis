@@ -127,9 +127,17 @@ function pour(doc, blocks, at, label = '') {
   function words(p) {
     const s = styleOf(doc, p);
     const lh = s.size * s.lead;
-    const toks = SHOWN_AS(p.t, label).split(' ').map((t, i) => {
-      const st = p.w?.[i] ? { ...s, ...p.w[i] } : s;
-      return { t, i, st, w: wide(t, st) };
+    let at = 0;
+    const toks = SHOWN_AS(p.t, label).split(' ').map((t) => {
+      const own = (p.m ?? []).filter((m) => m.a < at + t.length && m.b > at);
+      const cuts = [...new Set([0, t.length, ...own.flatMap((m) => [m.a - at, m.b - at])])].filter((c) => c >= 0 && c <= t.length).sort((a, b) => a - b);
+      const pieces = cuts.slice(1).map((c, k) => {
+        const st = Object.assign({ ...s }, ...own.filter((m) => m.a - at <= cuts[k] && m.b - at >= c).map((m) => m.s));
+        return { t: t.slice(cuts[k], c), st, w: wide(t.slice(cuts[k], c), st) };
+      });
+      const tok = { t, at, pieces, w: pieces.reduce((w, one) => w + one.w, 0) };
+      at += t.length + 1;
+      return tok;
     });
     const space = wide(' ', s);
     if (s.newPage && (r > 0 || y > R.y)) {
@@ -167,7 +175,7 @@ function pour(doc, blocks, at, label = '') {
         if (s.align === 'justify' && !end && n > 1 && (room - long) / (n - 1) < s.size) gap += (room - long) / (n - 1);
         if (s.align === 'center') x += Math.max(0, (room - long) / 2);
         if (s.align === 'right') x += room - long;
-        const line = { x, y, h: lh, base: y + lh / 2 + s.size * 0.31, words: [] };
+        const line = { x, y, h: lh, from: a, to: b, base: y + lh / 2 + s.size * 0.31, words: [] };
         for (const tok of toks.slice(i, j)) {
           line.words.push({ ...tok, x });
           x += tok.w + gap;
@@ -284,9 +292,13 @@ function drawItems(c, items) {
     } else
       for (const line of item.lines)
         for (const word of line.words) {
-          c.font = fontOf(word.st);
-          c.fillStyle = word.st.colour;
-          c.fillText(word.t, word.x, line.base);
+          let x = word.x;
+          for (const piece of word.pieces) {
+            c.font = fontOf(piece.st);
+            c.fillStyle = piece.st.colour;
+            c.fillText(piece.t, x, line.base);
+            x += piece.w;
+          }
         }
   }
 }
