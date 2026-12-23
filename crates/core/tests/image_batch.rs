@@ -1,5 +1,5 @@
 //! The folds and angles of many images looked for, and many images edited and split, in a process
-//! of its own (`src/library/figures/batch.rs`): the parent's own functions
+//! of its own (`src/images/batch.rs`): the parent's own functions
 //! are called, as the application calls them, with the child set. What an
 //! image does to the libraries that decode it is the child's to bear.
 
@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Once;
 use std::sync::atomic::AtomicBool;
 
-use glaukopis_core::library::figures::batch::{self, Item};
-use glaukopis_core::library::figures::{Crop, Edit, Split};
+use glaukopis_core::files::figures::{Crop, Edit, Split};
+use glaukopis_core::images::batch::{self, Item};
 use image::{GrayImage, Luma};
 
 /// The child, set once for every test of this file.

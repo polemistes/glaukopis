@@ -25,8 +25,9 @@ use crate::error::Result;
 use crate::sidefile;
 use crate::tr;
 
-use super::files::FileRecord;
-use super::{Library, attachments, figures, now};
+use super::Library;
+use crate::files::{FileRecord, attachments, figures};
+use crate::written::times::now;
 
 /// What was known of a picture in the store of pictures, as far as it is taken.
 #[derive(Debug, Default, Deserialize)]
@@ -201,8 +202,8 @@ fn named(path: &Path) -> Option<Old> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::attachments::hash_bytes;
-    use crate::library::figures::fixtures::{PNG, SVG};
+    use crate::files::attachments::hash_bytes;
+    use crate::files::figures::fixtures::{PNG, SVG};
 
     #[test]
     fn the_store_of_pictures_is_taken_into_the_library_once() {
@@ -236,7 +237,7 @@ mod tests {
         // One the library has already, as a file of its own.
         let desk = tmp.path().join("circle drawing.svg");
         fs::write(&desk, SVG).unwrap();
-        let (taken, _) = super::super::files::store_paths(
+        let (taken, _) = crate::files::store_paths(
             lib.dir(),
             &[desk],
             false,
@@ -273,7 +274,7 @@ mod tests {
         assert_eq!(lib.file_view(&unknown_hash).unwrap().name, "image.svg");
         assert!(lib.file_view(&other_hash).is_some());
         assert!(lib.file_view(&lost).is_none());
-        let written = fs::read_to_string(lib.dir().join(super::super::files::FILE)).unwrap();
+        let written = fs::read_to_string(lib.dir().join(crate::files::FILE)).unwrap();
         assert!(!written.contains("Florence") && !written.contains("caption"));
 
         // Again: nothing to take, nothing done.

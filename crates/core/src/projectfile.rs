@@ -27,16 +27,17 @@ use serde::{Deserialize, Serialize};
 use crate::bib::names::Person;
 use crate::duplicates;
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments::is_hash;
+use crate::files::figures::{self, Image, Images, KeepImages};
+use crate::files::{FileKind, kind_of};
 use crate::fsutil::write_atomic;
 use crate::import::{CertaintyWord, ReasonWord, SummaryLite, fill_missing};
-use crate::library::attachments::is_hash;
-use crate::library::figures::{self, Image, Images, KeepImages};
-use crate::library::files::{FileKind, kind_of};
+use crate::library::Library;
 use crate::library::profiles::is_profile;
-use crate::library::{Library, now};
 use crate::notices;
 use crate::references::{Draft, Entry};
 use crate::tr;
+use crate::written::times::now;
 
 /// The latest form of the file this version reads. A file is written in the
 /// form of the texts it holds, which the interface says (`FORM` in its

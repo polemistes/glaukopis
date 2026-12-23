@@ -44,8 +44,8 @@ use serde::{Deserialize, Serialize};
 
 use super::inbox::{Collected, FromPage, FromScreen, HeldFile, Inbox, Kind, ScreenWindow};
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments::hash_bytes;
 use crate::fsutil::write_atomic;
-use crate::library::attachments::hash_bytes;
 use crate::paths::DataDir;
 use crate::tr;
 
@@ -298,7 +298,7 @@ pub fn put(data: &DataDir, png: &[u8], series: &str, windows: Vec<ScreenWindow>)
             kind: Kind::Screen,
             url: String::new(),
             title: String::new(),
-            when: crate::library::now(),
+            when: crate::written::times::now(),
             text: String::new(),
             html: String::new(),
             alt: String::new(),

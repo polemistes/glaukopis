@@ -8,7 +8,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
     use crate::document::Placed;
     use crate::document::fixtures::{mark, reference, text};
     use crate::document::{Cell, Numbering};
-    use crate::library::figures::fixtures::{PNG, SVG};
+    use crate::files::figures::fixtures::{PNG, SVG};
     use crate::templates::Templates;
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
     let picture = add_picture(&s.pictures, "vase.png", &PNG);

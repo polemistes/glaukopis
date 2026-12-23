@@ -34,8 +34,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use glaukopis_core::Error;
-use glaukopis_core::library::files::{Held, store_paths};
-use glaukopis_core::library::{Library, attachments};
+use glaukopis_core::files::attachments;
+use glaukopis_core::files::{Held, store_paths};
+use glaukopis_core::library::Library;
 use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::{Collected, Inbox, Mark};

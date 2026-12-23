@@ -118,7 +118,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
     // The e-book: the parts with their classes, and the cover the
     // first picture of the cover part.
     {
-        use crate::library::figures::fixtures::PNG;
+        use crate::files::figures::fixtures::PNG;
         let picture = add_picture(&s.pictures, "cover.png", &PNG);
         let mut with_cover = r.clone();
         with_cover.document.identifiers.insert("isbn".into(), "978-0-00-000000-0".into());
@@ -865,7 +865,7 @@ fn files_of_figures_that_cannot_be_placed_are_said_to_be_that() {
     let styles = Styles::new(&resources, &tmp.path().join("styles"));
     let tools = Tools::default();
     let store = tmp.path().join("library");
-    let vase = add_picture(&store, "vase.png", &crate::library::figures::fixtures::PNG);
+    let vase = add_picture(&store, "vase.png", &crate::files::figures::fixtures::PNG);
     let ctx = Context {
         tools: &tools,
         resources: &resources,
@@ -904,7 +904,7 @@ fn files_of_figures_that_cannot_be_placed_are_said_to_be_that() {
 
 #[test]
 fn an_anonymized_document_places_its_pictures_without_what_they_say_of_themselves() {
-    use crate::library::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
+    use crate::files::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
     let tmp = tempfile::tempdir().unwrap();
     let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
     let styles = Styles::new(&resources, &tmp.path().join("styles"));
@@ -933,7 +933,7 @@ fn an_anonymized_document_places_its_pictures_without_what_they_say_of_themselve
         figure_of(&drawing, "svg"),
     ]);
     let stored = |view: &crate::library::FileView| {
-        fs::read(crate::library::figures::file_of(&store, &view.hash).unwrap()).unwrap()
+        fs::read(crate::files::figures::file_of(&store, &view.hash).unwrap()).unwrap()
     };
     assert!(exif_tags(&stored(&photo)).unwrap().contains(&exif::Tag::GPSLatitude));
     let into = tmp.path().join("made");
@@ -1856,7 +1856,7 @@ fn verse_and_texts_side_by_side() {
 
     // With a cover: a picture of the store, which the book carries.
     {
-        use crate::library::figures::fixtures::PNG;
+        use crate::files::figures::fixtures::PNG;
         let picture = add_picture(&s.pictures, "cover.png", &PNG);
         let mut with_cover = r.clone();
         with_cover.document.parts.push(Part {

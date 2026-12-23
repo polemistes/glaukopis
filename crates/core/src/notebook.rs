@@ -13,7 +13,7 @@
 //! It is not a project: it is in no list, nobody is told of projects when it
 //! is written, and the locks and the file of what is known of projects are
 //! not its own. The files its notes hold are in the library's store, each
-//! with a record that says the notebook holds it (`library::files::Held`).
+//! with a record that says the notebook holds it (`files::Held`).
 //!
 //! What a file says of itself, read before it is copied into the store, is
 //! in `facts`. What the plugin for Firefox collects comes through the helper
@@ -35,11 +35,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{IoContext, Result};
 use crate::fsutil::write_atomic;
-use crate::library::now;
 use crate::paths::DataDir;
 use crate::projects::history::{Record, append_record};
 use crate::projects::{LOG, STATE, keep_history, read_log};
 use crate::tr;
+use crate::written::times::now;
 
 pub mod cut;
 pub mod facts;

@@ -43,8 +43,9 @@ use super::facts::Facts;
 use super::inbox::{HeldFile, Inbox, Kind, Mark};
 use super::smaller::{self, Setting as Smaller};
 use crate::error::{Error, Result};
-use crate::library::figures::Keep;
-use crate::library::{FileView, Library, attachments, files};
+use crate::files::figures::Keep;
+use crate::files::{self, attachments};
+use crate::library::{FileView, Library};
 use crate::paths::DataDir;
 use crate::projects::{INBOX, MapInfo, Projects};
 
@@ -894,7 +895,7 @@ fn write(
             kept.insert("id".into(), id.clone().into());
             sources_map.insert(&mut txn, id.as_str(), any_of(&Value::Object(kept)));
         }
-        let taken = Value::String(crate::library::now());
+        let taken = Value::String(crate::written::times::now());
         for file in held {
             let mut kept = Map::new();
             kept.insert("name".into(), file.name.clone().into());

@@ -163,7 +163,7 @@ mod tests {
         // What the other computer reads back says the same to the place that keeps images.
         let read = first.read().unwrap();
         let value: serde_json::Value = serde_json::from_str(&read["snippetImages"]).unwrap();
-        assert_eq!(crate::library::figures::Keep::of_setting(&value), crate::library::figures::Keep::Jpeg(80));
+        assert_eq!(crate::files::figures::Keep::of_setting(&value), crate::files::figures::Keep::Jpeg(80));
     }
 
     #[test]

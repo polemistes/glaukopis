@@ -3,8 +3,8 @@ use super::locating::{locator, terms_for};
 use super::pictures::{name_of, picture_bytes};
 use super::plain::{plain, text_of};
 use super::*;
-use crate::library::figures::fixtures::PNG;
-use crate::library::figures::{Image, Images};
+use crate::files::figures::fixtures::PNG;
+use crate::files::figures::{Image, Images};
 
 fn none(_: &str) -> Option<String> {
     None
@@ -141,7 +141,7 @@ fn the_kind_is_told_from_the_ending() {
     assert_eq!(Format::of(Path::new("notes.txt")), Some(Format::Plain));
     assert_eq!(Format::of(Path::new("paper.pdf")), None);
     assert_eq!(Format::of(Path::new("no ending")), None);
-    for ending in ENDINGS {
+    for ending in crate::files::DOCUMENT_ENDINGS {
         assert!(Format::of(Path::new(&format!("x.{ending}"))).is_some(), "{ending}");
     }
 }

@@ -4,10 +4,10 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
+use glaukopis_core::files::figures::Keep;
 use glaukopis_core::import::searched::PdfsRead;
 use glaukopis_core::import::zotero::ZoteroCopy;
 use glaukopis_core::library::Library;
-use glaukopis_core::library::figures::Keep;
 use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;

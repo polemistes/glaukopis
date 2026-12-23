@@ -4,8 +4,8 @@ use std::sync::Mutex;
 use serde_json::json;
 
 use super::*;
+use crate::files::FileKind;
 use crate::library::Library;
-use crate::library::files::FileKind;
 use crate::testing::{OWN, renamed};
 use glaukopis_pages::resources;
 

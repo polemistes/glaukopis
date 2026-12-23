@@ -29,7 +29,7 @@ const LONG: &str = "The wrath of Achilles is the first word of the poem and its 
 
 /// A document with everything in it that a document may have, in the design of a type.
 fn whole(s: &Setup, design: &str) -> Request {
-    use crate::library::figures::fixtures::{PNG, SVG};
+    use crate::files::figures::fixtures::{PNG, SVG};
     let mut r = request("chicago-author-date");
     r.key = format!("writer-{design}");
     r.design = Some(design_of(design));
@@ -242,7 +242,7 @@ fn made(s: &Setup, r: &Request) -> PathBuf {
 /// What is rarer, in a textbook with notes at its end, tables with every line, and its lines counted by the page.
 fn rest(s: &Setup) -> Request {
     use crate::document::Made;
-    use crate::library::figures::fixtures::PNG;
+    use crate::files::figures::fixtures::PNG;
     let mut r = whole(s, "textbook");
     r.key = "writer-rest".into();
     r.says(json!({

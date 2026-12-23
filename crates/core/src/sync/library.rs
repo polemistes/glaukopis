@@ -43,9 +43,10 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
+use crate::files::{Bookmark, FileFolder, Held};
+use crate::files::{FileRecord, attachments};
+use crate::library::Library;
 use crate::library::elsewhere::Arrived;
-use crate::library::files::{Bookmark, FileFolder, Held};
-use crate::library::{FileRecord, Library, attachments};
 use crate::references::{Collection, Entry, entry};
 
 use super::home::HomeDoc;
@@ -1041,7 +1042,7 @@ mod tests {
     fn a_file_the_notes_here_hold_is_not_taken_from_the_others_by_a_computer_that_swept_it_out() {
         let server = HomeDoc::new();
         let (a, b) = (Computer::new(), Computer::new());
-        let hash = a.lib().notebook_take_image("pasted", &crate::library::figures::fixtures::PNG).unwrap().hash;
+        let hash = a.lib().notebook_take_image("pasted", &crate::files::figures::fixtures::PNG).unwrap().hash;
         let held: BTreeSet<String> = [hash.clone()].into();
         a.meet_holding(&server, &held);
         b.meet(&server);
@@ -1120,7 +1121,7 @@ mod tests {
         let server = HomeDoc::new();
         let (a, b) = (Computer::new(), Computer::new());
         // A picture pasted into a note: the notebook holds it alone, on both.
-        let hash = a.lib().notebook_take_image("pasted", &crate::library::figures::fixtures::PNG).unwrap().hash;
+        let hash = a.lib().notebook_take_image("pasted", &crate::files::figures::fixtures::PNG).unwrap().hash;
         let held: BTreeSet<String> = [hash.clone()].into();
         a.meet_holding(&server, &held);
         b.meet(&server);
@@ -1194,7 +1195,7 @@ mod tests {
         assert_eq!(b.lib().files.folders().len(), 1);
         // The record of the files is lost on the other computer: it is set aside, and the library opens without it.
         let dir = b.lib().dir().to_owned();
-        std::fs::write(dir.join(crate::library::files::FILE), b"{ not json").unwrap();
+        std::fs::write(dir.join(crate::files::FILE), b"{ not json").unwrap();
         *b.lib() = Library::open_at(&dir).unwrap();
         assert!(b.lib().files.folders().is_empty());
         let damaged = b.lib().take_damaged();

@@ -25,15 +25,15 @@ use serde_json::Value;
 
 use super::{Group, PLAIN, Template, TemplateSummary, Templates};
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments::{hash_bytes, is_hash};
+use crate::files::figures::{self, Images, KeepImages};
 use crate::fsutil::write_atomic;
-use crate::library::attachments::{hash_bytes, is_hash};
-use crate::library::figures::{self, Images, KeepImages};
-use crate::library::now;
 use crate::projectfile::{
     Holds, MANIFEST, MOST_SAID, Manifest, files_in, packed, part_of, put_files, put_part, take_pictures,
 };
 use crate::styles::{Styles, check_style};
 use crate::tr;
+use crate::written::times::now;
 
 /// What the name of a type's file ends in.
 pub const ENDING: &str = "glaukopis-type";

@@ -9,7 +9,7 @@ use super::tests::setup;
 use super::*;
 use crate::document::fixtures::text;
 use crate::document::{About, Made, Placed, Role};
-use crate::library::figures::fixtures::photograph;
+use crate::files::figures::fixtures::photograph;
 use glaukopis_pages::laid_over;
 
 /// A contributor with everything that can be said of one.

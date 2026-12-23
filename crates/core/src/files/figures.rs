@@ -14,7 +14,6 @@
 
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
 
 use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
@@ -23,14 +22,11 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Error, Result};
 use crate::tr;
 
-use super::{Library, attachments};
-
 pub(crate) use glaukopis_base::pictures::{Kind, kind_of, not_a_picture, unreadable};
 pub use glaukopis_base::pictures::{file_of, is_svg, without_details};
 #[cfg(test)]
 pub(crate) use glaukopis_base::testing::pictures as fixtures;
 
-pub mod batch;
 pub mod fold;
 pub mod rotate;
 pub mod skew;
@@ -51,19 +47,6 @@ pub struct Image {
     pub alt: String,
 }
 
-impl From<&super::FileView> for Image {
-    fn from(view: &super::FileView) -> Self {
-        Image {
-            hash: view.hash.clone(),
-            name: view.name.clone(),
-            extension: view.name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default(),
-            width: view.width,
-            height: view.height,
-            alt: view.alt.clone(),
-        }
-    }
-}
-
 /// Where the images of figures are found: the library, held or behind its lock.
 pub trait Images {
     /// The image with this hash and where its file is, where the library has it there.
@@ -78,43 +61,6 @@ pub trait KeepImages: Images {
     /// its hash says and is of a kind a figure shows, or is a font. Whether
     /// it is new.
     fn keep(&self, image: &Image, bytes: &[u8]) -> Result<bool>;
-}
-
-impl Images for Library {
-    fn image(&self, hash: &str) -> Option<(Image, PathBuf)> {
-        let record = self.files.get(hash)?;
-        let path = attachments::absolute(&self.dir, &record.path).ok().filter(|p| p.is_file())?;
-        let extension = record.name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
-        let image = Image {
-            hash: record.hash.clone(),
-            name: record.name.clone(),
-            extension,
-            width: record.width,
-            height: record.height,
-            alt: record.alt.clone(),
-        };
-        Some((image, path))
-    }
-}
-
-impl Images for Mutex<Library> {
-    fn image(&self, hash: &str) -> Option<(Image, PathBuf)> {
-        self.lock().unwrap_or_else(PoisonError::into_inner).image(hash)
-    }
-}
-
-impl KeepImages for Mutex<Library> {
-    fn keep(&self, image: &Image, bytes: &[u8]) -> Result<bool> {
-        let is_font = glaukopis_pages::font_ending(bytes).is_some();
-        let mut library = self.lock().unwrap_or_else(PoisonError::into_inner);
-        if is_font {
-            library.keep_font(&image.hash, &image.name, bytes)
-        } else if super::profiles::is_profile(bytes) {
-            library.keep_profile(&image.hash, &image.name, bytes)
-        } else {
-            library.keep_image(image, bytes)
-        }
-    }
 }
 
 /// The most one image may hold: what a server takes, unless it says otherwise.
@@ -542,7 +488,7 @@ pub fn edit_facts(path: &Path) -> Result<EditFacts> {
 
 /// The kind of image the bytes are, as they are decoded to be edited: an
 /// error for a drawing, which has no pixels, and for what is no image.
-fn editable_format(bytes: &[u8]) -> Result<ImageFormat> {
+pub(crate) fn editable_format(bytes: &[u8]) -> Result<ImageFormat> {
     match kind_of(bytes).ok_or_else(not_a_picture)? {
         Kind::Svg => Err(not_editable()),
         Kind::Png => Ok(ImageFormat::Png),

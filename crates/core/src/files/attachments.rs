@@ -27,7 +27,7 @@ pub struct StoredFile {
     pub exists: bool,
     pub hash: String,
     /// What can be done with it, by the ending of its name.
-    pub kind: super::files::FileKind,
+    pub kind: super::FileKind,
 }
 
 pub fn hash_file(path: &Path) -> Result<String> {
@@ -157,7 +157,7 @@ pub fn describe(library_dir: &Path, relative: &str) -> StoredFile {
         size: meta.as_ref().map(|m| m.len()).unwrap_or(0),
         exists: meta.is_some_and(|m| m.is_file()),
         hash: hash_of_path(relative).unwrap_or_default().to_owned(),
-        kind: super::files::kind_of(relative),
+        kind: super::kind_of(relative),
     }
 }
 

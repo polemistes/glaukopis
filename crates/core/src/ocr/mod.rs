@@ -439,16 +439,13 @@ pub struct Searchable {
     pub poorly: Vec<usize>,
 }
 
-/// The endings of the names of the pictures whose text is read.
-pub const PICTURE_ENDINGS: [&str; 8] = ["png", "jpg", "jpeg", "tif", "tiff", "webp", "gif", "bmp"];
-
 fn ending(path: &Path) -> String {
     path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default()
 }
 
 /// Whether a file is taken for a picture whose text is read, by its name.
 pub fn is_picture(path: &Path) -> bool {
-    PICTURE_ENDINGS.contains(&ending(path).as_str())
+    crate::files::PICTURE_ENDINGS.contains(&ending(path).as_str())
 }
 
 /// Whether a file is taken for a PDF, by its name.
@@ -1142,7 +1139,7 @@ fn picture_read(
     asked: &Asked,
     stop: &AtomicBool,
 ) -> Result<(Drawn, String, tesseract::With)> {
-    if crate::library::figures::is_svg(bytes) {
+    if crate::files::figures::is_svg(bytes) {
         return Err(Error::invalid(tr!("ocr-drawing")));
     }
     let reader = ready(tools, asked)?;
@@ -1662,10 +1659,10 @@ pub fn file_facts(path: &Path, tools: &Tools, work: &Path) -> Result<FileFacts> 
     // screen where it does not say: the view shows it as it is.
     if ending(path) == "svg" {
         let bytes = std::fs::read(path).context(|| tr!("io-reading", path = path))?;
-        if !crate::library::figures::is_svg(&bytes) {
+        if !crate::files::figures::is_svg(&bytes) {
             return Err(Error::invalid(tr!("core-pictures-not-a-picture")));
         }
-        let size = crate::library::figures::svg_size(&bytes).unwrap_or((800.0, 600.0));
+        let size = crate::files::figures::svg_size(&bytes).unwrap_or((800.0, 600.0));
         return Ok(FileFacts {
             picture: true,
             pages: 1,

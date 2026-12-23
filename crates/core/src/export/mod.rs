@@ -347,7 +347,7 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, drawin
         return placed;
     }
     for (hash, extension) in wanted {
-        let Some(source) = crate::library::figures::file_of(pictures, &hash) else { continue };
+        let Some(source) = crate::files::figures::file_of(pictures, &hash) else { continue };
         let file = crate::document::Document::figure_file_name(&hash, &extension, drawings_as_pdf);
         let target = to.join(&file);
         let size = |path: &Path| path.metadata().ok().filter(|m| m.is_file()).map(|m| m.len());
@@ -381,7 +381,7 @@ fn copy_picture(source: &Path, target: &Path, plain: bool) -> Result<()> {
         return fs::copy(source, target).map(|_| ()).context(|| tr!("io-copying", path = source));
     }
     let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
-    write_atomic(target, &crate::library::figures::without_details(&bytes)?)
+    write_atomic(target, &crate::files::figures::without_details(&bytes)?)
 }
 
 /// Writes the drawing at `source` to `target` as a PDF of one page; without what it says of itself, where `plain`.
@@ -1462,7 +1462,7 @@ pub fn export_until(
             // A cover that cannot be put there is said, not left out quietly.
             if let (Some((hash, extension)), Some(pictures)) = (cover, ctx.pictures) {
                 let target = dir.join(format!("cover.{extension}"));
-                let copied = crate::library::figures::file_of(pictures, &hash)
+                let copied = crate::files::figures::file_of(pictures, &hash)
                     .ok_or_else(|| Error::not_found(tr!("core-pictures-the-picture")))
                     .and_then(|source| copy_picture(&source, &target, request.document.anonymous));
                 match copied {

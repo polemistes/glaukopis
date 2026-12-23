@@ -38,8 +38,8 @@ use serde_json::{Map, Value};
 
 use super::inbox::{Collected, HeldFile, Inbox, Kind, MAX_FILE, MAX_TEXT, file_too_large, is_hash};
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments::{hash_bytes, hash_file};
 use crate::fsutil::write_atomic;
-use crate::library::attachments::{hash_bytes, hash_file};
 use crate::paths::{self, DataDir};
 use crate::tr;
 
@@ -386,7 +386,7 @@ impl NoteWindow {
             url: String::new(),
             // The name written over the text, where one was: the snippet's, or the stack's.
             title: text.title.trim().to_owned(),
-            when: crate::library::now(),
+            when: crate::written::times::now(),
             text: text.words.clone(),
             html: String::new(),
             alt: String::new(),

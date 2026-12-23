@@ -90,7 +90,7 @@ pub fn facts_of(path: &Path, name: &str) -> Facts {
     facts.time = time;
     // What the picture's own head says of its size before what its Exif says, which a program may have left stale.
     let measured = (meta.is_file() && MEASURED.contains(&ending.as_str()))
-        .then(|| crate::library::figures::measure(path))
+        .then(|| crate::files::figures::measure(path))
         .flatten()
         .filter(|(w, h)| *w > 0 && *h > 0);
     if let Some((width, height)) = measured {

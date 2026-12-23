@@ -15,9 +15,10 @@ use std::path::Path;
 
 use crate::error::{Error, IoContext, Result};
 use crate::tr;
+use crate::written::times::now;
 
-use super::files::FileFolder;
-use super::{FileRecord, Library, attachments};
+use super::Library;
+use crate::files::{FileFolder, FileRecord, attachments};
 use crate::references::{Collection, Entry, keys};
 
 /// An entry as it came from elsewhere: whole, with the files of the store
@@ -240,7 +241,7 @@ impl Library {
         }
         if let Some(found) = attachments::find_by_hash(&self.dir, hash) {
             let _ = fs::remove_file(arrived);
-            if self.files.record(&found, None, None, &super::now()) {
+            if self.files.record(&found, None, None, &now()) {
                 self.save_files()?;
             }
             return Ok(());
@@ -253,7 +254,7 @@ impl Library {
         let target = attachments::absolute(&self.dir, &stored)?;
         fs::rename(arrived, &target).context(|| tr!("io-storing", path = &target))?;
         // The record is the one that came; a file that came before its record is entered as the store enters one.
-        self.files.record(&stored, None, None, &super::now());
+        self.files.record(&stored, None, None, &now());
         self.files.measure(&self.dir, hash);
         self.save_files()
     }
@@ -400,7 +401,7 @@ mod tests {
         assert!(!lib.unread_holds("another"));
 
         // A record of the files that cannot be read is set aside, and said to be amiss.
-        fs::write(lib.dir().join(super::super::files::FILE), b"{ not json").unwrap();
+        fs::write(lib.dir().join(crate::files::FILE), b"{ not json").unwrap();
         let mut again = Library::open_at(lib.dir()).unwrap();
         assert_eq!(again.take_damaged(), Damaged { files: true, ..Default::default() });
         assert!(!again.take_damaged().any(), "said once");

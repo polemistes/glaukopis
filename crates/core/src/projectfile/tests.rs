@@ -3,8 +3,8 @@ use std::io::{Cursor, Read};
 use serde_json::json;
 
 use super::*;
-use crate::library::attachments::hash_bytes;
-use crate::library::figures::fixtures::{PNG, SVG};
+use crate::files::attachments::hash_bytes;
+use crate::files::figures::fixtures::{PNG, SVG};
 use crate::references::draft_from_source;
 
 fn library(tmp: &tempfile::TempDir) -> Library {
@@ -163,7 +163,7 @@ fn the_fonts_a_document_carries_go_with_it() {
     let tmp = tempfile::tempdir().unwrap();
     let there = store(&tmp, "there");
     let font = renamed(&glaukopis_pages::resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"));
-    let hash = crate::library::attachments::hash_bytes(&font);
+    let hash = crate::files::attachments::hash_bytes(&font);
     there.lock().unwrap().keep_font(&hash, "Own.ttf", &font).unwrap();
     let no_font = there.lock().unwrap().keep_file("No.ttf", b"no font", None).unwrap();
     let contents = Contents {

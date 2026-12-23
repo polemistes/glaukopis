@@ -3,7 +3,7 @@ use std::io::Cursor;
 use image::{ImageFormat, Rgb, RgbImage};
 
 use super::*;
-use crate::library::figures::{Crop, dimensions, fixtures};
+use crate::files::figures::{Crop, dimensions, fixtures};
 
 const RED: [u8; 3] = [200, 30, 30];
 const BLUE: [u8; 3] = [30, 30, 200];
@@ -179,7 +179,7 @@ fn the_slight_turn_comes_before_the_line_and_the_halves_keep_the_size_of_the_fra
     // The image keeps its size when it is turned, so the line cuts it where it would have.
     assert_eq!((size(&first), size(&second)), ((80, 100), (120, 100)));
     // The halves are those of the image turned, with the corners it uncovers in the colour of its border.
-    let turned = crate::library::figures::rotate::rotated(image::load_from_memory(&double_page()).unwrap(), -35);
+    let turned = crate::files::figures::rotate::rotated(image::load_from_memory(&double_page()).unwrap(), -35);
     let (left, right) = halves(&turned, &split).unwrap();
     assert_eq!(read(&first), left.to_rgb8());
     assert_eq!(read(&second), right.to_rgb8());
@@ -188,7 +188,7 @@ fn the_slight_turn_comes_before_the_line_and_the_halves_keep_the_size_of_the_fra
 
 #[test]
 fn the_slight_turn_comes_before_the_crop_and_the_crop_is_of_the_frame_it_keeps() {
-    use crate::library::figures::rotate::rotated;
+    use crate::files::figures::rotate::rotated;
     let turned =
         Edit { turns: 1, angle: 25, crop: Some(Crop { x: 0.25, y: 0.25, width: 0.5, height: 0.5 }), ..Edit::default() };
     let made = apply(image::load_from_memory(&double_page()).unwrap(), &turned);
@@ -206,6 +206,6 @@ fn the_slight_turn_comes_before_the_crop_and_the_crop_is_of_the_frame_it_keeps()
 
 #[test]
 fn an_edit_of_the_angle_alone_is_kept_as_an_image_of_the_same_size() {
-    let made = crate::library::figures::edited(&double_page(), &Edit { angle: 12, ..Edit::default() }).unwrap();
+    let made = crate::files::figures::edited(&double_page(), &Edit { angle: 12, ..Edit::default() }).unwrap();
     assert_eq!((size(&made), made.1), ((200, 100), "png"));
 }

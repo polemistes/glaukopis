@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use glaukopis_core::files::figures::Images;
 use glaukopis_core::library::Library;
-use glaukopis_core::library::figures::Images;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;

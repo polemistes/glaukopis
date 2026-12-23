@@ -23,8 +23,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use glaukopis_core::library::files::store_paths;
-use glaukopis_core::library::{Library, attachments};
+use glaukopis_core::files::attachments;
+use glaukopis_core::files::store_paths;
+use glaukopis_core::library::Library;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;
 use glaukopis_core::notebook::into_document::{self, Came};

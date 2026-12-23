@@ -42,7 +42,7 @@ impl Setup {
     /// The library's own files: none of what Snippets holds alone, which the list shows all the same.
     fn listed(&self) -> usize {
         let library = self.library.lock().unwrap();
-        library.file_views().iter().filter(|f| f.snippets != Some(crate::library::files::Held::Only)).count()
+        library.file_views().iter().filter(|f| f.snippets != Some(crate::files::Held::Only)).count()
     }
 
     fn in_store(&self, hash: &str) -> bool {

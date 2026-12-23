@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use glaukopis_core::files::{Bookmark, Held, store_paths};
 use glaukopis_core::library::Library;
-use glaukopis_core::library::files::{Bookmark, Held, store_paths};
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
@@ -83,7 +83,7 @@ impl Computer {
     fn attach(&self, id: &str, name: &str, bytes: &[u8]) -> String {
         let path = self.file(name, bytes);
         self.lib().attach(id, &path).unwrap();
-        glaukopis_core::library::attachments::hash_bytes(bytes)
+        glaukopis_core::files::attachments::hash_bytes(bytes)
     }
 
     /// Takes a file into the library alone, of no reference. Its hash.
@@ -93,7 +93,7 @@ impl Computer {
         let (taken, problems) = store_paths(&dir, &[path], false, &mut |_, _, _| {}, &Default::default());
         assert!(problems.is_empty(), "{problems:?}");
         self.lib().enter_taken(&taken, None).unwrap();
-        glaukopis_core::library::attachments::hash_bytes(bytes)
+        glaukopis_core::files::attachments::hash_bytes(bytes)
     }
 
     /// What the store here holds of a file, where it holds it.
@@ -115,7 +115,7 @@ impl Computer {
             let files: Vec<String> = e
                 .attachments()
                 .iter()
-                .filter_map(|p| glaukopis_core::library::attachments::hash_of_path(p).map(str::to_owned))
+                .filter_map(|p| glaukopis_core::files::attachments::hash_of_path(p).map(str::to_owned))
                 .collect();
             out.push(format!(
                 "reference {} {} {} {fields:?} {} {} {:?} {:?} {files:?}",
@@ -374,14 +374,14 @@ async fn a_file_on_one_computer_arrives_on_the_other_with_its_record_and_its_byt
 /// as fonts.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_fonts_a_document_or_a_type_carries_are_on_every_computer() {
-    use glaukopis_core::library::FileKind;
+    use glaukopis_core::files::FileKind;
     let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/fonts/courier-prime");
     let regular = std::fs::read(fonts.join("CourierPrime-Regular.ttf")).unwrap();
     let bold = std::fs::read(fonts.join("CourierPrime-Bold.ttf")).unwrap();
     with_server(move |address| {
         let (a, b) = two(&address);
         let taken = a.take_in("Own-Regular.ttf", &regular);
-        let kept = glaukopis_core::library::attachments::hash_bytes(&bold);
+        let kept = glaukopis_core::files::attachments::hash_bytes(&bold);
         assert!(a.lib().keep_font(&kept, "Own-Bold.ttf", &bold).unwrap());
         a.round();
         b.round();
@@ -549,7 +549,7 @@ async fn what_one_computer_cannot_read_of_its_library_is_taken_from_no_other_and
         let text = std::fs::read_to_string(&bib).unwrap();
         assert!(text.contains("@book{lord1960,"), "{text}");
         std::fs::write(&bib, text.replace("@book{lord1960,", "@book{lord1960, note = {never closed,")).unwrap();
-        std::fs::write(dir.join(glaukopis_core::library::files::FILE), b"{ not json").unwrap();
+        std::fs::write(dir.join(glaukopis_core::files::FILE), b"{ not json").unwrap();
         *b.library.lock().unwrap() = Library::open(&b.data).unwrap();
         assert!(!b.has(&lord.id) && b.has(&nagy.id), "what cannot be read is not in the library");
         b.round();

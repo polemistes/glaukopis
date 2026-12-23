@@ -827,7 +827,7 @@ fn a_screenplay_is_set_as_scripts_are() {
 
 #[test]
 fn an_anonymized_document_for_word_and_for_e_readers_holds_its_pictures_without_their_details() {
-    use crate::library::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
+    use crate::files::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
     let Some(s) = setup() else { return };
     let photo = add_picture(&s.pictures, "photo.jpg", &photograph(1));
     let mut r = request("chicago-author-date");

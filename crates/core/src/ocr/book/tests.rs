@@ -491,7 +491,7 @@ fn bold_italic_lists_and_a_picture_in_a_text_are_set_as_they_are_in_any_document
     let Some(kit) = with_pandoc(tmp.path()) else { return };
     let vase = crate::library::Library::open_at(&kit.pictures)
         .unwrap()
-        .add_image("vase.png", &crate::library::figures::fixtures::PNG, None, None)
+        .add_image("vase.png", &crate::files::figures::fixtures::PNG, None, None)
         .unwrap()
         .0;
     let blocks = vec![

@@ -10,12 +10,13 @@ use serde::{Deserialize, Serialize};
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, State};
 
+use glaukopis_core::files::attachments;
+use glaukopis_core::files::figures::{self, Edit, EditFacts};
+use glaukopis_core::files::{self, FileFolder};
 use glaukopis_core::i18n::tr;
+use glaukopis_core::images::small;
 use glaukopis_core::library::export::{ExportSelection, Exported};
-use glaukopis_core::library::figures::{self, Edit, EditFacts};
-use glaukopis_core::library::files::{self, FileFolder};
-use glaukopis_core::library::small;
-use glaukopis_core::library::{self, FileView, Library, TakenIn, attachments};
+use glaukopis_core::library::{self, FileView, Library, TakenIn};
 use glaukopis_core::ocr::Progress;
 use glaukopis_core::pdf::smaller;
 use glaukopis_core::pdf::{holds, many, without};
@@ -248,9 +249,9 @@ pub fn file_path(state: State<'_, AppState>, hash: String) -> CommandResult<Stri
 use std::sync::atomic::AtomicUsize;
 
 use glaukopis_core::duplicates::Index;
+use glaukopis_core::files::FileKind;
 use glaukopis_core::import::proposals::{self, Known, Proposal};
 use glaukopis_core::import::searched::{self, Asking, PdfRead};
-use glaukopis_core::library::files::FileKind;
 use glaukopis_core::lookup::{self, Query, Scope};
 use glaukopis_core::net::Client;
 use glaukopis_core::references::entry::Entry;
@@ -566,7 +567,7 @@ pub fn file_set_alt(state: State<'_, AppState>, hash: String, alt: String) -> Co
 pub fn file_bookmarks_set(
     state: State<'_, AppState>,
     hash: String,
-    bookmarks: Vec<glaukopis_core::library::Bookmark>,
+    bookmarks: Vec<glaukopis_core::files::Bookmark>,
 ) -> CommandResult<FileView> {
     Ok(state.library().set_bookmarks(&hash, bookmarks)?)
 }
@@ -1019,7 +1020,7 @@ pub fn files_add_image(
 #[tauri::command(async)]
 pub fn files_take_in_for_figure(state: State<'_, AppState>, path: PathBuf) -> CommandResult<FileView> {
     // What is no image a figure can show is refused before it is taken in.
-    glaukopis_core::library::figures::check_image_file(&path)?;
+    glaukopis_core::files::figures::check_image_file(&path)?;
     let dir = state.library().dir().to_owned();
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let stored = attachments::store_file(&dir, &path, &name)?;

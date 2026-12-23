@@ -7,6 +7,10 @@
 //! lists, which folder it stands in, where it came from and when. A file may
 //! belong to no entry; it is in the store all the same, and leaves it only
 //! when it is removed itself.
+//!
+//! What a file holds that is an image, and how it is edited, is in `figures`,
+//! and where the thumbnails lie in `small`. No reference is known here: which
+//! files a work has is the library's to know (`library/`).
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -18,8 +22,11 @@ use crate::error::{Error, Result};
 use crate::fsutil::write_atomic;
 use crate::sidefile::{self, SetAside};
 use crate::tr;
+use crate::written::times::now;
 
-use super::attachments;
+pub mod attachments;
+pub mod figures;
+pub mod small;
 
 /// The name of the record, in the library's directory.
 pub const FILE: &str = "files.json";
@@ -277,7 +284,7 @@ impl Files {
         file.notebook.take().is_some()
     }
 
-    pub(super) fn get_mut(&mut self, hash: &str) -> Result<&mut FileRecord> {
+    pub(crate) fn get_mut(&mut self, hash: &str) -> Result<&mut FileRecord> {
         match self.by_hash.get(hash) {
             Some(&i) => Ok(&mut self.files[i]),
             None => Err(Error::not_found(tr!("core-library-the-file-of-library"))),
@@ -320,7 +327,7 @@ impl Files {
             return false;
         }
         let Some((width, height)) =
-            attachments::absolute(library_dir, &file.path).ok().and_then(|p| super::figures::measure(&p))
+            attachments::absolute(library_dir, &file.path).ok().and_then(|p| figures::measure(&p))
         else {
             return false;
         };
@@ -662,7 +669,7 @@ impl Files {
                             .format(&time::format_description::well_known::Rfc3339)
                             .unwrap_or_default()
                     })
-                    .unwrap_or_else(super::now);
+                    .unwrap_or_else(now);
                 if self.record(&path, None, None, &added) {
                     self.measure(library_dir, &hash);
                     changed = true;
@@ -780,6 +787,46 @@ pub enum FileKind {
     Other,
 }
 
+/// The endings of the names of the pictures whose text is read (`ocr/`).
+pub const PICTURE_ENDINGS: [&str; 8] = ["png", "jpg", "jpeg", "tif", "tiff", "webp", "gif", "bmp"];
+
+/// The endings of the documents that are read (`import/document.rs`), in small letters.
+pub const DOCUMENT_ENDINGS: [&str; 33] = [
+    "docx",
+    "odt",
+    "md",
+    "markdown",
+    "mdown",
+    "mkd",
+    "html",
+    "htm",
+    "xhtml",
+    "tex",
+    "latex",
+    "ltx",
+    "rtf",
+    "epub",
+    "org",
+    "rst",
+    "typ",
+    "txt",
+    "text",
+    "adoc",
+    "asciidoc",
+    "dbk",
+    "docbook",
+    "jats",
+    "fb2",
+    "opml",
+    "mediawiki",
+    "wiki",
+    "textile",
+    "dj",
+    "djot",
+    "muse",
+    "ipynb",
+];
+
 /// The endings of the files of fonts that pages can be set in.
 const FONT_ENDINGS: [&str; 4] = ["ttf", "otf", "ttc", "otc"];
 
@@ -787,9 +834,9 @@ pub fn kind_of(name: &str) -> FileKind {
     let ending = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
     if ending == "pdf" {
         FileKind::Pdf
-    } else if ending == "svg" || crate::ocr::PICTURE_ENDINGS.contains(&ending.as_str()) {
+    } else if ending == "svg" || PICTURE_ENDINGS.contains(&ending.as_str()) {
         FileKind::Picture
-    } else if crate::import::document::ENDINGS.contains(&ending.as_str()) {
+    } else if DOCUMENT_ENDINGS.contains(&ending.as_str()) {
         FileKind::Document
     } else if FONT_ENDINGS.contains(&ending.as_str()) {
         FileKind::Font

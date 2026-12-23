@@ -9,9 +9,11 @@ use std::sync::{Mutex, PoisonError};
 
 use serde::Serialize;
 
-use super::{Library, attachments, figures, files, now};
+use super::Library;
 use crate::error::{Error, IoContext, Result};
+use crate::files::{self, attachments, figures};
 use crate::tr;
+use crate::written::times::now;
 use glaukopis_pages::said_of_profile;
 
 /// A file of a profile of a press, as a document that carries it knows it.
@@ -83,7 +85,7 @@ impl Library {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::figures::{Image, Images, KeepImages};
+    use crate::files::figures::{Image, Images, KeepImages};
     use glaukopis_pages::resources;
 
     fn library(dir: &tempfile::TempDir) -> Mutex<Library> {

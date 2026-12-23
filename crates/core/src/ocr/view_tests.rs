@@ -308,7 +308,7 @@ fn a_drawing_is_one_page_as_large_as_it_says() {
     let work = tmp.path().join("work");
     let tools = Tools::default();
     let path = tmp.path().join("circle.svg");
-    std::fs::write(&path, crate::library::figures::fixtures::SVG).unwrap();
+    std::fs::write(&path, crate::files::figures::fixtures::SVG).unwrap();
     let facts = file_facts(&path, &tools, &work).unwrap();
     assert!(facts.picture);
     assert_eq!((facts.pages, facts.sizes.clone()), (1, vec![(120.0, 80.0)]));

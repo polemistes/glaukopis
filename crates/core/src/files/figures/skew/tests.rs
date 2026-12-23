@@ -200,7 +200,7 @@ fn an_edited_image_is_looked_at_in_the_frame_the_turns_have_made() {
     let more = Edit { turns: 1, angle: 40, brightness: 150, ..Edit::default() };
     assert_eq!(find_edited(png.get_ref(), &more).unwrap(), skew);
     // A drawing has no pixels to look at.
-    assert!(find_edited(crate::library::figures::fixtures::SVG.as_bytes(), &upright).is_err());
+    assert!(find_edited(crate::files::figures::fixtures::SVG.as_bytes(), &upright).is_err());
 }
 
 #[test]

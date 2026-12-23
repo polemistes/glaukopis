@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use image::{DynamicImage, ImageFormat};
 
 use super::*;
-use crate::library::figures::fold::tests::Pages;
+use crate::files::figures::fold::tests::Pages;
 
 /// A double page of 600 by 400 with its gutter at 0.46, the pixels changing from one to the next, as a PNG file in `dir`.
 fn double_page(dir: &Path, n: usize) -> PathBuf {
@@ -37,7 +37,7 @@ fn the_folds_of_many_images_are_found_one_after_another_each_with_its_size_and_h
     let broken = dir.path().join("broken.png");
     std::fs::write(&broken, b"not an image").unwrap();
     let drawing = dir.path().join("drawing.svg");
-    std::fs::write(&drawing, crate::library::figures::fixtures::SVG).unwrap();
+    std::fs::write(&drawing, crate::files::figures::fixtures::SVG).unwrap();
     let paths = vec![
         double_page(dir.path(), 0),
         single_page(dir.path()),
@@ -68,7 +68,7 @@ fn the_folds_of_an_image_held_sideways_are_of_the_image_upright() {
     let lying = DynamicImage::ImageLuma8(upright).rotate270().to_rgb8();
     let mut jpeg = std::io::Cursor::new(Vec::new());
     DynamicImage::ImageRgb8(lying).write_to(&mut jpeg, ImageFormat::Jpeg).unwrap();
-    let with_turn = crate::library::figures::fixtures::photograph_of(jpeg.get_ref(), 6);
+    let with_turn = crate::files::figures::fixtures::photograph_of(jpeg.get_ref(), 6);
     let path = dir.path().join("sideways.jpg");
     std::fs::write(&path, with_turn).unwrap();
     let found = find_folds_here(&[path], &mut |_| {}, &never()).unwrap();
@@ -169,7 +169,7 @@ fn a_run_that_is_done_leaves_what_it_made_until_it_is_let_go() {
 
 /// A double page of two columns of lines, lying `degrees` clockwise, as a PNG file in `dir`.
 fn crooked_double_page(dir: &Path, name: &str, degrees: f64) -> PathBuf {
-    use crate::library::figures::skew::tests::Lines;
+    use crate::files::figures::skew::tests::Lines;
     let page = Lines::new(&[(0.06, 0.45), (0.55, 0.94)]).size(600, 400).pitch(12.0, 6.0);
     let path = dir.join(name);
     DynamicImage::ImageLuma8(page.drawn_turned(degrees)).save_with_format(&path, ImageFormat::Png).unwrap();
@@ -212,7 +212,7 @@ fn images_are_edited_in_order_and_what_cannot_be_or_changes_nothing_is_left_none
     let place = dir.path().join("made");
     std::fs::create_dir(&place).unwrap();
     let drawing = dir.path().join("drawing.svg");
-    std::fs::write(&drawing, crate::library::figures::fixtures::SVG).unwrap();
+    std::fs::write(&drawing, crate::files::figures::fixtures::SVG).unwrap();
     let turn = Edit { turns: 1, ..Edit::default() };
     let items = vec![
         Item::editing(double_page(dir.path(), 0), turn.clone()),
@@ -222,7 +222,7 @@ fn images_are_edited_in_order_and_what_cannot_be_or_changes_nothing_is_left_none
         Item::editing(
             single_page(dir.path()),
             Edit {
-                crop: Some(crate::library::figures::Crop { x: 0.0, y: 0.0, width: 0.5, height: 0.5 }),
+                crop: Some(crate::files::figures::Crop { x: 0.0, y: 0.0, width: 0.5, height: 0.5 }),
                 ..Edit::default()
             },
         ),

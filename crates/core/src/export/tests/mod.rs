@@ -240,7 +240,7 @@ fn unzip(path: &Path, name: &str) -> String {
 fn with_figures(s: &Setup) -> Request {
     use crate::document::Block;
     use crate::document::fixtures::text;
-    use crate::library::figures::fixtures::{PNG, SVG};
+    use crate::files::figures::fixtures::{PNG, SVG};
     let mut r = request("chicago-author-date");
     r.key = "p1".into();
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
@@ -430,11 +430,11 @@ fn figure_of(picture: &crate::library::FileView, extension: &str) -> Block {
 /// A large photograph, with all that `fixtures::photograph` says of itself.
 fn large_photograph() -> Vec<u8> {
     let mut plain = std::io::Cursor::new(Vec::new());
-    let picture = crate::library::figures::fixtures::grainy(1800, 1200, |_, _| 255).to_rgb8();
+    let picture = crate::files::figures::fixtures::grainy(1800, 1200, |_, _| 255).to_rgb8();
     image::DynamicImage::ImageRgb8(picture)
         .write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut plain, 95))
         .unwrap();
-    crate::library::figures::fixtures::photograph_of(plain.get_ref(), 1)
+    crate::files::figures::fixtures::photograph_of(plain.get_ref(), 1)
 }
 
 /// The pictures in an archive (a document for Word, a book for

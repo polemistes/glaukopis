@@ -18,10 +18,10 @@ use std::fs;
 use std::path::Path;
 
 use crate::error::{IoContext, Result};
+use crate::files::attachments::is_hash;
+use crate::files::figures::Images;
 use crate::fsutil::write_atomic;
 use crate::library::Library;
-use crate::library::attachments::is_hash;
-use crate::library::figures::Images;
 use crate::tr;
 
 /// The name of the Org form in the folder.
@@ -145,8 +145,8 @@ mod tests {
         let picture = library.notebook_take_image("owl.png", &png).unwrap();
         let source = tmp.path().join("Letter.pdf");
         fs::write(&source, b"%PDF-1.4 a letter").unwrap();
-        let stored = crate::library::attachments::store_file(library.dir(), &source, "Letter.pdf").unwrap();
-        let taken = crate::library::files::Taken { stored, folders: Vec::new(), origin: source.display().to_string() };
+        let stored = crate::files::attachments::store_file(library.dir(), &source, "Letter.pdf").unwrap();
+        let taken = crate::files::Taken { stored, folders: Vec::new(), origin: source.display().to_string() };
         let letter = library.notebook_take(&[taken]).unwrap().remove(0);
 
         let dir = tmp.path().join("copy");

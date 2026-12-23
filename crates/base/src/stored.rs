@@ -1,6 +1,6 @@
 //! Where the files of a library lie: by the hash of what they hold, so that
 //! the same file is never there twice. Putting them there, and taking them
-//! away, is the library's (`crates/core/src/library/attachments.rs`).
+//! away, is the core's (`crates/core/src/files/attachments.rs`).
 
 use std::fs;
 use std::path::{Component, Path, PathBuf};

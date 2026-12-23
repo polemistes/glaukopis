@@ -24,9 +24,9 @@ fn task(name: &str) -> Option<Task> {
         crate::pdf::without::TASK => Some(crate::pdf::without::task),
         // The pages of a PDF made pictures (`pdf/pages.rs`).
         crate::pdf::pages::TASK => Some(crate::pdf::pages::task),
-        // The folds and angles of many images looked for, and many images edited and split (`library/figures/batch.rs`).
-        crate::library::figures::batch::FOLDS_TASK => Some(crate::library::figures::batch::folds_task),
-        crate::library::figures::batch::EDIT_TASK => Some(crate::library::figures::batch::edit_task),
+        // The folds and angles of many images looked for, and many images edited and split (`images/batch.rs`).
+        crate::images::batch::FOLDS_TASK => Some(crate::images::batch::folds_task),
+        crate::images::batch::EDIT_TASK => Some(crate::images::batch::edit_task),
         // The pages of a document made and kept for the window (`pages/served.rs`).
         crate::pages::TASK => Some(crate::pages::serve_task),
         _ => None,

@@ -13,8 +13,9 @@ use std::collections::HashSet;
 use crate::error::{Error, Result};
 use crate::tr;
 
-use super::files::{self, FileKind, Held};
-use super::{FileRecord, FileView, Library, attachments, figures, now, small};
+use super::{FileView, Library};
+use crate::files::{self, FileKind, FileRecord, Held, attachments, figures, small};
+use crate::written::times::now;
 
 /// Whether an origin is no more than the path of a file it was copied from:
 /// an address says more, and takes its place.

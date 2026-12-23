@@ -58,7 +58,7 @@ pub struct PagesRequest {
 fn carried(state: &AppState, fonts: &[String]) -> Vec<PathBuf> {
     let library = state.data.library();
     let mut files: Vec<PathBuf> =
-        fonts.iter().filter_map(|hash| glaukopis_core::library::figures::file_of(&library, hash)).collect();
+        fonts.iter().filter_map(|hash| glaukopis_core::files::figures::file_of(&library, hash)).collect();
     files.sort();
     files
 }

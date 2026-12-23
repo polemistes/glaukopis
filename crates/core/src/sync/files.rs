@@ -85,7 +85,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use sha2::{Digest, Sha256};
 
 use crate::error::{Error, Result};
-use crate::library::{Library, attachments};
+use crate::files::attachments;
+use crate::library::Library;
 use crate::tr;
 
 use super::engine::sentence;

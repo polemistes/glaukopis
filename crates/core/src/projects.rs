@@ -29,10 +29,10 @@ use serde::{Deserialize, Serialize};
 use crate::changes::{self, Area};
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
-use crate::library::now;
 use crate::paths::DataDir;
 use crate::sidefile;
 use crate::tr;
+use crate::written::times::now;
 
 pub mod history;
 use history::{Record, append_record, now_ms, read_records};

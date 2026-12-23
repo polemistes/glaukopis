@@ -96,7 +96,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::changes::Area;
 use crate::error::{Error, Result};
-use crate::library::{Library, now};
+use crate::library::Library;
 use crate::net::Client;
 use crate::notebook::Notebook;
 use crate::notebook::inbox::Inbox;
@@ -106,6 +106,7 @@ use crate::projects::history::{Record, now_ms};
 use crate::projects::{ProjectInfo, Projects, keep_whole};
 use crate::surfaces::Surfaces;
 use crate::tr;
+use crate::written::times::now;
 
 use super::arrangement::{Favourites, Folders, Places};
 use super::collected;
@@ -336,7 +337,7 @@ impl LibraryLies {
         LibraryLies {
             references: whole::lying(&dir.join("library.bib")),
             collections: whole::lying(&dir.join("collections.json")),
-            files: whole::lying(&dir.join(crate::library::files::FILE)),
+            files: whole::lying(&dir.join(crate::files::FILE)),
         }
     }
 }
@@ -815,7 +816,7 @@ impl Sync {
     /// device is in a home, and sends the files of its library there. The
     /// store tells the writer of a file too large as it is put in it.
     fn files_go(&self, at_most: Option<u64>) {
-        crate::library::attachments::goes_elsewhere(held(&self.library).dir(), at_most);
+        crate::files::attachments::goes_elsewhere(held(&self.library).dir(), at_most);
     }
 
     fn enter(&self, server: String, entered: remote::Entered, name: &str) -> Result<Status> {

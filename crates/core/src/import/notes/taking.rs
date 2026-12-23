@@ -11,8 +11,9 @@ use std::sync::{Mutex, PoisonError};
 
 use serde::Serialize;
 
-use crate::library::figures::Image;
-use crate::library::{FileView, Library, attachments, files};
+use crate::files::figures::Image;
+use crate::files::{self, attachments};
+use crate::library::{FileView, Library};
 use crate::notebook::{self, Facts};
 use crate::tr;
 

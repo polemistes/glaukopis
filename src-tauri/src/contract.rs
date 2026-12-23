@@ -21,8 +21,9 @@ use std::path::Path;
 use serde::Serialize;
 use serde_json::Value;
 
+use glaukopis_core::files::attachments;
 use glaukopis_core::import::{self, bibfile};
-use glaukopis_core::library::{Library, attachments};
+use glaukopis_core::library::Library;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::{MapInfo, Projects, Summary};
 use glaukopis_core::references::draft_from_source;
@@ -102,7 +103,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     let shelf = library.files.folder_create("Greek", None).unwrap();
     let loose = tmp.path().join("plate.png");
     std::fs::write(&loose, DOT).unwrap();
-    let (taken, _) = glaukopis_core::library::files::store_paths(
+    let (taken, _) = glaukopis_core::files::store_paths(
         library.dir(),
         &[loose],
         true,
@@ -114,7 +115,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     library
         .set_bookmarks(
             &taken_in.files[0].hash,
-            vec![glaukopis_core::library::Bookmark { id: "b1".into(), page: 1, at: 0.25, name: "The plate".into() }],
+            vec![glaukopis_core::files::Bookmark { id: "b1".into(), page: 1, at: 0.25, name: "The plate".into() }],
         )
         .unwrap();
     // The whole store exported, with a references.bib.
@@ -1020,14 +1021,14 @@ fn what_is_sent_is_what_the_interface_declares() {
         files: vec![library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap()],
         kept: 1,
     };
-    let edit_facts = glaukopis_core::library::figures::EditFacts {
+    let edit_facts = glaukopis_core::files::figures::EditFacts {
         width: 3000,
         height: 4000,
         ending: "jpg".into(),
         editable: true,
         too_large: false,
     };
-    let fold = glaukopis_core::library::figures::fold::Fold { at: 0.46, confidence: 0.9, sure: true };
+    let fold = glaukopis_core::files::figures::fold::Fold { at: 0.46, confidence: 0.9, sure: true };
     let image_folds = vec![
         crate::commands::splitting::ImageFold {
             hash: "a".repeat(64),
@@ -1055,7 +1056,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         crate::commands::splitting::ImageEdited { hash: "a".repeat(64), file: Some(named_files.files[0].clone()) },
         crate::commands::splitting::ImageEdited { hash: "b".repeat(64), file: None },
     ];
-    let skew = glaukopis_core::library::figures::skew::Skew { angle: -32, confidence: 0.9, sure: true };
+    let skew = glaukopis_core::files::figures::skew::Skew { angle: -32, confidence: 0.9, sure: true };
     let split_files = named_files.files.iter().cloned().cycle().take(2).collect::<Vec<_>>();
     let smaller_estimate = glaukopis_core::pdf::smaller::Estimate { before: 48_000_000, about: 6_000_000, images: 120 };
     let made_smaller = crate::commands::files::MadeSmaller {

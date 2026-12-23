@@ -15,9 +15,10 @@ use serde::{Deserialize, Serialize};
 use tauri::ipc::{Request, Response};
 use tauri::{AppHandle, Emitter, EventTarget, Manager, State, WebviewWindow};
 
+use glaukopis_core::files::figures::Keep;
+use glaukopis_core::files::{self, attachments};
 use glaukopis_core::i18n::tr;
-use glaukopis_core::library::figures::Keep;
-use glaukopis_core::library::{FileView, Library, attachments, files};
+use glaukopis_core::library::{FileView, Library};
 #[cfg(desktop)]
 use glaukopis_core::notebook::firefox;
 use glaukopis_core::notebook::inbox::{self, Stamp};
@@ -1021,7 +1022,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_thing_shared_is_taken_with_its_files_into_the_store_as_the_notebooks_alone() {
-        use glaukopis_core::library::attachments::hash_bytes;
+        use glaukopis_core::files::attachments::hash_bytes;
         use glaukopis_core::notebook::shared::{Shared, SharedFile, put};
         let tmp = tempfile::tempdir().unwrap();
         let state = run(&tmp.path().join("data"));
@@ -1063,7 +1064,7 @@ pub(crate) mod tests {
         for hash in &hashes {
             assert!(state.library().file_view(hash).is_some());
             let held = state.library().file_views().into_iter().find(|f| f.hash == *hash).map(|f| f.snippets);
-            assert_eq!(held, Some(Some(glaukopis_core::library::files::Held::Only)), "{hash}");
+            assert_eq!(held, Some(Some(glaukopis_core::files::Held::Only)), "{hash}");
         }
         assert!(state.inbox.ids().is_empty(), "taken, and gone from the inbox");
     }
@@ -1094,7 +1095,7 @@ pub(crate) mod tests {
     /// A photograph made for trying what is done with a large one: a JPEG of colour that does not repeat,
     /// `side` points square, which says when it was taken as `photograph_taken` has it.
     pub(crate) fn photograph_of(side: u32, when: &str) -> Vec<u8> {
-        use glaukopis_core::library::figures;
+        use glaukopis_core::files::figures;
         let (png, ..) = figures::prepared(&bmp_of_grain(side)).unwrap();
         let (jpeg, ending, _) = figures::cut_as(&png, Keep::Jpeg(92)).unwrap();
         assert_eq!(ending, "jpg", "a JPEG of grain is smaller than its PNG");
@@ -1127,7 +1128,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_photograph_shared_is_made_smaller_where_the_phones_setting_says_so_and_says_what_it_said_of_itself() {
-        use glaukopis_core::library::attachments::hash_bytes;
+        use glaukopis_core::files::attachments::hash_bytes;
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("data");
         let state = run(&root);
@@ -1156,7 +1157,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_photograph_shared_is_kept_as_it_came_where_the_phone_keeps_them_as_they_are() {
-        use glaukopis_core::library::attachments::hash_bytes;
+        use glaukopis_core::files::attachments::hash_bytes;
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("data");
         let state = run(&root);

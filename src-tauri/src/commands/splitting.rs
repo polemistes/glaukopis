@@ -11,11 +11,12 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
+use glaukopis_core::files::figures::fold::Fold;
+use glaukopis_core::files::figures::{self, Edit, Split};
+use glaukopis_core::files::{self, attachments};
 use glaukopis_core::i18n::tr;
-use glaukopis_core::library::figures::batch::{self, Item, Made};
-use glaukopis_core::library::figures::fold::Fold;
-use glaukopis_core::library::figures::{self, Edit, Split};
-use glaukopis_core::library::{FileView, attachments, files};
+use glaukopis_core::images::batch::{self, Item, Made};
+use glaukopis_core::library::FileView;
 use glaukopis_core::ocr::Progress;
 
 use super::viewer::blocking;

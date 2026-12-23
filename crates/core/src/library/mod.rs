@@ -1,15 +1,14 @@
-//! The reference library: one BibLaTeX file for all projects.
+//! The reference library: one BibLaTeX file for all projects. It keeps the
+//! references (`references/`), and lies over the store of files (`files/`),
+//! which knows none of them: here is known which files belong to a work.
 
-pub mod attachments;
 pub mod elsewhere;
 pub mod export;
-pub mod figures;
-pub mod files;
 pub mod fonts;
+mod images;
 pub mod migration;
 mod notebook;
 pub mod profiles;
-pub mod small;
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -21,14 +20,14 @@ use serde::Serialize;
 
 use crate::bib::{self, RawEntry};
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments::{self, StoredFile};
+use crate::files::{self, Bookmark, FileKind, FileRecord, Files, figures, small};
 use crate::fsutil::{clean_file_name, write_atomic_with_backup};
 use crate::paths::DataDir;
 use crate::references::{Collection, Collections, Draft, Entry, Summary, draft_from_source, entry, keys};
 use crate::sidefile;
+use crate::written::times::now;
 use crate::{notices, tr};
-
-pub use attachments::StoredFile;
-pub use files::{Bookmark, FileFolder, FileKind, FileRecord, Files, Held};
 
 const HEADER: &str = "\
 % The reference library of Glaukopis. BibLaTeX, UTF-8.
@@ -45,12 +44,6 @@ const UNREAD: &str = "\
 % to be put right by hand; until then it is not in the library.
 
 ";
-
-/// The time now, as written in the library: `2026-09-27T14:03:22Z`.
-pub fn now() -> String {
-    let t = time::OffsetDateTime::now_utc().replace_nanosecond(0).unwrap_or_else(|_| time::OffsetDateTime::now_utc());
-    t.format(&time::format_description::well_known::Rfc3339).unwrap_or_default()
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Stamp {
@@ -76,7 +69,7 @@ pub struct Library {
     /// Ids of entries merged away, pointing to the entry that absorbed them.
     aliases: HashMap<String, String>,
     pub collections: Collections,
-    /// What is known of the files of the store, and their folders (`files.rs`).
+    /// What is known of the files of the store, and their folders (`files/`).
     pub files: Files,
     /// Whether the record of the files was changed and is not written yet:
     /// it is written with the library, or by `save_files`.

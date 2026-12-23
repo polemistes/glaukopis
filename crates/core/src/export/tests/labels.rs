@@ -12,7 +12,7 @@ use crate::document::{Placed, RefForm};
 /// one without, a formula with a number and one without, each pointed to from the text; with a list of the figures
 /// and one of the tables before it.
 fn labelled(s: &Setup) -> Request {
-    use crate::library::figures::fixtures::PNG;
+    use crate::files::figures::fixtures::PNG;
     let mut r = request("chicago-author-date");
     r.key = "labels".into();
     let picture = add_picture(&s.pictures, "vase.png", &PNG);

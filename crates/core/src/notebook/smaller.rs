@@ -31,7 +31,7 @@ use image::ImageFormat;
 use serde_json::{Map, Value};
 
 use crate::error::Result;
-use crate::library::{attachments, figures};
+use crate::files::{attachments, figures};
 
 use super::facts::{Facts, Pixels, facts_of};
 

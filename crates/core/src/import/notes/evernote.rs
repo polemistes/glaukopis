@@ -270,7 +270,7 @@ fn note(reading: &mut Reading, path: &Path, node: roxmltree::Node, n: usize, nam
             raw_html(item)
         });
     };
-    let mut take_in = |named: &str| -> std::result::Result<crate::library::figures::Image, String> {
+    let mut take_in = |named: &str| -> std::result::Result<crate::files::figures::Image, String> {
         if let Some(hash) = named.strip_prefix(MEDIA) {
             let resource =
                 resources.iter().find(|r| r.hash == hash).ok_or_else(|| tr!("core-notes-picture-not-found"))?;

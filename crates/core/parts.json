@@ -1,6 +1,7 @@
 {
   "order": [
     "tasks",
+    "images",
     "pdf",
     "ocr",
     "pages",
@@ -19,6 +20,7 @@
     "projects",
     "document",
     "library",
+    "files",
     "duplicates",
     "references",
     "spelling",
@@ -36,11 +38,6 @@
     "net"
   ],
   "wrong": {
-    "import/pdf.rs -> ocr": "",
-    "library/figures/batch.rs -> ocr": "",
-    "library/figures/batch.rs -> pdf": "",
-    "library/files.rs -> import": "",
-    "library/files.rs -> ocr": "",
-    "library/small.rs -> ocr": ""
+    "import/pdf.rs -> ocr": ""
   }
 }

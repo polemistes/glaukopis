@@ -30,7 +30,8 @@ use glaukopis_core::ocr::{self, Asked, Looked, Making, Progress};
 use glaukopis_core::spelling::Case;
 
 use crate::commands::library::{EntryFull, full};
-use glaukopis_core::library::{FileView, StoredFile};
+use glaukopis_core::files::attachments::StoredFile;
+use glaukopis_core::library::FileView;
 use glaukopis_core::tr;
 
 use super::viewer::blocking;

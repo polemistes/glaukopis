@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, Result};
-use crate::library::attachments::hash_file;
+use crate::files::attachments::hash_file;
 use crate::tr;
 
 use super::inbox::{Collected, HeldFile, Inbox, Kind, MAX_FILE, file_too_large};
@@ -126,7 +126,7 @@ pub fn put(inbox: &Inbox, shared: Shared, from: &Path) -> Result<Put> {
         kind: Kind::Shared,
         url: String::new(),
         title: shared.subject,
-        when: crate::library::now(),
+        when: crate::written::times::now(),
         text: shared.text,
         html: String::new(),
         alt: String::new(),
@@ -201,7 +201,7 @@ mod tests {
         assert_eq!(thing.files.len(), 2);
         assert_eq!(thing.files[0].name, "Letter.pdf");
         assert_eq!(thing.files[1].name, "owl.png");
-        assert_eq!(thing.files[0].hash, crate::library::attachments::hash_bytes(b"%PDF-1.4 a letter"));
+        assert_eq!(thing.files[0].hash, crate::files::attachments::hash_bytes(b"%PDF-1.4 a letter"));
         assert_eq!(fs::read(inbox.file_of(&put.id, &thing.files[0].hash).unwrap()).unwrap(), b"%PDF-1.4 a letter");
         assert_eq!(fs::read(inbox.file_of(&put.id, &thing.files[1].hash).unwrap()).unwrap(), b"\x89PNG\r\n\x1a\nrest");
         assert!(folder_is_empty(&from), "moved into the thing, not copied");

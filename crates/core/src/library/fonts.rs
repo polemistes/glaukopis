@@ -8,9 +8,11 @@ use std::sync::{Mutex, PoisonError};
 
 use serde::Serialize;
 
-use super::{Library, attachments, figures, files, now};
+use super::Library;
 use crate::error::{Error, IoContext, Result};
+use crate::files::{self, attachments, figures};
 use crate::tr;
+use crate::written::times::now;
 
 /// A file of a font, as a document that carries it knows it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -139,8 +141,8 @@ impl Library {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::FileKind;
-    use crate::library::figures::{Image, Images, KeepImages};
+    use crate::files::FileKind;
+    use crate::files::figures::{Image, Images, KeepImages};
     use crate::testing::{OWN, renamed};
 
     fn library(dir: &tempfile::TempDir) -> Mutex<Library> {

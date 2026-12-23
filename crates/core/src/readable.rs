@@ -20,10 +20,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments::is_hash;
+use crate::files::figures::Images;
 use crate::fsutil::write_atomic;
 use crate::library::Library;
-use crate::library::attachments::is_hash;
-use crate::library::figures::Images;
 use crate::projectfile::{Picture, Record, references_bib};
 use crate::tr;
 

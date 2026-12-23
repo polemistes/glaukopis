@@ -71,9 +71,9 @@ use serde_json::{Value, json};
 
 use crate::document::{self, Block, Cell, CiteItem, CiteMode, Contributor as Author, Inline, Stand, Table};
 use crate::error::{Error, IoContext, Result};
+use crate::files::figures::Image;
 use crate::found::{self, By, FoundItem};
 use crate::library::Library;
-use crate::library::figures::Image;
 use crate::tools::{self, Tools};
 use crate::tr;
 
@@ -106,43 +106,6 @@ pub enum Format {
     Muse,
     Notebook,
 }
-
-/// The endings of the files that are read, in small letters.
-pub const ENDINGS: [&str; 33] = [
-    "docx",
-    "odt",
-    "md",
-    "markdown",
-    "mdown",
-    "mkd",
-    "html",
-    "htm",
-    "xhtml",
-    "tex",
-    "latex",
-    "ltx",
-    "rtf",
-    "epub",
-    "org",
-    "rst",
-    "typ",
-    "txt",
-    "text",
-    "adoc",
-    "asciidoc",
-    "dbk",
-    "docbook",
-    "jats",
-    "fb2",
-    "opml",
-    "mediawiki",
-    "wiki",
-    "textile",
-    "dj",
-    "djot",
-    "muse",
-    "ipynb",
-];
 
 impl Format {
     /// The kind of a file, told from the ending of its name and nothing else.

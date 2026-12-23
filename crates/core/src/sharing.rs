@@ -10,10 +10,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
-use crate::library::attachments::hash_bytes;
-use crate::library::attachments::is_hash;
-use crate::library::figures::{self, Image, KeepImages};
-use crate::library::files::{FileKind, kind_of as file_kind};
+use crate::files::attachments::hash_bytes;
+use crate::files::attachments::is_hash;
+use crate::files::figures::{self, Image, KeepImages};
+use crate::files::{FileKind, kind_of as file_kind};
 use crate::library::fonts;
 use crate::net::{self, Client};
 use crate::tr;
@@ -130,7 +130,7 @@ pub fn normalise_code(typed: &str) -> String {
 /// What the server keeps of a code, and what the owner is told of one: its
 /// hash, taken of the code as `normalise_code` writes it.
 pub fn code_hash(code: &str) -> String {
-    crate::library::attachments::hash_bytes(normalise_code(code).as_bytes())
+    crate::files::attachments::hash_bytes(normalise_code(code).as_bytes())
 }
 
 /// An address of a server as it may have been typed, made whole: `example.org`

@@ -69,7 +69,7 @@ pub async fn collected_take(app: AppHandle, files: Vec<Sent>, camera: bool) -> C
                     kind: if camera { inbox::Kind::Camera } else { inbox::Kind::Shared },
                     url: String::new(),
                     title: String::new(),
-                    when: glaukopis_core::library::now(),
+                    when: glaukopis_core::written::times::now(),
                     text: String::new(),
                     html: String::new(),
                     alt: String::new(),

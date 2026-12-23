@@ -6,7 +6,7 @@ use std::time::Duration;
 use glaukopis_core::net::Client;
 use std::sync::Mutex;
 
-use glaukopis_core::library::figures::Images;
+use glaukopis_core::files::figures::Images;
 use glaukopis_core::library::{FileView, Library};
 use glaukopis_core::sharing::{Remote, Used};
 use glaukopis_server::{Config, Server, serve};

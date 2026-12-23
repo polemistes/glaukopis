@@ -14,23 +14,20 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use image::ImageFormat;
 
 use crate::error::{Error, IoContext, Result};
+use crate::files::attachments;
+use crate::files::figures::{self, Kind};
+use crate::files::small::{DIR, file_of, kept};
+use crate::files::{FileKind, kind_of};
 use crate::fsutil::write_atomic;
 use crate::tools::Tools;
 use crate::tr;
-
-use super::attachments;
-use super::figures::{self, Kind};
-use super::files::{FileKind, kind_of};
-
-/// Where the thumbnails are, in the library's directory.
-pub const DIR: &str = "small";
 
 /// How wide a thumbnail is at most, in its pixels.
 pub const WIDTH: u32 = 480;
@@ -38,14 +35,6 @@ pub const WIDTH: u32 = 480;
 /// The thumbnails being made, by hash: one is made once however often it is
 /// asked for meanwhile, as a view of many asks for each when it comes into sight.
 static MAKING: LazyLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = LazyLock::new(Default::default);
-
-fn kept(library_dir: &Path, hash: &str) -> Option<Vec<u8>> {
-    ["png", "jpg"].iter().find_map(|ending| fs::read(file_of(library_dir, hash, ending)).ok())
-}
-
-fn file_of(library_dir: &Path, hash: &str, ending: &str) -> PathBuf {
-    library_dir.join(DIR).join(format!("{hash}.{ending}"))
-}
 
 /// The thumbnail of the file of the library with this hash, stored at
 /// `stored` (relative to the library) and called `name`: kept where it was
@@ -125,13 +114,6 @@ fn of_picture(bytes: &[u8]) -> Result<(Vec<u8>, &'static str)> {
     Ok((figures::encode(&picture, format)?, ending))
 }
 
-/// Takes away the thumbnail of a file, as the file goes or is replaced.
-pub fn forget(library_dir: &Path, hash: &str) {
-    for ending in ["png", "jpg"] {
-        let _ = fs::remove_file(file_of(library_dir, hash, ending));
-    }
-}
-
 /// How large a thumbnail is: for the tests.
 #[cfg(test)]
 fn size_of(bytes: &[u8]) -> Option<(u32, u32)> {
@@ -145,7 +127,8 @@ mod tests {
     use image::DynamicImage;
 
     use super::*;
-    use crate::library::figures::fixtures::{PNG, SVG};
+    use crate::files::figures::fixtures::{PNG, SVG};
+    use crate::files::small::forget;
 
     fn store(dir: &Path, name: &str, bytes: &[u8]) -> (String, String) {
         let stored = attachments::store_bytes(dir, bytes, name).unwrap();

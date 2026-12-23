@@ -19,10 +19,10 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use super::fold::{self, Fold};
-use super::skew;
-use super::{Edit, MAX_BYTES, Split, decode, editable_format, edited, split_in_two};
 use crate::error::{Error, IoContext, Result};
+use crate::files::figures::fold::{self, Fold};
+use crate::files::figures::skew;
+use crate::files::figures::{Edit, MAX_BYTES, Split, decode, editable_format, edited, split_in_two};
 use crate::isolated::{self, Ended, Limits};
 use crate::ocr::Progress;
 use crate::pdf::work::{Failure, place_in};

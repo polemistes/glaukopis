@@ -21,8 +21,8 @@ use serde_json::{Value, json};
 use super::taking::{Holding, Taker, is_picture};
 use super::{Counter, Kind, ReadNote, Reading, Source, front, has_scheme, iso, raw_html, tags, unescape, words_of};
 use crate::error::{Error, IoContext, Result};
+use crate::files::figures::Image;
 use crate::import::document::{self, MAX_BYTES};
-use crate::library::figures::Image;
 use crate::tr;
 
 /// The endings of the files that are notes.

@@ -245,11 +245,11 @@ pub fn plan(library: &Library, candidates: Vec<Candidate>, source: &str, warning
 
         // What the files hold, by which it is told whether an entry has them already.
         let hashes: Vec<Option<String>> =
-            candidate.files.iter().map(|f| crate::library::attachments::hash_file(Path::new(f)).ok()).collect();
+            candidate.files.iter().map(|f| crate::files::attachments::hash_file(Path::new(f)).ok()).collect();
         let brings_a_file = |e: &Entry| {
             hashes.iter().any(|hash| match hash {
                 Some(hash) => {
-                    !e.attachments().iter().any(|a| crate::library::attachments::hash_of_path(a) == Some(hash.as_str()))
+                    !e.attachments().iter().any(|a| crate::files::attachments::hash_of_path(a) == Some(hash.as_str()))
                 }
                 // A file that cannot be read is not brought.
                 None => false,
@@ -370,7 +370,7 @@ fn collection_at(library: &mut Library, path: &[String]) -> Result<Option<String
             .map(|c| c.id.clone());
         parent = Some(match found {
             Some(id) => id,
-            None => library.collections.create(name, parent.as_deref(), &crate::library::now())?.id,
+            None => library.collections.create(name, parent.as_deref(), &crate::written::times::now())?.id,
         });
     }
     Ok(parent)

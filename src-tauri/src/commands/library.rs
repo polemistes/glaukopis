@@ -7,9 +7,10 @@ use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 
 use glaukopis_core::duplicates::{self, Group};
+use glaukopis_core::files::attachments::StoredFile;
 use glaukopis_core::i18n::tr;
 use glaukopis_core::import::{PlanMatch, SummaryLite, fill_missing};
-use glaukopis_core::library::{Library, StoredFile};
+use glaukopis_core::library::Library;
 use glaukopis_core::references::{Collection, Draft, Entry, EntryView, Summary};
 
 use crate::error::{CommandError, CommandResult};
@@ -270,7 +271,7 @@ pub fn attachment_add(state: State<'_, AppState>, id: String, paths: Vec<String>
     let (name, dir) = state.library().file_name_of(&id)?;
     let mut stored = Vec::new();
     for p in &paths {
-        stored.push((glaukopis_core::library::attachments::store_file(&dir, Path::new(p), &name)?, p));
+        stored.push((glaukopis_core::files::attachments::store_file(&dir, Path::new(p), &name)?, p));
     }
     let mut library = state.library();
     let mut last = library.require(&id)?.clone();
@@ -339,7 +340,7 @@ fn openable(state: &State<'_, AppState>, path: &str) -> CommandResult<std::path:
         return Err(glaukopis_core::Error::not_found(tr!("core-library-the-file", path = &absolute)).into());
     }
     let name = absolute.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    if glaukopis_core::library::files::is_program(&name) {
+    if glaukopis_core::files::is_program(&name) {
         let message = tr!("core-library-file-is-program", name = name.as_str());
         return Err(glaukopis_core::Error::Refused { kind: "program", message }.into());
     }

@@ -100,7 +100,7 @@ pub(super) fn picture_bytes(
 
 fn read_picture(found: &Path) -> std::result::Result<Vec<u8>, String> {
     match fs::metadata(found) {
-        Ok(m) if m.len() > crate::library::figures::MAX_BYTES => {
+        Ok(m) if m.len() > crate::files::figures::MAX_BYTES => {
             return Err(tr!("core-import-document-picture-too-large"));
         }
         _ => {}
@@ -110,7 +110,7 @@ fn read_picture(found: &Path) -> std::result::Result<Vec<u8>, String> {
 
 /// How wide a figure is when the file does not say: as suits what the
 /// picture holds. As `widthFor` in `src/lib/editor/commands.ts`.
-pub(super) fn width_for(picture: &crate::library::figures::Image) -> u8 {
+pub(super) fn width_for(picture: &crate::files::figures::Image) -> u8 {
     match picture.width {
         None | Some(0) => {
             if picture.extension == "svg" {
