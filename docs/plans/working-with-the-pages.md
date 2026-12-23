@@ -93,10 +93,31 @@ sketches, and there is no one place that says what can be done with what.
    A second, small one is for what is asked before any pages are shown, so that the window
    starts as quickly as today. What others use and is not of the pages goes to where it
    belongs, as the field that a font is chosen in, which the settings use too.
-3. **The circle of three files is undone.**
+3. **The circle of three files is undone**: `boxes/contained.ts`, `changes-told.ts` and
+   `everything/groups.ts`.
 4. **A test** that fails where anyone outside goes another way in, or a new circle comes.
 5. **The comments** say the reason itself, and no longer name old plans, steps or
    sketches.
+
+What others take today, counted 2026-12-23 in `src/`, tests left out:
+
+| File in `src/lib/pages/` | Taken by |
+| --- | --- |
+| `PagesView.svelte`, `PagesTools.svelte` | `project/` (the sides and their bar) |
+| `going.svelte.ts` | `editor/`, `print/`, `project/` |
+| `window/between.ts`, `window/mount.ts`, `window/asked.svelte.ts` | `main.ts`, `App.svelte`, `api/`, `document/`, `print/`: before any pages are shown |
+| `window/apart.svelte.ts` | `document/`, `project/` |
+| `request.ts`, `remarks.ts` | `print/`, `document/` |
+| `told.ts`, `told/areas.ts`, `ways.ts` | `print/short.ts` |
+| `changes-told.ts` | `document/` |
+| `choosing/asked.svelte.ts`, `levels/asked.svelte.ts` | `document/DocumentType.svelte` |
+| `numbers/asked.svelte.ts`, `boxes/in-the-list.svelte.ts` | `home/`, `project/elements.ts` |
+| `laid.ts`, `places.ts`, `drawn-boxes.ts` | `project/` |
+| `fields/FontField.svelte` | `settings/`, `ui/settings/` |
+
+It is done beside the work on the sketch, by a session of its own in the same folder: this
+one keeps to `src/`, `e2e/` and the README, and in this plan writes only that the step is
+done. Nobody else builds meanwhile.
 
 *Done when* the test holds, all tests and the 20 scripts of the pages pass, and nothing
 the writer sees is another.
