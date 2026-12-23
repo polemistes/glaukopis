@@ -7,7 +7,7 @@
 //! lists (`lists.rs`), and the sections of the document with their pages,
 //! heads and feet (`margins.rs`). What it has to know for that is said in the
 //! text in remarks, such as `<!--gk:table stand=left within=false-->`
-//! (`document/placing.rs`), which are taken away again here.
+//! (`export/placing.rs`), which are taken away again here.
 
 mod edits;
 mod lists;

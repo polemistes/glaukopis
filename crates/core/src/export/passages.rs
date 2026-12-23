@@ -38,9 +38,9 @@ use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
+use super::form::Caps;
 use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
-use super::{Block, BreakKind, Inline, Numbering, Shown, Side, lines_of, stretch_numbers, stretches};
-use crate::export::form::Caps;
+use crate::document::{Block, BreakKind, Inline, Numbering, Shown, Side, lines_of, stretch_numbers, stretches};
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawBlock", "c": [format, text.into()]})
@@ -204,7 +204,7 @@ impl Converter<'_> {
     /// the first paragraph of text begins as the first under a heading does.
     pub(super) fn paragraphs(&self, list: &[Block], after: bool, out: &mut Vec<Value>) {
         // The stretches, and the room between them, in order.
-        let mut segments: Vec<(usize, usize, Option<super::Stretch>)> = Vec::new();
+        let mut segments: Vec<(usize, usize, Option<crate::document::Stretch>)> = Vec::new();
         let mut at = 0;
         for s in stretches(list) {
             if s.from > at {
@@ -413,7 +413,7 @@ impl Converter<'_> {
         let text = &self.extras.form.text;
         let points = text.step * n as f64;
         match self.extras.flavour {
-            Flavour::Latex => crate::export::latex::bp(points),
+            Flavour::Latex => super::latex::bp(points),
             Flavour::Plain if self.extras.classes => {
                 format!("{}em", (points / text.set.size.max(1.0) * 1000.0).round() / 1000.0)
             }
@@ -562,10 +562,10 @@ impl Converter<'_> {
                         return;
                     }
                     if let Some(name) = within.take() {
-                        out.push(raw("latex", crate::export::latex::around(&name).1));
+                        out.push(raw("latex", super::latex::around(&name).1));
                     }
                     if let Some(name) = &to {
-                        out.push(raw("latex", crate::export::latex::around(name).0));
+                        out.push(raw("latex", super::latex::around(name).0));
                     }
                     within = to;
                 };
@@ -699,7 +699,7 @@ impl Converter<'_> {
                 let lap = |text: &str, margin: bool, side: &str| {
                     let what = if margin { "linemargin" } else { "linenumber" };
                     let own = if margin && (annotations_gap - usual).abs() > 0.01 {
-                        format!("[{}]", crate::export::latex::bp(gap(margin)))
+                        format!("[{}]", super::latex::bp(gap(margin)))
                     } else {
                         String::new()
                     };
@@ -935,7 +935,7 @@ impl Converter<'_> {
                 if set.caps == Caps::Upper {
                     upper(&mut inner);
                 }
-                let (mut open, close) = crate::export::latex::around(&info.style);
+                let (mut open, close) = super::latex::around(&info.style);
                 if let Some(by) = &latex_steps {
                     let _ = write!(open, "\\advance\\leftskip by {by}\\relax");
                 }
@@ -1003,9 +1003,9 @@ impl Converter<'_> {
 mod tests {
     use std::collections::HashMap;
 
-    use super::super::fixtures::{kind, lines, mark, text};
     use super::super::pandoc::Extras;
     use super::*;
+    use crate::document::fixtures::{kind, lines, mark, text};
 
     fn converter(keys: &HashMap<String, String>, flavour: Flavour) -> Converter<'_> {
         let extras = Extras::new(flavour, Default::default(), String::new(), Default::default());

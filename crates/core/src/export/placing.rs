@@ -16,10 +16,10 @@
 
 use serde_json::{Value, json};
 
+use super::form::{Align, Caps, Hung, Stand};
+use super::package::xml;
 use super::pandoc::{Converter, Flavour, attr, tokens};
-use super::{Block, Inline, Table};
-use crate::export::form::{Align, Caps, Hung, Stand};
-use crate::export::package::xml;
+use crate::document::{Block, Inline, Table};
 
 /// What has a caption.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -294,7 +294,7 @@ impl Converter<'_> {
         let labelled = x.form.things.get(listed).map_or("", |written| written.label.as_str());
         match x.flavour {
             Flavour::Latex => {
-                let (open, close) = crate::export::latex::around(kind.caption_style());
+                let (open, close) = super::latex::around(kind.caption_style());
                 // At a side what is said of it stands at that side.
                 let at = match side {
                     Some((Align::End, _)) if hung.caption.align != Align::End => "\\raggedleft",
@@ -337,7 +337,7 @@ impl Converter<'_> {
             "figure" => "\\figurelisted{".to_owned(),
             "table" => "\\tablelisted{".to_owned(),
             own => {
-                let float = crate::export::latex::own_float(own);
+                let float = super::latex::own_float(own);
                 format!("\\phantomsection\\addcontentsline{{l{float}}}{{{float}}}{{")
             }
         };
@@ -364,7 +364,7 @@ impl Converter<'_> {
                 let within = place.around || place.beside;
                 let room = self.extras.form.page.text_width() * if within { place.share } else { 1.0 };
                 // What holds it has some room of its own at each side (the style `Layout` of `export/word/`).
-                let room = if within { room - 2.0 * crate::export::word::LAYOUT_SIDES } else { room };
+                let room = if within { room - 2.0 * super::word::LAYOUT_SIDES } else { room };
                 format!("{:.2}pt", room * width.clamp(0.02, 1.0))
             }
             _ => format!("{:.0}%", width.clamp(0.02, 1.0) * 100.0),
@@ -388,7 +388,7 @@ impl Converter<'_> {
         let label = self.label(Kind::Figure, id);
 
         // A drawing is a PDF beside a LaTeX file, which shows that by itself.
-        let stored = super::Document::figure_file_name(file, extension, x.flavour == Flavour::Latex);
+        let stored = crate::document::Document::figure_file_name(file, extension, x.flavour == Flavour::Latex);
         let safe = file.len() == 64 && file.chars().all(|c| c.is_ascii_hexdigit());
         let mut shown: Vec<Value> = x.anchor(id).into_iter().collect();
         if safe && x.present.contains(&stored) {
@@ -400,10 +400,13 @@ impl Converter<'_> {
             let source = if x.files.is_empty() { stored } else { format!("{}/{stored}", x.files) };
             shown.push(json!({"t": "Image", "c": [["", [], [["width", width]]], described, [source, ""]]}));
         } else {
-            let unnamed = super::term(self.language, "document-the-file");
+            let unnamed = crate::document::term(self.language, "document-the-file");
             let said = if name.trim().is_empty() { unnamed.as_str() } else { name.trim() };
             x.absent.borrow_mut().push(said.to_owned());
-            tokens(&super::term(self.language, "document-picture-not-here").replacen("{}", said, 1), &mut shown);
+            tokens(
+                &crate::document::term(self.language, "document-picture-not-here").replacen("{}", said, 1),
+                &mut shown,
+            );
         };
         let picture = json!({"t": "Para", "c": shown});
         let body = match x.flavour {
@@ -482,7 +485,7 @@ impl Converter<'_> {
         // Where a style of the cells of a head says it, their words do not.
         let latex = self.extras.flavour == Flavour::Latex;
         let bold = self.extras.form.ruled.head_cell.bold && !self.extras.classes && !latex;
-        let cell = |c: &super::Cell| -> Value {
+        let cell = |c: &crate::document::Cell| -> Value {
             let mut inner = Vec::new();
             self.blocks(&c.content, &mut inner);
             // One paragraph alone is a line, and takes no room around it.
@@ -508,7 +511,9 @@ impl Converter<'_> {
             let align = align_of(c.align);
             json!([attr(), {"t": align}, c.rowspan.max(1), c.colspan.max(1), inner])
         };
-        let row = |cells: &Vec<super::Cell>| -> Value { json!([attr(), cells.iter().map(cell).collect::<Vec<_>>()]) };
+        let row = |cells: &Vec<crate::document::Cell>| -> Value {
+            json!([attr(), cells.iter().map(cell).collect::<Vec<_>>()])
+        };
         let head = table.heading_rows();
         let body = &table.rows[head..];
         // The columns at the left that are headings of their rows.
@@ -593,10 +598,8 @@ impl Converter<'_> {
             Flavour::Latex => {
                 let label =
                     name.as_ref().map(|n| format!("\\protect\\phantomsection\\label{{{n}}}%\n")).unwrap_or_default();
-                let tag = number
-                    .as_ref()
-                    .map(|n| format!("\n\\tag*{{{}}}", crate::export::latex::escape(n)))
-                    .unwrap_or_default();
+                let tag =
+                    number.as_ref().map(|n| format!("\n\\tag*{{{}}}", super::latex::escape(n))).unwrap_or_default();
                 let set = match stand {
                     Stand::Center if number.is_none() => {
                         out.push(math(tex, anchor));
@@ -670,7 +673,7 @@ impl Converter<'_> {
                     // A table may go over several pages, and stands in nothing.
                     Kind::Table => {
                         let hung = &x.form.tables;
-                        let room = |points: f64| format!("\\par\\addvspace{{{}}}", crate::export::latex::bp(points));
+                        let room = |points: f64| format!("\\par\\addvspace{{{}}}", super::latex::bp(points));
                         // What is said over it stands on its page, with the first rows.
                         let keep = if hung.caption_over { "\\needspace{5\\baselineskip}" } else { "" };
                         let mut out = vec![raw("latex", format!("{}{}{keep}", self.apart(), room(hung.before)))];
@@ -860,11 +863,11 @@ impl Converter<'_> {
     /// the end of the document.
     fn belongs_here(&self, kind: Kind, label: Vec<Value>, which: &str, id: &str) -> Vec<Value> {
         let mut line = Vec::new();
-        let here = super::term(self.language, "document-about-here");
+        let here = crate::document::term(self.language, "document-about-here");
         let (before, after) = here.split_once("{}").unwrap_or(("[", "]"));
         tokens(before, &mut line);
         if label.is_empty() {
-            let of_its_kind = super::term(
+            let of_its_kind = crate::document::term(
                 self.language,
                 if kind == Kind::Figure { "document-the-figure" } else { "document-the-table" },
             );
@@ -1051,8 +1054,8 @@ fn value_of(own: &str, form: char) -> Option<u32> {
 /// program's (`Figure`, `Table`). One of the writer's own is called by its name. A space is `_`.
 pub(crate) fn sequence_name(label: &str, language: Option<&str>, word: bool) -> String {
     let called = match (label, word) {
-        ("figure", true) => super::term(language, "document-figure"),
-        ("table", true) => super::term(language, "document-table"),
+        ("figure", true) => crate::document::term(language, "document-figure"),
+        ("table", true) => crate::document::term(language, "document-table"),
         ("figure", false) => "Figure".into(),
         ("table", false) => "Table".into(),
         (own, _) => own.to_owned(),
@@ -1123,7 +1126,7 @@ fn column_stands(table: &Table, column: usize) -> Option<Stand> {
 }
 
 /// The lines a table has, as `resources/pandoc/tables.lua` is told them.
-fn ruled_lines(ruled: &crate::export::form::Ruled) -> String {
+fn ruled_lines(ruled: &super::form::Ruled) -> String {
     let all = [
         (ruled.top, "top"),
         (ruled.head, "head"),

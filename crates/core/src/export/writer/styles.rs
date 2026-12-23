@@ -14,10 +14,10 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 
 use crate::document::kinds::Family;
-use crate::document::pandoc::highlight_style;
 use crate::export::Particulars;
 use crate::export::form::{Align, Caps, Form, Hung, Set, Stand};
 use crate::export::package::xml;
+use crate::export::pandoc::highlight_style;
 
 /// A length as Writer reads it.
 pub fn pt(points: f64) -> String {

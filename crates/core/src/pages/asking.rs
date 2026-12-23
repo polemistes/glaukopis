@@ -12,10 +12,10 @@ use std::sync::{Arc, Mutex, OnceLock};
 use serde_json::{Map, Value, json};
 
 use crate::document::bibliography::{Bibliography, gather};
-use crate::document::pandoc::{Converter, meta_bool, meta_string};
 use crate::document::{Document, Inline};
 use crate::error::{Error, IoContext, Result};
 use crate::export::asked;
+use crate::export::pandoc::{Converter, meta_bool, meta_string};
 use crate::export::tools::Tools;
 use crate::fsutil::write_atomic;
 use crate::library::Library;

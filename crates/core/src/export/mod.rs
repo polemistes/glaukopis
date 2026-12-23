@@ -5,7 +5,9 @@
 //! The document is made one tree, in the shape of Pandoc's JSON, which Pandoc
 //! writes as the kind of file that is asked for. See ADR 0005. Its pages, and
 //! the PDF of them, are made elsewhere (`pages/`), where of all this only the
-//! citations and the formulas are asked for (`asked`).
+//! citations and the formulas are asked for (`asked`). The tree is made in
+//! `pandoc`, with the kinds of paragraph in `passages`, and the figures, tables
+//! and equations in `placing`.
 
 pub mod after;
 #[cfg(test)]
@@ -20,6 +22,9 @@ pub(crate) mod made;
 mod made_tests;
 pub mod math;
 pub(crate) mod package;
+pub mod pandoc;
+mod passages;
+mod placing;
 mod ranged;
 #[cfg(test)]
 mod tests;
@@ -41,9 +46,6 @@ use serde_json::{Map, Value, json};
 #[cfg(test)]
 use crate::document::Contributor;
 use crate::document::bibliography::{Bibliography, gather};
-use crate::document::pandoc::{
-    Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text,
-};
 use crate::document::{Block, Document, Inline, NotePlace, Part, Role, Section, affiliation_lines, joined, role_lines};
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
@@ -55,6 +57,7 @@ use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
 use crate::tr;
 
 use form::{Form, There};
+use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
 pub use tools::{Tool, Tools};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1119,7 +1122,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     }
     identifier_meta(&mut meta, doc, target);
 
-    crate::document::pandoc::settle_pages(&mut blocks, flavour);
+    pandoc::settle_pages(&mut blocks, flavour);
     whole_lists.iter().for_each(|of| made::write_whole_list(&mut blocks, of, f.contents_depth));
     if target == Target::Epub && blocks.first().is_some_and(|first| first["t"] != "Header") && !title.is_empty() {
         // Pandoc gives what stands before the first name the title of the book for one, and shows it: here it is
@@ -1650,7 +1653,7 @@ fn written_by(ctx: &Context, csl: &Path, dir: &Path, document: &Document) -> Res
     if let Some(l) = language.filter(|l| !l.trim().is_empty()) {
         meta.insert("lang".into(), meta_string(l.trim()));
     }
-    meta.insert("link-citations".into(), crate::document::pandoc::meta_bool(false));
+    meta.insert("link-citations".into(), pandoc::meta_bool(false));
     let mut blocks: Vec<Value> = Vec::new();
     for (i, section) in document.sections.iter().enumerate() {
         let mut inner = Vec::new();

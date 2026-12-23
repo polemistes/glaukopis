@@ -1,12 +1,9 @@
-//! What other files are made of from a document: Pandoc's tree of it, with
-//! its kinds of paragraph, its pictures and its tables; and its references as BibLaTeX.
-//! The document itself, as the interface hands it over, is a crate of its
-//! own (`crates/document/`), which is let through here.
+//! The references of a document as BibLaTeX, and the little document that shows
+//! what a reference style does. The document itself, as the interface hands it
+//! over, is a crate of its own (`crates/document/`), which is let through here.
+//! What other files are made of from it is in `export/`.
 
 pub mod bibliography;
-pub mod pandoc;
-mod passages;
-pub(crate) mod placing;
 pub(crate) mod samples;
 
 pub use glaukopis_document::*;

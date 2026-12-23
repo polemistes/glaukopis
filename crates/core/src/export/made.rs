@@ -23,8 +23,8 @@ use std::collections::{BTreeSet, HashMap};
 use serde_json::{Value, json};
 
 use super::package::xml;
+use super::pandoc::{Converter, anchor_of};
 use super::{Target, half_title, keywords, raw, title_page};
-use crate::document::pandoc::{Converter, anchor_of};
 use crate::document::{About, Contributor, Document, Inline, Role, Section, plain};
 use crate::pages::Listed;
 use crate::templates::GeneratedPart;
@@ -319,7 +319,7 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     format!("TOC \\o \"1-9\" \\h \\z \\u \\b {name}")
                 } else {
                     // What the field of its label counts, as Word makes a list of figures.
-                    let counted = crate::document::placing::sequence_name(label, m.converter.language, true);
+                    let counted = super::placing::sequence_name(label, m.converter.language, true);
                     format!("TOC \\h \\z \\c \"{counted}\" \\b {name}")
                 }));
             } else {

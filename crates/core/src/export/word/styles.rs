@@ -6,9 +6,9 @@ use std::fmt::Write as _;
 
 use super::{style_id, twips};
 use crate::document::kinds::Family;
-use crate::document::pandoc::highlight_style;
 use crate::export::form::{Align, Caps, Form, Hung, Name, Set};
 use crate::export::package::xml;
+use crate::export::pandoc::highlight_style;
 
 /// Lines that are set closer than this, in parts of the size, are fixed:
 /// where Word may make a line higher it does so for the letters of many fonts.

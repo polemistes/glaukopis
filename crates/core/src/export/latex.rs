@@ -22,9 +22,9 @@ use serde_json::{Value, json};
 
 use super::Particulars;
 use super::form::{Align, Caps, Form, Item, Kind, Margin, Name, Numbers, PageNumbering, Set, Sides};
+use super::pandoc::meta_text;
 use crate::document::Side;
 use crate::document::kinds::Family;
-use crate::document::pandoc::meta_text;
 use crate::pages::reach_of;
 
 /// Text as LaTeX, with the characters that mean something to it made harmless.

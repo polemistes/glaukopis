@@ -48,7 +48,7 @@ pub fn placed(text: &str, language: Option<&str>) -> String {
                 "lot" => "table",
                 _ => return list.to_owned(),
             };
-            let counted = crate::document::placing::sequence_name(label, language, true);
+            let counted = crate::export::placing::sequence_name(label, language, true);
             let field = format!(" TOC \\h \\z \\c &quot;{}&quot; ", xml(&counted));
             match list
                 .find("<w:instrText")

@@ -34,9 +34,6 @@
     "net"
   ],
   "wrong": {
-    "document/pandoc.rs -> export": "",
-    "document/passages.rs -> export": "",
-    "document/placing.rs -> export": "",
     "duplicates.rs -> library": "",
     "export/mod.rs -> import": "",
     "import/pdf.rs -> ocr": "",

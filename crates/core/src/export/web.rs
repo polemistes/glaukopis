@@ -11,8 +11,8 @@
 use std::fmt::Write as _;
 
 use super::form::{Align, Border, Caps, Form, Hung, Name, Set, Stand};
+use super::pandoc::{NEW_PAGE, label, name_class, text_class};
 use crate::document::kinds::Family;
-use crate::document::pandoc::{NEW_PAGE, label, name_class, text_class};
 
 /// How wide the column of a page of the web is, in the size of its text:
 /// some seventy signs on a line, whatever the page of the design has.

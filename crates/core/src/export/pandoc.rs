@@ -12,8 +12,8 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section, kinds, safe_href};
-use crate::export::form::{Begins, Caps, Form, Kind, Name, Set, There};
+use super::form::{Begins, Caps, Form, Kind, Name, Set, There};
+use crate::document::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section, kinds, safe_href};
 use crate::written::locators::{locale_for, terms};
 
 /// The locator of a citation as Pandoc wants it: in braces, which says that
@@ -239,7 +239,7 @@ pub struct PageBegins {
     /// The same at the right; as another such where empty.
     pub quiet_right: Vec<Value>,
     /// What is written after the break where the pages are numbered otherwise from an element on ([`There::numbers`]).
-    pub numbers: Option<fn(crate::export::form::PageNumbering) -> Vec<Value>>,
+    pub numbers: Option<fn(super::form::PageNumbering) -> Vec<Value>>,
 }
 
 impl PageBegins {
@@ -279,7 +279,7 @@ impl Converter<'_> {
     /// may break for LaTeX, which breaks it there, and without them for every
     /// other kind of file, which sets it whole.
     pub(crate) fn formula<'t>(&self, tex: &'t str) -> std::borrow::Cow<'t, str> {
-        if self.extras.flavour == Flavour::Latex { tex.into() } else { super::breaks::unmarked(tex) }
+        if self.extras.flavour == Flavour::Latex { tex.into() } else { crate::document::breaks::unmarked(tex) }
     }
 
     /// What can be pointed to in a document, called as it is on the pages.
@@ -318,7 +318,7 @@ impl Converter<'_> {
         };
         let sections = || doc.sections.iter().chain(doc.parts.iter().flat_map(|p| &p.sections));
         for section in sections() {
-            super::walk(
+            crate::document::walk(
                 &section.blocks,
                 &mut |block| match block {
                     Block::Figure { id, .. } => thing(id, PointedKind::Figure),
@@ -475,7 +475,7 @@ impl Converter<'_> {
                 }
                 Inline::Citation { items, mode } => match self.citation(items, *mode) {
                     Some(c) => out.push(c),
-                    None => out.push(json!({"t": "Strong", "c": [{"t": "Str", "c": super::term(self.language, "document-reference-not-found")}]})),
+                    None => out.push(json!({"t": "Strong", "c": [{"t": "Str", "c": crate::document::term(self.language, "document-reference-not-found")}]})),
                 },
                 Inline::Math { tex } => {
                     if !tex.trim().is_empty() {
@@ -624,8 +624,8 @@ impl Converter<'_> {
             Some(_) => own.iter().position(|b| b["t"] == "Header").map_or(0, |i| i + 1),
             None => 0,
         };
-        own.splice(at..at, section.bounds.opens.iter().map(|n| crate::export::made::bound(true, *n)));
-        own.extend(section.bounds.closes.iter().map(|n| crate::export::made::bound(false, *n)));
+        own.splice(at..at, section.bounds.opens.iter().map(|n| super::made::bound(true, *n)));
+        own.extend(section.bounds.closes.iter().map(|n| super::made::bound(false, *n)));
         out.extend(own);
     }
 
@@ -720,7 +720,7 @@ impl Converter<'_> {
         out.push(json!({"t": "Header", "c": [level, [id, classes, []], words]}));
         // In LaTeX what comes after such a name is told that it is as usual again.
         if self.extras.flavour == Flavour::Latex && style.is_some_and(|style| !style.usual) {
-            out.push(json!({"t": "RawBlock", "c": ["latex", crate::export::latex::AS_USUAL]}));
+            out.push(json!({"t": "RawBlock", "c": ["latex", super::latex::AS_USUAL]}));
         }
     }
 
@@ -795,7 +795,7 @@ impl Converter<'_> {
         let (format, text) = match self.extras.flavour {
             Flavour::Docx => ("openxml", format!("<!--gk:name {}-->", style.word)),
             Flavour::Odt => ("opendocument", format!("<!--gk:name {}-->", style.word)),
-            Flavour::Latex => ("latex", crate::export::latex::name_command(style)),
+            Flavour::Latex => ("latex", super::latex::name_command(style)),
             Flavour::Plain => return None,
         };
         Some(json!({"t": "RawBlock", "c": [format, text]}))
@@ -812,7 +812,7 @@ impl Converter<'_> {
         }
         match x.flavour {
             Flavour::Latex => {
-                let (open, close) = crate::export::latex::around(&style.word);
+                let (open, close) = super::latex::around(&style.word);
                 let mut out = vec![json!({"t": "RawBlock", "c": ["latex", open]})];
                 out.extend(body);
                 out.push(json!({"t": "RawBlock", "c": ["latex", close]}));
@@ -862,7 +862,7 @@ pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour) {
         return;
     }
     // What prints nothing and may stand between two breaks.
-    let silent = |v: &Value| crate::export::made::is_bound(v);
+    let silent = |v: &Value| super::made::is_bound(v);
     let all = std::mem::take(blocks);
     for (i, block) in all.iter().enumerate() {
         if !begins(block) {
@@ -873,7 +873,7 @@ pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour) {
         let first = blocks.iter().all(silent);
         if followed && first && flavour == Flavour::Latex {
             // The document begins on a page already, whose head and foot are those of its first; the room is kept.
-            blocks.push(json!({"t": "RawBlock", "c": ["latex", crate::export::latex::PAGE_HEAD]}));
+            blocks.push(json!({"t": "RawBlock", "c": ["latex", super::latex::PAGE_HEAD]}));
         }
         if !followed || first {
             continue;
@@ -1100,7 +1100,9 @@ impl Converter<'_> {
     /// words alone; Word and Writer are given them in a named style, which
     /// the pattern document is given (`export/word/styles.rs`, `export/writer.rs`).
     fn grounded(&self, current: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
-        let Some(hex) = super::grounds::ground_of(marks).filter(|_| !current.is_empty()) else { return current };
+        let Some(hex) = crate::document::grounds::ground_of(marks).filter(|_| !current.is_empty()) else {
+            return current;
+        };
         let x = &self.extras;
         match x.flavour {
             // By a command of the document's own (`export/latex.rs`), which breaks with the line where LaTeX can.
@@ -1152,8 +1154,8 @@ pub fn meta_list(items: Vec<Value>) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use super::super::fixtures::*;
     use super::*;
+    use crate::document::fixtures::*;
 
     fn converter(keys: &HashMap<String, String>) -> Converter<'_> {
         Converter { keys, language: Some("en-GB"), begins: PageBegins::default(), extras: Extras::default() }
