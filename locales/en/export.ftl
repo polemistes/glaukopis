@@ -89,8 +89,8 @@ export-lack-pages = { $count ->
    *[other] Pages { $pages }
 }
 # $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
-export-lack-not-sharp = { $pages }: a picture, { $name }, has { $dots } dots to an inch, and a press asks for { $asked }.
-export-lack-not-sharp-nameless = { $pages }: a picture has { $dots } dots to an inch, and a press asks for { $asked }.
+export-lack-not-sharp = { $pages }: an image, { $name }, has { $dots } dots to an inch, and a press asks for { $asked }.
+export-lack-not-sharp-nameless = { $pages }: an image has { $dots } dots to an inch, and a press asks for { $asked }.
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: something reaches { $sides } of the page, where there is no bleed.
 export-lack-edge-nowhere = { $pages }: something reaches { $sides } of the page, and the pages have no bleed.
@@ -103,25 +103,25 @@ export-short-element-things = Page { $page }: the box of “{ $name }” does no
 export-short-figure = Page { $page }: { $kind ->
     [table] a table
     [formula] a formula
-   *[picture] a picture
+   *[picture] an image
 } in “{ $name }” does not fit in its box.
 export-short-figure-nameless = Page { $page }: { $kind ->
     [table] a table
     [formula] a formula
-   *[picture] a picture
+   *[picture] an image
 } does not fit in its box.
 export-short-box = Page { $page }: a box does not show all that is in it.
 # Something of the running text that has no room on any page and stands past its foot, or a table turned on its side past the side of the page; $kind: table, formula, picture or text; $name: the element it is written in.
 export-short-past = Page { $page }: { $kind ->
     [table] a table
     [formula] a formula
-    [picture] a picture
+    [picture] an image
    *[text] text
 } in “{ $name }” stands past the foot of the page.
 export-short-past-nameless = Page { $page }: { $kind ->
     [table] a table
     [formula] a formula
-    [picture] a picture
+    [picture] an image
    *[text] text
 } stands past the foot of the page.
 export-short-past-turned = Page { $page }: a table turned on its side in “{ $name }” stands past the side of the page.

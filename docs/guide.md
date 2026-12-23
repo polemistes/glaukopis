@@ -325,7 +325,7 @@ whole one, with the words of a draft or of what is done. The foot of the
 diagram then says how far the map has come, as *2 done · 3 drafts · 1 idea ·
 4,210 words written*, and the foot of the text says it too.
 
-**The diagram as a picture.** **Save the diagram as SVG…** and **Save the
+**The diagram as an image.** **Save the diagram as SVG…** and **Save the
 diagram as an image…**, in the menu of the background, write the map as it
 stands: folded as it is folded, in the colours of your theme, named after
 the element in view. What belongs to working on the map is left out: what
@@ -649,13 +649,13 @@ on an element in the diagram stands at the end of its text.
 
 The caption is written under the image, where the cursor is when the
 image has been put in. It can hold citations and formulas. **Enter** leaves
-the image, and the writing goes on under it. To move it, drag it by the picture
+the image, and the writing goes on under it. To move it, drag it by the image
 to where it is to stand in the text; undo takes it back.
 
 Pressing the image opens the rest that can be said of it:
 
 - **Width**, as a share of the width of the text in the document.
-  On the pages a picture that is higher than the room it stands in is made
+  On the pages an image that is higher than the room it stands in is made
   smaller, keeping its shape, while **Make smaller to fit** is on, as it is
   from the start (see *Everything that can be said of it*).
 - **Stands**: to the left, in the middle or to the right; and, of an
@@ -1218,7 +1218,7 @@ While the pages are shown, the bar has
   names a page to go there;
 - **Levels**, which opens beside the pages what each level of the document does, and its
   other parts (see *Levels and other parts*);
-- **Add**, to draw a box, a picture, a line or a shape on a page (see *Things
+- **Add**, to draw a box, an image, a line or a shape on a page (see *Things
   added, drawn and moved*);
 - **Keep page breaks**, last, for a text whose pages are as they are to be (see
   *Keeping the pages*).
@@ -1494,7 +1494,7 @@ the export says so.
 **Double-click** a word on a page to go to it in the text, where it is
 selected, so that you can go on writing there: the text opens beside the
 pages, or the side of the pages turns to it where there are two sides already.
-Double-click a picture to go to the picture. The other way, **Show on the
+Double-click an image to go to it. The other way, **Show on the
 page** in the menu of a paragraph in the text goes to the page it stands on,
 where the place is lit for a moment. **Ctrl+T** opens the pages where you were
 reading in the text, and the text where you were reading in the pages. Their
@@ -1525,11 +1525,11 @@ with the window it belongs to, and the next time it opens as large as it was.
 
 ### Things added, drawn and moved
 
-At the end of the bar of the pages is **Add**, with **Box**, **Picture**, **Line** and
+At the end of the bar of the pages is **Add**, with **Box**, **Image**, **Line** and
 **Shape**. Choose one, then press on a page where it is to begin and drag to where it
 is to end. While you drag, its size is shown beside the pointer, such as *36 × 58 mm*,
 and of a line its length. Near the edge of something that is there already, a
-margin, a column, the room between two columns, a box or a picture, it takes hold of
+margin, a column, the room between two columns, a box or an image, it takes hold of
 that edge, and a thin line shows which. Let go, and it is there, on that page alone,
 and taken, with its bar at it. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
@@ -1539,17 +1539,17 @@ drawn each time: choose again in **Add** for the next.
 - A **line** lies or stands upright, as you drag it across or down.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
   its ground, are chosen among everything about it, by the three dots of its bar.
-- A **picture** is chosen first among the files of your computer, and then drawn.
+- A **image** is chosen first among the files of your computer, and then drawn.
   It is put into the text that stands nearest to where you drew it, after the
   paragraph there, and placed where you drew it. It goes with that text if the
   text comes to another page. Where the page has no text of yours, Glaukopis says
   so, and nothing is added.
 
 The text goes round all of them. What you draw lies in front of everything that is on
-the page already, a picture of the document type's or a box drawn before it, so that
+the page already, an image of the document type's or a box drawn before it, so that
 you can take it by a click wherever it is; **In front of others**, among everything
 about it by the three dots of its bar, puts it further back. **Ctrl+Z** takes back
-what was drawn, and a picture with it out of the text.
+what was drawn, and an image with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
 that comes to another: where most of that text stands after something was
@@ -1714,7 +1714,7 @@ A box that has more to contain than it has room for, where no other box takes
 the rest, has the same sign in its corner. Press it, or take the box, and it
 says how much is left over: **This box is full. 78 lines of “The bear” are
 left over and not printed.** Nothing is printed past the foot of a box: a line,
-a picture or a row of a table that has no room is left out whole, and what
+an image or a row of a table that has no room is left out whole, and what
 comes after it on the pages goes on as if all of it had been there. Nothing is
 lost from the document: it is all in the text, and in every kind of file that
 is not made of the pages. The ways to mend it:
@@ -1729,10 +1729,10 @@ is not made of the pages. The ways to mend it:
 
 #### What stands past the page
 
-Things that stand beside each other, as a table beside a picture, are set
+Things that stand beside each other, as a table beside an image, are set
 under each other where together they are higher than any page of the text has
 room for, each as it would be by itself: the table goes on over the pages it
-needs, and the picture is made smaller to its room. Turned on their side, they
+needs, and the image is made smaller to its room. Turned on their side, they
 are set so where they are higher than the page is wide, each on a page of its
 own.
 
@@ -1816,8 +1816,8 @@ with the book. A box turned a quarter stands in the room you give it, so that a 
 runs along the spine.
 
 Where two pages face each other, whatever reaches past the spine on one is printed on
-the other too, under what stands there: a picture can lie across a spread. It can be
-taken on either page, and is marked on both: what you adjust is said of the one picture,
+the other too, under what stands there: an image can lie across a spread. It can be
+taken on either page, and is marked on both: what you adjust is said of the one image,
 whichever page you took it on.
 
 ### Two texts that belong together
@@ -1891,8 +1891,8 @@ where it would. It is listed with what was adjusted on the page.
 
 #### What no longer fits
 
-Something you place or adjust by hand can make a page worse elsewhere: a
-picture placed under a heading leaves the heading alone at the foot of the
+Something you place or adjust by hand can make a page worse elsewhere: an
+image placed under a heading leaves the heading alone at the foot of the
 page, with its text on the next. Where that happens it is said at once,
 beside the place, in a small panel with the ways to mend it that are plain:
 
@@ -1902,14 +1902,14 @@ beside the place, in a small panel with the ways to mend it that are plain:
   of the paragraph begins the next page; **Move all of it to the next page**,
   of a paragraph that is to be kept together and is divided, or one that
   leaves too few lines at the head of the next page;
-- **Make the picture lower**, where a picture you placed has room under it,
-  and **Make the picture smaller**, which keeps its foot where it is; offered
+- **Make the image lower**, where an image you placed has room under it,
+  and **Make the image smaller**, which keeps its foot where it is; offered
   only where that would give the room that is wanted;
 - **Leave it**.
 
 **Leave it** takes the words away; a small sign stays beside the place, in
 the colour of a warning, and pressing it says them again. The same is said of
-a line of a paragraph alone at the head of a page, and of a picture or a table
+a line of a paragraph alone at the head of a page, and of an image or a table
 that had no room where it is written and stands on a later page. These are
 said only of pages where something was placed or adjusted by hand, or of the
 page after one. Nothing of it is printed.
@@ -2420,7 +2420,7 @@ in their groups:
   beside the line it belongs to; a **thesis**, with its
   abstract and acknowledgements, the contents with the lists of figures and
   tables, the chapters, then appendices and bibliography; and a **picture
-  book**, each element a spread with its picture and its words.
+  book**, each element a spread with its image and its words.
 - **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
   its front matter and its chapters, set as a novel is in a book; a
   **novel manuscript**, a title on a page of its own and the chapters set as a manuscript is
@@ -2508,36 +2508,36 @@ in every kind of file (see *The pages*):
 - the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
   short story and every type for a journal, a publisher or a style guide have too;
 - the **picture book**, square or lying or standing, its pages unnumbered and its words
-  in Andika: each element is a spread, a frame for its picture across both pages and its
-  words at the foot of the right one, made smaller where they are many. Drag the picture
-  into the frame (see *Empty frames*). **Each picture** offers the words facing the picture instead, or a page each
-  with the words over it. A page can be laid by **Picture across two pages**, **Words at
-  the foot**, **Picture**, **Words over the picture** or **Picture and words**;
-- the **magazine**, in three columns: the cover with its title over a frame for a picture,
-  and its own text follows; each element is an article, a frame for a picture across
+  in Andika: each element is a spread, a frame for its image across both pages and its
+  words at the foot of the right one, made smaller where they are many. Drag the image
+  into the frame (see *Empty frames*). **Each image** offers the words facing the image instead, or a page each
+  with the words over it. A page can be laid by **Image across two pages**, **Words at
+  the foot**, **Image**, **Words over the image** or **Image and words**;
+- the **magazine**, in three columns: the cover with its title over a frame for an image,
+  and its own text follows; each element is an article, a frame for an image across
   the top of its opening page, under its name the byline, the authors that the article's
   own *Document properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
-  cover's box. A page can be laid by **Round a picture**, **Pull quote**, **Picture**,
+  cover's box. A page can be laid by **Round an image**, **Pull quote**, **Image**,
   **Contents** or plain columns;
 - the **presentation**, of pages for a screen, 16:9 or 4:3: a title page from the title
   block, then each element a page with its name at the top. Text that has no room on its
   page is made smaller there, to half its size at most; past that the page says the box
   is full, and nothing goes on to another page;
-- the **poster**, A3 by default: the document's name as large as it fits, a frame for a
-  picture over the upper half, its own text under the name, made smaller where it is
+- the **poster**, A3 by default: the document's name as large as it fits, a frame for an
+  image over the upper half, its own text under the name, made smaller where it is
   long, and frames for elements in a band at the foot, for when, where and the details;
 - the **leaflet**, a sheet of A4 lying, printed on both sides and folded in three: outside
-  frames for the elements of the flap and the back, and the front with a frame for a
-  picture, the title and a frame for an element; inside the rest of the text, through the
+  frames for the elements of the flap and the back, and the front with a frame for an
+  image, the title and a frame for an element; inside the rest of the text, through the
   three panels. It
   can be folded as a zigzag or in two. Print it on both sides, turning on the short edge;
 - the **book cover**, one sheet with the back, the spine and the front, printed past its
-  edges: the title, subtitle and author of *Document properties* and a frame for a picture
+  edges: the title, subtitle and author of *Document properties* and a frame for an image
   on the front, the title and the author along the spine, and on the back frames for the
   elements of the blurb and about the author. The spine is as wide as the book: say its pages and
   its paper under **Spine**, in everything about the document (see *Folds and a spine*). The
   spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
-  or the publisher's mark is a box or a picture you add to the page with **Add**.
+  or the publisher's mark is a box or an image you add to the page with **Add**.
 
 The news article and the blog post have plain pages: A4, the page numbered at its foot,
 an element that stands first beginning a page. The academic book, the textbook, non-fiction and the
@@ -2617,10 +2617,10 @@ computer.
 **A type of your own as a file.** **Save as a file…**, in the menu of a type
 of your own, writes it as one file, its name ending in `.glaukopis-type`, to
 give to others: with it go the fonts it is set in that do not come with
-Glaukopis, the pictures its pages hold of their own, and its reference style
+Glaukopis, the images its pages hold of their own, and its reference style
 where that is one you made or fetched. **Import a type…**, under the list of
 types, takes such a file in: the type is among your own at once, first in the
-list, its fonts and pictures among the files of your library, and its style
+list, its fonts and images among the files of your library, and its style
 among your own reference styles unless the same is there. A type you have
 already is not taken in twice; where one of yours has its name and is
 another, both are kept. A file that cannot be read, or that names a place
@@ -2706,7 +2706,7 @@ that is made of the document then names a contributor: no title block, that of
 a chapter neither, no authors under a chapter's name, no header and no footer, and not what a PDF, a file for
 Word or Writer, a web page or an e-book says of itself. Every image, too, goes
 into every file made without what its file says of itself: where and when a
-photograph was taken and with what, who made a picture (see **Without its
+photograph was taken and with what, who made an image (see **Without its
 details** in *The files of the library*). The contributors stay in the
 document, in this window and for those you share it with, and the images of
 the library are not changed: turn **Anonymize** off, and everything is printed
@@ -2900,8 +2900,8 @@ pages are printed past their edge is said under these, as the pages have it:
 it is set on the pages, **Bleed**.
 
 Below, before the file is written, the window says what the document lacks
-for a press: a picture with fewer dots to an inch than a press wants, *Page 4:
-a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300*; and
+for a press: an image with fewer dots to an inch than a press wants, *Page 4:
+an image, sea.jpg, has 143 dots to an inch, and a press asks for 300*; and
 something that reaches the edge of a page and is not printed past it, which
 shows as a thin white edge where the page is cut a little off; and words that
 stand past the edge of a page, or nearer to it than 3 mm, where they may be cut
@@ -3044,20 +3044,20 @@ and staple them through the fold. The paper and the moving are kept with the
 document, the same as where a booklet is exported, and asked the same the next
 time.
 
-## Pictures of elements
+## Images of elements
 
-An element whose text is one picture, as a page of a scan or a photograph
-taken in is, has the tools of pictures in the menu of the right button, in
+An element whose text is one image, as a page of a scan or a photograph
+taken in is, has the tools of images in the menu of the right button, in
 the diagram and in the text, and so has an element with such elements
 under it:
 
-- **Edit** opens the picture in the editor of images, in a side (see *A
-  picture edited* below).
-- **Remove metadata** puts a copy of the picture without its metadata in
+- **Edit** opens the image in the editor of images, in a side (see *An
+  image edited* below).
+- **Remove metadata** puts a copy of the image without its metadata in
   its place.
-- **Read the text** reads the words in the pictures, at any depth, and keeps
-  them with the document; **Convert to text** puts after each picture an
-  element of the words read in it (see *Text and a PDF of pictures* below).
+- **Read the text** reads the words in the images, at any depth, and keeps
+  them with the document; **Convert to text** puts after each image an
+  element of the words read in it (see *Text and a PDF of images* below).
 - **Make a PDF**, on an element with elements under it, makes a PDF of all
   under it, in the order of the tree.
 - **Split the pages…** splits scans of double pages under an element, or
@@ -3066,71 +3066,71 @@ under it:
 - **Pages to the Inbox…**, on an element whose text holds a PDF, makes its
   pages a document in the Inbox (see *The pages of a PDF*, under *The
   Inbox*).
-- **Copy the images** copies the pictures of all that is chosen together.
+- **Copy the images** copies the images of all that is chosen together.
 
-The pictures they make go into the library's files.
+The images they make go into the library's files.
 
-### Text and a PDF of pictures
+### Text and a PDF of images
 
 Photographs or scans of pages under an element become text, and a PDF:
 
-- **Read the text** reads the text in every picture under the element, at
+- **Read the text** reads the text in every image under the element, at
   any depth. The words read are kept with the document.
-- **Convert to text** puts after each picture an element of the words read
-  in it, a paragraph to each line, with the picture's sources, named as the
-  picture with *(text)*. Pictures not yet read are read first. It is one
-  step of **Undo**. On pictures chosen it does the same, each text after its
-  picture.
-- **Make a PDF** makes a PDF of the elements under it in their order. A
-  picture is a page of its own, as large as the image says it is to be
+- **Convert to text** puts after each image an element of the words read
+  in it, a paragraph to each line, with the image's sources, named as the
+  image with *(text)*. Images not yet read are read first. It is one
+  step of **Undo**. On images chosen it does the same, each text after its
+  image.
+- **Make a PDF** makes a PDF of the elements under it in their order. An
+  image is a page of its own, as large as the image says it is to be
   printed, else at 300 dots to the inch; the images are laid in as they are,
-  a JPEG unchanged. The words in each picture are read again and laid unseen
+  a JPEG unchanged. The words in each image are read again and laid unseen
   under its page, as in a scanned PDF made searchable, so that the PDF can
   be searched and its words copied. An element of text is a page or more,
   set as a document is set: its name as a heading over its text, the text
-  as it is written, with its bold, italic and lists, and the pictures in it
+  as it is written, with its bold, italic and lists, and the images in it
   where their files are kept; a citation in it is left out. Each text begins
-  a page of its own, as large as the picture's page before it, else the one
+  a page of its own, as large as the image's page before it, else the one
   after it, else A4. These pages have their words in them, and need no
   reading. An element with no words has no page. A text made by **Make text
-  of it** from a picture under the same element has none either: its words
-  are already under the picture's page, as they were read, and what was
+  of it** from an image under the same element has none either: its words
+  are already under the image's page, as they were read, and what was
   mended in the text does not reach them there. The menu offers **Make a
   PDF** where any element under it makes a page, and elements of text alone
   make a PDF too, without Tesseract. A line at the foot of the window says
-  how far it has come, with **Stop**; it counts the pictures read. The PDF
-  goes to Files, named as the element; where every picture has the same
+  how far it has come, with **Stop**; it counts the images read. The PDF
+  goes to Files, named as the element; where every image has the same
   source and it is a reference, the PDF is given to that reference. The
   message says how many pages were made, with **Show**. Where Tesseract is
-  not installed, the pictures' pages are made without the words, and the
+  not installed, the images' pages are made without the words, and the
   message says so. A text that cannot be set (it has a formula, and Pandoc,
   which reads formulas, is not installed) is told as an element that could
   not be made a page.
 
-Pictures are read as they are: nothing straightens or mends a photograph.
+Images are read as they are: nothing straightens or mends a photograph.
 
-### A picture edited
+### An image edited
 
-**Edit** opens the picture in the editor of images (see *Editing an image*)
+**Edit** opens the image in the editor of images (see *Editing an image*)
 in a side beside the document, with the editing begun. There **Keep** keeps
 the edited image as a new file of the store, made from the first, and it
-**takes the place** of the element's picture; the message says so, with
-**Undo**, which shows the first picture again. The first picture stays in
+**takes the place** of the element's image; the message says so, with
+**Undo**, which shows the first image again. The first image stays in
 the store. The words read in it are not carried to the new one, since they
-were of the picture as it was: **Read the text** reads it anew. **Cancel**
-or **Escape** leaves the editing, and the element is as it was. A picture
+were of the image as it was: **Read the text** reads it anew. **Cancel**
+or **Escape** leaves the editing, and the element is as it was. An image
 split there (see *A double page split in two*) becomes two elements in its
 place. A drawing (SVG) is not edited.
 
-Where the element stands under another with more than one picture, a
+Where the element stands under another with more than one image, a
 second button stands beside **Keep**: **Keep for all under** the element it
-stands under. It gives every picture under that element, at any depth, the
+stands under. It gives every image under that element, at any depth, the
 same edit: the turns, the flips, the slight turn that straightens, the crop
 and brightness, contrast and saturation. The crop is given as parts of each
 image's own frame, so that a page of another size is cut by the same part
 of it. A line at the foot of the window says how far it has come, with
 **Stop**, which ends all of it and keeps nothing: the editor stays open,
-with what was set. Then every picture is replaced by its edited one, as one
+with what was set. Then every image is replaced by its edited one, as one
 edit replaces it, and all of it is one step of **Undo**, which the message
 offers. A drawing, or an image that cannot be edited, is left as it is, and
 the message says how many. Where the image is split the button is not
@@ -3139,11 +3139,11 @@ there: a split makes two pages of one image, and is done to one.
 ### The pages split together
 
 Scans of double pages are made single pages with **Split the pages…**, in
-the menu of the right button on an element with pictures under it, or on
-pictures chosen. A single picture is split in the editor (see *A double
+the menu of the right button on an element with images under it, or on
+images chosen. A single image is split in the editor (see *A double
 page split in two*). Nothing is done to what is there: the pages are made
 under **a new element after it**, named as it with *(pages)* after. The old
-pictures stay as they were.
+images stay as they were.
 
 First Glaukopis looks for the fold of every image, one after another; a
 line at the foot of the window says how far it has come, with **Stop**,
@@ -3186,7 +3186,7 @@ another, with the same line at the foot of the window and **Stop**:
 stopped, it keeps nothing, and the view is as it was. Then the new element
 is made: for each image in its order, **its two halves**, in the order
 chosen, or **the image itself**, an element of its own that holds the same
-picture (or the picture straightened, where it was), where it is not split.
+image (or the image straightened, where it was), where it is not split.
 Halves are named as the image with *1* and *2* after (*Page 12* gives *Page
 12 1* and *Page 12 2*) and have its sources and what is known of it; the
 words read in the image are not carried to them, but an image that is not
@@ -3228,8 +3228,8 @@ of it, and a photograph that is on its side shows a copy turned upright; the
 copy is made once, stands beside the image in its folder, and says what it
 was made from. The image itself is never changed.
 
-Images have no notes: notes belong to works, and what there is to say of a
-picture is said in the notes of the work it belongs to. An image that is
+Images have no notes: notes belong to works, and what there is to say of an
+image is said in the notes of the work it belongs to. An image that is
 removed from the library leaves the places it stood in texts without an image;
 before it goes you are told in how many documents it stands.
 
@@ -3617,7 +3617,7 @@ library has already, under any name, is not taken twice: you are told it is
 there, and it stays where it was.
 
 **Viewing a file.** A double-click or **Enter** on a PDF or an image,
-**View** in its pane or its menu, or a press on its picture in the pane,
+**View** in its pane or its menu, or a press on its image in the pane,
 shows the file large in the place of its pane, at the right, with the bar of a file in a
 view: its pages, the field to go to a page, the zoom, **Print…**, and the
 text of the pages to be selected and copied. The list stays beside it: press
@@ -3678,9 +3678,9 @@ another program** then names it, *Open in GIMP*, and **Open with…** offers
 
 **Copy without metadata** keeps a copy of an image that shows the same and says
 nothing of itself: not where and when a photograph was taken, nor with what,
-nor who made a picture and with which program, nor the remarks and the text
+nor who made an image and with which program, nor the remarks and the text
 a file can carry. Its colours and the way it is to be turned are kept, and
-the picture of a JPEG is not pressed again. The copy lies beside the image in
+the image of a JPEG is not pressed again. The copy lies beside the image in
 its folder, *plate (without details).jpg*, and is chosen; the image itself is
 not changed. Of an image that says nothing of itself no copy is made, and
 you are told so.
@@ -3723,7 +3723,7 @@ pop-ups), **Repeated images**, **Links**, **Bookmarks**,
 **Scripts** (and what the file does when it is opened), **Thumbnails**,
 **Metadata** (its title, author and the like, as the file
 keeps them), **Application data**, and **The words under a
-scan** (the text laid unseen under the pictures of the pages, which makes a
+scan** (the text laid unseen under the images of the pages, which makes a
 scan searchable). What the file does not hold is not listed. Only what cannot
 be seen and nobody reads is ticked when the window opens: scripts,
 thumbnails, and what programs left.
@@ -3741,11 +3741,11 @@ it, with a frame where it lies. At most five hundred of a kind are listed,
 and the window says how many more there are. Unfolding a kind does not tick
 it, nor untick it.
 
-A picture repeated is one drawn small on many pages, as a mark of the place a
+An image repeated is one drawn small on many pages, as a mark of the place a
 scan was made at, or a logo: it is shown as it is, with on how many pages,
 and has a box of its own. Glaukopis does not know whether it belongs to the
 book, and takes out only what you tick. A stamp that is part of the scanned
-page itself is no picture of its own, and cannot be found or taken out.
+page itself is no image of its own, and cannot be found or taken out.
 
 At the foot the window says what the copy comes to, about. Whatever you
 choose, what nothing in the file refers to goes, what it holds twice is kept
@@ -3783,7 +3783,7 @@ PDF as for one, with how far it has come at the foot of the window and
 For many, **Unclutter files…** reads what each PDF holds, one after
 another, and lists the kinds as for one, each summed over the files,
 *Comments and markings: 312 comments in 40 files*, with one box for all of
-them, ticked as for one. The pictures repeated are shown file by file, each
+them, ticked as for one. The images repeated are shown file by file, each
 with its box. What would be lost is said for all of them, *2 files are
 signed; their copies are not*. **Make the copies** makes a copy of each PDF
 that holds something you ticked, one after another, each beside its PDF.
@@ -3914,22 +3914,22 @@ another reference manager can read the whole.
 
 #### A file out of Glaukopis
 
-Wherever a file or a picture is seen in Glaukopis, the right button on it
+Wherever a file or an image is seen in Glaukopis, the right button on it
 offers four things:
 
 - **Open in another program**: the one your system has for it, or the one
   you chose for files of its type (see *Open with…*, above).
 - **Open with…**: the program asked for (see above).
 - **Copy**: the file goes on the clipboard as a file manager copies a file,
-  and a picture as a picture too. Paste it in a file manager, and the file
-  is there under its own name; paste it in a program for pictures, a word
-  processor or a chat, and the picture is there. Several files chosen are
-  copied together. On Windows and macOS a picture is copied as a picture,
+  and an image as an image too. Paste it in a file manager, and the file
+  is there under its own name; paste it in a program for images, a word
+  processor or a chat, and the image is there. Several files chosen are
+  copied together. On Windows and macOS an image is copied as an image,
   and other files are not copied: open them, or show them in their folder.
 - **Show in the file manager**: its folder, with the file chosen.
 
-This holds for the files in Files, the files of a reference, a picture in
-a text, the pictures of a document, and the file shown in a side and its
+This holds for the files in Files, the files of a reference, an image in
+a text, the images of a document, and the file shown in a side and its
 tab. Where what was pressed has a menu of its own, as a row in Files, the
 three stand in that menu.
 Of a PDF the right button offers **Make smaller…**, **Unclutter file…** and **Pages to the Inbox…** too.
@@ -3986,7 +3986,7 @@ all that stands under it; it remembers where it came from, shown under
 **Where it came from…** in its menu.
 
 **Cards.** Each thing is a card with its name in its head. A card arrives
-collapsed: its name, how its text begins or its picture, and of one with
+collapsed: its name, how its text begins or its image, and of one with
 elements under it how many. The arrow in its head expands it:
 
 - **a card of text** grows downwards and shows the whole text, which
@@ -4001,7 +4001,7 @@ One card scrolls, the one that lies on the surface: click it, and the wheel
 scrolls it; otherwise the wheel moves the surface. A chosen card is made
 larger or smaller by its edges, collapsed and expanded each with a size of
 its own, and two presses on an edge give it the usual size again. A card
-that is a picture is as high as its picture. **Enter** expands and
+that is an image is as high as its image. **Enter** expands and
 collapses what is chosen.
 
 **Arranging.** What you see is the surface's own order of things, and
@@ -4030,7 +4030,7 @@ that folder. The card stays on the surface: nothing is ever moved off one.
 ## The Inbox
 
 The **Inbox** is for whatever turns up before it has a place: something
-read, a page of the web, a picture taken on a walk, a thought. Whatever
+read, a page of the web, an image taken on a walk, a thought. Whatever
 comes from outside Glaukopis is made a **document** there, with as much as
 is known of where it came from, and is from then on a document like any
 other: opened, written in, renamed, moved into another folder or into
@@ -4043,9 +4043,9 @@ can be made in it as in any folder, and one of them, or the Inbox itself,
 **receives**: what comes in goes there. **Receive here**, in the menu of the
 Inbox and of each folder in it, chooses it, and its row says **Receives**.
 
-A thing that comes as one piece, a text or a picture, is a document of that
+A thing that comes as one piece, a text or an image, is a document of that
 piece; a thing of several pieces, a page of the web whole or a note of text
-and pictures, is a document with an element for each piece under its top,
+and images, is a document with an element for each piece under its top,
 in their order. A document is named by the name the thing came with, else
 by the time it came (see *The settings of the Inbox*). What is known of
 where it came from is kept with its elements, and shown by **Where it came
@@ -4059,7 +4059,7 @@ made the Inbox the first time this version starts, after it has asked:
 each folder of Snippets is a folder in the Inbox, by its name and in its
 order, and the one that received still receives; each snippet is a
 document, and each stack a document with its snippets as elements under
-it, in their order. Every text, picture and source goes with them, and when
+it, in their order. Every text, image and source goes with them, and when
 each was collected. The tags, the starting texts, the associations between
 snippets and where they lay on the surface are not kept. Where this
 computer is synchronized with your other computers, Glaukopis first waits
@@ -4071,7 +4071,7 @@ write in it again.
 ### What is taken in
 
 - **Add files…**, in the menu of any folder, makes documents in that
-  folder of the files you choose: a picture a document that shows it, a
+  folder of the files you choose: an image a document that shows it, a
   file of plain text (`.txt`, `.md`, `.org`) a document of its words, each
   with the file as where it came from. Any other file goes to Files, and a
   message says so.
@@ -4079,11 +4079,11 @@ write in it again.
   same way; dropped on the list where no folder is, they go to the folder
   that receives.
 - **Paste while a row of the list has the focus**, and what you copied is a
-  document in the folder that receives: words a document of the words, a
-  picture a document that shows it, and files copied in a file manager as
+  document in the folder that receives: words a document of the words, an
+  image a document that shows it, and files copied in a file manager as
   when they are added. A paste in a text stays in the text.
 
-The pictures and files of these documents are kept with the library's
+The images and files of these documents are kept with the library's
 files, and shown among them in Files.
 
 ### From Firefox
@@ -4097,7 +4097,7 @@ the page it came from:
 | The owl's button in the bar, or **Ctrl+Alt+N** | The page whole, since pages disappear: a document named by its title, with its texts in their order, each named by the heading it stands under, and its images between them. With words selected, the selection instead |
 | The right button on a page or a selection | **Send page to Glaukopis**, **Send selection to Glaukopis** |
 | The right button on an image | **Send image to Glaukopis** |
-| The right button, **Capture image to Glaukopis**, or **Ctrl+Alt+P** | The part you then mark with the pointer, as a picture. **Escape** gives it up |
+| The right button, **Capture image to Glaukopis**, or **Ctrl+Alt+P** | The part you then mark with the pointer, as an image. **Escape** gives it up |
 | The right button, **Capture the same part again**, or **Ctrl+Alt+A** | The part marked last in this tab, cut again without marking: for the pages of a book turned one at a time. The cuts of one marked part are one document, named by the page, with an element for each |
 
 The keys are Firefox's to change: `about:addons`, the gear, **Manage
@@ -4156,7 +4156,7 @@ what you are reading:
 - **With words selected**, the words are a document, their lines joined
   into running text.
 - **With nothing selected**, the pointer marks a part of the page: press
-  and drag over it, and that part is a document that shows it as a picture.
+  and drag over it, and that part is a document that shows it as an image.
   **Escape** gives it up.
 
 Where it came from is the reference the file belongs to, with the page as
@@ -4190,18 +4190,18 @@ kind**; **Bold** and **Italic**; **Marks**; the highlighter; undo and redo;
 **Insert**, which holds an **Image**; and at its end **Add
 a file…** to choose files. It opens 500 by 320, wide enough for the row to
 stand in one line. The window has no tables, formulas or citations: those
-are written in the document, once it is made. A picture or a file can also
+are written in the document, once it is made. An image or a file can also
 be pasted, a screenshot or what you copied in a file manager, or dropped on
-the window: a picture stands in the text as a picture, any other file by
+the window: an image stands in the text as an image, any other file by
 its name. A file larger than 50 MB is not added, and the window says so.
 
 The **Name** over the text is empty until you write one; **Enter** goes on
 to the text. **To the Inbox** (**Ctrl+S**), at the right of the row, makes
 what you wrote a document in the folder that receives, and the window
-closes: a document of the text, or, where it holds pictures, a document
-with an element for each of its texts and pictures, in their order. It has
+closes: a document of the text, or, where it holds images, a document
+with an element for each of its texts and images, in their order. It has
 the name you wrote; without one it is named by the time. A file that is no
-picture goes to Files. Glaukopis need not be running: what you wrote waits,
+image goes to Files. Glaukopis need not be running: what you wrote waits,
 and is in the Inbox the next time Glaukopis starts; while it runs, it is
 there within a moment, and a message says so, with **Show**. **Clear**,
 beside it, takes away everything written, the name too; undo brings it
@@ -4212,7 +4212,7 @@ opens. Two windows open at once each keep their own.
 
 ### Glaukopis image grab
 
-A part of whatever is on the screen, taken as a picture, as the plugin for
+A part of whatever is on the screen, taken as an image, as the plugin for
 Firefox cuts a part of a page: a page of a book in any viewer, a figure, a
 table, a menu. It is started by a command, whether Glaukopis is open or
 not; give it a key in your system's own settings:
@@ -4233,7 +4233,7 @@ named by the time, with no source; **Where it came from…** says it came
 **Window** that showed in the part, with the program it is a window of, the
 one in front first. Wayland does not tell a program what other windows
 there are, so there it is not said. What it says stays on your computer.
-Only the part is kept: the picture of the whole screen is not kept
+Only the part is kept: the image of the whole screen is not kept
 anywhere, and nothing is sent.
 
 **The same part again** cuts the rectangle you marked last from the screen
@@ -4241,8 +4241,8 @@ as it is now, with nothing to mark: turn a page in any viewer, press its
 key, turn the next. A thin frame shows for a moment where it was cut (not
 on Wayland, where Glaukopis cannot place a window), and the viewer keeps
 the keys. Every cut of one marking is an element of one document, in the
-order they were cut, to be read or made a PDF as any pictures under an
-element (see *Pictures of elements*); the document is named by the title of
+order they were cut, to be read or made a PDF as any images under an
+element (see *Images of elements*); the document is named by the title of
 the window in front, where one is said, else by the time. Where the screen
 is no longer the one you marked on (another size, other monitors), or
 nothing was marked yet, the screen stands still to be marked, as for a part
@@ -4301,25 +4301,25 @@ OneNote; or **A file…**, for Evernote's `.enex`, one section of OneNote
 (`.one`) or one Markdown file.
 
 Before anything is made you are shown what was found: whose notes they are,
-what the folder or the file is called, how many notes and how many pictures
+what the folder or the file is called, how many notes and how many images
 and files lie with them, and under **Notes** anything you should know
 before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
 They come into the Inbox in a **folder of their own**, named after what was
-imported, each note a document. A note of text alone, or of a picture
-alone, is a document of it; a note of text and pictures a document with an
-element for each of its texts and pictures, in their order. Each keeps its
+imported, each note a document. A note of text alone, or of an image
+alone, is a document of it; a note of text and images a document with an
+element for each of its texts and images, in their order. Each keeps its
 name and when it was made; a list to tick comes as points to tick, ticked
 as they were. Tags are not brought in, and notes that link to one another
-are documents each by itself. The files that are no pictures go to Files,
+are documents each by itself. The files that are no images go to Files,
 in a folder named as the import. A note that says the page it was clipped
 from has that page as its source; any other is your own words. A message
 says how many were imported, with **Show**, which unfolds the folder, and
 what could not be read.
 
 Of OneNote, each page is a note, with its lists, its tables and its
-pictures. A tag with a box is a point to tick. Handwriting and drawings are
+images. A tag with a box is a point to tick. Handwriting and drawings are
 not read, and what OneNote had thrown away is not brought in.
 
 ### The pages of a PDF
@@ -4330,7 +4330,7 @@ edited and put in order there. The dialog asks which pages, **All** of them
 or **From** one **to** another, with how many the PDF has, and at what
 **Resolution**, in dots to the inch, the pages are drawn that have to be:
 **150**, **200**, **300** or **400**, 300 first. Then **Make the document**
-makes a picture of each page, one after another; a line at the foot of the
+makes an image of each page, one after another; a line at the foot of the
 window says how far it has come, with **Stop**, and a run that is stopped
 keeps nothing.
 
@@ -4339,7 +4339,7 @@ is**, at the resolution it has: a JPEG unchanged, any other as PNG, turned
 upright where the page is shown turned. Any other page, with text or
 drawings or several images, is drawn as it shows, at the resolution you
 chose. Where the PDF has the words of a page already, as a scan made
-searchable has, they are kept with its picture as the words read in it, so
+searchable has, they are kept with its image as the words read in it, so
 that **Convert to text** has them at once and nothing is read again.
 
 The document is named as the file, in the folder that receives, with an
@@ -4348,7 +4348,7 @@ print (*iv*, *A-3*, *12*), else **Page** and its count, *Page 12*. Where it
 came from is the reference the PDF belongs to, or the PDF itself, with the
 page as the place. The message says how many pages the document holds, with
 **Show**, which opens it; a page that could not be drawn is left out, and
-the message says so. What can be done with the pages then is in *Pictures
+the message says so. What can be done with the pages then is in *Images
 of elements*.
 
 ### The settings of the Inbox
@@ -4360,7 +4360,7 @@ of elements*.
   the time alone. Under the field stands a name as it would be made now.
 - **Image format**: **PNG**, which loses nothing, or **JPEG**,
   which is smaller, with its **Quality** from 1 to 100 (90 until you set
-  another). It reaches what Glaukopis makes of a picture: a part of a page
+  another). It reaches what Glaukopis makes of an image: a part of a page
   cut out by the plugin or marked in a file you read, the images of a page
   whole, and the copy made of a GIF or a TIFF to show it. What came as a
   file is kept as it came. What is kept already is not changed, and where a
@@ -4543,11 +4543,11 @@ wrong in another. Where it stands, it is given the edited image in its own panel
 **Versions**. A copy says what it was made from, the image that was in view,
 whether that was itself a copy or not.
 
-Where the image is the picture of an element (see *A picture edited*), the
+Where the image is that of an element (see *An image edited*), the
 button reads **Keep**, and what is kept takes the place of the element's
-picture. Where that element stands under another with more than one
-picture, there is also **Keep for all under** that one, which gives every
-picture under it the same edit.
+image. Where that element stands under another with more than one
+image, there is also **Keep for all under** that one, which gives every
+image under it the same edit.
 
 **Cancel**, or **Escape**, leaves the editing; where something was changed,
 you are asked first, as you are before another tab is shown. An edit that
@@ -4595,20 +4595,20 @@ Beside it stand two choices:
   the line is left out, one per cent of the width or two, for the shadow of
   the fold.
 
-The line is drawn in the picture as it shows, after the turns and the flips:
+The line is drawn in the image as it shows, after the turns and the flips:
 a scan that lies on its side is turned first, and the fold is looked for
-again. The line goes to the other side where the picture is flipped sideways.
+again. The line goes to the other side where the image is flipped sideways.
 Brightness, contrast and saturation are set on both halves alike. **Split**
 and **Crop** are not used together: turning one on puts the other away.
 
 **Keep as two files** makes two new files of the library beside the image,
 each made from it, named after it with *(left)* and *(right)* for the side
 each lay on, and the message says so, with **Show**. The image itself is not
-changed. Where the picture is the picture of an element, the button reads
+changed. Where the image is that of an element, the button reads
 **Keep as two images**, and the element **becomes two in its place**, in the
 order chosen. They are named as it, with *1* and *2* after, so that *Page
 12* becomes *Page 12 1* and *Page 12 2*, and they have its sources and what
-is known of it. The words read in the picture are not carried to them. One
+is known of it. The words read in the image are not carried to them. One
 **Undo** brings the one element back.
 
 ## Timelines
@@ -4950,8 +4950,8 @@ Where it came from goes to others only when you say so. When a document is
 shared, or exported as a file or as Org, **Include sources and metadata**
 is asked, not ticked. Left so, the others are given the document without the
 sources of its elements, without what is known of them, and with its
-pictures as copies that say nothing of where, when or with what they were
-made; the pictures in your library stay as they were, with the copies
+images as copies that say nothing of where, when or with what they were
+made; the images in your library stay as they were, with the copies
 beside them. You still see where each element came from: it is kept with
 the document on your computer (see *Working together*).
 
@@ -5501,13 +5501,13 @@ From then on:
 
 **Sources and metadata.** When you share a document, **Include sources and
 metadata** is not ticked. Left so, the sources of the elements, what is
-known of them and what the pictures say of themselves are taken out of the
+known of them and what the images say of themselves are taken out of the
 document before it goes to the server, and kept with it on your computer:
 you still see them, the others do not. What anyone adds afterwards, an
 element copied from another document, a photograph, is kept the same way,
-each on their own computer. Each picture is sent as a copy that says
+each on their own computer. Each image is sent as a copy that says
 nothing of where, when or with what it was made, and the copy is kept
-beside the picture in your library. The one who shared the document can
+beside the image in your library. The one who shared the document can
 change this in its **Share…** window, and the others see how it stands.
 Ticked, what your computer kept goes into the document, and the others see
 it; unticked again, it is taken out, but what the others have received
@@ -5665,7 +5665,7 @@ What follows you from computer to computer:
   same collaborator.
 - The library: the references, the collections, and the files with their
   folders, names and bookmarks. The images in the texts of a document, the
-  pictures of the documents and the fonts a document carries are among them.
+  images of the documents and the fonts a document carries are among them.
 - Your settings: your name and details, the languages, the colours, the
   parts you made, the defaults of new documents, how you like to write.
 - What you made your own: reference styles, document types, the words you
@@ -5786,7 +5786,7 @@ when it starts, and how to bring it up to date.
 
 The app opens at the Inbox, which is the same as on your computers: its
 folders first, by name, then its documents, the newest on top. A document of
-pictures shows its first picture small, and how many pictures it has; a
+images shows its first image small, and how many images it has; a
 document of text shows the sign of a text. The folder that receives is marked
 at the right of its row. A press on a folder opens it, and the path under the
 row at the top goes back to any folder above, as **Back** goes up one. The
@@ -5794,7 +5794,7 @@ menu at the right end of the row at the top has **New folder**, which asks for
 the name; **Settings** is beside it.
 
 The Inbox takes room on the phone: every document in it is there, with its
-pictures. What is deleted from it, on the phone or on a computer, is gone
+images. What is deleted from it, on the phone or on a computer, is gone
 from both.
 
 **A name in colour** is a document that holds something the server has not
@@ -5812,21 +5812,21 @@ the other ways in bring is on a computer.
   **To do**; **Bold** and **Italic**; **Undo** and **Redo**; **More**, which
   holds **Words kind**, **Marks** and the colours of the highlighter
   (**Highlight colour**); and at its end
-  a picture from the phone or a photograph put where the cursor is. The
+  an image from the phone or a photograph put where the cursor is. The
   keyboard stays up while a menu of the row is open. What you
   write is kept as you write it, and is there when you come back to it.
   **Done** makes it a document; where nothing is written it closes. With
-  pictures in it, the document has an element for each of its texts and
-  pictures.
+  images in it, the document has an element for each of its texts and
+  images.
 - **Photograph** opens the camera. Each press of the shutter takes a
   photograph, and the count says how many; the last is shown small, and a
   press on it shows it whole, with **Delete**. **Done** or **Back** keeps what
   was taken: the photographs are one document, with an element for each
   where there are several.
-- **Picture or file** opens the phone's picker. Pictures chosen are a
-  document; a file that is neither text nor picture goes to Files.
+- **Image or file** opens the phone's picker. Images chosen are a
+  document; a file that is neither text nor image goes to Files.
 
-Turned on its side, the camera keeps the screen for the picture: the
+Turned on its side, the camera keeps the screen for the image: the
 shutter, the last photograph and the count stand in a column along the edge
 that is the phone's bottom when it is held upright, with the arrow and
 **Done** at its ends. A photograph looked at has **Close** and **Delete** in
@@ -5836,7 +5836,7 @@ what was taken is still there.
 
 **Share** in another app, and **Glaukopis snippets** in the menu over words
 selected in another app, collect what is shared without opening the app:
-words, an address, pictures, files, made a document in the folder that
+words, an address, images, files, made a document in the folder that
 receives. Holding the app's icon gives **New snippet**, which opens a text to
 write in at once; **Back** from it goes back to where you were.
 
@@ -5865,10 +5865,10 @@ ends the choosing. What can be done with what is chosen stands in the row:
 A press on a document opens it. Its name is at the top: a press on it
 renames it.
 
-A document of pictures shows its pictures side by side. A press on one shows
-it whole, with **Delete**; deleting the last picture deletes the document,
-after it has asked. **Photograph** and **Picture from the phone** add
-pictures at its end, each an element of its own.
+A document of images shows its images side by side. A press on one shows
+it whole, with **Delete**; deleting the last image deletes the document,
+after it has asked. **Photograph** and **Image from the phone** add
+images at its end, each an element of its own.
 
 Any other document shows its texts, the text at its top first and then the
 text of each element under it, under the element's name, and they are
@@ -5886,7 +5886,7 @@ the language and the colours.
 ### Synchronization on the phone
 
 The phone is one of your devices, as a computer is. It holds the Inbox and
-the files and pictures of what is in it, and keeps them the same as your
+the files and images of what is in it, and keeps them the same as your
 computers do through the server; the rest of your projects and your library
 stay on the computers. To join, make a code on a computer that is
 synchronized already, with **Add a device…** under **Synchronization** in its
@@ -6243,8 +6243,8 @@ on a desk of another shade, so that where the text goes is seen.
   work you have, you choose, in one window, which to keep; the citations follow
   your choice. The history of the document, and the files of the library, do
   not go with it. Where the document has sources, what is known of its
-  elements, or pictures, **Include sources and metadata** is asked first,
-  not ticked: left so, the file holds none of it, and its pictures are
+  elements, or images, **Include sources and metadata** is asked first,
+  not ticked: left so, the file holds none of it, and its images are
   copies that say nothing of themselves.
 - **Everything is in one folder**, shown under *Settings*. To keep a copy of
   your work, copy the folder. In it, `library` holds the references
@@ -6492,7 +6492,7 @@ versions. **Quit** leaves the program, and nothing has been changed; the
 next start asks again. Where no document is from an earlier version, nothing
 is asked.
 
-What is written in such a document stays: its texts, references, pictures,
+What is written in such a document stays: its texts, references, images,
 notes and parts. How it was made to look does not: it gets the pages of its
 document type as this version makes them. A document type of your own made by
 an earlier version is not read; a document that has one is a plain document

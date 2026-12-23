@@ -2,7 +2,7 @@
 # See locales/README.md.
 
 # The screen was read, and what came could not be read as a picture.
-core-cut-unread = the picture of the screen could not be read
+core-cut-unread = the image of the screen could not be read
 # The rectangle marked held nothing of the screen.
 core-cut-empty = nothing of the screen was marked
 # The title of the small window that says the screen could not be read.
@@ -19,4 +19,4 @@ core-cut-failed = The screen could not be read: { $reason }
 # Of macOS: screencapture gave nothing, as where Screen Recording is not allowed for Glaukopis.
 core-cut-not-allowed = The screen could not be read. On macOS, Glaukopis must be allowed Screen Recording, under Privacy & Security in System Settings.
 # What the portal answered when it ended the asking otherwise than with a picture.
-core-cut-portal-ended = the desktop ended the asking without a picture
+core-cut-portal-ended = the desktop ended the asking without an image

@@ -208,13 +208,13 @@ describe('the dialog and the making', () => {
     api.make.mockImplementation(async () => {
       during = line.dialogs.working;
       api.progress?.({ done: 1, total: 3, page: 4 });
-      expect(line.dialogs.working).toBe('Making pictures of the pages of “Book.pdf”, page 2 of 3');
+      expect(line.dialogs.working).toBe('Making images of the pages of “Book.pdf”, page 2 of 3');
       expect(line.dialogs.stop).toBeTypeOf('function');
       return pages(3);
     });
     await pdfPages.make();
     expect(api.make).toHaveBeenCalledWith(A, { dpi: 200, first: 3, last: 5 }, expect.any(String));
-    expect(during).toBe('Making pictures of the pages of “Book.pdf”…');
+    expect(during).toBe('Making images of the pages of “Book.pdf”…');
     expect(line.dialogs.working).toBeNull();
     expect(line.dialogs.stop).toBeNull();
     expect(pdfPages.asking).toBeNull();

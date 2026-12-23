@@ -281,8 +281,8 @@ home-mindmap-left-out-images = { $count ->
    *[other] { $count } images
 }
 home-mindmap-left-out-pictures = { $count ->
-    [one] One picture in a text; its caption was kept
-   *[other] { $count } pictures in texts; their captions were kept
+    [one] One image in a text; its caption was kept
+   *[other] { $count } images in texts; their captions were kept
 }
 home-mindmap-left-out-clouds = { $count ->
     [one] One cloud

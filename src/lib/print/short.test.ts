@@ -113,7 +113,7 @@ describe('a box that does not show all that is in it, in words', () => {
       'Page iii: a table in “The tides” does not fit in its box.',
     );
     expect(shortWords(naming, figure('picture', tides))).toBe(
-      'Page iii: a picture in “The tides” does not fit in its box.',
+      'Page iii: an image in “The tides” does not fit in its box.',
     );
     expect(shortWords(naming, figure('formula'))).toBe(
       'Page iii: a formula does not fit in its box.',

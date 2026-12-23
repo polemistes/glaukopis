@@ -113,7 +113,7 @@ type-choice-spine-top = From the top
 type-choice-spine-foot = From the foot
 # How large the picture on the front of a cover is: within the margins, or to
 # the edges and past them.
-type-choice-picture = Picture on the front
+type-choice-picture = Image on the front
 type-choice-picture-framed = Within the margins
 type-choice-picture-whole = To the edges
 ## Sheets: the poster and the leaflet (step 24).
@@ -148,7 +148,7 @@ type-choice-page-portrait = Portrait, 216 × 280 mm
 # pages that face each other with the words over it, on the page at the left
 # with the words on the page facing it, or on a page of its own with the
 # words over it.
-type-choice-spread = Each picture
+type-choice-spread = Each image
 type-choice-spread-across = Across both pages
 type-choice-spread-facing = With the words facing it
 type-choice-spread-over = A page each, the words over it

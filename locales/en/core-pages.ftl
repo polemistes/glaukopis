@@ -35,8 +35,8 @@ core-pages-archive-letters = { $page ->
 core-pages-archive-licence = A PDF/A cannot be made: the licence of the font “{ $font }” does not let it be put into a file.
 # A shading that repeats or goes round, as a drawing may have, is not allowed in a PDF for an archive. $page as above.
 core-pages-archive-shading = { $page ->
-    [0] A PDF/A cannot be made: a picture has a shading that repeats or goes round, which such a file cannot have.
-   *[other] A PDF/A cannot be made: a picture on page { $page } has a shading that repeats or goes round, which such a file cannot have.
+    [0] A PDF/A cannot be made: an image has a shading that repeats or goes round, which such a file cannot have.
+   *[other] A PDF/A cannot be made: an image on page { $page } has a shading that repeats or goes round, which such a file cannot have.
 }
 # A special ink is an ink of its own, printed by its name. $name: its name.
 core-pages-archive-ink = A PDF/A cannot be made: the spot colour “{ $name }” is defined in two ways.

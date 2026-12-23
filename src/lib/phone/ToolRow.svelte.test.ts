@@ -171,7 +171,7 @@ describe('the row of tools over the keyboard', () => {
       'photograph',
     ]);
     const tools = [...row.querySelectorAll<HTMLElement>('[data-phone-tool]')];
-    expect(tools[2].getAttribute('aria-label')).toBe('Picture');
+    expect(tools[2].getAttribute('aria-label')).toBe('Image');
     expect(tools[3].getAttribute('aria-label')).toBe('Photograph');
     expect(row.querySelector('[data-more]')!.getAttribute('aria-label')).toBe('More');
     // The phone writes no settings of writing and checks no spelling; the other menus are under More.

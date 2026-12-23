@@ -332,7 +332,7 @@ pages-changed-others = Other changes
 
 pages-add = Add
 pages-add-box = Box
-pages-add-picture = Picture
+pages-add-picture = Image
 # A line drawn on a page, lying or upright.
 pages-add-line = Line
 # A box with a ground, square at first, which can be made round or cut to another shape.
@@ -341,9 +341,9 @@ pages-add-shape = Shape
 pages-add-image-frame = Frame for an image
 pages-add-element-frame = Frame for an element
 # The title of the dialog in which the picture to be drawn on a page is chosen.
-pages-add-picture-choose = Choose a picture
+pages-add-picture-choose = Choose an image
 # A picture was drawn on a page that has no text of the document on it to put it into.
-pages-add-no-text = There is no text on this page to put the picture into.
+pages-add-no-text = There is no text on this page to put the image into.
 
 ## The boxes that a text runs through.
 
@@ -499,8 +499,8 @@ pages-told-full-lines-plain = This box is full. { $count ->
    *[other] { $count } lines are left over and not printed.
 }
 pages-told-full-others = This box is full: { $count ->
-    [one] a picture or a table in it has no room and is not printed.
-   *[other] { $count } pictures or tables in it have no room and are not printed.
+    [one] an image or a table in it has no room and is not printed.
+   *[other] { $count } images or tables in it have no room and are not printed.
 }
 pages-told-full-wide = This box is full: a word in it is wider than its line.
 pages-told-full = This box is full.
@@ -519,13 +519,13 @@ pages-told-with-next = This is to stand with what follows it, and now stands alo
 pages-told-foot = Too few lines of this paragraph stand at the foot of the page, the rest on the next.
 pages-told-head = Too few lines of this paragraph stand at the head of the page, the rest on the page before.
 pages-told-divided = This paragraph is to be kept together, and is now divided between two pages.
-pages-told-later = A picture or a table written here had no room, and stands on a later page.
+pages-told-later = An image or a table written here had no room, and stands on a later page.
 # Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
 pages-told-end = Too few lines stand alone on this page, the last before a new page.
 # Of something of the running text that has no room on any page and stands past its foot all the same; $what: table, picture, formula or text.
 pages-told-past = { $what ->
     [table] This table
-    [picture] This picture
+    [picture] This image
     [formula] This formula
    *[text] This text
 } has no room on any page, and stands past the foot of the page.
@@ -535,8 +535,8 @@ pages-told-past-turned = The head and the first row of this table, turned on its
 pages-told-heading-too = Move the heading too
 pages-told-line-too = Move the line too
 pages-told-all-next = Move all of it to the next page
-pages-told-picture-lower = Make the picture lower
-pages-told-picture-smaller = Make the picture smaller
+pages-told-picture-lower = Make the image lower
+pages-told-picture-smaller = Make the image smaller
 
 ## Keep the pages, a switch at the end of the bar of the pages: where each page
 ## begins is kept as it is, and what is changed later is made up for nearby, by

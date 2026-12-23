@@ -292,7 +292,7 @@ describe('what is told beside a place, and the ways that mend it', () => {
       'This box is full. One line is left over and not printed.',
     );
     expect(wordsOf(about, { ...full, lines: 0, others: 1 })).toBe(
-      'This box is full: a picture or a table in it has no room and is not printed.',
+      'This box is full: an image or a table in it has no room and is not printed.',
     );
     expect(wordsOf(about, { ...full, lines: 0, wide: true })).toBe(
       'This box is full: a word in it is wider than its line.',

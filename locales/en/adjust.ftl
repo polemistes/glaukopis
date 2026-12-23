@@ -649,12 +649,12 @@ adjust-grams = { $grams } g/m²
 
 ## What the designs of pages are called that the picture book and the magazine bring.
 
-adjust-design-across = Picture across two pages
+adjust-design-across = Image across two pages
 adjust-design-words = Words at the foot
-adjust-design-picture = Picture
-adjust-design-over = Words over the picture
-adjust-design-spot = Picture and words
-adjust-design-around = Round a picture
+adjust-design-picture = Image
+adjust-design-over = Words over the image
+adjust-design-spot = Image and words
+adjust-design-around = Round an image
 # A page of three columns with a quotation from the text in large letters over them.
 adjust-design-quote = Pull quote
 adjust-design-contents = Contents

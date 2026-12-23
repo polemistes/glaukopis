@@ -13,7 +13,7 @@ phone-problem = Something is wrong with the synchronization
 # In the row at the foot of the list, and in the row over the keyboard of a snippet: the camera, which makes an image snippet of each photograph taken.
 phone-photograph = Photograph
 # The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.
-phone-picture-or-file = Picture
+phone-picture-or-file = Image
 # Said under the heading that some files could not be taken in, of a file chosen that is larger than a snippet takes; $most is a number of megabytes.
 phone-file-too-large = { $name } is larger than { $most } MB
 # Under the name of a stack in the list: how many snippets it holds, those in the stacks in it too.
@@ -30,11 +30,11 @@ phone-stack-take-out = Take out of the stack
 # Said in the sheet of the stacks where its folder has none.
 phone-stack-none = No stacks in this folder
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
-phone-not-a-picture = { $name } is not a picture. Only pictures can be added here.
+phone-not-a-picture = { $name } is not an image. Only images can be added here.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
 phone-pictures-added = { $count ->
-    [one] Picture added
-   *[other] { $count } pictures added
+    [one] Image added
+   *[other] { $count } images added
 }
 # Over the lines that say where a snippet came from, one for each of its sources.
 phone-from = From
@@ -111,7 +111,7 @@ phone-photographs-not-kept = Only the smaller photograph is kept, not the photog
 
 phone-new-snippet = New snippet
 # Pictures or other files chosen in the system's picker, made one document.
-phone-collect-files = Picture or file
+phone-collect-files = Image or file
 phone-file-not-collected = The file was not collected
 # Said where a text written could not be made a document; what went wrong follows.
 phone-text-not-made = The text was not made a document
@@ -129,6 +129,6 @@ phone-make = Make
 # Said where a document of the Inbox could not be opened; what went wrong follows.
 phone-document-not-opened = The document could not be opened
 # In a document of pictures: the system's picker of pictures, to add pictures at its end.
-phone-picture-from-phone = Picture from the phone
+phone-picture-from-phone = Image from the phone
 # Said where pictures could not be added to a document; what went wrong follows.
-phone-pictures-not-added = The pictures were not added
+phone-pictures-not-added = The images were not added

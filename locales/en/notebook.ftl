@@ -170,9 +170,9 @@ notebook-import-count = { $count ->
    *[other] { $count } notes
 }
 notebook-import-files = { $count ->
-    [0] no pictures or files
-    [one] one picture or file
-   *[other] { $count } pictures and files
+    [0] no images or files
+    [one] one image or file
+   *[other] { $count } images and files
 }
 notebook-import-none = No notes were found here.
 notebook-import-to-know = Notes
@@ -257,8 +257,8 @@ notebook-pages-resolution = Resolution (dpi)
 notebook-pages-scans = Scanned pages keep their original image.
 notebook-pages-go = Make the document
 # In the line at the foot of the window, while the pictures are made.
-notebook-pages-working = Making pictures of the pages of “{ $name }”…
-notebook-pages-progress = Making pictures of the pages of “{ $name }”, page { $done } of { $count }
+notebook-pages-working = Making images of the pages of “{ $name }”…
+notebook-pages-progress = Making images of the pages of “{ $name }”, page { $done } of { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Page { $number }
 # The message when the document is made.
@@ -349,7 +349,7 @@ notebook-converting-message = { $count ->
     [one] What comes from outside is a document now, in the folder Inbox. The one thing in Snippets is made a document there.
    *[other] What comes from outside is a document now, in the folder Inbox. The { $count } snippets and stacks in Snippets are made documents there: a snippet a document, a stack a document with its snippets as elements.
 }
-notebook-converting-not-kept = Their tags, the starting texts, the associations between snippets and where they lay on the surface are not kept. Every text, picture and source is.
+notebook-converting-not-kept = Their tags, the starting texts, the associations between snippets and where they lay on the surface are not kept. Every text, image and source is.
 notebook-converting-looking = Reading Snippets
 notebook-converting-waiting = Waiting for your other computers, so that nothing is converted twice
 notebook-converting-go-on = Convert without waiting

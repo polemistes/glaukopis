@@ -167,7 +167,7 @@ describe('the window that imports notes', () => {
     expect(found.textContent).toContain('Notes from Obsidian');
     expect(found.textContent).toContain('Vault');
     expect(found.textContent).toContain('3 notes');
-    expect(found.textContent).toContain('one picture or file');
+    expect(found.textContent).toContain('one image or file');
     expect(target.querySelector('[data-import-remarks]')!.textContent).toContain(
       'Two notes are empty.',
     );

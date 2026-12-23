@@ -637,7 +637,7 @@ files-without-on-pages = { $count ->
    *[other] on { $count } pages
 }
 # What stands for a picture repeated: its size in pixels.
-files-without-picture-alt = A picture of { $width } × { $height }
+files-without-picture-alt = An image of { $width } × { $height }
 files-without-signed = The PDF is signed; the copy is not.
 files-without-filled = Filled-in values are removed with the forms.
 # What the copy comes to: the size now, and the size after.

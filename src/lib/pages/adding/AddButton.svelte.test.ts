@@ -44,7 +44,7 @@ describe('Add, in the bar of the pages', () => {
     const items = menuState.current?.items ?? [];
     expect(items.map((item) => ('label' in item ? item.label : ''))).toEqual([
       'Box',
-      'Picture',
+      'Image',
       'Line',
       'Shape',
       '',

@@ -249,7 +249,7 @@ describe('a PDF where a document is exported', () => {
     );
     expect(said).toEqual([
       'Page 1: something reaches the foot of the page, where there is no bleed.',
-      'Page 2: a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300.',
+      'Page 2: an image, sea.jpg, has 143 dots to an inch, and a press asks for 300.',
     ]);
     expect(target.querySelector('[data-past]')?.textContent?.trim()).toBe('Bleed: 3 mm');
     // A page is folded: its marks are asked about.

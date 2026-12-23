@@ -2,7 +2,7 @@
 # See locales/README.md.
 
 core-notebook-reading = reading Snippets
-core-notebook-picture-too-large = a picture handed to Glaukopis is larger than { $most } MB
+core-notebook-picture-too-large = an image handed to Glaukopis is larger than { $most } MB
 # Of a snippet written in a window of its own (record 0109).
 core-notebook-note-empty = an empty text is not sent
 core-notebook-note-too-large = the text is larger than { $most } MB

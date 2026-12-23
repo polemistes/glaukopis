@@ -167,7 +167,7 @@ try {
   );
   check('what was found is Markdown, or Obsidian', ['markdown', 'obsidian'].includes(found.kind), found.kind);
   check('named after the folder, with three notes', found.notes === '3' && /Owls/.test(found.words) && /3 notes/.test(found.words), found.words);
-  check('and the picture beside them', /one picture or file|1 picture/.test(found.words), found.words);
+  check('and the picture beside them', /one image or file|1 image/.test(found.words), found.words);
   check('nothing is made before Import', (await app.inInbox()).length === 0 && (await foldersIn(app)).length === 0);
   // The window rises into place: the picture is taken when it stands.
   await sleep(600);
