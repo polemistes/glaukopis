@@ -50,7 +50,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::document::{Block, Inline};
 use crate::error::{Error, IoContext, Result};
-use crate::import::document::{Counts, Imported, Section, count_words, numbered};
+use crate::import::document::{Counts, Imported, Section, numbered};
 use crate::tools::{self, Tool, Tools};
 use crate::tr;
 
@@ -1453,7 +1453,7 @@ fn counts(sections: &[Section]) -> Counts {
             Block::Paragraph { content, .. } => content
                 .iter()
                 .map(|i| match i {
-                    Inline::Text { text, .. } => count_words(text),
+                    Inline::Text { text, .. } => crate::written::words::count_words(text),
                     _ => 0,
                 })
                 .sum(),

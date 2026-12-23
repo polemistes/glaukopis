@@ -54,7 +54,6 @@ mod plain;
 mod tests;
 
 use convert::convert_with;
-pub use convert::count_words;
 use pandoc::{pandoc, stopped};
 use pictures::{kind_of_name, name_of, picture_bytes};
 use plain::plain;
