@@ -31,6 +31,51 @@ model's suggestions.
   if the sketch shows that it should.
 - **A commit either moves code or changes what the program does, never both.**
 
+## One kind of page and one kind of box
+
+Settled with the owner, 2026-12-23. The sketch and what is built follow this.
+
+- **A box is a place, and contains something**: a text, a picture, words such as the number of
+  the page, or nothing. What can be done with a box, and what can be said of it, is the same
+  whatever it contains.
+- **A text in a box is an element, with all that is under it.** The main text is the document
+  itself in a box, as a chapter can be in one. What has a box of its own elsewhere is taken out
+  of it.
+- **A box can go on in another box**, and the text runs on there. The boxes that a text runs
+  through are then one unit. Three columns are three boxes that go on in each other; where they
+  are alike, one box with three columns does the same.
+- **A page can repeat.** For as long as any text on it has more to come, the program adds another
+  page like it, with all that is on it: the boxes, the head, the number. It is the page that
+  repeats, and not a box. Where a text has no more room and no page repeats, that is told, as
+  today.
+- **Two pages that face each other can repeat together.** With a text in a box on the left one and
+  its translation on the right one, both are added for as long as either has more.
+- **Several texts on a page each go on in their own box.** Where one has ended before another, its
+  box is empty on the pages that follow, unless the writer changes it.
+- **An element can have pages of its own**: a chapter has one that it opens with, and then one that
+  repeats.
+- **A page that the program has added is a page like any other.** It is only that it cannot be
+  deleted or moved by itself, since the text would have it made again.
+- **A page that was changed by itself stays for as long as what was changed is still on it**, also
+  when the text becomes shorter. One with nothing of its own goes when no text comes to it.
+- **A document type is pages of this kind, made beforehand.** In a type with no pages and no boxes
+  nothing of the text is on a page before the writer adds a page, puts a box on it and gives it a
+  text.
+- **Texts are kept in step** as today, all through or by words that are tied to each other.
+
+**What the page engine does of this already**, by its code and its tests:
+
+- To it the main text is one of the things that a box can carry (`Carries` in `crates/pages/src/read/sheet.rs`), and a box
+  can be told to carry it in the window too.
+- It adds pages for as long as any box that comes again has more to carry, also where there is no
+  main text: `four_texts_two_over_each_other_are_held_in_step_through_a_book` in `ties_tests.rs` has
+  four texts on pages that face each other, two over each other on each.
+- Two pages that repeat together are to it one design, with what is otherwise at the left
+  (`left`).
+
+**What it does not do**: of the pages of a document, or of an element, it is always the last that
+repeats (`pages_of` in `sheet.rs`). See *Still to be settled*.
+
 ## How it stands today
 
 ### Why it is hard to know what is possible
@@ -134,6 +179,16 @@ Glaukopis' own. There are three documents:
 - two pages of a magazine that face each other, with a picture and a table in the text,
   and a box that is turned.
 
+**It was made before *One kind of page and one kind of box* was settled, and is to follow it:**
+
+- *Contains* offers the document and its elements for every box. The document is missing there now.
+- The box of the main text is moved and resized, and has the same settings as other boxes. Where
+  nothing is said of its place it fills the room within the margins, as today.
+- A box can be told to go on in another.
+- *Repeat* is said of a page, or of two that face each other. *Text page* and *Layout page* go.
+- A fourth document is added: a text and its translation on pages that face each other, which
+  repeat together, with words that are tied.
+
 On all of them things can be selected, moved, resized, put in front and behind, copied
 and deleted, and it can be undone. Several things can be selected, and moved or deleted
 together. The arrow keys move what is selected a little at a time, and turn the pages
@@ -155,12 +210,9 @@ and not explained.
 - **What cannot be done is grey** in its place, with no word of why.
 - **The first click takes the box**, the next the words in it. The owner is not certain of this;
   the sketch can do both.
-- **That two pages are of different kinds is seen on them**, and not explained. A *text page* is
-  made by the text: there are as many as it needs, and they cannot be moved or deleted. A
-  *layout page* the writer has made, and it can. In the sketch the text pages hang together on
-  a line under them, a layout page has a grip there that it is dragged by, and the name of the
-  kind stands beside that of the page. The owner finds
-  the difference clear so.
+- **Which pages the program has added is seen on them**, and not explained. In the sketch they hang
+  together on a line under them, and a page that can be moved has a grip there that it is dragged
+  by. The owner found that clear. The line begins at the page that repeats.
 - **All that is on a page lies in one pile**, and the pile is always in view: *Layers*, under
   what can be done, lists it from front to back, with a small picture of each thing. The list is
   the same whatever is selected, which is marked in it. A line selects its thing, however well
@@ -187,18 +239,37 @@ and not explained.
    second that one waits today is a pause that is waited for on purpose (`AFTER` in
    `pages.svelte.ts`). From a key to what is seen has not been measured, and is to be tried in the
    program before it is decided.
-2. **What deleting a box with text does.** The owner deleted the box of the running text on a page
+2. **What deleting a box with text does.** The owner deleted the box of the main text on a page
    of the novel, and got an empty page that could not be deleted, with the text on the next. In the
-   sketch that box is now grey to *Delete* on a text page, which is there because of its text; on a
-   layout page it goes, and the page stays. What becomes of an element whose own box is deleted is
-   not settled: back into the running text, as in Glaukopis today, or off the pages.
-3. **How the box of the running text is selected and changed**, and how one sees whether it is
-   changed on this page or on all pages like it.
+   sketch that box is now grey to *Delete* on a page that the program has added, which is there
+   because of its text; on one that the writer has made it goes, and the page stays. Not settled:
+   what becomes of the pages that were added when the page that repeats, or its box, is deleted; and
+   what becomes of an element whose own box is deleted, back into the text it stood in, as in
+   Glaukopis today, or off the pages.
+3. **Whether a change holds for this page alone, or for the page that repeats and all like it**: how
+   one sees it, and how one chooses. Many changes are made because of how the text happens to fall
+   on a page, and lose their sense when it falls otherwise. The program cannot tell which. The aim
+   is tools that make such changes seldom needed, and not marks or warnings about them.
 4. **What a right click gives**: the actions of the thing under the pointer, the same as beside
    the pages and in the same order.
 5. **Whether one search finds everything**, actions as well as settings.
 6. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
    is as the owner wants it.
+7. **Whether what is changed on one page goes with the text, or stays with the page.** Today it is
+   both. A box drawn on a page that the text has made goes with that text when it comes to another
+   page; on a page laid by hand it stays with the page, also where the page has nothing else. With
+   one kind of page there is to be one rule, or a choice at the box.
+8. **Where a text belongs that is written straight into a new box.** Proposed: it becomes an element
+   of the document, since all text is in the tree and a box contains an element. Where in the tree
+   it comes, and what it is called, is then to be settled.
+9. **A page after a text that has ended**, as the last page of a book. The engine lets only the last
+   page of a row repeat, so a page put after it is passed by when the text becomes longer. To mend
+   that is a change of the engine.
+10. **What works only in the main text**: a page break that is written, the numbers of lines, and
+    the box for notes do nothing for a text in another box, and the box of the main text cannot be
+    as high as what is in it, nor have a text style (*Boxes* in `page-engine-doubts.md`). With one
+    kind of box all of it is to work in every box. That too is a change of the engine: whether, and
+    when.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 3 is written out by it.
@@ -208,20 +279,23 @@ What is settled is then written here in place of this list, and step 3 is writte
 
 What is certain already, whatever the sketch settles:
 
-1. **The table is data in the code**: for each kind of thing, what can be done with it. The
+1. **The window treats the box of the main text as any other.** Where it is made an exception today,
+   as in `moving/Dragged.svelte`, `adjusting.ts`, `boxes/back.ts` and `through/dropping.ts`, that is
+   taken out.
+2. **The table is data in the code**: for each kind of thing, what can be done with it. The
    panel, the menu and the keys all read it, so that they never say different things.
-2. **One test goes through the table** and tries each action on each thing. What does not hold
+3. **One test goes through the table** and tries each action on each thing. What does not hold
    yet stands in a list in the test, which can only grow shorter.
-3. **Selecting is made anew, not mended again.** From what the engine tells of a page comes one
+4. **Selecting is made anew, not mended again.** From what the engine tells of a page comes one
    list of all that is under the pointer, from front to back, and one rule says which of them a
    click takes. The special rules are taken out whole. What was mended in December is tried by
    tests first, so that none of it comes back.
-4. **Each action is made once**, for everything that has it. What there is today of it, in
+5. **Each action is made once**, for everything that has it. What there is today of it, in
    several places, is taken out in the same step.
-5. **What cannot be done is grey**, from the same table: no action is left out.
-6. **Several things can be selected**, and moved or deleted together, as one step of undo.
-7. **The arrow keys** move what is selected.
-8. **Deleting a box or a page deletes no text.**
+6. **What cannot be done is grey**, from the same table: no action is left out.
+7. **Several things can be selected**, and moved or deleted together, as one step of undo.
+8. **The arrow keys** move what is selected.
+9. **Deleting a box or a page deletes no text.**
 
 Each thing on the list is of use by itself, and goes into `main` when it is done. The guide
 and the words in English and Bokmål go with it.
