@@ -12,14 +12,13 @@ the owner has tuned by hand come through unchanged.
 
 ## The order
 
-1. **The page engine**, which is being done, and shows whether the way is right.
-2. **The rest of the core**, divided in the same way.
-3. **How one works with the pages**, made anew on the same engine.
+1. **The page engine**: done.
+2. **How one works with the pages**, made anew on the same engine. It has its own
+   plan, `working-with-the-pages.md`.
+3. **The rest of the core**, divided in the same way, and in it the library made
+   two stores.
 4. **The rest of the window**, a part at a time, when it is to be worked on
    anyway.
-
-The third needs only the page engine's one door, and nothing of the second. So
-the owner can take it first.
 
 ## What holds for every part
 
@@ -49,7 +48,7 @@ lie wrong:
 | `document` to `export` | 25 | Nearly all of it is in `pandoc.rs`, `passages.rs` and `placing.rs` (4,200 lines), which write a document for Pandoc. They belong to `export` |
 | `isolated` to `pdf` and `ocr` | 10 | What runs dangerous work in a child process has a list of all such work. It could be handed the list by the shell, and know none of it |
 | `pages` to `export` | 6 | Undone by the page engine's plan |
-| `library` to `pages`, `ocr`, `export` and four more | 12 | 16 parts use the library, and it should use few. It asks for small things: what a font file is, which endings are pictures |
+| `library` to `pages`, `ocr`, `export` and four more | 12 | 16 parts use the library, and it should use few. It asks for small things: what a font file is, which endings are pictures. See *The library becomes two stores* |
 | `lookup` to `library`, `import` to `found` and `isolated` | 13 | Not looked into |
 
 ## How one works with the pages
@@ -91,6 +90,51 @@ in `moving/`, `dragging.ts` and `drawn-boxes.ts`, what is done to a page in
 `PagesView.svelte`. Most of the table can be done today. By the guide and the
 code, a box alone cannot be copied, and a page is moved or taken away only where
 it was laid by hand.
+
+## The library becomes two stores
+
+The owner's wish, 2026-12-23: a store of **references** and a store of **files**,
+each shown on the screen like anything else, alone or in a side. It comes after
+how one works with the pages.
+
+**Today.** The two are already apart on the screen, as two views in one place with
+a switch between them, and on the disk: `library.bib` and `collections.json` for
+the references, `attachments/` and `files.json` for the files. So as far as is
+known nothing needs to be converted. But a view takes the whole window: a side holds
+only a document, or files open in tabs (`SideSpec` in `project/sides.svelte.ts`).
+And in the core they are one part, whose `mod.rs` does the work of both.
+
+**In the core**, with nothing changed for the writer:
+
+- **The file store stands alone**, and knows nothing of references. The pages and
+  the pictures of a text need files and never a reference.
+- **The reference store lies over it.** It knows which files belong to a work, and
+  gives the list of files what it shows of that.
+- 11 of the 12 places where the library names a part it should not are in the code
+  of the files. They are undone as the file store is parted off.
+
+**On the screen**, as a step of its own, with sketches for the owner first:
+
+- **The word *Library* goes.** *References* and *Files* are two places.
+- **A side can hold any view**, by one common rule. References and files come first.
+  Surfaces cannot stand in a side today either, and could follow.
+- **Room for the trees.** It is rarely necessary to have more than one tree open at
+  a time, and sometimes a second window serves better. One idea is that references
+  and files are lists of their own in the pane at the left where the documents are,
+  each apart and never mixed in one list. The side then holds only what is in the
+  collection or the folder that is chosen there.
+
+**What works across the two stays**, among it: a PDF that is dropped becomes a
+reference with its file, files are named by their reference, and one is asked about
+the files when a reference is deleted.
+
+**Not settled:**
+
+1. Whether the document pane keeps **All**, which lists every reference of the
+   library under *References* and every image under *Images*, when the same lists
+   can stand beside the text; or shows only what the document uses.
+2. Where a file opens that is chosen in *Files* in a side: in the other side, or
+   where the writer chooses.
 
 ## The rest of the window
 
