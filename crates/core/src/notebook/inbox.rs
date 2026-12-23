@@ -416,7 +416,7 @@ impl Inbox {
     /// A new id, later than any this inbox has given.
     fn new_id(&self) -> String {
         let mut last = self.last.lock().unwrap_or_else(PoisonError::into_inner);
-        let ms = crate::history::now_ms().max(*last + 1);
+        let ms = crate::projects::history::now_ms().max(*last + 1);
         *last = ms;
         id_at(ms)
     }
@@ -691,7 +691,7 @@ fn too_large() -> Error {
 /// An id of a thing, or of a note not sent, made now: thirteen digits of
 /// milliseconds, a dash and eight signs at random.
 pub(crate) fn new_id() -> String {
-    id_at(crate::history::now_ms())
+    id_at(crate::projects::history::now_ms())
 }
 
 fn id_at(ms: i64) -> String {

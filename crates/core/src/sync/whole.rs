@@ -17,7 +17,7 @@ use yrs::updates::encoder::Encode;
 use yrs::{Any, Doc, Map, Out, Snapshot, StateVector, Transact, Update};
 
 use crate::error::{Error, IoContext, Result};
-use crate::history::read_records;
+use crate::projects::history::read_records;
 use crate::projects::{LOG, STATE};
 use crate::tr;
 
@@ -177,7 +177,7 @@ pub fn name(whole: &[u8]) -> Option<String> {
 pub(crate) mod tests {
     use super::*;
     use crate::fsutil::write_atomic;
-    use crate::history::{Record, append_record, now_ms};
+    use crate::projects::history::{Record, append_record, now_ms};
     use yrs::{GetString, ReadTxn, Text};
 
     /// A document as the interface would hold it, written in by hand.

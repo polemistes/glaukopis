@@ -16,7 +16,6 @@
     "sharing",
     "notebook",
     "surfaces",
-    "history",
     "projects",
     "document",
     "library",
@@ -45,7 +44,6 @@
     "library/files.rs -> ocr": "",
     "library/small.rs -> ocr": "",
     "notebook.rs -> sync": "",
-    "projects.rs -> history": "",
     "settings.rs -> changes": ""
   }
 }

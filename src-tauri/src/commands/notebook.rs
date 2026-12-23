@@ -154,7 +154,7 @@ fn append_to(
     request: &Request<'_>,
 ) -> CommandResult<()> {
     let (head, update) = with_head::<AppendHead>(request)?;
-    let time = head.time.unwrap_or_else(glaukopis_core::history::now_ms);
+    let time = head.time.unwrap_or_else(glaukopis_core::projects::history::now_ms);
     notebook.append(&update, time)?;
     if update.is_empty() {
         return Ok(());

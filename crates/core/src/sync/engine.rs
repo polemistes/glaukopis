@@ -96,13 +96,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::changes::Area;
 use crate::error::{Error, Result};
-use crate::history::{Record, now_ms};
 use crate::library::{Library, now};
 use crate::net::Client;
 use crate::notebook::Notebook;
 use crate::notebook::inbox::Inbox;
 use crate::notebook::into_document::{self, Zone};
 use crate::paths::DataDir;
+use crate::projects::history::{Record, now_ms};
 use crate::projects::{ProjectInfo, Projects, keep_whole};
 use crate::surfaces::Surfaces;
 use crate::tr;

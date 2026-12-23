@@ -11,11 +11,11 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use glaukopis_core::history::now_ms;
 use glaukopis_core::library::Library;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
+use glaukopis_core::projects::history::now_ms;
 use glaukopis_core::surfaces::Surfaces;
 use glaukopis_core::sync::{self, Hears, Sync, Takes, whole};
 use glaukopis_server::{Config, Server, serve};

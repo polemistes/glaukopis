@@ -32,8 +32,9 @@ use std::sync::Mutex;
 
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil::write_atomic;
-use crate::projects::Projects;
 use crate::tr;
+
+use super::{LOG, Projects};
 
 /// The file of the history, beside the state of the project.
 pub(crate) const CHANGES: &str = "changes.log";
@@ -337,7 +338,7 @@ impl Projects {
         let dir = self.existing_dir(id)?;
         let _writing = lock();
         let Some(mut records) = read_history(&dir.join(CHANGES))? else { return Ok(Vec::new()) };
-        let log = read_records(&dir.join(crate::projects::LOG))?;
+        let log = read_records(&dir.join(LOG))?;
         let skip = taken_in_records(&records, &log);
         records.extend(log.into_iter().skip(skip));
         Ok(records)
@@ -354,7 +355,7 @@ impl Projects {
         let dir = self.existing_dir(id)?;
         let size = |name: &str| fs::metadata(dir.join(name)).map(|m| m.len()).unwrap_or(0);
         let kept = size(CHANGES);
-        Ok(if kept > 0 { kept + size(crate::projects::LOG) } else { 0 })
+        Ok(if kept > 0 { kept + size(LOG) } else { 0 })
     }
 
     /// Deletes the history. The project, and its earlier versions, stay.
@@ -405,7 +406,6 @@ impl Projects {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::projects::LOG;
 
     fn projects() -> (tempfile::TempDir, Projects) {
         let tmp = tempfile::tempdir().unwrap();

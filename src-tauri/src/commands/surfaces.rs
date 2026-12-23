@@ -109,7 +109,7 @@ struct AppendHead {
 #[tauri::command(async)]
 pub fn surface_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
     let (head, update) = with_head::<AppendHead>(&request)?;
-    let time = head.time.unwrap_or_else(glaukopis_core::history::now_ms);
+    let time = head.time.unwrap_or_else(glaukopis_core::projects::history::now_ms);
     state.surfaces.append_change(&head.id, &update, true, time)?;
     let from = window.label().to_owned();
     let passed = SurfaceUpdate { id: head.id, update: B64.encode(&update) };

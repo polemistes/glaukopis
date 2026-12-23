@@ -13,7 +13,6 @@ pub mod document;
 pub mod duplicates;
 pub mod export;
 pub mod found;
-pub mod history;
 pub mod import;
 pub mod isolated;
 pub mod languages;

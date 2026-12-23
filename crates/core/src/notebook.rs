@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! notebook/state.bin      the document as one update
-//! notebook/updates.log    changes since, each in a record (see `history`)
+//! notebook/updates.log    changes since, each in a record (see `projects::history`)
 //! notebook/history/       earlier states, thinned as they age
 //! notebook/notebook.json  how many notes there are, the files they hold, when it was saved
 //! notebook/before-snippets/  the folder as it was before its notes were reshaped into snippets
@@ -35,9 +35,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{IoContext, Result};
 use crate::fsutil::write_atomic;
-use crate::history::{Record, append_record};
 use crate::library::now;
 use crate::paths::DataDir;
+use crate::projects::history::{Record, append_record};
 use crate::projects::{LOG, STATE, keep_history, read_log};
 use crate::tr;
 

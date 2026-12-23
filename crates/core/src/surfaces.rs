@@ -9,7 +9,7 @@
 //! ```text
 //! surfaces/<id>/project.json   its name and its dates
 //! surfaces/<id>/state.bin      the document as one update
-//! surfaces/<id>/updates.log    changes since, each in a record (see `history`)
+//! surfaces/<id>/updates.log    changes since, each in a record (see `projects::history`)
 //! surfaces/<id>/history/       earlier states, thinned as they age
 //! surfaces/.trash/             those deleted, which can be brought back
 //! ```

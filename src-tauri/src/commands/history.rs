@@ -9,8 +9,8 @@ use base64::engine::general_purpose::STANDARD as B64;
 use tauri::State;
 use tauri::ipc::Response;
 
-use glaukopis_core::history::{self, Record, Stretch};
 use glaukopis_core::i18n::tr;
+use glaukopis_core::projects::history::{self, Record, Stretch};
 
 use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;

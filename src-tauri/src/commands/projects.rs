@@ -179,7 +179,7 @@ struct AppendHead {
 #[tauri::command(async)]
 pub fn project_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
     let (head, update) = with_head::<AppendHead>(&request)?;
-    let time = head.time.unwrap_or_else(glaukopis_core::history::now_ms);
+    let time = head.time.unwrap_or_else(glaukopis_core::projects::history::now_ms);
     state.projects.append_change(&head.id, &update, head.here.unwrap_or(true), time)?;
     // What the writer wrote here is marked, for the engine that tells the
     // writer's other computers whether the two wrote apart.
