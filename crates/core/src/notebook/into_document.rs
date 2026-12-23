@@ -173,7 +173,8 @@ pub struct Making {
 
 impl Making {
     /// As the settings of the data folder say, and the device's own time.
-    pub fn of(data: &DataDir, settings: &Map<String, Value>) -> Making {
+    /// `device` tells the name of the device (`sync::device_of`).
+    pub fn of(data: &DataDir, settings: &Map<String, Value>, device: fn(&DataDir) -> String) -> Making {
         let said = |key: &str| settings.get(key).and_then(Value::as_str).map(str::trim).unwrap_or("").to_owned();
         let language = Some(said("textLanguage"))
             .filter(|l| !l.is_empty() && l != "system")
@@ -181,7 +182,7 @@ impl Making {
         let author = author_of(settings);
         Making {
             prefix: said("inboxPrefix"),
-            device: super::device(data),
+            device: device(data),
             writer: author.as_ref().and_then(|a| a.get("name")).and_then(Value::as_str).unwrap_or("").to_owned(),
             language,
             author,
@@ -1228,7 +1229,8 @@ pub enum Came {
 /// folder that receives; puts its pictures among the library's files and
 /// what is no picture in Files; and takes it out of the inbox. A thing
 /// whose pictures could not be put among the library's is not made a
-/// document and stays, for the next time.
+/// document and stays, for the next time. `device` tells the name of the
+/// device, which the synchronization knows (`sync::device_of`).
 pub fn take_in(
     data: &DataDir,
     inbox: &Inbox,
@@ -1236,6 +1238,7 @@ pub fn take_in(
     library: &Mutex<Library>,
     id: &str,
     zone: Zone,
+    device: fn(&DataDir) -> String,
 ) -> Result<Came> {
     let (collected, _picture) = inbox.read(id)?;
     let settings = crate::settings::load(&data.settings_file()).unwrap_or_default();
@@ -1263,7 +1266,7 @@ pub fn take_in(
         device: collected.device.clone(),
         app: collected.app.clone(),
     };
-    let making = Making { zone, ..Making::of(data, &settings) };
+    let making = Making { zone, ..Making::of(data, &settings, device) };
     let Some(made) = make(&thing, &making, OffsetDateTime::now_utc()) else {
         inbox.remove(id)?;
         return Ok(Came::Nothing);

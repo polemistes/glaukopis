@@ -86,6 +86,23 @@ pub fn device() -> String {
     }
 }
 
+/// The name of this device, as what is collected on it says where it was
+/// collected (`docs/plans/snippets-and-stacks.md`, *What is known of a
+/// snippet*): its name among the writer's devices where it has joined a home
+/// of synchronization, else what the system calls it ([`device`]: the
+/// host's name on a computer, the model on a phone). Empty where neither
+/// says one; what is kept of the home is read, and a fault in it is the
+/// same as no home.
+pub fn device_of(data: &DataDir) -> String {
+    let joined = kept::Kept::new(data)
+        .joined()
+        .ok()
+        .flatten()
+        .map(|(joined, _)| joined.name.trim().to_owned())
+        .filter(|name| !name.is_empty());
+    joined.unwrap_or_else(device)
+}
+
 /// Bytes in hex, as the server writes digests and state vectors.
 pub fn hex(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
@@ -115,6 +132,25 @@ pub fn unhex(text: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_device_is_its_name_in_a_home_where_it_has_joined_one_else_the_systems() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data = DataDir::open(tmp.path().join("data")).unwrap();
+        assert_eq!(device_of(&data), device(), "in no home");
+        let home = kept::Kept::new(&data);
+        let joined = kept::Joined {
+            server: "https://example.org".into(),
+            home: "h".into(),
+            device: "d".into(),
+            name: "  The study  ".into(),
+            ..Default::default()
+        };
+        home.join(&joined, "token").unwrap();
+        assert_eq!(device_of(&data), "The study");
+        home.join(&kept::Joined { name: " ".into(), ..joined }, "token").unwrap();
+        assert_eq!(device_of(&data), device(), "a name of nothing is none");
+    }
 
     #[test]
     fn hex_is_read_as_it_is_written() {

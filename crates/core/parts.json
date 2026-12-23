@@ -41,7 +41,6 @@
     "library/figures/batch.rs -> pdf": "",
     "library/files.rs -> import": "",
     "library/files.rs -> ocr": "",
-    "library/small.rs -> ocr": "",
-    "notebook.rs -> sync": ""
+    "library/small.rs -> ocr": ""
   }
 }

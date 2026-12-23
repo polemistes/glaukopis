@@ -1819,7 +1819,15 @@ impl Sync {
         }
         // Not one at a time with a round under way, which the one who shared would wait for: a
         // project is made whole before it is listed, and a round that does not see it yet sends it next.
-        let came = into_document::take_in(&self.data, &self.inbox, &self.projects, &self.library, id, Zone::Here)?;
+        let came = into_document::take_in(
+            &self.data,
+            &self.inbox,
+            &self.projects,
+            &self.library,
+            id,
+            Zone::Here,
+            super::device_of,
+        )?;
         if matches!(came, into_document::Came::Document(_)) {
             self.touched();
         }

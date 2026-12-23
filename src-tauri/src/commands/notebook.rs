@@ -368,7 +368,7 @@ pub fn notebook_take_dropped(state: State<'_, AppState>, ticket: String) -> Comm
 /// home, else what the system calls it. Read by the page once.
 #[tauri::command(async)]
 pub fn notebook_device(state: State<'_, AppState>) -> String {
-    notebook::device(&state.data)
+    glaukopis_core::sync::device_of(&state.data)
 }
 
 /// A file of the store by its hash, whether the library lists it or the notebook holds it alone.
