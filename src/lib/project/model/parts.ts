@@ -15,7 +15,7 @@
 import type { PartGroup, PartPlace } from '$lib/api/templates';
 import { t } from '$lib/i18n';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import type { Project } from './model/project.svelte';
+import type { Project } from './project.svelte';
 
 export interface PartSpec {
   id: string;

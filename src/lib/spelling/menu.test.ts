@@ -1,7 +1,7 @@
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { describe, expect, it, vi } from 'vitest';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { languageName, t } from '$lib/i18n';
 import type { Why } from './plugin';
 

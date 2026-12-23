@@ -3,7 +3,8 @@ import { has, languages } from '$lib/i18n';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { citationLabel, languageOf, locatorWord, setProject } from './references.svelte';
-import { LOCATOR_LABELS, type CiteItem } from './schema';
+import { LOCATOR_LABELS } from '$lib/project/model/schema';
+import { type CiteItem } from '$lib/api/text';
 
 /**
  * A project with a tree under it, in a language, and references of its own:

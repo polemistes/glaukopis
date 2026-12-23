@@ -6,7 +6,7 @@
  */
 
 import type { ChatMessage, ChatQuote, ChatReader } from '$lib/project/model/types';
-import type { Chip } from './reading';
+import type { Chip } from '$lib/project/model/chat-read';
 
 export interface MessageContext {
   /** The id of the one who works here. */

@@ -13,10 +13,10 @@
  */
 
 import { newTextLanguage, t, term } from '$lib/i18n';
-import type { Bound, When } from '$lib/timeline/solve';
+import type { Bound, When } from './solve';
 import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
-import { ThreadMap } from '$lib/comments/threads';
+import { ThreadMap } from './threads';
 import * as Y from 'yjs';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { Awareness } from 'y-protocols/awareness';
@@ -35,8 +35,9 @@ import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
-import { cleanFont, fontChanges, type CarriedFont } from './changing/fonts';
-import { cleanProfile, profileChanges, type CarriedProfile } from './changing/profiles';
+import { cleanFont, fontChanges } from './changing/fonts';
+import { type CarriedFont, type CarriedProfile } from '$lib/api/pages';
+import { cleanProfile, profileChanges } from './changing/profiles';
 import { designChanges, isOfPages } from './changing/designs';
 import { designPictureChanges } from './changing/design-pictures';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
@@ -76,23 +77,11 @@ import {
   type SaveStatus,
   type Summary,
 } from './saving.svelte';
-import { gather, ReadableCopy } from '$lib/org/folder';
-import {
-  REQUIRED,
-  requiredOtherwise,
-  type CompositionChanges,
-  type Required,
-} from '$lib/document/composition';
+import { Copying } from './copying';
+import { REQUIRED, requiredOtherwise, type CompositionChanges, type Required } from './composition';
 import { migrate, needsMigration } from './migrate';
-import {
-  BodyReading,
-  inlineText,
-  readBody,
-  readTitle,
-  titleHtml,
-  type Block,
-  type BodyFacts,
-} from './text';
+import { BodyReading, inlineText, readBody, readTitle, titleHtml, type BodyFacts } from './text';
+import { type Block } from '$lib/api/text';
 import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
 import {
@@ -109,11 +98,11 @@ import {
   type LinkRecord,
   type NodeRecord,
   type PassageKindRecord,
-  type Person,
   type Position,
   type RefRecord,
   type Thread,
 } from './types';
+import { type Person } from '$lib/api/people';
 
 export { HISTORY, LOAD, LOCAL, TIDY } from './origins';
 export type { Me } from './people';
@@ -415,8 +404,8 @@ export class Project {
   /** What a change held back, which the undo is not to keep: see `#holdBack`. */
   #released: Y.Item[] = [];
   readonly #people: People;
-  /** The readable copy in the project's folder, where it has one: see `org/folder.ts`. */
-  readonly #copy: ReadableCopy | null;
+  /** The readable copy in the project's folder, where it has one: see `copying.ts`. */
+  readonly #copy: Copying | null;
   /** Those who are told that the project has changed: see `onChange`. */
   #listeners = new Set<() => void>();
   /** Whether what was on disk has been read. */
@@ -452,7 +441,9 @@ export class Project {
     this.#presence = new Presence(this.doc);
     this.#people = new People(this.doc, this.yUsers, () => this.history.on);
     const readable = persistence?.readable?.bind(persistence);
-    this.#copy = readable ? new ReadableCopy(() => gather(this), readable) : null;
+    this.#copy = readable
+      ? new Copying(() => readable(this), 'the readable copy of the project')
+      : null;
     this.#saving = new Saving(persistence, {
       doc: this.doc,
       summary: () => this.summary(),

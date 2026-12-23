@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Place } from '$lib/viewer/pages';
-import { emptySources, type Sources } from '$lib/viewer/sources';
+import type { Place } from '$lib/api/arrangement';
+import { emptySources } from '$lib/viewer/sources';
+import { type Sources, type MapSide, type SideSpec } from '$lib/api/arrangement';
 import type { SourcesOf } from '$lib/viewer/sources.svelte';
-import {
-  Sides,
-  besideOnArrival,
-  isMap,
-  paneParts,
-  type MapSide,
-  type SideSpec,
-} from './sides.svelte';
+import { Sides, besideOnArrival, isMap, paneParts } from './sides.svelte';
 
 /** The sources of the projects, kept here as the store keeps them, at once. */
 class FakeSources implements SourcesOf {

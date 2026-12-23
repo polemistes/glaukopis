@@ -15,7 +15,7 @@ import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import type { Node } from 'prosemirror-model';
 import type { PageMap } from '$lib/api/pages';
 import { copiedOf } from '$lib/editor/clipboard';
-import { bodySchema, titleSchema } from '$lib/editor/schema';
+import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { numbering, pointerText } from '$lib/figures/numbering.svelte';
 import { putWritten } from '$lib/library/copying';
 import { walkDocument } from '$lib/project/model/document';

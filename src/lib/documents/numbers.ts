@@ -17,7 +17,8 @@ import type { CaptionFound, Imported, ImportedSection } from '$lib/api/imported'
 import type { Design } from '$lib/api/pages';
 import { designOf } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { inlineText, type Block, type Inline } from '$lib/project/model/text';
+import { inlineText } from '$lib/project/model/text';
+import { type Block, type Inline } from '$lib/api/text';
 
 /** Where a level's number is shown that may stand for a name: always, or where there is no name. */
 const ALONE = new Set(['always', 'nameless']);

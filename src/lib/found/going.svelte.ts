@@ -20,7 +20,7 @@ import {
   type Suggestion,
 } from '$lib/api/found';
 import { libraryAddZoteroKeys, type Draft } from '$lib/api/library';
-import type { CiteMode } from '$lib/editor/schema';
+import type { CiteMode } from '$lib/api/text';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import {

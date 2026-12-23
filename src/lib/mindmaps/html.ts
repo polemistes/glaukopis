@@ -15,10 +15,11 @@
 import { DOMParser as SchemaParser } from 'prosemirror-model';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
-import type { CiteItem, CiteMode } from '$lib/editor/schema';
-import { bodySchema } from '$lib/editor/schema';
-import { blocksHtml } from '$lib/project/model/html';
-import { paragraph, readBody, type Block, type Inline } from '$lib/project/model/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
+import { bodySchema } from '$lib/project/model/schema';
+import { blocksHtml } from '$lib/figures/html';
+import { paragraph, readBody } from '$lib/project/model/text';
+import { type Block, type Inline } from '$lib/api/text';
 import { tablesOfHtml } from '$lib/tables/commands';
 import { leave, type LeftOut } from './map';
 

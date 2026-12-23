@@ -18,7 +18,7 @@
   import { settings } from '$lib/state/settings.svelte';
   import { toasts } from '$lib/ui/toast.svelte';
   import { chatShown, chatUi, keepFresh, unreadOf } from './chat.svelte';
-  import { firstWords, markOf, sameMark } from './reading';
+  import { firstWords, markOf, sameMark } from '$lib/project/model/chat-read';
 
   /** How long after a message arrives it is told: those that come with it are told with it. */
   const GATHER = 300;

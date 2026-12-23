@@ -14,7 +14,7 @@ import type { Spot, Step, TextPlace } from '$lib/api/pages';
 
 /** How a text is read in one of the forms it is had in. */
 export interface Reading<N> {
-  /** What a node is, by its name in `editor/schema.ts`; `text` for letters. */
+  /** What a node is, by its name in `project/model/schema.ts`; `text` for letters. */
   name(node: N): string;
   said(node: N, what: string): unknown;
   within(node: N): N[];

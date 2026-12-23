@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { associationMenu, linkHolderOf, type LinkHolder } from './associations';
-import { KIND_COLOURS } from './kinds';
+import { KIND_COLOURS } from './model/kinds';
 import { endsWritten } from './model/changing/links';
 import { Project } from './model/project.svelte';
 import { PROJECT, type LinkRecord } from './model/types';

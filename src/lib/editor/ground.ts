@@ -12,7 +12,7 @@ import { t } from '$lib/i18n';
 import { testHook } from '$lib/shell/testing';
 import { colourOf } from '$lib/ui/colours';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { GROUND, MARKER } from './schema';
+import { GROUND, MARKER } from '$lib/project/model/schema';
 
 /** The colours offered, those of marker pens, by their plain names. */
 export const GROUNDS: readonly (readonly [string, string])[] = [

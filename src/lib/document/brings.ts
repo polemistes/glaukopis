@@ -9,7 +9,7 @@
 import type { ContentsItem, Requirements, TemplatePages } from '$lib/api/templates';
 import { languages, t } from '$lib/i18n';
 import { paperName } from './papers';
-import { PARTS } from '$lib/project/parts';
+import { PARTS } from '$lib/project/model/parts';
 import { generatedPartWords } from './templates';
 
 /** Between two things a type brings, on one line. */

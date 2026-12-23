@@ -11,7 +11,7 @@
 
 import * as Y from 'yjs';
 import type { Found, Passage } from '$lib/api/found';
-import { bodySchema, foundAttrs } from '$lib/editor/schema';
+import { bodySchema, foundAttrs } from '$lib/project/model/schema';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { NodeRecord } from '$lib/project/model/types';
 import { NO_TEXT, signOf } from '$lib/search/passages';

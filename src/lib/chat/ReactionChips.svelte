@@ -7,7 +7,7 @@
    */
   import { languages, t } from '$lib/i18n';
   import { tooltip } from '$lib/ui/tooltip';
-  import type { Chip } from './reading';
+  import type { Chip } from '$lib/project/model/chat-read';
 
   interface Props {
     chips: Chip[];

@@ -8,7 +8,7 @@
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
-  import { kindColour } from './kinds';
+  import { kindColour } from './model/kinds';
   import { editKind, newKind } from './kinds.svelte';
   import type { Project } from './model/project.svelte';
 

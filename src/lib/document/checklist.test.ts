@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Template } from '$lib/api/templates';
 import { Project } from '$lib/project/model/project.svelte';
-import type { Block } from '$lib/project/model/text';
+import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { checklist, quotationsIn } from './checklist';
 

@@ -14,7 +14,7 @@ import {
 } from 'prosemirror-state';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type { DesignShown } from '$lib/api/design';
-import { flow, stand, type Flow, type Stand } from '$lib/editor/schema';
+import { flow, stand, type Flow, type Stand } from '$lib/project/model/schema';
 import { t } from '$lib/i18n';
 
 /** The most that stand beside each other. */

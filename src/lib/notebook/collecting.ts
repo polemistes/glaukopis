@@ -11,7 +11,7 @@ import { Fragment, type Node as PMNode } from 'prosemirror-model';
 import type { FileView } from '$lib/api/files';
 import { filesFolderCreate, filesMove } from '$lib/api/files';
 import { notebookToLibrary, type NotebookFile } from '$lib/api/notebook';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';

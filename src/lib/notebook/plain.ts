@@ -6,7 +6,7 @@
  * made a quotation, and nothing is cited.
  */
 
-import type { Block, Inline, InlineText } from '$lib/project/model/text';
+import type { Block, Inline, InlineText } from '$lib/api/text';
 import { passageOf } from './model/pieces';
 
 function withoutTaken(marks: InlineText['marks']): InlineText['marks'] {

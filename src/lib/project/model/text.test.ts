@@ -11,10 +11,8 @@ import {
   pagebreak,
   paragraph,
   readBody,
-  type Block,
-  type Inline,
-  type InlineText,
 } from './text';
+import { type Block, type Inline, type InlineText } from '$lib/api/text';
 
 const t = (text: string, marks: InlineText['marks'] = {}): Inline => ({
   kind: 'text',

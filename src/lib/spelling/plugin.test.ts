@@ -1,7 +1,7 @@
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 // The dictionaries of the test: these words are wrong, all others right.
 // English has the first; German, which foreign words may be in, the second;

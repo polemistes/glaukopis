@@ -8,11 +8,11 @@
  */
 
 import { balance } from '$lib/project/diagram/layout';
-import { KIND_COLOURS, kindColour, nextKindColour } from '$lib/project/kinds';
+import { KIND_COLOURS, kindColour, nextKindColour } from '$lib/project/model/kinds';
 import type { Portable, PortableElement } from '$lib/project/model/portable';
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from '$lib/api/text';
 import { STATUSES, type Position, type Status } from '$lib/project/model/types';
-import type { When } from '$lib/timeline/solve';
+import type { When } from '$lib/project/model/solve';
 import { newId } from '$lib/util/id';
 import type { Association, MindMap, Topic } from './map';
 

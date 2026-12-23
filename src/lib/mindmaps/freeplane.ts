@@ -13,7 +13,7 @@
  * colour of the edge.
  */
 
-import { isTime } from '$lib/timeline/time';
+import { isTime } from '$lib/project/model/time';
 import { cleanLinkLabel } from '$lib/project/model/changing/links';
 import type { LinkArrow, Status } from '$lib/project/model/types';
 import { escapeAttr, hasMarks, htmlToBlocks, nameHtml, nameOfHtml, plainToBlocks } from './html';

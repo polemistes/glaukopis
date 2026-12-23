@@ -16,8 +16,9 @@ import { pressedFound } from '$lib/found/found.svelte';
 import { pastedTextSlice } from './clipboard';
 import { refMarkKey, RefMarkView } from './refmarks';
 import { citationLabel, currentProject, isMissing, languageOf } from './references.svelte';
-import { notePlace, type CiteItem, type CiteMode } from './schema';
-import { NO_NOTES_BEFORE, numberNotes, type NotesBefore } from './notes';
+import { notePlace } from '$lib/project/model/schema';
+import { type CiteItem, type CiteMode } from '$lib/api/text';
+import { NO_NOTES_BEFORE, numberNotes, type NotesBefore } from '$lib/project/model/note-numbers';
 import { untrack } from 'svelte';
 import { editorUi, hooksOf, OPEN, passing, SHOW, viewsByDom, type ShowIn } from './ui.svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
@@ -158,7 +159,7 @@ function notesBefore(view: EditorView): NotesBefore {
 
 /**
  * Numbers the notes of the text of an editor as the document numbers them
- * (`notes.ts`): when the text has changed, and when the notes before it in
+ * (`project/model/note-numbers.ts`): when the text has changed, and when the notes before it in
  * the document have.
  */
 export function noteNumbers(): Plugin {

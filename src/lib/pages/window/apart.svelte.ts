@@ -7,15 +7,16 @@
  */
 
 import { untrack } from 'svelte';
-import { pagesWindow, type Spot } from '$lib/api/pages';
+import { pagesWindow, type Spot, type Shown } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import { documentOf } from '$lib/project/layout';
 import { PROJECT } from '$lib/project/model/types';
 import { openProjects } from '$lib/project/open-projects.svelte';
-import { isMap, sides, type MapSide } from '$lib/project/sides.svelte';
+import { isMap, sides } from '$lib/project/sides.svelte';
+import { type MapSide } from '$lib/api/arrangement';
 import { notifyError } from '$lib/ui/toast.svelte';
 import type { KindOf } from '../ways';
-import { ownLabel, pagesLabel, PLACE, SHOW, tell, type GoAsked, type Shown } from './between';
+import { ownLabel, pagesLabel, PLACE, SHOW, tell, type GoAsked } from './between';
 
 class PagesApart {
   /** What it was told to show last; nothing while there is no such window. */

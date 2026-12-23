@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { Project } from '$lib/project/model/project.svelte';
 import { cleanType } from '$lib/project/model/changing/held-types';
 import { PROJECT } from '$lib/project/model/types';

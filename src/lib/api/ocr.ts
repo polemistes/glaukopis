@@ -7,7 +7,7 @@ import type { Told } from './backend';
 import type { FileView } from './files';
 import type { Imported } from './imported';
 import type { Reference, StoredFile } from './library';
-import type { Block } from '$lib/project/model/text';
+import type { Block } from './text';
 
 /**
  * How a page is laid out, where Tesseract is told rather than left to judge:

@@ -21,7 +21,7 @@ const { PROJECT } = await import('$lib/project/model/types');
 const { files } = await import('$lib/files/store.svelte');
 const { carriedHere, carriedLooked, carryFonts, chooseFont, fontsTold, LARGE } =
   await import('./carrying-fonts');
-const { sayShared } = await import('$lib/project/shared-through');
+const { sayShared } = await import('$lib/project/model/shared-through');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { carriedFonts } = await import('./fonts');
 

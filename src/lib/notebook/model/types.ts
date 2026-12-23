@@ -5,7 +5,7 @@
  * `docs/plans/the-notebook.md`).
  */
 
-import type { Block } from '$lib/project/model/text';
+import type { Block } from '$lib/api/text';
 import type { About, Source } from '$lib/project/model/sources';
 
 export type {

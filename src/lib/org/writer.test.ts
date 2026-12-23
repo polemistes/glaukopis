@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker } from '$lib/util/fake-worker';
 import type { Answerer } from '$lib/util/worker-client';
-import { FINISH_WAIT, ReadableCopy, writeElsewhere } from './folder';
+import { sendCopy, writeElsewhere } from './folder';
+import { Copying, FINISH_WAIT } from '$lib/project/model/copying';
 import type { OrgProject } from './types';
 import { writeProject } from './write';
 
@@ -64,12 +65,13 @@ describe('the writer of the readable copy, in a thread of its own', () => {
   it('a project closed does not wait for ever on a copy that is not written', async () => {
     vi.useFakeTimers();
     const sent: string[] = [];
-    const copy = new ReadableCopy(
-      () => ({ org: org('now'), beside: { pictures: [], records: [] } }),
-      (text) => {
-        sent.push(text);
-        return new Promise(() => {});
-      },
+    const copy = new Copying(
+      () =>
+        sendCopy({ org: org('now'), beside: { pictures: [], records: [] } }, (text) => {
+          sent.push(text);
+          return new Promise(() => {});
+        }),
+      'the readable copy of the project',
     );
     copy.schedule();
     await vi.advanceTimersByTimeAsync(10);

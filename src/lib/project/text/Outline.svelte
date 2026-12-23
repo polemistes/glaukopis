@@ -35,8 +35,8 @@
     shift,
     type ElementsPayload,
   } from '../elements';
-  import { kindColour } from '../kinds';
-  import { kindLabel } from '../parts';
+  import { kindColour } from '../model/kinds';
+  import { kindLabel } from '../model/parts';
   import PartWord from '../PartWord.svelte';
   import type { Project } from '../model/project.svelte';
   import { subtree } from '../model/tree';

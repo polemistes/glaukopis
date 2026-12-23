@@ -5,7 +5,7 @@ import { buildDocument } from './document';
 import { Project } from './project.svelte';
 import { anchored, at, into, name, shared, sharedAt, spotOf, texts } from './spots';
 import { writeBody, writeName } from './blocks';
-import type { Block, Inline } from './text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from './types';
 
 const t = (text: string): Inline => ({ kind: 'text', text, marks: {} });

@@ -10,9 +10,6 @@
 
 import { call } from './backend';
 import type { LeanDocument } from './documents';
-import type { CarriedFont } from '$lib/project/model/changing/fonts';
-import type { CarriedProfile } from '$lib/project/model/changing/profiles';
-import type { Shown } from '$lib/pages/before';
 
 /** One step of the way to a text within an element: see `Step` in `crates/pages/src/read/reading.rs`. */
 export type Step =
@@ -1128,3 +1125,56 @@ export const pagesStop = (key: string) => call<void>('pages_stop', { key });
  * where it is there already.
  */
 export const pagesWindow = (shown: Shown) => call<void>('pages_window', { shown });
+
+/** A file of a font, as a project carries it. */
+export interface CarriedFont {
+  hash: string;
+  name: string;
+  /** The ending of its name, in small letters. */
+  extension: string;
+  /** The fonts that are in it: more than one where it is a collection. */
+  families: string[];
+}
+
+/** A file of a profile of a press, as a project carries it. */
+export interface CarriedProfile {
+  hash: string;
+  name: string;
+  /** The ending of its name, in small letters. */
+  extension: string;
+  /** What the profile says that it is. */
+  said: string;
+}
+
+/**
+ * How large the pages are shown: a factor of their size on paper; as wide
+ * as the view; each whole in the view; or, where nothing was chosen, as on
+ * paper, and smaller where the view has no room for that.
+ */
+export type Zoom = number | 'width' | 'page' | null;
+
+/** A place on a page: the page, counted from one, and how far across and down it, from 0 to 1. */
+export interface Place {
+  page: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Where the pages of a document were left: the place in the middle of the
+ * view, how large they were shown, and whether two beside each other, or
+ * nothing of these where nothing was chosen.
+ */
+export interface PagesLeft {
+  place: Place;
+  zoom: Zoom;
+  two: boolean | null;
+}
+
+/** What the window shows: a document, by its project and the element whose branch it is. */
+export interface Shown {
+  project: string;
+  at: string;
+  /** Where its pages are to stand, where that is said. */
+  left?: PagesLeft | null;
+}

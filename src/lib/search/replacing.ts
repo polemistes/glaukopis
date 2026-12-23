@@ -21,7 +21,7 @@ import type { Attrs, Mark, Node } from 'prosemirror-model';
 import { canSplit, Transform } from 'prosemirror-transform';
 import { updateYFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { nodeOf } from '$lib/found/change';
 import { markName } from '$lib/found/gather';
 import type { Project } from '$lib/project/model/project.svelte';

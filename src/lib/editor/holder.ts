@@ -18,7 +18,7 @@ import type * as Y from 'yjs';
 import type { DesignShown } from '$lib/api/design';
 import type { Cited } from '$lib/api/documents';
 import type { DragPayload } from '$lib/ui/drag.svelte';
-import type { FigureOf } from './commands';
+import type { FigureOf } from '$lib/project/model/picture-width';
 import type { Written } from '$lib/library/written';
 import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/types';
 

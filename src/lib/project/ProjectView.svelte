@@ -129,14 +129,8 @@
   import { openProjects, type OpenProject } from './open-projects.svelte';
   import { panes } from './panes.svelte';
   import { sideApis } from './side-api.svelte';
-  import {
-    besideOnArrival,
-    isFile,
-    isMap,
-    sides,
-    type MapSide,
-    type SideSpec,
-  } from './sides.svelte';
+  import { besideOnArrival, isFile, isMap, sides } from './sides.svelte';
+  import { type MapSide, type SideSpec } from '$lib/api/arrangement';
 
   // ---- the arrangement, as it was kept and as it changes ----
 

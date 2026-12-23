@@ -20,12 +20,8 @@
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { countWords } from '$lib/project/model/document';
   import type { Project } from '$lib/project/model/project.svelte';
-  import {
-    PROJECT,
-    ROLES,
-    type Contributor,
-    type DocumentSettings,
-  } from '$lib/project/model/types';
+  import { PROJECT, ROLES, type DocumentSettings } from '$lib/project/model/types';
+  import { type Contributor } from '$lib/api/people';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';

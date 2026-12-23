@@ -8,7 +8,7 @@
  */
 
 import { WorkerClient } from '$lib/util/worker-client';
-import type { LabelWords } from '$lib/editor/labels';
+import type { LabelWords } from '$lib/project/model/labels';
 import type { ProjectFound, ReadDocument } from './everything';
 import type { SearchOptions } from './matching';
 import { reader, type Asked, type Counted } from './reader';

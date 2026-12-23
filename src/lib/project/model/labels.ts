@@ -3,7 +3,7 @@
  * short form ("Nagy 1979, 45"), and the words that point to a figure, a
  * table, an equation or a part ("Figure 3", "(2)"). One rule, without the
  * interface: the editor gives it the words of the interface and of the
- * document's format and language (`references.svelte.ts`,
+ * document's format and language (`editor/references.svelte.ts`,
  * `figures/numbering.svelte.ts`), and the search through everything, in a
  * worker that has neither, is given the same words with what it is asked
  * (`search/everything.ts`). Each had its own copy of the rule before, and
@@ -11,8 +11,9 @@
  * otherwise.
  */
 
-import { LOCATOR_LABELS, type CiteItem, type CiteMode } from './schema';
-import type { RefForm } from '$lib/project/model/text';
+import { LOCATOR_LABELS } from './schema';
+import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { RefForm } from '$lib/api/text';
 
 // ---- citations ----
 
@@ -171,4 +172,21 @@ export const PLAIN_WORDS: LabelWords = {
 /** The words of a citation, from words sent as data. */
 export function citationWordsOf(words: LabelWords['citation']): CitationWords {
   return { ...words, locator: (kind) => words.locators[kind] ?? '' };
+}
+
+/** Something that stands in the document and can be pointed to. */
+export interface Pointed {
+  id: string;
+  kind: PointedKind;
+  /** Its number in the document, if it has one. */
+  number: string | null;
+  /** What the document calls it: *Figure 2*, *(3)*, *Chapter 1*. Of one without a number, what such things are called. */
+  called: string;
+  /** What tells it from the others: what is said of a figure, the formula, the name of a part. */
+  words: string;
+  /** The element it stands in, or is. */
+  element: string;
+  /** Of a figure: its picture. */
+  file?: string;
+  extension?: string;
 }

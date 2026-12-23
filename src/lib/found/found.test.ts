@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DOMSerializer } from 'prosemirror-model';
-import { bodySchema } from '$lib/editor/schema';
-import { blocksHtml } from '$lib/project/model/html';
+import { bodySchema } from '$lib/project/model/schema';
+import { blocksHtml } from '$lib/figures/html';
 import { foundUi, goThroughWhenOpen, pressedFound, takeWaiting } from './found.svelte';
 import { p, t, zotero } from './testing';
 

@@ -39,7 +39,7 @@
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
   import { editorUi } from '$lib/editor/ui.svelte';
-  import { blocksHtml } from '../model/html';
+  import { blocksHtml } from '$lib/figures/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';
   import { pressedFound } from '$lib/found/found.svelte';
   import { t } from '$lib/i18n';
@@ -49,11 +49,11 @@
   import { tooltip } from '$lib/ui/tooltip';
   import type { Other, Project } from '../model/project.svelte';
   import type { NodeRecord } from '../model/types';
-  import { saidWords } from '../elements';
-  import { kindColour } from '../kinds';
-  import { kindLabel, placeOf, placeWords } from '../parts';
+  import { saidWords } from '../model/said-words';
+  import { kindColour } from '../model/kinds';
+  import { kindLabel, placeOf, placeWords } from '../model/parts';
   import PartWord from '../PartWord.svelte';
-  import { describeWhen } from '$lib/timeline/solve';
+  import { describeWhen } from '../model/solve';
   import { pieces } from '../pieces';
   import { reviewing } from '$lib/review/context';
   import { reviewDrawn } from '$lib/review/drawn';

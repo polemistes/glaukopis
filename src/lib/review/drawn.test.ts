@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { blocksHtml } from '$lib/project/model/html';
+import { blocksHtml } from '$lib/figures/html';
 import { readBody } from '$lib/project/model/text';
 import { drawnHolder, markDrawn, unmarkDrawn } from './drawn';
 import type { Mark } from './marks';

@@ -6,7 +6,7 @@
 
 import * as Y from 'yjs';
 import { updateYFragment } from 'y-prosemirror';
-import { bodySchema, titleSchema } from '$lib/editor/schema';
+import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Edit, NodeJSON } from './engine';
 import { findItem, wordId } from './moments';

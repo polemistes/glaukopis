@@ -10,7 +10,7 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { tableRead, type Sheet } from '$lib/api/tables';
 import { placeForBlock } from '$lib/editor/commands';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { rectAt } from '$lib/editor/ui.svelte';
 import { t } from '$lib/i18n';
 import { fileEnding } from '$lib/util/file-name';

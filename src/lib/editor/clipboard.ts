@@ -28,9 +28,8 @@ import { readBlocks } from '$lib/org/read';
 import type { OrgTextOptions } from '$lib/org/types';
 import { blockElements } from '$lib/project/model/blocks';
 import { groupingOf, renamed, type BasedKind } from '$lib/project/model/families';
-import type { Block } from '$lib/project/model/text';
+import type { Block, CiteItem, CiteMode } from '$lib/api/text';
 import { citationLabel } from './references.svelte';
-import type { CiteItem, CiteMode } from './schema';
 
 /**
  * Whether pasted text is Org: a block of Org, a headline, an item of a
@@ -376,7 +375,7 @@ function grouped(holder: globalThis.Node, own: readonly BasedKind[]) {
 }
 
 /**
- * Points of a list as nested lists, as `project/model/html.ts` makes them:
+ * Points of a list as nested lists, as `figures/html.ts` makes them:
  * a point deeper than the one before it begins a list within that point,
  * and a run of points of another kind at one depth is a list of its own. A
  * point given a number keeps it.

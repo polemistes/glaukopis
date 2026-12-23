@@ -16,9 +16,9 @@ import {
   tableWidth,
   withLabel,
   type Labelled,
-} from '$lib/editor/schema';
+} from '$lib/project/model/schema';
 import { hooksOf, OPEN, passing } from '$lib/editor/ui.svelte';
-import type { FigureOf } from '$lib/editor/commands';
+import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
 import { refForm } from '$lib/project/model/text';
 import { fileEnding } from '$lib/util/file-name';

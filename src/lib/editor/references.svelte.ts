@@ -11,8 +11,14 @@ import { library } from '$lib/state/library.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { RefRecord } from '$lib/project/model/types';
 import terms from '../../../resources/csl/locator-terms.json';
-import { LOCATOR_LABELS, type CiteItem, type CiteMode } from './schema';
-import { citationText, itemText, type CitationWords, type LabelWords } from './labels';
+import { LOCATOR_LABELS } from '$lib/project/model/schema';
+import { type CiteItem, type CiteMode } from '$lib/api/text';
+import {
+  citationText,
+  itemText,
+  type CitationWords,
+  type LabelWords,
+} from '$lib/project/model/labels';
 import { notifyError } from '$lib/ui/toast.svelte';
 
 export interface RefLabel {
@@ -200,7 +206,7 @@ export function citationWordsData(language?: string | null): LabelWords['citatio
 
 /**
  * One cited work in short: "Nagy 1979, 45". With the language of the text,
- * what the locator counts is said in it. The rule is `labels.ts`.
+ * what the locator counts is said in it. The rule is `project/model/labels.ts`.
  */
 export function itemLabel(
   item: CiteItem,

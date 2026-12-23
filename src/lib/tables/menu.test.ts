@@ -23,7 +23,7 @@ vi.stubGlobal(
 );
 
 const { bodyPlugins } = await import('$lib/editor/plugins');
-const { bodySchema } = await import('$lib/editor/schema');
+const { bodySchema } = await import('$lib/project/model/schema');
 const { insertTable, tableNow } = await import('./commands');
 const { TableTools } = await import('./views.svelte');
 

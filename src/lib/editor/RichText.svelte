@@ -37,7 +37,7 @@
   import { copyWritten, putWritten } from '$lib/library/copying';
   import type { Cited } from '$lib/api/documents';
   import { keyOf } from '$lib/shell/keys.svelte';
-  import { bodySchema, titleSchema } from './schema';
+  import { bodySchema, titleSchema } from '$lib/project/model/schema';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import { editorUi, rectAt } from './ui.svelte';
   import { sharedUndo } from './undo';

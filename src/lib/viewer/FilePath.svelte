@@ -15,7 +15,7 @@
   import { files } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
   import { viewing } from '$lib/project/ProjectView.svelte';
-  import type { FileSide } from '$lib/project/sides.svelte';
+  import type { FileSide } from '$lib/api/arrangement';
   import { projects } from '$lib/state/projects.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';

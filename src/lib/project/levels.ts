@@ -14,7 +14,7 @@ import { holderOf } from '$lib/document/documents.svelte';
 import { term } from '$lib/i18n';
 import { newId } from '$lib/util/id';
 import type { Project } from './model/project.svelte';
-import { partSpec } from './parts';
+import { partSpec } from './model/parts';
 
 /** A level or an other part of a document, by its id, with what it is called. */
 export interface Level {

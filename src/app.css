@@ -641,7 +641,7 @@ body.dragging * {
   counter-set: item var(--given);
 }
 /* Drawn without an editor, the points stand in lists of HTML, for other
-   programs (lib/project/model/html.ts), each with its number written: the
+   programs (figures/html.ts), each with its number written: the
    lists' own marks are not drawn, so that a point looks as it does where
    it is written. */
 .prose.static ol,
@@ -802,7 +802,7 @@ body.dragging * {
 
 /* A note, in the text: its number, and what it says, to be read where it
    stands. The number is given by the page, as the document numbers the
-   note (lib/editor/notes.ts). */
+   note (project/model/note-numbers.ts). */
 .footnote {
   display: inline;
   margin: 0 0.12em;

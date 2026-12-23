@@ -50,8 +50,8 @@
     wanted,
     widthWanted,
     type Gesture,
-    type Place,
   } from './pages';
+  import { type Place } from '$lib/api/arrangement';
   import PageText from './PageText.svelte';
   import { picture } from './picture';
 

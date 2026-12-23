@@ -19,7 +19,8 @@
   import type { ShownSide } from '$lib/project/ProjectView.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { projects } from '$lib/state/projects.svelte';
-  import { router, type MapMode } from '$lib/state/router.svelte';
+  import { router } from '$lib/state/router.svelte';
+  import { type MapMode } from '$lib/api/arrangement';
   import Divider from '$lib/ui/Divider.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';

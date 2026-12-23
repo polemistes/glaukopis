@@ -4,8 +4,7 @@
  */
 
 import type { FileKind } from '$lib/api/files';
-
-export type MapMode = 'diagram' | 'text' | 'pages' | 'timeline';
+import type { MapMode } from '$lib/api/arrangement';
 
 const MODES: readonly MapMode[] = ['diagram', 'text', 'pages', 'timeline'];
 

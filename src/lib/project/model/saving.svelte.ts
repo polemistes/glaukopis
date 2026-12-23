@@ -8,7 +8,7 @@
 
 import type { Kept } from './whence';
 import * as Y from 'yjs';
-import type { RefRecord } from './types';
+import type { Project } from './project.svelte';
 
 /**
  * Where what is saved is written. `S` is what is told of it when the whole
@@ -29,7 +29,7 @@ export interface Persistence<S = Summary> {
    * the pictures it shows by their hash, and the works it cites. Where it
    * is given, it is written a little after the whole is saved.
    */
-  readable?(org: string, beside: { pictures: string[]; records: RefRecord[] }): Promise<void>;
+  readable?(project: Project): Promise<void>;
   /**
    * Keeps where things came from with the project on this computer, where it
    * does not follow the project to the others; none where

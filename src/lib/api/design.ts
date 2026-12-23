@@ -6,8 +6,7 @@
  */
 
 import { call } from './backend';
-import type { OutlineDocument } from '$lib/project/model/document';
-import type { OwnKind } from './documents';
+import type { OutlineDocument, OwnKind } from './documents';
 import type { Design, DesignChanges, PagesRequest } from './pages';
 import type { TemplatePages } from './templates';
 

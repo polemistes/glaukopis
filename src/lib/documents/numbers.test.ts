@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Imported } from '$lib/api/imported';
 import { makeImported } from '$lib/project/model/import';
 import { Project } from '$lib/project/model/project.svelte';
-import { inlineText, type Inline } from '$lib/project/model/text';
+import { inlineText } from '$lib/project/model/text';
+import { type Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { mayBeNameless, numbersIn, withoutNumbers } from './numbers';
 

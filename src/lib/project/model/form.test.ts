@@ -14,7 +14,7 @@ import {
   raiseForm,
   saysForm,
 } from './form';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from './schema';
 
 /** A text of two paragraphs, and between them a block no schema of ours has. */
 function withUnknownBlock(doc: Y.Doc): Y.XmlFragment {
@@ -117,7 +117,7 @@ describe('the form of the texts', () => {
   });
 
   it('is the third in this version, in which the notebook is reshaped into snippets', () => {
-    // Raised with what is added to `editor/schema.ts` that an earlier version does not know, and with
+    // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
     // the snippets of the new shape, which no block or mark needs; see ADR 0111.
     expect(FORM).toBe(3);
   });

@@ -7,7 +7,7 @@
  * toasts read them from here.
  */
 
-import type { ChatMessage, ChatReaction, ChatReader } from '$lib/project/model/types';
+import type { ChatMessage, ChatReaction, ChatReader } from './types';
 
 /**
  * The message that was read last, as it is kept on this computer with the

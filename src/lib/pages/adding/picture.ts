@@ -14,11 +14,11 @@
 
 import * as Y from 'yjs';
 import type { MapThing, PageMap, Step, TextPlace } from '$lib/api/pages';
-import { widthFor } from '$lib/editor/commands';
+import { widthFor } from '$lib/project/model/picture-width';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay, shared, texts } from '$lib/project/model/spots';
-import type { FigureBlock } from '$lib/project/model/text';
+import type { FigureBlock } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import type { Rect } from '../drawn-boxes';
 

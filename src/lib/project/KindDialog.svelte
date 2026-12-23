@@ -15,7 +15,7 @@
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { KIND_COLOURS, nextKindColour } from './kinds';
+  import { KIND_COLOURS, nextKindColour } from './model/kinds';
   import { rememberKind } from './kinds.svelte';
   import type { Project } from './model/project.svelte';
 

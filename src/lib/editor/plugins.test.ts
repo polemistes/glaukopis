@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { kindOf, setKind } from './commands';
 import { bodyPlugins } from './plugins';
 import { DOMSerializer } from 'prosemirror-model';
-import { bodySchema, safeHref } from './schema';
+import { bodySchema, safeHref } from '$lib/project/model/schema';
 import { editorOf, shapeOf, type as typeIn } from './testing';
 
 let view: EditorView | undefined;

@@ -18,7 +18,7 @@ import { t } from '$lib/i18n';
 import { truncate } from '$lib/library/format';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Component } from 'svelte';
-import { KIND_COLOURS } from './kinds';
+import { KIND_COLOURS } from './model/kinds';
 import { Project } from './model/project.svelte';
 import type { LinkArrow, LinkRecord } from './model/types';
 

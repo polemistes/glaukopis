@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Inline } from '$lib/project/model/text';
+import type { Inline } from '$lib/api/text';
 import type { RefRecord } from '$lib/project/model/types';
 import { writeContentLines, writeLine, type InlineReading, type InlineWriting } from './inline';
 import { readProject } from './read';

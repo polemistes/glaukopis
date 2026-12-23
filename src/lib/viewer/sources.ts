@@ -7,22 +7,7 @@
 
 import { FILE, keptZoom } from '$lib/ui/zoom';
 import { newId } from '$lib/util/id';
-import type { Place } from './pages';
-
-/** A tab: a file of the library, by its hash, the place in it, and how large its pages are shown. */
-export interface SourceTab {
-  id: string;
-  file: string;
-  place: Place;
-  /** A factor of the size on paper; none for the width of the side. */
-  zoom: number | null;
-}
-
-export interface Sources {
-  tabs: SourceTab[];
-  /** The tab shown; none only where there are no tabs. */
-  active: string | null;
-}
+import type { Place, SourceTab, Sources } from '$lib/api/arrangement';
 
 export const emptySources = (): Sources => ({ tabs: [], active: null });
 

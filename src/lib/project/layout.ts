@@ -12,18 +12,19 @@
  * window's, kept with the settings (`sides.svelte.ts`).
  */
 
-import { readMark, type ReadMark } from '$lib/chat/reading';
+import { readMark, type ReadMark } from './model/chat-read';
 import {
   keptBeginning,
   readBeginning,
   type Beginning,
   type StoredBeginning,
 } from '$lib/comments/unsent';
-import type { Place, Zoom } from '$lib/pages/before';
-import { modeOf, type MapMode } from '$lib/state/router.svelte';
+import { modeOf } from '$lib/state/router.svelte';
+import { type MapMode } from '$lib/api/arrangement';
 import type { Camera } from '$lib/ui/camera';
 import { keptZoom } from '$lib/ui/zoom';
 import { PROJECT } from './model/types';
+import type { PagesLeft } from '$lib/api/pages';
 
 /** The elements there are, by id: `project.nodes` will do. */
 export interface Elements {
@@ -42,17 +43,6 @@ export interface Left {
  * project opened again brings it, where the other side is free.
  */
 export type Beside = { kind: 'tabs' } | { kind: 'map'; at: string; mode: MapMode };
-
-/**
- * Where the pages of a document were left: the place in the middle of the
- * view, how large they were shown, and whether two beside each other, or
- * nothing of these where nothing was chosen.
- */
-export interface PagesLeft {
-  place: Place;
-  zoom: Zoom;
-  two: boolean | null;
-}
 
 /** What a project keeps of how it was looked at, as it is written with it. */
 export interface StoredView {

@@ -6,7 +6,7 @@
    * the document has it, which is told.
    */
   import { untrack } from 'svelte';
-  import type { Flow, Stand } from '$lib/editor/schema';
+  import type { Flow, Stand } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';
   import { flows, placed, sides, type Usual } from './placing';
 

@@ -16,7 +16,7 @@ import { isUnlisted } from '$lib/project/elsewhere';
 import type { ElementPicture } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { About } from '$lib/project/model/sources';
-import type { Block } from '$lib/project/model/text';
+import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { eachBlock } from '$lib/notebook/model/pieces';
 

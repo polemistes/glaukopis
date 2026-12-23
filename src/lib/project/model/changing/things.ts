@@ -15,14 +15,14 @@
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
-import { widthFor } from '$lib/editor/commands';
+import { widthFor } from '../picture-width';
 import { newId } from '$lib/util/id';
 import { writeBody } from '../blocks';
 import { str } from '../origins';
 import type { Project } from '../project.svelte';
 import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
-import { nameFor } from '$lib/notebook/model/names';
+import { nameFor } from '../names';
 import { makeNode } from './elements';
 import { holdsNothing, isEmptyParagraph } from './texts';
 

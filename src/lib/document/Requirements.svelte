@@ -13,7 +13,7 @@
     type Limit,
     type Required,
     type RequirementChanges,
-  } from './composition';
+  } from '$lib/project/model/composition';
   import { templateUsedCached } from './documents.svelte';
 
   interface Props {

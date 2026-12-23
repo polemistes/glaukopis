@@ -27,7 +27,7 @@ import {
   type Template,
   type TemplateSummary,
 } from '$lib/api/templates';
-import { composed, type CompositionChanges } from '$lib/document/composition';
+import { composed, type CompositionChanges } from '$lib/project/model/composition';
 import { designAt, designOf } from './designs';
 import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';

@@ -4,9 +4,10 @@ import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { bodyPlugins } from '$lib/editor/plugins';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { Project } from '$lib/project/model/project.svelte';
-import { readBody, type Block, type Inline } from '$lib/project/model/text';
+import { readBody } from '$lib/project/model/text';
+import { type Block, type Inline } from '$lib/api/text';
 import {
   around,
   intoCitation,

@@ -15,7 +15,7 @@
  * - The children of every element stand in the order of the tree:
  *   nothing an element is set as moves it, and as many of a part as
  *   the writer has are printed; one printed nowhere is left out. Those set as
- *   a part of the catalogue (`project/parts.ts`) among the direct children of
+ *   a part of the catalogue (`project/model/parts.ts`) among the direct children of
  *   the element at the top are the parts of the document, each a branch of its
  *   own: its text at level 0, its children from level 1. Among them are those
  *   of what Glaukopis makes itself, a title page, a table of contents, a
@@ -41,12 +41,14 @@ import type {
   LeanDocument,
   LeanSection,
   OwnKind,
+  OutlineDocument,
 } from '$lib/api/documents';
-import { partOf, type PartSpec } from '$lib/project/parts';
+import { partOf, type PartSpec } from './parts';
 import { ownKindsOf } from './changing/passage-kinds';
 import type { Project } from './project.svelte';
-import { readTitle, type Block, type Inline } from './text';
-import type { Contributor } from './types';
+import { readTitle } from './text';
+import { type Block, type Inline } from '$lib/api/text';
+import type { Contributor } from '$lib/api/people';
 
 const DEEPEST = 12;
 
@@ -291,9 +293,6 @@ interface Reading {
   blocks: (element: string) => Block[];
   name: (element: string) => Inline[];
 }
-
-/** A document without its texts: its elements, how they stand, and what in them may be numbered. */
-export type OutlineDocument = Pick<ExportDocument, 'language' | 'parts' | 'sections' | 'order'>;
 
 /** The id by which something numbered is asked about: the element it stands in, and the how manieth in that it is. */
 export const numberedId = (element: string, nth: number) => `${element}#${nth}`;

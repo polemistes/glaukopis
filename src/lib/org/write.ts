@@ -6,7 +6,7 @@
  * the kinds of the project as well; an element the document type it holds.
  */
 
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from '$lib/api/text';
 import { headlineSign } from './escape';
 import { bodyLines, takenName, targetsOf, textContext, type TextContext } from './blocks';
 import { writeLine } from './inline';

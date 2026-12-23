@@ -27,7 +27,7 @@ import { library } from '$lib/state/library.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notify, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import type { Block } from '$lib/project/model/text';
+import type { Block } from '$lib/api/text';
 import type { Project } from '$lib/project/model/project.svelte';
 import { eachBlock, eachInline } from '$lib/notebook/model/pieces';
 import { plainBlocks } from '$lib/notebook/plain';

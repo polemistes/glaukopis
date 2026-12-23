@@ -5,7 +5,7 @@
    * document has, or a new one written here (`labels.ts`).
    */
   import { untrack } from 'svelte';
-  import type { Labelled } from '$lib/editor/schema';
+  import type { Labelled } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';
   import { labelChoices, labelChosen, labelWritten, NEW_LABEL } from './labels';
 

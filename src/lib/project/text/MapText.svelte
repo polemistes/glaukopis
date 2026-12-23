@@ -25,11 +25,11 @@
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
   import { continueLine, continuesAt } from '$lib/editor/numbers';
-  import { widthFor } from '$lib/editor/commands';
+  import { widthFor } from '../model/picture-width';
   import type { KeyAction } from '$lib/editor/plugins';
   import type RichText from '$lib/editor/RichText.svelte';
   import type { FocusAt } from '$lib/editor/RichText.svelte';
-  import { bodySchema } from '$lib/editor/schema';
+  import { bodySchema } from '../model/schema';
   import { editorUi, hooksOf, viewsByDom } from '$lib/editor/ui.svelte';
   import { citationLabel } from '$lib/editor/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
@@ -49,7 +49,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import LinesField from '$lib/ui/LinesField.svelte';
   import { associationMenu, linkHolderOf } from '../associations';
-  import { kindColour } from '../kinds';
+  import { kindColour } from '../model/kinds';
   import { endsWritten } from '../model/changing/links';
   import { holdsNothing } from '../model/changing/texts';
   import {

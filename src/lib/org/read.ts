@@ -12,8 +12,8 @@
  * it.
  */
 
-import type { Block } from '$lib/project/model/text';
-import { partSpec } from '$lib/project/parts';
+import type { Block } from '$lib/api/text';
+import { partSpec } from '$lib/project/model/parts';
 import type { KindRecord, PassageKindRecord, RefRecord } from '$lib/project/model/types';
 import { HEADLINE_WORDS, headlineSign, slug } from './escape';
 import { keptAsDraft, readBody, textContext, type TextContext } from './blocks';

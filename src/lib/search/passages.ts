@@ -22,8 +22,9 @@
  * table and the paragraphs of a cell stand apart, and are never joined.
  */
 
-import type { CiteItem, CiteMode } from '$lib/editor/schema';
-import { refForm, type Block, type Inline, type RefForm } from '$lib/project/model/text';
+import type { CiteItem, CiteMode } from '$lib/api/text';
+import { refForm } from '$lib/project/model/text';
+import { type Block, type Inline, type RefForm } from '$lib/api/text';
 
 /** What stands in a passage for what is not text. */
 export const NO_TEXT = '￼';
@@ -72,7 +73,7 @@ const str = (value: unknown): string => (typeof value === 'string' ? value : '')
 
 /**
  * What a thing in the line that is no text stands as in a passage, by its
- * name in the schema (`editor/schema.ts`) and what it says (`attr`): the
+ * name in the schema (`project/model/schema.ts`) and what it says (`attr`): the
  * one table every reader of a text follows, the three of the search and
  * the one of the citations that were found (`found/gather.ts`), so that
  * they all read the same text with the same offsets. A citation, a note,

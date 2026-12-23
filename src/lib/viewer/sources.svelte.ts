@@ -12,8 +12,9 @@
 import { SvelteMap } from 'svelte/reactivity';
 import { projectSaveSources, projectSources } from '$lib/api/projects';
 import { beforeClose } from '$lib/state/closing';
-import type { Place } from './pages';
-import { emptySources, readSources, type Sources } from './sources';
+import type { Place } from '$lib/api/arrangement';
+import { emptySources, readSources } from './sources';
+import { type Sources } from '$lib/api/arrangement';
 
 /** What the sides ask of the sources of a project. */
 export interface SourcesOf {

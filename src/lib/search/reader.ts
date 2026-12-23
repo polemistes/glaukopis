@@ -6,7 +6,7 @@
  */
 
 import type { Answerer } from '$lib/util/worker-client';
-import type { LabelWords } from '$lib/editor/labels';
+import type { LabelWords } from '$lib/project/model/labels';
 import {
   citedIn,
   documentsOf,

@@ -22,7 +22,7 @@
   import { snippetImageEdit } from '$lib/pictures/edit-image.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { t } from '$lib/i18n';
-  import type { FileSide } from '$lib/project/sides.svelte';
+  import type { FileSide } from '$lib/api/arrangement';
   import { sides } from '$lib/project/sides.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';

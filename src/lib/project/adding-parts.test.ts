@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Template } from '$lib/api/templates';
-import { suggestedParts } from '$lib/document/composition';
+import { suggestedParts } from './model/composition';
 import { documents } from '$lib/document/documents.svelte';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { PARTS } from '$lib/project/parts';
+import { PARTS } from './model/parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import articleFile from '../../../resources/templates/article.json';
 import { addPartAfter, addPartOfType, insertPartItems } from './adding-parts';

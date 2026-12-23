@@ -7,7 +7,7 @@
 
 import { SvelteMap } from 'svelte/reactivity';
 import type { PagesView } from '$lib/pages';
-import type { MapMode } from '$lib/state/router.svelte';
+import type { MapMode } from '$lib/api/arrangement';
 import type MapDiagram from './diagram/MapDiagram.svelte';
 import type MapText from './text/MapText.svelte';
 import type { OpenProject } from './open-projects.svelte';

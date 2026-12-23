@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as contract from '$lib/api/contract.generated';
 import type { PartKindEntry } from '$lib/api/templates';
-import { Project } from './model/project.svelte';
-import { PROJECT } from './model/types';
+import { Project } from './project.svelte';
+import { PROJECT } from './types';
 import {
   PARTS,
   isCatalogueKind,

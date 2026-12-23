@@ -6,7 +6,7 @@
  * thread of the search can read an Org file too.
  */
 
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from '$lib/api/text';
 import type {
   DocumentSettings,
   KindRecord,
@@ -17,7 +17,7 @@ import type {
   Status,
   TimelineSettings,
 } from '$lib/project/model/types';
-import type { When } from '$lib/timeline/solve';
+import type { When } from '$lib/project/model/solve';
 import type { About, Source } from '$lib/project/model/sources';
 import type { PagesSaid } from '$lib/project/model/changing/designs';
 import type { HeldType } from '$lib/project/model/changing/held-types';

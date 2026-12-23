@@ -13,7 +13,8 @@
   import ShowFileButton from '$lib/viewer/ShowFileButton.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { lookup } from './references.svelte';
-  import { LOCATOR_LABELS, type CiteMode } from './schema';
+  import { LOCATOR_LABELS } from '$lib/project/model/schema';
+  import { type CiteMode } from '$lib/api/text';
 
   /** What is said of the place in the work, and around it. */
   interface Said {

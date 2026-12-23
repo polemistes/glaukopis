@@ -12,7 +12,7 @@ import {
 } from './clipboard';
 import { citationLabel } from './references.svelte';
 import { citationWritten } from '$lib/library/written';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 /** What is pasted into an empty paragraph of a text, as the editor then holds it. */
 function pasted(text: string): string[] {

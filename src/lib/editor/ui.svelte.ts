@@ -6,10 +6,9 @@
 
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
-import type { Pointed } from '$lib/figures/numbering.svelte';
-import type { RefForm } from '$lib/project/model/text';
+import type { Pointed } from '$lib/project/model/labels';
+import type { RefForm, CiteItem, CiteMode } from '$lib/api/text';
 import type { EditorHooks } from './plugins';
-import type { CiteItem, CiteMode } from './schema';
 
 export interface PickRequest {
   anchor: RectLike;

@@ -22,11 +22,12 @@ import { picturesUi, type PictureScope } from '$lib/figures/images.svelte';
 import { reviewAsk } from '$lib/review/asked.svelte';
 import { Review } from '$lib/review/review.svelte';
 import { sourceFor } from '$lib/review/source';
-import type { MapMode } from '$lib/state/router.svelte';
+import type { MapMode } from '$lib/api/arrangement';
 import type { Project } from './model/project.svelte';
 import { arrivals } from './pane-adding.svelte';
 import { panes } from './panes.svelte';
-import { sides, type DocumentTab } from './sides.svelte';
+import { sides } from './sides.svelte';
+import { type DocumentTab } from '$lib/api/arrangement';
 
 /** What the document pane asks of the window: the active side and its project. */
 export interface DocumentPaneHost {

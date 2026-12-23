@@ -8,7 +8,7 @@
   import Search from '@lucide/svelte/icons/search';
   import CitationItem from '$lib/editor/CitationItem.svelte';
   import { lookup } from '$lib/editor/references.svelte';
-  import type { CiteMode } from '$lib/editor/schema';
+  import type { CiteMode } from '$lib/api/text';
   import { languages, t } from '$lib/i18n';
   import { truncate, wordsAround } from '$lib/library/format';
   import { certain, describeItem } from './works';

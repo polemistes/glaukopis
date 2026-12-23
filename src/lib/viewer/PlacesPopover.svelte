@@ -22,7 +22,7 @@
   import Popover from '$lib/ui/Popover.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { defaultName, renamed, withBookmark, without } from './bookmarks';
-  import type { Place } from './pages';
+  import type { Place } from '$lib/api/arrangement';
 
   interface Props {
     anchor: HTMLElement | null;

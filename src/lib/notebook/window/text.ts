@@ -13,7 +13,7 @@
 import { Node } from 'prosemirror-model';
 import type { NotebookFile } from '$lib/api/notebook';
 import type { NoteText } from '$lib/api/notewindow';
-import { bodySchema, safeHref } from '$lib/editor/schema';
+import { bodySchema, safeHref } from '$lib/project/model/schema';
 import { fileEnding } from '$lib/util/file-name';
 
 /** The nodes the window makes, and so the nodes read of a snippet. */

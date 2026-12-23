@@ -5,7 +5,7 @@
    */
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { untrack } from 'svelte';
-  import type { Flow, Stand } from '$lib/editor/schema';
+  import type { Flow, Stand } from '$lib/project/model/schema';
   import LabelChoice from '$lib/figures/LabelChoice.svelte';
   import Placing from '$lib/figures/Placing.svelte';
   import { t } from '$lib/i18n';

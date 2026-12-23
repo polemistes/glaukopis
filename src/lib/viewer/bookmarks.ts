@@ -7,7 +7,7 @@
 
 import type { Bookmark } from '$lib/api/files';
 import { newId } from '$lib/util/id';
-import type { Place } from './pages';
+import type { Place } from '$lib/api/arrangement';
 
 /** The most bookmarks a file keeps, and the longest name of one, as the core keeps them. */
 export const MOST = 500;

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { lineNumbers, linesOf, stretches, stretchNumbers, type CountedLine } from './lines';
-import { linemark, pagebreak, paragraph, type Inline } from './text';
-import type { Numbering } from './families';
+import { linemark, pagebreak, paragraph } from './text';
+import { type Inline } from '$lib/api/text';
+import type { Numbering } from '$lib/api/text';
 
 const line = (number: string | null = null, counted = true, always = false): CountedLine => ({
   counted,

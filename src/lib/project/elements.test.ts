@@ -16,7 +16,7 @@ import { PROJECT } from './model/types';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { levelsAt } from './levels';
 import { makeOwnPart } from './own-part.svelte';
-import { PARTS } from './parts';
+import { PARTS } from './model/parts';
 
 function project() {
   const p = new Project(null);

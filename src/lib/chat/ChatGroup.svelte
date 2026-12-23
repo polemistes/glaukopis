@@ -11,7 +11,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import ChatMessageRow from './ChatMessageRow.svelte';
   import type { MessageContext } from './context';
-  import type { Group } from './reading';
+  import type { Group } from '$lib/project/model/chat-read';
 
   let { group, ctx }: { group: Group; ctx: MessageContext } = $props();
 

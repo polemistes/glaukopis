@@ -12,7 +12,7 @@
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { fromBase64 } from '$lib/util/base64';
 import { listen } from '@tauri-apps/api/event';
-import type { Block } from '$lib/project/model/text';
+import type { Block } from './text';
 import { call, inTauri, withHead, type Count, type Told } from './backend';
 import type { FileView } from './files';
 

@@ -4,7 +4,7 @@ import type { Spot } from '$lib/api/pages';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from './project.svelte';
 import { writeBody } from './blocks';
-import type { Block } from './text';
+import type { Block } from '$lib/api/text';
 import { PROJECT } from './types';
 
 const para = (text: string): Block => ({

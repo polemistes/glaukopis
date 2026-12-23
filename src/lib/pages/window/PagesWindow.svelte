@@ -16,7 +16,7 @@
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
   import { t } from '$lib/i18n';
-  import type { PagesLeft } from '$lib/project/layout';
+  import type { PagesLeft } from '$lib/api/pages';
   import { PROJECT } from '$lib/project/model/types';
   import { OpenProjects, type OpenProject } from '$lib/project/open-projects.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
@@ -44,8 +44,8 @@
     TEXT,
     type MadeWith,
     type GoAsked,
-    type Shown,
   } from './between';
+  import { type Shown } from '$lib/api/pages';
   import { pagesOpener } from './opener';
 
   let { made }: { made: MadeWith } = $props();

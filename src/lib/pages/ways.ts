@@ -21,9 +21,9 @@ import type {
   MapWord,
   PageMap,
   TextPlace,
+  LevelLook,
 } from '$lib/api/pages';
 import type { KindFamily } from '$lib/api/documents';
-import type { LevelLook } from '$lib/api/pages';
 import { given, numberOf, samePlace, spaceAt, under } from './under';
 
 /** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */

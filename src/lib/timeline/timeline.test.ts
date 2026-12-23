@@ -3,7 +3,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { addChronology } from './chronology';
 import { timelineOf } from './lanes';
-import { describeWhen, solve, type When } from './solve';
+import { describeWhen, solve, type When } from '$lib/project/model/solve';
 import {
   precisionOf,
   readDuration,
@@ -12,7 +12,7 @@ import {
   writeDuration,
   writeTime,
   writeYear,
-} from './time';
+} from '$lib/project/model/time';
 
 describe('times as they are written', () => {
   it('reads years, with BC and AD, as astronomers count them', () => {

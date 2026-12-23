@@ -1,6 +1,6 @@
 /** Printing and export, reference styles, how documents look. Mirrors `commands/documents.rs`. */
 
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from './text';
 import { call } from './backend';
 import type { FontFamily, PagesRequest } from './pages';
 import type { Template } from './templates';
@@ -302,3 +302,6 @@ export const documentExport = (
 export const documentExportStop = (ticket: string) =>
   call<void>('document_export_stop', { ticket });
 export const openPath = (path: string, reveal = false) => call<void>('open_path', { path, reveal });
+
+/** A document without its texts: its elements, how they stand, and what in them may be numbered. */
+export type OutlineDocument = Pick<ExportDocument, 'language' | 'parts' | 'sections' | 'order'>;

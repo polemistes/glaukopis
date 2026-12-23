@@ -11,7 +11,7 @@ import * as Y from 'yjs';
 import { formInUpdate, formOf } from '$lib/project/model/form';
 import { LOAD } from '$lib/project/model/origins';
 import { blocksText } from '$lib/project/model/text';
-import { nameFor } from './names';
+import { nameFor } from '$lib/project/model/names';
 import { Notebook, SNIPPETS_FORM, type NotebookTold } from './notebook.svelte';
 import { isOldShape, oldNotes, reshapingOf } from './reshape';
 

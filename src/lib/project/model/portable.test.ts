@@ -6,7 +6,8 @@ import { levelsAt } from '../levels';
 import { makeOwnPart } from '../own-part.svelte';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from './project.svelte';
-import { linemark, paragraph, type Block, type Inline } from './text';
+import { linemark, paragraph } from './text';
+import { type Block, type Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from './types';
 
 const HASH = 'b'.repeat(64);

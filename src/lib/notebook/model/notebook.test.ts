@@ -4,7 +4,7 @@ import { ySyncPlugin, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from 'y-p
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { NotebookSummary } from '$lib/api/notebook';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { Notebook, type NotebookPersistence } from './notebook.svelte';
 
 const HASH = 'a'.repeat(64);

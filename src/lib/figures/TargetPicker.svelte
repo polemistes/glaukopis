@@ -13,7 +13,8 @@
   import { keyLabel } from '$lib/shell/keys.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import Popover from '$lib/ui/Popover.svelte';
-  import { numbering, pointerText, type Pointed } from './numbering.svelte';
+  import { numbering, pointerText } from './numbering.svelte';
+  import { type Pointed } from '$lib/project/model/labels';
   import { pictures } from './pictures.svelte';
 
   interface Props {

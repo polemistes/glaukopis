@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { t } from '$lib/i18n';
-import type { MapMode } from '$lib/state/router.svelte';
+import type { MapMode } from '$lib/api/arrangement';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
 const { projects, sharingRename, confirm, notifyOk, notifyError, writeElsewhere } = vi.hoisted(

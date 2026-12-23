@@ -5,7 +5,7 @@
    */
   import { untrack } from 'svelte';
   import TextWrap from '@lucide/svelte/icons/text-wrap';
-  import type { Stand } from '$lib/editor/schema';
+  import type { Stand } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';
   import { labelChoices, labelChosen } from './labels';
   import { mathematics } from './math.svelte';

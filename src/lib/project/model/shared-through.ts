@@ -6,7 +6,7 @@
  */
 
 import type { Sharing } from '$lib/api/projects';
-import type { Project } from './model/project.svelte';
+import type { Project } from './project.svelte';
 
 /** How a project is shared, as it can change while it is open. */
 interface SharedAs {

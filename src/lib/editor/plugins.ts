@@ -35,7 +35,6 @@ import { newId } from '$lib/util/id';
 import { keyWent, OPEN } from './ui.svelte';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import {
-  type FigureOf,
   insertEquation,
   insertFootnote,
   insertMath,
@@ -47,6 +46,7 @@ import {
   toggle,
   toggleDone,
 } from './commands';
+import { type FigureOf } from '$lib/project/model/picture-width';
 import { boxRule, ticking } from './ticking';
 import { runBrackets } from './brackets';
 import { breakKey, enterKey, indentKey, joinLineKey, lineEnterKey, lineMarks } from './keys';

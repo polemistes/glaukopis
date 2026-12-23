@@ -7,7 +7,7 @@
   import { editReference } from '$lib/library/references.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import CitationItem from './CitationItem.svelte';
-  import type { CiteItem, CiteMode } from './schema';
+  import type { CiteItem, CiteMode } from '$lib/api/text';
   import { editorUi, type CitationRequest } from './ui.svelte';
 
   interface Props {

@@ -12,7 +12,7 @@
  */
 
 import { projectLoad, type ProjectInfo } from '$lib/api/projects';
-import type { LabelWords } from '$lib/editor/labels';
+import type { LabelWords } from '$lib/project/model/labels';
 import { citationWordsData } from '$lib/editor/references.svelte';
 import { documentWord, t } from '$lib/i18n';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';

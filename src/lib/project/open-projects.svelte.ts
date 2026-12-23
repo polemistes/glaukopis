@@ -23,18 +23,11 @@ import { beforeClose } from '$lib/state/closing';
 import { openProject, projects, rememberOpened } from '$lib/state/projects.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { closedHere, openHere } from './elsewhere';
-import { sayShared } from './shared-through';
-import type { ReadMark } from '$lib/chat/reading';
+import { sayShared } from './model/shared-through';
+import type { ReadMark } from './model/chat-read';
 import { fieldThere, type Beginning } from '$lib/comments/unsent';
-import {
-  leftAt,
-  readMemory,
-  toStore,
-  type Beside,
-  type Left,
-  type Memory,
-  type PagesLeft,
-} from './layout';
+import { leftAt, readMemory, toStore, type Beside, type Left, type Memory } from './layout';
+import { type PagesLeft } from '$lib/api/pages';
 import type { Camera } from '$lib/ui/camera';
 import { Drafts } from './drafts.svelte';
 import type { Project } from './model/project.svelte';

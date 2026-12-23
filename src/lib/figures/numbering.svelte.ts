@@ -27,37 +27,21 @@ import { documents } from '$lib/document/documents.svelte';
 import { numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { levelsAt } from '$lib/project/levels';
-import { partOf } from '$lib/project/parts';
-import type { RefForm } from '$lib/project/model/text';
+import { partOf } from '$lib/project/model/parts';
+import type { RefForm } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
-import type { NotesBefore } from '$lib/editor/notes';
-import { pointerText as pointerWords, type PointedKind } from '$lib/editor/labels';
+import type { NotesBefore } from '$lib/project/model/note-numbers';
+import { pointerText as pointerWords, type PointedKind } from '$lib/project/model/labels';
 import { isOwnLabel } from './labels';
+import type { Pointed } from '$lib/project/model/labels';
 
 export type { PointedKind };
-
-/** Something that stands in the document and can be pointed to. */
-export interface Pointed {
-  id: string;
-  kind: PointedKind;
-  /** Its number in the document, if it has one. */
-  number: string | null;
-  /** What the document calls it: *Figure 2*, *(3)*, *Chapter 1*. Of one without a number, what such things are called. */
-  called: string;
-  /** What tells it from the others: what is said of a figure, the formula, the name of a part. */
-  words: string;
-  /** The element it stands in, or is. */
-  element: string;
-  /** Of a figure: its picture. */
-  file?: string;
-  extension?: string;
-}
 
 export interface Within {
   figure: (Written | null)[];
   table: (Written | null)[];
   equation: (Written | null)[];
-  /** The notes that stand before the element in the document (`editor/notes.ts`). */
+  /** The notes that stand before the element in the document (`project/model/note-numbers.ts`). */
   notes: NotesBefore;
 }
 
@@ -167,7 +151,7 @@ export function captionLabel(written: Written | null, said: boolean): string {
 
 /**
  * The words that point to something, as the document calls it. Nothing,
- * when it cannot be pointed to. The rule is `editor/labels.ts`, which the
+ * when it cannot be pointed to. The rule is `project/model/labels.ts`, which the
  * search through everything follows as well.
  */
 export function pointerText(pointed: Pointed | undefined, form: RefForm): string {

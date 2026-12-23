@@ -1,7 +1,7 @@
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { insertRefMark, labelBefore, nextLabel } from './refmarks';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 const { nodes } = bodySchema;
 

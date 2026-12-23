@@ -2,11 +2,11 @@
   import { t } from '$lib/i18n';
   import { place, type RectLike } from '$lib/ui/floating';
   import { hydrate } from '$lib/figures/hydrate.svelte';
-  import { saidWords } from './elements';
-  import { kindColour } from './kinds';
-  import { kindLabel } from './parts';
-  import { describeWhen } from '$lib/timeline/solve';
-  import { blocksHtml, excerpt } from './model/html';
+  import { saidWords } from './model/said-words';
+  import { kindColour } from './model/kinds';
+  import { kindLabel } from './model/parts';
+  import { describeWhen } from './model/solve';
+  import { blocksHtml, excerpt } from '$lib/figures/html';
   import type { Project } from './model/project.svelte';
 
   interface Props {

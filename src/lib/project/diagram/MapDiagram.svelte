@@ -8,7 +8,7 @@
   import Minimize2 from '@lucide/svelte/icons/minimize-2';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import { commentsUi } from '$lib/comments/ui.svelte';
-  import { widthFor } from '$lib/editor/commands';
+  import { widthFor } from '../model/picture-width';
   import { colourOf, initials } from '$lib/sharing/connection.svelte';
   import type { KeyAction } from '$lib/editor/plugins';
   import { numbering } from '$lib/figures/numbering.svelte';

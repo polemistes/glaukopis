@@ -8,7 +8,7 @@
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
-import type { Inline } from '../text';
+import type { Inline } from '$lib/api/text';
 import type { RefRecord } from '../types';
 
 export const referenceChanges = {

@@ -31,10 +31,12 @@
     type MapThing,
     type Spot,
     type TextPlace,
+    type Place,
+    type Zoom,
   } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
-  import type { PagesLeft } from '$lib/project/layout';
+  import type { PagesLeft } from '$lib/api/pages';
   import { isMade } from '$lib/project/model/spots';
   import type { Project } from '$lib/project/model/project.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
@@ -63,8 +65,6 @@
     roomForTwo,
     scaleOf,
     seen,
-    type Place,
-    type Zoom,
   } from './laid';
   import Folds from './Folds.svelte';
   import Borders from './borders/Borders.svelte';

@@ -3,7 +3,7 @@ import type { SnippetTree } from './tree/snippets.svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile } from '$lib/api/notebook';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 const PHOTO = 'a'.repeat(64);
 const UPRIGHT = 'b'.repeat(64);
@@ -34,7 +34,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: v
 
 const { takeFiles, takePasted, htmlText } = await import('./taking');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
-const { nameFor } = await import('./model/names');
+const { nameFor } = await import('$lib/project/model/names');
 const { notifyError, toasts } = await import('$lib/ui/toast.svelte');
 const { formatRoute } = await import('$lib/state/router.svelte');
 const { t } = await import('$lib/i18n');

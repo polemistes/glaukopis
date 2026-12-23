@@ -2,7 +2,7 @@ import { Node } from 'prosemirror-model';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile } from '$lib/api/notebook';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 const api = vi.hoisted(() => ({ notebookToLibrary: vi.fn() }));
 const files = vi.hoisted(() => ({ filesFolderCreate: vi.fn(), filesMove: vi.fn() }));

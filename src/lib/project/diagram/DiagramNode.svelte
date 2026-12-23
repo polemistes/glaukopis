@@ -20,8 +20,8 @@
   import type { MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { compareCopy } from '../copies.svelte';
-  import { kindColour } from '../kinds';
-  import { kindLabel } from '../parts';
+  import { kindColour } from '../model/kinds';
+  import { kindLabel } from '../model/parts';
   import PartWord from '../PartWord.svelte';
   import { number, statusWords } from '../status';
   import type { Other, Project } from '../model/project.svelte';

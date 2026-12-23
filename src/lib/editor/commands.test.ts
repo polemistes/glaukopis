@@ -15,7 +15,7 @@ import {
 } from './commands';
 import { settings } from '$lib/state/settings.svelte';
 import { bodyPlugins } from './plugins';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { editorOf, press, shapeOf, type } from './testing';
 
 let view: EditorView | undefined;

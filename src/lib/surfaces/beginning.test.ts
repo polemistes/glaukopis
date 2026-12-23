@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Piece } from '$lib/notebook/model/types';
-import { paragraph, type Block } from '$lib/project/model/text';
+import { paragraph } from '$lib/project/model/text';
+import { type Block } from '$lib/api/text';
 import { beginningOf, PARTS } from './beginning';
 
 const words = (text: string): Block => paragraph([{ kind: 'text', text, marks: {} }]);

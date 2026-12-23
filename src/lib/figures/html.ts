@@ -4,19 +4,19 @@
  * what else is said of it as data attributes, as the editor draws one, its
  * lines parted by line breaks; where its stretch is numbered, each line that
  * shows a number has it before it, counted here as the editor counts them
- * (`lines.ts`). Items of a list that stand together are a list of `ul` or
+ * (`project/model/lines.ts`). Items of a list that stand together are a list of `ul` or
  * `ol`, nested by their indent, so that other programs get lists; each item
  * holds its paragraph. A page or column break is a `div.pagebreak`.
  */
 
 import { citationLabel, isMissing } from '$lib/editor/references.svelte';
-import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/editor/schema';
-import { isPictureName } from '$lib/figures/pictures.svelte';
+import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/project/model/schema';
+import { isPictureName } from './pictures.svelte';
 import { languageName, t } from '$lib/i18n';
 import { colourOf } from '$lib/ui/colours';
-import { groupingOf, type BasedKind } from './families';
-import { linesOf, stretches, stretchNumbers, type Shown } from './lines';
-import type { Block, Inline, InlineLineMark, ParagraphBlock } from './text';
+import { groupingOf, type BasedKind } from '$lib/project/model/families';
+import { linesOf, stretches, stretchNumbers, type Shown } from '$lib/project/model/lines';
+import type { Block, Inline, InlineLineMark, ParagraphBlock } from '$lib/api/text';
 
 /** The notes met so far. */
 type Notes = { n: number };
@@ -98,7 +98,7 @@ function inlines(list: Inline[], notes: Notes): string {
       case 'footnote':
         notes.n++;
         // The note is read where it stands, after its number, which is put in
-        // where the text is shown: it is counted through the document (`editor/notes.ts`).
+        // where the text is shown: it is counted through the document (`project/model/note-numbers.ts`).
         // A line may break before it, as a column of a table that holds it may be narrow.
         out +=
           `<span class="footnote${i.content.length ? '' : ' blank'}"${i.place ? ` data-place="${i.place}"` : ''}>` +

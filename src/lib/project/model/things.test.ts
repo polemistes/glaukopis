@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from './project.svelte';
 import { blocksText } from './text';
 import { PROJECT } from './types';
-import { nameFor } from '$lib/notebook/model/names';
+import { nameFor } from './names';
 
 /** A project with one element under the top. */
 function project() {

@@ -1,7 +1,7 @@
 /** Documents that are brought in, to become maps. Mirrors `commands/reading.rs`. */
 
-import type { Block, Inline } from '$lib/project/model/text';
-import type { Contributor } from '$lib/project/model/types';
+import type { Block, Inline } from './text';
+import type { Contributor } from './people';
 import { fileEnding } from '$lib/util/file-name';
 import { call } from './backend';
 

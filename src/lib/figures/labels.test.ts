@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { labelOf, labelShown } from '$lib/editor/schema';
+import { labelOf, labelShown } from '$lib/project/model/schema';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
-import { readBody, type Block } from '$lib/project/model/text';
+import { readBody } from '$lib/project/model/text';
+import { type Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import {
   labelChoices,

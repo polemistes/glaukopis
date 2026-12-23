@@ -2,7 +2,7 @@
   /**
    * When an element is: at a point or over a span, each end a time written
    * in words, or after, before or during another element. See
-   * `timeline/solve.ts` for what is read from it.
+   * `project/model/solve.ts` for what is read from it.
    */
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
@@ -13,8 +13,8 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import type { Bound, When } from './solve';
-  import { isTime, readDuration, type Axis } from './time';
+  import type { Bound, When } from '$lib/project/model/solve';
+  import { isTime, readDuration, type Axis } from '$lib/project/model/time';
 
   interface Props {
     project: Project;

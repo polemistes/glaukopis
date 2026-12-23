@@ -5,13 +5,7 @@
  */
 
 import type { Template } from '$lib/api/templates';
-import type {
-  Block,
-  Inline,
-  InlineLineMark,
-  ParagraphBlock,
-  TableCell,
-} from '$lib/project/model/text';
+import type { Block, Inline, InlineLineMark, ParagraphBlock, TableCell } from '$lib/api/text';
 import type { OrgElement, OrgProject } from './types';
 
 type Marks = Record<string, Record<string, unknown> | true>;

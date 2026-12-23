@@ -19,13 +19,8 @@ import * as Y from 'yjs';
 import { str } from './origins';
 import { sheetsOf, sheetsOut } from './sheets';
 import { fillBody, fillTitle, inlineText, readTitle } from './text';
-import {
-  PROJECT,
-  type Contributor,
-  type DocumentSettings,
-  type Person,
-  type TimelineSettings,
-} from './types';
+import { PROJECT, type DocumentSettings, type TimelineSettings } from './types';
+import { type Contributor, type Person } from '$lib/api/people';
 
 type YNode = Y.Map<unknown>;
 

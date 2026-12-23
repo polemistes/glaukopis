@@ -28,7 +28,7 @@ import type {
   Step,
 } from '$lib/api/pages';
 import { hasDesignOfItsOwn, labelsAt } from '$lib/document/designs';
-import type { Labelled } from '$lib/editor/schema';
+import type { Labelled } from '$lib/project/model/schema';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';

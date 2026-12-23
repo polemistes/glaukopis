@@ -4,7 +4,8 @@
  * state is the window's, kept with its arrangement, not a project's.
  */
 
-import { paneParts, type Arrangement, type DocumentTab, type PaneParts } from './sides.svelte';
+import { paneParts, type PaneParts } from './sides.svelte';
+import { type Arrangement, type DocumentTab } from '$lib/api/arrangement';
 
 export class Panes {
   /** Whether the document pane is open. */

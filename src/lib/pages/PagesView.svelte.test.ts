@@ -10,8 +10,8 @@ import type {
   PagesMade,
   PagesRequest,
   Spot,
+  PagesLeft,
 } from '$lib/api/pages';
-import type { PagesLeft } from '$lib/project/layout';
 
 // The view is mounted, pressed and scrolled, so with the browser's Svelte:
 // the tests otherwise run with the server's, in which nothing is followed.

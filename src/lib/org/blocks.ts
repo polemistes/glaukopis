@@ -39,14 +39,10 @@ import type {
   Stand,
   TableBlock,
   TableCell,
-} from '$lib/project/model/text';
-import { labelOf, type Labelled } from '$lib/editor/schema';
-import {
-  groupingOf,
-  KIND_FACTS,
-  type BasedKind,
-  type Numbering,
-} from '$lib/project/model/families';
+} from '$lib/api/text';
+import { labelOf, type Labelled } from '$lib/project/model/schema';
+import { groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
+import { type Numbering } from '$lib/api/text';
 import { escapeCodeLine, isConstruct, isEscapedLine, slug, unescapeCodeLine } from './escape';
 import { readGrid, writeGrid } from './grid';
 import {

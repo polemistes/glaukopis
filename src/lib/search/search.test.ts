@@ -3,16 +3,10 @@ import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { bodySchema, titleSchema } from '$lib/editor/schema';
+import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { HASH, cell, list, note, p, project, quote, t } from '$lib/found/testing';
-import {
-  linemark,
-  paragraph,
-  readBody,
-  readTitle,
-  type Block,
-  type Inline,
-} from '$lib/project/model/text';
+import { linemark, paragraph, readBody, readTitle } from '$lib/project/model/text';
+import { type Block, type Inline } from '$lib/api/text';
 import { Matcher, NO_OPTIONS, fold, type SearchOptions } from './matching';
 import { NO_TEXT, bodyPassages, titlePassage, type Labels } from './passages';
 import { offsetOf, positionOf, readBodyDoc, readTitleDoc } from './prosemirror';

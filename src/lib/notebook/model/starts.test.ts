@@ -1,7 +1,7 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { Notebook } from './notebook.svelte';
 import { cleanStartText } from './starts';
 

@@ -26,21 +26,23 @@
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
-import type { Bound, When } from '$lib/timeline/solve';
+import type { Bound, When } from './solve';
 import { newId } from '$lib/util/id';
 import { writeBody, writeName } from './blocks';
 import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { HeldFile } from './files';
-import { called, chosenOf, isNamed, textsIn, type CarriedFont } from './changing/fonts';
-import type { CarriedProfile } from './changing/profiles';
+import { called, chosenOf, isNamed, textsIn } from './changing/fonts';
+import { type CarriedFont } from '$lib/api/pages';
+import type { CarriedProfile } from '$lib/api/pages';
 import { ownPicturesIn } from './changing/design-pictures';
 import { isOfPages, kindRenamed, type PagesSaid } from './changing/designs';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '../levels';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
 import { plain, sourceOf, type NewSource, type Source } from './sources';
-import { inlineText, readTitle, type Block, type Inline } from './text';
+import { inlineText, readTitle } from './text';
+import { type Block, type Inline } from '$lib/api/text';
 import { topmost } from './tree';
 import {
   PROJECT,

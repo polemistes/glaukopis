@@ -9,7 +9,7 @@
  */
 
 import { pagesKnown } from '$lib/api/contract.generated';
-import { partsInOrder } from '$lib/document/composition';
+import { partsInOrder } from '$lib/project/model/composition';
 import { asStep } from '$lib/document/design-paths';
 import { holderOf, typeAtCached } from '$lib/document/documents.svelte';
 import { term } from '$lib/i18n';

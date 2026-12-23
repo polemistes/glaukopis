@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { PLAIN_WORDS, type LabelWords } from '$lib/editor/labels';
+import { PLAIN_WORDS, type LabelWords } from '$lib/project/model/labels';
 import { HASH, note, oldDocument, p, project, t } from '$lib/found/testing';
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
 import { Engine } from './engine';
 import { around, documentsOf, readProject, searchProject, type ProjectFound } from './everything';

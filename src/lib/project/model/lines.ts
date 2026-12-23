@@ -27,8 +27,9 @@
  * all* shows nothing.
  */
 
-import { countedKind, type BasedKind, type Numbering, type Side } from './families';
-import type { Block, Inline, InlineLineMark, ParagraphBlock } from './text';
+import { countedKind, type BasedKind } from './families';
+import { type Numbering, type Side } from '$lib/api/text';
+import type { Block, Inline, InlineLineMark, ParagraphBlock } from '$lib/api/text';
 
 /** What the count needs of a line. */
 export interface CountedLine {

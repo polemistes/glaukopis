@@ -24,7 +24,7 @@
   import { openMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { fileEnding } from '$lib/util/file-name';
-  import type { Sources } from './sources';
+  import type { Sources } from '$lib/api/arrangement';
 
   interface Props {
     sources: Sources;

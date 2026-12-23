@@ -15,8 +15,8 @@
 import type { Project } from '$lib/project/model/project.svelte';
 import { subtree } from '$lib/project/model/tree';
 import type { Lane, NodeRecord } from '$lib/project/model/types';
-import { solve, type Placed, type Solved, type When } from './solve';
-import type { Axis } from './time';
+import { solve, type Placed, type Solved, type When } from '$lib/project/model/solve';
+import type { Axis } from '$lib/project/model/time';
 
 export interface TimelineLane {
   /** The element the lane is. */

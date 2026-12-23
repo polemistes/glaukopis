@@ -30,7 +30,7 @@ import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { letGoProfiles } from '$lib/print/profiles';
-import { sharedThrough } from '$lib/project/shared-through';
+import { sharedThrough } from '$lib/project/model/shared-through';
 import { t } from '$lib/i18n';
 import { toasts } from '$lib/ui/toast.svelte';
 import { heldBy } from './documents.svelte';

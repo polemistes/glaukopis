@@ -9,7 +9,7 @@
   import { pictures, showPicture } from '$lib/figures/pictures.svelte';
   import Thumb from '$lib/files/Thumb.svelte';
   import { newTextLanguage } from '$lib/i18n';
-  import { blocksHtml } from '$lib/project/model/html';
+  import { blocksHtml } from '$lib/figures/html';
   import { inlineText } from '$lib/project/model/text';
   import HeldFile from '$lib/notebook/HeldFile.svelte';
   import type { Piece } from '$lib/notebook/model/types';

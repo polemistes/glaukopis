@@ -6,7 +6,7 @@
  */
 
 import type { Route } from '$lib/state/router.svelte';
-import type { SideSpec } from '$lib/project/sides.svelte';
+import type { SideSpec } from '$lib/api/arrangement';
 
 /** The headings of the guide that places open at, by the place. A test holds them to the guide. */
 export const HEADINGS = {

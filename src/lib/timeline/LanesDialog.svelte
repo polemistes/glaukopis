@@ -13,7 +13,7 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { kindColour } from '$lib/project/kinds';
+  import { kindColour } from '$lib/project/model/kinds';
 
   interface Props {
     project: Project;

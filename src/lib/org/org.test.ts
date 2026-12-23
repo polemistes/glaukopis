@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from '$lib/api/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
 import { br, everything, mark, p, t, trapBlocks, TRAPS } from './fixtures';
 import { normalInlines } from './inline';

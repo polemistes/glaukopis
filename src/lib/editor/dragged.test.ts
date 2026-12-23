@@ -4,7 +4,7 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { draggedIn, movesDragged } from './dragged';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 const { paragraph } = bodySchema.nodes;
 const p = (words = '') => paragraph.create({ kind: 'text' }, words ? bodySchema.text(words) : null);

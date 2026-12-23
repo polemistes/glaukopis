@@ -4,7 +4,7 @@
  * where they are told of at length.
  */
 
-import type { CiteMode } from '$lib/editor/schema';
+import type { CiteMode } from './text';
 import { call } from './backend';
 import type { Draft } from './library';
 

@@ -12,7 +12,7 @@ import { str, type YNode } from '../origins';
 import type { Project } from '../project.svelte';
 import { fillBody, fillTitle } from '../text';
 import { isAncestor, subtree, topmost } from '../tree';
-import type { When } from '$lib/timeline/solve';
+import type { When } from '../solve';
 import {
   PROJECT,
   type DocumentSettings,

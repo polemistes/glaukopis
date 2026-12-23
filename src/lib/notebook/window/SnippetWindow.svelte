@@ -36,7 +36,7 @@
   import type { TextHolder } from '$lib/editor/holder';
   import RichText from '$lib/editor/RichText.svelte';
   import WritingTools from '$lib/editor/WritingTools.svelte';
-  import { bodySchema } from '$lib/editor/schema';
+  import { bodySchema } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';
   import { keyOf, keysFor } from '$lib/shell/keys.svelte';
   import { testHook } from '$lib/shell/testing';

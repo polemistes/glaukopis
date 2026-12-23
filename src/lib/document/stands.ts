@@ -9,7 +9,7 @@
  */
 
 import type { Project } from '$lib/project/model/project.svelte';
-import { partOf } from '$lib/project/parts';
+import { partOf } from '$lib/project/model/parts';
 
 /**
  * What each of the elements directly under `at` is in its document, in the

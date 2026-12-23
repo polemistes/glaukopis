@@ -28,24 +28,22 @@ import { cleanPagesSaid, type PagesSaid } from '$lib/project/model/changing/desi
 import { cleanHeldType, type HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 import type { KindFamily } from '$lib/api/documents';
-import { KIND_COLOURS } from '$lib/project/kinds';
+import { KIND_COLOURS } from '$lib/project/model/kinds';
 import {
   LINK_ARROWS,
   ROLES,
-  type Contributor,
   type DocumentSettings,
   type KindRecord,
   type LinkArrow,
   type PassageKindRecord,
-  type Person,
   type Position,
   type PrintAsked,
-  type Role,
   type Status,
   type TimelineSettings,
 } from '$lib/project/model/types';
-import type { CompositionChanges } from '$lib/document/composition';
-import type { When } from '$lib/timeline/solve';
+import { type Contributor, type Person, type Role } from '$lib/api/people';
+import type { CompositionChanges } from '$lib/project/model/composition';
+import type { When } from '$lib/project/model/solve';
 import { escapeCodeLine, slug, unescapeCodeLine } from './escape';
 import type { OrgElement, OrgLink, OrgNote, OrgThread } from './types';
 

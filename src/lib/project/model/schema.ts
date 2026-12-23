@@ -10,6 +10,7 @@
 import { colourOf } from '$lib/ui/colours';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
+import type { CiteItem, CiteMode } from '$lib/api/text';
 
 /**
  * How a language is named where a passage says it is in one. The interface
@@ -37,29 +38,11 @@ export function safeHref(href: unknown): href is string {
   return !scheme || ['http', 'https', 'mailto', 'ftp', 'doi'].includes(scheme);
 }
 
-/** One work cited, with what is said about the place in it. */
-export interface CiteItem {
-  /** The id of the reference in the library. */
-  id: string;
-  /** Page numbers or another place in the work: "45", "45–67", "3.2". */
-  locator?: string;
-  /** What the locator counts, when not pages: chapter, line, verse, … */
-  label?: string;
-  /** Words before: "see", "cf." */
-  prefix?: string;
-  /** Words after: "and passim". */
-  suffix?: string;
-  /** The author is named in the sentence; the citation gives the year only. */
-  suppressAuthor?: boolean;
-}
-
-export type CiteMode = 'normal' | 'intext';
-
 /**
  * Kinds of locator, as CSL names them, with the short form a text in English
  * shows for each. The menu of a citation names them in the language of the
  * interface (`editor-locator-<kind>`); a text in another language shows the
- * words of CSL for them (`locatorWord` in `references.svelte.ts`).
+ * words of CSL for them (`locatorWord` in `editor/references.svelte.ts`).
  */
 export const LOCATOR_LABELS: [string, string][] = [
   ['page', 'p.'],

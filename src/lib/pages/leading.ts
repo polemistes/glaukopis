@@ -7,7 +7,7 @@
  */
 
 import type { AllTold, Leads, LookTold, PageOf } from '$lib/api/pages';
-import { safeHref } from '$lib/editor/schema';
+import { safeHref } from '$lib/project/model/schema';
 import { t } from '$lib/i18n';
 import { isMade } from '$lib/project/model/spots';
 import { pageName } from './told';

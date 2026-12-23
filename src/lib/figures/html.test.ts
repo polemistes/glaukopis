@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blocksHtml, excerpt } from './html';
-import { linemark, pagebreak, paragraph, type Inline, type ParagraphBlock } from './text';
+import { linemark, pagebreak, paragraph } from '$lib/project/model/text';
+import { type Inline, type ParagraphBlock } from '$lib/api/text';
 
 const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
   kind: 'text',

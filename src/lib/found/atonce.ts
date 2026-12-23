@@ -6,9 +6,8 @@
 
 import type { Imported } from '$lib/api/imported';
 import { foundSuggest, type Found, type FoundItem, type Suggestion } from '$lib/api/found';
-import type { CiteItem } from '$lib/editor/schema';
-import { foundAttrs } from '$lib/editor/schema';
-import type { Block, Inline, InlineText } from '$lib/project/model/text';
+import type { CiteItem, Block, Inline, InlineText } from '$lib/api/text';
+import { foundAttrs } from '$lib/project/model/schema';
 import { withWords } from './change';
 import { certain, citeItem } from './works';
 

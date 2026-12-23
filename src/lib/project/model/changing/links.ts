@@ -13,7 +13,7 @@
 
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
-import { KIND_COLOURS } from '../../kinds';
+import { KIND_COLOURS } from '../kinds';
 import { str } from '../origins';
 import type { Project } from '../project.svelte';
 import { LINK_ARROWS, type LinkArrow, type LinkLook, type LinkRecord } from '../types';

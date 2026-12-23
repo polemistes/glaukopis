@@ -9,8 +9,9 @@
  * no locator and the suffix could be taken for one, empty braces say so.
  */
 
-import { LOCATOR_LABELS, type CiteItem, type CiteMode } from '$lib/editor/schema';
-import type { InlineCitation } from '$lib/project/model/text';
+import { LOCATOR_LABELS } from '$lib/project/model/schema';
+import { type CiteItem, type CiteMode } from '$lib/api/text';
+import type { InlineCitation } from '$lib/api/text';
 import { escapeSigns, unescapeSigns } from './escape';
 
 /** The signs that a backslash goes before in the words of a citation. */

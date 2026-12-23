@@ -2,17 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { formOf } from './form';
 import { blockElements, writeBody, writeName } from './blocks';
-import {
-  bodyFacts,
-  linemark,
-  pagebreak,
-  paragraph,
-  readBody,
-  readTitle,
-  type Block,
-  type Inline,
-  type ParagraphBlock,
-} from './text';
+import { bodyFacts, linemark, pagebreak, paragraph, readBody, readTitle } from './text';
+import { type Block, type Inline, type ParagraphBlock } from '$lib/api/text';
 
 const HASH = 'a'.repeat(64);
 

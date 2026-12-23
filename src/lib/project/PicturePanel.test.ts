@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
-import type { Block } from './model/text';
+import type { Block } from '$lib/api/text';
 
 // The panel is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.

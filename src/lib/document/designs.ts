@@ -9,7 +9,7 @@
  */
 
 import type { DesignChanges, PagesRequest } from '$lib/api/pages';
-import type { Labelled } from '$lib/editor/schema';
+import type { Labelled } from '$lib/project/model/schema';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf } from './documents.svelte';
 

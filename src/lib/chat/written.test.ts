@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EditorState, TextSelection } from 'prosemirror-state';
-import { chatSchema } from '$lib/editor/schema';
+import { chatSchema } from '$lib/project/model/schema';
 import type { ChatWords } from '$lib/project/model/types';
 import { FieldUndo, isEmpty, markOn, toggle } from './field';
 import {

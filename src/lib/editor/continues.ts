@@ -1,7 +1,7 @@
 /**
  * Lines that begin where the line before ended, as the second
  * part of a line of verse shared by two speakers is set: the mark at the
- * start of such a line (`continues` in `schema.ts`) is given the width of
+ * start of such a line (`continues` in `project/model/schema.ts`) is given the width of
  * the line before, as it is drawn, and an em, so that the line's words
  * begin past where those of the line before end. The line before is the
  * nearest above with words in it, speakers and directions passed over

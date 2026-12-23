@@ -7,7 +7,7 @@ import {
   workText,
   type CitedWork,
 } from './labels';
-import type { CiteItem } from './schema';
+import type { CiteItem } from '$lib/api/text';
 
 const works: Record<string, CitedWork> = {
   nagy: { authors: 'Nagy', year: '1979', title: 'The Best of the Achaeans', key: 'nagy1979' },

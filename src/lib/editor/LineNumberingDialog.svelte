@@ -9,7 +9,7 @@
    */
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
-  import type { Numbering, Side } from '$lib/project/model/families';
+  import type { Numbering, Side } from '$lib/api/text';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Select from '$lib/ui/Select.svelte';

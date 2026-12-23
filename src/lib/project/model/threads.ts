@@ -10,7 +10,7 @@
  */
 
 import { SvelteMap } from 'svelte/reactivity';
-import type { Thread } from '$lib/project/model/types';
+import type { Thread } from './types';
 
 /** What an element without threads has: always the same, so that nothing changes when nothing does. */
 const NONE: readonly Thread[] = Object.freeze([]);

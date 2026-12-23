@@ -12,16 +12,7 @@
 
 import { FONT_CARRIED, str } from '../origins';
 import type { Project } from '../project.svelte';
-
-/** A file of a font, as a project carries it. */
-export interface CarriedFont {
-  hash: string;
-  name: string;
-  /** The ending of its name, in small letters. */
-  extension: string;
-  /** The fonts that are in it: more than one where it is a collection. */
-  families: string[];
-}
+import type { CarriedFont } from '$lib/api/pages';
 
 /** A font as the project can carry it; nothing where what is given has no hash, or is of no font. */
 export function cleanFont(value: unknown, named?: string): CarriedFont | null {

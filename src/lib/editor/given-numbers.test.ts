@@ -1,7 +1,7 @@
 import { EditorState } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { givenNumbers } from './given-numbers';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 const { paragraph, linemark } = bodySchema.nodes;
 const p = (kind: string, words: string, number?: string) =>

@@ -12,7 +12,7 @@
  * a cell in each row.
  *
  * So what something is said of has a mark of its own in the text (`part`, an
- * attribute that `editor/schema.ts` knows): a row one, a cell one, and a column
+ * attribute that `project/model/schema.ts` knows): a row one, a cell one, and a column
  * one in its cells. It goes with the cell wherever the editor puts it
  * (`tables/same-cells.ts`). The mark is the number that the part
  * has in the shared document, so two who say something of the same at once have

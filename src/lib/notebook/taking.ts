@@ -11,7 +11,7 @@
 import { filePath, type FileView } from '$lib/api/files';
 import { notebookTakeFiles, notebookTakeImage, type NotebookFile } from '$lib/api/notebook';
 import { fileRead } from '$lib/api/system';
-import type { FigureOf } from '$lib/editor/commands';
+import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
 import { nowIso } from '$lib/project/model/origins';
 import { notifyError } from '$lib/ui/toast.svelte';

@@ -2,16 +2,11 @@ import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  insertEquation,
-  insertFigure,
-  insertMath,
-  leaveCaption,
-  widthFor,
-} from '$lib/editor/commands';
-import { bodySchema } from '$lib/editor/schema';
+import { insertEquation, insertFigure, insertMath, leaveCaption } from '$lib/editor/commands';
+import { widthFor } from '$lib/project/model/picture-width';
+import { bodySchema } from '$lib/project/model/schema';
 import { buildDocument } from '$lib/project/model/document';
-import { blocksHtml } from '$lib/project/model/html';
+import { blocksHtml } from './html';
 import { Project } from '$lib/project/model/project.svelte';
 import { bodyFacts, readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';

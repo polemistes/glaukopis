@@ -8,7 +8,7 @@
 import type { Design, DesignChanges } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { partSpec } from '$lib/project/parts';
+import { partSpec } from '$lib/project/model/parts';
 import { asStep, fromStep } from './design-paths';
 import { hasDesignOfItsOwn } from './designs';
 import { documents } from './documents.svelte';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EditorState } from 'prosemirror-state';
 import type { BranchChanges, Piece } from '$lib/history/types';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { blockIn, placeIn, reviewMarks } from './editor';
 import { group } from './grouping';
 import { markChanges, marksIn } from './marks';

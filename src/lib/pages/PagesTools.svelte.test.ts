@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Trouble } from '$lib/api/pages';
+import type { Trouble, Zoom } from '$lib/api/pages';
 import type { FontTold } from '$lib/document/carrying-fonts';
-import type { Zoom } from './laid';
 import { remarksOf } from './remarks';
 
 // The tools are mounted and pressed, so with the browser's Svelte: the tests

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { writeBody } from './model/blocks';
 import { Project } from './model/project.svelte';
-import { paragraph, type Block } from './model/text';
+import { paragraph } from './model/text';
+import { type Block } from '$lib/api/text';
 import { PROJECT } from './model/types';
 import { PictureSync, pictureSet } from './shared-pictures';
 

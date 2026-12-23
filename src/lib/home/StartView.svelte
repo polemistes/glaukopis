@@ -21,7 +21,8 @@
   import { t } from '$lib/i18n';
   import Mark from '$lib/shell/Mark.svelte';
   import { projects } from '$lib/state/projects.svelte';
-  import { router, type MapMode } from '$lib/state/router.svelte';
+  import { router } from '$lib/state/router.svelte';
+  import { type MapMode } from '$lib/api/arrangement';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { dropTarget } from '$lib/ui/drag.svelte';

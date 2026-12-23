@@ -6,19 +6,13 @@
  */
 
 import { PX_PER_PT } from '$lib/ui/zoom';
+import type { Zoom, Place } from '$lib/api/pages';
 
 /** The size of a page, in points. */
 export interface Size {
   width: number;
   height: number;
 }
-
-/**
- * How large the pages are shown: a factor of their size on paper; as wide
- * as the view; each whole in the view; or, where nothing was chosen, as on
- * paper, and smaller where the view has no room for that.
- */
-export type Zoom = number | 'width' | 'page' | null;
 
 /** The room around the pages and between those one under another, in pixels. */
 export const AROUND = { top: 24, side: 24, between: 24 };
@@ -46,13 +40,6 @@ export interface Laid {
   /** How wide and how high all of it is, with the room around it. */
   width: number;
   height: number;
-}
-
-/** A place on a page: the page, counted from one, and how far across and down it, from 0 to 1. */
-export interface Place {
-  page: number;
-  x: number;
-  y: number;
 }
 
 const within = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));

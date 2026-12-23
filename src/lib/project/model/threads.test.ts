@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Schema } from 'prosemirror-model';
 import { EditorState, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { Project } from '$lib/project/model/project.svelte';
-import { PROJECT } from '$lib/project/model/types';
-import { commentMarks, markComments } from './marks';
+import { Project } from './project.svelte';
+import { PROJECT } from './types';
+import { commentMarks, markComments } from '$lib/comments/marks';
 
 function project() {
   const p = new Project(null);

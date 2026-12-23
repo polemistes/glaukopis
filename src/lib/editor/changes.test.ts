@@ -4,7 +4,7 @@ import type { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withinLines } from './changes';
 import { redrawShape } from './numbers';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { editorOf, shapeOf, text, type } from './testing';
 
 const views: EditorView[] = [];

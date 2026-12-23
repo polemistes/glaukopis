@@ -20,7 +20,7 @@
 
 import * as Y from 'yjs';
 import type { AskedIn, DesignChanges, Spot } from '$lib/api/pages';
-import { labelOf, type Labelled } from '$lib/editor/schema';
+import { labelOf, type Labelled } from '../schema';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
 import type { NodeRecord } from '../types';

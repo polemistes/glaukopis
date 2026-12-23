@@ -45,8 +45,8 @@ import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment, ySyncPluginKey } from 'y-prosemirror';
 import { Awareness } from 'y-protocols/awareness';
 import type { NotebookSummary } from '$lib/api/notebook';
-import { widthFor } from '$lib/editor/commands';
-import { Copying } from '$lib/org/folder';
+import { widthFor } from '$lib/project/model/picture-width';
+import { Copying } from '$lib/project/model/copying';
 import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
 import { aboutOf, PAGE_SAYS, sameSource, sourceOf, sourcesIn } from '$lib/project/model/sources';
 import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/saving.svelte';
@@ -59,7 +59,7 @@ import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
 import { linksOf, linksTouching, snippetLinkChanges } from './links';
 import { bringBack, readsNow, unmark } from './marks';
-import { nameFor, Names } from './names';
+import { nameFor, Names } from '$lib/project/model/names';
 import {
   beginsOf,
   holdsNothing,

@@ -12,6 +12,7 @@
  * document's business, which the writer never sees or steers.
  */
 
+import type { Numbering } from '$lib/api/text';
 /**
  * How the document sets paragraphs of a kind that stand together: lines of
  * verse as a line block, quoted paragraphs as a block quote, items as a
@@ -28,12 +29,7 @@ export const GROUPINGS: readonly Grouping[] = [
   'none',
 ];
 
-/** How a stretch numbers its lines: not at all, counted from the first number given, or only by the numbers given. */
-export type Numbering = 'none' | 'counted' | 'given';
 export const NUMBERINGS: readonly Numbering[] = ['none', 'counted', 'given'];
-
-/** The side the numbers stand on; nothing for the design's. */
-export type Side = 'left' | 'right';
 
 export interface KindFacts {
   /** `words` for a kind of words only; otherwise how the document groups paragraphs of it. */

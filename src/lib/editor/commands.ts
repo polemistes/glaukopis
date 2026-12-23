@@ -1,14 +1,7 @@
 /** What can be done to the text, as ProseMirror commands. */
 
 import { toggleMark } from 'prosemirror-commands';
-import {
-  Fragment,
-  type Mark,
-  type MarkType,
-  type Node,
-  type NodeType,
-  type Schema,
-} from 'prosemirror-model';
+import { Fragment, type Mark, type MarkType, type Node, type NodeType } from 'prosemirror-model';
 import {
   NodeSelection,
   Selection,
@@ -17,10 +10,12 @@ import {
   type EditorState,
 } from 'prosemirror-state';
 import { renamed, type BasedKind } from '$lib/project/model/families';
-import type { Inline, RefForm } from '$lib/project/model/text';
+import type { RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { catalogueKindOf, specOf } from './kinds';
-import { bodySchema, type CiteItem, type CiteMode } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
+import { type CiteItem, type CiteMode } from '$lib/api/text';
+import { type FigureOf, widthFor } from '$lib/project/model/picture-width';
 
 export function markActive(state: EditorState, type: MarkType): boolean {
   const { from, $from, to, empty } = state.selection;
@@ -522,26 +517,6 @@ export const insertEquation: Command = (state, dispatch) => {
   }
   return true;
 };
-
-export interface FigureOf {
-  hash: string;
-  extension: string;
-  name: string;
-  /** How many points the picture itself is wide, where that is known. */
-  width?: number | null;
-  /** What the image shows, in words, which the figure begins with. */
-  alt?: string;
-}
-
-/**
- * How wide a picture is set when nothing has been said: as wide as the text
- * if it is large, and less if it is small, so that it is not made coarse.
- */
-export function widthFor(picture: FigureOf): number {
-  if (!picture.width) return picture.extension === 'svg' ? 60 : 100;
-  const share = Math.round(picture.width / 9.5 / 5) * 5;
-  return Math.max(25, Math.min(100, share));
-}
 
 /**
  * A figure with this picture. `at` is where in the text, when that is not

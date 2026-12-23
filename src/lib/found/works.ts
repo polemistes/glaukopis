@@ -4,7 +4,7 @@
  */
 
 import type { FoundItem, Suggestion } from '$lib/api/found';
-import type { CiteItem } from '$lib/editor/schema';
+import type { CiteItem } from '$lib/api/text';
 import { t } from '$lib/i18n';
 
 /** What is said of the place in a work, and around it. */

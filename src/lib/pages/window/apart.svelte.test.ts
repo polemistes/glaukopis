@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Spot } from '$lib/api/pages';
-import type { PagesLeft } from '$lib/project/layout';
+import type { Spot, PagesLeft } from '$lib/api/pages';
 import type { TextAsked } from './between';
 
 // The window is followed by effects, so with the browser's Svelte: the tests

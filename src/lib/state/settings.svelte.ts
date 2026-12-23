@@ -7,7 +7,7 @@ import {
 } from '$lib/api/system';
 import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from '$lib/files/columns';
 import type { SnippetImages } from '$lib/api/notebook';
-import type { Person } from '$lib/project/model/types';
+import type { Person } from '$lib/api/people';
 import { recentEmojisOf } from '$lib/ui/emoji';
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';

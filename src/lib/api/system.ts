@@ -1,7 +1,7 @@
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { call, inTauri, withHead } from './backend';
 import type { Layout } from './ocr';
-import type { Arrangement } from '$lib/project/sides.svelte';
+import type { Arrangement } from './arrangement';
 
 export interface SystemInfo {
   version: string;

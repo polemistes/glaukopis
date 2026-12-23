@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Template } from '$lib/api/templates';
 import { composed, suggestedParts, withRequired } from './composition';
 import { documents, templateUsed, templateUsedCached } from '$lib/document/documents.svelte';
-import { Project } from '$lib/project/model/project.svelte';
-import { PROJECT } from '$lib/project/model/types';
-import articleFile from '../../../resources/templates/article.json';
-import plainFile from '../../../resources/templates/plain.json';
+import { Project } from './project.svelte';
+import { PROJECT } from './types';
+import articleFile from '../../../../resources/templates/article.json';
+import plainFile from '../../../../resources/templates/plain.json';
 
 const article = () => JSON.parse(JSON.stringify(articleFile)) as Template;
 const plain = () => JSON.parse(JSON.stringify(plainFile)) as Template;

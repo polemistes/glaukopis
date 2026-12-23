@@ -17,7 +17,8 @@
 
 import { writeBody } from '$lib/project/model/blocks';
 import { TIDY, type Project } from '$lib/project/model/project.svelte';
-import { fillTitle, paragraph, type Block, type Inline } from '$lib/project/model/text';
+import { fillTitle, paragraph } from '$lib/project/model/text';
+import { type Block, type Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { readFile, tidy, type Change } from './fluent';
 

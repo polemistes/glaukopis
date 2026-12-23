@@ -36,14 +36,13 @@
   import { printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import { keysFor } from '$lib/shell/keys.svelte';
-  import type { MapMode } from '$lib/state/router.svelte';
+  import type { MapMode, MapSide } from '$lib/api/arrangement';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { DEEPEST, folds, refit } from './bar-fit';
   import type { Project } from './model/project.svelte';
   import { panes } from './panes.svelte';
-  import type { MapSide } from './sides.svelte';
   import { unreadCount } from '$lib/chat/chat.svelte';
   import { openProjects } from './open-projects.svelte';
 

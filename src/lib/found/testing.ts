@@ -4,13 +4,8 @@ import * as Y from 'yjs';
 import type { Found } from '$lib/api/found';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
-import {
-  fillTitle,
-  paragraph,
-  type Block,
-  type Inline,
-  type TableCell,
-} from '$lib/project/model/text';
+import { fillTitle, paragraph } from '$lib/project/model/text';
+import { type Block, type Inline, type TableCell } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 
 export const HASH = 'a'.repeat(64);

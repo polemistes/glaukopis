@@ -21,7 +21,7 @@
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import type { DocumentTab } from './sides.svelte';
+  import type { DocumentTab } from '$lib/api/arrangement';
 
   interface Props {
     current: DocumentTab;

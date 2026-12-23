@@ -1,6 +1,6 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { describe, expect, it } from 'vitest';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { Notebook } from './notebook.svelte';
 
 const HASH = 'a'.repeat(64);

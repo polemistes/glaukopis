@@ -24,7 +24,7 @@
   } from '$lib/api/notewindow';
   import { insertFigure } from '$lib/editor/commands';
   import RichText from '$lib/editor/RichText.svelte';
-  import { bodySchema } from '$lib/editor/schema';
+  import { bodySchema } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';
   import { snippetHolder } from '$lib/notebook/window/holder';
   import { isEmptySnippet, snippetTextOf } from '$lib/notebook/window/text';

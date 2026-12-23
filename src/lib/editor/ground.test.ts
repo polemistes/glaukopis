@@ -3,7 +3,7 @@ import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { EditorView } from 'prosemirror-view';
 import { groundAt, GROUNDS, lastGround, putGround, setGround, toggleGround } from './ground';
-import { bodySchema, MARKER } from './schema';
+import { bodySchema, MARKER } from '$lib/project/model/schema';
 
 const s = bodySchema;
 const { paragraph } = s.nodes;

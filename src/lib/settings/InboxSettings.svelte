@@ -9,7 +9,7 @@
    */
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
-  import { nameFor } from '$lib/notebook/model/names';
+  import { nameFor } from '$lib/project/model/names';
   import { settings } from '$lib/state/settings.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import TextField from '$lib/ui/TextField.svelte';

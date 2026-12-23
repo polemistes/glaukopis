@@ -31,7 +31,7 @@
  */
 
 import { linesOf } from '$lib/project/model/lines';
-import type { Inline, InlineLineMark, InlineText } from '$lib/project/model/text';
+import type { Inline, InlineLineMark, InlineText } from '$lib/api/text';
 import { colourOf } from '$lib/ui/colours';
 import { readCitation, writeCitation } from './cite';
 import {

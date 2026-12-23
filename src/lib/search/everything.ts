@@ -27,7 +27,7 @@ import {
   type CitedWork,
   type LabelWords,
   type PointedKind,
-} from '$lib/editor/labels';
+} from '$lib/project/model/labels';
 import { endsWritten, linkArrow } from '$lib/project/model/changing/links';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import {
@@ -37,9 +37,9 @@ import {
   readBody,
   readTitle,
   refForm,
-  type Block,
   type SetOff,
 } from '$lib/project/model/text';
+import { type Block } from '$lib/api/text';
 import { buildTree, pathTo, type FlatNode, type Tree } from '$lib/project/model/tree';
 import {
   OWN_SETTINGS,

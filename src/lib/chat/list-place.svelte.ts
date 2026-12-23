@@ -13,7 +13,7 @@
 
 import { tick } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
-import { nearest, within, type Standing } from './reading';
+import { nearest, within, type Standing } from '$lib/project/model/chat-read';
 
 /** Whether a list is at its foot, or near enough to it. */
 const footOf = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight < 24;

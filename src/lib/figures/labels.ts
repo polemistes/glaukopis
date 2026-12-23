@@ -9,7 +9,7 @@
  * editor's schema; how it is counted and printed is the core's.
  */
 
-import { OWN_LABELS, type Labelled } from '$lib/editor/schema';
+import { OWN_LABELS, type Labelled } from '$lib/project/model/schema';
 import { t } from '$lib/i18n';
 import { walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';

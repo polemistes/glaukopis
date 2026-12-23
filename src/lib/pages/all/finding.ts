@@ -10,7 +10,7 @@ import { Texts, search, type Match } from '$lib/search/searching';
 import { Matcher } from '$lib/search/matching';
 import { positionOf, readBodyDoc } from '$lib/search/prosemirror';
 import { remembered } from '$lib/search/text.svelte';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from '$lib/project/model/schema';
 import { nodeOf } from '$lib/found/change';
 import type { Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';

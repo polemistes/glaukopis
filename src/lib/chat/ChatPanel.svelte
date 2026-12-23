@@ -39,7 +39,7 @@
   import type { MessageContext } from './context';
   import { ListPlace } from './list-place.svelte';
   import { caughtOf } from './quoting';
-  import { chipsOf, firstWords, placed, readersOf } from './reading';
+  import { chipsOf, firstWords, placed, readersOf } from '$lib/project/model/chat-read';
   import { NOTHING, keptOf, writtenOf, type Written } from './written';
 
   interface Props {

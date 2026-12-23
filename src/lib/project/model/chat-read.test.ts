@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChatMessage } from '$lib/project/model/types';
+import type { ChatMessage } from './types';
 import {
   arrivals,
   chipsOf,
@@ -15,7 +15,7 @@ import {
   unread,
   within,
   TOGETHER,
-} from './reading';
+} from './chat-read';
 
 const hector = { id: 'hector', name: 'Hector' };
 const andromache = { id: 'andromache', name: 'Andromache' };

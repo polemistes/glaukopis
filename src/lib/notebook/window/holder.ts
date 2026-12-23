@@ -14,7 +14,7 @@ import { Awareness } from 'y-protocols/awareness';
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { noteWindowAddBytes, noteWindowAddFiles, type Added } from '$lib/api/notewindow';
-import type { FigureOf } from '$lib/editor/commands';
+import type { FigureOf } from '$lib/project/model/picture-width';
 import type { TextHolder } from '$lib/editor/holder';
 import { kindKeysOf } from '$lib/editor/kinds';
 import { newTextLanguage, t } from '$lib/i18n';

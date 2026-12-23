@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodySchema, titleSchema } from '$lib/editor/schema';
+import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { selectedAt, spotAt } from './places';
 
 const p = (...content: unknown[]) => ({ type: 'paragraph', content });

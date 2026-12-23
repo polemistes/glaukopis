@@ -26,7 +26,7 @@
   import MessageWords from './MessageWords.svelte';
   import ReactionChips from './ReactionChips.svelte';
   import ReadCircles from './ReadCircles.svelte';
-  import { isMine } from './reading';
+  import { isMine } from '$lib/project/model/chat-read';
   import { onlyEmojis } from './written';
 
   interface Props {

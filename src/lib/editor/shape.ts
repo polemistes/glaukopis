@@ -8,7 +8,7 @@
 
 import type { Node } from 'prosemirror-model';
 import { renamed, type BasedKind } from '$lib/project/model/families';
-import type { Inline, InlineLineMark, ParagraphBlock } from '$lib/project/model/text';
+import type { Inline, InlineLineMark, ParagraphBlock } from '$lib/api/text';
 import { amongOthers } from './kinds';
 
 /** A line of a paragraph in the document. */

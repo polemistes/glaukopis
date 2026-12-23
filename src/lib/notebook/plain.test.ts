@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Block, FigureBlock } from '$lib/project/model/text';
+import type { Block, FigureBlock } from '$lib/api/text';
 import { plainBlocks } from './plain';
 
 const HASH = 'a'.repeat(64);

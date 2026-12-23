@@ -7,13 +7,14 @@
  */
 
 import { t } from '$lib/i18n';
-import { saidWords } from '$lib/project/elements';
+import { saidWords } from '$lib/project/model/said-words';
 import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
-import { paragraph, type Block, type Inline, type TableCell } from '$lib/project/model/text';
+import { paragraph } from '$lib/project/model/text';
+import { type Block, type Inline, type TableCell } from '$lib/api/text';
 import { newId } from '$lib/util/id';
 import { timelineOf, type Event } from './lanes';
-import { describeWhen } from './solve';
+import { describeWhen } from '$lib/project/model/solve';
 
 /** Adds the chronology of the element in view under it. Returns the id of the element made. */
 export function addChronology(project: Project, at: string): string | null {

@@ -26,7 +26,7 @@
     showInText,
     showOnPage,
   } from '$lib/pages';
-  import type { MapMode } from '$lib/state/router.svelte';
+  import type { MapMode } from '$lib/api/arrangement';
   import TimelineView from '$lib/timeline/TimelineView.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Divider from '$lib/ui/Divider.svelte';
@@ -45,7 +45,8 @@
   import { pathRenaming } from './path-rename.svelte';
   import SideBar from './SideBar.svelte';
   import { sideApis, type SideApi } from './side-api.svelte';
-  import { sides, type MapSide } from './sides.svelte';
+  import { sides } from './sides.svelte';
+  import { type MapSide } from '$lib/api/arrangement';
   import MapText from './text/MapText.svelte';
   import Outline from './text/Outline.svelte';
 

@@ -10,16 +10,7 @@
 
 import { PROFILE_CARRIED, str } from '../origins';
 import type { Project } from '../project.svelte';
-
-/** A file of a profile of a press, as a project carries it. */
-export interface CarriedProfile {
-  hash: string;
-  name: string;
-  /** The ending of its name, in small letters. */
-  extension: string;
-  /** What the profile says that it is. */
-  said: string;
-}
+import type { CarriedProfile } from '$lib/api/pages';
 
 /** A profile as the project can carry it; nothing where what is given has no hash. */
 export function cleanProfile(value: unknown, named?: string): CarriedProfile | null {

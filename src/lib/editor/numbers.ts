@@ -20,12 +20,8 @@ import {
 } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
-import {
-  countedKind,
-  type BasedKind,
-  type Numbering,
-  type Side,
-} from '$lib/project/model/families';
+import { countedKind, type BasedKind } from '$lib/project/model/families';
+import { type Numbering, type Side } from '$lib/api/text';
 import {
   countedIn,
   linesOf,
@@ -33,7 +29,7 @@ import {
   stretchNumbers,
   type Shown,
 } from '$lib/project/model/lines';
-import type { Block, ParagraphBlock } from '$lib/project/model/text';
+import type { Block, ParagraphBlock } from '$lib/api/text';
 import { bracketsKey } from './brackets';
 import { withinLines } from './changes';
 import { paragraphsIn } from './commands';
@@ -51,7 +47,7 @@ import {
   type Placed,
 } from './shape';
 
-/** How a stretch numbers its lines: see `paragraph` in `schema.ts`. */
+/** How a stretch numbers its lines: see `paragraph` in `project/model/schema.ts`. */
 export interface StretchNumbering {
   numbering: Numbering;
   /** Every how many a counted number is shown; nothing for the design's. */
@@ -195,7 +191,7 @@ export function numberStretch(
   };
 }
 
-/** What is said of one line by hand: see `linemark` in `schema.ts`. */
+/** What is said of one line by hand: see `linemark` in `project/model/schema.ts`. */
 export interface LineMarks {
   number: string | null;
   counted: boolean;

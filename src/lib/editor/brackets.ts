@@ -38,7 +38,8 @@ import {
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 import type { Node } from 'prosemirror-model';
-import type { BasedKind, Side } from '$lib/project/model/families';
+import type { BasedKind } from '$lib/project/model/families';
+import type { Side } from '$lib/api/text';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { languageItems } from './language-menu';
 import { withinLines } from './changes';

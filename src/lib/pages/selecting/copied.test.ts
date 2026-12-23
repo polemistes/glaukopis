@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Node } from 'prosemirror-model';
-import { bodySchema, titleSchema } from '$lib/editor/schema';
+import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { seenText } from '$lib/editor/clipboard';
 import { sliceOf, type Texts } from './copied';
 import type { Stretch } from './selecting';

@@ -11,7 +11,6 @@ import FileInput from '@lucide/svelte/icons/file-input';
 import GitCompare from '@lucide/svelte/icons/git-compare';
 import Hash from '@lucide/svelte/icons/hash';
 import Heading from '@lucide/svelte/icons/heading';
-import LayoutPanelTop from '@lucide/svelte/icons/layout-panel-top';
 import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 import Clock from '@lucide/svelte/icons/clock';
 import History from '@lucide/svelte/icons/history';
@@ -20,7 +19,6 @@ import ListTree from '@lucide/svelte/icons/list-tree';
 import Link2 from '@lucide/svelte/icons/link-2';
 import MessageSquare from '@lucide/svelte/icons/message-square';
 import MoveRight from '@lucide/svelte/icons/move-right';
-import Palette from '@lucide/svelte/icons/palette';
 import Pencil from '@lucide/svelte/icons/pencil';
 import Plus from '@lucide/svelte/icons/plus';
 import Scissors from '@lucide/svelte/icons/scissors';
@@ -28,7 +26,6 @@ import Shapes from '@lucide/svelte/icons/shapes';
 import Tag from '@lucide/svelte/icons/tag';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import { languages, t } from '$lib/i18n';
-import type { SaidWords } from '$lib/timeline/solve';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { commentsUi } from '$lib/comments/ui.svelte';
 import { aboutDocumentUi } from '$lib/document/about-document.svelte';
@@ -39,18 +36,18 @@ import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
 import { insertPartItems } from '$lib/project/adding-parts';
-import { kindColour } from './kinds';
+import { kindColour } from './model/kinds';
 import { manageKinds, newKind } from './kinds.svelte';
 import { holderOf } from '$lib/document/documents.svelte';
 import { addCataloguePart, levelByPlace, levelsAt } from './levels';
 import { askOwnPart } from './own-part.svelte';
 import { pageNumbersItem } from '$lib/pages';
-import { PARTS } from './parts';
+import { PARTS } from './model/parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
 import { notify, notifyError, toasts } from '$lib/ui/toast.svelte';
-import { openProject, projects } from '$lib/state/projects.svelte';
+import { projects } from '$lib/state/projects.svelte';
 import {
   carryAcross,
   lastStep,
@@ -169,18 +166,6 @@ async function documentInto(project: Project, id: string) {
   });
   if (spec) sideApis.get(spec.key)?.goTo(brought.top, { mode: 'text' });
   if (brought.goThrough) goThrough(brought.top);
-}
-
-/** The words with which a placement in time is said, in the language of the interface. */
-export function saidWords(): SaidWords {
-  return {
-    after: (name) => t('when-said-after-name', { name }),
-    before: (name) => t('when-said-before-name', { name }),
-    during: (name) => t('when-said-during-name', { name }),
-    between: t('ui-list-between'),
-    to: t('when-said-to'),
-    approx: t('when-said-approx'),
-  };
 }
 
 // ---- moving an element by the keys, in the diagram and in the text ----

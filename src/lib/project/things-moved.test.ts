@@ -4,12 +4,12 @@ import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Spot } from '$lib/api/pages';
 import { bodyPlugins } from '$lib/editor/plugins';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from './model/schema';
 import { standBeside } from '$lib/figures/placing';
 import { writeBody } from './model/blocks';
 import type { Adjustment } from './model/changing/designs';
 import { Project } from './model/project.svelte';
-import type { Block, TableBlock } from './model/text';
+import type { Block, TableBlock } from '$lib/api/text';
 import { PROJECT } from './model/types';
 import { forgetLeft, thingsMoved } from './things-moved';
 

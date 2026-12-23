@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import source from '/docs/guide.md?raw';
-import type { FileSide, MapSide } from '$lib/project/sides.svelte';
+import type { FileSide, MapSide } from '$lib/api/arrangement';
 import { partByTitle, readGuide } from './guide';
 import { HEADINGS, headingFor } from './where';
 

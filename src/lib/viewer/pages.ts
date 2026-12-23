@@ -3,6 +3,7 @@
  * plain functions, tested on their own.
  */
 
+import type { Place } from '$lib/api/arrangement';
 /** The room around the pages and between them, in pixels. */
 export const AROUND = { top: 16, side: 18, between: 12 };
 /** At most so many pages are kept drawn: those nearest to what is looked at. */
@@ -77,12 +78,6 @@ export function pageAt(placed: Placed, y: number): number {
     else hi = mid - 1;
   }
   return lo + 1;
-}
-
-/** A place in a file: a page, counted from one, and how far down it, from 0 at its top to 1 at its foot. */
-export interface Place {
-  page: number;
-  at: number;
 }
 
 /** The place at a height of the column: the page there, and how far down it. */

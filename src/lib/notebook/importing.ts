@@ -18,7 +18,8 @@
 
 import type { NotebookFile, NotesKind, ReadNote, ReadNotes } from '$lib/api/notebook';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
-import { inlineText, type Block, type FigureBlock } from '$lib/project/model/text';
+import { inlineText } from '$lib/project/model/text';
+import { type Block, type FigureBlock } from '$lib/api/text';
 import { aboutOfFile, forFiles, putInFiles, type ForFiles } from './collecting';
 import { cleanBoxName } from './model/boxes';
 import type { SnippetTree } from './tree/snippets.svelte';

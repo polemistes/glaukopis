@@ -3,7 +3,8 @@ import type { ProjectInfo } from '$lib/api/projects';
 import { closedHere, closesHere, openHere } from '$lib/project/elsewhere';
 import { writeBody } from '$lib/project/model/blocks';
 import { Project } from '$lib/project/model/project.svelte';
-import { paragraph, type Block } from '$lib/project/model/text';
+import { paragraph } from '$lib/project/model/text';
+import { type Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { toasts } from '$lib/ui/toast.svelte';
 

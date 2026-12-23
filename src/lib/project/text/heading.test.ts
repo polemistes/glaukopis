@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Fragment, Node } from 'prosemirror-model';
 import { AllSelection, EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
-import { bodySchema, titleSchema } from '$lib/editor/schema';
+import { bodySchema, titleSchema } from '../model/schema';
 import { headingAt, headingOfSelection, nameDoc } from './heading';
 
 const s = bodySchema;

@@ -28,7 +28,7 @@ import {
 } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import { placeForBlock } from '$lib/editor/commands';
-import { flow, labelOf, stand, tableWidth, type Flow, type Stand } from '$lib/editor/schema';
+import { flow, labelOf, stand, tableWidth, type Flow, type Stand } from '$lib/project/model/schema';
 import { canStandBeside, inRow } from '$lib/figures/placing';
 import { newId } from '$lib/util/id';
 

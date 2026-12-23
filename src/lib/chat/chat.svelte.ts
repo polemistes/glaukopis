@@ -14,8 +14,9 @@ import { SvelteMap } from 'svelte/reactivity';
 import { me } from '$lib/history/me.svelte';
 import type { OpenProject } from '$lib/project/open-projects.svelte';
 import { panes } from '$lib/project/panes.svelte';
-import { sides, type DocumentTab } from '$lib/project/sides.svelte';
-import { arrivals, unread } from './reading';
+import { sides } from '$lib/project/sides.svelte';
+import { type DocumentTab } from '$lib/api/arrangement';
+import { arrivals, unread } from '$lib/project/model/chat-read';
 
 class ChatUi {
   /** The project whose chat is asked to be shown. */

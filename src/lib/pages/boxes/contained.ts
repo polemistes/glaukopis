@@ -14,7 +14,7 @@ import { t } from '$lib/i18n';
 import { levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { documents } from '$lib/document/documents.svelte';
-import { partSpec } from '$lib/project/parts';
+import { partSpec } from '$lib/project/model/parts';
 import { calledOnPages, carried, elementName, pageName, type About } from '../told';
 
 /**

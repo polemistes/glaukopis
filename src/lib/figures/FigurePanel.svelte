@@ -5,7 +5,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { untrack } from 'svelte';
   import type { FileView } from '$lib/api/files';
-  import type { Flow, Stand } from '$lib/editor/schema';
+  import type { Flow, Stand } from '$lib/project/model/schema';
   import { files } from '$lib/files/store.svelte';
   import { versionsOf } from '$lib/files/versions';
   import { openMenu } from '$lib/ui/menu.svelte';

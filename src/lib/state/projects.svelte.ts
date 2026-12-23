@@ -30,6 +30,7 @@ import {
 } from '$lib/api/projects';
 import { FORM, formOfStored, LaterForm } from '$lib/project/model/form';
 import { t } from '$lib/i18n';
+import { gather, sendCopy } from '$lib/org/folder';
 import { Project, type Persistence, type Summary } from '$lib/project/model/project.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { authorOf, settings } from './settings.svelte';
@@ -257,7 +258,8 @@ export async function openProject(id: string): Promise<OpenProject> {
     // The readable copy is a computer's: the phone keeps none (its page is marked so).
     readable:
       document.documentElement.dataset.phone === undefined
-        ? (org, beside) => projectReadableWrite({ id }, beside, org)
+        ? (project) =>
+            sendCopy(gather(project), (org, beside) => projectReadableWrite({ id }, beside, org))
         : undefined,
     saveKept: (kept) => projectSaveKept(id, kept),
   };

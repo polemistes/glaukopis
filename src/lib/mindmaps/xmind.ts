@@ -14,7 +14,7 @@
 
 import type { ZipEntry } from '$lib/api/system';
 import type { Status } from '$lib/project/model/types';
-import { isTime } from '$lib/timeline/time';
+import { isTime } from '$lib/project/model/time';
 import { newId } from '$lib/util/id';
 import { children, escapeAttr, htmlToBlocks, plainToBlocks } from './html';
 import {

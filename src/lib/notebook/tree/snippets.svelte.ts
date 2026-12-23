@@ -42,7 +42,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import type { NotebookSummary } from '$lib/api/notebook';
-import { widthFor } from '$lib/editor/commands';
+import { widthFor } from '$lib/project/model/picture-width';
 import { writeBody } from '$lib/project/model/blocks';
 import { markUnlisted } from '$lib/project/elsewhere';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
@@ -58,7 +58,7 @@ import { CARD_HEIGHT, inLines, PER_LINE } from '$lib/surfaces/layout';
 import { sizeIn } from '$lib/surfaces/source';
 import { placesOf } from '$lib/project/model/changing/surface';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
-import { nameFor, Names } from '../model/names';
+import { nameFor, Names } from '$lib/project/model/names';
 import type {
   NewShapedSnippet,
   NewSnippet,

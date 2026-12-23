@@ -8,8 +8,8 @@
  * project holds that a format has none for, is counted, to be told.
  */
 
-import type { When } from '$lib/timeline/solve';
-import type { Block, Inline } from '$lib/project/model/text';
+import type { When } from '$lib/project/model/solve';
+import type { Block, Inline } from '$lib/api/text';
 import type { LinkArrow, Status } from '$lib/project/model/types';
 
 /** A topic of a mind map, with all under it. */

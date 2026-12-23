@@ -14,17 +14,8 @@
 import { emitTo } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { inTauri } from '$lib/api/backend';
-import type { Spot } from '$lib/api/pages';
-import type { PagesLeft } from '$lib/project/layout';
+import type { Spot, Shown } from '$lib/api/pages';
 import type { KindOf } from '../ways';
-
-/** What the window shows: a document, by its project and the element whose branch it is. */
-export interface Shown {
-  project: string;
-  at: string;
-  /** Where its pages are to stand, where that is said. */
-  left?: PagesLeft | null;
-}
 
 /** What the page of the window is told before it runs: the window it belongs to, and what it is to show. */
 export interface MadeWith {

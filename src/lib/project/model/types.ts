@@ -1,9 +1,10 @@
 import type { HeldType } from './changing/held-types';
 import type { About } from './sources';
 import type { KindFamily } from '$lib/api/documents';
-import type { CompositionChanges } from '$lib/document/composition';
-import type { When } from '$lib/timeline/solve';
+import type { CompositionChanges } from './composition';
+import type { When } from './solve';
 import type { SetOff } from './text';
+import type { Role, Contributor } from '$lib/api/people';
 /** The records of a project, as the interface reads them from the document. */
 
 /**
@@ -20,21 +21,8 @@ export interface Position {
 
 export type Side = 'left' | 'right';
 
-export interface Person {
-  name: string;
-  affiliation?: string;
-  email?: string;
-  orcid?: string;
-}
-
-/** What a person did for a document: wrote it, edited it, or translated it. */
-export type Role = 'author' | 'editor' | 'translator';
-
 /** The roles, in the order their persons are printed and written. */
 export const ROLES: readonly Role[] = ['author', 'editor', 'translator'];
-
-/** A person who had a part in a document, and which. */
-export type Contributor = Person & { role: Role };
 
 /**
  * What belongs to an element as a document. Shown only with
@@ -221,7 +209,7 @@ export interface NodeRecord {
   status: Status | null;
   /** The id of its kind (`KindRecord`); nothing where it has none. */
   kind: string | null;
-  /** When it is, in time; nothing where that is not said. See `timeline/solve.ts`. */
+  /** When it is, in time; nothing where that is not said. See `project/model/solve.ts`. */
   when: When | null;
   /** What is said of it as a document, of its own: see `Project.documentOf` for what it inherits. */
   document: DocumentSettings;

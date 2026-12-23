@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Project, type Persistence } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { COPY_EVERY, ReadableCopy } from './folder';
+import { gather, sendCopy } from './folder';
+import { COPY_EVERY, Copying } from '$lib/project/model/copying';
 import type { OrgProject } from './types';
 
 const org = (title: string): OrgProject => ({
@@ -22,11 +23,12 @@ describe('the readable copy in the project folder', () => {
   it('is written once for many saves close together, and again a few seconds later', async () => {
     let n = 0;
     const sent: string[] = [];
-    const copy = new ReadableCopy(
-      () => ({ org: org(`v${++n}`), beside: { pictures: [], records: [] } }),
-      async (text) => {
-        sent.push(text.split('\n')[0]);
-      },
+    const copy = new Copying(
+      () =>
+        sendCopy({ org: org(`v${++n}`), beside: { pictures: [], records: [] } }, async (text) => {
+          sent.push(text.split('\n')[0]);
+        }),
+      'the readable copy of the project',
     );
     copy.schedule();
     copy.schedule();
@@ -42,11 +44,12 @@ describe('the readable copy in the project folder', () => {
 
   it('what waits is written at once when the project is closed', async () => {
     const sent: string[] = [];
-    const copy = new ReadableCopy(
-      () => ({ org: org('now'), beside: { pictures: [], records: [] } }),
-      async (text) => {
-        sent.push(text);
-      },
+    const copy = new Copying(
+      () =>
+        sendCopy({ org: org('now'), beside: { pictures: [], records: [] } }, async (text) => {
+          sent.push(text);
+        }),
+      'the readable copy of the project',
     );
     copy.schedule();
     await vi.advanceTimersByTimeAsync(10);
@@ -84,9 +87,10 @@ describe('the readable copy in the project folder', () => {
     const persistence: Persistence = {
       append: async () => {},
       saveState: async () => {},
-      readable: async (text, beside) => {
-        written.push({ org: text, pictures: beside.pictures });
-      },
+      readable: (project) =>
+        sendCopy(gather(project), async (text, beside) => {
+          written.push({ org: text, pictures: beside.pictures });
+        }),
     };
     const p = new Project(persistence);
     p.load(null, []);

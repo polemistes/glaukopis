@@ -15,12 +15,12 @@ import { ySyncPlugin, yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { bodyPlugins } from '$lib/editor/plugins';
-import { bodySchema } from '$lib/editor/schema';
+import { bodySchema } from './schema';
 import { alignCells, headingColumn, headingRow, pasteText } from '$lib/tables/commands';
 import { writeBody } from './blocks';
 import { makePortable, portableWhole } from './portable';
 import { Project } from './project.svelte';
-import type { Block, TableBlock } from './text';
+import type { Block, TableBlock } from '$lib/api/text';
 import { PROJECT } from './types';
 
 /** What is said of a column, a row and a cell of a table, which is to follow them (`table-parts.ts`). */

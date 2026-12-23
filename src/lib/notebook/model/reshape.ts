@@ -38,7 +38,7 @@ import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
 import { inlineText } from '$lib/project/model/text';
 import { copyUntaken, unmarkAll } from './marks';
-import { nameFor } from './names';
+import { nameFor } from '$lib/project/model/names';
 import { metOf, piecesOf } from './pieces';
 import type { Piece, SnippetImage, ToFile } from './types';
 

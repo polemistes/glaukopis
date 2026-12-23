@@ -3,7 +3,8 @@ import type { Imported, ImportedSection } from '$lib/api/imported';
 import { buildDocument } from './document';
 import { makeImported, nameStyles, titleOf } from './import';
 import { Project } from './project.svelte';
-import { inlineText, paragraph, readBody, readTitle, type Block, type Inline } from './text';
+import { inlineText, paragraph, readBody, readTitle } from './text';
+import { type Block, type Inline } from '$lib/api/text';
 import { PROJECT } from './types';
 import { growth } from '$lib/util/growth';
 

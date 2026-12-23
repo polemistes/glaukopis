@@ -18,7 +18,7 @@ import type { Node } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { bodyPlugins, type EditorHooks } from './plugins';
-import { bodySchema } from './schema';
+import { bodySchema } from '$lib/project/model/schema';
 
 const { doc, paragraph, hard_break, linemark, pagebreak } = bodySchema.nodes;
 

@@ -31,8 +31,9 @@
   import { addChronology } from './chronology';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { t } from '$lib/i18n';
-  import { elementMenu, saidWords } from '$lib/project/elements';
-  import { kindColour } from '$lib/project/kinds';
+  import { elementMenu } from '$lib/project/elements';
+  import { saidWords } from '$lib/project/model/said-words';
+  import { kindColour } from '$lib/project/model/kinds';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { NodeRecord } from '$lib/project/model/types';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -40,7 +41,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import { timelineOf, type Event, type Waiting } from './lanes';
   import LanesDialog from './LanesDialog.svelte';
-  import { describeWhen, type Placed, type When } from './solve';
+  import { describeWhen, type Placed, type When } from '$lib/project/model/solve';
   import {
     precisionOf,
     readDuration,
@@ -50,7 +51,7 @@
     writeTime,
     writeYear,
     type Precision,
-  } from './time';
+  } from '$lib/project/model/time';
   import { sayWhen } from './when.svelte';
 
   interface Props {

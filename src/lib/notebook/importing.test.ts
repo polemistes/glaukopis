@@ -3,8 +3,8 @@ import type { SnippetTree } from './tree/snippets.svelte';
 import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile, ReadNote, ReadNotes } from '$lib/api/notebook';
-import { bodySchema } from '$lib/editor/schema';
-import type { Block } from '$lib/project/model/text';
+import { bodySchema } from '$lib/project/model/schema';
+import type { Block } from '$lib/api/text';
 
 vi.mock('$lib/api/notebook', () => ({ notebookTakeFiles: vi.fn(), notebookTakeImage: vi.fn() }));
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));

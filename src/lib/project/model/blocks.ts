@@ -15,26 +15,25 @@
 import { ySyncPluginKey } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { formOfMark, raiseForm } from './form';
-import { figureWidth, foundAttrs, GROUND, tableWidth } from '$lib/editor/schema';
+import { figureWidth, foundAttrs, GROUND, tableWidth } from './schema';
 import { colourOf } from '$lib/ui/colours';
 import { newId } from '$lib/util/id';
+import { blocksText, indentOf } from './text';
 import {
-  blocksText,
-  indentOf,
   type Block,
   type Inline,
   type InlineText,
   type InlineLineMark,
   type ParagraphBlock,
   type TableCell,
-} from './text';
+} from '$lib/api/text';
 
 /** Where a line stands: in the text, in a note, or in what is said of a figure or a table. */
 type Line = 'text' | 'note' | 'said';
 
 type Child = Y.XmlElement | Y.XmlText;
 
-/** The marks of the text of an element, as `editor/schema.ts` has them. */
+/** The marks of the text of an element, as `project/model/schema.ts` has them. */
 const BODY_MARKS = new Set([
   'em',
   'strong',

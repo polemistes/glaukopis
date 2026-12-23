@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
-import type { Block, Inline } from '$lib/project/model/text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { namedIn, namesInText } from './names-in-text';
 

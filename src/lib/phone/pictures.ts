@@ -12,7 +12,8 @@
 
 import * as Y from 'yjs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { blocksText, type Block, type FigureBlock } from '$lib/project/model/text';
+import { blocksText } from '$lib/project/model/text';
+import { type Block, type FigureBlock } from '$lib/api/text';
 import { writeBody } from '$lib/project/model/blocks';
 import { PROJECT } from '$lib/project/model/types';
 
