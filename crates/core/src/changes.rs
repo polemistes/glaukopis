@@ -51,15 +51,4 @@ pub fn changed(area: Area) {
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
-    use super::*;
-    use std::sync::Mutex;
-
-    /// What the tests heard, for the tests of the stores as well: other
-    /// tests of the crate write at the same time, so each looks for its own.
-    pub(crate) static TOLD: Mutex<Vec<Area>> = Mutex::new(Vec::new());
-
-    pub(crate) fn listen() {
-        on_changed(|area| TOLD.lock().unwrap().push(area));
-    }
-}
+pub(crate) mod tests;
