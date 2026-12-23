@@ -1,12 +1,11 @@
 // Writing on the pages of the sketch. What is marked, or where the cursor stands, is a thing that is selected as any
 // other: `{ k: 'text', i, a, j, b }`, from the letter `a` of the paragraph `i` to the letter `b` of `j`, the cursor last.
+// In a box that has no text yet it is `{ k: 'text', make: true }`: the first letter makes an element, and nothing before it.
 const pen_ = document.getElementById('pen');
 const isText = (ref) => ref?.k === 'text';
 const writing = () => (S.sel.length === 1 && isText(S.sel[0]) ? S.sel[0] : null);
 const caretOf = (ref) => ({ i: ref.j, at: ref.b });
 
-/** The paragraphs, pictures and tables that a paragraph stands among; none for the words of a cell or a caption. */
-const listOf = (i) => [D().flow, ...allBoxes().map((b) => b.paras)].find((list) => list.some((b) => b.id === i)) ?? null;
 /** What is marked, from its first letter to its last, with the paragraphs it goes through. */
 function span({ i, a, j, b }) {
   const ids = (listOf(i) ?? [paraOf(i)]).filter((one) => one.type === 'para').map((one) => one.id);
@@ -68,10 +67,15 @@ const lineAt = (i, at) => {
 };
 /** Where the cursor stands: at the foot of its box where what is written has no room there. */
 function caretRect(ref) {
+  if (ref.make) {
+    const b = boxNow(ref.up);
+    const { size, lead } = D().styles.body;
+    return b ? { n: pageNo(ref.up.p), x: b.x + b.inset, y: b.y + b.inset, w: 0, h: Math.min(size * lead, b.h), about: b } : null;
+  }
   const { i, at } = caretOf(ref);
-  const found = lineAt(i, at);
-  if (found) {
-    const { page, one, line } = found;
+  const there = lineAt(i, at);
+  if (there) {
+    const { page, one, line } = there;
     const word = line.words.findLast((w) => at >= w.at) ?? line.words[0];
     return { n: page.n, x: word.x + reach(word, at - word.at), y: line.y, w: 0, h: line.h, about: one.b };
   }
@@ -83,6 +87,7 @@ function caretRect(ref) {
 // ---- changing the words ----
 
 function grow(p, at, by) {
+  for (const a of placesIn(p)) if (a.at >= at && a.at) a.at += by;
   for (const m of p.m ?? []) {
     if (m.a >= at) (m.a += by), (m.b += by);
     else if (m.b >= at) m.b += by;
@@ -94,6 +99,7 @@ function put(p, at, t) {
 }
 function takeOut(p, a, b) {
   const to = (v) => (v <= a ? v : v >= b ? v - (b - a) : a);
+  for (const one of placesIn(p)) one.at = to(one.at);
   p.m = (p.m ?? []).map((m) => ({ ...m, a: to(m.a), b: to(m.b) })).filter((m) => m.b > m.a);
   p.t = p.t.slice(0, a) + p.t.slice(b);
 }
@@ -107,38 +113,50 @@ function takeOutMarked(ref) {
   else {
     const list = listOf(from.i);
     const [first, last] = [paraOf(from.i), paraOf(to.i)];
+    const between = list.slice(list.indexOf(first) + 1, list.indexOf(last));
     takeOut(first, from.at, first.t.length);
     takeOut(last, 0, to.at);
-    join(list, first, last);
-    const gone = list.slice(list.indexOf(first) + 1).filter((b) => ids.includes(b.id));
-    const upTo = Math.max(...gone.map((b) => list.indexOf(b)), 0);
-    for (let k = upTo; k > list.indexOf(first); k--) if (!list[k].placed) list.splice(k, 1);
+    for (const b of between) removeBlock(b, first);
+    join(first, last);
   }
   return at_(ref, from.i, from.at);
 }
-function join(list, first, second) {
+/** The words of a paragraph put at the end of another, and what stood at a place in them with them. */
+function join(first, second) {
   const n = first.t.length;
   first.m = [...(first.m ?? []), ...(second.m ?? []).map((m) => ({ ...m, a: m.a + n, b: m.b + n }))];
   first.t += second.t;
-  const k = list.indexOf(second);
-  if (k >= 0) list.splice(k, 1);
+  for (const a of placesIn(second)) (a.i = first.id), (a.at += n);
+  removeBlock(second, first);
 }
-const NEXT = { name: 'first', first: 'body' };
 function part(ref) {
-  const list = listOf(ref.j);
-  if (!list) return ref;
-  const p = paraOf(ref.j);
+  if (!listOf(ref.j)) return ref;
+  const { e, p } = found(ref.j);
   const [t, n] = [p.t, ref.b];
-  const s = n < t.length ? (p.s === 'first' ? 'body' : p.s) : D().styles[NEXT[p.s]] ? NEXT[p.s] : p.s;
+  const s = p === e.title ? (e.blocks.find((b) => b.type === 'para')?.s ?? 'free') : p.s === 'first' && D().styles.body && e.blocks.some((b) => b.s === 'body') ? 'body' : p.s;
   const made = { type: 'para', id: id('p'), s, t: t.slice(n), o: s === p.s ? { ...p.o } : {}, m: (p.m ?? []).filter((m) => m.b > n).map((m) => ({ ...m, a: Math.max(0, m.a - n), b: m.b - n })) };
+  for (const a of placesIn(p)) if (a.at >= n && n) (a.i = made.id), (a.at -= n);
   takeOut(p, n, t.length);
-  list.splice(list.indexOf(p) + 1, 0, made);
+  putAfter(p, made);
   return at_(ref, made.id, 0);
+}
+/** The first letter in a box that has no text: an element of its own, or the first paragraph of the one it contains. */
+function begin_(ref) {
+  const b = boxNow(ref.up);
+  const e = b.text && el(b.text);
+  const p = { type: 'para', id: id('p'), s: 'free', t: '', o: {}, m: [] };
+  if (e) e.blocks.push(p);
+  else {
+    const made = newElement('', [p]);
+    sayOfBox(ref.up, { text: made.id, words: null });
+    if (S.at === 'poster') p.s = 'body';
+  }
+  return { k: 'text', i: p.id, a: 0, j: p.id, b: 0, up: ref.up };
 }
 
 function write(fn, key) {
   S.follow = true;
-  change(() => (S.sel = [fn(S.sel[0])]), key);
+  change(() => (S.sel = [fn(S.sel[0].make ? begin_(S.sel[0]) : S.sel[0])]), key);
 }
 /** What is written or pasted: a new line begins a new paragraph. */
 const writeIn = (t) =>
@@ -162,15 +180,14 @@ function rub(way, whole) {
       takeOut(p, Math.min(to, ref.b), Math.max(to, ref.b));
       return at_(ref, ref.j, Math.min(to, ref.b));
     }
-    const list = listOf(ref.j);
-    if (!list) return ref;
-    const beside = list.filter((b) => !b.placed);
-    const other = beside[beside.indexOf(p) + way];
-    if (!other) return ref;
-    if (other.type !== 'para') return list.splice(list.indexOf(other), 1), ref;
+    const list = listOf(ref.j)?.filter((b) => !b.fixed);
+    const other = list?.[list.indexOf(p) + way];
+    // The name of the element in a box is no paragraph of its text.
+    if (!other || [p, other].some((one) => ROOT.get(one.id)?.title === one)) return ref;
+    if (other.type !== 'para') return removeBlock(other), ref;
     const [first, second] = way < 0 ? [other, p] : [p, other];
     const n = first.t.length;
-    join(list, first, second);
+    join(first, second);
     return at_(ref, first.id, n);
   }, 'rubbing');
 }
@@ -198,8 +215,7 @@ function upright(ref, way) {
   if (!here) return { i: ref.j, at: ref.b };
   const list = listOf(ref.j)?.map((b) => b.id) ?? [ref.j];
   const lines = [...pieces()].filter(({ item }) => item.type === 'para' && list.includes(item.p.id)).flatMap(({ page, one, item }) => item.lines.map((line) => ({ page, one, item, line })));
-  // The same box is on many pages where all have it.
-  const own = lines.filter((l) => l.one.b.id === here.one.b.id && (l.one.b.id === 'main' || l.page === here.page));
+  const own = lines;
   const k = own.findIndex((l) => l.line === here.line);
   S.goal ??= caretRect(ref).x - here.item.x;
   let to = null;
@@ -238,6 +254,12 @@ function textKey(event) {
   if (!ref) return false;
   const { key, shiftKey: mark } = event;
   const ctrl = event.ctrlKey || event.metaKey;
+  if (S.tying && key === 'Escape') return (S.tying = null), draw(), true;
+  if (ref.make) {
+    if (key === 'Escape') take([ref.up]);
+    else if (['Enter', 'Tab', 'Backspace', 'Delete'].includes(key) || key.startsWith('Arrow')) event.preventDefault();
+    return !(ctrl && 'zy'.includes(key.toLowerCase()));
+  }
   const way = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1, Home: -1, End: 1 }[key];
   if (way) {
     event.preventDefault();
@@ -304,13 +326,15 @@ const markedWords = () => marked(S.sel[0]).map(([p, a, b]) => p.t.slice(a, b)).j
 for (const what of ['copy', 'cut'])
   pen_.addEventListener(what, (event) => {
     const ref = writing();
-    if (!ref || span(ref).none) return;
+    if (!ref || ref.make || span(ref).none) return;
+    S.clip = null;
     event.preventDefault();
     event.clipboardData.setData('text/plain', markedWords());
     if (what === 'cut') write(takeOutMarked);
   });
 pen_.addEventListener('paste', (event) => {
   event.preventDefault();
+  if (S.clip?.things && writing() && !writing().make) return paste();
   const t = event.clipboardData.getData('text/plain');
   if (t && writing()) writeIn(t);
 });
@@ -332,10 +356,4 @@ function placePen() {
   const h = at.h * scale;
   if (y < r.top + 20) view.scrollTop -= r.top + 60 - y;
   else if (y + h > r.bottom - 20) view.scrollTop += y + h - r.bottom + 60;
-}
-/** Words of its own in a box that has none, with the cursor in them. */
-function writeNew(ref) {
-  const made = { type: 'para', id: id('p'), s: 'free', t: '', o: {}, m: [] };
-  sayOfBox(ref, { paras: [made], holds: undefined });
-  return { k: 'text', i: made.id, a: 0, j: made.id, b: 0, up: ref };
 }

@@ -137,7 +137,7 @@ function magazine() {
     sheet([
       box(m, top, wide, 60, { text: 'bear' }), bearBox,
       box(m, top + 410, wide, 13, { words: 'Continued on page {next}', s: 'goes', of: bearBox.id }),
-      box(m, top + 440, wide, foot - top - 440, { ...three, text: 'cook' }),
+      box(m, top + 440, wide, 150, { ...three, text: 'cook' }),
       box(-54, 210, 150, 14, { turn: -90, words: 'FARTHEST NORTH', s: 'side' }),
     ]),
     sheet([
@@ -156,7 +156,7 @@ function magazine() {
   return project('The Fram', [
     element('magazine', 'The Fram, no. 3'), bears,
     element('dogs', 'The dogs are let loose', [d0, d1, table, ...dogs], own),
-    element('cook', 'A birthday', running(NANSEN[4], NANSEN[5]), own),
+    element('cook', 'A birthday', running(NANSEN[4], NANSEN[5], NANSEN[0].split('No forms')[0]), own),
     element('hoppers', 'Sandhoppers', running(NANSEN[1], NANSEN[2], NANSEN[15]), own),
     element('quote', 'What sort of insect', [para('quote', 'What sort of insect can that be?')], { in: 'magazine' }),
     element('advert', 'Advertisement', [para('advert', 'Coats and caps of wolfskin, made to measure. Møller’s, by the harbour.')]),

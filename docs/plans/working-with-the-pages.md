@@ -285,31 +285,20 @@ the writer sees is another.
 It opens in the browser, outside the program: `docs/plans/working-with-the-pages/sketch.html`.
 Made 2026-12-23, and to be judged by the owner. It looks as Glaukopis does. Its text is set
 simply by the sketch itself, so that it moves as things are moved; it is not as good as
-Glaukopis' own. There are three documents:
+Glaukopis' own. It follows *One kind of page and one kind of box*, and has the list of elements at
+the left, with the number of the page that each stands on. There are five projects:
 
-- a novel, with its running text, a head and a page number;
-- a poster, where boxes, a picture and a shape lie over each other;
-- two pages of a magazine that face each other, with a picture and a table in the text,
-  and a box that is turned.
+- a novel, with a page that repeats, chapters, and a dedication that stands on no page yet;
+- a poster, where each text and the picture is an element in a box of its own;
+- four pages of a magazine, with several articles in boxes of their own. One goes on on a later page,
+  with *Continued on page* under it, and one has no room for all of its text;
+- a text and its translation, on two pages that face each other and repeat together, with words that
+  are tied;
+- a new one, with one element that has no name and is written in at once.
 
-**It was made before *One kind of page and one kind of box* was settled, and is to follow it:**
-
-- *Contains* offers the elements that stand in no text that is in a box; the others are grey. A box can
-  instead be told to go on from another.
-- Nothing is dragged out of a text into a box of its own.
-- The box that contains the document is moved and resized, and has the same settings as other boxes.
-  Where nothing is said of its place it fills the room within the margins, as today.
-- *Heading* is at every box with a text of its own, and is off from the start.
-- The name of the element stands first in the panel. One writes in a new box at once, and its element
-  is named by the first words where no name is given.
-- An image or a table in a text stands in the text or is fixed on the page, with the switch *Text
-  before* and *Text after*.
-- A box follows the text or is fixed on the page, and one sees which and can change it.
-- *Repeat* is said of a page, or of two that face each other. *Text page* and *Layout page* go. A page
-  is added after a page, or after a run.
-- A fourth document is added: a text and its translation on pages that face each other, which
-  repeat together, with words that are tied.
-- In the magazine an article goes on on a later page, with *Continued on page* under it.
+What of the rules it does not have: a contents and a bibliography, the numbering of chapters, notes
+and images, texts kept in step in other ways than by ties, a part printed alone, *Not printed*, and
+files that are imported.
 
 On all of them things can be selected, moved, resized, put in front and behind, copied
 and deleted, and it can be undone. Several things can be selected, and moved or deleted
@@ -317,7 +306,7 @@ together. The arrow keys move what is selected a little at a time, and turn the 
 where nothing is. The most used settings are there and work. Where there are two sensible ways, a switch at
 the top changes between them, so that both can be tried.
 
-**It is judged by wishes, not by functions.** Beside the pages stands a list of some fifteen
+**It is judged by wishes, not by functions.** Beside the pages stands a list of some twenty-five
 things that one could want, in the words of someone who does not know the program: *the
 picture should be at the foot of the page*, *the text should not go so near the edge*, *this
 should be behind the picture*, *no page number here*, *all chapter names smaller*, *one more
@@ -380,6 +369,23 @@ and not explained.
 8. **A box that contains a part of every chapter**, as its *Key terms*, is possible today, and takes
    that out of the text of the chapter. By the rule that a text stands in one place only it goes. None
    of the document types that come with Glaukopis has such a box.
+
+9. **What the sketch does where the rules above say nothing**, or say two things:
+   - A picture that is drawn on a text goes into that text. One that is drawn beside all texts gets a
+     box with an element of its own, also where the page has text elsewhere, as on a poster.
+   - A box that is copied takes a copy of its text along, as a new element, where the whole text
+     stands in that box. Where the text goes through several boxes, it goes on in the copy.
+   - An image that had no room on the page it is written at, and so stands on the next, goes to the
+     page of the *Text before* or *Text after* when it is dragged, though it was dragged on another.
+   - Of two pages that repeat together, *Move earlier* and *Move later* let them change sides. A page
+     that is put between them and those that come after stands with a blank one beside it, so that the
+     two still face each other.
+   - A new page has the page number and no header.
+   - A page that is made to repeat takes what was said of it alone, as that it has no header, along to
+     the pages that come of it.
+   - *Cut* is an action beside *Copy*, so that an image can be moved in its text: it is pasted where the
+     cursor is.
+   - *Applies to* has *Every page like this* for a page that repeats, between *This page* and *All pages*.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 5 is written out by it.

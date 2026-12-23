@@ -13,20 +13,81 @@ function wide(word, s) {
   return one * s.size;
 }
 
-const isLeft = (doc, n) => doc.facing && n % 2 === (doc.firstLeft ? 0 : 1);
-const styleOf = (doc, p) => {
-  const own = doc.styles[p.s];
-  return { ...(own.like ? { ...doc.styles[own.like], indent: own.indent } : own), ...p.o };
-};
 
-/** The boxes of a page as they stand there: those that all pages have, as this one has them, and its own. */
-function boxesOf(doc, n) {
-  const page = doc.pages[n];
-  const all = doc.master.map((m) => {
-    const b = { ...m, ...page.over[m.id], master: true };
-    return isLeft(doc, n) ? { ...b, x: doc.w - b.x - b.w } : b;
-  });
-  return [...all.filter((b) => !b.gone), ...page.boxes].sort((a, b) => a.z - b.z);
+const isLeft = (doc, n) => doc.facing && n % 2 === (doc.firstLeft ? 0 : 1);
+
+/** The element that each paragraph on the pages is read in. */
+let ROOT = new Map();
+function styleOf(doc, p) {
+  const root = ROOT.get(p.id);
+  const title = root?.title === p;
+  const own = doc.styles[title ? 'title' : p.s] ?? doc.styles.free;
+  const { font, size, lead } = doc.styles.body;
+  const s = own.like ? { ...doc.styles[own.like], indent: own.indent } : own.of ? { ...own, font, size, lead } : { ...own };
+  // The type that is set on an element holds in its box.
+  if (root?.type && root.id !== P().doc) Object.assign(s, { font: TYPES[root.type].font, align: title || p.s === 'name' ? TYPES[root.type].name : TYPES[root.type].align });
+  return { ...s, ...p.o };
+}
+
+// ---- the boxes of a page ----
+
+const NOTHING = { over: {}, boxes: [] };
+/** What is said of one page alone: of the page itself, or of one of those that came of it. */
+const saidOf = (pg) => (pg.k ? (pg.src.copies?.[pg.k] ?? NOTHING) : pg.src);
+/** What is said of a page and of all that come of it. */
+const alikeOf = (pg) => pg.src.like ?? NOTHING;
+const groundOf = (doc, pg) => saidOf(pg).bg ?? alikeOf(pg).bg ?? doc.bg;
+const hasOwn = (said) => !!said && (said.boxes.length > 0 || !!said.bg || !!said.margins || Object.values(said.over ?? {}).some((o) => Object.keys(o).length));
+const marginsOf = (doc, pg) => ({ ...doc.margins, ...(pg && alikeOf(pg).margins), ...(pg && saidOf(pg).margins) });
+/** The room within the margins. */
+function roomOf(doc, pg) {
+  const m = marginsOf(doc, pg);
+  const [l, r] = isLeft(doc, pg.n) ? [m.outer, m.inner] : [m.inner, m.outer];
+  return { x: l, y: m.top, w: doc.w - l - r, h: doc.h - m.top - m.foot };
+}
+/** Whether what comes again on this page stands the other way round there, since the page is on the other side. */
+const mirrored = (doc, pg) => doc.facing && pg.mirror && isLeft(doc, pg.n) !== !!pg.src.left;
+/** What a box contains: a text, a picture, words, or nothing; or it is a picture or a table of a text, or a line. */
+function contentOf(b) {
+  if (b.home) return 'home';
+  if (b.kind === 'line') return 'line';
+  if (b.words != null) return 'words';
+  const e = b.text && el(b.text);
+  return e ? (e.pic ? 'picture' : 'text') : null;
+}
+function boxesOf(doc, pg, pins) {
+  const said = saidOf(pg);
+  const at = (b, from, turn = false) => {
+    const r = { ...b, ...alikeOf(pg).over?.[b.id], ...said.over?.[b.id], from };
+    if (r.fill) Object.assign(r, roomOf(doc, pg));
+    else if (turn) r.x = doc.w - r.x - r.w;
+    return r;
+  };
+  const all = [
+    ...doc.master.map((b) => at(b, 'master', isLeft(doc, pg.n))),
+    ...pg.src.boxes.filter((b) => !pg.k || !b.alone).map((b) => (pg.alike && !b.alone ? at(b, 'like', mirrored(doc, pg)) : at(b, 'page'))),
+    ...(pg.k ? said.boxes.map((b) => at(b, 'page')) : []),
+  ];
+  const own = pins.filter((p) => p.n === pg.n);
+  all.push(...own.filter((p) => !p.block).map((p) => ({ ...p.b, from: 'text' })), ...own.filter((p) => p.block).map((p) => fixedBox(doc, p, own)));
+  return all.filter((b) => !b.gone).sort((a, b) => a.z - b.z);
+}
+/** A picture or a table of a text that is fixed on a page: at its top, at its foot, or where it was dragged. */
+function fixedBox(doc, pin, beside) {
+  const { block, region: R } = pin;
+  const f = block.fixed;
+  const w = Math.max(f.w, 10);
+  const item = figure(doc, block, 0, w);
+  const h = item.all;
+  let { x, y } = f;
+  if (f.spot !== 'free') {
+    const room = w <= R.w + 1 ? R : R.whole;
+    x = room.x + (room.w - w) / 2;
+    const before = beside.slice(0, beside.indexOf(pin)).filter((p) => p.block?.fixed.spot === f.spot && p.box && p.box.x < x + w && p.box.x + p.box.w > x);
+    const taken = before.reduce((sum, p) => sum + p.box.h + f.away, 0);
+    y = f.spot === 'top' ? R.whole.y + taken : R.whole.y + R.whole.h - h - taken;
+  }
+  return (pin.box = { ...f, x, y, w, h, from: 'home', home: block.id, item });
 }
 
 /** The upright square about a box that is turned. */
@@ -37,6 +98,8 @@ function around(b) {
   const [w, h] = [b.w * c + b.h * s, b.w * s + b.h * c];
   return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
 }
+
+// ---- a text poured into the places it is given, one after another ----
 
 /** What is free of a column between two heights. */
 function free(R, y0, y1) {
@@ -51,84 +114,90 @@ function free(R, y0, y1) {
   }
   return { free: out.filter(([a, b]) => b - a >= Math.min(46, R.w - 1)), foot };
 }
-
-const SHOWN_AS = (t, n) => t.replaceAll('{page}', n);
-
-/** Pours blocks through regions, which are asked for one after another; tells how far down it came. */
-function pour(doc, blocks, at, label = '') {
-  let r = 0;
-  let R = at(0);
-  if (!R) return 0;
-  let y = R.y;
-  const waiting = [];
-  const next = () => {
-    R = at(++r);
-    if (!R) return false;
-    y = R.y;
-    for (const block of waiting.splice(0)) put(block);
-    return !!R;
-  };
-  const last = () => R.y + R.h + 0.5;
-
-  function put(block) {
-    if (block.type === 'picture') {
-      const w = block.w * R.w;
-      const x = R.x + (R.w - w) / 2;
-      const high = w * block.ratio;
-      const cap = [];
-      const under = pour(doc, [block.caption], (k) => (k ? null : { x, y: 0, w, h: 1e9, items: cap }));
-      const all = high + 5 + under;
-      let from = y > R.y ? y + 7 : y;
-      for (let k = 0; k < 9; k++) {
-        const { free: f, foot } = free(R, from, from + all);
-        if (f.length === 1 && f[0][1] - f[0][0] >= R.w - 1) break;
-        if (foot === Infinity) break;
-        from = foot;
-      }
-      if (from + all > last() && !(from === R.y && all > R.h)) return waiting.push(block), true;
-      for (const c of cap) shift(c, from + high + 5);
-      R.items.push({ type: 'picture', block, x, y: from, w, h: high, all, cap });
-      y = from + all + 9;
-      return true;
-    }
-    if (block.type === 'table') {
-      const rows = [];
-      let [top, x0] = [0, R.x];
-      for (const row of block.rows) {
-        let x = x0;
-        const cells = row.map((cell, c) => {
-          const w = block.cols[c] * R.w;
-          const items = [];
-          const h = pour(doc, [cell], (k) => (k ? null : { x: x + 4, y: top + 3, w: w - 8, h: 1e9, items }));
-          const one = { cell, c, x, y: top, w, items, h: h - top + 3 };
-          x += w;
-          return one;
-        });
-        const high = Math.max(...cells.map((c) => c.h));
-        for (const c of cells) c.h = high;
-        rows.push(cells);
-        top += high;
-      }
-      let from = y > R.y ? y + 7 : y;
-      for (let k = 0; k < 9; k++) {
-        const { free: f, foot } = free(R, from, from + top);
-        if ((f.length === 1 && f[0][1] - f[0][0] >= R.w - 1) || foot === Infinity) break;
-        from = foot;
-      }
-      if (from + top > last() && from !== R.y) return waiting.push(block), true;
-      for (const cells of rows) for (const c of cells) (c.y += from), c.items.forEach((one) => shift(one, from));
-      R.items.push({ type: 'table', block, x: x0, y: from, w: R.w, h: top, rows });
-      y = from + top + 9;
-      return true;
-    }
-    return words(block);
+/** How far down something of a width and a height has to go to stand clear of what is there. */
+function clear(R, x, w, from, h) {
+  for (let k = 0; k < 20; k++) {
+    const hit = (R.obs ?? []).find((o) => o.y < from + h && o.y + o.h > from && (o.whole || (o.x < x + w - 1 && o.x + o.w > x + 1)));
+    if (!hit) break;
+    from = hit.y + hit.h;
   }
+  return from;
+}
 
-  function words(p) {
+/** A picture with the words under it, or a table, set to a width, with its top at nought. */
+function figure(doc, block, x, w) {
+  if (block.type === 'picture') {
+    const h = w * block.ratio;
+    const cap = [];
+    const under = block.caption ? pourIn(doc, [block.caption], { x, y: 0, w, h: 1e9, items: cap }) : 0;
+    for (const c of cap) shift(c, h + 5);
+    return { type: 'picture', block, x, y: 0, w, h, all: h + 5 + under, cap };
+  }
+  const rows = [];
+  let top = 0;
+  for (const row of block.rows) {
+    let left = x;
+    const cells = row.map((cell, c) => {
+      const wide = block.cols[c] * w;
+      const items = [];
+      const h = pourIn(doc, [cell], { x: left + 4, y: top + 3, w: wide - 8, h: 1e9, items }) - top + 3;
+      const one = { cell, c, x: left, y: top, w: wide, items, h };
+      left += wide;
+      return one;
+    });
+    const high = Math.max(...cells.map((c) => c.h));
+    for (const c of cells) c.h = high;
+    rows.push(cells);
+    top += high;
+  }
+  return { type: 'table', block, x, y: 0, w, h: top, all: top, rows, cap: [] };
+}
+function shift(item, by) {
+  item.y += by;
+  for (const line of item.lines ?? []) (line.y += by), (line.base += by);
+  for (const c of item.cap ?? []) shift(c, by);
+  for (const c of item.rows?.flat() ?? []) (c.y += by), c.items.forEach((one) => shift(one, by));
+}
+
+let stirred = 0;
+/**
+ * Pours pieces of text. It stops where it needs a place, is given one, and goes on; it ends when all is set, and gives
+ * how far down it came. `run.head` is the piece that it has come to, `run.gaps` the room that ties ask for.
+ */
+function* pour(doc, blocks, run = {}) {
+  const waiting = [];
+  let R = yield;
+  let y = R.y;
+  const last = () => R.y + R.h + 0.5;
+  function* next() {
+    R = yield;
+    y = R.y;
+    for (const block of waiting.splice(0)) yield* put(block);
+  }
+  function* turnPage() {
+    const was = R.page;
+    while (R.page === was) yield* next();
+  }
+  function* put(block) {
+    run.head = block;
+    if (block.type === 'para') return yield* words(block);
+    const w = Math.min(1, block.w ?? 1) * R.w;
+    const x = R.x + (R.w - w) * { left: 0, center: 0.5, right: 1 }[block.at ?? 'center'];
+    const item = figure(doc, block, x, w);
+    const from = clear(R, x, w, y > R.y ? y + 7 : y, item.all);
+    if (from + item.all > last() && from > R.y + 0.1) return void waiting.push(block);
+    shift(item, from);
+    R.items.push(item);
+    stirred++;
+    const away = block.away ?? 9;
+    if (block.wrap === 'round') R.obs = [...(R.obs ?? []), { x: x - away, y: from - 2, w: w + 2 * away, h: item.all + away }];
+    else y = from + item.all + 9;
+  }
+  function* words(p) {
     const s = styleOf(doc, p);
     const lh = s.size * s.lead;
     let at = 0;
-    const toks = SHOWN_AS(p.t, label).split(' ').map((t) => {
+    const toks = p.t.split(' ').map((t) => {
       const own = (p.m ?? []).filter((m) => m.a < at + t.length && m.b > at);
       const cuts = [...new Set([0, t.length, ...own.flatMap((m) => [m.a - at, m.b - at])])].filter((c) => c >= 0 && c <= t.length).sort((a, b) => a - b);
       const pieces = cuts.slice(1).map((c, k) => {
@@ -140,15 +209,14 @@ function pour(doc, blocks, at, label = '') {
       return tok;
     });
     const space = wide(' ', s);
-    if (s.newPage && (r > 0 || y > R.y)) {
-      const was = R.page;
-      while (R.page === was) if (!next()) return false;
-    }
-    if (y > R.y || s.newPage) y += s.before;
+    const gaps = (run.gaps?.get(p.id) ?? []).map((g) => ({ ...g }));
+    const named = s.newPage && ROOT.get(p.id)?.title !== p;
+    if (named && !(y === R.y && R.first)) yield* turnPage();
+    if (y > R.y || named) y += s.before;
     let [i, first, item] = [0, true, null];
     while (i < toks.length) {
-      if (y + lh > last()) {
-        if (!next()) return false;
+      if (y + lh * 0.9 > last()) {
+        yield* next();
         item = null;
         continue;
       }
@@ -157,32 +225,47 @@ function pour(doc, blocks, at, label = '') {
         y = foot === Infinity ? last() + 1 : Math.max(foot, y + 1);
         continue;
       }
+      const fits = (from, to, whole) => {
+        let [j, long] = [i, 0];
+        while (j < toks.length) {
+          const add = toks[j].w + (j > i ? space : 0);
+          if (long + add > to - from && (j > i || !whole)) break;
+          long += add;
+          j++;
+        }
+        return [j, long];
+      };
+      // A word that is tied waits for the other: further down, or on a later page.
+      const [upTo] = fits(f[0][0] + (first ? s.indent : 0), f[0][1], true);
+      const gap = gaps.find((g) => toks[i].at <= g.at && (upTo >= toks.length || g.at < toks[upTo].at));
+      if (gap) {
+        gaps.splice(gaps.indexOf(gap), 1);
+        for (let k = 0; k < (gap.pages ?? 0); k++) yield* turnPage();
+        if (gap.pages) item = null;
+        y += gap.by ?? 0;
+        continue;
+      }
       for (const [a, b] of f) {
         if (i >= toks.length) break;
         const from = a + (first ? s.indent : 0);
         const room = b - from;
-        let [j, long] = [i, 0];
-        while (j < toks.length) {
-          const add = toks[j].w + (j > i ? space : 0);
-          if (long + add > room && (j > i || b - a < R.w - 1)) break;
-          long += add;
-          j++;
-        }
+        const [j, long] = fits(from, b, b - a >= R.w - 1);
         if (j === i) continue;
         const [n, end] = [j - i, j === toks.length];
-        let gap = space;
+        let space_ = space;
         let x = from;
-        if (s.align === 'justify' && !end && n > 1 && (room - long) / (n - 1) < s.size) gap += (room - long) / (n - 1);
+        if (s.align === 'justify' && !end && n > 1 && (room - long) / (n - 1) < s.size) space_ += (room - long) / (n - 1);
         if (s.align === 'center') x += Math.max(0, (room - long) / 2);
         if (s.align === 'right') x += room - long;
         const line = { x, y, h: lh, from: a, to: b, base: y + lh / 2 + s.size * 0.31, words: [] };
         for (const tok of toks.slice(i, j)) {
           line.words.push({ ...tok, x });
-          x += tok.w + gap;
+          x += tok.w + space_;
         }
-        line.w = x - gap - line.x;
-        if (!item) R.items.push((item = { type: 'para', p, s, lines: [], x: R.x, y, w: R.w, h: 0 }));
+        line.w = x - space_ - line.x;
+        if (!item) R.items.push((item = { type: 'para', p, s, lines: [], x: R.x, y, w: R.w, h: 0, region: R }));
         item.lines.push(line);
+        stirred++;
         item.h = y + lh - item.y;
         i = j;
         first = false;
@@ -190,88 +273,251 @@ function pour(doc, blocks, at, label = '') {
       y += lh;
     }
     y += s.after;
-    return true;
   }
 
-  for (const block of blocks) if (!put(block)) return y;
-  while (waiting.length) {
-    if (!next()) break;
-  }
+  for (const block of blocks) yield* put(block);
+  while (waiting.length) yield* next();
   return y;
 }
+/** Pieces poured into one place that is high enough; gives how far down they came. */
+function pourIn(doc, blocks, R) {
+  const run = pour(doc, blocks);
+  run.next();
+  const { done, value } = run.next(R);
+  return done ? value : R.y + R.h;
+}
 
-function shift(item, by) {
-  item.y += by;
-  for (const line of item.lines ?? []) (line.y += by), (line.base += by);
+// ---- the pages ----
+
+const MOST = 80;
+/** Where a letter stands on the pages. */
+function placeOf({ i, at }, pages = set) {
+  for (const pg of pages)
+    for (const one of pg.boxes)
+      for (const item of one.items) {
+        if (item.type !== 'para' || item.p.id !== i) continue;
+        const line = item.lines.find((l) => at <= l.words.at(-1).at + l.words.at(-1).t.length && at >= l.words[0].at);
+        if (line) return { n: pg.n, pg, one, item, line };
+      }
+  return null;
+}
+
+/** The row of pages once: what follows the text stands on the pages that `pins` say, and ties have the room of `gaps`. */
+function layOnce(doc, pins, gaps) {
+  const out = [];
+  const runs = new Map();
+  const loose = new Set();
+  let inRun = null;
+  let units = 0;
+  const runOf = (e) => {
+    if (runs.has(e.id)) return runs.get(e.id);
+    const all = textOf(e);
+    for (const b of all) for (const p of parasIn(b)) ROOT.set(p.id, e);
+    const blocks = all.filter((b) => !b.fixed);
+    const run = { e, blocks, gaps, boxes: [], done: !blocks.length };
+    run.gen = pour(doc, blocks, run);
+    run.gen.next();
+    runs.set(e.id, run);
+    return run;
+  };
+
+  function open(src, k, more = {}) {
+    const pg = { n: out.length, id: k ? `${src.id}+${k}` : src.id, src, k, run: inRun, unit: units, needed: true, ...more };
+    pg.label = doc.first + pg.n;
+    pg.auto = k > 0 || !!pg.chapter;
+    out.push(pg);
+    const boxes = boxesOf(doc, pg, pins);
+    pg.boxes = boxes.map((b) => ({ b, items: b.home ? [(shift(b.item, b.y), moveTo_(b.item, b.x), b.item)] : [], what: contentOf(b) }));
+    const about = (own) => (own.turn ? [] : boxes.filter((b) => b.id !== own.id && b.wrap !== 'none').map((b) => {
+      const a = around(b);
+      return { x: a.x - b.away, y: a.y - b.away, w: a.w + 2 * b.away, h: a.h + 2 * b.away, whole: b.wrap === 'over' };
+    }));
+    // A text goes through its boxes as they stand, from the top and from the left, where nothing else is said.
+    const beside = (a, b) => Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > Math.min(a.h, b.h) / 2;
+    const texts = pg.boxes.filter((one) => one.what === 'text').sort(({ b: a }, { b }) => (a.text === b.text && (a.seq || b.seq) ? (a.seq ?? 99) - (b.seq ?? 99) : beside(a, b) ? a.x - b.x : a.y - b.y));
+    for (const one of texts) {
+      const { b } = one;
+      const run = (one.run = runOf(el(b.text)));
+      const whole = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: b.h - 2 * b.inset };
+      const cols = b.cols ?? 1;
+      const wide = Math.max((whole.w - b.gap * (cols - 1)) / cols, 10);
+      const first = !run.boxes.some((at) => at.pg === pg);
+      const obs = about(b);
+      for (let c = 0; c < cols && !run.done; c++)
+        run.done = run.gen.next({ x: whole.x + c * (wide + b.gap), y: whole.y, w: wide, h: whole.h, obs, items: one.items, page: pg.n, first: first && !c, whole }).done;
+      run.boxes.push({ pg, one, had: one.items.length > 0 });
+      // In a round shape the words stand in the middle of it.
+      const foot = Math.max(...one.items.map((i) => i.y + (i.all ?? i.h)));
+      if (b.round && one.items.length) one.items.forEach((i) => shift(i, Math.max(0, (whole.y + whole.h - foot) / 2)));
+    }
+    return pg;
+  }
+
+  const textsOf = (src) => [...src.boxes.filter((b) => !b.alone), ...doc.master].filter((b) => contentOf(b) === 'text').map((b) => b.text);
+  /** The chapter that a text has come to, where that has pages of its own. */
+  function chapterOf(run) {
+    const head = run.done ? null : (run.head ?? run.blocks[0]);
+    const e = head && elementOf(head.id);
+    return e?.row && e !== run.e ? { e, src: head === e.title ? e.row[0] : e.row[1] } : null;
+  }
+  function follow(from) {
+    for (const p of P().loosePages) {
+      if (loose.has(p) || !placeOf(p.follow, out.slice(from))) continue;
+      loose.add(p);
+      row([p]);
+    }
+  }
+  /** A page of the row, with those that come of it and those that are put among them; tells how many of the row it was. */
+  function lay(L, beside) {
+    const both = doc.facing && L.repeat === 'both' && !!beside;
+    const srcs = both ? [L, beside] : [L];
+    const outer = inRun;
+    if (L.repeat) inRun ??= L.id;
+    const lead = both || !L.repeat ? null : textsOf(L).map((i) => runOf(el(i)))[0];
+    const count = new Map();
+    let chapter = null;
+    const among = (src, k) => row((src.inserts ?? []).filter((p) => p.after === k));
+    // What was changed or put after a page that the text no longer comes to stands after the last one.
+    const rest = (those, again) => {
+      const from = count.get(those[0]) ?? 0;
+      const own = (k) => again && those.some((src) => hasOwn(src.copies?.[k]));
+      const ks = new Set([...those.flatMap((src) => Object.keys(src.copies ?? {}).map(Number).filter(own)), ...(those[0].inserts ?? []).map((p) => p.after)]);
+      for (const k of [...ks].filter((one) => one >= from).sort((a, b) => a - b)) {
+        if (own(k)) units++, those.forEach((src) => open(src, k, { needed: false, alike: true, mirror: !both, both }));
+        among(those[0], k);
+      }
+    };
+    const unit = () => {
+      units++;
+      // Two that face each other begin at the left.
+      if (both && !isLeft(doc, out.length)) out.push({ n: out.length, id: `blank${out.length}`, blank: true, auto: true, boxes: [], src: NOTHING, k: 0, run: inRun, unit: units });
+      const from = out.length;
+      const own = lead && chapterOf(lead);
+      if (chapter && own?.e !== chapter) chapter.row.forEach((src) => rest([src], !!src.again));
+      chapter = own?.e ?? null;
+      const those = own ? [own.src] : srcs;
+      const ks = those.map((src) => {
+        const k = count.get(src) ?? 0;
+        count.set(src, k + 1);
+        open(src, k, own ? { chapter: own.e.id, alike: !!src.again, mirror: true } : { alike: !!L.repeat, mirror: !!L.repeat && !both, both });
+        return k;
+      });
+      follow(from);
+      among(those[0], ks[0]);
+    };
+    unit();
+    if (L.repeat) {
+      const runs_ = srcs.flatMap(textsOf).map((i) => runOf(el(i)));
+      for (let still = 0; out.length < MOST && still < 3 && runs_.some((run) => !run.done); ) {
+        const was = stirred;
+        unit();
+        still = was === stirred ? still + 1 : 0;
+      }
+      if (chapter) chapter.row.forEach((src) => rest([src], !!src.again));
+    }
+    rest(srcs, !!L.repeat);
+    inRun = outer;
+    return srcs.length;
+  }
+  function row(list) {
+    for (let i = 0; i < list.length; ) i += lay(list[i], list[i + 1]);
+  }
+  row(doc.row);
+  return Object.assign(out, { runs });
+}
+function moveTo_(item, by) {
+  item.x += by;
+  for (const line of item.lines ?? []) (line.x += by), (line.from += by), (line.to += by), line.words.forEach((w) => (w.x += by));
+  for (const c of item.cap ?? []) moveTo_(c, by);
+  for (const c of item.rows?.flat() ?? []) (c.x += by), c.items.forEach((one) => moveTo_(one, by));
+}
+
+/** The text before and after a picture or a table, in the same element. */
+function textBeside(block) {
+  const { e } = found(block.id);
+  const k = e.blocks.indexOf(block);
+  const is = (b) => b.type === 'para';
+  const [before, after] = [e.blocks.slice(0, k).findLast(is), e.blocks.slice(k + 1).find(is)];
+  return { before: before && { i: before.id, at: before.t.length }, after: after && { i: after.id, at: 0 } };
+}
+const sideOf = (block, beside = textBeside(block)) => (beside[block.fixed.side] ? block.fixed.side : beside.before ? 'before' : 'after');
+
+/** The words of a box, with what its fields say on this page; nothing where none of them has anything to say. */
+function wordsOf(pages, pg, b) {
+  const run = [...pages.runs.values()].find((r) => r.boxes.some((at) => at.pg === pg && at.one.b.id === b.of));
+  const all = run?.boxes ?? [];
+  const k = all.findIndex((at) => at.pg === pg && at.one.b.id === b.of);
+  const beside = (list) => (k >= 0 && all[k].had ? (list.find((at) => at.had)?.pg.label ?? '') : '');
+  const says = { page: () => pg.label, title: () => nameOfEl(el(P().doc)), next: () => beside(all.slice(k + 1)), previous: () => beside(all.slice(0, Math.max(k, 0)).reverse()) };
+  const fields = [...b.words.matchAll(/\{(\w+)\}/g)].map((m) => String(says[m[1]]?.() ?? ''));
+  return fields.length && fields.every((f) => !f) ? '' : b.words.replace(/\{(\w+)\}/g, (_, f) => says[f]?.() ?? '');
 }
 
 /** The whole document set: for each page its boxes from back to front, each with what stands in it. */
 function setPages(doc) {
-  const flow = doc.flow.filter((b) => !b.placed);
-  const out = [];
-  const open = (n) => {
-    const label = doc.first + n;
-    const boxes = boxesOf(doc, n);
-    const obs = boxes
-      .filter((b) => !b.master || !['main', 'head', 'number'].includes(b.id))
-      .filter((b) => b.wrap !== 'none')
-      .map((b) => {
-        const a = around(b);
-        return { x: a.x - b.away, y: a.y - b.away, w: a.w + 2 * b.away, h: a.h + 2 * b.away, whole: b.wrap === 'over' };
-      });
-    const regions = [];
-    const set = boxes.map((b) => {
-      const one = { b, items: [] };
-      if (b.kind === 'main') {
-        const [x, y, w, h] = [b.x + b.inset, b.y + b.inset, b.w - 2 * b.inset, b.h - 2 * b.inset];
-        const wide = (w - b.gap * (b.cols - 1)) / b.cols;
-        for (let c = 0; c < b.cols; c++)
-          regions.push({ x: x + c * (wide + b.gap), y, w: Math.max(wide, 20), h, obs, items: one.items, page: n });
-      } else if (b.paras.length || b.holds === 'number') {
-        const top = b.inset;
-        const paras = b.holds === 'number' ? [{ type: 'para', id: `${b.id}n`, s: 'number', t: '{page}', o: {} }] : b.paras;
-        const w = Math.max(b.w - 2 * b.inset, 10);
-        const high = pour(doc, paras, (k) => (k ? null : { x: b.x + b.inset, y: b.y + top, w, h: 1e9, items: one.items }), label) - b.y - top;
-        // In a round shape the words stand in the middle of it.
-        if (b.round) one.items.filter((i) => i.lines).forEach((i) => shift(i, (b.h - 2 * b.inset - high) / 2));
-        // Nothing is printed past the foot of a box.
-        for (const i of one.items) if (i.lines) i.lines = i.lines.filter((l) => l.y + l.h * 0.8 <= b.y + b.h);
+  ROOT = new Map();
+  const pins = [];
+  const gaps = new Map();
+  let out = layOnce(doc, pins, gaps);
+  const again = () => (out = layOnce(doc, pins, gaps));
+
+  // Words that are tied stand at the same height, on the same page or on pages that face each other: the first waits.
+  const tie = () => {
+    for (const { a, b } of doc.ties ?? [])
+      for (let k = 0; k < 6; k++) {
+        const [one, other] = [placeOf(a, out), placeOf(b, out)];
+        if (!one || !other) break;
+        const by = one.line.base - other.line.base;
+        if (one.pg.unit === other.pg.unit && Math.abs(by) < 0.3) break;
+        const before = one.pg.unit === other.pg.unit ? by < 0 : one.pg.unit < other.pg.unit;
+        const at = before ? a : b;
+        const list = gaps.get(at.i) ?? gaps.set(at.i, []).get(at.i);
+        const gap = list.find((g) => g.at === at.at) ?? list[list.push({ at: at.at, by: 0, pages: 0 }) - 1];
+        if (one.pg.unit === other.pg.unit) gap.by += Math.abs(by);
+        else (gap.pages += Math.abs(one.pg.unit - other.pg.unit)), (gap.by = 0);
+        again();
       }
-      if (b.kind === 'picture' && b.caption) {
-        const items = one.items;
-        const h = pour(doc, [b.caption], (k) => (k ? null : { x: b.x, y: 0, w: b.w, h: 1e9, items }));
-        one.under = h + 5;
-        items.forEach((i) => shift(i, b.y + b.h - h));
-      }
-      return one;
-    });
-    out.push({ n, id: doc.pages[n].id, label, boxes: set, regions });
-    return regions;
   };
-  const all = [];
-  let opened = 0;
-  const more = () => {
-    if (opened >= doc.pages.length) {
-      if (opened >= 40) return false;
-      doc.pages.push({ id: id('page'), auto: true, boxes: [], over: {} });
+  tie();
+
+  // What follows the text is put where its text is, one thing after another from the first page: so it stays there when
+  // it pushes that text on.
+  const sides = new Map();
+  const texts = [...out.runs.values()].flatMap((run) => textOf(run.e)).filter((b) => b.fixed);
+  const wait = [...P().loose.map((b) => ({ b, at: () => b.follow })), ...texts.map((block) => ({ block, at: () => textBeside(block)[sideOf(block)] }))];
+  for (let k = 0; k < 60 && wait.length; k++) {
+    const next = wait.map((w) => ({ w, on: w.at() && placeOf(w.at(), out) })).filter((one) => one.on);
+    if (!next.length) break;
+    const { w, on } = next.reduce((a, b) => (b.on.n < a.on.n || (b.on.n === a.on.n && b.on.line.y < a.on.line.y) ? b : a));
+    wait.splice(wait.indexOf(w), 1);
+    if (w.block) {
+      const { before, after } = textBeside(w.block);
+      sides.set(w.block.id, { before: before && placeOf(before, out)?.n, after: after && placeOf(after, out)?.n });
     }
-    all.push(...open(opened++));
-    return true;
-  };
-  let reached = -1;
-  if (flow.length)
-    pour(doc, flow, (k) => {
-      while (all.length <= k) if (!more()) return null;
-      reached = Math.max(reached, all[k].page);
-      return all[k];
-    });
-  // A page that the text made goes when the text no longer comes to it.
-  while (doc.pages.length > reached + 1 && doc.pages.at(-1).auto && !doc.pages.at(-1).boxes.length) {
-    doc.pages.pop();
-    if (out.length > doc.pages.length) out.pop(), opened--;
+    pins.push({ ...w, n: on.n, region: on.item.region });
+    again();
   }
-  while (opened < doc.pages.length) more();
-  return out;
+  if (pins.length) tie();
+
+  for (const pg of out)
+    for (const one of pg.boxes) {
+      if (one.what === 'picture') one.src = el(one.b.text).pic.src;
+      if (one.what !== 'words') continue;
+      const { b } = one;
+      const p = { type: 'para', id: `${b.id}@${pg.id}`, s: b.s ?? 'number', t: wordsOf(out, pg, b), o: b.o ?? {} };
+      if (p.t) pourIn(doc, [p], { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: 1e9, items: one.items });
+    }
+  // A text that has no more room: how many lines are left over.
+  for (const run of out.runs.values()) {
+    const at = run.boxes.at(-1);
+    if (run.done || !at) continue;
+    const rest = [];
+    const w = at.one.b.w / (at.one.b.cols ?? 1);
+    for (let k = 1; k < 40 && !run.done; k++) run.done = run.gen.next({ x: 0, y: 0, w, h: 1e9, items: rest, page: -k, first: true }).done;
+    at.one.full = rest.reduce((sum, i) => sum + (i.lines?.length ?? 0), 0) || 1;
+  }
+  const boxed = new Set(out.flatMap((pg) => pg.boxes.filter((one) => ['text', 'picture'].includes(one.what)).map((one) => one.b.text)));
+  return Object.assign(out, { sides, boxed });
 }
 
 const PICTURES = {};
@@ -309,7 +555,7 @@ function drawPicture(c, src, x, y, w, h) {
   const [sw, sh] = [w / k, h / k];
   c.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
-function drawBox(c, { b, items, under = 0 }) {
+function drawBox(c, { b, items, src }) {
   c.save();
   if (b.turn) {
     c.translate(b.x + b.w / 2, b.y + b.h / 2);
@@ -320,10 +566,10 @@ function drawBox(c, { b, items, under = 0 }) {
   if (b.round) c.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, 7);
   else c.rect(b.x, b.y, b.w, b.h);
   if (b.bg) (c.fillStyle = b.bg), c.fill();
-  if (b.kind === 'picture') {
+  if (src) {
     c.save();
     if (b.round) c.clip();
-    drawPicture(c, b.src, b.x, b.y, b.w, b.h - under);
+    drawPicture(c, src, b.x, b.y, b.w, b.h);
     c.restore();
   }
   if (b.border) (c.strokeStyle = b.borderColour ?? '#1f2528'), (c.lineWidth = b.border), c.stroke();
@@ -336,7 +582,7 @@ function drawPage(canvas, doc, page, scale) {
   if (canvas.width !== w || canvas.height !== h) (canvas.width = w), (canvas.height = h);
   const c = canvas.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = doc.pages[page.n].bg ?? doc.bg;
+  c.fillStyle = groundOf(doc, page);
   c.fillRect(0, 0, w, h);
   c.setTransform(w / doc.w, 0, 0, h / doc.h, 0, 0);
   for (const one of page.boxes) drawBox(c, one);

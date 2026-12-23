@@ -7,7 +7,8 @@ const under = (i) => P().els.filter((e) => e.in === i);
 const upFrom = (e) => (e ? [e, ...upFrom(el(e.in))] : []);
 const isUnder = (e, over) => upFrom(e).some((one) => one.id === over.id);
 const nameOfEl = (e) => e?.title.t || 'Untitled';
-const nameOfTop = () => P().name || nameOfEl(el(P().doc) ?? P().els[0]);
+/** The top has the name of the element that is typeset, until it is given one of its own. */
+const nameOfTop = () => P().name || nameOfEl(P().els.find((e) => P().docs[e.id]?.marked) ?? P().els[0]);
 
 /** All that is in an element, in the order it is read: of the element a box contains, its name only where that is printed. */
 const textOf = (e, top = true) =>
