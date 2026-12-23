@@ -403,8 +403,9 @@ and not explained.
 12. **How one says where a text goes on, and sees it.** The owner did not find how the birthday was to go
    on in another box. In the sketch the red sign at a box that is full is pressed, or *Go on in another
    box*, and then a box, or a new one is drawn. Where a box of a text is selected, all its boxes are
-   outlined and numbered, with a line from each to the next, and the panel says *Box 2 of 3*, with
-   *Previous* and *Next*.
+   outlined and numbered, and the panel says *Box 2 of 3*, with *Previous* and *Next*. *Line between
+   boxes* is a switch there, for all documents, and draws a line from each to the next. Whether the boxes
+   are one that comes again or each made by the writer makes no difference.
 13. **Moving straight.** What is dragged up or down keeps its place across, and the other way, until it is
    taken well aside; with *Shift* it always does. *Centre on page* puts one thing, or several together, in
    the middle, across or up and down.

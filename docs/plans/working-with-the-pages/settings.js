@@ -110,7 +110,7 @@ function documentGroups(doc) {
       { id: 'new-in', label: 'New texts in', type: 'select', options: [['', nameOfTop()], ...places], get: () => P().newIn ?? '', set: (v) => (P().newIn = v || null) },
     ]],
     ['Text', textFields(...style('body')).filter((f) => ['font', 'size', 'align', 'lead'].includes(f.id))],
-    [S.at === 'novel' ? 'Chapter names' : 'Headings', textFields(...style('name')).filter((f) => ['font', 'size', 'colour', 'align'].includes(f.id)).map((f) => ({ ...f, id: `name-${f.id}` }))],
+    [`${levelName()}s`, textFields(...style('name')).filter((f) => ['font', 'size', 'colour', 'align'].includes(f.id)).map((f) => ({ ...f, id: `name-${f.id}` }))],
     ['Pages', [
       mm(() => doc.w, (v) => (doc.w = Math.max(v, 40)), 'Width', 'page-w', { step: 5 }), mm(() => doc.h, (v) => (doc.h = Math.max(v, 40)), 'Height', 'page-h', { step: 5 }),
       { id: 'bg', label: 'Background', type: 'colour', get: () => doc.bg, set: (v) => { doc.bg = v ?? '#ffffff'; allLists().flat().flatMap(overs).forEach((p) => delete p.bg); } },
@@ -166,6 +166,8 @@ const centreField = (refs, off = false) => ({
     all.forEach(({ ref, b }) => say(`centre-${c}-${ref.b}`, (sc) => sayOfBox(ref, { x: b.x, y: b.y, w: b.w, [c]: b[c] + by }, sc)));
   },
 });
+/** How one sees the boxes of a text, and nothing of the document: so it is no step to undo, and holds for all of them. */
+const linesField = { id: 'lines', label: 'Line between boxes', type: 'switch', go: true, get: () => S.lines, set: (v) => ((S.lines = v), keep('lines', v), draw()) };
 /** Which box of its text it is, and the way to the one before and the one after. */
 function runField(ref) {
   const all = boxSet(ref).run?.boxes ?? [];
@@ -296,7 +298,7 @@ function boxGroups(ref) {
     const texts = page.boxes.filter((one) => one.what === 'text' && one.b.id !== b.id);
     first.push({ id: 'of', label: 'Text box', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v }), options: [...(b.of ? [] : [['', '']]), ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] });
   }
-  if (what === 'text' && boxSet(ref).run?.boxes.length > 1) first.push(runField(ref));
+  if (what === 'text' && boxSet(ref).run?.boxes.length > 1) first.push(runField(ref), linesField);
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
   if (first.length) out.push(['', first]);
 
@@ -357,8 +359,8 @@ const FIND = [
   { label: 'Text', words: 'font size letters body larger smaller', f: 'size', k: kinds('doc'), of: 'Document' },
   { label: 'Line spacing', words: 'leading lines distance close room between', f: 'lead', k: kinds('text', 'box', 'doc'), of: 'Paragraph, box, document' },
   { label: 'Alignment', words: 'left right centre center justify middle', f: 'align', k: kinds('text', 'box', 'doc', 'cell'), of: 'Paragraph, box, document' },
-  { label: 'Chapter names', words: 'headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document', only: ['novel'] },
-  { label: 'Headings', words: 'titles size', f: 'name-size', k: kinds('doc'), of: 'Document', only: ['magazine', 'translation', 'empty'] },
+  { get label() { return `${levelName()}s`; }, words: 'chapter headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document' },
+  { label: 'Line between boxes', words: 'run thread connected follows order link', f: 'lines', k: kinds('box'), of: 'Text box' },
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'doc'), of: 'Document, page' },
   { label: 'Fill the margins', words: 'whole page room size', f: 'fill', k: kinds('box'), of: 'Box' },
@@ -398,7 +400,7 @@ const foundNow = () => {
   if (!words.length) return [];
   const hit = (f) => words.every((w) => `${f.label} ${f.words} ${f.of}`.toLowerCase().split(/[\s,]+/).some((one) => one.startsWith(w)));
   const first = (f) => (f.label.toLowerCase().split(' ').some((one) => one.startsWith(words[0])) ? 0 : 1);
-  return FIND.filter((f) => (!f.only || f.only.includes(S.at)) && hit(f)).sort((a, b) => first(a) - first(b)).slice(0, 9);
+  return FIND.filter(hit).sort((a, b) => first(a) - first(b)).slice(0, 9);
 };
 function go(one) {
   const at = whereOf(one);

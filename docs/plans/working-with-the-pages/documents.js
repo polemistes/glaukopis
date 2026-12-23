@@ -26,13 +26,13 @@ function parted(t, words = 120) {
 }
 const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? 'body' : 'first', t));
 
-/** What a document type gives: its page, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
+/** What a document type gives: its page, what it calls the names in its text, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
 const TYPES = {
-  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center' },
-  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left' },
-  Report: { font: 'Libertinus Sans', align: 'left', name: 'left' },
-  Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left' },
-  Poster: { font: 'Libertinus Sans', align: 'center', name: 'center' },
+  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', level: 'Chapter name' },
+  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', level: 'Chapter name' },
+  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', level: 'Heading' },
+  Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left', level: 'Heading' },
+  Poster: { font: 'Libertinus Sans', align: 'center', name: 'center', level: 'Heading' },
 };
 function design(type, of) {
   const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];

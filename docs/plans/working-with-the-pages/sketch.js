@@ -10,12 +10,26 @@ const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)
 const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] ?? ''}</svg>`;
 const clean = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+/** What the browser remembers of how one sees the pages, and of the wishes that are ticked. */
+function kept_(what, other) {
+  try {
+    return JSON.parse(localStorage.getItem(what)) ?? other;
+  } catch {
+    return other;
+  }
+}
+function keep(what, v) {
+  try {
+    localStorage.setItem(what, JSON.stringify(v));
+  } catch {}
+}
+
 const DOCS = {};
 for (const [name, [, make]] of Object.entries(DOCUMENTS)) DOCS[name] = { doc: make(), past: [], next: [] };
 
 const S = {
   at: 'novel', sel: [], scope: 'one', since: new Map(), hover: null, clip: null, adding: null, drag: null, guides: [],
-  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '', tying: null, goingOn: null, wrote: null, into: null, naming: null,
+  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '', tying: null, goingOn: null, wrote: null, into: null, naming: null, lines: kept_('lines', false),
 };
 let set = [];
 let scale = 1;
@@ -52,9 +66,11 @@ function* pieces() {
     }
 }
 
+/** What the document type calls the names of the elements in its text. */
+const levelName = () => TYPES[D().type].level;
 function nameOf(ref) {
   if (!ref) return 'Document';
-  const heads = { name: S.at === 'novel' ? 'Chapter name' : 'Heading', caption: 'Caption' };
+  const heads = { name: levelName(), caption: 'Caption' };
   switch (ref.k) {
     case 'page': return pg(ref.p)?.blank ? 'Blank page' : `Page ${D().first + pageNo(ref.p)}`;
     case 'box': {
@@ -325,7 +341,7 @@ function paint() {
   const doc = D();
   const view = $('#pages');
   const across = doc.facing ? 2 : 1;
-  const fit = Math.min((view.clientWidth - 70) / (across * doc.w), S.at === 'novel' ? 1.5 : (view.clientHeight - 74) / doc.h);
+  const fit = Math.min((view.clientWidth - 70) / (across * doc.w), (view.clientHeight - 74) / doc.h);
   scale = S.zoom[S.at] ?? fit;
   const want = `${S.at}|${P().doc}|${set.map((p) => [p.id, p.auto, p.run, p.alike, p.label]).join()}|${scale.toFixed(4)}|${doc.w}|${doc.h}`;
   if (want !== shape) {
@@ -433,7 +449,7 @@ function drawOver() {
   $('#sheet').classList.toggle('adding', !!S.adding || !!S.goingOn);
   // A text never goes back: the pages before are out of reach while one says where it goes on.
   for (const el of document.querySelectorAll('.page')) el.classList.toggle('past', !!S.goingOn && Number(el.dataset.n) < pageNo(S.goingOn.p));
-  drawThrough(through);
+  drawThrough(S.lines ? through : []);
   const taken = S.sel.filter((r) => r.k === 'page').map((r) => pageNo(r.p));
   for (const el of document.querySelectorAll('.tab')) {
     const n = Number(el.dataset.tab);
@@ -775,7 +791,7 @@ function startAdding(kind) {
 }
 const SIZES = { words: [60, 40], image: [45, 60], imagebox: [45, 60], line: [60, 0.5], shape: [35, 35] };
 function comingAt(at, from) {
-  const k = S.at === 'poster' ? 2 : 1;
+  const k = Math.max(1, D().w / (210 * MM));
   const [w, h] = SIZES[S.adding.kind].map((v) => v * MM * k);
   if (!from) return { n: at.n, x: at.x - w / 2, y: at.y - h / 2, w, h };
   if (at.n !== from.n) return S.adding.at;
@@ -789,12 +805,11 @@ function add() {
   const { kind, at } = S.adding;
   const { n } = at;
   S.adding = null;
-  const wrap = wrapNew();
   let ref;
   change(() => {
     // Which it is, the writer has said: one of the text there, or one in a box of its own.
     if (['image', 'imagebox'].includes(kind)) return void (ref = putFigure(image(1, at.h / at.w, 'Caption'), n, at, kind === 'image' ? 'text' : 'box'));
-    const made = box(at.x, at.y, at.w, at.h, { z: topOf(n), wrap, ...{ words: {}, line: { kind: 'line', bg: '#1f2528' }, shape: { bg: '#dcd8cf' } }[kind] });
+    const made = box(at.x, at.y, at.w, at.h, { z: topOf(n), wrap: 'round', ...{ words: {}, line: { kind: 'line', bg: '#1f2528' }, shape: { bg: '#dcd8cf' } }[kind] });
     putOn(made, n);
     ref = boxRef(set[n].id, made.id);
   });
@@ -1205,7 +1220,7 @@ window.addEventListener('pointerup', () => {
   change(() => {
     if (ref) return sayOfBox(ref, { text: c.i, paras: null }, 'one');
     const { n, x, y, w, h } = into.at;
-    const b = box(x, y, w, h, { z: topOf(n), text: c.i, wrap: wrapNew() });
+    const b = box(x, y, w, h, { z: topOf(n), text: c.i, wrap: 'round' });
     putOn(b, n);
     ref = boxRef(set[n].id, b.id);
   });
@@ -1413,15 +1428,10 @@ $('#find').addEventListener('blur', () => setTimeout(drawTop, 150));
 
 // ---- the wishes ----
 
-let ticked = {};
-try {
-  ticked = JSON.parse(localStorage.getItem('wishes-2') ?? '{}');
-} catch {}
+const ticked = kept_('wishes-2', {});
 function keepWishes() {
   for (const one of document.querySelectorAll('[data-wish]')) ticked[one.dataset.wish] = one.checked;
-  try {
-    localStorage.setItem('wishes-2', JSON.stringify(ticked));
-  } catch {}
+  keep('wishes-2', ticked);
 }
 function drawWishes() {
   let from = 1;

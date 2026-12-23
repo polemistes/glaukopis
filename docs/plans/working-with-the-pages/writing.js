@@ -151,7 +151,6 @@ function begin_(ref) {
   else {
     const made = newElement('', [p]);
     sayOfBox(ref.up, { text: made.id, paras: null });
-    if (S.at === 'poster') p.s = 'body';
   }
   return { k: 'text', i: p.id, a: 0, j: p.id, b: 0, up: ref.up };
 }

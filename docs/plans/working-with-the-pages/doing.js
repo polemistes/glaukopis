@@ -159,7 +159,7 @@ const scopesOf = (ref) => {
   if (ref.k === 'text' && !ref.make) {
     const p = paraOf(ref.i);
     if (!p || !span(ref).none || ROOT.get(p.id)?.title === p) return null;
-    const all = { body: 'All text', first: 'All text', name: S.at === 'novel' ? 'All chapter names' : 'All headings', caption: 'All captions' }[p.s];
+    const all = { body: 'All text', first: 'All text', name: `All ${levelName().toLowerCase()}s`, caption: 'All captions' }[p.s];
     return all ? [['one', nameOf(ref) === 'Paragraph' ? 'This paragraph' : 'This one'], ['all', all]] : null;
   }
   return null;
@@ -205,8 +205,6 @@ function putOn(b, n, fixed = false) {
   b.follow = { i: near.i, at: near.at };
   P().loose.push(b);
 }
-/** Text goes round what is new on a page, but on a poster, where things lie over each other. */
-const wrapNew = () => (S.at === 'poster' ? 'none' : 'round');
 const topOf = (n) => Math.max(0, ...set[n].boxes.map((one) => one.b.z)) + 1;
 
 // ---- images and tables of a text ----
@@ -528,7 +526,7 @@ function goOnIn(at, drawn) {
     if (!ref) {
       const { w, h, cols, gap, inset } = boxNow(from);
       const r = drawn ?? { x: Math.min(at.x, D().w - w), y: Math.min(at.y, D().h - h), w, h };
-      const b = box(r.x, r.y, r.w, r.h, { z: topOf(at.n), wrap: wrapNew(), ...(drawn ? {} : { cols, gap, inset }) });
+      const b = box(r.x, r.y, r.w, r.h, { z: topOf(at.n), wrap: 'round', ...(drawn ? {} : { cols, gap, inset }) });
       fixOn(b, set[at.n]);
       set = setPages(D());
       ref = boxRef(set[at.n].id, b.id);
@@ -698,7 +696,7 @@ function putFigure(block, n, r, way = null) {
   const ref = on && fixInText(block, n, r, on);
   if (ref) return ref;
   const e = block.type === 'table' ? newElement('Table', [block]) : newElement(block.src, [], { pic: { src: block.src } });
-  const b = box(r.x, r.y, r.w, r.h, { z: topOf(n), text: e.id, wrap: wrapNew() });
+  const b = box(r.x, r.y, r.w, r.h, { z: topOf(n), text: e.id, wrap: 'round' });
   putOn(b, n);
   return boxRef(set[n].id, b.id);
 }
