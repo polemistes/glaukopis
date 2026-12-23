@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use crate::i18n::Tag;
+use crate::languages::tag_of_name;
 
 /// Where a dictionary was found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -136,19 +137,6 @@ fn in_dir(dir: &Path, source: Source) -> Vec<Found> {
         .collect()
 }
 
-/// The language a dictionary is for, from the name of its files: `en_US` is
-/// `en-US`, `sr-Latn` is `sr-Latn`, `de_DE_frami` is `de-DE`. None when the
-/// name does not begin with a language. The name is read as every tag is
-/// (see [`Tag::parse`]); what is special to the names of dictionaries is only
-/// that they must begin with a language of two or three letters.
-pub fn tag_of_name(name: &str) -> Option<String> {
-    let language = name.split(['_', '-']).next()?;
-    if !(2..=3).contains(&language.len()) || !language.chars().all(|c| c.is_ascii_alphabetic()) {
-        return None;
-    }
-    Some(Tag::parse(name).to_string())
-}
-
 /// A tag as the dictionaries are named by: the language in small letters
 /// and the country in capitals, `nb-NO`; Norwegian without more is Bokmål.
 /// English, where nothing is said.
@@ -217,23 +205,6 @@ mod tests {
         fs::create_dir_all(dir).unwrap();
         fs::write(dir.join(format!("{name}.aff")), "SET UTF-8\n").unwrap();
         fs::write(dir.join(format!("{name}.dic")), "1\nword\n").unwrap();
-    }
-
-    #[test]
-    fn names_give_languages() {
-        assert_eq!(tag_of_name("en_US").as_deref(), Some("en-US"));
-        assert_eq!(tag_of_name("nb_NO").as_deref(), Some("nb-NO"));
-        assert_eq!(tag_of_name("en_GB-ise").as_deref(), Some("en-GB"));
-        assert_eq!(tag_of_name("de_DE_frami").as_deref(), Some("de-DE"));
-        assert_eq!(tag_of_name("sr-Latn").as_deref(), Some("sr-Latn"));
-        assert_eq!(tag_of_name("es_419").as_deref(), Some("es-419"));
-        assert_eq!(tag_of_name("la").as_deref(), Some("la"));
-        assert_eq!(tag_of_name("hyph_en_US"), None);
-        assert_eq!(tag_of_name("médical"), None);
-        // What follows the country is the dictionary's own, never a script.
-        assert_eq!(tag_of_name("en_US_wiki").as_deref(), Some("en-US"));
-        // Norwegian without more is Bokmål, in a dictionary's name as anywhere.
-        assert_eq!(tag_of_name("no_NO").as_deref(), Some("nb-NO"));
     }
 
     #[test]

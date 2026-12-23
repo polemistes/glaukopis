@@ -37,7 +37,6 @@
   ],
   "wrong": {
     "import/pdf.rs -> ocr": "",
-    "languages.rs -> spelling": "",
     "library/figures/batch.rs -> ocr": "",
     "library/figures/batch.rs -> pdf": "",
     "library/files.rs -> import": "",

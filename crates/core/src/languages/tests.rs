@@ -1,7 +1,7 @@
 use std::io::Write;
 
 use super::*;
-use crate::spelling::{Place, Source};
+use crate::spelling::{Place, Source, found};
 
 const AFF: &[u8] = b"SET UTF-8\n";
 const DIC: &[u8] = b"2\nord\nbok\n";
@@ -22,6 +22,23 @@ fn zip(files: &[(&str, &[u8])]) -> Vec<u8> {
 
 fn manifest(json: &str) -> Vec<u8> {
     json.as_bytes().to_vec()
+}
+
+#[test]
+fn names_give_languages() {
+    assert_eq!(tag_of_name("en_US").as_deref(), Some("en-US"));
+    assert_eq!(tag_of_name("nb_NO").as_deref(), Some("nb-NO"));
+    assert_eq!(tag_of_name("en_GB-ise").as_deref(), Some("en-GB"));
+    assert_eq!(tag_of_name("de_DE_frami").as_deref(), Some("de-DE"));
+    assert_eq!(tag_of_name("sr-Latn").as_deref(), Some("sr-Latn"));
+    assert_eq!(tag_of_name("es_419").as_deref(), Some("es-419"));
+    assert_eq!(tag_of_name("la").as_deref(), Some("la"));
+    assert_eq!(tag_of_name("hyph_en_US"), None);
+    assert_eq!(tag_of_name("médical"), None);
+    // What follows the country is the dictionary's own, never a script.
+    assert_eq!(tag_of_name("en_US_wiki").as_deref(), Some("en-US"));
+    // Norwegian without more is Bokmål, in a dictionary's name as anywhere.
+    assert_eq!(tag_of_name("no_NO").as_deref(), Some("nb-NO"));
 }
 
 #[test]

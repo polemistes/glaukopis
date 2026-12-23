@@ -44,8 +44,8 @@ use sha2::{Digest, Sha256};
 
 use crate::error::{Error, IoContext, Result};
 use crate::fsutil;
+use crate::i18n::Tag;
 use crate::sidefile;
-use crate::spelling::found;
 use crate::tr;
 
 /// Where packages are offered from, unless the settings say otherwise.
@@ -159,6 +159,19 @@ fn good_name(name: &str) -> bool {
         && name.len() <= 64
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
         && !name.starts_with('-')
+}
+
+/// The language a dictionary is for, from the name of its files: `en_US` is
+/// `en-US`, `sr-Latn` is `sr-Latn`, `de_DE_frami` is `de-DE`. None when the
+/// name does not begin with a language. The name is read as every tag is
+/// (see [`Tag::parse`]); what is special to the names of dictionaries is only
+/// that they must begin with a language of two or three letters.
+pub fn tag_of_name(name: &str) -> Option<String> {
+    let language = name.split(['_', '-']).next()?;
+    if !(2..=3).contains(&language.len()) || !language.chars().all(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    Some(Tag::parse(name).to_string())
 }
 
 /// The name of a file without its folders, as a zip may give it with them.
@@ -300,7 +313,7 @@ impl Languages {
                 };
                 let language = match kind {
                     _ if !manifest.language.is_empty() => manifest.language,
-                    Kind::Spelling => found::tag_of_name(&name).unwrap_or_default(),
+                    Kind::Spelling => tag_of_name(&name).unwrap_or_default(),
                     Kind::Ocr => String::new(),
                 };
                 out.push(Installed {
@@ -408,7 +421,7 @@ impl Languages {
                     } else {
                         (*file_stem).to_owned()
                     };
-                    let Some(tag) = found::tag_of_name(&name).filter(|_| good_name(&name)) else {
+                    let Some(tag) = tag_of_name(&name).filter(|_| good_name(&name)) else {
                         return Err(Error::invalid(tr!("core-packages-bad-name", name = &name)));
                     };
                     let language = if meta.language.is_empty() { tag } else { meta.language.clone() };
