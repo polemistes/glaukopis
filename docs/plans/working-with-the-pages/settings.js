@@ -135,6 +135,9 @@ function pageGroups(doc, page) {
       id: 'follow', label: '', type: 'choice', options: [['text', 'Follows the text', !canFollow], ['page', 'Fixed', !laid(page)]],
       get: () => (page.src.follow || page.auto ? 'text' : 'page'), set: (v) => (v === 'text') !== !!page.src.follow && pageFollows(page, v === 'text'),
     }]],
+    ...(page.gaps?.length ? [['Taken out', page.gaps.map((b) => ({
+      id: `gap-${b.id}`, label: `${nameOfBox(b)} ${nameWithin(b)}`.trim(), type: 'buttons', get: () => null, options: [['back', 'Put back', 'undo-2']], set: () => putBack(page, b.id),
+    }))]] : []),
     ['Look', [
       { id: 'bg', label: 'Background', type: 'colour', get: () => groundOf(doc, page), set: (v) => say('bg', (sc) => {
         if (sc === 'like') overs(page.src).forEach((p) => delete p.bg), (saidOfAlike(page).bg = v ?? '#ffffff');
@@ -168,9 +171,17 @@ const centreField = (refs, off = false) => ({
 });
 /** How one sees the boxes of a text, and nothing of the document: so it is no step to undo, and holds for all of them. */
 const linesField = { id: 'lines', label: 'Line between boxes', type: 'switch', go: true, get: () => S.lines, set: (v) => ((S.lines = v), keep('lines', v), draw()) };
-/** Which box of its text it is, and the way to the one before and the one after. */
+/** Which box it is of those it goes on in, and the way to the one before and the one after. */
+/** The boxes that one goes on in: those of a text, those that show the same image, or one box on all its pages. */
+function goesThrough(ref) {
+  const one = boxSet(ref);
+  if (!one || one.b.from === 'master') return [];
+  if (one.run) return one.run.boxes;
+  const is = one.what === 'image' ? (b) => b.text === one.b.text : (b) => b.id === ref.b;
+  return set.flatMap((page) => page.boxes.filter((at) => is(at.b)).map((at) => ({ pg: page, one: at })));
+}
 function runField(ref) {
-  const all = boxSet(ref).run?.boxes ?? [];
+  const all = goesThrough(ref);
   const k = all.findIndex((at) => at.pg.id === ref.p && at.one.b.id === ref.b);
   return {
     id: 'run', label: `Box ${k + 1} of ${all.length}`, type: 'buttons', go: true, get: () => null,
@@ -298,7 +309,12 @@ function boxGroups(ref) {
     const texts = page.boxes.filter((one) => one.what === 'text' && one.b.id !== b.id);
     first.push({ id: 'of', label: 'Text box', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v }), options: [...(b.of ? [] : [['', '']]), ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] });
   }
-  if (what === 'text' && boxSet(ref).run?.boxes.length > 1) first.push(runField(ref), linesField);
+  if (goesThrough(ref).length > 1) first.push(runField(ref), ...(what === 'text' ? [linesField] : []));
+  if (b.from === 'like')
+    first.push(
+      { id: 'first', label: 'Begins here', type: 'switch', off: !page.k && !beginsHere(ref), get: () => beginsHere(ref), set: (v) => (v ? (keptBox(ref).b.begin = markAt(page, b)) : fromTheStart(ref)) },
+      { id: 'last', label: 'Ends here', type: 'switch', get: () => endsHere(ref), set: (v) => setLast(ref, v) },
+    );
   if (['like', 'master'].includes(b.from) && ['text', 'words'].includes(what))
     first.push({
       id: 'each', label: 'On the next page', type: 'choice', options: [['on', 'Goes on', b.from === 'master'], ['same', 'The same', what === 'text' && !canBeSame(ref)]],
@@ -306,11 +322,13 @@ function boxGroups(ref) {
     });
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
   if (first.length) out.push(['', first]);
+  const here = b.from === 'like' ? marksHere(ref) : [];
 
-  const canFollow = ['page', 'text'].includes(b.from) && !!textNear(page.n, b.x, b.y, b.text);
+  // Of a box that comes on many pages it is what is said on this one that follows the text, or stays on the page.
+  const canFollow = (['page', 'text'].includes(b.from) || here.length > 0) && !!textNear(page.n, b.x, b.y, b.text);
   out.push(['Position', [{
-    id: 'follow', label: '', type: 'choice', options: [['text', 'Follows the text', !canFollow], ['page', 'Fixed on the page']], get: () => (b.from === 'text' ? 'text' : 'page'),
-    set: (v) => (v === 'text') !== (b.from === 'text') && follows(ref, v === 'text'),
+    id: 'follow', label: '', type: 'choice', options: [['text', 'Follows the text', !canFollow], ['page', 'Fixed on the page']], get: () => (b.from === 'text' || here.some((m) => m.follow) ? 'text' : 'page'),
+    set: (v) => (b.from === 'like' ? marksFollow(ref, v === 'text') : (v === 'text') !== (b.from === 'text') && follows(ref, v === 'text')),
   }]]);
 
   if (what === 'words' && b.paras.length) out.push(['Text', textFields(() => styleOf(D(), boxNow(ref).paras[0]), (said) => say(Object.keys(said)[0], (sc) => sayOfWords(ref, (p) => Object.assign(p.o, said), sc)))]);
@@ -365,6 +383,8 @@ const FIND = [
   { label: 'Line spacing', words: 'leading lines distance close room between', f: 'lead', k: kinds('text', 'box', 'doc'), of: 'Paragraph, box, document' },
   { label: 'Alignment', words: 'left right centre center justify middle', f: 'align', k: kinds('text', 'box', 'doc', 'cell'), of: 'Paragraph, box, document' },
   { get label() { return `${levelName()}s`; }, words: 'chapter headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document' },
+  { label: 'Begins here', words: 'first start from here on range', f: 'first', k: kinds('box'), of: 'Box' },
+  { label: 'Ends here', words: 'last stop until range no more', f: 'last', k: kinds('box'), of: 'Box' },
   { label: 'On the next page', words: 'same every page repeat goes on continue runs text', f: 'each', k: kinds('box'), of: 'Text box' },
   { label: 'Line between boxes', words: 'run thread connected follows order link', f: 'lines', k: kinds('box'), of: 'Text box' },
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },

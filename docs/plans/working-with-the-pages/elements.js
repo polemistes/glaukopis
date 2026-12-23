@@ -21,7 +21,8 @@ const allParas = () => P().els.flatMap((e) => [e.title, ...e.blocks.flatMap(para
 /** The words that boxes have of their own, as a page number: they are in no element, and the same wherever the box comes again. */
 function* ownWords() {
   const of = function* (one) {
-    for (const b of [...(one?.boxes ?? []), ...Object.values(one?.over ?? {})]) if (b.paras) yield b.paras;
+    for (const b of [...(one?.boxes ?? []), ...Object.values(one?.over ?? {})])
+      for (const said of [b, ...(b.ones ?? []).map((o) => o.said)]) if (said.paras) yield said.paras;
   };
   const pages = function* (list) {
     for (const p of list ?? []) {
@@ -38,8 +39,9 @@ function* ownWords() {
   for (const e of P().els) yield* pages(e.row);
 }
 /** The same boxes once more, with words of their own, telling of each other as those did. */
+const unmarked = ({ begin, stop, last, ones, instead, ...b }) => b;
 const boxesAnew = (list) => {
-  const made = list.map((b) => ({ ...wordsAnew(clone(b)), id: id('b') }));
+  const made = list.map((b) => ({ ...unmarked(wordsAnew(clone(b))), id: id('b') }));
   for (const b of made) if (b.of) b.of = made[list.findIndex((one) => one.id === b.of)]?.id ?? b.of;
   return made;
 };
@@ -96,8 +98,17 @@ function nameByWords(e) {
 
 // ---- what stands at a place in the text: boxes and pages that follow it, and words that are tied ----
 
+/** All boxes that are kept with a page, of every document. */
+function* pageBoxes(list = [...Object.values(P().docs).flatMap((d) => d.row), ...P().loosePages, ...P().els.flatMap((e) => e.row ?? [])]) {
+  for (const p of list) {
+    yield* p.boxes;
+    yield* pageBoxes(p.inserts ?? []);
+  }
+}
+/** What tells of pages for a box that comes on many: where it begins, where it is the last, and what is another on one of them. */
+const marksOf = (b) => [b.begin, b.stop, b.last, ...(b.ones ?? [])].filter(Boolean);
 const places = () => [
-  ...[...P().loose, ...P().loosePages].map((b) => b.follow),
+  ...[...P().loose, ...P().loosePages, ...[...pageBoxes()].flatMap(marksOf)].map((b) => b.follow).filter(Boolean),
   ...Object.values(P().docs).flatMap((d) => (d.ties ?? []).flatMap((t) => [t.a, t.b])),
 ];
 const placesIn = (p) => places().filter((a) => a.i === p.id);

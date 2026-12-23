@@ -66,6 +66,15 @@ function* pieces() {
     }
 }
 
+/** What a box is called, by what it contains. */
+function nameOfBox(b) {
+  if (!b) return '';
+  const what = contentOf(b);
+  if (what === 'home') return blockOf(b.home)?.type === 'table' ? 'Table' : 'Image';
+  if (what === 'words') return { head: 'Header', number: 'Page number' }[b.id] ?? 'Words';
+  return { text: 'Text box', image: 'Image', line: 'Line' }[what] ?? (b.bg || b.border ? 'Shape' : 'Box');
+}
+const nameWithin = (b) => (b.text && el(b.text) ? nameOfEl(el(b.text)) : '');
 /** What the document type calls the names of the elements in its text. */
 const levelName = () => TYPES[D().type].level;
 function nameOf(ref) {
@@ -73,14 +82,7 @@ function nameOf(ref) {
   const heads = { name: levelName(), caption: 'Caption' };
   switch (ref.k) {
     case 'page': return pg(ref.p)?.blank ? 'Blank page' : `Page ${D().first + pageNo(ref.p)}`;
-    case 'box': {
-      const one = boxSet(ref);
-      if (!one) return '';
-      const { b } = one;
-      if (b.home) return blockOf(b.home)?.type === 'table' ? 'Table' : 'Image';
-      if (one.what === 'words') return { head: 'Header', number: 'Page number' }[b.id] ?? 'Words';
-      return { text: 'Text box', image: 'Image', line: 'Line' }[one.what] ?? (b.bg || b.border ? 'Shape' : 'Box');
-    }
+    case 'box': return nameOfBox(boxNow(ref));
     case 'text': {
       if (ref.make) return nameOf(ref.up);
       const p = paraOf(ref.i);
@@ -422,7 +424,7 @@ function drawOver() {
         }
   }
   // The boxes that a text goes through, in their order.
-  const through = S.sel.length === 1 && S.sel[0].k === 'box' ? (boxSet(S.sel[0])?.run?.boxes ?? []) : [];
+  const through = S.sel.length === 1 && S.sel[0].k === 'box' ? goesThrough(S.sel[0]) : [];
   if (through.length > 1)
     through.forEach(({ pg: page, one: { b } }, k) => put(page.n, `<i class="through" style="${styleAt({ ...b, about: b })}"></i><i class="count" style="${styleAt({ x: b.x, y: b.y, w: 0, h: 0, about: b })}">${k + 1}</i>`));
   // Where in the text it is that something stands with the text; and the words that are tied.
@@ -457,7 +459,7 @@ function drawOver() {
   $('#sheet').classList.toggle('adding', !!S.adding || !!S.goingOn);
   // A text never goes back: the pages before are out of reach while one says where it goes on.
   for (const el of document.querySelectorAll('.page')) el.classList.toggle('past', !!S.goingOn && Number(el.dataset.n) < pageNo(S.goingOn.p));
-  drawThrough(S.lines ? through : []);
+  drawThrough(S.lines && through[0]?.one.run ? through : []);
   const taken = S.sel.filter((r) => r.k === 'page').map((r) => pageNo(r.p));
   for (const el of document.querySelectorAll('.tab')) {
     const n = Number(el.dataset.tab);
@@ -620,7 +622,8 @@ function drawPile() {
   if (!page || row?.to) return;
   const all = [...page.boxes].reverse();
   const on = S.sel.map((r) => holding(r)?.b);
-  const html = all.map(({ b }) => `<button data-row="${b.id}" class="${on.includes(b.id) ? 'on' : ''}"><canvas width="52" height="52"></canvas><span>${clean(nameOf(pileRef(b.id)))}${wordsIn(pileRef(b.id))}</span></button>`).join('');
+  const html = all.map(({ b }) => `<button data-row="${b.id}" class="${on.includes(b.id) ? 'on' : ''}"><canvas width="52" height="52"></canvas><span>${clean(nameOf(pileRef(b.id)))}${wordsIn(pileRef(b.id))}</span></button>`).join('')
+    + (page.gaps ?? []).map((b) => `<button data-gap="${b.id}" class="gap"><i></i><span>${clean(nameOfBox(b))} <q>${clean(nameWithin(b))}</q></span><em>Put back</em></button>`).join('');
   const box = $('#pile div');
   $('#pile h3 em').textContent = nameOf({ k: 'page', p: page.id });
   if (html !== pile) {
@@ -628,7 +631,7 @@ function drawPile() {
     $('.on', box)?.scrollIntoView({ block: 'nearest' });
   }
   // A small image of each, so that several of one kind are told apart.
-  [...box.children].forEach((el, i) => {
+  [...box.querySelectorAll('[data-row]')].forEach((el, i) => {
     const c = $('canvas', el).getContext('2d');
     const r = around(all[i].b);
     const k = 48 / Math.max(r.w, r.h, 1);
@@ -1327,6 +1330,7 @@ document.addEventListener('click', (event) => {
   if (d.under) return take([S.menu.under[Number(d.under)]]);
   if (d.way) return take([[null, ...pathOf(S.sel[0])][Number(d.way)]].filter(Boolean));
   if (d.scope) return setScope(d.scope);
+  if (d.gap) return change(() => putBack(set[pageHere()], d.gap));
   if (d.found) return go(FIND[Number(d.found)]);
   if (d.doc) return openProject(d.doc);
   if (d.first) return (S.first = d.first), take([]);

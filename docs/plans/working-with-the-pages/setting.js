@@ -55,17 +55,57 @@ function contentOf(b) {
   const e = b.text && el(b.text);
   return e ? (e.pic ? 'image' : 'text') : null;
 }
-function boxesOf(doc, pg, pins) {
+/** A text goes through its boxes as they stand, from the top and from the left, where nothing else is said. */
+function textOrder(a, b) {
+  if (a.text === b.text && (a.seq || b.seq)) return (a.seq ?? 99) - (b.seq ?? 99);
+  const beside = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > Math.min(a.h, b.h) / 2;
+  return beside ? a.x - b.x : a.y - b.y;
+}
+/** Whether the page of a mark has come: the one that its text is on, or the one at its place in the row. */
+const reached = (m, pg, marks) => (m.follow ? marks.has(m.id) && pg.n >= marks.get(m.id) : pg.k >= m.k);
+const isOn = (m, pg, marks) => (m.follow ? marks.get(m.id) === pg.n : pg.k === m.k);
+/**
+ * Which of the boxes that come again are on a page. `came.begun` has the page that each began on, `came.over` the last one
+ * it may be on: after its last box, where it was taken out from there on, or where another has come instead of it.
+ */
+function comeAgain(pg, marks, came) {
+  const those = pg.src.boxes.filter((b) => !b.alone);
+  if (!pg.alike) return those.filter((b) => !b.begin);
+  const end = (i, n) => came.over.has(i) || came.over.set(i, n);
+  for (const b of those) if (!came.begun.has(b.id) && (!b.begin || reached(b.begin, pg, marks))) came.begun.set(b.id, pg.n);
+  for (const b of those) {
+    if (b.instead && came.begun.has(b.id)) end(b.instead, came.begun.get(b.id) - 1);
+    if (b.stop && reached(b.stop, pg, marks)) end(b.id, pg.n - 1);
+  }
+  return those.filter((b) => came.begun.has(b.id) && !(pg.n > (came.over.get(b.id) ?? Infinity)));
+}
+/** The last box of something: of a text it is the last of all that come again with that text, and those after it on the page go. */
+function endHere(pg, marks, came, here) {
+  let out = here;
+  for (const last of here.filter((b) => pg.alike && b.last && isOn(b.last, pg, marks))) {
+    const end = (b) => came.over.has(b.id) || came.over.set(b.id, pg.n);
+    end(last);
+    if (contentOf(last) !== 'text') continue;
+    pg.src.boxes.filter((b) => b.text === last.text && came.begun.has(b.id)).forEach(end);
+    out = out.filter((b) => b.text !== last.text || b === last || textOrder(b, last) < 0);
+  }
+  return out;
+}
+function boxesOf(doc, pg, pins, marks, came) {
   const said = saidOf(pg);
+  pg.gaps = [];
   const at = (b, from, turn = false) => {
-    const r = { ...b, ...alikeOf(pg).over?.[b.id], ...said.over?.[b.id], from };
+    const own = from === 'like' ? (b.ones ?? []).filter((o) => o.follow && marks.get(o.id) === pg.n) : [];
+    const r = { ...b, ...alikeOf(pg).over?.[b.id], ...said.over?.[b.id], ...Object.assign({}, ...own.map((o) => o.said)), from };
+    if (r.gone && from === 'like') pg.gaps.push(b);
     if (r.fill) Object.assign(r, roomOf(doc, pg));
     else if (turn && !r.same) r.x = doc.w - r.x - r.w;
     return r;
   };
   const all = [
     ...doc.master.map((b) => at(b, 'master', isLeft(doc, pg.n))),
-    ...pg.src.boxes.filter((b) => !pg.k || !b.alone).map((b) => (pg.alike && !b.alone ? at(b, 'like', mirrored(doc, pg)) : at(b, 'page'))),
+    ...(pg.k ? [] : pg.src.boxes.filter((b) => b.alone).map((b) => at(b, 'page'))),
+    ...endHere(pg, marks, came, comeAgain(pg, marks, came).map((b) => (pg.alike ? at(b, 'like', mirrored(doc, pg)) : at(b, 'page')))),
     ...(pg.k ? said.boxes.map((b) => at(b, 'page')) : []),
   ];
   const own = pins.filter((p) => p.n === pg.n);
@@ -334,7 +374,8 @@ function placeOf({ i, at }, pages = set) {
 }
 
 /** The row of pages once: what follows the text stands on the pages that `pins` say, and ties have the room of `gaps`. */
-function layOnce(doc, pins, gaps, told) {
+function layOnce(doc, pins, gaps, told, marks) {
+  const came = { begun: new Map(), over: new Map() };
   const out = [];
   const runs = new Map();
   const loose = new Set();
@@ -357,15 +398,13 @@ function layOnce(doc, pins, gaps, told) {
     pg.label = doc.first + pg.n;
     pg.auto = k > 0 || !!pg.chapter;
     out.push(pg);
-    const boxes = boxesOf(doc, pg, pins);
+    const boxes = boxesOf(doc, pg, pins, marks, came);
     pg.boxes = boxes.map((b) => ({ b, items: b.home ? [(shift(b.item, b.y), moveTo_(b.item, b.x), b.item)] : [], what: contentOf(b) }));
     const about = (own) => (own.turn ? [] : boxes.filter((b) => b.id !== own.id && b.wrap !== 'none').map((b) => {
       const a = around(b);
       return { x: a.x - b.away, y: a.y - b.away, w: a.w + 2 * b.away, h: a.h + 2 * b.away, whole: b.wrap === 'over' };
     }));
-    // A text goes through its boxes as they stand, from the top and from the left, where nothing else is said.
-    const beside = (a, b) => Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > Math.min(a.h, b.h) / 2;
-    const texts = pg.boxes.filter((one) => one.what === 'text').sort(({ b: a }, { b }) => (a.text === b.text && (a.seq || b.seq) ? (a.seq ?? 99) - (b.seq ?? 99) : beside(a, b) ? a.x - b.x : a.y - b.y));
+    const texts = pg.boxes.filter((one) => one.what === 'text').sort((a, b) => textOrder(a.b, b.b));
     for (const one of texts) {
       const { b } = one;
       const run = (one.run = runOf(el(b.text)));
@@ -438,13 +477,18 @@ function layOnce(doc, pins, gaps, told) {
     };
     unit();
     if (L.repeat) {
-      const runs_ = srcs.flatMap(textsOf).map((i) => runOf(el(i)));
+      const runs_ = [...new Set(srcs.flatMap(textsOf))].map((i) => runOf(el(i)));
+      // A text makes pages for as long as it has more, and a box that comes again to put it in. One that is to begin
+      // at a place in the row is waited for; one that begins where a text is comes with that text.
+      const later = (b) => b.begin?.k !== undefined && !came.begun.has(b.id);
+      const comes = (run) => [...srcs.flatMap((src) => src.boxes), ...doc.master].some((b) => !b.alone && b.text === run.e.id && !came.over.has(b.id) && (!b.begin || came.begun.has(b.id) || later(b)));
+      const more = (run) => !run.done && comes(run);
       let [still, upTo] = [0, 0];
-      while (out.length < MOST && still < 3 && runs_.some((run) => !run.done)) {
+      while (out.length < MOST && still < 3 && runs_.some(more)) {
         const was = stirred;
         const n = out.length;
         unit();
-        if (was !== stirred) still = 0;
+        if (was !== stirred || srcs.some((src) => src.boxes.some(later))) still = 0;
         else if (!still++) upTo = n;
       }
       // Pages that take nothing of the text, since something covers all its room, are not made: that is told at the box.
@@ -463,7 +507,7 @@ function layOnce(doc, pins, gaps, told) {
     for (let i = 0; i < list.length; ) i += lay(list[i], list[i + 1]);
   }
   row(doc.row);
-  return Object.assign(out, { runs });
+  return Object.assign(out, { runs, came });
 }
 
 function moveTo_(item, by) {
@@ -519,8 +563,9 @@ function setOnce(doc, told) {
   ROOT = new Map();
   const pins = [];
   const gaps = new Map();
-  let out = layOnce(doc, pins, gaps, told);
-  const again = () => (out = layOnce(doc, pins, gaps, told));
+  const marks = new Map();
+  let out = layOnce(doc, pins, gaps, told, marks);
+  const again = () => (out = layOnce(doc, pins, gaps, told, marks));
 
   // Words that are tied stand at the same height, on the same page or on pages that face each other: the first waits.
   const tie = () => {
@@ -545,8 +590,9 @@ function setOnce(doc, told) {
   // it pushes that text on.
   const sides = new Map();
   const texts = [...out.runs.values()].flatMap((run) => textOf(run.e)).filter((b) => b.fixed);
-  const wait = [...P().loose.map((b) => ({ b, at: () => b.follow })), ...texts.map((block) => ({ block, at: () => textBeside(block)[sideOf(block)] }))];
-  for (let k = 0; k < 60 && wait.length; k++) {
+  const rows = [...doc.row, ...P().loosePages, ...P().els.flatMap((e) => e.row ?? [])];
+  const wait = [...[...pageBoxes(rows)].filter((b) => !b.alone).flatMap(marksOf).filter((m) => m.follow).map((mark) => ({ mark, at: () => mark.follow })), ...P().loose.map((b) => ({ b, at: () => b.follow })), ...texts.map((block) => ({ block, at: () => textBeside(block)[sideOf(block)] }))];
+  for (let k = 0; k < 150 && wait.length; k++) {
     const next = wait.map((w) => ({ w, on: w.at() && placeOf(w.at(), out) })).filter((one) => one.on);
     if (!next.length) break;
     const { w, on } = next.reduce((a, b) => (b.on.n < a.on.n || (b.on.n === a.on.n && b.on.line.y < a.on.line.y) ? b : a));
@@ -555,10 +601,11 @@ function setOnce(doc, told) {
       const { before, after } = textBeside(w.block);
       sides.set(w.block.id, { before: before && placeOf(before, out)?.n, after: after && placeOf(after, out)?.n });
     }
-    pins.push({ ...w, n: on.n, region: on.item.region });
+    if (w.mark) marks.set(w.mark.id, on.n);
+    else pins.push({ ...w, n: on.n, region: on.item.region });
     again();
   }
-  if (pins.length) tie();
+  if (pins.length || marks.size) tie();
 
   const now_ = toldBy(out);
   for (const pg of out)
@@ -580,7 +627,7 @@ function setOnce(doc, told) {
     at.one.full = rest.reduce((sum, i) => sum + (i.lines?.length ?? 0), 0) || 1;
   }
   const boxed = new Set(out.flatMap((pg) => pg.boxes.filter((one) => ['text', 'image'].includes(one.what)).map((one) => one.b.text)));
-  return Object.assign(out, { sides, boxed, told: now_ });
+  return Object.assign(out, { sides, boxed, told: now_, marks });
 }
 
 const IMAGES = {};

@@ -56,9 +56,111 @@ function mirror(ref, on) {
     const o = page.blank ? null : saidOf(page).over?.[b.id];
     if (o && page.src.boxes && (from === 'master' || page.src === pg(ref.p).src) && turnsOn(from, page)) turned_(o);
   }
+  for (const one of b.ones ?? []) if (set.marks.has(one.id) && turnsOn(from, set[set.marks.get(one.id)])) turned_(one.said);
   if (turnsOn(from, pg(ref.p))) turned_(b);
   b.same = !on;
 }
+/**
+ * What tells on which page something is said of a box that comes on many: the page where the text beside it is, so that
+ * it goes along when that text comes to another; or, where there is no other text, the one at its place in the row.
+ */
+function markAt(page, b) {
+  const near = textNear(page.n, b.x, b.y, b.text);
+  return { id: id('m'), ...(near ? { follow: { i: near.i, at: near.at } } : { k: page.k }) };
+}
+const isHere = (m, page) => (m.follow ? (set.marks.has(m.id) ? set.marks.get(m.id) === page.n : m.on === page.id) : m.k === page.k);
+/** What is said of a box that comes on many pages on this one alone, to be read, or to be written to. */
+function oneHere(ref, make = false) {
+  const { b } = keptBox(ref);
+  const page = pg(ref.p);
+  const own = b.ones?.find((o) => isHere(o, page))?.said ?? saidOf(page).over?.[b.id];
+  if (own || !make) return own ?? null;
+  const at = markAt(page, boxNow(ref));
+  if (!at.follow) return (saidHere(page).over[b.id] = {});
+  const one = { ...at, on: page.id, said: {} };
+  (b.ones ??= []).push(one);
+  return one.said;
+}
+const tidy = (b) => {
+  if (b.ones) b.ones = b.ones.filter((o) => Object.keys(o.said).length);
+};
+/** Whether what is said on this page follows its text, or stays at this place in the row. */
+const marksHere = (ref) => {
+  const { b } = keptBox(ref);
+  const page = pg(ref.p);
+  return [...marksOf(b).filter((m) => isHere(m, page)), ...(Object.keys(saidOf(page).over?.[b.id] ?? {}).length ? [{ k: page.k }] : [])];
+};
+function marksFollow(ref, on, at = boxNow(ref)) {
+  const { b } = keptBox(ref);
+  const page = pg(ref.p);
+  const near = on && textNear(page.n, at.x, at.y, at.text);
+  if (on && !near) return;
+  const follow = near && { i: near.i, at: near.at };
+  for (const m of [b.begin, b.stop, b.last].filter((one) => one && isHere(one, page))) {
+    delete m[on ? 'k' : 'follow'];
+    Object.assign(m, on ? { follow } : { k: page.k });
+  }
+  const over = saidOf(page).over;
+  if (on && over?.[b.id]) {
+    (b.ones ??= []).push({ id: id('m'), follow, on: page.id, said: over[b.id] });
+    delete over[b.id];
+  } else if (!on)
+    for (const o of (b.ones ?? []).filter((one) => isHere(one, page))) {
+      Object.assign((saidHere(page).over[b.id] ??= {}), o.said);
+      spliced(b.ones, o);
+    }
+}
+/** The pages that a box is on, of those that come again. */
+const pagesWith = (i) => set.filter((page) => page.boxes.some((one) => one.b.id === i));
+/** From this page on it is another box, that comes instead: with what was said of this page, and what was said of later ones. */
+function partFromHere(ref) {
+  const { b, list } = keptBox(ref);
+  const page = pg(ref.p);
+  const own = oneHere(ref);
+  const made = { ...wordsAnew(clone(b)), ...clone(own ?? {}), id: id('b'), begin: markAt(page, boxNow(ref)), instead: b.id };
+  const n = (m) => (m.follow ? (set.marks.get(m.id) ?? -1) : (set.find((one) => one.src === page.src && one.k === m.k)?.n ?? Infinity));
+  for (const key of ['stop', 'last']) if (b[key]) delete (n(b[key]) >= page.n ? b : made)[key];
+  made.ones = (made.ones ?? []).filter((o) => n(o) > page.n);
+  b.ones = (b.ones ?? []).filter((o) => n(o) < page.n);
+  for (const [k, c] of Object.entries(page.src.copies ?? {})) {
+    if (!c.over?.[b.id] || Number(k) < page.k) continue;
+    if (Number(k) > page.k) c.over[made.id] = c.over[b.id];
+    delete c.over[b.id];
+  }
+  for (const o of list) if (o.instead === b.id) o.instead = made.id;
+  list.push(made);
+  return made;
+}
+/** It begins where the one before it did, and that one goes; or on the first of the pages. */
+function fromTheStart(ref) {
+  const { b, list } = keptBox(ref);
+  const before = list.find((o) => o.id === b.instead);
+  delete b.begin;
+  delete b.instead;
+  if (!before) return;
+  if (before.begin) b.begin = before.begin;
+  if (before.instead) b.instead = before.instead;
+  spliced(list, before);
+}
+const beginsHere = (ref) => !!keptBox(ref).b.begin && pagesWith(ref.b)[0]?.id === ref.p;
+const endsHere = (ref) => {
+  const { b } = keptBox(ref);
+  return (!!b.last && isHere(b.last, pg(ref.p))) || (!!b.stop && pagesWith(b.id).at(-1)?.id === ref.p);
+};
+function setLast(ref, on) {
+  const { b, list } = keptBox(ref);
+  delete b.stop;
+  // Of the boxes that a text comes again in one is the last.
+  for (const o of list) if (o === b || (b.text && o.text === b.text && contentOf(b) === 'text')) delete o.last;
+  if (on) b.last = markAt(pg(ref.p), boxNow(ref));
+}
+/** A box that was taken out on one page is put back. */
+function putBack(page, i) {
+  const b = page.src.boxes.find((one) => one.id === i);
+  for (const said of [saidOf(page).over?.[i], ...(b.ones ?? []).filter((o) => isHere(o, page)).map((o) => o.said)]) if (said) delete said.gone;
+  tidy(b);
+}
+
 /** Something said of a box: of this page alone, or of all pages that have it. */
 function sayOfBox(ref, said, scope = S.scope) {
   const kept = keptBox(ref);
@@ -86,7 +188,8 @@ function sayOfBox(ref, said, scope = S.scope) {
       if (!Object.keys(one.over[b.id]).length) delete one.over[b.id];
     }
   };
-  if (['like', 'master'].includes(from) && scope === 'one') {
+  if (from === 'like' && scope === 'one') return void Object.assign(oneHere(ref, true), to);
+  if (from === 'master' && scope === 'one') {
     const { over } = saidHere(page);
     return void (over[b.id] = { ...over[b.id], ...to });
   }
@@ -96,6 +199,8 @@ function sayOfBox(ref, said, scope = S.scope) {
     return void (over[b.id] = { ...over[b.id], ...to });
   }
   Object.assign(b, to);
+  for (const o of b.ones ?? []) for (const k of Object.keys(to)) delete o.said[k];
+  tidy(b);
   forget(from === 'master' ? allLists().flat().flatMap(overs) : from === 'like' ? overs(page.src) : [page.src]);
 }
 /** Something said where it applies; remembered, so that it goes along where it is to apply to more. */
@@ -103,21 +208,27 @@ function say(id, apply) {
   S.since.set(id, apply);
   apply(S.scope);
 }
-const WIDER = { one: 0, like: 1, row: 1, col: 1, all: 2 };
+const WIDER = { one: 0, on: 1, like: 1, row: 1, col: 1, all: 2 };
 function setScope(to) {
   // In a new box that nothing is written in yet it is the box that it is said of.
   const ref = S.sel[0]?.make ? S.sel[0].up : S.sel[0];
   change(() => {
     const kept = ref?.k === 'box' && keptBox(ref);
-    if (to === 'all' && ['page', 'text'].includes(kept?.from)) {
+    if (to !== 'one' && ['page', 'text'].includes(kept?.from)) {
       const page = pg(ref.p);
       const { b, list } = kept;
+      const from = to === 'on' && page.k ? markAt(page, boxNow(ref)) : null;
       spliced(list, b);
       delete b.alone;
       delete b.follow;
+      if (from) b.begin = from;
       if (mirrored(D(), page)) b.x = D().w - b.x - b.w;
       page.src.boxes.push(b);
-    } else if (WIDER[to] > WIDER[S.scope]) for (const again of S.since.values()) again(to);
+    } else if (kept?.from === 'like' && to === 'on' && pagesWith(ref.b)[0]?.id !== ref.p) {
+      const up = boxRef(ref.p, partFromHere(ref).id);
+      S.sel = [S.sel[0].make ? { ...S.sel[0], up } : up];
+    } else if (kept?.from === 'like' && to === 'all' && S.scope === 'on') fromTheStart(ref);
+    else if (WIDER[to] > WIDER[S.scope]) for (const again of S.since.values()) again(to === 'on' ? 'all' : to);
     S.scope = to;
   });
 }
@@ -149,12 +260,11 @@ function sameOnEach(ref, same_) {
 function sayOfWords(ref, fn, scope) {
   const { b, from } = keptBox(ref);
   if (scope === 'one' && ['like', 'master'].includes(from)) {
-    const over = saidHere(pg(ref.p)).over;
-    const mine = (over[b.id] ??= {});
+    const mine = from === 'like' ? oneHere(ref, true) : (saidHere(pg(ref.p)).over[b.id] ??= {});
     mine.paras ??= wordsAnew({ paras: boxNow(ref).paras }).paras;
     return mine.paras.forEach(fn);
   }
-  if (saidOf(pg(ref.p)).over?.[b.id]?.paras) sayOfBox(ref, { paras: boxNow(ref).paras }, scope);
+  if (boxNow(ref).paras !== b.paras) sayOfBox(ref, { paras: boxNow(ref).paras }, scope);
   (b.paras ?? []).forEach(fn);
 }
 const scopesOf = (ref) => {
@@ -166,7 +276,7 @@ const scopesOf = (ref) => {
   if (ref.k === 'box') {
     const from = boxNow(ref)?.from;
     if (from === 'master') return pagesOf(pg(ref.p));
-    return from !== 'home' && pg(ref.p).alike ? [['one', 'This page'], ['all', 'Every page like this']] : null;
+    return from !== 'home' && pg(ref.p).alike ? [['one', 'This page'], ['on', 'From here on'], ['all', 'Every page like this']] : null;
   }
   if (ref.k === 'cell') return [['one', 'Cell'], ['row', 'Row'], ['col', 'Column']];
   if (ref.k === 'text' && !ref.make) {
@@ -454,7 +564,7 @@ function chapterOn(page) {
 }
 function ownPages(e, page, on) {
   if (!on) return void delete e.row;
-  const like = (more) => sheet(boxesAnew(page.src.boxes.filter((b) => !b.alone)), { left: page.src.left, ...(page.src.like && { like: { ...clone(page.src.like), over: {} } }), ...more });
+  const like = (more) => sheet(boxesAnew(page.src.boxes.filter((b) => !b.alone && page.boxes.some((one) => one.b.id === b.id))), { left: page.src.left, ...(page.src.like && { like: { ...clone(page.src.like), over: {} } }), ...more });
   e.row = [like({}), like({ again: true })];
   marks();
 }
@@ -539,8 +649,8 @@ function goOnIn(at, drawn) {
   if (ref) take([ref]);
   change(() => {
     if (!ref) {
-      const b = box(drawn.x, drawn.y, drawn.w, drawn.h, { z: topOf(at.n), wrap: 'round' });
-      fixOn(b, set[at.n]);
+      const b = box(drawn.x, drawn.y, drawn.w, drawn.h, { z: topOf(at.n), wrap: 'round', text: boxNow(from).text });
+      putOn(b, at.n);
       set = setPages(D());
       ref = boxRef(set[at.n].id, b.id);
     }
@@ -622,7 +732,7 @@ const anewBlock = (p) => {
 const canCopy = () => taken().some((r) => ['page', 'box', 'pic', 'table'].includes(r.k) && !(r.k === 'page' && pg(r.p).blank));
 /** A box with what it contains: a text that is whole in it is copied; one that goes through more boxes goes on in the copy. */
 function boxCopy(one, cut) {
-  const { from, follow, alone, item, home, seq, fill, ...b } = clone({ ...one.b, item: undefined });
+  const { from, follow, alone, item, home, seq, fill, begin, stop, last, ones, instead, ...b } = clone({ ...one.b, item: undefined });
   const e = b.text && el(b.text);
   const whole = e && (e.pic || (one.run?.boxes.length === 1 && !one.full));
   return { b: { ...b, ...(fill && { fill }) }, fixed: from !== 'text', e: whole ? { ...clone(e), id: undefined, of: e.id } : null, cut };
@@ -728,7 +838,7 @@ function canRemove() {
     const page = pg(ref.p);
     const one = boxSet(ref);
     const other = page.boxes.some((at) => at.what === 'text' && at !== one && at.b.from === 'like');
-    return !(one?.what === 'text' && one.b.from === 'like' && page.auto && page.needed && S.scope !== 'all' && !other);
+    return !(one?.what === 'text' && one.b.from === 'like' && page.auto && page.needed && S.scope === 'one' && !other);
   });
 }
 function removePage(page) {
@@ -757,7 +867,13 @@ function remove() {
         // An image is what is deleted, also out of the text; of a box with an element, the box.
         if (from === 'home') removeBlock(block);
         else if (from === 'master' || (from === 'like' && S.scope === 'one')) sayOfBox(ref, { gone: true });
-        else if (b) spliced(list, b);
+        else if (b) {
+          // From here on it is taken out: the one that it came instead of does not come back.
+          const before = list.find((o) => b.instead && o.id === b.instead);
+          if (before) before.stop = b.begin;
+          for (const o of list) if (o.instead === b.id) delete o.instead;
+          spliced(list, b);
+        }
       }
     }
     S.sel = [];

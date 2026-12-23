@@ -23,6 +23,10 @@ is not to take care of everything that can happen to a text and its pages: somet
 moves a page or an image by hand. And what can be done with what is there gets no
 infrastructure of its own.
 
+**It is when the text is finished that the pages can be set as they are to be** (the owner,
+2026-12-24). It is to be easy to follow them while one writes, and what one says of them is to stand
+where it most likely belongs when the text changes; what then stands wrong is adjusted at the end.
+
 **Nothing is explained in the interface** unless one would not understand what happens without
 it (the owner, 2026-12-23). It is to be understood by where things stand and what they are
 called. The sketches of the pages from December 2026 settle nothing: they were an earlier
@@ -420,6 +424,23 @@ and not explained.
 15. **What is added is drawn** (the owner, 2026-12-24): the pointer is a cross, nothing follows it, and the box
    is as large and of the form that one draws it. An image keeps its own form. With *Shift* anything else is
    as wide as it is high.
+
+16. **Where a box that comes on many pages begins, ends, and is left out.** Not by the numbers of pages, which
+   change with the text (the owner, 2026-12-24), but at the boxes themselves. In the sketch, for the owner to
+   try:
+   - *Applies to* has *From here on*, between *This page* and *Every page like this*: a new box begins on
+     the page one is at, and a change of one that is there holds from that page.
+   - *Ends here* is a switch at the box: there are no more after it. For a text it is the last of the boxes
+     that come again with it, on the same page too, and what is left over is told. *Begins here* is the other
+     end. After a break the text goes on by *Go on in another box*, and *From here on* there.
+   - With *This page*, one box is deleted or contains something else, as an image instead of one of two boxes
+     with a text, and the text goes on in the next. What was taken out stands in *Layers*, to be put back.
+   - All of this goes along with the text beside the box to another page, by the same rule as a new box, or
+     is fixed on the page, by the same switch. Where there is no other text on the page it is fixed. The
+     header and the page number are always fixed.
+   - An image that comes on many pages says *Box 12 of 50*, with *Previous* and *Next*, as a text does.
+   Where several boxes after each other are taken out one at a time and text is then written in the midst of
+   them, a box can come between them. For a long break *Ends here* and a new beginning is the way.
 
 *Done when* the owner finds the way to the wishes on the list, and has judged each of these.
 What is settled is then written here in place of this list, and step 5 is written out by it.

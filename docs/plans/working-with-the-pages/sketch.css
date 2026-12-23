@@ -157,6 +157,8 @@ h3 { margin: 0 0 1px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); 
 #pile div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #pile div button:hover { background: var(--hover); }
 #pile div button.on { background: var(--soft); color: var(--accent-2); font-weight: 500; }
+#pile div button.gap { color: var(--ink-4); } #pile .gap i { width: 26px; height: 26px; flex: none; border: 1px dashed var(--line-2); border-radius: 4px; }
+#pile .gap span { flex: 1; } #pile .gap em { font-style: normal; font-size: 12px; color: var(--accent-2); } #pile .gap q { color: inherit; }
 #pile q { quotes: none; color: var(--ink-3); font-weight: 400; }
 #pile .over::before, #pile .under::before { content: ''; position: absolute; left: 4px; right: 4px; height: 2px; background: var(--accent); }
 #pile .over::before { top: -1.5px; } #pile .under::before { bottom: -1.5px; }
@@ -167,7 +169,7 @@ h3 { margin: 0 0 1px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); 
 .field.wide > span:first-child { color: inherit; }
 .field.under { grid-template-columns: 1fr; gap: 4px; padding-top: 2px; }
 .field:has(> .switch) { grid-template-columns: 1fr auto; }
-.scope .choice:has(button:nth-child(3)) button { padding: 4px 5px; font-size: 12px; }
+.scope .choice:has(button:nth-child(3)) button { padding: 4px 3px; font-size: 12px; flex: auto; }
 .buttons { display: flex; gap: 5px; }
 .buttons button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--raised); color: var(--ink-2); font-size: 12.5px; }
 .buttons button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-2); } .buttons .i { width: 14px; height: 14px; }
