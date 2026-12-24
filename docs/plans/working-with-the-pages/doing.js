@@ -803,7 +803,7 @@ function paste() {
         tellAnew(b.paras, to);
         if (S.clip.page[k].e) tellAnew(el(b.text).blocks, to);
       });
-      made.over = Object.fromEntries(Object.entries(made.over).filter(([b]) => D().master.some((m) => m.id === b)));
+      made.over = Object.fromEntries(Object.entries(made.over).filter(([b]) => D().master.some((m) => m.id === b)).map(([b, said]) => [b, wordsAnew(said)]));
       putBeside([made], page, true, true);
       marks();
     });
