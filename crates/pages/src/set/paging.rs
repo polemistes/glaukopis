@@ -273,18 +273,20 @@ impl Page {
 
     /// A letter of the row stands on it, or the thing that has no letters.
     pub fn has(&self, item: usize, at: usize) -> bool {
-        let is = |put: &Put| match (&put.what, put.of) {
-            (Stands::Line(line), Of::Item(n)) => {
-                n == item && line.start <= at && (at < line.next || line.end_of_paragraph)
-            }
-            (Stands::Picture { .. } | Stands::Whole { .. }, Of::Picture { item: n, .. })
-            | (Stands::Whole { .. }, Of::Item(n)) => n == item,
-            (Stands::Table { begins, .. }, of) => *begins && of.item() == item,
-            // The large letters that a paragraph begins with are before its lines.
-            (Stands::Initial, Of::Item(n)) => n == item && at == 0,
-            _ => false,
-        };
-        self.boxes.iter().flat_map(|of| of.holds.pieces()).any(|piece| piece.filled.things.iter().any(is))
+        self.boxes
+            .iter()
+            .flat_map(|of| of.holds.pieces())
+            .flat_map(|piece| &piece.filled.things)
+            .any(|put| put.has(item, at))
+    }
+
+    /// How far into what its box holds a letter of the row stands, or the thing that has no letters: from nought to
+    /// one, by the lines and the things in it. Nothing where it is not on the page.
+    pub fn how_far(&self, item: usize, at: usize) -> Option<f64> {
+        self.boxes.iter().find_map(|of| {
+            let all: Vec<&Put> = of.holds.pieces().iter().flat_map(|piece| &piece.filled.things).collect();
+            all.iter().position(|put| put.has(item, at)).map(|n| n as f64 / all.len() as f64)
+        })
     }
 
     /// Nothing of the document stands on it.

@@ -132,7 +132,7 @@ told.
 | state, `State` | All that the pages before have decided of what comes: how far the text has come, and what is still owed |
 | opening | The pages that are seen together: two that face each other, or one that faces none |
 | row, unit | The pages of the document or of an element in their order; what a page is among them |
-| pin | What is said of one page alone, kept by a letter; the page is the one that has the letter. A page laid by hand has a design of its own instead, and a place in the list of designs (`laying.rs`) |
+| pin | What is said of one page alone, kept by a letter; the page is the one that has the letter, as it is made with all that is said of it: a box that the text goes round moves the letters far down on its page, and what goes with them, to the next. A page laid by hand has a design of its own instead, and a place in the list of designs (`laying.rs`) |
 | stop | A page that has a box for an element or a picture that the box names |
 | own text | An element that a box shows, with all that is under it: as a new document, with the element at its top (`own.rs`) |
 | turned | A page that is one of those of an element in an own text, which has pages of its own (`Maker::turned`) |

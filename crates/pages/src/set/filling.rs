@@ -62,6 +62,9 @@ const AGAIN: usize = 5;
 const AGAIN_HIGH: usize = 12;
 /// How many times at most a page is made again with what is said of it alone, where that brings more to it that something is said by.
 const AGAIN_SAID: usize = 6;
+/// How far into the text that a page would have with nothing said of it a letter stands at most that is kept there,
+/// also where what was said of the page takes its room: what is said goes with the letter in the middle of its page.
+const WELL_WITHIN: f64 = 0.6;
 const SETTLING: usize = 6;
 /// How many lines more a text with its notes right under it is tried with, where something is in its way.
 const TIGHT: u32 = 30;
@@ -235,6 +238,8 @@ impl Maker<'_> {
     /// is the next page that has it, and nothing is said of that. What is said
     /// may bring other letters to the page, as a box that was drawn brings
     /// what it names: so it is looked for again until nothing more is found.
+    /// But a letter that stands far down on the page, and that it is something
+    /// else that has no room left there for, is one of the next page.
     pub(super) fn page(&self, number: usize, from: &State, even: &mut Even) -> Draft {
         let start = even.clone();
         let draft = self.pinned(number, from, even);
@@ -276,6 +281,7 @@ impl Maker<'_> {
             }
         }
         let mut here: Vec<usize> = Vec::new();
+        let mut plain = None;
         for _ in 0..pins.len().min(AGAIN_SAID) {
             let stands =
                 |n: &usize| !here.contains(n) && !taken(&pins[*n]) && self.stands(&pins[*n], from, &draft.page);
@@ -288,7 +294,33 @@ impl Maker<'_> {
             let alone;
             (alone, shown) = say(&here);
             *even = start.clone();
-            draft = self.filled(number, from, even, alone.as_ref());
+            let before = std::mem::replace(&mut draft, self.filled(number, from, even, alone.as_ref()));
+            plain.get_or_insert(before.page);
+        }
+        if let Some(plain) = plain {
+            let is_there = |pin: &Pin, page: &Page| pin.goes != Goes::Letter || page.has(pin.item, pin.at);
+            let is_far = |pin: &Pin| plain.how_far(pin.item, pin.at).is_some_and(|far| far > WELL_WITHIN);
+            let (far, near): (Vec<usize>, Vec<usize>) =
+                here.iter().partition(|&&n| !is_there(&pins[n], &draft.page) && is_far(&pins[n]));
+            if !far.is_empty() {
+                here = near;
+                let mut fill = |here: &[usize]| {
+                    let (alone, now) = say(here);
+                    shown = now;
+                    *even = start.clone();
+                    self.filled(number, from, even, alone.as_ref())
+                };
+                draft = fill(&here);
+                // One whose letter is there still can take the room of that itself, and of all that go with that.
+                for n in far {
+                    let with = |&m: &usize| (pins[m].item, pins[m].at) == (pins[n].item, pins[n].at);
+                    if is_there(&pins[n], &draft.page) || here.iter().any(with) {
+                        here.push(n);
+                        here.sort_unstable();
+                        draft = fill(&here);
+                    }
+                }
+            }
         }
         draft.page.next.shown = shown;
         // A letter that has had its page is remembered until it has come; a place always. So is what is named, where

@@ -123,6 +123,37 @@ fn what_was_said_of_a_page_or_a_box_drawn_on_it_acts_on_that_page_alone() {
 }
 
 #[test]
+fn what_goes_with_a_letter_is_not_of_the_page_that_the_letter_is_moved_from_by_another_box() {
+    let d = design(json!({}));
+    let drawn = |id: &str, letter: u32, said: Value| {
+        json!({
+            "id": id, "element": "a", "on": "box", "box": id, "drawn": true, "from": at(letter, 0),
+            "said": said
+        })
+    };
+    // A box that the text goes round, high enough to move the fourth paragraph to the next page; and one over the
+    // text, that goes with a letter of that paragraph.
+    let high = drawn(
+        "high",
+        0,
+        json!({"empty": true, "carries": "nothing", "inner": 0, "outer": 0, "top": 60, "height": 420, "away": 4}),
+    );
+    let over = drawn(
+        "over",
+        3,
+        json!({"empty": true, "carries": "nothing", "outer": -90, "width": 80, "top": 0, "height": 40}),
+    );
+    let on = |all: Vec<Value>| {
+        let all = adjusted(Value::Array(all));
+        let book = made(&three(), &d, &all);
+        let told = telling(&book, &all);
+        (page_of(&book, "a180 "), acts_on(&told, "over"))
+    };
+    assert_eq!(on(vec![over.clone()]), (1, vec![1]));
+    assert_eq!(on(vec![high, over]), (2, vec![2]));
+}
+
+#[test]
 fn a_box_that_is_full_tells_what_it_contains_and_how_many_lines_are_left_over() {
     let d = design(json!({}));
     let drawn = json!({

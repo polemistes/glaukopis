@@ -295,6 +295,23 @@ pub struct Put {
     pub what: Stands,
 }
 
+impl Put {
+    /// It has a letter of the row, or is the thing that has no letters.
+    pub fn has(&self, item: usize, at: usize) -> bool {
+        match (&self.what, self.of) {
+            (Stands::Line(line), Of::Item(n)) => {
+                n == item && line.start <= at && (at < line.next || line.end_of_paragraph)
+            }
+            (Stands::Picture { .. } | Stands::Whole { .. }, Of::Picture { item: n, .. })
+            | (Stands::Whole { .. }, Of::Item(n)) => n == item,
+            (Stands::Table { begins, .. }, of) => *begins && of.item() == item,
+            // The large letters that a paragraph begins with are before its lines.
+            (Stands::Initial, Of::Item(n)) => n == item && at == 0,
+            _ => false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stands {
     Line(Line),
