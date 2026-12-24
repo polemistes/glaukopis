@@ -23,7 +23,7 @@ import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
 import { same, type Way } from '../ways';
 import { keptOf, type Kept } from './all-boxes';
-import { goesOn, goOnDrawn, goOnIn, hasText, openOn, type From } from './going-on';
+import { goesOn, goOnDrawn, goOnIn, hasText, openOn, textSaid, type From } from './going-on';
 import { runningNumbered, runningOn } from './order';
 
 /** A box that a text can go on in, where it stands. */
@@ -88,7 +88,9 @@ export class GoingOn extends Drawing {
     this.giveUp();
     const way: Way = { page, box: { name: box.name, nth: 0 } };
     if (!same(this.#taking.taken, way)) void this.#taking.take(way);
-    this.from = { page, name: box.name, carries };
+    const map = this.#pages.mapNow(page);
+    const text = map ? textSaid(this.#project, this.#at, map, box) : {};
+    this.from = { page, name: box.name, carries, text };
     this.added = 'box';
     return true;
   }

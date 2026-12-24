@@ -26,7 +26,7 @@ const told = (word, count) =>
   Array.from({ length: count }, (_, p) => `${word}${p} begins, ${'and the owl looks out over the sleeping city until the day is ending. '.repeat(3 + (p % 3))}`).join('\n\n');
 writeFileSync(
   join(desk, 'winter.md'),
-  `---\ntitle: Winter\n---\n\n# The Night\n\n${told('Night', 14)}\n\n![](moon.svg)\n\n${told('Dark', 14)}\n\n# Letters\n\n${told('Letter', 14)}\n`,
+  `---\ntitle: Winter\n---\n\n# The Night\n\n${told('Night', 24)}\n\n![](moon.svg)\n\n${told('Dark', 24)}\n\n# Letters\n\n${told('Letter', 24)}\n`,
 );
 
 const laid = (app) => app.exec(`return window.__glaukopisPages.laid()`);
@@ -85,7 +85,8 @@ try {
   check('and is taken', (await app.panel.read())?.is === 'page');
   const own = now[2].design;
   await app.screenshot('rows-added.png');
-  await take(app, 2);
+  // From a page after it, on which the text goes on as far as it is long.
+  await take(app, 4);
   await app.click(app.panel.action('add'));
   await remade(app, () => app.clickText('.menu [role="menuitem"]', 'After “Winter”'));
   now = await laid(app);

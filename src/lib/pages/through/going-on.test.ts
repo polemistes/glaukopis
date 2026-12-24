@@ -4,7 +4,7 @@ import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
 import { drawBox, drawnBy } from '../drawn-boxes';
 import { lineOf } from '../fixtures';
-import { goesOn, goOnDrawn, goOnIn, openOn, orderAfter, type From } from './going-on';
+import { goesOn, goOnDrawn, goOnIn, openOn, orderAfter, textSaid, type From } from './going-on';
 
 function setUp() {
   const project = new Project(null);
@@ -107,6 +107,43 @@ describe('a text that goes on', () => {
       one: { textOrder: 2 },
     });
     expect(project.designSaid(PROJECT)).toEqual({});
+  });
+
+  it('has it in every box as it is said in the first: its style, and whether its name is printed', () => {
+    const { project, bear, ferry } = setUp();
+    const main = box('main', { x: 300, carries: 'text', things: [text(ferry)] });
+    const map = page(2, [main], ferry);
+    const said = { carries: { element: bear }, heading: true, style: { size: 9 }, inner: 0 };
+    const name = drawBox(project, PROJECT, map, said)!;
+    const one = box(name, { drawn: true, carries: 'element', said: bear });
+    const from: From = {
+      page: 2,
+      name,
+      carries: said.carries,
+      text: textSaid(project, PROJECT, map, one),
+    };
+    const next = page(3, [main], ferry);
+    const made = goOnDrawn(project, PROJECT, from, { map: next, drawn: { inner: 9 }, now: [] })!;
+    expect(drawnBy(project, made)?.said).toMatchObject({
+      heading: true,
+      style: { size: 9 },
+      inner: 9,
+    });
+    // One of the design, which had another text, says what is as usual where that said it otherwise.
+    project.sayDesign(PROJECT, {
+      'pages/front/boxes/aside': { carries: { element: ferry }, textStyle: 'quote', anew: false },
+    });
+    const aside = box('aside', { carries: 'element', said: ferry });
+    const there = { ...next, boxes: [main, aside] };
+    goOnIn(project, PROJECT, from, { map: there, box: aside, now: [] });
+    const at = project.adjustmentsOf(ferry).find((of) => of.box === 'aside');
+    expect(at?.said).toEqual({
+      carries: { element: bear },
+      heading: true,
+      style: { size: 9 },
+      textStyle: null,
+      anew: true,
+    });
   });
 
   it('has all the boxes of another text whose first is pressed, each said where it is kept', () => {

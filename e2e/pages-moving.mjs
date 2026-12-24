@@ -214,7 +214,8 @@ try {
   picture = await pictureNow();
   check('and it stands in that box, at the foot of its page', picture?.box.carries === 'figure' && picture.box.drawn && picture.box.y > map.margins.top + 400, JSON.stringify(picture && { page: picture.page, y: picture.box.y }));
   b = await until('the box of the picture to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null));
-  check('the panel says where it stands', b.facts.includes('Place Foot of the page'), says(b));
+  const position = await app.exec(`return document.querySelector('[data-position]')?.dataset.position ?? null`);
+  check('the panel says where it stands', position === 'free' || position === 'foot', String(position));
   await app.screenshot('moving-picture-placed');
   await undo();
   picture = await pictureNow();

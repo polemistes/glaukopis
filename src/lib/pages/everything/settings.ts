@@ -38,6 +38,8 @@ export interface Setting {
   only?: 'here' | 'design' | 'whole';
   /** Of a box: it is of that on all its pages, and of no one of them ({@link Dial.ofAll}). */
   ofAll?: boolean;
+  /** Of a box: it is of the text in it, and so of every box that this goes through ({@link Dial.ofText}). */
+  ofText?: true;
 }
 
 const MM = PT_PER.mm;
@@ -366,7 +368,7 @@ const BOX = [
   ]),
   choice('standsInBox', STANDS, { names: ['stands'] }),
   on('empty'),
-  on('anew', { ofAll: true }),
+  on('anew', { ofAll: true, ofText: true }),
   // Its text goes on on the next page that has it, or is the same there.
   choice(
     'same',
@@ -376,7 +378,7 @@ const BOX = [
     ],
     { ofAll: true },
   ),
-  on('heading', { ofAll: true }),
+  on('heading', { ofAll: true, ofText: true }),
   on('asContent'),
   on('continuedOn'),
   on('continuedFrom'),

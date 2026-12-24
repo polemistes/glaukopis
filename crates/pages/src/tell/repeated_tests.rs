@@ -133,6 +133,7 @@ fn a_picture_of_the_design_is_on_every_page_that_has_its_box() {
     let map = map::map(&book, 1);
     let of = map.boxes.iter().find(|of| of.name == "mark").unwrap();
     assert_eq!((of.carries.as_str(), of.said.as_deref(), of.things.len()), ("element", Some("image-3"), 1));
+    assert!(of.same && !map.boxes.iter().find(|of| of.name == "text").unwrap().same);
     assert_eq!((of.x, of.y, of.width, of.height), (60.0, 30.0, 44.0, 44.0));
     assert_eq!(of.path.as_deref(), Some("pages/text/boxes/mark"));
     look_at(&book.flow, &book.pages, &d, "held-letter");

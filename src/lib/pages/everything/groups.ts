@@ -692,7 +692,7 @@ function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
 
 /** A setting as a dial of what is taken; nothing where what is told of it has none such. */
 function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
-  const { id, names: _names, choices, bySize, none, zero, only, ...rest } = setting;
+  const { id, names: _names, choices, bySize, none, zero, only, ofText, ...rest } = setting;
   const { way, told, whole } = taken;
   const step = stepOf(way);
   const ofPage = step === 'page';
@@ -728,6 +728,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     more: t('adjust-more'),
     here: (ofDesign && !own) || only === 'design' || (rest.ofAll && !taken.alone) ? [] : names,
     ...(own ? { own } : {}),
+    ...(ofText ? { ofText: names } : {}),
     paths: only === 'here' ? null : pathsOf(from, names),
     ...(only === 'whole' || ofWhole ? { whole: true } : {}),
     ...(given ? { choices: given } : {}),

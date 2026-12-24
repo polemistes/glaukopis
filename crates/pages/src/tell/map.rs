@@ -852,7 +852,7 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
     if let Holds::Same(same) = &of.holds
         && let Some(Set { flow, of }) = same.set(flow, of, running)
     {
-        return of_box(&flow, &of, running);
+        return MapBox { same: true, ..of_box(&flow, &of, running) };
     }
     let mut things = Vec::new();
     for piece in of.holds.pieces() {

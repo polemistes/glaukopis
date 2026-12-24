@@ -133,6 +133,8 @@ export interface Dial {
   whole?: boolean;
   /** Of a box: it is of that on all pages that have it, as whether its text goes on on the next, and not of one of them or within an element. */
   ofAll?: boolean;
+  /** It is of the text in a box, and so of every box that this goes through: the names by which each says it. */
+  ofText?: readonly string[];
   /** It is nothing to what is taken as that stands now: it is seen, and cannot be changed. */
   off?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
@@ -546,6 +548,8 @@ export function placeFor(
   chosen: Place | undefined,
 ): Place | undefined {
   const can = (place: Place) => namesAt(dial, place).length > 0;
+  const through = dial.ofText && places.find((place) => place.at === 'through');
+  if (through) return through;
   // The box that is to be there from here on is not on the pages yet.
   if (chosen?.at === 'on' && !chosen.begun) return undefined;
   if (!chosen || can(chosen)) return chosen;
@@ -608,7 +612,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
   if (place.margins && !MARGINS.has(dial.id)) return [];
   if (place.at === 'on' && !place.begun) return [];
   // Of all boxes of a text it is said of each as of one alone.
-  if (place.at === 'through') return at ? [] : here;
+  if (place.at === 'through') return at ? [] : (dial.ofText ?? here);
   if (place.at === 'here') {
     if (!of) return at ? [] : (own ?? here);
     const part = of.slice(0, of.indexOf('-')) as PartOfTable;
