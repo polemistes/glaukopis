@@ -221,7 +221,7 @@ impl ParsedLine {
     /// How sure Tesseract was of the line: the mean of its words' confidences.
     pub fn confidence(&self) -> Option<f32> {
         let (sum, count) = self.sureness();
-        (count > 0).then(|| sum / count as f32)
+        (count > 0).then_some(sum / count as f32)
     }
 
     /// Its words, a space between each two.
@@ -320,7 +320,7 @@ pub fn tsv_page(tsv: &str) -> (Vec<Vec<Line>>, Option<f32>) {
     let (all, words) =
         paragraphs.iter().flatten().map(ParsedLine::sureness).fold((0.0f32, 0u32), |(a, n), (s, c)| (a + s, n + c));
     let lines = paragraphs.iter().map(|lines| lines.iter().map(ParsedLine::line).collect()).collect();
-    (lines, (words > 0).then(|| all / words as f32))
+    (lines, (words > 0).then_some(all / words as f32))
 }
 
 /// The words of what Tesseract read of a page, from its TSV, paragraph by

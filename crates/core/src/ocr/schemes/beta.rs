@@ -180,7 +180,7 @@ pub(super) fn beta_code(line: &str) -> Option<String> {
         };
         let mut j = at + 1;
         // The sigmas by their number: what is wanted is σ, made ς at the end of a word below.
-        if base == 'σ' && chars.get(j).is_some_and(|d| matches!(d, '1' | '2' | '3')) {
+        if base == 'σ' && chars.get(j).is_some_and(|d| matches!(d, '1'..='3')) {
             j += 1;
         }
         while let Some(m) = chars.get(j).and_then(|&n| mark(n)) {
