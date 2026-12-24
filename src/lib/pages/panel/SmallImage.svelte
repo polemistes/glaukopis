@@ -14,6 +14,8 @@
     box: MapBox;
   }
 
+  type Part = Pick<MapThing, 'x' | 'y' | 'width' | 'height'>;
+
   let { project, box }: Props = $props();
 
   /** How wide and high it is, in pixels, with some room at its edge. */
@@ -21,15 +23,27 @@
   /** The least that a line is thick, in pixels: under that it is not seen. */
   const THIN = 0.7;
 
-  /** What of the page is seen: a square with the box in the middle of it, also where that is turned. */
+  /** The box, or where nothing is seen of that itself what stands in it: a page number would be a dot in the room it has. */
+  const area = $derived.by(() => {
+    const parts = box.things.flatMap((thing): Part[] => thing.lines ?? thing.cells ?? [thing]);
+    if (box.ground || box.border || !parts.length) return box;
+    const [x, y] = [Math.min(...parts.map((one) => one.x)), Math.min(...parts.map((one) => one.y))];
+    const width = Math.max(...parts.map((one) => one.x + one.width)) - x;
+    return { x, y, width, height: Math.max(...parts.map((one) => one.y + one.height)) - y };
+  });
+
+  /** What the box is turned about. */
+  const middle = $derived({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  /** What of the page is seen: a square with that in the middle of it, also where the box is turned. */
   const seen = $derived.by(() => {
     const turn = ((box.turn ?? 0) * Math.PI) / 180;
-    const [cos, sin] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
-    const wide = box.width * cos + box.height * sin;
-    const high = box.width * sin + box.height * cos;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const wide = area.width * Math.abs(cos) + area.height * Math.abs(sin);
+    const high = area.width * Math.abs(sin) + area.height * Math.abs(cos);
     const size = Math.max(wide, high, 1);
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    return { x, y, size, view: `${x - size / 2} ${y - size / 2} ${size} ${size}` };
+    const [dx, dy] = [area.x + area.width / 2 - middle.x, area.y + area.height / 2 - middle.y];
+    const [x, y] = [middle.x + dx * cos - dy * sin, middle.y + dx * sin + dy * cos];
+    return { size, view: `${x - size / 2} ${y - size / 2} ${size} ${size}` };
   });
   const thin = $derived((THIN * seen.size) / SIZE);
 
@@ -68,8 +82,8 @@
 {#snippet outline(paint: string, stroke: number)}
   {#if box.shape === 'round'}
     <ellipse
-      cx={seen.x}
-      cy={seen.y}
+      cx={middle.x}
+      cy={middle.y}
       rx={box.width / 2}
       ry={box.height / 2}
       class={paint}
@@ -99,7 +113,7 @@
   style:--ground={box.ground}
   style:--border={box.border}
 >
-  <g transform={box.turn ? `rotate(${box.turn} ${seen.x} ${seen.y})` : undefined}>
+  <g transform={box.turn ? `rotate(${box.turn} ${middle.x} ${middle.y})` : undefined}>
     {#if box.ground}{@render outline('ground', 0)}{/if}
     {#each box.things as thing, i (i)}
       {#if thing.kind === 'picture'}
