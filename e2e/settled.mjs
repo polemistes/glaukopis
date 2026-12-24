@@ -37,10 +37,17 @@ const names = async () => (await laid()).map((one) => one?.design ?? '-');
 const boxes = async () => (await maps(app)).map((map) => map.boxes.map((box) => box.name).filter((name) => name !== 'text'));
 /** Takes a page by the tab under it. */
 const takePage = async (n) => {
-  await app.execAsync(`const s = ${scroller}; s.scrollTop = 0; for (let i = 0; i < 80 && !document.querySelector('[data-page-tab="' + arguments[0] + '"]'); i++) { s.scrollTop += 500; await new Promise((r) => setTimeout(r, 60)); }`, n);
-  await until(`the tab of page ${n}`, () => app.exec(`const t = document.querySelector('[data-page-tab="' + arguments[0] + '"]'); t?.scrollIntoView({ block: 'center' }); return !!t`, n));
+  const css = `[data-page-tab="${n}"]`;
+  await app.exec(`${scroller}.scrollTop = 0`);
+  // The tab may go again while the pages are made anew: it is to be there for a moment.
+  await until(`the tab of page ${n}`, async () => {
+    const seek = () => app.exec(`const t = document.querySelector(arguments[0]); if (t) t.scrollIntoView({ block: 'center' }); else ${scroller}.scrollTop += 500; return !!t`, css);
+    if (!(await seek())) return false;
+    await sleep(300);
+    return seek();
+  });
   await sleep(200);
-  await app.click(`[data-page-tab="${n}"]`);
+  await app.click(css);
   await sleep(300);
 };
 /** Takes a box of a page by its line in Layers. */

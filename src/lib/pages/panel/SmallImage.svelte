@@ -41,12 +41,19 @@
       : null,
   );
 
-  /** The lines of all texts in it, in one path, and how thick they are. */
+  /** So far apart two strokes are at the least, in pixels. */
+  const APART = 1.8;
+  /** The lines of all texts in it, in one path: of a long text so many as can be told from each other. And how thick they are. */
   const lines = $derived(box.things.flatMap((thing) => thing.lines ?? []));
+  const high = $derived(lines[0]?.height ?? 0);
+  const every = $derived(Math.max(1, Math.ceil((APART * seen.size) / SIZE / Math.max(high, 1))));
   const strokes = $derived(
-    lines.map(({ x, y, height, width }) => `M${x} ${y + height * 0.55}h${width}`).join(''),
+    lines
+      .filter((_, i) => i % every === 0)
+      .map(({ x, y, height, width }) => `M${x} ${y + height * 0.55}h${width}`)
+      .join(''),
   );
-  const thick = $derived(Math.max((lines[0]?.height ?? 0) * 0.4, thin));
+  const thick = $derived(Math.max(high * every * 0.4, thin));
 
   /** The image that stands somewhere, as its thumbnail, once that has come. */
   function imageOf({ place }: MapThing): string | null {
