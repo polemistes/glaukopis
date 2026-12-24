@@ -444,7 +444,7 @@ adjust-point-comma = Komma
 
 adjust-paper = Størrelse
     .also = format, papir, A4, A5
-adjust-paper-own = Egen
+adjust-paper-own = Egendefinert
 adjust-page-width = Bredde
     .also = format
 adjust-page-height = Høyde

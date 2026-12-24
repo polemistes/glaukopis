@@ -268,7 +268,11 @@ export function kindOf({ way, there }: Taken): Kind {
   return ENTRIES.test(style) ? 'entry' : 'paragraph';
 }
 const boxKind = (box: MapBox | undefined): Kind =>
-  box?.carries === 'text' ? 'text-box' : isPictureBox(box) ? 'picture-box' : 'box';
+  box?.carries === 'text'
+    ? 'text-box'
+    : isPictureBox(box) || box?.waits === 'image'
+      ? 'picture-box'
+      : 'box';
 
 // ---- a setting as a dial ----
 
@@ -865,8 +869,10 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
   const is = (of: string) => value(of) === true;
   switch (id) {
     case 'letters':
+      // Of a formula there is its colour alone.
+      if (!dial('weight')) return '';
       return list(
-        dial('weight') && weightName(value('weight')),
+        weightName(value('weight')),
         is('italic') && dial('italic')!.name.toLocaleLowerCase(),
         value('caps') !== 'none' && told('caps').toLocaleLowerCase(),
       );

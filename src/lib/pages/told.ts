@@ -160,15 +160,25 @@ function figureName({ things }: MapBox): string {
   return t(kind === 'formula' ? 'pages-thing-formula' : 'pages-thing-picture');
 }
 
-/** What a box is called: any with a text in it is a text box, whoever that text is of, one that waits for an element an element box, and one that holds an image or a table by itself is that. */
-export const boxName = (box: MapBox | undefined): string => {
-  if (box?.carries === 'figure') return figureName(box);
-  if (box?.carries === 'number') return t('pages-number');
-  if (isPictureBox(box) || box?.waits === 'image') return t('pages-box-image');
-  if (box?.waits === 'element') return t('pages-box-element');
-  const text = ['text', 'element', 'name'].includes(box?.carries ?? '');
-  return t(text ? 'pages-box-text' : 'pages-box');
-};
+/** A box no wider or no higher than this is a line, in points. */
+const AS_LINE = 4;
+
+/**
+ * What a box is called: any with a text in it is a text box, whoever that text is of; one that waits is called by
+ * what it waits for, and one that holds an image or a table by itself is that. One with nothing in it is a line or a
+ * shape where it is seen on paper, which `bare` tells: those of its page of which nothing is.
+ */
+export function boxName(box: MapBox | undefined, bare?: PageOf['waits']): string {
+  if (!box) return t('pages-box');
+  if (box.waits) return t(box.waits === 'image' ? 'pages-box-image' : 'pages-box-element');
+  if (box.carries === 'figure') return figureName(box);
+  if (box.carries === 'number') return t('pages-number');
+  if (isPictureBox(box)) return t('pages-box-image');
+  if (['text', 'element', 'name'].includes(box.carries)) return t('pages-box-text');
+  if (box.carries !== 'nothing' || !bare || bare.some(({ name }) => name === box.name))
+    return t('pages-box');
+  return t(Math.min(box.width, box.height) <= AS_LINE ? 'pages-add-line' : 'pages-add-shape');
+}
 
 /** What a step of the path is called. */
 export function nameOf(way: Way, about: About, there?: There): string {
@@ -187,7 +197,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });
     case 'box':
-      return boxName(there?.box);
+      return boxName(there?.box, pages[way.page - 1]?.waits ?? []);
     case 'table':
       return t('pages-thing-table');
     case 'cell':

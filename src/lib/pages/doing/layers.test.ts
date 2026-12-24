@@ -4,6 +4,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { newForBox, PAGE_NUMBER } from '$lib/document/boxes';
 import { lineOf, tableAt } from '../fixtures';
+import { boxName } from '../told';
 import { waysAt } from '../ways';
 import { isOn, layersAt, layersOf } from './layers';
 
@@ -38,6 +39,21 @@ const box = (name: string, more: Partial<MapBox> = {}): MapBox => ({
   ...more,
 });
 const map = (...boxes: MapBox[]): PageMap => ({ number: 3, stamp: 1, left: false, boxes });
+
+describe('what a box is called', () => {
+  it('is what is in it, or what it waits for, and else a line or a shape where it is seen', () => {
+    const bare = [box('empty')];
+    const names = [
+      box('a', { carries: 'element', said: tides }),
+      box('a', { carries: 'figure', waits: 'image' }),
+      box('a', { carries: 'element', waits: 'element' }),
+      box('empty'),
+      box('a'),
+      box('a', { height: 1 }),
+    ].map((one) => boxName(one, bare));
+    expect(names).toEqual(['Text box', 'Image box', 'Element box', 'Box', 'Shape', 'Line']);
+  });
+});
 
 describe('what lies on a page', () => {
   it('is told from front to back, by what each is and its first words', () => {

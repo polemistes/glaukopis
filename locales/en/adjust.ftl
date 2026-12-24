@@ -449,7 +449,7 @@ adjust-point-comma = Comma
 
 adjust-paper = Size
     .also = format, paper, trim size, A4, A5, Letter
-adjust-paper-own = Its own
+adjust-paper-own = Custom
 adjust-page-width = Width
     .also = trim size
 adjust-page-height = Height
