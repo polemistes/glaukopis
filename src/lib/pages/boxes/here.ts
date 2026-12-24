@@ -18,7 +18,7 @@ import { wayOf } from '../ways';
 const NONE: ReadonlySet<string> = new Set();
 
 /** What an adjustment of a box on its page is made at; nothing where the page is laid by hand, or has no letter. */
-export function hereOf(map: PageMap, box: MapBox): Target | null {
+function hereOf(map: PageMap, box: MapBox): Target | null {
   if (map.own) return null;
   const { x, y, width, height } = box;
   return targetOf({ way: wayOf(map, box), map, there: { area: { x, y, width, height }, box } });
