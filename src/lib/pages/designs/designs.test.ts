@@ -210,6 +210,7 @@ describe('a page laid by hand', () => {
         box({ name: 'notes', carries: 'notes' }),
         box({ name: 'first' }),
         box({ name: 'rule', height: 1 }),
+        box({ name: 'circle', ground: '#b0412f', shape: 'round' }),
         box({ name: 'first', y: 200 }),
         box({ name: 'text', carries: 'text' }),
       ]),
