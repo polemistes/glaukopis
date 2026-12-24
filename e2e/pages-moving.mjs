@@ -242,7 +242,7 @@ try {
   await choose('shape');
   around = await aroundNow();
   check('chosen to go round it, it says how far the text keeps', around?.going === 'shape' && !!around.away, JSON.stringify(around));
-  check('and the dashed line is drawn', await app.exists('[data-away-edge="right"]'));
+  check('and the dashed line is drawn', await until('the dashed line', () => app.exists('[data-away-edge="right"]'), 5000).catch(() => false));
   const awayWas = mmOf(around.away);
   await app.exec(`${scroller}.scrollTop += 0`);
   await app.screenshot('moving-picture-round');

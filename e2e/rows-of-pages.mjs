@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, drawn, maps, remade, thingsOn, wordAt, clickInto } from './on-pages.mjs';
+import { broughtIn, drawn, maps, stamps, thingsOn, until, clickInto } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -31,6 +31,15 @@ writeFileSync(
 
 const laid = (app) => app.exec(`return window.__glaukopisPages.laid()`);
 const names = async (app) => (await laid(app)).map((one) => one?.design ?? '-');
+/** Does something, and waits until the pages are others: as they look, or as they are told, since two empty ones look the same. */
+const remade = async (app, does) => {
+  const now = async () => (await stamps(app)) + JSON.stringify(await laid(app));
+  const was = await now();
+  await does();
+  await until('the pages to be made anew', async () => (await now()) !== was, 20000);
+  await drawn(app);
+  await sleep(250);
+};
 /** Takes a page by the tab under it. */
 const take = async (app, n) => {
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
@@ -53,7 +62,6 @@ const choose = async (app, row, value) => {
       app.panel.within(`${row} select`), value,
     ),
   );
-  await drawn(app);
 };
 const rowNow = (app, row) =>
   app.exec(`const s = document.querySelector(arguments[0]); return s ? { value: s.value, off: s.disabled, options: [...s.options].map((o) => [o.value, o.disabled]) } : null`, app.panel.within(`${row} select`));
@@ -97,9 +105,12 @@ try {
   await take(app, 3);
   check('a page of one’s own has its grip', (await tab(3))?.grip);
   await does(app, 'later');
-  check('it is moved past the pages after it', (await names(app)).at(-1) === own, (await names(app)).join(' '));
+  check('it is moved past all the pages of the text after it, which hang together', (await names(app)).at(-2) === own, (await names(app)).join(' '));
+  await does(app, 'later');
+  check('and past the one after that', (await names(app)).at(-1) === own, (await names(app)).join(' '));
   await does(app, 'earlier');
   check('and back before the one before it', (await names(app)).at(-2) === own, (await names(app)).join(' '));
+  await undo(app);
   await undo(app);
   await undo(app);
   check('each is one step of undo', (await names(app))[2] === own);
@@ -160,6 +171,7 @@ try {
   const chapter = app.panel.within('[data-own-pages] input');
   await remade(app, () => app.click(chapter));
   now = await laid(app);
+  check('the first of them is taken, with the same under Pages of its own', (await app.exec(`return document.querySelector(arguments[0]).checked`, chapter)));
   check('it has a first page and one that repeats', now.some((one) => /^design-.*-2$/.test(one?.design ?? '')) || now.filter((one) => /^design-/.test(one?.design ?? '')).length === 1, (await names(app)).join(' '));
   await app.screenshot('rows-chapter.png');
   await remade(app, () => app.click(chapter));
@@ -176,12 +188,16 @@ try {
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
   await app.panel.find('spine');
   await app.panel.found('setting boundRight');
-  await remade(app, () => app.panel.choose('boundRight', 'right'));
-  const whole = await app.exec(`return window.__glaukopisPages.design ? true : null`);
-  void whole;
-  const kept = await maps(app, [1, 2]);
-  check('bound at the right the first page faces the second as before it did not', kept.length === 2 && kept[0].left !== kept[1].left, kept.map((map) => map.left).join());
-  await undo(app);
+  // The pages look as they did, each at the other side of the spine.
+  const sides = async () => (await maps(app, [1, 2])).map((map) => (map.left ? 'left' : 'right')).join(' ');
+  check('the first page stands at the right', (await sides()) === 'right left', await sides());
+  await app.panel.choose('boundRight', 'right');
+  await until('the pages at the other side', async () => (await sides()) !== 'right left');
+  check('bound at the right it stands at the left', (await sides()) === 'left right', await sides());
+  await app.screenshot('rows-sides.png');
+  await app.exec(`document.querySelector('.pages-view .scroller').focus()`);
+  await app.keys(['Control', 'z']);
+  await until('the pages as they were', async () => (await sides()) === 'right left');
 
   // ---- an image of the text ----
   await take(app, 1);
@@ -209,12 +225,12 @@ try {
   const [, height] = (await app.exec(`return window.__glaukopisPages.sizes()`))[0];
   check('and at its foot', Math.abs(where.box.y + where.box.height - (height - where.map.margins.foot)) < 1, JSON.stringify(where.box));
   check('its text can be the one after it', (await rowNow(app, '[data-position-page]'))?.options.every(([, off]) => !off), JSON.stringify(await rowNow(app, '[data-position-page]')));
-  await choose(app, '[data-position-page]', 'after');
+  // That is on the same page here, so that nothing on it moves.
+  await app.exec(`const s = document.querySelector(arguments[0]); s.value = 'after'; s.dispatchEvent(new Event('change', { bubbles: true }));`, app.panel.within('[data-position-page] select'));
+  await sleep(1500);
   check('it goes with the text after it', (await rowNow(app, '[data-position-page]'))?.value === 'after' && !!(await placed()));
   await choose(app, '[data-position]', 'line');
   check('and stands in line again', !(await placed()), JSON.stringify(await rowNow(app, '[data-position]')));
-
-  void wordAt;
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));
   await app.screenshot('rows-failed.png').catch(() => {});
