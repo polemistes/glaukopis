@@ -51,7 +51,11 @@ const core = {
   making: null as Promise<void> | null,
 };
 /** The design of a page that is made, as the core tells it: what named something waits to be told what. */
-const MADE = { own: true, based: 'text', boxes: { side: { carries: { element: '' }, empty: true } } };
+const MADE = {
+  own: true,
+  based: 'text',
+  boxes: { side: { carries: { element: '' }, empty: true } },
+};
 const page: PageOf = {
   stamp: 1,
   width: 400,
