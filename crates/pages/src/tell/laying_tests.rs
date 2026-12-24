@@ -551,6 +551,59 @@ fn a_page_whose_box_is_to_be_on_every_page_like_it_comes_again_with_the_one_that
     assert_eq!(names(&one)[1..4], [own("x"), own("r"), own("r")]);
 }
 
+/// The design with a box as large as the page for an element, on a page that was laid by hand.
+fn with_one(design: &Design, name: &str, of: &str) -> Design {
+    let say = [(format!("pages/{name}/boxes/one"), element(of, json!({"top": 0, "foot": 0})))].into();
+    written(design, &Laid { say, ..Laid::default() })
+}
+
+#[test]
+fn a_page_amid_a_text_comes_again_and_the_text_goes_on_after_the_last_of_them_or_beside_each() {
+    let all = doc(vec![told("a", 1, 1500), told("b", 1, 900)]);
+    let made = |said: Value| {
+        let (d, _, _) = lay_on(&all, &design(said), 1, Laying::After { id: "x".into() });
+        let before = with_one(&d, &own("x"), "b");
+        assert!(laid_of(&book(&all, &before), 1).unwrap().none_like);
+        (before.clone(), again_with_its_box(&all, &before, 2, &own("x"), "r").1)
+    };
+    // Where no pages face each other, one after the other for as long as there is more of what is in the box.
+    let (d, after) = made(json!({"single": true}));
+    let (laid, r) = (names(&after), count(&names(&after), &own("r")));
+    assert!(r > 1 && laid[..2] == ["text".to_owned(), own("x")], "{laid:?}");
+    assert!(laid[2..r + 2].iter().all(|name| *name == own("r")), "{laid:?}");
+    assert!(laid.len() > r + 3 && laid[r + 2..].iter().all(|name| name == "text"), "{laid:?}");
+    let first = |book: &Book, n: usize| book.pages[n].from.at;
+    assert_eq!(first(&after, r + 2), first(&book(&all, &d), 2));
+    // With the page of the text that faces it, where they do.
+    let (_, after) = made(json!({}));
+    assert_eq!(names(&after)[..6], ["text".to_owned(), own("x"), "text".into(), own("r"), "text".into(), own("r")]);
+    assert_eq!(names(&after).last().map(String::as_str), Some("text"));
+    // One that follows the text has none like it.
+    let (_, _, after, _) = follow_on(&all, (&d, &[]), 2, Laying::Follow { id: "n".into() });
+    let n = after.pages.iter().position(|page| page.follows.is_some()).unwrap();
+    assert!(!laid_of(&after, n).unwrap().none_like && lay(&after, n + 1, &Laying::Again { id: "q".into() }).is_none());
+}
+
+#[test]
+fn a_page_among_those_of_an_element_that_has_its_own_comes_again_there_and_on_no_page_after_them() {
+    let all = doc(vec![told("a", 1, 400), told("b", 1, 1500), told("c", 1, 900), told("e", 1, 900)]);
+    let before = book(&all, &design(json!({})));
+    let page = before.pages.iter().position(|p| in_box(&before.flow, p, "text").contains("Of b")).unwrap() + 1;
+    let pages = Laying::PagesOf { element: "b".into(), id: "b".into(), names: ("B, first page".into(), "B".into()) };
+    let (d, _, laid) = lay_on(&all, &design(json!({})), page, pages);
+    let (d, _, laid) = lay_on(&all, &d, laid.page, Laying::After { id: "x".into() });
+    let at = laid.page - 1;
+    let (_, after) = again_with_its_box(&all, &with_one(&d, &own("x"), "c"), at + 1, &own("x"), "r");
+    // It is made on what the pages of that element are made on, and comes with the one of those that faces it.
+    let its = |n: usize| laid_of(&after, n).unwrap();
+    assert_eq!((its(at).based, its(at + 2).based), (Some(own("r")), Some("design-b-2".into())));
+    let laid = names(&after);
+    assert_eq!(laid[at - 1..at + 3], ["design-b".to_owned(), own("x"), "design-b-2".into(), own("r")]);
+    let last = laid.iter().rposition(|name| *name == own("r")).unwrap();
+    assert!(last > at + 2 && laid[..at - 1].iter().chain(&laid[last + 2..]).all(|name| name == "text"), "{laid:?}");
+    assert!(laid.len() > last + 2, "{laid:?}");
+}
+
 /// Lays a page as the window writes it where some pages follow the text: that which one was, where it does so no longer,
 /// is taken out of those adjustments, and what follows it now is put in.
 fn follow_on(
