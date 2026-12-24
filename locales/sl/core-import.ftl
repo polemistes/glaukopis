@@ -158,18 +158,6 @@ core-import-document-headings = { $count ->
     [few] { $count } naslovi v citatu, seznamu ali tabeli so uvoženi kot krepki odstavki.
    *[other] { $count } naslovov v citatu, seznamu ali tabeli je uvoženih kot krepki odstavki.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok kode je uvožen kot navadni odstavki, vsaka vrstica svoj.
-    [two] { $count } bloka kode sta uvožena kot navadni odstavki, vsaka vrstica svoj.
-    [few] { $count } bloki kode so uvoženi kot navadni odstavki, vsaka vrstica svoj.
-   *[other] { $count } blokov kode je uvoženih kot navadni odstavki, vsaka vrstica svoj.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } seznam izrazov z razlagami je uvožen kot odstavki, izrazi krepko.
-    [two] { $count } seznama izrazov z razlagami sta uvožena kot odstavki, izrazi krepko.
-    [few] { $count } seznami izrazov z razlagami so uvoženi kot odstavki, izrazi krepko.
-   *[other] { $count } seznamov izrazov z razlagami je uvoženih kot odstavki, izrazi krepko.
-}
 core-import-document-rules = { $count ->
     [one] { $count } črta čez stran je izpuščena.
     [two] { $count } črti čez stran sta izpuščeni.

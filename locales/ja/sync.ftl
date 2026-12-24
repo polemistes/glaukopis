@@ -29,8 +29,6 @@ sync-last = 最終同期：{ $when }
 sync-never = まだ同期していません
 sync-offline = サーバーに接続できません。ここで書いたものは保たれ、接続でき次第送られます。
 sync-refused = このデバイスでの同期は停止しました
-# The line over the snippets of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
-sync-outdated = 同期するには更新が必要です。
 sync-now = 今すぐ同期
 sync-computers = デバイス
 sync-this-computer = { $name }（このデバイス）

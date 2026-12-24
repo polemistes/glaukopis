@@ -86,7 +86,6 @@ ocr-map-failed = Elementene kunne ikke lages.
 
 ## Teksten i et bilde i lageret
 
-ocr-picture-read = Les teksten i det…
 ocr-picture-title = Teksten i bildet
 ocr-picture-empty = Ingen tekst ble funnet i bildet.
 ocr-picture-copy = Kopier
@@ -170,7 +169,6 @@ ocr-styles-often = { $count ->
     [one] én side
    *[other] { $pages } sider
 }
-ocr-styles-kind = Hva det er
 ocr-styles-own = Et eget slag …
 ocr-styles-own-name = Navn på slaget
 # Første gjetning på navnet til et eget slag: utseendet til stilen i ord, satt sammen som «{ $look } tekst», «Mindre kursiv tekst», «Innrykket tekst», eller for linjer som holdes som linjer, «{ $look } linjer», «Linjer». $kept er yes for linjer som holdes, så ordene for utseendet kan bøyes etter det.

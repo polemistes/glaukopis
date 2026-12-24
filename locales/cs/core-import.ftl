@@ -147,16 +147,6 @@ core-import-document-headings = { $count ->
     [few] { $count } nadpisy v citátu, seznamu nebo tabulce jsou načteny jako odstavce tučně.
    *[other] { $count } nadpisů v citátu, seznamu nebo tabulce je načteno jako odstavce tučně.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok kódu je načten jako prosté odstavce, řádek po řádku.
-    [few] { $count } bloky kódu jsou načteny jako prosté odstavce, řádek po řádku.
-   *[other] { $count } bloků kódu je načteno jako prosté odstavce, řádek po řádku.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } seznam termínů s jejich významy je načten jako odstavce, termíny tučně.
-    [few] { $count } seznamy termínů s jejich významy jsou načteny jako odstavce, termíny tučně.
-   *[other] { $count } seznamů termínů s jejich významy je načteno jako odstavce, termíny tučně.
-}
 core-import-document-rules = { $count ->
     [one] { $count } čára přes stránku je vynechána.
     [few] { $count } čáry přes stránku jsou vynechány.

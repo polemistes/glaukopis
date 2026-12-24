@@ -69,7 +69,6 @@ ocr-map-failed = Не удалось создать карту.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Прочитать текст на нём…
 ocr-picture-title = Текст на изображении
 ocr-picture-empty = Текст на изображении не найден.
 ocr-picture-copy = Копировать

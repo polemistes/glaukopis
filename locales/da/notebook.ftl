@@ -27,7 +27,6 @@ notebook-source-south = { $degrees }° S
 notebook-source-east = { $degrees }° Ø
 notebook-source-west = { $degrees }° V
 
-notebook-sources = Kilder
 notebook-source-reference = Reference
 notebook-source-url = Adresse
 notebook-source-page-title = Titel
@@ -173,7 +172,6 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-pane-a-picture = Et billede
 notebook-pane-picture-not-moved = { $name } kunne ikke lægges blandt bibliotekets filer
 
 ## The window of a snippet of its own (record 0109)

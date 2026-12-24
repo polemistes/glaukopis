@@ -3,8 +3,6 @@
 ## What is said of it, and of what arrives
 
 notebook-title = Snippets
-# The title of the window in which a thing is written by itself.
-notebook-note = Quick document
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = What came in could not be read
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
@@ -41,7 +39,6 @@ notebook-source-south = { $degrees }° S
 notebook-source-east = { $degrees }° E
 notebook-source-west = { $degrees }° W
 
-notebook-sources = Sources
 notebook-source-reference = Reference
 notebook-source-url = Address
 notebook-source-page-title = Title
@@ -194,7 +191,6 @@ notebook-import-problems = { $count ->
 
 ## The files of what was taken in, put among the library's
 
-notebook-pane-a-picture = An image
 notebook-pane-picture-not-moved = { $name } could not be put among the library's files
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document

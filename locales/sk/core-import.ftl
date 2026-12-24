@@ -155,16 +155,6 @@ core-import-document-headings = { $count ->
     [few] { $count } nadpisy v citáte, zozname alebo tabuľke sa načítajú ako odseky tučným písmom.
    *[other] { $count } nadpisov v citáte, zozname alebo tabuľke sa načíta ako odseky tučným písmom.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok kódu sa načíta ako obyčajné odseky, každý riadok zvlášť.
-    [few] { $count } bloky kódu sa načítajú ako obyčajné odseky, každý riadok zvlášť.
-   *[other] { $count } blokov kódu sa načíta ako obyčajné odseky, každý riadok zvlášť.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } zoznam termínov s ich významom sa načíta ako odseky, termíny tučným písmom.
-    [few] { $count } zoznamy termínov s ich významom sa načítajú ako odseky, termíny tučným písmom.
-   *[other] { $count } zoznamov termínov s ich významom sa načíta ako odseky, termíny tučným písmom.
-}
 core-import-document-rules = { $count ->
     [one] { $count } čiara cez stranu sa vynecháva.
     [few] { $count } čiary cez stranu sa vynechávajú.

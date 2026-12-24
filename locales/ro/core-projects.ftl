@@ -6,7 +6,6 @@ core-projects-needs-name = Un proiect are nevoie de un nume.
 core-projects-name-too-long = Numele acela este prea lung.
 core-projects-id-taken = Există deja un proiect cu acest identificator.
 core-projects-folder-id-taken = Există deja un dosar cu acest identificator.
-core-projects-id-exists = Un proiect cu acest identificator există deja.
 core-projects-not-in-history = Aceea nu este o intrare din istoric.
 core-projects-no-token = Serverul nu a dat niciun jeton.
 core-projects-not-shared = Proiectul nu este partajat.

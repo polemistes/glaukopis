@@ -50,10 +50,6 @@ search-more = { $count ->
     [one] og ett til
    *[other] og { $count } til
 }
-search-in-project = { $count ->
-    [one] Ett i dette dokumentet
-   *[other] { $count } i dette dokumentet
-}
 search-everything-found = { $count ->
     [one] Ett treff
    *[other] { $count } treff

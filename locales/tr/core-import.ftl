@@ -133,14 +133,6 @@ core-import-document-headings = { $count ->
     [one] Bir alıntı, liste ya da tablo içindeki { $count } başlık, kalın bir paragraf olarak içeri alındı.
    *[other] Bir alıntı, liste ya da tablo içindeki { $count } başlık, kalın paragraflar olarak içeri alındı.
 }
-core-import-document-code = { $count ->
-    [one] { $count } kod bloğu, her satır bir paragraf olmak üzere düz paragraflar olarak içeri alındı.
-   *[other] { $count } kod bloğu, her satır bir paragraf olmak üzere düz paragraflar olarak içeri alındı.
-}
-core-import-document-definitions = { $count ->
-    [one] Terimleri ve anlamlarını veren { $count } liste, terimler kalın olmak üzere paragraflar olarak içeri alındı.
-   *[other] Terimleri ve anlamlarını veren { $count } liste, terimler kalın olmak üzere paragraflar olarak içeri alındı.
-}
 core-import-document-rules = { $count ->
     [one] Sayfayı boydan boya geçen { $count } çizgi dışarıda bırakıldı.
    *[other] Sayfayı boydan boya geçen { $count } çizgi dışarıda bırakıldı.

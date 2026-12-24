@@ -86,7 +86,6 @@ ocr-map-failed = Elementen kunde inte göras.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Läs texten i den…
 ocr-picture-title = Texten i bilden
 ocr-picture-empty = Ingen text hittades i bilden.
 ocr-picture-copy = Kopiera
@@ -170,7 +169,6 @@ ocr-styles-often = { $count ->
     [one] en sida
    *[other] { $pages } sidor
 }
-ocr-styles-kind = Vad den är
 ocr-styles-own = Ett eget slag…
 ocr-styles-own-name = Slagets namn
 # The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.

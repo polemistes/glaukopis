@@ -6,7 +6,6 @@ core-projects-needs-name = Projekt musi mieć nazwę.
 core-projects-name-too-long = Ta nazwa jest za długa.
 core-projects-id-taken = Jest już projekt o tym identyfikatorze.
 core-projects-folder-id-taken = Jest już folder o tym identyfikatorze.
-core-projects-id-exists = Projekt o tym identyfikatorze już istnieje.
 core-projects-not-in-history = To nie jest wpis historii.
 core-projects-no-token = Serwer nie dał tokenu.
 core-projects-not-shared = Projekt nie jest udostępniony.

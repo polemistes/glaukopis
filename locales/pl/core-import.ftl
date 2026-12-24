@@ -158,18 +158,6 @@ core-import-document-headings = { $count ->
     [many] { $count } nagłówków w cytatach, listach lub tabelach wczytano jako akapity pogrubione.
    *[other] { $count } nagłówków w cytatach, listach lub tabelach wczytano jako akapity pogrubione.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok kodu wczytano jako zwykłe akapity, po jednym na wiersz.
-    [few] { $count } bloki kodu wczytano jako zwykłe akapity, po jednym na wiersz.
-    [many] { $count } bloków kodu wczytano jako zwykłe akapity, po jednym na wiersz.
-   *[other] { $count } bloków kodu wczytano jako zwykłe akapity, po jednym na wiersz.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } listę terminów z ich znaczeniami wczytano jako akapity, z terminami pogrubionymi.
-    [few] { $count } listy terminów z ich znaczeniami wczytano jako akapity, z terminami pogrubionymi.
-    [many] { $count } list terminów z ich znaczeniami wczytano jako akapity, z terminami pogrubionymi.
-   *[other] { $count } list terminów z ich znaczeniami wczytano jako akapity, z terminami pogrubionymi.
-}
 core-import-document-rules = { $count ->
     [one] { $count } linię w poprzek strony pominięto.
     [few] { $count } linie w poprzek strony pominięto.

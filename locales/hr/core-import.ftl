@@ -147,16 +147,6 @@ core-import-document-headings = { $count ->
     [few] { $count } naslova u navodu, popisu ili tablici učitana su kao podebljani odlomci.
    *[other] { $count } naslova u navodu, popisu ili tablici učitano je kao podebljani odlomci.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok koda učitan je kao obični odlomci, redak po odlomak.
-    [few] { $count } bloka koda učitana su kao obični odlomci, redak po odlomak.
-   *[other] { $count } blokova koda učitano je kao obični odlomci, redak po odlomak.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } popis termina s njihovim značenjima učitan je kao odlomci, s terminima podebljanima.
-    [few] { $count } popisa termina s njihovim značenjima učitana su kao odlomci, s terminima podebljanima.
-   *[other] { $count } popisa termina s njihovim značenjima učitano je kao odlomci, s terminima podebljanima.
-}
 core-import-document-rules = { $count ->
     [one] { $count } crta preko stranice izostavljena je.
     [few] { $count } crte preko stranice izostavljene su.

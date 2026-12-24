@@ -6,7 +6,6 @@ core-projects-needs-name = プロジェクトには名前が必要です。
 core-projects-name-too-long = 名前が長すぎます。
 core-projects-id-taken = そのIDのプロジェクトはすでにあります。
 core-projects-folder-id-taken = そのIDのフォルダーはすでにあります。
-core-projects-id-exists = そのIDのプロジェクトはすでに存在します。
 core-projects-restored-anew = 「{ $name }」と同じIDのプロジェクトがすでにありました（共有プロジェクトに再び参加したときのように）。「{ $name }」は中身をすべて保ったまま、独立したプロジェクトとしてごみ箱から復元されました。共有はされていません。
 core-projects-not-in-history = それは履歴の項目ではありません。
 core-projects-no-token = サーバーからトークンが返されませんでした。

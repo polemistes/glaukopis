@@ -58,5 +58,3 @@ core-library-the-folder = a pasta
 core-library-needs-name = É preciso um nome.
 core-library-name-too-long = Esse nome é demasiado longo.
 core-library-folder-in-itself = Uma pasta não pode ser posta dentro de si mesma.
-# The record of the files could not be read; it was put aside under another name.
-core-library-files-unreadable = Não foi possível ler o registo dos ficheiros da biblioteca, que foi guardado à parte como { $path }: { $message }

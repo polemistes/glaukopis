@@ -65,7 +65,6 @@ ocr-map-failed = De mindmap kon niet worden gemaakt.
 
 ## The text of a picture of the store
 
-ocr-picture-read = De tekst erin lezen…
 ocr-picture-title = De tekst in de afbeelding
 ocr-picture-empty = Er is geen tekst in de afbeelding gevonden.
 ocr-picture-copy = Kopiëren

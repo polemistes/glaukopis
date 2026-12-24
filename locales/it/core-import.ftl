@@ -149,16 +149,6 @@ core-import-document-headings = { $count ->
     [many] { $count } titoli in una citazione, un elenco o una tabella sono portati dentro come paragrafi in grassetto.
    *[other] { $count } titoli in una citazione, un elenco o una tabella sono portati dentro come paragrafi in grassetto.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blocco di codice è portato dentro come paragrafi semplici, uno per riga.
-    [many] { $count } blocchi di codice sono portati dentro come paragrafi semplici, uno per riga.
-   *[other] { $count } blocchi di codice sono portati dentro come paragrafi semplici, uno per riga.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } elenco di termini con il loro significato è portato dentro come paragrafi, con i termini in grassetto.
-    [many] { $count } elenchi di termini con il loro significato sono portati dentro come paragrafi, con i termini in grassetto.
-   *[other] { $count } elenchi di termini con il loro significato sono portati dentro come paragrafi, con i termini in grassetto.
-}
 core-import-document-rules = { $count ->
     [one] { $count } linea attraverso la pagina è lasciata fuori.
     [many] { $count } linee attraverso la pagina sono lasciate fuori.

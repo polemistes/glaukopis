@@ -71,7 +71,6 @@ ocr-map-failed = Harta nu s-a putut face.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Citește textul din ea…
 ocr-picture-title = Textul din imagine
 ocr-picture-empty = Nu s-a găsit niciun text în imagine.
 ocr-picture-copy = Copiază

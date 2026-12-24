@@ -52,11 +52,6 @@ search-more = { $count ->
     [few] a { $count } další
    *[other] a { $count } dalších
 }
-search-in-project = { $count ->
-    [one] Jeden v tomto projektu
-    [few] { $count } v tomto projektu
-   *[other] { $count } v tomto projektu
-}
 search-everything-found = { $count ->
     [one] Nalezen jeden
     [few] Nalezeny { $count }

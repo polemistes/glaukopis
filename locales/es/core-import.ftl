@@ -147,16 +147,6 @@ core-import-document-headings = { $count ->
     [many] { $count } de encabezados dentro de una cita textual, una lista o una tabla se traen como párrafos en negrita.
    *[other] { $count } encabezados dentro de una cita textual, una lista o una tabla se traen como párrafos en negrita.
 }
-core-import-document-code = { $count ->
-    [one] { $count } bloque de código se trae como párrafos corrientes, uno por línea.
-    [many] { $count } de bloques de código se traen como párrafos corrientes, uno por línea.
-   *[other] { $count } bloques de código se traen como párrafos corrientes, uno por línea.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } lista de términos con su significado se trae como párrafos, con los términos en negrita.
-    [many] { $count } de listas de términos con su significado se traen como párrafos, con los términos en negrita.
-   *[other] { $count } listas de términos con su significado se traen como párrafos, con los términos en negrita.
-}
 core-import-document-rules = { $count ->
     [one] { $count } línea que cruza la página se deja fuera.
     [many] { $count } de líneas que cruzan la página se dejan fuera.

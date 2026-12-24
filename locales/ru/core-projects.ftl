@@ -5,7 +5,6 @@ core-projects-bad-id = «{ $id }» — не идентификатор прое�
 core-projects-needs-name = Проекту нужно название.
 core-projects-name-too-long = Это название слишком длинное.
 core-projects-id-taken = Проект с таким идентификатором уже есть.
-core-projects-id-exists = Проект с таким идентификатором уже существует.
 core-projects-not-in-history = Это не запись истории.
 core-projects-no-token = Сервер не дал токена.
 core-projects-not-shared = Проект никому не открыт.

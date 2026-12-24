@@ -6,7 +6,6 @@ core-projects-needs-name = Um projeto precisa de um nome.
 core-projects-name-too-long = Esse nome é demasiado longo.
 core-projects-id-taken = Já há um projeto com esse identificador.
 core-projects-folder-id-taken = Já há uma pasta com esse identificador.
-core-projects-id-exists = Já existe um projeto com esse identificador.
 core-projects-not-in-history = Isso não é uma entrada do histórico.
 core-projects-no-token = O servidor não deu nenhuma credencial.
 core-projects-not-shared = O projeto não está partilhado.

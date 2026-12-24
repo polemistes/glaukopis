@@ -28,8 +28,6 @@ sync-last = Sist synkronisert { $when }
 sync-never = Ikkje synkronisert enno
 sync-offline = Tenaren kan ikkje nåast. Det som blir skrive her, blir teke vare på og sendt når det lèt seg gjere.
 sync-refused = Synkroniseringa har stansa på denne eininga
-# The line over the snippets of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
-sync-outdated = Oppdatering trengst for synkronisering.
 sync-now = Synkroniser no
 sync-computers = Einingar
 sync-this-computer = { $name } (denne eininga)

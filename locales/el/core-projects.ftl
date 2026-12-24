@@ -5,7 +5,6 @@ core-projects-bad-id = Το «{ $id }» δεν είναι αναγνωριστι
 core-projects-needs-name = Ένα έργο χρειάζεται όνομα.
 core-projects-name-too-long = Αυτό το όνομα είναι πολύ μακρύ.
 core-projects-id-taken = Υπάρχει ήδη έργο με αυτό το αναγνωριστικό.
-core-projects-id-exists = Έργο με αυτό το αναγνωριστικό υπάρχει ήδη.
 core-projects-not-in-history = Αυτό δεν είναι καταχώριση του ιστορικού.
 core-projects-no-token = Ο διακομιστής δεν έδωσε διακριτικό.
 core-projects-not-shared = Το έργο δεν είναι σε κοινή χρήση.

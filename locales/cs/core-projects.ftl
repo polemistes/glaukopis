@@ -6,7 +6,6 @@ core-projects-needs-name = Projekt potřebuje název.
 core-projects-name-too-long = Ten název je příliš dlouhý.
 core-projects-id-taken = Toto id už má jiný projekt.
 core-projects-folder-id-taken = Složka s tímto id už existuje.
-core-projects-id-exists = Projekt s tímto id už existuje.
 core-projects-not-in-history = To není položka historie.
 core-projects-no-token = Server nedal žádný token.
 core-projects-not-shared = Projekt není sdílen.

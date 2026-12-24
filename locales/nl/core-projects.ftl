@@ -6,7 +6,6 @@ core-projects-needs-name = Een project heeft een naam nodig.
 core-projects-name-too-long = Die naam is te lang.
 core-projects-id-taken = Er is al een project met dat id.
 core-projects-folder-id-taken = Er is al een map met dat id.
-core-projects-id-exists = Een project met dat id bestaat al.
 core-projects-not-in-history = Dat is geen item van de geschiedenis.
 core-projects-no-token = De server gaf geen token.
 core-projects-not-shared = Het project is niet gedeeld.

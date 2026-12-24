@@ -67,7 +67,6 @@ ocr-map-failed = Mapu sa nepodarilo vytvoriť.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Prečítať text v ňom…
 ocr-picture-title = Text v obrázku
 ocr-picture-empty = V obrázku sa nenašiel žiadny text.
 ocr-picture-copy = Kopírovať

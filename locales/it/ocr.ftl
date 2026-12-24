@@ -91,7 +91,6 @@ ocr-map-failed = Gli elementi non si sono potuti fare.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Leggi il testo che contiene…
 ocr-picture-title = Il testo nell'immagine
 ocr-picture-empty = Nell'immagine non è stato trovato testo.
 ocr-picture-copy = Copia
@@ -181,7 +180,6 @@ ocr-styles-often = { $count ->
     [many] { $pages } pagine
    *[other] { $pages } pagine
 }
-ocr-styles-kind = Che cos'è
 ocr-styles-own = Un tipo tuo…
 ocr-styles-own-name = Nome del tipo
 # The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.

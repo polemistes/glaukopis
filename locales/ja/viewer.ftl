@@ -6,7 +6,6 @@ viewer-page-of = { $count }ページ中{ $page }ページ目
 # 印刷上のページ番号。数えた番号と違うところで、その後に小さく示す。
 viewer-printed = （{ $label }）
 viewer-go-to-page = ページへ移動
-viewer-zoom = ズーム
 viewer-fit-width = 幅に合わせる
 viewer-zoom-percent = { $percent }%
 viewer-not-drawn = このページを描けませんでした：{ $why }

@@ -6,81 +6,12 @@
 phone-back = Tilbage
 # The button at the head of a snippet that opens what more can be done with it.
 phone-more = Mere
-# The line over the snippets: what was written here has not reached the server, which cannot be reached now.
-phone-waiting = Gemt her, og sendes, når serveren kan nås
-# The line over the snippets: the synchronization says something is wrong; pressed, it opens the settings, which say what.
-phone-problem = Der er noget galt med synkroniseringen
 # In the row at the foot of the list, and in the row over the keyboard of a snippet: the camera, which makes an image snippet of each photograph taken.
 phone-photograph = Tag billede
 # The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.
 phone-picture-or-file = Billede
 # Said under the heading that some files could not be taken in, of a file chosen that is larger than a snippet takes; $most is a number of megabytes.
 phone-file-too-large = { $name } er større end { $most } MB
-# Under the name of a stack in the list: how many snippets it holds, those in the stacks in it too.
-phone-stack-count = { $count ->
-    [one] { $count } udklip
-   *[other] { $count } udklip
-}
-# Said in the place of a stack that holds nothing.
-phone-stack-empty = Intet i denne bunke
-# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
-phone-stack-put = Læg i en bunke
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
-phone-stack-take-out = Tag ud af bunken
-# Said in the sheet of the stacks where its folder has none.
-phone-stack-none = Ingen bunker i denne mappe
-# Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
-phone-not-a-picture = { $name } er ikke et billede. Kun billeder kan føjes til her.
-# Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
-phone-pictures-added = { $count ->
-    [one] Billede tilføjet
-   *[other] { $count } billeder tilføjet
-}
-# Over the lines that say where a snippet came from, one for each of its sources.
-phone-from = Fra
-# Over the lines that say what else is known of a snippet.
-phone-about = Om
-# Before the name of a source in the lines under From: what the source is.
-phone-from-web = Webside
-phone-from-reference = Reference
-phone-from-file = Fil
-phone-from-words = Ord
-phone-from-element = Et projekt
-# Before a value in the lines under About.
-phone-about-collected = Indsamlet
-phone-about-way = Hvordan
-phone-about-program = Program
-phone-about-device = Enhed
-phone-about-writer = Skribent
-phone-about-app = App
-phone-about-caption = Billedtekst
-# The value of How: the way a snippet came.
-phone-way-written = Skrevet
-phone-way-pasted = Indsat
-phone-way-file = En fil
-phone-way-selection = En markering på en side
-phone-way-area = Et område af en side
-phone-way-image = Et billede af en side
-phone-way-page = En side
-phone-way-window = Vinduet til et udklip
-phone-way-shared = Delt fra en app
-phone-way-camera = Fotograferet
-phone-way-read = Læst i en fil
-phone-way-import = Importeret
-# Over the choices in the filter that narrow the snippets to a kind: text or image.
-phone-kind = Type
-phone-kind-text = Tekst
-phone-kind-image = Billede
-# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
-phone-receives = Udklip udefra går til
-# In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
-phone-prefix = Navne begynder med
-# Under that field, a name as one made now would be; $name is the name.
-phone-prefix-example = For eksempel { $name }
-# The row at the foot of the list of snippets, of the ways to catch something: its name, read out by a screen reader.
-phone-ways = Nyt udklip
-# In that row: an empty text snippet to write in, with the keyboard up.
-phone-write = Skriv
 # The camera screen: the round button that takes a photograph, read out by a screen reader.
 phone-camera-shutter = Tag et billede
 # The camera screen: how many photographs have been taken since it was opened.

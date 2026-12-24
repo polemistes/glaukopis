@@ -27,7 +27,6 @@ notebook-source-south = { $degrees }° S
 notebook-source-east = { $degrees }° E
 notebook-source-west = { $degrees }° O
 
-notebook-sources = Sources
 notebook-source-reference = Référence
 notebook-source-url = Adresse
 notebook-source-page-title = Titre
@@ -181,7 +180,6 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-pane-a-picture = Une image
 notebook-pane-picture-not-moved = { $name } n’a pas pu être placé parmi les fichiers de la bibliothèque
 
 ## The window of a snippet of its own (record 0109)

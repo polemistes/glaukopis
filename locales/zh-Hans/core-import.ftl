@@ -124,12 +124,6 @@ core-import-document-heading-notes = { $count ->
 core-import-document-headings = { $count ->
    *[other] 引文、列表或表格中的 { $count } 个标题作为粗体段落引入。
 }
-core-import-document-code = { $count ->
-   *[other] { $count } 个代码块作为普通段落引入，每行一段。
-}
-core-import-document-definitions = { $count ->
-   *[other] { $count } 个术语释义列表作为段落引入，术语为粗体。
-}
 core-import-document-rules = { $count ->
    *[other] { $count } 条横跨页面的线已略去。
 }

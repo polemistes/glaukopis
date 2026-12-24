@@ -147,16 +147,6 @@ core-import-document-headings = { $count ->
     [many] { $count } títulos dentro de citações, listas ou tabelas são trazidos como parágrafos em negrito.
    *[other] { $count } títulos dentro de citações, listas ou tabelas são trazidos como parágrafos em negrito.
 }
-core-import-document-code = { $count ->
-    [one] { $count } bloco de código é trazido como parágrafos simples, um por linha.
-    [many] { $count } blocos de código são trazidos como parágrafos simples, um por linha.
-   *[other] { $count } blocos de código são trazidos como parágrafos simples, um por linha.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } lista de termos com o seu significado é trazida como parágrafos, com os termos em negrito.
-    [many] { $count } listas de termos com o seu significado são trazidas como parágrafos, com os termos em negrito.
-   *[other] { $count } listas de termos com o seu significado são trazidas como parágrafos, com os termos em negrito.
-}
 core-import-document-rules = { $count ->
     [one] { $count } linha atravessada na página fica de fora.
     [many] { $count } linhas atravessadas na página ficam de fora.

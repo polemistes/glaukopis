@@ -58,5 +58,3 @@ core-library-the-folder = la carpeta
 core-library-needs-name = Hace falta un nombre.
 core-library-name-too-long = Ese nombre es demasiado largo.
 core-library-folder-in-itself = Una carpeta no se puede poner dentro de sí misma.
-# The record of the files could not be read; it was put aside under another name.
-core-library-files-unreadable = No se pudo leer el registro de los archivos de la biblioteca, y se dejó aparte como { $path }: { $message }

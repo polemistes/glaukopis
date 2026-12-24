@@ -136,14 +136,6 @@ core-import-document-headings = { $count ->
     [one] { $count } kop in een citaat, een lijst of een tabel wordt binnengehaald als een vette alinea.
    *[other] { $count } koppen in een citaat, een lijst of een tabel worden binnengehaald als een vette alinea.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok code wordt binnengehaald als gewone alinea's, een per regel.
-   *[other] { $count } blokken code worden binnengehaald als gewone alinea's, een per regel.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } lijst van termen met wat ze betekenen wordt binnengehaald als alinea's, met de termen vet.
-   *[other] { $count } lijsten van termen met wat ze betekenen worden binnengehaald als alinea's, met de termen vet.
-}
 core-import-document-rules = { $count ->
     [one] { $count } lijn over de pagina is weggelaten.
    *[other] { $count } lijnen over de pagina zijn weggelaten.

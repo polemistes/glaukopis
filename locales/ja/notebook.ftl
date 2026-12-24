@@ -27,7 +27,6 @@ notebook-source-south = 南緯{ $degrees }°
 notebook-source-east = 東経{ $degrees }°
 notebook-source-west = 西経{ $degrees }°
 
-notebook-sources = 出典
 notebook-source-reference = 文献
 notebook-source-url = アドレス
 notebook-source-page-title = タイトル
@@ -168,7 +167,6 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-pane-a-picture = 画像
 notebook-pane-picture-not-moved = { $name }をライブラリのファイルに入れられませんでした
 
 ## The window of a snippet of its own (record 0109)

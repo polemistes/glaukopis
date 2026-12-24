@@ -6,7 +6,6 @@ viewer-page-of = Page { $page } sur { $count }
 # The number the page has in print, where it differs from its count: shown after the count, small.
 viewer-printed = ({ $label })
 viewer-go-to-page = Aller à la page
-viewer-zoom = Zoom
 viewer-fit-width = Ajuster à la largeur
 viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Cette page n’a pas pu être dessinée : { $why }

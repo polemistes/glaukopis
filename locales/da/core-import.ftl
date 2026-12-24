@@ -142,14 +142,6 @@ core-import-document-headings = { $count ->
     [one] Én overskrift i et citat, en liste eller en tabel hentes ind som et afsnit med fed skrift.
    *[other] { $count } overskrifter i citater, lister eller tabeller hentes ind som afsnit med fed skrift.
 }
-core-import-document-code = { $count ->
-    [one] Én blok kode hentes ind som almindelige afsnit, ét for hver linje.
-   *[other] { $count } blokke kode hentes ind som almindelige afsnit, ét for hver linje.
-}
-core-import-document-definitions = { $count ->
-    [one] Én liste over termer med deres betydning hentes ind som afsnit, med termerne i fed skrift.
-   *[other] { $count } lister over termer med deres betydning hentes ind som afsnit, med termerne i fed skrift.
-}
 core-import-document-rules = { $count ->
     [one] Én streg tværs over siden er udeladt.
    *[other] { $count } streger tværs over siden er udeladt.

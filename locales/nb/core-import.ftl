@@ -134,14 +134,6 @@ core-import-document-headings = { $count ->
     [one] Én overskrift i et sitat, en liste eller en tabell er hentet inn som et avsnitt i fet skrift.
    *[other] { $count } overskrifter i et sitat, en liste eller en tabell er hentet inn som avsnitt i fet skrift.
 }
-core-import-document-code = { $count ->
-    [one] Én kodeblokk er hentet inn som vanlige avsnitt, ett for hver linje.
-   *[other] { $count } kodeblokker er hentet inn som vanlige avsnitt, ett for hver linje.
-}
-core-import-document-definitions = { $count ->
-    [one] Én definisjonsliste er hentet inn som avsnitt, med begrepene i fet skrift.
-   *[other] { $count } definisjonslister er hentet inn som avsnitt, med begrepene i fet skrift.
-}
 core-import-document-rules = { $count ->
     [one] Én horisontal linje er utelatt.
    *[other] { $count } horisontale linjer er utelatt.

@@ -49,10 +49,6 @@ search-more = { $count ->
     [one] en nog één
    *[other] en nog { $count }
 }
-search-in-project = { $count ->
-    [one] Eén in dit project
-   *[other] { $count } in dit project
-}
 search-everything-found = { $count ->
     [one] Eén gevonden
    *[other] { $count } gevonden

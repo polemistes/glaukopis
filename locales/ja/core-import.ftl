@@ -130,12 +130,6 @@ core-import-document-heading-notes = { $count ->
 core-import-document-headings = { $count ->
    *[other] 引用文・リスト・表の中にある見出し{ $count }件は、太字の段落として取り込まれます。
 }
-core-import-document-code = { $count ->
-   *[other] コードのブロック{ $count }件は、一行を一段落とする普通の段落として取り込まれます。
-}
-core-import-document-definitions = { $count ->
-   *[other] 用語とその意味の一覧{ $count }件は、用語を太字にした段落として取り込まれます。
-}
 core-import-document-rules = { $count ->
    *[other] ページを横切る線{ $count }本は除きます。
 }

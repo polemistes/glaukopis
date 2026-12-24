@@ -139,14 +139,6 @@ core-import-document-headings = { $count ->
     [one] { $count } heading in a quotation, a list or a table is brought in as a paragraph in bold.
    *[other] { $count } headings in a quotation, a list or a table are brought in as a paragraph in bold.
 }
-core-import-document-code = { $count ->
-    [one] { $count } block of code is brought in as plain paragraphs, a line to each.
-   *[other] { $count } blocks of code are brought in as plain paragraphs, a line to each.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } definition list is brought in as paragraphs, the terms in bold.
-   *[other] { $count } definition lists are brought in as paragraphs, the terms in bold.
-}
 core-import-document-rules = { $count ->
     [one] { $count } horizontal rule is left out.
    *[other] { $count } horizontal rules are left out.

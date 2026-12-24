@@ -6,7 +6,6 @@ core-projects-needs-name = Projektu treba naziv.
 core-projects-name-too-long = Taj je naziv predugačak.
 core-projects-id-taken = Projekt s tom oznakom već postoji.
 core-projects-folder-id-taken = Direktorij s tom oznakom već postoji.
-core-projects-id-exists = Projekt s tom oznakom već postoji.
 core-projects-not-in-history = To nije unos iz povijesti.
 core-projects-no-token = Poslužitelj nije dao token.
 core-projects-not-shared = Projekt nije dijeljen.

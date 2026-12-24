@@ -142,14 +142,6 @@ core-import-document-headings = { $count ->
     [one] Éi overskrift i eit sitat, ei liste eller ein tabell er henta inn som eit avsnitt i feit skrift.
    *[other] { $count } overskrifter i eit sitat, ei liste eller ein tabell er henta inn som avsnitt i feit skrift.
 }
-core-import-document-code = { $count ->
-    [one] Éi kodeblokk er henta inn som vanlege avsnitt, eitt for kvar linje.
-   *[other] { $count } kodeblokker er henta inn som vanlege avsnitt, eitt for kvar linje.
-}
-core-import-document-definitions = { $count ->
-    [one] Éi liste med omgrep og kva dei tyder, er henta inn som avsnitt, med omgrepa i feit skrift.
-   *[other] { $count } lister med omgrep og kva dei tyder, er henta inn som avsnitt, med omgrepa i feit skrift.
-}
 core-import-document-rules = { $count ->
     [one] Éi linje tvers over sida er utelaten.
    *[other] { $count } linjer tvers over sida er utelatne.

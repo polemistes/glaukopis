@@ -65,7 +65,6 @@ ocr-map-failed = Ο χάρτης δεν μπόρεσε να φτιαχτεί.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Ανάγνωση του κειμένου της…
 ocr-picture-title = Το κείμενο της εικόνας
 ocr-picture-empty = Δεν βρέθηκε κείμενο στην εικόνα.
 ocr-picture-copy = Αντιγραφή

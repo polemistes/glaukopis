@@ -139,14 +139,6 @@ core-import-document-headings = { $count ->
     [one] { $count } Überschrift in einem Zitat, einer Liste oder einer Tabelle wird als fetter Absatz eingelesen.
    *[other] { $count } Überschriften in einem Zitat, einer Liste oder einer Tabelle werden als fette Absätze eingelesen.
 }
-core-import-document-code = { $count ->
-    [one] { $count } Block Code wird als einfache Absätze eingelesen, eine Zeile je Absatz.
-   *[other] { $count } Blöcke Code werden als einfache Absätze eingelesen, eine Zeile je Absatz.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } Liste von Begriffen mit ihrer Bedeutung wird als Absätze eingelesen, die Begriffe fett.
-   *[other] { $count } Listen von Begriffen mit ihrer Bedeutung werden als Absätze eingelesen, die Begriffe fett.
-}
 core-import-document-rules = { $count ->
     [one] { $count } Linie quer über die Seite wird weggelassen.
    *[other] { $count } Linien quer über die Seite werden weggelassen.

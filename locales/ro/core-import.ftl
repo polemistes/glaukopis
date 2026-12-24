@@ -147,16 +147,6 @@ core-import-document-headings = { $count ->
     [few] { $count } titluri dintr-un citat, o listă sau un tabel sunt aduse ca paragrafe aldine.
    *[other] { $count } de titluri dintr-un citat, o listă sau un tabel sunt aduse ca paragrafe aldine.
 }
-core-import-document-code = { $count ->
-    [one] { $count } bloc de cod este adus ca paragrafe simple, câte un rând în fiecare.
-    [few] { $count } blocuri de cod sunt aduse ca paragrafe simple, câte un rând în fiecare.
-   *[other] { $count } de blocuri de cod sunt aduse ca paragrafe simple, câte un rând în fiecare.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } listă de termeni cu înțelesul lor este adusă ca paragrafe, cu termenii aldini.
-    [few] { $count } liste de termeni cu înțelesul lor sunt aduse ca paragrafe, cu termenii aldini.
-   *[other] { $count } de liste de termeni cu înțelesul lor sunt aduse ca paragrafe, cu termenii aldini.
-}
 core-import-document-rules = { $count ->
     [one] { $count } linie de-a latul paginii este lăsată afară.
     [few] { $count } linii de-a latul paginii sunt lăsate afară.

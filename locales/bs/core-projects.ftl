@@ -5,7 +5,6 @@ core-projects-bad-id = „{ $id }“ nije identifikator projekta
 core-projects-needs-name = Projektu treba naziv.
 core-projects-name-too-long = Taj je naziv predugačak.
 core-projects-id-taken = Već postoji projekat s tim identifikatorom.
-core-projects-id-exists = Projekat s tim identifikatorom već postoji.
 core-projects-not-in-history = To nije unos historije.
 core-projects-no-token = Server nije dao token.
 core-projects-not-shared = Projekat se ne dijeli.

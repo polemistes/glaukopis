@@ -53,11 +53,6 @@ search-more = { $count ->
     [many] e altri { $count }
    *[other] e altri { $count }
 }
-search-in-project = { $count ->
-    [one] Uno in questo progetto
-    [many] { $count } in questo progetto
-   *[other] { $count } in questo progetto
-}
 search-everything-found = { $count ->
     [one] Uno trovato
     [many] { $count } trovati

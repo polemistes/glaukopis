@@ -5,7 +5,6 @@ core-projects-bad-id = “{ $id }”不是项目的 ID
 core-projects-needs-name = 项目需要一个名称。
 core-projects-name-too-long = 名称太长。
 core-projects-id-taken = 已有一个使用此 ID 的项目。
-core-projects-id-exists = 使用此 ID 的项目已经存在。
 core-projects-not-in-history = 这不是历史中的一项。
 core-projects-no-token = 服务器没有给出令牌。
 core-projects-not-shared = 此项目没有共享。

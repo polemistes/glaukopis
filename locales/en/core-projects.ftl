@@ -6,7 +6,6 @@ core-projects-needs-name = A document needs a name.
 core-projects-name-too-long = That name is too long.
 core-projects-id-taken = There is already a document with that id.
 core-projects-folder-id-taken = There is already a folder with that id.
-core-projects-id-exists = A document with that id exists already.
 core-projects-restored-anew = A document with the id of “{ $name }” was there already, as when a shared document is joined again: it has been brought back from the trash as a document of its own, with all it held, and is not shared.
 core-projects-not-in-history = That is not an entry of the history.
 core-projects-no-token = The server gave no token.

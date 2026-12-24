@@ -55,12 +55,6 @@ search-more = { $count ->
     [many] и ещё { $count }
    *[other] и ещё { $count }
 }
-search-in-project = { $count ->
-    [one] { $count } в этом проекте
-    [few] { $count } в этом проекте
-    [many] { $count } в этом проекте
-   *[other] { $count } в этом проекте
-}
 search-everything-found = { $count ->
     [one] Найдено { $count }
     [few] Найдено { $count }

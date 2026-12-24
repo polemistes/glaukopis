@@ -3,8 +3,6 @@
 ## Plassen i raden, og siden
 
 notebook-title = Snutter
-# The title of the window in which a thing is written by itself.
-notebook-note = Hurtigdokument
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = Det som kom inn, kunne ikke leses
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
@@ -37,7 +35,6 @@ notebook-source-south = { $degrees }° S
 notebook-source-east = { $degrees }° Ø
 notebook-source-west = { $degrees }° V
 
-notebook-sources = Kilder
 notebook-source-reference = Referanse
 notebook-source-url = Adresse
 notebook-source-page-title = Tittel
@@ -179,7 +176,6 @@ notebook-import-problems = { $count ->
 
 ## Listen i dokumentpanelet, og det som går inn i en tekst
 
-notebook-pane-a-picture = Et bilde
 notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene i biblioteket
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document

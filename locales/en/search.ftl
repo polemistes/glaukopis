@@ -50,10 +50,6 @@ search-more = { $count ->
     [one] and one more
    *[other] and { $count } more
 }
-search-in-project = { $count ->
-    [one] One in this document
-   *[other] { $count } in this document
-}
 search-everything-found = { $count ->
     [one] One found
    *[other] { $count } found

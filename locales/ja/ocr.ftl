@@ -73,7 +73,6 @@ ocr-map-failed = 要素を作れませんでした。
 
 ## 画像庫の画像のテキスト
 
-ocr-picture-read = 画像内のテキストを読み取る…
 ocr-picture-title = 画像内のテキスト
 ocr-picture-empty = 画像にテキストは見つかりませんでした。
 ocr-picture-copy = コピー
@@ -144,7 +143,6 @@ ocr-styles-about = { $count ->
 }
 # 見つかった文字様式の出る頻度：「9ページで12回」。
 ocr-styles-often = { $pages }ページで{ $count }回
-ocr-styles-kind = 何であるか
 ocr-styles-own = 独自の種類…
 ocr-styles-own-name = 種類の名前
 # 独自の種類の名前の最初の案：文字様式の見た目を言葉にしたもの。「{ $look }のテキスト」「字下げ 小さめ 斜体のテキスト」、改行を保った行なら「改行を保った行 { $look }」「改行を保った行」。$look の語はプログラムが半角スペースでつなぐ。改行を保った行では $kept が yes で、見た目の語をそれに合わせて変える言語のためのもの。

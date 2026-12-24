@@ -73,7 +73,6 @@ ocr-map-failed = Mapu nije bilo moguće načiniti.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Pročitaj tekst na njoj…
 ocr-picture-title = Tekst na slici
 ocr-picture-empty = Na slici nije pronađen tekst.
 ocr-picture-copy = Kopiraj

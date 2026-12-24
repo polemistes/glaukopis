@@ -61,8 +61,6 @@ core-library-folder-in-itself = フォルダーをそれ自身の中に入れる
 core-library-assign-file-gone = ファイルを文献に割り当てられませんでした。そのファイルはもうライブラリのファイルの中にありません。
 core-library-assign-reference-gone = 「{ $name }」を文献に割り当てられませんでした。その文献はもうライブラリにありません。
 core-library-assign-stored-gone = 「{ $name }」を文献に割り当てられませんでした。ファイルはもう、ライブラリが保管している場所（{ $path }）にありません。
-# The record of the files could not be read; it was put aside under another name.
-core-library-files-unreadable = ライブラリのファイルの記録を読み取れなかったため、{ $path }として別に取っておきました：{ $message }
 # The library file has bytes that are not UTF-8, as an editor that saves in Latin-1 writes them; $aside is the name of the copy kept in the same folder.
 core-library-not-utf8 = { $path }には、UTF-8でない文字が含まれています。別のエンコーディングで保存するエディターが書き込むような文字です。これらは�として読み取られ、そのまま書き込まれます。元のままのファイルは、同じフォルダーに{ $aside }として残してあります。
 

@@ -57,5 +57,3 @@ core-library-the-folder = de map
 core-library-needs-name = Er is een naam nodig.
 core-library-name-too-long = Die naam is te lang.
 core-library-folder-in-itself = Een map kan niet in zichzelf worden gezet.
-# The record of the files could not be read; it was put aside under another name.
-core-library-files-unreadable = Het register van de bestanden van de bibliotheek kon niet worden gelezen en is opzijgezet als { $path }: { $message }

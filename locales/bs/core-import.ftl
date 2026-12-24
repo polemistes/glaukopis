@@ -155,16 +155,6 @@ core-import-document-headings = { $count ->
     [few] { $count } naslova u navodu, listi ili tabeli učitana su kao podebljani pasusi.
    *[other] { $count } naslova u navodu, listi ili tabeli učitano je kao podebljani pasusi.
 }
-core-import-document-code = { $count ->
-    [one] { $count } blok koda učitan je kao obični pasusi, po jedan za svaki red.
-    [few] { $count } bloka koda učitana su kao obični pasusi, po jedan za svaki red.
-   *[other] { $count } blokova koda učitano je kao obični pasusi, po jedan za svaki red.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } lista termina s njihovim značenjima učitana je kao pasusi, s podebljanim terminima.
-    [few] { $count } liste termina s njihovim značenjima učitane su kao pasusi, s podebljanim terminima.
-   *[other] { $count } lista termina s njihovim značenjima učitano je kao pasusi, s podebljanim terminima.
-}
 core-import-document-rules = { $count ->
     [one] { $count } linija preko stranice izostavljena je.
     [few] { $count } linije preko stranice izostavljene su.

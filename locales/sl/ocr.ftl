@@ -69,7 +69,6 @@ ocr-map-failed = Miselnega vzorca ni bilo mogoče narediti.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Preberi besedilo v njej…
 ocr-picture-title = Besedilo v sliki
 ocr-picture-empty = V sliki ni bilo najdeno nobeno besedilo.
 ocr-picture-copy = Kopiraj

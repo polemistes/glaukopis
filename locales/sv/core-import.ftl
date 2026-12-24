@@ -142,14 +142,6 @@ core-import-document-headings = { $count ->
     [one] { $count } rubrik i ett citat, en lista eller en tabell hämtas in som ett stycke i fetstil.
    *[other] { $count } rubriker i citat, listor eller tabeller hämtas in som stycken i fetstil.
 }
-core-import-document-code = { $count ->
-    [one] { $count } kodblock hämtas in som vanliga stycken, ett för varje rad.
-   *[other] { $count } kodblock hämtas in som vanliga stycken, ett för varje rad.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } lista över termer med vad de betyder hämtas in som stycken, med termerna i fetstil.
-   *[other] { $count } listor över termer med vad de betyder hämtas in som stycken, med termerna i fetstil.
-}
 core-import-document-rules = { $count ->
     [one] { $count } linje tvärs över sidan utelämnas.
    *[other] { $count } linjer tvärs över sidan utelämnas.

@@ -62,5 +62,3 @@ core-library-the-folder = dosarul
 core-library-needs-name = Este nevoie de un nume.
 core-library-name-too-long = Numele acesta este prea lung.
 core-library-folder-in-itself = Un dosar nu poate fi pus în el însuși.
-# The record of the files could not be read; it was put aside under another name.
-core-library-files-unreadable = Evidența fișierelor bibliotecii nu s-a putut citi și a fost pusă deoparte ca { $path }: { $message }

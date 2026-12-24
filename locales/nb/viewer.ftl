@@ -6,7 +6,6 @@ viewer-page-of = Side { $page } av { $count }
 # Nummeret siden har på trykk, der det er et annet enn tellingen: vist etter tellingen, lite.
 viewer-printed = ({ $label })
 viewer-go-to-page = Gå til side
-viewer-zoom = Zoom
 viewer-fit-width = Tilpass bredde
 viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Denne siden kunne ikke tegnes: { $why }

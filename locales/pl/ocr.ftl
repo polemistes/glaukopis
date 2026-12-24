@@ -69,7 +69,6 @@ ocr-map-failed = Nie udało się utworzyć mapy.
 
 ## The text of a picture of the store
 
-ocr-picture-read = Odczytaj tekst z obrazu…
 ocr-picture-title = Tekst na obrazie
 ocr-picture-empty = Na obrazie nie znaleziono tekstu.
 ocr-picture-copy = Kopiuj

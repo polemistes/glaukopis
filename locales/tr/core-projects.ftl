@@ -5,7 +5,6 @@ core-projects-bad-id = “{ $id }” bir projenin kimliği değil
 core-projects-needs-name = Bir projenin adı olmalı.
 core-projects-name-too-long = Bu ad çok uzun.
 core-projects-id-taken = Bu kimlikte bir proje zaten var.
-core-projects-id-exists = Bu kimlikte bir proje zaten mevcut.
 core-projects-not-in-history = Bu, geçmişin bir girdisi değil.
 core-projects-no-token = Sunucu bir belirteç vermedi.
 core-projects-not-shared = Proje paylaşılmıyor.

@@ -52,11 +52,6 @@ search-more = { $count ->
     [few] și încă { $count }
    *[other] și încă { $count }
 }
-search-in-project = { $count ->
-    [one] Una în acest proiect
-    [few] { $count } în acest proiect
-   *[other] { $count } în acest proiect
-}
 search-everything-found = { $count ->
     [one] Una găsită
     [few] { $count } găsite

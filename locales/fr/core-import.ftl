@@ -153,16 +153,6 @@ core-import-document-headings = { $count ->
     [many] { $count } titres dans une citation, une liste ou un tableau sont importés comme des paragraphes en gras.
    *[other] { $count } titres dans une citation, une liste ou un tableau sont importés comme des paragraphes en gras.
 }
-core-import-document-code = { $count ->
-    [one] { $count } bloc de code est importé comme des paragraphes ordinaires, une ligne par paragraphe.
-    [many] { $count } blocs de code sont importés comme des paragraphes ordinaires, une ligne par paragraphe.
-   *[other] { $count } blocs de code sont importés comme des paragraphes ordinaires, une ligne par paragraphe.
-}
-core-import-document-definitions = { $count ->
-    [one] { $count } liste de termes avec leur sens est importée comme des paragraphes, les termes en gras.
-    [many] { $count } listes de termes avec leur sens sont importées comme des paragraphes, les termes en gras.
-   *[other] { $count } listes de termes avec leur sens sont importées comme des paragraphes, les termes en gras.
-}
 core-import-document-rules = { $count ->
     [one] { $count } trait en travers de la page est laissé de côté.
     [many] { $count } traits en travers de la page sont laissés de côté.

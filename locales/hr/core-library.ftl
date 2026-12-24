@@ -62,5 +62,3 @@ core-library-the-folder = direktorij
 core-library-needs-name = Potreban je naziv.
 core-library-name-too-long = Taj je naziv predugačak.
 core-library-folder-in-itself = Direktorij se ne može staviti u samog sebe.
-# The record of the files could not be read; it was put aside under another name.
-core-library-files-unreadable = Zapis o datotekama knjižnice nije bilo moguće pročitati, pa je odložen kao { $path }: { $message }

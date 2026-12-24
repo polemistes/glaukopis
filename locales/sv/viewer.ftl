@@ -6,7 +6,6 @@ viewer-page-of = Sida { $page } av { $count }
 # The number the page has in print, where it differs from its count: shown after the count, small.
 viewer-printed = ({ $label })
 viewer-go-to-page = Gå till sida
-viewer-zoom = Zoom
 viewer-fit-width = Anpassa till bredden
 viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Den här sidan kunde inte ritas: { $why }
