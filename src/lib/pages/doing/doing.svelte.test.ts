@@ -1119,6 +1119,23 @@ describe('the box of the main text', () => {
     const marks = said().adjusted.map(({ box, said: of }) => [box, of.here]);
     expect(Object.fromEntries(marks)).toEqual({ side: 'begins', number: 'stops' });
   });
+
+  it('leaves what is said of them by the number of the page, which has that still', async () => {
+    const { doing, project, said, settled, takeAll, before } = await setUp();
+    before(() => {
+      const say = (box: string, here: string) =>
+        project.adjust(PROJECT, { on: 'box', box, said: { here, onPage: 1 } })!;
+      core.adjusted = [say('side', 'begins'), say('number', 'ends')];
+    });
+    const was = said().adjusted;
+    await doing.lent.pages.refresh(true);
+    await settled();
+    await takeAll('text');
+    doing.run('delete');
+    await settled();
+    expect(said().adjusted).toEqual(was);
+    expect(Object.keys(said().design).filter((path) => /\/boxes\/b/.test(path))).toEqual([]);
+  });
 });
 
 describe('what is held', () => {
