@@ -206,6 +206,19 @@ in any text, and the program prints no number of an image, a table or an equatio
 - **The row of pages and the fixed boxes belong to the typeset element.** What follows the text is kept with the
   text, and is right wherever the typesetting starts.
 
+### Document types of the writer's own
+
+**Whatever a document type comes with, the writer can make with the same tools** (the owner, 2026-12-24). The types that come
+with Glaukopis have nothing of which that is not so. A type is made as today: a document is set up as it is to be, a new and
+plain one or any other, and *Save as a type of your own* saves that.
+
+- **The texts under *Captions*** are written there in any document, with *Field* as in any other text, and go into the type.
+- **The row of pages goes into the type**, also pages with a place of their own, with all boxes on them. Today the pages that
+  the writer has laid one by one are left out, so that a poster, a leaflet or a book cover cannot be made into a type,
+  though the program has such types itself.
+- **The elements in *Boxes* go with it**, as the header and the page number do in the types of the program. A box that shows
+  an element which stands elsewhere goes empty, and waits for one.
+
 ### Fields
 
 **A field can be put in any text, also in the text view**: *Page number*, *Number of pages*, *Title*, *Author*,
@@ -608,7 +621,9 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - **When another type is chosen**, those that the old one made go, but for those whose text the writer has changed.
 - **All types in `resources/templates/` are turned over**: every box with words, and every box that waits for an element or an
   image. Those of the poster and the leaflet are written by `scripts/templates/`. A type of the writer's own takes the
-  elements with it (`own-types.ts`, `type-file.ts`).
+  elements with it, and the images in them (`own-types.ts`, `type-file.ts`).
+- **A type of the writer's own has the row of pages too.** Today what is laid by hand is taken out of the design that is
+  saved (`Design::for_type` in `crates/pages/src/read/design.rs`), and stays with the document (`kept`).
 - **What a box contains** is chosen from all elements that are in no other text on the pages (`boxes/contained.ts`).
   Nothing is dragged out of a text into a box, and *Back into the text* goes (`through/dropping.ts`, `boxes/back.ts`).
 - **An image box shows an element with an image.** The images that a design holds itself go, with what follows them through a
