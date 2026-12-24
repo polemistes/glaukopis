@@ -521,8 +521,6 @@ pages-told-whole = The whole document: { $count } on { $pages ->
 }
 # Back from the whole document to the list of the page that is taken.
 pages-told-this-page = This page
-pages-told-none = Nothing on this page was adjusted by hand.
-pages-told-none-whole = Nothing in the document was adjusted by hand.
 # Beside a box that has more to carry than it has room for. $name is the element it contains.
 pages-told-full-lines = This box is full. { $count ->
     [one] One line of “{ $name }” is left over and not printed.

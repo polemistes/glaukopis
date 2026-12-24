@@ -6,7 +6,7 @@
    * the page, and its arrow lets it go, one step of undo. Under them what does
    * nothing now, of the elements on the page, with why where that is known; and
    * under that the whole document, how many on how many pages, which lists them
-   * all, page by page.
+   * all, page by page. Where there is nothing, nothing is said of it.
    */
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -36,6 +36,8 @@
   const telling = tellingOf()!;
   const here = $derived(telling.on(page));
   const everywhere = $derived(telling.everywhere);
+  /** The list is of the whole document, which has something. */
+  const whole = $derived(telling.whole && everywhere.count > 0);
 
   /** The map of the page, for what does nothing now of the elements that stand on it. */
   let map = $state.raw<PageMap | null>(null);
@@ -119,46 +121,52 @@
   </li>
 {/snippet}
 
-<section class="adjusted" data-told-list={telling.whole ? 'whole' : 'page'}>
-  {#if telling.whole}
-    <button type="button" class="link" data-told-this-page onclick={() => (telling.whole = false)}>
-      <ArrowLeft size={14} />
-      {t('pages-told-this-page')}
-    </button>
-    <h3>{t('pages-told-adjusted')}</h3>
-    {#if !everywhere.pages.length}<p class="none">{t('pages-told-none-whole')}</p>{/if}
-    {#each everywhere.pages as { page: n, all } (n)}
-      <button type="button" class="page" data-told-page={n} onclick={() => telling.goTo(n)}>
-        {t('pages-page', { number: pageName(about.pages, n) })}
+{#if here.length || inStep.length || asleep.length || everywhere.count}
+  <section class="adjusted" data-told-list={whole ? 'whole' : 'page'}>
+    {#if whole}
+      <button
+        type="button"
+        class="link"
+        data-told-this-page
+        onclick={() => (telling.whole = false)}
+      >
+        <ArrowLeft size={14} />
+        {t('pages-told-this-page')}
       </button>
-      <ul>
-        {#each all as one (one.id)}{@render item(n, one)}{/each}
-      </ul>
-    {/each}
-  {:else}
-    <h3>{t('pages-told-adjusted')}</h3>
-    {#if here.length || inStep.length}
-      <ul>
-        {#each here as one (one.id)}{@render item(page, one)}{/each}
-        <InStepHere {page} {about} all={inStep} />
-      </ul>
+      <h3>{t('pages-told-adjusted')}</h3>
+      {#each everywhere.pages as { page: n, all } (n)}
+        <button type="button" class="page" data-told-page={n} onclick={() => telling.goTo(n)}>
+          {t('pages-page', { number: pageName(about.pages, n) })}
+        </button>
+        <ul>
+          {#each all as one (one.id)}{@render item(n, one)}{/each}
+        </ul>
+      {/each}
     {:else}
-      <p class="none">{t('pages-told-none')}</p>
+      {#if here.length || inStep.length || everywhere.count}
+        <h3>{t('pages-told-adjusted')}</h3>
+      {/if}
+      {#if here.length || inStep.length}
+        <ul>
+          {#each here as one (one.id)}{@render item(page, one)}{/each}
+          <InStepHere {page} {about} all={inStep} />
+        </ul>
+      {/if}
+      {#if asleep.length}
+        <h3>{t('pages-told-asleep')}</h3>
+        <ul>
+          {#each asleep as one (one.id)}{@render item(page, one, true)}{/each}
+        </ul>
+      {/if}
+      {#if everywhere.count}
+        <button type="button" class="link" data-told-whole onclick={() => (telling.whole = true)}>
+          {t('pages-told-whole', { count: everywhere.count, pages: everywhere.pages.length })}
+          <ArrowRight size={14} />
+        </button>
+      {/if}
     {/if}
-    {#if asleep.length}
-      <h3>{t('pages-told-asleep')}</h3>
-      <ul>
-        {#each asleep as one (one.id)}{@render item(page, one, true)}{/each}
-      </ul>
-    {/if}
-    {#if everywhere.count}
-      <button type="button" class="link" data-told-whole onclick={() => (telling.whole = true)}>
-        {t('pages-told-whole', { count: everywhere.count, pages: everywhere.pages.length })}
-        <ArrowRight size={14} />
-      </button>
-    {/if}
-  {/if}
-</section>
+  </section>
+{/if}
 
 <style>
   .adjusted {
@@ -233,10 +241,6 @@
   .go:hover {
     background: var(--paper-sunken);
     color: var(--ink);
-  }
-  .none {
-    margin: 2px 0;
-    color: var(--ink-3);
   }
   .link,
   .page {

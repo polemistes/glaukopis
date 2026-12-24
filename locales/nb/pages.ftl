@@ -515,8 +515,6 @@ pages-told-whole = Hele dokumentet: { $count } på { $pages ->
 }
 # Tilbake fra hele dokumentet til listen for siden som er valgt.
 pages-told-this-page = Denne siden
-pages-told-none = Ingenting på denne siden er justert for hånd.
-pages-told-none-whole = Ingenting i dokumentet er justert for hånd.
 # Ved en boks som har mer å bære enn den har plass til. $name er elementet den inneholder.
 pages-told-full-lines = Denne boksen er full. { $count ->
     [one] Én linje av «{ $name }» er til overs og skrives ikke ut.
