@@ -40,18 +40,24 @@ function wordsOf(box: MapBox, about: Pick<About, 'project' | 'called'>): string 
   return null;
 }
 
+/** What a box is called and its first words, once where both are the same. */
+function listed(
+  box: MapBox,
+  name: string,
+  about: Pick<About, 'project' | 'called'>,
+): Pick<Layer, 'name' | 'words'> {
+  const words = wordsOf(box, about);
+  return { name, words: words && words !== name ? shortened(words) : null };
+}
+
 /** A box as it is listed. */
 function layerOf(
   map: PageMap,
   box: MapBox,
   about: Pick<About, 'project' | 'called' | 'pages'>,
 ): Layer {
-  const words = wordsOf(box, about);
-  return {
-    way: wayOf(map, box),
-    name: boxName(box, about.pages[map.number - 1]?.waits ?? []),
-    words: words && shortened(words),
-  };
+  const name = boxName(box, about.pages[map.number - 1]?.waits ?? []);
+  return { way: wayOf(map, box), ...listed(box, name, about) };
 }
 
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */
@@ -60,9 +66,9 @@ export function layersOf(
   about: Pick<About, 'project' | 'called' | 'pages'>,
 ): Layer[] {
   const all = map.boxes.map((box) => ({ box, layer: layerOf(map, box, about) }));
-  const listed = all.filter(({ box, layer }) => !box.byLine || !layer.way.box!.nth);
+  const each = all.filter(({ box, layer }) => !box.byLine || !layer.way.box!.nth);
   // A map has what is in front last.
-  return listed.map(({ layer }) => layer).reverse();
+  return each.map(({ layer }) => layer).reverse();
 }
 
 /** A box that was taken out of a page, as it is listed there. */
@@ -72,11 +78,7 @@ export interface OutLayer extends Omit<Layer, 'way'> {
 export const outOf = (
   out: readonly TakenOut[],
   about: Pick<About, 'project' | 'called'>,
-): OutLayer[] =>
-  out.map((of) => {
-    const words = wordsOf(of.box, about);
-    return { of, name: boxName(of.box), words: words && shortened(words) };
-  });
+): OutLayer[] => out.map((of) => ({ of, ...listed(of.box, boxName(of.box), about) }));
 
 /**
  * What lies at a point of a page, by the ways to it: in the box in front the cell, the table or the

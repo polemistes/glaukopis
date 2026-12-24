@@ -79,6 +79,12 @@ describe('what lies on a page', () => {
     expect(layers[0].way).toEqual({ page: 3, box: { name: 'shape', nth: 0 } });
   });
 
+  it('is said once where the name and the first words are the same', () => {
+    const notes = project.addChild(PROJECT, { title: 'Text box', body: '' })!;
+    const [layer] = layersOf(map(box('a', { carries: 'element', said: notes })), about);
+    expect([layer.name, layer.words]).toEqual(['Text box', null]);
+  });
+
   it('has several boxes of one name each by itself, but those beside their lines once', () => {
     const notes = [0, 1, 2].map((n) => box('notes', { carries: 'notes', byLine: true, y: 50 + n }));
     const layers = layersOf(map(...notes, box('a'), box('a')), about);
