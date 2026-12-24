@@ -170,7 +170,8 @@ impl Rows {
     }
 
     /// Finds the pages that what is named stops at. What has none, though it
-    /// is out of the text it was written in, stands after the last of the text.
+    /// is out of the text it was written in, stands after the last of the text;
+    /// but what was in no text is on no page.
     fn go_through(&mut self, read: &Read, last: &HashMap<Way, usize>) {
         let mut end = last.get(&Way::Text).copied();
         for &of in &self.given {
@@ -187,7 +188,8 @@ impl Rows {
             }
             // What a box names that was drawn on one page waits for that page, wherever it comes.
             let drawn = read.carried[of].cargo.id().is_some_and(|id| read.drawn.contains_key(id));
-            if stops.is_empty() && !drawn {
+            // What is in no text stands in none either.
+            if stops.is_empty() && !drawn && !read.carried[of].apart {
                 match end {
                     Some(before) => (self.links[before].after, self.links[first].before) = (Some(first), Some(before)),
                     None => self.first = Some(first),

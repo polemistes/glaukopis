@@ -555,7 +555,7 @@ impl Maker<'_> {
             if rows.has_stops(of) || waits || next.placed.iter().any(|placed| placed == id) {
                 continue;
             }
-            if let Some(item) = rows.carried(of) {
+            if let Some(item) = rows.carried(of).filter(|_| !read.carried[of].apart) {
                 next.placed.push(id.to_owned());
                 next.waits.push(Rest::start(item));
             }
@@ -625,6 +625,8 @@ impl Maker<'_> {
         }
         if self.flow.is_done(&next.at) && !self.holds_text(next) {
             self.left_of_drawn(next);
+            // What was in no text has no place after it.
+            next.waits.retain(|rest| self.named(rest).is_none_or(|of| !self.flow.read.carried[of].apart));
             let first = next.waits.iter().position(|rest| self.named(rest).is_some());
             if let Some(rest) = first.map(|n| next.waits.remove(n)) {
                 (next.at, next.beside, next.owed, next.put_off) = (rest.at, rest.beside, rest.owed, rest.put_off);

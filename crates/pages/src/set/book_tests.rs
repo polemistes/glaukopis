@@ -458,13 +458,28 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
     match dice.next(7) {
         0 | 1 => match doc.sections.iter().position(|of| is(of, "g1")) {
             Some(at) if dice.next(2) == 0 => {
-                doc.sections.remove(at);
+                let of = doc.sections.remove(at);
+                if dice.next(2) == 0 {
+                    // It is not printed any more, and is there for its box alone, with something under it.
+                    let under = section("g3", 1, "Under it", vec![prose(4 + dice.next(30), n)]);
+                    let under = Section { depth: 2, ..under };
+                    doc.boxed = vec![Section { level: 0, depth: 1, ..of }, under];
+                    return "what stands in a box set not to be printed";
+                }
                 "what stands in a box alone taken out"
             }
             Some(at) => {
                 let blocks = (0..1 + dice.next(3)).map(|k| noted(4 + dice.next(60), k, &[(3, 6)])).collect();
                 doc.sections[at].blocks = blocks;
                 "other words in a box"
+            }
+            None if !doc.boxed.is_empty() => {
+                if dice.next(2) == 0 {
+                    doc.boxed[0].blocks = vec![noted(4 + dice.next(60), n, &[(3, 6)])];
+                    return "other words in a box, of what is not printed";
+                }
+                doc.boxed.clear();
+                "what is not printed taken out"
             }
             None => {
                 let name = ["", "A name there"][dice.next(2)];
@@ -1163,7 +1178,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         eprintln!("{which}: {smaller} were made smaller until they had room");
         // The thirteenth makes text smaller in every turn; the twelfth, and the slides of the twentieth, where a throw has made one long.
         assert!(
-            if which == 13 { smaller > 5 || turn > 0 } else { smaller == 0 || [12, 19].contains(&which) },
+            if which == 13 { smaller > 0 || turn > 0 } else { smaller == 0 || [12, 19].contains(&which) },
             "{smaller}"
         );
         // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages

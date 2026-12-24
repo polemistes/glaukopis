@@ -25,7 +25,9 @@ mean; that is not repeated here.
 **In** goes, to `questions` and then to `read` (`asked.rs`, `reading.rs`):
 
 - the document (`Document`, in `crates/document/`), with the works it
-  cites. An anonymous one is read as it is for readers (`Document::for_readers`),
+  cites, and beside its text what only boxes show (`Document::boxed`), as what stands under an
+  element that is not printed. That is in the row after all else, `apart`: it is in no contents,
+  is counted with nothing but by its fields, and is on no page where no box shows it. An anonymous one is read as it is for readers (`Document::for_readers`),
   so that no page can name who wrote it;
 - its design, as JSON, and the changes of it, each by its path
   (`styles/text/size`). A document that has no design gets the plain one

@@ -300,6 +300,7 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         .elements
         .iter()
         .enumerate()
+        .filter(|(_, e)| !e.apart)
         .filter(|(_, e)| named(e) || e.is.as_ref().is_some_and(|is| slots(design, is).next().is_some()))
         .filter(|(_, e)| read.items.get(e.items.start).is_none_or(|i| i.lane == Lane::Text || e.pages.is_some()))
         .collect();

@@ -273,8 +273,8 @@ fn settle_with(
             continue;
         }
         here.within = carried_with;
-        if carried_with.is_some() {
-            out.push(here);
+        if carried_with.is_some() || stretch.apart {
+            out.push(Settled { again: again && !stretch.apart, ..here });
             continue;
         }
         let level = (stretch.is.is_none() && stretch.name.is_some()).then_some(stretch.level);

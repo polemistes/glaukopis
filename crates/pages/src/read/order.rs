@@ -44,6 +44,8 @@ pub struct Stretch<'a> {
     pub made: Option<&'a Made>,
     /// The names of its own authors, which its level may print of its name.
     pub authors: &'a [String],
+    /// It is in none of the document's texts, and printed only where a box shows it.
+    pub apart: bool,
 }
 
 /// The level or the other part that an element is.
@@ -87,7 +89,7 @@ fn named(name: Option<&[Inline]>) -> Option<&[Inline]> {
 }
 
 /// All of a document, in its order. Where it says none, what stands in front
-/// comes first, then the text, then the rest.
+/// comes first, then the text, then the rest. What only boxes show comes last.
 pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
     let mut out = Vec::new();
     let part = |n: usize, out: &mut Vec<Stretch<'a>>| {
@@ -137,6 +139,7 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
             (0..doc.parts.len()).filter(back).for_each(|n| part(n, &mut out));
         }
     }
+    out.extend(doc.boxed.iter().map(|s| Stretch { apart: true, ..section(s) }));
     settle(&mut out, design);
     for stretch in &mut out {
         let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
@@ -174,7 +177,8 @@ fn settle(row: &mut [Stretch], design: &Design) {
                 (is, by_place + 1)
             }
         };
-        stretch.is = is;
+        // The levels are those of the document's own text.
+        stretch.is = is.filter(|is| !stretch.apart || is.is_other());
         open.push((stretch.depth, under));
     }
 }
@@ -194,6 +198,7 @@ fn section(s: &Section) -> Stretch<'_> {
         makes: s.made.is_some(),
         made: s.made.as_ref(),
         authors: &s.authors,
+        apart: false,
     }
 }
 

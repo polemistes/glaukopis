@@ -95,7 +95,13 @@ impl Reader<'_> {
             walk(stretch.blocks, &mut |_| {}, &mut look);
             found
         };
-        let all = ends(self.row, &self.settled, self.whole, &calls);
+        // What only boxes show comes after all of the document, and each of that has its own at its end.
+        let upto = self.row.iter().position(|stretch| stretch.apart).unwrap_or(self.row.len());
+        let mut all = ends(&self.row[..upto], &self.settled, self.whole, &calls);
+        for n in (upto..self.row.len()).filter(|&n| self.settled[n].taken.is_some()) {
+            let further = self.row[n + 1..].iter().take_while(|under| under.depth > self.row[n].depth).count();
+            all.push(End { at: n + 1 + further, of: Some(n) });
+        }
         let (mut from, mut made) = (0, self.row.len());
         let mut out = Vec::with_capacity(all.len());
         for end in all {

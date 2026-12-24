@@ -363,6 +363,8 @@ mod listing_tests;
 #[cfg(test)]
 mod memory_tests;
 #[cfg(test)]
+mod own_texts_tests;
+#[cfg(test)]
 mod page_tests;
 #[cfg(test)]
 mod parts_tests;

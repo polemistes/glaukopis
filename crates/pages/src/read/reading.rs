@@ -147,6 +147,8 @@ pub struct Element {
     pub pages: Option<Arc<Pages>>,
     /// Which design holds in it: 0 for that of the document, or one in [`Read::designs`] counted from 1.
     pub design: usize,
+    /// It is in none of the document's texts, and printed only where a box shows it.
+    pub apart: bool,
     /// It is none of the document's, but the notes that stand at the end of
     /// the one over it, or of the document (`ends.rs`). Such come last of all
     /// elements, wherever their things are in the row.
@@ -212,6 +214,8 @@ pub struct Carried {
     /// On which of them; none where the text is to come to it, and of what
     /// a box names, which has its own way through the document (`rows.rs`).
     pub on: Option<usize>,
+    /// It is in none of the document's texts: what of it no box has is printed nowhere.
+    pub apart: bool,
 }
 
 /// A paragraph.
@@ -548,6 +552,7 @@ pub(crate) fn read_counted(
         homes: HashMap::new(),
         given: vec![Said::new()],
         box_: 0,
+        apart: false,
         lane: Lane::Text,
         pairs: 0,
         own: &doc.kinds,
@@ -774,6 +779,8 @@ pub(super) struct Reader<'a> {
     /// What boxes say of the text in them, and which of these holds here: the first is nothing.
     given: Vec<Said>,
     pub(super) box_: usize,
+    /// What is read now is in none of the document's texts.
+    apart: bool,
     /// The text that what is read is of.
     pub(super) lane: Lane,
     /// How many times two texts stand beside each other.
@@ -1026,7 +1033,7 @@ impl<'a> Reader<'a> {
 
     /// Reads what stands in a box that carries it, as a text of its own.
     fn carry<T>(&mut self, taken: &Taken, cargo: Cargo, of: Option<usize>, read: impl FnOnce(&mut Self) -> T) -> T {
-        self.out.carried.push(Carried { cargo, of, on: taken.on });
+        self.out.carried.push(Carried { cargo, of, on: taken.on, apart: self.apart });
         let lane = Lane::Box(self.out.carried.len() - 1);
         let before = (self.give(&taken.how.style), std::mem::replace(&mut self.lane, lane));
         let out = read(self);
@@ -1109,6 +1116,17 @@ impl<'a> Reader<'a> {
         let write = |sign: Sign, numbers: &[u32]| sign.of_no_more(numbers.len()).write(numbers);
         for (n, stretch) in row.iter().enumerate() {
             self.hold(n);
+            // What only a box shows is counted with nothing, but by its fields.
+            if stretch.apart {
+                if let (Some(id), Some(name)) = (stretch.element, stretch.name) {
+                    self.targets.entry(id).or_insert(Target::Element { number: None, name });
+                }
+                self.headings.push(None);
+                if self.settled[n].within.is_some() {
+                    self.count_fields(n);
+                }
+                continue;
+            }
             let mut number = None;
             if let Some(is) = &stretch.is {
                 // Counted with those of its id, from 1 again in each element of the level said, where it stands in one:
@@ -1283,6 +1301,14 @@ impl<'a> Reader<'a> {
     fn stretch(&mut self, n: usize, stretch: &Stretch<'a>) {
         let here = self.settled[n].clone();
         self.go_home(here.within);
+        self.apart = stretch.apart;
+        // Of what no box shows nothing is read.
+        if stretch.apart && here.within.is_none() {
+            let (id, items) = (stretch.element.map(Into::into), self.out.items.len()..self.out.items.len());
+            self.element = self.out.elements.len();
+            self.out.elements.push(Element { id, items, over: here.over, apart: true, ..Element::default() });
+            return;
+        }
         match &here.taken {
             Some(taken) => {
                 let cargo = match stretch.element.filter(|_| here.given) {
@@ -1348,9 +1374,10 @@ impl<'a> Reader<'a> {
             on: here.on,
             pages: here.pages.clone().map(Arc::new),
             design: self.by,
+            apart: stretch.apart,
             notes: false,
         });
-        if here.again {
+        if here.again || (stretch.apart && here.taken.is_some()) {
             (self.noted, self.counted) = ([0; 2], Some(n));
         }
         // No line of it begins where one of another element ended.

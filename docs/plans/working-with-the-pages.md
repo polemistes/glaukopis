@@ -534,7 +534,7 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
    pages are made. It takes the place of the labels of images, tables and equations and of how they are numbered (`labels`
    in the design, `reading.rs`), which stay until the third piece of step 4. A cross-reference and the lists of figures and of
    tables (`made.rs`) go by it.
-2. **A box can show any element under the typeset one that is in no other text on the pages**, also one under an element
+2. (*Done 2026-12-24.*) **A box can show any element under the typeset one that is in no other text on the pages**, also one under an element
    that is *Not printed* (`settle` in `carried.rs`). What is *Not printed* never reaches the engine today, since the
    window leaves it out (`src/lib/project/model/document.ts`). What a box shows of it is handed over beside the text, and is
    in no contents and no count. That an element is taken out of a text for a box goes with the fourth piece of step 4,

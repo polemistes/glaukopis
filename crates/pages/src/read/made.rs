@@ -225,7 +225,7 @@ impl<'a> Reader<'a> {
     /// it, with its number: `Chapter 3`. Of one that is none and has no number
     /// either there is nothing to say, as in a contents.
     pub(super) fn listed_plain(&self, m: usize) -> Option<String> {
-        let (number, name) = self.listed(m)?;
+        let (number, name) = self.listed(m).filter(|_| !self.row[m].apart)?;
         let mut said = String::new();
         for inline in name {
             match inline {
@@ -292,7 +292,9 @@ impl<'a> Reader<'a> {
                 Some(of) => stretch.names().any(|id| id == of),
                 None => has(stretch),
             };
-            if !wanted || !about.contains(&m) || Some(m) == over {
+            // What only boxes show is in the contents of itself alone.
+            let apart = stretch.apart && !(row[n].apart && over.is_some());
+            if !wanted || !about.contains(&m) || Some(m) == over || apart {
                 continue;
             }
             let number = number.to_owned();

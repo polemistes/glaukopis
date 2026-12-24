@@ -800,6 +800,11 @@ pub struct Document {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<Part>,
     pub sections: Vec<Section>,
+    /// What only boxes on its pages show, and is in none of its texts: elements that are not printed, or stand under
+    /// one that is not. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from
+    /// level 1. It is in no contents, and no file without pages has it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub boxed: Vec<Section>,
     /// The order the parts and the text are printed in, which is the order
     /// of the tree: a part where its element stands, and among the parts
     /// those of what the core makes, a title page, a table of contents, a
@@ -830,7 +835,7 @@ impl Document {
         let mut doc = self.clone();
         doc.contributors.clear();
         let sections = doc.sections.iter_mut().chain(doc.parts.iter_mut().flat_map(|p| &mut p.sections));
-        for section in sections {
+        for section in sections.chain(&mut doc.boxed) {
             section.authors.clear();
             if let Some(about) = section.made.as_mut().and_then(|made| made.about.as_mut()) {
                 about.contributors.clear();
@@ -920,9 +925,9 @@ impl Document {
     }
 
     /// Every section, in the order of the text: those of the parts, then
-    /// those of the body.
+    /// those of the body, and at last what only boxes show.
     pub fn all_sections(&self) -> impl Iterator<Item = &Section> {
-        self.parts.iter().flat_map(|p| p.sections.iter()).chain(self.sections.iter())
+        self.parts.iter().flat_map(|p| p.sections.iter()).chain(self.sections.iter()).chain(self.boxed.iter())
     }
 
     /// Whether the text flows around something, where the design has

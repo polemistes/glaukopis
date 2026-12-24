@@ -66,6 +66,9 @@ pub struct Byline {
 /// each figure, table and formula that has an id, by that. No citation and no
 /// formula is asked for, and nothing is put on a page.
 pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, HashMap<String, Written>) {
+    // What only boxes show is in no such file.
+    let without = (!doc.boxed.is_empty()).then(|| Document { boxed: Vec::new(), ..doc.clone() });
+    let doc = without.as_ref().unwrap_or(doc);
     let row = in_order(doc, design);
     let within = Within::of(&row, design, &nearer.within);
     let (read, headings, things) = read_counted(doc, design, nearer, &row, Answers::default(), None);
