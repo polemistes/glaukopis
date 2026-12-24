@@ -48,6 +48,8 @@ export interface Lent {
 /** What is written in on the pages, as far as what is done with it goes (`writing/writing.svelte.ts`). */
 export type Writes = Pick<
   Writing,
+  | 'empty'
+  | 'first'
   | 'mark'
   | 'across'
   | 'head'

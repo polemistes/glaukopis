@@ -394,16 +394,22 @@ export const ACTIONS = {
   field: {
     name: 'doing-field',
     icon: Brackets,
-    can: (lent, on) => on.thing === 'onward' || takesField(lent),
-    run: ({ writing }) =>
-      void writing.with((view) => {
+    // Also in a box that nothing is written in yet, where the cursor waits for the first letter.
+    can: (lent, on) =>
+      on.thing === 'box'
+        ? !!lent.writing.empty && isTaken(lent, on)
+        : on.thing === 'onward' || takesField(lent),
+    run: ({ writing }) => {
+      if (writing.empty) writing.first('');
+      writing.with((view) => {
         const at = writing.seen();
         const { inLine, printed } = writing;
         const fields = inLine ? (printed?.fields(inLine.onward) ?? []) : [];
         const put = (field: FieldOf) => (putField(view, field, fields), view.focus());
         const items = fields.map((field) => ({ label: field.name, action: () => put(field) }));
         if (at) openMenu(at, inLine ? items : fieldItems(view));
-      }),
+      });
+    },
   },
   tie: {
     name: 'doing-tie',
@@ -466,7 +472,7 @@ export const actionOf = (id: ActionId): Action => ACTIONS[id];
 export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   document: ['add', 'paste', 'captions'],
   page: ['add', 'addBefore', 'duplicate', 'copy', 'paste', 'delete', 'earlier', 'later'],
-  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn'],
+  box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn', 'field'],
   image: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   table: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
   equation: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],

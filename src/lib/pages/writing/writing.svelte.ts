@@ -1048,7 +1048,7 @@ export class Writing implements Writer, Follows {
     return true;
   }
 
-  /** The first letters in it: an element is made of them, and the cursor goes on after them. */
+  /** The first letters in it, or none where a field is to stand there: an element is made of them, and the cursor goes on after them. */
   first(text: string) {
     const { empty } = this;
     const element = empty && this.makes(empty, text);

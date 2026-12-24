@@ -298,6 +298,8 @@ async function setUp() {
     mark: null as Mark | null,
     across: false,
     inLine: null as LineOf | null,
+    /** The cursor is in a box where nothing is written yet. */
+    empty: false,
     head: { element: one, steps, at: 2 },
     copied: 0,
     /** The cursor is in the line that a box prints itself, which is in no element. */
@@ -327,6 +329,14 @@ async function setUp() {
     },
     onward: () => null,
     printed: { words: () => '', say: () => {}, fields: () => LINE_FIELDS },
+    get empty() {
+      return written.empty ? ({ page: 1, box: 'side' } as Writes['empty']) : null;
+    },
+    // It has a text then, with no letter in it.
+    first: (text) => {
+      expect(text).toBe('');
+      written.empty = false;
+    },
     head: written.head,
     copy: () => void written.copied++,
     word: () => ({ element: one, steps, from: 0, to: 5 }),
@@ -514,8 +524,13 @@ const inText = (
   },
   nothing: true,
 });
-const fieldIn = (thing: 'paragraph' | 'word'): Case => ({
-  given: ({ take, ways }) => take(ways[thing]),
+const fieldIn = (thing: 'paragraph' | 'word' | 'box'): Case => ({
+  given: async ({ take, ways, doing, written: now }) => {
+    await take(ways[thing]);
+    // In a box it can be put only where the cursor waits for the first letter.
+    if (thing === 'box') expect(doing.can('field')).toBe(false);
+    now.empty = thing === 'box';
+  },
   then: () => {
     const items = menuState.current!.items.filter((item) => 'action' in item);
     (items[0] as { action(): void }).action();
@@ -758,6 +773,7 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
     changes: ({ written: now }) => expect(now.copied).toBe(1),
     nothing: true,
   },
+  'box field': fieldIn('box'),
   // Of a paragraph it is the word that the cursor is in.
   'paragraph tie': {
     given: ({ take, ways }) => take(ways.paragraph),

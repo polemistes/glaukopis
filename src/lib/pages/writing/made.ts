@@ -11,7 +11,8 @@ import { paragraph } from '$lib/project/model/text';
 import { giveToBox } from '../through/dropping';
 
 /**
- * The first letters written in a box of the document `at` that has no text, as part of a change:
+ * The first letters written in a box of the document `at` that has no text, as part of a change, or
+ * none, where something else is to be put there:
  * they are put in the element that it contains, or where the text of the document
  * runs in the document itself. Where it contains nothing an element is made of them, where new
  * texts go (`document/boxes.ts`), which it contains from then on. Gives the element; nothing where
@@ -24,7 +25,7 @@ export function writtenInBox(
   box: MapBox,
   first: string,
 ): string | null {
-  const blocks = [paragraph([{ kind: 'text', text: first, marks: {} }])];
+  const blocks = [paragraph(first ? [{ kind: 'text', text: first, marks: {} }] : [])];
   const there = box.carries === 'text' ? at : box.carries === 'element' ? box.said : undefined;
   const body = there ? project.fragment(there, 'body') : null;
   if (there && body) {
