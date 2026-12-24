@@ -42,7 +42,7 @@ export function nameOf(thing: Pick<MapThing, 'x' | 'y' | 'width' | 'height' | 'l
 }
 
 /** The name of the design that the core makes for the first page, as `Laying::Apart` names it. */
-export const madeDesign = (id: string) => `design-${id}`;
+const madeDesign = (id: string) => `design-${id}`;
 
 /**
  * What the core said is to be written, with the boxes it made put where they

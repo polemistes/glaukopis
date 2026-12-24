@@ -59,7 +59,7 @@ export const isShaped = (look: Readonly<Record<string, unknown>>, picture: boole
 const IN_FRONT = 1;
 const BEHIND = -1;
 /** As far as other texts keep from a box that is said to have them go round it, where it said nothing before. */
-export const AWAY_OF_BOX = 6;
+const AWAY_OF_BOX = 6;
 
 /**
  * What a box says, where the text is to go about it so: round it, as far as

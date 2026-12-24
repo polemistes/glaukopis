@@ -29,7 +29,7 @@ export type Handle =
   | 'foot-right';
 
 /** The sides and corners, in the order they are drawn. */
-export const HANDLES: readonly Exclude<Handle, 'whole'>[] = [
+const HANDLES: readonly Exclude<Handle, 'whole'>[] = [
   'top-left',
   'top',
   'top-right',

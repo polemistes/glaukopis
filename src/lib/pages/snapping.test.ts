@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PageMap } from '$lib/api/pages';
-import { edgesOn, held, heldBetween, heldWhole, linesAt } from './snapping';
+import { edgesOn, held, heldWhole, linesAt } from './snapping';
 
 const map: PageMap = {
   number: 2,
@@ -68,15 +68,6 @@ describe('taking hold', () => {
     expect([held(194, edges.xs, 5), held(196, edges.xs, 5), held(120, edges.xs, 5)]).toEqual([
       190, 200, 120,
     ]);
-  });
-
-  it('brings a box that is drawn to the edges at both its corners', () => {
-    expect(heldBetween({ x: 352, y: 97 }, { x: 203, y: 177 }, edges, 5)).toEqual({
-      x: 200,
-      y: 100,
-      width: 150,
-      height: 80,
-    });
   });
 
   it('moves a box whole to where one of its sides meets an edge', () => {

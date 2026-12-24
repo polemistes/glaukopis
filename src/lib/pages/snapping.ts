@@ -123,20 +123,3 @@ export function linesAt({ x, y, width, height }: Rect, edges: Edges): Edges {
     ys: [...near(edges.ys, y, y + height), ...near(edges.middles?.ys, y + height / 2)],
   };
 }
-
-/** A box that is drawn from one corner to another, each brought to the edges that are near it. */
-export function heldBetween(
-  a: { x: number; y: number },
-  b: { x: number; y: number },
-  edges: Edges,
-  within: number,
-): Rect {
-  const [x0, x1] = [held(a.x, edges.xs, within), held(b.x, edges.xs, within)];
-  const [y0, y1] = [held(a.y, edges.ys, within), held(b.y, edges.ys, within)];
-  return {
-    x: Math.min(x0, x1),
-    y: Math.min(y0, y1),
-    width: Math.abs(x1 - x0),
-    height: Math.abs(y1 - y0),
-  };
-}
