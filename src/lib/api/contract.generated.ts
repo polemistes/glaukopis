@@ -7051,7 +7051,9 @@ export const pagesMade: pages.PagesMade = {
       "laid": {
         "added": true,
         "based": "design-d1",
+        "canFollow": true,
         "design": "page-a1",
+        "follows": "e1",
         "once": true,
         "own": true,
         "repeats": "two",
@@ -7182,8 +7184,10 @@ export const pagesMade: pages.PagesMade = {
         "added": true,
         "based": "design-d1",
         "called": "Two texts and a song",
+        "canFollow": true,
         "design": "page-a1",
         "every": "chapter",
+        "follows": "e1",
         "once": true,
         "own": true,
         "repeats": "two",
@@ -7393,6 +7397,38 @@ export const pagesBoxes: pages.BoxOn[] = [
 ];
 
 export const pagesLaid: pages.Laid = {
+  "follows": {
+    "design": "page-b2",
+    "from": {
+      "at": 12,
+      "element": "e1",
+      "steps": [
+        "name",
+        {
+          "block": 2
+        },
+        {
+          "cell": [
+            0,
+            1
+          ]
+        },
+        {
+          "side": 1
+        },
+        {
+          "of": 0
+        },
+        {
+          "note": 7
+        },
+        {
+          "made": 3
+        }
+      ]
+    },
+    "order": 1.5
+  },
   "letGo": [
     "page-a1"
   ],
@@ -7436,6 +7472,13 @@ export const pagesLayings: pages.Laying[] = [
   {
     "do": "afterRun",
     "id": "b6"
+  },
+  {
+    "do": "follow",
+    "id": "b8"
+  },
+  {
+    "do": "stay"
   },
   {
     "do": "repeat",
