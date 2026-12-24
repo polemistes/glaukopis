@@ -12,11 +12,10 @@ The means is one way of working: **a thing on a page is selected, and then chang
 the same way whatever it is. The box that holds the text of a novel is selected and
 changed as a box on a poster is.
 
-There are five steps. The code is moved, with nothing changed for the writer. The owner
+There are four steps. The code is moved, with nothing changed for the writer. The owner
 gets a sketch that can be clicked, and judges it; it does not wait for the moving. Only then
-is anything built: what the page engine is to be able to do, that the typesetting always starts
-at an element under the top of the tree, and then the window, which is written out when the
-sketch is judged.
+is anything built: what the page engine is to be able to do, and then the window, which is
+written out when the sketch is judged.
 
 **The obviously right thing, most of the time, is enough** (the owner, 2026-12-23). The program
 is not to take care of everything that can happen to a text and its pages: sometimes the writer
@@ -45,13 +44,20 @@ model's suggestions.
 
 ## One kind of page and one kind of box
 
-Settled with the owner, 2026-12-23. The sketch and what is built follow this.
+Settled with the owner, 2026-12-23, and 2026-12-24 for what a box shows and where that stands in the
+tree. The sketch and what is built follow this.
 
 ### What a box contains
 
-- **A box is a place, and contains something**: a text, an image, words such as the number of
-  the page, or nothing. What can be done with a box, and what can be said of it, is the same
-  whatever it contains.
+- **A box is a place, and shows an element, or nothing.** What can be done with a box, and what can be
+  said of it, is the same whatever it shows. A header, a footer and a page number are boxes as any
+  other, that come on every page and show an element with a field in it. An image box is a box that shows
+  an element with an image.
+- **What is written comes from an element. What the program works out for itself is a setting**: the
+  numbers of lines, *Continued on page*, the numbers of chapters, notes and images, *(MORE)* before a page
+  break. Nobody writes these, and they are not in the tree. A line or a shape shows nothing.
+- **On the next page a text goes on, or is the same.** A box that comes on many pages says which:
+  *Goes on* or *The same*. In both cases the text is an element.
 - **A box has a text of its own, or goes on from another box.** The boxes that a text runs
   through are its *run*, and are one unit. A text goes forward through the pages, never back.
   Three columns are three boxes that go on from each other; where they are alike, one box with
@@ -60,9 +66,9 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
   and not a heading: *Heading*, at the box, prints it, and is off from the start. Its levels are
   counted from it, and its chapters, notes and images are numbered from 1.
 - **A text stands in one place only.** What stands under an element that is in a box cannot be put
-  in another box: a text in a box of its own always comes from outside the other texts. So nothing
-  is dragged out of a text on the pages, and nothing goes back into it. A chapter that is laid by
-  hand stays in the text of the book, in boxes that go on from the previous ones.
+  in another box, but for what is *Not printed*, which is no part of that text. So nothing is dragged
+  out of a text on the pages, and nothing goes back into it. A chapter that is laid by hand stays in
+  the text of the book, in boxes that go on from the previous ones.
 - **It has no document type from the start.** It takes the font and the size of the document
   whose pages it is on, and has no chapters and no numbering. A type that the writer sets on the
   element holds in the box.
@@ -80,16 +86,28 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
   changes, and not where on the page it stands. A new
   one follows the text where there is text on the page to follow, and is otherwise fixed.
 
-### New boxes and their elements
+### Boxes: where the elements of boxes stand
 
-- **The writer puts an element in a box, or writes in it.** Where they write, a new element is
-  made, with the first letter and not before. It comes last under the top of the tree, beside what
-  is typeset, or under the element that the writer has said is the place for such.
+- **What a typeset element needs for its boxes stands under it, in an element called *Boxes***, which is
+  *Not printed*: its header, its page number, its title page, and what the writer puts in new boxes. *Not
+  printed* is as today: it stays in the tree and is left out of the text, wherever the typesetting starts.
+  What is new is only that a box can show what is under it.
+- **It is made when something needs it**, by the document type or by the first new box, and stands last. It is
+  an ordinary element: it can be renamed and moved. The program knows it by a mark, and not by its name, which
+  is in the language of the document (*Boxes*, *Bokser*).
+- **New texts go there, or where the writer says.** *New texts in* has *Boxes* from the start, and any other
+  element can be chosen.
+- **A box can show any element that is in no other text on the pages**, and not only those in *Boxes*. The
+  articles of a newspaper stand directly under it, and are in every kind of file.
+- **Each typeset element has its own.** A chapter that is typeset by itself has one, and the book leaves it out.
+- **When the document type is changed**, the elements that the old one made go with it, but not those that the
+  writer has written in.
+- **Where the writer writes in a new box**, the element is made with the first letter and not before.
 - **Elements normally have a name, and nobody is made to give one.** The name stands first in the
   panel beside the pages, where it can be changed at any time. Where none was given, the element
   is named by its first words when the writer leaves the box. From then on it is an ordinary name,
   which the program does not change.
-- **When a box is deleted**, its text is still in the tree, beside what is typeset, and is on no page.
+- **When a box is deleted**, its element stays where it is in the tree, and is on no page.
 
 ### Images, tables and equations
 
@@ -105,10 +123,13 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
   To have it on another page than these it is moved in the text.
 - **Where it pushes its own text over to the next page, it stays where it is**, as today, since the
   two would otherwise move each other without end.
-- **One that is not in the text is in a box** (the owner, 2026-12-23), and is then outside of the
-  element that is typeset: an element of its own, named after its file, as on a poster, in an
-  advertisement, or at the top of every page. *Add* has both, *Image box* and *Image* in the text,
-  so that it is the writer who says which.
+- **One that is not in the text is in a box** (the owner, 2026-12-23), as an element of its own that has
+  the image in it, named after its file, as on a poster, in an advertisement, or at the top of every
+  page. *Add* has both, *Image box* and *Image* in the text, so that it is the writer who says which.
+  Today a box can show an image that is in no element (`OwnPicture` in `sheet.rs`); that goes.
+- **A caption is a paragraph of the kind *Caption***, written in and set as any other. Right under an
+  image, or right over a table, it belongs to that: it goes along where the image or the table is moved,
+  copied or deleted, and has its label and number.
 
 ### Pages
 
@@ -132,34 +153,31 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
   the text grows. After a run, it always comes after the last page of that.
 - **A page that is added has the same choice as a box**: it is fixed, or follows the text, as a page
   with an image that belongs to a scene.
-- **A document type is pages of this kind, made beforehand.** In a type with no pages and no boxes
-  nothing of the text is on a page before the writer adds a page, puts a box on it and gives it a
-  text.
+- **A document type is pages of this kind, made beforehand**, with boxes that show the text of the element and
+  the elements in *Boxes* that it makes.
 
-### Documents
+### What is typeset
 
-- **The typesetting always starts at an element under the top of the tree**, and never at the top. So
-  there is always a place beside it for what is to stand in boxes, and for what is not decided on.
-  *Not printed* is as today.
-- **A new document is made with one element under the top**, which is set as the one that is typeset. It
-  opens in that, so that one can write at once.
-- **The top is called what the typeset element is called**, until the writer gives it a name of its
-  own.
-- **The document type and the properties belong to the typeset element.** A file that is imported
-  becomes an element under the top.
-- **The element that the typesetting starts at is a document**, and the mark that says so, *Typeset
-  from here*, is saved in the project. Today it is kept on one computer alone. There can be
-  several, as the articles of a collection. One sees the pages of the nearest document at or above
-  where one is; at the top, those of the one there is, or of the one that was looked at last.
-- **Where nothing at or above is marked**, one sees the pages of the element one is in, as today. The
-  first page or fixed box that is added there marks it as a document.
-- **The row of pages and the fixed boxes belong to the document.** What follows the text is kept
-  with the text, and is right wherever the typesetting starts.
-- **A part can be printed alone.** It keeps the look and the levels of the document, and has none of
-  its fixed pages.
-- **The mark can be moved up or down**, and the program asks whether the pages are to come along.
-  Fixed pages keep their place in the row, so some must be moved by hand. The levels shift, so
-  chapters may need *Set as*.
+- **Any element can be typeset, also the top**, and each that is has pages of its own. To typeset an element is
+  to choose it and a document type: the type makes the first pages, with boxes that hold the element's text in
+  its way.
+- **A new document is typeset from its top, as a *Plain document***: one page that repeats, with a box for the
+  text. There is nothing else in the tree. Where the box is deleted the page is empty, and is laid by hand.
+- **One sees the pages of the nearest typeset element at or over the one where one is.** Since the top is typeset
+  from the start there always is one.
+- **The document type and the properties belong to the typeset element**, and that it is typeset is saved in the
+  document. Today it is kept on one computer alone.
+- **The row of pages and the fixed boxes belong to the typeset element.** What follows the text is kept with the
+  text, and is right wherever the typesetting starts.
+- **A part can be printed alone.** It keeps the look and the levels of what it stands in, and has none of its
+  fixed pages.
+
+### Fields
+
+**A field can be put in any text, also in the text view**: *Page number*, *Number of pages*, *Title*, *Author*,
+*Chapter*, *Page of the next box* and *Page of the previous box*. Where there are no pages it shows its name, but
+for those that say the same everywhere, as the title and the author. *Chapter* is the one that begins on the page,
+or else goes on there. What a page number becomes in a file without pages is decided when that is built.
 
 ### Continued on page 5
 
@@ -180,8 +198,7 @@ its own. One run for them all would have to go back to the front page for the ne
 that became longer would flow into the first box of the next. All of them stand under one element
 in the tree, and the contents stands there too. No box contains that element whole, so each of them
 can have boxes of its own. *Heading* is on for each, which gives it its headline and its line in the
-contents. Advertisements and the TV programme stand elsewhere in the tree, and so are not in the
-contents.
+contents. Advertisements and the TV programme stand in *Boxes*, and so are not in the contents.
 
 ### What the page engine does of this already
 
@@ -301,17 +318,18 @@ simply by the sketch itself, so that it moves as things are moved; it is not as 
 Glaukopis' own. It follows *One kind of page and one kind of box*, and has the list of elements at
 the left, with the number of the page that each stands on. There are five projects:
 
-- a novel, with a page that repeats, chapters, and a dedication that stands on no page yet;
+- a novel, with a page that repeats, chapters, and in *Boxes* the header, the page number and a dedication
+  that stands on no page yet;
 - a poster, where each text and the image is an element in a box of its own;
 - four pages of a magazine, with several articles in boxes of their own. One goes on on a later page,
   with *Continued on page* at the foot of its box, and one has no room for all of its text;
 - a text and its translation, on two pages that face each other and repeat together, with words that
   are tied;
-- a new one, with one element that has no name and is written in at once.
+- a new one, a plain document that is written in at once.
 
 What of the rules it does not have: a contents and a bibliography, the numbering of chapters, notes
-and images, texts kept in step in other ways than by ties, a part printed alone, *Not printed*, and
-files that are imported.
+and images, texts kept in step in other ways than by ties, a part printed alone, the text view, and files
+that are imported.
 
 On all of them things can be selected, moved, resized, put in front and behind, copied
 and deleted, and it can be undone. Several things can be selected, and moved or deleted
@@ -361,12 +379,11 @@ and not explained.
 - **Fields in any text**: *Page number*, *Number of pages*, *Title*, *Page of the next box* and *Page of the
   previous box*, by *Field* where the cursor is. A field is as one letter of the text. The page number and the
   header are written in as any other text, and what is written there holds on every page that has the box. Any
-  box with a text is called *Text box*, whether the text is an element or the box's own (*Own text*). A title
-  that is not given yet prints nothing.
+  box with a text is called *Text box*. A title that is not given yet prints nothing.
 - **A text in a box that comes on every page** goes on from box to box, from the first letter and however
   short it is, also where *Every page like this* was chosen while the box was empty. A press in one that the
   text does not reach yet puts the cursor where the text ends. *On the next page* at the box says *Goes on* or
-  *The same*: with the other the text is the box's own, the same on each page, and no element of the tree.
+  *The same*. In both the text stays an element.
 - **Where a text goes on** is said from the red sign at a box that is full, or by *Go on in another box*, and
   then by pressing a box or drawing one. Where a box of a text is selected all its boxes are outlined and
   numbered, and the panel says *Box 2 of 3*, with *Previous* and *Next*, as for an image that comes on many
@@ -404,7 +421,7 @@ and not explained.
 - **A copy of a text box** has a copy of its text, as a new element, where the whole text stands in that box.
   Where the text goes through several boxes, the copy is one more box of the run.
 - **A page that is added** has what the document type puts on all pages, as the header and the number, and no
-  text box. A document can have the type *None*: then nothing says anything of its pages, and they are empty.
+  text box.
 - **Which side the first page is on, and which side the spine**, are said by the writer, with *Single pages*,
   in what is said of the pages of the whole. With the spine at the right the pages run from right to left.
 - And in small: an image that is pasted on a text goes into that text, and one pasted beside all texts gets a
@@ -418,11 +435,11 @@ and not explained.
 
 1. **A page between two that face each other and repeat together** gets a blank one beside it, so that the two
    still face each other. The owner tries it when a document with two such pages can be made from nothing,
-   which the sketch now can: *New*, the document type *None*, and *First page* at the left.
+   which the sketch can: *New*, the box of the plain document deleted, and *First page* at the left.
 2. **The table** in `the-rest-of-the-program.md`: it is filled in from the sketch when that is closed.
 
-*Done when* the owner has judged these two. Step 5 is then written out by what is settled.
-**Nothing of steps 3 to 5 is built before that**, and the owner says when each begins.
+*Done when* the owner has judged these two. Step 4 is then written out by what is settled.
+**Nothing of steps 3 and 4 is built before that**, and the owner says when each begins.
 
 ## Step 3. What the page engine is to be able to do
 
@@ -434,10 +451,9 @@ one element for the main text.
    nothing, lines are not numbered, notes do not go into the box for notes, and what no longer fits
    is not looked for. And the box of the main text cannot be as high as what is in it, nor have a
    text style. (21, 36 and 37 in `page-engine-doubts.md`.)
-2. **A box can contain any element that stands in no text that is in a box**, and nothing is taken out
-   of a text for a box any more (`settle` in `carried.rs`). Today a box contains one under the element
-   that the typesetting starts at: the engine is given no others, and the window takes none
-   (`ofDocument` in `through/dropping.ts`).
+2. **A box can show any element under the typeset one that is in no other text on the pages**, also one under an
+   element that is *Not printed*, and nothing is taken out of a text for a box any more (`settle` in
+   `carried.rs`). That the element stands under the typeset one is so already.
 3. **A text of its own is as a new document**: its levels, its numbers, its name that is not printed,
    its document type or none. Today it is numbered, and has its levels, by where it stands in the
    tree (`reading.rs`).
@@ -453,21 +469,14 @@ one element for the main text.
    it is written at.
 9. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an
    even number is at the left (`paging.rs`, `book.rs`, `running.rs`, `ties.rs`), or the pages are single.
-10. **A document with no type**: empty pages, and nothing on them that the writer has not put there.
+10. **A box that shows the same text on each of its pages**, with its fields as they are on that page. Today words
+   of a box are said in the design, with fields (`Carries::Words`), and no element can be shown again.
+11. **Fields in any text**, and a caption that is a paragraph of its element.
 
 *Done when* a document with nothing in boxes of its own gives exactly the same pages as before, but
 for the empty pages that 5 takes away.
 
-## Step 4. Typesetting from an element under the top
-
-All that is said under *Documents* above of the top, of new documents and of the mark. It reaches
-beyond the pages, to new documents, import, the list at the left and the phone: the code names the
-top of the tree (`PROJECT`) in some 150 places in 55 files, though not all of them need a change.
-
-**What it touches is divided first**, by `dividing-the-rest.md`. It can be made at the same time as step
-3, by another session: that is the engine, and this is the window.
-
-## Step 5. The window, one thing at a time
+## Step 4. The window, one thing at a time
 
 What is certain already, whatever the sketch settles:
 
@@ -488,13 +497,12 @@ What is certain already, whatever the sketch settles:
 7. **Several things can be selected**, and moved or deleted together, as one step of undo.
 8. **The arrow keys** move what is selected.
 9. **Deleting a box or a page deletes no text.**
-10. **New boxes make elements**, beside what is typeset or in the place chosen for them, and named as
-    above.
+10. **New boxes make elements**, in *Boxes* or in the place chosen for them, and named as above.
 11. **Follow the text, or fixed**, is chosen at a box and at a page that is added, and a page is added
     after a page or after a run.
 12. **An image, a table or an equation stands in line, or anywhere on the page of the text before or
     after it**, with the switch.
-13. **The row of pages belongs to the document.** Today a chapter that is typeset alone has the pages laid by hand for the book too (`designOf` in
+13. **The row of pages belongs to the typeset element**, and that it is typeset is saved in the document. Today a chapter that is typeset alone has the pages laid by hand for the book too (`designOf` in
     `src/lib/document/designs.ts`), and those laid by hand for a chapter are not used in the book.
 
 Each thing on the list is of use by itself, and goes into `main` when it is done. The guide
