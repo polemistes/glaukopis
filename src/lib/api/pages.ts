@@ -410,7 +410,7 @@ export type Laying =
    * An element has pages of its own: a first made on this one, `design-<id>`,
    * and one that comes again, `design-<id>-2`, said under `uses/#<element>`.
    */
-  | { do: 'pagesOf'; element: string; id: string }
+  | { do: 'pagesOf'; element: string; id: string; names: [string, string] }
   /** Another of the document's designs for it: for it alone, or for every page like it. */
   | { do: 'design'; name: string; every: boolean; id: string }
   /** A design of the document made of it, its boxes and how they look without what they carry, by the name the writer gives. */

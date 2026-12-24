@@ -63,18 +63,20 @@ pub struct BoxShown {
     pub empty: bool,
 }
 
-/// The designs of pages that a document has, but for those that are one
-/// page's own: `text` first, then those of its type by their names, then those
-/// that the writer made of a page by what they are called.
+/// The names of the designs of pages that a document has, but for those that are one page's own, each with what the
+/// writer called it: `text` first, then those of its type by their names, then those that the writer made of a page by
+/// what they are called.
+pub fn names_of(design: &Design) -> Vec<(&str, Option<&str>)> {
+    let named = |name: &str| design.pages.get(name).and_then(|said| said.get(NAME)).and_then(|n| n.as_str());
+    let names = design.pages.keys().map(String::as_str).filter(|name| *name != TEXT && !design.is_own(name));
+    let mut all: Vec<_> = std::iter::once(TEXT).chain(names).map(|name| (name, named(name))).collect();
+    all.sort_by_key(|(name, called)| (*name != TEXT, called.map(str::to_lowercase), *name));
+    all
+}
+
+/// Those designs, each as it is shown.
 pub fn designs_of(design: &Design) -> Vec<DesignShown> {
-    let named = |name: &String| design.pages.get(name).and_then(|said| said.get(NAME)).and_then(|n| n.as_str());
-    let mut names: Vec<&String> = design.pages.keys().filter(|name| !design.is_own(name)).collect();
-    names.sort_by_key(|name| (name.as_str() != TEXT, named(name).map(str::to_lowercase), (*name).clone()));
-    let text = TEXT.to_owned();
-    if !names.contains(&&text) {
-        names.insert(0, &text);
-    }
-    names.into_iter().map(|name| shown(design, name, named(name))).collect()
+    names_of(design).into_iter().map(|(name, called)| shown(design, name, called)).collect()
 }
 
 /// A design of pages, as it is at a page at the right.

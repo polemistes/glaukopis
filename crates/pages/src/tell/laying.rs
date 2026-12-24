@@ -82,8 +82,13 @@ pub enum Laying {
     /// it does not.
     Repeat { repeats: Repeats },
     /// The element has pages of its own: its first page, made on the one it begins on now, and one that comes again,
-    /// made on that which its text goes on on, both by `id`.
-    PagesOf { element: String, id: String },
+    /// made on that which its text goes on on, both by `id`; and what the two are called where one chooses a design.
+    PagesOf {
+        element: String,
+        id: String,
+        #[serde(default)]
+        names: (String, String),
+    },
     /// Another of the designs of the document for it: for it alone, with a
     /// design of its own by `id` where it has none, or for every page like it.
     Design {
@@ -357,8 +362,8 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             false => apart(book, number, element, *every, id),
         };
     }
-    if let Laying::PagesOf { element, id } = laying {
-        return pages_of_its_own(book, n, element, id);
+    if let Laying::PagesOf { element, id, names } = laying {
+        return pages_of_its_own(book, n, element, id, names);
     }
     if let Some(name) = follower(book, n) {
         return lay_follower(book, n, name, laying);
@@ -786,7 +791,7 @@ fn moved_whole(book: &Book, run: &Run, number: usize, to: usize) -> Option<Laid>
 /// What gives an element pages of its own: the first of them, made on the page that it begins on, `n`, or on the first of
 /// those it has as every element like it, and one that comes again. What is to be seen is the first of them, which is
 /// the next page where anything stands before it on the one that it begins on. None where it is not in the document.
-fn pages_of_its_own(book: &Book, n: usize, element: &str, id: &str) -> Option<Laid> {
+fn pages_of_its_own(book: &Book, n: usize, element: &str, id: &str, names: &(String, String)) -> Option<Laid> {
     let design = &book.design;
     let of = book.flow.read.elements.iter().find(|e| e.id.as_deref() == Some(element) && !e.notes)?;
     let (first, home) = match of.pages.as_deref() {
@@ -796,9 +801,13 @@ fn pages_of_its_own(book: &Book, n: usize, element: &str, id: &str) -> Option<La
     let made = format!("design-{}", own_id(id)?);
     let on = |name: String| if design.is_own(&name) { based_of(design, &name) } else { name };
     let then = InRow { design: format!("{made}-2"), repeats: Some(Repeats::One) };
+    let made_on = |name: String, called: &str| match called.trim() {
+        "" => json!({BASED: on(name)}),
+        called => json!({BASED: on(name), NAME: called}),
+    };
     let say = [
-        (format!("pages/{}", step_of(&made)), json!({BASED: on(first)})),
-        (format!("pages/{}", step_of(&then.design)), json!({BASED: on(home)})),
+        (format!("pages/{}", step_of(&made)), made_on(first, &names.0)),
+        (format!("pages/{}", step_of(&then.design)), made_on(home, &names.1)),
         (format!("uses/{}/page", step_of(&format!("#{element}"))), made.into()),
         (format!("uses/{}/then", step_of(&format!("#{element}"))), row_said(&[then])),
     ];

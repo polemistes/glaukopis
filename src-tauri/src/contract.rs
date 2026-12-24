@@ -743,7 +743,11 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Follow { id: "b8".into() },
             Laying::Stay,
             Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two },
-            Laying::PagesOf { element: "Hx3".into(), id: "b7".into() },
+            Laying::PagesOf {
+                element: "Hx3".into(),
+                id: "b7".into(),
+                names: ("Letters, first page".into(), "Letters".into()),
+            },
             Laying::Design { name: "opening".into(), every: true, id: "b5".into() },
             Laying::Make { id: "d1".into(), name: "Two texts and a song".into() },
         ]

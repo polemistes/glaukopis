@@ -27,19 +27,6 @@ import { designPath } from '../laying';
 /** The design that every other is based on where it says none. */
 export const TEXT = 'text';
 
-/**
- * What a design of pages is called where it is shown: what the writer called
- * it; that of the type by its word, where there is one; and else its name
- * as it is, with its first letter large and its words apart.
- */
-export function designWord(name: string, called?: string): string {
-  if (called?.trim()) return called.trim();
-  const word = designName(name);
-  if (word !== name) return word;
-  const plain = name.replaceAll(/[-_]+/g, ' ').trim() || name;
-  return plain.charAt(0).toLocaleUpperCase() + plain.slice(1);
-}
-
 /** The part of a path of a design that is a name, as the core escapes it. */
 const unescaped = (step: string) => step.replaceAll('~1', '/').replaceAll('~0', '~');
 
@@ -109,9 +96,9 @@ export function laidWord(
 ): { word: string; name: string | null } {
   const of = (name: string) => {
     const shown = designs.find((design) => design.name === name);
-    return { word: designWord(name, shown?.called ?? undefined), name };
+    return { word: designName(name, shown?.called ?? undefined), name };
   };
-  if (!laid.own) return { word: designWord(laid.design, laid.called), name: laid.design };
+  if (!laid.own) return { word: designName(laid.design, laid.called), name: laid.design };
   if (ownDiffers(said, laid.design)) return { word: t('pages-design-own'), name: null };
   return of(laid.based ?? TEXT);
 }

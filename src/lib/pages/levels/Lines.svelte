@@ -64,8 +64,10 @@
   /** The designs of pages there are to begin on. */
   const designs = $derived.by(() => {
     const pages = lines.read('pages');
-    const names = pages && typeof pages === 'object' ? Object.keys(pages) : [];
-    return ['text', ...names.filter((name) => name !== 'text')];
+    const all = pages && typeof pages === 'object' ? Object.entries(pages) : [];
+    // Those that are one page's own are not to choose from.
+    const isOwn = (said: unknown) => !!said && typeof said === 'object' && 'own' in said;
+    return ['text', ...all.flatMap(([name, of]) => (name === 'text' || isOwn(of) ? [] : [name]))];
   });
 
   /**

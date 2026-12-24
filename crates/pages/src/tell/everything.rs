@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use super::designs::names_of;
 use super::map::{Asked, LookTold, look};
 use crate::read::carried::Pages;
 use crate::read::cells::{Celled, Ruled};
@@ -223,8 +224,7 @@ fn of_document(book: &Book) -> LookTold {
             told.look.insert(format!("uses/{name}"), value);
         }
     }
-    let mut designs: Vec<&str> = design.pages.keys().map(String::as_str).filter(|name| *name != TEXT).collect();
-    designs.insert(0, TEXT);
+    let designs = names_of(design);
     let more = [
         ("single", json!(design.single)),
         ("firstLeft", json!(design.first_left)),
@@ -233,8 +233,9 @@ fn of_document(book: &Book) -> LookTold {
         ("others", json!(design.others)),
         ("colours", json!(design.colours)),
         ("fonts", json!(design.fonts)),
-        // Those of pages that there are to choose from.
-        ("designs", json!(designs)),
+        // Those of pages that there are to choose from, and what the writer called those that they made.
+        ("designs", designs.iter().map(|(name, _)| *name).collect()),
+        ("designsCalled", designs.iter().filter_map(|(name, called)| Some((*name, (*called)?))).collect()),
     ];
     for (name, value) in more {
         told.look.insert(name.to_owned(), value);

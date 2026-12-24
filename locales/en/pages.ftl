@@ -210,6 +210,8 @@ pages-page-stays = Always this page
 # A switch, after the name of an element, as a chapter: the pages it stands on are its own, and not those of every element like it.
 pages-own-pages = Pages of its own
     .also = opening, first, chapter, section
+# The design of the first of them, by the name of the element.
+pages-own-first = { $name }, first page
 # Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
 pages-new-texts-in = New texts in
     .also = place, elements, tree, under, boxes

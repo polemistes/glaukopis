@@ -3,9 +3,9 @@ import type { DesignShown, MapBox, PageMap, PagesRequest } from '$lib/api/pages'
 import { designOf } from '$lib/document/designs';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { designName } from '../everything/groups';
 import { writeLaid } from '../laying';
 import {
-  designWord,
   holdsOf,
   laidOver,
   laidWord,
@@ -37,10 +37,12 @@ const shown = (name: string, called?: string): DesignShown => ({
 
 describe('the designs of pages', () => {
   it('are called what the writer called them, by the words of the type, or by their names made plain', () => {
-    expect(designWord('design-a1', 'Two texts and a song')).toBe('Two texts and a song');
-    expect(designWord('opening')).toBe('Opening');
-    expect(designWord('two-columns')).toBe('Two columns');
-    expect(designWord('picture_only')).toBe('Picture only');
+    expect(designName('design-a1', 'Two texts and a song')).toBe('Two texts and a song');
+    expect(designName('opening')).toBe('Opening');
+    expect(designName('two-columns')).toBe('Two columns');
+    expect(designName('picture_only')).toBe('Picture only');
+    // One that was made by hand and has no name.
+    expect(designName('design-a1')).toBe('Custom');
   });
 
   it('put together what is said of one whole and by the paths under it', () => {

@@ -369,10 +369,18 @@ function contentsHas(taken: Taken, about: About): Dial[] {
   }));
 }
 
-/** What a design of pages is called: those that come with the types by what they are, the writer's by their names. */
-export function designName(name: string): string {
+/**
+ * What a design of pages is called where it is shown: what the writer called it; that of a type by its word, where
+ * there is one; and else its name as it is, with its first letter large and its words apart.
+ */
+export function designName(name: string, called?: string): string {
+  if (called?.trim()) return called.trim();
   const id = `adjust-design-${kebab(name)}`;
-  return has(id) ? t(id) : name;
+  if (has(id)) return t(id);
+  // What is made by hand and was given no name.
+  if (/^(design|page)-/.test(name)) return t('pages-design-own');
+  const plain = name.replaceAll(/[-_]+/g, ' ').trim() || name;
+  return plain.charAt(0).toLocaleUpperCase() + plain.slice(1);
 }
 
 /** How far down something goes: the divisions of the document, or else so deep as elements stand. */
@@ -462,11 +470,14 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
   }
 }
 /** The designs of pages that there are, with what they are called. */
-export const designsOf = (whole: AllTold | null | undefined): Choice[] =>
-  (Array.isArray(whole?.look.designs) ? (whole.look.designs as string[]) : []).map((name) => ({
+export function designsOf(whole: AllTold | null | undefined): Choice[] {
+  const { designs, designsCalled } = whole?.look ?? {};
+  const called = (designsCalled ?? {}) as Record<string, string>;
+  return (Array.isArray(designs) ? (designs as string[]) : []).map((name) => ({
     value: name,
-    label: designName(name),
+    label: designName(name, called[name]),
   }));
+}
 
 /** The room between notes that are put into the margin and the text, and the edge of the page. */
 const BESIDE = 4 * PT_PER.mm;

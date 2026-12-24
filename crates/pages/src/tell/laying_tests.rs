@@ -2,6 +2,7 @@
 
 use serde_json::{Value, json};
 
+use super::designs::designs_of;
 use super::laying::{Laid, Laying, laid_of, lay};
 use super::map::map;
 use crate::laid_tests::{doc, element, stands_in, told};
@@ -566,11 +567,17 @@ fn an_element_is_given_pages_of_its_own_made_on_those_it_stands_on() {
     let d = design(json!({}));
     let before = book(&three(), &d);
     let page = before.pages.iter().position(|p| in_box(&before.flow, p, "text").contains("Of b")).unwrap() + 1;
-    let (_, after, laid) = lay_on(&three(), &d, page, Laying::PagesOf { element: "b".into(), id: "x".into() });
+    let of = |element: &str| {
+        let names = ("B, first page".into(), "B".into());
+        Laying::PagesOf { element: element.into(), id: "x".into(), names }
+    };
+    let (made, after, laid) = lay_on(&three(), &d, page, of("b"));
+    let called: Vec<Option<String>> = designs_of(&made).into_iter().map(|design| design.called).collect();
+    assert!(called.contains(&Some("B, first page".into())) && called.contains(&Some("B".into())), "{called:?}");
     // It is the first of them that is seen then, and not the one with the end of what is before it.
     assert_eq!(after.pages[laid.page - 1].design.as_deref(), Some("design-x"));
     let of_b: Vec<&str> = after.pages.iter().filter(|p| p.on.is_some()).filter_map(|p| p.design.as_deref()).collect();
     assert_eq!(of_b[0], "design-x");
     assert!(of_b[1..].iter().all(|name| *name == "design-x-2"), "{of_b:?}");
-    assert!(lay(&before, page, &Laying::PagesOf { element: "nowhere".into(), id: "x".into() }).is_none());
+    assert!(lay(&before, page, &of("nowhere")).is_none());
 }

@@ -23,7 +23,8 @@
   import Field from '../panel/Field.svelte';
   import type { Taking } from '../taking.svelte';
   import { stepOf } from '../ways';
-  import { designWord, holdsOf, laidWord, smallOf } from './designs';
+  import { designName } from '../everything/groups';
+  import { holdsOf, laidWord, smallOf } from './designs';
   import { designsHere } from './designs.svelte';
   import SmallPage from './SmallPage.svelte';
 
@@ -143,7 +144,7 @@
                 onclick={() => void choose(design.name)}
               >
                 <SmallPage {design} />
-                <span class="word">{designWord(design.name, design.called)}</span>
+                <span class="word">{designName(design.name, design.called)}</span>
               </button>
             {/each}
             <button

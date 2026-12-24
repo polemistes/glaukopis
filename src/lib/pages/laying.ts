@@ -80,7 +80,7 @@ export function writeFollowing(
 export function laying(
   what:
     'after' | 'afterRun' | 'before' | 'copy' | 'follow' | 'pagesOf' | 'away' | 'make' | 'design',
-  more: { name?: string; every?: boolean; element?: string } = {},
+  more: { name?: string; every?: boolean; element?: string; names?: [string, string] } = {},
 ): Laying {
   const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
   switch (what) {
@@ -91,7 +91,7 @@ export function laying(
     case 'follow':
       return { do: what, id };
     case 'pagesOf':
-      return { do: 'pagesOf', id, element: more.element ?? '' };
+      return { do: 'pagesOf', id, element: more.element ?? '', names: more.names ?? ['', ''] };
     case 'away':
       return { do: 'away' };
     case 'make':

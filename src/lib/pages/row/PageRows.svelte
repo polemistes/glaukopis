@@ -44,7 +44,10 @@
 
   function giveOwn(on: boolean) {
     if (!element) return;
-    if (on) lay(page, laying('pagesOf', { element }));
+    const name = elementName(adjusting.about, element);
+    // By the element's name, as they stand among the designs that a page can be given.
+    const names: [string, string] = [t('pages-own-first', { name }), name];
+    if (on) lay(page, laying('pagesOf', { element, names }));
     else adjusting.change(() => letOwnPagesGo(project, at, element));
     onkeys();
   }

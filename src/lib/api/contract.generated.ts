@@ -7487,7 +7487,11 @@ export const pagesLayings: pages.Laying[] = [
   {
     "do": "pagesOf",
     "element": "Hx3",
-    "id": "b7"
+    "id": "b7",
+    "names": [
+      "Letters, first page",
+      "Letters"
+    ]
   },
   {
     "do": "design",

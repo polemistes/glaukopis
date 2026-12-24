@@ -199,6 +199,8 @@ pages-page-follows = Følger teksten
 pages-page-stays = Alltid denne siden
 pages-own-pages = Egne sider
     .also = åpning, første, kapittel, avsnitt
+# Utformingen av den første av dem, etter navnet på elementet.
+pages-own-first = { $name }, første side
 # Blant det som sies om hele dokumentet: elementet som det som skrives i en ny boks, legges i, valgt fra en liste.
 pages-new-texts-in = Nye tekster i
     .also = sted, elementer, tre, under, bokser
