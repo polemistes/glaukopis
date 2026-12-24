@@ -84,10 +84,9 @@ pages-box-element = Elementboks
 pages-box = Boks
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Knytning
-    .also = knytt, sammen, samme høyde, oversettelse, lenke
 # Over sidene, etter at Knytning er trykket for et ord: det neste ordet som trykkes i en annen tekst, knyttes til det.
 pages-tie-press = Trykk på et ord i en annen tekst
-# Gir opp å knytte ordet, etter at Knytning ble trykket.
+# Gir opp å knytte ordet, etter at Knytt ble trykket.
 pages-tie-give-up = Ikke knytt
 # I panelet for en knytning: hvor de to ordene skal stå.
 pages-tie-holds = Gjelder

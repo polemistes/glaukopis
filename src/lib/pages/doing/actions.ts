@@ -278,7 +278,7 @@ const DELETE: Pick<Action, 'can' | 'run'> = {
     return !!boxOf(lent, on) || !!thingIn(lent, on.way);
   },
   run: (lent, on) => {
-    const { project, at, adjusting, taking } = lent;
+    const { project, adjusting, taking } = lent;
     if (on.thing === 'page') return lent.lay(pageOf(lent, on), laying('away'));
     if (on.thing === 'several') return void severalGo(lent);
     const box = boxOf(lent, on);
@@ -388,7 +388,7 @@ export const ACTIONS = {
       }),
   },
   tie: {
-    name: 'pages-tie',
+    name: 'doing-tie',
     icon: Link,
     can: (lent, on) => !!wordAt(lent, on),
     // Pressed again while the other word is waited for, nothing is tied.

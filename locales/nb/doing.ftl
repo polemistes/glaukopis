@@ -71,6 +71,8 @@ doing-field = Felt
 doing-go-to-text = Gå til teksten
     .also = vis, åpne, rediger, tekstvisning
 # Tar bort knytningen som et ord har til et ord i en annen tekst.
+doing-tie = Knytt
+    .also = knytning, sammen, samme høyde, oversettelse, lenke
 doing-untie = Løsne
     .also = løs, knytning, knytt
 

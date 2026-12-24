@@ -73,6 +73,9 @@ doing-field = Field
 doing-go-to-text = Go to the text
     .also = show, open, edit, text view
 # Takes away the tie that a word has with a word in another text.
+# Ties the word that the cursor is in to one of another text, so that the two stand beside each other.
+doing-tie = Tie
+    .also = step, together, same height, translation, link
 doing-untie = Untie
     .also = loose, tie
 

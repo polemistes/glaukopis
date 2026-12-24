@@ -92,7 +92,6 @@ pages-box-element = Element box
 pages-box = Box
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Tie
-    .also = step, together, same height, translation, link
 # Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
 pages-tie-press = Press a word in another text
 # Gives up tying the word, after Tie was pressed.
