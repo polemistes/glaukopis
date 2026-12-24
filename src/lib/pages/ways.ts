@@ -184,15 +184,18 @@ export function same(a: Way | null, b: Way | null): boolean {
       a.level?.id === b.level?.id &&
       a.level?.look === b.level?.look
     );
+  const sameBox = a.page === b.page && a.box?.name === b.box?.name && a.box?.nth === b.box?.nth;
   if (a.thing && b.thing)
     return (
       sameThing(a.thing, b.thing) &&
+      // Each box prints a line of its own.
+      (onwardAt(a.thing.place) === null || sameBox) &&
       sameLetters(a.line, b.line) &&
       sameLetters(a.word, b.word) &&
       sameLetters(a.space, b.space)
     );
   if (a.table && b.table) return sameThing(a.table, b.table) && sameCell(a.cell, b.cell);
-  return a.page === b.page && a.box?.name === b.box?.name && a.box?.nth === b.box?.nth;
+  return sameBox;
 }
 
 /**

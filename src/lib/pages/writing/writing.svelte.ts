@@ -500,13 +500,13 @@ export class Writing implements Writer, Follows {
     // Of pages that are no more, where a letter stands is another thing.
     if (pages !== this.#pages.pages) return;
     this.#asking.delete(key);
-    const { inLine } = this;
-    if (!inLine) {
+    if (element) {
       if (lines?.length) this.#known.set(key, lines);
       return;
     }
+    const { inLine } = this;
     // Every box of a page that prints such a line has its own. One whose text goes on no longer has none.
-    const own = lines?.filter((line) => line.box === inLine.box);
+    const own = inLine && lines?.filter((line) => line.box === inLine.box);
     if (own?.length) this.#known.set(key, own);
     else if (own) this.leave();
   }
@@ -651,20 +651,26 @@ export class Writing implements Writer, Follows {
     return inLine ? flowOfLine(inLine.onward, inLine.box) : flowIn(box);
   };
 
-  /** A line that a box prints itself is written in where the box is taken: its words are what is said of that. */
-  async #boxTaken(page: number, to: PartOf | null) {
-    if (!isLine(to)) return;
+  /** A line that a box prints itself is written in where the box is taken, since its words are what is said of that. Whether it is; so it is for any other text. */
+  async #boxTaken(page: number, to: PartOf | null): Promise<boolean> {
+    if (!isLine(to)) return true;
     const way = boxOf(page, to);
-    if (same(way, this.#taking.taken) && this.#taking.known === this.#taking.takes) return;
+    if (same(way, this.#taking.taken) && this.#taking.known === this.#taking.takes) return true;
     // The text that the cursor is in is not left by this: the cursor comes from it.
     this.#coming = true;
     await this.#taking.take(way);
+    // Something else may have been taken meanwhile.
+    const is = same(way, this.#taking.taken);
+    if (!is) this.#coming = false;
+    return is;
   }
 
   /** Has the editor of a name or a text. */
   #into(to: PartOf) {
     if (this.#track && samePart(this.part, to) && !this.#track.view.isDestroyed) return;
     this.#named(to.element);
+    // What is written in another text is a step of undo by itself.
+    if (this.inLine) this.#project.checkpoint();
     this.#track = null;
     this.empty = null;
     this.#coming = true;
@@ -690,6 +696,7 @@ export class Writing implements Writer, Follows {
   #end() {
     this.#turn++;
     this.#named(null);
+    if (this.inLine) this.#project.checkpoint();
     this.part = null;
     this.empty = null;
     this.#coming = false;
@@ -855,8 +862,7 @@ export class Writing implements Writer, Follows {
     const to = partOf(spot, line.box);
     // What is marked goes neither into a line that a box prints itself nor out of it.
     if (more && this.part && (isLine(to) || this.inLine) && !samePart(to, this.part)) return true;
-    await this.#boxTaken(line.page, to);
-    if (turn !== this.#turn) return true;
+    if (!(await this.#boxTaken(line.page, to)) || turn !== this.#turn) return true;
     this.#go(spot, line, more ? (this.anchor ?? this.head) : null);
     // The second click finds its own place: the answer to the first may come after it.
     if (times > 0) this.#whole(times > 1);
@@ -936,8 +942,7 @@ export class Writing implements Writer, Follows {
         const { element, steps, at: so } = this.#from;
         const [began, goes] = [partOf(this.#from, this.#from.line.box), partOf(spot, line.box)];
         if ((isLine(began) || isLine(goes)) && !samePart(began, goes)) continue;
-        await this.#boxTaken(line.page, goes);
-        if (pressed !== this.#pressed) continue;
+        if (!(await this.#boxTaken(line.page, goes)) || pressed !== this.#pressed) continue;
         this.#go(spot, line, { element, steps, at: so });
       }
     } finally {

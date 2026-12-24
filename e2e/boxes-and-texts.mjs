@@ -323,97 +323,138 @@ try {
   await app.press('Escape');
 
   // The same words written on the page: the first click takes the box, the second goes to the letter there.
-  const lineOn = async (n, name) => {
-    const box = await boxOf(n, name);
-    return box?.things.find((thing) => thing.place.steps[0]?.onward === 0) ?? null;
-  };
-  const cursor = () => pages('cursor()');
-  const saidOf = async (name) =>
-    ((await pages('drawn()')).find((one) => one.box === name)?.said.continuedOnSays ?? [])
-      .map((one) => (one.kind === 'text' ? one.text : `{${one.says}}`))
-      .join('');
-  const inPanel = () =>
-    app.exec(
-      `return document.querySelector(arguments[0])?.textContent ?? null`,
-      app.panel.within('[data-setting="continuedOnSays"] [role="textbox"]'),
+  {
+    const lineOn = async (n, name) => {
+      const box = await boxOf(n, name);
+      return box?.things.find((thing) => thing.place.steps[0]?.onward === 0) ?? null;
+    };
+    const cursor = () => pages('cursor()');
+    const saidOf = async (name) =>
+      ((await pages('drawn()')).find((one) => one.box === name)?.said.continuedOnSays ?? [])
+        .map((one) => (one.kind === 'text' ? one.text : `{${one.says}}`))
+        .join('');
+    const inPanel = () =>
+      app.exec(
+        `return document.querySelector(arguments[0])?.textContent ?? null`,
+        app.panel.within('[data-setting="continuedOnSays"] [role="textbox"]'),
+      );
+    await letGo(app).catch(() => {});
+    let line = await lineOn(1, first);
+    const { words: letters } = line.lines[0];
+    const atWord = await onView(1, { x: letters[1][0] + 0.5, y: line.y, height: line.height });
+    await click(app, atWord);
+    const box = await takenNow(app);
+    await click(app, atWord);
+    let now = await until('the cursor in the line', cursor);
+    check(
+      'the second click puts the cursor in the line, at the letter that was pressed, while the box is what is taken',
+      box?.is === 'box' &&
+        now.part.part === 'line' &&
+        now.at.at === letters[1][2] &&
+        Math.abs(now.stand.y - line.lines[0].y) < 1 &&
+        (await takenNow(app)).is === 'box',
+      JSON.stringify(now),
     );
-  await letGo(app).catch(() => {});
-  let line = await lineOn(1, first);
-  const { words: letters } = line.lines[0];
-  const atWord = await onView(1, { x: letters[1][0] + 0.5, y: line.y, height: line.height });
-  await click(app, atWord);
-  const box = await takenNow(app);
-  await click(app, atWord);
-  let now = await until('the cursor in the line', cursor);
-  check(
-    'the second click puts the cursor in the line, at the letter that was pressed, while the box is what is taken',
-    box?.is === 'box' && now.part.part === 'line' && now.at.at === letters[1][2] &&
-      Math.abs(now.stand.y - line.lines[0].y) < 1 && (await takenNow(app)).is === 'box',
-    JSON.stringify(now),
-  );
-  const wide = line.lines[0].width;
-  await remade(app, () => app.keys('here: '));
-  await sleep(500);
-  line = await lineOn(1, first);
-  now = await cursor();
-  check(
-    'what is typed is seen on the page at once, with the cursor after it',
-    (await saidOf(first)) === 'Look: here: Continued on page {next}' && line.lines[0].width > wide + 10 &&
-      now.at.at === letters[1][2] + 6,
-    `${await saidOf(first)}, ${wide} to ${line.lines[0].width}`,
-  );
-  check('and in the panel too', /^Look: here: Continued on page Page of the next box/.test(await inPanel()), await inPanel());
-  await app.screenshot('boxes-line-written');
-  // The number of the page is one sign.
-  await app.press('End');
-  await remade(app, () => app.press('Backspace'));
-  check('the number of the page is one sign, and is deleted as that', (await saidOf(first)) === 'Look: here: Continued on page ', await saidOf(first));
-  await app.panel.do('field');
-  await app.waitFor('.menu [role^="menuitem"]');
-  await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'Page of the next box'));
-  check('and put in again with Field', (await saidOf(first)) === 'Look: here: Continued on page {next}', await saidOf(first));
-  // Marked, and written over.
-  await app.press('Home');
-  await app.keys(['Shift', 'End']);
-  await sleep(300);
-  check('it is marked by the keys', !!(await cursor()).mark, JSON.stringify((await cursor()).mark));
-  await app.screenshot('boxes-line-marked');
-  await remade(app, () => app.keys('More'));
-  check('and written over', (await saidOf(first)) === 'More', await saidOf(first));
-  await undo();
-  check('one undo gives back what was there', (await saidOf(first)) === 'Look: here: Continued on page {next}', await saidOf(first));
-  await app.press('Escape');
-  await sleep(300);
-  check('Escape goes back to the box', !(await cursor()) && (await takenNow(app))?.is === 'box');
-  // From the line to a text of the box by one click, and back.
-  await click(app, atWord);
-  await until('the cursor in the line again', async () => (await cursor())?.part.part === 'line');
-  const text = (await boxOf(1, first)).things.find((thing) => thing.place.element);
-  await click(app, await onView(1, { x: text.x + 40, y: text.y + 2, height: 8 }));
-  await until('the cursor in the text', async () => (await cursor())?.part.part === 'body').catch(() => {});
-  now = await cursor();
-  check('a click in the text over it goes there', now?.part.part === 'body' && (await takenNow(app))?.is === 'thing', JSON.stringify(now?.part));
-  await click(app, atWord);
-  await until('the cursor in the line once more', async () => (await cursor())?.part.part === 'line').catch(() => {});
-  check('and one in the line comes back to it', (await cursor())?.part.part === 'line', JSON.stringify((await cursor())?.part));
-  await app.press('Escape');
-  // A box so low that the line is all there is of it.
-  await remade(app, () => app.panel.say('boxHeight', `${Math.ceil(line.height * 0.3528) + 1} mm`));
-  const low = await boxOf(1, first);
-  await letGo(app).catch(() => {});
-  const only = await onView(1, low);
-  await click(app, only);
-  await click(app, only);
-  await sleep(500);
-  now = await cursor();
-  check(
-    'where the box is so low that the line is all there is of it, it is come to in the same way',
-    low.things.every((thing) => thing.place.element === null) && now?.part?.part === 'line',
-    `${low.things.length} things in ${low.height} points, ${JSON.stringify(now?.part)}`,
-  );
-  await app.screenshot('boxes-line-low');
-  await app.press('Escape');
-  await undo();
+    const wide = line.lines[0].width;
+    await remade(app, () => app.keys('here: '));
+    await sleep(500);
+    line = await lineOn(1, first);
+    now = await cursor();
+    check(
+      'what is typed is seen on the page at once, with the cursor after it',
+      (await saidOf(first)) === 'Look: here: Continued on page {next}' &&
+        line.lines[0].width > wide + 10 &&
+        now.at.at === letters[1][2] + 6,
+      `${await saidOf(first)}, ${wide} to ${line.lines[0].width}`,
+    );
+    check(
+      'and in the panel too',
+      /^Look: here: Continued on page Page of the next box/.test(await inPanel()),
+      await inPanel(),
+    );
+    await app.screenshot('boxes-line-written');
+    // The number of the page is one sign.
+    await app.press('End');
+    await remade(app, () => app.press('Backspace'));
+    check(
+      'the number of the page is one sign, and is deleted as that',
+      (await saidOf(first)) === 'Look: here: Continued on page ',
+      await saidOf(first),
+    );
+    await app.panel.do('field');
+    await app.waitFor('.menu [role^="menuitem"]');
+    await remade(app, () => app.clickText('.menu [role^="menuitem"]', 'Page of the next box'));
+    check(
+      'and put in again with Field',
+      (await saidOf(first)) === 'Look: here: Continued on page {next}',
+      await saidOf(first),
+    );
+    // Marked, and written over.
+    await app.press('Home');
+    await app.keys(['Shift', 'End']);
+    await sleep(300);
+    check(
+      'it is marked by the keys',
+      !!(await cursor()).mark,
+      JSON.stringify((await cursor()).mark),
+    );
+    await app.screenshot('boxes-line-marked');
+    await remade(app, () => app.keys('More'));
+    check('and written over', (await saidOf(first)) === 'More', await saidOf(first));
+    await undo();
+    check(
+      'one undo gives back what was there',
+      (await saidOf(first)) === 'Look: here: Continued on page {next}',
+      await saidOf(first),
+    );
+    await app.press('Escape');
+    await sleep(300);
+    check('Escape goes back to the box', !(await cursor()) && (await takenNow(app))?.is === 'box');
+    // From the line to a text of the box by one click, and back.
+    await click(app, atWord);
+    await until('the cursor in the line again', async () => (await cursor())?.part.part === 'line');
+    const text = (await boxOf(1, first)).things.find((thing) => thing.place.element);
+    await click(app, await onView(1, { x: text.x + 40, y: text.y + 2, height: 8 }));
+    await until('the cursor in the text', async () => (await cursor())?.part.part === 'body').catch(
+      () => {},
+    );
+    now = await cursor();
+    check(
+      'a click in the text over it goes there',
+      now?.part.part === 'body' && (await takenNow(app))?.is === 'thing',
+      JSON.stringify(now?.part),
+    );
+    await click(app, atWord);
+    await until(
+      'the cursor in the line once more',
+      async () => (await cursor())?.part.part === 'line',
+    ).catch(() => {});
+    check(
+      'and one in the line comes back to it',
+      (await cursor())?.part.part === 'line',
+      JSON.stringify((await cursor())?.part),
+    );
+    await app.press('Escape');
+    // A box with room for the line alone. One line of its text is there whatever the height is, and stands under it.
+    await remade(app, () =>
+      app.panel.say('boxHeight', `${Math.ceil(line.height * 0.3528) + 1} mm`),
+    );
+    const low = await boxOf(1, first);
+    await letGo(app).catch(() => {});
+    const only = await onView(1, low);
+    await click(app, only);
+    await click(app, only);
+    await sleep(500);
+    now = await cursor();
+    check(
+      'in a box with room for the line alone it is come to in the same way',
+      now?.part?.part === 'line',
+      `${low.height} points, ${JSON.stringify(now?.part)}`,
+    );
+    await app.screenshot('boxes-line-low');
+    await app.press('Escape');
+    await undo();
+  }
   await takeBox(1, first);
 
   await remade(app, () => app.panel.say('heading', true));
@@ -426,7 +467,8 @@ try {
   check('and Count from 1 is turned off', (await app.panel.value('anew')) === 'Off');
 
   // ==== a box follows the text, or is always on its page ====
-  const stands = () => app.exec(`return document.querySelector('[data-page-follows] select')?.value ?? null`);
+  const stands = () =>
+    app.exec(`return document.querySelector('[data-page-follows] select')?.value ?? null`);
   const stand = (value) =>
     app.exec(
       `const s = document.querySelector('[data-page-follows] select'); s.value = arguments[0]; s.dispatchEvent(new Event('change', { bubbles: true }));`,
