@@ -89,4 +89,4 @@ doing-add-shape = Legg til form
 doing-add-image-frame = Legg til bildeboks
     .also = ny, sett inn, plassholder, ramme
 doing-add-element-frame = Legg til elementboks
-    .also = ny, sett inn, plassholder, tekst
+    .also = ny, sett inn, plassholder, tekst, ramme

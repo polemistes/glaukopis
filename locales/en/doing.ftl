@@ -92,4 +92,4 @@ doing-add-shape = Add shape
 doing-add-image-frame = Add image box
     .also = new, insert, placeholder, picture, frame
 doing-add-element-frame = Add element box
-    .also = new, insert, placeholder, text
+    .also = new, insert, placeholder, text, frame
