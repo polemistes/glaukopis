@@ -419,26 +419,38 @@ try {
   check('undone, it is as it was', (await whole()) === was);
 
   // ---- one that begins on a page whose main text then goes ----
+  await take(grey);
+  await remade(app, () => app.panel.applies('From here on'));
+  const mine = await boxOf(grey);
+  const withGrey = async () => {
+    const is = (one) => one.carries === 'nothing' && near(one.width, 90) && near(one.y, mine.y);
+    return (await maps(app)).map((map) => Number(map.boxes.some(is))).join('');
+  };
+  const everywhere = await withGrey();
+  check('a box is on all pages from the first', /^11+$/.test(everywhere), everywhere);
   await letGo(app);
-  const second_ = (await maps(app))[1].boxes.find((one) => one.name === 'stamp');
-  await click(app, await at(2, second_.x + 20, second_.y + 6));
-  await remade(app, () => app.click(app.panel.within('[data-row="begins"] input')));
-  const withStamp = async () =>
-    (await thingsOn(app)).filter((one) => one.words.includes('Stampwords')).map((one) => one.page);
-  check('a box begins on the second page', (await withStamp())[0] === 2, String(await withStamp()));
-  await letGo(app);
-  await click(app, await at(2, text.x + text.width / 2, text.y + 6));
+  await take(main);
   await app.panel.applies('This page');
   await remade(app, () => app.panel.do('delete'));
   await app.screenshot('alike-begins.png');
+  const [mainless] = await maps(app);
   check(
     'the main text deleted from that page, the box begins there still, and is on those after it',
-    String(await withStamp()) === '2,3,4',
-    String(await withStamp()),
+    !mainless.boxes.some((one) => one.name === main) && /^11+$/.test(await withGrey()),
+    await withGrey(),
   );
   await undo();
   await undo();
-  check('undone, it is on all pages', (await whole()) === was);
+  check('undone, it is as it was before', (await whole()) === was);
+  // A page that was added for the text has its box as long as the text goes on.
+  await letGo(app);
+  await click(app, await at(2, text.x + text.width / 2, text.y + 6));
+  await app.panel.applies('This page');
+  check(
+    'the box of the text is not deleted from a page that is there for it alone',
+    (await app.panel.can('delete')) === false,
+  );
+  await letGo(app);
 
   // ==== in front, and behind ====
   const words = await draw(1, {
