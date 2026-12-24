@@ -567,8 +567,8 @@ some 25 without. All of them are run without it, since they run twice as fast th
 | `parts_tests.rs` | That no part of the engine uses one over it |
 | `book_tests.rs` | That pages which follow a change are the same as pages made from the start, and that two pages that look otherwise never have one stamp, through hundreds of changes by a throw of dice. **What is added to a document or a design is to be among what is changed there** |
 | `whole_tests.rs`, `types_*_tests.rs` | Whole documents, and each document type that comes with Glaukopis: nothing is lost, and the maps are right |
-| `pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
-| `pdf/standard_tests.rs`, `pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
+| `tell/pdf/tests.rs` | That the PDF is drawn as Typst's own step draws the same |
+| `tell/pdf/standard_tests.rs`, `tell/pdf/inks_tests.rs` | What is asked of a file for a press or an archive |
 | `memory_tests.rs` | Memory and time for a long book; run alone, as it says |
 | `crates/core/tests/pages_served.rs` | The child process |
 
