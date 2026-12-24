@@ -93,7 +93,7 @@ const inside = ({ x, y, width, height }: Rect, px: number, py: number) =>
   px >= x && px <= x + width && py >= y && py <= y + height;
 
 /** Whether a box is one that something can be given to: not the running text, nor one of those beside its lines. */
-export const givableBox = (box: MapBox) => box.carries !== 'text' && !box.byLine;
+const givableBox = (box: MapBox) => box.carries !== 'text' && !box.byLine;
 
 /** The box in front under a point of a page that an element can be given to; nothing where there is none. */
 export function boxUnder(map: PageMap, x: number, y: number): MapBox | null {

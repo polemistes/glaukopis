@@ -55,7 +55,7 @@ export const FORMS: readonly (readonly [string, string])[] = [
 export const isUsual = (written: string) => FORMS.some(([form]) => form === written);
 
 /** What `numbering` of the design has it under, of a place that is said in the design. */
-export function designKey(place: NumbersPlace): string | null {
+function designKey(place: NumbersPlace): string | null {
   if (place.hold === 'all' || place.hold === 'levels') return place.hold;
   return place.hold === 'every' && place.key ? place.key : null;
 }
@@ -103,7 +103,7 @@ export function numbersOf(said: Record<string, unknown> | undefined): PageNumber
 }
 
 /** What the design of the document of `at` says under `numbering/<key>`, what the writer said laid over what the type has. */
-export function designSaidAt(project: Project, at: string, key: string): PageNumbers {
+function designSaidAt(project: Project, at: string, key: string): PageNumbers {
   const { design, changes } = designOf(project, at);
   const path = `numbering/${key}`;
   let value: unknown = (design?.numbering as Record<string, unknown> | undefined)?.[key];

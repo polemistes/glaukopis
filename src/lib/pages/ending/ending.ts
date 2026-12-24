@@ -13,7 +13,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { madeOf, type Target } from '../adjusting';
 
 /** What says of a line that the page ends after it. */
-export const PAGE_ENDS = 'pageEnds';
+const PAGE_ENDS = 'pageEnds';
 
 /** Whether an adjustment says that the page ends after its line. */
 export const endsThePage = (one: Pick<Adjusted, 'on' | 'said'>): boolean =>

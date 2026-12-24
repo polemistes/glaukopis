@@ -19,7 +19,7 @@ export interface Size {
 /** The room around the pages and between those one under another, in pixels. */
 export const AROUND = { top: 24, side: 24, between: 24 };
 /** Two pages beside each other are shown unasked where each is at least this much of its size on paper. */
-export const TWO_FROM = 0.7;
+const TWO_FROM = 0.7;
 /** So many rows before and after those in view stand in the document with them: two pages, or two that face each other. */
 const BESIDE = { one: 2, two: 1 };
 

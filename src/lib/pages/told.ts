@@ -255,7 +255,7 @@ export function carried(box: MapBox, about: About): string {
 /** How far the spaces of a line must be from their best before that is said: where the choice of lines calls one tight or open (`class` in `crates/pages/src/set/lines.rs`). */
 const APART = 0.5;
 /** How the spaces of a line are, in a word: the name of the message. */
-export const SPACES_TOLD = ['pages-tight', 'pages-normal', 'pages-open'] as const;
+const SPACES_TOLD = ['pages-tight', 'pages-normal', 'pages-open'] as const;
 export const spacesTold = (spaces: number) =>
   SPACES_TOLD[spaces < -APART ? 0 : spaces > APART ? 2 : 1];
 

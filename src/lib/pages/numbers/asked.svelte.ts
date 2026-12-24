@@ -36,7 +36,7 @@ export function tellNumbers(pages: NumbersShown) {
 }
 
 /** The pages shown of the document an element is in, the nearest document first; nothing where none are. */
-export function numbersShownFor(project: Project, element: string): NumbersShown | null {
+function numbersShownFor(project: Project, element: string): NumbersShown | null {
   const of = [...shown].filter(
     (pages) => pages.project === project && project.tree(pages.at).sequence.includes(element),
   );
@@ -61,7 +61,7 @@ if (typeof window !== 'undefined')
   );
 
 /** Asks for the page numbers of an element, where pages of its document are shown. */
-export function askPageNumbers(project: Project, element: string) {
+function askPageNumbers(project: Project, element: string) {
   const of = numbersShownFor(project, element);
   if (of) numbersUi.asked = { shown: of, element, anchor: pressed };
 }

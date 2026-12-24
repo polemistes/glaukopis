@@ -135,7 +135,7 @@ function isTheSame(project: Project, at: string, box: MapBox): boolean {
  * that has the greater part of that text, whatever comes before it. Nothing
  * where no word is there.
  */
-export function letterOf(
+function letterOf(
   map: PageMap,
   outside: (element: string | null) => boolean = () => true,
   isSame: (box: MapBox) => boolean = () => false,

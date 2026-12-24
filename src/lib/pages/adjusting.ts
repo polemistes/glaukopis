@@ -338,7 +338,7 @@ export interface Place {
 }
 
 /** The margins of a page, as the dials they are. */
-export const MARGINS: ReadonlySet<DialId> = new Set(['inner', 'outer', 'top', 'foot'] as const);
+const MARGINS: ReadonlySet<DialId> = new Set(['inner', 'outer', 'top', 'foot'] as const);
 
 /** A place told from the others. */
 export const keyOf = ({ at, element, of }: Place) =>

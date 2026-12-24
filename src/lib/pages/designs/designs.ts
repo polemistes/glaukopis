@@ -176,7 +176,7 @@ export function smallOf(map: PageMap, width: number, height: number): DesignShow
 }
 
 /** So small a box may be at the least, in points, to have *Choose an element* in it: no line or rule has. */
-export const WAITS_AT_LEAST = { width: 36, height: 24 };
+const WAITS_AT_LEAST = { width: 36, height: 24 };
 
 /**
  * The boxes of a page that wait to be told what they contain: those that

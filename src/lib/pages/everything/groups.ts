@@ -809,7 +809,7 @@ export const shareTold = (value: number) =>
   t('adjust-percent', { percent: hundredths(value * 100) });
 
 /** What a dial comes to, in words. */
-export function dialTold(dial: Dial): string {
+function dialTold(dial: Dial): string {
   const { of, value, none, zero } = dial;
   if (value === null || value === undefined) return none ?? '';
   if (zero !== undefined && value === 0) return zero;
@@ -844,7 +844,7 @@ const WEIGHTS: Record<number, string> = {
   900: 'black',
 };
 /** What a weight is called, or else its number. */
-export const weightName = (weight: unknown): string =>
+const weightName = (weight: unknown): string =>
   WEIGHTS[weight as number] ? t(`adjust-weight-${WEIGHTS[weight as number]}`) : String(weight);
 
 /** What a group is set to: what is most worth knowing of it without opening it. */

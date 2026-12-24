@@ -14,7 +14,7 @@ export interface FieldOf {
   name: string;
 }
 
-export const TAB = '\t';
+const TAB = '\t';
 /** A tab, as one of the fields that are offered. */
 export const tabField = (): FieldOf => ({ said: TAB, name: t('dials-tab') });
 
