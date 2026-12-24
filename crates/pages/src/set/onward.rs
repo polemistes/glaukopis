@@ -96,7 +96,10 @@ impl Words {
             sections: vec![Section { blocks: vec![Block::of_kind(STYLE, content)], ..Section::default() }],
             ..Document::default()
         };
-        let mut read = read(&doc, design, &Nearer::default(), Answers::default(), None);
+        // One that the writer has nothing in is a line all the same, to write in.
+        let writes = Some(Place { element: None, steps: vec![Step::Block(0)] });
+        let nearer = Nearer { writes, ..Nearer::default() };
+        let mut read = read(&doc, design, &nearer, Answers::default(), None);
         for item in &mut read.items {
             item.place = Place { element: None, steps: vec![Step::Onward(nth)] };
         }

@@ -6,6 +6,8 @@
 //! a line is where the cursor can stand in it ([`LettersLine::stops`]), by the letters of the
 //! writer's text. A text that nothing is written in has a line all the same where the writer is
 //! in it (`Nearer::writes`), and a box with no text has a place for the first letter ([`first_in`]).
+//! The lines that a box prints itself (`set/onward.rs`) are written in too: they are in no element, and are told of by the
+//! page and the box they stand on.
 //!
 //! Lines are told of upright, and by how much they are turned about which points
 //! ([`LettersLine::turns`]), as the things of the map are.
@@ -16,15 +18,16 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::map::{MapThing, MapWord, Standing, alone_on, in_piece, same_of};
 use crate::read::design::TEXT;
 use crate::read::letters::reach;
-use crate::read::reading::Place;
+use crate::read::reading::{Place, Step};
 use crate::read::ready::{Came, Ready, THING};
 use crate::read::shapes::turned;
 use crate::read::sheet::Rect;
 use crate::set::book::Book;
 use crate::set::filling::part_of;
-use crate::set::flow::{Of, Put, Stands};
+use crate::set::flow::{Flow, Of, Put, Stands};
 use crate::set::lines::Placed;
-use crate::set::paging::{Holds, Piece};
+use crate::set::paging::{Holds, PageBox, Piece};
+use crate::set::running::Running;
 use crate::set::source::{Spot, source_of, texts_of};
 
 /// A line of a text, with the places in it where the cursor can stand.
@@ -64,8 +67,11 @@ pub struct Nearest {
 const SPACE: f64 = 0.25;
 
 /// Where the letters of a text stand, line after line. Of one that is the same on every page, on the page asked for, or
-/// the first after that.
+/// the first after that. Of a line that boxes print themselves, in every box of the page asked for that has it.
 pub fn letters(book: &Book, place: &Place, page: usize) -> Vec<LettersLine> {
+    if let [Step::Onward(_)] = place.steps[..] {
+        return of_onward(book, place, page);
+    }
     if let Some(id) = same_of(book, place) {
         let mut pages: Vec<usize> = (0..book.pages.len()).collect();
         pages.sort_by_key(|&n| (book.pages[n].number < page, n));
@@ -91,7 +97,28 @@ fn of_text(book: &Book, place: &Place) -> Vec<LettersLine> {
                     continue;
                 }
                 let about = turned_about(of.turn, &of.room);
-                for there in lines_in(book, n, &of.name, piece, &is, true) {
+                for there in lines_in((flow, &book.running[n]), &of.name, piece, &is, true) {
+                    out.extend(lines_of(book, n, &of.name, there, about));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The lines that a box prints itself as they stand on a page, each a little text of its own.
+fn onward_in(book: &Book, n: usize, of: &PageBox) -> impl Iterator<Item = (Flow, Piece)> {
+    of.onward.iter().filter_map(move |line| line.set(&book.running[n], &of.name))
+}
+
+fn of_onward(book: &Book, place: &Place, page: usize) -> Vec<LettersLine> {
+    let mut out = Vec::new();
+    let Some(n) = page.checked_sub(1).filter(|n| *n < book.pages.len()) else { return out };
+    for of in &book.pages[n].boxes {
+        let about = turned_about(of.turn, &of.room);
+        for (flow, piece) in onward_in(book, n, of) {
+            for there in lines_in((&flow, &book.running[n]), &of.name, &piece, &|_| true, true) {
+                if there.place == *place {
                     out.extend(lines_of(book, n, &of.name, there, about));
                 }
             }
@@ -102,14 +129,13 @@ fn of_text(book: &Book, place: &Place) -> Vec<LettersLine> {
 
 /// What some of all that is put in a piece comes to be in the map, by its letters or by its words.
 fn lines_in(
-    book: &Book,
-    n: usize,
+    (flow, running): (&Flow, &Running),
     name: &str,
     piece: &Piece,
     which: &dyn Fn(&Put) -> bool,
     each: bool,
 ) -> Vec<MapThing> {
-    let there = in_piece(&book.flow, (&book.running[n], name, each), piece, which);
+    let there = in_piece(flow, (running, name, each), piece, which);
     there.into_iter().filter_map(Standing::told).collect()
 }
 
@@ -216,8 +242,8 @@ fn stops(letters: &[MapWord], x: f64) -> Vec<(u32, f64)> {
     out
 }
 
-/// The letter that is nearest a point of a page, in the writer's own texts: of the box that the point is in, where there
-/// are any in that.
+/// The letter that is nearest a point of a page, in the writer's own texts and in the lines that boxes print themselves: of
+/// the box that the point is in, where there are any in that.
 pub fn nearest(book: &Book, page: usize, (x, y): (f64, f64)) -> Option<Nearest> {
     let n = page.checked_sub(1).filter(|n| *n < book.pages.len())?;
     let mut best: Option<((bool, f64), Place)> = None;
@@ -227,18 +253,21 @@ pub fn nearest(book: &Book, page: usize, (x, y): (f64, f64)) -> Option<Nearest> 
             let room = &of.room;
             let own = turned_back((x, y), turned_about(of.turn, room));
             let is_out = own.0 < room.x || own.0 > room.x + room.width || own.1 < room.y || own.1 > room.foot();
-            for piece in of.holds.pieces() {
-                for thing in lines_in(book, n, &of.name, piece, &|put| is_written(book, put), false) {
-                    let whole = Rect { x: thing.x, y: thing.y, width: thing.width, height: thing.height };
-                    let at = turned_back(own, turned_about(thing.turn, &whole));
-                    for line in thing.lines.iter().flatten() {
-                        let across = (line.x - at.0).max(at.0 - line.x - line.width).max(0.0);
-                        let down = (line.y - at.1).max(at.1 - line.y - line.height).max(0.0);
-                        // A line at the height of the point comes before one that is nearer over it or under it.
-                        let far = (is_out, across.hypot(down * 8.0));
-                        if best.as_ref().is_none_or(|(there, _)| far <= *there) {
-                            best = Some((far, thing.place.clone()));
-                        }
+            let here = |flow: &Flow, piece: &Piece, which: &dyn Fn(&Put) -> bool| {
+                lines_in((flow, &book.running[n]), &of.name, piece, which, false)
+            };
+            let own_texts = of.holds.pieces().iter().map(|piece| here(&book.flow, piece, &|put| is_written(book, put)));
+            let printed = onward_in(book, n, of).map(|(flow, piece)| here(&flow, &piece, &|_| true));
+            for thing in own_texts.chain(printed).flatten() {
+                let whole = Rect { x: thing.x, y: thing.y, width: thing.width, height: thing.height };
+                let at = turned_back(own, turned_about(thing.turn, &whole));
+                for line in thing.lines.iter().flatten() {
+                    let across = (line.x - at.0).max(at.0 - line.x - line.width).max(0.0);
+                    let down = (line.y - at.1).max(at.1 - line.y - line.height).max(0.0);
+                    // A line at the height of the point comes before one that is nearer over it or under it.
+                    let far = (is_out, across.hypot(down * 8.0));
+                    if best.as_ref().is_none_or(|(there, _)| far <= *there) {
+                        best = Some((far, thing.place.clone()));
                     }
                 }
             }

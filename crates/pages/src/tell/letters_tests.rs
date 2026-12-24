@@ -105,6 +105,42 @@ fn a_paragraph_with_nothing_in_it_has_its_line_while_it_is_written_in_and_a_box_
 }
 
 #[test]
+fn the_lines_that_a_box_prints_itself_are_written_in_where_they_stand_and_with_nothing_in_them_too() {
+    let boxes = |said: Value| {
+        let mut low = json!({"top": 0, "height": 40, "continuedOn": true, "continuedFrom": true, "turn": 180});
+        low["continuedOnSays"] = said;
+        json!({"text": null, "one": element("a", low.clone()), "two": element("b", json!({
+            "top": 120, "height": 60, "continuedOn": true, "continuedOnSays": [{"kind": "text", "text": "More on b"}]
+        }))})
+    };
+    let all = doc(vec![told("a", 1, 200), told("b", 1, 200)]);
+    let with = |said: Value| of(&all, &design(json!({"pages": {"text": {"boxes": boxes(said)}}})));
+    let line = |nth: u32| Place { element: None, steps: vec![Step::Onward(nth)] };
+    let says = json!([{"kind": "text", "text": "Turn to "}, {"kind": "field", "says": "next"}, {"kind": "text", "text": "."}]);
+    let book = with(says);
+    // On a page with two boxes that go on each has its own, and only one comes from a page before.
+    let on = |nth: u32, page: usize| letters(&book, &line(nth), page);
+    let names = |lines: &[LettersLine]| lines.iter().map(|line| line.of.clone()).collect::<Vec<_>>();
+    assert_eq!((names(&on(0, 2)), names(&on(1, 2)), names(&on(1, 1))), (vec!["one".into(), "two".into()], vec!["one".into()], vec![]));
+    // The number of the page is one letter of it, and each place in it is found by where it is seen, in a box that is turned.
+    let there = &on(0, 2)[0];
+    assert!(offsets(there).into_iter().eq(0..=10), "{there:?}");
+    let [(x, y, turn)] = there.turns[..] else { panic!("{there:?}") };
+    for &(at, across) in &there.stops {
+        let seen = (2.0 * x - across, 2.0 * y - there.y - 3.0);
+        let found = nearest(&book, 2, seen).unwrap();
+        assert_eq!((turn, found.spot, &found.line), (180.0, Spot { place: line(0), at }, there));
+    }
+    // The words of the text beside it are found as before.
+    let text = nearest(&book, 2, (60.0, there.y - 1.0));
+    assert!(text.is_some());
+    // One that has nothing in it has its line all the same, where the first letter is to stand.
+    let empty = with(json!([{"kind": "text", "text": ""}]));
+    let [first, _] = &letters(&empty, &line(0), 1)[..] else { panic!("both boxes have one") };
+    assert_eq!((offsets(first), first.height > 5.0), (vec![0], true));
+}
+
+#[test]
 fn an_image_out_of_its_line_goes_with_the_text_before_it_or_with_that_after_it() {
     // The text before it ends a page.
     let words = |n: usize| para(vec![text(&(0..n).map(|k| format!("w{k}")).collect::<Vec<_>>().join(" "))]);

@@ -206,7 +206,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `pdf.rs`, `pdf/` | The PDF, written with krilla (`crates/krilla/`, a copy with changes of ours): what is drawn, colours, pictures, inks of a press, marks for cutting, bookmarks, and what the standards ask |
 | `told.rs`, `on_pages.rs` | The list of pages with their stamps; what acts on a page and what is wrong with it |
 | `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
-| `letters.rs` | Where each letter of one text stands, and which is nearest a point, for writing on the pages |
+| `letters.rs` | Where each letter of one text stands, or of a line that a box prints itself, and which is nearest a point, for writing on the pages |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
 | `in_files.rs`, `repeated.rs` | What the kinds of file that have no pages of ours are told of a document; the images that boxes show on every page, as those files can have them at a head or a foot |
