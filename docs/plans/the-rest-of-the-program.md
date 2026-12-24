@@ -42,19 +42,17 @@ should be made anew. What is replaced is then taken out whole before the new is 
 
 ## How one works with the pages
 
-Its plan is `working-with-the-pages.md`. This is the table to begin from, to be settled with the sketches:
+Its plan is `working-with-the-pages.md`. This is what can be done with what, as the sketch has it. An empty
+place is grey in the window.
 
 | Thing on a page | Look | Move | Resize | In front or behind | Copy | Delete |
 | --- | --- | --- | --- | --- | --- | --- |
-| Box | yes | yes | yes | yes | yes | yes |
-| Picture, line or shape placed on the page | yes | yes | yes | yes | yes | yes |
-| Picture, table or formula in the text | yes | to a place on the page, and back | yes | | | |
-| Cell of a table | yes | | yes | | | |
-| Paragraph, line, word | yes | | | | | |
-| Element | yes | | | | | |
-| Margin | | | yes | | | |
-| Page | yes | yes | yes | | yes | yes |
-| The whole document | yes | | | | | |
+| Box, whatever it shows; line; shape | yes | yes | yes | yes | yes | yes |
+| Image, table or equation in a text | yes | anywhere on the page of the text before or after it, and by cutting and pasting in the text | yes | where it is not in line | yes | yes |
+| Cell of a table | yes | | the width of its column | | | |
+| Paragraph, words | yes | by cutting and pasting | | | yes | yes |
+| Page | yes | yes, one that the program has not added | in its settings | | yes | yes, one that the program has not added |
+| All that is typeset | yes | | in its settings, with the margins | | | |
 
 ## The library becomes two stores
 

@@ -430,6 +430,8 @@ function runningPage(page) {
   const texts = L && [L, mateOf(L)].some((src) => src?.boxes.some((b) => !b.alone && contentOf(b) === 'text'));
   return L && (texts || set.filter((one) => one.run === L.id).length > (L.repeat === 'both' ? 2 : 1)) ? L : null;
 }
+/** Pages put among those that repeat two by two are two as well, so that the two keep facing each other: the other one is empty. */
+const withMate = (made, page) => (runOfPage(page)?.repeat === 'both' ? [made, sheet([])] : [made]);
 function addPage(where) {
   const page = set[pageHere()];
   // It has what the document type puts on all pages, as the number; where there is no type, nothing.
@@ -442,7 +444,7 @@ function addPage(where) {
       if (L.after !== undefined) made.after = L.after;
       if (L.follow) made.follow = clone(L.follow);
       list.splice(list.indexOf(L) + (mateOf(L) ? 2 : 1), 0, made);
-    } else putBeside([made], page, true, true);
+    } else putBeside(withMate(made, page), page, true, true);
   });
   take([{ k: 'page', p: made.id }]);
   show(made.id);
@@ -784,7 +786,7 @@ function paste() {
     change(() => {
       made.boxes = S.clip.page.map((one) => madeOf(one));
       made.over = Object.fromEntries(Object.entries(made.over).filter(([b]) => D().master.some((m) => m.id === b)).map(([b, said]) => [b, wordsAnew(said)]));
-      putBeside([made], page, true, true);
+      putBeside(withMate(made, page), page, true, true);
     });
     take([{ k: 'page', p: made.id }]);
     return show(made.id);

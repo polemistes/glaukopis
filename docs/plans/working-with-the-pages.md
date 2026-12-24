@@ -427,7 +427,8 @@ and not explained.
 - **A copy of a text box** has a copy of its text, as a new element, where the whole text stands in that box.
   Where the text goes through several boxes, the copy is one more box of the run.
 - **A page that is added** has what the document type puts on all pages, as the header and the number, and no
-  text box.
+  text box. Among pages that repeat two by two, two are added, or pasted, so that the two keep facing each other;
+  the writer can use both. Where only one of them is left the program sets a blank one beside it.
 - **Which side the first page is on, and which side the spine**, are said by the writer, with *Single pages*,
   in what is said of the pages of the whole. With the spine at the right the pages run from right to left.
 - And in small: an image that is pasted on a text goes into that text, and one pasted beside all texts gets a
@@ -437,14 +438,10 @@ and not explained.
   *Move later* let them change sides. A page that is made to repeat takes what was said of it alone along to
   those that come of it. *Cut* is an action beside *Copy*.
 
-**Still to be settled:**
+Nothing on the list of what was to be settled is left. What can be done with what is the table in
+`the-rest-of-the-program.md`.
 
-1. **A page between two that face each other and repeat together** gets a blank one beside it, so that the two
-   still face each other. The owner tries it when a document with two such pages can be made from nothing,
-   which the sketch can: *New*, the box of the plain document deleted, and *First page* at the left.
-2. **The table** in `the-rest-of-the-program.md`: it is filled in from the sketch when that is closed.
-
-*Done when* the owner has judged these two. Step 4 is then written out by what is settled.
+*Done when* the owner has tried the sketch as it is now, and says so. Step 4 is then written out by what is settled.
 **Nothing of steps 3 and 4 is built before that**, and the owner says when each begins.
 
 ## Step 3. What the page engine is to be able to do
