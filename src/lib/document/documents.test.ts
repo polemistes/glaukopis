@@ -87,7 +87,8 @@ describe('the type of a document', () => {
     await told();
     expect(shown).toEqual([{ design: { styles: {} } }]);
     expect(documents.shownAt(p, a)?.letters).toBe(41);
-    p.sayDesign(a, { 'styles/text/size': 9 });
+    // An element is in the document of what is typeset over it.
+    p.sayDesign(PROJECT, { 'styles/text/size': 9 });
     expect(documents.shownAt(p, a)?.letters).toBe(41);
     await told();
     expect(shown.at(-1)).toEqual({
@@ -95,7 +96,6 @@ describe('the type of a document', () => {
       changes: [{ 'styles/text/size': 9 }],
     });
     expect(documents.shownAt(p, a)?.letters).toBe(42);
-    expect(documents.shownAt(p, PROJECT)?.letters).toBe(41);
   });
 
   it('takes the reference style the document says, its own or that of an element over it, else its type’s', async () => {

@@ -35,9 +35,8 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import MapDiagram from '$lib/diagram/MapDiagram.svelte';
   import { filesDropped, mapOfIt } from '$lib/project/drops';
-  import type { DocumentMark } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
-  import { documentOf } from '$lib/sides/layout';
+  import { typesetAt } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { openProjects } from '$lib/opened/open-projects.svelte';
@@ -81,15 +80,8 @@
 
   const project = $derived(open.project);
   const at = $derived(spec.at ?? PROJECT);
-  /** The document of this side: the element marked as the document where there is one, else the element in view. */
-  const documentAt = $derived(project ? documentOf(open.document, project.nodes, at) : at);
-  /** The mark, for the menus of elements: set on an element, moved, taken off; saved with the view a moment after. */
-  const marking: DocumentMark = {
-    get marked() {
-      return open.document;
-    },
-    mark: (id) => (open.document = id),
-  };
+  /** The document of this side: the nearest typeset element at or over the one in view. */
+  const documentAt = $derived(project ? typesetAt(project, at) : at);
 
   let el = $state<HTMLDivElement>();
   let text = $state<ReturnType<typeof MapText>>();
@@ -131,15 +123,14 @@
   // What the project keeps of how it was looked at is saved a moment after
   // it changes: each camera (by its entry, which reading the record alone
   // would not see), each top, where its pages were left, the outline's width, what is folded, the
-  // element marked as the document, the message of the chat read last,
-  // what is written in each field and not yet sent, the comment being begun.
+  // message of the chat read last, what is written in each field and not yet
+  // sent, the comment being begun.
   $effect(() => {
     if (open.state !== 'open') return;
     void Object.values(open.cameras);
     void Object.values(open.tops);
     void open.pages;
     void open.outlineWidth;
-    void open.document;
     void open.chatRead;
     void open.drafts.kept();
     void open.commenting;
@@ -180,17 +171,17 @@
 
   /**
    * The element to enter to show an element: the element in view where it
-   * is within it; else the document of the side where the element is within
-   * that, so that the side stays within the document it sets; else the top
-   * of the element's tree.
+   * is within it; else the top of the element's tree, or the document of the
+   * side where the element is within that and the other would show another, so
+   * that the side stays within the document it sets.
    */
   function holding(element: string): string {
     const p = project;
     if (!p) return PROJECT;
     if (p.tree(at).depth.has(element)) return at;
     const way = p.pathTo(element);
-    if (documentAt !== at && way.includes(documentAt)) return documentAt;
-    return way[1] ?? PROJECT;
+    const top = way[1] ?? PROJECT;
+    return way.includes(documentAt) && typesetAt(p, top) !== documentAt ? documentAt : top;
   }
 
   function goTo(element: string, options: { mode?: MapMode } = {}) {
@@ -422,7 +413,6 @@
               {project}
               {at}
               {documentAt}
-              {marking}
               camera={open.cameras[at] ?? null}
               oncamera={(c) => (open.cameras[at] = c)}
               onkeep={keep}
@@ -437,7 +427,6 @@
               {project}
               {at}
               {documentAt}
-              {marking}
               onkeep={keep}
               onenter={(id) => show(id)}
               onrename={() => pathRenaming.ask(key)}

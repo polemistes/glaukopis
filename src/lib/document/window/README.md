@@ -14,7 +14,10 @@ reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
 
 ## What must be kept
 
-- One window for each element: an article within a collection has its own.
+- One window for each element: an article within a collection has its own, and an element of a book its
+  language and its contributors. A side opens it for what is typeset there, the menu of an element for that
+  element. A type chosen for one that was not typeset has it be so; which type is in use, its levels, and
+  what is saved as a type are of the document it is in.
 - What an element does not say, it takes from the nearest over it that does.
 - The checklist informs. Nothing is refused for it.
 - What an element is, is told by the core and never worked out here.

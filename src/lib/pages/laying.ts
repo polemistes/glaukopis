@@ -14,6 +14,7 @@
 
 import { pagesLay, type Laid, type Laying, type PageLaid } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 
@@ -21,12 +22,13 @@ import { newId } from '$lib/util/id';
 export const designPath = (name: string) => `pages/${asStep(name)}`;
 
 /**
- * Writes what the core worked out into the design that `at` holds: all that
- * is said of the designs of pages that are let go first, then what is said.
- * Whoever calls it makes the step of undo.
+ * Writes what the core worked out into the design of the pages of `at`, or to
+ * hold in one element on them where that is given: all that is said of the
+ * designs of pages that are let go first, then what is said. Whoever calls it
+ * makes the step of undo.
  */
-export function writeLaid(project: Project, at: string, laid: Laid) {
-  const said = project.designSaid(at);
+export function writeLaid(project: Project, at: string, laid: Laid, element = at) {
+  const said = designSaidIn(project, at, element);
   const changes: Record<string, unknown> = {};
   for (const name of laid.letGo ?? []) {
     const path = designPath(name);
@@ -34,7 +36,7 @@ export function writeLaid(project: Project, at: string, laid: Laid) {
       if (one === path || one.startsWith(path + '/')) changes[one] = undefined;
   }
   Object.assign(changes, laid.say);
-  project.sayDesign(at, changes);
+  sayDesignIn(project, at, changes, element);
 }
 
 /** A laying, with a new id for what it makes where it makes something. */

@@ -31,7 +31,7 @@
     project: Project;
     id: string;
     anchor: RectLike;
-    /** The element whose document the element is read as part of: the element in view, or the one marked as the document; the project where none is. */
+    /** The element whose document the element is read as part of: the nearest typeset one at or over the element in view; the project where none is given. */
     at?: string | null;
     /** The element in view, where a citation that was found is gone through; `at`, where it is not given. */
     inView?: string | null;

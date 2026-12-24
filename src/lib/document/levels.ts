@@ -9,8 +9,8 @@
  */
 
 import { saidIn } from './design-paths';
-import { designOf } from './designs';
-import { holderOf } from './documents.svelte';
+import { designOf, designWithin } from './designs';
+import { typesetAt, typesetOver } from './documents.svelte';
 import { term } from '$lib/i18n';
 import { newId } from '$lib/util/id';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -50,10 +50,16 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * What the design of the document of `at` comes to at a path: what the writer
- * says laid over what the type has, a record key by key.
+ * says laid over what the type has, a record key by key. With an element, as
+ * it holds within that on those pages.
  */
-export function designReader(project: Project, at: string): (path: string) => unknown {
-  const { design, changes } = designOf(project, at);
+export function designReader(
+  project: Project,
+  at: string,
+  element = at,
+): (path: string) => unknown {
+  const { design, changes } =
+    element === at ? designOf(project, at) : designWithin(project, at, element);
   return (path) => {
     let value: unknown = path
       .split('/')
@@ -167,7 +173,7 @@ export function addOwnPart(project: Project, at: string, called: string): string
   if (!name) return null;
   const id = newId();
   const others = ids(designReader(project, at)('others'));
-  project.sayDesign(holderOf(project, at).holder, {
+  project.sayDesign(typesetAt(project, at), {
     others: [...others, id],
     [`parts/${id}/called`]: name,
   });
@@ -183,7 +189,7 @@ export function addOwnPart(project: Project, at: string, called: string): string
 export function addCataloguePart(project: Project, at: string, id: string) {
   if (!partSpec(id) || levelsAt(project, at).has(id)) return;
   const others = ids(designReader(project, at)('others'));
-  project.sayDesign(holderOf(project, at).holder, { others: [...others, id] });
+  project.sayDesign(typesetAt(project, at), { others: [...others, id] });
 }
 
 /** A part of the writer's own as it goes with elements to another document. */
@@ -194,13 +200,13 @@ export interface CarriedPart {
   like?: string;
 }
 
-/** The parts of the writer's own of the document of each element that these are set as, once each. */
+/** The parts of the writer's own that these elements are set as, once each, of the document that each is a part of. */
 export function ownPartsOf(project: Project, ids: Iterable<string>): CarriedPart[] {
   const out = new Map<string, CarriedPart>();
   for (const id of ids) {
     const as = project.node(id)?.as;
     if (!as || out.has(as) || partSpec(as)) continue;
-    const levels = levelsAt(project, id);
+    const levels = levelsAt(project, typesetOver(project, id));
     const other = levels.others.find((one) => one.id === as);
     if (!other) continue;
     const like = levels.like(as);
@@ -243,7 +249,6 @@ export function takeOwnParts(
       said[`parts/${part.id}/like`] = part.like;
     out.set(part.id, part.id);
   }
-  if (Object.keys(said).length)
-    project.sayDesign(holderOf(project, at).holder, { others, ...said });
+  if (Object.keys(said).length) project.sayDesign(typesetAt(project, at), { others, ...said });
   return out;
 }

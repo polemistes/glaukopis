@@ -15,6 +15,7 @@
 
 import type { BoxSaid, Laid, MapThing, PageMap } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
+import { sayDesignIn } from '$lib/document/designs';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldAt } from '$lib/document/documents.svelte';
@@ -144,6 +145,7 @@ export function sayTogether(project: Project, element: string, together: string 
  * number to have a box (`Laying::Apart`), where it could: that box and the
  * line are one change. Another way, after each by itself, takes the box of the
  * number away from the first page of it again, as *Back to the name* does.
+ * Said of all on the pages of `at`, or of those in one element on them.
  * Whoever calls it makes the step of undo.
  */
 export function writeTogether(
@@ -152,17 +154,18 @@ export function writeTogether(
   id: string,
   value: string,
   laid: Laid | null,
+  element = at,
 ) {
-  const read = designReader(project, at);
+  const read = designReader(project, at, element);
   const path = `parts/${asStep(id)}/together`;
   if (laid) {
-    writeLaid(project, at, { ...laid, say: { ...laid.say, [path]: value } });
+    writeLaid(project, at, { ...laid, say: { ...laid.say, [path]: value } }, element);
     return;
   }
   const [was, page] = [read(path), read(`uses/${asStep(id)}/page`)];
-  project.sayDesign(at, { [path]: value });
+  sayDesignIn(project, at, { [path]: value }, element);
   if (value === 'apart' || was !== 'apart' || typeof page !== 'string') return;
-  backFrom(project, at, page);
+  backFrom(project, at, page, element);
 }
 
 /**
@@ -173,23 +176,20 @@ export function writeTogether(
  * the type has; else its box of the number goes. Whoever calls it makes the
  * step of undo.
  */
-export function backFrom(project: Project, at: string, design: string) {
-  const read = designReader(project, at);
+export function backFrom(project: Project, at: string, design: string, element = at) {
+  const read = designReader(project, at, element);
   const made = read(`pages/${asStep(design)}/apart`) as
     { key?: unknown; was?: unknown } | undefined;
   if (!made || typeof made.key !== 'string') {
     const box = boxOf(read(`pages/${asStep(design)}/boxes`), 'number');
-    if (box) letBoxGo(project, at, `${designPath(design)}/boxes/${asStep(box)}`);
+    if (box) letBoxGo(project, at, `${designPath(design)}/boxes/${asStep(box)}`, element);
     return;
   }
   const use = `uses/${asStep(made.key)}/page`;
   const typed = typedAt(project, at, use);
   const was = typeof made.was === 'string' ? made.was : undefined;
-  writeLaid(project, at, {
-    letGo: [design],
-    say: { [use]: was === typed ? undefined : was },
-    page: 1,
-  });
+  const back = { letGo: [design], say: { [use]: was === typed ? undefined : was }, page: 1 };
+  writeLaid(project, at, back, element);
 }
 
 /** What the type held at `at` says at a path of its design. */

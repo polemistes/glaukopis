@@ -301,12 +301,10 @@ const takeBox = async (page, box) => {
   await sleep(200);
   return bar(app);
 };
-/** What is brought in is an element with all of it under it: that is made the document, as Typeset from here does, and its pages shown. */
+/** What is brought in is an element with all of it under it: that is entered and typeset by itself, and its pages shown. */
 const asDocument = async (name) => {
-  await app.view('diagram');
-  await app.waitFor('.diagram .node.root', 8000);
-  await sleep(400);
-  await app.elementMenu(name, 'Typeset from here');
+  await app.openMap(name);
+  await app.typesetHere();
   await app.view('pages');
   await drawn(app);
   await sleep(500);
@@ -319,7 +317,7 @@ const letGo = async () => {
 
 try {
   await app.installErrorHook();
-  // The document is named otherwise than the element the file comes as, which is made the document.
+  // The document is named otherwise than the element the file comes as, which is typeset by itself.
   await broughtIn(app, 'Book of the sea', join(desk, 'sea.md'));
   await asDocument('The Sea');
   await unfoldAll();
@@ -667,7 +665,7 @@ try {
   await app.closeChooser();
 
   // ---- a new document of that type has the same ----
-  // The document is named otherwise than the element the file comes as, which is made the document.
+  // The document is named otherwise than the element the file comes as, which is typeset by itself.
   await broughtIn(app, 'Book of the lakes', join(desk, 'lakes.md'));
   await asDocument('The Lakes');
   check('a new document is given the type', await app.chooseWhat(TYPE));
@@ -686,7 +684,7 @@ try {
   await app.click(`${L} [data-levels-close]`);
 
   // ==== 35: a poster, as the type gives it ====
-  // The document is named otherwise than the element the file comes as, which is made the document.
+  // The document is named otherwise than the element the file comes as, which is typeset by itself.
   await broughtIn(app, 'Poster of the evening', join(desk, 'waves.md'));
   await asDocument('Waves');
   check('a document is made a poster', await app.chooseWhat('Poster'));

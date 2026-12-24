@@ -51,7 +51,7 @@ export interface DocumentSettings {
   /**
    * Whether everything made of the document is without its contributors.
    * The document itself keeps them. What holds is what holds
-   * for the element the typesetting starts at.
+   * for the element that is typeset.
    */
   anonymous?: boolean;
   /**

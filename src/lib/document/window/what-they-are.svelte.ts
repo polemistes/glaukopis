@@ -8,11 +8,11 @@
 
 import { numbering } from '$lib/figures/numbering.svelte';
 import { pagesApart } from '$lib/pages';
-import { documentOf } from '$lib/sides/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { openProjects } from '$lib/opened/open-projects.svelte';
 import { isMap, sides } from '$lib/sides/sides.svelte';
 import { aboutDocumentUi } from '$lib/sides/about-document.svelte';
+import { typesetAt } from '../documents.svelte';
 import { levelsAt, whatIs, type Is } from '../levels';
 
 /** What is said of an element in its place: what it is, or that it is nothing, which it can be made something from. */
@@ -28,12 +28,12 @@ function documentsShown(project: Project): string[] {
   for (const side of sides.sides) {
     if (!isMap(side) || side.mode !== 'pages' || !side.at) continue;
     const open = openProjects.get(side.project);
-    if (open?.project === project) out.add(documentOf(open.document, project.nodes, side.at));
+    if (open?.project === project) out.add(typesetAt(project, side.at));
   }
   const apart = pagesApart.shown;
   if (apart && openProjects.get(apart.project)?.project === project) out.add(apart.at);
   const asked = aboutDocumentUi.request;
-  if (asked?.project === project) out.add(asked.at);
+  if (asked?.project === project) out.add(typesetAt(project, asked.at));
   return [...out];
 }
 

@@ -12,8 +12,9 @@ use std::time::{Duration, Instant};
 
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Contributor, Document, Inline, Part, Placed, Section};
+use glaukopis_core::export::form::NearerSaid;
 use glaukopis_core::pages::{
-    self, Asked, AskedOf, FontUsed, Made, Nearer, PagesMade, Place, Spot, Step, Took, Trouble, Wanted, Whose,
+    self, Asked, AskedOf, FontUsed, Made, PagesMade, Place, Spot, Step, Took, Trouble, Wanted, Whose,
 };
 use serde_json::json;
 
@@ -55,7 +56,7 @@ fn wanted(document: Document) -> Wanted {
         document,
         design: None,
         changes: vec![json!({"pages/text/width": 300, "pages/text/height": 400}).as_object().cloned().unwrap()],
-        nearer: Nearer::default(),
+        nearer: NearerSaid::default(),
         tools: Default::default(),
         resources: resources(),
         style: resources().join("csl/styles/chicago-author-date.csl"),

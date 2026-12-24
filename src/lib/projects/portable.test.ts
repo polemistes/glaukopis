@@ -458,7 +458,7 @@ describe('what elements carried are set as', () => {
     const chapter = from.p.addChild(PROJECT, { title: 'Chapter' })!;
     const pause = from.p.addChild(PROJECT, { title: 'A pause' })!;
     from.p.setAs([chapter], 'chapter');
-    const interlude = makeOwnPart(from.p, [pause], 'Interlude')!;
+    const interlude = makeOwnPart(from.p, [pause], 'Interlude', PROJECT)!;
     const carried = portable(from.p, [chapter, pause]);
     expect(carried.parts).toEqual([{ id: interlude, called: 'Interlude' }]);
 
@@ -469,7 +469,12 @@ describe('what elements carried are set as', () => {
 
     // Where the document has one called the same, it is that.
     const there = project('There');
-    const own = makeOwnPart(there.p, [there.p.addChild(PROJECT, { title: 'X' })!], 'interlude')!;
+    const own = makeOwnPart(
+      there.p,
+      [there.p.addChild(PROJECT, { title: 'X' })!],
+      'interlude',
+      PROJECT,
+    )!;
     const [, three] = makePortable(there.p, carried, { under: PROJECT });
     expect(there.p.node(three)?.as).toBe(own);
     expect(levelsAt(there.p, three).others.map((other) => other.id)).toEqual([own]);

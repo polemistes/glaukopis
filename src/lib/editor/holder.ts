@@ -70,7 +70,7 @@ export interface TextHolder {
   has(element: string | null | undefined): boolean;
   /** The language the text of an element is written in, as its document says; nothing where it is not known. */
   languageOf(element: string | null | undefined): string | null;
-  /** What the text of an element shows of the design of its document, when that has been told. */
+  /** What a text shows of the design of the document that an element is in, when that has been told. */
   shownOf(element: string): DesignShown | undefined;
   /** The kinds of paragraph Ctrl+Alt with a digit gives where an element is written in, by the digit. */
   kindKeysOf(element: string | null | undefined): Readonly<Record<string, string>>;

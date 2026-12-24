@@ -130,6 +130,8 @@ try {
   const trees = await app.mapNames();
   const brought = trees.find((n) => n !== 'Odyssey') ?? trees[trees.length - 1];
   await app.openMap(brought);
+  // Its pages are to be its own, and not those of the document it is brought into.
+  await app.typesetHere();
   await sleep(800);
   await app.screenshot('notes-placed-2-brought');
   const shownNotes = await app.exec(

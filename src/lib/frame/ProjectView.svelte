@@ -52,12 +52,13 @@
   import { inTauri } from '$lib/api/backend';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { settings } from '$lib/state/settings.svelte';
-  import { documents } from '$lib/document/documents.svelte';
+  import { documents, isTypeset, typesetAt } from '$lib/document/documents.svelte';
+  import { typesetFrom } from '$lib/document/held-types.svelte';
   import Divider from '$lib/ui/Divider.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { t } from '$lib/i18n';
   import { comparing } from '$lib/project/copies.svelte';
-  import { clamp, documentOf, sameBeside, sideWidth, type Beside } from '$lib/sides/layout';
+  import { clamp, sameBeside, sideWidth, type Beside } from '$lib/sides/layout';
   import { DocumentPane } from './document-pane.svelte';
   import ProjectDialogs from './ProjectDialogs.svelte';
   import BesideDialog from './BesideDialog.svelte';
@@ -230,14 +231,8 @@
   /** The project of the active side, once it is open: what the keys, the undo and the dialogs act on. */
   const project = $derived(activeOpen?.project ?? null);
   const at = $derived(active?.at ?? PROJECT);
-  /**
-   * The document of the active side: the element marked as the document
-   * where there is one, else the element in view. What the
-   * keys of the document open.
-   */
-  const activeDocument = $derived(
-    project ? documentOf(activeOpen?.document ?? null, project.nodes, at) : at,
-  );
+  /** The document of the active side: the nearest typeset element at or over the one in view. What the keys of the document open. */
+  const activeDocument = $derived(project ? typesetAt(project, at) : at);
   /** The projects the sides show, by id: marked in the menu of all projects. */
   const shownIds = $derived([...new Set(sides.maps.map((s) => s.project))]);
 
@@ -348,7 +343,6 @@
         project: openOf(spec)?.project ?? null,
         at,
         focused: has,
-        document: openOf(spec)?.document ?? null,
       });
     });
     viewing.sides = shown;
@@ -538,10 +532,9 @@
       ink: root.getPropertyValue('--ink').trim(),
     };
     const shown = sides.maps.flatMap((side) => {
-      const open = openProjects.get(side.project);
-      const p = open?.project;
+      const p = openProjects.get(side.project)?.project;
       if (!p) return [];
-      const at = documentOf(open.document, p.nodes, side.at ?? PROJECT);
+      const at = typesetAt(p, side.at ?? PROJECT);
       const told = documents.shownAt(p, at)?.kinds;
       const scope = `[data-side-key="${side.key}"][data-document="${at}"]`;
       return told ? [kindsShownCss(told, p.passageKinds, scope, ground)] : [];
@@ -993,12 +986,12 @@
         },
         when: () => !!project,
       },
-      // The element in view of the active side marked as the document, or the mark taken off it.
+      // The element in view of the active side is typeset by itself, or no longer; the top always is.
       'mark-document': {
         run: () => {
-          if (activeOpen) activeOpen.document = activeOpen.document === at ? null : at;
+          if (project) void typesetFrom(project, at, !isTypeset(project, at));
         },
-        when: () => !!project,
+        when: () => !!project && at !== PROJECT,
       },
       'projects-pane': toggleProjectsPane,
       'side-references': () => documentPane.show('references'),
@@ -1095,7 +1088,6 @@
               project={of}
               info={infoOf(spec, of)}
               at={spec.at}
-              marked={openOf(spec)?.document ?? null}
               sharing={sharingOf(spec)}
               status={of.status === 'error' ? 'error' : 'saved'}
               fault={of.saveError ?? undefined}

@@ -25,14 +25,14 @@ language would use, not a transliteration of the English.
   their folders as labels: *the owl map*, *the map of the documents*.
 - **element** — one node of a document's tree: a name, a text, a part,
   children. In the text view an element is a heading with its text under
-  it; in the diagram it is a box. The typesetting can start at any element.
-- **typeset from here** — the element the typesetting starts at: the top
-  of the document unless another is chosen, in the menu of an element
-  (*Typeset from here*, checked where it starts); the same words are its
-  sign in the path and the list. What is
-  typeset from there is what is printed and what the
-  export makes: it is *what is typeset*, never *the document*, which is the
-  whole. In Bokmål *Brekk om herfra*, and *det som brekkes om*.
+  it; in the diagram it is a box. Any element can be typeset by itself.
+- **typeset from here** — said of an element that is typeset by itself, with
+  a document type and pages of its own, beside the top of the document, which
+  always is: in the menu of an element (*Typeset from here*, checked where it
+  is so); the same words are its sign in the path, the list and the diagram.
+  What is shown, printed and exported of an element is of the nearest one at
+  or over it that is typeset: it is *what is typeset*, never *the document*,
+  which is the whole. In Bokmål *Brekk om herfra*, and *det som brekkes om*.
 - **printed**, **not printed** — an element that stays in the document
   and is left out of what is typeset is *not printed* (never *left out of
   the document*); so is a name that is no heading, a draft note and a

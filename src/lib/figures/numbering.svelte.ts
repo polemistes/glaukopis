@@ -341,7 +341,7 @@ class Followed {
     if (!project.node(this.#at)) return;
     const asked = untrack((): NumbersAsked => {
       const document = outlineDocument(project, this.#at);
-      const { design, changes, within, adjusted } = designAt(project, this.#at, document);
+      const { design, changes, within, types, adjusted } = designAt(project, this.#at, document);
       // Of what is said of one place alone, what is said of the name of an element.
       const names = adjusted?.filter(
         ({ on, from }) => on === 'paragraph' && from?.steps[0] === 'name',
@@ -351,6 +351,7 @@ class Followed {
         ...(design ? { design } : {}),
         ...(changes ? { changes } : {}),
         ...(within ? { within } : {}),
+        ...(types ? { types } : {}),
         ...(names?.length ? { adjusted: names } : {}),
       };
     });

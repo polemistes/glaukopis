@@ -1,7 +1,6 @@
 /**
  * Templates as the interface speaks of them: the words for
- * their groups and for the parts the core makes itself, and what an element
- * is to say of its type when one is chosen.
+ * their groups and for the parts the core makes itself.
  */
 
 import type { GeneratedPart, TemplateGroup } from '$lib/api/templates';
@@ -33,21 +32,4 @@ export function confidenceWords(confidence: string | undefined): string {
     : confidence === 'medium'
       ? t('format-source-medium')
       : t('format-source-low');
-}
-
-/**
- * What an element is to say of its type when one is chosen for it. The type
- * chosen, as its own; but nothing (`undefined`) where the type chosen is
- * what the document is without a word of the element's own, the type of
- * the element over it or the writer's usual: the element then is that type
- * by following it, and there is no other way back to following. `null`
- * where there is nothing to write: the element says so already.
- */
-export function typeSaid(
-  chosen: string,
-  own: string | undefined,
-  unsaid: string,
-): string | undefined | null {
-  if (chosen === unsaid) return own ? undefined : null;
-  return chosen === own ? null : chosen;
 }

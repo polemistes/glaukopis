@@ -26,6 +26,7 @@ import {
   type PageOf,
 } from '$lib/api/pages';
 import { carriedLooked } from '$lib/document/carrying-fonts';
+import { designSaidIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { laying, layPage } from '../laying';
@@ -157,7 +158,7 @@ export class Designs {
     await carriedLooked(project);
     const key = this.keyInstead;
     const ask = () =>
-      withLaid(pagesAsked(key, project, at, style, this.#sent), project.designSaid(at), laid);
+      withLaid(pagesAsked(key, project, at, style, this.#sent), designSaidIn(project, at), laid);
     let asked = ask();
     let made;
     this.#kept = true;

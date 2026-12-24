@@ -11,10 +11,13 @@
 //! ([`glaukopis_pages::told`]), so that it is the same in every kind of
 //! file. All lengths are in points.
 
+mod nearer;
 mod read;
 #[cfg(test)]
 mod tests;
 pub mod window;
+
+pub use nearer::{DesignHeld, NearerSaid, laid};
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;

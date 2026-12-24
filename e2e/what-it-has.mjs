@@ -85,10 +85,8 @@ const asText = async () => {
 try {
   await app.installErrorHook();
   await broughtIn(app, 'All of it', join(desk, 'book.md'));
-  await app.view('diagram');
-  await app.waitFor('.diagram .node.root', 8000);
-  await sleep(400);
-  await app.elementMenu('The Sea', 'Typeset from here');
+  await app.openMap('The Sea');
+  await app.typesetHere();
   await asText();
 
   // ==== chosen ====

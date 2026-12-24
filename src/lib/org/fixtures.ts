@@ -594,6 +594,7 @@ export function everything(): OrgProject {
         },
         pages: {
           design: { 'styles/text/size': 10.5, 'uses/#scene1': { page: 'opening' } },
+          within: { 'styles/text/size': { by: 1 } },
         },
       }),
       element({

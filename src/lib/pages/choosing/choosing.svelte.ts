@@ -57,7 +57,7 @@ const AT_A_TIME = 4;
 
 interface Of {
   project: Project;
-  /** The document: the element whose branch it is. */
+  /** The document whose pages are shown, which a type is chosen for where nothing else is said. */
   at: string;
   /** The key of the pages of the view, which the types' keys are made of. */
   key: string;
@@ -65,8 +65,11 @@ interface Of {
 
 export class Choosing {
   readonly project: Project;
-  readonly at: string;
   readonly key: string;
+  /** The document of the view. */
+  readonly #document: string;
+  /** The element that a type is chosen for: the document, or one in it that is to be typeset. */
+  at = $state('');
 
   /** Whether the choosing is shown. */
   shown = $state(false);
@@ -95,7 +98,7 @@ export class Choosing {
 
   constructor({ project, at, key }: Of) {
     this.project = project;
-    this.at = at;
+    this.at = this.#document = at;
     this.key = key;
   }
 
@@ -120,10 +123,13 @@ export class Choosing {
 
   // ---- opened and closed ----
 
-  /** Opens the choosing, with the type the document has taken. */
-  async open(): Promise<void> {
+  /** Opens the choosing for an element, with the type it has taken. */
+  async open(at = this.#document): Promise<void> {
     if (this.shown || this.#gone) return;
     const turn = ++this.#turn;
+    // What was made is of the text of another.
+    if (at !== this.at) this.made.clear();
+    this.at = at;
     this.shown = true;
     await documents.load();
     if (turn !== this.#turn) return;

@@ -105,6 +105,7 @@
     <OwnPartDialog
       project={asked.project}
       ids={asked.ids}
+      at={asked.at}
       onclose={() => (ownPartUi.asked = null)}
     />
   {/key}

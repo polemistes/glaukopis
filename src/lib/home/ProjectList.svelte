@@ -27,6 +27,7 @@
   import Star from '@lucide/svelte/icons/star';
   import type { Folder as FolderInfo, ProjectInfo } from '$lib/api/projects';
   import { t } from '$lib/i18n';
+  import { isTypeset } from '$lib/document/documents.svelte';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -424,8 +425,6 @@
     enter: (id: string) => void;
     /** The project itself, where it is shown in a side, rather than read from disk: its elements move as in its map. */
     live: Project | null;
-    /** The element marked as the document, where the project is shown and has one. */
-    document: string | null;
   }
 
   const nowhere = new Set<string>();
@@ -447,7 +446,6 @@
         at,
         enter: (id) => (choose ? choose(side.id, id) : onenter?.(side.id, id)),
         live: pr,
-        document: side.document ?? null,
       });
     }
     return out;
@@ -522,7 +520,6 @@
       enter: (id) =>
         choose ? choose(p.id, id) : router.go({ view: 'project', project: p.id, at: id }),
       live: null,
-      document: null,
     };
   }
 
@@ -1141,7 +1138,6 @@
             size={14}
           />
           <span class="name serif truncate">{p.name}</span>
-          {#if live?.document === PROJECT}{@render documentSign()}{/if}
           {#if choose && unavailable.includes(p.id)}
             <span class="when">{t('home-open-now')}</span>
           {/if}
@@ -1203,8 +1199,8 @@
   {/if}
 </div>
 
-<!-- The sign of the element marked as the document: the open book of the Typesetting button. -->
-{#snippet documentSign()}
+<!-- The sign of an element that is typeset: the open book of the Typesetting button. -->
+{#snippet typesetSign()}
   <span class="document" role="img" aria-label={t('project-the-document')} data-document-sign
     ><BookOpenText size={13} /></span
   >
@@ -1237,7 +1233,6 @@
       aria-current={id === src.at ? 'location' : undefined}
       data-element={id}
       data-current={id === src.at ? '' : undefined}
-      data-marked={id === src.document ? '' : undefined}
       title={name || undefined}
       style:padding-left="{indent + depth * step}px"
       onclick={() => {
@@ -1277,7 +1272,7 @@
         <ChevronRight size={12} />
       </button>
       <span class="name serif truncate">{name || t('project-untitled')}</span>
-      {#if id === src.document}{@render documentSign()}{/if}
+      {#if src.live && isTypeset(src.live, id)}{@render typesetSign()}{/if}
       {#if says && src.live}<PartWord
           project={src.live}
           {id}

@@ -429,20 +429,22 @@ describe('where it can hold', () => {
     ]);
   });
 
-  it('is not in an element that has a design of its own, and an element without a name is called by its division', () => {
+  it('is in each element that it stands in, also one that is typeset by itself, and one without a name is called by its division', () => {
     const own = p.addChild(tides, { title: '', body: 'Alone' })!;
     const place: TextPlace = { element: own, steps: [{ block: 0 }] };
     const taken = onPage(textOf({ place }), page({ boxes: [box([thing({ place })])] }));
-    const called = placesOf(taken, { ...about(), called: { [own]: 'Scene 2' } }).map((x) => x.name);
-    expect(called).toEqual([
+    const called = () =>
+      placesOf(taken, { ...about(), called: { [own]: 'Scene 2' } }).map((x) => x.name);
+    const all = [
       'Only here',
       'In “Scene 2”',
       'In “The tides”',
       'In “Part One”',
       'Everywhere like this',
-    ]);
+    ];
+    expect(called()).toEqual(all);
     p.setDocument(own, { template: 'article' });
-    expect(names(taken)).not.toContain('In Untitled');
+    expect(called()).toEqual(all);
     p.setDocument(own, { template: undefined });
   });
 

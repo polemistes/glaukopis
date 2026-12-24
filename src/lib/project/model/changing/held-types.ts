@@ -212,11 +212,4 @@ export const heldTypeChanges = {
     this.doc.transact(() => gone.forEach(([n, key]) => n.delete(key)), TYPE_HELD);
     return true;
   },
-
-  /** Lets the type an element holds go, as part of a change of the writer's. */
-  letTypeGo(this: Project, at: string) {
-    const n = this.yNodes.get(at);
-    if (!n?.has(HELD_TYPE)) return;
-    this.transact(() => n.delete(HELD_TYPE));
-  },
 };

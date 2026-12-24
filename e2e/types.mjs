@@ -92,12 +92,10 @@ const partMenu = async (name, choice) => {
   return all;
 };
 
-/** What is brought in is an element with all of it under it: that is the document. */
+/** What is brought in is an element with all of it under it: that is entered and typeset by itself. */
 const asDocument = async (name) => {
-  await app.view('diagram');
-  await app.waitFor('.diagram .node.root', 8000);
-  await sleep(400);
-  await app.elementMenu(name, 'Typeset from here');
+  await app.openMap(name);
+  await app.typesetHere();
   await app.view('pages');
   await drawn(app);
   await sleep(500);

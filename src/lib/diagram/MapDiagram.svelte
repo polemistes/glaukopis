@@ -19,6 +19,7 @@
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import type { RectLike } from '$lib/ui/floating';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { isTypeset } from '$lib/document/documents.svelte';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
   import { tooltip } from '$lib/ui/tooltip';
@@ -31,19 +32,14 @@
     pasteElements,
     pastesUnderItself,
   } from '$lib/project/clipboard.svelte';
-  import {
-    elementMenu,
-    setAsItems,
-    type DocumentMark,
-    type ElementActions,
-  } from '$lib/project/elements';
+  import { elementMenu, setAsItems, type ElementActions } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/projects/elements-of';
   import { carryAcross } from '$lib/projects/elsewhere';
   import { notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import ElementTooltip from '$lib/project/ElementTooltip.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { isAncestor, numbered, subtree } from '$lib/project/model/tree';
-  import type { Position } from '$lib/project/model/types';
+  import { PROJECT, type Position } from '$lib/project/model/types';
   import { pieces } from '$lib/ui/pieces';
   import type { Camera } from '$lib/ui/camera';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
@@ -65,7 +61,7 @@
     at: string;
     /**
      * The element whose document the numbers and the words that point are
-     * of: the element in view, or the one marked as the document.
+     * of: the nearest typeset one at or over the element in view.
      */
     documentAt: string;
     /** Where the view was when the map was last shown. */
@@ -84,8 +80,6 @@
      * are carried here, copied, or moved and taken away there.
      */
     besideProject?: Project | null;
-    /** The element marked as the document, and how the mark is set or taken off: for the menu of an element. */
-    marking?: DocumentMark;
   }
 
   let {
@@ -99,7 +93,6 @@
     onleave,
     reveal = null,
     besideProject = null,
-    marking,
   }: Props = $props();
 
   /** Whether what is dragged is elements this map takes: its own, or those of the project beside. */
@@ -842,7 +835,7 @@
    * for one that is not in view, opening it as a map.
    */
   function menuFor(ids: string[], anchor: HTMLElement): MenuItem[] {
-    const items = elementMenu(project, ids, { ...actions, document: marking }, anchor);
+    const items = elementMenu(project, ids, actions, anchor);
     const one = ids.length === 1 ? ids[0] : null;
     if (!one || one === tree.root) return items;
     return [
@@ -1344,7 +1337,7 @@
             renaming={renaming === id}
             hasChildren={(tree.children.get(id)?.length ?? 0) > 0}
             excluded={node.excluded}
-            isDocument={marking?.marked === id}
+            typeset={id !== PROJECT && isTypeset(project, id)}
             others={project.othersAt(id)}
             {measuring}
             says={picturing ? null : says?.(id)}

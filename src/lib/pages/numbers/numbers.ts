@@ -15,7 +15,7 @@
 
 import type { NumbersHold, NumbersTold, PageNumbers, Spot } from '$lib/api/pages';
 import { saidIn } from '$lib/document/design-paths';
-import { designOf } from '$lib/document/designs';
+import { designOf, sayDesignIn } from '$lib/document/designs';
 import { heldAt } from '$lib/document/documents.svelte';
 import { t } from '$lib/i18n';
 import type { Adjusted } from '$lib/project/model/changing/designs';
@@ -166,7 +166,7 @@ function write(project: Project, at: string, place: NumbersPlace, said: PageNumb
     for (const name of SAID)
       changes[`numbering/${key}/${name}`] =
         given[name] ?? (ofType[name] === undefined ? undefined : null);
-    project.sayDesign(at, changes);
+    sayDesignIn(project, at, changes);
     return;
   }
   const holds = holdsOf(place);

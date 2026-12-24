@@ -234,7 +234,7 @@ describe('a box that is drawn', () => {
     const map = page([text(a, 0, 60)]);
     const name = drawBox(project, PROJECT, map, { ...said, style: { size: 8, 'a/b': 1 } })!;
     const path = `pages/opening/boxes/${name}`;
-    holdElsewhere(project, drawnBy(project, name)!, PROJECT, path);
+    holdElsewhere(project, PROJECT, drawnBy(project, name)!, PROJECT, path);
     expect(drawnIn(project)).toHaveLength(0);
     expect(project.designSaid(PROJECT)).toEqual({
       [`${path}/carries`]: 'nothing',

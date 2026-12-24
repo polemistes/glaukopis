@@ -13,11 +13,11 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::{Form, Hung, Ruled};
+use super::{Form, Hung, NearerSaid, Ruled};
 use crate::document::kinds::{self, OwnKind};
 use crate::document::{Document, Side, Stand};
 use crate::templates::Pages;
-use glaukopis_pages::{Adjusted, Caps, Design, Look, Nearer, Said, TEXT, Written};
+use glaukopis_pages::{Caps, Design, Look, Nearer, Said, TEXT, Written};
 
 /// A design as it is asked with: as the document holds it, the plain one
 /// where it holds none, and what is said otherwise, one laid on the other.
@@ -193,10 +193,11 @@ pub struct NumbersAsked {
     pub document: Document,
     #[serde(flatten)]
     pub said: DesignSaid,
-    /// What is said within elements of it.
-    pub within: BTreeMap<String, Said>,
-    /// What is said of the name of one element alone: that it is to have no number, or how it is written.
-    pub adjusted: Vec<Adjusted>,
+    /// What is said within elements of it; of one place alone, what is said of the name of an element, that it is to
+    /// have no number, or how it is written; and the designs of the elements that have a type of their own, which count
+    /// by that where a box shows them.
+    #[serde(flatten)]
+    pub nearer: NearerSaid,
 }
 
 /// The numbers of a document as its pages print them.
@@ -213,7 +214,8 @@ pub struct Numbers {
 
 /// Tells the numbers of a document.
 pub fn numbers(asked: NumbersAsked) -> Numbers {
-    let nearer = Nearer { within: asked.within, adjusted: asked.adjusted, ..Nearer::default() };
+    // What cannot be read of a design is passed over: the pages say it.
+    let nearer = asked.nearer.laid(&mut Vec::new());
     let (told, things) = glaukopis_pages::told(&asked.document, &asked.said.read(), &nearer);
     let (mut elements, mut is) = (BTreeMap::new(), BTreeMap::new());
     for of in told {

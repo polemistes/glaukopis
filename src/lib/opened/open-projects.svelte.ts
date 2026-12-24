@@ -135,17 +135,7 @@ export class OpenProject {
   left = $state.raw<Left | null>(null);
   /** What stood beside it then, where that was its own. */
   beside = $state.raw<Beside | null>(null);
-  /**
-   * The element marked as the document, or none: the document of every side
-   * that shows the project, wherever it is in it, while the element is there;
-   * the element in view otherwise. Kept with the view on this
-   * computer, not in the project.
-   */
-  document = $state.raw<string | null>(null);
-  /**
-   * The message of its chat that was read last, or none: kept with the view
-   * on this computer, as the mark of the document is.
-   */
+  /** The message of its chat that was read last, or none: kept with the view on this computer. */
   chatRead = $state.raw<ReadMark | null>(null);
   /**
    * What is written in its fields and not yet sent: the message of the chat
@@ -181,7 +171,6 @@ export class OpenProject {
       outlineWidth: this.outlineWidth,
       left: this.left,
       beside: this.beside,
-      document: this.document,
       chat: this.chatRead,
       drafts: this.drafts.kept((field) => !p || fieldThere(field, p.comments)),
       commenting: this.commenting,
@@ -302,7 +291,6 @@ export class OpenProjects {
       open.outlineWidth = memory.outlineWidth;
       open.left = memory.left;
       open.beside = memory.beside;
-      open.document = memory.document;
       open.chatRead = memory.chat;
       open.drafts.load(memory.drafts);
       open.commenting = memory.commenting;

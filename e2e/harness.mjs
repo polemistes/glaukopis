@@ -871,6 +871,15 @@ export class App {
     if (item) await this.clickText('.menu [role="menuitem"]', item);
   }
 
+  /** Has the element in view typeset by itself, by *Typeset from here* in its menu: what is shown and printed from then on is its own pages. */
+  async typesetHere() {
+    // Over the pages the last crumb has no menu.
+    if ((await this.viewShown()) === 'pages') await this.view('text');
+    await this.thisElement('Typeset from here');
+    await this.waitFor('[data-path] [data-crumb-last] [data-document-sign]', 5000);
+    await sleep(300);
+  }
+
   /**
    * Opens the menu of an element of the side that has the focus by its
    * name: a right click on its heading in the text view, else on its box in

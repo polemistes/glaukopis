@@ -44,8 +44,8 @@
     hasChildren: boolean;
     /** Inherited: the element or one above it is left out of the document. */
     excluded: boolean;
-    /** Marked as the document: its box carries the sign of the typesetting. */
-    isDocument?: boolean;
+    /** It is typeset by itself: its box carries the sign of the typesetting. */
+    typeset?: boolean;
     /** Those of the others who are at this element. */
     others?: Other[];
     /** What it is in the document, where that is said. */
@@ -80,7 +80,7 @@
     renaming,
     hasChildren,
     excluded,
-    isDocument = false,
+    typeset = false,
     others = [],
     says = null,
     partMenu,
@@ -162,7 +162,7 @@
   )}px)"
 >
   <div class="caption">
-    {#if isDocument && !still && !renaming}<span
+    {#if typeset && !still && !renaming}<span
         class="document"
         role="img"
         aria-label={t('project-the-document')}
@@ -461,7 +461,7 @@
     color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
-  /* The sign of the element marked as the document: the open book of the Typesetting button. */
+  /* The sign of an element that is typeset: the open book of the Typesetting button. */
   .caption .document {
     display: inline-flex;
     vertical-align: -0.15em;

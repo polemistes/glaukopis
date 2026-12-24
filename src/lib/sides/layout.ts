@@ -4,8 +4,7 @@
  * text, where the text of each element was read, how wide its outline
  * stands, where it was left, the element and the way it was shown, and what
  * stood beside it then where that was its own: its tabs, or itself the other
- * way, the element marked as the document, the
- * message of the chat that was read last, what is written
+ * way, the message of the chat that was read last, what is written
  * in a field and not yet sent, with the comment that is being begun,
  * and where the pages of each document were read, and how.
  * What the window shows, its sides and its panes, is the
@@ -58,8 +57,6 @@ export interface StoredView {
   /** Where the project was left. */
   at?: string;
   mode?: MapMode;
-  /** The element marked as the document, where one is. */
-  document?: string;
   /** The message of the chat read last, where one was. */
   chat?: ReadMark;
   /** What is written in a field and not yet sent, by the field. */
@@ -79,8 +76,6 @@ export interface Memory {
   outlineWidth: number;
   left: Left | null;
   beside: Beside | null;
-  /** The element marked as the document, or none. */
-  document: string | null;
   /** The message of the chat read last, or none. */
   chat: ReadMark | null;
   /** What is written in a field and not yet sent, by the field. */
@@ -119,7 +114,6 @@ export function readMemory(stored: unknown): Memory {
         : OUTLINE_WIDTH,
     left: at ? { at, mode: mode ?? 'diagram' } : null,
     beside: readBeside(s.beside),
-    document: typeof s.document === 'string' && s.document ? s.document : null,
     chat: readMark(s.chat),
     drafts: readDrafts(s.drafts),
     commenting: readBeginning(s.commenting),
@@ -184,18 +178,8 @@ export function leftAt(memory: Memory, elements: Elements): Left {
 }
 
 /**
- * The document of a side: the element marked as the document where the
- * project has one and it is there, else the element in view.
- * The mark is tested against the elements, not against the way down to the
- * element in view: it holds wherever one is in the project.
- */
-export function documentOf(marked: string | null, elements: Elements, at: string): string {
-  return marked && inView(elements, marked) ? marked : at;
-}
-
-/**
  * What is kept: the cameras and the tops of elements that are there, the
- * folds given, the mark where its element is there, the message read last,
+ * folds given, the message read last,
  * the fields in which something is written and not yet sent, the comment
  * being begun where its element is there, and where the pages of documents
  * that are there were left.
@@ -222,7 +206,6 @@ export function toStore(memory: Memory, elements: Elements, folded: string[]): S
               : memory.beside,
         }
       : {}),
-    ...(inView(elements, memory.document ?? undefined) ? { document: memory.document! } : {}),
     ...(memory.chat ? { chat: memory.chat } : {}),
     ...(Object.keys(drafts).length ? { drafts } : {}),
     ...(memory.commenting && inView(elements, memory.commenting.element)

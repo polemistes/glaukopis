@@ -180,7 +180,7 @@
     });
   });
 
-  // What the design of the document says of the numbers of a stretch that
+  // What the design of the document that is shown says of the numbers of a stretch that
   // does not say: every how many, and on which side, and where
   // the annotations of lines stand. The editor
   // is given it through a hook. The numbers of lines and the brackets of
@@ -192,7 +192,7 @@
   // depends on; the rest is read untracked.
   const numbersLayout = $derived.by<NumbersLayout>(() => {
     if (kind !== 'body' || !owner || !holder.has(owner)) return LAYOUT_NUMBERS;
-    const shown = holder.shownOf(owner);
+    const shown = holder.shownOf(at ?? owner);
     const verse = shown?.verse;
     return {
       every: verse?.every ?? LAYOUT_NUMBERS.every,
@@ -209,7 +209,9 @@
    */
   const gaps = $derived.by(() => {
     const verse =
-      kind === 'body' && owner && holder.has(owner) ? holder.shownOf(owner)?.verse : undefined;
+      kind === 'body' && owner && holder.has(owner)
+        ? holder.shownOf(at ?? owner)?.verse
+        : undefined;
     const { numbersGap, acrossGap, besideGap } = verse ?? LAYOUT_GAPS;
     return { numbers: `${numbersGap}pt`, across: `${acrossGap}pt`, beside: `${besideGap}pt` };
   });

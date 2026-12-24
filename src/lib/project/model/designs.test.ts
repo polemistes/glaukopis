@@ -135,6 +135,7 @@ describe('what a document says of its pages', () => {
     p.checkpoint();
     p.sayDesign(PROJECT, { 'styles/text/size': undefined });
     expect(p.designSaid(PROJECT)).toEqual({ 'pages/text/boxes/head': null });
+    expect(p.withinSaid(PROJECT)).toEqual({});
     p.undo();
     expect(p.designSaid(PROJECT)['styles/text/size']).toBe(11);
     p.undo();
@@ -307,6 +308,8 @@ describe('what a document says of its pages', () => {
       'pages/opening': { boxes: boxed(under) },
       'pages/text/boxes/small/carries': { element: under },
     });
+    // What holds within it on the pages of the whole is another thing, by the same paths.
+    p.sayWithin(id, { 'styles/text/size': 8 });
     p.adjust(id, { on: 'line', from: at(1, 1), said: { spaces: 1 } });
 
     const q = project('Other');
@@ -319,6 +322,7 @@ describe('what a document says of its pages', () => {
       'pages/opening': { boxes: boxed(child) },
       'pages/text/boxes/small/carries': { element: child },
     });
+    expect(q.withinSaid(made)).toEqual({ 'styles/text/size': 8 });
     expect(q.adjustmentsOf(made)).toMatchObject([
       { on: 'line', from: at(1, 1), said: { spaces: 1 } },
     ]);

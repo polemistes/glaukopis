@@ -6,6 +6,7 @@ import {
   outdent,
   putDragged,
   removeElements,
+  setAsItems,
   shift,
   standsAt,
 } from './elements';
@@ -244,7 +245,7 @@ describe('Set as and Label, in the menu of an element', () => {
 
   it('makes a part of one’s own with an id that is made up, called as the writer says, in one step', () => {
     const { p, a } = book();
-    const id = makeOwnPart(p, [a], 'Interlude')!;
+    const id = makeOwnPart(p, [a], 'Interlude', PROJECT)!;
     expect(id).not.toMatch(/interlude/i);
     expect(p.node(a)?.as).toBe(id);
     expect(levelsAt(p, a).others.map((o) => o.called)).toEqual([
@@ -288,6 +289,50 @@ describe('Set as and Label, in the menu of an element', () => {
     // A part of the catalogue is no label.
     p.setKind([a], 'abstract');
     expect(p.node(a)?.kind).toBe(character);
+  });
+});
+
+describe('an element typeset from', () => {
+  const item = (p: Project, id: string) =>
+    elementMenu(p, [id], {}).find((i) => 'label' in i && i.label === 'Typeset from here') as {
+      checked?: boolean;
+      disabled?: boolean;
+      action: () => void;
+    };
+
+  it('is checked in its menu, where it is turned on and off, and always at the top, which is grey', async () => {
+    const { p, a, b } = project();
+    expect(item(p, PROJECT)).toMatchObject({ checked: true, disabled: true });
+    expect(item(p, a)).toMatchObject({ checked: undefined, disabled: false });
+    p.setDocument(a, { template: 'plain' });
+    p.holdType(a, { type: { id: 'plain', name: '' } as never }, true);
+    expect(item(p, a).checked).toBe(true);
+    expect(item(p, b).checked).toBeUndefined();
+    item(p, a).action();
+    expect([p.node(a)!.document.template, item(p, a).checked]).toEqual([undefined, undefined]);
+    item(p, a).action();
+    expect([p.node(a)!.document.template, item(p, a).checked]).toEqual(['plain', true]);
+  });
+
+  it('is set as what the document it stands in has, and not as what its own type has', () => {
+    const { p, a, b } = project();
+    const type = (levels: string[]) => ({
+      type: { id: 'x', name: '' } as never,
+      design: { levels } as never,
+    });
+    p.holdType(PROJECT, type(['part', 'chapter']));
+    p.setDocument(a, { template: 'x' });
+    p.holdType(a, type(['section']));
+    const levels = (id: string, at?: string) =>
+      setAsItems(p, [id], undefined, at).flatMap((i) =>
+        'label' in i && ['Part', 'Chapter', 'Section'].includes(i.label) ? [i.label] : [],
+      );
+    const under = p.addChild(a, { title: 'Under A' })!;
+    for (const id of [a, b]) expect(levels(id)).toEqual(['Part', 'Chapter']);
+    // What stands in it is of either, by whose pages are shown.
+    expect(levels(under)).toEqual(['Section']);
+    expect(levels(under, PROJECT)).toEqual(['Part', 'Chapter']);
+    expect(levels(a, a)).toEqual(['Part', 'Chapter']);
   });
 });
 

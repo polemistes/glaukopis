@@ -4,7 +4,7 @@ import type { HeldType } from '$lib/project/model/changing/held-types';
 import { leanDocument } from '$lib/project/model/document';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { designAt } from './designs';
+import { designAt, designSaidIn, designWithin, sayDesignIn } from './designs';
 
 const type = (id: string, size: number): HeldType => ({
   type: { id, name: id } as Template,
@@ -32,29 +32,51 @@ describe('how the pages of a document are asked for', () => {
     expect(asked(p, tides)).toEqual(asked(p, PROJECT));
   });
 
-  it('is what is said for all of it, from the element that holds the design in to the document', () => {
+  it('is what is said of all its pages, and what holds within its elements apart from that', () => {
     const { p, part, tides } = book();
-    p.sayDesign(PROJECT, size(11));
-    p.sayDesign(part, size({ by: 1 }));
-    p.sayDesign(tides, size({ by: -0.5 }));
-    expect(asked(p, tides).changes).toEqual([size(11), size({ by: 1 }), size({ by: -0.5 })]);
-    // Of the whole, what is said in an element holds in that alone.
-    expect(asked(p, PROJECT)).toMatchObject({
+    sayDesignIn(p, PROJECT, size(11));
+    sayDesignIn(p, PROJECT, size({ by: 1 }), part);
+    sayDesignIn(p, PROJECT, size({ by: -0.5 }), tides);
+    const whole = {
+      design: { styles: { text: { size: 10 } } },
       changes: [size(11)],
       within: { [part]: size({ by: 1 }), [tides]: size({ by: -0.5 }) },
-    });
-    expect(asked(p, part).within).toEqual({ [tides]: size({ by: -0.5 }) });
+    };
+    expect(asked(p, PROJECT)).toEqual(whole);
+    expect(designSaidIn(p, PROJECT)).toEqual(size(11));
+    expect(designSaidIn(p, PROJECT, part)).toEqual(size({ by: 1 }));
+    // As it holds within one: of all, and of each that it stands in.
+    expect(designWithin(p, PROJECT, tides).changes).toEqual([
+      size(11),
+      size({ by: 1 }),
+      size({ by: -0.5 }),
+    ]);
   });
 
-  it('has nothing of what an element says of a design of its own, and is then made by that', () => {
-    const { p, tides } = book();
-    p.setDocument(tides, { template: 'article' });
-    p.holdType(tides, type('article', 8), true);
-    p.sayDesign(tides, size(9));
-    expect(asked(p, PROJECT).within).toBeUndefined();
-    expect(asked(p, tides)).toEqual({
-      design: { styles: { text: { size: 8 } } },
-      changes: [size(9)],
+  it('has nothing of what a typeset element in it says of its own pages, but for a box that shows it', () => {
+    const { p, part, tides } = book();
+    p.setDocument(part, { template: 'article', lineNumbers: true });
+    p.holdType(part, type('article', 8), true);
+    sayDesignIn(p, part, size(9));
+    sayDesignIn(p, part, size({ by: 2 }), tides);
+    sayDesignIn(p, PROJECT, size(7), part);
+    const lines = { 'lines/pages': true, 'lines/every': 1 };
+    const own = { design: { styles: { text: { size: 8 } } }, changes: [lines, size(9)] };
+    // By itself it is as it says of its own pages, and what holds within it in the book is not of those.
+    expect(asked(p, part)).toEqual({ ...own, within: { [tides]: size({ by: 2 }) } });
+    // In the book it is as the book is, with what is said within it there.
+    expect(asked(p, PROJECT)).toEqual({
+      design: { styles: { text: { size: 10 } } },
+      within: { [part]: size(7), [tides]: size({ by: 2 }) },
+      types: { [part]: own },
+    });
+    // What the book says of its lines is of its own text, and not of one in a box.
+    p.setDocument(part, { lineNumbers: undefined });
+    p.setDocument(PROJECT, { lineNumbers: true });
+    expect(asked(p, part).changes).toEqual([lines, size(9)]);
+    expect(asked(p, PROJECT)).toMatchObject({
+      changes: [lines],
+      types: { [part]: { changes: [size(9)] } },
     });
   });
 

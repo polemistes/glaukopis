@@ -127,7 +127,7 @@ async function aManuscript() {
   await documents.reload();
   const p = new Project(null);
   p.begin('On the north');
-  await chooseType(p, PROJECT, 'manuscript', 'manuscript');
+  await chooseType(p, PROJECT, 'manuscript');
   p.sayDesign(PROJECT, {
     'styles/text/size': 11,
     'styles/text/font': 'EB Garamond',
@@ -206,13 +206,13 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     const id = await saveOwnType(p, PROJECT, 'Northern');
     const other = new Project(null);
     other.begin('Another');
-    await chooseType(other, PROJECT, id, id);
+    await chooseType(other, PROJECT, id);
     expect(other.passageKind(kind)).toMatchObject({ name: 'Verse', basedOn: 'quote' });
     await vi.waitFor(() => expect(other.fonts.map((f) => f.hash)).toEqual([HASH]));
     expect(core.fonts).toEqual([[HASH]]);
     expect(designOf(other, PROJECT).design).toEqual(core.types[id].design);
     // Chosen again, nothing is given twice; undone, the kinds go with it.
-    await chooseType(other, PROJECT, id, null);
+    await chooseType(other, PROJECT, id);
     expect(other.passageKinds).toHaveLength(1);
     other.undo();
     other.undo();

@@ -53,9 +53,9 @@ use crate::templates::kinds::{Place as PartPlace, place_of};
 use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
 use crate::tools::{self, Tools};
 use crate::tr;
-use glaukopis_pages::{Adjusted, Design, Nearer, Said};
+use glaukopis_pages::{Adjusted, Design, Said};
 
-use form::{Form, There};
+use form::{DesignHeld, Form, NearerSaid, There};
 use pandoc::{Converter, Extras, Flavour, PageBegins, meta_inlines, meta_list, meta_string, meta_text};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -165,6 +165,9 @@ pub struct Request {
     pub changes: Vec<Said>,
     #[serde(default)]
     pub within: BTreeMap<String, Said>,
+    /// The elements that have a document type of their own, by their ids, each with its design.
+    #[serde(default)]
+    pub types: BTreeMap<String, DesignHeld>,
     #[serde(default)]
     pub adjusted: Vec<Adjusted>,
     /// The template whole; the plain one where nothing is given.
@@ -201,6 +204,7 @@ impl Request {
             design,
             changes: Vec::new(),
             within: BTreeMap::new(),
+            types: BTreeMap::new(),
             adjusted: Vec::new(),
             template: Template::plain(),
             output: document_output(),
@@ -219,7 +223,13 @@ impl Request {
             (Design::plain(), Vec::new())
         });
         said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
-        let nearer = Nearer { within: self.within.clone(), adjusted: self.adjusted.clone(), ..Nearer::default() };
+        let nearer = NearerSaid {
+            within: self.within.clone(),
+            types: self.types.clone(),
+            adjusted: self.adjusted.clone(),
+            writes: None,
+        };
+        let nearer = nearer.laid(&mut said);
         let mut document = self.document.clone();
         let form = Form::with_pictures(&mut document, &design, &nearer, pictures);
         (document, form, said)

@@ -78,7 +78,7 @@ export function typeAsked(
   design: Design,
   fonts: readonly string[] = [],
 ): PagesRequest {
-  const { changes: _c, within: _w, adjusted: _a, fonts: carried = [], ...rest } = asked;
+  const { changes: _c, within: _w, types: _t, adjusted: _a, fonts: carried = [], ...rest } = asked;
   const all = [...new Set([...carried, ...fonts])];
   return { ...rest, design, ...(all.length ? { fonts: all } : {}) };
 }

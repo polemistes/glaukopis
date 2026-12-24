@@ -5,7 +5,7 @@
 // is adjusted on them is seen in the first, and undone with Ctrl+Z there. A
 // double click on a word selects it in the text of the first window, also from
 // the library; Show on the page goes to the pages in the second; the side moved
-// to another element, and to another document, is followed. Put back into the
+// to an element that is typeset by itself, and to another document, is followed. Put back into the
 // window closes it, and the side has its pages where they stood; its size is
 // kept; closed as any window is, it is only gone; asked for again while it is
 // there, it is the same one. The child that keeps the pages goes with it; and it
@@ -193,6 +193,8 @@ try {
   // What was brought in stands under the document, with its chapters under it.
   await app.openMap('The Sea');
   await app.openMap('The winds');
+  // Typeset by itself, it has pages of its own.
+  await app.typesetHere();
   await app.switchTo(second);
   now = await until('the element of the side', async () => {
     const r = await row(app);
@@ -201,7 +203,7 @@ try {
   await drawn(app);
   now = await row(app);
   await app.screenshot('pages-window-7-element');
-  check('the side at another element is followed', now.name === 'The winds' && now.count > 0 && now.count < read.count, `${now.name}, ${now.count} pages of ${read.count}`);
+  check('the side at an element that is typeset by itself is followed', now.name === 'The winds' && now.count > 0 && now.count < read.count, `${now.name}, ${now.count} pages of ${read.count}`);
   await app.switchTo(first);
   await app.go(seaAt);
   await app.switchTo(second);

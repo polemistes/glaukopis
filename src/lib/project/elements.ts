@@ -38,7 +38,8 @@ import { sayWhen } from './when.svelte';
 import { insertPartItems } from '$lib/document/adding-parts';
 import { kindColour } from './model/kinds';
 import { manageKinds, newKind } from './kinds.svelte';
-import { holderOf } from '$lib/document/documents.svelte';
+import { isTypeset, typesetAt, typesetOver } from '$lib/document/documents.svelte';
+import { typesetFrom } from '$lib/document/held-types.svelte';
 import { addCataloguePart, levelByPlace, levelsAt } from '$lib/document/levels';
 import { askOwnPart } from './own-part.svelte';
 import { pageNumbersItem } from '$lib/pages';
@@ -95,8 +96,6 @@ export interface ElementActions {
   at?: string;
   /** Brings a document in, as a branch under the element; where the view does not say, the menu does it itself. */
   documentInto?: (id: string) => void;
-  /** The element marked as the document, and how the mark is set or taken off; where it is not given, the menu has no item for it. */
-  document?: DocumentMark;
   /** The order elements chosen are joined in, as the view reads them; where it is not given, the order of the tree. */
   joinOrder?: (ids: string[]) => string[];
 }
@@ -133,12 +132,6 @@ export function joinChosen(project: Project, ids: string[], actions: ElementActi
     message: t('project-joined', { count: order.length }),
     action: { label: t('common-undo'), run: () => project.undo() },
   });
-}
-
-/** The element of a project marked as the document, and how the mark is set or taken off. */
-export interface DocumentMark {
-  readonly marked: string | null;
-  mark: (id: string | null) => void;
 }
 
 /**
@@ -389,9 +382,9 @@ export async function sendElements(
   return count;
 }
 
-/** The document an element's menu speaks of: the one asked for, else the nearest that holds a type. */
+/** The document an element's menu speaks of: the one asked for, where the element is a part of that; else the one it is a part of. */
 const documentFor = (project: Project, id: string, at?: string) =>
-  at && project.node(at) ? at : holderOf(project, id).holder;
+  at && id !== at && project.pathTo(id).includes(at) ? at : typesetOver(project, id);
 
 /**
  * The menu *Set as*, for all of some elements (sketch 30 of the typesetting):
@@ -415,19 +408,19 @@ export function setAsItems(
     return insertPartItems(project, PROJECT, (id) => select?.([id]));
   // The top of the project is set as nothing, among others chosen with it.
   const chosen = ids.filter((id) => id !== PROJECT);
+  const document = documentFor(project, ids[0], at);
   // A part that comes with Glaukopis, chosen under *More…*, is added to the
   // document's other parts with the setting, in the same step of undo.
   const set = (as: string | null, adding = false) => {
     project.checkpoint();
     project.transact(() => {
-      if (adding && as) addCataloguePart(project, ids[0], as);
+      if (adding && as) addCataloguePart(project, document, as);
       project.setAs(chosen, as);
     });
     project.checkpoint();
   };
   const said = nodes.every((n) => n.as === nodes[0].as) ? nodes[0].as : undefined;
-  const document = documentFor(project, ids[0], at);
-  const levels = levelsAt(project, ids[0]);
+  const levels = levelsAt(project, document);
   const byPlace = levelByPlace(
     project,
     document,
@@ -464,7 +457,11 @@ export function setAsItems(
         ] as MenuItem[])
       : []),
     { kind: 'separator' },
-    { label: t('project-set-as-own'), icon: Plus, action: () => askOwnPart(project, chosen) },
+    {
+      label: t('project-set-as-own'),
+      icon: Plus,
+      action: () => askOwnPart(project, chosen, document),
+    },
   ];
 }
 
@@ -528,6 +525,8 @@ export function elementMenu(
     [actions.at, routeAt()].find((id) => id && project.node(id)) ??
     tree.parent.get(first.id) ??
     PROJECT;
+  /** The document that is shown there. */
+  const document = typesetAt(project, inView);
   const hasChildren = one ? (tree.children.get(one.id)?.length ?? 0) > 0 : false;
   const pinned = nodes.some((n) => n.pos && tree.parent.get(n.id));
   const branchPinned =
@@ -685,19 +684,15 @@ export function elementMenu(
         shortcut: keysFor('document-settings'),
         action: () => aboutDocumentUi.open({ project, at: one.id }),
       },
-      // Checked on the element that is the document, where choosing it takes the mark off;
+      // Checked on an element that is typeset, where choosing it turns that off, and always at the top;
       // unchecked, it says nothing, so that the menus of the others have no column of checks.
-      ...(actions.document
-        ? [
-            {
-              label: t('project-make-document'),
-              icon: BookOpenText,
-              checked: one.id === actions.document.marked || undefined,
-              action: () =>
-                actions.document!.mark(one.id === actions.document!.marked ? null : one.id),
-            },
-          ]
-        : []),
+      {
+        label: t('project-make-document'),
+        icon: BookOpenText,
+        checked: isTypeset(project, one.id) || undefined,
+        disabled: isProject,
+        action: () => void typesetFrom(project, one.id, !isTypeset(project, one.id)),
+      },
       {
         label: t('project-document-into'),
         icon: FileInput,
@@ -741,7 +736,7 @@ export function elementMenu(
       kind: 'submenu',
       label: t(isProject && one ? 'project-insert-part' : 'project-set-as'),
       icon: Shapes,
-      items: setAsItems(project, ids, actions.select, actions.document?.marked ?? undefined),
+      items: setAsItems(project, ids, actions.select, document),
     },
     { kind: 'submenu', label: t('kinds-kind'), icon: Tag, items: labelItems(project, ids) },
   );
@@ -775,7 +770,7 @@ export function elementMenu(
 
   // Whether the name is printed as a heading: as the document says, or said of the element.
   // The top is under nothing, and its name is the title and never a heading; nor is
-  // the name of an element the typesetting starts at, whatever it says here.
+  // the name of what is typeset on its own pages, whatever it says here.
   if (!isProject) {
     const printed = nodes.every((n) => n.printed === nodes[0].printed)
       ? nodes[0].printed
@@ -816,7 +811,7 @@ export function elementMenu(
       },
     });
     // What has no name, and is of no level and no other part, has none to be without.
-    const { is } = numbering.of(project, actions.document?.marked ?? inView);
+    const { is } = numbering.of(project, document);
     if (nodes.some((n) => n.titleHtml || is[n.id] || project.numberedSaid(n.id) !== null))
       items.push({
         kind: 'submenu',

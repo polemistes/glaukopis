@@ -88,6 +88,8 @@ try {
     await app.waitGone('dialog[open]', 15000);
     await sleep(600);
     await app.openMap(file);
+    // Its pages are to be its own, and not those of the document it is brought into.
+    await app.typesetHere();
     await sleep(900);
   };
   /** The paragraphs of the text in view: the number shown before each, its kind, its indent, its words. */

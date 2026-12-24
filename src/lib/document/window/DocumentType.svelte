@@ -32,7 +32,13 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { limitsBrought, pagesBrought, partsBrought } from '../brings';
-  import { documents, PLAIN_TEMPLATE, templateName, typeAtCached } from '../documents.svelte';
+  import {
+    documents,
+    PLAIN_TEMPLATE,
+    templateName,
+    typeAtCached,
+    typesetAt,
+  } from '../documents.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -53,7 +59,7 @@
 
   interface Props {
     project: Project;
-    /** The element whose document is chosen for: it and what is under it. */
+    /** The element that a type is chosen for: it is typeset with it from then on. */
     at: string;
     /** Closes Document properties: a template chosen by a double click is done with. */
     onclose: () => void;
@@ -78,6 +84,8 @@
   const own = $derived(node?.document ?? {});
   const inherited = $derived(project.documentOf(at));
   const choice = $derived(documents.choice(project, at));
+  /** The element whose document it is in, which is itself where it is typeset: the type in use, its levels and what is saved as a type are of that. */
+  const holder = $derived(typesetAt(project, at));
 
   $effect(() => {
     documents.load();
@@ -234,12 +242,10 @@
   // ---- choosing ----
 
   /**
-   * Chooses a template for the element, which the document then holds as
-   * this computer has it now, in one step of undo; the type it
-   * has already is taken anew. Choosing what the document is without a
-   * choice of the element's own, the type of the element over it, leaves the
-   * element saying nothing: it is that type, and follows it. What goes with
-   * the type it had is told first (`chooseTypeTold`).
+   * Chooses a template for the element, which is then typeset with it and
+   * holds it as this computer has it now, in one step of undo; the type it
+   * has already is taken anew. What goes with the type it had is told first
+   * (`chooseTypeTold`).
    */
   const setTemplate = (id: string) => chooseTypeTold(project, at, id);
 
@@ -301,7 +307,7 @@
     }
     let id: string;
     try {
-      id = await saveOwnType(project, at, name, other?.id, parts);
+      id = await saveOwnType(project, holder, name, other?.id, parts);
     } catch (error) {
       notifyError(t('template-save-failed'), error);
       return '';
@@ -441,7 +447,7 @@
         class="link levels"
         data-levels-and-parts
         onclick={() => {
-          if (levelsOnPages(project, at)) onclose();
+          if (levelsOnPages(project, holder)) onclose();
         }}>{t('chooser-levels')}</button
       >
     {/if}
@@ -478,7 +484,7 @@
 {:else if naming}
   <OwnTypeSaving
     {project}
-    {at}
+    at={holder}
     name={template?.group === 'own' ? template.name : ''}
     ondone={saveAs}
     onclose={() => (naming = null)}

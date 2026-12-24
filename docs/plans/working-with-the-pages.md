@@ -595,7 +595,7 @@ is taken out whole, and not kept beside the new. The files named are in `src/lib
 `settings.js` what stands in the panel for each, with the words. What the program has besides and the sketch does not, stays:
 all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks beside what is wrong.
 
-### 1. What is typeset is saved in the document
+### 1. What is typeset is saved in the document (done 2026-12-24)
 
 - **An element is typeset where it has a document type**, and the top always is. *Typeset from here* on an element gives it
   the *Plain document* until another is chosen. Taken off, it keeps what was said of its pages, and has it again when it is
@@ -847,8 +847,20 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **The leaflet, the poster and the magazine of the program have *Heading* on** for the elements in their boxes, so that they
   come out as before.
 
+- **A type that is chosen for an element is said by that element**, also where it is the type of the document over it. To have
+  it follow that again, *Typeset from here* is taken off. It keeps its type, and what was said of its pages, for when it is put
+  on again.
+- ***Document properties* in the menu of an element opens for that element**, also where it is not typeset, as the language of
+  a part and the author of a chapter are said there.
+- **The lines of an element with a type of its own, in a box, are numbered** where it says so itself.
+- **Pieces that do not depend on each other were built at the same time**, 5 beside 1 and 2, and each went into `main` when it was
+  done.
+
 ## To tell the owner
 
 When all is finished: what could be lost of the owner's own files, and what was thought of and not built.
 
-Nothing yet.
+- **In documents that are there already**: what was changed within an element (*In “…”*) no longer shows on the pages of the
+  whole, unless it is said again, as it is read as said of the element's own pages. Where the typesetting was set to start is
+  forgotten. An element that already had a type has pages of its own as soon as one is in it, also a document whose type was
+  chosen and that was then brought into another.

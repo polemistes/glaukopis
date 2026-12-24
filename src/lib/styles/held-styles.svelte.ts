@@ -18,7 +18,7 @@ import { untrack } from 'svelte';
 import { stylesRead } from '$lib/api/documents';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { documents } from '$lib/document/documents.svelte';
+import { documents, isTypeset } from '$lib/document/documents.svelte';
 
 /**
  * The elements whose documents may have a style of their own: the top of the
@@ -61,6 +61,18 @@ export function stylesUsedCached(project: Project): Set<string> | undefined {
   });
 }
 
+/**
+ * The styles of the types that elements have kept from when they were typeset
+ * (*Typeset from here*, turned off): each has its own again when it is so again.
+ */
+const stylesAside = (project: Project): Set<string> =>
+  new Set(
+    project.documentElements().flatMap((id) => {
+      const style = isTypeset(project, id) ? undefined : project.node(id)?.heldType?.type.style;
+      return style ? [style] : [];
+    }),
+  );
+
 /** The same, once every type its documents have has been read. */
 export async function stylesUsed(project: Project): Promise<Set<string>> {
   const out = new Set<string>();
@@ -85,14 +97,17 @@ export async function takeStyle(project: Project, id: string): Promise<boolean> 
  * A style was chosen for a document of a project, by itself or by its type:
  * the style chosen, where one is named, is taken anew as this computer has
  * it now; every other style the project now uses and does not hold is
- * taken; and the copies that no document uses any longer are let go.
+ * taken; and the copies that no document uses any longer are let go, but for
+ * those of the types that elements have put aside.
  */
 export async function styleChosen(project: Project, id?: string) {
   try {
     if (id) await takeStyle(project, id);
     const used = await stylesUsed(project);
     for (const style of used) if (!project.styleCopy(style)) await takeStyle(project, style);
-    for (const held of project.styles) if (!used.has(held.id)) project.dropStyle(held.id);
+    const aside = stylesAside(project);
+    for (const held of project.styles)
+      if (!used.has(held.id) && !aside.has(held.id)) project.dropStyle(held.id);
   } catch (error) {
     // The document is cited with the computer's style meanwhile; the log says why.
     console.warn('the styles of the project could not be kept', error);

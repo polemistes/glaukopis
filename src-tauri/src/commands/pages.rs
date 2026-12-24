@@ -14,11 +14,12 @@ use tauri::ipc::Response;
 use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
+use glaukopis_core::export::form::NearerSaid;
 use glaukopis_core::library::fonts::{FontFile, of_library, take_in};
 use glaukopis_core::library::profiles::{self, ProfileFile};
 use glaukopis_core::pages::{
     self, AskedOf, Booklet, BookletTold, BoxOn, DesignShown, FontHas, Found, InStep, Lack, Laid, Laying, LookTold,
-    Made, Nearer, PageDrawn, PageMap, PagesMade, Spot, Wanted,
+    Made, PageDrawn, PageMap, PagesMade, Spot, Wanted,
 };
 
 use super::lean::{LeanDocument, Sent};
@@ -42,13 +43,13 @@ pub struct PagesRequest {
     /// The design the document holds; the plain one where nothing is given.
     #[serde(default)]
     pub design: Option<Value>,
-    /// What is said otherwise than its design, each by its path, from the
-    /// element that holds the design in to the document itself.
+    /// What is said otherwise than its design for all its pages, each by its
+    /// path, and each laid on what those before it came to.
     #[serde(default)]
     pub changes: Vec<Map<String, Value>>,
-    /// What is said within elements of it, and of single places.
+    /// What is said within elements of it, and of single places, and the designs of those that have a type of their own.
     #[serde(flatten)]
-    pub nearer: Nearer,
+    pub nearer: NearerSaid,
     /// The files of the fonts that it carries, by their hashes.
     #[serde(default)]
     pub fonts: Vec<String>,

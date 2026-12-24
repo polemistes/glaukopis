@@ -144,8 +144,9 @@ try {
   const shield = pieces.findLast((piece) => piece.words.trim() === 'The shield');
   check('and lead to them', !!led && led.to === shield?.page, JSON.stringify({ led, page: shield?.page }));
 
-  // --- Typeset from the first chapter ---
-  await app.elementMenu('Achilles', 'Typeset from here');
+  // --- The first chapter typeset by itself: its pages are its own ---
+  await app.openMap('Achilles');
+  await app.typesetHere();
   text = await pagesText();
   const alone = between(text, 'Works on Achilles', null);
   check(
@@ -154,7 +155,8 @@ try {
     text.slice(0, 400),
   );
   await app.screenshot('parts-wherever-3-from-the-chapter');
-  await app.elementMenu('Achilles', 'Typeset from here');
+  await app.thisElement('Typeset from here');
+  await app.up();
 
   // --- A bibliography of the whole document lists every work ---
   await app.view('diagram');

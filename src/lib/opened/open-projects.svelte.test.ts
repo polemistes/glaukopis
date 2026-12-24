@@ -36,7 +36,6 @@ function opener() {
             view: {
               at: 'x',
               mode: 'text',
-              document: 'chapter',
               chat: { id: 'm1', created: '2026-11-13T09:00:00Z' },
               drafts: { chat: 'Shall we', 'answer:t1': 'Yes', 'answer:gone': 'No' },
               commenting: { element: 'chapter' },
@@ -72,19 +71,6 @@ describe('the projects the sides show', () => {
     await open.release('a');
     expect(calls.slice(-3)).toEqual(['away a', 'save a', 'close a']);
     expect(open.get('a')).toBeUndefined();
-  });
-
-  it('bring back the element marked as the document, and keep it while it is there', async () => {
-    const { o } = opener();
-    const open = new OpenProjects(o);
-    const one = open.acquire('a');
-    await settle();
-    expect(one.document).toBe('chapter');
-    expect(one.toStore().document).toBe('chapter');
-    one.document = 'gone';
-    expect(one.toStore()).not.toHaveProperty('document');
-    one.document = null;
-    expect(one.toStore()).not.toHaveProperty('document');
   });
 
   it('bring back the message of the chat read last, and keep the one read since', async () => {

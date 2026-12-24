@@ -369,8 +369,8 @@ project-library-no-images-hint = Add images from files, or drop them on a text.
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 project-beside-tabs = The document's tabs
 
-# The element the typesetting starts at (docs/plans/the-document-marked-in-the-tree.md).
-# In the menu of an element; checked on the element the typesetting starts at, where choosing it takes the mark off.
+# An element that is typeset by itself, with pages of its own.
+# In the menu of an element; checked on one that is, where choosing it turns it off, and grey at the top, which always is.
 project-make-document = Typeset from here
-# The sign of the element the typesetting starts at, in the path, the list and the head of the typesetting pane.
+# The sign of such an element, in the path, the list and the diagram.
 project-the-document = Typeset from here

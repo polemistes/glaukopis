@@ -45,6 +45,6 @@ export const typeMayBeNameless = (id: string): Promise<boolean> =>
 
 /** Gives a document that was just made its type, with the reference style that goes with it. */
 export async function giveType(project: Project, id: string) {
-  await chooseType(project, PROJECT, id, id);
+  await chooseType(project, PROJECT, id);
   await styleChosen(project);
 }

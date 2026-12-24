@@ -13,6 +13,7 @@
 
 import type { MapBox, PageMap } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { drawnBy, pathFor, sayOfDrawn } from '../drawn-boxes';
 
@@ -63,7 +64,7 @@ export function saidOf(
     : Object.fromEntries(
         names.flatMap((name) => {
           const path = pathOf(box, name);
-          const all = project.designSaid(at);
+          const all = designSaidIn(project, at);
           return path && path in all ? [[name, all[path]]] : [];
         }),
       );
@@ -93,7 +94,7 @@ export function sayOfAll(
       if (path) design[path] = value;
     }
   }
-  if (Object.keys(design).length) project.sayDesign(at, design);
+  if (Object.keys(design).length) sayDesignIn(project, at, design);
 }
 
 /** The boxes, each once: a box of a design is the same on every page that has it. */

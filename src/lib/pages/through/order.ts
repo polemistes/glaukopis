@@ -10,6 +10,7 @@
 
 import type { MapBox, PageMap } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
+import { sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { drawnBy, pathFor, sayOfDrawn, type Rect } from '../drawn-boxes';
 import { keptOf, type Kept } from './all-boxes';
@@ -127,5 +128,5 @@ export function sayOrder(
       if (drawn) sayOfDrawn(project, at, drawn, { textOrder: number });
     } else if (box.path) design[`${pathFor(box.path, box.design)}/${asStep('textOrder')}`] = number;
   }
-  if (Object.keys(design).length) project.sayDesign(at, design);
+  if (Object.keys(design).length) sayDesignIn(project, at, design);
 }

@@ -21,9 +21,10 @@ use serde_json::json;
 use crate::document::{Block, Document, Inline, Section, walk};
 use crate::error::{IoContext, Result};
 use crate::export::Context;
+use crate::export::form::NearerSaid;
 use crate::pages::{self, Wanted};
 use crate::tr;
-use glaukopis_pages::{Nearer, Said};
+use glaukopis_pages::Said;
 
 /// A text snippet as a book is made of it: its name and its text.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -160,7 +161,7 @@ pub fn pdf_of(
         document: document_of(text),
         design: None,
         changes: vec![plain_look(size)],
-        nearer: Nearer::default(),
+        nearer: NearerSaid::default(),
         tools: ctx.tools.clone(),
         resources: ctx.resources.to_path_buf(),
         // It cites nothing, so that no style is ever read.

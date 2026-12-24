@@ -27,7 +27,7 @@ import type {
   Spot,
   Step,
 } from '$lib/api/pages';
-import { hasDesignOfItsOwn, labelsAt } from '$lib/document/designs';
+import { labelsAt } from '$lib/document/designs';
 import type { Labelled } from '$lib/project/model/schema';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { t } from '$lib/i18n';
@@ -660,11 +660,7 @@ export function targetOf({ way, map, there, drawn }: Taken): Target | null {
   }
 }
 
-/**
- * The elements of the document that something stands in, the nearest first,
- * without the document itself. One that has a design of its own is none of
- * them: what is said in it is said of that design.
- */
+/** The elements of the document that something stands in, the nearest first, without the document itself. */
 function standsIn({ project, at }: About, element: string): string[] {
   const way = project.pathTo(element);
   let from = way.indexOf(at) + 1;
@@ -674,10 +670,7 @@ function standsIn({ project, at }: About, element: string): string[] {
     from = way.findIndex((id) => all.includes(id));
     if (from < 0) return [];
   }
-  return way
-    .slice(from)
-    .reverse()
-    .filter((id) => !hasDesignOfItsOwn(project, id));
+  return way.slice(from).reverse();
 }
 
 /** The design of pages that all others are based on. */
@@ -754,9 +747,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   let elements: string[] = [];
   // A margin is said in any element that the text of the page begins in; all else of a page, in one that begins it.
   if (ofPage)
-    elements = ((way.margin ? map?.beginsIn : map?.within) ?? []).filter(
-      (id) => id !== about.at && !hasDesignOfItsOwn(about.project, id),
-    );
+    elements = ((way.margin ? map?.beginsIn : map?.within) ?? []).filter((id) => id !== about.at);
   else if (of) {
     elements = standsIn(about, of);
     // A heading is the name of its element, and there is one: it begins with the one over that.

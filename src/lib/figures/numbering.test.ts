@@ -406,7 +406,7 @@ describe('the numbers as they are read', () => {
     expect(numbering.of(p, top)).toBe(after);
     expect(asked).toHaveLength(2);
     // And what is said of the design is asked with.
-    p.sayDesign(top, { 'styles/heading/numbered': true });
+    p.sayDesign(PROJECT, { 'styles/heading/numbered': true });
     numbering.of(p, top);
     await answered();
     expect(asked.at(-1)?.changes).toEqual([{ 'styles/heading/numbered': true }]);

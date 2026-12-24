@@ -11,7 +11,8 @@
 import { pagesKnown } from '$lib/api/contract.generated';
 import { partsInOrder } from '$lib/project/model/composition';
 import { asStep } from '$lib/document/design-paths';
-import { holderOf, typeAtCached } from '$lib/document/documents.svelte';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
+import { typeAtCached } from '$lib/document/documents.svelte';
 import { term } from '$lib/i18n';
 import { addPartOfType, firstName } from '$lib/document/adding-parts';
 import { designReader } from '$lib/document/levels';
@@ -172,11 +173,8 @@ export class LinesOf {
     return at < 0 ? [] : this.levels.slice(0, at);
   }
 
-  /**
-   * Every path of the design that says something of an id, among those the
-   * document says otherwise than its type, each with the element that says it.
-   */
-  saidOf(id: string): { element: string; path: string }[] {
+  /** Every path of the design that says something of an id, among those the document says otherwise than its type. */
+  saidOf(id: string): string[] {
     const step = asStep(id);
     const of = (path: string) =>
       [`parts/${step}`, `uses/${step}`, `contents/has/${step}`].some(
@@ -185,13 +183,7 @@ export class LinesOf {
       new RegExp(
         `^styles/(heading-${escaped(step)}(-sign)?|text-after-heading-${escaped(step)})(/|$)`,
       ).test(path);
-    const holder = holderOf(this.project, this.at).holder;
-    const way = this.project.pathTo(this.at);
-    return way.slice(Math.max(0, way.indexOf(holder))).flatMap((element) =>
-      Object.keys(this.project.designSaid(element))
-        .filter(of)
-        .map((path) => ({ element, path })),
-    );
+    return Object.keys(designSaidIn(this.project, this.at)).filter(of);
   }
 }
 
@@ -217,7 +209,7 @@ function change(project: Project, what: () => void) {
 
 /** Says a line of a level or an other part; nothing (`undefined`) lets go of it, so that the type says it. */
 export function sayLine(project: Project, at: string, id: string, line: Line, value: unknown) {
-  change(project, () => project.sayDesign(at, { [pathOf(id, line)]: value }));
+  change(project, () => sayDesignIn(project, at, { [pathOf(id, line)]: value }));
 }
 
 /**
@@ -228,7 +220,7 @@ export function sayLine(project: Project, at: string, id: string, line: Line, va
 export function sayTextStyle(project: Project, at: string, id: string, written: string) {
   change(project, () => {
     const style = newStyle(project, at, written);
-    if (style) project.sayDesign(at, { [pathOf(id, 'text')]: style });
+    if (style) sayDesignIn(project, at, { [pathOf(id, 'text')]: style });
   });
 }
 
@@ -248,23 +240,22 @@ export function addLevel(
   const there = beside ? levels.indexOf(beside.id) : -1;
   const index = there < 0 ? levels.length : there + (beside!.under ? 1 : 0);
   const next = [...levels.slice(0, index), id, ...levels.slice(index)];
-  change(project, () => project.sayDesign(at, { levels: next, [pathOf(id, 'called')]: called }));
+  change(project, () => sayDesignIn(project, at, { levels: next, [pathOf(id, 'called')]: called }));
   return id;
 }
 
 /** Takes a level away: what stood as deep as it is of the next level. */
 export function takeLevelAway(project: Project, at: string, id: string) {
   const levels = new LinesOf(project, at).levels.filter((level) => level !== id);
-  change(project, () => project.sayDesign(at, { levels }));
+  change(project, () => sayDesignIn(project, at, { levels }));
 }
 
 /** Lets go of all that the document says of a level or an other part otherwise than its type. */
 export function asInTheType(project: Project, at: string, id: string) {
   const said = new LinesOf(project, at).saidOf(id);
   if (!said.length) return;
-  change(project, () => {
-    for (const { element, path } of said) project.sayDesign(element, { [path]: undefined });
-  });
+  const none = Object.fromEntries(said.map((path) => [path, undefined]));
+  change(project, () => sayDesignIn(project, at, none));
 }
 
 /** How many elements of the document are of each level or other part, as the core told it. */

@@ -598,7 +598,7 @@ describe('undo takes in the whole of a change', () => {
     expect(p.node(a)!.kind ?? null).toBeNull();
   });
 
-  it('a kind of passage and a type let go, deleted and undone, are back', () => {
+  it('a kind of passage deleted, and a type another took the place of, are back when that is undone', () => {
     const { p, root } = project();
     const kind = p.createPassageKind({
       name: 'Verse',
@@ -609,7 +609,7 @@ describe('undo takes in the whole of a change', () => {
     p.checkpoint();
     p.transact(() => {
       p.deletePassageKind(kind);
-      p.letTypeGo(root);
+      p.holdType(root, held('other'), true);
     });
     expect(p.passageKinds.find((x) => x.id === kind)).toBeUndefined();
     expect(p.heldType('mine')).toBeFalsy();

@@ -2,9 +2,15 @@
  * Reference styles and document types, as the interface holds them,
  * and what a document reads of the type it holds.
  *
- * A document holds its type as it was when it was chosen: the nearest
- * element at or over the one typeset that says a type holds it, or the top,
- * which holds the type a new document was given (`holderOf`, `heldAt`).
+ * What is typeset is saved in the project: an element that says a document
+ * type is, and the top always (`isTypeset`). Any other element is in the
+ * document of the nearest typeset one over it (`typesetAt`), and a view that
+ * shows the element shows that document: its pages, its properties, what its
+ * texts have of it, what is printed and exported.
+ *
+ * A document holds its type as it was when it was chosen: the typeset element
+ * holds the type it says, and the top, which may say none, the type a new
+ * document was given (`holderOf`, `heldAt`).
  * Everything about a document reads that (`typeAt`, `templateUsed`,
  * `choice`), and never the type as this computer has it, which is read only
  * where it is the type itself that is meant (`templateOf`): the chooser's
@@ -55,9 +61,9 @@ export interface Choice {
 }
 
 /**
- * Where the type of a document is said and held: the nearest
- * element at or over the one typeset that says a type, with the type it
- * says; else the top, which says none and holds the type it was given.
+ * Where the type of a document is said and held: the nearest typeset
+ * element at or over one, with the type it says; the top may say none, and
+ * holds the type it was given.
  */
 export interface TypeHolder {
   holder: string;
@@ -65,7 +71,22 @@ export interface TypeHolder {
   said?: string;
 }
 
-/** Where the type of the document typeset from `at` is said and held. */
+/** Whether an element is typeset, and so has pages of its own: the top always is, any other where it says a document type. */
+export const isTypeset = (project: Project, id: string): boolean =>
+  id === PROJECT || !!project.node(id)?.document.template;
+
+/**
+ * The element whose document an element is in: the nearest typeset one at or
+ * over it, which there always is. It is what a side shows that is at the
+ * element.
+ */
+export const typesetAt = (project: Project, at: string): string => holderOf(project, at).holder;
+
+/** The element whose document another is a part of: the nearest typeset one over it. The top is a part of none, and is given itself. */
+export const typesetOver = (project: Project, id: string): string =>
+  typesetAt(project, project.pathTo(id).at(-2) ?? PROJECT);
+
+/** Where the type of the document that `at` is in is said and held. */
 export function holderOf(project: Project, at: string = PROJECT): TypeHolder {
   const way = project.pathTo(at);
   for (let i = way.length - 1; i >= 0; i--) {

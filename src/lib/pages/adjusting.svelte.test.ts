@@ -210,9 +210,9 @@ async function setUp() {
       ...(Object.keys(project.designSaid(PROJECT)).length
         ? { everywhere: project.designSaid(PROJECT) }
         : {}),
-      ...(Object.keys(project.designSaid(part)).length ? { part: project.designSaid(part) } : {}),
-      ...(Object.keys(project.designSaid(tides)).length
-        ? { tides: project.designSaid(tides) }
+      ...(Object.keys(project.withinSaid(part)).length ? { part: project.withinSaid(part) } : {}),
+      ...(Object.keys(project.withinSaid(tides)).length
+        ? { tides: project.withinSaid(tides) }
         : {}),
       ...(project.adjustmentsOf(tides).length
         ? { here: project.adjustmentsOf(tides).map(({ id: _, element: __, ...a }) => a) }
@@ -616,7 +616,7 @@ describe('where it holds', () => {
     to('In “The tides”');
     expect(all()).toEqual({});
     adjusting.ask(1);
-    project.sayDesign(project.pathTo(core.element).at(-1)!, text('size', 20));
+    project.sayWithin(project.pathTo(core.element).at(-1)!, text('size', 20));
     to('Everywhere like this');
     expect(all()).toEqual({ tides: text('size', 20) });
     to('In “The tides”');
@@ -628,7 +628,7 @@ describe('where it holds', () => {
 
   it('is shown first where something is said, and stays where it was said while that is taken', async () => {
     const { project, part, adjusting, take, paragraph, settled } = await setUp();
-    project.sayDesign(part, text('lineSpacing', 16));
+    project.sayWithin(part, text('lineSpacing', 16));
     await settled();
     await take(paragraph);
     expect(adjusting.place?.name).toBe('In “Part One”');

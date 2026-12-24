@@ -26,6 +26,7 @@ use super::asking::{Means, ask as ask_of_others};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
 use crate::error::{Error, IoContext, Result};
+use crate::export::form::{NearerSaid, laid};
 use crate::fsutil::write_atomic;
 use crate::isolated::Ended;
 use crate::tools::{STOPPED, Tools};
@@ -68,8 +69,8 @@ pub struct Wanted {
     /// What is said otherwise than its design, each by its path: each of
     /// these is laid on what those before it came to.
     pub changes: Vec<Said>,
-    /// What is said within an element of it, and of one place alone.
-    pub nearer: Nearer,
+    /// What is said within an element of it, and of one place alone; and the designs of those that have a type of their own.
+    pub nearer: NearerSaid,
     pub tools: Tools,
     pub resources: PathBuf,
     /// The file of the reference style.
@@ -288,10 +289,11 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     };
     let path = file(dir);
     let bytes = std::fs::read(&path).context(|| tr!("io-reading", path = &path))?;
-    let wanted: Wanted = serde_json::from_slice(&bytes)?;
+    let mut wanted: Wanted = serde_json::from_slice(&bytes)?;
     drop(bytes);
     let mut said = Vec::new();
-    let design = design_of(&wanted, &mut said);
+    let design = laid(wanted.design.take(), &wanted.changes, &mut said);
+    let nearer = std::mem::take(&mut wanted.nearer).laid(&mut said);
     let read_with = {
         let mut h = DefaultHasher::new();
         (&wanted.document.language, std::fs::read(&wanted.style).ok()).hash(&mut h);
@@ -299,7 +301,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     };
     took.file = lap();
 
-    let read = read(&wanted, &design, dir, &AtomicBool::new(false))?;
+    let read = read(&wanted, &design, &nearer, dir, &AtomicBool::new(false))?;
     let about = About::of(&wanted.document.for_readers());
     took.reading = lap();
 
@@ -319,7 +321,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     let_go_of_letters();
     took.making = lap();
     let Some(Kept { book, .. }) = kept else { return Err(none()) };
-    let made = book.told(&said, &wanted.nearer.adjusted);
+    let made = book.told(&said, &nearer.adjusted);
     took.telling = lap();
     Ok((made, took))
 }
@@ -328,7 +330,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
 ///
 /// Here an anonymized document becomes as it is for readers, so that none of
 /// its pages can name a contributor, whatever asks for them.
-fn read(wanted: &Wanted, design: &Design, dir: &Path, stop: &AtomicBool) -> Result<Read> {
+fn read(wanted: &Wanted, design: &Design, nearer: &Nearer, dir: &Path, stop: &AtomicBool) -> Result<Read> {
     let means = Means {
         tools: &wanted.tools,
         resources: &wanted.resources,
@@ -339,28 +341,18 @@ fn read(wanted: &Wanted, design: &Design, dir: &Path, stop: &AtomicBool) -> Resu
     };
     let document = wanted.document.for_readers();
     let (answers, _) = ask_of_others(&document, &questions(&document, design), &means)?;
-    Ok(read_with(&document, design, &wanted.nearer, answers, wanted.pictures.as_deref()))
+    Ok(read_with(&document, design, nearer, answers, wanted.pictures.as_deref()))
 }
 
 /// The pages of a short document as a PDF, made here and not by a child, and
 /// kept nowhere; with what is to be said of them. `dir` is for the work.
 pub fn pdf_here(wanted: &Wanted, dir: &Path, stop: &AtomicBool) -> Result<(Vec<u8>, Vec<Trouble>)> {
     let mut said = Vec::new();
-    let design = design_of(wanted, &mut said);
-    let book = Book::new(read(wanted, &design, dir, stop)?, design);
+    let design = laid(wanted.design.clone(), &wanted.changes, &mut said);
+    let nearer = wanted.nearer.clone().laid(&mut said);
+    let book = Book::new(read(wanted, &design, &nearer, dir, stop)?, design);
     let bytes = book.pdf(&About::of(&wanted.document.for_readers()), &Made::Screen)?;
     Ok((bytes, book.trouble(&said)))
-}
-
-/// The design with its changes. One that cannot be read is said, and left out.
-fn design_of(wanted: &Wanted, said: &mut Vec<String>) -> Design {
-    let design = wanted.design.clone().unwrap_or_else(Design::plain_said);
-    let (design, left_out) = Design::with(design, &wanted.changes).unwrap_or_else(|e| {
-        said.push(tr!("core-pages-design-unread", message = e.to_string()));
-        Design::with(Design::plain_said(), &wanted.changes).unwrap_or_else(|_| (Design::plain(), Vec::new()))
-    });
-    said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
-    design
 }
 
 // ---------------------------------------------------------------------------

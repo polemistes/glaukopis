@@ -1020,7 +1020,7 @@ describe('adjusting by the bar', () => {
     flushSync();
     expect(holds().dataset.holds).toBe(core.element);
     expect(project.designSaid(PROJECT)).toEqual({});
-    expect(project.designSaid(core.element)).toEqual({ 'styles/text/size': { by: 0.5 } });
+    expect(project.withinSaid(core.element)).toEqual({ 'styles/text/size': { by: 0.5 } });
   });
 
   it('it stays where it is while the pointer is on it, though what is taken moves', async () => {

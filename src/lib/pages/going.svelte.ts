@@ -5,7 +5,7 @@
  */
 
 import type { Found, Spot, KindOf } from '$lib/api/pages';
-import { documentOf } from '$lib/sides/layout';
+import { typesetAt } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/opened/side-api.svelte';
 import { isMap, sides } from '$lib/sides/sides.svelte';
@@ -49,10 +49,9 @@ function beside(side: MapSide): MapSide | undefined {
 
 /** Whether the pages of a side have an element on them: it is of the side's document. */
 function onPagesOf(side: MapSide, element: string): boolean {
-  const open = sideApis.get(side.key)?.open;
-  const project = open?.project;
+  const project = sideApis.get(side.key)?.open.project;
   if (!project || !side.at) return false;
-  return project.tree(documentOf(open.document, project.nodes, side.at)).depth.has(element);
+  return project.tree(typesetAt(project, side.at)).depth.has(element);
 }
 
 /**

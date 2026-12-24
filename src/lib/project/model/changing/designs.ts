@@ -10,6 +10,12 @@
  *   element's own, so that two writers who change different things at once
  *   both have their way, and undo takes back what was changed and nothing
  *   else.
+ * - What holds within an element alone, on the pages of what is typeset over
+ *   it, is kept by that element in the same way, under keys of its own
+ *   (`withinSaid`): an element may be typeset by itself too, and what is said
+ *   of its own pages is another thing than what is said within it on those of
+ *   the whole. Which of the two is meant is for who knows whose pages are
+ *   shown to say (`document/designs.ts`).
  * - An adjustment is kept by the element it was made in, under an id of its
  *   own. Its place in the text follows the letters it was made at through
  *   every change, as the passage of a comment does (`spots.ts`). What is said
@@ -37,12 +43,17 @@ import {
 } from '../spots';
 import { keptByPart, partsIn, saidOfParts, type PartSaid } from '../table-parts';
 
-/** What stands before the path of a change of the design, and before the id of an adjustment, among an element's values. */
+/**
+ * What stands before the path of a change of the design among an element's values, where that is said of the element's own
+ * pages and where it holds within the element on the pages of another; and before the id of an adjustment.
+ */
 export const DESIGN = 'design:';
+export const WITHIN = 'within:';
 export const ADJUSTED = 'adjust:';
 
 /** Whether a value of an element is of its pages. */
-export const isOfPages = (key: string) => key.startsWith(DESIGN) || key.startsWith(ADJUSTED);
+export const isOfPages = (key: string) =>
+  key.startsWith(DESIGN) || key.startsWith(WITHIN) || key.startsWith(ADJUSTED);
 
 /** What an adjustment can be made at. */
 export const ADJUSTABLE = [
@@ -95,7 +106,10 @@ export interface Adjusted extends Adjustment {
 
 /** All that an element says of its pages, in a form that another project can take, and a file hold. */
 export interface PagesSaid {
+  /** Of its own pages. */
   design?: DesignChanges;
+  /** Of what stands in it, on the pages of what is typeset over it. */
+  within?: DesignChanges;
   adjusted?: Adjustment[];
 }
 
@@ -112,19 +126,25 @@ export function kindRenamed(path: string, kind: (id: string) => string): string 
 export function cleanPagesSaid(value: unknown): PagesSaid | null {
   if (!record(value)) return null;
   const design = record(value.design) ? plain(value.design) : {};
+  const within = record(value.within) ? plain(value.within) : {};
   const adjusted = (Array.isArray(value.adjusted) ? value.adjusted : []).filter(
     (a): a is Adjustment => record(a) && record(a.said) && ADJUSTABLE.some((on) => on === a.on),
   );
-  return saidOf(design, plain(adjusted));
+  return saidOf(design, within, plain(adjusted));
 }
 
-const saidOf = (design: DesignChanges, adjusted: Adjustment[]): PagesSaid | null =>
-  Object.keys(design).length || adjusted.length
-    ? {
-        ...(Object.keys(design).length ? { design } : {}),
-        ...(adjusted.length ? { adjusted } : {}),
-      }
-    : null;
+function saidOf(
+  design: DesignChanges,
+  within: DesignChanges,
+  adjusted: Adjustment[],
+): PagesSaid | null {
+  const out: PagesSaid = {
+    ...(Object.keys(design).length ? { design } : {}),
+    ...(Object.keys(within).length ? { within } : {}),
+    ...(adjusted.length ? { adjusted } : {}),
+  };
+  return Object.keys(out).length ? out : null;
+}
 
 /** As the document holds it: the ends as places that follow their letters. */
 interface Held extends Omit<Adjustment, 'from' | 'to'> {
@@ -273,17 +293,39 @@ function read(
 const goneOf = (p: Project, value: unknown): PartSaid[] =>
   record(value) && value.parts ? plain(ofParts(p, value).gone) : [];
 
+/** What an element says by path, under keys that begin with `under`. Reactive, as what else is read of an element. */
+function changesSaid(p: Project, element: string, under: string): DesignChanges {
+  void p.nodes.get(element);
+  const out: DesignChanges = {};
+  for (const [key, value] of p.yNodes.get(element) ?? [])
+    if (key.startsWith(under)) out[key.slice(under.length)] = plain(value);
+  return out;
+}
+
+/** Has an element say something by path under such keys; what is nothing (`undefined`) is let go. */
+function sayChanges(p: Project, element: string, under: string, changes: Record<string, unknown>) {
+  const n = p.yNodes.get(element);
+  if (!n) return;
+  const differ = Object.entries(changes).filter(([path, value]) => {
+    const key = under + path;
+    if (value === undefined) return n.has(key);
+    return !n.has(key) || JSON.stringify(n.get(key)) !== JSON.stringify(value);
+  });
+  if (!differ.length) return;
+  p.transact(() => {
+    for (const [path, value] of differ)
+      if (value === undefined) n.delete(under + path);
+      else n.set(under + path, plain(value));
+  });
+}
+
 /** What was adjusted in each element, as it was when the element was last read: a record is made anew with every change of it. */
 const adjusted = new WeakMap<NodeRecord, readonly Adjusted[]>();
 
 export const designChanges = {
-  /** What an element says otherwise than the design it holds, by path. Reactive, as what else is read of an element. */
+  /** What an element says of its own pages otherwise than the design it holds, by path. */
   designSaid(this: Project, element: string): DesignChanges {
-    void this.nodes.get(element);
-    const out: DesignChanges = {};
-    for (const [key, value] of this.yNodes.get(element) ?? [])
-      if (key.startsWith(DESIGN)) out[key.slice(DESIGN.length)] = plain(value);
-    return out;
+    return changesSaid(this, element, DESIGN);
   },
 
   /**
@@ -292,22 +334,20 @@ export const designChanges = {
    * design has it. Null is a value: in the design of a page it lets a box go.
    */
   sayDesign(this: Project, element: string, changes: Record<string, unknown>) {
-    const n = this.yNodes.get(element);
-    if (!n) return;
-    const differ = Object.entries(changes).filter(([path, value]) => {
-      const key = DESIGN + path;
-      if (value === undefined) return n.has(key);
-      return !n.has(key) || JSON.stringify(n.get(key)) !== JSON.stringify(value);
-    });
-    if (!differ.length) return;
-    this.transact(() => {
-      for (const [path, value] of differ)
-        if (value === undefined) n.delete(DESIGN + path);
-        else n.set(DESIGN + path, plain(value));
-    });
+    sayChanges(this, element, DESIGN, changes);
   },
 
-  /** Lets go of all that an element says otherwise than the design has it, as part of a change of the writer's. */
+  /** What is said to hold within an element, on the pages of what is typeset over it, by path. */
+  withinSaid(this: Project, element: string): DesignChanges {
+    return changesSaid(this, element, WITHIN);
+  },
+
+  /** Says something that holds within an element, as `sayDesign` says it of all that is typeset. */
+  sayWithin(this: Project, element: string, changes: Record<string, unknown>) {
+    sayChanges(this, element, WITHIN, changes);
+  },
+
+  /** Lets go of all that an element says of its own pages otherwise than the design has it, as part of a change of the writer's. */
   letDesignGo(this: Project, element: string) {
     const paths = Object.keys(this.designSaid(element));
     this.sayDesign(element, Object.fromEntries(paths.map((path) => [path, undefined])));
@@ -420,7 +460,7 @@ export const designChanges = {
   /** All that an element says of its pages, to be taken elsewhere; nothing where it says nothing. */
   pagesSaid(this: Project, element: string): PagesSaid | null {
     const adjusted = this.adjustmentsOf(element).map(({ id: _id, element: _of, ...rest }) => rest);
-    return saidOf(this.designSaid(element), adjusted);
+    return saidOf(this.designSaid(element), this.withinSaid(element), adjusted);
   },
 
   /**
@@ -437,14 +477,18 @@ export const designChanges = {
   ) {
     const n = this.yNodes.get(element);
     if (!n) return;
-    for (const [path, value] of Object.entries(said.design ?? {})) {
-      // The pages of one element, which are said of it by its id; and the style of a kind, by its.
-      const there = kindRenamed(
-        path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id)),
-        kind,
-      );
-      n.set(DESIGN + there, pointed(value, point, path.endsWith('/carries')));
-    }
+    for (const [under, changes] of [
+      [DESIGN, said.design],
+      [WITHIN, said.within],
+    ] as const)
+      for (const [path, value] of Object.entries(changes ?? {})) {
+        // The pages of one element, which are said of it by its id; and the style of a kind, by its.
+        const there = kindRenamed(
+          path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id)),
+          kind,
+        );
+        n.set(under + there, pointed(value, point, path.endsWith('/carries')));
+      }
     for (const one of said.adjusted ?? []) {
       const now = pointed(one.said, point);
       // Half of a tie names the element of the other half: its copy, where that was copied with it. Else

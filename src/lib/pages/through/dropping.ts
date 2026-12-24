@@ -12,6 +12,7 @@
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
+import { sayDesignIn } from '$lib/document/designs';
 import { FILES_DRAGGED } from '$lib/files/store.svelte';
 import { PICTURE_ENDINGS, PICTURES_DRAGGED } from '$lib/files/pictures.svelte';
 import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
@@ -202,6 +203,6 @@ export function giveBox(
     return true;
   }
   if (!box.path) return false;
-  project.sayDesign(at, { [`${pathFor(box.path, map.design)}/carries`]: carries });
+  sayDesignIn(project, at, { [`${pathFor(box.path, map.design)}/carries`]: carries });
   return true;
 }

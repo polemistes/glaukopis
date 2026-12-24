@@ -112,7 +112,7 @@ What is said is kept in the project, with the element it belongs to
 | What is said | Is kept as |
 | --- | --- |
 | Of one place in the text alone | An *adjustment* (`project.adjust`), tied to letters of the text, so that it follows them |
-| Within an element, or everywhere | A change of the design by its path, `styles/text/size` (`project.sayDesign`), with that element or with the document |
+| Within an element, or everywhere | A change of the design by its path, `styles/text/size` (`sayDesignIn` in `document/designs.ts`), with that element or with the one whose pages these are. The two are kept apart: a chapter that is typeset by itself too says of its own pages what the book does not have |
 | Of a page laid by hand | A change of the design that this page has alone (`laying.ts`). Such a page may have no letters to tie anything to |
 | Of a box drawn on one page | One adjustment that says all of the box (`drawn-boxes.ts`) |
 | Of a label, or whether a name is printed | In the document itself, as its menu there says it |

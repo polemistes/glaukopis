@@ -5,6 +5,11 @@
  * afterwards: not a new version of Glaukopis, not the usual type changed in
  * the settings. What reads it is `documents.svelte.ts` (`heldAt`).
  *
+ * An element is typeset where it says a type, and has pages of its own from
+ * then on: *Typeset from here* turns that on and off (`typesetFrom`). Turned
+ * off, it says no type, but keeps the one it held and what was said of its
+ * pages, for when it is turned on again.
+ *
  * A type is taken when it is chosen (`chooseType`), the same type chosen
  * again too, in the change that chooses it; and, by the one watcher of an
  * open document (`holdTypes`), where a document lacks it: the top holds
@@ -27,7 +32,8 @@ import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
   heldBy,
-  holderOf,
+  isTypeset,
+  PLAIN_TEMPLATE,
   typeIdAt,
   usualType,
   type TypeHolder,
@@ -130,82 +136,68 @@ export function holdTypes(project: Project): () => void {
 }
 
 /**
- * Whether what an element is to say of its type makes it another than it is
- * now; `null` where it says what it said, and nothing where it is to follow
- * the element over it.
+ * Whether a type is another than an element has: than the one of its
+ * document where it is typeset, and else than the one it has kept from when
+ * it was.
  */
-export function isAnother(
-  project: Project,
-  { at, template }: { at: string; template?: string | null },
-) {
-  if (template === null) return false;
-  const over = project.pathTo(at).at(-2);
-  return (template ?? typeIdAt(project, over)) !== typeIdAt(project, at);
-}
+export const isAnother = (project: Project, at: string, chosen: string): boolean =>
+  chosen !== (isTypeset(project, at) ? typeIdAt(project, at) : project.node(at)?.heldType?.type.id);
 
 /**
- * What an element says otherwise than its design, where that goes when it
- * is to say what the chooser says of its type (`typeSaid`): nothing where the
- * type is the one it has.
+ * What an element says of its own pages otherwise than its design, where that
+ * goes with the type it has as another is chosen: nothing where the type is
+ * the one it has.
  */
-export function goesWith(
-  project: Project,
-  at: string,
-  chosen: string,
-  said: string | undefined | null,
-): DesignChanges {
-  const template = at === PROJECT ? chosen : said;
-  return isAnother(project, { at, template }) ? project.designSaid(at) : {};
-}
+export const goesWith = (project: Project, at: string, chosen: string): DesignChanges =>
+  isAnother(project, at, chosen) ? project.designSaid(at) : {};
 
 /**
- * Has `holder` hold a type chosen for it, read already (`typeToHold`), with
- * what the chooser writes of the element's document, and what a type of the
- * writer's own carries (`type-carries.ts`): one step of undo. Where
- * the type is another, what the element says otherwise than its design goes
- * with the design it was said of; what is said in the elements under it, and
- * what was adjusted at one place, stays.
+ * Has an element say a type chosen for it, read already (`typeToHold`), and
+ * hold it, with what a type of the writer's own carries (`type-carries.ts`):
+ * one step of undo. Where the type is another, what the element says of its
+ * pages otherwise than its design goes with the design it was said of; what
+ * holds within it or within the elements under it, and what was adjusted at
+ * one place, stays.
  */
-export function holdChosen(
-  project: Project,
-  writes: { at: string; template?: string | null } | null,
-  holder: string | null,
-  held: HeldType | null,
-) {
-  const another = !!writes && isAnother(project, writes);
+function holdChosen(project: Project, at: string, chosen: string, held: HeldType | null) {
+  const another = isAnother(project, at, chosen);
   project.checkpoint();
   project.transact(() => {
-    if (writes && writes.template !== null) {
-      project.setDocument(writes.at, { template: writes.template });
-      if (writes.template === undefined && writes.at !== holder) project.letTypeGo(writes.at);
-      if (another) project.letDesignGo(writes.at);
-    }
-    if (holder && held && project.holdType(holder, held, true)) carried(project, held, true);
+    project.setDocument(at, { template: chosen });
+    if (another) project.letDesignGo(at);
+    if (held && project.holdType(at, held, true)) carried(project, held, true);
   });
   project.checkpoint();
 }
 
 /**
- * Chooses a type for the document of `at`, as the chooser
- * says what the element is to say (`typeSaid`): a type of its own, which it
- * then holds as this computer has it now, with the options of its choices
- * that are taken (`typeToHold`); nothing, so that it follows the element
- * over it; or what it says already (`null`), which is taken anew where it is
- * held. One step of undo. The top always says what it holds.
+ * Chooses a type for an element, which is then typeset with it, and holds it
+ * as this computer has it now, with the options of its choices that are taken
+ * (`typeToHold`); the type it has already is taken anew. One step of undo.
  */
 export async function chooseType(
   project: Project,
   at: string,
   chosen: string,
-  said: string | undefined | null,
   options: Record<string, string> = {},
 ) {
-  if (at === PROJECT) said = chosen;
-  if (said === undefined) {
-    holdChosen(project, { at, template: undefined }, null, null);
-    return;
-  }
-  const holder = said === null ? holderOf(project, at).holder : at;
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
-  holdChosen(project, { at, template: said }, holder, held);
+  if (project.closed || !project.node(at)) return;
+  holdChosen(project, at, chosen, held);
+}
+
+/**
+ * *Typeset from here*, turned on or off at an element: one step of undo.
+ * On, it is typeset with the type it had when it was so before, as it held
+ * it, and else as a plain document. Off, it is in the document of what is
+ * typeset over it, and keeps its type and what was said of its pages. The top
+ * is always typeset, and nothing is done to it.
+ */
+export async function typesetFrom(project: Project, at: string, on: boolean) {
+  if (at === PROJECT || !project.node(at) || isTypeset(project, at) === on) return;
+  const kept = project.node(at)?.heldType?.type.id;
+  if (on && !kept) return chooseType(project, at, PLAIN_TEMPLATE);
+  project.checkpoint();
+  project.setDocument(at, { template: on ? kept : undefined });
+  project.checkpoint();
 }

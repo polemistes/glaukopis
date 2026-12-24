@@ -108,10 +108,8 @@ const drawnNow = () => app.exec(`return window.__glaukopisPages.drawn()`);
 try {
   await app.installErrorHook();
   await broughtIn(app, 'Poster of the evening', join(desk, 'waves.md'));
-  await app.view('diagram');
-  await app.waitFor('.diagram .node.root', 8000);
-  await sleep(400);
-  await app.elementMenu('Waves', 'Typeset from here');
+  await app.openMap('Waves');
+  await app.typesetHere();
   await app.view('pages');
   await drawn(app);
   check('a document is made a poster', await app.chooseWhat('Poster'));

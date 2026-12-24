@@ -9,7 +9,7 @@
 import { untrack } from 'svelte';
 import { pagesWindow, type Spot, type Shown } from '$lib/api/pages';
 import { t } from '$lib/i18n';
-import { documentOf } from '$lib/sides/layout';
+import { typesetAt } from '$lib/document/documents.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { openProjects } from '$lib/opened/open-projects.svelte';
 import { isMap, sides } from '$lib/sides/sides.svelte';
@@ -119,11 +119,11 @@ class PagesApart {
 
   /** The document of the side it follows; nothing while that has none, as a document that is being opened. */
   #now(side: MapSide | undefined): Shown | null {
-    const open = openProjects.get(side?.project);
-    const project = open?.project;
+    const project = openProjects.get(side?.project)?.project;
     if (!side?.at || !project?.node(PROJECT)) return null;
-    const at = documentOf(open!.document, project.nodes, side.at);
-    return project.node(at) ? { project: side.project, at } : null;
+    // One that is gone is in no document: the side turns to another in a moment.
+    if (!project.node(side.at)) return null;
+    return { project: side.project, at: typesetAt(project, side.at) };
   }
 
   /** Follows the side, while what calls it is there: called as a component is made. */

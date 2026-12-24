@@ -13,6 +13,7 @@ import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
 import { t } from '$lib/i18n';
 import { levelsAt } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { partSpec } from '$lib/project/model/parts';
 import { calledOnPages, carried, elementName, pageName, type About } from '../told';
@@ -179,7 +180,7 @@ const NO_STYLE = new Set(['text', 'break', 'draft']);
  * are not among them, as the type has many for what the program makes.
  */
 function ownStyles(project: Project, at: string): string[] {
-  return Object.entries(project.designSaid(at)).flatMap(([path, value]) => {
+  return Object.entries(designSaidIn(project, at)).flatMap(([path, value]) => {
     const [first, name, last, more] = path.split('/');
     return first === 'styles' && last === 'based' && !more && value === 'text'
       ? [fromStep(name)]
@@ -248,6 +249,6 @@ export function newStyle(project: Project, at: string, written: string): string 
   const same = (a: string) => a.toLocaleLowerCase() === name.toLocaleLowerCase();
   const there = textStylesOf(project, at).find((row) => same(row.name) || same(row.label));
   if (there) return there.name;
-  project.sayDesign(at, { [`styles/${asStep(name)}/based`]: 'text' });
+  sayDesignIn(project, at, { [`styles/${asStep(name)}/based`]: 'text' });
   return name;
 }

@@ -7,15 +7,13 @@
 
 import type { Design, DesignChanges } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import { PROJECT } from '$lib/project/model/types';
 import { partSpec } from '$lib/project/model/parts';
 import { asStep, fromStep } from './design-paths';
-import { hasDesignOfItsOwn } from './designs';
-import { documents } from './documents.svelte';
+import { documents, isTypeset } from './documents.svelte';
 import { isAnother } from './held-types.svelte';
 
 /**
- * What the elements under `at` say of their own pages that a design has
+ * What is said to hold within the elements under `at` that a design has
  * nothing of, each with what it says: a style, a design of pages or a box
  * that only the type they were adjusted under has. It stays with them, and
  * does nothing while the document is of a type with that design.
@@ -47,13 +45,10 @@ export function idleUnder(
   };
   const out = new Map<string, DesignChanges>();
   for (const id of project.elementsOfPages()) {
-    const way = project.pathTo(id);
-    const from = way.indexOf(at);
-    // What has a type of its own is not of this document.
-    if (from < 0 || way.slice(from + 1).some((over) => hasDesignOfItsOwn(project, over))) continue;
+    if (!project.pathTo(id).includes(at)) continue;
     const idle: DesignChanges = {};
     if (id !== at)
-      for (const [path, value] of Object.entries(project.designSaid(id)))
+      for (const [path, value] of Object.entries(project.withinSaid(id)))
         if (!there(path)) idle[path] = value;
     for (const { on, box, said } of project.adjustedIn(id))
       if (on === 'box' && box && box !== 'text' && !hasBox(box))
@@ -83,23 +78,24 @@ export function setAsIdle(project: Project, at: string, design: Design): Map<str
   for (const id of project.tree(at).sequence) {
     const as = project.node(id)?.as;
     if (!as || id === at || has.has(as) || partSpec(as)?.made) continue;
-    const way = project.pathTo(id);
-    if (way.slice(way.indexOf(at) + 1).some((over) => hasDesignOfItsOwn(project, over))) continue;
     out.set(id, as);
   }
   return out;
 }
 
-/** The same where the type chosen is another than the one the document has; nothing where it is not. */
+/**
+ * The same where the type chosen is another than the one the document has;
+ * nothing where it is not, nor of an element that was not typeset: what holds
+ * in it does so on the pages of what is typeset over it, as before.
+ */
 export async function idleWith(
   project: Project,
   at: string,
   chosen: string,
-  said: string | undefined | null,
   options: Record<string, string> = {},
 ): Promise<{ adjusted: Map<string, DesignChanges>; setAs: Map<string, string> }> {
   const none = { adjusted: new Map(), setAs: new Map() };
-  if (!isAnother(project, { at, template: at === PROJECT ? chosen : said })) return none;
+  if (!isTypeset(project, at) || !isAnother(project, at, chosen)) return none;
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
   return held?.design
     ? { adjusted: idleUnder(project, at, held.design), setAs: setAsIdle(project, at, held.design) }

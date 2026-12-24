@@ -56,7 +56,7 @@
     scope: HTMLElement | undefined;
     /** Whether the element in view has anything to show as a timeline. */
     timed: boolean;
-    /** The document of the side: the element marked as the document where there is one, else the element in view. */
+    /** The document of the side: the nearest typeset element at or over the one in view. */
     documentAt: string;
     /** Whether the search over the text of the side is open. */
     finding: boolean;

@@ -29,6 +29,7 @@
   import { renameProject } from '$lib/projects/changes/changes';
   import { ProjectActions } from '$lib/home/project-actions.svelte';
   import ProjectList from '$lib/home/ProjectList.svelte';
+  import { isTypeset } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/projects/projects.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -47,8 +48,6 @@
     info: ProjectInfo;
     /** The element in view in this side. */
     at: string;
-    /** The element marked as the document of the project, or none: its crumb carries the sign of the typesetting. */
-    marked?: string | null;
     /** How the project is shared, and how it is connected, for its badge. */
     sharing?: { owner: boolean; status?: 'connected' | 'offline' | 'refused' } | null;
     /** Whether the project's changes are on disk; where they could not be written, the fault. */
@@ -70,7 +69,6 @@
     project,
     info,
     at,
-    marked = null,
     sharing = null,
     status = 'saved',
     fault,
@@ -132,7 +130,6 @@
   // names change. It depends on what they say.
   $effect(() => {
     void said;
-    void marked;
     const el = measuring;
     if (!el) return;
     const measure = () => {
@@ -260,8 +257,7 @@
   {@const last = i === crumbs.length - 1}
   {@const up =
     (c.kind === 'element' && c.id === parent) || (c.kind === 'project' && parent === PROJECT)}
-  {@const isDocument =
-    (c.kind === 'element' && c.id === marked) || (c.kind === 'project' && marked === PROJECT)}
+  {@const typeset = c.kind === 'element' && isTypeset(project, c.id)}
   <span class="step" class:last>
     {#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
     {#if !measured && last && renaming !== null}
@@ -288,7 +284,7 @@
     {:else if measured}
       <span class="crumb {c.kind}" class:last>
         {#if c.kind === 'project'}<ProjectBadge name={c.name} {sharing} size={15} />{/if}
-        {#if isDocument}<span class="document"><BookOpenText size={13} /></span>{/if}
+        {#if typeset}<span class="document"><BookOpenText size={13} /></span>{/if}
         <span class="name">{labelOf(c)}</span>
         {#if c.kind === 'project' && status === 'error'}<span class="unsaved"
             ><CircleAlert size={14} /></span
@@ -307,14 +303,14 @@
         use:tooltip={{
           text:
             (up ? t('project-up-hint', { name: labelOf(c) }) : labelOf(c)) +
-            (isDocument ? ` · ${t('project-the-document')}` : ''),
+            (typeset ? ` · ${t('project-the-document')}` : ''),
           side: 'bottom',
         }}
         onclick={(e) => (last ? beginRename() : go(c, e.currentTarget))}
         oncontextmenu={last ? menuOfLast : undefined}
       >
         {#if c.kind === 'project'}<ProjectBadge name={c.name} {sharing} size={15} />{/if}
-        {#if isDocument}
+        {#if typeset}
           <span
             class="document"
             role="img"
@@ -492,7 +488,7 @@
     background: var(--paper-hover);
     color: var(--ink);
   }
-  /* The sign of the element marked as the document: the open book of the Typesetting button. */
+  /* The sign of an element that is typeset: the open book of the Typesetting button. */
   .crumb .document {
     flex: none;
     display: inline-flex;

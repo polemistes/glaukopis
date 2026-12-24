@@ -10,8 +10,6 @@ export interface ShownSide {
   at: string;
   /** Whether the side has the focus. */
   focused: boolean;
-  /** The element marked as the document of the project, or none. */
-  document?: string | null;
 }
 
 /**

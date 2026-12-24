@@ -4,7 +4,8 @@
  * is, which turns to its pages, where the view of them takes it (`PagesView.svelte`).
  */
 
-import { documentOf } from '$lib/sides/layout';
+import type { MapSide } from '$lib/api/arrangement';
+import { typesetAt } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { sideApis } from '$lib/opened/side-api.svelte';
@@ -22,20 +23,17 @@ export function levelsTaken(side: string) {
 }
 
 /**
- * Shows the levels of the document of `at` beside its pages, in the side whose
- * document it is, else in one that shows the project, which is then at it.
- * Whether a side was found.
+ * Shows the levels of `at`, which is typeset, beside its pages: in the side
+ * whose document it is, else in one that shows the project, which is then at
+ * it. Whether a side was found.
  */
 export function levelsOnPages(project: Project, at: string): boolean {
   const showing = sides.maps.filter((side) => sideApis.get(side.key)?.open.project === project);
-  const documentIn = (key: string, element: string | null) =>
-    documentOf(sideApis.get(key)?.open.document ?? null, project.nodes, element ?? PROJECT);
+  const shows = (side: MapSide) => typesetAt(project, side.at ?? PROJECT) === at;
   const side =
-    showing.find((s) => documentIn(s.key, s.at) === at) ??
-    showing.find((s) => s.key === sides.active?.key) ??
-    showing[0];
+    showing.find(shows) ?? showing.find((s) => s.key === sides.active?.key) ?? showing[0];
   if (!side) return false;
-  if (documentIn(side.key, side.at) !== at) sides.show(side.key, at);
+  if (!shows(side)) sides.show(side.key, at);
   asked = side.key;
   if (side.mode !== 'pages') sides.setMode(side.key, 'pages');
   return true;

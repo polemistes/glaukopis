@@ -226,13 +226,19 @@ export interface PagesRequest {
   /** The design the document holds; the plain one where nothing is given. */
   design?: Design;
   /**
-   * What is said otherwise than the design has it, each laid on what those
-   * before it came to: by the element that holds the design, by those
-   * between that and the document, by the document.
+   * What is said otherwise than the design has it, for all the pages, each
+   * laid on what those before it came to: of their lines in Document
+   * properties, and then on the pages.
    */
   changes?: DesignChanges[];
   /** The same by elements of the document, by their ids: it holds in each and in all that stands under it. */
   within?: Record<string, DesignChanges>;
+  /**
+   * The elements of the document that are typeset with a type of their own,
+   * by their ids, each with the design it holds and what it says of its own
+   * pages: it is set by that where a box shows it as a text of its own.
+   */
+  types?: Record<string, { design?: Design; changes?: DesignChanges[] }>;
   adjusted?: AdjustedAt[];
   /** The files of the fonts that the document carries, by their hashes. */
   fonts?: string[];

@@ -62,8 +62,9 @@ vi.mock('$lib/api/documents', async (original) => ({
   stylesRead: async () => '<style/>',
 }));
 
-const { documents, documentRequest, templateName } = await import('./documents.svelte');
-const { chooseType, holdTypes } = await import('./held-types.svelte');
+const { documents, documentRequest, isTypeset, templateName, typesetAt, typesetOver } =
+  await import('./documents.svelte');
+const { chooseType, holdTypes, typesetFrom } = await import('./held-types.svelte');
 const { holdStyles } = await import('$lib/styles/held-styles.svelte');
 
 /** Lets what was asked of the mocked core arrive, and what follows it run. */
@@ -87,7 +88,7 @@ const sizeAt = (p: Project, at: string) => {
 async function aDocument(id: string) {
   const p = new Project(null);
   p.begin('Wrath');
-  await chooseType(p, PROJECT, id, id);
+  await chooseType(p, PROJECT, id);
   return p;
 }
 
@@ -116,6 +117,7 @@ describe('a document holds its type as it was when it was chosen', () => {
     await changedOnTheComputer();
     const p = new Project(null);
     p.begin('Wrath');
+    expect(p.tree().sequence).toEqual([PROJECT]);
     expect(p.node(PROJECT)!.heldType).toBeNull();
     const stop = holdTypes(p);
     await settled();
@@ -137,7 +139,7 @@ describe('a document holds its type as it was when it was chosen', () => {
     await changedOnTheComputer();
     expect(sizeAt(p, PROJECT)).toBe(13);
     // The type it has chosen again: taken as it is now, the document's own style kept.
-    await chooseType(p, PROJECT, 'mine', null);
+    await chooseType(p, PROJECT, 'mine');
     expect(sizeAt(p, PROJECT)).toBe(15);
     expect(documents.choice(p, PROJECT).style).toBe('apa');
   });
@@ -166,7 +168,7 @@ describe('a document holds its type as it was when it was chosen', () => {
     await changedOnTheComputer();
     const p = await aDocument('plain');
     const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
-    await chooseType(p, chapter, 'journal', 'journal');
+    await chooseType(p, chapter, 'journal');
     expect(p.node(chapter)!.heldType?.type.id).toBe('journal');
     sizes.journal = 17;
     await changedOnTheComputer();
@@ -175,21 +177,52 @@ describe('a document holds its type as it was when it was chosen', () => {
     expect((await documentRequest(p, 'wrath', chapter)).design).toEqual(
       p.node(chapter)!.heldType?.design,
     );
-    // Its pages are made by the design it holds, with what is said otherwise there and nowhere else.
+    // Its pages are made by the design it holds, with what is said of them, in the text under it too.
     p.sayDesign(chapter, { 'styles/text/size': 9 });
     sizes.journal = 20;
     const size = (n: number) => ({ styles: { text: { size: n } } });
     const asked = (at: string) => designAt(p, at, leanDocument(p, at));
-    expect(asked(chapter)).toEqual({
-      design: size(11),
-      changes: [{ 'styles/text/size': 9 }],
+    const own = { design: size(11), changes: [{ 'styles/text/size': 9 }] };
+    expect(asked(chapter)).toEqual(own);
+    expect(asked(p.addChild(chapter)!)).toEqual(own);
+    // On the pages of the whole it says nothing, and is told of for a box that shows it.
+    expect(asked(PROJECT)).toEqual({ design: size(12), types: { [chapter]: own } });
+  });
+
+  it('*Typeset from here* gives an element a plain document, and taken off keeps what it held and what was said of its pages', async () => {
+    fresh();
+    await changedOnTheComputer();
+    const p = await aDocument('journal');
+    const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
+    const scene = p.addChild(chapter, { title: 'A scene' })!;
+    const now = (id: string) => [p.node(id)!.document.template, p.node(id)!.heldType?.type.id];
+    expect([typesetAt(p, scene), isTypeset(p, chapter)]).toEqual([PROJECT, false]);
+    await typesetFrom(p, chapter, true);
+    expect(now(chapter)).toEqual(['plain', 'plain']);
+    expect([typesetAt(p, scene), typesetOver(p, chapter)]).toEqual([chapter, PROJECT]);
+    // Both are one step of undo.
+    p.undo();
+    expect(now(chapter)).toEqual([undefined, undefined]);
+    p.redo();
+    await chooseType(p, chapter, 'mine');
+    p.sayDesign(chapter, { 'styles/text/size': 8 });
+    // The type is another on the computer by now, and this one is as it was held.
+    sizes.mine = 20;
+    await typesetFrom(p, chapter, false);
+    expect(now(chapter)).toEqual([undefined, 'mine']);
+    expect(typesetAt(p, scene)).toBe(PROJECT);
+    expect(designAt(p, chapter, leanDocument(p, chapter)).changes).toBeUndefined();
+    p.undo();
+    expect(now(chapter)).toEqual(['mine', 'mine']);
+    p.redo();
+    await typesetFrom(p, chapter, true);
+    expect(designAt(p, chapter, leanDocument(p, chapter))).toEqual({
+      design: { styles: { text: { size: 13 } } },
+      changes: [{ 'styles/text/size': 8 }],
     });
-    expect(asked(p.addChild(chapter)!)).toEqual(asked(chapter));
-    expect(asked(PROJECT)).toEqual({ design: size(12) });
-    // Back to following the top: it says no type, and holds none.
-    await chooseType(p, chapter, 'plain', undefined);
-    expect(p.node(chapter)!.document.template).toBeUndefined();
-    expect(p.node(chapter)!.heldType).toBeNull();
+    // The top always is, and nothing is said of it.
+    await typesetFrom(p, PROJECT, false);
+    expect(now(PROJECT)).toEqual(['journal', 'journal']);
   });
 
   it('another type chosen lets go of what was said of the design it had, as one step of undo, and of nothing else', async () => {
@@ -199,26 +232,33 @@ describe('a document holds its type as it was when it was chosen', () => {
     const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
     const size = (n: number) => ({ 'styles/text/size': n });
     p.sayDesign(PROJECT, size(11));
-    p.sayDesign(chapter, size(9));
+    p.sayWithin(chapter, size(9));
     const from = { steps: [{ block: 0 }], at: 0 };
     p.adjust(chapter, { on: 'paragraph', from, said: { size: 12 } });
-    const said = () => [p.designSaid(PROJECT), p.designSaid(chapter), p.adjustedIn(chapter).length];
+    const said = () => [p.designSaid(PROJECT), p.withinSaid(chapter), p.adjustedIn(chapter).length];
     // The same type taken anew is the same design.
-    await chooseType(p, PROJECT, 'plain', null);
+    await chooseType(p, PROJECT, 'plain');
     expect(said()).toEqual([size(11), size(9), 1]);
-    await chooseType(p, PROJECT, 'journal', 'journal');
+    await chooseType(p, PROJECT, 'journal');
     expect(said()).toEqual([{}, size(9), 1]);
     p.undo();
     expect(said()).toEqual([size(11), size(9), 1]);
     expect(p.node(PROJECT)!.heldType?.type.id).toBe('plain');
-    // A chapter that comes to have a type of its own, and to have none again.
-    await chooseType(p, chapter, 'plain', 'plain');
-    expect(p.designSaid(chapter)).toEqual(size(9));
-    await chooseType(p, chapter, 'mine', 'mine');
-    expect(said()).toEqual([size(11), {}, 1]);
+    // Of a chapter that is typeset by itself, what is said of its own pages goes, and what holds within it in the whole stays.
+    await chooseType(p, chapter, 'plain');
     p.sayDesign(chapter, size(8));
-    await chooseType(p, chapter, 'mine', undefined);
-    expect(said()).toEqual([size(11), {}, 1]);
+    await chooseType(p, chapter, 'plain');
+    expect(p.designSaid(chapter)).toEqual(size(8));
+    await chooseType(p, chapter, 'mine');
+    expect([p.designSaid(chapter), ...said()]).toEqual([{}, size(11), size(9), 1]);
+    // Put aside, the type it had is the one that another is told from.
+    p.sayDesign(chapter, size(7));
+    await typesetFrom(p, chapter, false);
+    await chooseType(p, chapter, 'mine');
+    expect(p.designSaid(chapter)).toEqual(size(7));
+    await typesetFrom(p, chapter, false);
+    await chooseType(p, chapter, 'journal');
+    expect(p.designSaid(chapter)).toEqual({});
   });
 
   it('goes with the elements copied into another document, and the copy is set the same', async () => {
@@ -226,7 +266,7 @@ describe('a document holds its type as it was when it was chosen', () => {
     await changedOnTheComputer();
     const p = await aDocument('plain');
     const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
-    await chooseType(p, chapter, 'mine', 'mine');
+    await chooseType(p, chapter, 'mine');
     const q = new Project(null);
     q.begin('Another');
     const [copy] = makePortable(q, portable(p, [chapter]), { under: PROJECT });

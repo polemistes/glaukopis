@@ -156,7 +156,7 @@ export function laidOver(said: DesignChanges, laid: Laid): DesignChanges {
 
 /**
  * The request for the pages as they would be with something laid that is not
- * written: what the element `said` says of the design (`Project.designSaid`)
+ * written: what is `said` of the design of its pages (`designSaidIn`)
  * is the last of the changes where it says anything (`designOf` in
  * `document/designs.ts`), and stands in their place; where it says nothing,
  * what it would say comes after them.

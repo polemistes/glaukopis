@@ -28,7 +28,7 @@ function novel(language?: string) {
 describe('what was adjusted in an element that another type has nothing of', () => {
   it('is what is said of a style, of pages or of a box that its design does not have', () => {
     const { p, one } = novel();
-    p.sayDesign(one, {
+    p.sayWithin(one, {
       'styles/heading-chapter/size': 20,
       'styles/text/size': { by: 1 },
       'pages/quiet/inner': 60,
@@ -36,9 +36,11 @@ describe('what was adjusted in an element that another type has nothing of', () 
       'pages/text/left/boxes/head/width': 60,
       'pages/text/boxes/text/width': 90,
     });
+    // One that is typeset by itself too is as any other here, and what is said of its own pages is not of these.
     const other = p.addChild(PROJECT, { title: 'An article in it' })!;
     p.setDocument(other, { template: 'article' });
     p.sayDesign(other, { 'styles/heading-chapter/size': 20 });
+    p.sayWithin(other, { 'pages/quiet/outer': 60 });
     // The whole document's own goes with the type, and is told of by itself.
     p.sayDesign(PROJECT, { 'styles/heading-chapter/size': 20 });
     const article = { styles: { text: {} }, pages: { text: { boxes: { number: {} } } } };
@@ -48,6 +50,7 @@ describe('what was adjusted in an element that another type has nothing of', () 
         'pages/quiet/inner': 60,
         'pages/text/left/boxes/head/width': 60,
       },
+      [other]: { 'pages/quiet/outer': 60 },
     });
     expect(
       idleUnder(p, PROJECT, { ...NOVEL, pages: { ...NOVEL.pages, x: { boxes: { head: {} } } } })

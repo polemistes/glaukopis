@@ -46,6 +46,7 @@
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
 import { asStep, saidIn } from '$lib/document/design-paths';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
@@ -203,7 +204,7 @@ export function drawBox(
   const name = `b${newId().slice(0, 8)}`;
   const said = 'order' in drawn ? drawn : { ...drawn, order: inFront(map) };
   if (map.own && map.design) {
-    project.sayDesign(at, { [`${designPath(map.design)}/boxes/${name}`]: said });
+    sayDesignIn(project, at, { [`${designPath(map.design)}/boxes/${name}`]: said });
     return name;
   }
   const by = keptBy(project, at, map, said.carries, home);
@@ -252,7 +253,13 @@ export const letDrawnGo = (project: Project, box: Adjusted) =>
  * box (`MapBox.path`), and `element` what keeps what is said there
  * (`Place.element`).
  */
-export function holdElsewhere(project: Project, box: Adjusted, element: string, path: string) {
+export function holdElsewhere(
+  project: Project,
+  at: string,
+  box: Adjusted,
+  element: string,
+  path: string,
+) {
   // What it says of its text is said setting by setting, as what is said of that later is.
   const each = ([name, value]: [string, unknown]): [string, unknown][] =>
     name === 'style' && value && typeof value === 'object'
@@ -261,22 +268,22 @@ export function holdElsewhere(project: Project, box: Adjusted, element: string, 
   const changes = Object.fromEntries(Object.entries(box.said).flatMap(each));
   project.transact(() => {
     project.letAdjustmentGo(box.element, box.id);
-    project.sayDesign(element, changes);
+    sayDesignIn(project, at, changes, element);
   });
 }
 
 /**
- * Takes a box of the design away, for all pages that have it by what an
- * element says: what the document itself said of it there is said no more,
+ * Takes a box of the design away, for all the pages of `at` that have it, or
+ * for those of one element on them: what was said of it there is said no more,
  * and where it is the type's own, it is said to be gone.
  */
-export function letBoxGo(project: Project, element: string, path: string) {
-  const own = Object.keys(project.designSaid(element)).filter(
+export function letBoxGo(project: Project, at: string, path: string, element = at) {
+  const own = Object.keys(designSaidIn(project, at, element)).filter(
     (said) => said === path || said.startsWith(`${path}/`),
   );
   const changes: Record<string, unknown> = Object.fromEntries(own.map((said) => [said, undefined]));
   if (!own.length) changes[path] = null;
-  project.sayDesign(element, changes);
+  sayDesignIn(project, at, changes, element);
 }
 
 /** What a box of a page is said by: the adjustment, where it was drawn there. */
@@ -325,7 +332,7 @@ export function carriedOf(
   const path = boxPath(map.design, box.name);
   if (box.path !== path) return null;
   // A box of the design its own is made on, adjusted on this page alone, is no box of this page's.
-  const said = saidIn(project.designSaid(at), path);
+  const said = saidIn(designSaidIn(project, at), path);
   if (!isRecord(said) || !('carries' in said) || !PLACE.some((name) => name in said)) return null;
   return { design: map.design, name: box.name, said: said as BoxSaid };
 }
@@ -333,7 +340,7 @@ export function carriedOf(
 /** The changes that take a box away from the design of a page laid by hand. */
 function goneFrom(project: Project, at: string, design: string, name: string) {
   const path = boxPath(design, name);
-  const said = project.designSaid(at);
+  const said = designSaidIn(project, at);
   const changes: Record<string, unknown> = {};
   const left: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(said)) {
@@ -369,9 +376,9 @@ export function carryBox(
   let kept: string | null = null;
   project.transact(() => {
     if ('drawn' in carried) project.letAdjustmentGo(carried.drawn.element, carried.drawn.id);
-    else project.sayDesign(at, goneFrom(project, at, carried.design, carried.name));
+    else sayDesignIn(project, at, goneFrom(project, at, carried.design, carried.name));
     if (to.map.own && to.map.design) {
-      project.sayDesign(at, { [boxPath(to.map.design, named)]: said });
+      sayDesignIn(project, at, { [boxPath(to.map.design, named)]: said });
       kept = named;
       return;
     }

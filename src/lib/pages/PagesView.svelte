@@ -35,7 +35,7 @@
     type Zoom,
     type KindOf,
   } from '$lib/api/pages';
-  import { holderOf } from '$lib/document/documents.svelte';
+  import { sayDesignIn } from '$lib/document/designs';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/api/pages';
   import { isMade } from '$lib/project/model/spots';
@@ -863,7 +863,7 @@
       told: ({ place, kind, style }: MapThing) =>
         pages.setting({ ...place, kind, style, at: 0, to: 2 ** 32 - 1, letter: true }),
       // The design changed by its paths, as what is adjusted for the whole document is.
-      design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
+      design: (changes: DesignChanges) => sayDesignIn(project, at, changes),
       map: (n: number) => pages.map(n),
       // The files of fonts the document carries, by their names, and whether there is something to undo.
       carried: () => ({ fonts: project.fonts.map((font) => font.name), undo: project.canUndo }),
@@ -966,8 +966,8 @@
   // svelte-ignore state_referenced_locally
   const choosing = new Choosing({ project, at, key });
   onDestroy(() => choosing.stop());
-  /** Shows the choosing, or the pages again. */
-  function showChoosing(shown: boolean) {
+  /** Shows the choosing, for an element of the document where one is given, or the pages again. */
+  function showChoosing(shown: boolean, element?: string) {
     if (shown === choosing.shown) return;
     if (!shown) {
       choosing.close();
@@ -979,14 +979,15 @@
     levelsShown = false;
     drawing.giveUp();
     allPages.show(false);
-    void choosing.open();
+    void choosing.open(element);
   }
   // Asked for from Document properties.
   $effect(() => {
-    if (choosingAsked(beside))
+    const element = choosingAsked(beside);
+    if (element)
       untrack(() => {
         choosingTaken(beside);
-        showChoosing(true);
+        showChoosing(true, element);
       });
   });
 

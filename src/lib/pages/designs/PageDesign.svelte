@@ -13,6 +13,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
   import type { DesignShown } from '$lib/api/pages';
+  import { designSaidIn } from '$lib/document/designs';
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Opened from '$lib/ui/Opened.svelte';
@@ -44,7 +45,9 @@
   });
 
   const now = $derived(
-    designs && laid ? laidWord(laid, designs.project.designSaid(designs.at), designs.list) : null,
+    designs && laid
+      ? laidWord(laid, designSaidIn(designs.project, designs.at), designs.list)
+      : null,
   );
   const holds = $derived(laid ? holdsOf(laid) : null);
 

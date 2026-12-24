@@ -50,7 +50,7 @@
     at: string;
     /**
      * The element whose document the numbers and the words that point are
-     * of: the element in view, or the one marked as the document.
+     * of: the nearest typeset one at or over the element in view.
      */
     documentAt: string;
     items: OutlineItem[];

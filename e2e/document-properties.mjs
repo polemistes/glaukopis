@@ -105,10 +105,17 @@ try {
   await app.closeAbout();
   await app.view('text');
 
-  // ---- an element in view: the button opens what is typeset of the side ----
+  // ---- an element in view: the button opens the document it is in, and it itself where it is typeset ----
   await app.openMap('Book one');
   await app.click(await button(0));
-  check('where the element in view is what is typeset, it is of that element', (await opened()) === 'Book one', String(await about()));
+  check('within an element, it is of the document that is typeset', (await opened()) === 'Iliad', String(await about()));
+  await app.closeAbout();
+  await app.thisElement('Document properties…');
+  check('from the menu of the element it is of that', (await opened()) === 'Book one', String(await about()));
+  await app.closeAbout();
+  await app.typesetHere();
+  await app.click(await button(0));
+  check('where the element in view is typeset by itself, it is of that element', (await opened()) === 'Book one', String(await about()));
   await app.closeAbout();
   const hash = await app.exec('return location.hash');
 

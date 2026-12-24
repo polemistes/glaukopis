@@ -27,6 +27,7 @@ import {
   type MapThing,
 } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/fonts/fonts.svelte';
@@ -297,7 +298,7 @@ export class Adjusting {
       return { said: taken ? saidOf(this.#project, this.#at, taken, names) : {} };
     }
     if (isOfDesign(dial, place))
-      return { said: only(this.#project.designSaid(place.element), names) };
+      return { said: only(designSaidIn(this.#project, this.#at, place.element), names) };
     const one = this.#made.findLast((a) => names.some((name) => name in a.said));
     if (!one) return NOTHING;
     const { on, from, to } = one;
@@ -425,7 +426,8 @@ export class Adjusting {
     const [drawn, path] = [this.#now?.drawn, this.#now?.there?.box?.path];
     if (drawn && path && to.at !== 'here' && to.at !== 'through') {
       const design = to.at === 'within' ? this.#now?.map?.design : to.of;
-      this.change(() => holdElsewhere(this.#project, drawn, to.element, pathFor(path, design)));
+      const there = pathFor(path, design);
+      this.change(() => holdElsewhere(this.#project, this.#at, drawn, to.element, there));
       this.#choose({ dial: this.dial?.id, place: keyOf(to) });
       return;
     }
@@ -494,7 +496,7 @@ export class Adjusting {
   namedBy(kind: 'colours' | 'fonts'): { own: string[]; changed: string[] } {
     const typed = heldAt(this.#project, this.#at)?.design?.[kind] as object | undefined;
     const held = new Set([...ALWAYS[kind], ...Object.keys(typed ?? {})]);
-    const said = Object.keys(this.#project.designSaid(this.#at)).flatMap((path) =>
+    const said = Object.keys(designSaidIn(this.#project, this.#at)).flatMap((path) =>
       path.startsWith(`${kind}/`) ? [fromStep(path.slice(kind.length + 1))] : [],
     );
     return {
@@ -506,7 +508,7 @@ export class Adjusting {
   /** Says what a colour or a font of the document is, by its name; or takes it away. */
   sayNamed(kind: 'colours' | 'fonts', name: string, value: string | null) {
     const path = `${kind}/${asStep(name)}`;
-    this.change(() => this.#project.sayDesign(this.#at, { [path]: value ?? undefined }));
+    this.change(() => sayDesignIn(this.#project, this.#at, { [path]: value ?? undefined }));
   }
 
   // ---- dragging ----
@@ -553,7 +555,7 @@ export class Adjusting {
     const back = dial.id === 'setTogether' ? this.#apartAt(dial, place, next) : null;
     this.change(() => {
       this.#write(place, [{ dial, saying: next }]);
-      if (back) backFrom(this.#project, back.at, back.design);
+      if (back) backFrom(this.#project, this.#at, back.design, back.element);
     });
     // The place stays, also where what is said makes another the nearest with something in it.
     const bar = this.dials.some((one) => one.id === dial.id) ? { dial: dial.id } : {};
@@ -622,7 +624,7 @@ export class Adjusting {
     const changes = Object.fromEntries(
       Object.entries(more).map(([name, value]) => [`${path}/${asStep(name)}`, value]),
     );
-    this.change(() => this.#project.sayDesign(place.element, changes));
+    this.change(() => sayDesignIn(this.#project, this.#at, changes, place.element));
   }
 
   /**
@@ -701,7 +703,7 @@ export class Adjusting {
       const [design, element] =
         place.at === 'through' ? [now.map?.design, this.#at] : [place.of, place.element];
       const path = pathFor(box.path, place.at === 'within' ? now.map?.design : design);
-      this.change(() => letBoxGo(this.#project, element, path));
+      this.change(() => letBoxGo(this.#project, this.#at, path, element));
     }
   }
 
@@ -784,10 +786,10 @@ export class Adjusting {
         const id = numbering.of(project, at).is[element];
         if (id) {
           const path = `parts/${asStep(id)}/together`;
-          const said = project.designSaid(at)[path] !== undefined;
+          const said = designSaidIn(project, at)[path] !== undefined;
           const parts = heldAt(project, at)?.design?.parts as Record<string, unknown> | undefined;
           const typed = (parts?.[id] as { together?: unknown } | undefined)?.together;
-          project.sayDesign(at, { [path]: said && typed !== 'apart' ? undefined : 'over' });
+          sayDesignIn(project, at, { [path]: said && typed !== 'apart' ? undefined : 'over' });
         }
       }
       // The design that was made for the number to stand by itself goes, and the pages are as they were before it.
@@ -804,9 +806,9 @@ export class Adjusting {
    * another choice takes that box away again, as *Back to the name* does.
    * One step of undo with the line. Gives false where no element of it is on
    * the pages, and the box was put where such a one is to begin. Said of those
-   * in one element alone, where that is given (`at`).
+   * in one element alone, where that is given.
    */
-  async sayTogetherOf(id: string, value: string, at = this.#at): Promise<boolean> {
+  async sayTogetherOf(id: string, value: string, element = this.#at): Promise<boolean> {
     const project = this.#project;
     const made = newId().replace(/[^A-Za-z0-9_-]/g, '');
     const first = value === 'apart' ? await this.#firstOf(id) : null;
@@ -821,7 +823,7 @@ export class Adjusting {
         laid = placedApart(laid, made, map, size, { number: numberOf(thing), name: nameOf(thing) });
       }
     }
-    this.change(() => writeTogether(project, at, id, value, laid));
+    this.change(() => writeTogether(project, this.#at, id, value, laid, element));
     return value !== 'apart' || !!first;
   }
 
@@ -847,16 +849,16 @@ export class Adjusting {
    * place, where it is to do so no more: it goes as another way for the two to
    * stand is said there, or nothing is.
    */
-  #apartAt(dial: Dial, place: Place, next: Saying): { at: string; design: string } | null {
+  #apartAt(dial: Dial, place: Place, next: Saying): { element: string; design: string } | null {
     const [name] = namesAt(dial, place);
     const here = place.at === 'here' ? this.#target?.element : undefined;
-    const at = here ? this.#at : place.element;
-    const read = designReader(this.#project, at);
+    const element = here ? this.#at : place.element;
+    const read = designReader(this.#project, this.#at, element);
     const was = here ? togetherSaid(this.#project, here) : read(name);
     const key = here ? asStep(`#${here}`) : name.split('/')[1];
     const design = read(`uses/${key}/page`);
     if (was !== 'apart' || next.said[name] === 'apart' || typeof design !== 'string') return null;
-    return { at, design };
+    return { element, design };
   }
 
   /** The first element of a level or an other part that is on the pages, with the page its name is on and that name. */
@@ -913,7 +915,7 @@ export class Adjusting {
       const changes: Record<string, unknown> = {};
       for (const say of ofDesign)
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
-      project.sayDesign(place.element, changes);
+      sayDesignIn(project, this.#at, changes, place.element);
     }
     const target = this.#target;
     if (!target || !all.length) return;

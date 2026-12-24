@@ -54,16 +54,17 @@ const { pagesApart } = await import('./apart.svelte');
 const { hearPagesWindow } = await import('./asked.svelte');
 const { BACK, CLOSED, PLACE, READY, SHOW, TEXT } = await import('./between');
 
-type Open = { project: InstanceType<typeof Project>; document: string | null; pages: object };
+type Open = { project: InstanceType<typeof Project>; pages: object };
 const left: PagesLeft = { place: { page: 4, x: 0.5, y: 0.2 }, zoom: 1.5, two: false };
 
-/** A document that is open, with two elements under its top. */
+/** A document that is open, with two elements under its top that are each typeset by itself. */
 function document_(id: string) {
   const project = new Project(null);
   project.begin(id);
   const one = project.addChild(PROJECT, { title: 'One' })!;
   const two = project.addChild(PROJECT, { title: 'Two' })!;
-  open.set(id, { state: 'open', project, document: null, pages: {} });
+  for (const element of [one, two]) project.setDocument(element, { template: 'plain' });
+  open.set(id, { state: 'open', project, pages: {} });
   return { project, one, two, open: open.get(id) as Open };
 }
 /** What stands in a side is known by its key, as where it is drawn. */
@@ -105,8 +106,9 @@ afterEach(() => {
 });
 
 describe('the window of the pages, as the window it belongs to has it', () => {
-  it('follows its side to another element and another document, and not where the document is marked', async () => {
-    const { one, two, open: p } = document_('p');
+  it('follows its side to another typeset element and another document, and stays where one goes about within one', async () => {
+    const { project, one, two } = document_('p');
+    const within = project.addChild(two, { title: 'Within' })!;
     document_('q');
     sides.open('p', one, 'pages');
     expect(await take(sides.active!.key, { project: 'p', at: one, left })).toBe(true);
@@ -118,10 +120,13 @@ describe('the window of the pages, as the window it belongs to has it', () => {
     sides.show(sides.active!.key, two);
     flushSync();
     expect(since()).toEqual([[SHOW, { project: 'p', at: two }]]);
-    p.document = two;
-    sides.show(sides.active!.key, one);
+    sides.show(sides.active!.key, within);
     flushSync();
     expect(since()).toEqual([]);
+    // It is typeset by itself from now on, and is seen by itself.
+    project.setDocument(within, { template: 'plain' });
+    flushSync();
+    expect(since()).toEqual([[SHOW, { project: 'p', at: within }]]);
     sides.open('q', PROJECT, 'text');
     flushSync();
     expect(since()).toEqual([[SHOW, { project: 'q', at: PROJECT }]]);

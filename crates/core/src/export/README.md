@@ -9,7 +9,7 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 | File | What it does |
 | --- | --- |
 | `mod.rs` | `Request` and `export_until`; what stands in the file and in what order; Pandoc started; a reference style shown |
-| `form/` | **How everything looks, read once from the design for all kinds of file** (`Form`), and what the window shows of it (`window.rs`) |
+| `form/` | **How everything looks, read once from the design for all kinds of file** (`Form`), what the window shows of it (`window.rs`), and what is said of less than a document as the window hands it over (`nearer.rs`) |
 | `pandoc.rs`, `passages.rs`, `placing.rs` | The tree: the document, its paragraphs by their kinds, its figures, tables and equations |
 | `made.rs`, `ranged.rs` | What Glaukopis makes, such as contents and bibliographies, also under a chapter, and the citations worked out for each |
 | `word/`, `writer/`, `latex.rs`, `web.rs` | Each kind of file: its styles, and what is set right in it |

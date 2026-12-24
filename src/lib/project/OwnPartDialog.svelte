@@ -11,10 +11,12 @@
     project: Project;
     /** The elements that are set as it. */
     ids: string[];
+    /** The document whose part it is to be. */
+    at: string;
     onclose: () => void;
   }
 
-  let { project, ids, onclose }: Props = $props();
+  let { project, ids, at, onclose }: Props = $props();
 
   let called = $state('');
   let field = $state<HTMLInputElement>();
@@ -25,7 +27,7 @@
 
   function keep() {
     if (!called.trim()) return;
-    makeOwnPart(project, ids, called);
+    makeOwnPart(project, ids, called, at);
     onclose();
   }
 

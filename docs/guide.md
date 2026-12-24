@@ -330,7 +330,7 @@ diagram as an image…**, in the menu of the background, write the map as it
 stands: folded as it is folded, in the colours of your theme, named after
 the element in view. What belongs to working on the map is left out: what
 is selected, the buttons, the others who are there, the comments and the
-sign of where the typesetting starts. The SVG keeps the names as text, to be found and
+sign of what is typeset by itself. The SVG keeps the names as text, to be found and
 copied, and carries its fonts with it. The image is a PNG at twice the size
 of the map on the screen.
 
@@ -1177,9 +1177,9 @@ first alone at the right. Turn the wheel to go through them, or use the
 arrows, **PageUp** and **PageDown**; **Home** and **End** go to the first page
 and the last. **Ctrl+T** once more shows the text again.
 
-The pages are those of what is typeset in the side: the element in view with
-all that is under it, unless the typesetting starts at an element chosen with
-**Typeset from here**. They can also stand beside the text in a split view
+The pages are those of the document, wherever you are in it. An element chosen
+with **Typeset from here** has pages of its own besides, and they are shown
+while it, or anything under it, is in view. They can also stand beside the text in a split view
 (see *One tree, entered anywhere*). They follow what you write a moment after you
 pause, and the page you are reading stays where it is meanwhile. Nothing is
 written in the pages.
@@ -2083,21 +2083,21 @@ along: the program that opens the file uses what the computer has.
 
 ## What is printed
 
-Everything under the element the typesetting starts at, in its order: the
-element's name is the title, which a title block prints, and no heading; its
+Everything under what is typeset, the document or an element with pages of its
+own (*Typeset from here*, see *One tree, entered anywhere*), in its order: the
+name of what is typeset is the title, which a title block prints, and no heading; its
 text comes first, plain text, and each element under it
 is a part, its name the heading, with the parts under that, as deep as they
-go. Any element prints so: the document itself prints the whole document,
-and a chapter that is entered prints the chapter. One thing changes that, in
+go. One thing changes that, in
 the menu of an element: **Not printed**. The element stays in the tree, with
 what is under it, and is not printed, wherever the typesetting starts. A
 thought not yet decided on is kept so; or the book is one tree under the top
-of the document, with the thoughts as trees beside it, and the typesetting
-starts at the book.
+of the document, with the thoughts as trees beside it, and the book is typeset
+by itself.
 
 An element's name is printed as its heading, unless the element says
 otherwise: **Name as a heading** in its menu, *As the document says*,
-*Printed* or *Not printed*. The element the typesetting starts at says nothing
+*Printed* or *Not printed*. On its own pages an element says nothing
 of it there: its name is the title and never a heading, and at the top of a
 document the menu does not offer it. A name not printed is no heading in any
 kind of file, is not in the contents and is not numbered; what is under the
@@ -2108,8 +2108,9 @@ a name or not; one with neither a name printed nor text makes no page.
 Its document type, its reference style, its language, contributors, date,
 keywords and identifiers are set on an element and hold for everything under
 it that sets none of its own: set once at the top of the document, they hold
-for every chapter typeset alone. The title and the subtitle are an element's
-own, and never taken from above: a chapter typeset alone is not titled as the
+for every chapter typeset by itself, but for the document type, which each such
+chapter has of its own. The title and the subtitle are an element's
+own, and never taken from above: a chapter typeset by itself is not titled as the
 book. See *What you are writing* and *Document properties*.
 
 An element can be **set as** one of the **other parts** that come with
@@ -2131,7 +2132,7 @@ block**: a document type suggests one among its parts, and puts none in. The
 title block prints the title, the subtitle, the contributors and the date
 where its element stands, over what comes next, or on a page of its own where
 the document type says so, as the novel and the textbook do. The title is the name
-of the element the typesetting starts at, or the title written in *Document
+of what is typeset, or the title written in *Document
 properties*; it is in the file's own properties all the same, in a PDF, Word,
 Writer, an e-book or a web page, and a header or a footer prints it where the
 document type has it there. The name of the element is the heading over the
@@ -2152,10 +2153,10 @@ is an empty page. It is the same in every kind of file that has pages.
 A part belongs to the element it stands directly under: the abstract under
 the book is the book's, and the abstract under chapter three is chapter
 three's, printed in the chapter where it stands when the book is printed
-and as the abstract of what is typeset when the typesetting starts at the
-chapter. What Glaukopis makes is likewise **about the element it stands
-under**, and is printed where it stands, in the book as when the
-typesetting starts at the chapter:
+and as the abstract of what is typeset where the chapter is typeset by
+itself. What Glaukopis makes is likewise **about the element it stands
+under**, and is printed where it stands, in the book as in the chapter by
+itself:
 
 - a **table of contents** under chapter three lists the headings in
   chapter three, and a **list of figures** or **of tables** the images with
@@ -2638,17 +2639,18 @@ for a book, and so on; the search finds every one, whatever is chosen. The
 one in use says where its requirements were found, and when, and how sure
 that is.
 
-A document type holds for everything under the element it is chosen on: a
-chapter typeset alone is what the book is. Any element may be something else:
-a clone of a chapter (see *One tree, entered anywhere*) sends the chapter as
+A document type holds for everything under the element it is chosen on. Any
+element may have one of its own, and is then typeset by itself, as with
+*Typeset from here* (see *One tree, entered anywhere*): a clone of a chapter
+sends the chapter as
 an article, with the journal's document type, while the book stays a book. An
-element's own document type holds where the typesetting starts at it, or under
-it, and not where it starts higher up: the book printed whole prints that
-chapter as the book, and not by its own type or its own reference style. Where
-it is taken from an element over this one, the chooser says **From** which. To
-have an element follow the one over it again, choose for it the document type
-the one over it has: it then says nothing of its own, and is what that is. A
-new document has the type new documents have, as it is when the document is
+element's own document type holds on its own pages, and not on those of what is
+over it: the book printed whole prints that
+chapter as the book, and not by its own type or its own reference style. For an
+element that has none, the chooser shows the type of the document it is in, and
+says **From** which element. To have an element no longer be typeset by itself,
+choose *Typeset from here* in its menu again. A
+new document is typeset from its top, with nothing in it yet, and has the type new documents have, as it is when the document is
 made; what they are is chosen under *Settings* › *New documents*, as **Default
 document type**, the plain document unless you choose another, and a change
 there reaches no document there is. Whoever sends a manuscript chooses
@@ -2665,14 +2667,16 @@ the article and the thesis, have Chicago's notes and bibliography.
 
 ## Document properties
 
-**Document properties** is a window of what is typeset from an element, and
-what it says of itself. The button of that name in the bar of a side, the page
+**Document properties** is a window of what an element says of itself as a
+document. The button of that name in the bar of a side, the page
 with the cogwheel before **Document**, opens it, as **Ctrl+Shift+D** does, for
-what is typeset in the side you are in, from the element in view unless the
-typesetting starts elsewhere (*Typeset from here*). **Document properties…**
+what is typeset in the side you are in: the document, or the nearest element at
+or over the one in view that is typeset by itself (*Typeset from here*). **Document properties…**
 in the right-click menu of any element, in the diagram and in the text, opens
-it for that element, and in the menu of a document in the list at the left,
-for the document whole, which is opened where it is not open. Down its left
+it for that element, as for the language of a part or the author of a chapter,
+and in the menu of a document in the list at the left,
+for the document whole, which is opened where it is not open. A document type
+chosen for an element has it be typeset by itself. Down its left
 stand its parts: **Details**, **Document type** (see *What you are writing*),
 **Reference style**, **Language** and **Checklist**. The type, the reference
 style, the language and what the checklist asks for take effect as they are
@@ -2804,10 +2808,9 @@ cites nothing and has had no style chosen holds none.
 What you have written is printed, or made a file of, from the side you are in:
 **Print…** and **Export…**, under **More**, the three dots at the end of the
 bar of a side, or **Ctrl+P** and **Ctrl+E** anywhere in a document. Both take
-what is typeset there: the element in view with all that is under it, so that
-a chapter that is entered is printed alone, unless the typesetting starts at
-an element chosen with **Typeset from here** (see *One tree, entered
-anywhere*). What is printed, and the PDF, are the pages that **Pages** shows, page
+what is typeset there: the document, wherever you are in it, or an element
+chosen with **Typeset from here**, while it or anything under it is in view (see
+*One tree, entered anywhere*). What is printed, and the PDF, are the pages that **Pages** shows, page
 for page, with all that you have adjusted on them (see *The pages*). In the other
 kinds of file the text runs on in one column, with the fonts, the sizes and the
 colours of the pages (see *The other kinds of file*). What stands in them all, and in what order, is as the tree has it (see
@@ -2819,7 +2822,7 @@ colours of the pages (see *The other kinds of file*). What stands in them all, a
 is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
 **e-book** (EPUB), in which the reader sets the text and each chapter is a
 part of its own. The cover of the e-book is the first image in an element
-set as **Cover** under the element the typesetting starts at (see *What
+set as **Cover** under what is typeset (see *What
 is printed*). Where the file gives the text as it is written, in LaTeX or
 Markdown, its images are put in a folder beside it, named after it, and for
 LaTeX a drawing (an SVG) is there as a PDF of one page, which LaTeX shows
@@ -4754,8 +4757,8 @@ in its history like everything else.
 
 A document is one tree, and any element of it can be **entered**: it is then
 the element in view, at the centre of the diagram, the text that the text
-view begins with, its name the last in the path, and
-where the typesetting starts, with all that is under it, and the rest of the
+view begins with, and its name the last in the path, with all that is under it,
+and the rest of the
 document is out of the way. The document itself is an element, at the top: a
 new document opens there, with everything in it. Enter an element with the
 small round button that appears at its corner in the diagram, when the
@@ -4768,25 +4771,34 @@ at its corner in the diagram; or by pressing the name of the element over
 it in the path at the top. The document itself has no such button:
 **Alt+Shift+Up** at its top comes to its row in the list of documents.
 
-Entering narrows the view; what is typeset starts at the element in view,
-unless you have said where it starts. To work in one chapter of a book while
-the book stays what is typeset, choose **Typeset from here** in the book's
-right-click menu, in the diagram or the text, or in the palette (**Ctrl+K**)
-for the element in view. Then the typesetting starts at the book wherever you
-are in the document: **Export** and **Print** make the book; **Ctrl+Shift+D**
-opens the properties of the book; and the numbers of the headings in the text
+Entering narrows the view, and does not change what is typeset. That is the
+whole document, from its top: **Pages** shows the pages of the book wherever you
+are in it, **Export** and **Print** make the book, **Ctrl+Shift+D**
+opens the properties of the book, and the numbers of the headings in the text
 view, the diagram and the outline are those the book prints, so that in
-chapter four entered the first section reads *4.1*. An element outside what is
-typeset carries no number, as it prints none. Where you are does not change:
-entering, going up, the diagram, the text, what is folded and the path are of
-the element in view, as always. The element the typesetting starts at has an
+chapter four entered the first section reads *4.1*.
+
+Any element can be typeset by itself besides. **Typeset from here**, in its
+right-click menu, in the diagram or the text, or in the palette (**Ctrl+K**)
+for the element in view, gives it a document type and pages of its own: the
+plain document, until you choose another for it in *Document properties*. While
+it is in view, or anything under it, what is shown, printed and exported is of
+that element alone, and it is numbered from its beginning; in the rest of the
+document everything is as before, and the pages of the book have the chapter as
+they had it. So a book has its chapters, and a collection its articles, each of
+which can be printed as what it is. An element that is typeset by itself has an
 open book before its name on its box in the diagram and in the path, and after
 it in the list of documents; in the diagram the pointer on it says *Typeset
-from here*. The typesetting starts at one element of a document: **Typeset
-from here** on another moves it there, and the item, checked on the element it
-starts at, takes it back to the element in view. Where it starts is kept with
-the document on this computer, as its folds are, and is there when the
-document is opened again; it is not written into the document or shared.
+from here*. The item in the menu is checked there, and chosen again turns it
+off: the element is then part of the document as before, and has its document
+type and its pages again if you turn it on once more. At the top of a document it
+is always on. All of this is in the document, and is the same for everyone it is
+shared with.
+
+What you change on the pages of an element that is typeset by itself is said of
+those pages, and is not on those of the book; and what you change in that
+element on the pages of the book, **In “…”**, is said of the book. What is
+adjusted at one place, as a line or a word, goes with the text, and is on both.
 
 **The path** at the top of the window says where you are: the folders the
 document lies in, small; the document, in bold with its sign; and the
@@ -6398,7 +6410,7 @@ finds a command by its name, and does it.
 | **Ctrl+G** | On a surface: gather what is chosen under a new element |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
-| **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset, from the element in view unless the typesetting starts elsewhere |
+| **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset in the side you are in |
 | **Ctrl+Shift+Space** | In the text: a hard space |
 | **Ctrl+Shift+R** | The references |
 | **Ctrl+Shift+P** | The images of the document |

@@ -1,13 +1,17 @@
 # What a document is
 
-A document is an element with a type. The type says its parts, its design and what it requires. This
-part has the types and styles there are, and what a document reads of the one it holds.
+A document is an element that is typeset, with pages of its own: the top always is, and any other
+that says a document type (`isTypeset`), which *Typeset from here* turns on and off. An element that is
+not is in the document of the nearest typeset one over it (`typesetAt`), and a view that shows it shows
+that: its pages, its properties, what its texts have of it, what is printed and exported. The type
+says the parts of a document, its design and what it requires. This part has the types and styles
+there are, and what a document reads of the one it holds.
 
 | File | What it does |
 | --- | --- |
-| `documents.svelte.ts` | The types and styles of the computer, and what is asked of a document: `holderOf`, `typeAt`, `templateUsed`, `documentRequest` |
-| `held-types.svelte.ts` | When a document takes a type, and holds it |
-| `designs.ts`, `design-paths.ts` | The design with all that the writer says otherwise, and paths in it |
+| `documents.svelte.ts` | What is typeset (`isTypeset`, `typesetAt`), the types and styles of the computer, and what is asked of a document: `holderOf`, `typeAt`, `templateUsed`, `documentRequest` |
+| `held-types.svelte.ts` | *Typeset from here* turned on and off (`typesetFrom`), and when a document takes a type, and holds it |
+| `designs.ts`, `design-paths.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`); paths in it |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, also as a file |
 | `carrying-fonts.ts`, `fonts.ts`, `profiles.ts` | The fonts and the profiles of presses that a document carries |
@@ -20,6 +24,12 @@ Its window is `document/window/`.
 - **A document holds its type as it was when it was chosen.** Nothing reaches it afterwards. Ask
   `heldAt` and `typeAt`, never the type as the computer has it.
 - What an element does not say comes from the nearest over it that does.
+- **What an element says of its own pages is apart from what holds within it** on the pages of what is
+  typeset over it. A chapter has the first when it is seen by itself, and the second in the book. Whoever
+  reads or writes either says whose pages it is on (`designSaidIn`, `sayDesignIn`). *Else* what is said of
+  one shows in the other.
+- An element that is no longer typeset keeps its type and what was said of its pages, and says no type.
+  So ask `isTypeset`, and not whether it holds one.
 - No rule is made for one type. What one can do, all can.
 - A font is let go late rather than early: it may be wanted back.
 
