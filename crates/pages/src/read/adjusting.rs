@@ -544,6 +544,11 @@ fn places_in(ready: &Ready, from: u32, to: u32, said: &str) -> Option<Vec<usize>
     letters.all(|(_, c, _)| !c.is_alphanumeric()).then_some(out)
 }
 
+/// Where the word begins that a text ends in: after its last space, which may be a wide one and is then more than a byte.
+pub(crate) fn word_begins(text: &str) -> usize {
+    text.char_indices().rfind(|(_, c)| c.is_whitespace()).map_or(0, |(at, c)| at + c.len_utf8())
+}
+
 /// The words of a stretch of a text as they are printed, with one space
 /// between each, by the places in the writer's text that they came from. Of
 /// a stretch with nothing but the space between two words, those two with it.
@@ -554,7 +559,7 @@ pub fn words_of(ready: &Ready, from: u32, to: u32) -> String {
         (a, b) = (b, a);
     }
     if text[a..b].trim().is_empty() {
-        a = text[..a].trim_end().rfind(char::is_whitespace).map_or(0, |n| n + 1);
+        a = word_begins(text[..a].trim_end());
         let next = b + text[b..].len() - text[b..].trim_start().len();
         b = text[next..].find(char::is_whitespace).map_or(text.len(), |n| next + n);
     }
@@ -585,6 +590,12 @@ mod tests {
         r.given("1. ", &look, 0);
         r.words(text, &look, 0);
         r.done()
+    }
+
+    #[test]
+    fn a_word_begins_after_a_wide_space_as_after_any_other() {
+        assert_eq!(word_begins("Figure 1.\u{2002}Harbour"), "Figure 1.\u{2002}".len());
+        assert_eq!((word_begins("The harbour"), word_begins("Harbour"), word_begins("")), (4, 0, 0));
     }
 
     #[test]

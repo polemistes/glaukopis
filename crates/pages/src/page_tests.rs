@@ -239,6 +239,13 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
         }
     }
     let mut left_out: Vec<usize> = Vec::new();
+    // What stands on a page alone that follows a letter in it has no letter to follow: the window does not let it be so.
+    for pin in flow.read.pins.iter().filter(|pin| pin.goes == crate::read::adjusting::Goes::After) {
+        let drawn = pin.said.get(crate::read::adjusting::DRAWN).and_then(Value::as_object);
+        let shows = |id: &str| drawn.into_iter().flatten().any(|(_, of)| of["carries"]["element"] == *id);
+        let over = std::iter::successors(Some(items[pin.item].element), |&e| elements[e].over);
+        left_out.extend(over.filter(|&e| elements[e].id.as_deref().is_some_and(shows)));
+    }
     // Of the running text where no page has a box for it from a page on, nothing is printed from there, which is told.
     if let Some(first) = pages.iter().find_map(|page| page.boxless) {
         let text = items.iter().skip(first).filter(|item| item.lane == crate::read::reading::Lane::Text);

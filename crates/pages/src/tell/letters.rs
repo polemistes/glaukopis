@@ -115,7 +115,7 @@ fn lines_in(
 
 /// Something turned about the middle of its room; nothing where it is not turned.
 fn turned_about(turn: f64, room: &Rect) -> Option<(f64, f64, f64)> {
-    (turn != 0.0).then(|| (room.x + room.width / 2.0, room.y + room.height / 2.0, turn))
+    (turn != 0.0).then_some((room.x + room.width / 2.0, room.y + room.height / 2.0, turn))
 }
 
 /// The lines of a text whose letters are told, each with the places in it.

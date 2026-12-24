@@ -219,7 +219,9 @@ impl<'b> Into<'b> {
             let (left, right) = (left * larger, right * larger);
             let part = ((whole.width - left - right) / whole.width.max(1.0)).max(0.05);
             let x = whole.x + left + (room.x - whole.x) * part;
-            (x - room.x, room.x + room.width - x - room.width * part)
+            // What comes of the reckoning alone is nothing.
+            let seen = |by: f64| if by.abs() < 1e-6 { 0.0 } else { by };
+            (seen(x - room.x), seen(room.x + room.width - x - room.width * part))
         };
         all.iter().map(inset).collect()
     }
@@ -288,13 +290,14 @@ impl Maker<'_> {
             draft = self.filled(number, from, even, alone.as_ref());
         }
         draft.page.next.shown = shown;
-        // A letter that has had its page is remembered until it has come; a place always, and what is
-        // named by the state itself, as what has begun.
+        // A letter that has had its page is remembered until it has come; a place always. So is what is named, where
+        // a box of the design has it begin: of any other the state itself tells that it has begun.
         let gone = pins.iter().filter(|pin| taken(pin)).chain(here.iter().map(|&n| &pins[n]));
-        let gone = gone.filter(|pin| match pin.goes {
+        let gone = gone.filter(|pin| match &pin.goes {
             Goes::Letter => !draft.page.has(pin.item, pin.at),
             Goes::Place => true,
-            Goes::Named(_) | Goes::After => false,
+            Goes::Named(id) => !draft.page.next.placed.iter().any(|placed| **placed == **id),
+            Goes::After => false,
         });
         let mut gone: Vec<(usize, usize)> = gone.map(|pin| (pin.item, pin.at)).collect();
         gone.dedup();
@@ -311,6 +314,10 @@ impl Maker<'_> {
     /// one that goes with a place, that on which the text comes there.
     fn stands(&self, pin: &Pin, from: &State, page: &Page) -> bool {
         let comes = || {
+            // All has come with the last of the text, but on the first page of what stands in boxes alone.
+            if page.number > 1 && self.flow.is_done(&from.at) {
+                return false;
+            }
             let passed = self.passed(&from.at, &page.next.at);
             // With the last of the text, whatever is still to come has come.
             passed.start <= pin.item && (pin.item < passed.end || passed.end >= self.flow.read.items.len())
@@ -698,7 +705,9 @@ impl Maker<'_> {
         let (rows, read) = (&self.flow.rows, &self.flow.read);
         for there in &sheet.boxes {
             let carries = &there.of.carries;
-            let Some(id) = carries.given().filter(|id| read.drawn.contains_key(*id)) else { continue };
+            // One that shows the same on every page takes nothing of it away from the others.
+            let is_drawn = |id: &&str| !there.of.same && read.drawn.contains_key(*id);
+            let Some(id) = carries.given().filter(is_drawn) else { continue };
             self.look_at_named([carries].into_iter());
             if placed.iter().any(|placed| placed == id) {
                 continue;

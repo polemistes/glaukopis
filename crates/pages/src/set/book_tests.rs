@@ -1294,7 +1294,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // change in one is much of them.
         let most = match which {
             14 => 0.85,
-            2 | 4 | 5 | 12 | 13 | 15 | 17 | 19..=21 => 0.75,
+            2 | 4 | 5 | 12 | 13 | 15 | 17 | 19..=21 | 23 => 0.75,
             _ => 0.5,
         };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");

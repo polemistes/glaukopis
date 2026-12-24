@@ -9,8 +9,8 @@ use crate::read::design::Design;
 use crate::read::reading_tests::{read_in, read_whole, shows, with_boxed};
 use crate::set::book::Book;
 use crate::tell::map_tests::maps_are_right;
-use glaukopis_document::Document;
 use glaukopis_document::fixtures::boxed;
+use glaukopis_document::{Document, Section};
 
 /// Pages with designs by their names, each with these boxes and no other for the text but where one is said, and the row
 /// that they stand in; those whose names begin with *own* are laid by hand.
@@ -297,6 +297,40 @@ fn a_box_that_was_drawn_at_an_element_comes_once() {
     let ended = book.pages.iter().filter(|page| book.flow.is_done(&page.from.at)).count();
     assert!(own < book.pages.len() && ended > 2, "{own}, {ended}");
     assert_eq!(with("drawn-1").len(), 1, "{:?}", with("drawn-1"));
+}
+
+/// A box that was drawn for something that a box of the design has too stands where that begins, and nowhere else: not on
+/// the pages after the end of the text, nor where a page that something is said of has a box that is the same on all.
+#[test]
+fn a_box_that_was_drawn_for_what_another_box_has_comes_once() {
+    let d = design(json!({"pages": {"text": {"boxes": {
+        "side": element("b", json!({"outer": -90, "width": 80, "top": 0, "height": 100})),
+        "number": {"carries": {"element": "n"}, "same": true, "foot": -20},
+    }}}}));
+    let number = Section { level: 0, ..told("n", 1, 1) };
+    let texts = Document { boxed: vec![number], ..doc(vec![told("z", 1, 400), told("a", 1, 400), told("b", 1, 1500)]) };
+    let made = |all: Value| {
+        let nearer = Nearer { adjusted: serde_json::from_value(all).unwrap(), ..Nearer::default() };
+        Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d.clone())
+    };
+    let with = |book: &Book, name: &str| -> Vec<usize> {
+        let has = |page: &&crate::set::paging::Page| page.boxes.iter().any(|of| &*of.name == name);
+        book.pages.iter().filter(has).map(|page| page.number).collect()
+    };
+    let drawn = |shows: &str, element: &str, from: Value| {
+        let said = json!({"carries": {"element": shows}, "top": 120, "height": 20, "outer": -90, "width": 80});
+        json!({"id": "1", "element": element, "on": "box", "box": "drawn-1", "drawn": true, "from": from, "said": said})
+    };
+    let book = made(json!([drawn("b", "b", Value::Null)]));
+    assert!(with(&book, "side").len() > 2);
+    assert_eq!(with(&book, "drawn-1").len(), 1, "{:?}", with(&book, "drawn-1"));
+    // The number of the page in a box that was drawn, on the page of its letter, with something said of a page before it.
+    let letter = json!({"steps": [{"block": 5}], "at": 3});
+    let before = json!({"id": "2", "element": "z", "on": "page", "from": {"steps": [{"block": 1}], "at": 0}, "said": {"ground": "#eeeeee"}});
+    let book = made(json!([drawn("n", "a", letter), before]));
+    let there = stands_in(&book.flow, &book.pages, "a300 ")[0].clone();
+    assert_eq!(with(&book, "drawn-1"), [there.split_once('.').unwrap().0.parse::<usize>().unwrap()]);
+    assert!(book.pages.iter().all(|page| page.next.placed.is_empty() || page.number >= with(&book, "drawn-1")[0]));
 }
 
 #[test]

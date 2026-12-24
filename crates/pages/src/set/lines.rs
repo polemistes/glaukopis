@@ -734,7 +734,7 @@ impl Measured {
         for word in words {
             // One word of letters between spaces, with no more than signs before and after it: an address or the like
             // is no word of a language, and has no hyphen put into it.
-            let from = text[..word.start].rfind(char::is_whitespace).map_or(0, |at| at + 1);
+            let from = crate::read::adjusting::word_begins(&text[..word.start]);
             let to = text[word.end..].find(char::is_whitespace).map_or(text.len(), |at| word.end + at);
             let mut parts =
                 text[from..to].split_word_bound_indices().filter(|(_, w)| w.chars().any(char::is_alphanumeric));
