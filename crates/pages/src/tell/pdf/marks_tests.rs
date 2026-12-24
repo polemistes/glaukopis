@@ -31,10 +31,10 @@ use crate::read::letters;
 use crate::read::reading_tests::{IN_PARTS, in_parts, of as of_blocks, read_whole, read_with_pictures, tree};
 use crate::read::sheet::Rect;
 use crate::set::book::Book;
-use crate::set::flow::Stands;
+use crate::set::flow::{Flow, Stands};
 use crate::set::flow_tests::{prose, say, small};
-use crate::set::paging::{Page, PageBox};
-use crate::set::running;
+use crate::set::paging::{Holds, Page, PageBox};
+use crate::set::running::{self, Running};
 use crate::types_tests::{images_of, of_type};
 use crate::{types_covers_tests, types_pictures_tests, types_sheets_tests};
 use glaukopis_document::Document;
@@ -365,9 +365,15 @@ fn in_the_window(book: &Book, n: usize) -> Sheet {
 
 /// The grounds and pictures of boxes, where they stand on a page, so much further to the left than on their own: the
 /// ground of a box, and the pictures and grounds in what it carries. Not of a box that is turned.
-fn grounds_and_pictures(boxes: &[PageBox], left: f64) -> Vec<Rect> {
+fn grounds_and_pictures((flow, running): (&Flow, &Running), boxes: &[PageBox], left: f64) -> Vec<Rect> {
     let mut rooms = Vec::new();
     for of in boxes.iter().filter(|of| of.turn == 0.0) {
+        // What is the same on every page is put into its box as it is drawn.
+        let same = match &of.holds {
+            Holds::Same(same) => same.set(flow, of, running),
+            _ => None,
+        };
+        let of = same.as_ref().map_or(of, |set| &set.of);
         let room = Rect { x: of.room.x - left, ..of.room };
         if of.look.ground.is_some() {
             rooms.push(room);
@@ -390,9 +396,9 @@ fn grounds_and_pictures(boxes: &[PageBox], left: f64) -> Vec<Rect> {
 /// Places along the edges of a page where something is said to stand past them, each just within the edge and as far
 /// past it as it is printed, a little less: where the ground of the page is, and the grounds and pictures of its own
 /// boxes or of those of the page that faces it reach past.
-fn at_the_edges(page: &Page, facing: &[Rect]) -> Vec<((f64, f64), (f64, f64))> {
+fn at_the_edges(on: (&Flow, &Running), page: &Page, facing: &[Rect]) -> Vec<((f64, f64), (f64, f64))> {
     let past = page.past;
-    let mut rooms = grounds_and_pictures(&page.boxes, 0.0);
+    let mut rooms = grounds_and_pictures(on, &page.boxes, 0.0);
     rooms.extend_from_slice(facing);
     if page.ground.is_some() {
         rooms.push(Rect { x: -past, y: -past, width: page.width + 2.0 * past, height: page.height + 2.0 * past });
@@ -475,9 +481,9 @@ fn printed_past(book: &Book, name: &str) -> usize {
     let mut looked = 0;
     for (n, page) in book.pages.iter().enumerate() {
         let facing: Vec<Rect> = (book.running[n].facing.iter())
-            .flat_map(|facing| grounds_and_pictures(&facing.page.boxes, facing.left))
+            .flat_map(|facing| grounds_and_pictures((&book.flow, &facing.running), &facing.page.boxes, facing.left))
             .collect();
-        let places = at_the_edges(page, &facing);
+        let places = at_the_edges((&book.flow, &book.running[n]), page, &facing);
         let trim = room(&file, n as u32 + 1, "TrimBox").unwrap();
         let media = room(&file, n as u32 + 1, "MediaBox").unwrap();
         let (wide, all) = dots(&press, n);
