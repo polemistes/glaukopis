@@ -116,12 +116,16 @@ fn the_lines_that_a_box_prints_itself_are_written_in_where_they_stand_and_with_n
     let all = doc(vec![told("a", 1, 200), told("b", 1, 200)]);
     let with = |said: Value| of(&all, &design(json!({"pages": {"text": {"boxes": boxes(said)}}})));
     let line = |nth: u32| Place { element: None, steps: vec![Step::Onward(nth)] };
-    let says = json!([{"kind": "text", "text": "Turn to "}, {"kind": "field", "says": "next"}, {"kind": "text", "text": "."}]);
+    let says =
+        json!([{"kind": "text", "text": "Turn to "}, {"kind": "field", "says": "next"}, {"kind": "text", "text": "."}]);
     let book = with(says);
     // On a page with two boxes that go on each has its own, and only one comes from a page before.
     let on = |nth: u32, page: usize| letters(&book, &line(nth), page);
     let names = |lines: &[LettersLine]| lines.iter().map(|line| line.of.clone()).collect::<Vec<_>>();
-    assert_eq!((names(&on(0, 2)), names(&on(1, 2)), names(&on(1, 1))), (vec!["one".into(), "two".into()], vec!["one".into()], vec![]));
+    assert_eq!(
+        (names(&on(0, 2)), names(&on(1, 2)), names(&on(1, 1))),
+        (vec!["one".into(), "two".into()], vec!["one".into()], vec![])
+    );
     // The number of the page is one letter of it, and each place in it is found by where it is seen, in a box that is turned.
     let there = &on(0, 2)[0];
     assert!(offsets(there).into_iter().eq(0..=10), "{there:?}");
