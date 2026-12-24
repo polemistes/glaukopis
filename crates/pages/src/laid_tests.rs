@@ -111,6 +111,25 @@ fn a_box_carries_one_element_wherever_in_the_document_it_stands() {
 }
 
 #[test]
+fn a_text_that_was_put_on_a_shape_stands_on_it() {
+    let with = |order: i32| {
+        let shape = json!({
+            "carries": "nothing", "empty": true, "ground": "#cccccc",
+            "inner": 0, "width": 200, "top": 0, "height": 100, "away": 8,
+        });
+        let at = json!({"inner": 40, "width": 120, "top": 20, "height": 60, "away": 8, "order": order});
+        let boxes = json!({"shape": shape, "words": element("a", at)});
+        design(json!({"pages": {"first": {"boxes": boxes}}, "uses": {"all": {"page": "first", "then": ["text"]}}}))
+    };
+    let all = doc(vec![told("a", 1, 6), told("b", 1, 40)]);
+    let (flow, pages) = made(&all, &with(1));
+    assert_eq!(stands_in(&flow, &pages, "a5"), ["1.words"]);
+    // Where the shape lies in front the text goes round it, and there is no room beside it.
+    let (flow, pages) = made(&all, &with(-1));
+    assert!(stands_in(&flow, &pages, "a5").is_empty());
+}
+
+#[test]
 fn a_text_goes_on_in_the_next_box_that_carries_it() {
     let at = |n: i32, more: Value| {
         let mut of = json!({"inner": 110 * n, "width": 100, "top": 0, "height": 100});

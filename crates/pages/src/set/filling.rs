@@ -1167,8 +1167,9 @@ impl Maker<'_> {
         let me = &sheet.boxes[n].of;
         let there = |(m, (of, b)): &(usize, (&SheetBox, &PageBox))| {
             let Some(_) = of.of.away.filter(|_| *m != n && of.of.by == By::Page) else { return false };
-            // Of two that would both have the room the one in front has it.
-            let has = me.away.is_none() || !of.of.carries.flows() || *m > n;
+            // Of two that would both have the room the one in front has it: a text that was put on a shape or on an image
+            // stands on that.
+            let has = me.away.is_none() || *m > n;
             has && match &of.of.carries {
                 // What waits to be given something is no more than a frame in the window.
                 _ if of.of.carries.waits().is_some() => false,

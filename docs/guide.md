@@ -1694,7 +1694,8 @@ drawn each time: choose again in **Add** for the next.
 - An **image box** waits for an image, which stands in no text, and an **element box** for an element
   of the document (see *Boxes that wait*).
 
-The text goes round all of them. What you draw lies in front of everything that is on
+The text goes round all of them; but the text of a box that lies in front stands on what is
+behind it, as on a shape. What you draw lies in front of everything that is on
 the page already, an image behind the text or a box drawn before it, so that
 you can select it by a click wherever it is. To put it further back, choose **Send to back**, drag its line in
 **Layers**, or write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
