@@ -469,7 +469,8 @@ one says the first count in what is kept with it.
   one at its top where it comes from one (`continuedOn`, `continuedFrom`; `onward.rs`), in the style
   `continued` and in the writer's words (`continuedOnSays`, `continuedFromSays`), or else in the
   words of the program in the language of the document. They take their room from the text
-  only where they are printed, so a page that has one is filled twice;
+  only where they are printed, so a page that has one is filled twice, and are printed only where a line of the
+  text has room beside them;
 - *how the text stands in it*: columns, the room within it, a style of its own,
   smaller until it fits (`shrink`). Boxes that carry the same text are gone through
   in their `textOrder`. That of the running text goes down to its foot, or is as high as what is

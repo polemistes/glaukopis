@@ -412,47 +412,40 @@ try {
     check('Escape goes back to the box', !(await cursor()) && (await takenNow(app))?.is === 'box');
     // From the line to a text of the box by one click, and back.
     await click(app, atWord);
-    await until('the cursor in the line again', async () => (await cursor())?.part.part === 'line');
+    await until('the cursor in the line again', async () => (await cursor())?.part?.part === 'line');
     const text = (await boxOf(1, first)).things.find((thing) => thing.place.element);
     await click(app, await onView(1, { x: text.x + 40, y: text.y + 2, height: 8 }));
-    await until('the cursor in the text', async () => (await cursor())?.part.part === 'body').catch(
+    await until('the cursor in the text', async () => (await cursor())?.part?.part === 'body').catch(
       () => {},
     );
     now = await cursor();
     check(
       'a click in the text over it goes there',
-      now?.part.part === 'body' && (await takenNow(app))?.is === 'thing',
+      now?.part?.part === 'body' && (await takenNow(app))?.is === 'thing',
       JSON.stringify(now?.part),
     );
     await click(app, atWord);
     await until(
       'the cursor in the line once more',
-      async () => (await cursor())?.part.part === 'line',
+      async () => (await cursor())?.part?.part === 'line',
     ).catch(() => {});
     check(
       'and one in the line comes back to it',
-      (await cursor())?.part.part === 'line',
+      (await cursor())?.part?.part === 'line',
       JSON.stringify((await cursor())?.part),
     );
     await app.press('Escape');
-    // A box with room for the line alone. One line of its text is there whatever the height is, and stands under it.
+    // In a box with room for the line alone the text comes first, and the line is not printed over it.
     await remade(app, () =>
       app.panel.say('boxHeight', `${Math.ceil(line.height * 0.3528) + 1} mm`),
     );
     const low = await boxOf(1, first);
-    await letGo(app).catch(() => {});
-    const only = await onView(1, low);
-    await click(app, only);
-    await click(app, only);
-    await sleep(500);
-    now = await cursor();
     check(
-      'in a box with room for the line alone it is come to in the same way',
-      now?.part?.part === 'line',
-      `${low.height} points, ${JSON.stringify(now?.part)}`,
+      'in a box with room for the line alone it is not printed over the text',
+      low.things.length > 0 && !low.things.some((thing) => thing.place.steps[0]?.onward !== undefined),
+      `${low.height} points, ${JSON.stringify(low.things.map((thing) => thing.place.steps))}`,
     );
     await app.screenshot('boxes-line-low');
-    await app.press('Escape');
     await undo();
   }
   await takeBox(1, first);
