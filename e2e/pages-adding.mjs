@@ -148,7 +148,7 @@ try {
   await toPage(n);
   let map = await mapOf(n);
   let text = textBox(map);
-  let b = await draw('Box', n, { x: text.x + 3, y: text.y + 120 }, { x: text.x + 110, y: text.y + 230 }, 'box');
+  let b = await draw('Text box', n, { x: text.x + 3, y: text.y + 120 }, { x: text.x + 110, y: text.y + 230 }, 'box');
   check('while it is drawn its size is shown beside it, and the edge it holds on to', /^\d+ × \d+ mm$/.test(b.shown?.size ?? '') && b.shown.xs >= 1, JSON.stringify(b.shown));
   check('a box is drawn on that page alone, and contains nothing yet', b.made.drawn && b.made.said.carries === 'nothing' && b.made.said.empty === true && b.page === n, JSON.stringify(b.made.said));
   check('it stands where it was drawn, its side at the margin', b.box && near(b.box.x, text.x, 0.05) && near(b.box.y, text.y + 120) && near(b.box.width, 110) && near(b.box.height, 110), JSON.stringify(b.box && { x: b.box.x, y: b.box.y, w: b.box.width, h: b.box.height, margin: text.x }));
@@ -178,7 +178,7 @@ try {
   check('undone, the box is gone', (await drawnNow()).length === 0 && !(await mapOf(n)).boxes.some((box) => box.name === b.made.box));
 
   // ==== Escape gives it up ====
-  await choose('Box');
+  await choose('Text box');
   check('chosen, Add says what is being drawn', (await app.attr('[data-pages-add]', 'data-pages-add')) === 'box');
   await drawing(n, { x: text.x + 40, y: text.y + 40 }, { x: text.x + 140, y: text.y + 140 });
   await app.press('Escape');
@@ -250,7 +250,7 @@ try {
   const gap = first[0] + first[1] + (second[0] - first[0] - first[1]) / 2;
   b = await draw('Line', n, { x: gap, y: text.y + 2 }, { x: gap + 1, y: text.y + 260 }, 'columns-line');
   check('a line drawn down the room between the columns stands upright, at its start', b.made.said.borderSides === 'start' && b.made.said.width === 1 && b.box && near(b.box.x, gap, 1.5) && near(b.box.y, text.y, 0.05), JSON.stringify({ said: b.made.said, box: b.box && [b.box.x, b.box.y, b.box.width, b.box.height] }));
-  b = await draw('Box', n, { x: second[0] + 3, y: text.y + 300 }, { x: second[0] + 90, y: text.y + 380 }, 'columns-box');
+  b = await draw('Text box', n, { x: second[0] + 3, y: text.y + 300 }, { x: second[0] + 90, y: text.y + 380 }, 'columns-box');
   check('a box takes hold of the start of the second column', b.box && near(b.box.x, second[0], 0.05), JSON.stringify(b.box && { x: b.box.x, column: second[0] }));
   check('it is taken', !!b.taken, says(b.taken));
   await app.press('Escape');

@@ -78,7 +78,7 @@ doing-untie = Untie
 
 ## What is added by drawing it on a page, as the search has it.
 
-doing-add-box = Add box
+doing-add-box = Add text box
     .also = new, insert, text box, frame
 doing-add-picture = Add image
     .also = new, insert, picture, photo, figure
@@ -88,5 +88,5 @@ doing-add-shape = Add shape
     .also = new, insert, circle, square, rectangle
 doing-add-image-frame = Add image box
     .also = new, insert, placeholder, picture, frame
-doing-add-element-frame = Add frame for an element
+doing-add-element-frame = Add element box
     .also = new, insert, placeholder, text

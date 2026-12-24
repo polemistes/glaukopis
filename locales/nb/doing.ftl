@@ -76,7 +76,7 @@ doing-untie = Løsne
 
 ## Det som legges til ved å tegne det på en side, slik søket har det.
 
-doing-add-box = Legg til boks
+doing-add-box = Legg til tekstboks
     .also = ny, sett inn, tekstboks, ramme
 doing-add-picture = Legg til bilde
     .also = ny, sett inn, foto, figur
@@ -86,5 +86,5 @@ doing-add-shape = Legg til form
     .also = ny, sett inn, sirkel, firkant, rektangel
 doing-add-image-frame = Legg til bildeboks
     .also = ny, sett inn, plassholder, ramme
-doing-add-element-frame = Legg til ramme for et element
+doing-add-element-frame = Legg til elementboks
     .also = ny, sett inn, plassholder, tekst

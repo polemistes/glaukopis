@@ -510,7 +510,7 @@ try {
     await app.click('[data-pages-add]');
     await app.waitFor('.menu');
     await sleep(150);
-    await app.clickText('.menu [role="menuitem"]', 'Box');
+    await app.clickText('.menu [role="menuitem"]', 'Text box');
     await sleep(200);
     const corners = [
       await at(n, text.x + 20, text.y + 60),

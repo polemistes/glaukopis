@@ -18,7 +18,7 @@
  *   it is dragged larger.
  * - A **picture** is a box that names a figure of the document, which is put
  *   into the text first (`picture.ts`).
- * - An **image box** and a **frame** for an element are boxes that wait for
+ * - An **image box** and an **element box** are boxes that wait for
  *   one: a dashed frame in the window, to drag one into, which prints nothing.
  */
 

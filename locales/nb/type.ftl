@@ -34,9 +34,9 @@ type-choice-font-liberation-sans = Liberation Sans
 type-choice-font-courier-prime = Courier Prime
 type-choice-font-inter = Inter
 
-type-choice-begins = Hver begynner
+type-choice-begins = Kapitler begynner
 type-choice-begins-same = På samme side
-type-choice-begins-next = På neste side
+type-choice-begins-next = På en ny side
 type-choice-begins-right = På en høyreside
 
 type-choice-numbers = Sidetall
@@ -44,7 +44,7 @@ type-choice-numbers-foot = Nederst
 type-choice-numbers-top = Øverst
 type-choice-numbers-none = Ingen
 
-type-choice-head = Kolumnetittel
+type-choice-head = Topptekst
 type-choice-head-none = Ingen
 type-choice-head-title = Tittelen
 type-choice-head-chapter = Navnet på kapittelet
@@ -52,7 +52,7 @@ type-choice-head-chapter-section = Kapittelet og avsnittet
 
 type-choice-page-138x216mm = 138 × 216 mm
 type-choice-poems-begin = Dikt begynner
-type-choice-poems-begin-next = På neste side
+type-choice-poems-begin-next = På en ny side
 type-choice-poems-begin-same = På samme side
 type-choice-speakers = Rollenavn
 type-choice-speakers-before = Foran replikken

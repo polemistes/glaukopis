@@ -73,7 +73,7 @@ adjust-group-grid = Rutenett
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
 adjust-group-folds = Falser
-adjust-group-spine = Rygg
+adjust-group-spine = Ryggbredde
 # For hele dokumentet: det bildeteksten til et bilde, en tabell og en ligning begynner med, «Figur 1.».
 adjust-group-captions = Bildetekster
 adjust-group-choices = Valg
@@ -281,7 +281,7 @@ adjust-tabs = Tabulatorer
 
 ## En overskrift, og navnet på et element.
 
-adjust-named = Navnet skrives ut
+adjust-named = Navn vises
     .also = tittel, vis overskrift
 adjust-authors = Forfatterne
     .also = byline, kapittelforfattere
@@ -551,7 +551,7 @@ adjust-continued-from-says = Ord
 # En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
 adjust-shrink = Krymp ved behov, ned til
 adjust-fits = Gjør mindre så det får plass
-adjust-box-away = Avstand fra tekst
+adjust-box-away = Avstand
     .also = tekstflyt, luft
 adjust-away-none = Over teksten
 adjust-columns = Spalter

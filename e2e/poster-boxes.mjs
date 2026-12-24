@@ -129,7 +129,7 @@ try {
 
   // ---- a box drawn over the picture ----
   const were = new Set((await drawnNow()).map((one) => one.box));
-  await choose('Box');
+  await choose('Text box');
   await follows(() =>
     drawFrom(
       { x: filled.x + filled.width * 0.25, y: filled.y + filled.height * 0.3 },
@@ -211,7 +211,7 @@ try {
   await app.press('Escape');
   await sleep(400);
   before.add(picture?.box);
-  await choose('Box');
+  await choose('Text box');
   await follows(() => drawFrom({ x: 60, y: 600 }, { x: 200, y: 700 }));
   const another = await until('a box drawn', async () => (await drawnNow()).find((one) => !before.has(one.box)), 8000).catch(() => null);
   const all = await page1();

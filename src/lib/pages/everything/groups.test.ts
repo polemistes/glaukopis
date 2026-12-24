@@ -95,6 +95,13 @@ describe('everything the core can do', () => {
     ]);
     expect([...names, ...heads, ...choices].filter((id) => !has(id))).toEqual([]);
   });
+
+  it('stands in one group of a thing alone, beside those that are first', () => {
+    for (const [kind, of] of Object.entries(GROUPS)) {
+      const named = of.flatMap(([group, ...settings]) => (group ? settings : []));
+      expect([kind, named.filter((id, n) => named.indexOf(id) !== n)]).toEqual([kind, []]);
+    }
+  });
 });
 
 // ---- a page, and what is known of it ----
@@ -174,7 +181,7 @@ const whole: AllTold = {
     boundRight: false,
     levels: ['part', 'chapter'],
     colours: { text: '#000000', accent: '#1d5c7c' },
-    fonts: { text: 'Alpha' },
+    fonts: { code: 'Beta', text: 'Alpha' },
     designs: ['text', 'opening', 'Mine'],
   },
   paths: {
@@ -263,6 +270,8 @@ describe('everything about one thing', () => {
       'Contents',
       'Line numbers',
     ]);
+    // The fonts say that of the text, whatever others there are.
+    expect(groupsOf(none, about).find(({ id }) => id === 'fonts')?.told).toBe('Alpha');
     expect(places(none).map((place) => place.name)).toEqual(['The whole document']);
     expect(saidAt(none, 'single', true)).toEqual(['The whole document', { single: true }]);
     expect(saidAt(none, 'firstLeft', 'left')).toEqual(['The whole document', { firstLeft: true }]);

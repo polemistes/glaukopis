@@ -38,7 +38,7 @@ const otherwise = {
     { font: 'liberation-serif', numbers: 'none' },
   ],
   manuscript: [
-    { page: 'letter', font: 'courier-prime', begins: 'next', numbers: 'top', head: 'title' },
+    { page: 'letter', font: 'courier-prime', sections: 'next', numbers: 'top', head: 'title' },
     { font: 'liberation-sans', numbers: 'none' },
   ],
 };
@@ -174,7 +174,7 @@ try {
   );
   check(
     'and named',
-    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Each begins | Page numbers | Running head' && novel.choices[0].shown === '125 × 195 mm',
+    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Chapters begin | Page numbers | Header' && novel.choices[0].shown === '125 × 195 mm',
     novel.choices.map((c) => `${c.label}: ${c.shown}`).join(' | '),
   );
   const listed = await app.exec(`return [...document.querySelectorAll('[data-choosing] [data-type]')].map((t) => t.dataset.type)`);

@@ -79,6 +79,7 @@ pages-margin-right = Høyre marg
 # Den delen av en side som den løpende teksten står i.
 pages-box-text = Tekstboks
 pages-box-image = Bildeboks
+pages-box-element = Elementboks
 # En annen del av en side med noe i: sidetallet, notene, et bilde.
 pages-box = Boks
 # Two places in two texts that are to stand on the same page, or on two that face each other.
@@ -330,7 +331,7 @@ pages-changed-others = Andre endringer
 ## Legg til, til slutt i linjen over sidene: en meny med det som kan tegnes på en side.
 
 pages-add = Legg til
-pages-add-box = Boks
+pages-add-box = Tekstboks
 pages-add-picture = Bilde
 # En linje tegnet på en side, liggende eller stående.
 pages-add-line = Linje
@@ -338,7 +339,7 @@ pages-add-line = Linje
 pages-add-shape = Form
 # En boks som venter på et bilde, eller på et element, som dras inn i den; den skriver ikke ut noe før det.
 pages-add-image-frame = Bildeboks
-pages-add-element-frame = Ramme for et element
+pages-add-element-frame = Elementboks
 pages-add-page = Side
 # Tittelen på dialogen der bildet som skal tegnes på en side, velges.
 pages-add-picture-choose = Velg et bilde

@@ -26,7 +26,7 @@ levels-line-text = Text
 levels-line-look = Look
 levels-like-none = No level
 levels-begins-text = Continuous
-levels-begins-page = On the next page
+levels-begins-page = On a new page
 levels-begins-right = On a right-hand page
 levels-begins-left = On a left-hand page
 # The first page has the design of the pages it comes among.

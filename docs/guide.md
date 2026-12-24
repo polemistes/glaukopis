@@ -1669,8 +1669,8 @@ with the window it belongs to, and the next time it opens as large as it was.
 
 ### Things added, drawn and moved
 
-At the end of the bar of the pages is **Add**, with **Box**, **Image**, **Line**,
-**Shape** and **Image box**. Choose one, then press on a page where it is to begin and drag to where it
+At the end of the bar of the pages is **Add**, with **Text box**, **Image**, **Line**,
+**Shape**, **Image box** and **Element box**. Choose one, then press on a page where it is to begin and drag to where it
 is to end. While you drag, its size is shown under it, such as *36 × 58 mm*,
 and of a line its length. With **Shift** it is as wide as it is high. Near the edge of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
@@ -1678,8 +1678,8 @@ that edge, and a thin line shows which. Let go, and it is there, on that page al
 and taken. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
 
-- A **box** contains nothing until you say what it contains, in the panel. A dashed frame shows where
-  it is while it is empty, on the screen alone, and the text goes round it.
+- A **text box** is written in at once. A dashed frame shows where it is while it is empty, on the
+  screen alone, and the text goes round it.
 - A **line** lies or stands upright, as you drag it across or down.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
   its ground, are chosen in the panel, under *Shape* and *Background and border*.
@@ -1688,7 +1688,8 @@ drawn each time: choose again in **Add** for the next.
   paragraph there, and placed where you drew it. It goes with that text if the
   text comes to another page. Where the page has no text of yours, Glaukopis says
   so, and nothing is added.
-- An **image box** waits for an image, which stands in no text (see *Empty frames*).
+- An **image box** waits for an image, which stands in no text, and an **element box** for an element
+  of the document (see *Empty frames*).
 
 The text goes round all of them. What you draw lies in front of everything that is on
 the page already, an image behind the text or a box drawn before it, so that
@@ -2062,7 +2063,7 @@ box is then placed as on a page of its own, with the **Margin at a fold** beside
 fold. A text goes through a box in each panel as through columns.
 
 One panel can be the spine of a book, as on a cover: press the book beside it. Its
-width follows from the **Spine** of the document: the pages in the book and the paper
+width follows from **Width of the spine** in the panel of the document: the pages in the book and the paper
 weight, or the thickness of a leaf where you know it, or a width said outright. A book
 of 240 pages on paper of 80 g/m² has a spine of 12 millimetres, and the cover grows
 with the book. A box turned a quarter stands in the room you give it, so that a title
@@ -2557,7 +2558,7 @@ type of your own that is saved from it.
   A word that you write with an @ before it, as *@chapter*, is that word in the language of
   whatever document has it, also in a type of your own; so it is in what captions and
   paragraphs of a kind begin with, as *@figure*.
-- **Begins**: **Continuous**, **On the next page**, **On a right-hand page** or
+- **Begins**: **Continuous**, **On a new page**, **On a right-hand page** or
   **On a left-hand page**. Each level says this of itself, and never of what comes
   after it: so a part can stand alone on its page while the chapter after it begins
   on the next.
@@ -2810,7 +2811,7 @@ in every kind of file (see *The pages*):
   edges: the title, subtitle and author of *Document properties* and a frame for an image
   on the front, the title and the author along the spine, and on the back frames for the
   elements of the blurb and about the author. The spine is as wide as the book: say its pages and
-  its paper under **Spine**, in the panel while nothing is taken (see *Folds and a spine*). The
+  its paper under **Width of the spine**, in the panel while nothing is taken (see *Folds and a spine*). The
   spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
   or the publisher's mark is a box or an image you add to the page with **Add**.
 
@@ -2844,7 +2845,7 @@ first. The one the document has is marked as they open. Click one, and at the ri
 stand its name, what is written about it, the few choices it offers, **Add captions**, which is off each time
 (see *Captions*), and **Use this**. Most offer the **page**,
 in the sizes usual for them, and the **font**; a book where **chapters begin**, where
-the **page numbers** stand, and the **running head**; others what makes
+the **page numbers** stand, and the **header**; others what makes
 sense for them, as whether poems begin a page, where a play's speaker stands, or the
 colour of a report's headings. Each is set to what the document has, and for
 another type to what that type has. A choice changed sets the page of that type

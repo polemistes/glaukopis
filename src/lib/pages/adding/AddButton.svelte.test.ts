@@ -37,19 +37,19 @@ function setUp(adding: 'box' | null = null) {
 }
 
 describe('Add, in the bar of the pages', () => {
-  it('offers a box, a picture, a line, a shape and two frames, and each is drawn when it is chosen', () => {
+  it('offers a text box, a picture, a line, a shape, and a box for an image or an element, and each is drawn when it is chosen', () => {
     const { onadd, press, target } = setUp();
     expect(target.textContent).toContain('Add');
     press();
     const items = menuState.current?.items ?? [];
     expect(items.map((item) => ('label' in item ? item.label : ''))).toEqual([
-      'Box',
+      'Text box',
       'Image',
       'Line',
       'Shape',
       '',
       'Image box',
-      'Frame for an element',
+      'Element box',
     ]);
     const line = items[2];
     if (line.kind === undefined || line.kind === 'item') line.action();

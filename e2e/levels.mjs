@@ -438,7 +438,7 @@ try {
 
   // ==== 29b: what the lines can be ====
   const begins = await choicesOf(chapter, 'begins');
-  check('Begins: where it comes, the next page, a right-hand or a left-hand page', begins?.all.join(' | ') === 'Continuous | On the next page | On a right-hand page | On a left-hand page', begins?.all.join(' | '));
+  check('Begins: where it comes, a new page, a right-hand or a left-hand page', begins?.all.join(' | ') === 'Continuous | On a new page | On a right-hand page | On a left-hand page', begins?.all.join(' | '));
   const numbered = await choicesOf(chapter, 'numbered');
   check('Number shown: always, where there is a name, where there is none, never', numbered?.all.join(' | ') === 'Always | Where there is a name | Where there is no name | Never' && numbered.now === 'Always', JSON.stringify(numbered));
   const again = await choicesOf(chapter, 'again');

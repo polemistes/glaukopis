@@ -42,9 +42,9 @@ type-choice-font-inter = Inter
 
 # Where a chapter begins: right after the one before it, on the next page, or
 # on the next page at the right of the spine, which can leave one empty.
-type-choice-begins = Each begins
+type-choice-begins = Chapters begin
 type-choice-begins-same = On the same page
-type-choice-begins-next = On the next page
+type-choice-begins-next = On a new page
 type-choice-begins-right = On a right-hand page
 
 type-choice-numbers = Page numbers
@@ -53,7 +53,7 @@ type-choice-numbers-top = At the top
 type-choice-numbers-none = None
 
 # What stands at the top of every page but the first of a chapter.
-type-choice-head = Running head
+type-choice-head = Header
 type-choice-head-none = None
 type-choice-head-title = The title
 type-choice-head-chapter = The name of the chapter
@@ -65,7 +65,7 @@ type-choice-page-138x216mm = 138 × 216 mm
 # Where each poem of a collection begins: at the top of a page of its own, or
 # right after the one before it.
 type-choice-poems-begin = Poems begin
-type-choice-poems-begin-next = On the next page
+type-choice-poems-begin-next = On a new page
 type-choice-poems-begin-same = On the same page
 # Where the name of who speaks stands in a play: on the line where the speech
 # begins, or on a line of its own over it.
@@ -87,7 +87,7 @@ type-choice-headings-numbered = Numbered
 type-choice-sides = Printed on
 type-choice-sides-one = One side
 type-choice-sides-two = Both sides
-# Where the sections of a report begin.
+# Where the sections of a report, of a manuscript or of a short story begin.
 type-choice-sections = Sections begin
 type-choice-sections-same = On the same page
 type-choice-sections-next = On a new page

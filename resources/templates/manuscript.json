@@ -95,7 +95,7 @@
       ]
     },
     {
-      "id": "begins",
+      "id": "sections",
       "options": [
         {"id": "same", "design": {"uses": {"section": {"begins": "text"}}}},
         {"id": "next", "design": {"uses": {"section": {"begins": "page"}}}}

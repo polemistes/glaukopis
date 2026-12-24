@@ -86,8 +86,8 @@ const SETS = {
   keep: 'widows orphans endLines together withNext withBefore partedAt begins moreLines breakUnder breakOver breakStyle',
   place: 'across grid',
   initial: 'dropLines dropLetters dropGap dropFont dropColour leadWords',
-  ground:
-    'ground border borderWidth borderSides borderDash corners inset insetTop insetBottom insetStart insetEnd',
+  ground: 'ground border borderWidth borderSides borderDash corners',
+  inside: 'inset insetTop insetBottom insetStart insetEnd',
   signs: 'number setTogether signRoom signApart signOver',
   tabs: 'tabs',
   language: 'language',
@@ -105,6 +105,11 @@ const set = (group: keyof typeof SETS, name: string = group): In => [
 ];
 const group = (name: string, settings: string): In => [name, ...settings.split(' ')];
 
+/** A ground with the room that it has inside it, of what has no group of its own for that. */
+const GROUND_INSIDE = group('ground', `${SETS.ground} ${SETS.inside}`);
+/** The same of what is cut to a shape, which its corners stand with. */
+const GROUND_CUT = group('ground', `${SETS.ground.replace(' corners', '')} ${SETS.inside}`);
+
 /** What a paragraph has, of whatever kind, after what it has first. */
 const TEXT: readonly In[] = [
   set('letters'),
@@ -115,7 +120,7 @@ const TEXT: readonly In[] = [
   set('keep'),
   set('place'),
   set('initial'),
-  set('ground'),
+  GROUND_INSIDE,
   set('signs'),
   set('tabs'),
   set('language'),
@@ -156,7 +161,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('caption'),
     group('room', 'before after apart'),
     group('place', 'across putOff sideways'),
-    group('ground', SETS.ground.replace(' corners', '')),
+    GROUND_CUT,
   ],
   'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
   table: [
@@ -168,13 +173,13 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('caption'),
     group('room', 'before after apart'),
     group('place', 'across sideways'),
-    set('ground'),
+    GROUND_INSIDE,
   ],
   cell: [
     group('', 'columnWidth rowHeight align standsInCell ground'),
     // How wide it is said to be is how wide its column is, and not its letters.
     group('letters', `font size ${LETTERS.replace(' width', '')}`),
-    group('ground', SETS.ground.replace('ground ', '')),
+    group('ground', `${SETS.ground.replace('ground ', '')} ${SETS.inside}`),
     group('point', 'point'),
   ],
   formula: [
@@ -188,7 +193,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', 'boxWidth boxHeight around boxAway columns standsInBox textOrder shrink textStyle'),
     group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
     set('columns'),
-    group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
+    group('inside', `${SETS.inside} empty`),
     set('ground'),
   ],
   'picture-box': [
@@ -196,7 +201,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', 'same'),
     group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn empty'),
     group('shapes', 'shape corners'),
-    group('ground', SETS.ground.replace(' corners', '')),
+    GROUND_CUT,
   ],
   box: [
     group('', 'same continuedOn continuedOnSays continuedFrom continuedFromSays heading anew'),
@@ -205,7 +210,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
       'places',
       'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
     ),
-    group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
+    group('inside', `${SETS.inside} empty`),
     set('columns'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
@@ -936,7 +941,7 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
     case 'pages':
       return told('usesPage');
     case 'fonts':
-      return Object.values((value('fonts') as Record<string, string>) ?? {})[0] ?? '';
+      return (value('fonts') as Record<string, string> | undefined)?.text ?? '';
     case 'place':
       return ['across', 'grid', 'sideways']
         .filter(is)

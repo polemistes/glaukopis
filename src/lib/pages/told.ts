@@ -160,11 +160,12 @@ function figureName({ things }: MapBox): string {
   return t(kind === 'formula' ? 'pages-thing-formula' : 'pages-thing-picture');
 }
 
-/** What a box is called: any with a text in it is a text box, whoever that text is of, and one that holds an image or a table by itself is that. */
+/** What a box is called: any with a text in it is a text box, whoever that text is of, one that waits for an element an element box, and one that holds an image or a table by itself is that. */
 export const boxName = (box: MapBox | undefined): string => {
   if (box?.carries === 'figure') return figureName(box);
   if (box?.carries === 'number') return t('pages-number');
-  if (isPictureBox(box)) return t('pages-box-image');
+  if (isPictureBox(box) || box?.waits === 'image') return t('pages-box-image');
+  if (box?.waits === 'element') return t('pages-box-element');
   const text = ['text', 'element', 'name'].includes(box?.carries ?? '');
   return t(text ? 'pages-box-text' : 'pages-box');
 };

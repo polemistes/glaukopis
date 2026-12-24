@@ -63,7 +63,7 @@ describe('what a document says otherwise than its design', () => {
       'All notes: Position, Restart numbering in',
       'Box: Contains, Fit',
       'Pages: Begins',
-      'Heading: Name printed',
+      'Heading: Name shown',
       'Colours: red',
       'The whole document: Single pages',
     ]);

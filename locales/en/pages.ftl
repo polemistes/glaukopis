@@ -86,7 +86,9 @@ pages-margin-right = Right margin
 # The part of a page that the running text stands in.
 pages-box-text = Text box
 pages-box-image = Image box
-# Another part of a page with something in it: the number of the page, the notes, a picture.
+# One that waits for an element of the document.
+pages-box-element = Element box
+# Another part of a page: one with nothing in it, the notes.
 pages-box = Box
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Tie
@@ -347,7 +349,7 @@ pages-changed-others = Other changes
 ## Add, at the end of the bar of the pages: a menu of what can be drawn on a page.
 
 pages-add = Add
-pages-add-box = Box
+pages-add-box = Text box
 pages-add-picture = Image
 # A line drawn on a page, lying or upright.
 pages-add-line = Line
@@ -355,7 +357,7 @@ pages-add-line = Line
 pages-add-shape = Shape
 # A box that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
 pages-add-image-frame = Image box
-pages-add-element-frame = Frame for an element
+pages-add-element-frame = Element box
 # The last entry of that menu: a page. Where it can be put in more places than one, these stand under it.
 pages-add-page = Page
 # The title of the dialog in which the picture to be drawn on a page is chosen.

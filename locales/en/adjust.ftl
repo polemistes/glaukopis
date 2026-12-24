@@ -73,7 +73,7 @@ adjust-group-grid = Grid
 adjust-group-pages = Pages
 adjust-group-fonts = Fonts
 adjust-group-folds = Folds
-adjust-group-spine = Spine
+adjust-group-spine = Width of the spine
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Captions
 adjust-group-choices = Choices
@@ -235,8 +235,8 @@ adjust-begins = Begins
 adjust-begins-text = Continuous
 adjust-begins-column = On a new column
 adjust-begins-page = On a new page
-adjust-begins-right = On a right page
-adjust-begins-left = On a left page
+adjust-begins-right = On a right-hand page
+adjust-begins-left = On a left-hand page
 adjust-across = Over all columns
     .also = span, full width
 adjust-grid = Align to baseline grid
@@ -285,7 +285,7 @@ adjust-tabs = Tabs
 
 ## A heading, and the name of an element.
 
-adjust-named = Name printed
+adjust-named = Name shown
     .also = title, show heading
 adjust-authors = Authors
     .also = byline, writers of a chapter
@@ -563,7 +563,7 @@ adjust-continued-from-says = Words
 adjust-shrink = Shrink to fit, down to
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
 adjust-fits = Make smaller to fit
-adjust-box-away = Distance from text
+adjust-box-away = Distance
     .also = wrap, runaround, offset
 adjust-away-none = Over the text
 adjust-columns = Columns
