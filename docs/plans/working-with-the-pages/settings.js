@@ -5,7 +5,6 @@ const FONTS = ['Libertinus Serif', 'Libertinus Sans', 'Inter'].map((f) => [f, f]
 const COLOURS = ['#1f2528', '#ffffff', '#b0412f', '#b9832a', '#f3d675', '#4b7a4a', '#3f7174', '#1f3a5f', '#dcd8cf'];
 const ALIGN = ['start', 'center', 'end', 'justify'].map((a, i) => [['left', 'center', 'right', 'justify'][i], `text-align-${a}`]);
 const mm = (get, put, label, id, more = {}) => ({ id, label, type: 'num', unit: 'mm', step: 1, get: () => get() / MM, set: (v) => put(v * MM), ...more });
-const TYPE_NAMES = Object.keys(TYPES).map((t) => [t, t]);
 
 function textFields(get, put, all = true) {
   const f = (id, label, type, more = {}) => ({ id, label, type, get: () => get()[id], set: (v) => put({ [id]: v }), ...more });
@@ -23,7 +22,7 @@ const nameField = (e) => ({ id: 'name', label: 'Name', type: 'text', get: () => 
 const typeField = (e) =>
   e.id === P().doc
     ? { id: 'type', label: 'Document type', type: 'menu', get: () => D().type, set: setType }
-    : { id: 'type', label: 'Document type', type: 'select', options: [['', 'None'], ...TYPE_NAMES], get: () => e.type ?? '', set: (v) => (e.type = v || null) };
+    : { id: 'type', label: 'Document type', type: 'select', options: [['', 'None'], ...ownNames(), ...typeNames()], get: () => e.type ?? '', set: (v) => (e.type = v || null) };
 /** The document type is chosen: how the text looks, and in a new document that nothing was changed in, its pages too. */
 function setType(t) {
   const doc = D();
@@ -39,6 +38,7 @@ function setType(t) {
   doc.type = t;
   doc.levels = [...TYPES[t].levels];
   doc.captions = { ...TYPES[t].captions };
+  doc.choices = TYPES[t].own ? design(t, P().doc).choices : choicesOf(t);
   captionsAnew(old, S.captions);
   Object.assign(doc.styles.body, { font: TYPES[t].font, align: TYPES[t].align });
   for (const s of ['name', 'title', 'big', 'under']) if (doc.styles[s]) Object.assign(doc.styles[s], { font: TYPES[t].font, align: TYPES[t].name });
@@ -132,6 +132,7 @@ function documentGroups(doc) {
       { id: 'new-in', label: 'New texts in', type: 'select', options: [['', holder ? nameOfEl(holder) : 'Boxes'], ...places], get: () => D().newIn ?? '', set: (v) => (D().newIn = v || null) },
     ]],
     ...(doc.levels.length ? [['Levels', doc.levels.map((name, k) => ({ id: `level-${k}`, label: `${k + 1}`, type: 'text', get: () => doc.levels[k], set: (v) => (doc.levels[k] = v || TYPES[doc.type].levels[k]) }))]] : []),
+    ...choiceGroups(),
     ['Captions', [['image', 'Images'], ['table', 'Tables'], ['equation', 'Equations']].map(([sort, label]) => ({ id: `caption-${sort}`, label, type: 'text', get: () => shownWords(doc.captions?.[sort] ?? ''), set: (v) => ((doc.captions ??= {})[sort] = readWords(v)) }))],
     ['Text', textFields(...style('body')).filter((f) => ['font', 'size', 'align', 'lead'].includes(f.id))],
     [`${levelName()}s`, textFields(...style('name')).filter((f) => ['font', 'size', 'colour', 'align'].includes(f.id)).map((f) => ({ ...f, id: `name-${f.id}` }))],
@@ -431,6 +432,7 @@ const FIND = [
   { label: 'Pages of its own', words: 'opening first chapter section', f: 'own-pages', k: kinds('page'), of: 'Page' },
   { label: 'Page number', words: 'numbers folio', f: 'shown-number', k: kinds('page', 'doc'), of: 'Document, page' },
   { label: 'Header', words: 'running head top', f: 'shown-head', k: kinds('page', 'doc'), of: 'Document, page' },
+  { label: 'Choices', words: 'option variant page size type of my own new choice', f: 'new-choice', k: kinds('doc'), of: 'Document' },
   { label: 'Captions', words: 'figure table equation label number count image', f: 'caption-image', k: kinds('doc'), of: 'Document' },
   { label: 'Count from 1', words: 'number figure begin again restart', f: 'from-one', k: kinds('box'), of: 'Text box, image box' },
   { label: 'Levels', words: 'chapter part section act scene called name', f: 'level-0', k: kinds('doc'), of: 'Document' },

@@ -34,6 +34,7 @@ function parted(t, words = 120) {
 }
 const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? 'body' : 'first', t));
 
+const pageSizes = (sizes) => ({ name: 'Page size', options: Object.fromEntries(Object.entries(sizes).map(([name, [w, h]]) => [name, { w: w * MM, h: h * MM }])) });
 /**
  * What a document type gives: its page, what it calls its levels, its words over and under, its text, and the caption that an
  * image or a table begins with. Any type but the poster has a page that repeats, with a box for the text.
@@ -41,13 +42,16 @@ const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? '
 const CAPTIONS = { image: `Figure ${FIELD.count}.`, table: `Table ${FIELD.count}.`, equation: `(${FIELD.count})` };
 const TYPES = {
   Plain: { font: 'Libertinus Serif', align: 'left', name: 'left', levels: [] },
-  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', levels: ['Chapter'] },
+  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', levels: ['Chapter'], choices: [pageSizes({ A5: [148, 210], '129 × 198 mm': [129, 198], '6 × 9 in': [152.4, 228.6] }), { name: 'Text', options: { Justified: { 'styles/body/align': 'justify' }, Left: { 'styles/body/align': 'left' } } }] },
   'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', levels: ['Chapter', 'Section'], captions: CAPTIONS },
-  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', levels: ['Section', 'Subsection'], captions: CAPTIONS },
+  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', levels: ['Section', 'Subsection'], captions: CAPTIONS, choices: [pageSizes({ A4: [210, 297], Letter: [215.9, 279.4] })] },
   Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left', levels: ['Article', 'Section'] },
   Poster: { font: 'Libertinus Sans', align: 'center', name: 'center', levels: ['Section'] },
 };
+/** The choices that a type has, made as a writer makes them: each option says what is otherwise, by the way to it in the design. */
+const choicesOf = (type) => (TYPES[type].choices ?? []).map(({ name, options }) => ({ id: id('c'), name, options: Object.entries(options).map(([o, said]) => ({ id: id('o'), name: o, said: Object.fromEntries(Object.entries(said).map(([at, v]) => [at.replaceAll('/', '\u0001'), JSON.stringify(v)])) })) }));
 function design(type, of) {
+  if (TYPES[type].own) return ownDesign(type, of);
   const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
   const { font, align, name } = TYPES[type];
   const [w, h] = { Plain: [210, 297], Novel: [148, 210], 'Academic book': [160, 240], Report: [210, 297], Magazine: [210, 280], Poster: [297, 420] }[type].map((v) => v * MM);
@@ -76,7 +80,7 @@ function design(type, of) {
   };
   const poster = type === 'Poster';
   return {
-    made, type, levels: [...TYPES[type].levels], captions: { ...TYPES[type].captions }, w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
+    made, type, levels: [...TYPES[type].levels], captions: { ...TYPES[type].captions }, choices: choicesOf(type), w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
     margins: { inner, outer, top, foot },
     master: poster || type === 'Plain' ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'Header', 'head', FIELD.title)]), words('number', h - foot * 0.78, 'Page number', 'number', FIELD.page)],
     row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],

@@ -208,16 +208,34 @@ in any text, and the program prints no number of an image, a table or an equatio
 
 ### Document types of the writer's own
 
-**Whatever a document type comes with, the writer can make with the same tools** (the owner, 2026-12-24). The types that come
-with Glaukopis have nothing of which that is not so. A type is made as today: a document is set up as it is to be, a new and
-plain one or any other, and *Save as a type of your own* saves that.
+**If Glaukopis had no document types, the writer could make all those that it has, with the tools that are there** (the
+owner, 2026-12-24). It holds strictly, for everything that a type says. To base a type on another is a convenience, and
+never needed: one can begin from a plain document, which is only how everything is where nobody has said otherwise.
 
-- **The texts under *Captions*** are written there in any document, with *Field* as in any other text, and go into the type.
+A type is made as today: a document is set up as it is to be, and *Save as a type of your own* saves that.
+
+- **What captions begin with** is written under *Captions* in any document, with *Field* as in any other text.
 - **The row of pages goes into the type**, also pages with a place of their own, with all boxes on them. Today the pages that
-  the writer has laid one by one are left out, so that a poster, a leaflet or a book cover cannot be made into a type,
-  though the program has such types itself.
+  the writer has laid one by one are left out, so that a poster, a leaflet or a book cover cannot be made into a type.
 - **The elements in *Boxes* go with it**, as the header and the page number do in the types of the program. A box that shows
-  an element which stands elsewhere goes empty, and waits for one.
+  an element which stands elsewhere goes empty, and waits for one. What follows the text is the document's own.
+- **Choices**, as *Page size* with *A5* and *A4*, stand in the panel of what is typeset, under *Choices*, also after the type
+  is chosen. *New choice* and *New option* make them, each with a name. The pencil at an option begins to change it: until
+  *Done* is pressed, which stands over the pages with the names of the choice and the option, all that is said of the whole
+  is said of that option alone, whatever it is: a size, a font, a box more, another page. The other options keep what was
+  there. Where something of it is changed later, no option is shown as chosen. The choices of the program's types are made in
+  the same way, and can be changed.
+- **What a kind of paragraph begins with**: *Begins with*, a text with fields, is a setting of any kind of paragraph, as
+  *Theorem Count.* or *Example Count.* A paragraph that is given the kind gets the text at its start, and loses it again
+  when it is given another kind, if it is unchanged. A caption that comes with an image, a table or an equation has what is
+  said under *Captions*.
+- **The keys of the kinds**, *Ctrl+Alt* with a digit, and which kinds stand in the menu, are said at the kind.
+- **What the bibliography and the notes are called** is what they are called in the document that is saved.
+- **From how many words or lines a quotation stands by itself**, and the note, are fields among the requirements.
+- **A few words about the type** are written where it is saved, and stand where types are chosen.
+
+A word can be written so that it follows the language of the document, as *@more* today, also in these texts: *@figure*.
+Which kinds of file a type makes belongs to the other kinds of file, and comes with them.
 
 ### Fields
 
@@ -568,7 +586,7 @@ for the empty pages that 9 takes away.
 
 ## Step 4. The window
 
-Eleven pieces, in this order. Each goes into `main` when it is done, but for 6 and 7, which go together. What a piece replaces
+Twelve pieces, in this order. Each goes into `main` when it is done, but for 6 and 7, which go together. What a piece replaces
 is taken out whole, and not kept beside the new. The files named are in `src/lib/pages/` where nothing else is said.
 
 **The sketch is the list of what there is to be made**: `doing.js` has what can be done with each kind of thing,
@@ -705,7 +723,20 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - **Images, tables and equations** in a text: *Position*, in line or anywhere on the page of the *Text before* or the *Text
   after*, and *Text wrap*, in all cases.
 
-### 11. The whole gone through
+### 11. Document types of the writer's own
+
+- **Choices**, as in the sketch (`choices.js`). A choice is kept as today, in the type: each option a piece of design by its
+  paths (`Choice` in `src/lib/api/templates.ts`), now with names that the writer gives. Which option a document has is found as
+  today, by the design having all of it (`templatesChosenIn`). All options of a choice say the same paths.
+- *Begins with*, the key and the place in the menu, at a kind of paragraph (`src/lib/project/PassageKindDialog.svelte`, and in
+  the panel), also for the kinds that come with the program.
+- The rest of what is listed under *Document types of the writer's own* and is not there yet.
+- *Tried* by a test that goes through all that the types in `resources/templates/` say, and fails where nothing in the window
+  writes it. For the settings of pages there is one already (`everything/groups.test.ts`), which finds nothing lacking. And
+  the novel and the poster are made from a plain document by what the window does, saved, and give the same pages as those
+  of the program.
+
+### 12. The whole gone through
 
 - The list of wishes beside the sketch is gone through in the program, each in the way that the sketch has it.
 - The list in the test of the table is empty. `src/lib/pages/README.md` and the guide say what holds now.

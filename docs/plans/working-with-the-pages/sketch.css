@@ -212,3 +212,8 @@ h3 { margin: 0 0 1px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); 
 #round { position: fixed; z-index: 10; border: 1px solid var(--accent); background: rgba(63, 113, 116, .1); pointer-events: none; }
 .list { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 6px 0 8px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--raised); text-align: left; }
 .list .i { width: 14px; color: var(--ink-3); }
+.with { display: flex; gap: 2px; min-width: 0; } .with > :first-child { flex: 1; min-width: 0; }
+.tools { display: flex; } .tools button { display: grid; place-items: center; width: 24px; height: 28px; border-radius: 6px; color: var(--ink-3); }
+.tools button:hover:not(:disabled), .tools button.on { background: var(--soft); color: var(--accent-2); } .tools .i { width: 14px; }
+#menu .field { padding: 2px 9px 8px; } #menu .field input { width: 100%; }
+#tying button[hidden] { display: none; }

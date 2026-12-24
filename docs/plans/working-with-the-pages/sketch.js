@@ -391,6 +391,8 @@ function placeAsk() {
   const ask = $('#tying');
   if (ask.hidden) return;
   const ref = S.goingOn;
+  // What is changed in the whole has no place of its own: it is said at the top of the view.
+  if (S.changing) return void Object.assign(ask.style, { left: `${($('#stage').clientWidth - ask.offsetWidth) / 2}px`, top: '10px' });
   const word = S.tying && placeOf(S.tying);
   const r = ref ? around(boxNow(ref)) : word && { x: word.line.x, y: word.line.y, w: 0, h: word.line.h };
   const page = r && pageEl(ref ? pageNo(ref.p) : word.n)?.getBoundingClientRect();
@@ -594,7 +596,9 @@ function fieldHtml(f) {
   const flash = S.flash === f.id ? ' flash' : '';
   const label = f.label ? `<span>${clean(f.label)}</span>` : '';
   const off = f.off ? ' disabled' : '';
-  const row = (inner, more = '') => `<div class="field${flash}${more}${f.off ? ' off' : ''}" data-f="${f.id}">${label}${inner}</div>`;
+  // What is done with what a field stands for, right beside it.
+  const tools = f.tools ? `<span class="tools">${f.tools.map(([k, mark, on, no]) => `<button data-tool="${k}" class="${on ? 'on' : ''}" aria-label="${k}"${no ? ' disabled' : ''}>${icon(mark)}</button>`).join('')}</span>` : '';
+  const row = (inner, more = '') => `<div class="field${flash}${more}${f.off ? ' off' : ''}" data-f="${f.id}">${label}${tools ? `<span class="with">${inner}${tools}</span>` : inner}</div>`;
   const option = ([k, t, no]) => `<option value="${clean(k)}"${k === v ? ' selected' : ''}${no ? ' disabled' : ''}>${clean(t)}</option>`;
   switch (f.type) {
     case 'num': return row(`<span class="num"><input inputmode="decimal" value="${show1(f.unit === 'mm' ? Math.round(v * 10) / 10 : v)}" aria-label="${clean(f.label)}"${off}>${f.unit ? `<em>${f.unit}</em>` : ''}<button data-by="-1" tabindex="-1"${off}>${icon('minus')}</button><button data-by="1" tabindex="-1"${off}>${icon('plus')}</button></span>`);
@@ -728,8 +732,10 @@ function drawTop() {
   $('#zoom').textContent = `${Math.round((scale / (96 / 72)) * 100)} %`;
   $('#where').textContent = set[pageHere()]?.label ?? '';
   $('#name').textContent = nameOfEl(topElement());
-  $('#tying').hidden = !S.tying && !S.goingOn;
-  $('#tying span').textContent = S.goingOn ? 'Press a box, or draw a new one' : 'Press a word in another text';
+  $('#tying').hidden = !S.tying && !S.goingOn && !S.changing;
+  $('#done').hidden = !S.changing;
+  $('#untying').hidden = !!S.changing;
+  $('#tying span').textContent = S.changing ? changingTold() : S.goingOn ? 'Press a box, or draw a new one' : 'Press a word in another text';
   const list = $('#found');
   const those = foundNow();
   list.hidden = !S.find.trim() || document.activeElement !== $('#find');
@@ -759,9 +765,12 @@ function drawMenu() {
   else if (S.menu.fields) {
     html = fieldList().map(([f, name]) => item(`data-field="${f}"${saysHere(f) ? '' : ' disabled'}`, name)).join('');
   } else if (S.menu.types) {
-    html = TYPE_NAMES.map(([t]) => item(`data-type="${t}"`, t, null, t === D().type ? '<em>✓</em>' : '')).join('');
+    const type = ([t]) => item(`data-type="${clean(t)}"`, t, null, t === D().type ? '<em>✓</em>' : '');
+    html = `${ownNames().length ? `<h4>Your own</h4>${ownNames().map(type).join('')}<hr>` : ''}${typeNames().map(type).join('')}`;
     // Said before the type is chosen, since the captions are by the type.
-    html += `<hr>${item(`data-with${things().some((b) => !b.caption) ? '' : ' disabled'}`, 'Add captions', 'captions', S.captions ? '<em>✓</em>' : '')}`;
+    html += `<hr>${item(`data-with${things().some((b) => !b.caption) ? '' : ' disabled'}`, 'Add captions', 'captions', S.captions ? '<em>✓</em>' : '')}${item('data-saving', 'Save as a type of your own…', 'plus')}`;
+  } else if (S.menu.saving) {
+    html = `<h4>Save as a type of your own</h4><div class="field"><input class="line" id="type-name" aria-label="Name" value="${clean(nameOfEl(topElement()))}"></div><div class="ask"><button data-save>Save</button></div>`;
   } else if (S.menu.add) {
     const no = set.length ? '' : ' disabled';
     const texts = set.some((page) => page.boxes.some((one) => one.what === 'text')) ? '' : ' disabled';
@@ -1311,7 +1320,8 @@ $('#pile').addEventListener('pointerleave', () => S.hover && ((S.hover = null), 
 function useField(f, value) {
   if (f.off) return;
   if (f.go) return f.set(value);
-  S.typing = f.id === 'type';
+  // To choose among what the type has changes nothing by hand: the pages are still those of the type.
+  S.typing = f.id === 'type' || f.id.startsWith('choice-');
   change(() => f.set(value), `${f.id}|${JSON.stringify(S.sel[0] ?? null)}|${S.scope}`);
   S.typing = false;
 }
@@ -1322,7 +1332,7 @@ const written = (t) => {
 const kept = (f, v) => Math.min(f.most ?? 1e6, Math.max(f.least ?? -1e6, f.whole ? Math.round(v) : Math.round(v * 100) / 100));
 /** A project is opened. A new one opens in its element, to be written in at once. */
 function openProject(name) {
-  Object.assign(S, { at: name, sel: [], adding: null, hover: null, tying: null, goingOn: null, wrote: null, menu: null });
+  Object.assign(S, { at: name, sel: [], adding: null, hover: null, tying: null, goingOn: null, wrote: null, menu: null, changing: null, choice: null });
   $('#pages').scrollTop = 0;
   drawWishes();
   set = setPages(D());
@@ -1345,6 +1355,13 @@ document.addEventListener('click', (event) => {
     S.menu = { types: true, x: r.left, y: r.bottom + 4 };
     return draw();
   }
+  if ('saving' in d) return (S.menu = { ...S.menu, types: false, saving: true }), draw(), void setTimeout(() => $('#type-name')?.select(), 40);
+  if ('save' in d) {
+    const name = $('#type-name').value.trim();
+    if (!name) return;
+    S.menu = null;
+    return change(() => saveType(TYPES[name] && !TYPES[name].own ? `${name} 2` : name));
+  }
   if ('with' in d) return (S.captions = !S.captions), draw();
   if (d.type) return (S.menu = null), useField(shownFields.get('type'), d.type), void (S.captions = false);
   if (d.field) return putField(d.field);
@@ -1366,6 +1383,7 @@ document.addEventListener('click', (event) => {
   if (d.doc) return openProject(d.doc);
   if (d.first) return (S.first = d.first), take([]);
   const f = shownFields.get(b.closest('[data-f]')?.dataset.f);
+  if (f && d.tool) return f.tool(d.tool);
   if (f) {
     if (d.by) return useField(f, kept(f, f.get() + Number(d.by) * f.step));
     if (f.type === 'switch') return useField(f, !f.get());
@@ -1384,6 +1402,7 @@ document.addEventListener('click', (event) => {
     case 'larger': return zoomBy(1.15);
     case 'zoom': return delete S.zoom[S.at], draw();
     case 'again': return (DOCS[S.at] = { doc: DOCUMENTS[S.at][1](), past: [], next: [] }), openProject(S.at);
+    case 'done': return doneChanging();
     case 'untying': return (S.tying = S.goingOn = S.into = null), draw();
     case 'fold-pile': return $('#pile').classList.toggle('folded');
     case 'fold': return $('#wishes').classList.toggle('folded'), (shape = ''), draw();

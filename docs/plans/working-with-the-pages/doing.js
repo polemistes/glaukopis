@@ -299,7 +299,7 @@ function sayOfPara(i, said, scope) {
 
 /** The place in the text of a page that is nearest to a point; not in the text of a box that is asked about itself. */
 function textNear(n, x, y, except = null) {
-  const those = new Set([...(set.runs ?? new Map()).values()].filter((run) => run.e.id !== except).flatMap((run) => run.blocks.filter((b) => b.type === 'para').map((b) => b.id)));
+  const those = new Set([...(set.runs ?? new Map()).values()].filter((run) => run.e.id !== except).flatMap((run) => run.blocks.filter((b) => b.type === 'para' && b.t).map((b) => b.id)));
   return those.size ? caretNear(n, x, y, (i) => those.has(i)) : null;
 }
 function follows(ref, on) {
@@ -320,7 +320,8 @@ function fixOn(b, page) {
 }
 /** A box that is new on a page: it follows the text where there is text to follow, and is otherwise fixed. */
 function putOn(b, n, fixed = false) {
-  const near = fixed ? null : textNear(n, b.x, b.y, b.text);
+  // What an option of a choice has is of the pages, and follows no text.
+  const near = fixed || S.changing ? null : textNear(n, b.x, b.y, b.text);
   if (!near) return fixOn(b, set[n]);
   b.follow = { i: near.i, at: near.at };
   P().loose.push(b);
