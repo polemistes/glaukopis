@@ -8,6 +8,7 @@ use super::flow_tests::{look_at, prose, say, small};
 use super::leads::NOWHERE;
 use super::source::{self, Kind, Spot};
 use crate::read::design::Design;
+use crate::read::fields::Late;
 use crate::read::reading::{Place, Step, What};
 use crate::read::reading_tests::{of, read_in, section};
 use crate::read::ready::{Came, Ready, To};
@@ -15,8 +16,8 @@ use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::{Trouble, told};
-use glaukopis_document::fixtures::{cite, para, reference, text};
-use glaukopis_document::{Block, Document, Inline, RefForm};
+use glaukopis_document::fixtures::{cite, count, field, field_of, para, reference, text};
+use glaukopis_document::{Block, Document, Inline, RefForm, Says, Section};
 
 fn page_of(target: &str) -> Inline {
     Inline::CrossRef { target: target.into(), form: RefForm::Page }
@@ -49,8 +50,8 @@ fn lines(book: &Book, place: &Place) -> Vec<(MapLine, String)> {
         let Some(source) = source::source_of(&book.flow, at.put.of).filter(|source| source.place == *place) else {
             continue;
         };
-        let numbers = &book.running[at.page].numbers;
-        let said = match numbers.put_in(&book.flow, at.put.of, line) {
+        let running = &book.running[at.page];
+        let said = match running.put_in(&book.flow, at.put.of, line) {
             Some((set, line)) => set.ready.text[line.start..line.end].to_owned(),
             None => source.text.ready.text[line.start..line.end].to_owned(),
         };
@@ -338,7 +339,7 @@ fn what_the_program_made_leads_by_any_of_its_words() {
     let look = std::sync::Arc::new(crate::read::settings::Look::default());
     let mut ready = Ready::new(look.clone());
     ready.given("The tides\t", &look, 0);
-    ready.field("00", To::Element(3), &look, 0, Came::Nothing);
+    ready.field("00", Late::PageOf(To::Element(3)), &look, 0, Came::Nothing);
     ready.links.push((0..ready.text.len(), To::Element(3)));
     let ready = ready.done();
     assert_eq!(super::leads::lead_of(&ready, 0, None), Some(&To::Element(3)));
@@ -373,4 +374,76 @@ fn words_are_copied_with_the_numbers_of_pages_they_show() {
     assert!(printed.starts_with(&format!("The owl is on page {owl},")), "{printed}");
     // What is kept to know a line again has the noughts still.
     assert!(!told.words.unwrap().contains(&format!("page {owl},")));
+}
+
+#[test]
+fn a_field_says_what_the_page_does_that_it_stands_on() {
+    let said = vec![
+        field(Says::Page),
+        text(" of "),
+        field(Says::Pages),
+        text(": "),
+        field_of(Says::Name, "chapter"),
+        text(", "),
+        field_of(Says::Number, "chapter"),
+        text("."),
+    ];
+    let mut doc = of(vec![prose(300, 1), para(said.clone())]);
+    doc.sections.push(section("e2", 1, "How it flies by night", vec![prose(300, 2), para(said.clone())]));
+    // A remark that stands in no chapter, in a box of a page of its own that comes in the midst of the second.
+    let remark = Section { as_: Some("remark".into()), ..section("e3", 1, "", vec![para(said)]) };
+    doc.sections.push(remark);
+    let mut design = pages_of("1");
+    let more = json!({
+        "levels": ["chapter"], "others": ["remark"], "parts": {"chapter": {"numbered": "always"}},
+        "styles": {"heading-chapter": {"sign": "I", "begins": "page"}},
+        "pages": {"text": {"boxes": {"beside": {"carries": {"element": "e3"}, "top": -18, "height": 16}}}}
+    });
+    crate::read::reading_tests::over(&mut design, more);
+    let book = made(&doc, &design);
+    maps_are_right(&doc, &book);
+    let count = book.pages.len();
+    let page = |of: &Place| {
+        let is = |at: &source::At| source::place_of(&book.flow, at.put.of).is_some_and(|place| place == *of);
+        source::all_put(&book.pages).find(is).unwrap().page + 1
+    };
+    let first = at("e1", &[Step::Block(1)]);
+    assert_eq!(whole(&book, &first), format!("{} of {count}: First, I.", page(&first)));
+    let second = at("e2", &[Step::Block(1)]);
+    assert!(page(&second) > page(&first));
+    assert_eq!(whole(&book, &second), format!("{} of {count}: How it flies by night, II.", page(&second)));
+    // What stands in none has that of its page, though what was put in its stead was as wide as the longer name.
+    assert_eq!(whole(&book, &at("e3", &[Step::Block(0)])), format!("1 of {count}: First, I."));
+}
+
+/// Several texts, each in boxes of its own, with figures in all of them.
+#[test]
+fn what_stands_in_several_texts_is_counted_in_the_order_of_the_pages() {
+    let figure = |id: &str| para(vec![text("Figure "), count(id, "1"), text(".")]);
+    let points = para(vec![refers("late"), text(" and more.")]);
+    let mut doc = of(vec![points, figure("a"), prose(400, 1), figure("b"), figure("late")]);
+    // Written after it, and on the pages before the last two of it.
+    doc.sections.push(section("e2", 1, "", vec![figure("c")]));
+    doc.sections.push(section("e3", 1, "", vec![figure("d"), figure("e")]));
+    let said = |anew: bool| {
+        let boxed = |id: &str, top: i32| json!({"carries": {"element": id}, "top": top, "height": 40, "anew": anew});
+        let mut design = pages_of("1");
+        let more = json!({"pages": {
+            "second": {"boxes": {"one": boxed("e2", 100), "other": boxed("e3", 10), "text": {"width": 100}}}
+        }});
+        crate::read::reading_tests::over(&mut design, more);
+        design
+            .uses
+            .insert("all".into(), serde_json::from_value(json!({"page": "text", "then": ["second", "text"]})).unwrap());
+        let book = made(&doc, &design);
+        maps_are_right(&doc, &book);
+        let of = |element: &str, block: u32| whole(&book, &at(element, &[Step::Block(block)]));
+        let all = [of("e1", 1), of("e1", 3), of("e1", 4), of("e2", 0), of("e3", 0), of("e3", 1)];
+        let refers = of("e1", 0);
+        look_at(&book.flow, &book.pages, &design, if anew { "counted-by-themselves" } else { "counted-together" });
+        (all.map(|said| said.replace("Figure ", "")).join(" "), refers)
+    };
+    // The one furthest up on the page first, and what is spoken of has the number that it has there.
+    assert_eq!(said(false), ("1. 5. 6. 4. 2. 3.".into(), "Figure 6 and more.".into()));
+    assert_eq!(said(true).0, "1. 2. 3. 1. 1. 2.");
 }

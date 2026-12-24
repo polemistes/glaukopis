@@ -172,7 +172,7 @@ fn words_in(flow: &Flow, pages: &[Page], design: &crate::read::design::Design, n
     let words = |page: &Page, running: &running::Running| {
         let of = page.boxes.iter().find(|of| &*of.name == name)?;
         let Holds::Words(words) = &of.holds else { return None };
-        words.said(flow, page, running)
+        words.said(flow, running)
     };
     pages.iter().zip(&said).map(|(page, running)| words(page, running)).collect()
 }

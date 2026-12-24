@@ -86,7 +86,7 @@ const SETS = {
   language: 'language',
   notes:
     'notesAt notesEnds notesAgain notesTitle notesLines notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
-  contents: 'contentsHas contentsLists contentsOrder contentsOf',
+  contents: 'contentsHas contentsLists contentsOrder contentsOf contentsLabel',
   lines: 'linesEvery linesSide linesPages',
   columns: 'columns widths gap gapLine even',
   round: 'around away',
@@ -216,6 +216,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
       'from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
     ),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
+    group('counted', 'anew'),
     set('columns'),
     group('round', 'boxAway around'),
     group('shapes', 'shape corners'),

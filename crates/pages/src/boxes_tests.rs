@@ -104,7 +104,7 @@ fn words_of_a_box_stand_within_the_room_of_its_sides() {
         let there = there(&pages[0], "head");
         let crate::set::paging::Holds::Words(words) = &there.holds else { panic!() };
         let running = &running::of(&flow, &pages, &d)[0];
-        let set = words.set(&flow, &pages[0], running, &there.room).unwrap();
+        let set = words.set(&flow, running, &there.room).unwrap();
         let (up, down) = crate::read::letters::reach(&words.look);
         let ((left, over), _) = set.lines[0];
         let (x, y) = (set.corner.0 + left, set.corner.1 + over);

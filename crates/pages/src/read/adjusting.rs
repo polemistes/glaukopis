@@ -23,11 +23,12 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::carried::How;
 use super::design::PageNumbers;
 use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
-use super::settings::{Look, Said};
-use super::sheet::{Carries, TEXT_STYLE, lay_alone};
+use super::settings::{Look, Said, read};
+use super::sheet::{Carries, lay_alone};
 
 /// What is said of less than the whole document.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -342,8 +343,8 @@ impl Half {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Drawn {
     pub carries: Carries,
-    /// What it says of the letters in it.
-    pub style: Said,
+    /// How it carries that.
+    pub how: How,
 }
 
 impl Adjusted {
@@ -354,12 +355,7 @@ impl Adjusted {
         }
         let carries: Carries = serde_json::from_value(self.said.get("carries")?.clone()).ok()?;
         carries.given().filter(|id| !id.is_empty())?;
-        let mut style = self.said.get("style").and_then(Value::as_object).cloned().unwrap_or_default();
-        // As a box of a design says it (`BoxDesign::of_text`).
-        if let Some(name) = self.said.get(TEXT_STYLE).and_then(Value::as_str).map(str::trim).filter(|n| !n.is_empty()) {
-            style.insert(TEXT_STYLE.into(), name.into());
-        }
-        Some(Drawn { carries, style })
+        Some(Drawn { carries, how: How::of(&read(&self.said)) })
     }
 }
 

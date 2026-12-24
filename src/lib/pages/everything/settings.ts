@@ -359,6 +359,7 @@ const BOX = [
   ]),
   choice('standsInBox', STANDS, { names: ['stands'] }),
   on('empty'),
+  on('anew'),
   share('shrink', { least: 0.2, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('fields', 'says', { names: ['carries'] }),
@@ -434,6 +435,7 @@ const DESIGN = [
   ),
   // One level or other part of the document, by its id: those the document has are found when it is chosen.
   choice('contentsOf', [], { names: ['contents/of'], none: 'adjust-contents-all' }),
+  of('words', 'contentsLabel', { names: ['contents/label'] }),
   count('linesEvery', { names: ['lines/every'], least: 1 }),
   choice(
     'linesSide',

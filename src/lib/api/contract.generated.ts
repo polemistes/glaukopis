@@ -4988,6 +4988,7 @@ export const designForType: templates.DesignForType = {
   "design": {
     "colours": {},
     "contents": {
+      "label": "",
       "lists": "names",
       "of": "",
       "order": "document"
@@ -9349,6 +9350,7 @@ export const pagesKnown: pages.SettingsKnown = {
       ]
     },
     "usual": {
+      "anew": true,
       "around": "shape",
       "away": null,
       "border": null,
@@ -9425,6 +9427,7 @@ export const pagesKnown: pages.SettingsKnown = {
       ]
     },
     "usual": {
+      "label": "",
       "lists": "names",
       "of": "",
       "order": "document"

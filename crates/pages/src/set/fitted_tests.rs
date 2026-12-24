@@ -223,7 +223,7 @@ fn the_words_of_a_box_are_made_smaller_too() {
     let set = |book: &Book| {
         let there = the(&book.pages[0], "title");
         let Holds::Words(words) = &there.holds else { panic!() };
-        let set = words.set(&book.flow, &book.pages[0], &book.running[0], &there.room).unwrap();
+        let set = words.set(&book.flow, &book.running[0], &there.room).unwrap();
         let widest = set.lines.iter().map(|(_, line)| set.set.set(line).width).fold(0.0, f64::max);
         (set.scale, set.lines.len(), widest * set.scale)
     };

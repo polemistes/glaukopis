@@ -1,5 +1,6 @@
-//! Where everything stands that words lead to, and the numbers of pages that
-//! are to stand in the text.
+//! Where everything stands that words lead to, and what only the pages can say
+//! of what is in the text: the numbers of pages, and the counts of what stands
+//! in several texts.
 //!
 //! Neither is known before all pages are made, and neither has any part in
 //! how they are made. A number of a page has its noughts in the lines
@@ -7,23 +8,25 @@
 //! asked for: what the number is wider than its noughts, or narrower, the
 //! spaces of the line take up, or what fills its tab. So of a document that is
 //! changed no page is made again for its numbers; one that comes to say
-//! another is seen to be another by its stamp.
+//! another is seen to be another by its stamp. What a page says so is
+//! [`Running::says`].
 //!
 //! An element stands where its name does, or else the first of what is
 //! printed of it; one with nothing printed of itself where what is under it
 //! begins. What is printed nowhere has no page.
 //!
 //! [`Field`]: crate::read::ready::Field
+//! [`Running::says`]: super::running::Running::says
 
 use std::cell::OnceCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::ops::Range;
 
 use super::blocks::is_hung;
 use super::flow::{Flow, Of, Stands};
-use super::lines::{Line, Measured};
 use super::paging::Page;
 use super::source::{self, At, Spot};
+use crate::read::fields::{Count, Late};
 use crate::read::reading::{Item, Place, Step, What};
 use crate::read::ready::{Came, Ready, To};
 
@@ -36,6 +39,8 @@ enum Named {
     Element(usize),
     /// A thing of the row, or one of those that stand beside each other there.
     Item(usize, Option<usize>),
+    /// What has a count.
+    Count(usize),
 }
 
 /// Where everything stands on the pages.
@@ -78,8 +83,10 @@ impl<'a> Where<'a> {
             To::Thing(id) => match self.named(id)? {
                 Named::Element(n) => self.element(n),
                 Named::Item(item, nth) => self.item(item, nth),
+                Named::Count(n) => self.count(n),
             },
             To::Element(n) => self.element(*n),
+            To::Count(n) => self.count(*n),
             To::Note(n) => match self.flow.read.notes.get(*n)?.at_end {
                 Some(item) => self.item(item, None),
                 None => self.notes[*n],
@@ -97,7 +104,7 @@ impl<'a> Where<'a> {
                 To::Element(n) => *n,
                 To::Thing(id) => match self.named(id)? {
                     Named::Element(n) => n,
-                    Named::Item(..) => return None,
+                    Named::Item(..) | Named::Count(_) => return None,
                 },
                 _ => return None,
             };
@@ -120,7 +127,9 @@ impl<'a> Where<'a> {
         let spot = match to {
             To::Address(_) => None,
             To::Element(n) => start(of_element(*n)),
+            To::Count(n) => start(read.counts.get(*n)?.place.clone()),
             To::Thing(id) => match self.named(id)? {
+                Named::Count(n) => start(read.counts.get(n)?.place.clone()),
                 Named::Element(n) => start(of_element(n)),
                 Named::Item(item, None) => start(read.items[item].place.clone()),
                 Named::Item(item, Some(nth)) => {
@@ -144,6 +153,19 @@ impl<'a> Where<'a> {
         // Those beside each other stand in one box.
         let of = Of::Picture { item, nth };
         first.piece.filled.things.iter().find(|put| put.of == of).map(|put| At { put, ..first })
+    }
+
+    /// The first that is seen of the thing of the row, or of the note, that has a count.
+    fn count(&self, n: usize) -> Option<At<'a>> {
+        let read = &self.flow.read;
+        let count = read.counts.get(n)?;
+        let place = &count.place;
+        if let Some(note) = read.notes.iter().position(|note| note.place == *place) {
+            return self.find(&To::Note(note));
+        }
+        let is_there = |item: &usize| place.steps.starts_with(&read.items[*item].place.steps);
+        let all = read.elements.get(count.element)?.items.clone();
+        self.item(all.into_iter().filter(|&item| !read.items[item].place.steps.is_empty()).find(is_there)?, None)
     }
 
     fn element(&self, n: usize) -> Option<At<'a>> {
@@ -174,6 +196,9 @@ impl<'a> Where<'a> {
                     }
                 }
                 ids_in(item, &mut |id| _ = out.entry(id).or_insert(Named::Item(n, None)));
+            }
+            for (n, count) in read.counts.iter().enumerate().filter(|(_, count)| !count.id.is_empty()) {
+                out.entry(&*count.id).or_insert(Named::Count(n));
             }
             out
         });
@@ -233,13 +258,15 @@ fn ids_in<'a>(item: &'a Item, show: &mut dyn FnMut(&'a str)) {
 }
 
 // ---------------------------------------------------------------------------
-// The numbers of pages
+// The numbers of pages, and the counts
 // ---------------------------------------------------------------------------
 
-/// What the numbers of pages in a text are, by what each is the page of.
+/// What the numbers of pages in the texts of a document are, by what each is the page of, and what those of its counts
+/// come to that are known only by the pages.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Numbers {
     said: HashMap<To, String>,
+    counts: HashMap<usize, String>,
     /// How many of them are of what is printed nowhere.
     pub astray: usize,
 }
@@ -248,8 +275,14 @@ impl Numbers {
     /// Those of a document, where `label` says how a page is numbered.
     pub fn of<'l>(flow: &Flow, pages: &[Page], label: impl Fn(usize) -> &'l str) -> Numbers {
         let mut asked: Vec<&To> = Vec::new();
-        flow.read.each_text(&mut |_, text| asked.extend(text.ready.fields.iter().map(|field| &field.of)));
-        if asked.is_empty() {
+        flow.read.each_text(&mut |_, text| {
+            asked.extend(text.ready.fields.iter().filter_map(|field| match &field.of {
+                Late::PageOf(to) => Some(to),
+                _ => None,
+            }));
+        });
+        let counted = flow.read.counts.iter().any(|count| count.late);
+        if asked.is_empty() && !counted {
             return Numbers::default();
         }
         let stands = Where::of(flow, pages);
@@ -265,6 +298,9 @@ impl Numbers {
                 out.said.insert(to.clone(), page.map_or(NOWHERE, &label).to_owned());
             }
         }
+        if counted {
+            out.counts = in_order_of_pages(&flow.read.counts, &stands);
+        }
         out
     }
 
@@ -279,31 +315,42 @@ impl Numbers {
         self.said.get(to).map_or(NOWHERE, String::as_str)
     }
 
-    /// The numbers that stand in a line of something, in their order: nothing of one that has none.
-    pub(crate) fn in_line<'a>(
-        &'a self,
-        flow: &'a Flow,
-        of: Of,
-        line: &Line,
-    ) -> impl Iterator<Item = &'a str> + use<'a> {
-        // What was measured has the places of all its numbers too, and is there at once.
-        let has = flow.text(of).is_some_and(|text| !text.ready.fields.is_empty());
-        let read = has.then(|| source::as_read(flow, of)).flatten();
-        let (from, to) = (line.start, line.end);
-        let fields = read.into_iter().flat_map(|text| &text.ready.fields);
-        fields.filter(move |f| from <= f.range.start && f.range.end <= to).map(|field| self.say(&field.of))
+    /// What a count comes to, where that is known only by the pages.
+    pub fn counted(&self, n: usize) -> Option<&str> {
+        self.counts.get(&n).map(String::as_str)
     }
+}
 
-    /// A line with its numbers in it: the paragraph as it was read, so that
-    /// its letters lead back, with no more of it measured than that line.
-    /// Nothing of a line that has none.
-    pub(crate) fn put_in(&self, flow: &Flow, of: Of, line: &Line) -> Option<(Measured, Line)> {
-        self.in_line(flow, of, line).next()?;
-        let read = &source::as_read(flow, of)?.ready;
-        let (ready, end) = read.with_numbers(&(line.start..line.end), |to| self.say(to));
-        let line = Line { end, next: end + line.next - line.end, ..*line };
-        Some((Measured::of_line(ready, &line), line))
+/// The numbers of what is counted together and stands in several texts. What stands in one text comes in the order of
+/// that, and the texts go with each other as they stand on the pages: the one whose next is on the first page, and there
+/// the furthest up, has the next. What is printed nowhere comes after all that is.
+fn in_order_of_pages(counts: &[Count], stands: &Where) -> HashMap<usize, String> {
+    let mut together: BTreeMap<usize, BTreeMap<Option<usize>, VecDeque<usize>>> = BTreeMap::new();
+    for (n, count) in counts.iter().enumerate().filter(|(_, count)| count.late) {
+        together.entry(count.with).or_default().entry(count.text).or_default().push_back(n);
     }
+    let place = |n: usize| {
+        let Some(at) = stands.count(n) else { return (usize::MAX, 0.0, 0.0) };
+        let (x, y) = at.piece.at(at.put);
+        (at.page, y, x)
+    };
+    let places: Vec<_> =
+        (0..counts.len()).map(|n| if counts[n].late { place(n) } else { Default::default() }).collect();
+    let before = |a: &(usize, f64, f64), b: &(usize, f64, f64)| {
+        a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)).then(a.2.total_cmp(&b.2))
+    };
+    let mut out = HashMap::new();
+    for mut texts in together.into_values() {
+        let mut next = 1;
+        loop {
+            let first = texts.values().filter_map(|text| text.front().copied());
+            let Some(n) = first.min_by(|a, b| before(&places[*a], &places[*b]).then(a.cmp(b))) else { break };
+            texts.get_mut(&counts[n].text).and_then(VecDeque::pop_front);
+            out.insert(n, counts[n].write(next));
+            next += 1;
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------------

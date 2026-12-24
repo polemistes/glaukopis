@@ -130,6 +130,8 @@ told.
 | opening | The pages that are seen together: two that face each other, or one that faces none |
 | pin | What is said of one page alone, kept by a letter; the page is the one that has the letter. A page laid by hand has a design of its own instead, and a place in the list of designs (`laying.rs`) |
 | stop | A page that has a box for an element or a picture that the box names |
+| field | A name or a number that follows when what it says is another: the title, the number of the page, a count (`fields.rs`) |
+| late | What only the pages can say, as the number of one (`Late`). It has something as wide in its stead in the lines, and is put there as the line is drawn |
 
 Lengths are in points, and shares in parts of one. Numbers of pages count from 1,
 and an odd page is at the right.
@@ -164,6 +166,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `made.rs`, `ends.rs` | What the program makes; the notes at the end |
 | `standing.rs` | How a picture or a table is to stand |
 | `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
+| `fields.rs` | What fields say, and what they count: what is known as the document is read, and what waits for the pages |
 | `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing |
 
@@ -260,8 +263,10 @@ What is *not* seen stays out, as the number of a thing in the row or of a page: 
 the window fetches every page after the one that was changed.
 
 **What is known when all pages are made decides no page**: numbers of pages, names
-at the head, what of a page reaches over the spine. In the lines a number of a page
-has noughts in its place (`Field`), and is put there as the line is drawn. *Else*
+at the head, what of a page reaches over the spine, and the counts of what stands in
+several texts, which are counted in the order of the pages. In the lines something as
+wide stands in the place of these, noughts for the number of a page (`Field`), and what
+they say (`Running::says`) is put there as the line is drawn. *Else*
 pages would wait for each other, and a page more at the beginning would have all
 others made again.
 
@@ -386,6 +391,16 @@ has:
 one for each, the last for all the rest. An element with pages of its own begins a
 page.
 
+**A field** stands in any text (`Inline::Field`), and is one letter of it. In a text it
+says the name and the number of what that stands in, by the id of a level; where that
+stands in none, of what the page is of. **What has a label is counted by a field, *Count***:
+how many there have been with the same before it in its paragraph, as that is printed. So the label is what the
+writer wrote, and what words that point to it say: the words up to the count, with it. All
+texts are counted together, but one in a box that is counted `anew`. What a list of
+figures lists is what has the word for a figure before its count, or the label that it
+says (`contents/label`). The labels of images, tables and formulas (`labels`), which are
+counted by themselves, stand beside this until the window has taken them out.
+
 **A box** (`BoxDesign`, `sheet.rs`):
 
 - *what it carries* (`Carries`): the running `text`, the `notes`, the `name` or the
@@ -440,9 +455,10 @@ line is counted.
   that is written. The window's test `src/lib/pages/everything/groups.test.ts` then fails
   until the setting has a place there: in `settings.ts` and `groups.ts` beside it, with
   its words in `locales/en/` and `locales/nb/`.
-- **A new field in the words of a box**, as `{page}`: `Part`, `Words::new` and `Words::said`
-  in `running.rs`, and what it says in `Running`, worked out when all pages are made. It
-  decides no page, whatever it says: the box is as high as its lines were written.
+- **A new field**: `Says` in `crates/document/`, and what it says in `fields.rs`, where that is
+  known as the document is read; else `Late`, with what stands in its stead, and
+  `Running::says` in `running.rs`, worked out when all pages are made. The words of a box,
+  as `{page}`, have theirs in `Words::new`. It decides no page, whatever it says.
 - **What costs what where lines end**: the constants at the head of `lines.rs`. Where a
   box ends: those at the head of `down.rs`. The rules themselves: `Flow::badly`.
 - **A new kind of thing in the text**: `What` (`reading.rs`), then its key and how it is

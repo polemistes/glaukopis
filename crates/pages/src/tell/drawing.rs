@@ -89,7 +89,7 @@ fn put_box(with: Drawn, of: &PageBox, empty: bool, left: f64, frame: &mut Frame)
 
 /// Draws a box with what it holds, so much further to the left and up than it stands on the page.
 fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), frame: &mut Frame) {
-    let Drawn { flow, page, running, .. } = with;
+    let Drawn { flow, running, .. } = with;
     let Rect { x, y, width, height } = of.room;
     let (x, y) = (x - left, y - up);
     let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
@@ -100,7 +100,7 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
     match &of.holds {
         Holds::Carried(pieces) if pieces.is_empty() && !of.stays => return,
         Holds::Words(words) => {
-            let set = words.set(flow, page, running, &Rect { x, y, width, height }).filter(|_| !empty);
+            let set = words.set(flow, running, &Rect { x, y, width, height }).filter(|_| !empty);
             if set.is_some() || of.stays {
                 behind(frame);
             }
@@ -172,7 +172,7 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
     match &put.what {
         Stands::Line(line) => {
             let Some(text) = flow.text(put.of) else { return };
-            let numbered = running.numbers.put_in(flow, put.of, line);
+            let numbered = running.put_in(flow, put.of, line);
             let (text, line) = numbered.as_ref().map_or((text, line), |(text, line)| (text, line));
             let set = text.set(line);
             set.onto(frame, x, y);

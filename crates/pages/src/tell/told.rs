@@ -611,15 +611,15 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     if let Some(facing) = &running.facing {
         numbers(&[facing.left], &mut h);
         let empty = facing.page.shows_no_words();
-        facing.page.boxes.iter().for_each(|of| box_stamp(flow, (&facing.page, &facing.running), of, empty, &mut h));
+        facing.page.boxes.iter().for_each(|of| box_stamp(flow, &facing.running, of, empty, &mut h));
     }
     let empty = page.shows_no_words();
-    page.boxes.iter().for_each(|of| box_stamp(flow, (page, running), of, empty, &mut h));
+    page.boxes.iter().for_each(|of| box_stamp(flow, running, of, empty, &mut h));
     h.finish() & WHOLE
 }
 
 /// What is drawn of a box, into the stamp of a page.
-fn box_stamp(flow: &Flow, (page, running): (&Page, &Running), of: &PageBox, empty: bool, h: &mut DefaultHasher) {
+fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut DefaultHasher) {
     // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
     // it names is told with its map, which is asked for with this.
     let PageBox {
@@ -648,7 +648,7 @@ fn box_stamp(flow: &Flow, (page, running): (&Page, &Running), of: &PageBox, empt
     match holds {
         Holds::Nothing => 0u8.hash(h),
         Holds::Words(words) => {
-            let said = words.said(flow, page, running).filter(|_| !empty);
+            let said = words.said(flow, running).filter(|_| !empty);
             (1u8, key_of(&words.look), said, words.stands as u8).hash(h);
             let Pad { top, foot, start, end } = words.pad;
             numbers(&[top, foot, start, end, words.shrink], h);
@@ -710,8 +710,8 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
             } = line;
             (0u8, start, end, hyphen, last).hash(h);
             numbers(&[room.x, room.width, *loose, *gives], h);
-            // The numbers of pages in it, which have no part in its key.
-            running.numbers.in_line(flow, put.of, line).for_each(|number| number.hash(h));
+            // What the page says in it, which has no part in its key.
+            running.in_line(flow, put.of, line).for_each(|said| said.hash(h));
         }
         Stands::Sign => 1u8.hash(h),
         Stands::Initial => 2u8.hash(h),

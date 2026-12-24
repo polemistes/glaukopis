@@ -13,6 +13,21 @@ pub fn marked(s: &str, marks: &[&str]) -> Inline {
     }
 }
 
+/// A field, which says one thing.
+pub fn field(says: Says) -> Inline {
+    Inline::Field { says, of: None, written: None, id: String::new(), marks: BTreeMap::new() }
+}
+
+/// The name or the number of the element of a level.
+pub fn field_of(says: Says, level: &str) -> Inline {
+    Inline::Field { says, of: Some(level.into()), written: None, id: String::new(), marks: BTreeMap::new() }
+}
+
+/// A count by which words may point to it, written as an example.
+pub fn count(id: &str, written: &str) -> Inline {
+    Inline::Field { says: Says::Count, of: None, written: Some(written.into()), id: id.into(), marks: BTreeMap::new() }
+}
+
 pub fn cite(id: &str, locator: Option<&str>) -> Inline {
     Inline::Citation {
         items: vec![CiteItem { id: id.into(), locator: locator.map(Into::into), ..Default::default() }],

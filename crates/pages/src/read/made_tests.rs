@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::design::Design;
+use super::fields::Late;
 use super::reading::*;
 use super::reading_tests::{IN_PARTS, in_parts, read_in, tree};
 use super::ready::{Ready, To};
@@ -108,7 +109,7 @@ fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
         assert!(*whole == ready.text && (ready.text.contains(to) || nameless), "{whole}: {to}");
         // The number of the page is that of the same, and is on the line of the last word.
         let [field] = &ready.fields[..] else { panic!() };
-        assert_eq!((&field.of, field.range.end), (&ready.links[0].1, ready.text.len()));
+        assert_eq!((&field.of, field.range.end), (&Late::PageOf(ready.links[0].1.clone()), ready.text.len()));
         let last = ready.text.split(char::is_whitespace).rev().nth(1).unwrap();
         assert_eq!(&ready.text[ready.places.whole[0].clone()], format!("{last}\t00"));
     }

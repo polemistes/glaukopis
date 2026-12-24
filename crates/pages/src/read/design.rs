@@ -354,6 +354,10 @@ pub struct Contents {
     /// Only the elements of this level or other part, by its id, however deep
     /// they stand; all that it has where it is empty.
     pub of: String,
+    /// Of a list of figures or of tables: the label that what it lists has, as
+    /// the writer writes it before the count; the word for a figure or a table
+    /// in the language of the document where it is empty.
+    pub label: String,
 }
 
 impl Contents {

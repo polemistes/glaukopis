@@ -35,8 +35,8 @@ const AGAIN: usize = 12;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Given {
     pub carries: Carries,
-    /// What it says of the letters in it.
-    style: Said,
+    /// How it carries that.
+    how: How,
     /// It is there on a page at the left, and on one at the right.
     pub sides: [bool; 2],
 }
@@ -59,13 +59,28 @@ pub struct Pages {
     pub kept: usize,
 }
 
+/// What a box says of what it carries.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct How {
+    /// Of its letters.
+    pub style: Said,
+    /// What is counted in it is counted from 1, by itself.
+    pub anew: bool,
+}
+
+impl How {
+    /// As a box says it, with the style of the text in it.
+    pub(super) fn of(of: &BoxDesign) -> How {
+        How { style: of.of_text(), anew: of.anew }
+    }
+}
+
 /// How something is carried by a box.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Taken {
     /// On which of the pages of its element; none where the text is to come to it.
     pub on: Option<usize>,
-    /// What the box says of its letters.
-    pub style: Said,
+    pub how: How,
 }
 
 /// What became of an element, by its number in the row.
@@ -156,7 +171,7 @@ fn given_on(design: &Design, name: &str) -> Vec<Given> {
             let there = match out.iter_mut().find(|there| there.carries == of.carries) {
                 Some(there) => there,
                 None => {
-                    out.push(Given { style: of.of_text(), carries: of.carries, sides: [false; 2] });
+                    out.push(Given { how: How::of(&of), carries: of.carries, sides: [false; 2] });
                     out.last_mut().expect("it was just put in")
                 }
             };
@@ -178,8 +193,8 @@ fn named<'a>(settled: &'a [Settled], whole: &'a Pages) -> impl Iterator<Item = (
 /// the boxes of the designs first, and then those that were drawn on single pages.
 pub fn figures(settled: &[Settled], whole: &Pages, drawn: &[Drawn]) -> HashMap<String, Said> {
     let mut out = HashMap::new();
-    let of_designs = named(settled, whole).map(|(_, of)| (&of.carries, &of.style));
-    for (carries, style) in of_designs.chain(drawn.iter().map(|of| (&of.carries, &of.style))) {
+    let of_designs = named(settled, whole).map(|(_, of)| (&of.carries, &of.how.style));
+    for (carries, style) in of_designs.chain(drawn.iter().map(|of| (&of.carries, &of.how.style))) {
         if let Carries::Figure(id) = carries {
             out.entry(id.clone()).or_insert_with(|| style.clone());
         }
@@ -191,16 +206,16 @@ pub fn figures(settled: &[Settled], whole: &Pages, drawn: &[Drawn]) -> HashMap<S
 /// the document itself. What a box names that was `drawn` on one page is out
 /// of the text as what the designs name is, wherever that page comes to be.
 pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]) -> (Vec<Settled>, Pages) {
-    let mut given: HashMap<usize, Said> = HashMap::new();
+    let mut given: HashMap<usize, How> = HashMap::new();
     // What was named by a box that went when what had it was put into another.
     let mut barred: HashSet<usize> = HashSet::new();
     let mut at: Option<HashMap<&str, usize>> = None;
     for again in 0.. {
         let (settled, whole) = settle_with(row, design, within, &given);
-        let mut found: HashMap<usize, Said> = HashMap::new();
-        let of_designs = named(&settled, &whole).map(|(on, of)| (on, &of.carries, &of.style));
-        let of_pages = drawn.iter().map(|of| (None, &of.carries, &of.style));
-        for (on, carries, style) in of_designs.chain(of_pages) {
+        let mut found: HashMap<usize, How> = HashMap::new();
+        let of_designs = named(&settled, &whole).map(|(on, of)| (on, &of.carries, &of.how));
+        let of_pages = drawn.iter().map(|of| (None, &of.carries, &of.how));
+        for (on, carries, how) in of_designs.chain(of_pages) {
             let Carries::Element(id) = carries else { continue };
             let at = at.get_or_insert_with(|| {
                 let ids = row.iter().enumerate().rev();
@@ -211,7 +226,7 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
             // box that was drawn it is not known before the pages are made whose page it is on.
             let holds_them = std::iter::successors(on, |&on| settled[on].over).any(|on| on == n);
             if !holds_them && !barred.contains(&n) {
-                found.entry(n).or_insert_with(|| style.clone());
+                found.entry(n).or_insert_with(|| how.clone());
             }
         }
         if found == given {
@@ -232,7 +247,7 @@ fn settle_with(
     row: &[Stretch],
     design: &Design,
     within: &Within,
-    given: &HashMap<usize, Said>,
+    given: &HashMap<usize, How>,
 ) -> (Vec<Settled>, Pages) {
     let all = design.uses.get(super::sheet::ALL);
     let whole = Pages::of(design, 0, all);
@@ -251,8 +266,8 @@ fn settle_with(
         let carried_with = over.and_then(|m| out[m].within);
         let again = deep.at(stretch, over);
         let mut here = Settled { over, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
-        if let Some(style) = given.get(&n) {
-            here.taken = Some(Taken { on: None, style: style.clone() });
+        if let Some(how) = given.get(&n) {
+            here.taken = Some(Taken { on: None, how: how.clone() });
             (here.given, here.within) = (true, Some(n));
             out.push(here);
             continue;
@@ -296,7 +311,7 @@ fn settle_with(
             if stretch.may_be_numbered() {
                 let first = |carries: Carries| {
                     let of = pages.boxes[0].iter().find(|b| b.carries == carries);
-                    of.map(|b| Taken { on: Some(0), style: b.style.clone() })
+                    of.map(|b| Taken { on: Some(0), how: How { style: b.style.clone(), anew: false } })
                 };
                 (here.name, here.number) = (first(Carries::Name), first(Carries::Number));
             }
@@ -316,7 +331,7 @@ fn settle_with(
                     once.get((*count).min(once.len()).saturating_sub(1)).map(|(on, of)| (Some(*on), *of))
                 }
             };
-            here.taken = taken.map(|(on, of)| Taken { on, style: of.of_text() });
+            here.taken = taken.map(|(on, of)| Taken { on, how: How { style: of.of_text(), anew: false } });
             here.within = here.taken.is_some().then_some(n);
         }
         out.push(here);
@@ -440,7 +455,7 @@ mod tests {
         // The terms stand on the first page wherever they are, with what is under them.
         let taken = |n: usize| settled[n].taken.as_ref().map(|t| t.on);
         assert_eq!((taken(2), settled[3].within, taken(3)), (Some(Some(0)), Some(2), None));
-        assert_eq!(settled[2].taken.as_ref().unwrap().style["size"], 8);
+        assert_eq!(settled[2].taken.as_ref().unwrap().how.style["size"], 8);
         // Where the text comes to it, on the page that comes once, and in the text.
         assert_eq!([4, 5, 6].map(taken), [Some(None), Some(Some(1)), None]);
         assert!(settled[0].name.is_some() && settled[9].name.is_none());

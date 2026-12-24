@@ -95,6 +95,26 @@ pub enum Inline {
     RefMark {
         label: String,
     },
+    /// A name or a number that follows when what it says is another: the
+    /// number of the page, the title, the name of the chapter, how many
+    /// figures there have been.
+    Field {
+        says: Says,
+        /// Of a name or a number of an element: which one, by the id of a level or
+        /// of an other part, or by how deep its name stands (`1`) in a document with
+        /// no levels; nothing for the one whose pages these are.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        of: Option<String>,
+        /// How a count is written, by an example: `1`, `i`, `I`, `a`, `A`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        written: Option<String>,
+        /// Of a count, by which words in the text point to it.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        id: String,
+        /// The marks it has, as words have them.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        marks: BTreeMap<String, serde_json::Value>,
+    },
     /// What the writer said of one line by hand, where lines are numbered:
     /// it stands at the start of the line, first in its paragraph or right
     /// after a line break. A number or label given by hand, from which the
@@ -121,6 +141,28 @@ pub enum Inline {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         continues: bool,
     },
+}
+
+/// What a field says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Says {
+    /// The number of the page that it stands on, and how many pages there are.
+    Page,
+    Pages,
+    /// What is told of the document: its title and the rest, and where its first author is and how they are written to.
+    Title,
+    Subtitle,
+    Author,
+    Date,
+    Place,
+    Affiliation,
+    Email,
+    /// The name and the number of an element.
+    Name,
+    Number,
+    /// How many there have been by now with the same standing before it in its paragraph.
+    Count,
 }
 
 /// What words point by.

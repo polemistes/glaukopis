@@ -219,6 +219,8 @@ pub struct BoxDesign {
     pub even: bool,
     /// It is there, with its ground and its lines, though there is nothing for it.
     pub empty: bool,
+    /// Of an element: what is counted in its text is counted from 1, and not with the rest of the document.
+    pub anew: bool,
     /// Where what it carries is to end in it and has no room, all of that is
     /// made smaller until it has: to so small a part of its size at most, and
     /// no smaller than it must be. 1 where it is not made smaller.
@@ -285,6 +287,7 @@ impl Default for BoxDesign {
             gap_line: 0.0,
             even: true,
             empty: false,
+            anew: true,
             shrink: 1.0,
             style: Said::new(),
             text_style: None,

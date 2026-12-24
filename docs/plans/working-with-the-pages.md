@@ -525,7 +525,7 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
 
 ### A text in any box
 
-1. **Fields in any text.** A field is one thing in a line, as a cross-reference is: in the document as the window hands it
+1. (*Done 2026-12-24.*) **Fields in any text.** A field is one thing in a line, as a cross-reference is: in the document as the window hands it
    over (`crates/document/`), in what is read (`reading.rs`), and in the map, so that it can be selected. It says what the
    words of a box can say today (`running.rs`): page, pages, title, author and the others there, and the name and the
    number of each level by its id: in a text those of what it stands in, else those of the page. In a line it has the room
@@ -785,7 +785,13 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 
 Each in a sentence or two, in plain words: what was not settled, what was chosen, and what else it could have been.
 
-Nothing yet.
+- **A name in a line that only the page knows**, as that of the chapter in a text that stands in none, has as much room as the
+  longest of the names it could be, and stands on one line. It could have had the room of the shortest, and then have stood
+  over what comes after it.
+- **What stands in several texts on one page** is counted from the top of the page down.
+- **What a list of figures lists** is what has the word *Figure* before its count, in the language of the document, and a list
+  of tables what has *Table*. Another label is said in the list, and holds for that list alone.
+- **Any count can be pointed to**, also one that belongs to no image, as *Theorem 3*: the count has an id of its own for that.
 
 ## To tell the owner
 

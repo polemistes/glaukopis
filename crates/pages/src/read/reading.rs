@@ -22,11 +22,12 @@ use super::adjusting::{
     NumbersSaid, On, Pin, There, line_of, said_of_words,
 };
 use super::asked::Answers;
-use super::carried::{Pages, Settled, Taken, figures, settle};
+use super::carried::{How, Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts, Ruled, TABLE};
 use super::counting::{Counted, Sign, Written};
 use super::design::{After, AuthorsAt, Design, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
+use super::fields::{Count, Counts, Late};
 use super::formula;
 use super::held::Pictures;
 use super::letters::Shaped;
@@ -440,6 +441,8 @@ pub struct Read {
     pub drawn: HashMap<String, usize>,
     /// The lines of which something was asked.
     pub asked: Vec<AskedLine>,
+    /// What the fields in its texts count, in the order they are written in (`fields.rs`).
+    pub counts: Vec<Count>,
     /// Where each work of a bibliography stands in the row: by the number of
     /// the element that has that, and the key of the work.
     pub works: HashMap<(usize, Arc<str>), usize>,
@@ -556,6 +559,7 @@ pub(crate) fn read_counted(
         headings: Vec::new(),
         numbers: HashMap::new(),
         targets: HashMap::new(),
+        counts: Counts::default(),
         astray: 0,
         noughts: noughts(row, design),
         listed: None,
@@ -607,6 +611,12 @@ pub(crate) fn read_counted(
     let asleep = reader.adjusting.asleep().collect();
     let things = reader.targets.iter().filter_map(|(id, target)| match target {
         Target::Thing(written) => Some(((*id).to_owned(), written.clone())),
+        Target::Count(n) => {
+            let count = &reader.out.counts[*n];
+            let whole = format!("{}{}", count.before, count.number);
+            let (called, number) = (whole.clone() + &count.closes(), count.number.clone());
+            Some(((*id).to_owned(), Written { whole, called, number, label: count.label().to_owned() }))
+        }
         Target::Element { .. } => None,
     });
     let things = things.collect();
@@ -649,9 +659,14 @@ pub(super) struct Under {
 }
 
 /// What words may point to.
-enum Target<'a> {
+pub(super) enum Target<'a> {
     Thing(Written),
-    Element { number: Option<Written>, name: &'a [Inline] },
+    /// What is called by a count, by its number in [`Read::counts`].
+    Count(usize),
+    Element {
+        number: Option<Written>,
+        name: &'a [Inline],
+    },
 }
 
 /// How far one has come in a paragraph.
@@ -710,11 +725,11 @@ impl Here<'_> {
 /// in how many steps it is set, and what is said of it for what it stands after.
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct Stands<'a> {
-    style: &'a str,
+    pub(super) style: &'a str,
     pub(super) depth: u32,
-    steps: u32,
+    pub(super) steps: u32,
     /// The name of a style; empty where nothing is said.
-    after: &'a str,
+    pub(super) after: &'a str,
 }
 
 impl<'a> Stands<'a> {
@@ -742,7 +757,7 @@ pub(super) struct Reader<'a> {
     pub(super) design: &'a Design,
     by: usize,
     /// What is said of single places.
-    adjusting: Adjusting<'a>,
+    pub(super) adjusting: Adjusting<'a>,
     /// How many looks of whole paragraphs there are, by which they are told apart.
     marks: usize,
     own: &'a [OwnKind],
@@ -771,7 +786,9 @@ pub(super) struct Reader<'a> {
     pub(super) headings: Vec<Option<Written>>,
     /// The numbers of figures, tables and formulas, by where they stand in memory.
     pub(super) numbers: HashMap<*const Block, Written>,
-    targets: HashMap<&'a str, Target<'a>>,
+    pub(super) targets: HashMap<&'a str, Target<'a>>,
+    /// What the fields count.
+    pub(super) counts: Counts<'a>,
     /// How many words point to nothing that is printed.
     pub(super) astray: u32,
     /// What stands where the number of a page is to be until it is known.
@@ -915,7 +932,7 @@ impl<'a> Reader<'a> {
     }
 
     /// The look of words with their marks.
-    fn words_look(&mut self, under: &Under, marks: &BTreeMap<String, Value>) -> Arc<Look> {
+    pub(super) fn words_look(&mut self, under: &Under, marks: &BTreeMap<String, Value>) -> Arc<Look> {
         self.words_look_with(under, marks, &[])
     }
 
@@ -1011,7 +1028,7 @@ impl<'a> Reader<'a> {
     fn carry<T>(&mut self, taken: &Taken, cargo: Cargo, of: Option<usize>, read: impl FnOnce(&mut Self) -> T) -> T {
         self.out.carried.push(Carried { cargo, of, on: taken.on });
         let lane = Lane::Box(self.out.carried.len() - 1);
-        let before = (self.give(&taken.style), std::mem::replace(&mut self.lane, lane));
+        let before = (self.give(&taken.how.style), std::mem::replace(&mut self.lane, lane));
         let out = read(self);
         (self.box_, self.lane) = before;
         out
@@ -1031,7 +1048,7 @@ impl<'a> Reader<'a> {
     }
 
     /// How the name of a stretch looks, with what was said of it by hand.
-    fn name_under(&mut self, stretch: &Stretch) -> Rc<Under> {
+    pub(super) fn name_under(&mut self, stretch: &Stretch) -> Rc<Under> {
         let (style, depth, _) = self.heading_style(stretch);
         let under = self.under(Stands { depth, ..Stands::of(&style) });
         let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
@@ -1085,7 +1102,7 @@ impl<'a> Reader<'a> {
 
     /// Gives everything that is counted its number, and so makes known what
     /// words may point to, wherever in the document they stand.
-    fn count(&mut self, row: &[Stretch<'a>]) {
+    fn count(&mut self, row: &'a [Stretch<'a>]) {
         let design = self.design;
         let mut counted = Counted::new();
         // Of a sign that asks for more numbers than there are, only those that there are.
@@ -1238,7 +1255,9 @@ impl<'a> Reader<'a> {
                 },
                 &mut |_| {},
             );
+            self.count_fields(n);
         }
+        self.counted_fields();
     }
 
     /// The nearest element over one that is of the level with this id, or an other part that is like it.
@@ -1469,7 +1488,7 @@ impl<'a> Reader<'a> {
                 };
                 let named = named.filter(|_| within.steps.is_empty()).and_then(|id| self.figures.remove_entry(id));
                 if let Some((id, style)) = named {
-                    let taken = Taken { on: None, style };
+                    let taken = Taken { on: None, how: How { style, anew: false } };
                     let read = |reader: &mut Self| {
                         reader.thing(block, &place).map(|(style, what)| reader.item(place.clone(), style, what))
                     };
@@ -1996,6 +2015,7 @@ impl<'a> Reader<'a> {
                         self.note(ready, under, Contents::Written(content), *place, here);
                     }
                 }
+                Inline::Field { .. } => self.field(ready, under, inline, here),
                 Inline::RefMark { label } => {
                     let look = self.named_look(under, "refmark");
                     ready.marks.push((label.trim().to_owned(), ready.text.len()));
@@ -2315,7 +2335,7 @@ impl<'a> Reader<'a> {
     }
 
     /// Puts in words that were made of what stands here.
-    fn made(&mut self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
+    pub(super) fn made(&mut self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
         if here.made {
             self.words(ready, text, look, here);
         } else if !text.is_empty() {
@@ -2369,10 +2389,14 @@ impl<'a> Reader<'a> {
         let begin = ready.text.len();
         match self.targets.get(target) {
             Some(_) if form == RefForm::Page => {
-                let of = To::Thing(target.into());
+                let of = Late::PageOf(To::Thing(target.into()));
                 ready.field(self.noughts, of, &under.look, here.source, Came::Thing);
                 here.fresh = false;
             }
+            Some(&Target::Count(n)) => match form {
+                RefForm::Number => self.count_alone(ready, n, &under.look, here),
+                _ => self.count_called(ready, n, &under.look, here),
+            },
             Some(Target::Thing(written)) => {
                 let words = if form == RefForm::Number { &written.number } else { &written.called };
                 let words = words.clone();

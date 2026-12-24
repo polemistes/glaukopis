@@ -33,6 +33,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::counting::{Sign, Written};
 use super::design::{AuthorsAt, BYLINE, Lists, Order};
+use super::fields::Late;
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What};
@@ -98,6 +99,11 @@ struct Entry<'a> {
     /// What it is one of: two after one another have their own room between them.
     kind: &'static str,
     number: String,
+    /// It is called by a count, by the number of that in [`Read::counts`](super::reading::Read::counts), of which
+    /// `number` is what it is thought to come to.
+    count: Option<usize>,
+    /// The first words of its name, where those are not as they were written.
+    first: Option<Inline>,
     /// The name of what it tells of, or the first words of that.
     name: Cow<'a, [Inline]>,
     to: To,
@@ -268,6 +274,8 @@ impl<'a> Reader<'a> {
             depth: 0,
             kind: CONTENTS,
             number: String::new(),
+            count: None,
+            first: None,
             name: Cow::Owned(title.clone()),
             to: To::Element(made),
         };
@@ -300,7 +308,8 @@ impl<'a> Reader<'a> {
                 }
                 _ => Cow::Borrowed(name),
             };
-            entries.push((Some(m), Entry { style, depth, kind: CONTENTS, number, name, to: To::Element(m) }));
+            let (count, first, to) = (None, None, To::Element(m));
+            entries.push((Some(m), Entry { style, depth, kind: CONTENTS, number, count, first, name, to }));
         }
         for (_, made) in ends {
             entries.push((None, ended(made)));
@@ -402,9 +411,10 @@ impl<'a> Reader<'a> {
         named.map_or_else(|| (self.design.at_depth(CONTENTS, depth), 0), |named| (named.to_owned(), depth))
     }
 
-    /// What has the label `figure`, or `table`, whatever it is: a list of figures has a table that is called one.
+    /// What has the label `figure`, or `table`, whatever it is: a list of figures has a table that is called one. So
+    /// has it what is called by a count with that word before it, or with the label that the list says.
     fn list_of(&mut self, n: usize, style: &'static str, place: &Place, items: &mut Vec<Item>) {
-        let label = if style == "list-of-figures" { "figure" } else { "table" };
+        let (label, kind) = (if style == "list-of-figures" { "figure" } else { "table" }, style);
         for m in self.about(n) {
             let mut found: Vec<(&'a Block, &'a str, &'a [Inline])> = Vec::new();
             walk(
@@ -424,8 +434,16 @@ impl<'a> Reader<'a> {
                 // One that nothing can point to is found by the element it stands in.
                 let to = if id.is_empty() { To::Element(m) } else { To::Thing(id.into()) };
                 let (number, name) = (number.unwrap_or_default(), Cow::Borrowed(name));
-                self.entry(Entry { style: style.into(), depth: 0, kind: style, number, name, to }, place, items);
+                let (count, first, style) = (None, None, style.to_owned());
+                self.entry(Entry { style, depth: 0, kind, number, count, first, name, to }, place, items);
             }
+        }
+        for n in self.counts_listed(self.about(n), &format!("@{label}")) {
+            let count = &self.out.counts[n];
+            let number = format!("{}{}", count.before, count.number);
+            let (first, name) = self.after_count(n);
+            let (count, name, to, style) = (Some(n), Cow::Borrowed(name), To::Count(n), style.to_owned());
+            self.entry(Entry { style, depth: 0, kind, number, count, first, name, to }, place, items);
         }
     }
 
@@ -448,22 +466,30 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 Says::Number if entry.number.trim().is_empty() => continue,
-                Says::Name if plain(&entry.name).is_empty() && !has_formula(&entry.name) => continue,
+                Says::Name if entry.first.is_none() && plain(&entry.name).is_empty() && !has_formula(&entry.name) => {
+                    continue;
+                }
                 _ => {}
             }
             self.words(&mut ready, &std::mem::take(&mut between), &under.look, &mut here);
             match says {
                 Says::Number => {
                     let look = self.sign_look(&under, &entry.style);
-                    self.words(&mut ready, &entry.number, &look, &mut here);
+                    match entry.count {
+                        Some(n) => self.count_called(&mut ready, n, &look, &mut here),
+                        None => self.words(&mut ready, &entry.number, &look, &mut here),
+                    }
                     anything = true;
                 }
                 Says::Name => {
+                    if let Some(first) = &entry.first {
+                        self.inlines(&mut ready, &under, std::slice::from_ref(first), &mut here);
+                    }
                     self.name(&mut ready, &under, &entry.name, &mut here);
                     anything = true;
                 }
                 Says::Page => {
-                    ready.field(self.noughts, entry.to.clone(), &under.look, here.source, Came::Thing);
+                    ready.field(self.noughts, Late::PageOf(entry.to.clone()), &under.look, here.source, Came::Thing);
                     here.source += 1;
                     here.fresh = false;
                     // The number is on the line of the last word before it.
@@ -782,6 +808,8 @@ pub(crate) fn alphabetical(language: &str, all: &[&str]) -> Vec<String> {
         depth: 0,
         kind: CONTENTS,
         number: String::new(),
+        count: None,
+        first: None,
         name: Cow::Owned(vec![Inline::Text { text: (*words).into(), marks: Default::default() }]),
         to: To::Element(0),
     };

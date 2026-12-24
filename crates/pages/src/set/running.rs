@@ -17,6 +17,7 @@
 //! and a name is a word of the document's language, as before a figure.
 //! Where all the fields in them come to nothing, nothing is printed.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use super::filling::part_of;
@@ -26,48 +27,29 @@ use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
 use super::numbered::{self, Numbered};
 use super::paging::{Holds, Page, PageBox};
+use super::source;
 use crate::read::counting::Sign;
 use crate::read::design::Design;
+use crate::read::fields::{DEEP, Late, Whose, slots};
 use crate::read::letters;
-use crate::read::order::Is;
 use crate::read::reading::{About, Element, Lane};
 use crate::read::ready::Ready;
 use crate::read::settings::{Align, Look, Pad, Said, over};
 use crate::read::shapes::turned;
 use crate::read::sheet::{BoxDesign, Rect};
+use glaukopis_document::Says;
 use glaukopis_document::kinds::OwnKind;
 
 /// The style of words in a box of their own.
 const STYLE: &str = "running";
-/// So deep names are known.
-const DEEP: usize = 6;
-
 /// One piece of some words.
 #[derive(Debug, Clone, PartialEq)]
 enum Part {
     Words(String),
-    Page,
-    Pages,
-    Title,
-    Subtitle,
-    Author,
-    Date,
-    Place,
-    Affiliation,
-    Email,
-    Name(Whose),
-    Number(Whose),
-}
-
-/// Which of the elements that a page stands under is meant.
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Whose {
-    /// The one whose pages these are.
-    Pages,
-    /// The one whose name is so deep.
-    Deep(usize),
-    /// The one that is of a level or an other part, by its number among the levels and then the other parts.
-    Division(usize),
+    /// What is told of the document.
+    Told(Says),
+    /// What the page says.
+    Late(Late),
 }
 
 /// The words of a box, as they are said, and how they look.
@@ -101,6 +83,8 @@ pub struct Running {
     /// How it is numbered, and whether the number is shown.
     pub numbered: Numbered,
     pub pages: usize,
+    /// The element whose pages it is one of.
+    pub on: Option<usize>,
     /// The elements it stands under, by how deep their names are.
     pub under: [Option<usize>; DEEP],
     /// The same by the levels of the document and then its other parts.
@@ -129,6 +113,65 @@ impl Design {
     }
 }
 
+impl Running {
+    /// What it says where only the pages can say something.
+    pub fn says<'a>(&'a self, flow: &'a Flow, late: &Late) -> Cow<'a, str> {
+        let element = |whose: &Whose| {
+            let n = match *whose {
+                Whose::Pages => self.on,
+                Whose::Deep(deep) => self.under[deep - 1],
+                Whose::Division(nth) => self.divisions.get(nth).copied().flatten(),
+            };
+            flow.read.elements.get(n?)
+        };
+        match late {
+            Late::PageOf(to) => self.numbers.say(to).into(),
+            Late::Page if self.numbered.shown => self.page.as_str().into(),
+            Late::Page => "".into(),
+            Late::Pages => self.pages.to_string().into(),
+            // What stands for a name there, where that is said of it.
+            Late::Name(whose) => element(whose)
+                .map_or("", |e| {
+                    let short = e.heading.as_ref().map(|(_, look)| look.short.trim()).filter(|short| !short.is_empty());
+                    short.unwrap_or(&e.name).trim()
+                })
+                .into(),
+            Late::Number(whose) => element(whose).and_then(|e| e.number.as_deref()).unwrap_or_default().trim().into(),
+            Late::Count(n) => {
+                let usual = || flow.read.counts.get(*n).map_or("", |count| count.number.as_str());
+                self.numbers.counted(*n).unwrap_or_else(usual).into()
+            }
+        }
+    }
+
+    /// What it says in a line of something, in its order: nothing of one in which nothing waits for the pages.
+    pub(crate) fn in_line<'a>(
+        &'a self,
+        flow: &'a Flow,
+        of: Of,
+        line: &Line,
+    ) -> impl Iterator<Item = Cow<'a, str>> + use<'a> {
+        // What was measured has the places of all that waits too, and is there at once.
+        let has = flow.text(of).is_some_and(|text| !text.ready.fields.is_empty());
+        let read = has.then(|| source::as_read(flow, of)).flatten();
+        let (from, to) = (line.start, line.end);
+        let fields = read.into_iter().flat_map(|text| &text.ready.fields);
+        let here = fields.filter(move |f| from <= f.range.start && f.range.end <= to);
+        here.map(|field| self.says(flow, &field.of))
+    }
+
+    /// A line with what the page says in it: the paragraph as it was read, so that
+    /// its letters lead back, with no more of it measured than that line.
+    /// Nothing of a line in which nothing waits for the pages.
+    pub(crate) fn put_in(&self, flow: &Flow, of: Of, line: &Line) -> Option<(Measured, Line)> {
+        self.in_line(flow, of, line).next()?;
+        let read = &source::as_read(flow, of)?.ready;
+        let (ready, end) = read.with_said(&(line.start..line.end), |late| self.says(flow, late));
+        let line = Line { end, next: end + line.next - line.end, ..*line };
+        Some((Measured::of_line(ready, &line), line))
+    }
+}
+
 impl Words {
     pub fn new(said: &str, design: &Design, of: &BoxDesign, about: &About) -> Arc<Words> {
         let mut style = design.words_in(of, &[]);
@@ -140,25 +183,23 @@ impl Words {
         let words = |of: &str| Part::Words(Sign::words(of, about.language.as_deref()));
         while let Some(begin) = rest.find('{') {
             let Some(end) = rest[begin..].find('}').map(|n| begin + n) else { break };
-            let whose = |name: &str| match name.parse() {
-                Ok(n) => (1..=DEEP).contains(&n).then_some(Whose::Deep(n)),
-                Err(_) => slot_of(design, name).map(Whose::Division),
-            };
+            let whose =
+                |name: &str| Some(name).filter(|name| !name.is_empty()).and_then(|of| Whose::read(design, Some(of)));
             let field = match rest[begin + 1..end].trim() {
-                "page" => Some(Part::Page),
-                "pages" => Some(Part::Pages),
-                "title" => Some(Part::Title),
-                "subtitle" => Some(Part::Subtitle),
-                "author" => Some(Part::Author),
-                "date" => Some(Part::Date),
-                "place" => Some(Part::Place),
-                "affiliation" => Some(Part::Affiliation),
-                "email" => Some(Part::Email),
-                "name" => Some(Part::Name(Whose::Pages)),
-                "number" => Some(Part::Number(Whose::Pages)),
+                "page" => Some(Part::Late(Late::Page)),
+                "pages" => Some(Part::Late(Late::Pages)),
+                "title" => Some(Part::Told(Says::Title)),
+                "subtitle" => Some(Part::Told(Says::Subtitle)),
+                "author" => Some(Part::Told(Says::Author)),
+                "date" => Some(Part::Told(Says::Date)),
+                "place" => Some(Part::Told(Says::Place)),
+                "affiliation" => Some(Part::Told(Says::Affiliation)),
+                "email" => Some(Part::Told(Says::Email)),
+                "name" => Some(Part::Late(Late::Name(Whose::Pages))),
+                "number" => Some(Part::Late(Late::Number(Whose::Pages))),
                 said => {
-                    let name = || said.strip_prefix("name-").and_then(whose).map(Part::Name);
-                    name().or_else(|| said.strip_prefix("number-").and_then(whose).map(Part::Number))
+                    let name = || said.strip_prefix("name-").and_then(whose).map(Late::Name);
+                    name().or_else(|| said.strip_prefix("number-").and_then(whose).map(Late::Number)).map(Part::Late)
                 }
             };
             // What is no field is words.
@@ -183,14 +224,7 @@ impl Words {
     }
 
     /// What they say on a page; nothing where its fields do.
-    pub(crate) fn said(&self, flow: &Flow, page: &Page, running: &Running) -> Option<String> {
-        let about = &flow.read.about;
-        let element = |whose: &Whose| match *whose {
-            Whose::Pages => page.on,
-            Whose::Deep(deep) => running.under[deep - 1],
-            Whose::Division(nth) => running.divisions.get(nth).copied().flatten(),
-        };
-        let element = |whose: &Whose| flow.read.elements.get(element(whose)?);
+    pub(crate) fn said(&self, flow: &Flow, running: &Running) -> Option<String> {
         let mut out = String::new();
         let (mut fields, mut some) = (false, false);
         for part in &self.parts {
@@ -199,22 +233,8 @@ impl Words {
                     out.push_str(words);
                     continue;
                 }
-                Part::Page if running.numbered.shown => running.page.clone(),
-                Part::Page => String::new(),
-                Part::Pages => running.pages.to_string(),
-                Part::Title => about.title.clone(),
-                Part::Subtitle => about.subtitle.clone(),
-                Part::Author => about.authors.clone(),
-                Part::Date => about.date.clone(),
-                Part::Place => about.place.clone(),
-                Part::Affiliation => about.affiliation.clone(),
-                Part::Email => about.email.clone(),
-                // What stands for a name there, where that is said of it.
-                Part::Name(whose) => element(whose).map_or_else(String::new, |e| {
-                    let short = e.heading.as_ref().map(|(_, look)| look.short.trim()).filter(|short| !short.is_empty());
-                    short.unwrap_or(&e.name).to_owned()
-                }),
-                Part::Number(whose) => element(whose).and_then(|e| e.number.clone()).unwrap_or_default(),
+                Part::Told(says) => flow.read.about.says(*says).unwrap_or_default().into(),
+                Part::Late(late) => running.says(flow, late),
             };
             fields = true;
             some |= !said.trim().is_empty();
@@ -226,8 +246,8 @@ impl Words {
     /// The words on a page with their lines, each with where it stands in the
     /// box that has that room; made as much smaller as they must be to have
     /// it, where the box says so.
-    pub fn set(&self, flow: &Flow, page: &Page, running: &Running, room: &Rect) -> Option<SetWords> {
-        let said = self.said(flow, page, running)?;
+    pub fn set(&self, flow: &Flow, running: &Running, room: &Rect) -> Option<SetWords> {
+        let said = self.said(flow, running)?;
         let mut ready = Ready::new(self.look.clone());
         ready.words(&said, &self.look, 0);
         let set = Measured::new(ready.done());
@@ -255,17 +275,6 @@ impl Words {
         });
         Some(SetWords { set, lines: found.made, corner: (room.x, room.y), scale: found.scale })
     }
-}
-
-/// Where a level or an other part is among those a page says, by its id: the levels first, then the other parts.
-fn slot_of(design: &Design, id: &str) -> Option<usize> {
-    let other = || design.others.iter().position(|other| other == id).map(|n| design.levels.len() + n);
-    design.levels.iter().position(|level| level == id).or_else(other)
-}
-
-/// Those that an element fills of what a page says: of what it is, and of the level that is like.
-fn slots(design: &Design, is: &Is) -> impl Iterator<Item = usize> {
-    is.level.or_else(|| slot_of(design, &is.id)).into_iter().chain(is.like)
 }
 
 /// The first element with a name that begins in a box of a page, in the order the boxes are filled.
@@ -352,10 +361,11 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
             }
         }
         let numbered = numbered.next().unwrap_or_default();
+        let on = page.on;
         let page = numbered.label();
         let numbers = Arc::default();
         let (under, divisions) = (here, here_divisions);
-        out.push(Running { page, numbered, pages: pages.len(), under, divisions, numbers, facing: None });
+        out.push(Running { page, numbered, pages: pages.len(), on, under, divisions, numbers, facing: None });
     }
     let numbers = Arc::new(Numbers::of(flow, pages, |page| &out[page].page));
     out.iter_mut().for_each(|running| running.numbers = numbers.clone());

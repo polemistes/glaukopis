@@ -25,8 +25,8 @@ use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::{Trouble, stamp_of, told};
 use crate::whole_tests::works;
 use glaukopis_base::testing::side_by_side;
-use glaukopis_document::fixtures::{cite, kind, para, text};
-use glaukopis_document::{Block, BreakKind, Document, Inline, NotePlace, Part, Placed, RefForm, Section};
+use glaukopis_document::fixtures::{cite, count, field, field_of, kind, para, text};
+use glaukopis_document::{Block, BreakKind, Document, Inline, NotePlace, Part, Placed, RefForm, Says, Section};
 
 /// Numbers that are the same each time.
 struct Dice(u64);
@@ -215,7 +215,7 @@ impl Stamps {
         let says = |n: &usize| {
             let page = &book.pages[*n];
             source::all_put(std::slice::from_ref(page)).any(|at| match &at.put.what {
-                Stands::Line(line) => book.running[*n].numbers.in_line(&book.flow, at.put.of, line).next().is_some(),
+                Stands::Line(line) => book.running[*n].in_line(&book.flow, at.put.of, line).next().is_some(),
                 _ => false,
             })
         };
@@ -396,7 +396,11 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
             let (mut doc, design) = by_chapters(nth);
             let mut book = made(&doc, &design);
             for n in 0..110 {
-                let what = if n % 4 == 3 { change_leads(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };
+                let what = match n % 8 {
+                    3 | 7 => change_leads(&mut doc, &mut dice),
+                    5 => change_fields(&mut doc, &mut dice),
+                    _ => change(&mut doc, &mut dice),
+                };
                 let read = read_in(&doc, &design, STYLE);
                 // Now and then nothing is remembered.
                 let start = if n % 10 == 0 { Some(Flow::new(read.clone())) } else { None };
@@ -966,6 +970,29 @@ fn change_leads(doc: &mut Document, dice: &mut Dice) -> &'static str {
     "a note set to a place"
 }
 
+/// Fields are put in and taken out again: what the page says, and counts with one label or another before them.
+fn change_fields(doc: &mut Document, dice: &mut Dice) -> &'static str {
+    let (section, block) = somewhere(doc, dice);
+    let Block::Paragraph { content, .. } = &mut doc.sections[section].blocks[block] else { unreachable!() };
+    let before = content.len();
+    content.retain(|of| !matches!(of, Inline::Field { .. }));
+    if content.len() < before {
+        return "fields taken out";
+    }
+    let at = content.iter().position(|i| matches!(i, Inline::Text { text, .. } if text.len() > 20)).unwrap();
+    let put = match dice.next(6) {
+        0 => vec![text("Page "), field(Says::Page), text(" of "), field(Says::Pages), text(". ")],
+        1 => vec![text("In "), field_of(Says::Name, "1"), text(", "), field_of(Says::Name, "2"), text(". ")],
+        2 => vec![text("In "), field_of(Says::Number, "2"), text(", "), field(Says::Name), text(". ")],
+        3 => vec![text("By "), field(Says::Author), text(". ")],
+        n => vec![text(["Figure ", "Map "][n - 4]), count("", ["1", "i"][dice.next(2)]), text(". ")],
+    };
+    // Where a page is said at the end of a paragraph too, its line may be all that stands on the next.
+    let at = if dice.next(4) == 0 { content.len() } else { at };
+    content.splice(at..at, put);
+    "fields put in"
+}
+
 /// Tables are put in, small and higher than a page, with notes in them and
 /// cells that go over others; something is written in one, a row is put in or
 /// taken out; and they are taken out again.
@@ -1069,6 +1096,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
                 2 => change_pictures(&mut doc, &mut dice),
                 3 => change_tables(&mut doc, &mut dice),
                 4 => change_leads(&mut doc, &mut dice),
+                5 => change_fields(&mut doc, &mut dice),
                 _ => change(&mut doc, &mut dice),
             };
             if alone {

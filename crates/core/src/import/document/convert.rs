@@ -1243,7 +1243,7 @@ pub(super) fn count(sections: &[Section], cited: usize, not_found: usize) -> Cou
                     text.push(' ');
                 }
                 // A reference mark, and what is said of a line, are no part of the words.
-                Inline::Citation { .. } | Inline::RefMark { .. } | Inline::LineMark { .. } => {}
+                Inline::Citation { .. } | Inline::RefMark { .. } | Inline::LineMark { .. } | Inline::Field { .. } => {}
             }
         }
     }

@@ -321,7 +321,7 @@ fn running(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
 fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<String> {
     let of = page.boxes.iter().find(|b| &*b.name == name)?;
     let Holds::Words(words) = &of.holds else { return None };
-    words.set(flow, page, running, &Rect { width: 400.0, ..of.room }).map(|words| words.set.ready.text.clone())
+    words.set(flow, running, &Rect { width: 400.0, ..of.room }).map(|words| words.set.ready.text.clone())
 }
 
 /// A page of 280 by 340, with a box in the outer margin for a part, and others as said.

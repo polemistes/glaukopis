@@ -524,6 +524,7 @@ adjust-fit-whole = Vises helt
 adjust-stands-in-box = Loddrett justering
     .also = loddrett justering
 adjust-empty = Behold når tom
+adjust-anew = Tell fra 1
 # En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
 adjust-shrink = Krymp ved behov, ned til
 adjust-fits = Gjør mindre så det får plass
@@ -587,6 +588,7 @@ adjust-contents-order = Rekkefølge
 adjust-contents-document = Som i dokumentet
 adjust-contents-alphabet = Alfabetisk
 adjust-contents-of = Bare
+adjust-contents-label = Etikett
     .also = register, dikt, sanger
 # Alle elementene innholdsfortegnelsen har, og ikke bare de på ett nivå eller av én annen del.
 adjust-contents-all = Alle

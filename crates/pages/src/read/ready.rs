@@ -6,6 +6,7 @@
 //! thing in the line. So the text here is made anew, and [`Ready::source`]
 //! leads back.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
@@ -13,6 +14,7 @@ use std::sync::Arc;
 
 use typst::layout::{Abs, Frame, Size};
 
+use super::fields::Late;
 use super::settings::{Caps, Look, key_of};
 
 /// What stands for a thing in the text: a formula, a picture in the line.
@@ -140,18 +142,23 @@ pub enum To {
     Call(usize),
     /// A work in a bibliography: the element that has that, by its number, and the key of the work.
     Work(usize, Arc<str>),
+    /// What has a count, by its number in [`Read::counts`].
+    ///
+    /// [`Read::counts`]: super::reading::Read::counts
+    Count(usize),
 }
 
-/// A place in the text where the number of the page is to stand on which
-/// something else does. That is known only when all pages are made: so the
-/// lines are chosen with noughts in its stead, as many as a number of the
-/// document may have, and the number is put there as the line is drawn. A
-/// page that only comes to have another number changes no line of another.
+/// A place in the text where something is to stand that only the pages can say
+/// ([`Late`]), as the number of the page on which something else does. That is
+/// known only when all pages are made: so the lines are chosen with something
+/// in its stead, of a number as many noughts as a number of the document may
+/// have, and what it says is put there as the line is drawn. A page that only
+/// comes to have another number changes no line of another.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Field {
-    /// Where the noughts stand.
+    /// Where what is in its stead stands.
     pub range: Range<usize>,
-    pub of: To,
+    pub of: Late,
 }
 
 #[derive(Debug, Clone)]
@@ -170,7 +177,7 @@ pub struct Ready {
     /// is printed is the same: so it is asked of the paragraph as it was read,
     /// and never of what was measured, which others are set by too.
     pub links: Vec<(Range<usize>, To)>,
-    /// The numbers of pages in it, in their order; what each is of is in no key either.
+    /// What only the pages can say of what is in it, in its order; what each is of is in no key either.
     pub fields: Vec<Field>,
     /// The styles of words that have one of their own.
     pub styles: Vec<(Range<usize>, String)>,
@@ -279,10 +286,10 @@ impl Ready {
         self.piece(begin, look);
     }
 
-    /// Puts in the place of the number of a page, which stands for one thing in the writer's text, or for nothing there.
-    pub fn field(&mut self, noughts: &str, of: To, look: &Arc<Look>, source: u32, came: Came) {
+    /// Puts in the place of what only the pages can say, which stands for one thing in the writer's text, or for nothing there.
+    pub fn field(&mut self, instead: &str, of: Late, look: &Arc<Look>, source: u32, came: Came) {
         let begin = self.text.len();
-        self.put(noughts, look, source, came);
+        self.put(instead, look, source, came);
         self.fields.push(Field { range: begin..self.text.len(), of });
     }
 
@@ -408,25 +415,25 @@ impl Ready {
         best.map_or(self.text.len(), |b| b.1)
     }
 
-    /// The same with the numbers of pages in a stretch of it in the place of
-    /// their noughts, and where that stretch then ends. It is for that stretch
+    /// The same with what the pages say in a stretch of it in the place of
+    /// what stood there in its stead, and where that stretch then ends. It is for that stretch
     /// to be set: of what was said of places there is only what has a part in
     /// how letters are set, and it has no key.
-    pub fn with_numbers<'n>(&self, stretch: &Range<usize>, number: impl Fn(&To) -> &'n str) -> (Ready, usize) {
+    pub fn with_said<'n>(&self, stretch: &Range<usize>, says: impl Fn(&Late) -> Cow<'n, str>) -> (Ready, usize) {
         let here = |field: &&Field| stretch.start <= field.range.start && field.range.end <= stretch.end;
-        let fields: Vec<(&Range<usize>, &str)> =
-            self.fields.iter().filter(here).map(|field| (&field.range, number(&field.of))).collect();
-        // What stands after a number is moved by what that is longer than its noughts, or shorter.
+        let fields: Vec<(&Range<usize>, Cow<str>)> =
+            self.fields.iter().filter(here).map(|field| (&field.range, says(&field.of))).collect();
+        // What stands after one is moved by what that is longer than what stood in its stead, or shorter.
         let to = |at: usize| {
             let before = fields.iter().take_while(|(range, _)| range.end <= at);
-            before.fold(at, |at, (range, number)| at + number.len() - range.len())
+            before.fold(at, |at, (range, said)| at + said.len() - range.len())
         };
         let moved = |range: &Range<usize>| to(range.start)..to(range.end);
         let mut text = String::with_capacity(self.text.len() + 8);
         let mut from = 0;
-        for (range, number) in &fields {
+        for (range, said) in &fields {
             text.push_str(&self.text[from..range.start]);
-            text.push_str(number);
+            text.push_str(said);
             from = range.end;
         }
         text.push_str(&self.text[from..]);
@@ -535,15 +542,15 @@ mod tests {
         let of = |id: &str| To::Thing(id.into());
         let mut r = Ready::new(look.clone());
         r.words("On ", &look, 0);
-        r.field("000", of("a"), &look, 3, Came::Thing);
+        r.field("000", Late::PageOf(of("a")), &look, 3, Came::Thing);
         r.words(" and ", &look, 4);
-        r.field("000", of("b"), &look, 9, Came::Thing);
+        r.field("000", Late::PageOf(of("b")), &look, 9, Came::Thing);
         r.words(", see", &look, 10);
         r.places.gaps.insert(r.text.find(" see").unwrap(), 9.0);
         r.links.push((15..19, of("c")));
         let r = r.done();
-        let number = |of: &To| if *of == To::Thing("a".into()) { "7" } else { "1024" };
-        let (all, end) = r.with_numbers(&(0..r.text.len()), number);
+        let number = |of: &Late| Cow::from(if *of == Late::PageOf(To::Thing("a".into())) { "7" } else { "1024" });
+        let (all, end) = r.with_said(&(0..r.text.len()), number);
         assert_eq!((all.text.as_str(), end), ("On 7 and 1024, see", 18));
         let source = |s: &str| all.source(all.text.find(s).unwrap());
         assert_eq!([source("7"), source(" and"), source("1024"), source("24"), source("see")], [3, 4, 9, 9, 12]);
@@ -551,7 +558,7 @@ mod tests {
         assert_eq!(all.places.gaps.keys().copied().collect::<Vec<_>>(), [14]);
         assert_eq!(all.pieces.last().unwrap().range.end, all.text.len());
         // Only in the stretch that is asked for.
-        let (second, end) = r.with_numbers(&(7..18), number);
+        let (second, end) = r.with_said(&(7..18), number);
         assert_eq!((second.text.as_str(), end), ("On 000 and 1024, see", 19));
     }
 }

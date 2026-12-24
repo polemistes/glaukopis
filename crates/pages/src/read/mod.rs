@@ -14,6 +14,9 @@ pub(crate) mod design;
 mod ends;
 #[cfg(test)]
 mod ends_tests;
+pub(crate) mod fields;
+#[cfg(test)]
+mod fields_tests;
 pub(crate) mod fonts;
 pub(crate) mod formula;
 pub(crate) mod held;

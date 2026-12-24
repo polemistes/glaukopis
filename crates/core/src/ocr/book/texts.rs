@@ -70,7 +70,8 @@ fn says_something(inline: &Inline) -> bool {
         | Inline::CrossRef { .. }
         | Inline::Break
         | Inline::RefMark { .. }
-        | Inline::LineMark { .. } => false,
+        | Inline::LineMark { .. }
+        | Inline::Field { .. } => false,
     }
 }
 

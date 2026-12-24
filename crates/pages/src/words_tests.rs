@@ -262,7 +262,7 @@ fn what_stands_for_a_name_at_the_top_of_pages_is_printed_there_alone() {
         let words = |page: &Page, running: &running::Running, name: &str| {
             let of = page.boxes.iter().find(|of| &*of.name == name)?;
             let Holds::Words(words) = &of.holds else { return None };
-            words.said(&book.flow, page, running)
+            words.said(&book.flow, running)
         };
         book.pages.iter().zip(&said).map(|(page, said)| ["head", "own"].map(|name| words(page, said, name))).collect()
     };

@@ -500,6 +500,8 @@ impl Converter<'_> {
                 Inline::RefMark { label } => self.refmark(label.trim(), &mut out),
                 // What is said of a line stands beside it, where the paragraph is written.
                 Inline::LineMark { .. } => {}
+                // Not written yet (`docs/plans/the-rest-of-the-program.md`).
+                Inline::Field { .. } => {}
             }
         }
         out

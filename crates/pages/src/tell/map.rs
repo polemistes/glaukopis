@@ -31,10 +31,11 @@ use crate::read::sheet::{By, Carries, Rect, Waits};
 use crate::set::blocks::is_hung;
 use crate::set::book::Book;
 use crate::set::flow::{Aside, CellAt, Flow, Of, Put, Stands};
-use crate::set::leads::{Numbers, Where, lead_of};
+use crate::set::leads::{Where, lead_of};
 use crate::set::lines::{Line, Measured, Placed};
 use crate::set::paging::{Holds, Page, PageBox, Piece};
 use crate::set::quarter;
+use crate::set::running::Running;
 use crate::set::source::{At, Kind, Source, Spot, all_put, source_of, texts_of};
 
 /// Some letters of a line that stand together: from where on the page and how
@@ -381,9 +382,9 @@ fn alone(book: &Book, n: usize) -> PageMap {
     let empty = page.boxes.iter().filter(|of| !is_drawn(book, n, page, of)).map(empty_box).collect();
     let left = book.at_left(page);
     let design = book.design_of(page);
-    let numbers = &book.running[n].numbers;
+    let running = &book.running[n];
     let Some(name) = &page.design else {
-        let boxes = drawn.map(|of| of_box(&book.flow, of, numbers)).collect();
+        let boxes = drawn.map(|of| of_box(&book.flow, of, running)).collect();
         let (paths, within, begins_in) = Default::default();
         return PageMap {
             number: page.number,
@@ -426,7 +427,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
         });
         let columns = columns.unwrap_or_default();
         let order = there.map_or(0.0, |there| there.order);
-        MapBox { said, path, by_line, drawn, columns, order, ..of_box(&book.flow, of, numbers) }
+        MapBox { said, path, by_line, drawn, columns, order, ..of_box(&book.flow, of, running) }
     };
     let [inner, outer, top, foot] = page.margins.map(near);
     let said = ["width", "height", "inner", "outer", "top", "foot"];
@@ -657,7 +658,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         }
         let ready = &text.ready;
         let words = to.map(|to| words_of(ready, spot.at, to));
-        let printed = to.and_then(|to| printed_words(book, ready, spot.at, to));
+        let printed = to.and_then(|to| printed_words(book, of, ready, spot.at, to));
         let leads = || {
             // All of a note that was made of a citation came from that.
             let from = if made.is_some() { 0 } else { spot.at };
@@ -685,14 +686,15 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
     None
 }
 
-/// The words of a stretch of a text with the numbers of pages in it as they
-/// are printed, in place of their noughts; none where it has no such numbers.
-fn printed_words(book: &Book, ready: &Ready, from: u32, to: u32) -> Option<String> {
-    let numbers = &book.running.first()?.numbers;
+/// The words of a stretch of a text with what the pages say in it as they do where it first stands, in place of what
+/// stands in the stead of that, as the noughts of a number; none where it has nothing of the kind.
+fn printed_words(book: &Book, of: Of, ready: &Ready, from: u32, to: u32) -> Option<String> {
     if ready.fields.is_empty() {
         return None;
     }
-    let (with, _) = ready.with_numbers(&(0..ready.text.len()), |of| numbers.say(of));
+    let page = all_put(&book.pages).find(|at| at.put.of == of).map_or(0, |at| at.page);
+    let running = book.running.get(page)?;
+    let (with, _) = ready.with_said(&(0..ready.text.len()), |late| running.says(&book.flow, late));
     Some(words_of(&with, from, to))
 }
 
@@ -835,16 +837,16 @@ fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     match &of.holds {
         _ if of.stays => true,
         Holds::Carried(pieces) => !pieces.is_empty(),
-        Holds::Words(words) => !page.shows_no_words() && words.said(&book.flow, page, &book.running[n]).is_some(),
+        Holds::Words(words) => !page.shows_no_words() && words.said(&book.flow, &book.running[n]).is_some(),
         Holds::Text(_) | Holds::Nothing | Holds::Image(_) => true,
     }
 }
 
-fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
+fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
     let mut things = Vec::new();
     for piece in of.holds.pieces() {
         // What goes on in another column is another thing there.
-        things.extend(in_piece(flow, numbers, piece, &|_| true).into_iter().filter_map(Standing::told));
+        things.extend(in_piece(flow, running, piece, &|_| true).into_iter().filter_map(Standing::told));
     }
     let Rect { x, y, width, height } = of.room;
     MapBox {
@@ -869,7 +871,7 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
 /// What some of all that is put in a piece comes to be. What stands sideways
 /// is put together as if it were upright, and then turned where it stands:
 /// each thing about its own middle, as any that is turned is told of.
-fn in_piece<'a>(flow: &'a Flow, numbers: &Numbers, piece: &Piece, which: &dyn Fn(&Put) -> bool) -> Vec<Standing<'a>> {
+fn in_piece<'a>(flow: &'a Flow, running: &Running, piece: &Piece, which: &dyn Fn(&Put) -> bool) -> Vec<Standing<'a>> {
     let (mut sideways, mut here) = (Vec::new(), Vec::new());
     let (corner, scale) = (piece.corner(), piece.scale());
     // What was made smaller is told of as it is said to be, and that is then made as much smaller as it is on the page.
@@ -878,9 +880,9 @@ fn in_piece<'a>(flow: &'a Flow, numbers: &Numbers, piece: &Piece, which: &dyn Fn
         let (x, y) = (left + put.x, top + put.y);
         if piece.filled.is_turned(put) {
             let (x, y) = quarter::upright((x, y));
-            thing(flow, numbers, put, x, y, &mut sideways);
+            thing(flow, running, put, x, y, &mut sideways);
         } else {
-            thing(flow, numbers, put, x, y, &mut here);
+            thing(flow, running, put, x, y, &mut here);
         }
     }
     for all in [&mut sideways, &mut here] {
@@ -989,7 +991,7 @@ impl<'a> Standing<'a> {
 }
 
 /// Puts into the map what is put on the page.
-fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
+fn thing<'a>(flow: &'a Flow, running: &Running, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
     let of = put.of;
     match &put.what {
         Stands::Line(line) => {
@@ -999,7 +1001,7 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
             let standing = text(of, &source, out);
             let initial = std::mem::take(&mut standing.initial);
             let sign = standing.sign.take();
-            let mut told = match numbers.put_in(flow, of, line) {
+            let mut told = match running.put_in(flow, of, line) {
                 Some((set, line)) => of_line(&set.ready, &set, &line, (x, y), initial, sign),
                 None => of_line(&source.text.ready, measured, line, (x, y), initial, sign),
             };
@@ -1309,8 +1311,8 @@ fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At
 /// that a letter is in, or the nearest to it, or else the line.
 fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
     let put = at.put;
-    let numbers = &book.running[at.page].numbers;
-    let here = in_piece(&book.flow, numbers, at.piece, &|there| there.of == put.of);
+    let running = &book.running[at.page];
+    let here = in_piece(&book.flow, running, at.piece, &|there| there.of == put.of);
     let there = here.into_iter().find(|there| there.style != MARGIN)?;
     let apart = |letter: u32, word: &MapWord| match letter {
         n if n < word.2 => word.2 - n,
