@@ -927,6 +927,8 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - ***First page* and *Spine*** are there only where pages face each other. Where the spine is moved, the first page goes to the other side with it.
 - **A page is moved within its own row**, and not from the pages of the document into those of a chapter.
 - ***Pages of its own* turned off** gives a chapter the pages of others like it, and lets go of all that was said of its own.
+- **A page that is laid by hand** is called by its number where designs are listed, as *Page 4*. A box with a field alone is called what the field says.
+- **In a document where nothing is written yet** a page put before the first leaves that where it is, to be written on.
 - ***Text wrap* of an equation in line** is grey: it stands above and below.
 - ***Position*** has *In line*, *Top*, *Bottom* and *Free*, and then on which page: that of the *Text before* or the *Text after*.
 - **The heading, the count and the style of the text** of a box are said of all the boxes that the text goes through, and not of one of them.
@@ -989,6 +991,8 @@ When all is finished: what could be lost of the owner's own files, and what was 
   and Japanese, were not tried.
 - **Text in a circle** begins at the top at the left, partly outside the circle, until it is aligned by hand. **Text on a dark ground** stays black until it
   is given a colour.
+- **A new magazine shows its cover alone** until something is written, so its text is begun in the text view.
+- **Where an element has pages of its own**, the group *Pages* of the whole document does not say so.
 - **The colour of a page** and *Rotation* stand in groups that are closed: one step more each than in the sketch.
 - **The name of the computer** is not kept with what is collected in the Inbox: what is to give it is called by nothing. It is older than this work, and was
   left.
