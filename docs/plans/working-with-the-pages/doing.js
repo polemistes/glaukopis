@@ -161,8 +161,21 @@ function putBack(page, i) {
   tidy(b);
 }
 
+/**
+ * What is said applies to this page alone until more is chosen. But where there is only the one page yet it is of the box
+ * itself, so that the pages that come of it are as this one is, and none comes to have again what was taken out here.
+ */
+function scopeAtFirst(ref) {
+  const page = ref && pg(ref.p);
+  if (!page) return 'one';
+  if (ref.k === 'page') return page.alike && set.length === 1 ? 'like' : 'one';
+  if (ref.k !== 'box') return 'one';
+  const from = boxNow(ref)?.from;
+  return (from === 'master' && set.length === 1) || (from === 'like' && !page.k && pagesWith(ref.b).length === 1) ? 'all' : 'one';
+}
+const scopeNow = (ref) => (S.sel.length > 1 && S.scope === 'one' ? scopeAtFirst(ref) : S.scope);
 /** Something said of a box: of this page alone, or of all pages that have it. */
-function sayOfBox(ref, said, scope = S.scope) {
+function sayOfBox(ref, said, scope = scopeNow(ref)) {
   const kept = keptBox(ref);
   if (!kept) return;
   const { b, from, block } = kept;
@@ -429,7 +442,8 @@ function putBeside(those, page, after, exact = false) {
 const asksWhere = () => !!runOfPage(set[pageHere()]);
 function addPage(where) {
   const page = set[pageHere()];
-  const made = sheet([], { over: { head: { gone: true } } });
+  // It has what the document type puts on all pages, as the number; where there is no type, nothing.
+  const made = sheet([]);
   change(() => {
     if (where === 'run') {
       const L = runOfPage(page);
@@ -456,7 +470,7 @@ const spanOf = (page) => {
   return [those[0].n, those.at(-1).n];
 };
 /** Of two that repeat together, the other one, where a page is moved to its side. */
-const swapsWith = (page, way) => (page.both && isLeft(D(), page.n) === way > 0 ? set[page.n + way] : null);
+const swapsWith = (page, way) => (page.both && opens(D(), page.n) === way > 0 ? set[page.n + way] : null);
 /** The two change sides, with all that is said of each. */
 function swap(page) {
   const [first, second] = together(page);
@@ -539,7 +553,7 @@ function setRepeat(page, to) {
     if (to && !page.alike) whole(L);
     return void (L.repeat = to || undefined, (L.left = isLeft(D(), page.n)));
   }
-  const first = isLeft(D(), page.n) ? L : list[list.indexOf(L) - 1];
+  const first = opens(D(), page.n) ? L : list[list.indexOf(L) - 1];
   const second = list[list.indexOf(first) + 1];
   if (!first.repeat) whole(first);
   if (!second.repeat) whole(second);
@@ -549,7 +563,7 @@ function setRepeat(page, to) {
 /** The page beside this one, that it can repeat together with. */
 function facingPage(page) {
   if (!D().facing || !laid(page)) return null;
-  const other = set[page.n + (isLeft(D(), page.n) ? 1 : -1)];
+  const other = set[page.n + (opens(D(), page.n) ? 1 : -1)];
   if (page.both) return other;
   const list = listWith(page.src);
   return laid(other) && Math.abs(list.indexOf(other.src) - list.indexOf(page.src)) === 1 && list.includes(other.src) ? other : null;
@@ -866,7 +880,7 @@ function remove() {
         const { b, from, list, block } = keptBox(ref) ?? {};
         // An image is what is deleted, also out of the text; of a box with an element, the box.
         if (from === 'home') removeBlock(block);
-        else if (from === 'master' || (from === 'like' && S.scope === 'one')) sayOfBox(ref, { gone: true });
+        else if (from === 'master' || (from === 'like' && scopeNow(ref) === 'one')) sayOfBox(ref, { gone: true });
         else if (b) {
           // From here on it is taken out: the one that it came instead of does not come back.
           const before = list.find((o) => b.instead && o.id === b.instead);

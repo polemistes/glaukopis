@@ -23,7 +23,7 @@ const nameField = (e) => ({ id: 'name', label: 'Name', type: 'text', get: () => 
 const typeField = (e) =>
   e.id === P().doc
     ? { id: 'type', label: 'Document type', type: 'select', options: TYPE_NAMES, get: () => D().type, set: setType }
-    : { id: 'type', label: 'Document type', type: 'select', options: [['', 'None'], ...TYPE_NAMES], get: () => e.type ?? '', set: (v) => (e.type = v || null) };
+    : { id: 'type', label: 'Document type', type: 'select', options: [['', 'None'], ...TYPE_NAMES.filter(([t]) => t !== 'None')], get: () => e.type ?? '', set: (v) => (e.type = v || null) };
 /** The document type is chosen: how the text looks, and in a new document that nothing was changed in, its pages too. */
 function setType(t) {
   const doc = D();
@@ -120,6 +120,10 @@ function documentGroups(doc) {
     ['Text', textFields(...style('body')).filter((f) => ['font', 'size', 'align', 'lead'].includes(f.id))],
     [`${levelName()}s`, textFields(...style('name')).filter((f) => ['font', 'size', 'colour', 'align'].includes(f.id)).map((f) => ({ ...f, id: `name-${f.id}` }))],
     ['Pages', [
+      { id: 'single', label: 'Single pages', type: 'switch', get: () => !doc.facing, set: (v) => (doc.facing = !v) },
+      { id: 'first-page', label: 'First page', type: 'choice', off: !doc.facing, options: [[true, 'Left'], [false, 'Right']], get: () => !!doc.firstLeft, set: (v) => (doc.firstLeft = v) },
+      // With the spine at the other side the pages run the other way, and the first is as far into the first two as before.
+      { id: 'spine', label: 'Spine', type: 'choice', off: !doc.facing, options: [['left', 'Left'], ['right', 'Right']], get: () => doc.spine ?? 'left', set: (v) => v !== (doc.spine ?? 'left') && ((doc.spine = v), (doc.firstLeft = !doc.firstLeft)) },
       mm(() => doc.w, (v) => (doc.w = Math.max(v, 40)), 'Width', 'page-w', { step: 5 }), mm(() => doc.h, (v) => (doc.h = Math.max(v, 40)), 'Height', 'page-h', { step: 5 }),
       { id: 'bg', label: 'Background', type: 'colour', get: () => doc.bg, set: (v) => { doc.bg = v ?? '#ffffff'; allLists().flat().flatMap(overs).forEach((p) => delete p.bg); } },
       shownField(page, 'head', 'Header', all), shownField(page, 'number', 'Page number', all),
@@ -406,6 +410,9 @@ const FIND = [
   { label: 'Pages of its own', words: 'chapter opening first', f: 'own-pages', k: kinds('page'), of: 'Page of a chapter' },
   { label: 'Page number', words: 'numbers folio', f: 'shown-number', k: kinds('page', 'doc'), of: 'Document, page' },
   { label: 'Header', words: 'running head top', f: 'shown-head', k: kinds('page', 'doc'), of: 'Document, page' },
+  { label: 'Single pages', words: 'facing spread two sides', f: 'single', k: kinds('doc'), of: 'Document' },
+  { label: 'First page', words: 'left right side begin start', f: 'first-page', k: kinds('doc'), of: 'Document' },
+  { label: 'Spine', words: 'binding left right direction side', f: 'spine', k: kinds('doc'), of: 'Document' },
   { label: 'Page size', words: 'paper format width height a4', f: 'page-w', k: kinds('doc'), of: 'Document' },
   { label: 'Background', words: 'colour color ground fill dark sheet paper', f: 'bg', k: kinds('box', 'page', 'cell', 'doc'), of: 'Document, page, box, cell' },
   { label: 'Border', words: 'frame line edge', f: 'border', k: kinds('box'), of: 'Box' },

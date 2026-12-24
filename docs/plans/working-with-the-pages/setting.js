@@ -15,6 +15,8 @@ function wide(word, s) {
 
 
 const isLeft = (doc, n) => doc.facing && n % 2 === (doc.firstLeft ? 0 : 1);
+/** Whether a page is the first of two that face each other: the one at the left, or at the right where the spine of the book is there. */
+const opens = (doc, n) => doc.facing && isLeft(doc, n) === (doc.spine !== 'right');
 
 /** The element that each paragraph on the pages is read in. */
 let ROOT = new Map();
@@ -471,8 +473,8 @@ function layOnce(doc, pins, gaps, told, marks) {
     };
     const unit = () => {
       units++;
-      // Two that face each other begin at the left.
-      if (both && !isLeft(doc, out.length)) out.push({ n: out.length, id: `blank${out.length}`, blank: true, auto: true, boxes: [], src: NOTHING, k: 0, run: inRun, unit: units });
+      // Two that face each other stand before one, also where a page was put between them.
+      if (both && !opens(doc, out.length)) out.push({ n: out.length, id: `blank${out.length}`, blank: true, auto: true, boxes: [], src: NOTHING, k: 0, run: inRun, unit: units });
       const from = out.length;
       const own = lead && chapterOf(lead);
       if (chapter && own?.e !== chapter) chapter.row.forEach((src) => rest([src], !!src.again));
@@ -542,7 +544,8 @@ const sideOf = (block, beside = textBeside(block)) => (beside[block.fixed.side] 
 /** What a field says in a box of a page: of that page, or of the text that it stands in. */
 function fieldSays(told, pg, b, f) {
   if (f === 'page') return pg.label;
-  if (f === 'title') return nameOfEl(el(P().doc));
+  // One that has no name yet is not called Untitled on its pages.
+  if (f === 'title') return shownWords(el(P().doc).title.t);
   return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${b.id}`)?.[f] ?? '');
 }
 /** What is known when all pages are laid: how many they are, and for each box of a text where that goes on and comes from. */

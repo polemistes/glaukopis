@@ -79,7 +79,8 @@ const nameWithin = (b) => (b.text && el(b.text) ? nameOfEl(el(b.text)) : '');
 /** What the document type calls the names of the elements in its text. */
 const levelName = () => TYPES[D().type].level;
 function nameOf(ref) {
-  if (!ref) return 'Document';
+  // Where nothing is selected it is what is typeset, by its name.
+  if (!ref) return nameOfEl(el(P().doc));
   const heads = { name: levelName(), caption: 'Caption' };
   switch (ref.k) {
     case 'page': return pg(ref.p)?.blank ? 'Blank page' : `Page ${D().first + pageNo(ref.p)}`;
@@ -298,7 +299,7 @@ function take(refs) {
   lastKey = null;
   S.goal = undefined;
   S.sel = refs;
-  [S.scope, S.since] = ['one', new Map()];
+  [S.scope, S.since] = [refs.length === 1 ? scopeAtFirst(refs[0]?.make ? refs[0].up : refs[0]) : 'one', new Map()];
   S.menu = null;
   draw();
 }
@@ -326,9 +327,9 @@ function goToElement(i) {
 function rowsOf(doc) {
   const n = set.length;
   if (!doc.facing) return set.map((_, i) => [i]);
-  const out = doc.firstLeft || !n ? [] : [[-1, 0]];
-  for (let i = doc.firstLeft ? 0 : 1; i < n; i += 2) out.push(i + 1 < n ? [i, i + 1] : [i, -1]);
-  return out;
+  const out = opens(doc, 0) || !n ? [] : [[-1, 0]];
+  for (let i = out.length; i < n; i += 2) out.push([i, i + 1 < n ? i + 1 : -1]);
+  return doc.spine === 'right' ? out.map((two) => two.reverse()) : out;
 }
 /**
  * What stands under a page on the desk: its number, by which it is selected. The pages that the text makes hang together
@@ -359,7 +360,7 @@ function paint() {
   const across = doc.facing ? 2 : 1;
   const fit = Math.min((view.clientWidth - 70) / (across * doc.w), (view.clientHeight - 74) / doc.h);
   scale = S.zoom[S.at] ?? fit;
-  const want = `${S.at}|${P().doc}|${set.map((p) => [p.id, p.auto, p.run, p.alike, p.label]).join()}|${scale.toFixed(4)}|${doc.w}|${doc.h}`;
+  const want = `${S.at}|${P().doc}|${doc.facing}|${doc.firstLeft}|${doc.spine}|${set.map((p) => [p.id, p.auto, p.run, p.alike, p.label]).join()}|${scale.toFixed(4)}|${doc.w}|${doc.h}`;
   if (want !== shape) {
     shape = want;
     const size = `width:${doc.w * scale}px;height:${doc.h * scale}px`;
@@ -746,7 +747,7 @@ function drawTop() {
   const those = foundNow();
   list.hidden = !S.find.trim() || document.activeElement !== $('#find');
   list.innerHTML = those.length
-    ? those.map((f, i) => `<button data-found="${FIND.indexOf(f)}" class="${i === (S.active ?? 0) ? 'at' : ''}"${whereOf(f) ? '' : ' disabled'}><span>${clean(f.label)}</span><em>${clean(f.of)}</em></button>`).join('')
+    ? those.map((f, i) => `<button data-found="${FIND.indexOf(f)}" class="${i === (S.active ?? 0) ? 'at' : ''}"${whereOf(f) ? '' : ' disabled'}><span>${clean(f.label)}</span><em>${clean(f.of.replace('Document', short(nameOf(null))))}</em></button>`).join('')
     : '<p>No matches</p>';
 }
 /** The two places a page can be added at, where the page one is at hangs together with others. */
@@ -941,7 +942,7 @@ const ALL = { x: (r) => [r.x, r.x + r.w / 2, r.x + r.w], y: (r) => [r.y, r.y + r
 function begin(d) {
   if (d.moves) return true;
   d.moves = true;
-  if (d.fresh) (S.sel = d.refs), (S.scope = 'one'), (S.since = new Map());
+  if (d.fresh) (S.sel = d.refs), (S.scope = d.refs.length === 1 ? scopeAtFirst(d.refs[0]) : 'one'), (S.since = new Map());
   if (['move', 'size', 'col'].includes(d.what)) {
     keepBefore();
     delete D().fresh;
@@ -1143,7 +1144,7 @@ function dropAt(event) {
     const r = el.getBoundingClientRect();
     const [x, y] = [event.clientX, event.clientY];
     const off = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom - 30));
-    if (off < least) [best, least] = [{ beside: Number(el.dataset.n), after: x > r.left + r.width / 2 }, off];
+    if (off < least) [best, least] = [{ beside: Number(el.dataset.n), after: x > r.left + r.width / 2 === !(D().facing && D().spine === 'right') }, off];
   }
   return best;
 }
@@ -1155,7 +1156,7 @@ function letGo() {
   if (d?.what === 'page' && d.moves) {
     S.drag = null;
     const [page, beside] = [pg(d.ref.p), set[drop.beside]];
-    if (page.both && beside.both && beside !== page && beside.k === 0 && beside.run === page.run) return drop.after === isLeft(D(), page.n) ? swap(page) : draw();
+    if (page.both && beside.both && beside !== page && beside.k === 0 && beside.run === page.run) return drop.after === opens(D(), page.n) ? swap(page) : draw();
     const [first, last] = spanOf(page);
     const to = drop.beside + (drop.after ? 1 : 0);
     if (to >= first && to <= last + 1) return draw();

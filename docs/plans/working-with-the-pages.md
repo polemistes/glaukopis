@@ -332,8 +332,8 @@ and not explained.
 - **What can be done stands beside the pages**, in one fixed place: of what is selected, and of
   the document where nothing is. There is no bar at the thing.
 - **What cannot be done is grey** in its place, with no word of why.
-- **The first click takes the box**, the next the words in it. The owner is not certain of this;
-  the sketch can do both.
+- **The first click takes the box**, the next puts the cursor in its text, for all boxes alike
+  (decided 2026-12-24, when both had been tried).
 - **Which pages the program has added is seen on them**, and not explained. In the sketch they hang
   together on a line under them, and a page that can be moved has a grip there that it is dragged
   by. The owner found that clear. The line begins at the page that repeats.
@@ -350,108 +350,78 @@ and not explained.
 - **It feels good to write on the pages, and two clicks to get there are right.** That the lines of
   a paragraph move as one writes is acceptable: the pages are not to be the main editor.
 
+**Settled by the owner, 2026-12-24**, as the sketch has it:
+
+- **Writing on the pages.** The panel is of the paragraph that the cursor is in, or of the words that are
+  marked; *Paragraph* and *Word* are no things to select. A new text box is written in at once. With the
+  cursor in the text an image there can be deleted, as in the text itself. The engine is quick enough: in a
+  book of 588 pages the pages follow a changed word in some 7 ms, after 30 to 50 ms in which the document is
+  read. The third of a second that one waits today is a pause that is waited for on purpose (`AFTER` in
+  `pages.svelte.ts`). From a key to what is seen is measured in the program before the pause is taken away.
+- **Fields in any text**: *Page number*, *Number of pages*, *Title*, *Page of the next box* and *Page of the
+  previous box*, by *Field* where the cursor is. A field is as one letter of the text. The page number and the
+  header are written in as any other text, and what is written there holds on every page that has the box. Any
+  box with a text is called *Text box*, whether the text is an element or the box's own (*Own text*). A title
+  that is not given yet prints nothing.
+- **A text in a box that comes on every page** goes on from box to box, from the first letter and however
+  short it is, also where *Every page like this* was chosen while the box was empty. A press in one that the
+  text does not reach yet puts the cursor where the text ends. *On the next page* at the box says *Goes on* or
+  *The same*: with the other the text is the box's own, the same on each page, and no element of the tree.
+- **Where a text goes on** is said from the red sign at a box that is full, or by *Go on in another box*, and
+  then by pressing a box or drawing one. Where a box of a text is selected all its boxes are outlined and
+  numbered, and the panel says *Box 2 of 3*, with *Previous* and *Next*, as for an image that comes on many
+  pages. *Line between boxes* is a switch, for all documents.
+- **What is added is drawn**: the pointer is a cross, nothing follows it, and the box is as large and of the
+  form that one draws it. An image keeps its own form. With *Shift* anything else is as wide as it is high.
+- **Moving straight.** What is dragged up or down keeps its place across, and the other way, until it is taken
+  well aside; with *Shift* it always does. *Centre on page* puts one thing, or several together, in the middle.
+- **Mirrored, or at the same place**: *Mirror on facing pages* is a switch at a box that comes on many pages,
+  and is on from the start.
+- **What is said holds for this page alone until more is chosen.** *Applies to* has *From here on* and *Every
+  page like this* besides, and for the header, the number and the page itself *All pages*. Where there is only
+  one page yet, what is said is of all that come of it: the owner deleted all the boxes of the only page, and
+  got a new page with all of them again.
+- **Where a box that comes on many pages begins, ends, and is left out** is said at the boxes, and not by the
+  numbers of pages, which change with the text. *Begins here* and *Ends here* are switches; of a text, the box
+  that ends is the last of those that come again with it, on the same page too, and what is left over is told.
+  A single one is deleted, or contains something else, on *This page*, and the text goes on in the next; what
+  was taken out stands in *Layers*, to be put back. All of it goes along with the text beside the box, by the
+  same rule as a new box, or is always on this page. Where several boxes after each other are taken out one at
+  a time and text is then written in the midst of them, a box can come between them; that is adjusted when
+  the text is finished.
+- **Deleting a page that repeats** takes all the pages with it that have come of it, but not the writer's own
+  among them, and no text. A page that the program has added is grey to *Delete*, and so is the only text box
+  on it for *This page*.
+- **A right click** gives what can be done with the thing under the pointer, as beside the pages and in the
+  same order, and a list of all that lies there.
+- **One search** finds actions and settings.
+- **The word *document*** is the whole tree, as in the program today. What is typeset has no word of its own:
+  the panel has its name where nothing is selected.
+- **A box that contains a part of every chapter**, as its *Key terms*, goes, since a text stands in one place
+  only. None of the document types that come with Glaukopis has such a box.
+- **Tables**: their look and the width of their columns are changed on the pages, and rows and columns are
+  added and taken out in the text.
+- **A copy of a text box** has a copy of its text, as a new element, where the whole text stands in that box.
+  Where the text goes through several boxes, the copy is one more box of the run.
+- **A page that is added** has what the document type puts on all pages, as the header and the number, and no
+  text box. A document can have the type *None*: then nothing says anything of its pages, and they are empty.
+- **Which side the first page is on, and which side the spine**, are said by the writer, with *Single pages*,
+  in what is said of the pages of the whole. With the spine at the right the pages run from right to left.
+- And in small: an image that is pasted on a text goes into that text, and one pasted beside all texts gets a
+  box. An image that had no room on the page it is written at goes to the page of the *Text before* or *Text
+  after* when it is dragged. An image in line that has no room on any page, since something on every page
+  stands in its way, is made smaller to the room there is. Of two pages that repeat together *Move earlier* and
+  *Move later* let them change sides. A page that is made to repeat takes what was said of it alone along to
+  those that come of it. *Cut* is an action beside *Copy*.
+
 **Still to be settled:**
 
-1. **Writing on the pages.** The owner, 2026-12-23: people will find it frustrating that the text
-   cannot be edited there, and ways of doing it are needed. In the sketch, for the owner to try:
-   the first click takes the box, the next puts the cursor in its words, and then one writes. The
-   panel is of the paragraph the cursor is in, or of the words that are marked; *Paragraph* and
-   *Word* are no things to select any more. A new text box is written in at once. With the cursor in the text an image there can be deleted, as
-   in the text itself. The engine is quick enough: in a book of 588 pages the pages follow a
-   changed word in some 7 ms, after 30 to 50 ms in which the document is read. The third of a
-   second that one waits today is a pause that is waited for on purpose (`AFTER` in
-   `pages.svelte.ts`). From a key to what is seen has not been measured, and is to be tried in the
-   program before it is decided.
-2. **What becomes of the pages that were added when the page that repeats, or its box, is
-   deleted.** The owner deleted the box of the main text on a page of the novel, and got an empty
-   page that could not be deleted, with the text on the next. In the sketch that box is now grey to
-   *Delete* on a page that the program has added, which is there because of its text; on one that the
-   writer has made it goes, and the page stays.
-3. **Whether a change holds for this page alone, or for the page that repeats and all like it**: how
-   one sees it, and how one chooses. Many changes are made because of how the text happens to fall
-   on a page, and lose their sense when it falls otherwise. The program cannot tell which. The aim
-   is tools that make such changes seldom needed, and not marks or warnings about them.
-4. **What a right click gives**: the actions of the thing under the pointer, the same as beside
-   the pages and in the same order.
-5. **Whether one search finds everything**, actions as well as settings.
-6. **The table itself**: whether each *yes* and each empty place in `the-rest-of-the-program.md`
-   is as the owner wants it.
-7. **The word *document*.** In the program it is the whole tree, as it stands in the list at the left. In
-   this plan it is the element that is typeset. One of them needs another word.
-8. **A box that contains a part of every chapter**, as its *Key terms*, is possible today, and takes
-   that out of the text of the chapter. By the rule that a text stands in one place only it goes. None
-   of the document types that come with Glaukopis has such a box.
+1. **A page between two that face each other and repeat together** gets a blank one beside it, so that the two
+   still face each other. The owner tries it when a document with two such pages can be made from nothing,
+   which the sketch now can: *New*, the document type *None*, and *First page* at the left.
+2. **The table** in `the-rest-of-the-program.md`: it is filled in from the sketch when that is closed.
 
-9. **What the sketch does where the rules above say nothing**, or say two things:
-   - An image that is pasted on a text goes into that text, and one that is pasted beside all texts
-     gets a box.
-   - A box that is copied takes a copy of its text along, as a new element, where the whole text
-     stands in that box. Where the text goes through several boxes, it goes on in the copy.
-   - An image that had no room on the page it is written at, and so stands on the next, goes to the
-     page of the *Text before* or *Text after* when it is dragged, though it was dragged on another.
-   - Of two pages that repeat together, *Move earlier* and *Move later* let them change sides. A page
-     that is put between them and those that come after stands with a blank one beside it, so that the
-     two still face each other.
-   - A new page has the page number and no header.
-   - An image in line that has no room on any page, since something that comes on every page stands in
-     its way, is made smaller to the room there is.
-   - A page that is made to repeat takes what was said of it alone, as that it has no header, along to
-     the pages that come of it.
-   - *Cut* is an action beside *Copy*, so that an image can be moved in its text: it is pasted where the
-     cursor is.
-   - *Applies to* has *Every page like this* for a page that repeats, between *This page* and *All pages*.
-
-10. **Fields in any text.** The owner asked why the page number cannot be written in, and whether the
-   writer can put in such fields: *This is page x*. In the sketch, for the owner to try: *Field* is an
-   action where the cursor is, in any text, with *Page number*, *Number of pages*, *Title*, *Page of the
-   next box* and *Page of the previous box*. A field is as one letter of the text. The page number and
-   the header are boxes with such words, and are written in as any other; what is written there holds
-   on every page that has the box.
-   Any box with a text is called *Text box*, whether the text is an element or the box's own (*Own text*).
-11. **A text in a box that comes on every page** goes on from box to box, from the first letter and however
-   short it is: a box is drawn beside another text, *Every page like this* is chosen, also while the box is
-   empty, and what is written in it runs through all of them (the owner, 2026-12-24). A press in one that
-   the text does not reach yet puts the cursor where the text ends. In the sketch, for the owner to try,
-   *On the next page* at the box says *Goes on* or *The same*: with the other the words are the box's own, the
-   same on each page, as a page number is, and are no element of the tree. It can be turned back.
-12. **How one says where a text goes on, and sees it.** The owner did not find how the birthday was to go
-   on in another box. In the sketch the red sign at a box that is full is pressed, or *Go on in another
-   box*, and then a box, or a new one is drawn. Where a box of a text is selected, all its boxes are
-   outlined and numbered, and the panel says *Box 2 of 3*, with *Previous* and *Next*. *Line between
-   boxes* is a switch there, for all documents, and draws a line from each to the next. Whether the boxes
-   are one that comes again or each made by the writer makes no difference.
-13. **Moving straight.** What is dragged up or down keeps its place across, and the other way, until it is
-   taken well aside; with *Shift* it always does. *Centre on page* puts one thing, or several together, in
-   the middle, across or up and down.
-
-14. **Mirrored, or at the same place.** A box that comes on every page is mirrored on the pages at the other
-   side, as the margins are, so that what stands at the outer edge does so on all. The owner found no
-   way to have it at the same place on every page. In the sketch *Mirror on facing pages* is a switch
-   at the box, and is on from the start; on the page one is at, the box stays where it is.
-
-15. **What is added is drawn** (the owner, 2026-12-24): the pointer is a cross, nothing follows it, and the box
-   is as large and of the form that one draws it. An image keeps its own form. With *Shift* anything else is
-   as wide as it is high.
-
-16. **Where a box that comes on many pages begins, ends, and is left out.** Not by the numbers of pages, which
-   change with the text (the owner, 2026-12-24), but at the boxes themselves. In the sketch, for the owner to
-   try:
-   - *Applies to* has *From here on*, between *This page* and *Every page like this*: a new box begins on
-     the page one is at, and a change of one that is there holds from that page.
-   - *Ends here* is a switch at the box: there are no more after it. For a text it is the last of the boxes
-     that come again with it, on the same page too, and what is left over is told. *Begins here* is the other
-     end. After a break the text goes on by *Go on in another box*, and *From here on* there.
-   - With *This page*, one box is deleted or contains something else, as an image instead of one of two boxes
-     with a text, and the text goes on in the next. What was taken out stands in *Layers*, to be put back.
-   - All of this goes along with the text beside the box to another page, by the same rule as a new box, or
-     is fixed on the page, by the same switch. Where there is no other text on the page it is fixed. The
-     header and the page number are always fixed.
-   - An image that comes on many pages says *Box 12 of 50*, with *Previous* and *Next*, as a text does.
-   Where several boxes after each other are taken out one at a time and text is then written in the midst of
-   them, a box can come between them. For a long break *Ends here* and a new beginning is the way.
-
-*Done when* the owner finds the way to the wishes on the list, and has judged each of these.
-What is settled is then written here in place of this list, and step 5 is written out by it.
+*Done when* the owner has judged these two. Step 5 is then written out by what is settled.
 **Nothing of steps 3 to 5 is built before that**, and the owner says when each begins.
 
 ## Step 3. What the page engine is to be able to do
@@ -481,6 +451,9 @@ one element for the main text.
    the next box* and *Page of the previous box*, of the text that they stand in.
 8. **An image that is not in line can go with the text after it.** Today it goes with the place
    it is written at.
+9. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an
+   even number is at the left (`paging.rs`, `book.rs`, `running.rs`, `ties.rs`), or the pages are single.
+10. **A document with no type**: empty pages, and nothing on them that the writer has not put there.
 
 *Done when* a document with nothing in boxes of its own gives exactly the same pages as before, but
 for the empty pages that 5 takes away.

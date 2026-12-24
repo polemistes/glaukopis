@@ -30,6 +30,8 @@ const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? '
 
 /** What a document type gives: its page, what it calls the names in its text, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
 const TYPES = {
+  // Nothing says anything of the pages: one empty page, and what the writer puts on it.
+  None: { font: 'Libertinus Serif', align: 'left', name: 'left', level: 'Heading' },
   Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', level: 'Chapter name' },
   'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', level: 'Chapter name' },
   Report: { font: 'Libertinus Sans', align: 'left', name: 'left', level: 'Heading' },
@@ -39,8 +41,8 @@ const TYPES = {
 function design(type, of) {
   const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
   const { font, align, name } = TYPES[type];
-  const [w, h] = { Novel: [148, 210], 'Academic book': [160, 240], Report: [210, 297], Magazine: [210, 280], Poster: [297, 420] }[type].map((v) => v * MM);
-  const size = { Novel: 10.5, 'Academic book': 10.5, Report: 11, Magazine: 11, Poster: 25 }[type];
+  const [w, h] = { None: [210, 297], Novel: [148, 210], 'Academic book': [160, 240], Report: [210, 297], Magazine: [210, 280], Poster: [297, 420] }[type].map((v) => v * MM);
+  const size = { None: 11, Novel: 10.5, 'Academic book': 10.5, Report: 11, Magazine: 11, Poster: 25 }[type];
   const lead = { Novel: 1.12, Magazine: 1.27, Poster: 1.35 }[type] ?? 1.25;
   const k = size / 10.5;
   const styles = {
@@ -55,15 +57,15 @@ function design(type, of) {
     head: text(font, 9, 1.2, { align: 'center', italic: true }),
     number: text(font, 10, 1.2, { align: 'center' }),
   };
-  const book = { Novel: [11, 10, 13, 16], 'Academic book': [20, 16, 20, 22], Report: [25, 25, 24, 26], Magazine: [17, 17, 19, 20], Poster: [20, 20, 20, 20] }[type].map((v) => v * MM);
+  const book = { None: [25, 25, 25, 25], Novel: [11, 10, 13, 16], 'Academic book': [20, 16, 20, 22], Report: [25, 25, 24, 26], Magazine: [17, 17, 19, 20], Poster: [20, 20, 20, 20] }[type].map((v) => v * MM);
   const [inner, outer, top, foot] = book;
   const words = (id, y, s, t) => box(inner, y, w - inner - outer, 13, { id, z: 0, paras: [para(s, t)] });
-  const poster = type === 'Poster';
+  const bare = ['Poster', 'None'].includes(type);
   return {
-    marked: true, type, w, h, facing: !poster && type !== 'Report', first: 1, bg: '#ffffff', styles, ties: [],
+    marked: true, type, w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
     margins: { inner, outer, top, foot },
-    master: poster ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'head', FIELD.title)]), words('number', h - foot * 0.78, 'number', FIELD.page)],
-    row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
+    master: bare ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'head', FIELD.title)]), words('number', h - foot * 0.78, 'number', FIELD.page)],
+    row: [bare ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
   };
 }
 const project = (name, els, of, plan, more = {}) => ({ name, els, docs: { [of]: plan }, doc: of, at: of, seen: of, newIn: null, loose: [], loosePages: [], ...more });
