@@ -290,7 +290,7 @@
   /** Does something to a page by hand: one step of undo. */
   export async function lay(n: number, what: Laying) {
     const were = pages.pages;
-    const page = await layPage(project, at, key, n, what, were[n - 1]?.laid);
+    const page = await layPage(project, at, key, n, what, were);
     if (page === null) return;
     marked = page;
     foundAt = null;

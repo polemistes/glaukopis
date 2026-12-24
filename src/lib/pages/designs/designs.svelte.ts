@@ -217,8 +217,7 @@ export class Designs {
   }
 
   #lay(page: number, what: Laying): Promise<number | null> {
-    const { laid } = this.pages.pages[page - 1] ?? {};
-    return layPage(this.project, this.at, this.key, page, what, laid);
+    return layPage(this.project, this.at, this.key, page, what, this.pages.pages);
   }
 }
 

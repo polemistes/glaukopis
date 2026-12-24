@@ -345,7 +345,7 @@ async function setUp() {
       toPage: () => {},
       turn: (way) => void turned.push(way),
       takeAllOn: () => {},
-      lay: (n, what) => void layPage(project, PROJECT, 'left', n, what, pages.pages[n - 1]?.laid),
+      lay: (n, what) => void layPage(project, PROJECT, 'left', n, what, pages.pages),
       add: () => {},
       write: () => {},
       press: async () => {},

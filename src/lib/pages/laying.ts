@@ -13,7 +13,7 @@
  * (`PageLaid.follows`): what goes with a letter is where it stands, and no more.
  */
 
-import { pagesLay, type Laid, type Laying, type PageLaid } from '$lib/api/pages';
+import { pagesLay, type Laid, type Laying, type PageLaid, type PageOf } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -76,6 +76,16 @@ export function writeFollowing(
   project.adjust(element ?? at, { on: 'after', from, said: { design, order } });
 }
 
+/** Lets go of what is said of some pages alone, and is said in a design now (`Laid.alone`): of each of them, and of the boxes of its design on it. */
+export function letAloneGo(project: Project, { alone = [] }: Laid, pages: readonly PageOf[]) {
+  const ids = new Set(alone.flatMap((n) => pages[n - 1]?.adjusted ?? []));
+  if (!ids.size) return;
+  const said = project.elementsOfPages().flatMap((id) => project.adjustmentsOf(id));
+  for (const { id, element, on, drawn, said: of } of said)
+    if (ids.has(id) && (on === 'page' || (on === 'box' && !drawn && (of.here ?? 'out') === 'out')))
+      project.letAdjustmentGo(element, id);
+}
+
 /** A laying, with a new id for what it makes where it makes something. */
 export function laying(
   what:
@@ -85,11 +95,18 @@ export function laying(
     | 'copy'
     | 'follow'
     | 'again'
+    | 'repeat'
     | 'pagesOf'
     | 'away'
     | 'make'
     | 'design',
-  more: { name?: string; every?: boolean; element?: string; names?: [string, string] } = {},
+  more: {
+    name?: string;
+    every?: boolean;
+    element?: string;
+    names?: [string, string];
+    repeats?: 'not' | 'one' | 'two';
+  } = {},
 ): Laying {
   const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
   switch (what) {
@@ -100,6 +117,8 @@ export function laying(
     case 'follow':
     case 'again':
       return { do: what, id };
+    case 'repeat':
+      return { do: 'repeat', id, repeats: more.repeats ?? 'not' };
     case 'pagesOf':
       return { do: 'pagesOf', id, element: more.element ?? '', names: more.names ?? ['', ''] };
     case 'away':
@@ -113,7 +132,7 @@ export function laying(
 
 /**
  * Does something to a page, counted from 1, of the pages made under a key, with what the core told of
- * it: asks the core what it comes to, and writes that as one step of undo.
+ * them: asks the core what it comes to, and writes that as one step of undo.
  * Says on which page it is to be seen, or nothing where it could not be done.
  */
 export async function layPage(
@@ -122,14 +141,15 @@ export async function layPage(
   key: string,
   page: number,
   what: Laying,
-  of: PageLaid | undefined,
+  pages: readonly PageOf[],
 ): Promise<number | null> {
   const laid = await pagesLay(key, page, what);
   if (!laid) return null;
   project.checkpoint();
   project.transact(() => {
     writeLaid(project, at, laid);
-    writeFollowing(project, at, what, laid, of);
+    writeFollowing(project, at, what, laid, pages[page - 1]?.laid);
+    letAloneGo(project, laid, pages);
   });
   project.checkpoint();
   return laid.page;

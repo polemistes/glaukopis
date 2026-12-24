@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from './laying';
+import type { PageOf } from '$lib/api/pages';
+import {
+  designPath,
+  laying,
+  letAloneGo,
+  ownDesignIn,
+  writeFollowing,
+  writeLaid,
+} from './laying';
 
 describe('pages laid by hand', () => {
   it('are written as the core says, all that was said of a design that is let go first', () => {
@@ -73,6 +81,23 @@ describe('pages laid by hand', () => {
     ]);
     writeFollowing(project, PROJECT, { do: 'stay' }, { say: {}, page: 3 }, page(two));
     expect(said().length).toBe(1);
+  });
+
+  it('let go of what was said of them alone where that is said in a design now, but not of a box drawn there', () => {
+    const project = new Project(null);
+    project.begin('The North');
+    const one = project.addChild(PROJECT, { title: 'A text', body: 'The ice lay still.' })!;
+    const from = { steps: [{ block: 0 }], at: 0 };
+    const ids = [
+      { on: 'page', from, said: { top: 90 } } as const,
+      { on: 'box', box: 'head', from, said: { here: 'out' } } as const,
+      { on: 'box', box: 'b1', drawn: true, from, said: { carries: 'nothing' } } as const,
+    ].map((said) => project.adjust(one, said)!);
+    const page = { adjusted: ids } as unknown as PageOf;
+    letAloneGo(project, { say: {}, page: 1 }, [page]);
+    expect(project.adjustmentsOf(one)).toHaveLength(3);
+    letAloneGo(project, { say: {}, page: 1, alone: [1] }, [page]);
+    expect(project.adjustmentsOf(one).map((said) => said.box)).toEqual(['b1']);
   });
 
   it('have designs whose names are escaped in a path', () => {

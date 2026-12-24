@@ -7399,6 +7399,9 @@ export const pagesBoxes: pages.BoxOn[] = [
 ];
 
 export const pagesLaid: pages.Laid = {
+  "alone": [
+    2
+  ],
   "follows": {
     "design": "page-b2",
     "from": {
@@ -7488,6 +7491,7 @@ export const pagesLayings: pages.Laying[] = [
   },
   {
     "do": "repeat",
+    "id": "b0",
     "repeats": "two"
   },
   {

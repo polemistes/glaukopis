@@ -71,6 +71,10 @@ fn names(book: &Book) -> Vec<String> {
     book.pages.iter().map(|p| p.design.as_deref().unwrap_or("-").to_owned()).collect()
 }
 
+fn repeat(repeats: Repeats) -> Laying {
+    Laying::Repeat { repeats, id: "q".into() }
+}
+
 fn own(n: &str) -> String {
     format!("page-{n}")
 }
@@ -397,7 +401,7 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
     let before = book(&all, &d);
     assert_eq!(names(&before)[..3], [own("x"), own("y"), "text".into()]);
     // Alone: what is on it goes on on others like it, and the text comes after them as before.
-    let (d, after, laid) = lay_on(&all, &d, 1, Laying::Repeat { repeats: Repeats::One });
+    let (d, after, laid) = lay_on(&all, &d, 1, repeat(Repeats::One));
     assert_eq!(laid.page, 1);
     let x = count(&names(&after), &own("x"));
     assert!(x > 2 && names(&after)[x] == own("y"), "{:?}", names(&after));
@@ -410,19 +414,25 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
     let (_, one, _) = lay_on(&all, &d, 2, Laying::Design { name: "text".into(), every: false, id: "v".into() });
     assert_eq!(names(&one)[..3], [own("x"), own("v"), own("x")]);
     // Said of any of them, it comes no more.
-    let (off, again, laid) = lay_on(&all, &d, 2, Laying::Repeat { repeats: Repeats::Not });
+    let (off, again, laid) = lay_on(&all, &d, 2, repeat(Repeats::Not));
     assert_eq!((names(&again), laid.page), (names(&before), 1));
     // The two that face each other: the first page stands alone at the right, so they are moved one on.
     let (d, first, _) = lay_on(&all, &off, 1, Laying::Before { id: "z".into() });
     let faces: Vec<bool> = (0..3).map(|n| laid_of(&first, n).unwrap().faces).collect();
     assert_eq!(faces, [false, true, true]);
-    let (d, two, _) = lay_on(&all, &d, 3, Laying::Repeat { repeats: Repeats::Two });
+    let (d, two, _) = lay_on(&all, &d, 3, repeat(Repeats::Two));
     let x = count(&names(&two), &own("x"));
     assert!(x > 2 && x == count(&names(&two), &own("y")), "{:?}", names(&two));
     assert_eq!(names(&two)[1..5], [own("x"), own("y"), own("x"), own("y")]);
     // A page put among them has an empty one that faces it.
-    let (_, among, laid) = lay_on(&all, &d, 2, Laying::After { id: "w".into() });
-    assert_eq!((names(&among)[3..5].to_vec(), laid.page), (vec![own("w"), format!("{}-2", own("w"))], 4));
+    let (with, among, laid) = lay_on(&all, &d, 2, Laying::After { id: "w".into() });
+    let (w, other) = (own("w"), format!("{}-2", own("w")));
+    assert_eq!((names(&among)[3..5].to_vec(), laid.page), (vec![w.clone(), other.clone()], 4));
+    // Where only one of those is left a page is left empty beside it, so that the two go on facing each other.
+    for (gone, left) in [(4, other), (5, w)] {
+        let (_, after, _) = lay_on(&all, &with, gone, Laying::Away);
+        assert_eq!(names(&after)[3..7], [left, "-".into(), own("x"), own("y")]);
+    }
     // They change sides, and one of them alone goes on.
     let (_, other, laid) = lay_on(&all, &d, 2, Laying::Move { count: 1, to: 4 });
     assert_eq!((names(&other)[1..3].to_vec(), laid.page), (vec![own("y"), own("x")], 3));
@@ -434,7 +444,7 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
 #[test]
 fn pages_that_come_again_are_moved_and_taken_away_all_together() {
     let (all, d) = with_two(900, 400);
-    let (d, before, _) = lay_on(&all, &d, 1, Laying::Repeat { repeats: Repeats::One });
+    let (d, before, _) = lay_on(&all, &d, 1, repeat(Repeats::One));
     let x = count(&names(&before), &own("x"));
     let (_, moved, laid) = lay_on(&all, &d, 2, Laying::Move { count: 1, to: x + 2 });
     assert_eq!((&names(&moved)[0], laid.page), (&own("y"), 2));
@@ -490,7 +500,7 @@ fn a_page_comes_again_with_a_box_that_is_to_be_on_every_page_like_it_and_what_el
     let (_, away, laid) = lay_on(&all, &d, 1, Laying::Away);
     assert_eq!((&names(&away)[0], laid.let_go), (&own("y"), vec![own("r"), own("x")]));
     // It comes no more: that page is left as it is. And it does not come where nothing on it has more to come.
-    let (_, off, _) = lay_on(&all, &d, 2, Laying::Repeat { repeats: Repeats::Not });
+    let (_, off, _) = lay_on(&all, &d, 2, repeat(Repeats::Not));
     assert_eq!(names(&off)[..2], [own("x"), own("y")]);
     let (short, d) = with_two(20, 400);
     let (_, after) = again_with_its_box(&short, &d, 1, &own("x"), "r");
@@ -504,7 +514,7 @@ fn a_page_comes_again_with_a_box_that_is_to_be_on_every_page_like_it_and_what_el
 fn a_page_whose_box_is_to_be_on_every_page_like_it_comes_again_with_the_one_that_faces_it_where_that_does() {
     let (all, d) = with_two(900, 900);
     let (d, _, _) = lay_on(&all, &d, 1, Laying::Before { id: "z".into() });
-    let (d, before, _) = lay_on(&all, &d, 3, Laying::Repeat { repeats: Repeats::One });
+    let (d, before, _) = lay_on(&all, &d, 3, repeat(Repeats::One));
     assert_eq!(names(&before)[1..4], [own("x"), own("y"), own("y")]);
     let (d, after) = again_with_its_box(&all, &d, 2, &own("x"), "r");
     assert_eq!(names(&after)[1..6], [own("x"), own("y"), own("r"), own("y"), own("r")]);
@@ -546,6 +556,27 @@ fn follow_on(
     let design = written(design, &laid);
     let after = made(&design, &all);
     (design, all, after, laid)
+}
+
+#[test]
+fn a_page_that_is_made_to_come_again_takes_what_was_said_of_it_alone_along() {
+    let d =
+        design(json!({"pages": {"opening": {"inner": 40}}, "uses": {"all": {"page": "opening", "then": ["text"]}}}));
+    let letter = json!({"steps": [{"block": 1}], "at": 0});
+    let all = [
+        json!({"id": "1", "element": "a", "on": "page", "from": letter, "said": {"top": 90}}),
+        json!({"id": "2", "element": "a", "on": "box", "box": "mark", "drawn": true, "from": letter,
+            "said": {"carries": "nothing", "empty": true, "outer": -90, "width": 80, "top": 0, "height": 40}}),
+    ];
+    let doc = doc(vec![told("a", 1, 900)]);
+    let (_, _, after, laid) = follow_on(&doc, (&d, &all), 1, repeat(Repeats::One));
+    assert_eq!(laid.alone, [1]);
+    assert_eq!(laid.say[&format!("pages/{}", own("q"))], json!({"own": true, "based": "opening", "top": 90}));
+    let margins = |n: usize| (after.pages[n].margins[0], after.pages[n].margins[2]);
+    assert_eq!((names(&after)[..2].to_vec(), margins(0), margins(1)), (vec![own("q"); 2], (40.0, 90.0), (40.0, 90.0)));
+    // One that nothing was said of has its design.
+    let (_, after, laid) = lay_on(&doc, &d, 1, repeat(Repeats::One));
+    assert_eq!((laid.alone.len(), names(&after)[1].as_str()), (0, "opening"));
 }
 
 #[test]

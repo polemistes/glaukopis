@@ -355,7 +355,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** Where the design of a page says one of its boxes. */
-export const boxPath = (design: string, name: string) => `${designPath(design)}/boxes/${asStep(name)}`;
+export const boxPath = (design: string, name: string) =>
+  `${designPath(design)}/boxes/${asStep(name)}`;
 
 /**
  * A box that can be carried to another page: one that was drawn there, as

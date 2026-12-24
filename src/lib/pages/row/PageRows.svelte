@@ -63,7 +63,7 @@
         options={repeats}
         disabled={!!laid.follows}
         onchange={(value) => {
-          lay(page, { do: 'repeat', repeats: value });
+          lay(page, laying('repeat', { repeats: value }));
           onkeys();
         }}
       />

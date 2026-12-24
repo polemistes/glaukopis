@@ -559,7 +559,7 @@ async function make(
       'left',
       designs().indexOf(over) + 1,
       laying('make', { name }),
-      undefined,
+      [],
     );
     await settled();
   };

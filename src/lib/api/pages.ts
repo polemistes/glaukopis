@@ -409,8 +409,11 @@ export type Laying =
   /** It follows the text, with a design of its own by the id where it has none; or one that does so is always this page. */
   | { do: 'follow'; id: string }
   | { do: 'stay' }
-  /** It comes again, alone or together with the one that faces it; or it does not. */
-  | { do: 'repeat'; repeats: 'not' | 'one' | 'two' }
+  /**
+   * It comes again, alone or together with the one that faces it, and what was said of it alone holds for all that come
+   * of it then, in a design by the id; or it does not.
+   */
+  | { do: 'repeat'; repeats: 'not' | 'one' | 'two'; id: string }
   /**
    * A box of it is to be on every page like it, of which there are none (`PageLaid.noneLike`): it comes again from now
    * on, with the page that faces it where that does so. The box is then to be said on `page-<id>`, which it is made on.
@@ -456,6 +459,8 @@ export interface Laid {
   say: Record<string, unknown>;
   /** The page, counted from 1, on which what was done is to be seen. */
   page: number;
+  /** The pages of which what was said of them alone is said in a design now, and is let go of where it was; boxes that were drawn on them stay. */
+  alone?: number[];
   /**
    * A page follows the text, so: which design is its own, the letter that it stands after, and where it stands among
    * those that follow the same letter. One that followed it and was moved, taken away or put into the row does so no

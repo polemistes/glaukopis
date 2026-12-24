@@ -85,7 +85,12 @@ pub enum Laying {
     Stay,
     /// It comes again for as long as anything on it has more to come, alone or together with the one that faces it; or
     /// it does not.
-    Repeat { repeats: Repeats },
+    Repeat {
+        repeats: Repeats,
+        /// What a design is called by that has what was said of the page alone, where anything was.
+        #[serde(default)]
+        id: String,
+    },
     /// A box of it is to be on every page like it, of which there are none: it comes again from now on, with the page
     /// that faces it where that does so already. What it is made on then has its look, by `id`, and nothing of its own
     /// boxes, which stay on this page: the window says the box there.
@@ -138,6 +143,10 @@ pub struct Laid {
     pub say: BTreeMap<String, Value>,
     /// The page on which what was done is to be seen, counted from 1.
     pub page: usize,
+    /// The pages, counted from 1, of which all that was said of them alone is said in a design now, and is to be let go
+    /// of where it was: but for the boxes that were drawn on them, which follow the text.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub alone: Vec<usize>,
     /// A page follows the text, so. One that followed it before and was moved, taken away or put into the row follows
     /// it so no longer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -485,7 +494,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             let is_left = |gone: &String| list.iter().any(|one| one.design == *gone);
             out.let_go.extend(gone.into_iter().filter(|gone| design.is_own(gone) && !is_left(gone)));
         }
-        Laying::Repeat { repeats } => match repeats {
+        Laying::Repeat { repeats, id } => match repeats {
             _ if *repeats == whole.repeats().unwrap_or(Repeats::Not) => return None,
             Repeats::Not => {
                 let by;
@@ -512,11 +521,30 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                     list.remove(those.first + those.last - whole.nth - by);
                 }
             }
-            Repeats::One => comes_again(&mut list, at..at + 1, Repeats::One, run.pages, &[run.nth]),
+            Repeats::One => {
+                if let Some((name, said)) = with_what_is_alone(book, n, run.name(), id) {
+                    page(&name, said);
+                    list[at].design = name;
+                    out.alone.push(number);
+                }
+                comes_again(&mut list, at..at + 1, Repeats::One, run.pages, &[run.nth]);
+            }
             Repeats::Two => {
                 let other = facing(book, &run, n)?;
                 let (reached, places) = run.reached(&[(other.nth, other.copy)]);
                 list = reached;
+                let faced = design.faced_by(number)?;
+                for (number, run, there) in [(number, &run, places[0]), (faced, &other, places[1])] {
+                    let id = if there == places[0] { id.clone() } else { format!("{id}-2") };
+                    let is_once = !run.pages.unit(run.nth).again;
+                    if let Some((name, said)) =
+                        with_what_is_alone(book, number - 1, run.name(), &id).filter(|_| is_once)
+                    {
+                        page(&name, said);
+                        list[there].design = name;
+                        out.alone.push(number);
+                    }
+                }
                 let first = places[0].min(places[1]);
                 comes_again(&mut list, first..first + 2, Repeats::Two, run.pages, &[run.nth, other.nth]);
             }
@@ -807,6 +835,19 @@ fn made_of_own(design: &Design, own: &str, (made, called): (&str, &str), out: &m
 /// is not the same on each.
 fn goes_on(pages: &Pages, nth: usize) -> bool {
     pages.has_on(nth, |of| of.carries == Carries::Text) || pages.given(nth).iter().any(|of| !of.how.same)
+}
+
+/// The design of a page with what was said of that page alone, as one of its own, by which it comes again so: what was said
+/// of it then holds for all that come of it. None where nothing was, or where its design is its own already, in which
+/// that is said. The boxes that were drawn on it follow the text, and stay with that.
+fn with_what_is_alone(book: &Book, n: usize, now: &str, id: &str) -> Option<(String, Value)> {
+    let mut said = book.pages[n].alone.as_deref()?.clone();
+    said.remove(crate::read::adjusting::DRAWN);
+    if said.is_empty() || book.design.is_own(now) {
+        return None;
+    }
+    said.extend([(OWN.to_owned(), true.into()), (BASED.to_owned(), now.into())]);
+    Some((own_name(id)?, said.into()))
 }
 
 /// What a page says for itself, in two: its look, and what it says of the boxes of the design it is made on, as a page to

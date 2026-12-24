@@ -95,7 +95,7 @@ export class AllShown {
     if (this.shown && this.view) return this.view.lay(n, what);
     const { project, at, key, pages, letGo } = this.#reading;
     const were = pages();
-    void layPage(project, at, key, n, what, were[n - 1]?.laid).then((to) => {
+    void layPage(project, at, key, n, what, were).then((to) => {
       if (to === null) return;
       const takes = what.do !== 'away';
       if (!takes) letGo();

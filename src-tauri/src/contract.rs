@@ -726,6 +726,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         ]
         .into(),
         page: 3,
+        alone: vec![2],
         follows: Some(glaukopis_core::pages::Following {
             design: "page-b2".into(),
             from: glaukopis_core::pages::Spot { place: text_place.clone(), at: 12 },
@@ -744,7 +745,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Follow { id: "b8".into() },
             Laying::Again { id: "b9".into() },
             Laying::Stay,
-            Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two },
+            Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two, id: "b0".into() },
             Laying::PagesOf {
                 element: "Hx3".into(),
                 id: "b7".into(),

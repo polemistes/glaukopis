@@ -1111,8 +1111,7 @@
           given: project.node(id)?.given,
         })),
       // Something done to a page by hand, as its menu does it (`laying.ts`); and what each page is among its pages.
-      lay: (n: number, what: Laying) =>
-        layPage(project, at, key, n, what, pages.pages[n - 1]?.laid),
+      lay: (n: number, what: Laying) => layPage(project, at, key, n, what, pages.pages),
       laid: () => pages.pages.map((page) => page.laid ?? null),
       sizes: () => pages.pages.map((page) => [page.width, page.height]),
       boxes: (id: string) => pagesBoxes(key, id),
