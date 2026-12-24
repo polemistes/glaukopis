@@ -83,7 +83,8 @@ written where it holds, in the text of the part, as if it had always been so.
   text at every keystroke.
 - **What is already written does not count.** No compatible code, nothing
   converted, and never a reason for or against a change, nor a cost of one.
-  Only where a project could no longer be opened is the owner told first.
+  Where a project could no longer be opened, the owner is told when the work
+  is finished, and the program never writes over what it cannot read.
 - What can crash or hang runs in a child process with limits. Icons come from
   Lucide; the owl is the owner's own drawing. Never `display: contents` where
   there may be thousands.

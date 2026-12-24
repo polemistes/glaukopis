@@ -769,11 +769,16 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   not to be settled is decided by whoever builds: by the rules above, then by the sketch, then by what the program does
   today, and else the plainest way, which is easy to change later. It is written under *Decided on the way*, below, in the
   commit that has it.
-- **Only something quite important waits for the owner**: where the owner's own files could be lost or could no longer be
-  opened, where something that the owner has settled turns out not to be possible or to be against something else that is
-  settled, or where the work would take in something closed, paid or new to depend on. Then that point alone waits, it is
-  written under *Waits for the owner*, and all that does not stand on it goes on.
-- What nobody asked for is not built, but written there too.
+- **Nothing waits for the owner** (the owner, 2026-12-24):
+  - Where something that is settled is against something else that is settled, or turns out not to be possible as it is
+    written, it is reconciled: what both are for is kept as far as it goes, and what gives way is the smaller of the two.
+    It is written under *Decided on the way*.
+  - Where the owner's own files could lose something or no longer be opened, the work goes on, and it is written under
+    *To tell the owner*, who is told when all is finished. What the program cannot read it leaves as it is on the disk, and
+    never writes over.
+  - Nothing closed or paid is used. A new library is fine where its licence goes with GPL-3.0-or-later and it is no matter of
+    gigabytes. It is written under *Decided on the way*, with its licence.
+- What nobody asked for is not built, but written under *To tell the owner*.
 - The work is committed and pushed at every step, so that it can be taken up where it was if a session is broken off.
 
 ## Decided on the way
@@ -782,6 +787,8 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 
 Nothing yet.
 
-## Waits for the owner
+## To tell the owner
+
+When all is finished: what could be lost of the owner's own files, and what was thought of and not built.
 
 Nothing yet.
