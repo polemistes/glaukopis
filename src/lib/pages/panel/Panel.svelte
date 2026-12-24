@@ -104,6 +104,8 @@
   const line = $derived(
     is === 'taken' && !!taking.follows && stepOf(now.way) === 'thing' && !!writing.line(),
   );
+  /** The same of a line that the box prints itself, which the cursor is in: how that looks is a step further in. */
+  const onward = $derived(is === 'taken' ? writing.onward() : null);
   /** Takes a step of the way in. In a text that is written in the cursor stays where it is. */
   function take(way: Way) {
     if (taking.follows && way.thing) writing.takeLine(stepOf(way) === 'line');
@@ -389,6 +391,15 @@
           data-step-in="line"
           onmousedown={(event) => event.preventDefault()}
           onclick={() => writing.takeLine(true)}>{t('pages-line')}</button
+        >
+      {:else if onward}
+        <ChevronRight size={11} aria-hidden="true" />
+        <button
+          type="button"
+          class="step"
+          data-step-in="onward"
+          onmousedown={(event) => event.preventDefault()}
+          onclick={() => void taking.take(onward)}>{nameOf(onward, about)}</button
         >
       {/if}
     </h2>

@@ -48,5 +48,17 @@ export interface Lent {
 /** What is written in on the pages, as far as what is done with it goes (`writing/writing.svelte.ts`). */
 export type Writes = Pick<
   Writing,
-  'mark' | 'across' | 'head' | 'copy' | 'word' | 'line' | 'with' | 'seen' | 'isOnMark' | 'takeLine'
+  | 'mark'
+  | 'across'
+  | 'head'
+  | 'copy'
+  | 'word'
+  | 'line'
+  | 'inLine'
+  | 'onward'
+  | 'printed'
+  | 'with'
+  | 'seen'
+  | 'isOnMark'
+  | 'takeLine'
 >;

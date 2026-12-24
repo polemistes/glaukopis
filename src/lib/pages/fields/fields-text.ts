@@ -4,7 +4,8 @@
  * taken away whole.
  */
 
-import { Schema, type Node } from 'prosemirror-model';
+import { Schema, Slice, type Node } from 'prosemirror-model';
+import type { EditorProps, EditorView } from 'prosemirror-view';
 import { t } from '$lib/i18n';
 
 /** A field that can be put in. */
@@ -57,3 +58,40 @@ export function wordsRead(value: string, fields: readonly FieldOf[]): Node {
 
 /** The same as a design says them. */
 export const wordsWritten = (doc: Node): string => doc.textBetween(0, doc.content.size);
+
+/** What an editor of such words copies and has pasted into it: the words alone, whatever they looked like, with their fields. */
+export const wordsMoved = (fields: () => readonly FieldOf[]): Partial<EditorProps> => {
+  const read = (text: string) => new Slice(wordsRead(text, fields()).content, 0, 0);
+  return {
+    clipboardTextSerializer: (slice) => slice.content.textBetween(0, slice.content.size),
+    clipboardTextParser: read,
+    handlePaste(of, event) {
+      const text = event.clipboardData?.getData('text/plain');
+      if (text === undefined) return false;
+      of.dispatch(of.state.tr.replaceSelection(read(text)));
+      return true;
+    },
+  };
+};
+
+/** Puts a field in, in the place of what is selected. */
+export const putField = (view: EditorView, { said }: FieldOf, fields: readonly FieldOf[]) =>
+  view.dispatch(
+    view.state.tr.replaceSelectionWith(fieldNode(said, fields), false).scrollIntoView(),
+  );
+
+/** Said of a change that brings what was written elsewhere, as in another field of the same words or by undo. */
+export const FROM_OUTSIDE = 'from outside';
+
+/** Has an editor show other words, changed no more than they are: the cursor stays among the letters that it was among. */
+export function showWords(view: EditorView, words: string, fields: readonly FieldOf[]) {
+  const { doc, tr } = view.state;
+  const next = wordsRead(words, fields);
+  const start = doc.content.findDiffStart(next.content);
+  const end = doc.content.findDiffEnd(next.content);
+  if (start === null || !end) return;
+  // Where the same letters stand on both sides of what is new, the two ends pass each other.
+  const over = Math.max(0, start - Math.min(end.a, end.b));
+  tr.replace(start, end.a + over, next.slice(start, end.b + over));
+  view.dispatch(tr.setMeta(FROM_OUTSIDE, true));
+}

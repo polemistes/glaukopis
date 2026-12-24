@@ -13,6 +13,10 @@
  * The keys that go by lines are done here, since only the pages know the lines;
  * all others are the editor's own. Past the end of a name or a text the cursor
  * goes on in the next that flows there, each in an editor of its own.
+ *
+ * A line that a box prints itself, *Continued on page 5*, is written in too, and is in no element: its
+ * words are the design's (`printed.ts`). While the cursor is in it the box is what is taken, so that the
+ * panel has the same words, with where they apply.
  */
 
 import type { Node } from 'prosemirror-model';
@@ -25,6 +29,7 @@ import {
   pagesBoxes,
   type LettersLine,
   type MapBox,
+  type Nearest,
   type PageMap,
   type Spot,
   type TextPlace,
@@ -35,6 +40,7 @@ import { putWritten } from '$lib/references/copying';
 import { walkBoxed, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { RectLike } from '$lib/ui/floating';
+import { FROM_OUTSIDE, wordsWritten } from '../fields/fields-text';
 import type { Pages, Writer } from '../pages.svelte';
 import type { Follows, Point, Taking } from '../taking.svelte';
 import { samePlace } from '../under';
@@ -42,17 +48,21 @@ import { holderOf, same, wayInto, wayToLine, wayToSpace, type Way } from '../way
 import {
   firstBy,
   flowIn,
+  flowOfLine,
+  isLine,
   partBy,
   partOf,
   rowAt,
   rowBy,
   rowsOf,
   samePart,
+  type LineOf,
   type PartOf,
   type Row,
 } from './flow';
 import { endsOf, placeAt, standIn, type OnLine, type Stand } from './lines';
 import { copiedFrom } from './copying';
+import type { Printed } from './printed';
 import {
   compareSpots,
   letterAt,
@@ -101,10 +111,16 @@ interface Track {
   read: { doc: Node; since: Mapping } | null;
 }
 
-const part = ({ part }: PartOf) => part;
 const keyOf = ({ element, steps }: TextPlace) => JSON.stringify([element, steps]);
 const isNoted = ({ steps }: TextPlace) =>
   steps.some((step) => typeof step === 'object' && 'note' in step);
+
+/** Letters as HTML has them. */
+const escaped = (text: string) =>
+  text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+
+/** The box that prints a line itself, on a page. */
+const boxOf = (page: number, { box }: LineOf): Way => ({ page, box: { name: box, nth: 0 } });
 
 /** What was changed from one text to another, where that is told as all of it, as what undo gives back is. */
 function changeOf(before: Node, after: Node): StepMap | null {
@@ -152,6 +168,8 @@ export class Writing implements Writer, Follows {
   makes: (at: Empty, text: string) => string | null = () => null;
   /** An element that was made here is named by its first words when it is left. */
   leaves: (element: string) => void = () => {};
+  /** The words of the lines that the box which is taken prints itself. */
+  printed: Printed | null = null;
 
   readonly #pages: Pages;
   readonly #taking: Taking;
@@ -202,7 +220,7 @@ export class Writing implements Writer, Follows {
     });
     $effect(() => {
       // The element is gone, as where making it was undone.
-      if (this.part && !this.#project.node(this.part.element)) this.leave();
+      if (this.part?.element && !this.#project.node(this.part.element)) this.leave();
     });
     $effect(() => {
       this.#pages.writer = this;
@@ -216,6 +234,11 @@ export class Writing implements Writer, Follows {
   /** Whether the cursor is in a text, or where the first letter is waited for. */
   get on(): boolean {
     return !!this.part || !!this.empty;
+  }
+
+  /** The line that the cursor is in, where a box prints that itself: it is in no element. */
+  get inLine(): LineOf | null {
+    return isLine(this.part) ? this.part : null;
   }
 
   /** Whether it is a note that is written in: the cursor is then in its panel, and not on the page. */
@@ -315,12 +338,16 @@ export class Writing implements Writer, Follows {
     if (!track) return null;
     const then = track.since.maps.length ? track.since.invert().map(pos, -1) : pos;
     const at = Math.max(0, Math.min(then, track.shown.content.size));
-    return { element: track.part.element, ...spotAt(track.shown, at, track.part.part) };
+    // A line that a box prints itself has nothing but its letters: a place in the editor is one in that.
+    const { part } = track;
+    if (isLine(part)) return { element: null, steps: [{ onward: part.onward }], at };
+    return { element: part.element, ...spotAt(track.shown, at, part.part) };
   }
 
   /** A place on the pages as a position of the editor, in the text as it is now. */
   #now(spot: Spot): number {
     const track = this.#track!;
+    if (isLine(track.part)) return track.since.map(Math.min(spot.at, track.shown.content.size));
     const at = selectedAt(track.shown, spot.steps, spot.at, spot.at);
     return at ? track.since.map(at.note ?? at.from) : 0;
   }
@@ -337,7 +364,7 @@ export class Writing implements Writer, Follows {
   /** The paragraph that the cursor is in, where nothing is written in it. */
   #writes(): TextPlace | undefined {
     const track = this.#track;
-    if (!track) return undefined;
+    if (!track || isLine(track.part)) return undefined;
     const { doc, selection } = track.view.state;
     const { $head: head } = selection;
     if (!head.parent.isTextblock || head.parent.content.size) return undefined;
@@ -380,6 +407,10 @@ export class Writing implements Writer, Follows {
       }
     }
     if (written.length) {
+      const { inLine } = this;
+      // What comes from the panel, or from undo, is said already.
+      if (inLine && written.some((tr) => !tr.getMeta(FROM_OUTSIDE)))
+        this.printed?.say(inLine.onward, wordsWritten(view.state.doc), `line ${this.made}`);
       // Which line the cursor is on is known when that is on the pages.
       if (this.#on) this.#on = { page: this.#on.page, box: this.#on.box };
       this.#goal = undefined;
@@ -412,16 +443,17 @@ export class Writing implements Writer, Follows {
 
   /** The mark began in another text than the editor has. */
   get #begunOutside(): boolean {
-    return !!this.anchor && !!this.part && !samePart(partOf(this.anchor), this.part);
+    return !!this.anchor && !!this.part && !samePart(this.#partOf(this.anchor), this.part);
   }
 
   /** The lines of a text by the maps that are there, with each letter as far into its word as it is among those: until the letters are told of. */
   #fromMap(place: TextPlace): LettersLine[] | null {
     const out: LettersLine[] = [];
     const page = this.#on?.page ?? 0;
-    for (const n of [page - 1, page, page + 1]) {
+    const { inLine } = this;
+    for (const n of inLine ? [page] : [page - 1, page, page + 1]) {
       const map = this.#pages.mapNow(n);
-      for (const box of map?.boxes ?? [])
+      for (const box of map?.boxes.filter(({ name }) => !inLine || name === inLine.box) ?? [])
         for (const thing of box.things)
           if (thing.lines && samePlace(thing.place, place))
             for (const line of thing.lines) {
@@ -468,7 +500,15 @@ export class Writing implements Writer, Follows {
     // Of pages that are no more, where a letter stands is another thing.
     if (pages !== this.#pages.pages) return;
     this.#asking.delete(key);
-    if (lines?.length) this.#known.set(key, lines);
+    const { inLine } = this;
+    if (!inLine) {
+      if (lines?.length) this.#known.set(key, lines);
+      return;
+    }
+    // Every box of a page that prints such a line has its own. One whose text goes on no longer has none.
+    const own = lines?.filter((line) => line.box === inLine.box);
+    if (own?.length) this.#known.set(key, own);
+    else if (own) this.leave();
   }
 
   /** The cursor is kept in view. */
@@ -487,9 +527,11 @@ export class Writing implements Writer, Follows {
   }
 
   #wayOn(map: PageMap): Way | null {
-    const { head, mark } = this;
+    const { head, mark, inLine } = this;
     const track = this.#track;
     if (!head || !track) return null;
+    // What is said of such a line is said of the box.
+    if (inLine) return boxOf(map.number, inLine);
     const { selection } = track.view.state;
     if (selection instanceof NodeSelection && selection.node.isBlock) {
       // An image that the cursor passes is what is taken, as it is by a click.
@@ -519,7 +561,13 @@ export class Writing implements Writer, Follows {
     const turn = this.#turn;
     const way = await this.now();
     if (!way || turn !== this.#turn || !this.part) return;
-    if (this.#taking.follows === this && same(way, this.#taking.taken)) return;
+    const { inLine } = this;
+    if (same(way, this.#taking.taken) && (inLine || this.#taking.follows === this)) {
+      // The box is taken already, with where what is said of it applies.
+      this.#taking.follows = this;
+      this.#coming = false;
+      return;
+    }
     void this.#taking.take(way, this);
     this.#coming = false;
   }
@@ -543,8 +591,11 @@ export class Writing implements Writer, Follows {
 
   /** Puts the cursor at a place on the pages; with `anchor` what is from there to it is marked. */
   #go(spot: Spot, on: OnLine | null, anchor: Spot | null = null) {
-    const to = partOf(spot);
+    const to = this.#partOf(spot, on?.box);
     if (!to) return;
+    // The letters that are known of such a line are those on the page where the cursor was.
+    if (isLine(to) && (on?.page !== this.#on?.page || !samePart(to, this.part)))
+      this.#known.delete(keyOf(spot));
     this.#turn++;
     this.#into(to);
     const track = this.#track;
@@ -562,7 +613,7 @@ export class Writing implements Writer, Follows {
       this.#tell();
       return;
     }
-    const inside = anchor && samePart(partOf(anchor), to);
+    const inside = anchor && samePart(this.#partOf(anchor), to);
     this.anchor = anchor;
     const { doc } = view.state;
     const at = (one: Spot) => doc.resolve(Math.min(this.#now(one), doc.content.size));
@@ -589,6 +640,25 @@ export class Writing implements Writer, Follows {
     quietly(view, () => view.dispatch(view.state.tr.setSelection(selection)));
     view.focus();
     void this.#letters().then(() => this.#follow());
+  }
+
+  /** The part that a place is in: a line that a box prints itself in the box given, or in that where the cursor is. */
+  #partOf = (spot: Spot, box = this.inLine?.box): PartOf | null => partOf(spot, box);
+
+  /** What flows where the cursor is, in a box. */
+  #flow = (box: MapBox): string => {
+    const { inLine } = this;
+    return inLine ? flowOfLine(inLine.onward, inLine.box) : flowIn(box);
+  };
+
+  /** A line that a box prints itself is written in where the box is taken: its words are what is said of that. */
+  async #boxTaken(page: number, to: PartOf | null) {
+    if (!isLine(to)) return;
+    const way = boxOf(page, to);
+    if (same(way, this.#taking.taken) && this.#taking.known === this.#taking.takes) return;
+    // The text that the cursor is in is not left by this: the cursor comes from it.
+    this.#coming = true;
+    await this.#taking.take(way);
   }
 
   /** Has the editor of a name or a text. */
@@ -634,6 +704,13 @@ export class Writing implements Writer, Follows {
   leave() {
     const { empty } = this;
     const taken = this.#taking.taken;
+    if (this.inLine) {
+      // It is what is taken: where what is said of it applies stays as it was chosen.
+      this.#end();
+      this.#taking.follows = null;
+      this.#seen.focus();
+      return;
+    }
     const holder: Way | null = empty
       ? { page: empty.page, box: { name: empty.box, nth: 0 } }
       : taken && holderOf(taken);
@@ -673,7 +750,7 @@ export class Writing implements Writer, Follows {
         ? { element: mark.from.element, steps: mark.from.steps, from: mark.from.at, to: mark.to.at }
         : null;
     const track = this.#track;
-    if (!head || !track || this.#noted) return null;
+    if (!head || !track || this.#noted || this.inLine) return null;
     const { $head: at } = track.view.state.selection;
     if (!at.parent.isTextblock) return null;
     const around = wordAround(
@@ -689,11 +766,18 @@ export class Writing implements Writer, Follows {
 
   /** The line that the cursor is on, as what is said of a line is said of it; nothing where the cursor is on none. */
   line(): { way: Way; map: PageMap } | null {
-    const { stand } = this;
-    const map = stand && this.#pages.mapNow(stand.page);
+    const { stand, inLine } = this;
+    const map = stand && !inLine && this.#pages.mapNow(stand.page);
     const way = map && this.head && wayInto(map, this.head, stand.box);
     const line = way && wayToLine(map, way, stand.y);
     return line ? { way: line, map } : null;
+  }
+
+  /** The way to the line that a box prints itself which the cursor is in, by which one comes to how it looks; nothing where it is in none. */
+  onward(): Way | null {
+    const { stand, inLine, head } = this;
+    const map = stand && inLine && this.#pages.mapNow(stand.page);
+    return map && head ? wayInto(map, head, inLine.box) : null;
   }
 
   /** Whether a point of a page is on what is marked. */
@@ -705,12 +789,14 @@ export class Writing implements Writer, Follows {
 
   /** What is drawn of what is marked on a page. What is the same on every page is marked where one writes. */
   litOn(map: PageMap): Lit[] {
-    const { mark, stand, order } = this;
+    const { mark, stand, order, inLine } = this;
     const stream = mark && this.#streamOn(map);
     if (!mark || !stream) return [];
     const box = map.boxes.find((one) => one.name === stand?.box);
-    if (box?.same && stand?.page !== map.number) return [];
-    return litOf(markedOf(piecesOf(map, stream, order), mark, order), map.number, this.letters);
+    if ((box?.same || inLine) && stand?.page !== map.number) return [];
+    const pieces = piecesOf(map, stream, order);
+    const here = inLine ? pieces.filter((of) => of.box.name === inLine.box) : pieces;
+    return litOf(markedOf(here, mark, order), map.number, this.letters);
   }
 
   /** What is read with the text that the cursor is in, on a page. */
@@ -723,6 +809,12 @@ export class Writing implements Writer, Follows {
 
   /** What is marked, as words and as HTML, as a copy from the text is made. */
   async copied(): Promise<{ text: string; html: string }> {
+    const view = this.inLine && this.#track?.view;
+    if (view) {
+      const { from, to } = view.state.selection;
+      const text = view.state.doc.textBetween(from, to);
+      return { text, html: escaped(text) };
+    }
     await this.#letters();
     const { mark, order } = this;
     const on = this.stand?.page ?? this.#on?.page;
@@ -760,6 +852,11 @@ export class Writing implements Writer, Follows {
     if (turn !== this.#turn) return true;
     if (!near) return false;
     const { line, ...spot } = near;
+    const to = partOf(spot, line.box);
+    // What is marked goes neither into a line that a box prints itself nor out of it.
+    if (more && this.part && (isLine(to) || this.inLine) && !samePart(to, this.part)) return true;
+    await this.#boxTaken(line.page, to);
+    if (turn !== this.#turn) return true;
     this.#go(spot, line, more ? (this.anchor ?? this.head) : null);
     // The second click finds its own place: the answer to the first may come after it.
     if (times > 0) this.#whole(times > 1);
@@ -794,7 +891,7 @@ export class Writing implements Writer, Follows {
   #last = { x: 0, y: 0 };
   /** Whether the place under the pointer is being asked for: the next is asked for when that has come. */
   #seeking = false;
-  #from: Spot | null = null;
+  #from: Nearest | null = null;
   #scrolling = 0;
 
   /** A press on the words of a page, which marks where it is dragged. */
@@ -837,6 +934,10 @@ export class Writing implements Writer, Follows {
         if (pressed !== this.#pressed || !this.#from || !near) continue;
         const { line, ...spot } = near;
         const { element, steps, at: so } = this.#from;
+        const [began, goes] = [partOf(this.#from, this.#from.line.box), partOf(spot, line.box)];
+        if ((isLine(began) || isLine(goes)) && !samePart(began, goes)) continue;
+        await this.#boxTaken(line.page, goes);
+        if (pressed !== this.#pressed) continue;
         this.#go(spot, line, { element, steps, at: so });
       }
     } finally {
@@ -991,7 +1092,7 @@ export class Writing implements Writer, Follows {
     const map = stand && this.#pages.mapNow(stand.page);
     const box = map?.boxes.find((one) => one.name === stand?.box);
     if (!stand || !map || !box) return;
-    const rows = rowsOf(map, flowIn(box));
+    const rows = rowsOf(map, this.#flow(box));
     const here = rowAt(rows, stand);
     if (!here) return;
     const goal = (this.#goal ??= stand.x - here.column);
@@ -999,7 +1100,9 @@ export class Writing implements Writer, Follows {
     const next = rowBy(rows, here, way, goal);
     if (next) return this.#toRow(stand.page, next, goal, anchor);
     const turn = this.#turn;
-    const beyond = await this.#beyond(stand.page, box, way, (all) => firstBy(all, way, goal));
+    const beyond = this.inLine
+      ? null
+      : await this.#beyond(stand.page, box, way, (all) => firstBy(all, way, goal));
     if (turn !== this.#turn) return;
     if (beyond) return this.#toRow(beyond.page, beyond.row, goal, anchor);
     // There is no line there: to the beginning of the first, or the end of the last.
@@ -1031,7 +1134,7 @@ export class Writing implements Writer, Follows {
   /** The letters of the texts over and under a line are asked for, so that they are there when the cursor comes. */
   #ahead(page: number, row: Row) {
     const map = this.#pages.mapNow(page);
-    const rows = map ? rowsOf(map, flowIn(row.box)) : [];
+    const rows = map ? rowsOf(map, this.#flow(row.box)) : [];
     for (const way of [1, -1] as const) {
       const next = rowBy(rows, row, way, this.#goal ?? 0);
       if (next) void this.#ask(next.thing.place, page);
@@ -1125,6 +1228,7 @@ export class Writing implements Writer, Follows {
   /** To the text after this one, or before it. */
   async #toNext(way: 1 | -1, more: boolean) {
     const { part: from, stand } = this;
+    if (isLine(from)) return;
     const map = stand && this.#pages.mapNow(stand.page);
     const box = map?.boxes.find((one) => one.name === stand?.box);
     if (!from || !stand || !map || !box) return;
@@ -1157,7 +1261,7 @@ export class Writing implements Writer, Follows {
         return true;
       case 'enter':
         // In a name: on to the text.
-        if (part(at) !== 'title') return false;
+        if (at.part !== 'title') return false;
         this.#goInto({ element: at.element, part: 'body' }, 'start', this.#on);
         return true;
       case 'backspace-at-start':

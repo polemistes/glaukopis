@@ -60,6 +60,7 @@ const RANK = {
   cell: 3,
   side: 4,
   of: 5,
+  onward: 6,
 } as const;
 /** A letter, and the sign of a note, which stands among the letters right after the one it follows. */
 const AT = 9;
@@ -79,6 +80,7 @@ export function keyOf(order: Order, place: TextPlace, at: number): number[] {
     else if ('cell' in step) key.push(RANK.cell, step.cell[0], step.cell[1]);
     else if ('side' in step) key.push(RANK.side, step.side);
     else if ('of' in step) key.push(RANK.of, step.of);
+    else if ('onward' in step) key.push(RANK.onward, step.onward);
     else if ('note' in step) key.push(AT, step.note + 0.5);
   }
   key.push(AT, at);

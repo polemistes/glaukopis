@@ -520,6 +520,8 @@ describe('everything about one thing', () => {
       expect.objectContaining({ kind: 'field', says: 'title' }),
     ]);
     expect(says.spread!('Continued on page {next}')).toEqual([undefined]);
+    // All of it taken out, it is a line with nothing in it.
+    expect(says.spread!('')).toEqual([[{ kind: 'text', text: '', marks: {} }]]);
     on.told = told({ ...usual(['box']), continuedOn: true, continuedOnSays: words });
     expect(dial(on, 'continuedOnSays').value).toBe('More on {next}, in {title}');
     // One that its page alone has comes on no next one.

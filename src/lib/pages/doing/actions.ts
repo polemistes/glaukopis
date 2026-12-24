@@ -55,6 +55,7 @@ import { isMade } from '$lib/project/model/spots';
 import type { On, Thing } from './things';
 import { fieldItems } from '$lib/figures/field-view.svelte';
 import { insertField } from '$lib/editor/base/commands';
+import { putField, type FieldOf } from '../fields/fields-text';
 import { openMenu } from '$lib/ui/menu.svelte';
 
 export interface Action {
@@ -228,11 +229,11 @@ const captionedIn = ({ way }: On) => (way ? captionedOf({ way }) : null);
 
 const COPY: Pick<Action, 'can' | 'run'> = {
   can: (lent, on): boolean =>
-    on.thing === 'word'
+    on.thing === 'word' || on.thing === 'onward'
       ? !!lent.writing.mark
       : waysOf(lent, on).some((way) => canCopyWay(lent, way)),
   run: (lent, on) => {
-    if (on.thing === 'word') return lent.writing.copy();
+    if (on.thing === 'word' || on.thing === 'onward') return lent.writing.copy();
     if (on.way) copyForTexts(lent, on.way);
     void copyWays(lent, waysOf(lent, on));
   },
@@ -391,11 +392,15 @@ export const ACTIONS = {
   field: {
     name: 'doing-field',
     icon: Brackets,
-    can: (lent) => takesField(lent),
+    can: (lent, on) => on.thing === 'onward' || takesField(lent),
     run: ({ writing }) =>
       void writing.with((view) => {
         const at = writing.seen();
-        if (at) openMenu(at, fieldItems(view));
+        const { inLine, printed } = writing;
+        const fields = inLine ? (printed?.fields(inLine.onward) ?? []) : [];
+        const put = (field: FieldOf) => (putField(view, field, fields), view.focus());
+        const items = fields.map((field) => ({ label: field.name, action: () => put(field) }));
+        if (at) openMenu(at, inLine ? items : fieldItems(view));
       }),
   },
   tie: {
@@ -466,6 +471,7 @@ export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   cell: ['goToText'],
   paragraph: ['field', 'tie', 'untie', 'pageEnds', 'goToText'],
   word: ['field', 'copy', 'tie', 'untie', 'goToText'],
+  onward: ['field', 'copy'],
   number: ['toName', 'cut', 'copy', 'paste', 'delete', 'front', 'back'],
   tie: ['untie'],
   several: ['cut', 'copy', 'paste', 'delete', 'front', 'back'],

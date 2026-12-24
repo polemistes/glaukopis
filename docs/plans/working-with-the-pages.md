@@ -935,7 +935,6 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
   same can be done with the pages themselves. Designs made for it are named after it.
 - **A text that begins in a new box** is an element where new texts of the project go, *Boxes*, unless it is moved, and keeps the name that the writer gives it.
 - ***Go to the text*** takes the cursor along to the same letter.
-- ***Continued on page* and *Continued from page*** are written in the panel, under *Words*, with the number of the page as a field, and not in the line on the page.
 - **While an option of a choice is changed**, what is said of the whole is said of it alone. What is said of one page, one element or one place belongs to no option.
 - **A choice of the writer's own stays** when the same type is chosen again, and goes, which is told, when another is.
 - **A paragraph gets what its kind begins with when it is given the kind**, and not by *Enter*.

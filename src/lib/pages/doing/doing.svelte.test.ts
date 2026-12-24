@@ -140,6 +140,8 @@ const { ACTIONS, actionOf, ADDS, HAS } = await import('./actions');
 const { Doing } = await import('./doing.svelte');
 const { putInPile } = await import('./pile');
 const { THINGS } = await import('./things');
+const { wordsRead, wordsWritten } = await import('../fields/fields-text');
+type LineOf = import('../writing/flow').LineOf;
 type ActionId = import('./actions').ActionId;
 type Writes = import('./lent').Writes;
 type Mark = import('../writing/marked').Mark;
@@ -147,6 +149,9 @@ type Across = import('../moving/across').Across;
 type Telling = import('../told/telling.svelte').Telling;
 type Thing = import('./things').Thing;
 type Way = import('../ways').Way;
+
+/** What can be put into the line that a box prints itself. */
+const LINE_FIELDS = [{ said: '{next}', name: 'Page of the next box' }];
 
 let close = () => {};
 beforeEach(() => vi.useFakeTimers());
@@ -279,8 +284,14 @@ async function setUp() {
   const written = {
     mark: null as Mark | null,
     across: false,
+    inLine: null as LineOf | null,
     head: { element: one, steps, at: 2 },
     copied: 0,
+    /** The cursor is in the line that a box prints itself, which is in no element. */
+    intoLine: () => {
+      written.inLine = { element: null, part: 'line', onward: 0, box: 'side' };
+      state = EditorState.create({ doc: wordsRead('More on ', LINE_FIELDS) });
+    },
     text: () => state.doc,
   };
   const view = {
@@ -298,6 +309,11 @@ async function setUp() {
     get across() {
       return written.across;
     },
+    get inLine() {
+      return written.inLine;
+    },
+    onward: () => null,
+    printed: { words: () => '', say: () => {}, fields: () => LINE_FIELDS },
     head: written.head,
     copy: () => void written.copied++,
     word: () => ({ element: one, steps, from: 0, to: 5 }),
@@ -495,6 +511,12 @@ const fieldIn = (thing: 'paragraph' | 'word'): Case => ({
   changes: ({ written: now }) => expect(now.text().firstChild!.firstChild!.type.name).toBe('field'),
   nothing: true,
 });
+
+/** With the cursor in the line that a box prints itself. */
+const inLine = async ({ take, ways, written: now }: There) => {
+  now.intoLine();
+  await take(ways.box);
+};
 
 const wordsOf = (project: InstanceType<typeof Project>, id: string) =>
   project
@@ -708,6 +730,21 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   // What a field is to be is asked in a menu, and it comes where the cursor is.
   'paragraph field': fieldIn('paragraph'),
   'word field': fieldIn('word'),
+  'onward field': {
+    ...fieldIn('word'),
+    given: inLine,
+    changes: ({ written: now }) => expect(wordsWritten(now.text())).toMatch('{next}'),
+  },
+  'onward copy': {
+    given: async (there) => {
+      const { written: now } = there;
+      const at = { element: null, steps: [{ onward: 0 }] };
+      now.mark = { from: { ...at, at: 0 }, to: { ...at, at: 4 } };
+      await inLine(there);
+    },
+    changes: ({ written: now }) => expect(now.copied).toBe(1),
+    nothing: true,
+  },
   // Of a paragraph it is the word that the cursor is in.
   'paragraph tie': {
     given: ({ take, ways }) => take(ways.paragraph),

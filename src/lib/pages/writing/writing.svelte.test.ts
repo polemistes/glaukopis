@@ -7,7 +7,10 @@ import type {
   PagesRequest,
   TextPlace,
 } from '$lib/api/pages';
+import type { Inline } from '$lib/api/text';
 import type { Set as SetPages } from './testing';
+
+const NEXT = { kind: 'field', says: 'next', marks: {} };
 
 // It is written in and mounted, so with the browser's Svelte: see `PagesView.svelte.test.ts`.
 vi.mock(
@@ -29,6 +32,8 @@ const core = {
   made: 0,
   /** The boxes that stand on the first page besides the running text. */
   boxes: [] as MapBox[],
+  /** What is said of the line that the box of the running text prints itself, where it prints one. */
+  onward: () => undefined as Inline[] | undefined,
 };
 vi.mock('$lib/api/pages', () => ({
   LACKING: 'lacking',
@@ -58,7 +63,15 @@ vi.mock('$lib/api/pages', () => ({
     path: `styles/${style}`,
   }),
   pagesAll: async (_: string, asked: AllAsked) =>
-    'document' in asked ? { look: { colours: {} } } : { look: { width: 100, height: 50 } },
+    'document' in asked
+      ? { look: { colours: {} } }
+      : {
+          look: {
+            ...{ width: 100, height: 50 },
+            ...(core.onward() ? { continuedOn: true, continuedOnSays: core.onward() } : {}),
+          },
+          paths: { continuedOnSays: 'pages/text/boxes/text/continuedOnSays' },
+        },
   pagesFont: async () => null,
   pagesStop: async () => {},
 }));
@@ -106,7 +119,7 @@ const { wordAround } = await import('./writing.svelte');
 let done = () => {};
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(core, { made: 0, boxes: [] });
+  Object.assign(core, { made: 0, boxes: [], onward: () => undefined });
 });
 afterEach(() => {
   done();
@@ -125,7 +138,7 @@ async function setUp(boxes: MapBox[] = []) {
   const two = add('Winds', 'They come from the west.');
   project.checkpoint();
   core.boxes = boxes;
-  core.set = (writes) => new Set(project, PROJECT, core.boxes, writes);
+  core.set = (writes) => new Set(project, PROJECT, core.boxes, writes, core.onward());
   const view = mount(PagesView, {
     target,
     props: { project, projectId: 'p', side: 'left', at: PROJECT, ontext: () => {}, focused: true },
@@ -369,6 +382,92 @@ describe('writing on the pages', () => {
     expect(cursor()).not.toBeNull();
     await click(1, 5, 5);
     expect([panel().at(-1), cursor()]).toEqual(['Page 1', null]);
+  });
+});
+
+describe('the line that a box prints itself', () => {
+  const PATH = 'pages/text/boxes/text/continuedOnSays';
+  /** The line as the design has it: at first the words of the language, with the number of the page. */
+  const USUAL = [{ kind: 'text', text: 'On page ', marks: {} }, NEXT] as Inline[];
+  async function withLine() {
+    const there = await setUp();
+    const { project, settled, click } = there;
+    const said = () => project.designSaid(PROJECT)[PATH] as Inline[] | undefined;
+    core.onward = () => said() ?? USUAL;
+    project.setTitle(PROJECT, 'The waters');
+    await settled(3000);
+    // The first click takes the box, and the second goes to the letter that is pressed.
+    await click(1, 66, 128);
+    await click(1, 66, 128);
+    const words = () =>
+      (said() ?? []).map((one) => (one.kind === 'text' ? one.text : '#')).join('');
+    return { ...there, said, words };
+  }
+
+  it('is written in where it stands, while the panel is of the box and has the same words', async () => {
+    const { cursor, at, panel, target, type, words, project, settled } = await withLine();
+    expect(at()?.at).toEqual({ element: null, steps: [{ onward: 0 }], at: 3 });
+    expect([cursor(), panel()]).toEqual([
+      [1, 65, 124],
+      ['Page 1', 'Text box'],
+    ]);
+    const field = () => target.querySelector('[data-setting="continuedOnSays"] [role="textbox"]');
+    expect(field()?.textContent).toMatch(/^On page Page of the next box/);
+    await type('the ');
+    expect([words(), cursor()]).toEqual(['On the page #', [1, 85, 124]]);
+    expect(field()?.textContent).toMatch(/^On the page Page of the next box/);
+    // Written without a pause it is one step of undo, which the panel is of too.
+    await type('last ');
+    project.undo();
+    await settled(30);
+    expect([words(), field()?.textContent?.slice(0, 8), cursor()?.[0]]).toEqual([
+      '',
+      'On page ',
+      1,
+    ]);
+  });
+
+  it('has the number of the page as one letter, which goes and is put in again', async () => {
+    const { key, editor, words, settled, target, cursor } = await withLine();
+    await key('End');
+    expect(cursor()).toEqual([1, 95, 124]);
+    const { state } = editor();
+    editor().dispatch(state.tr.delete(state.selection.head - 1, state.selection.head));
+    await settled(30);
+    expect(words()).toBe('On page ');
+    target.querySelector<HTMLElement>('[data-action="field"]')!.click();
+    await settled();
+    const { menuState, closeMenu } = await import('$lib/ui/menu.svelte');
+    (menuState.current!.items[0] as { action(): void }).action();
+    closeMenu();
+    await settled(30);
+    expect(words()).toBe('On page #');
+  });
+
+  it('is a line also with nothing in it, and is left for its box, or for a text there by one click', async () => {
+    const { editor, said, settled, cursor, key, panel, click, at, one } = await withLine();
+    const { state } = editor();
+    editor().dispatch(state.tr.delete(0, state.doc.content.size));
+    await settled(30);
+    expect([said(), cursor()]).toEqual([[{ kind: 'text', text: '', marks: {} }], [1, 50, 124]]);
+    await key('Escape');
+    expect([cursor(), panel()]).toEqual([null, ['Page 1', 'Text box']]);
+    await click(1, 60, 128);
+    expect(at()?.at.element).toBeNull();
+    await click(1, ...FIRST);
+    expect([at()?.at.element, panel().at(-1)]).toEqual([one, 'Paragraph']);
+    await click(1, 60, 128);
+    expect([at()?.at.element, panel().at(-1)]).toEqual([null, 'Text box']);
+  });
+
+  it('is marked within itself alone', async () => {
+    const { click, key, marks, at, selected } = await withLine();
+    await key('Home');
+    await key('End', { shiftKey: true });
+    expect([marks(), (await selected()).text]).toEqual([[[50, 124, 45]], 'On page {next}']);
+    // A click with Shift in the text over it marks nothing there.
+    await click(1, ...FIRST, { shiftKey: true });
+    expect([marks(), at()?.at.element]).toEqual([[[50, 124, 45]], null]);
   });
 });
 

@@ -16,6 +16,8 @@ export const THINGS = [
   'cell',
   'paragraph',
   'word',
+  // A line that a box prints itself where its text goes on, while it is written in: what is said of it is said of the box.
+  'onward',
   // The number of an element, which can stand in a box by itself, apart from its name.
   'number',
   // Two words of two texts that are tied to each other (`ties/`).

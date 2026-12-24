@@ -7,11 +7,10 @@
    */
   import { keymap } from 'prosemirror-keymap';
   import { baseKeymap } from 'prosemirror-commands';
-  import { Slice } from 'prosemirror-model';
   import { EditorState, Selection } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import { onMount, untrack } from 'svelte';
-  import { fieldNode, wordsRead, wordsWritten, type FieldOf } from './fields-text';
+  import { putField, wordsMoved, wordsRead, wordsWritten, type FieldOf } from './fields-text';
 
   interface Props {
     label: string;
@@ -76,15 +75,7 @@
         'aria-label': label,
         spellcheck: 'false',
       }),
-      clipboardTextSerializer: (slice) => slice.content.textBetween(0, slice.content.size),
-      clipboardTextParser: (text) => new Slice(wordsRead(text, fields).content, 0, 0),
-      // What is pasted is its words alone, whatever it looked like.
-      handlePaste(of, event) {
-        const text = event.clipboardData?.getData('text/plain');
-        if (text === undefined) return false;
-        of.dispatch(of.state.tr.replaceSelection(new Slice(wordsRead(text, fields).content, 0, 0)));
-        return true;
-      },
+      ...wordsMoved(() => fields),
       handleDOMEvents: {
         blur: () => {
           if (el?.isConnected) tell();
@@ -117,9 +108,7 @@
 
   function put(field: FieldOf) {
     if (!view) return;
-    view.dispatch(
-      view.state.tr.replaceSelectionWith(fieldNode(field.said, fields), false).scrollIntoView(),
-    );
+    putField(view, field, fields);
     tell();
     view.focus();
   }

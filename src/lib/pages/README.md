@@ -143,6 +143,10 @@ text is: what opens beside a place in it asks `seenAt`, a hook of the editor (`e
   says which line is under another, through columns, tables, boxes and pages. All other keys are the editor's own.
 - **What is marked over more than one text** has only its own part in the editor; the whole of it is read by the
   maps (`marked.ts`), and can be copied (`copying.ts`) and nothing more.
+- **A line that a box prints itself**, *Continued on page 5*, is in no element (`Step` `onward`), but in the design of the box. The
+  editor of it is one of letters and fields alone (`writing/Line.svelte`), its words are those of the dial that the panel has
+  (`writing/printed.ts`), and while the cursor is in it the box is what is taken, so that *Applies to* is that of the box. How the
+  line looks, in the style `continued`, is a step further in from there (`Writing.onward`).
 - **In a box that shows no text** (`Writing.into`) the cursor goes to the end of what flows there, where that ends before
   the box. Else a field waits for the first letters, which are put in the element that the box contains, or in one that is
   made of them where new texts go (`writtenInBox` in `writing/made.ts`).
@@ -154,7 +158,7 @@ search all read the same table, so that they never say different things.
 
 - **The kinds of things** (`things.ts`): document, page, box, image, table, equation, cell,
   paragraph, words that are marked, several together, and besides these the number of an element that stands by
-  itself, and a tie. `thingOf` tells what is taken as one of them: a line is of its paragraph.
+  itself, a tie, and the line that a box prints itself while it is written in. `thingOf` tells what is taken as one of them: a line is of its paragraph.
 - **The actions** (`actions.ts`): `ACTIONS` has each once, with its name (a message, whose `.also`
   has other words it is found by), its icon, its keys (an entry in the table of keys,
   `shell/keys.svelte.ts`), whether it can be done now, and what does it, which is a call into the

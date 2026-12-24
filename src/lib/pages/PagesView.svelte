@@ -106,6 +106,7 @@
   import { followable } from './leading';
   import { nameByWords, writtenInBox } from './writing/made';
   import Pen from './writing/Pen.svelte';
+  import { printedBy } from './writing/printed';
   import { Writing } from './writing/writing.svelte';
   import Written from './writing/Written.svelte';
   import Levels from './levels/Levels.svelte';
@@ -691,6 +692,7 @@
     if (map && box) adjusting.change(() => (made = writtenInBox(project, at, map, box, text)));
     return made;
   };
+  writing.printed = printedBy(adjusting);
   writing.leaves = (element) => project.transact(() => nameByWords(project, element));
 
   /** Whether a way leads to a text, or to the words that are marked in one. */
@@ -721,9 +723,11 @@
   );
   const shownTaken = $derived(
     taking.follows && !writing.inNote
-      ? taking.all.filter((way) => way.line || !isWord(way))
+      ? taking.all.filter((way) => way.line || (!isWord(way) && !writing.inLine))
       : taking.all,
   );
+  /** The page of what is taken, where that can be dragged there: a box is not while a line that it prints itself is written in. */
+  const heldOn = $derived(writing.inLine ? null : taking.taken?.page);
 
   /** Where the cursor is in what holds the pages, for the editor that is not seen to stand there. */
   const pen = $derived.by(() => {
@@ -1440,13 +1444,8 @@
                     written={writtenIn}
                     next={next.filter((way) => way.page === n)}
                   />
-                  {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
-                  {#if taking.taken?.page === n}<Dragged
-                      {adjusting}
-                      {taking}
-                      {scale}
-                      {moving}
-                    />{/if}
+                  {#if heldOn === n}<Edges {adjusting} {scale} />{/if}
+                  {#if heldOn === n}<Dragged {adjusting} {taking} {scale} {moving} />{/if}
                 {/if}
               {/if}
               {#if lit?.page === n}

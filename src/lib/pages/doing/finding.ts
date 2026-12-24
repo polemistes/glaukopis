@@ -35,6 +35,7 @@ const CALLED: Readonly<Record<Exclude<Thing, 'document'>, string>> = {
   cell: 'pages-cell',
   paragraph: 'pages-thing-paragraph',
   word: 'pages-word',
+  onward: 'pages-style-continued',
   number: 'pages-number',
   tie: 'pages-tie',
   several: 'doing-several',

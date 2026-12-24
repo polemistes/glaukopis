@@ -934,7 +934,8 @@ export interface Nearest extends Spot {
 /**
  * Where the letters of a text stand, line after line, for the cursor to
  * stand among them; of one that is the same on every page, on the page asked
- * for or the first after it that has it.
+ * for or the first after it that has it; and of a line that boxes print
+ * themselves, in every box of the page that has it.
  */
 export const pagesLetters = (key: string, place: TextPlace, page: number) =>
   call<LettersLine[]>('pages_letters', { key, place, page });

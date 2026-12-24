@@ -37,14 +37,14 @@ export class Doing {
     this.lent = lent;
   }
 
-  /** What something is done with now: the words that are marked, a tie, several boxes, what is taken, or the document. */
+  /** What something is done with now: the words that are marked, a tie, several boxes, a line that a box prints itself, what is taken, or the document. */
   readonly on = $derived.by((): On => {
     const { writing, tying, taking, adjusting } = this.lent;
     if (writing.across) return { thing: 'word', way: null, marked: true };
     if (tying.tie) return { thing: 'tie', way: null };
     if (taking.several.length) return { thing: 'several', way: null };
     const way = taking.taken;
-    return { thing: thingOf(way, adjusting.there), way };
+    return { thing: writing.inLine ? 'onward' : thingOf(way, adjusting.there), way };
   });
 
   /** Everything that a thing has, in its order, whether it can be done now or not. */

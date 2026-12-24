@@ -223,6 +223,7 @@ pages-style-notes-title = Overskrift over notene
 pages-style-notes-name = Overskrift blant notene
 pages-style-line-number = Linjenummer
 pages-style-running = Topp- og bunntekst
+pages-style-continued = Fortsettelse
 pages-style-note-call = Notenummer i teksten
 pages-style-refmark = Tall i linjen
 

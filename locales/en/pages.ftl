@@ -238,6 +238,8 @@ pages-style-notes-title = Heading over the notes
 pages-style-notes-name = Heading among the notes
 pages-style-line-number = Line number
 pages-style-running = Header and footer
+# The line that a box prints itself where its text goes on on another page, or comes from one: "Continued on page 5".
+pages-style-continued = Continued
 pages-style-note-call = Note number in the text
 pages-style-refmark = Inline number
 

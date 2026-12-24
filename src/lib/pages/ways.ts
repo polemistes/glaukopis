@@ -209,6 +209,12 @@ export function inwards(taken: Way | null, to: Way): Way {
   return ways[Math.min(ways.length - 1, Math.max(1, shared + 1))];
 }
 
+/** Which of the lines that a box prints itself a place is in, 0 where its text goes on and 1 where it comes from: they are in no element. Nothing where it is in none. */
+export function onwardAt({ steps }: Pick<TextPlace, 'steps'>): number | null {
+  const [step] = steps;
+  return typeof step === 'object' && 'onward' in step ? step.onward : null;
+}
+
 /** Whether a way leads to a text that the writer writes in, and no further. */
 export const isText = (way: Way | null): boolean =>
   !!way?.thing &&
@@ -217,7 +223,7 @@ export const isText = (way: Way | null): boolean =>
   way.thing.cited === undefined &&
   // Words beside a line are said of the line, and are no text by themselves.
   way.thing.style !== 'line-margin' &&
-  !!way.thing.place.element &&
+  (!!way.thing.place.element || onwardAt(way.thing.place) !== null) &&
   !isMade(way.thing.place.steps) &&
   !isNumber(way.thing.place);
 

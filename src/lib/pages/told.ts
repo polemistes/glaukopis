@@ -63,6 +63,7 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
   keywords: 'pages-made-keywords',
   'notes-title': 'pages-thing-heading',
   'notes-name': 'pages-thing-heading',
+  continued: 'pages-style-continued',
 };
 
 /** The kind that a style is of, where it is of one that is no plain text: of one that looks otherwise at each depth, or after something, the style says that last. */

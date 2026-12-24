@@ -3,7 +3,7 @@
    * What is written in on the pages, and is not seen: the editor of the text view, with the name or
    * the text that the cursor is in, one line high where the cursor stands. So an input method has its
    * windows there, and nothing is scrolled to it. In a box that has no text yet it is a field that
-   * waits for the first letters.
+   * waits for the first letters, and in a line that a box prints itself an editor of that (`Line.svelte`).
    *
    * The keys that go by lines are taken before the editor sees them (`Writing.key`).
    */
@@ -11,6 +11,9 @@
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/editor/project-holder';
   import type { Project } from '$lib/project/model/project.svelte';
+  import type { EditorView } from 'prosemirror-view';
+  import { isLine } from './flow';
+  import Line from './Line.svelte';
   import type { Writing } from './writing.svelte';
 
   interface Props {
@@ -24,7 +27,7 @@
 
   let { writing, project, at, stands }: Props = $props();
 
-  let editor = $state<ReturnType<typeof RichText>>();
+  let editor = $state<{ getView: () => EditorView | undefined }>();
   let field = $state<HTMLTextAreaElement>();
   // svelte-ignore state_referenced_locally
   writing.editor = () => {
@@ -33,7 +36,7 @@
   };
 
   const part = $derived(writing.part);
-  const fragment = $derived(part && project.fragment(part.element, part.part));
+  const fragment = $derived(part && !isLine(part) && project.fragment(part.element, part.part));
   let host = $state<HTMLDivElement>();
 
   function onkeydown(event: KeyboardEvent) {
@@ -99,6 +102,12 @@
       written();
     }}
     onkeydown={onfieldkey}></textarea>
+{:else if isLine(part)}
+  <div class="pen" style={place} bind:this={host} data-pen="line">
+    {#key writing.made}
+      <Line bind:this={editor} {writing} {project} line={part.onward} />
+    {/key}
+  </div>
 {:else if part && fragment}
   <!-- A press in it is none on the pages: it is not seen, and nothing presses it. -->
   <div class="pen" style={place} bind:this={host} data-pen={part.part}>

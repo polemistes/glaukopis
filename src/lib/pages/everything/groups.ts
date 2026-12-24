@@ -666,7 +666,9 @@ function lineSaid(
     value,
     spread: (now) => {
       const words = String(now);
-      return [words.trim() && words !== usual ? wordsWithFields(words, language) : undefined];
+      if (words === usual) return [undefined];
+      // With nothing in it, it is a line all the same, which can be written in where it stands.
+      return [words ? wordsWithFields(words, language) : [{ kind: 'text', text: '', marks: {} }]];
     },
   };
 }

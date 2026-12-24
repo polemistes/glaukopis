@@ -1420,7 +1420,8 @@ to another page.
 Click in a box, and once more where you want to write: the cursor is there. While it is in a text one click
 puts it anywhere else in the same box, also on another page and in another cell of a table. You
 write as you do in the text, with the same keys, and what you write is on the page at once. The
-main text is written in so, a heading, a table, a caption, the text of a box, and
+main text is written in so, a heading, a table, a caption, the text of a box, the line *Continued on page 5* that a box
+prints itself (see *What a box contains*), and
 a header: what you write in one that is the same on every page is changed on all of them.
 A note is written in its own panel, which opens beside it. What Glaukopis makes itself, as a
 contents, is not written in.
@@ -1803,8 +1804,9 @@ Under it stands what is said of the text in the box:
   same** on each, as a header is. It can be the same where all of it has room in the first of its boxes;
 - **Continued on page** prints a line at the foot of the box where its text goes on on another page, with the
   number of that, and **Continued from page** one at the top where it comes from another. Where it does
-  neither there is no line, and its room is the text's. **Words**, under each, is what the line says: write
-  others, with the number of the page among them;
+  neither there is no line, and its room is the text's. What it says is yours: write in it on the page, or in
+  **Words** under each, which has the same. The number of the page is one sign in it, which **Field** puts in
+  again where you have deleted it. It holds where **Applies to** says, and **Reset** gives the words that it had;
 - **Heading** prints the name of the element over its text in the box, as the heading it is
   where it stands in the tree. It is off from the start: the name is then a title, by which you
   know the element, and is not printed;

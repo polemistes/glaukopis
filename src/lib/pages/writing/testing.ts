@@ -2,6 +2,7 @@
  * A page engine for the tests of writing on the pages: it sets the names and the paragraphs of a
  * project in letters that are all as wide, on pages of a few lines, and tells of them as the real one
  * does. Each element under the document stands in the running text, but for those that a box is given.
+ * Under the text of the first page stands the line that its box prints itself, where one is given.
  */
 
 import type {
@@ -42,7 +43,13 @@ export class Set {
   readonly maps: PageMap[] = [];
   readonly lines: (LettersLine & { place: TextPlace })[] = [];
 
-  constructor(project: Project, at: string, boxes: readonly MapBox[] = [], writes?: TextPlace) {
+  constructor(
+    project: Project,
+    at: string,
+    boxes: readonly MapBox[] = [],
+    writes?: TextPlace,
+    onward?: readonly Inline[],
+  ) {
     const own = new globalThis.Set(boxes.map((box) => box.said));
     let y = Infinity;
     const put = (
@@ -54,7 +61,7 @@ export class Set {
       down: number,
     ) => {
       const is = writes && JSON.stringify(writes) === JSON.stringify(place);
-      if (!text && !is) return down;
+      if (!text && !is && place.element) return down;
       let thing: MapThing | null = null;
       for (const [from, to] of broken(text)) {
         if (!box && down >= TOP + LINES * LINE) {
@@ -112,13 +119,16 @@ export class Set {
     y = TOP;
     for (const id of tree.children.get(at) ?? []) if (!own.has(id)) y = set(id, null, LEFT, y);
     for (const box of this.maps[0].boxes.slice(1)) if (box.said) set(box.said, box, box.x, box.y);
+    const line = { element: null, steps: [{ onward: 0 }] };
+    const [first] = this.maps[0].boxes;
+    if (onward) put(line, wordsOf(onward), 'continued', first, LEFT, TOP + LINES * LINE);
   }
 
   #page(boxes: readonly MapBox[]): PageMap {
     const number = this.maps.length + 1;
     const text: MapBox = {
       ...{ name: 'text', carries: 'text', path: 'pages/text/boxes/text' },
-      ...{ x: LEFT, y: TOP, width: WIDE * LETTER, height: LINES * LINE, things: [] },
+      ...{ x: LEFT, y: TOP, width: WIDE * LETTER, height: (LINES + 1) * LINE, things: [] },
     };
     const mine = number === 1 ? boxes.map((box) => ({ ...box, things: [] as MapThing[] })) : [];
     return { number, stamp: 0, left: number % 2 === 0, design: 'text', boxes: [text, ...mine] };
