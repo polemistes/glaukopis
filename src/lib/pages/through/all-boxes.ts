@@ -37,6 +37,8 @@ export interface BoxesOfText {
   readonly boxes: readonly Kept[];
   /** Which of the boxes of its text the box that is taken is, counted from one, and how many there are; nothing where there are not several. */
   readonly of: { number: number; count: number } | null;
+  /** They are boxes that show the same image, and no text runs through them. */
+  readonly ofImage: boolean;
   /** Asks for the boxes in the order the text is to run through them. */
   order(): void;
   /** Takes the box before the one that is taken, or the one after it, and shows its page. */

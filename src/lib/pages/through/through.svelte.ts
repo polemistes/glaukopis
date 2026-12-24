@@ -16,7 +16,8 @@
  *   says which of them this is (`order.ts`), and goes to the one before and the
  *   one after. A line from each to the next is shown where this computer is set
  *   to have it (`pagesBetween`). What is said of all of them is
- *   said by `Adjusting`, which reads them here (`all-boxes.ts`).
+ *   said by `Adjusting`, which reads them here (`all-boxes.ts`). An image that
+ *   comes on several pages is gone through in the same way, and nothing more.
  * - **Another order, said by hand**: what is taken is let go of, and the
  *   boxes are pressed in the order the text is to run, until it is done; the
  *   whole is one step of undo, and the box is taken again.
@@ -34,7 +35,7 @@ import { drawBox, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
 import { elementName } from '../told';
-import { stepOf, thereOn, type Way } from '../ways';
+import { isPictureBox, stepOf, thereOn, type Way } from '../ways';
 import { keptOf, type BoxesOfText, type Kept } from './all-boxes';
 import { textOf } from './text-of';
 import { pictures } from '$lib/files/pictures.svelte';
@@ -88,6 +89,8 @@ export class Through implements BoxesOfText {
   /** Of an element, all boxes that contain it, as they are kept. */
   boxes = $state.raw<readonly Kept[]>([]);
   of = $state.raw<{ number: number; count: number } | null>(null);
+  /** Of a box with an image, all boxes that show it, where there are several. */
+  #shows = $state.raw<readonly BoxOn[]>([]);
   /** Where what is dragged would go, while it is over a page. */
   over = $state.raw<DropShown | null>(null);
   ordering = $state.raw<Ordering | null>(null);
@@ -141,7 +144,12 @@ export class Through implements BoxesOfText {
 
   // ---- the boxes of a text ----
 
+  get ofImage(): boolean {
+    return this.#shows.length > 0;
+  }
+
   #clear() {
+    if (this.#shows.length) this.#shows = [];
     if (this.numbered.length) this.numbered = [];
     if (this.boxes.length) this.boxes = [];
     this.of = null;
@@ -158,6 +166,7 @@ export class Through implements BoxesOfText {
     const box = map && size && way ? thereOn(way, map, size)[0]?.box : undefined;
     if (turn !== this.#turn) return;
     if (!way || !map || !box) return this.#clear();
+    if (isPictureBox(box) && textOf(box)) return this.#ofImage(way, textOf(box)!, turn);
     // What is the same on every page that has it runs through no boxes.
     const told = textOf(box) ? await this.#pages.all({ page: way.page, box: box.name }) : null;
     if (turn !== this.#turn) return;
@@ -177,6 +186,17 @@ export class Through implements BoxesOfText {
     const several = count > 1;
     this.numbered = several ? found : [];
     this.of = several && one ? { number: one.number, count } : null;
+  }
+
+  /** Finds the boxes that show an image: which of them is taken, and how many there are. */
+  async #ofImage(way: Way, element: string, turn: number) {
+    const on = await pagesBoxes(this.#key, element).catch(() => []);
+    if (turn !== this.#turn) return;
+    this.#clear();
+    const at = on.findIndex(({ page, name }) => page === way.page && name === way.box!.name);
+    if (at < 0 || on.length < 2) return;
+    this.#shows = on;
+    this.of = { number: at + 1, count: on.length };
   }
 
   /** All boxes that an element stands in, in the order it goes through them, as they are kept. */
@@ -224,10 +244,9 @@ export class Through implements BoxesOfText {
   /** The box before the one that is taken, or the one after it, is taken, and its page shown. */
   go(way: -1 | 1) {
     const taken = this.#taking.taken;
-    const at = this.numbered.findIndex(
-      (box) => box.page === taken?.page && box.name === taken.box?.name,
-    );
-    const to = at < 0 ? undefined : this.numbered[at + way];
+    const all: readonly BoxOn[] = this.#shows.length ? this.#shows : this.numbered;
+    const at = all.findIndex((box) => box.page === taken?.page && box.name === taken.box?.name);
+    const to = at < 0 ? undefined : all[at + way];
     if (!to) return;
     void this.#taking.take({ page: to.page, box: { name: to.name, nth: 0 } });
     this.#show(to.page, to);

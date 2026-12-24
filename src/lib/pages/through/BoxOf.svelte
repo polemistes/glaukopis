@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * Of a box that is taken, where the text it has runs through several, which of
-   * them it is, *Box 2 of 3*, in the panel beside the pages, with the way to the one
-   * before and the one after; whether a line is shown from each to the next, on this
+   * Of a box that is taken, where the text it has runs through several, or its image comes
+   * on several pages, which of them it is, *Box 2 of 3*, in the panel beside the pages, with
+   * the way to the one before and the one after; and of a text, whether a line is shown from each to the next, on this
    * computer; and *Order*: the boxes are then pressed in the order the text is to run
    * (`through.svelte.ts`).
    */
@@ -40,25 +40,29 @@
       data-box-go="next"
       onclick={() => through.go(1)}><ArrowRight size={14} /></IconButton
     >
-    <button
-      type="button"
-      class="tool"
-      aria-label="{told}: {t('pages-order')}"
-      data-box-of={number}
-      onclick={() => through.order()}
-    >
-      <ListOrdered size={13} />{t('pages-order')}
-    </button>
+    {#if !through.ofImage}
+      <button
+        type="button"
+        class="tool"
+        aria-label="{told}: {t('pages-order')}"
+        data-box-of={number}
+        onclick={() => through.order()}
+      >
+        <ListOrdered size={13} />{t('pages-order')}
+      </button>
+    {/if}
   </Field>
-  <Field name={t('pages-between')} row="between">
-    <input
-      type="checkbox"
-      aria-label={t('pages-between')}
-      checked={settings.value.pagesBetween}
-      data-between-boxes
-      onchange={(event) => settings.set('pagesBetween', event.currentTarget.checked)}
-    />
-  </Field>
+  {#if !through.ofImage}
+    <Field name={t('pages-between')} row="between">
+      <input
+        type="checkbox"
+        aria-label={t('pages-between')}
+        checked={settings.value.pagesBetween}
+        data-between-boxes
+        onchange={(event) => settings.set('pagesBetween', event.currentTarget.checked)}
+      />
+    </Field>
+  {/if}
 {/if}
 
 <style>
