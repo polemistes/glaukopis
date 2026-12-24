@@ -2,8 +2,10 @@
   /**
    * The boxes of a page of which nothing is seen on paper: a dashed frame each, so
    * that they are found again. One that waits for an image or an element has in it
-   * what is to be dragged there. In the window alone: nothing of it is printed. The
-   * frame takes no press of its own, which goes to the page under it.
+   * what is to be dragged there, beside its sign where it is low, and is at least a
+   * line high, as one that is as high as its text has no height yet. In the window
+   * alone: nothing of it is printed. The frame takes no press of its own, which goes
+   * to the page under it.
    */
   import FileText from '@lucide/svelte/icons/file-text';
   import Image from '@lucide/svelte/icons/image';
@@ -17,11 +19,16 @@
   }
 
   let { waits, scale }: Props = $props();
+
+  /** How high the frame is, in pixels, for the words to stand under the sign. */
+  const UNDER = 48;
 </script>
 
 {#each waits as box (box.name)}
+  {@const high = box.height * scale}
   <div
     class="waiting"
+    class:low={box.waits && high < UNDER}
     class:bare={!box.waits}
     data-waits={box.waits}
     data-waiting={box.waits ? box.name : undefined}
@@ -29,7 +36,7 @@
     style:left="{box.x * scale}px"
     style:top="{box.y * scale}px"
     style:width="{box.width * scale}px"
-    style:height="{box.height * scale}px"
+    style:height="{high}px"
     style:transform={box.turn ? `rotate(${box.turn}deg)` : null}
   >
     {#if box.waits}
@@ -58,6 +65,19 @@
     line-height: 1.3;
     text-align: center;
     pointer-events: none;
+  }
+  .low {
+    flex-direction: row;
+    min-height: 20px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .low > :global(svg) {
+    flex: none;
+  }
+  .low span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .bare {
     border-color: rgba(63, 113, 116, 0.45);
