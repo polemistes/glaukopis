@@ -107,7 +107,7 @@ fn a_paragraph_with_nothing_in_it_has_its_line_while_it_is_written_in_and_a_box_
 #[test]
 fn the_lines_that_a_box_prints_itself_are_written_in_where_they_stand_and_with_nothing_in_them_too() {
     let boxes = |said: Value| {
-        let mut low = json!({"top": 0, "height": 40, "continuedOn": true, "continuedFrom": true, "turn": 180});
+        let mut low = json!({"top": 0, "height": 60, "continuedOn": true, "continuedFrom": true, "turn": 180});
         low["continuedOnSays"] = said;
         json!({"text": null, "one": element("a", low.clone()), "two": element("b", json!({
             "top": 120, "height": 60, "continuedOn": true, "continuedOnSays": [{"kind": "text", "text": "More on b"}]
