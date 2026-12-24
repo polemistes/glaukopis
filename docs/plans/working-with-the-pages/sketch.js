@@ -619,7 +619,7 @@ const pathHtml = () => {
 };
 const scopeHtml = (ref) => {
   const scopes = S.sel.length === 1 && scopesOf(ref);
-  return scopes ? `<div class="scope"><span>Applies to</span><span class="choice">${scopes.map(([k, t]) => `<button data-scope="${k}" class="${S.scope === k ? 'on' : ''}">${clean(t)}</button>`).join('')}</span></div>` : '';
+  return scopes ? `<div class="scope"><span>Applies to</span><span class="choice">${scopes.map(([k, t, no]) => `<button data-scope="${k}" class="${S.scope === k ? 'on' : ''}"${no ? ' disabled' : ''}>${clean(t)}</button>`).join('')}</span></div>` : '';
 };
 const titleNow = () => (S.sel.length > 1 ? `${S.sel.length} selected` : nameOf(S.sel[0]));
 

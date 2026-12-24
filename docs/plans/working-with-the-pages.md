@@ -399,7 +399,9 @@ and not explained.
 - **Mirrored, or at the same place**: *Mirror on facing pages* is a switch at a box that comes on many pages,
   and is on from the start.
 - **What is said holds for this page alone until more is chosen.** *Applies to* has *From here on* and *Every
-  page like this* besides, and for the header, the number and the page itself *All pages*. Where there is only
+  page like this* besides, and for the header, the number and the page itself *All pages*. A box has these on
+  every page, also on one that does not repeat: such a page repeats from then on, with the one it faces where that
+  repeats already, and what else is on it stays on this page alone. Where there is only
   one page yet, what is said is of all that come of it: the owner deleted all the boxes of the only page, and
   got a new page with all of them again.
 - **Where a box that comes on many pages begins, ends, and is left out** is said at the boxes, and not by the

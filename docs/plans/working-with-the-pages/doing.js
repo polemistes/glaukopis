@@ -228,8 +228,9 @@ function setScope(to) {
   change(() => {
     const kept = ref?.k === 'box' && keptBox(ref);
     if (to !== 'one' && ['page', 'text'].includes(kept?.from)) {
+      if (!pg(ref.p).alike) comesAgain(ref);
       const page = pg(ref.p);
-      const { b, list } = kept;
+      const { b, list } = keptBox(ref);
       const from = to === 'on' && page.k ? markAt(page, boxNow(ref)) : null;
       spliced(list, b);
       delete b.alone;
@@ -245,6 +246,17 @@ function setScope(to) {
     S.scope = to;
   });
 }
+/**
+ * A page that does not repeat has none like it. Where a box on it is to be on every page like it, the page repeats from
+ * now on: together with the one it faces, where that repeats already. What else is on it stays on this page alone.
+ */
+function comesAgain(ref) {
+  const page = pg(ref.p);
+  for (const b of page.src.boxes) if (b.id !== ref.b) b.alone = true;
+  const beside = facingPage(page);
+  setRepeat(page, beside?.src.repeat ? 'both' : 'one');
+  set = setPages(D());
+}
 /** Whether the text of a box that comes on every page can be the same on each: where it is whole in the first of them. */
 function canBeSame(ref) {
   const { run } = boxSet(ref);
@@ -259,7 +271,10 @@ const scopesOf = (ref) => {
   if (ref.k === 'box') {
     const from = boxNow(ref)?.from;
     if (from === 'master') return pagesOf(pg(ref.p));
-    return from !== 'home' && pg(ref.p).alike ? [['one', 'This page'], ['on', 'From here on'], ['all', 'Every page like this']] : null;
+    const page = pg(ref.p);
+    // The page that a chapter or the like opens with comes once.
+    const once = !!page.chapter && !page.alike;
+    return from !== 'home' ? [['one', 'This page'], ['on', 'From here on', once], ['all', 'Every page like this', once]] : null;
   }
   if (ref.k === 'cell') return [['one', 'Cell'], ['row', 'Row'], ['col', 'Column']];
   if (ref.k === 'text' && !ref.make) {
