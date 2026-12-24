@@ -174,7 +174,7 @@ try {
   );
   check(
     'and named',
-    novel.choices.map((c) => c.label).join(' | ') === 'Page | Font | Chapters begin | Page numbers | Header' && novel.choices[0].shown === '125 × 195 mm',
+    novel.choices.map((c) => c.label).join(' | ') === 'Page size | Font | Chapters begin | Page numbers | Header' && novel.choices[0].shown === '125 × 195 mm',
     novel.choices.map((c) => `${c.label}: ${c.shown}`).join(' | '),
   );
   const listed = await app.exec(`return [...document.querySelectorAll('[data-choosing] [data-type]')].map((t) => t.dataset.type)`);

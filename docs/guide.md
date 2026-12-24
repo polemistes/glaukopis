@@ -2843,8 +2843,8 @@ each is the first on which the text of the document stands, so that a title page
 does not stand for a type alone, and they come one after another, those in view
 first. The one the document has is marked as they open. Click one, and at the right
 stand its name, what is written about it, the few choices it offers, **Add captions**, which is off each time
-(see *Captions*), and **Use this**. Most offer the **page**,
-in the sizes usual for them, and the **font**; a book where **chapters begin**, where
+(see *Captions*), and **Use this**. Most offer the **page size**,
+of those usual for them, and the **font**; a book where **chapters begin**, where
 the **page numbers** stand, and the **header**; others what makes
 sense for them, as whether poems begin a page, where a play's speaker stands, or the
 colour of a report's headings. Each is set to what the document has, and for

@@ -76,15 +76,15 @@ describe('Choices, beside the pages', () => {
   it('are those of the type, and another option is chosen', async () => {
     const { project } = await setUp('novel');
     expect(shown().slice(0, 2)).toEqual([
-      ['Page', '125 × 195 mm'],
+      ['Page size', '125 × 195 mm'],
       ['Font', 'Libertinus Serif'],
     ]);
-    choose('Page', '6 × 9 in');
-    expect(shown()[0]).toEqual(['Page', '6 × 9 in']);
+    choose('Page size', '6 × 9 in');
+    expect(shown()[0]).toEqual(['Page size', '6 × 9 in']);
     expect(valueAt(designNow(project, PROJECT), 'pages/text/width')).toBe(432);
     project.undo();
     flushSync();
-    expect(shown()[0]).toEqual(['Page', '125 × 195 mm']);
+    expect(shown()[0]).toEqual(['Page size', '125 × 195 mm']);
   });
 
   it('are made, called something and changed: until Done all that is said is of that option alone', async () => {

@@ -17,7 +17,7 @@ choice-changed = { $choice }: { $option }
 
 ## Valgene i typene som følger med Glaukopis.
 
-type-choice-page = Side
+type-choice-page = Sidestørrelse
 type-choice-page-125x195mm = 125 × 195 mm
 type-choice-page-129x198mm = 129 × 198 mm
 type-choice-page-5x8in = 5 × 8 tommer

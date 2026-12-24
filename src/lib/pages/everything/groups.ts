@@ -945,7 +945,9 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return comes === undefined ? '' : lengthTold(comes, 'mm');
     }
     case 'pages':
-      return told('usesPage');
+      // Of an element the design that it begins with; of the whole, whether its pages stand by themselves.
+      if (!dial('single')) return told('usesPage');
+      return is('single') ? dial('single')!.name : '';
     case 'fonts':
       return (value('fonts') as Record<string, string> | undefined)?.text ?? '';
     case 'place':

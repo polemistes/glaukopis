@@ -21,7 +21,7 @@ choice-changed = { $choice }: { $option }
 
 ## The choices of the types that come with Glaukopis.
 
-type-choice-page = Page
+type-choice-page = Page size
 type-choice-page-125x195mm = 125 × 195 mm
 type-choice-page-129x198mm = 129 × 198 mm
 # Inches.
