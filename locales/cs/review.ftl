@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Změny
-# The button over the text that opens the panel.
-review-open = Revidovat změny
 review-since-last = Od vaší poslední revize
 review-since-beginning = Od začátku historie
 review-since-session = Od chvíle, kdy { $who } začal(a), { $when }
 review-since-named = Od „{ $name }“
 # When the moment compared with was, under what it is.
 review-since-when = Od { $when }
-review-choose-since = Revidovat od jiné chvíle
 review-own = I vaše vlastní změny
 review-unit = Revidovat po
 review-by-sentence = Větách

@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Zmiany
-# The button over the text that opens the panel.
-review-open = Przejrzyj zmiany
 review-since-last = Od ostatniego przeglądu
 review-since-beginning = Od początku historii
 review-since-session = Od początku pracy: { $who }, { $when }
 review-since-named = Od „{ $name }”
 # When the moment compared with was, under what it is.
 review-since-when = Od { $when }
-review-choose-since = Przejrzyj od innej chwili
 review-own = Także twoje własne zmiany
 review-unit = Przeglądaj
 review-by-sentence = Zdaniami

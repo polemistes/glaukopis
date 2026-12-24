@@ -12,7 +12,6 @@ editor-superscript = Superscript
 editor-subscript = Subscript
 editor-struck = Doorgehaald
 editor-quotation = Citaat
-editor-block-quotation = Blokcitaat
 editor-list = Lijst
 editor-text = Tekst
 editor-numbered-list = Genummerde lijst
@@ -99,9 +98,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Hier een werk citeren
 editor-note = Noot
-editor-note-selection = Van de selectie een noot maken
 editor-insert = Invoegen
 editor-equation = Vergelijking
 editor-table = Tabel…

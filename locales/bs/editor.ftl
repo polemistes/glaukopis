@@ -12,7 +12,6 @@ editor-superscript = Eksponent
 editor-subscript = Indeks
 editor-struck = Precrtano
 editor-quotation = Navod
-editor-block-quotation = Izdvojeni navod
 editor-list = Lista
 editor-text = Tekst
 editor-numbered-list = Numerirana lista
@@ -100,9 +99,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Citiraj djelo ovdje
 editor-note = Napomena
-editor-note-selection = Pretvori odabrano u napomenu
 editor-insert = Umetni
 editor-equation = Jednačina
 editor-table = Tabela…

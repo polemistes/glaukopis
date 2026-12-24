@@ -27,12 +27,8 @@ project-shaped-failed = { $count ->
     [1] 以前のバージョンのGlaukopisで作られたプロジェクト1件を更新できませんでした。次回の起動時にもう一度試します。
    *[other] 以前のバージョンのGlaukopisで作られたプロジェクト{ $count }件を更新できませんでした。次回の起動時にもう一度試します。
 }
-project-back = プロジェクト一覧に戻る
 project-fetching = プロジェクトを取得しています
-project-fetching-offline = サーバーに接続できません。接続でき次第、プロジェクトを取得します。
 project-fetching-on-the-way = サーバーから取得しています。
-project-name = プロジェクトの名前
-project-rename = プロジェクトの名前を変更
 project-not-saved = 未保存
 project-redo = やり直す
 project-view-this = このマップの表示
@@ -93,15 +89,10 @@ project-leave-map = 「{ $name }」へ上がる
 # プロジェクトの印を読み上げるときの言葉。共有されているとき。
 project-badge-shared = { $name }、自分が共有
 project-badge-joined = { $name }、参加中
-# 二つのプロジェクトを並べて。
-project-beside-failed = このプロジェクトの隣にプロジェクトを開けませんでした
-project-beside-no-comments = コメントは開いたプロジェクトのものです。もう一方のプロジェクトにコメントするには、それを単独で開いてください
 # あるプロジェクトの要素をドラッグしてもう一方のペインの上に来たとき、そのペインの上に表示する。
 project-copy-to-project = 「{ $name }」にコピー
 project-move-to-project = 「{ $name }」に移動
 project-document-into = ここに文書を取り込む…
-project-drop-on-map = マップにドロップして移動 · Ctrlキーを押したままでコピー
-project-open-beside = 隣に開く
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = 出どころ…
 project-from-title = 「{ $name }」の出どころ

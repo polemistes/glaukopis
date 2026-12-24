@@ -12,7 +12,6 @@ editor-superscript = Εκθέτης
 editor-subscript = Δείκτης
 editor-struck = Διαγραμμένα
 editor-quotation = Παράθεμα
-editor-block-quotation = Εκτενές παράθεμα
 editor-list = Κατάλογος
 editor-text = Κείμενο
 editor-numbered-list = Αριθμημένος κατάλογος
@@ -99,9 +98,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Παραπομπή σε έργο εδώ
 editor-note = Σημείωση
-editor-note-selection = Η επιλογή να γίνει σημείωση
 editor-insert = Εισαγωγή
 editor-equation = Εξίσωση
 editor-table = Πίνακας…

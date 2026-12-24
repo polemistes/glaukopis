@@ -12,7 +12,6 @@ editor-superscript = Exposant
 editor-subscript = Indice
 editor-struck = Barré
 editor-quotation = Citation
-editor-block-quotation = Citation en retrait
 editor-list = Liste
 editor-text = Texte
 editor-numbered-list = Liste numérotée
@@ -106,7 +105,6 @@ editor-kinds-mixed = Plusieurs
 editor-kinds-own = Les vôtres
 editor-kinds-make = Créer un type…
 editor-kinds-change-own = Modifier un type à vous…
-editor-kinds-change-look = L’aspect de « { $kind } »…
 editor-words-make = Créer un type de mots…
 # Beside the language of the map, first among the languages foreign words may be in.
 editor-foreign-of-text = La langue du texte
@@ -140,9 +138,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Citer une œuvre ici
 editor-note = Note
-editor-note-selection = Faire de la sélection une note
 editor-insert = Insérer
 editor-spelling-checked = Orthographe · vérifiée pendant que vous écrivez
 editor-spelling-unchecked = Orthographe · non vérifiée

@@ -8,12 +8,8 @@ project-list-unreadable = Projekte nije bilo moguće pročitati
 project-open-failed = Projekat nije bilo moguće otvoriti
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Projekat nije bilo moguće otvoriti.
-project-back = Nazad na projekte
 project-fetching = Dohvaćanje projekta
-project-fetching-offline = Server nije dostupan. Projekat će se dohvatiti kad bude moguće.
 project-fetching-on-the-way = Na putu je sa servera.
-project-name = Naziv projekta
-project-rename = Preimenuj projekat
 project-not-saved = Nije sačuvano
 project-redo = Ponovi
 project-view-this = Prikaz ove mape
@@ -55,8 +51,6 @@ project-cited-in-element = { $count ->
 
 # The name of a map, or of an element, that has none.
 project-untitled = Bez naslova
-project-drop-on-map = Ispustite na mapu da premjestite onamo · držite Ctrl da kopirate
-project-open-beside = Otvori pored
 project-copied-to = Kopirano u „{ $name }“
 project-moved-to = Premješteno u „{ $name }“
 

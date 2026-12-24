@@ -8,12 +8,8 @@ project-list-unreadable = Projekty sa nepodarilo prečítať
 project-open-failed = Projekt sa nepodarilo otvoriť
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Projekt sa nepodarilo otvoriť.
-project-back = Späť na projekty
 project-fetching = Sťahuje sa projekt
-project-fetching-offline = Server je nedostupný. Projekt sa stiahne, keď to bude možné.
 project-fetching-on-the-way = Je na ceste zo servera.
-project-name = Názov projektu
-project-rename = Premenovať projekt
 project-not-saved = Neuložené
 project-redo = Znova
 project-view-this = Zobrazenie tejto mapy
@@ -55,8 +51,6 @@ project-cited-in-element = { $count ->
 
 # The name of a map, or of an element, that has none.
 project-untitled = Bez názvu
-project-drop-on-map = Pustite na mapu, aby sa tam presunulo · s Ctrl sa skopíruje
-project-open-beside = Otvoriť vedľa
 project-copied-to = Skopírované do „{ $name }“
 project-moved-to = Presunuté do „{ $name }“
 

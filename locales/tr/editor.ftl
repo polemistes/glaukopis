@@ -12,7 +12,6 @@ editor-superscript = Üst simge
 editor-subscript = Alt simge
 editor-struck = Üstü çizili
 editor-quotation = Alıntı
-editor-block-quotation = Blok alıntı
 editor-list = Liste
 editor-text = Metin
 editor-numbered-list = Numaralı liste
@@ -99,9 +98,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Buraya bir esere atıf ekle
 editor-note = Not
-editor-note-selection = Seçimi not yap
 editor-insert = Ekle
 editor-equation = Denklem
 editor-table = Tablo…

@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Αλλαγές
-# The button over the text that opens the panel.
-review-open = Επισκόπηση αλλαγών
 review-since-last = Από την τελευταία επισκόπησή σας
 review-since-beginning = Από την αρχή του ιστορικού
 review-since-session = Από τότε που άρχισε { $who }, { $when }
 review-since-named = Από το «{ $name }»
 # When the moment compared with was, under what it is.
 review-since-when = Από { $when }
-review-choose-since = Επισκόπηση από άλλη στιγμή
 review-own = Και οι δικές σας αλλαγές
 review-unit = Επισκόπηση κατά
 review-by-sentence = Πρόταση

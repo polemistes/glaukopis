@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Wijzigingen
-# The button over the text that opens the panel.
-review-open = Wijzigingen nakijken
 review-since-last = Sinds je voor het laatst hebt nagekeken
 review-since-beginning = Sinds het begin van de geschiedenis
 review-since-session = Sinds { $who } begon, { $when }
 review-since-named = Sinds ‘{ $name }’
 # When the moment compared with was, under what it is.
 review-since-when = Vanaf { $when }
-review-choose-since = Vanaf een ander moment nakijken
 review-own = Ook je eigen wijzigingen
 review-unit = Nakijken per
 review-by-sentence = Zin

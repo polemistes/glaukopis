@@ -29,12 +29,8 @@ project-shaped-failed = { $count ->
     [one] A document made by an earlier version could not be updated. It is tried again at the next start.
    *[other] { $count } documents made by an earlier version could not be updated. They are tried again at the next start.
 }
-project-back = Back to the documents
 project-fetching = Fetching the document
-project-fetching-offline = The server cannot be reached. The document is fetched when it can be.
 project-fetching-on-the-way = It is on its way from the server.
-project-name = Name of the document
-project-rename = Rename the document
 project-not-saved = Not saved
 project-redo = Redo
 project-view-this = View of this map
@@ -95,15 +91,10 @@ project-leave-map = Up to “{ $name }”
 # The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }, shared by you
 project-badge-joined = { $name }, joined
-# Two documents side by side.
-project-beside-failed = The document could not be opened beside this one
-project-beside-no-comments = The comments are those of the document you opened: open the other on its own to comment in it
 # Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Copy to “{ $name }”
 project-move-to-project = Move to “{ $name }”
 project-document-into = A file into it…
-project-drop-on-map = Drop on a map to move there · hold Ctrl to copy
-project-open-beside = Open beside
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Where it came from…
 project-from-title = Where “{ $name }” came from

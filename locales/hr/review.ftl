@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Izmjene
-# The button over the text that opens the panel.
-review-open = Pregledaj izmjene
 review-since-last = Od vašeg zadnjeg pregleda
 review-since-beginning = Otkako je povijest počela
 review-since-session = Otkako je { $who } počeo, { $when }
 review-since-named = Od „{ $name }”
 # When the moment compared with was, under what it is.
 review-since-when = Od { $when }
-review-choose-since = Pregledaj od drugog trenutka
 review-own = I vlastite izmjene
 review-unit = Pregledaj po
 review-by-sentence = Rečenici

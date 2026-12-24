@@ -27,12 +27,8 @@ project-shaped-failed = { $count ->
     [one] Eit prosjekt laga av ein tidlegare versjon kunne ikkje oppdaterast. Det blir prøvd att ved neste start.
    *[other] { $count } prosjekt laga av ein tidlegare versjon kunne ikkje oppdaterast. Dei blir prøvde att ved neste start.
 }
-project-back = Tilbake til prosjekta
 project-fetching = Hentar prosjektet
-project-fetching-offline = Tenaren kan ikkje nåast. Prosjektet blir henta når det lèt seg gjere.
 project-fetching-on-the-way = Det er på veg frå tenaren.
-project-name = Namnet på prosjektet
-project-rename = Gi prosjektet nytt namn
 project-not-saved = Ikkje lagra
 project-redo = Gjer om
 project-view-this = Vising av dette kartet
@@ -93,15 +89,10 @@ project-leave-map = Opp til «{ $name }»
 # The sign of a project, read aloud, where it is shared.
 project-badge-shared = { $name }, delt av deg
 project-badge-joined = { $name }, som du har blitt med i
-# Two projects side by side.
-project-beside-failed = Prosjektet kunne ikkje opnast ved sida av dette
-project-beside-no-comments = Kommentarane høyrer til prosjektet du opna: opne det andre for seg sjølv for å kommentere i det
 # Said over the other pane while elements of one project are dragged over it.
 project-copy-to-project = Kopier til «{ $name }»
 project-move-to-project = Flytt til «{ $name }»
 project-document-into = Eit dokument inn i det …
-project-drop-on-map = Slepp på eit kart for å flytte dit · hald Ctrl for å kopiere
-project-open-beside = Opne ved sida av
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Kvar det kom frå …
 project-from-title = Kvar «{ $name }» kom frå

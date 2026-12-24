@@ -28,12 +28,8 @@ project-shaped-failed = { $count ->
     [one] Et dokument laget av en tidligere versjon kunne ikke oppdateres. Det prøves igjen ved neste start.
    *[other] { $count } dokumenter laget av en tidligere versjon kunne ikke oppdateres. De prøves igjen ved neste start.
 }
-project-back = Tilbake til dokumentene
 project-fetching = Henter dokumentet
-project-fetching-offline = Serveren kan ikke nås. Dokumentet hentes når det lar seg gjøre.
 project-fetching-on-the-way = Det er på vei fra serveren.
-project-name = Navnet på dokumentet
-project-rename = Gi dokumentet nytt navn
 project-not-saved = Ikke lagret
 project-redo = Gjør om
 project-view-this = Visning av dette kartet
@@ -87,13 +83,9 @@ project-up-hint = Opp til «{ $name }» · Alt+Shift+Pil opp
 project-leave-map = Opp til «{ $name }»
 project-badge-shared = { $name }, delt av deg
 project-badge-joined = { $name }, som du har blitt med i
-project-beside-failed = Dokumentet kunne ikke åpnes ved siden av dette
-project-beside-no-comments = Kommentarene hører til dokumentet du åpnet: åpne det andre for seg selv for å kommentere i det
 project-copy-to-project = Kopier til «{ $name }»
 project-move-to-project = Flytt til «{ $name }»
 project-document-into = En fil inn i det …
-project-drop-on-map = Slipp på et kart for å flytte dit · hold Ctrl for å kopiere
-project-open-beside = Åpne ved siden av
 project-from = Hvor det kom fra …
 project-from-title = Hvor «{ $name }» kom fra
 project-copied-to = Kopiert til «{ $name }»

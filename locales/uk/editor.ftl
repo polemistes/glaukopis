@@ -12,7 +12,6 @@ editor-superscript = Верхній індекс
 editor-subscript = Нижній індекс
 editor-struck = Закреслений
 editor-quotation = Цитата
-editor-block-quotation = Виокремлена цитата
 editor-list = Список
 editor-text = Текст
 editor-numbered-list = Нумерований список
@@ -101,9 +100,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Процитувати працю тут
 editor-note = Примітка
-editor-note-selection = Зробити виділене приміткою
 editor-insert = Вставити
 editor-equation = Рівняння
 editor-table = Таблиця…

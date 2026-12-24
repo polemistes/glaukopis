@@ -11,7 +11,6 @@ editor-superscript = 上付き
 editor-subscript = 下付き
 editor-struck = 取り消し線
 editor-quotation = 引用文
-editor-block-quotation = ブロック引用
 editor-list = リスト
 editor-text = 本文
 editor-numbered-list = 番号付きリスト
@@ -105,7 +104,6 @@ editor-kinds-mixed = 混在
 editor-kinds-own = 独自の種類
 editor-kinds-make = 種類を作る…
 editor-kinds-change-own = 独自の種類を変更…
-editor-kinds-change-look = 「{ $kind }」の見た目…
 editor-words-make = 語句の種類を作る…
 # マップの言語の隣、外国語の語句がとりうる言語の最初に出る。
 editor-foreign-of-text = テキストの言語
@@ -137,9 +135,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## 引用、注、そしてテキストに挿入するもの。
 
-editor-cite-here = ここで作品を引用
 editor-note = 注
-editor-note-selection = 選択範囲を注にする
 editor-insert = 挿入
 editor-spelling-checked = スペルチェック · 入力しながらチェック
 editor-spelling-unchecked = スペルチェック · チェックしない

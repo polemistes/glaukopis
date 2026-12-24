@@ -12,7 +12,6 @@ editor-superscript = Hævet skrift
 editor-subscript = Sænket skrift
 editor-struck = Gennemstreget
 editor-quotation = Citat
-editor-block-quotation = Blokcitat
 editor-list = Liste
 editor-text = Tekst
 editor-numbered-list = Nummereret liste
@@ -106,7 +105,6 @@ editor-kinds-mixed = Blandet
 editor-kinds-own = Dine egne
 editor-kinds-make = Lav en art…
 editor-kinds-change-own = Ændr en af dine egne…
-editor-kinds-change-look = Hvordan »{ $kind }« ser ud…
 editor-words-make = Lav en art ord…
 # Beside the language of the map, first among the languages foreign words may be in.
 editor-foreign-of-text = Tekstens sprog
@@ -139,9 +137,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Henvis til et værk her
 editor-note = Note
-editor-note-selection = Gør det markerede til en note
 editor-insert = Indsæt
 editor-spelling-checked = Stavning · kontrolleres, mens du skriver
 editor-spelling-unchecked = Stavning · kontrolleres ikke

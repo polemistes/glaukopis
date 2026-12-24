@@ -27,12 +27,8 @@ project-shaped-failed = { $count ->
     [one] Et projekt lavet af en tidligere version kunne ikke opdateres. Det prøves igen ved næste start.
    *[other] { $count } projekter lavet af en tidligere version kunne ikke opdateres. De prøves igen ved næste start.
 }
-project-back = Tilbage til projekterne
 project-fetching = Henter projektet
-project-fetching-offline = Serveren kan ikke nås. Projektet hentes, når det kan lade sig gøre.
 project-fetching-on-the-way = Det er på vej fra serveren.
-project-name = Projektets navn
-project-rename = Omdøb projektet
 project-not-saved = Ikke gemt
 project-redo = Gentag
 project-view-this = Visning af dette kort
@@ -93,15 +89,10 @@ project-leave-map = Op til »{ $name }«
 # The sign of a project, read aloud, where it is shared.
 project-badge-shared = { $name }, delt af dig
 project-badge-joined = { $name }, som du deltager i
-# Two projects side by side.
-project-beside-failed = Projektet kunne ikke åbnes ved siden af dette
-project-beside-no-comments = Kommentarerne er dem fra det projekt, du åbnede: åbn det andet for sig for at kommentere
 # Said over the other pane while elements of one project are dragged over it.
 project-copy-to-project = Kopiér til »{ $name }«
 project-move-to-project = Flyt til »{ $name }«
 project-document-into = Et dokument ind i det…
-project-drop-on-map = Slip på et kort for at flytte dertil · hold Ctrl nede for at kopiere
-project-open-beside = Åbn ved siden af
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Hvor det kom fra…
 project-from-title = Hvor »{ $name }« kom fra

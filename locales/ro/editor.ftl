@@ -12,7 +12,6 @@ editor-superscript = Exponent
 editor-subscript = Indice
 editor-struck = Tăiat
 editor-quotation = Citat
-editor-block-quotation = Citat în bloc
 editor-list = Listă
 editor-text = Text
 editor-numbered-list = Listă numerotată
@@ -105,7 +104,6 @@ editor-kinds-mixed = Amestecate
 editor-kinds-own = Ale dumneavoastră
 editor-kinds-make = Fă un tip…
 editor-kinds-change-own = Modifică un tip propriu…
-editor-kinds-change-look = Cum arată „{ $kind }”…
 editor-words-make = Fă un tip de cuvinte…
 # Beside the language of the map, first among the languages foreign words may be in.
 editor-foreign-of-text = Limba textului
@@ -139,9 +137,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Citează o lucrare aici
 editor-note = Notă
-editor-note-selection = Fă din selecție o notă
 editor-insert = Inserează
 editor-equation = Ecuație
 editor-table = Tabel…

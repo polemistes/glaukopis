@@ -12,7 +12,6 @@ editor-superscript = Expoente
 editor-subscript = Índice
 editor-struck = Rasurado
 editor-quotation = Citação
-editor-block-quotation = Citação destacada
 editor-list = Lista
 editor-text = Texto
 editor-numbered-list = Lista numerada
@@ -100,9 +99,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Citar uma obra aqui
 editor-note = Nota
-editor-note-selection = Fazer da seleção uma nota
 editor-insert = Inserir
 editor-equation = Equação
 editor-table = Tabela…

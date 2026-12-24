@@ -12,7 +12,6 @@ editor-superscript = Hochgestellt
 editor-subscript = Tiefgestellt
 editor-struck = Durchgestrichen
 editor-quotation = Zitat
-editor-block-quotation = Blockzitat
 editor-list = Liste
 editor-text = Text
 editor-numbered-list = Nummerierte Liste
@@ -106,7 +105,6 @@ editor-kinds-mixed = Gemischt
 editor-kinds-own = Eigene
 editor-kinds-make = Art anlegen…
 editor-kinds-change-own = Eigene Art ändern…
-editor-kinds-change-look = Wie „{ $kind }“ aussieht…
 editor-words-make = Art für Wörter anlegen…
 # Beside the language of the map, first among the languages foreign words may be in.
 editor-foreign-of-text = Die Sprache des Textes
@@ -139,9 +137,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Hier ein Werk zitieren
 editor-note = Anmerkung
-editor-note-selection = Die Auswahl zur Anmerkung machen
 editor-insert = Einfügen
 editor-spelling-checked = Rechtschreibung · beim Schreiben geprüft
 editor-spelling-unchecked = Rechtschreibung · nicht geprüft

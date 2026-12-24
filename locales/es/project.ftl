@@ -8,12 +8,8 @@ project-list-unreadable = No se pudieron leer los proyectos
 project-open-failed = No se pudo abrir el proyecto
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = No se pudo abrir el proyecto.
-project-back = Volver a los proyectos
 project-fetching = Obteniendo el proyecto
-project-fetching-offline = No se puede conectar con el servidor. El proyecto se obtendrá cuando se pueda.
 project-fetching-on-the-way = Viene de camino desde el servidor.
-project-name = Nombre del proyecto
-project-rename = Renombrar el proyecto
 project-not-saved = Sin guardar
 project-redo = Rehacer
 project-view-this = Vista de este mapa
@@ -55,8 +51,6 @@ project-cited-in-element = { $count ->
 
 # The name of a map, or of an element, that has none.
 project-untitled = Sin título
-project-drop-on-map = Suelte sobre un mapa para moverlo allí · mantenga Ctrl para copiar
-project-open-beside = Abrir al lado
 project-copied-to = Copiado a «{ $name }»
 project-moved-to = Movido a «{ $name }»
 

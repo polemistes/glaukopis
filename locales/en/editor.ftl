@@ -12,7 +12,6 @@ editor-superscript = Superscript
 editor-subscript = Subscript
 editor-struck = Struck through
 editor-quotation = Quotation
-editor-block-quotation = Block quotation
 editor-list = List
 editor-text = Text
 editor-numbered-list = Numbered list
@@ -114,7 +113,6 @@ editor-kinds-make = Make a kind…
 editor-kinds-change-own = Change a kind of your own…
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Look
-editor-kinds-change-look = How “{ $kind }” looks…
 editor-words-make = Make a kind of words…
 # Beside the language of the map, first among the languages foreign words may be in.
 editor-foreign-of-text = The language of the text
@@ -153,9 +151,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Cite a work here
 editor-note = Note
-editor-note-selection = Make the selection a note
 editor-insert = Insert
 editor-insert-part = Part
 editor-spelling-checked = Spelling · checked as you write

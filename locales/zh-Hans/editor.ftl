@@ -12,7 +12,6 @@ editor-superscript = 上标
 editor-subscript = 下标
 editor-struck = 删除线
 editor-quotation = 引文
-editor-block-quotation = 独立引文
 editor-list = 列表
 editor-text = 正文
 editor-numbered-list = 编号列表
@@ -98,9 +97,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = 在此引用著作
 editor-note = 注释
-editor-note-selection = 把所选内容变为注释
 editor-insert = 插入
 editor-equation = 公式块
 editor-table = 表格…

@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Modifiche
-# The button over the text that opens the panel.
-review-open = Rivedi le modifiche
 review-since-last = Dall'ultima revisione
 review-since-beginning = Dall'inizio della cronologia
 review-since-session = Da quando { $who } ha cominciato, { $when }
 review-since-named = Da «{ $name }»
 # When the moment compared with was, under what it is.
 review-since-when = Da { $when }
-review-choose-since = Rivedi da un altro momento
 # Mends a review that has gone wrong: what was accepted since the moment
 # reviewed from is forgotten, and those changes are shown again.
 review-forget-accepted = Dimentica ciò che hai accettato

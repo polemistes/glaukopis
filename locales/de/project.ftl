@@ -27,12 +27,8 @@ project-shaped-failed = { $count ->
     [one] Ein Projekt aus einer früheren Version konnte nicht aktualisiert werden. Beim nächsten Start wird es erneut versucht.
    *[other] { $count } Projekte aus einer früheren Version konnten nicht aktualisiert werden. Beim nächsten Start wird es erneut versucht.
 }
-project-back = Zurück zu den Projekten
 project-fetching = Das Projekt wird geholt
-project-fetching-offline = Der Server ist nicht zu erreichen. Das Projekt wird geholt, sobald es geht.
 project-fetching-on-the-way = Es ist vom Server unterwegs.
-project-name = Name des Projekts
-project-rename = Projekt umbenennen
 project-not-saved = Nicht gespeichert
 project-redo = Wiederherstellen
 project-view-this = Ansicht dieser Karte
@@ -93,15 +89,10 @@ project-leave-map = Hinauf zu „{ $name }“
 # The sign of a project, read aloud, where it is shared.
 project-badge-shared = { $name }, von Ihnen geteilt
 project-badge-joined = { $name }, beigetreten
-# Two projects side by side.
-project-beside-failed = Das Projekt konnte nicht neben diesem geöffnet werden
-project-beside-no-comments = Die Kommentare sind die des Projekts, das Sie geöffnet haben: öffnen Sie das andere für sich, um darin zu kommentieren
 # Said over the other pane while elements of one project are dragged over it.
 project-copy-to-project = Nach „{ $name }“ kopieren
 project-move-to-project = Nach „{ $name }“ verschieben
 project-document-into = Ein Dokument hinein…
-project-drop-on-map = Auf eine Karte fallen lassen, um dorthin zu verschieben · Strg halten, um zu kopieren
-project-open-beside = Daneben öffnen
 # Where an element came from: its sources and what is known of it, from its menu (record 0142).
 project-from = Woher es stammt…
 project-from-title = Woher „{ $name }“ stammt

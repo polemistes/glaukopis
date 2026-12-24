@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Ændringer
-# The button over the text that opens the panel.
-review-open = Gennemgå ændringer
 review-since-last = Siden du sidst gennemgik
 review-since-beginning = Siden historikken begyndte
 review-since-session = Siden { $who } begyndte, { $when }
 review-since-named = Siden »{ $name }«
 # When the moment compared with was, under what it is.
 review-since-when = Fra { $when }
-review-choose-since = Gennemgå fra et andet tidspunkt
 # Mends a review that has gone wrong: what was accepted since the moment
 # reviewed from is forgotten, and those changes are shown again.
 review-forget-accepted = Glem det, du har godtaget

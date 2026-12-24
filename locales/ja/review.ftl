@@ -2,15 +2,12 @@
 # 日本語で。locales/README.md を見よ。
 
 review-title = 変更
-# テキストの上の、パネルを開くボタン。
-review-open = 変更を確認
 review-since-last = 前回の確認から
 review-since-beginning = 履歴の始まりから
 review-since-session = { $who }が作業を始めた{ $when }から
 review-since-named = 「{ $name }」から
 # 比べる時点がいつだったか。その時点の名の下に。
 review-since-when = { $when }から
-review-choose-since = 別の時点から確認
 # うまくいかなくなった確認を直す：確認の起点の時点から承諾したものを忘れ、
 # それらの変更をもう一度表示する。
 review-forget-accepted = 承諾したものを忘れる

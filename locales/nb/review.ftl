@@ -2,13 +2,11 @@
 # siden av teksten, på bokmål. Se locales/README.md.
 
 review-title = Endringer
-review-open = Gå gjennom endringer
 review-since-last = Siden du sist gikk gjennom
 review-since-beginning = Siden historikken begynte
 review-since-session = Siden { $who } begynte, { $when }
 review-since-named = Siden «{ $name }»
 review-since-when = Fra { $when }
-review-choose-since = Gå gjennom fra et annet tidspunkt
 review-forget-accepted = Glem det du har godtatt
 review-own = Dine egne endringer også
 review-show-org = Vis som Org

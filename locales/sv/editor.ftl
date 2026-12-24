@@ -12,7 +12,6 @@ editor-superscript = Upphöjd
 editor-subscript = Nedsänkt
 editor-struck = Genomstruken
 editor-quotation = Citat
-editor-block-quotation = Blockcitat
 editor-list = Lista
 editor-text = Text
 editor-numbered-list = Numrerad lista
@@ -106,7 +105,6 @@ editor-kinds-mixed = Blandat
 editor-kinds-own = Dina egna
 editor-kinds-make = Skapa ett slag…
 editor-kinds-change-own = Ändra ett eget slag…
-editor-kinds-change-look = Hur ”{ $kind }” ser ut…
 editor-words-make = Skapa ett slag av ord…
 # Beside the language of the map, first among the languages foreign words may be in.
 editor-foreign-of-text = Textens språk
@@ -139,9 +137,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Hänvisa till ett verk här
 editor-note = Not
-editor-note-selection = Gör det markerade till en not
 editor-insert = Infoga
 editor-spelling-checked = Stavning · kontrolleras medan du skriver
 editor-spelling-unchecked = Stavning · kontrolleras inte

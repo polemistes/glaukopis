@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Changes
-# The button over the text that opens the panel.
-review-open = Review changes
 review-since-last = Since you last reviewed
 review-since-beginning = Since the history began
 review-since-session = Since { $who } began, { $when }
 review-since-named = Since “{ $name }”
 # When the moment compared with was, under what it is.
 review-since-when = From { $when }
-review-choose-since = Review from another moment
 # Mends a review that has gone wrong: what was accepted since the moment
 # reviewed from is forgotten, and those changes are shown again.
 review-forget-accepted = Forget what you accepted

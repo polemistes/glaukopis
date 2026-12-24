@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Изменения
-# The button over the text that opens the panel.
-review-open = Проверить изменения
 review-since-last = С вашей последней проверки
 review-since-beginning = С начала истории
 review-since-session = С тех пор, как { $who } начал(а), { $when }
 review-since-named = С «{ $name }»
 # When the moment compared with was, under what it is.
 review-since-when = С { $when }
-review-choose-since = Проверить с другого момента
 review-own = И ваши собственные изменения
 review-unit = Проверять по
 review-by-sentence = Предложениям

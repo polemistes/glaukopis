@@ -12,7 +12,6 @@ editor-superscript = Hevet skrift
 editor-subscript = Senket skrift
 editor-struck = Gjennomstreket
 editor-quotation = Sitat
-editor-block-quotation = Blokksitat
 editor-list = Liste
 editor-text = Tekst
 editor-numbered-list = Nummerert liste
@@ -114,7 +113,6 @@ editor-kinds-make = Lag et slag …
 editor-kinds-change-own = Endre et av dine egne …
 # A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
 editor-kinds-look = Utseende
-editor-kinds-change-look = Hvordan «{ $kind }» ser ut …
 editor-words-make = Lag et slag ord …
 # Først blant språkene ord på et annet språk kan være på: det teksten selv er på.
 editor-foreign-of-text = Språket i teksten
@@ -153,9 +151,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Kildehenvisninger, noter og det som settes inn i teksten.
 
-editor-cite-here = Henvis til et verk her
 editor-note = Note
-editor-note-selection = Gjør det merkede til en note
 editor-insert = Sett inn
 editor-insert-part = Del
 editor-spelling-checked = Staving · kontrolleres mens du skriver

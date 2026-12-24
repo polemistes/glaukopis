@@ -12,7 +12,6 @@ editor-superscript = Надстрочный
 editor-subscript = Подстрочный
 editor-struck = Зачёркнутый
 editor-quotation = Цитата
-editor-block-quotation = Цитата блоком
 editor-list = Список
 editor-text = Текст
 editor-numbered-list = Нумерованный список
@@ -101,9 +100,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Сослаться на работу здесь
 editor-note = Сноска
-editor-note-selection = Сделать выделенное сноской
 editor-insert = Вставить
 editor-equation = Уравнение
 editor-table = Таблица…

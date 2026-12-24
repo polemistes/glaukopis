@@ -8,12 +8,8 @@ project-list-unreadable = Τα έργα δεν διαβάζονται
 project-open-failed = Το έργο δεν μπόρεσε να ανοίξει
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Το έργο δεν μπόρεσε να ανοίξει.
-project-back = Πίσω στα έργα
 project-fetching = Λήψη του έργου
-project-fetching-offline = Δεν υπάρχει πρόσβαση στον διακομιστή. Το έργο θα ληφθεί όταν γίνει δυνατό.
 project-fetching-on-the-way = Έρχεται από τον διακομιστή.
-project-name = Όνομα του έργου
-project-rename = Μετονομασία του έργου
 project-not-saved = Δεν αποθηκεύτηκε
 project-redo = Επανάληψη
 project-view-this = Προβολή αυτού του χάρτη
@@ -53,8 +49,6 @@ project-cited-in-element = { $count ->
 
 # The name of a map, or of an element, that has none.
 project-untitled = Χωρίς τίτλο
-project-drop-on-map = Αφήστε πάνω σε χάρτη για μετακίνηση εκεί · με πατημένο το Ctrl για αντιγραφή
-project-open-beside = Άνοιγμα δίπλα
 project-copied-to = Αντιγράφηκε στο «{ $name }»
 project-moved-to = Μετακινήθηκε στο «{ $name }»
 

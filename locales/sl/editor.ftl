@@ -12,7 +12,6 @@ editor-superscript = Nadpisano
 editor-subscript = Podpisano
 editor-struck = Prečrtano
 editor-quotation = Citat
-editor-block-quotation = Daljši citat
 editor-list = Seznam
 editor-text = Besedilo
 editor-numbered-list = Oštevilčen seznam
@@ -101,9 +100,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Navedi delo tukaj
 editor-note = Opomba
-editor-note-selection = Naredi iz izbora opombo
 editor-insert = Vstavi
 editor-equation = Enačba
 editor-table = Tabela…

@@ -12,7 +12,6 @@ editor-superscript = Horný index
 editor-subscript = Dolný index
 editor-struck = Prečiarknuté
 editor-quotation = Citát
-editor-block-quotation = Blokový citát
 editor-list = Zoznam
 editor-text = Text
 editor-numbered-list = Číslovaný zoznam
@@ -100,9 +99,7 @@ editor-own-kind-delete-message = { $count ->
 
 ## Citing, notes, and what is put into the text.
 
-editor-cite-here = Citovať dielo tu
 editor-note = Poznámka
-editor-note-selection = Urobiť z výberu poznámku
 editor-insert = Vložiť
 editor-equation = Rovnica
 editor-table = Tabuľka…

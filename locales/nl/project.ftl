@@ -8,12 +8,8 @@ project-list-unreadable = De projecten konden niet worden gelezen
 project-open-failed = Het project kon niet worden geopend
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Het project kon niet worden geopend.
-project-back = Terug naar de projecten
 project-fetching = Het project wordt opgehaald
-project-fetching-offline = De server kan niet worden bereikt. Het project wordt opgehaald zodra dat kan.
 project-fetching-on-the-way = Het is onderweg van de server.
-project-name = Naam van het project
-project-rename = Het project hernoemen
 project-not-saved = Niet opgeslagen
 project-redo = Opnieuw
 project-view-this = Weergave van deze mindmap
@@ -53,8 +49,6 @@ project-cited-in-element = { $count ->
 
 # The name of a map, or of an element, that has none.
 project-untitled = Zonder titel
-project-drop-on-map = Laat vallen op een mindmap om ernaartoe te verplaatsen · houd Ctrl ingedrukt om te kopiëren
-project-open-beside = Ernaast openen
 project-copied-to = Gekopieerd naar ‘{ $name }’
 project-moved-to = Verplaatst naar ‘{ $name }’
 

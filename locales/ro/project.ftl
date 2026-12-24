@@ -8,12 +8,8 @@ project-list-unreadable = Proiectele nu s-au putut citi
 project-open-failed = Proiectul nu s-a putut deschide
 # Shown under the words above when nothing more is known of why.
 project-open-failed-detail = Proiectul nu s-a putut deschide.
-project-back = Înapoi la proiecte
 project-fetching = Se ia proiectul
-project-fetching-offline = Serverul nu poate fi atins. Proiectul se ia când se va putea.
 project-fetching-on-the-way = Este pe drum de la server.
-project-name = Numele proiectului
-project-rename = Redenumește proiectul
 project-not-saved = Nesalvat
 project-redo = Refă acțiunea
 project-view-this = Vederea acestei hărți
@@ -55,8 +51,6 @@ project-cited-in-element = { $count ->
 
 # The name of a map, or of an element, that has none.
 project-untitled = Fără titlu
-project-drop-on-map = Trageți pe o hartă ca să mutați acolo · țineți Ctrl ca să copiați
-project-open-beside = Deschide alături
 project-copied-to = Copiat în „{ $name }”
 project-moved-to = Mutat în „{ $name }”
 

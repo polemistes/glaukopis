@@ -2,15 +2,12 @@
 # text, in English. See locales/README.md.
 
 review-title = Modificări
-# The button over the text that opens the panel.
-review-open = Revizuiește modificările
 review-since-last = De la ultima revizuire
 review-since-beginning = De când a început istoricul
 review-since-session = De când a început { $who }, { $when }
 review-since-named = De la „{ $name }”
 # When the moment compared with was, under what it is.
 review-since-when = De la { $when }
-review-choose-since = Revizuiește de la alt moment
 review-own = Și modificările dumneavoastră
 review-unit = Revizuiește pe
 review-by-sentence = Propoziții
