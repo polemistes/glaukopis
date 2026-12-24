@@ -836,8 +836,8 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **A page of the writer's own that follows the text** has what is on every page about it, as the header and the number, and no
   text that goes on. Several can follow the same place, in the order they were added.
 - **Which pages a box is on is kept in the text** where it follows the text: that it begins there, that it is the last page
-  with it, that it is taken out from there on, or out of that page alone. A box that is to begin at a certain page of the
-  row, whatever the text does, is said by the row, whose pages before it have a design without the box.
+  with it, that it is taken out from there on, or out of that page alone. Where the box is
+  to stand on a certain page whatever the text does, *Page* has *Always this page*, which is that number in the whole document.
 - **A book that is bound at the right** has its PDF say that it is read from there, and is laid so as a booklet. Where the
   first page stands beside the second, a booklet has an empty front.
 - **An empty paragraph has a line on the page while the writer is in it**, and the text after it moves down; when the writer
@@ -870,7 +870,7 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **The panel has two kinds of things besides those of the sketch**: the number of an element that stands by itself, and a tie.
 - **The switch *Heading* that stood in the bar is gone**, since the setting *Heading* of a box says it now.
 - **An action that is of something further out** is not done from the search at once: the search goes to that, and shows its button.
-- **A margin counts as its page**, but *Delete* does not delete the page by it.
+- **A margin counts as its page**, and *Delete* deletes the page by it.
 - ***Text wrap* of an image** has *Above and below* where it had *None*, which is what it does.
 - **A name in a box that the writer has taken off the pages** is not printed, and nothing waits for it.
 - **An image or a table in a text is taken by the second click**, as in the sketch: the first takes the box of the text.
@@ -892,7 +892,7 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **An element that is typeset no more keeps its own *Boxes***, apart from those of the document it is in.
 - ***Page number* stands in the list of what a box can contain**, so that one is as easy to get as before. It is an element that is the same
   on each page.
-- **What is the same on each page** has no *Box 2 of 3*, and is never kept with a place in the text.
+- **A text that is the same on each page**, as a header, has no *Box 2 of 3*, and is never kept with a place in the text. An image on several pages has it.
 - **An element that is saved into a type of the writer's own** is the writer's in that document, and is not taken away with the type.
 - **A map tells of a box that is the same on each page**, so that drawing round boxes leaves the header and the page number out.
 - **What a caption begins with is words of a kind of their own, *Caption number***, by which the types say how it looks, semibold or in a
@@ -912,14 +912,17 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **Backspace at the start of a text** goes to the text before it, and joins nothing. *Enter* in a name goes to its text.
 - **A note is written in its own panel**, which opens beside the note on the page.
 - **An element is dragged onto the pages from the list, the text or the outline**, and no longer by its heading on the page, since a drag there marks.
-- **What is said of a page or a box holds for *This page* first**, and where only one page has that design, for all pages. It is *This page* everywhere, where it
-  was *Only this page* in some places.
-- ***From here on*** puts another box, alike, in the place of the first from that page on. On the first page that has the box it is left out, since it would be the same
-  as every page.
+- **What is said of a page or a box holds for *This page* first**, and where only one page has that design, for every page like it. It is *This page* everywhere,
+  where it was *Only this page* in some places.
+- ***From here on*** puts another box, alike, in the place of the first from that page on. It is there on the first page that has
+  the box too, where it is the same as every page.
 - **The red sign at a full box** is for a text that can go on. What cannot, as a word that is too wide, has the mark it had.
 - **Whether *Line between boxes* is on** stays on this computer.
 - **A box that is empty**, with no ground and no border, is a dashed frame on the screen.
-- **On a page that is laid by hand**, *Every page like this* puts the box on the pages that it was made on. It does not make the page repeat.
+- ***Every page like this* for a box on a page that does not repeat** has the page repeat from then on, together with the one that faces it where that repeats
+  already. The look of the page goes along, and what else stands on it stays there alone. On the first of them *Begins here* and *Ends here* are not offered.
+- **A page that repeats and was changed by hand** belongs to the run still. A copy of it, and a page that is pasted, are the writer's own, and can be deleted alone.
+- **The only text box of a page that the program added** cannot be deleted from that page alone.
 - **Under each page stands its number as a tab**: pale where the program added the page, with a grip where it can be moved, and a sign where it repeats. The page is dragged by it.
 - ***First page* and *Spine*** are there only where pages face each other. Where the spine is moved, the first page goes to the other side with it.
 - **A page is moved within its own row**, and not from the pages of the document into those of a chapter.
