@@ -43,17 +43,21 @@ writeFileSync(join(desk, 'sea.md'), book);
 
 const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 
+/** What the headers of the type show stands in Boxes, after all of the text, and is nothing of the book. */
+const OF_BOXES = ['Boxes', 'Section', 'Chapter', 'Page number'];
 /** Each row with what it says it is, fainter where it is so by its place: `Tides: (section)`; its number before it, where it has one. */
 const told = (rows, name) =>
   app.exec(
-    `return [...document.querySelectorAll(arguments[0])].map((row) => {
+    `const [, name, ofBoxes] = arguments; const nameOf = (row) => row.querySelector(name)?.textContent.trim() ?? '';
+     return [...document.querySelectorAll(arguments[0])].filter((row) => !ofBoxes.includes(nameOf(row))).map((row) => {
        const is = row.querySelector('[data-what-it-is]');
        const number = row.querySelector('.number')?.textContent.trim();
        const says = !is ? '' : !is.dataset.whatItIs ? ': –' : is.classList.contains('said') ? ': ' + is.dataset.whatItIs : ': (' + is.dataset.whatItIs + ')';
-       return (number ? number + ' ' : '') + (row.querySelector(arguments[1])?.textContent.trim() ?? '') + says;
+       return (number ? number + ' ' : '') + nameOf(row) + says;
      })`,
     rows,
     name,
+    OF_BOXES,
   );
 const inList = async () => (await told('.list .row.element', '.name')).filter((row) => !row.startsWith('The Sea'));
 const inText = () => told('.text-view .section:not(.level-0) .heading', '.prose');

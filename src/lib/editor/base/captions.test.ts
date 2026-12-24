@@ -225,3 +225,53 @@ describe('the captions of a thing', () => {
     expect(v.state.selection.$from.index(0)).toBe(1);
   });
 });
+
+describe('Backspace and Delete at a thing with no text', () => {
+  const press = (v: EditorView, key: string) =>
+    v.someProp('handleKeyDown', (f) => f(v, new KeyboardEvent('keydown', { key })));
+  const cursorAtStart = (v: EditorView, text: string) => {
+    cursorAtEnd(v, text);
+    v.dispatch(
+      v.state.tr.setSelection(TextSelection.create(v.state.doc, v.state.selection.$from.start())),
+    );
+  };
+  const selected = (v: EditorView) => (v.state.selection as NodeSelection).node?.attrs.id;
+
+  it('select it, and the next one takes it away', () => {
+    for (const [key, one, there] of [
+      ['Backspace', cursorAtStart, 'After'],
+      ['Delete', cursorAtEnd, 'Before'],
+    ] as const) {
+      for (const thing of [fig('a'), eq('a')]) {
+        const v = editor(p('Before'), thing, p('After'));
+        one(v, there);
+        press(v, key);
+        expect([shape(v), selected(v)]).toEqual(['p:Before a p:After', 'a']);
+        press(v, key);
+        expect(shape(v)).toBe('p:Before p:After');
+        v.destroy();
+      }
+    }
+  });
+
+  it('select it from its caption too, and take away an empty paragraph beside it', () => {
+    const v = editor(fig('a'), p('A vase', 'caption'), p('After'));
+    cursorAtStart(v, 'A vase');
+    press(v, 'Backspace');
+    expect([shape(v), selected(v)]).toEqual(['a (A vase) p:After', 'a']);
+    const empty = editor(p('Before'), fig('a'), p(''));
+    cursorAtEnd(empty, '');
+    press(empty, 'Backspace');
+    expect([shape(empty), selected(empty)]).toEqual(['p:Before a', 'a']);
+  });
+
+  it('take no image away out of a row', () => {
+    const v = editor(p('Before'), row.create(null, [fig('a'), fig('b')]), p('After'));
+    cursorAtStart(v, 'After');
+    press(v, 'Backspace');
+    expect(shape(v)).toBe('p:Before [a b] p:After');
+    cursorAtEnd(v, 'Before');
+    press(v, 'Delete');
+    expect(shape(v)).toBe('p:Before [a b] p:After');
+  });
+});

@@ -53,7 +53,13 @@ import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { continuesPlugin } from './continues';
 import { movesDragged } from './base/dragged';
-import { captions, deleteWithCaptions, leaveCaption } from './base/captions';
+import {
+  captions,
+  deleteWithCaptions,
+  leaveCaption,
+  selectAfter,
+  selectBefore,
+} from './base/captions';
 import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
 import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
@@ -329,6 +335,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
         (state) => isAtStart(state) && state.selection.$from.depth === 1,
       ),
       backOutOfParallel,
+      selectBefore,
       joinLineKey,
       joinBackward,
       selectNodeBackward,
@@ -337,6 +344,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       deleteWithCaptions,
       deleteSelection,
       act(hooks, 'delete-at-end', (state) => isAtEnd(state) && state.selection.$from.depth === 1),
+      selectAfter,
     ),
   };
   // The same in every kind of paragraph: see `base/keys.ts`. What comes before the

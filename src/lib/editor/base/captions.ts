@@ -197,6 +197,33 @@ export const deleteWithCaptions: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * Backspace at the start of a paragraph after a thing that has no text, as an
+ * image, and Delete at the end of one before it: the thing is selected, and
+ * the next key takes it away. An empty paragraph goes instead, as it does
+ * before or after anything.
+ */
+const selectBeside =
+  (way: -1 | 1): Command =>
+  (state, dispatch) => {
+    const { $head, empty } = state.selection;
+    const { parent, depth, parentOffset } = $head;
+    if (!empty || !depth || !parent.isTextblock || !parent.content.size) return false;
+    const size = parent.content.size;
+    const between =
+      way < 0 ? parent.content.cut(0, parentOffset) : parent.content.cut(parentOffset, size);
+    let isEdge = true;
+    // The mark of a line stands before the place where one writes.
+    between.forEach((node) => (isEdge &&= node.type.name === 'linemark'));
+    const beside = $head.node(depth - 1).maybeChild($head.index(depth - 1) + way);
+    if (!isEdge || !beside?.isAtom || !NodeSelection.isSelectable(beside)) return false;
+    const at = way < 0 ? $head.before() - beside.nodeSize : $head.after();
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, at)).scrollIntoView());
+    return true;
+  };
+export const selectBefore = selectBeside(-1);
+export const selectAfter = selectBeside(1);
+
 /** The place among the children of a node where something can go in without parting a thing from its captions: this one, or after them. */
 export function placeOutside(state: EditorState, parent: Node, index: number): number {
   const own = ownIn(state);

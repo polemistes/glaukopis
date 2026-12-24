@@ -95,6 +95,15 @@ try {
     await drop([join(desk, `${name}.svg`)], at.x, at.y);
     await until(`figure ${n + 1}`, async () => (await app.count('.text-view figure img[src^="blob:"]')) === n + 1, 10000);
     await sleep(200);
+    // The caption is given in its panel, which leaves the cursor in it.
+    await app.exec(
+      `document.querySelectorAll('.text-view figure .picture')[arguments[0]].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`,
+      n,
+    );
+    await app.waitFor('.figure-panel [data-caption-switch]', 3000);
+    await sleep(300);
+    await app.click('.figure-panel [data-caption-switch]');
+    await app.waitGone('.figure-panel');
     await app.keys(name);
     await app.press('Enter');
   }

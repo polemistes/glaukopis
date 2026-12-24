@@ -182,9 +182,6 @@ try {
   );
   await app.waitFor('.text-view figure.figure img[src^="blob:"]', 10000);
   await sleep(300);
-  await app.keys('The shield');
-  await app.press('Enter');
-  await sleep(200);
   await app.keys('after the figure');
   await sleep(200);
   await app.press('Home');
