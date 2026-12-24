@@ -420,6 +420,10 @@ describe('where it can hold', () => {
     const only = { ...onPage({}), among: { after: false, only: true } };
     expect(first(only)).toBe('All pages');
     expect(first(only, 'This page')).toBe('This page');
+    // Of those that are made as it is, and not of all others: also of an empty one that repeats.
+    const title = page({ design: 'title', from: undefined });
+    expect(first({ ...only, map: page({ design: 'title' }) })).toBe('Every page like this');
+    expect(first({ ...onPage({}), map: title })).toBe('Every page like this');
   });
 
   it('of a box is from this page on where pages before have it, and another box is there then', () => {

@@ -559,9 +559,10 @@ export function placeFor(
 
 /**
  * The place that is shown at first. Of a page and a box on it that is this page alone, until more is
- * chosen; but where it is the only one of its design yet, what is said is of all that come to be, and a
- * box that begins here is what is there from here on. Of all else it is the nearest where something is
- * said; or here alone for what is one of many, and everywhere for the rest.
+ * chosen; but where it is the only one of its design yet, or nothing can be said of it alone, as of an
+ * empty one that repeats, what is said is of all that are made as it is, and no others. A box that begins
+ * here is what is there from here on. Of all else it is the nearest where something is said; or here alone
+ * for what is one of many, and everywhere for the rest.
  */
 export function firstPlace(
   { way, among, drawn, on }: Taken,
@@ -569,10 +570,13 @@ export function firstPlace(
   isSaid: (place: Place) => boolean,
 ): Place | undefined {
   const step = stepOf(way);
-  const here = places.find((place) => place.at === 'here' || place.alone);
-  if ((step === 'page' || step === 'box') && here) {
+  if (step === 'page' || step === 'box') {
+    const here = places.find((place) => place.at === 'here' || place.alone);
+    const alike =
+      places.find((place) => place.at === 'everywhere' && !place.alone) ?? places.at(-1);
     if (on?.begins) return places.find((place) => place.at === 'on') ?? here;
-    return among?.only && !drawn && here.at === 'here' && !isSaid(here) ? places.at(-1) : here;
+    if (!here) return alike;
+    return among?.only && !drawn && !here.alone && !isSaid(here) ? alike : here;
   }
   const one = ['line', 'word', 'space', 'table', 'cell'].includes(step);
   const first = one || way.thing?.kind === 'picture';

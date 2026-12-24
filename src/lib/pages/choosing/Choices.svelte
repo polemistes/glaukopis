@@ -54,7 +54,7 @@
     </Field>
     {#if isOpen}
       <div class="open">
-        <Field name={t('choice-name')}>
+        <Field name={t('choice-name')} under>
           <Written
             label={t('choice-name')}
             told={name}
@@ -66,7 +66,7 @@
         {#each choice.options as option, i (option.id)}
           {@const called = optionName(choice, option)}
           <div data-option={option.id}>
-            <Field name={t('choice-option-unnamed', { number: i + 1 })}>
+            <Field name={t('choice-option-unnamed', { number: i + 1 })} under>
               <Written
                 label={t('choice-option-unnamed', { number: i + 1 })}
                 told={called}
