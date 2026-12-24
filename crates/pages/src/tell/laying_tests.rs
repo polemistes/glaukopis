@@ -4,7 +4,6 @@ use serde_json::{Value, json};
 
 use super::designs::designs_of;
 use super::laying::{Laid, Laying, laid_of, lay};
-use super::map::map;
 use crate::laid_tests::{doc, element, stands_in, told};
 use crate::page_tests::{STYLE, design, in_box, nothing_is_lost};
 use crate::read::adjusting::Nearer;

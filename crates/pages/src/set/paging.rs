@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use super::around::LEAST;
 use super::filling::carries;
-use super::flow::{At, Filled, Flow, Of, Owed, Put, Rest, Space, Stands, State};
+use super::flow::{At, Filled, Flow, Owed, Put, Rest, Space, Stands, State};
 use super::keeping::{Aim, Why};
 use super::onward::{self, Onward, Words};
 use super::rows::Way;
