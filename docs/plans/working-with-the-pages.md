@@ -126,9 +126,16 @@ tree. The sketch and what is built follow this.
   the image in it, named after its file, as on a poster, in an advertisement, or at the top of every
   page. *Add* has both, *Image box* and *Image* in the text, so that it is the writer who says which.
   Today a box can show an image that is in no element (`OwnPicture` in `sheet.rs`); that goes.
-- **A caption is a paragraph of the kind *Caption***, written in and set as any other. Right under an
-  image, or right over a table, it belongs to that: it goes along where the image or the table is moved,
-  copied or deleted, and has its label and number.
+- **A caption is a paragraph of a kind** (the owner, 2026-12-24), written in and set as any other. It is no part of the
+  image. What holds it there is that a kind of paragraph can keep with what comes before it or after it, as any kind can
+  already (*Keep with previous*, *Keep with next*). There are two kinds, since the two hold different ways: *Caption*
+  keeps with previous, and stands under an image; *Table caption* keeps with next, and stands over a table.
+- **What is kept with an image or a table goes along with it**, wherever that stands on the page and whether or not the text
+  flows around it, and where it is moved, copied or deleted. It is as wide as the image. There can be several paragraphs, as
+  a caption and a line with the source. Only paragraphs of the same text count: the name of an element, which is kept with
+  what follows, never goes along.
+- **The label and the number** are those of the image or the table, as today, and are printed before the caption that is
+  kept with it. A caption that is kept with neither has none.
 
 ### Pages
 
@@ -168,8 +175,6 @@ tree. The sketch and what is built follow this.
   document. Today it is kept on one computer alone.
 - **The row of pages and the fixed boxes belong to the typeset element.** What follows the text is kept with the
   text, and is right wherever the typesetting starts.
-- **A part can be printed alone.** It keeps the look and the levels of what it stands in, and has none of its
-  fixed pages.
 
 ### Fields
 
@@ -179,8 +184,7 @@ number of the element of it that begins on the page, or else goes on there, by w
 *Chapter name* in a novel, *Scene name* in a play. No level is known to the program by its name (the owner,
 2026-12-24): the document type gives its levels, the document can rename them, and what an element is follows from
 how deep it stands or what it is set as, as today (`{name-1}`, `{name-chapter}` in `running.rs`). Where there are no
-pages a field shows what it is called, but for those that say the same everywhere, as the title and the author. What
-a page number becomes in a file without pages is decided when that is built.
+pages a field shows what it is called, but for those that say the same everywhere, as the title and the author.
 
 ### Continued on page 5
 
@@ -451,7 +455,7 @@ one element for the main text. How the engine goes about its work, and where a c
 
 **What a box carries now** (`Carries` in `sheet.rs`) stays as it is all through this step, since the window and the
 document types say it until step 4. When the window says it no longer, `Words`, `Part` and `Image(OwnPicture)` are taken
-out, in the third piece there. What stays is the text of the typeset element, an element, the notes, and the name and the
+out, in the fourth piece there. What stays is the text of the typeset element, an element, the notes, and the name and the
 number of the element that the page is of: these are a heading that stands in the text, printed in a box, and no text
 besides. `Figure` stays as the way in which an image of a text has a place of its own on a page.
 
@@ -464,57 +468,57 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
 2. **A box can show any element under the typeset one that is in no other text on the pages**, also one under an element
    that is *Not printed* (`settle` in `carried.rs`). What is *Not printed* never reaches the engine today, since the
    window leaves it out (`src/lib/project/model/document.ts`). What a box shows of it is handed over beside the text, and is
-   in no contents, no count and, but for what 5 says, no other kind of file. That an element is taken out of a text for a
-   box goes with the third piece of step 4, since the window does it until then.
+   in no contents and no count. That an element is taken out of a text for a box goes with the fourth piece of step 4,
+   since the window does it until then.
 3. **A box can show the same text on each of its pages**, with its fields as they are on that page. Today only the words of
    a box do, which stand in the design.
-4. **A caption that is a paragraph of its element.** One of the kind *Caption* right under an image, or right over a
-   table, is read as the caption that these have today, with its label and number. **It waits for the owner's answer** to
-   what is asked in the ninth piece of step 4. Nothing else waits for it.
-5. **The other kinds of file read the header and the page number from the element that the box shows**
-   (`crates/core/src/export/form/read.rs`), for Word, LibreOffice and LaTeX. What a page number in a text becomes in a file
-   without pages, as a web page, **is asked of the owner** when this is built.
+4. **What is kept with an image or a table goes along with it.** Any kind of paragraph can keep with next or with previous
+   today (`with_next` and `with_before` in `settings.rs`), and that is enough where the image stands in line. Where it stands
+   elsewhere on the page, or the text flows around it, the paragraphs that are kept with it are to be set within its width
+   and stand with it, as its caption is today. Where that stands, *beside* or *on the image* too, can be said as today
+   (`CaptionAt` in `standing.rs`). The list of images and that of tables are made from these paragraphs (`made.rs`). The
+   caption that belongs to the image itself stays until the third piece of step 4, since the window has it until then.
 
 ### A text of its own
 
-6. **It can do what the main text can.** Today chapters in an element that is in a box have no pages of their own
+5. **It can do what the main text can.** Today chapters in an element that is in a box have no pages of their own
    (`settle_with` in `carried.rs`), a page break that is written does nothing, lines are not numbered, notes do not go into
    the box for notes, and what no longer fits is not looked for. And the box of the main text cannot be as high as what
    is in it, nor have a text style. (21, 36 and 37 in `page-engine-doubts.md`.)
-7. **It is as a new document**: its levels, its numbers, its name that is not printed, its document type or none. Today it is
+6. **It is as a new document**: its levels, its numbers, its name that is not printed, its document type or none. Today it is
    numbered, and has its levels, by where it stands in the tree (`reading.rs`).
-8. **The lines** *Continued on page* and *Continued from page*, that a box prints itself, in the writer's words, and
+7. **The lines** *Continued on page* and *Continued from page*, that a box prints itself, in the writer's words, and
    which take no room where they are not printed; and the fields *Page of the next box* and *Page of the previous box*, of
    the text that they stand in.
 
 ### The row of pages
 
-9. **Any page in a row can repeat**, with others after it, alone or with the one it faces. Today it is always the last of the
+8. **Any page in a row can repeat**, with others after it, alone or with the one it faces. Today it is always the last of the
    pages of a document, or of an element (`pages_of` in `sheet.rs`), and one that is put after it is passed by when the
    text becomes longer.
-10. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today empty pages are made
+9. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today empty pages are made
     up to it (`kept` in `carried.rs`). A page that the text had made, and that has something of its own, stays likewise.
-11. **A page that is added can follow the text**, or stand after the last page of a run.
-12. **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
+10. **A page that is added can follow the text**, or stand after the last page of a run.
+11. **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
     contain something else there. The place follows the text as that of an adjustment does. Where a text ends in such a box
     and there is more of it, that is told as of any box that is full.
-13. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an even number is
+12. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an even number is
     at the left (`paging.rs`, `book.rs`, `running.rs`, `ties.rs`), or the pages are single. First the question is
     gathered in one function, which changes nothing, and then the function is changed.
-14. **An image that is not in line can go with the text after it.** Today it goes with the place it is written at.
+13. **An image that is not in line can go with the text after it.** Today it goes with the place it is written at.
 
 ### What writing on the pages needs
 
-15. **Where each letter of a paragraph stands, and which letter is nearest a point.** The map has only words (`MapWord`),
+14. **Where each letter of a paragraph stands, and which letter is nearest a point.** The map has only words (`MapWord`),
     and one letter at a time can be asked for (`pages_find`). It is asked of the paragraph that the cursor is in, and never
     of whole pages. An empty paragraph has a place, and so has a box with no text yet.
 
 *Done when* a document with nothing in boxes of its own gives exactly the same pages as before, but
-for the empty pages that 10 takes away.
+for the empty pages that 9 takes away.
 
 ## Step 4. The window
 
-Ten pieces, in this order. Each goes into `main` when it is done, but for 5 and 6, which go together. What a piece replaces
+Eleven pieces, in this order. Each goes into `main` when it is done, but for 6 and 7, which go together. What a piece replaces
 is taken out whole, and not kept beside the new. The files named are in `src/lib/pages/` where nothing else is said.
 
 **The sketch is the list of what there is to be made**: `doing.js` has what can be done with each kind of thing,
@@ -533,9 +537,6 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   it in the book: today both are the same values at the element (`designSaid`), and what was said in the book is passed
   over there once the element has a type of its own (`hasDesignOfItsOwn`). What follows the text is kept with the text,
   as today, and is right in both.
-- **A part printed alone is not typeset by that.** It keeps the look and the levels of what it stands in, and has none of
-  its fixed pages. Today one gets that by opening the element, or by the mark that goes (`documentOf` in
-  `src/lib/sides/layout.ts`), so *Print* and *Export* must have it. **Where it is chosen there is asked of the owner.**
 - A new document is a *Plain document*, with nothing in its tree but the top.
 
 ### 2. Fields in the text
@@ -543,9 +544,18 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - A field in the schema of a text (`src/lib/project/model/schema.ts`), as one letter, shown in the text view as what it is
   called, or as what it says where that is the same everywhere. *Field* puts it in, where the other things are put in.
 - The levels are listed by what the document calls them (`src/lib/document/levels.ts`), and none is known by its name.
-- It is in all that a text goes through: copying, search, comparing, the Org form, and import and export.
+- It is in all that a text goes through: copying, search, comparing, and the readable copy of the project.
 
-### 3. *Boxes*, and the document types
+### 3. Captions
+
+- *Caption* and *Table caption* are kinds of paragraph as the others (`src/lib/editor/base/kinds.ts`), and an image and a
+  table have no text of their own (`figure` and `table_caption` in the schema). The switch *Caption* at an image or a table
+  puts in a paragraph of the kind.
+- All that knows of captions follows: some 75 files in 25 folders of the window and 35 in the core (counted 2026-12-24).
+  Nothing is converted.
+- Then the caption that belonged to the image or the table is taken out of the engine.
+
+### 4. *Boxes*, and the document types
 
 - **The element *Boxes*** is made by the first that needs it, under the typeset element and last there. It is *Not
   printed* and has a mark of its own, and its name is in the language of the document. *New texts in* chooses another.
@@ -563,7 +573,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - Then `Words`, `Part` and `Image(OwnPicture)` go from the engine and from the contract.
 - *Tried* by every type making the same pages as before, by the tests in `crates/pages/src/types_*tests.rs`.
 
-### 4. The table, and the panel beside the pages
+### 5. The table, and the panel beside the pages
 
 - **What can be done is data**: the kinds of things, the actions, and which kind has which. An action is made once, with its
   name, icon and keys, and whether it can be done now. The panel, the right click and the keys read this, so that they never
@@ -573,10 +583,10 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - `TakenBar.svelte`, `bar-place.ts` and the three dots go. What only stood there gets its place in the panel. So does what
   stood in the menu of a page (`all/menu.ts`).
 - **One test goes through the table** and does each action with each kind of thing, in the project as it is in the window's
-  tests. What does not hold yet stands in a list in the test, which can only grow shorter, and is empty after piece 9.
+  tests. What does not hold yet stands in a list in the test, which can only grow shorter, and is empty after piece 10.
 - The scripts of `e2e/` that find things by the bar are changed here, once.
 
-### 5. Selecting
+### 6. Selecting
 
 - **What lies under the pointer is one list**, from front to back, made from the map; and one rule says which of them a click
   takes: the one in front, whatever it is. The special rules in `under.ts` and `ways.ts` are taken out whole. What
@@ -588,7 +598,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - *Layers* lists all that is on the page, and a line in it can be dragged. A right click lists all that lies there.
 - What is selected is found again when the pages come anew, by its place in the text or its box, as today (`renewed`).
 
-### 6. Writing on the pages
+### 7. Writing on the pages
 
 **The largest piece.** The program has nothing of it today: a double click goes to the text.
 
@@ -608,7 +618,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   leaves it.
 - The panel is of the paragraph that the cursor is in, or of the words that are marked.
 
-### 7. Things are moved, resized and deleted alike
+### 8. Things are moved, resized and deleted alike
 
 - **The box of the main text is as any other.** Where it is an exception today it is taken out: `moving/Dragged.svelte`,
   `adjusting.ts` and `adjusting.svelte.ts`, `boxes/back.ts`, `through/dropping.ts`, `drawn-boxes.ts`, `under.ts`.
@@ -619,7 +629,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - **Deleting a box or a page deletes no text.** Deleting an image or a table deletes it from the document.
 - What is added is drawn with a cross, and nothing follows the pointer.
 
-### 8. Boxes and their texts
+### 9. Boxes and their texts
 
 - *On the next page*: *Goes on* or *The same*.
 - *Go on in another box*, and the red sign at a box that is full: then a box is pressed, or one is drawn. All boxes of the run
@@ -629,21 +639,15 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - *Mirror on facing pages*. *Continued on page* and *Continued from page*. *Heading*.
 - *Page*: *Follows the text* or *Always this page*.
 
-### 9. Pages, images and tables
+### 10. Pages, images and tables
 
 - **Pages**: *Add* has the page, after this one or after a run. Which pages the program has added is seen on them, and a
   page that can be moved has its grip. *Repeat*, also two and two; among such, two pages are added. *Pages of its own* for an
   element. Which side the first page and the spine are on. *Delete* of a page that repeats takes those that came of it.
 - **Images, tables and equations** in a text: *Position*, in line or anywhere on the page of the *Text before* or the *Text
   after*, and *Text wrap*, in all cases.
-- **A caption** is written in and set as any other text, stands right under its image or right over its table, and goes
-  along where that is moved, copied or deleted; and an image box can have one. **How it is kept is asked of the owner.**
-  Today it is a line within the image or the table (`figure` and `table_caption` in the schema), and all of the above can
-  be had with that. To make it a paragraph of the text by itself touches what knows of captions, some 75 files in 25
-  folders of the window and 35 in the core (counted 2026-12-24), and converts what is written. What the writer would gain
-  is a caption that can stand without its image. The advice is to keep it as it is.
 
-### 10. The whole gone through
+### 11. The whole gone through
 
 - The list of wishes beside the sketch is gone through in the program, each in the way that the sketch has it.
 - The list in the test of the table is empty. `src/lib/pages/README.md` and the guide say what holds now.
@@ -653,6 +657,11 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 
 ## How the work is done
 
+- **The pages and the PDF are all that counts here** (the owner, 2026-12-24). The other kinds of file, as Word, LaTeX, web
+  pages and EPUB, wait until these are as they should be: they are to compile and to write a file, and what that then
+  lacks, as headers and captions, is left. A test of them that fails by it is put aside by its name, in the list in
+  `the-rest-of-the-program.md`. To print or export only a part of a document waits too.
+- **What is already written does not count.** Nothing is converted, and it is no reason for or against anything.
 - On the branch `modular`. Each point of step 3 and each piece of step 4 gets *done* and the date after its
   heading, in the commit that finishes it, so that whoever goes on sees where the work stands.
 - **Step 3 is one session's work and step 4 another's**, or several's after each other. Whoever begins reads

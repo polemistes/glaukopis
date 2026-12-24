@@ -81,9 +81,9 @@ written where it holds, in the text of the part, as if it had always been so.
   and what is said to the owner.
 - **Large documents stay quick**: nothing works in proportion to the whole
   text at every keystroke.
-- **What an earlier version wrote** needs no compatible code. Where it could
-  no longer be read, it is converted, and what could be lost is told to the
-  owner first.
+- **What is already written does not count.** No compatible code, nothing
+  converted, and never a reason for or against a change, nor a cost of one.
+  Only where a project could no longer be opened is the owner told first.
 - What can crash or hang runs in a child process with limits. Icons come from
   Lucide; the owl is the owner's own drawing. Never `display: contents` where
   there may be thousands.

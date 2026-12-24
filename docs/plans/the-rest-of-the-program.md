@@ -29,11 +29,13 @@ way. Three things decide it:
 | 4 | The window with the pages | `working-with-the-pages.md`, step 4 | |
 | 5 | References and files as two places, and any view in a side | to be written, with a sketch; below | its sketch with 3 and 4 |
 | 6 | A cross-reference to a place in the text | below | with 5 |
-| 7 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
+| 7 | The other kinds of file, and a part printed alone | below | |
+| 8 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
 - **3 is next.** It waits for nothing but the owner's word.
 - **4 waits for 3.**
 - **5 waits for 4**, since both change what a side of the window is.
+- **7 waits until the pages and the PDF are as they should be** (the owner, 2026-12-24).
 
 Each goes into `main` when it is finished.
 
@@ -102,6 +104,20 @@ element, and to nothing within a text.
   they stand on, as they have neither a number nor a name of their own.
 - **The place follows the words** when the text is changed, as that of a comment does.
 - **Where the words are deleted**, it is shown as **?** in red, as for other things that are gone.
+
+## The other kinds of file, and a part printed alone
+
+The owner, 2026-12-24: first the pages and the PDF are to be as they should be. Until then nothing is decided or built with a
+thought to Word, LibreOffice, LaTeX, web pages, EPUB and the others. They are to compile and to write a file, and what it
+then lacks is left. When their turn comes:
+
+- **What boxes that stand in fixed places, on pages that repeat, become** in a file that has no such pages, or none at all.
+  A header and a page number are such boxes, and today these files read them from the words in the design
+  (`crates/core/src/export/form/read.rs`).
+- **Captions**, which are then paragraphs, and fields in the text.
+- **A part printed or exported alone**, with the look and the levels of what it stands in, and none of its fixed pages.
+
+**Tests put aside until then:** none yet.
 
 ## What is only possible
 
