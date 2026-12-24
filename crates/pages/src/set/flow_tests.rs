@@ -7,8 +7,8 @@ use super::lines::Line;
 use super::paging::{Page, Piece, pages};
 use super::running;
 use crate::read::design::{Design, laid_over};
-use crate::read::reading::What;
-use crate::read::reading_tests::{book, of, read_in, section};
+use crate::read::reading::{Lane, What};
+use crate::read::reading_tests::{book, of, read_in, section, with_number};
 use crate::read::settings::Begins;
 use crate::tell::drawing;
 use glaukopis_document::fixtures::{captioned, cite, count, kind, lines, mark, marked, para, sample, text};
@@ -227,7 +227,9 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
             assert!(come[of.item()] > called, "{n} stands before its sign on {}", page.number);
         }
     }
-    for (item, come) in come.into_iter().enumerate() {
+    // What a box shows stands in that box: this is of the running text.
+    let runs = |item: &usize| !matches!(flow.read.items[*item].lane, Lane::Box(_));
+    for (item, come) in come.into_iter().enumerate().filter(|(item, _)| runs(item)) {
         if let Some(text) = flow.text(Of::Item(item)) {
             assert_eq!(come, text.ready.text.len(), "{}", text.ready.text);
             for call in flow.calls(item) {
@@ -734,4 +736,13 @@ fn a_document_to_look_at() {
         assert!(flow.start().begins >= Begins::Text);
         look_at(&flow, &pages, &design, &format!("read-{style}"));
     }
+}
+
+#[test]
+fn what_a_box_shows_is_not_asked_for_in_the_running_text() {
+    // The number of the page, in a box on every page, among the things of a document whose every letter is to be on one.
+    let doc = with_number(&of(vec![prose(200, 1)]));
+    let (flow, pages) = set(&doc, &small(240.0, 300.0, json!({})));
+    assert!(pages.len() > 1 && flow.read.items.iter().any(|item| matches!(item.lane, Lane::Box(_))));
+    sound(&flow, &pages);
 }

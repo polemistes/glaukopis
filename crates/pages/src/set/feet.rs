@@ -173,7 +173,9 @@ impl Flow {
         let calls = self.calls(item);
         // Those of a large first letter are in no line.
         let from = if begins { 0 } else { calls.partition_point(|c| c.at < line.start) };
-        from..calls.partition_point(|c| c.at < line.next)
+        // One called by its line has no sign in the text, and so stands after the last letter where the text ends with it.
+        let to = if line.end_of_paragraph { calls.len() } else { calls.partition_point(|c| c.at < line.next) };
+        from..to
     }
 
     /// Puts a note under those there are, or on the line where the last of them ends.

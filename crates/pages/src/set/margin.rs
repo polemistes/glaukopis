@@ -332,7 +332,9 @@ impl Maker<'_> {
         let mut on = lines_of(boxes).filter(|(_, put)| put.of.item() == item);
         let first = on.clone().next().map(|(y, _)| y);
         let on = on.find(|(_, put)| match (&put.of, &put.what) {
-            (Of::Item(_), Stands::Line(line)) => (line.start..line.next).contains(&call.at),
+            (Of::Item(_), Stands::Line(line)) => {
+                line.start <= call.at && (call.at < line.next || line.end_of_paragraph)
+            }
             // What is said of a picture has its notes at its first line.
             (Of::Caption { .. } | Of::Kept { .. }, _) => true,
             _ => false,

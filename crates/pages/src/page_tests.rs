@@ -971,6 +971,17 @@ fn notes_are_called_by_the_line_they_are_to() {
 }
 
 #[test]
+fn a_note_that_a_paragraph_ends_with_is_there_where_notes_are_called_by_their_lines() {
+    let mut d = design(json!({}));
+    d.notes.lines = true;
+    let said = vec![text("What is said of it, "), crate::set::feet_tests::note(6, 3)];
+    let (_, pages) = made(&of(vec![kind("caption", said), prose(10, 1)]), &d);
+    let things = pages[0].text().flat_map(|piece| &piece.filled.things);
+    let lines = things.filter(|put| matches!((put.of, &put.what), (Of::Note { .. }, Stands::Line(_))));
+    assert_eq!(lines.count(), 1);
+}
+
+#[test]
 fn verse_has_its_numbers_and_the_words_of_the_margin_beside_it() {
     use glaukopis_document::fixtures::{lines, mark};
     use glaukopis_document::{Numbering, Side};
