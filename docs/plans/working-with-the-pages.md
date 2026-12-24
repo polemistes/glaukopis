@@ -75,7 +75,9 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
 - **A contents and a bibliography take what stands under the same element in the tree**, whether
   or not it is in boxes of its own, as today. An element is in a contents where its name is
   printed.
-- **A box follows the text it stands in, or is fixed on the page**, as the writer chooses. A new
+- **A box follows the text it stands in, or is fixed on the page**, as the writer chooses: *Page* in the
+  panel has *Follows the text* and *Always this page*. It says which page the box is on when the text
+  changes, and not where on the page it stands. A new
   one follows the text where there is text on the page to follow, and is otherwise fixed.
 
 ### New boxes and their elements

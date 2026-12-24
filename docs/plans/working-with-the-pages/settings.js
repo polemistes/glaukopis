@@ -335,8 +335,8 @@ function boxGroups(ref) {
 
   // Of a box that comes on many pages it is what is said on this one that follows the text, or stays on the page.
   const canFollow = (['page', 'text'].includes(b.from) || here.length > 0) && !!textNear(page.n, b.x, b.y, b.text);
-  out.push(['Position', [{
-    id: 'follow', label: '', type: 'choice', options: [['text', 'Follows the text', !canFollow], ['page', 'Fixed on the page']], get: () => (b.from === 'text' || here.some((m) => m.follow) ? 'text' : 'page'),
+  out.push(['Page', [{
+    id: 'follow', label: '', type: 'choice', options: [['text', 'Follows the text', !canFollow], ['page', 'Always this page']], get: () => (b.from === 'text' || here.some((m) => m.follow) ? 'text' : 'page'),
     set: (v) => (b.from === 'like' ? marksFollow(ref, v === 'text') : (v === 'text') !== (b.from === 'text') && follows(ref, v === 'text')),
   }]]);
 
@@ -413,7 +413,7 @@ const FIND = [
   { label: 'Rotation', words: 'turn turned angle rotate', f: 'turn', k: kinds('box'), of: 'Box' },
   { label: 'Text wrap', words: 'around round text flow hide hides over beside', f: 'wrap', k: kinds('box', 'pic', 'table'), of: 'Box, image, table' },
   { label: 'Position', words: 'move foot bottom top place text page anchor fixed', f: 'position', k: kinds('pic', 'table', 'box'), of: 'Image, table' },
-  { label: 'Follows the text', words: 'anchor fixed page position', f: 'follow', k: kinds('box', 'page'), of: 'Box, page' },
+  { label: 'Follows the text', words: 'anchor fixed always this page position moves along', f: 'follow', k: kinds('box', 'page'), of: 'Box, page' },
   { label: 'Width', words: 'size wide larger smaller', f: 'w', k: kinds('box', 'pic', 'table'), of: 'Box, image, table' },
   { label: 'Column width', words: 'table column wider', f: 'col', k: kinds('cell'), of: 'Cell' },
   { label: 'Columns', words: 'text column number two', f: 'cols', k: kinds('box'), of: 'Box' },
