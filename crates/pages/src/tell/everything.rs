@@ -206,8 +206,8 @@ fn of_number(told: &mut LookTold, id: &str, there: bool, numbered: Shown, togeth
 
 fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str, begins: Option<Begins>) {
     let used = pages.map(|pages| Use {
-        page: pages.designs.first().cloned().unwrap_or_default(),
-        then: pages.designs[1..].to_vec(),
+        page: pages.row[0].clone(),
+        then: pages.row[1..].to_vec(),
         begins: begins.or(pages.begins),
     });
     let path = format!("uses/{}", step_of(like));

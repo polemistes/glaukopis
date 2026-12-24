@@ -91,6 +91,8 @@ impl Moved {
         out.tied = state.tied.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
         out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
+        out.between =
+            state.between.iter().map(|&(item, at, nth)| Some((self.item(item)?, at, nth))).collect::<Option<_>>()?;
         out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
         Some(out)
     }
@@ -114,6 +116,7 @@ impl Moved {
         }
         page.given.iter_mut().for_each(|given| given.0 = self.to(given.0));
         page.boxless = page.boxless.map(|item| self.to(item));
+        page.follows = page.follows.map(|(item, at, nth)| (self.to(item), at, nth));
         for piece in page.boxes.iter_mut().flat_map(|b: &mut PageBox| b.holds.pieces_mut()) {
             let filled = &mut piece.filled;
             state(&mut filled.next);

@@ -23,12 +23,13 @@ struct Link {
 
 /// A page that has a box for something that is named: in which of the
 /// stretches that stand on the pages of one element, the how manyeth of the
-/// designs there, and whether all pages after it there are like it.
+/// row there, and whether it comes again there; and the last of those that it comes with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Stop {
     pub run: usize,
     pub nth: usize,
     pub goes_on: bool,
+    last: usize,
 }
 
 /// The stretch of a thing that a box names, which is no part of the text about it.
@@ -51,12 +52,15 @@ pub struct Rows {
     run: Vec<usize>,
     /// Whether there was one before each on the pages of the same element.
     again: Vec<bool>,
+    /// Whether each is none of the row, but the pages that stand after all that the text of an element, or of the
+    /// document, goes on on ([`Pages::tail`]).
+    tail: Vec<bool>,
     /// The things of each element with all that is under it.
     under: Vec<Range<usize>>,
     /// Where the running text begins.
     first: Option<usize>,
     /// The first of the stretches is none of the row: the pages of the
-    /// document that are laid for what they carry, before all that has others.
+    /// document that are laid for what they carry, or by hand, before all that has others.
     laid: bool,
     /// The element whose pages each stretch stands on, and whether anything of the text is in it that has some.
     on: Vec<Option<usize>>,
@@ -88,23 +92,36 @@ impl Rows {
         let is_given = |of: usize| read.carried[of].cargo.is_given();
         // What is the same on every page goes no way through the document.
         out.given = (0..read.carried.len()).filter(|&of| is_given(of) && !read.carried[of].same).collect();
-        if !out.given.is_empty() {
-            let first = read.items.iter().find(|item| item.lane == Lane::Text);
-            let last = read.pages.designs.len().saturating_sub(1);
-            let names = |nth: usize| out.given.iter().any(|&of| stops_on(&read.pages, nth, &read.carried[of].cargo));
-            out.laid = match first {
-                Some(item) => on_pages_of(item).is_some() && (0..last).any(names),
-                None => true,
-            };
-            if out.laid {
-                out.runs.push(0..0);
-                (out.on, out.solid) = (vec![None], vec![true]);
-                out.again.push(!come.insert(None));
+        out.under = read.elements.iter().map(|e| e.items.clone()).collect();
+        for (n, element) in read.elements.iter().enumerate().rev() {
+            if let Some(over) = element.over {
+                out.under[over].end = out.under[over].end.max(out.under[n].end);
+            }
+        }
+        let names = |nth: usize| out.given.iter().any(|&of| stops_on(&read.pages, nth, &read.carried[of].cargo));
+        let is_laid = |nth: usize| names(nth) || read.pages.unit(nth).always;
+        out.laid = match read.items.iter().find(|item| item.lane == Lane::Text) {
+            Some(item) => on_pages_of(item).is_some() && (0..read.pages.home).any(is_laid),
+            None => !out.given.is_empty() || (0..read.pages.row.len()).any(is_laid),
+        };
+        if out.laid {
+            out.push(0..0, None, true);
+            come.insert(None);
+        }
+        // The elements whose pages have some that stand after all of their text, by the thing that this ends before: of
+        // several the innermost first.
+        let mut tails: HashMap<usize, Vec<usize>> = HashMap::new();
+        for (n, element) in read.elements.iter().enumerate().rev().filter(|(_, e)| !e.in_own) {
+            if element.pages.as_ref().is_some_and(|pages| pages.tail() < pages.row.len()) {
+                tails.entry(out.under[n].end).or_default().push(n);
             }
         }
         // Of two that stand beside each other the other is named with the first.
         let mut named = false;
         for (n, item) in read.items.iter().enumerate() {
+            for element in tails.remove(&n).into_iter().flatten().filter(|&e| come.contains(&Some(e))) {
+                out.push(n..n, Some(element), true);
+            }
             let here = on_pages_of(item);
             named = match item.lane {
                 Lane::Right => named,
@@ -114,13 +131,12 @@ impl Rows {
             let run = if named {
                 NONE
             } else {
-                match out.runs.last_mut().filter(|_| here == on) {
+                match out.runs.last_mut().filter(|_| here == on && !out.tail.last().is_some_and(|tail| *tail)) {
                     Some(run) => run.end = n + 1,
                     None => {
-                        out.runs.push(n..n + 1);
+                        out.push(n..n + 1, here, false);
+                        out.again.pop();
                         out.again.push(!come.insert(here));
-                        out.on.push(here);
-                        out.solid.push(false);
                     }
                 }
                 on = here;
@@ -156,11 +172,12 @@ impl Rows {
                 _ => {}
             }
         }
-        out.under = read.elements.iter().map(|e| e.items.clone()).collect();
-        for (n, element) in read.elements.iter().enumerate().rev() {
-            if let Some(over) = element.over {
-                out.under[over].end = out.under[over].end.max(out.under[n].end);
-            }
+        let end = read.items.len();
+        for element in tails.remove(&end).into_iter().flatten().filter(|&e| come.contains(&Some(e))) {
+            out.push(end..end, Some(element), true);
+        }
+        if read.pages.tail() < read.pages.row.len() {
+            out.push(end..end, None, true);
         }
         out.first = read.items.iter().position(|item| item.lane == Lane::Text);
         out.go_through(read, &last);
@@ -168,6 +185,16 @@ impl Rows {
             *out.ended.entry(under.end).or_default() += 1;
         }
         out
+    }
+
+    /// Another stretch of things on the pages of an element, or of the document; or one with none (`laid`), for pages
+    /// that are made for what they carry or as the writer laid them.
+    fn push(&mut self, things: Range<usize>, on: Option<usize>, laid: bool) {
+        self.tail.push(laid && !self.runs.is_empty());
+        self.again.push(false);
+        self.solid.push(laid);
+        self.on.push(on);
+        self.runs.push(things);
     }
 
     /// Finds the pages that what is named stops at. What has none, though it
@@ -181,11 +208,12 @@ impl Rows {
             for run in (0..self.runs.len()).filter(|&run| self.solid[run]) {
                 let own = self.on[run].and_then(|n| read.elements[n].pages.as_deref());
                 let pages = own.unwrap_or(&read.pages);
-                let last = pages.designs.len().saturating_sub(1);
-                // Where the text comes back to the pages of an element, those that come once have come.
-                let from = if self.again[run] { last } else { 0 };
-                let there = (from..=last).filter(|&nth| stops_on(pages, nth, &read.carried[of].cargo));
-                stops.extend(there.map(|nth| Stop { run, nth, goes_on: nth == last }));
+                let there = self.pages_in(run, pages);
+                let there = there.filter(|&nth| stops_on(pages, nth, &read.carried[of].cargo));
+                stops.extend(there.map(|nth| {
+                    let unit = pages.unit(nth);
+                    Stop { run, nth, goes_on: unit.again, last: unit.last }
+                }));
             }
             // What a box names that was drawn on one page waits for that page, wherever it comes.
             let drawn = read.carried[of].cargo.id().is_some_and(|id| read.drawn.contains_key(id));
@@ -219,9 +247,19 @@ impl Rows {
         self.first
     }
 
-    /// Pages of the document that are laid for what they carry stand before the first of the text.
+    /// Pages of the document that are laid for what they carry, or by hand, stand before the first of the text.
     pub fn begins_laid(&self) -> bool {
         self.laid
+    }
+
+    /// Which of some pages, those of a stretch, may be made for it.
+    pub fn pages_in(&self, run: usize, pages: &Pages) -> Range<usize> {
+        match (self.tail[run], self.again[run]) {
+            (true, _) => pages.tail()..pages.row.len(),
+            // Where the text comes back to the pages of an element, those that come once have come.
+            (_, true) => pages.home..pages.tail(),
+            _ => 0..pages.tail(),
+        }
     }
 
     /// What boxes name, by its number in [`Read::carried`].
@@ -241,23 +279,29 @@ impl Rows {
 
     /// The pages that have a box for something named and come after the `nth` of a stretch.
     pub fn stops_after(&self, of: usize, run: usize, nth: usize) -> impl Iterator<Item = &Stop> {
-        let after = move |stop: &&Stop| (stop.run, stop.nth) > (run, nth) || (stop.run == run && stop.goes_on);
+        let after = move |stop: &&Stop| {
+            (stop.run, stop.nth) > (run, nth) || (stop.run == run && stop.goes_on && stop.last >= nth)
+        };
         self.stops.get(&of).into_iter().flatten().filter(after)
     }
 
-    /// Pages of a stretch are made for something named when the text of that
-    /// has ended, from the `nth` on: where one of them has a box for it that
-    /// comes once, or all do and nothing after the stretch has one.
-    pub fn asks_for_pages(&self, of: usize, run: usize, nth: usize) -> bool {
+    /// The `nth` page of a stretch is made for something named when the text of that has ended: where it has a box for
+    /// it and comes once, or comes again and nothing after the stretch has one.
+    pub fn asks_for_page(&self, of: usize, run: usize, nth: usize) -> bool {
         let Some(all) = self.stops.get(&of) else { return false };
-        let further = all.iter().any(|stop| stop.run > run);
-        all.iter().any(|stop| stop.run == run && if stop.goes_on { !further } else { stop.nth >= nth })
+        let further = || all.iter().any(|stop| stop.run > run);
+        all.iter().any(|stop| (stop.run, stop.nth) == (run, nth) && (!stop.goes_on || !further()))
     }
 
-    /// The last stretch before a thing that has text on pages of its own, or that is laid.
+    /// The last stretch before a thing that has text on pages of its own.
     pub fn run_before(&self, item: usize) -> Option<usize> {
+        self.runs_before(item).find(|&run| !self.tail[run])
+    }
+
+    /// The stretches before a thing that have text on pages of their own, or that are laid, the last first.
+    pub fn runs_before(&self, item: usize) -> impl Iterator<Item = usize> {
         let to = self.run(item).unwrap_or(self.runs.len());
-        (0..to).rev().find(|&run| self.solid[run])
+        (0..to).rev().filter(|&run| self.solid[run])
     }
 
     /// The element whose pages a stretch stands on.
@@ -334,7 +378,7 @@ impl Rows {
             of.pair.and_then(|pair| self.pairs.get(pair)).is_some_and(|p| p.0 == Some(item) || p.1 == Some(item));
         (of.pair.is_some(), begins).hash(h);
         let pages = read.elements.get(of.element).and_then(|e| e.on).and_then(|n| read.elements[n].pages.as_ref());
-        pages.map(|p| &p.designs).hash(h);
+        pages.map(|p| (&p.row, p.units())).hash(h);
         // A design that holds within an element is another where anything in it is.
         if let Some(by) = pages.and_then(|p| read.designs.get(p.by.checked_sub(1)?)) {
             by.mark.hash(h);

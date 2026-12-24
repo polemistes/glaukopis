@@ -24,7 +24,7 @@ use super::adjusting::Drawn;
 use super::design::{Design, DownTo, IsOf};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
-use super::sheet::{BoxDesign, By, Carries, Use};
+use super::sheet::{BoxDesign, By, Carries, InRow, Repeats, Use};
 use super::within::Within;
 use glaukopis_document::parts::GeneratedPart;
 
@@ -47,18 +47,72 @@ pub struct Pages {
     /// Which design they are made by: 0 for that of the document, or one that
     /// holds within the element ([`Within`]).
     pub by: usize,
-    /// The design of its first page, and of those after it, the last for all the rest.
-    pub designs: Vec<String>,
+    /// Its pages in their order, the first and those after it, each with its design.
+    pub row: Vec<InRow>,
+    /// What each of them is in the row.
+    units: Vec<Unit>,
+    /// The first of those that the running text goes on on for as long as there is more of it. Where an element in it has
+    /// pages of its own those stand in their stead, and what comes after them in the row stands after all of that.
+    pub home: usize,
+    /// Which of them come again is said of them, and not only that the last does.
+    pub marked: bool,
     pub begins: Option<Begins>,
-    /// The boxes on each, as they are at either side.
+    /// The boxes on each, as they are at either side, and what they are called.
     boxes: Vec<Vec<BoxDesign>>,
+    names: Vec<Vec<String>>,
     /// Those of them that name something.
     given: Vec<Vec<Given>>,
     /// What the first box for the running text on them says of its letters.
     pub text: Said,
-    /// How many of them come before the last that was laid by hand, with it: a design of
-    /// one page's own (`own` in `sheet.rs`), which is made though nothing is put on it.
-    pub kept: usize,
+}
+
+/// What a page is in its row: with which others it comes, and when.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Unit {
+    /// Those that come together, itself alone or two that face each other: the first and the last of them.
+    pub first: usize,
+    pub last: usize,
+    /// They come again for as long as anything on them has more to come.
+    pub again: bool,
+    /// They are made though nothing comes to them: a page laid by hand, which has a design of its own (`own` in
+    /// `sheet.rs`); and of the document's own pages one that is said to come again, the first time.
+    pub always: bool,
+}
+
+impl Unit {
+    pub fn all(&self) -> std::ops::RangeInclusive<usize> {
+        self.first..=self.last
+    }
+
+    /// Two pages that face each other, the first of which stands at the left.
+    pub fn is_two(&self) -> bool {
+        self.last > self.first
+    }
+
+    /// What each page of a row is, that of the document itself (`whole`) or of an element.
+    fn all_of(design: &Design, row: &[InRow], whole: bool) -> Vec<Unit> {
+        let marked = row.iter().any(InRow::is_marked);
+        let mut out: Vec<Unit> = Vec::with_capacity(row.len());
+        // The first after those that came again last.
+        let mut since = 0;
+        while let Some(one) = row.get(out.len()) {
+            let first = out.len();
+            let last = first + usize::from(one.repeats == Some(Repeats::Two) && first + 1 < row.len());
+            let again = match one.repeats {
+                Some(repeats) => repeats != Repeats::Not,
+                None => !marked && last + 1 == row.len(),
+            };
+            let names = |from: usize| (0..=last - first).map(move |n| &row[from + n].design);
+            // One that has come already in the same run comes only as it is needed.
+            let has_come = (since..first).any(|n| n + last < 2 * first && names(n).eq(names(first)));
+            let always = if again { whole && one.is_marked() && !has_come } else { design.is_own(&one.design) };
+            out.extend((first..=last).map(|_| Unit { first, last, again, always }));
+            if again {
+                since = last + 1;
+            }
+        }
+        out
+    }
 }
 
 /// What a box says of what it carries.
@@ -119,34 +173,98 @@ pub struct Settled {
 }
 
 impl Pages {
-    pub(super) fn of(design: &Design, by: usize, of: Option<&Use>) -> Pages {
-        let designs = design.pages_of(of);
-        let mut known: HashMap<&str, Vec<BoxDesign>> = HashMap::new();
-        for name in &designs {
-            let boxes = || design.boxes_of(name).into_iter().map(|b| b.1).collect();
-            known.entry(name).or_insert_with(boxes);
+    /// Those of the document itself.
+    pub(crate) fn of_all(design: &Design) -> Pages {
+        Pages::made(design, 0, design.uses.get(super::sheet::ALL), true)
+    }
+
+    /// Those of an element, by the design that holds in it.
+    pub(crate) fn of(design: &Design, by: usize, of: Option<&Use>) -> Pages {
+        Pages::made(design, by, of, false)
+    }
+
+    fn made(design: &Design, by: usize, of: Option<&Use>, whole: bool) -> Pages {
+        let row = design.pages_of(of);
+        let designs: Vec<&str> = row.iter().map(|one| one.design.as_str()).collect();
+        let mut known: HashMap<&str, (Vec<String>, Vec<BoxDesign>)> = HashMap::new();
+        for &name in &designs {
+            known.entry(name).or_insert_with(|| design.boxes_of(name).into_iter().unzip());
         }
         let mut named: HashMap<&str, Vec<Given>> = HashMap::new();
-        for name in &designs {
+        for &name in &designs {
             named.entry(name).or_insert_with(|| given_on(design, name));
         }
-        let given = designs.iter().map(|name| named[name.as_str()].clone()).collect();
-        let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
-        let last = designs.len() - 1;
-        let kept = designs[..last].iter().rposition(|name| design.is_own(name)).map_or(0, |n| n + 1);
+        let given = designs.iter().map(|name| named[name].clone()).collect();
+        let (names, boxes): (Vec<Vec<String>>, Vec<Vec<BoxDesign>>) =
+            designs.iter().map(|name| known[name].clone()).unzip();
+        let units = Unit::all_of(design, &row, whole);
+        let has_text = |n: usize| boxes[n].iter().any(|of| of.carries == Carries::Text);
+        let last = row.len() - 1;
+        let marked = row.iter().any(InRow::is_marked);
+        let home = match marked {
+            true => {
+                let again = units.iter().find(|unit| unit.again && unit.all().any(has_text)).map(|unit| unit.first);
+                again.or_else(|| (0..=last).rfind(|&n| has_text(n))).unwrap_or(last)
+            }
+            false => last,
+        };
         let text = boxes.iter().flatten().find(|of| of.carries == Carries::Text).map(BoxDesign::of_text);
         let text = text.unwrap_or_default();
-        Pages { by, kept, begins: of.and_then(|u| u.begins), designs, boxes, given, text }
+        Pages { by, begins: of.and_then(|u| u.begins), row, units, home, marked, boxes, names, given, text }
     }
 
-    /// Which of its pages has a design by its number from the first: the last of them for all after it.
+    /// Which of its pages is one by its number from the first: the last of them for all after it.
     pub fn nth(&self, n: usize) -> usize {
-        n.min(self.designs.len() - 1)
+        n.min(self.row.len() - 1)
     }
 
-    /// Whether a page after the `on`th has a box for something; after the last of them come others like it.
+    /// The design of the `nth` of them.
+    pub fn design(&self, nth: usize) -> &str {
+        &self.row[self.nth(nth)].design
+    }
+
+    /// What the `nth` of them is in the row.
+    pub fn unit(&self, nth: usize) -> Unit {
+        self.units[self.nth(nth)]
+    }
+
+    pub fn units(&self) -> &[Unit] {
+        &self.units
+    }
+
+    /// The first of those that stand after all that the running text goes on on; past the last where there are none.
+    pub fn tail(&self) -> usize {
+        self.units.get(self.home).map_or(self.row.len(), |unit| unit.last + 1)
+    }
+
+    /// Those that may come after the `nth`: it is among them itself where it comes again.
+    pub fn ahead(&self, nth: usize) -> std::ops::Range<usize> {
+        let unit = self.unit(nth);
+        (if unit.again { unit.first } else { self.nth(nth) + 1 })..self.row.len()
+    }
+
+    /// Those that the running text may come to after the `nth`, but for others as that is.
+    pub fn ahead_of_text(&self, nth: usize) -> impl Iterator<Item = usize> {
+        let nth = self.nth(nth);
+        let ends = |unit: &Unit| unit.again && unit.all().any(|n| self.has_on(n, |of| of.carries == Carries::Text));
+        let unit = self.unit(nth);
+        let to = match ends(&unit) {
+            true => unit.last,
+            false => self.units[nth..].iter().find(|unit| ends(unit)).map_or(self.row.len() - 1, |unit| unit.last),
+        };
+        let from = if ends(&unit) { unit.first } else { nth };
+        (from..=to).filter(move |&n| n != nth)
+    }
+
+    /// Whether a page after the `on`th has a box for something; after one that comes again come others like it.
     pub fn later(&self, on: usize, carries: impl Fn(&BoxDesign) -> bool) -> bool {
-        self.boxes.iter().skip((on + 1).min(self.boxes.len() - 1)).flatten().any(carries)
+        self.boxes[self.ahead(on)].iter().flatten().any(carries)
+    }
+
+    /// The boxes of the `nth` of them, each with what it is called.
+    pub fn boxes_on(&self, nth: usize) -> impl Iterator<Item = (&str, &BoxDesign)> {
+        let names = self.names.get(nth).into_iter().flatten().map(String::as_str);
+        names.zip(self.boxes.get(nth).into_iter().flatten())
     }
 
     /// Whether the `nth` of them has a box for something.
@@ -156,7 +274,8 @@ impl Pages {
 
     /// Whether the `nth` of its pages, or one after it that comes once, has a box for something.
     pub fn once_from(&self, nth: usize, carries: impl Fn(&BoxDesign) -> bool) -> bool {
-        self.boxes[..self.boxes.len() - 1].iter().skip(nth).flatten().any(carries)
+        let once = (nth..self.row.len()).filter(|&n| !self.units[n].again);
+        once.flat_map(|n| &self.boxes[n]).any(carries)
     }
 
     /// The boxes on the `nth` of its pages that name something.
@@ -164,11 +283,12 @@ impl Pages {
         self.given.get(nth).map_or(&[], Vec::as_slice)
     }
 
-    /// The boxes for a part on the pages that come once, and that of the rest.
+    /// The boxes for a part on the pages that the text does not go on on, and that of those where it does.
     fn for_part(&self, names: &[&str]) -> (Vec<(usize, &BoxDesign)>, Option<&BoxDesign>) {
         let on = |on: usize| self.boxes[on].iter().find(|b| b.carries_part(names));
-        let last = self.designs.len() - 1;
-        ((0..last).filter_map(|n| Some((n, on(n)?))).collect(), on(last))
+        let home = self.units[self.home].all();
+        let others = (0..self.row.len()).filter(|n| !home.contains(n));
+        (others.filter_map(|n| Some((n, on(n)?))).collect(), home.clone().find_map(on))
     }
 }
 
@@ -264,8 +384,7 @@ fn settle_with(
     within: &Within,
     given: &HashMap<usize, How>,
 ) -> (Vec<Settled>, Pages) {
-    let all = design.uses.get(super::sheet::ALL);
-    let whole = Pages::of(design, 0, all);
+    let whole = Pages::of_all(design);
     let mut out: Vec<Settled> = Vec::with_capacity(row.len());
     // Those that the next may stand under, the nearest last.
     let mut open: Vec<usize> = Vec::new();
@@ -298,8 +417,10 @@ fn settle_with(
         // What says something of its pages has some of its own: as those that go on where it stands.
         let own = within.has_pages(n).then(|| {
             let about = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
-            let last = about.designs.last().cloned().unwrap_or_default();
-            Use { page: last.clone(), then: vec![last], ..Use::default() }
+            let page = about.row[about.home].clone();
+            // One that is said to come again does so by itself, or with the one that it faces.
+            let from = about.home + usize::from(page.is_marked());
+            Use { then: about.row[from..about.tail()].to_vec(), page, ..Use::default() }
         });
         // A title page or a half title about an element, as one under a chapter that says who wrote it, is none of the
         // document's: it has neither the pages nor the boxes that those have.
@@ -313,7 +434,7 @@ fn settle_with(
         };
         let used = match (holds.use_of(stretch.element, names.iter().copied(), level), own) {
             // What nobody says of them is as where it stands.
-            (Some(used), Some(own)) if used.page.trim().is_empty() => Some(used.over(&own)),
+            (Some(used), Some(own)) if used.page.is_none() => Some(used.over(&own)),
             // Where its level says where it begins and nothing of its pages, it has none of its own, and its name begins there.
             (Some(used), None) if only_begins(&used) => {
                 here.begins = used.begins.filter(|begins| *begins >= Begins::Page);
@@ -357,7 +478,7 @@ fn settle_with(
 /// Whether what is said of the pages of an element says nothing but where it begins.
 fn only_begins(used: &Use) -> bool {
     let Use { page, then, begins: _ } = used;
-    page.trim().is_empty() && then.is_empty()
+    page.is_none() && then.is_empty()
 }
 
 /// Which elements are as deep as something goes, as one goes through them.
@@ -476,7 +597,7 @@ mod tests {
         assert!(settled[0].name.is_some() && settled[9].name.is_none());
         // An appendix has its own pages, which have no box for terms.
         assert_eq!([10, 11].map(taken), [None, Some(None)]);
-        assert_eq!(whole.designs, ["text", "text"]);
+        assert_eq!((whole.design(0), whole.design(1), whole.row.len()), ("text", "text", 2));
     }
 
     #[test]
@@ -498,7 +619,7 @@ mod tests {
         let row = in_order(&doc, &design);
         let (settled, _) = settle(&row, &design, &Within::default(), &[]);
         let of = |name: &str| row.iter().position(|s| s.element == Some(name)).unwrap();
-        let page = |name: &str| settled[of(name)].pages.as_ref().map_or("", |p| p.designs[0].as_str());
+        let page = |name: &str| settled[of(name)].pages.as_ref().map_or("", |p| p.design(0));
         // A chapter has its pages wherever it stands, and so has a preface, which is like one; `level-1` is of a
         // document with no levels, and what has its own pages by its id has those.
         let names = ["Introduction", "Waves", "Hills", "Before all", "The sea", "What to know"];

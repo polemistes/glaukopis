@@ -356,7 +356,7 @@ impl<'a> Reader<'a> {
         let pages = self.settled[n].on.and_then(|on| self.settled[on].pages.as_ref());
         let pages = pages.unwrap_or(&*self.out.pages);
         let design = self.within.design(pages.by).unwrap_or(self.whole);
-        let Some(name) = pages.designs.first() else { return f64::INFINITY };
+        let Some(name) = pages.row.first().map(|one| one.design.as_str()) else { return f64::INFINITY };
         let page = design.page(name, false);
         let boxes = design.boxes_of(name);
         let Some((_, text)) = boxes.iter().find(|(_, of)| of.carries == Carries::Text) else {

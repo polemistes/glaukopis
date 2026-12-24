@@ -280,7 +280,7 @@ impl Maker<'_> {
             && next.put_off.is_empty()
             && next.waits.is_empty()
             && next.beside.is_none()
-            && !next.held;
+            && next.held.is_none();
         let Some(piece) = page.text().last() else { return Vec::new() };
         if !simple || self.flow.page_begins(&next.at) {
             return Vec::new();

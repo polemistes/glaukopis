@@ -563,13 +563,13 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
 
 ### The row of pages
 
-8. **Any page in a row can repeat**, with others after it, alone or with the one it faces. Today it is always the last of the
+8. (*Done 2026-12-24.*) **Any page in a row can repeat**, with others after it, alone or with the one it faces. Today it is always the last of the
    pages of a document, or of an element (`pages_of` in `sheet.rs`), and one that is put after it is passed by when the
    text becomes longer.
-9. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today empty pages are made
+9. (*Done 2026-12-24.*) **A fixed page that the text no longer reaches** stands right after the last page of the run. Today empty pages are made
    up to it (`kept` in `carried.rs`). A page that the text had made, and that has something of its own, stays likewise.
-10. **A page that is added can follow the text**, or stand after the last page of a run.
-11. **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
+10. (*Done 2026-12-24.*) **A page that is added can follow the text**, or stand after the last page of a run.
+11. (*Done 2026-12-24.*) **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
     contain something else there. The place follows the text as that of an adjustment does. Where a text ends in such a box
     and there is more of it, that is told as of any box that is full.
 12. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an even number is
@@ -824,6 +824,20 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **The lines are in a kind of paragraph of their own**, *Continued*, somewhat smaller than the text and in italics, so that they
   can be made to look otherwise as any other. In the text of the box they are not: nothing can be said of them that would
   move with the text.
+- **A page of the row that is neither laid by hand nor said to repeat** comes as the text comes to it, and is passed by where
+  the text has ended. So the types can go on saying what the second page of a chapter is like, without a chapter of one page
+  getting an empty one.
+- **Where chapters have pages of their own**, these stand in the place of the page in the document's row that the text goes on
+  on, and what comes after that in the row stands after the last chapter.
+- **Two pages that repeat together** begin on two that face each other: where the first of them would stand at the wrong side a
+  page is left empty before it.
+- **In a row where no page repeats, what has no room is left out**, and told at the box. So is a chapter that was to begin on
+  a page that does not come.
+- **A page of the writer's own that follows the text** has what is on every page about it, as the header and the number, and no
+  text that goes on. Several can follow the same place, in the order they were added.
+- **Which pages a box is on is kept in the text** where it follows the text: that it begins there, that it is the last page
+  with it, that it is taken out from there on, or out of that page alone. A box that is to begin at a certain page of the
+  row, whatever the text does, is said by the row, whose pages before it have a design without the box.
 - **The leaflet, the poster and the magazine of the program have *Heading* on** for the elements in their boxes, so that they
   come out as before.
 

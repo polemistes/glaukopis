@@ -35,6 +35,7 @@ use super::rows::Rows;
 use super::runs::Run;
 use super::table::{Grid, Part};
 use super::ties::{Found, Ties};
+use crate::read::adjusting::{Follows, Goes, Here, Pin};
 use crate::read::formula;
 use crate::read::picture::{Framed, Shown};
 use crate::read::reading::{Cargo, Carried, Item, Lane, Read, Text, What};
@@ -106,17 +107,23 @@ pub struct State {
     /// The pictures and the tables that the text has passed, and that had no
     /// room yet: of one that was begun, where it goes on.
     pub put_off: Vec<At>,
-    /// How many pages came before it of the element whose pages these are.
+    /// Which it is of the row of pages of the element whose pages these are.
     pub nth: usize,
     /// The letters still to come by which something was said of one page
     /// alone, and of which a page before this was made: as [`Pin`] has them.
     ///
     /// [`Pin`]: crate::read::adjusting::Pin
     pub pinned: Vec<(usize, usize)>,
+    /// The pages of the writer's own that come next, before the text goes on: each by the letter that it follows, which
+    /// stood on the page before them.
+    pub between: Vec<Follows>,
+    /// Which of the boxes are on the page that the writer said of on which pages they are ([`Here`]).
+    pub shown: Vec<ShownHere>,
     /// The page is left to what boxes name and is still to stand on those of
     /// the element that the text has ended for, or on those laid before all text;
-    /// or to one of its pages that was laid by hand and is still to come.
-    pub held: bool,
+    /// or to one of its pages that was laid by hand and is still to come. Which pages those are is said by the stretch
+    /// of the text that they are of (`rows.rs`): how many come between it and where the text is.
+    pub held: Option<usize>,
     /// What boxes name that has begun on a page after which all are like it,
     /// so that it does not begin again on those: by its id, so that what is
     /// written in it changes nothing of the pages after it has ended.
@@ -124,6 +131,41 @@ pub struct State {
     /// What boxes name that were drawn on single pages, and that has begun,
     /// by its id: the next such box has what is left of it, and nothing more.
     pub placed: Vec<String>,
+}
+
+/// A box of a design that is not on all pages of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShownHere {
+    pub name: Arc<str>,
+    pub is: bool,
+    /// So many places are still to come where it begins.
+    pub later: usize,
+}
+
+impl ShownHere {
+    /// What is so of a box from the start: one that begins somewhere is on no page before.
+    fn all(pins: &[Pin]) -> Vec<ShownHere> {
+        let mut out: Vec<ShownHere> = Vec::new();
+        for (name, here) in pins.iter().filter_map(|pin| pin.here.as_ref()) {
+            let begins = *here == Here::Begins;
+            match out.iter_mut().find(|of| of.name == *name) {
+                Some(of) => of.later += usize::from(begins),
+                None => out.push(ShownHere { name: name.clone(), is: !begins, later: usize::from(begins) }),
+            }
+        }
+        out
+    }
+
+    /// The same after a page with a letter that says something of it; and whether it is on that page.
+    pub fn come(&mut self, here: Here) -> bool {
+        match here {
+            Here::Begins => (self.is, self.later) = (true, self.later.saturating_sub(1)),
+            Here::Stops => self.is = false,
+            Here::Ends => return std::mem::replace(&mut self.is, false),
+            Here::Out => return false,
+        }
+        self.is
+    }
 }
 
 /// What is left of a text that boxes of its own carry: from where it goes
@@ -609,7 +651,8 @@ impl Flow {
         for pin in &read.pins {
             let Some(key) = keys.len().checked_sub(1).map(|last| &mut keys[pin.item.min(last)]) else { continue };
             let mut h = DefaultHasher::new();
-            (*key, pin.at, serde_json::to_string(&pin.said).unwrap_or_default()).hash(&mut h);
+            (*key, pin.at, pin.goes == Goes::After, &pin.here, serde_json::to_string(&pin.said).unwrap_or_default())
+                .hash(&mut h);
             *key = h.finish();
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
@@ -624,7 +667,10 @@ impl Flow {
     /// The state the first page begins in.
     pub fn start(&self) -> State {
         let (at, begins) = self.settled(self.rows.first(), Begins::Text);
-        State { at, begins, held: self.rows.begins_laid(), ..State::default() }
+        // The pages that are laid before all text are those of the first stretch.
+        let laid = self.rows.begins_laid().then(|| self.rows.runs_before(at.item).count());
+        let shown = ShownHere::all(&self.read.pins);
+        State { at, begins, held: laid.and_then(|count| count.checked_sub(1)), shown, ..State::default() }
     }
 
     /// The end of any text.

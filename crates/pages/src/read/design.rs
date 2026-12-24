@@ -29,7 +29,7 @@ use serde_json::Value;
 
 use super::colour;
 use super::settings::{Look, Said, asked, more, over, scale_of};
-use super::sheet::{Use, same_name};
+use super::sheet::{InRow, Use, same_name};
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::{NotePlace, Side};
@@ -499,11 +499,12 @@ impl Design {
         let mut uses = design.uses.clone();
         uses.retain(|key, _| !key.starts_with('#'));
         for one in uses.values_mut() {
-            if own.contains(&one.page) {
-                one.page = based(&one.page);
+            if own.contains(&one.page.design) {
+                one.page.design = based(&one.page.design);
             }
-            let last = one.then.last().filter(|name| own.contains(name)).map(|name| based(name));
-            one.then.retain(|name| !own.contains(name));
+            let last = one.then.last().filter(|last| own.contains(&last.design));
+            let last = last.map(|last| InRow { design: based(&last.design), ..*last });
+            one.then.retain(|one| !own.contains(&one.design));
             if one.then.is_empty()
                 && let Some(last) = last
             {
@@ -1067,7 +1068,7 @@ mod tests {
             (preface.numbered, preface.again.as_deref(), preface.after),
             (Some(Shown::Never), Some("part"), Some(After::Page))
         );
-        assert_eq!(d.use_of(None, ["preface"], Some(1)).map(|u| u.page), Some("opening".into()));
+        assert_eq!(d.use_of(None, ["preface"], Some(1)).map(|u| u.page.design), Some("opening".into()));
         assert_eq!(d.part(["k3x9"]).called.as_deref(), Some("Interlude"));
         // Its styles are based on those of the level it is like, and a level's on `heading`.
         assert_eq!(d.base("heading-preface", &[]).as_deref(), Some("heading-chapter"));
@@ -1196,10 +1197,7 @@ mod tests {
         pages.sort();
         assert!(pages.contains(&"opening") && pages.contains(&"design-mine"), "{pages:?}");
         assert!(!pages.iter().any(|name| name.starts_with("page-")), "{pages:?}");
-        assert_eq!(
-            (d.uses["all"].page.as_str(), &d.uses["all"].then),
-            ("opening", &vec!["design-mine".into(), "text".into()])
-        );
+        assert!(d.uses["all"].page == "opening" && d.uses["all"].then == ["design-mine", "text"]);
         assert_eq!(d.uses["chapter"].then, ["text"], "the last of the list keeps the design its own was made on");
         assert!(!d.uses.contains_key("#e1"));
         // Laid again over the plain design, it is itself.

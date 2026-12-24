@@ -386,7 +386,7 @@ fn spot_of(book: &Book, item: usize, at: usize) -> Option<Spot> {
 /// Where the running text of a page begins.
 fn begins(book: &Book, page: &Page) -> Option<Spot> {
     let from = &page.from;
-    if page.is_left_empty() || from.held || book.flow.is_done(&from.at) {
+    if page.is_left_empty() || page.follows.is_some() || from.held.is_some() || book.flow.is_done(&from.at) {
         return None;
     }
     spot_of(book, from.at.item, from.at.at)
@@ -467,7 +467,7 @@ impl<'a> Numbered<'a> {
         let is_saying = |of: &BoxDesign| of.carries.element().is_some_and(|id| saying.contains(id));
         for pages in all {
             let design = read.design(pages).unwrap_or(&book.design);
-            for name in &pages.designs {
+            for name in pages.row.iter().map(|one| &one.design) {
                 let boxes = || design.boxes_of(name).into_iter();
                 let says = || boxes().any(|(_, of)| of.carries.says_the_number() || is_saying(&of));
                 designs.entry((pages.by, name)).or_insert_with(says);
@@ -480,7 +480,7 @@ impl<'a> Numbered<'a> {
     fn is(&self, page: &Page) -> bool {
         let read = &self.book.flow.read;
         let own = page.on.and_then(|n| read.elements[n].pages.as_ref()).unwrap_or(&read.pages);
-        own.designs.iter().any(|name| self.designs.get(&(own.by, name.as_str())) == Some(&true))
+        own.row.iter().any(|one| self.designs.get(&(own.by, one.design.as_str())) == Some(&true))
     }
 }
 

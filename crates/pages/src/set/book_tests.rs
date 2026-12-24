@@ -429,7 +429,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 22;
+const DESIGNS: usize = 24;
 
 /// The pictures that a design may hold of its own, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
@@ -790,6 +790,32 @@ fn with_boxes(which: usize) -> Design {
                 "boxes": {"text": {"panel": 3}, "terms": spine, "aside": null, "text-2": null}});
             design.pages.insert("opening".into(), page(cover));
         }
+        22 => {
+            // The row of the document has a title page, pages for its chapters, one after all of them, and then those of an
+            // element, which come again; and each chapter ends with a page of its own.
+            let own = |boxes: serde_json::Value| page(json!({"own": true, "based": "text", "boxes": boxes}));
+            let given =
+                |id: &str| boxed(json!({"element": id}), page(json!({"top": 0, "foot": 0, "heading": true})).into());
+            design.pages.insert("title".into(), own(json!({"text": null, "g1": given("g1")})));
+            design.pages.insert("between".into(), own(json!({"text": null})));
+            design.pages.insert("cast".into(), page(json!({"boxes": {"text": null, "e2": given("e2")}})));
+            design.pages.insert("closing".into(), own(json!({"text": null})));
+            let again = |name: &str| json!({"design": name, "repeats": "one"});
+            let used = json!({"page": "title", "then": [again("text"), "between", again("cast")]});
+            design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        }
+        23 => {
+            // Two pages that face each other come again together, the text on the one and an element on the other, with one
+            // laid by hand among them, and one after them all.
+            let own = |boxes: serde_json::Value| page(json!({"own": true, "based": "text", "boxes": boxes}));
+            let e3 = boxed(json!({"element": "e3"}), json!({"top": 0, "height": 200}));
+            design.pages.insert("facing".into(), page(json!({"boxes": {"text": null, "e3": e3, "aside": aside}})));
+            design.pages.insert("among".into(), own(json!({"text": null})));
+            design.pages.insert("after".into(), own(json!({"text": null})));
+            let two = json!({"design": "text", "repeats": "two"});
+            let used = json!({"page": "text", "then": ["facing", "text", "among", two, "facing", "after"]});
+            design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        }
         21 => {
             // A text of its own goes on under the running text, which is as high as what is in it, and has an element with
             // pages of its own; the notes of both have a box; and both say where they go on.
@@ -849,15 +875,16 @@ fn with_boxes(which: usize) -> Design {
         // After the first of the document's own come those that go on.
         12 | 15 => json!(["text"]),
         19 => json!(["more"]),
+        22 => json!([{"design": "text", "repeats": "one"}, "closing"]),
         _ => json!([]),
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left", "right", "page", "right", "page", "page", "page",
+        "page", "page", "left", "right", "page", "right", "page", "page", "page", "page", "page",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     // Of the pages laid by hand all are the document's own, and the text goes through them.
-    if which != 17 {
+    if ![17, 23].contains(&which) {
         design.uses.insert("level-1".into(), used);
     }
     design
@@ -1752,7 +1779,11 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             } else if dice.next(3) == 0 {
                 let there = &page.boxes[dice.next(page.boxes.len())];
                 let (of, wider) = (&there.name, by(dice, 20));
+                let here = ["begins", "ends", "stops", "out"][n / 4 % 4];
+                let holds_text = !["words", "image", "nothing", "name", "number"].contains(&there.carries.as_str());
                 let said = match n % 4 {
+                    // It begins on this page, or is on none after it, or not on this alone.
+                    2 | 3 if !holds_text => json!({"here": here}),
                     0 if there.carries == "image" => {
                         let (file, extension) = &own_pictures().1[n % 3];
                         json!({"carries": {"image": {"file": file, "extension": extension}}, "tone": "grey"})
@@ -1765,7 +1796,17 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                 };
                 say(json!({"on": "box", "box": of, "said": said}));
             } else {
-                say(json!({"on": "page", "said": {"top": by(dice, 60), "outer": by(dice, 20)}}));
+                let (top, outer) = (by(dice, 60), by(dice, 20));
+                match n % 3 {
+                    // A page of the writer's own stands after this one, empty or with an element on it.
+                    0 => {
+                        let ids: Vec<&str> = book.flow.read.elements.iter().filter_map(|e| e.id.as_deref()).collect();
+                        let shown = json!({"carries": {"element": ids[n % ids.len()]}, "top": 0, "height": 120});
+                        let drawn = if n % 2 == 0 { json!({format!("after-{n}"): shown}) } else { json!({}) };
+                        say(json!({"on": "after", "said": {"top": top, "drawn": drawn}}));
+                    }
+                    _ => say(json!({"on": "page", "said": {"top": top, "outer": outer}})),
+                }
             }
         }
     }
@@ -1818,7 +1859,7 @@ fn tie(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize, page: &map::
 
 #[test]
 fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_from_the_start() {
-    const WAYS: usize = 8;
+    const WAYS: usize = 10;
     let slept = throws(6_364_136_223, WAYS, |turn, mut dice, which, alone| {
         let mut slept = 0;
         let (mut doc, mut design) = match which {
@@ -1829,6 +1870,8 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             5 => (book_of(5), with_boxes(16)),
             6 => (book_of(5), with_boxes(12)),
             7 => (book_of(5), with_boxes(13)),
+            8 => (book_of(5), with_boxes(22)),
+            9 => (book_of(5), with_boxes(23)),
             _ => (book_of(4), {
                 let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "right"}}));
                 say(&mut design, json!({"even": true, "grid": 14}));

@@ -3,12 +3,14 @@
 //! What is done to a page is a change of the design, worked out here and
 //! written by the window as the writer's own, by its path: one step of undo.
 //! The pages of the document, or of an element that has pages of its own, are
-//! a list of designs in `uses`, the first for its first page and the last for
-//! all the rest (`Design::pages_of`). A page that is laid by hand has a place
-//! of its own in that list, and a design that is its own alone (`own`): what is
-//! said of that page alone is said there, as its boxes and what each carries.
-//! Where a page is made by the last of the list, the list is first made as long
-//! as to reach it, each page before it by the design it has.
+//! a row of designs in `uses`, of which one comes again for as long as there is
+//! more to put on it: the last, or those that are said to (`Design::pages_of`).
+//! A page that is laid by hand has a place of its own in that row, and a design
+//! that is its own alone (`own`): what is said of that page alone is said there,
+//! as its boxes and what each carries. Where a page is one of those that come
+//! again, the row is first made as long as to reach it, with a place for each of
+//! them up to it ([`Run::reached`]). Such a place is passed by where the text
+//! does not come so far, and one that was laid by hand is not.
 //!
 //! - **A page added**, after or before another, is empty: its design is based
 //!   on that of the pages that come after all those laid, without what carries
@@ -34,7 +36,7 @@ use serde_json::{Value, json};
 use crate::read::carried::Pages;
 use crate::read::design::{Design, TEXT, step_of};
 use crate::read::reading::Element;
-use crate::read::sheet::{ALL, BASED, BOXES, Carries, NAME, OWN, Use};
+use crate::read::sheet::{ALL, BASED, BOXES, Carries, InRow, NAME, OWN, Use};
 use crate::set::book::Book;
 
 /// Where a box stands on a page, by any of which it has a place of its own.
@@ -133,14 +135,48 @@ struct Run<'a> {
     key: String,
     element: Option<&'a Element>,
     pages: &'a Pages,
-    /// Where the page stands among them, counted from 0.
-    at: usize,
+    /// Which page of their row it is, and how many came before it that are the same one.
+    nth: usize,
+    copy: usize,
 }
 
 impl Run<'_> {
-    /// The designs of the pages, from the first to that which is for all the rest.
-    fn list(&self) -> Vec<String> {
-        self.pages.designs.clone()
+    /// The row of pages, made so long that this page has a place of its own in it, and those of the same run that are
+    /// asked for too; and where in it they stand.
+    fn reached(&self, others: &[(usize, usize)]) -> (Vec<InRow>, Vec<usize>) {
+        let asked: Vec<(usize, usize)> = [(self.nth, self.copy)].iter().chain(others).copied().collect();
+        let mut list: Vec<InRow> = Vec::new();
+        let mut at = vec![0; asked.len()];
+        let mut nth = 0;
+        while nth < self.pages.row.len() {
+            let unit = self.pages.unit(nth);
+            let long = unit.last + 1 - unit.first;
+            for (at, (of, copy)) in at.iter_mut().zip(&asked).filter(|(_, (of, _))| unit.all().contains(of)) {
+                *at = list.len() + of - unit.first + if unit.again { copy * long } else { 0 };
+            }
+            let copies = asked.iter().filter(|(of, _)| unit.again && unit.all().contains(of)).map(|(_, copy)| copy + 1);
+            for _ in 0..copies.max().unwrap_or(0) {
+                list.extend(self.pages.row[nth..=unit.last].iter().map(|one| one.design.clone().into()));
+            }
+            list.extend(self.pages.row[nth..=unit.last].iter().cloned());
+            nth = unit.last + 1;
+        }
+        (list, at)
+    }
+
+    /// The design of the page.
+    fn name(&self) -> &str {
+        self.pages.design(self.nth)
+    }
+
+    /// Whether the page, or one so many after it in the row, has a place of its own among its pages, which can be taken
+    /// away and moved: one laid by hand, or one whose design is another than that of those that the text goes on on.
+    /// A first page made as those are has none.
+    fn comes_once(&self, design: &Design, after: usize) -> bool {
+        let (nth, pages) = (self.nth + after, self.pages);
+        nth < pages.row.len()
+            && !pages.unit(nth).again
+            && (design.is_own(pages.design(nth)) || pages.design(nth) != pages.design(pages.home))
     }
 }
 
@@ -148,11 +184,9 @@ impl Run<'_> {
 pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
     let run = run_of(book, n)?;
     let design = &book.design;
-    let list = run.list();
-    let last = list.len() - 1;
-    let name = list.get(run.at.min(last))?.clone();
+    let name = run.name().to_owned();
     let (page_key, then_key) = keys_of(design, &run);
-    let key = if run.at == 0 { page_key } else { then_key };
+    let key = if run.nth == 0 { page_key } else { then_key };
     let every = run
         .element
         .filter(|e| key == e.like)
@@ -162,8 +196,8 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         called: design.pages.get(&name).and_then(|said| said.get(NAME)).and_then(Value::as_str).map(str::to_owned),
         own: design.is_own(&name),
         based: design.is_own(&name).then(|| based_of(design, &name)),
-        once: comes_once(design, &list, run.at),
-        first: run.at == 0,
+        once: run.comes_once(design, 0),
+        first: run.nth == 0,
         every,
         design: name,
     })
@@ -181,54 +215,61 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     }
     let run = run_of(book, n)?;
     let design = &book.design;
-    let mut list = run.list();
-    let last = list.len() - 1;
+    let (mut list, places) = run.reached(&[]);
+    let at = places[0];
     let mut out = Laid { page: number, ..Laid::default() };
     let mut page = |name: &str, said: Value| _ = out.say.insert(format!("pages/{}", step_of(name)), said);
     match laying {
         Laying::After { id } | Laying::Before { id } => {
             let name = own_name(id)?;
-            reach(&mut list, run.at);
             let after = matches!(laying, Laying::After { .. });
-            list.insert(run.at + usize::from(after), name.clone());
-            page(&name, empty_page(design, &list[list.len() - 1]));
+            list.insert(at + usize::from(after), name.clone().into());
+            page(&name, empty_page(design, run.pages.design(run.pages.home)));
             out.page = number + usize::from(after);
         }
         Laying::Copy { id } => {
             let name = own_name(id)?;
-            reach(&mut list, run.at);
-            page(&name, copy_of(book, n, &list[run.at]));
-            list.insert(run.at + 1, name);
+            page(&name, copy_of(book, n, run.name()));
+            list.insert(at + 1, name.into());
             out.page = number + 1;
         }
         Laying::Away => {
-            if !comes_once(design, &list, run.at) {
+            if !run.comes_once(design, 0) {
                 return None;
             }
-            let name = list.remove(run.at);
-            if design.is_own(&name) && !list.contains(&name) {
+            let name = list.remove(at).design;
+            if design.is_own(&name) && list.iter().all(|one| one.design != name) {
                 out.let_go.push(name);
             }
             out.page = number.min(book.pages.len().saturating_sub(1)).max(1);
         }
         Laying::Move { count, to } => {
             let count = (*count).clamp(1, 2);
-            if (run.at..run.at + count).any(|at| !comes_once(design, &list, at)) {
+            if (0..count).any(|n| !run.comes_once(design, n)) {
                 return None;
             }
             // Where it is to stand, among the same pages: before a page of them, or after the last.
             let there = match to.checked_sub(1).and_then(|to| run_of(book, to)) {
-                Some(there) if there.key == run.key => there.at,
-                _ if to.checked_sub(1)? == book.pages.len() || is_after(book, &run, to - 1) => last,
+                Some(there) if there.key == run.key => Some((there.nth, there.copy)),
+                _ if to.checked_sub(1)? == book.pages.len() || is_after(book, &run, to - 1) => None,
                 _ => return None,
             };
-            if there >= run.at && there <= run.at + count {
+            let (at, there) = match there {
+                Some(there) => {
+                    let (reached, places) = run.reached(&[there]);
+                    list = reached;
+                    (places[0], places[1])
+                }
+                // After the last: before the one for all the rest, where none is said to come again.
+                None if list.iter().any(|one| one.repeats.is_some()) => (at, list.len()),
+                None => (at, list.len() - 1),
+            };
+            if there >= at && there <= at + count {
                 return None;
             }
-            reach(&mut list, there.max(run.at + count - 1));
-            let moving: Vec<String> = list.drain(run.at..run.at + count).collect();
-            let there = if there > run.at { there - count } else { there };
-            out.page = number - run.at + there;
+            let moving: Vec<InRow> = list.drain(at..at + count).collect();
+            let there = if there > at { there - count } else { there };
+            out.page = (number + there).saturating_sub(at).max(1);
             list.splice(there..there, moving);
         }
         Laying::Design { name, every, id } => {
@@ -238,8 +279,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             if *every {
                 return every_page(design, &run, name, number);
             }
-            reach(&mut list, run.at);
-            let now = list[run.at].clone();
+            let now = run.name().to_owned();
             if design.is_own(&now) {
                 let said = own_based_on(design, &now, name);
                 out.let_go.push(now.clone());
@@ -247,14 +287,13 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             } else {
                 let own = own_name(id)?;
                 page(&own, json!({OWN: true, BASED: name}));
-                list[run.at] = own;
+                list[at] = own.into();
             }
         }
         Laying::Apart { .. } => return None,
         Laying::Make { id, name } => {
             let made = format!("design-{}", own_id(id)?);
-            reach(&mut list, run.at);
-            let now = list[run.at].clone();
+            let now = run.name().to_owned();
             let alone = book.pages[n].alone.as_deref();
             if design.is_own(&now) {
                 let said = design.pages.get(&now).cloned().unwrap_or_default();
@@ -275,7 +314,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                     said[BOXES] = drawn.clone();
                 }
                 page(&own, said);
-                list[run.at] = own;
+                list[at] = own.into();
             }
         }
     }
@@ -302,14 +341,14 @@ fn apart(book: &Book, number: usize, element: &str, every: bool, id: &str) -> Op
     let of = &read.elements[at];
     let is = of.is.as_ref()?;
     let first = match of.pages.as_deref() {
-        Some(pages) => pages.designs.first()?.clone(),
+        Some(pages) => pages.design(0).to_owned(),
         None => book.pages.get(number - 1)?.design.as_deref()?.to_owned(),
     };
     // Of every one like it where its pages are said, or else of what it is; of it alone, by its id.
     let key = match every {
         true => [of.like.clone(), format!("level-{}", of.level)]
             .into_iter()
-            .find(|key| design.uses.get(key).is_some_and(|u| !u.page.trim().is_empty()))
+            .find(|key| design.uses.get(key).is_some_and(|u| !u.page.is_none()))
             .unwrap_or_else(|| is.id.to_string()),
         false => format!("#{element}"),
     };
@@ -321,10 +360,10 @@ fn apart(book: &Book, number: usize, element: &str, every: bool, id: &str) -> Op
 fn apart_of_level(book: &Book, number: usize, level: &str, id: &str) -> Option<Laid> {
     let design = &book.design;
     design.is_of(level)?;
-    let used = design.uses.get(level).filter(|u| !u.page.trim().is_empty());
+    let used = design.uses.get(level).filter(|u| !u.page.is_none());
     let first = match used {
-        Some(used) => design.pages_of(Some(used)).first()?.clone(),
-        None => design.pages_of(None).last()?.clone(),
+        Some(used) => design.pages_of(Some(used)).first()?.design.clone(),
+        None => read_home(design),
     };
     apart_on(design, number, (level, true), &first, level, id)
 }
@@ -367,7 +406,7 @@ fn apart_on(
         }
         let based = if design.is_own(first) { based_of(design, first) } else { first.to_owned() };
         // What it was made for, so that Back to the name can leave the pages as they were before it.
-        let was = design.uses.get(key).map(|used| used.page.trim()).filter(|page| !page.is_empty());
+        let was = design.uses.get(key).map(|used| used.page.design.trim()).filter(|page| !page.is_empty());
         let made_for = json!({"key": key, "was": was});
         out.say.insert(format!("pages/{}", step_of(&made)), json!({BASED: based, BOXES: boxes, APART_OF: made_for}));
         out.say.insert(format!("uses/{}/page", step_of(key)), made.into());
@@ -392,30 +431,25 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
     if pages.by != 0 {
         return None;
     }
-    let mut start = n;
-    loop {
-        let here = &book.pages[start];
-        if here.on != page.on {
-            return None;
+    let nth = pages.nth(if page.opens { 0 } else { page.from.nth });
+    let mut copy = 0;
+    // Of those that the text goes on on it is known which it is where they all stand together from the first of them.
+    if pages.unit(nth).again {
+        for (start, here) in book.pages[..=n].iter().enumerate().rev() {
+            if here.on != page.on {
+                return None;
+            }
+            let of = pages.nth(if here.opens { 0 } else { here.from.nth });
+            if of < pages.unit(nth).first {
+                break;
+            }
+            copy += usize::from(start < n && of == nth && here.design.is_some());
+            if here.opens && page.on.is_some() {
+                break;
+            }
         }
-        if start == 0 || (page.on.is_some() && here.opens) {
-            break;
-        }
-        start -= 1;
     }
-    if page.on.is_some() && !book.pages[start].opens {
-        return None;
-    }
-    let at = book.pages[start..n].iter().filter(|p| p.design.is_some()).count();
-    Some(Run { key, element, pages, at })
-}
-
-/// Whether a page has a place of its own among its pages, which can be taken away and moved: one laid by hand, or one
-/// whose design is another than that of all that come after those that come once. A first page made as all the rest
-/// are has none.
-fn comes_once(design: &Design, list: &[String], at: usize) -> bool {
-    let last = list.len() - 1;
-    at < last && (design.is_own(&list[at]) || list[at] != list[last])
+    Some(Run { key, element, pages, nth, copy })
 }
 
 /// Whether a page is the first after all of some pages.
@@ -440,13 +474,10 @@ fn own_id(id: &str) -> Option<&str> {
     (!id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')).then_some(id)
 }
 
-/// Makes the list as long as to give the page at `at` a place of its own, the
-/// pages before it as they are, and that for all the rest last.
-fn reach(list: &mut Vec<String>, at: usize) {
-    let rest = list[list.len() - 1].clone();
-    while list.len() < at + 2 {
-        list.insert(list.len() - 1, rest.clone());
-    }
+/// The design of the pages of the document that the text goes on on.
+fn read_home(design: &Design) -> String {
+    let pages = Pages::of_all(design);
+    pages.design(pages.home).to_owned()
 }
 
 /// A page with nothing on it, as the pages after all those laid are, but for the running text.
@@ -538,7 +569,7 @@ fn keys_of(design: &Design, run: &Run) -> (String, String) {
     let found = |has: &dyn Fn(&Use) -> bool| {
         all.iter().find(|key| design.uses.get(**key).is_some_and(has)).map(|key| (*key).to_owned())
     };
-    let page = found(&|u| !u.page.trim().is_empty()).unwrap_or_else(|| run.key.clone());
+    let page = found(&|u| !u.page.is_none()).unwrap_or_else(|| run.key.clone());
     let then = found(&|u| !u.then.is_empty()).unwrap_or_else(|| ALL.to_owned());
     (page, then)
 }
@@ -548,7 +579,7 @@ fn keys_of(design: &Design, run: &Run) -> (String, String) {
 fn every_page(design: &Design, run: &Run, name: &str, number: usize) -> Option<Laid> {
     let (page_key, then_key) = keys_of(design, run);
     let mut out = Laid { page: number, ..Laid::default() };
-    if run.at == 0 {
+    if run.nth == 0 {
         out.say.insert(format!("uses/{}/page", step_of(&page_key)), name.into());
         return Some(out);
     }
@@ -557,20 +588,20 @@ fn every_page(design: &Design, run: &Run, name: &str, number: usize) -> Option<L
         Some(used) if !used.then.is_empty() => used.then.clone(),
         _ => design.pages_of(None)[1..].to_vec(),
     };
-    let at = (run.at - 1).min(then.len() - 1);
-    then[at] = name.to_owned();
+    let at = (run.nth - 1).min(then.len() - 1);
+    then[at].design = name.to_owned();
     if then_key == ALL {
         keep_the_others(design, &then, &mut out.say);
     }
-    out.say.insert(format!("uses/{}/then", step_of(&then_key)), then.into());
+    out.say.insert(format!("uses/{}/then", step_of(&then_key)), row_said(&then));
     Some(out)
 }
 
 /// Says the list of designs of some pages.
-fn say_list(design: &Design, run: &Run, list: &[String], say: &mut BTreeMap<String, Value>) {
+fn say_list(design: &Design, run: &Run, list: &[InRow], say: &mut BTreeMap<String, Value>) {
     let key = step_of(&run.key);
-    say.insert(format!("uses/{key}/page"), list[0].clone().into());
-    say.insert(format!("uses/{key}/then"), list[1..].to_vec().into());
+    say.insert(format!("uses/{key}/page"), row_said(&list[..1])[0].take());
+    say.insert(format!("uses/{key}/then"), row_said(&list[1..]));
     if run.key == ALL {
         keep_the_others(design, &list[1..], say);
     }
@@ -578,14 +609,20 @@ fn say_list(design: &Design, run: &Run, list: &[String], say: &mut BTreeMap<Stri
 
 /// What says nothing of the pages after the first of an element has those of
 /// the document: where those are another, it is said what it had.
-fn keep_the_others(design: &Design, then: &[String], say: &mut BTreeMap<String, Value>) {
+fn keep_the_others(design: &Design, then: &[InRow], say: &mut BTreeMap<String, Value>) {
     let had = design.pages_of(None)[1..].to_vec();
-    if had == then {
+    if had == then || then.iter().any(|one| one.repeats.is_some()) {
+        // Of a row that says which of them come again they have those (`Design::pages_of`).
         return;
     }
     for (key, used) in &design.uses {
         if key != ALL && used.then.is_empty() {
-            say.insert(format!("uses/{}/then", step_of(key)), had.clone().into());
+            say.insert(format!("uses/{}/then", step_of(key)), row_said(&had));
         }
     }
+}
+
+/// A row of pages as a design says it.
+fn row_said(row: &[InRow]) -> Value {
+    serde_json::to_value(row).unwrap_or_default()
 }

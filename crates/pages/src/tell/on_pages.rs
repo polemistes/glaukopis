@@ -101,7 +101,7 @@ pub fn tell(made: &mut PagesMade, book: &Book, adjusted: &[Adjusted]) {
 fn acting(book: &Book, all: &[&Adjusted]) -> Vec<Vec<usize>> {
     let flow = &book.flow;
     let mut in_texts: HashMap<&str, Vec<usize>> = HashMap::new();
-    let mut of_pages = Vec::new();
+    let (mut of_pages, mut after) = (Vec::new(), Vec::new());
     for (n, one) in all.iter().enumerate() {
         match one.on {
             On::Page | On::Box => {
@@ -109,6 +109,7 @@ fn acting(book: &Book, all: &[&Adjusted]) -> Vec<Vec<usize>> {
                     of_pages.push((n, said, letter_of(flow, one)));
                 }
             }
+            On::After => after.push((n, letter_of(flow, one))),
             _ if one.from.is_some() => in_texts.entry(&one.element).or_default().push(n),
             _ => {}
         }
@@ -129,9 +130,16 @@ fn acting(book: &Book, all: &[&Adjusted]) -> Vec<Vec<usize>> {
             }
         }
         for (n, said, letter) in &of_pages {
-            if !here.contains(n) && pinned_on(page, all[*n], said, *letter) {
+            // What says which pages a box is on is told where it begins to be so.
+            let is_here = Pin::here(all[*n]).is_some() && letter.is_some_and(|(item, at)| page.has(item, at));
+            if !here.contains(n) && (is_here || pinned_on(page, all[*n], said, *letter)) {
                 here.push(*n);
             }
+        }
+        // One of the pages that follow a letter is made by what is said of it, which is that many of those of the letter.
+        if let Some((item, at, nth)) = page.follows {
+            let of_letter = after.iter().filter(|(_, letter)| *letter == Some((item, at)));
+            here.extend(of_letter.map(|(n, _)| *n).nth(nth));
         }
         here.sort_unstable();
         out.push(here);

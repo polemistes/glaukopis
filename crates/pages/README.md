@@ -130,6 +130,7 @@ told.
 | piece, `Piece` | One column of text on a page, with all that is put in it; it may be made smaller as a whole |
 | state, `State` | All that the pages before have decided of what comes: how far the text has come, and what is still owed |
 | opening | The pages that are seen together: two that face each other, or one that faces none |
+| row, unit | The pages of the document or of an element in their order; what a page is among them |
 | pin | What is said of one page alone, kept by a letter; the page is the one that has the letter. A page laid by hand has a design of its own instead, and a place in the list of designs (`laying.rs`) |
 | stop | A page that has a box for an element or a picture that the box names |
 | own text | An element that a box shows, with all that is under it: as a new document, with the element at its top (`own.rs`) |
@@ -394,9 +395,30 @@ has:
   within the margins, until a `null` lets it go;
 - *left*: what is otherwise where it stands at the left.
 
-`uses` says which an element has: `page` for its first, `then` for those after it,
-one for each, the last for all the rest. An element with pages of its own begins a
-page.
+`uses` says which an element has, as a **row**: `page` for its first, `then` for those
+after it. An element with pages of its own begins a page. What each page is in its row is
+its `Unit` (`carried.rs`):
+
+- it may *come again* (`{"design": …, "repeats": "one"}`) for as long as any text on it has
+  more to come, and the next in the row comes after that; or it does together with the one
+  after it, which it faces (`"two"`). Where nothing in the row says it, the last comes again.
+- one that was *laid by hand*, with a design of its own (`own`), is always there. Any other
+  comes as the text does, and is passed by where the text has ended: so a page laid by hand
+  that the text does not reach stands right after it (`Maker::coming`). Of the document's
+  own row what is said to come again is there once too.
+- the running text goes on on one of them, the row's *home*. Elements with pages of
+  their own stand in the stead of that, and what comes after it in the row stands after all of
+  them: a stretch of its own (`Rows::pages_in`), with nothing of the row of things in it.
+
+Where no page of a row comes again, what has no room is left out, and told.
+
+**A page of the writer's own can follow the text** instead (`On::After`): it stands right after
+the page that has its letter, and is no part of a row (`State::between`, `Page::follows`).
+
+**A box of a design can be on some of its pages only**, by letters in the text (`Here`): it
+*begins* on a page, that is the last it is on (*ends*), it is on none from there on (*stops*),
+or it is not on that one alone (*out*). `State::shown` has what is so from page to page. What
+goes on in it is told as in any box that is full where it never comes again (`Maker::off`).
 
 **A field** stands in any text (`Inline::Field`), and is one letter of it. In a text it
 says the name and the number of what that stands in, by the id of a level; where that

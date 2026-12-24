@@ -54,6 +54,9 @@ pub enum On {
     Table,
     Box,
     Page,
+    /// A page of the writer's own that stands right after the one that has a letter, and so follows the text. What is
+    /// said is said of that page alone.
+    After,
     /// Half of a tie: a word of one text that stands with one of another, or
     /// all of an element in step with another (`ties.rs`).
     Tie,
@@ -174,7 +177,7 @@ impl<'a> Adjusting<'a> {
 
     /// What was said of pages, and of boxes on them.
     pub fn of_pages(&self) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
-        self.all.iter().enumerate().filter(|(_, one)| matches!(one.on, On::Page | On::Box))
+        self.all.iter().enumerate().filter(|(_, one)| matches!(one.on, On::Page | On::Box | On::After))
     }
 
     /// Where pages began when they were kept.
@@ -208,7 +211,26 @@ pub struct Pin {
     /// on the page under [`DRAWN`] in the place of `boxes`.
     pub said: Said,
     pub goes: Goes,
+    /// The box of the design that is on the page of this letter, or on those before it or after it, and no others.
+    pub here: Option<(Arc<str>, Here)>,
 }
+
+/// Which of the pages of a design a box of it is on, by the letter that something is said of it with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Here {
+    /// It begins on the page of the letter, and is on none before.
+    Begins,
+    /// That is the last page that has it.
+    Ends,
+    /// It is not on that page any more, nor on any after it.
+    Stops,
+    /// It is not on that page alone.
+    Out,
+}
+
+/// What says that of a box, among what is said of it.
+const HERE: &str = "here";
 
 /// What something that is said of one page goes with, and so which page that is.
 #[derive(Debug, Clone, PartialEq)]
@@ -224,7 +246,13 @@ pub enum Goes {
     /// A place in the row, of a box that was drawn and has no letter to go
     /// with: the page on which the text comes there.
     Place,
+    /// A letter, but of the page that has it: it is a page of its own after that.
+    After,
 }
+
+/// A page of the writer's own that follows a letter: the thing and how far into its text, and how many others that
+/// follow the same letter stand before it.
+pub type Follows = (usize, usize, usize);
 
 /// How far into its thing a pin is that goes with no letter.
 pub const NO_LETTER: usize = usize::MAX;
@@ -236,14 +264,22 @@ impl Pin {
     /// What an adjustment of a page, or of a box on it, says of that page.
     pub fn said(one: &Adjusted) -> Option<Said> {
         match (one.on, &one.of) {
-            (On::Page, _) => Some(opened(&one.said)),
+            (On::Page | On::After, _) => Some(opened(&one.said)),
             (On::Box, Some(name)) => {
-                let boxes = Said::from_iter([(name.clone(), Value::from(one.said.clone()))]);
+                let mut of = one.said.clone();
+                of.remove(HERE);
+                let boxes = Said::from_iter([(name.clone(), Value::from(of))]);
                 let of = if one.drawn { DRAWN } else { "boxes" };
                 Some(Said::from_iter([(of.to_owned(), boxes.into())]))
             }
             _ => None,
         }
+    }
+
+    /// Which pages it says that a box of their design is on.
+    pub fn here(one: &Adjusted) -> Option<(Arc<str>, Here)> {
+        let name = one.of.as_deref().filter(|_| one.on == On::Box && !one.drawn)?;
+        Some((name.into(), serde_json::from_value(one.said.get(HERE)?.clone()).ok()?))
     }
 }
 
@@ -356,9 +392,27 @@ impl Adjusted {
         if !self.drawn || self.on != On::Box {
             return None;
         }
-        let carries: Carries = serde_json::from_value(self.said.get("carries")?.clone()).ok()?;
+        Drawn::of(&self.said)
+    }
+
+    /// All that boxes name on one page alone: this, which was drawn or shows something else there than on the others; or
+    /// those on this page of the writer's own.
+    pub(super) fn all_named(&self) -> Vec<Drawn> {
+        if self.on != On::After {
+            return Drawn::of(&self.said).filter(|_| self.on == On::Box).into_iter().collect();
+        }
+        let said = opened(&self.said);
+        let boxes = said.get(DRAWN).and_then(Value::as_object);
+        boxes.into_iter().flat_map(|boxes| boxes.values()).filter_map(|of| Drawn::of(of.as_object()?)).collect()
+    }
+}
+
+impl Drawn {
+    /// What a box names by what is said of it.
+    fn of(said: &Said) -> Option<Drawn> {
+        let carries: Carries = serde_json::from_value(said.get("carries")?.clone()).ok()?;
         carries.given().filter(|id| !id.is_empty())?;
-        Some(Drawn { carries, how: How::of(&read(&self.said)) })
+        Some(Drawn { carries, how: How::of(&read(said)) })
     }
 }
 

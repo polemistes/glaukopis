@@ -92,7 +92,11 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             printed: stretch.heading.is_some(),
             text: design.part(stretch.names()).text.filter(|text| text != TEXT),
             begins: begins.or(other.then_some(Begins::Page)),
-            pages: element.pages.as_ref().map(|pages| pages.designs.clone()).unwrap_or_default(),
+            pages: element
+                .pages
+                .as_ref()
+                .map(|pages| pages.row.iter().map(|one| one.design.clone()).collect())
+                .unwrap_or_default(),
             is: stretch.is.as_ref().map(|is| is.id.to_string()),
             other: stretch.is_other(),
             level: level_in_files(stretch),

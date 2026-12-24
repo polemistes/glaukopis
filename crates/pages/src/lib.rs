@@ -372,6 +372,8 @@ mod parts_tests;
 mod pictures_tests;
 #[cfg(test)]
 mod printed_tests;
+#[cfg(test)]
+mod row_tests;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 #[cfg(test)]

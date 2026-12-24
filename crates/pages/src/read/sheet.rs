@@ -480,10 +480,10 @@ impl PageDesign {
 #[serde(rename_all = "camelCase", default)]
 pub struct Use {
     /// That of the page it begins on.
-    pub page: String,
-    /// Those of the pages after it, one for each, the last for all the rest;
+    pub page: InRow,
+    /// Those of the pages after it, one for each, the last for all the rest where none of them is said to come again;
     /// as the document where nothing is said.
-    pub then: Vec<String>,
+    pub then: Vec<InRow>,
     /// Where it begins: on a page, or on one at the left or the right.
     pub begins: Option<Begins>,
 }
@@ -491,12 +491,85 @@ pub struct Use {
 impl Use {
     /// What is said here, and where nothing is, what is said there.
     pub fn over(&self, there: &Use) -> Use {
-        let not = |name: &str| name.trim().is_empty();
         Use {
-            page: if not(&self.page) { there.page.clone() } else { self.page.clone() },
+            page: if self.page.is_none() { there.page.clone() } else { self.page.clone() },
             then: if self.then.is_empty() { there.then.clone() } else { self.then.clone() },
             begins: self.begins.or(there.begins),
         }
+    }
+}
+
+/// A page of a row: its design, and whether it comes again before the next one. Where nothing is said of that it is the
+/// name of the design alone.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(from = "InRowSaid", into = "InRowSaid")]
+pub struct InRow {
+    pub design: String,
+    pub repeats: Option<Repeats>,
+}
+
+impl InRow {
+    /// No design is said.
+    pub fn is_none(&self) -> bool {
+        self.design.trim().is_empty()
+    }
+
+    pub fn is_marked(&self) -> bool {
+        self.repeats.is_some()
+    }
+}
+
+/// A page of which nothing is said but the design is that name.
+#[cfg(test)]
+impl PartialEq<&str> for InRow {
+    fn eq(&self, name: &&str) -> bool {
+        self.design == *name && !self.is_marked()
+    }
+}
+
+/// Whether a page of a row comes again for as long as anything on it has more to come.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Repeats {
+    /// It does not, though it is the last of them.
+    Not,
+    One,
+    /// It does together with the one after it, which it faces.
+    Two,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum InRowSaid {
+    Design(String),
+    Whole {
+        design: String,
+        #[serde(default)]
+        repeats: Option<Repeats>,
+    },
+}
+
+impl std::convert::From<InRowSaid> for InRow {
+    fn from(said: InRowSaid) -> InRow {
+        match said {
+            InRowSaid::Design(design) => design.into(),
+            InRowSaid::Whole { design, repeats } => InRow { design, repeats },
+        }
+    }
+}
+
+impl std::convert::From<InRow> for InRowSaid {
+    fn from(of: InRow) -> InRowSaid {
+        match of.repeats {
+            None => InRowSaid::Design(of.design),
+            repeats => InRowSaid::Whole { design: of.design, repeats },
+        }
+    }
+}
+
+impl std::convert::From<String> for InRow {
+    fn from(design: String) -> InRow {
+        InRow { design, repeats: None }
     }
 }
 
@@ -845,20 +918,44 @@ impl Design {
         in_order(all)
     }
 
-    /// The designs of the pages of an element, or of the document itself
-    /// where none is given: that of its first page, and of those after it,
-    /// the last for all the rest. There are always two.
-    pub fn pages_of(&self, of: Option<&Use>) -> Vec<String> {
+    /// The row of pages of an element, or of the document itself where none
+    /// is given: its first page, and those after it. Where none of them is said to come again the last does, for all the
+    /// rest, and there are always two.
+    pub fn pages_of(&self, of: Option<&Use>) -> Vec<InRow> {
         let all = self.uses.get(ALL);
-        let or_text = |name: &str| if name.trim().is_empty() { TEXT.to_owned() } else { name.to_owned() };
-        let usual = || match all {
-            Some(all) if !all.then.is_empty() => all.then.clone(),
-            Some(all) => vec![or_text(&all.page)],
-            None => vec![TEXT.to_owned()],
+        let first = |of: &Use| match of.page.is_none() {
+            true => InRow { design: TEXT.to_owned(), ..of.page.clone() },
+            false => of.page.clone(),
         };
-        let first = or_text(of.or(all).map_or("", |u| u.page.as_str()));
-        let then = of.map(|u| u.then.clone()).filter(|t| !t.is_empty()).unwrap_or_else(usual);
-        [first].into_iter().chain(then).collect()
+        let Some(used) = of.or(all) else { return vec![TEXT.to_owned().into(); 2] };
+        let begins = first(used);
+        let then = match all {
+            _ if !used.then.is_empty() => used.then.clone(),
+            _ if begins.is_marked() => Vec::new(),
+            Some(all) if all.page.is_marked() || all.then.iter().any(InRow::is_marked) => {
+                let whole: Vec<InRow> = [first(all)].into_iter().chain(all.then.clone()).collect();
+                self.goes_on_on(&whole)
+            }
+            Some(all) if !all.then.is_empty() => all.then.clone(),
+            Some(all) => vec![first(all)],
+            None => vec![TEXT.to_owned().into()],
+        };
+        [begins].into_iter().chain(then).collect()
+    }
+
+    /// Of a row that says which of its pages come again those that the text goes on on. An element that says nothing of
+    /// its own has these, and not what stands before them or after them.
+    fn goes_on_on(&self, row: &[InRow]) -> Vec<InRow> {
+        let of = |n: usize| match row[n].repeats {
+            Some(Repeats::One) => Some(n..n + 1),
+            Some(Repeats::Two) => Some(n..(n + 2).min(row.len())),
+            _ => None,
+        };
+        let has_text = |name: &str| self.boxes_of(name).iter().any(|(_, of)| of.carries == Carries::Text);
+        let mut again = (0..row.len()).filter_map(of);
+        let any = again.clone().next();
+        let there = again.find(|there| row[there.clone()].iter().any(|one| has_text(&one.design)));
+        row[there.or(any).unwrap_or(row.len() - 1..row.len())].to_vec()
     }
 
     /// The ground and the lines of a box, as those of a paragraph are said.
@@ -1104,9 +1201,10 @@ mod tests {
             "level-1": {"page": "opening"},
             "cover": {"page": "cover", "then": ["cover"]},
         }}));
-        let of = |name: &str| d.pages_of(d.uses.get(name)).join(" ");
+        let names = |row: Vec<InRow>| row.into_iter().map(|one| one.design).collect::<Vec<_>>().join(" ");
+        let of = |name: &str| names(d.pages_of(d.uses.get(name)));
         assert_eq!((of("level-1").as_str(), of("cover").as_str()), ("opening text more", "cover cover"));
-        assert_eq!(d.pages_of(None).join(" "), "text text more");
-        assert_eq!(Design::default().pages_of(None).join(" "), "text text");
+        assert_eq!(names(d.pages_of(None)), "text text more");
+        assert_eq!(names(Design::default().pages_of(None)), "text text");
     }
 }

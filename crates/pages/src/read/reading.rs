@@ -551,7 +551,7 @@ pub(crate) fn read_counted(
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let mut within = Within::of(row, design, &nearer.within);
     // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
-    let drawn: Vec<Drawn> = nearer.adjusted.iter().filter_map(Adjusted::names).collect();
+    let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(Adjusted::all_named).collect();
     let (mut settled, pages) = settle(row, design, &within, &drawn);
     let figures = figures(&settled, &pages, &drawn);
     // What a box shows is a text of its own, whose levels and design are not those of the document.
@@ -2343,16 +2343,20 @@ impl<'a> Reader<'a> {
                 at: NO_LETTER,
                 said: said.clone(),
                 goes: Goes::Named(id.clone()),
+                here: None,
             };
             let pin = match (lettered, &named) {
                 (Some((item, _)), Some((id, first, lane))) if self.out.items[item].lane == *lane => with(*first, id),
-                (Some((item, at)), _) => Pin { item, at, said, goes: Goes::Letter },
+                (Some((item, at)), _) => {
+                    let goes = if one.on == On::After { Goes::After } else { Goes::Letter };
+                    Pin { item, at, said, goes, here: Pin::here(one) }
+                }
                 (None, Some((id, first, _))) => with(*first, id),
                 // What was drawn and has no letter stands where the text comes to the element that keeps it;
                 // one that is kept by the document itself, which is no element of the row, on the first page.
                 (None, None) if one.drawn => {
                     let item = self.out.elements.iter().find(is_own).map_or(0, |e| e.items.start);
-                    Pin { item, at: NO_LETTER, said, goes: Goes::Place }
+                    Pin { item, at: NO_LETTER, said, goes: Goes::Place, here: None }
                 }
                 (None, None) => continue,
             };
