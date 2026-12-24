@@ -515,6 +515,9 @@ async function make(
   const now = () => designNow(project, PROJECT);
   const lacks: string[] = [];
   const step = (change: () => void) => adjusting.change(change);
+  /** Every page that is made by a design. */
+  const everyLike = (name: string) =>
+    adjusting.places.find((place) => place.at === 'everywhere' && (place.of ?? 'text') === name)!;
 
   // ---- the levels ----
   const levels = (target.levels ?? []) as string[];
@@ -576,7 +579,7 @@ async function make(
       if (!said) {
         if (!boxesOf(name).includes(box)) continue;
         await take({ page, box: { name: box, nth: 0 } });
-        adjusting.choose(adjusting.places.find((place) => (place.of ?? 'text') === name)!);
+        adjusting.choose(everyLike(name));
         await adjusting.letBoxGo();
         await settled();
         continue;
@@ -610,7 +613,7 @@ async function make(
       }
       if ('carries' in said) {
         await take({ page, box: { name: box, nth: 0 } });
-        adjusting.choose(adjusting.places.find((place) => (place.of ?? 'text') === name)!);
+        adjusting.choose(everyLike(name));
         const id = at(said.carries, 'element');
         const brought = type.elements?.find((one) => one.id === id);
         if (brought && !project.node(String(id))) {
