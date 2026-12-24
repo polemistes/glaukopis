@@ -1,6 +1,7 @@
 {
   "fonts": {"text": "Libertinus Serif", "heading": "Libertinus Serif", "code": "DejaVu Sans Mono"},
   "colours": {"text": "#000000"},
+  "captions": {"figure": {"kind": "caption-number"}, "table": {"kind": "caption-number"}},
   "styles": {
     "text": {
       "font": "@text",

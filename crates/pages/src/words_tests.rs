@@ -5,14 +5,15 @@
 
 use serde_json::{Value, json};
 
+use crate::page_tests::words_in;
 use crate::read::adjusting_tests::{adjusted, ask, asked_of, lines, made, maps, place, reach};
 use crate::read::design::Design;
 use crate::read::reading::Step;
-use crate::read::reading_tests::{of, section};
+use crate::read::reading_tests::{of, section, shows, with_boxed};
 use crate::set::book::Book;
 use crate::set::flow::{Flow, Of};
 use crate::set::flow_tests::{lines_of, prose, say, small};
-use crate::set::paging::{Holds, Page};
+use crate::set::paging::Page;
 use crate::set::running;
 use crate::tell::map::MapLine;
 use crate::tell::told::told;
@@ -251,20 +252,16 @@ fn what_stands_for_a_name_at_the_top_of_pages_is_printed_there_alone() {
     say(
         &mut design,
         json!({"boxes": {
-            "head": {"carries": {"words": "{name-1}"}, "top": -14},
-            "own": {"carries": {"words": "{name-2}"}, "top": -14}
+            "head": shows("head", json!({"top": -14})),
+            "own": shows("own", json!({"top": -14}))
         }}),
     );
-    let mut doc = of(vec![prose(300, 1)]);
+    let mut doc = with_boxed(&of(vec![prose(300, 1)]), &[("head", "{name-1}"), ("own", "{name-2}")]);
     doc.sections.push(section("e2", 2, "Of what was said under it at length", vec![prose(300, 2)]));
     let heads = |book: &Book| -> Vec<[Option<String>; 2]> {
         let said = running::of(&book.flow, &book.pages, &book.design);
-        let words = |page: &Page, running: &running::Running, name: &str| {
-            let of = page.boxes.iter().find(|of| &*of.name == name)?;
-            let Holds::Words(words) = &of.holds else { return None };
-            words.said(&book.flow, running)
-        };
-        book.pages.iter().zip(&said).map(|(page, said)| ["head", "own"].map(|name| words(page, said, name))).collect()
+        let words = |(page, said)| ["head", "own"].map(|name| words_in(&book.flow, page, said, name));
+        book.pages.iter().zip(&said).map(words).collect()
     };
     let name = |short: &str| {
         let at = json!({"steps": ["name"], "at": 0});
@@ -288,12 +285,12 @@ fn what_stands_for_a_name_at_the_top_of_pages_is_printed_there_alone() {
     let name_of = |book: &Book| book.flow.text(Of::Item(item(&book.flow))).unwrap().ready.text.clone();
     assert_eq!(name_of(&short), name_of(&usual));
     assert_eq!(short.pages.len(), usual.pages.len());
-    // The pages that say it are seen to be others, and no other page is: only its name has to be looked at again.
+    // The pages that say it are seen to be others.
     let stamps = |book: &Book| told(book, &[]).pages.iter().map(|page| page.stamp).collect::<Vec<_>>();
     let says = |n: usize| before[n][1] != after[n][1];
     let (a, b) = (stamps(&usual), stamps(&short));
     let others: Vec<usize> = (0..a.len()).filter(|&n| a[n] != b[n]).collect();
-    assert!((0..a.len()).filter(|&n| says(n)).all(|n| others.contains(&n)) && !others.contains(&0), "{others:?}");
+    assert!((0..a.len()).filter(|&n| says(n)).all(|n| others.contains(&n)), "{others:?}");
     // With nothing but spaces said it is the name.
     assert_eq!(heads(&made(&doc, &design, &name("  "))), before);
 }

@@ -440,6 +440,8 @@ describe('on the pages the typesetting is tried on', () => {
           cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
         ];
       };
+      // A box with an element is taken before what is in it: the word is then one press further in.
+      const pressed = (at: [number, number]) => clicks(map, at, at, at, at);
       let [words, spaces, cells, numbers] = [0, 0, 0, 0];
       for (const box of map.boxes)
         for (const thing of box.things) {
@@ -516,8 +518,8 @@ describe('on the pages the typesetting is tried on', () => {
             });
         }
       expect(words).toBeGreaterThan(8);
-      // The pages whose names have numbers.
-      expect(numbers > 0).toBe(/article-1|thesis-11/.test(file));
+      // The page whose names have numbers.
+      expect(numbers > 0).toBe(/article-1/.test(file));
       // The two pages that have a table on them.
       expect(cells > 20).toBe(/article-1|thesis-11/.test(file));
       expect(spaces).toBeGreaterThan(3);

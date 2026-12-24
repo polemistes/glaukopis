@@ -23,10 +23,6 @@ const ELSEWHERE: Record<string, string> = {
   'page boxes': 'a box is taken',
   'box style': 'the text in it is taken',
   'box carries': 'chosen in a row of its own (`boxes/Contains.svelte`)',
-  // Of an image that a design held itself, which no box is said to have any more: it is said of the image in the box.
-  ...Object.fromEntries(
-    ['showX', 'showY', 'enlarged', 'tone', 'ink'].map((name) => [`box ${name}`, 'of the image']),
-  ),
   // They are written where the line stands on the page.
   'box continuedOnSays': 'what the line says',
   'box continuedFromSays': 'the same of the other',

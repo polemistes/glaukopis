@@ -93,7 +93,6 @@ impl Moved {
         out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.between =
             state.between.iter().map(|&(item, at, nth)| Some((self.item(item)?, at, nth))).collect::<Option<_>>()?;
-        out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
         Some(out)
     }
 
@@ -178,11 +177,6 @@ impl Book {
     /// were made for it; the others are as they were, but for their numbers
     /// and what they say of themselves.
     pub fn follow(&mut self, read: Read) -> Vec<usize> {
-        if read.pictures != self.flow.read.pictures {
-            // A picture that the design holds has come, or is gone: any page may have it.
-            *self = Book::after(read, self.design.clone(), Some(self));
-            return (0..self.pages.len()).collect();
-        }
         // Where the pages came to be kept otherwise, any page may end elsewhere, though nothing is written otherwise.
         let kept = read.kept != self.flow.read.kept;
         let flow = Flow::after(read, Some(&self.flow));

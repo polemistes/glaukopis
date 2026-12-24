@@ -31,8 +31,8 @@ describe('how text goes about a picture or a box', () => {
     expect(goingOfBox({ away: null }, { boxes: [text, mine] }, 'b1')).toBe('under');
     // A box it does not reach says nothing of it, nor one that has no text.
     const far = box('text', 'text', 500, 500);
-    const words = box('number', 'words', 50, 50);
-    expect(goingOfBox({ away: null }, { boxes: [far, words, mine] }, 'b1')).toBe('over');
+    const number = box('number', 'number', 50, 50);
+    expect(goingOfBox({ away: null }, { boxes: [far, number, mine] }, 'b1')).toBe('over');
   });
 
   it('is said of a box by its distance, or by what is in front', () => {

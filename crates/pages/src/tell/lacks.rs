@@ -21,7 +21,7 @@ use crate::read::reading::{Item, What};
 use crate::read::shapes::turned;
 use crate::read::sheet::Rect;
 use crate::set::book::Book;
-use crate::set::paging::{Holds, Page, PageBox};
+use crate::set::paging::{Page, PageBox};
 
 /// How near to an edge of a page something must come to reach it, and how
 /// near to the end of what is printed past the edge to be printed so far:
@@ -124,14 +124,6 @@ fn names(book: &Book) -> Names {
     }
     let mut out = Names::new();
     items(&book.flow.read.items, &mut out);
-    // The pictures that a design holds of its own have no name but their file's.
-    for of in book.pages.iter().flat_map(|page| &page.boxes) {
-        if let Holds::Image(held) = &of.holds
-            && let Some(seen) = &held.seen
-        {
-            out.entry(typst::utils::hash128(&seen.image)).or_insert((held.of.file.clone(), None));
-        }
-    }
     out
 }
 

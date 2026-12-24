@@ -1,4 +1,4 @@
-//! What stands beside the line it belongs to: notes, pictures and parts in a
+//! What stands beside the line it belongs to: notes, pictures and elements in a
 //! margin, each in a box of its own.
 //!
 //! It is placed when all lines of the page have their places, and so takes no
@@ -188,16 +188,7 @@ impl Maker<'_> {
         let there = &sheet.boxes[of];
         let design = BoxDesign { top: Some(0.0), foot: None, height: most, ..(*there.of).clone() };
         let (name, named, look) = (there.name.clone(), there.named.clone(), there.look.clone());
-        let alone = SheetBox {
-            of: design.into(),
-            name,
-            named,
-            look,
-            words: None,
-            image: None,
-            same: None,
-            onward: Default::default(),
-        };
+        let alone = SheetBox { of: design.into(), name, named, look, same: None, onward: Default::default() };
         let (there, rest) = match &load {
             Load::Carried(rest) => {
                 let goes_on = if most.is_some() { GoesOn::There } else { GoesOn::Not };
@@ -231,10 +222,10 @@ impl Maker<'_> {
         let high = letters::capital(self.flow.read.asides.text.as_ref());
         things.sort_by(|a, b| a.top(high).total_cmp(&b.top(high)));
         let apart = self.text.line / 2.0;
-        // What else stands there. The text itself is not in a margin, and a picture of the design that the text takes no
-        // heed of lies behind all else, or over it.
+        // What else stands there. The text itself is not in a margin, and an image that only boxes show and the text takes
+        // no heed of lies behind all else, or over it.
         let is_there = |(b, of): &(&PageBox, &SheetBox)| {
-            let heeded = of.of.away.is_some() || !matches!(b.holds, Holds::Image(_));
+            let heeded = of.of.away.is_some() || !self.is_mark(&of.of.carries);
             let held = b.stays || !matches!(&b.holds, Holds::Carried(p) if p.is_empty());
             held && heeded && !matches!(b.holds, Holds::Text(_)) && side_by_side(&b.room, room)
         };

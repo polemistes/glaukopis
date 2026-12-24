@@ -1,81 +1,31 @@
 //! What a page says of itself: its number, and the names it stands under,
-//! in the words a box has of its own.
+//! in the fields of the texts on it.
 //!
 //! It is worked out when all pages are made, and has no part in how they are
 //! made: so a page that only comes to have another number is the same page.
 //! So are the numbers of pages that its text says (`leads.rs`).
 //!
-//! How a page is numbered is `numbered.rs`. In such words `{page}` is the number of the page, where it is shown,
-//! `{pages}` how many
-//! there are, `{title}`, `{subtitle}`, `{author}`, `{date}` and `{place}` those of the document,
-//! `{affiliation}` and `{email}` those of its first author,
-//! `{name}` the element whose pages these are, `{name-1}` the name so deep
-//! that the page stands under and `{number-1}` its number, and `{name-scene}`
-//! and `{number-scene}` those of the element that is of the level or the other
-//! part with that id, or an other part that is like that level. Where one
-//! begins on the page it is the first that does, else the one before. `@`
-//! and a name is a word of the document's language, as before a figure.
-//! Where all the fields in them come to nothing, nothing is printed.
+//! How a page is numbered is `numbered.rs`. A field (`Late` in `fields.rs`) says the number of the page, where it is
+//! shown, how many pages there are, or the name or the number of an element: of the one whose pages these are, of that
+//! which the page stands under at some depth, or of that which is of a level or an other part by its id, or an other part
+//! that is like that level. Where one begins on the page it is the first that does, else the one before.
 
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::filling::part_of;
-use super::fitted::fitted;
 use super::flow::{Flow, Of};
 use super::leads::Numbers;
-use super::lines::{Line, Measured, Room, Want};
+use super::lines::{Line, Measured};
 use super::numbered::{self, Numbered};
 use super::onward;
 use super::paging::{Holds, Page, PageBox};
 use super::source;
-use crate::read::counting::Sign;
 use crate::read::design::Design;
 use crate::read::fields::{DEEP, Late, Whose, slots};
-use crate::read::letters;
-use crate::read::reading::{About, Element, Lane};
-use crate::read::ready::Ready;
-use crate::read::settings::{Align, Look, Pad, Said, over};
+use crate::read::reading::{Element, Lane};
 use crate::read::shapes::turned;
-use crate::read::sheet::{BoxDesign, Rect};
-use glaukopis_document::Says;
-use glaukopis_document::kinds::OwnKind;
-
-/// The style of words in a box of their own.
-const STYLE: &str = "running";
-/// One piece of some words.
-#[derive(Debug, Clone, PartialEq)]
-enum Part {
-    Words(String),
-    /// What is told of the document.
-    Told(Says),
-    /// What the page says.
-    Late(Late),
-}
-
-/// The words of a box, as they are said, and how they look.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Words {
-    parts: Vec<Part>,
-    pub look: Arc<Look>,
-    lines: usize,
-    /// The room between them and the edges of their box, and where they stand in what is left.
-    pub pad: Pad,
-    pub stands: Align,
-    /// To so small a part of their size they are made smaller, where they have no room in their box.
-    pub shrink: f64,
-}
-
-/// The words of a box as they stand on a page.
-pub struct SetWords {
-    pub set: Measured,
-    /// Each with where it stands from the corner, in the measure of the words.
-    pub lines: Vec<((f64, f64), Line)>,
-    /// Where they stand on the page, and how large they are there of what they are said to be.
-    pub corner: (f64, f64),
-    pub scale: f64,
-}
+use crate::read::sheet::Rect;
 
 /// What one page says of itself.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -107,15 +57,8 @@ pub struct Facing {
     pub page: Page,
     pub running: Running,
     pub left: f64,
-}
-
-impl Design {
-    /// What is said of the words of its own that a box has: the style they are in, and what the box says over that.
-    pub fn words_in(&self, of: &BoxDesign, own: &[OwnKind]) -> Said {
-        let mut said = self.paragraph(STYLE, 0, own);
-        over(&mut said, &of.style);
-        said
-    }
+    /// It shows no words, which is asked of all its boxes ([`Page::shows_no_words`]).
+    pub wordless: bool,
 }
 
 impl Running {
@@ -178,111 +121,6 @@ impl Running {
         let (ready, end) = read.with_said(&(line.start..line.end), |late| self.says(flow, late, name));
         let line = Line { end, next: end + line.next - line.end, ..*line };
         Some((Measured::of_line(ready, &line), line))
-    }
-}
-
-impl Words {
-    pub fn new(said: &str, design: &Design, of: &BoxDesign, about: &About) -> Arc<Words> {
-        let mut style = design.words_in(of, &[]);
-        if let Some(language) = &about.language {
-            style.entry("language").or_insert_with(|| language.as_str().into());
-        }
-        let mut parts = Vec::new();
-        let mut rest = said;
-        let words = |of: &str| Part::Words(Sign::words(of, about.language.as_deref()));
-        while let Some(begin) = rest.find('{') {
-            let Some(end) = rest[begin..].find('}').map(|n| begin + n) else { break };
-            let whose =
-                |name: &str| Some(name).filter(|name| !name.is_empty()).and_then(|of| Whose::read(design, Some(of)));
-            let field = match rest[begin + 1..end].trim() {
-                "page" => Some(Part::Late(Late::Page)),
-                "pages" => Some(Part::Late(Late::Pages)),
-                "title" => Some(Part::Told(Says::Title)),
-                "subtitle" => Some(Part::Told(Says::Subtitle)),
-                "author" => Some(Part::Told(Says::Author)),
-                "date" => Some(Part::Told(Says::Date)),
-                "place" => Some(Part::Told(Says::Place)),
-                "affiliation" => Some(Part::Told(Says::Affiliation)),
-                "email" => Some(Part::Told(Says::Email)),
-                "name" => Some(Part::Late(Late::Name(Whose::Pages))),
-                "number" => Some(Part::Late(Late::Number(Whose::Pages))),
-                said => {
-                    let name = || said.strip_prefix("name-").and_then(whose).map(Late::Name);
-                    name().or_else(|| said.strip_prefix("number-").and_then(whose).map(Late::Number)).map(Part::Late)
-                }
-            };
-            // What is no field is words.
-            let to = if field.is_some() { begin } else { end + 1 };
-            if to > 0 {
-                parts.push(words(&rest[..to]));
-            }
-            parts.extend(field);
-            rest = &rest[end + 1..];
-        }
-        if !rest.is_empty() {
-            parts.push(words(rest));
-        }
-        let (look, lines) = (Arc::new(design.look(&style)), said.lines().count().max(1));
-        Arc::new(Words { parts, look, lines, pad: of.pad(), stands: of.stands, shrink: of.shrink })
-    }
-
-    /// How high they are, a line for each that was written.
-    pub fn height(&self) -> f64 {
-        let (up, down) = letters::reach(&self.look);
-        up + down + (self.lines - 1) as f64 * self.look.line_spacing
-    }
-
-    /// What they say on a page; nothing where its fields do.
-    pub(crate) fn said(&self, flow: &Flow, running: &Running) -> Option<String> {
-        let mut out = String::new();
-        let (mut fields, mut some) = (false, false);
-        for part in &self.parts {
-            let said = match part {
-                Part::Words(words) => {
-                    out.push_str(words);
-                    continue;
-                }
-                Part::Told(says) => flow.read.about.says(*says).unwrap_or_default().into(),
-                Part::Late(late) => running.says(flow, late, ""),
-            };
-            fields = true;
-            some |= !said.trim().is_empty();
-            out.push_str(said.trim());
-        }
-        (some || !fields).then_some(out)
-    }
-
-    /// The words on a page with their lines, each with where it stands in the
-    /// box that has that room; made as much smaller as they must be to have
-    /// it, where the box says so.
-    pub fn set(&self, flow: &Flow, running: &Running, room: &Rect) -> Option<SetWords> {
-        let said = self.said(flow, running)?;
-        let mut ready = Ready::new(self.look.clone());
-        ready.words(&said, &self.look, 0);
-        let set = Measured::new(ready.done());
-        let room = room.less(&self.pad);
-        let (up, down) = letters::reach(&self.look);
-        let found = fitted(self.shrink, |scale| {
-            let (width, height) = (room.width / scale, room.height / scale);
-            let rooms = [Room { x: 0.0, width }];
-            let want = Want {
-                start: 0,
-                first: Some(0.0),
-                beside: (0.0, 0.0),
-                carry: Default::default(),
-                rooms: &rooms,
-                whole: &[],
-                stop: None,
-                more: 0,
-            };
-            let lines = set.lines(&want);
-            let high = up + down + lines.len().saturating_sub(1) as f64 * self.look.line_spacing;
-            let fits = high <= height + 0.01 && !lines.iter().any(Line::too_wide);
-            let y = up + (height - high).max(0.0) * part_of(self.stands);
-            let at = |n: usize, line: &Line| (line.room.x, y + n as f64 * self.look.line_spacing);
-            (lines.iter().enumerate().map(|(n, line)| (at(n, line), *line)).collect(), fits)
-        });
-        Some(SetWords { set, lines: found.made, corner: (room.x, room.y), scale: found.scale })
     }
 }
 
@@ -406,7 +244,8 @@ fn facing(design: &Design, pages: &[Page], running: &[Running], n: usize) -> Opt
     }
     let shown = Page { boxes, ..there.clone() };
     let running = Running { facing: None, ..running[other].clone() };
-    Some(Arc::new(Facing { page: shown, running, left: if left { -page.width } else { there.width } }))
+    let (left, wordless) = (if left { -page.width } else { there.width }, there.shows_no_words());
+    Some(Arc::new(Facing { page: shown, running, left, wordless }))
 }
 
 /// How far a box reaches to the left and the right on its page, turned as it is.

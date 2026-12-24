@@ -7,7 +7,7 @@ use crate::laid_tests::{doc, element, stands_in, told};
 use crate::page_tests::{STYLE, design, in_box, nothing_is_lost};
 use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
-use crate::read::reading_tests::read_whole;
+use crate::read::reading_tests::{read_whole, shows, with_boxed, with_number};
 use crate::read::settings::Said;
 use crate::read::sheet::Repeats;
 use crate::set::book::Book;
@@ -203,9 +203,9 @@ fn the_pages_of_elements_keep_theirs_when_those_of_the_document_are_laid() {
 
 #[test]
 fn the_words_of_a_page_laid_by_hand_are_printed_though_nothing_else_is_on_it() {
-    let number = json!({"carries": {"words": "{page}"}, "foot": -15, "width": 40});
+    let number = shows("page-number", json!({"foot": -15, "width": 40}));
     let d = design(json!({"pages": {"text": {"boxes": {"number": number}}}}));
-    let (_, after, _) = lay_on(&three(), &d, 1, Laying::After { id: "x".into() });
+    let (_, after, _) = lay_on(&with_number(&three()), &d, 1, Laying::After { id: "x".into() });
     let page = &after.pages[1];
     assert!(page.holds_nothing() && !page.shows_no_words());
     let maps = crate::read::adjusting_tests::maps(&after);
@@ -240,9 +240,9 @@ fn a_page_laid_after_the_last_of_an_element_is_made_before_the_next_begins() {
 
 #[test]
 fn a_page_laid_by_hand_stands_under_the_first_element_that_begins_in_its_boxes() {
-    let head = json!({"carries": {"words": "{name-1}"}, "top": -16, "height": 12});
+    let head = shows("head", json!({"top": -16, "height": 12}));
     let d = design(json!({"pages": {"text": {"boxes": {"head": head}}}}));
-    let all = three();
+    let all = with_boxed(&three(), &[("head", "{name-1}")]);
     let (d, _, _) = lay_on(&all, &d, 1, Laying::Before { id: "x".into() });
     let path = format!("pages/{}/boxes/one", own("x"));
     let d =
@@ -303,16 +303,16 @@ fn the_number_and_the_name_of_a_chapter_stand_each_by_itself_where_it_is_said_so
     }
     // Where a page has a box of that name already, as that of its own number, the two are not one: that stays as it is.
     let mut with_numbers = d_before.clone();
-    let boxed = json!({"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -30, "inner": 0}}});
+    let boxed = json!({"boxes": {"number": shows("page-number", json!({"foot": -30, "inner": 0}))}});
     with_numbers.pages.entry("text".into()).or_default().extend(boxed.as_object().unwrap().clone());
     let apart = Laying::Apart { element: "b".into(), every: true, id: "x".into(), level: String::new() };
-    let (said, numbered, _) = lay_on(&three(), &with_numbers, page, apart);
+    let (said, numbered, _) = lay_on(&with_number(&three()), &with_numbers, page, apart);
     let first = numbered.pages.iter().position(|p| in_box(&numbered.flow, p, "name") == "Of b").unwrap();
     let of_page = serde_json::to_value(&said.page("design-x", false).boxes["number"].carries).unwrap();
-    assert_eq!(of_page, json!({"words": "{page}"}));
+    assert_eq!(of_page, json!({"element": "page-number"}));
     assert_eq!(in_box(&numbered.flow, &numbered.pages[first], "number-2"), "Chapter 2");
-    let high = |name: &str| numbered.pages[first].boxes.iter().find(|b| &*b.name == name).unwrap().room.height;
-    assert!(high("number") > 0.0 && high("number-2") < 40.0, "as high as what is in it: {}", high("number-2"));
+    let high = numbered.pages[first].boxes.iter().find(|b| &*b.name == "number-2").unwrap().room.height;
+    assert!(high < 40.0, "as high as what is in it: {high}");
     // With its name again, the number stands in the box of the name, and that of the number prints nothing.
     let back = Laid { say: [("parts/chapter/together".to_owned(), json!("before"))].into(), ..Laid::default() };
     let back = book(&three(), &written(&d, &back));

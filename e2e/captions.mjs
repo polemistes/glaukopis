@@ -12,7 +12,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, letGo, remade, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
+import { broughtIn, click, clickInto, drawn, letGo, remade, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -140,8 +140,9 @@ const takeImage = async (n) => {
     x,
     y,
   );
-  await click(app, at);
-  await until('the image to be taken', async () => (await takenNow(app))?.is === 'image');
+  // The box of the text first, and then the image in it.
+  await clickInto(app, at, 'thing');
+  await until('the image to be taken', async () => (await takenNow(app))?.name === 'Image');
 };
 const undo = async () => {
   await app.exec(`${scroller}.focus()`);
@@ -199,7 +200,7 @@ try {
   await remade(app, () => app.panel.do('caption'));
   pages = await onPages();
   check('an image is given one that begins as the type says', pages.captions[2] === 'Figure 2.', pages.captions.join('|'));
-  check('and stays taken', (await takenNow(app))?.is === 'image');
+  check('and stays taken', (await takenNow(app))?.name === 'Image');
   check('what it begins with is semibold, as the type says of that', pages.looks[2].weight === 600 && pages.looks[1].weight === 400, JSON.stringify(pages.looks.map((look) => look.weight)));
   await app.screenshot('captions-2-one-given');
   await remade(app, () => app.panel.do('caption'));

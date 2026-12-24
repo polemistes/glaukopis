@@ -221,8 +221,7 @@ pub struct Template {
     pub choices: Vec<Choice>,
     /// The files of the fonts it carries, by their hashes among the library's
     /// files: those of a type of one's own that its design is set in and that
-    /// do not come with Glaukopis. The pictures its design holds of its own it
-    /// names where they are said (`image` of what a box carries).
+    /// do not come with Glaukopis. Its images are in the elements that it brings.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub fonts: Vec<String>,
     /// The writer's own kinds of paragraph and of words that the document it
@@ -257,6 +256,19 @@ impl ElementOfType {
         let blocks = vec![Block::of_kind("text", vec![number])];
         ElementOfType { id: "page-number".into(), name: "@page-number".into(), blocks, under: Vec::new() }
     }
+}
+
+/// What a document has in *Boxes* that was given a type that comes with the program: the elements that this brings.
+#[cfg(test)]
+pub(crate) fn brought(id: &str) -> Vec<crate::document::Section> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+    let one = |of: ElementOfType| crate::document::Section {
+        depth: 1,
+        element: Some(of.id),
+        blocks: of.blocks,
+        ..Default::default()
+    };
+    Templates::new(&root).get(id).unwrap().elements.into_iter().map(one).collect()
 }
 
 /// A kind of paragraph or of words of the writer's own, as a type carries it:
@@ -956,7 +968,7 @@ mod tests {
             "levels": ["part", "chapter"],
             "styles": {"text": {"size": 11}},
             "pages": {"text": {"width": 354.33, "height": 552.76, "boxes": {
-                "head": {"carries": {"words": "{title}"}, "top": -20},
+                "head": {"carries": {"element": "title"}, "same": true, "top": -20},
             }}},
         });
         write("plain", serde_json::json!({"id": "plain", "name": "Plain"}));
@@ -1187,7 +1199,7 @@ mod tests {
         let manuscript = serde_json::json!({"id": "manuscript", "name": "Manuscript", "group": "other",
             "lineNumbers": true, "called": {"notes": "Endnotes"}, "kindKeys": {"1": "quote"},
             "design": {"styles": {"text": {"size": 12, "scale": 0.5}},
-                "pages": {"text": {"boxes": {"head": {"carries": {"words": "{title}"}}}}}}});
+                "pages": {"text": {"boxes": {"head": {"carries": {"element": "title"}}}}}}});
         fs::write(resources.join("templates/manuscript.json"), manuscript.to_string()).unwrap();
         let templates = Templates::new(&resources).with_own(&tmp.path().join("types"));
         // The document turned the numbers of lines off, let the head go, and said the notes otherwise.

@@ -29,7 +29,7 @@ use serde_json::Value;
 
 use super::colour;
 use super::settings::{Look, Said, asked, more, over, scale_of};
-use super::sheet::{Use, same_name};
+use super::sheet::Use;
 use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::parts::GeneratedPart;
 use glaukopis_document::{NotePlace, Side};
@@ -745,7 +745,8 @@ impl Design {
     /// The name of a style as the design has it, however it is written here;
     /// none where nothing is said of it.
     pub(super) fn style_named(&self, name: &str) -> Option<&str> {
-        let same = || self.styles.keys().find(|n| same_name(n, name));
+        let small = |name: &str| name.trim().to_lowercase();
+        let same = || self.styles.keys().find(|n| small(n) == small(name));
         self.styles.get_key_value(name).map(|s| s.0).or_else(same).map(String::as_str)
     }
 
@@ -962,7 +963,7 @@ mod tests {
         let said = json!({
             "colours": {"a/b": "#111111"},
             "styles": {"text": {"size": 10}, "quote": {"size": 9}},
-            "pages": {"text": {"boxes": {"number": {"carries": {"words": "{page}"}}}}}
+            "pages": {"text": {"boxes": {"number": {"carries": {"element": "page-number"}}}}}
         });
         let changes = |v: Value| v.as_object().cloned().unwrap();
         let (d, left_out) = Design::changed(
@@ -1024,7 +1025,7 @@ mod tests {
         let part = json!({"styles": {"note": {"size": 8, "scale": 0.5}}});
         assert_eq!(laid_over(&under, &part)["styles"]["note"], json!({"size": 8, "scale": 0.5, "align": "start"}));
         let of = |carries: Value| json!({"boxes": {"head": {"carries": carries, "top": 3}}});
-        assert_eq!(laid_over(&of(json!({"part": "x"})), &of(json!({"words": "y"}))), of(json!({"words": "y"})));
+        assert_eq!(laid_over(&of(json!({"element": "x"})), &of(json!({"figure": "y"}))), of(json!({"figure": "y"})));
     }
 
     #[test]

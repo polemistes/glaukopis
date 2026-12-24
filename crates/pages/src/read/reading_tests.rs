@@ -13,7 +13,7 @@ use super::ready::{THING, To};
 use crate::answers_tests::answered;
 use crate::set::flow_tests::with;
 use glaukopis_document::fixtures::{
-    captioned, cite, count, counted, kind, lines, loose, mark, marked, para, reference, sample, text,
+    boxed, captioned, cite, count, counted, kind, lines, loose, mark, marked, para, reference, sample, text,
 };
 use glaukopis_document::parts::entry_of;
 use glaukopis_document::{
@@ -49,18 +49,24 @@ pub(crate) fn read_whole(
 /// number of the page.
 pub(crate) fn with_number(doc: &Document) -> Document {
     const NUMBER: &str = "page-number";
-    let mut doc = doc.clone();
-    if doc.boxed.iter().all(|of| of.element.as_deref() != Some(NUMBER)) {
-        let says = Inline::Field {
-            says: glaukopis_document::Says::Page,
-            of: None,
-            written: None,
-            id: String::new(),
-            marks: Default::default(),
-        };
-        doc.boxed.push(Section { level: 0, depth: 1, ..section(NUMBER, 0, "Page number", vec![para(vec![says])]) });
+    match doc.boxed.iter().any(|of| of.element.as_deref() == Some(NUMBER)) {
+        true => doc.clone(),
+        false => with_boxed(doc, &[(NUMBER, "{page}")]),
     }
+}
+
+/// A document with elements besides that only boxes show, each by its id with the words that are in it.
+pub(crate) fn with_boxed(doc: &Document, all: &[(&str, &str)]) -> Document {
+    let mut doc = doc.clone();
+    doc.boxed.extend(all.iter().map(|(id, words)| boxed(id, words)));
     doc
+}
+
+/// A box that shows such an element on every page that has it, as a head does, with what is said of it besides.
+pub(crate) fn shows(id: &str, more: Value) -> Value {
+    let mut all = json!({"carries": {"element": id}, "same": true, "textStyle": "running"});
+    all.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    all
 }
 
 /// The plain design with headings that are numbered.

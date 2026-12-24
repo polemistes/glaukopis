@@ -49,6 +49,7 @@ mean; that is not repeated here.
 | Changes of the design that do something to a page: add it, move it, give it another design | `laying.rs` |
 | The PDF: for a screen, a printing press, an archive or a booklet | `pdf.rs`, `booklet.rs` |
 | For Word, Writer, web, e-book and LaTeX, which have no pages of ours, and for a text where it is written: what each element is called, its number and where it begins (`told`); the numbers of what stands in the texts, and what the fields there say that is known without pages (`InTexts`) | `in_files.rs` |
+| For Word and Writer: the images that boxes show on every page, as they stand at the head or the foot of one (`Repeated`) | `repeated.rs` |
 
 The engine is a crate of its own. It uses `crates/base/`, `crates/document/`, Typst and
 krilla, and nothing else of Glaukopis. The window never calls it in its own process:
@@ -123,7 +124,7 @@ told.
 | look, `Look` | A `Said` read out, with nothing left unsaid |
 | block, `Block` | A thing measured. **Shared by all things that are printed alike**, wherever they stand |
 | box | A box on a page; `BoxDesign` as the design says it, `PageBox` as it stands on a page |
-| carries | What a box has in it: the text, a part, one element, words, a picture… |
+| carries | What a box has in it: the text, the notes, one element, one picture… |
 | space, `Space` | The room of a column, with what is in its way |
 | put, `Put` | Something in its place in a column; what it is, is `Stands` |
 | aside, `Aside` | Words beside a line that are no part of the text: the number of the line, the writer's words in the margin |
@@ -173,7 +174,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `standing.rs`, `kept.rs` | How a picture or a table is to stand; the paragraphs that go along with it |
 | `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
 | `fields.rs` | What fields say, and what they count: what is known as the document is read, and what waits for the pages |
-| `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
+| `picture.rs`, `toned.rs` | A picture read and cut to its room; made grey or of one ink |
 | `formula.rs` | Formulas, set by Typst each as one whole thing |
 
 **Setting**, `set/`: pages of it.
@@ -208,7 +209,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `letters.rs` | Where each letter of one text stands, and which is nearest a point, for writing on the pages |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
-| `in_files.rs` | What the kinds of file that have no pages of ours are told of a document |
+| `in_files.rs`, `repeated.rs` | What the kinds of file that have no pages of ours are told of a document; the images that boxes show on every page, as those files can have them at a head or a foot |
 | `telling.rs` | All that is asked of a book whose pages are made, for whoever keeps one |
 
 `tried/` has the designs and texts of the tests, and what is kept for them.
@@ -445,9 +446,11 @@ one says the first count in what is kept with it.
 **A box** (`BoxDesign`, `sheet.rs`):
 
 - *what it carries* (`Carries`): the running `text`, the `notes`, the `name` or the
-  `number` of the element, an other `part`, one `element` or one `figure` by its id,
-  `words` with fields such as `{page}` and `{name-1}` (`running.rs`), an `image` of
-  the design's own, or nothing;
+  `number` of the element, one `element` or one `figure` by its id, or nothing. The words of a
+  head, with the number of the page and other fields, and an image that a box shows, are in such
+  an element, which is written in *Boxes* where nothing else shows it (`Document::boxed`): a design
+  says none of them. What is seen of an image and in which colours is said of that (`style` of
+  the box, for what is in it);
 - *what becomes of an element on the next page* (`same`): it goes on there, or it is the same on
   every page that has the box, from its beginning and with its fields as they are on that page.
   Then it is set when it is drawn, so what is written in it has no page made again, unless
@@ -529,8 +532,8 @@ line is counted.
   its words in `locales/en/` and `locales/nb/`.
 - **A new field**: `Says` in `crates/document/`, and what it says in `fields.rs`, where that is
   known as the document is read; else `Late`, with what stands in its stead, and
-  `Running::says` in `running.rs`, worked out when all pages are made. The words of a box,
-  as `{page}`, have theirs in `Words::new`. It decides no page, whatever it says.
+  `Running::says` in `running.rs`, worked out when all pages are made. It decides no page,
+  whatever it says.
 - **What costs what where lines end**: the constants at the head of `lines.rs`. Where a
   box ends: those at the head of `down.rs`. The rules themselves: `Flow::badly`.
 - **A new kind of thing in the text**: `What` (`reading.rs`), then its key and how it is

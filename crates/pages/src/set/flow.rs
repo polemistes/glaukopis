@@ -102,8 +102,6 @@ pub struct State {
     pub tied: Vec<(usize, usize)>,
     /// What boxes carry and had no room for yet.
     pub waits: Vec<Rest>,
-    /// What was carried before the text had come to where it stands, by its first thing.
-    pub ahead: Vec<usize>,
     /// The pictures and the tables that the text has passed, and that had no
     /// room yet: of one that was begun, where it goes on.
     pub put_off: Vec<At>,

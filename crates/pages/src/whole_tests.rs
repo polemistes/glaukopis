@@ -3,7 +3,7 @@
 
 use serde_json::json;
 
-use super::page_tests::tried::{read, show_read};
+use super::page_tests::tried::{read, show_read, with_heads};
 use super::page_tests::{figure, gallery, in_box, pieces};
 use crate::read::adjusting::{Adjusted, Nearer, On, There};
 use crate::read::design::Design;
@@ -199,6 +199,7 @@ fn an_article_in_two_columns() {
         adjusted: vec![across("1", "s2", 2, On::Table), across("2", "s2", 4, On::Picture)],
         ..Default::default()
     };
+    let doc = with_heads(&doc);
     let design: Design = read("article.json");
     let read = read_whole(&doc, &design, &nearer, "ieee", Some(folder.path().to_owned()));
     let (flow, pages) = show_read(&doc, &design, "article", read);
@@ -316,7 +317,7 @@ pub(super) fn thesis(all: &[(String, &'static str); 4]) -> Document {
 #[test]
 fn a_thesis_with_all_of_it() {
     let (folder, all) = gallery();
-    let doc = thesis(&all);
+    let doc = with_heads(&thesis(&all));
     let mut design = read("thesis.json");
     // Its contents has the chapters and the sections, and no subsections: said of the levels, as How deep is no more.
     let levels = json!({

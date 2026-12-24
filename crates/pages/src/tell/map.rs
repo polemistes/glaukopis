@@ -136,8 +136,7 @@ pub struct MapBox {
     pub name: String,
     /// What it carries, as a word.
     pub carries: String,
-    /// Which part, by its name; which words, with their fields as they are
-    /// written; of a picture of the design's own, what is seen on it.
+    /// Which element or which picture, by its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
     /// Where the design says it, for all pages like this, as the path of a change.
@@ -412,9 +411,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
     let of_design = |of: &PageBox| {
         let there = boxes.get(&*of.name);
         let said = there.and_then(|there| match &there.carries {
-            Carries::Part(said) | Carries::Words(said) => Some(said.clone()),
             Carries::Element(id) | Carries::Figure(id) => Some(id.clone()),
-            Carries::Image(of) => Some(of.alt.trim().to_owned()).filter(|alt| !alt.is_empty()),
             _ => None,
         });
         let drawn = is_drawn(&of.name);
@@ -842,11 +839,10 @@ fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     match &of.holds {
         _ if of.stays => true,
         Holds::Carried(pieces) => !pieces.is_empty(),
-        Holds::Words(words) => !page.shows_no_words() && words.said(&book.flow, &book.running[n]).is_some(),
-        Holds::Same(same) => !page.shows_no_words() && same.set(&book.flow, of, &book.running[n]).is_some(),
+        Holds::Same(same) => page.shows(same, &book.flow) && same.set(&book.flow, of, &book.running[n]).is_some(),
         // One that is as high as what is in it is not there where nothing is.
         Holds::Text(_) if of.room.height <= 0.0 => false,
-        Holds::Text(_) | Holds::Nothing | Holds::Image(_) => true,
+        Holds::Text(_) | Holds::Nothing => true,
     }
 }
 
@@ -1335,8 +1331,11 @@ pub(super) fn same_of<'a>(book: &'a Book, place: &Place) -> Option<&'a str> {
 pub(super) fn alone_on(book: &Book, n: usize, id: &str) -> Option<Book> {
     let page = &book.pages[n];
     let of = |of: &&PageBox| matches!(&of.holds, Holds::Same(same) if *same.id == *id);
-    let of = page.boxes.iter().find(of).filter(|_| !page.shows_no_words())?;
+    let of = page.boxes.iter().find(of)?;
     let Holds::Same(same) = &of.holds else { return None };
+    if !page.shows(same, &book.flow) {
+        return None;
+    }
     let Set { flow, of } = same.set(&book.flow, of, &book.running[n])?;
     let pages = vec![Page { boxes: vec![of], ..page.clone() }];
     Some(Book { flow, design: book.design.clone(), pages, running: vec![book.running[n].clone()] })

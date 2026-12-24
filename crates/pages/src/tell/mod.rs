@@ -25,5 +25,8 @@ pub(crate) mod on_pages;
 #[cfg(test)]
 mod on_pages_tests;
 pub(crate) mod pdf;
+pub(crate) mod repeated;
+#[cfg(test)]
+mod repeated_tests;
 mod telling;
 pub(crate) mod told;

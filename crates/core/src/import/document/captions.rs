@@ -299,11 +299,14 @@ pub(super) fn unmark(blocks: &mut Vec<Block>) {
     for block in blocks.iter_mut() {
         match block {
             Block::Paragraph { name, content, .. } => {
+                let is_caption = name == "text" && marked(content);
+                // One that was marked for the number in it alone begins with a word and that.
+                let counted = is_caption && beginning(content).contains(SEQUENCE);
+                unmark_line(content);
                 // One of the style of captions with nothing beside it is a caption all the same, as it was in the file.
-                if marked(content) && name == "text" {
+                if is_caption && (!counted || label(&beginning(content), true).is_some()) {
                     *name = CAPTION.to_owned();
                 }
-                unmark_line(content);
             }
             Block::Table(table) => {
                 for cell in table.rows.iter_mut().flatten() {
@@ -471,10 +474,11 @@ mod tests {
         assert_eq!(counted("My_map", "My map 1: The coast"), of("My map 1: The coast", "My map 1:"));
         assert_eq!(counted("Figur", "Figur : Skjoldet"), of("Figur : Skjoldet", "Figur :"));
         assert_eq!(counted("Plate", "The river"), ("The river".to_owned(), None));
-        // What is not beside a figure or a table loses the name with the mark.
-        let mut blocks = vec![paragraph(&format!("{MARK}{SEQUENCE}Equation{SEQUENCE}Equation 1"))];
+        // What is not beside a figure or a table loses the name with the mark, and is no caption where only a number is counted in it.
+        let mark = |line: &str| paragraph(&format!("{MARK}{SEQUENCE}Equation{SEQUENCE}{line}"));
+        let mut blocks = vec![mark("Equation 1"), mark("By this rule, as (1) has it")];
         unmark(&mut blocks);
-        assert_eq!(blocks, vec![paragraph("Equation 1")]);
+        assert_eq!(blocks, vec![caption(CAPTION, "Equation 1"), paragraph("By this rule, as (1) has it")]);
     }
 
     #[test]
@@ -543,7 +547,7 @@ mod tests {
                 table(),
                 figure(),
                 caption(CAPTION, "Figur 1 Skjoldet"),
-                paragraph("Text 1: Of nothing that stands here"),
+                caption(CAPTION, "Text 1: Of nothing that stands here"),
             ]
         );
         assert_eq!((taken.captions, taken.found.len()), (2, 1));

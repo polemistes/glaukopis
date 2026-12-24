@@ -6,13 +6,15 @@ use super::as_before_tests;
 use crate::read::adjusting::{NumbersAt, NumbersHold, NumbersSaid};
 use crate::read::design::{Design, PageNumbers};
 use crate::read::reading::{Read, Step};
-use crate::read::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
-use crate::read::sheet::Rect;
+use crate::read::reading_tests::{
+    IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, shows, tree, with_boxed,
+};
 use crate::set::book::Book;
 use crate::set::flow::*;
 use crate::set::flow_tests::{chapter, look_at, prose, with};
 use crate::set::paging::{Holds, Page, PageBox, Piece, pages};
 use crate::set::running::{self, Running};
+use crate::set::same::Set;
 use crate::tell::map_tests::{look_at_maps, looks_are_told, maps_are_right};
 use crate::tell::told::Trouble;
 use glaukopis_document::fixtures::{captioned, kind, para, text};
@@ -26,7 +28,7 @@ pub(super) fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Bl
 }
 
 /// The pages of a document. What its elements are set as that the design has not is an other part of it here, as one
-/// of the writer's own that a box carries, *Key terms*.
+/// of the writer's own, *Key terms*.
 pub(super) fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
     let design = made_design(doc, design);
     made_of(read_in(doc, &design, STYLE), &design)
@@ -341,14 +343,21 @@ fn running(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     running::of(flow, pages, design)
 }
 
-/// What the words in a box come to on a page.
-fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<String> {
+/// What a box has on a page that has the same on every one, as it stands there: nothing where nothing of it is printed.
+pub(super) fn shown_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<Set> {
     let of = page.boxes.iter().find(|b| &*b.name == name)?;
-    let Holds::Words(words) = &of.holds else { return None };
-    words.set(flow, running, &Rect { width: 400.0, ..of.room }).map(|words| words.set.ready.text.clone())
+    let Holds::Same(same) = &of.holds else { return None };
+    same.set(flow, of, running)
 }
 
-/// A page of 280 by 340, with a box in the outer margin for a part, and others as said.
+/// The words of it.
+pub(super) fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<String> {
+    let set = shown_in(flow, page, running, name)?;
+    let lines: Vec<String> = set.of.holds.pieces().iter().flat_map(|piece| said(&set.flow, piece)).collect();
+    Some(lines.join(" ").trim().to_owned())
+}
+
+/// A page of 280 by 340 with a wide outer margin, and with the boxes that are said.
 pub(super) fn design(more: Value) -> Design {
     let mut all = json!({
         "pages": {"text": {
@@ -434,9 +443,11 @@ fn what_goes_over_all_columns_stands_between_them_at_one_height() {
     }
 }
 
-/// A chapter with its terms last, and things that are told by the way.
+/// Chapters with their terms last, and things that are told by the way: the elements of each are called by its number
+/// and theirs, and what the heads and the feet of the pages say is in *Boxes*.
 fn textbook(chapters: usize) -> Document {
     let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };
+    doc = with_boxed(&doc, &[("page-number", "{page}"), ("title", "{title}"), ("chapter", "{name-1}")]);
     for c in 0..chapters {
         let id = |n: usize| format!("c{c}-{n}");
         doc.sections.push(section(&id(0), 1, &format!("Chapter {c}"), chapter(c)[..6].to_vec()));
@@ -453,56 +464,13 @@ fn textbook_design() -> Design {
     design(json!({
         "pages": {
             "text": {"boxes": {
-                "number": {"carries": {"words": "{page}"}, "foot": -15, "style": {"size": 8, "align": "end"}},
-                "head": {"carries": {"words": "{name-1}"}, "top": -15, "style": {"size": 8}},
-                "aside": {
-                    "carries": {"part": "did you know"}, "outer": -90, "width": 80, "top": 100,
-                    "style": {"size": 8, "lineSpacing": 10}
-                }
-            }, "left": {"boxes": {"head": {"carries": {"words": "{title}"}}}}},
-            "opening": {"top": 60, "boxes": {
-                "head": null,
-                "terms": {
-                    "carries": {"part": "Key terms"}, "outer": -90, "width": 80, "top": 0,
-                    "style": {"size": 7.5, "lineSpacing": 9.5, "align": "start", "before": 0, "after": 0}
-                }
-            }}
+                "number": shows("page-number", json!({"foot": -15, "style": {"size": 8, "align": "end"}})),
+                "head": shows("chapter", json!({"top": -15, "style": {"size": 8}}))
+            }, "left": {"boxes": {"head": {"carries": {"element": "title"}}}}},
+            "opening": {"top": 60, "boxes": {"head": null}}
         },
         "uses": {"level-1": {"page": "opening"}}
     }))
-}
-
-#[test]
-fn a_box_carries_the_part_of_its_element() {
-    let d = textbook_design();
-    let (flow, pages) = made(&textbook(3), &d);
-    let opens: Vec<&Page> = pages.iter().filter(|p| p.opens).collect();
-    assert_eq!(opens.len(), 3);
-    for (c, page) in opens.iter().enumerate() {
-        assert_eq!(page.design.as_deref(), Some("opening"));
-        let terms = in_box(&flow, page, "terms");
-        // With its name and with what is under it, in the letters of the box.
-        assert!(terms.starts_with("Key terms") && terms.contains("Under them"), "{terms}");
-        let there = page.boxes.iter().find(|b| &*b.name == "terms").unwrap();
-        assert!(there.room.height < 280.0 && there.room.height > 50.0 && !there.over, "{there:?}");
-        let Holds::Carried(put) = &there.holds else { panic!() };
-        assert!(put[0].filled.things.iter().all(|p| flow.look(p.of).size == 7.5));
-        // It stands in the outer margin, at the left of a page at the left.
-        let left = page.number.is_multiple_of(2);
-        assert_eq!(there.room.x, if left { 10.0 } else { 250.0 });
-        assert!(in_box(&flow, page, "text").starts_with(&format!("Chapter {c}")));
-    }
-    // The other stands on the page the text comes to it on, and once for each chapter.
-    let with: Vec<&Page> = pages.iter().filter(|p| !in_box(&flow, p, "aside").is_empty()).collect();
-    assert_eq!(with.len(), 3);
-    for (c, page) in with.iter().enumerate() {
-        assert_eq!(in_box(&flow, page, "aside"), format!("An owl, {c}."));
-        let after = format!("Section {c}.2");
-        let here = pages.iter().position(|p| p.number == page.number).unwrap();
-        let next = pages[here..].iter().take(2).any(|p| in_box(&flow, p, "text").contains(&after));
-        assert!(next, "{} is not where it was written", page.number);
-    }
-    assert!(pages.iter().all(|p| !in_box(&flow, p, "text").contains("owl, ")));
 }
 
 /// What is said of the numbers of pages, as a design says it.
@@ -633,28 +601,29 @@ fn a_name_begins_on_the_page_it_is_the_first_of() {
 
 #[test]
 fn a_page_says_the_levels_it_stands_under() {
-    let words = |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 8}});
+    let head = |id: &str, top: i32| shows(id, json!({"top": top, "style": {"size": 8}}));
     let boxes = json!({
-        "part": words("{name-part}", -15),
-        "chapter": words("{number-chapter}. {name-chapter}", -30),
-        "section": words("{name-section} {name-act}", -45),
-        "deep": words("{name-2}", -60),
-        "number": null
+        "part": head("part", -15), "chapter": head("chapter", -30), "section": head("section", -45),
+        "deep": head("deep", -60), "number": null
     });
+    let said = [
+        ("part", "{name-part}"),
+        ("chapter", "{number-chapter}. {name-chapter}"),
+        ("section", "{name-section}"),
+        ("deep", "{name-2}"),
+    ];
     let mut d = in_parts(json!({
         "styles": {"heading-1": {"begins": "text", "before": 14, "after": 14}},
         "uses": {"part": {"page": "text"}, "chapter": {"page": "text"}, "appendix": {"page": "text"}}
     }));
     crate::set::flow_tests::say(&mut d, json!({"width": 260, "height": 300, "top": 70, "foot": 20, "boxes": boxes}));
-    let doc = tree(IN_PARTS, |n| vec![prose(120, n)]);
+    let doc = with_boxed(&tree(IN_PARTS, |n| vec![prose(120, n)]), &said);
     let (flow, pages) = made(&doc, &d);
     let says = running(&flow, &pages, &d);
     let mut all: Vec<String> = Vec::new();
     for (page, says) in pages.iter().zip(&says) {
         let of = |name: &str| words_in(&flow, page, says, name).unwrap_or_default();
-        // No level has the id act, so that there it is no field.
-        let section = of("section").replace(" {name-act}", "");
-        let here = format!("{} | {} | {}", of("part"), of("chapter"), section);
+        let here = format!("{} | {} | {}", of("part"), of("chapter"), of("section"));
         if all.last() != Some(&here) {
             all.push(here);
         }
@@ -677,12 +646,12 @@ fn a_page_says_the_levels_it_stands_under() {
             "The sea | 3. Tides | Storms",
             // An other part that is like no level is none of them, and what is in it goes on from where it stands.
             " |  | ",
-            " | 4.  | ",
-            " | 4.  | Shores",
-            " | 4.  | Sand",
+            " | 4. | ",
+            " | 4. | Shores",
+            " | 4. | Sand",
             // One that is like a section stands where a section does.
-            " | 4.  | What to know",
-            " | 4.  | Dunes",
+            " | 4. | What to know",
+            " | 4. | Dunes",
             " | 5. Hills | ",
             "In the end |  | ",
             " | A. The tables | ",
@@ -702,11 +671,11 @@ fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_ca
         "styles": {"heading-key scene": {"based": "heading-2", "sign": "1"}},
         "uses": {"key scene": {"page": "text"}}
     }));
-    let head = |said: &str| json!({"carries": {"words": said}, "top": -15});
-    let boxes = json!({"name": head("{name-key scene}"), "nth": head("{number-key scene}")});
+    let boxes = json!({"name": shows("name", json!({"top": -15})), "nth": shows("nth", json!({"top": -15}))});
     crate::set::flow_tests::say(&mut d, json!({"boxes": boxes}));
     // The one without a name is a scene by where it stands.
     let doc = tree("\nOne\n  First\n  -\n  Third\n", |n| vec![prose(40, n)]);
+    let doc = with_boxed(&doc, &[("name", "{name-key scene}"), ("nth", "{number-key scene}")]);
     let (flow, pages) = made(&doc, &d);
     let says = running(&flow, &pages, &d);
     let of = |name: &str| pages.iter().zip(&says).map(|(p, s)| words_in(&flow, p, s, name)).collect::<Vec<_>>();
@@ -718,30 +687,26 @@ fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_ca
 #[test]
 fn a_box_that_is_in_the_way_takes_its_room_from_the_text() {
     let d = design(json!({
-        "pages": {"text": {"outer": 20, "boxes": {"aside": {
-            "carries": {"part": "Did you know"}, "foot": 0, "away": 10, "inset": 6, "ground": "#eeeeee",
+        "pages": {"text": {"outer": 20}, "first": {"boxes": {"aside": {
+            "carries": {"element": "p0"}, "foot": 0, "away": 10, "inset": 6, "ground": "#eeeeee",
             "style": {"size": 8.5, "lineSpacing": 11}
-        }}}}
+        }}}},
+        "uses": {"all": {"page": "first", "then": ["text"]}}
     }));
     for seed in 0..12 {
         let mut doc = of(chapter(seed)[..9].to_vec());
-        for n in 0..3 {
-            let id = format!("p{n}");
-            doc.sections.push(part(&id, 2, "Did you know", "Did you know?", vec![prose(20 + seed * 3, n)]));
-            doc.sections.push(section(&format!("t{n}"), 2, "More", chapter(seed + n)[..4].to_vec()));
-        }
+        doc.sections.push(section("p0", 2, "Did you know?", vec![prose(20 + seed * 3, 0)]));
+        doc.sections.extend((0..3).map(|n| section(&format!("t{n}"), 2, "More", chapter(seed + n)[..4].to_vec())));
         let (flow, pages) = made(&doc, &d);
         nothing_stands_over_another(&pages, &["text", "aside"]);
-        let with: Vec<&Page> = pages.iter().filter(|p| !in_box(&flow, p, "aside").is_empty()).collect();
-        assert!(!with.is_empty());
-        for page in with {
-            let there = page.boxes.iter().find(|b| &*b.name == "aside").unwrap();
-            // It stands on the foot of the margins, and the text ends over it.
-            assert!((there.room.foot() - 320.0).abs() < 0.01 && !there.over);
-            let text = page.text().next().unwrap();
-            assert!((text.corner().1 + text.space.height - (there.room.y - 10.0)).abs() < 0.01);
-            assert!(text.filled.height > text.space.height - 5.0 * 14.0 || page.number == pages.len());
-        }
+        let page = &pages[0];
+        assert!(!in_box(&flow, page, "aside").is_empty());
+        let there = page.boxes.iter().find(|b| &*b.name == "aside").unwrap();
+        // It stands on the foot of the margins, and the text ends over it.
+        assert!((there.room.foot() - 320.0).abs() < 0.01 && !there.over);
+        let text = page.text().next().unwrap();
+        assert!((text.corner().1 + text.space.height - (there.room.y - 10.0)).abs() < 0.01);
+        assert!(text.filled.height > text.space.height - 5.0 * 14.0);
     }
 }
 
@@ -752,7 +717,7 @@ fn what_has_no_room_in_a_box_goes_on_in_the_next_or_is_left_out() {
             "pages": {
                 "text": {"boxes": {}},
                 "opening": {"boxes": {"terms": {
-                    "carries": {"part": "T"}, "outer": -90, "width": 80, "top": 0, "height": 100,
+                    "carries": {"element": "t"}, "outer": -90, "width": 80, "top": 0, "height": 100,
                     "style": {"size": 8, "lineSpacing": 10}
                 }}}
             },
@@ -760,11 +725,11 @@ fn what_has_no_room_in_a_box_goes_on_in_the_next_or_is_left_out() {
         }))
     };
     let mut doc = of(chapter(1)[..4].to_vec());
-    doc.sections.push(part("t", 2, "T", "", vec![prose(110, 2)]));
+    doc.sections.push(section("t", 2, "", vec![prose(110, 2)]));
     let (flow, pages) = made(&doc, &with(json!(["opening"])));
     let on: Vec<usize> = pages.iter().filter(|p| !in_box(&flow, p, "terms").is_empty()).map(|p| p.number).collect();
-    // It begins where the text comes to it, and goes on from page to page.
-    assert!(on.len() > 2 && on[0] > 1 && on.windows(2).all(|w| w[1] == w[0] + 1), "{on:?}");
+    // It begins on the first page that has the box, and goes on from page to page.
+    assert!(on.len() > 2 && on[0] == 1 && on.windows(2).all(|w| w[1] == w[0] + 1), "{on:?}");
     assert!(pages.iter().all(|p| p.boxes.iter().all(|b| !b.over)));
     // Where no other page has a box for it, what has no room is left out, and the box says that it is too much.
     let (flow, pages) = made(&doc, &with(json!(["text"])));
@@ -780,7 +745,7 @@ fn what_an_element_has_no_text_left_for_gets_the_pages_it_was_to_stand_on() {
     let d = design(json!({
         "pages": {
             "opening": {},
-            "spread": {"boxes": {"other": {"carries": {"part": "Interview"}, "outer": -90, "width": 80}}},
+            "spread": {"boxes": {"other": {"carries": {"element": "i"}, "outer": -90, "width": 80}}},
             "cover": {"boxes": {"text": null, "name": {"carries": "name", "top": 100, "style": {"align": "middle"}}}}
         },
         "uses": {
@@ -789,7 +754,7 @@ fn what_an_element_has_no_text_left_for_gets_the_pages_it_was_to_stand_on() {
         }
     }));
     let mut doc = of(vec![prose(20, 1)]);
-    doc.sections.push(part("i", 2, "Interview", "", vec![para(vec![text("An answer.")])]));
+    doc.sections.push(section("i", 2, "", vec![para(vec![text("An answer.")])]));
     doc.sections.push(section("e2", 1, "Second", vec![prose(30, 2)]));
     // One that has no text at all has its page with its name on it.
     doc.sections.insert(0, Section { as_: Some("cover".into()), ..section("c", 1, "The cover", vec![]) });
@@ -1080,7 +1045,34 @@ pub(super) mod tried {
         with(said)
     }
 
+    /// A document with what the heads and the feet of these designs say, as they are in *Boxes*.
+    pub fn with_heads(doc: &Document) -> Document {
+        let all = [
+            ("page-number", "{page}"),
+            ("title", "{title}"),
+            ("chapter", "{name-1}"),
+            ("numbered-chapter", "{number-1}   {name-1}"),
+            ("plato", "ΠΛΑΤΩΝΟΣ"),
+        ];
+        with_boxed(doc, &all)
+    }
+
+    /// A design of a textbook, each of whose chapters has pages of its own, with an element of it in some boxes of
+    /// them: by the names of the page and of the box, and what the id of the element ends with.
+    fn by_chapter(mut design: Design, chapters: usize, boxes: [(&str, &str, usize); 2]) -> Design {
+        for c in 0..chapters {
+            for (page, name, element) in boxes {
+                let own = json!({"based": page, "boxes": {name: {"carries": {"element": format!("c{c}-{element}")}}}});
+                design.pages.insert(format!("{page}-{c}"), serde_json::from_value(own).unwrap());
+            }
+            let used = json!({"page": format!("opening-{c}"), "then": [format!("text-{c}")], "begins": "page"});
+            design.uses.insert(format!("#c{c}-0"), serde_json::from_value(used).unwrap());
+        }
+        design
+    }
+
     fn show(doc: &Document, design: &Design, name: &str, pictures: Option<&Path>) -> (Flow, Vec<Page>) {
+        let doc = &with_heads(doc);
         show_read(doc, design, name, read_with_pictures(doc, design, STYLE, pictures.map(Path::to_owned)))
     }
 
@@ -1164,6 +1156,7 @@ pub(super) mod tried {
         doc.sections[0].element = Some("g".into());
         doc.sections[0].heading = Some(vec![text("ΑΠΟΛΟΓΙΑ ΣΩΚΡΑΤΟΥΣ")]);
         doc.sections.push(crate::read::reading_tests::section("t", 1, "", numbered(written("english.txt", "en", 60))));
+        let doc = with_heads(&doc);
         let design = read("two-texts.json");
         let half = |id: &str, of: &str, with: &str, from: Option<u32>| {
             let mut one = json!({"id": id, "element": of, "on": "tie", "said": {"tie": if from.is_some() { "w" } else { "n" }, "with": with}});
@@ -1248,7 +1241,8 @@ pub(super) mod tried {
             s.heading = Some(vec![text("Did you know?")]);
             s.blocks.push(prose(30, 2));
         });
-        let (_, pages) = show(&doc, &read("textbook.json"), "textbook", None);
+        let design = by_chapter(read("textbook.json"), 3, [("opening", "terms", 4), ("text", "aside", 2)]);
+        let (_, pages) = show(&doc, &design, "textbook", None);
         nothing_stands_over_another(&pages, &["text", "terms", "aside"]);
     }
 
@@ -1292,7 +1286,8 @@ pub(super) mod tried {
             let blocks = vec![prose(50, c), Block::Row { items: row }, noted(80, 1), prose(60, 3)];
             doc.sections.push(section(&id(5), 2, "Spring and neap", blocks));
         }
-        let (_, pages) = show(&doc, &read("margin.json"), "margin", Some(folder.path()));
+        let design = by_chapter(read("margin.json"), 3, [("opening", "terms", 1), ("text", "margin", 3)]);
+        let (_, pages) = show(&doc, &design, "margin", Some(folder.path()));
         assert!(pages.len() > 8);
     }
 
@@ -1300,20 +1295,20 @@ pub(super) mod tried {
     #[test]
     fn a_poster() {
         let (folder, all) = gallery();
-        // The picture is put into its box by its id, and the parts into theirs by theirs.
+        // The picture and the elements are put into their boxes by their ids.
         let mut picture = figure(&all[1], "");
         if let Block::Figure { id, .. } = &mut picture {
             *id = "waves".into();
         }
         let mut doc = of(vec![picture]);
         doc.sections[0].heading = Some(vec![text("WAVES")]);
-        for (id, called, words) in [
-            ("a", "Choir", "Harbour Choir"),
-            ("b", "When", "Sunday 21 June"),
-            ("c", "What", "An evening of songs from the sea"),
-            ("d", "Price", "Free for all who sing"),
+        for (id, words) in [
+            ("a", "Harbour Choir"),
+            ("b", "Sunday 21 June"),
+            ("c", "An evening of songs from the sea"),
+            ("d", "Free for all who sing"),
         ] {
-            doc.sections.push(part(id, 2, called, "", vec![para(vec![text(words)])]));
+            doc.sections.push(section(id, 2, "", vec![para(vec![text(words)])]));
         }
         let (_, pages) = show(&doc, &read("poster.json"), "poster", Some(folder.path()));
         assert_eq!(pages.len(), 1);
@@ -1348,7 +1343,7 @@ fn in_and_out(own: &str, design: &Design) -> (Flow, Vec<Page>) {
 #[test]
 fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
     let design = design(json!({"pages": {
-        "own": {"top": 60}, "late": {"boxes": {"terms": {"carries": {"part": "Key terms"}, "outer": -90, "width": 80}}}
+        "own": {"top": 60}, "late": {"boxes": {"terms": {"carries": {"element": "terms"}, "outer": -90, "width": 80}}}
     }}));
     let (flow, pages) = in_and_out("own", &design);
     nothing_is_lost(&flow, &pages);
@@ -1361,7 +1356,7 @@ fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
     let mut each = on.clone();
     each.dedup();
     assert_eq!(each, [None, Some(1), None, Some(4), None], "{on:?}");
-    // The terms have a box on the third page of theirs, which is there though the text ends before it.
+    // The terms have a box on the third page of what they stand in, which is there though the text ends before it.
     let with = |page: &&Page| !in_box(&flow, page, "terms").is_empty();
     assert_eq!(pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>(), [Some(1)]);
 }

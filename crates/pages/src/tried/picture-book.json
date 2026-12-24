@@ -7,14 +7,14 @@
       "boxes": {
         "text": null,
         "number": null,
-        "picture": { "carries": {"image": {}}, "from": "page", "inner": -9, "outer": -9, "top": -9, "foot": -9 }
+        "picture": { "carries": { "figure": "" }, "from": "page", "inner": -9, "outer": -9, "top": -9, "foot": -9 }
       }
     },
     "words": {
       "ground": "@sand",
       "boxes": {
         "text": { "stands": "middle" },
-        "number": { "carries": { "words": "{page}" }, "foot": -40, "style": { "align": "middle", "size": 11 } }
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "foot": -40, "style": { "align": "middle", "size": 11 } }
       }
     }
   },

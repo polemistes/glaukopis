@@ -18,11 +18,12 @@ use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::order::Is;
 use crate::read::reading::{Read, Step};
-use crate::read::reading_tests::{in_parts, read_in, read_whole, section, tree, with_number};
+use crate::read::reading_tests::{in_parts, read_in, read_whole, section, shows, tree, with_boxed, with_number};
 use crate::tell::drawing::svg;
 use crate::tell::map;
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::{Trouble, stamp_of, told};
+use crate::types_tests::{boxed_image, image_of};
 use crate::whole_tests::works;
 use glaukopis_base::testing::side_by_side;
 use glaukopis_document::fixtures::{captioned, cite, count, field, field_of, kind, loose, para, text};
@@ -369,7 +370,7 @@ pub(crate) fn before_the_changes() -> Vec<(String, Document, Design, Read)> {
         out.push((format!("chapters-{nth}"), doc, design, read));
     }
     for which in 0..DESIGNS {
-        let (doc, mut design) = (book_of(6), with_boxes(which));
+        let (doc, mut design) = (book_for(which, 6), with_boxes(which));
         on_one_line(&mut design, which);
         let read = read_held(&doc, &design);
         out.push((format!("boxes-{which}"), doc, design, read));
@@ -431,13 +432,26 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 /// So many designs there are.
 const DESIGNS: usize = 24;
 
-/// The pictures that a design may hold of its own, and the folder they are in.
+/// The images that the boxes of a design may have, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
     static THERE: std::sync::OnceLock<(tempfile::TempDir, [(String, &'static str); 4])> = std::sync::OnceLock::new();
     THERE.get_or_init(crate::page_tests::gallery)
 }
 
-/// The same with them there.
+/// A document with each of them in an element that only boxes show, and one whose file is not there.
+fn with_own_pictures(mut doc: Document) -> Document {
+    let gone = ("0".repeat(64), "png");
+    doc.boxed.extend(own_pictures().1.iter().chain([&gone]).map(boxed_image));
+    doc
+}
+
+/// The document that is tried with one of the designs with boxes.
+fn book_for(which: usize, chapters: usize) -> Document {
+    let doc = book_of(chapters);
+    if which == 16 { with_own_pictures(doc) } else { doc }
+}
+
+/// A document read with those files there.
 fn read_held(doc: &Document, design: &Design) -> Read {
     read_whole(doc, design, &Nearer::default(), STYLE, Some(own_pictures().0.path().into()))
 }
@@ -542,9 +556,9 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
 
 /// Pages with boxes of every kind, by how the elements are used.
 fn with_boxes(which: usize) -> Design {
-    let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
-    let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
-    let other = json!({"carries": {"part": "Other"}, "style": {"size": 8, "lineSpacing": 10}});
+    let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
+    let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
+    let other = json!({"carries": {"element": "Other"}, "style": {"size": 8, "lineSpacing": 10}});
     let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "text"}, "heading-2": {"across": true}}));
     say(&mut design, json!({"even": which != 1, "outer": 100, "width": 340}));
     let page = |said: serde_json::Value| said.as_object().cloned().unwrap();
@@ -569,7 +583,7 @@ fn with_boxes(which: usize) -> Design {
             // Each page of an element is another, until they are all alike.
             let first = json!({"top": 150, "boxes": {"name": {"carries": "name", "top": -80}, "text": {"width": 100}}});
             let second = json!({"boxes": {
-                "other": {"carries": {"part": "Other"}, "outer": -88, "width": 80, "height": 90},
+                "other": {"carries": {"element": "Other"}, "outer": -88, "width": 80, "height": 90},
                 "text": {"outer": 115}, "text-2": {"carries": "text", "inner": 115, "foot": 60}, "aside": aside
             }});
             design.pages.insert("opening".into(), page(first));
@@ -584,7 +598,7 @@ fn with_boxes(which: usize) -> Design {
                 &mut design,
                 json!({"even": false, "boxes": {
                     "text": {"width": 105, "inner": 0}, "terms": terms, "aside": aside,
-                    "other": {"carries": {"part": "Other"}, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
+                    "other": {"carries": {"element": "Other"}, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
                 }}),
             );
             design.pages.insert("opening".into(), page(json!({"top": 60})));
@@ -592,13 +606,13 @@ fn with_boxes(which: usize) -> Design {
         6 => {
             // All that may stand beside its line does, in one margin, round what is there on every page.
             let by_line = |carries: serde_json::Value| json!({"carries": carries, "by": "line", "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
-            let there = json!({"carries": {"words": "{page}"}, "outer": -88, "width": 80, "top": 140});
+            let there = shows("page-number", json!({"outer": -88, "width": 80, "top": 140}));
             let boxes = json!({
                 "notes": by_line(json!("notes")), "pictures": by_line(json!("picture")),
-                "asides": by_line(json!({"part": "Aside"})), "there": there
+                "asides": by_line(json!({"element": "Aside"})), "there": there
             });
             say(&mut design, json!({"boxes": boxes}));
-            let terms = by_line(json!({"part": "Terms"}));
+            let terms = by_line(json!({"element": "Terms"}));
             design.pages.insert("opening".into(), page(json!({"top": 80, "boxes": {"terms": terms}})));
         }
         7 => {
@@ -606,7 +620,7 @@ fn with_boxes(which: usize) -> Design {
             let round = json!({
                 "carries": "nothing", "shape": "round", "away": 6, "inner": 120, "width": 110, "top": 90, "height": 110, "order": -1
             });
-            let low = json!({"carries": {"part": "Terms"}, "foot": 0, "inner": 0, "width": 80, "away": 6, "turn": 10,
+            let low = json!({"carries": {"element": "Terms"}, "foot": 0, "inner": 0, "width": 80, "away": 6, "turn": 10,
                 "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({"text": {"columns": 2}, "round": round, "low": low, "aside": aside});
             say(&mut design, json!({"width": 560, "outer": 20, "height": 380, "grid": 14, "boxes": boxes}));
@@ -624,9 +638,9 @@ fn with_boxes(which: usize) -> Design {
         9 => {
             // Columns that are not alike, and boxes that are there though they are empty, with room at their sides.
             let small = json!({"size": 8, "lineSpacing": 10});
-            let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "height": 60, "away": 8, "style": small,
+            let aside = json!({"carries": {"element": "Aside"}, "foot": 0, "height": 60, "away": 8, "style": small,
                 "insetTop": 6, "insetStart": 30, "ground": "round(#ffffff80, @soft)", "empty": true});
-            let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": small,
+            let terms = json!({"carries": {"element": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": small,
                 "inset": 3, "insetEnd": 9, "border": "#000000", "borderSides": "top end", "empty": true});
             let text = json!({"columns": 3, "widths": [3, 2, 4], "gapLine": 0.5, "insetBottom": 5});
             let boxes = json!({"text": text, "aside": aside, "terms": terms});
@@ -730,7 +744,7 @@ fn with_boxes(which: usize) -> Design {
                 &mut design,
                 json!({"even": false, "boxes": {
                     "text": {"width": 105, "inner": 0}, "between": between,
-                    "other": {"carries": {"part": "Other"}, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
+                    "other": {"carries": {"element": "Other"}, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
                 }}),
             );
             let laid = json!({"boxes": {
@@ -756,23 +770,24 @@ fn with_boxes(which: usize) -> Design {
             design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
         }
         16 => {
-            // The design has pictures of its own: one that the text goes round, one in the margin, where what stands by
+            // Images are the same on every page: one that the text goes round, one in the margin, where what stands by
             // its line is clear of it, one behind every page, and one that is on no page but those that elements begin on.
-            let image = |n: usize, more: serde_json::Value| {
-                let (file, extension) = &own_pictures().1[n];
-                let mut all = page(json!({"carries": {"image": {"file": file, "extension": extension}}}));
+            let shown = |of: &(String, &str), more: serde_json::Value| {
+                let mut all = page(json!({"carries": image_of(of), "same": true}));
                 all.extend(page(more));
                 all
             };
+            let image = |n: usize, more: serde_json::Value| shown(&own_pictures().1[n], more);
             let sides = json!({"carries": "notes", "by": "line", "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({
                 "round": image(3, json!({"inner": 0, "width": 90, "top": 70, "away": 6, "order": -1})),
                 "mark": image(2, json!({"outer": -88, "width": 40, "top": 0, "away": 0, "turn": 20})),
                 "behind": image(1, json!({
-                    "from": "page", "inner": 0, "outer": 0, "top": 0, "foot": 0, "order": -2, "tone": "ink", "ink": "#33445533"
+                    "from": "page", "inner": 0, "outer": 0, "top": 0, "foot": 0, "order": -2,
+                    "style": {"tone": "ink", "ink": "#33445533"}
                 })),
                 "notes": sides, "aside": aside,
-                "gone": {"carries": {"image": {"file": "0".repeat(64), "extension": "png"}}, "foot": 0, "outer": 0, "width": 30, "away": 4}
+                "gone": shown(&("0".repeat(64), "png"), json!({"foot": 0, "outer": 0, "width": 30, "away": 4}))
             });
             say(&mut design, json!({"boxes": boxes}));
             let name = image(0, json!({"top": -70, "height": 50, "shape": "round"}));
@@ -780,14 +795,14 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("opening".into(), page(opening));
         }
         18 => {
-            // The pages are folded, and the text goes through a box in each panel, round a part in the second; an
-            // element opens on a cover, with a part turned along its spine, which is as wide as the leaves of the book.
+            // The pages are folded, and the text goes through a box in each panel, round an element in the second; an
+            // element opens on a cover, with another turned along its spine, which is as wide as the leaves of the book.
             let mut aside = aside.clone();
             aside["panel"] = json!(2);
             let boxes = json!({"text": {"panel": 1}, "text-2": {"carries": "text", "panel": 2}, "aside": aside});
             say(&mut design, json!({"panels": [280, 280], "fold": 14, "outer": 20, "boxes": boxes}));
             design.spine = serde_json::from_value(json!({"pages": 120, "paper": 100})).unwrap();
-            let spine = json!({"carries": {"part": "Terms"}, "panel": 2, "from": "page", "top": 20, "foot": 20, "turn": 90,
+            let spine = json!({"carries": {"element": "Terms"}, "panel": 2, "from": "page", "top": 20, "foot": 20, "turn": 90,
                 "style": {"size": 8, "lineSpacing": 10}});
             let cover = json!({"panels": [270, "spine", 270],
                 "boxes": {"text": {"panel": 3}, "terms": spine, "aside": null, "text-2": null}});
@@ -865,9 +880,9 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("more".into(), page(json!({"boxes": {"text": null}})));
         }
         _ => {
-            // A part has a box of its own beside the columns, and so have the notes, under both.
+            // An element has a box beside the columns, and so have the notes, under both.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
-            let beside = json!({"carries": {"part": "Other"}, "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
+            let beside = json!({"carries": {"element": "Other"}, "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({"text": {"columns": 2}, "notes": notes, "beside": beside, "aside": aside});
             say(&mut design, json!({"width": 560, "boxes": boxes}));
             design.pages.insert("opening".into(), page(json!({"boxes": {"notes": null}})));
@@ -896,34 +911,42 @@ fn with_boxes(which: usize) -> Design {
     design
 }
 
-/// Some of the elements are parts that boxes carry, and some are so no longer.
+/// The elements that boxes have by these ids come and go, and are others.
+const IN_BOXES: [&str; 3] = ["Aside", "Terms", "Other"];
+
+/// Some of the elements are in boxes, and some are so no longer.
 fn change_parts(doc: &mut Document, dice: &mut Dice) -> &'static str {
     let n = dice.next(doc.sections.len());
     match dice.next(6) {
         0 | 1 => {
-            let name = ["Aside", "Terms", "Other"][dice.next(3)];
-            let id = format!("p{}", dice.next(100_000));
+            let id = IN_BOXES[dice.next(3)];
             let mut blocks: Vec<Block> = (0..1 + dice.next(4)).map(|k| prose(4 + dice.next(60), k)).collect();
             if dice.next(3) == 0 {
                 let long = LONG[dice.next(LONG.len())];
                 blocks.push(para(vec![text(&format!("It was called {long} by some."))]));
             }
-            let of = Section { as_: Some(name.into()), ..section(&id, 2, name, blocks) };
-            doc.sections.insert(n + 1, of);
-            "a part put in"
+            let at = doc.sections.iter().take(n + 1).filter(|of| of.element.as_deref() != Some(id)).count();
+            doc.sections.retain(|of| of.element.as_deref() != Some(id));
+            doc.sections.insert(at, section(id, 2, id, blocks));
+            "an element put in that a box has"
         }
         2 => {
-            let parts: Vec<usize> = (0..doc.sections.len()).filter(|&n| doc.sections[n].as_.is_some()).collect();
-            if let Some(&n) = parts.get(dice.next(parts.len())) {
-                doc.sections.remove(n);
-            }
-            "a part taken out"
+            let id = IN_BOXES[dice.next(3)];
+            doc.sections.retain(|of| of.element.as_deref() != Some(id));
+            "an element taken out that a box has"
         }
         3 => {
-            if let Some(part) = doc.sections.iter_mut().filter(|s| s.as_.is_some()).nth(dice.next(4)) {
-                part.as_ = Some(["Aside", "Terms", "Other", "Nothing"][dice.next(4)].into());
+            // One that was in the text is in a box, or the other way.
+            let id = IN_BOXES[dice.next(3)];
+            let out = format!("out of {id}");
+            for of in &mut doc.sections {
+                match of.element.as_deref() {
+                    Some(there) if there == id => of.element = Some(out.clone()),
+                    Some(there) if there == out => of.element = Some(id.into()),
+                    _ => {}
+                }
             }
-            "another part"
+            "an element in a box or out of it"
         }
         4 => {
             if n > 0 {
@@ -1181,7 +1204,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
     throws(2_463_534_242, DESIGNS, |turn, mut dice, which, alone| {
         let mut design = with_boxes(which);
         on_one_line(&mut design, which + turn);
-        let mut doc = book_of(6);
+        let mut doc = book_for(which, 6);
         let mut book = Book::new(read_held(&doc, &design), design.clone());
         let (mut again, mut all, mut begun, mut smaller) = (0, 0, (0, 0), 0);
         let mut gone = Vec::new();
@@ -1243,7 +1266,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
                 letters_are_within(&book.flow, &book.pages);
             }
             if [6, 16].contains(&which) {
-                let names = ["notes", "pictures", "asides", "terms", "there", "mark"];
+                let names = ["notes", "pictures", "asides", "terms", "mark"];
                 book.pages.iter().for_each(|page| margins_are_clear(page, &names, (0.0, 320.0)));
             }
             again += made.len();
@@ -1314,8 +1337,7 @@ fn divided(which: usize) -> (Document, Design) {
         let doc = Document { boxed: crate::types_tests::brought(id), ..divided(0).0 };
         return (doc, crate::types_tests::of_type(id));
     }
-    let head =
-        |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 7, "lineSpacing": 8}});
+    let head = |id: &str, top: i32| shows(id, json!({"top": top, "style": {"size": 7, "lineSpacing": 8}}));
     let small = json!({"size": 8, "lineSpacing": 10});
     let blocks = |n: usize| {
         (0..1 + n % 3)
@@ -1373,15 +1395,15 @@ fn divided(which: usize) -> (Document, Design) {
                 },
                 "notes": {"again": "scene", "at": "end", "ends": "act"},
                 "pages": {"stage": {"boxes": {
-                    "scenes": {"carries": {"part": "Scene"}, "outer": -88, "width": 80, "style": small}
+                    "scenes": {"carries": {"element": "e3"}, "outer": -88, "width": 80, "style": small}
                 }}},
-                // The scenes of the first act stand in a box, and those of the others in the text.
+                // A scene of the first act stands in a box, and those of the others in the text.
                 "uses": {"act": {"page": "text", "begins": "left"}, "#Act 1": {"page": "stage", "then": ["stage"]}}
             }));
             (tree(&(1..4).map(act).collect::<String>(), blocks), design)
         }
         _ => {
-            let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "away": 8, "style": small});
+            let aside = json!({"carries": {"element": "e2"}, "foot": 0, "away": 8, "style": small});
             let design = with(json!({
                 "styles": styles,
                 "pages": {"first": {"boxes": {"text": {"columns": 2}, "aside": aside, "name": {"carries": "name", "top": -40}}}},
@@ -1413,10 +1435,14 @@ fn divided(which: usize) -> (Document, Design) {
     }
     doc.references = works();
     let heads = json!({
-        "part": head("{number-part} {name-part}{name-act}", -20),
-        "chapter": head("{number-chapter}: {name-chapter}, {name-1}", -12),
-        "scene": head("{number-act}.{number-scene} {name-scene}{name-section}", -28)
+        "part": head("in-part", -20), "chapter": head("in-chapter", -12), "scene": head("in-scene", -28)
     });
+    let said = [
+        ("in-part", "{number-part} {name-part}{name-act}"),
+        ("in-chapter", "{number-chapter}: {name-chapter}, {name-1}"),
+        ("in-scene", "{number-act}.{number-scene} {name-scene}{name-section}"),
+    ];
+    let doc = with_boxed(&doc, &said);
     let page =
         json!({"width": 340, "height": 360, "top": 40, "foot": 30, "inner": 20, "outer": 100, "even": which == 1});
     say(&mut design, page);
@@ -1786,15 +1812,15 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                 let there = &page.boxes[dice.next(page.boxes.len())];
                 let (of, wider) = (&there.name, by(dice, 20));
                 let here = ["begins", "ends", "stops", "out"][n / 4 % 4];
-                let holds_text = !["words", "image", "nothing", "name", "number"].contains(&there.carries.as_str());
+                let shows = there.said.as_deref().unwrap_or_default();
+                let is_image = own_pictures().1.iter().any(|of| shows.contains(&of.0));
+                let is_same = book.flow.read.carried.iter().any(|of| of.same && of.cargo.id() == Some(shows));
+                let holds_text = !is_same && !["nothing", "name", "number"].contains(&there.carries.as_str());
                 let said = match n % 4 {
                     // It begins on this page, or is on none after it, or not on this alone.
                     2 | 3 if !holds_text => json!({"here": here}),
-                    0 if there.carries == "image" => {
-                        let (file, extension) = &own_pictures().1[n % 3];
-                        json!({"carries": {"image": {"file": file, "extension": extension}}, "tone": "grey"})
-                    }
-                    1 if there.carries == "image" => json!({"showX": 0, "enlarged": 1.4, "fit": "whole", "height": 60}),
+                    0 if is_image => json!({"carries": image_of(&own_pictures().1[n % 3]), "style": {"tone": "grey"}}),
+                    1 if is_image => json!({"fit": "whole", "height": 60, "style": {"showX": 0, "enlarged": 1.4}}),
                     0 => json!({"columns": 2, "widths": [2, 1], "gap": 9}),
                     1 => json!({"insetStart": wider, "insetBottom": 12, "empty": true}),
                     2 => json!({"ground": "linear(45, #ffffff, #ddeeff80)", "width": wider}),
@@ -1873,7 +1899,7 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             1 => (book_of(5), with_boxes(0)),
             2 => (book_of(5), with_boxes(6)),
             3 => divided(0),
-            5 => (book_of(5), with_boxes(16)),
+            5 => (book_for(16, 5), with_boxes(16)),
             6 => (book_of(5), with_boxes(12)),
             7 => (book_of(5), with_boxes(13)),
             8 => (book_of(5), with_boxes(22)),
@@ -1926,34 +1952,6 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         slept
     });
     eprintln!("{} times something slept", slept.iter().sum::<usize>());
-}
-
-#[test]
-fn what_an_element_comes_to_hold_is_on_its_pages_though_nothing_in_it_is_another() {
-    let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8}});
-    let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "text"}}));
-    say(&mut design, json!({"outer": 100, "width": 340}));
-    design.pages.insert("opening".into(), json!({"boxes": {"terms": terms}}).as_object().cloned().unwrap());
-    for id in ["One", "Two"] {
-        design.uses.insert(format!("#{id}"), serde_json::from_value(json!({"page": "opening"})).unwrap());
-    }
-    // The terms stand in the first element, after the second, under one that has no name.
-    // A box holds an other part by its id.
-    design.others.push("Terms".into());
-    let mut doc = tree("One\n  Two\n  -\n    - : Terms", |n| vec![prose(150, n)]);
-    let mut book = made(&doc, &design);
-    let on = |book: &Book| {
-        let with = |page: &&Page| !crate::page_tests::in_box(&book.flow, page, "terms").is_empty();
-        book.pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>()
-    };
-    assert_eq!(on(&book), [Some(0)]);
-    // That one is moved into the second, and looks as it did.
-    for (depth, there) in [(3, 1), (2, 0), (3, 1)] {
-        (doc.sections[2].depth, doc.sections[3].depth) = (depth, depth + 1);
-        book.follow(read_in(&doc, &design, STYLE));
-        assert_eq!(on(&book), [Some(there)]);
-        assert!(book.pages == pages(&book.flow, &design));
-    }
 }
 
 #[test]
@@ -2049,11 +2047,11 @@ fn a_long_book_follows_what_is_written() {
 #[test]
 fn a_stamp_is_another_where_what_a_page_says_of_itself_is_and_the_same_where_it_has_only_moved() {
     let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "page"}}));
-    let head = json!({"carries": {"words": "{title}"}, "top": -20});
+    let head = shows("title", json!({"top": -20}));
     design.pages.insert("opening".into(), json!({"boxes": {"head": head}}).as_object().cloned().unwrap());
     design.uses.insert("level-1".into(), serde_json::from_value(json!({"page": "opening"})).unwrap());
     let stamps = |book: &Book| told(book, &[]).pages.iter().map(|page| page.stamp).collect::<Vec<_>>();
-    let mut doc = chapters(4);
+    let mut doc = with_boxed(&chapters(4), &[("title", "{title}")]);
     doc.title = vec![text("A title")];
     let mut book = made(&doc, &design);
     let before = stamps(&book);
@@ -2061,14 +2059,18 @@ fn a_stamp_is_another_where_what_a_page_says_of_itself_is_and_the_same_where_it_
     assert!(opens.iter().filter(|opens| **opens).count() > 1 && opens.contains(&false));
     // Another title is seen on the pages that say it, and on no other.
     doc.title = vec![text("Another title")];
-    assert!(book.follow(read_in(&doc, &design, STYLE)).is_empty());
+    let again = book.follow(read_in(&doc, &design, STYLE));
+    // Those at the end alone are made again, since what boxes show stands after all of the text in the row.
+    assert!(again.len() < 5 && again.iter().all(|&n| n + 5 > opens.len()), "{again:?} of {opens:?}");
     let after = stamps(&book);
     for (n, opens) in opens.iter().enumerate() {
         assert_eq!(before[n] != after[n], *opens, "{}", n + 1);
     }
     // A chapter before them moves them, which is seen only where their numbers are printed.
     let without = json!({"boxes": {"number": null}});
-    for (numbered, same) in [(true, 0), (false, before.len())] {
+    // Those with a header are drawn again, since what that says is set by what the page has over it.
+    let headers = opens.iter().filter(|opens| **opens).count();
+    for (numbered, same) in [(true, 0), (false, before.len() - headers)] {
         if !numbered {
             say(&mut design, without.clone());
         }
@@ -2101,16 +2103,15 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
     let figure = || shot(60, None, None, "It is said.");
     let mut doc = crate::read::reading_tests::of(vec![prose(200, 0), prose(200, 3), figure()]);
     let row = Block::Row { items: vec![figure(), figure()] };
-    doc.sections.push(Section { as_: Some("Aside".into()), ..section("a", 2, "", vec![prose(200, 1), row]) });
+    doc.sections.push(section("Aside", 2, "", vec![prose(200, 1), row]));
     let cited = glaukopis_document::fixtures::cite("gone", None);
     doc.sections.push(section("e2", 1, "Last", vec![Block::paragraph(vec![text("As "), cited, text(" said.")])]));
+    let doc = with_boxed(&doc, &[("number", "– {page} –")]);
     let mut design = small(220.0, 300.0, json!({}));
-    // A box holds an other part by its id.
-    design.others.push("Aside".into());
-    let aside = json!({"carries": {"part": "Aside"}, "outer": -88, "width": 80, "top": 0, "height": 60});
+    let aside = json!({"carries": {"element": "Aside"}, "outer": -88, "width": 80, "top": 0, "height": 60});
     say(
         &mut design,
-        json!({"outer": 100, "width": 340, "boxes": {"note": aside, "number": {"carries": {"words": "– {page} –"}, "foot": -15}}}),
+        json!({"outer": 100, "width": 340, "boxes": {"note": aside, "number": shows("number", json!({"foot": -15}))}}),
     );
     let use_of = json!({"page": "text", "then": ["plain"]});
     design.pages.insert("plain".into(), json!({"boxes": {"note": null}}).as_object().cloned().unwrap());
@@ -2128,7 +2129,9 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
                 "picture"
             }
             Trouble::Over { page, name, .. } => {
-                assert_eq!((*page, name.as_str()), (1, "note"));
+                // It goes on on the first page of the next chapter, which has a box for it too, and has no room there.
+                let has = |page: &Page| page.boxes.iter().any(|of| &*of.name == "note");
+                assert_eq!((Some(*page), name.as_str()), (book.pages.iter().rposition(has).map(|n| n + 1), "note"));
                 "over"
             }
             Trouble::Work { id } => id,

@@ -5,11 +5,7 @@
 //! text, whatever page it comes to stand on.
 //!
 //! An element whose pages have a design of their own begins them, and what
-//! is under it stands on them. What a design has a box for is carried by it.
-//! Where the pages that go on have a box for a part, it stands on the page
-//! where the text comes to it; where only one that comes once has, as the one
-//! the element begins on, that takes it from anywhere in the element. A part
-//! that no page of the element has a box for stands in the text.
+//! is under it stands on them.
 //!
 //! A box may name one element of the document, wherever that stands, or one
 //! picture ([`Carries::given`]). What it names is out of the text it was
@@ -142,7 +138,7 @@ impl How {
 /// How something is carried by a box.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Taken {
-    /// On which of the pages of its element; none where the text is to come to it.
+    /// On which of the pages of its element, of its name and its number; none of what a box names.
     pub on: Option<usize>,
     pub how: How,
 }
@@ -158,10 +154,8 @@ pub struct Settled {
     /// its own; none where those are the document's.
     pub on: Option<usize>,
     pub pages: Option<Pages>,
-    /// It is carried by a box with all that is under it.
+    /// A box names it, and carries it with all that is under it.
     pub taken: Option<Taken>,
-    /// That box names it.
-    pub given: bool,
     /// The element it is carried with, itself or one over it.
     pub within: Option<usize>,
     /// The element at the top of the text of its own that it is in, itself or one over it (`own.rs`); and of that element
@@ -286,14 +280,6 @@ impl Pages {
     pub fn given(&self, nth: usize) -> &[Given] {
         self.given.get(nth).map_or(&[], Vec::as_slice)
     }
-
-    /// The boxes for a part on the pages that the text does not go on on, and that of those where it does.
-    fn for_part(&self, names: &[&str]) -> (Vec<(usize, &BoxDesign)>, Option<&BoxDesign>) {
-        let on = |on: usize| self.boxes[on].iter().find(|b| b.carries_part(names));
-        let home = self.units[self.home].all();
-        let others = (0..self.row.len()).filter(|n| !home.contains(n));
-        (others.filter_map(|n| Some((n, on(n)?))).collect(), home.clone().find_map(on))
-    }
 }
 
 /// The boxes of a design of pages that name something, at either side.
@@ -394,9 +380,7 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
 pub(super) fn once_for_each(row: &mut Vec<Stretch>, settled: &mut Vec<Settled>, within: &mut Within) {
     for top in 0..row.len() {
         let is_so = |taken: &Taken| !taken.how.others.is_empty();
-        let Some(taken) = settled[top].taken.clone().filter(|taken| settled[top].given && is_so(taken)) else {
-            continue;
-        };
+        let Some(taken) = settled[top].taken.clone().filter(is_so) else { continue };
         let under = |n: usize| std::iter::successors(Some(n), |&n| settled[n].over).any(|n| n == top);
         let all: Vec<usize> = (top..row.len()).take_while(|&n| under(n)).collect();
         for style in &taken.how.others {
@@ -431,8 +415,6 @@ fn settle_with(
     let mut out: Vec<Settled> = Vec::with_capacity(row.len());
     // Those that the next may stand under, the nearest last.
     let mut open: Vec<usize> = Vec::new();
-    // How many parts of a name were carried for each element.
-    let mut carried: HashMap<(Option<usize>, String), usize> = HashMap::new();
     let mut deep = AsDeep::of(&design.notes.again, design);
     for (n, stretch) in row.iter().enumerate() {
         while open.last().is_some_and(|&m| row[m].depth >= stretch.depth) {
@@ -445,7 +427,7 @@ fn settle_with(
         let mut here = Settled { over, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
         if let Some(how) = given.get(&n) {
             here.taken = Some(Taken { on: None, how: how.clone() });
-            (here.given, here.within) = (true, Some(n));
+            here.within = Some(n);
             out.push(here);
             continue;
         }
@@ -466,7 +448,7 @@ fn settle_with(
             Use { then: about.row[from..about.tail()].to_vec(), page, ..Use::default() }
         });
         // A title page or a half title about an element, as one under a chapter that says who wrote it, is none of the
-        // document's: it has neither the pages nor the boxes that those have.
+        // document's, and has not the pages that those have.
         let one_of = |part: &str| {
             matches!(GeneratedPart::of_kind(part), Some(GeneratedPart::TitlePage | GeneratedPart::HalfTitle))
         };
@@ -497,21 +479,6 @@ fn settle_with(
             (here.on, here.pages) = (Some(n), Some(pages));
             out.push(here);
             continue;
-        }
-        if !names.is_empty() {
-            let pages = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
-            let (once, after) = pages.for_part(&names);
-            let taken = match after {
-                Some(of) => Some((None, of)),
-                None => {
-                    // Where several pages that come once have a box for it, the first has the first of them.
-                    let count = carried.entry((here.on, names[0].to_lowercase())).or_default();
-                    *count += 1;
-                    once.get((*count).min(once.len()).saturating_sub(1)).map(|(on, of)| (Some(*on), *of))
-                }
-            };
-            here.taken = taken.map(|(on, of)| Taken { on, how: How { style: of.of_text(), ..How::default() } });
-            here.within = here.taken.is_some().then_some(n);
         }
         out.push(here);
     }
@@ -578,17 +545,12 @@ mod tests {
     fn design() -> Design {
         serde_json::from_value(json!({
             "pages": {
-                "text": {"boxes": {"aside": {"carries": {"part": "Did you know"}, "outer": -90, "width": 80}}},
-                "opening": {"boxes": {
-                    "title": {"carries": "name"},
-                    "terms": {"carries": {"part": "key terms"}, "style": {"size": 8}},
-                    "aside": null
-                }},
-                "spread": {"boxes": {"other": {"carries": {"part": "Interview"}}}},
+                "text": {},
+                "opening": {"boxes": {"title": {"carries": "name"}}},
                 "slide": {"width": 400}
             },
             "uses": {
-                "level-1": {"page": "opening", "then": ["spread", "text"]},
+                "level-1": {"page": "opening", "then": ["text"]},
                 "appendix": {"page": "text"},
                 "#one": {"page": "slide"}
             }
@@ -613,33 +575,22 @@ mod tests {
     }
 
     #[test]
-    fn a_part_is_carried_where_a_page_of_its_element_has_a_box_for_it() {
+    fn what_stands_under_an_element_stands_on_its_pages() {
         let row = [
             at(1, "a", None),
             at(2, "b", None),
             at(3, "c", Some("Key terms")),
-            at(4, "d", None),
-            at(2, "e", Some("did you know")),
-            at(2, "f", Some("Interview")),
-            at(2, "g", Some("Something else")),
             at(2, "one", None),
-            at(1, "h", None),
-            at(1, "i", Some("appendix")),
-            at(2, "j", Some("Key terms")),
-            at(2, "k", Some("Did you know")),
+            at(1, "d", None),
+            at(1, "e", Some("appendix")),
+            at(2, "f", Some("Key terms")),
         ];
         let (settled, whole) = settle(&row, &design(), &Within::default(), &[]);
         let on: Vec<Option<usize>> = settled.iter().map(|s| s.on).collect();
-        assert_eq!(on, [0, 0, 0, 0, 0, 0, 0, 7, 8, 9, 9, 9].map(Some));
-        // The terms stand on the first page wherever they are, with what is under them.
-        let taken = |n: usize| settled[n].taken.as_ref().map(|t| t.on);
-        assert_eq!((taken(2), settled[3].within, taken(3)), (Some(Some(0)), Some(2), None));
-        assert_eq!(settled[2].taken.as_ref().unwrap().how.style["size"], 8);
-        // Where the text comes to it, on the page that comes once, and in the text.
-        assert_eq!([4, 5, 6].map(taken), [Some(None), Some(Some(1)), None]);
-        assert!(settled[0].name.is_some() && settled[9].name.is_none());
-        // An appendix has its own pages, which have no box for terms.
-        assert_eq!([10, 11].map(taken), [None, Some(None)]);
+        assert_eq!(on, [0, 0, 0, 3, 4, 5, 5].map(Some));
+        // Its name is in the box for it on the page that it begins, where that has one.
+        assert!(settled[0].name.is_some() && settled[5].name.is_none());
+        assert!(settled.iter().all(|of| of.taken.is_none() && of.within.is_none()));
         assert_eq!((whole.design(0), whole.design(1), whole.row.len()), ("text", "text", 2));
     }
 
@@ -649,7 +600,6 @@ mod tests {
             "levels": ["part", "chapter", "section"],
             "others": ["preface", "Key terms"],
             "parts": {"preface": {"like": "chapter"}, "Key terms": {"like": "section"}},
-            "pages": {"text": {"boxes": {"beside": {"carries": {"part": "Key terms"}, "outer": -90, "width": 80}}}},
             "uses": {
                 "chapter": {"page": "of a chapter"},
                 "level-1": {"page": "at the top"},
@@ -706,17 +656,5 @@ mod tests {
             (again(json!(0)), again(json!("act")), again(json!("Chapter"))),
             (String::new(), String::new(), String::new())
         );
-    }
-
-    #[test]
-    fn several_pages_that_come_once_share_the_parts_they_have_boxes_for() {
-        let mut d = design();
-        let then = json!({"page": "spread", "then": ["opening", "spread", "slide"]});
-        d.uses.insert("level-1".into(), serde_json::from_value(then).unwrap());
-        let interview = |n: &'static str| at(2, n, Some("Interview"));
-        let (settled, _) =
-            settle(&[at(1, "a", None), interview("b"), interview("c"), interview("d")], &d, &Within::default(), &[]);
-        let on: Vec<_> = settled[1..].iter().map(|s| s.taken.as_ref().unwrap().on).collect();
-        assert_eq!(on, [Some(0), Some(2), Some(2)]);
     }
 }

@@ -25,6 +25,9 @@ file that is asked for. What Pandoc cannot be told is set right in the file afte
 
 ## What must be kept
 
+- **What stands at the head and the foot of the pages** is what the elements in *Boxes* say that a
+  box shows alike on every page (`Document::boxed`, `margins` in `form/read.rs`). Nothing else of
+  those elements is in a file.
 - **How something looks is asked of `Form`** and of nothing else. A new setting of a design is
   read in `form/read.rs` once, and then said by each kind of file.
 - What an element is called, its number, and where it begins a page is told by the page engine

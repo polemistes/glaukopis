@@ -33,9 +33,9 @@ use crate::read::sheet::Rect;
 use crate::set::book::Book;
 use crate::set::flow::Stands;
 use crate::set::flow_tests::{prose, say, small};
-use crate::set::paging::{Holds, Page, PageBox};
+use crate::set::paging::{Page, PageBox};
 use crate::set::running;
-use crate::types_tests::of_type;
+use crate::types_tests::{images_of, of_type};
 use crate::{types_covers_tests, types_pictures_tests, types_sheets_tests};
 use glaukopis_document::Document;
 
@@ -312,7 +312,9 @@ fn what_words_lead_to_is_where_it_was_on_a_page_with_marks() {
 // ---- what stands past the edge, on the types laid page by page
 
 fn book_of(doc: &Document, design: Design, pictures: &Path) -> Book {
-    let read = read_whole(doc, &design, &Nearer::default(), "chicago-notes-bibliography", Some(pictures.into()));
+    let mut doc = doc.clone();
+    doc.boxed.extend(images_of(&design));
+    let read = read_whole(&doc, &design, &Nearer::default(), "chicago-notes-bibliography", Some(pictures.into()));
     let (flow, pages) = made_of(read, &design);
     let running = running::of(&flow, &pages, &design);
     Book { flow, design, pages, running }
@@ -362,17 +364,13 @@ fn in_the_window(book: &Book, n: usize) -> Sheet {
 }
 
 /// The grounds and pictures of boxes, where they stand on a page, so much further to the left than on their own: the
-/// ground of a box, the picture it is given, and the pictures and grounds in what it carries. Not of a box that is
-/// turned.
+/// ground of a box, and the pictures and grounds in what it carries. Not of a box that is turned.
 fn grounds_and_pictures(boxes: &[PageBox], left: f64) -> Vec<Rect> {
     let mut rooms = Vec::new();
     for of in boxes.iter().filter(|of| of.turn == 0.0) {
         let room = Rect { x: of.room.x - left, ..of.room };
         if of.look.ground.is_some() {
             rooms.push(room);
-        }
-        if let Holds::Image(image) = &of.holds {
-            rooms.push(image.within(&room));
         }
         for piece in of.holds.pieces() {
             let ((x, y), scale) = (piece.corner(), piece.scale());

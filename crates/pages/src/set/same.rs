@@ -94,8 +94,6 @@ impl Same {
             named: there.named.clone(),
             of: self.of.clone(),
             look: there.look.clone(),
-            words: None,
-            image: None,
             same: Some(self.mark),
             onward: Default::default(),
         };
@@ -123,6 +121,13 @@ impl Same {
                 }
             });
         }
+    }
+
+    /// It is an image and nothing else: that is there on a page which shows no words too.
+    pub fn is_image(&self, flow: &Flow) -> bool {
+        let mut items = self.items(flow);
+        let is_one = |n: usize| matches!(flow.read.items[n].what, What::Picture(_));
+        items.next().is_some_and(is_one) && items.next().is_none()
     }
 
     /// The numbers of its things in the row, where it is there.

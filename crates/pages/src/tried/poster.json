@@ -1,5 +1,4 @@
 {
-  "others": ["Choir", "When", "What", "Price"],
   "fonts": { "sans": "Libertinus Sans", "display": "Libertinus Serif Display" },
   "colours": { "deep": "cmyk(90, 55, 55, 50)", "wave": "cmyk(75, 30, 40, 10)", "light": "cmyk(3, 6, 14, 0)", "sun": "cmyk(0, 35, 80, 0)" },
   "single": true,
@@ -12,12 +11,12 @@
         "picture": {
           "carries": {"figure": "waves"}, "shape": "round", "from": "page", "outer": 46, "width": 250, "height": 250, "top": 430, "order": -3
         },
-        "choir": { "carries": { "part": "Choir" }, "top": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "start" } },
-        "when": { "carries": { "part": "When" }, "top": 0, "outer": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "end" } },
+        "choir": { "carries": { "element": "a" }, "top": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "start" } },
+        "when": { "carries": { "element": "b" }, "top": 0, "outer": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "end" } },
         "name": { "carries": "name", "top": 70, "style": { "font": "@display", "size": 150, "lineSpacing": 150, "weight": 400, "colour": "@light", "align": "middle", "tracking": -0.03, "before": 0, "after": 0, "hyphenate": false } },
-        "what": { "carries": { "part": "What" }, "top": 262, "width": 360, "style": { "size": 30, "lineSpacing": 37, "italic": true, "colour": "@light", "align": "start", "hyphenate": false } },
+        "what": { "carries": { "element": "c" }, "top": 262, "width": 360, "style": { "size": 30, "lineSpacing": 37, "italic": true, "colour": "@light", "align": "start", "hyphenate": false } },
         "badge": {
-          "carries": { "part": "Price" }, "from": "page", "inner": 70, "width": 118, "height": 118, "top": 520, "turn": -14,
+          "carries": { "element": "d" }, "from": "page", "inner": 70, "width": 118, "height": 118, "top": 520, "turn": -14,
           "shape": "round", "ground": "@sun", "inset": 14, "stands": "middle", "order": 2,
           "style": { "font": "@sans", "size": 17, "lineSpacing": 20, "weight": 700, "colour": "@deep", "align": "middle", "hyphenate": false }
         },

@@ -184,8 +184,11 @@ try {
     const has = await app.exec(
       `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Where it came from…'))`,
     );
-    await app.press('Escape');
-    await sleep(200);
+    // The pointer may lie on an entry with a menu of its own, which Escape would close first.
+    for (let i = 0; i < 3 && (await app.exists('.menu')); i++) {
+      await app.press('Escape');
+      await sleep(200);
+    }
     return has;
   };
   check('an element copied from the notes says where it came from', await whenceIn(owner, 'A harbour at dawn'));
@@ -304,7 +307,10 @@ try {
     'the one who joins is given the picture, which says nothing of who made it',
     anyHolds(join(guest.dataDir, 'library'), MAKER).length === 0 && anyHolds(join(guest.dataDir, 'projects'), 'Notes at home').length === 0,
   );
+  // First the image that is selected in it is let go of, and then the box closes.
   await guest.press('Escape');
+  await sleep(300);
+  if (await guest.exists('.box')) await guest.press('Escape');
   await guest.waitGone('.box');
   rmSync(photoDesk, { recursive: true, force: true });
 

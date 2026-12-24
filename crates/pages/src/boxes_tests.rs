@@ -4,9 +4,9 @@
 
 use serde_json::{Value, json};
 
-use super::page_tests::{STYLE, design, in_box, made, part, pieces};
+use super::page_tests::{STYLE, design, in_box, made, pieces, shown_in};
 use crate::read::design::Design;
-use crate::read::reading_tests::{of, read_in, section};
+use crate::read::reading_tests::{of, read_in, section, shows, with_boxed};
 use crate::read::sheet::{BoxDesign, Rect};
 use crate::set::book::Book;
 use crate::set::feet_tests::noted;
@@ -58,16 +58,22 @@ fn a_box_has_the_room_that_is_said_of_each_of_its_sides() {
         all.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         all
     };
-    let d = design(json!({"pages": {"text": {"boxes": {
-        "text": sides,
-        "aside": with(json!({"carries": {"part": "Aside"}, "outer": -90, "width": 80, "border": "#000000", "borderWidth": 2, "borderSides": "bottom end"})),
-        "low": with(json!({"carries": {"part": "Low"}, "foot": 0, "height": 60, "stands": "end", "away": 4})),
-        "notes": with(json!({"carries": "notes", "outer": -90, "width": 80, "top": 150})),
-    }}}}));
-    let aside = |called: &str, n: usize| part(&format!("{called}{n}"), 2, called, "", vec![prose(9, n)]);
+    let mut d = design(json!({
+        "pages": {"text": {"boxes": {
+            "text": sides,
+            "notes": with(json!({"carries": "notes", "outer": -90, "width": 80, "top": 150})),
+        }}},
+        "uses": {"all": {"page": "page-0", "then": ["page-1", "page-2", "page-3", "text"]}}
+    }));
+    let aside = |called: &str, n: usize| section(&format!("{called}-{n}"), 2, "", vec![prose(9, n)]);
     let mut doc = of(vec![noted(90, 1, &[(7, 5)]), prose(100, 2)]);
     for n in 0..4 {
-        doc.sections.extend([aside("Aside", n), aside("Low", n)]);
+        let page = json!({"boxes": {
+            "aside": with(json!({"carries": {"element": format!("aside-{n}")}, "outer": -90, "width": 80, "border": "#000000", "borderWidth": 2, "borderSides": "bottom end"})),
+            "low": with(json!({"carries": {"element": format!("low-{n}")}, "foot": 0, "height": 60, "stands": "end", "away": 4})),
+        }});
+        d.pages.insert(format!("page-{n}"), serde_json::from_value(page).unwrap());
+        doc.sections.extend([aside("aside", n), aside("low", n)]);
         doc.sections.push(section(&format!("s{n}"), 2, "More", vec![noted(110, n, &[(9, 6)]), prose(50 + n * 60, 4)]));
     }
     let book = book(&doc, &d);
@@ -91,24 +97,24 @@ fn a_box_has_the_room_that_is_said_of_each_of_its_sides() {
 }
 
 #[test]
-fn words_of_a_box_stand_within_the_room_of_its_sides() {
+fn what_is_the_same_on_every_page_stands_within_the_room_of_the_sides_of_its_box() {
     let head = |stands: &str, height: Value| {
-        json!({
-            "carries": {"words": "Look"}, "top": -18, "inner": 0, "width": 100, "height": height, "stands": stands,
+        let more = json!({
+            "top": -18, "inner": 0, "width": 100, "height": height, "stands": stands,
             "inset": 2, "insetTop": 4, "insetStart": 9, "style": {"align": "start", "size": 8, "lineSpacing": 10}
-        })
+        });
+        shows("head", more)
     };
     let at = |said: Value| {
         let d = design(json!({"pages": {"text": {"boxes": {"head": said}}}}));
-        let (flow, pages) = made(&of(vec![prose(20, 1)]), &d);
-        let there = there(&pages[0], "head");
-        let crate::set::paging::Holds::Words(words) = &there.holds else { panic!() };
+        let (flow, pages) = made(&with_boxed(&of(vec![prose(20, 1)]), &[("head", "Look")]), &d);
         let running = &running::of(&flow, &pages, &d)[0];
-        let set = words.set(&flow, running, &there.room).unwrap();
-        let (up, down) = crate::read::letters::reach(&words.look);
-        let ((left, over), _) = set.lines[0];
-        let (x, y) = (set.corner.0 + left, set.corner.1 + over);
-        (x - there.room.x, y - up - there.room.y, there.room.foot() - y - down)
+        let set = shown_in(&flow, &pages[0], running, "head").unwrap();
+        let ([piece], room) = (set.of.holds.pieces(), set.of.room) else { panic!() };
+        let put = &piece.filled.things[0];
+        let (up, down) = crate::read::letters::reach(set.flow.look(put.of));
+        let (x, y) = piece.at(put);
+        (x - room.x, y - up - room.y, room.foot() - y - down)
     };
     let near = |a: (f64, f64, f64), b: (f64, f64, f64)| {
         assert!((a.0 - b.0).abs() + (a.1 - b.1).abs() + (a.2 - b.2).abs() < 0.01, "{a:?} {b:?}");
@@ -221,13 +227,13 @@ fn a_row_of_a_table_that_goes_on_in_a_narrower_column_has_room_there() {
 fn a_box_is_there_with_its_ground_though_nothing_is_where_it_is_to_be() {
     let boxes = |empty: bool| {
         json!({"pages": {"text": {"boxes": {
-            "aside": {"carries": {"part": "Aside"}, "foot": 0, "height": 70, "away": 10, "ground": "#eeddcc", "empty": empty},
-            "words": {"carries": {"words": "{name-3}"}, "outer": -90, "width": 80, "top": 0, "inset": 5, "ground": "#ccddee", "empty": empty},
+            "aside": {"carries": {"element": "gone"}, "foot": 0, "height": 70, "away": 10, "ground": "#eeddcc", "empty": empty},
+            "words": shows("name", json!({"outer": -90, "width": 80, "top": 0, "inset": 5, "ground": "#ccddee", "empty": empty})),
             "notes": {"carries": "notes", "outer": -90, "width": 80, "top": 60, "inset": 4, "ground": "#ddeecc", "empty": empty},
-            "line": {"carries": {"part": "None"}, "by": "line", "outer": -90, "width": 80, "ground": "#ff0000", "empty": empty}
+            "line": {"carries": {"element": "gone-too"}, "by": "line", "outer": -90, "width": 80, "ground": "#ff0000", "empty": empty}
         }}}})
     };
-    let doc = of(vec![prose(60, 1), prose(80, 2), prose(90, 3), prose(60, 4)]);
+    let doc = with_boxed(&of(vec![prose(60, 1), prose(80, 2), prose(90, 3), prose(60, 4)]), &[("name", "{name-3}")]);
     let (without, with) = (design(boxes(false)), design(boxes(true)));
     let (a, b) = (book(&doc, &without), book(&doc, &with));
     let seen = |book: &Book, n: usize| {
@@ -237,8 +243,8 @@ fn a_box_is_there_with_its_ground_though_nothing_is_where_it_is_to_be() {
     let all = seen(&b, 0);
     let high = |name: &str| all.iter().find(|of| of.0 == name).map(|of| of.1);
     assert_eq!((high("aside"), high("notes"), high("line")), (Some(70.0), Some(8.0), None), "{all:?}");
-    // Words that come to nothing leave the room they would have had.
-    assert!(high("words").is_some_and(|high| high > 15.0 && high < 30.0), "{all:?}");
+    // Of words that come to nothing only the room of the sides is left.
+    assert_eq!(high("words"), Some(10.0), "{all:?}");
     let grounds = |book: &Book, design: &Design| {
         let svg = &drawn(&book.flow, &book.pages, design)[0];
         ["#eeddcc", "#ccddee", "#ddeecc", "#ff0000"].map(|colour| svg.contains(colour))
@@ -257,7 +263,7 @@ fn grounds(of_page: &str, of_paragraph: &str, of_box: &str, of_table: &str) -> (
     let d = design(json!({
         "colours": {"accent": "#2f6f63", "soft ground": "#f3ead8"},
         "pages": {"text": {"width": 420, "height": 400, "past": 9, "ground": of_page, "boxes": {
-            "aside": {"carries": {"part": "Aside"}, "outer": -90, "width": 84, "top": 0, "inset": 8, "ground": of_box, "corners": 8},
+            "aside": {"carries": {"element": "a"}, "outer": -90, "width": 84, "top": 0, "inset": 8, "ground": of_box, "corners": 8},
             "round": {"carries": "nothing", "shape": "round", "outer": -80, "width": 60, "foot": 10, "height": 60, "ground": of_box},
             "leaning": {"carries": "nothing", "turn": 30, "outer": -70, "width": 40, "foot": 100, "height": 60, "ground": of_box}
         }}},
@@ -279,7 +285,7 @@ fn grounds(of_page: &str, of_paragraph: &str, of_box: &str, of_table: &str) -> (
         prose(90, 5),
         quote(6),
     ]);
-    doc.sections.push(part("a", 2, "Aside", "", vec![prose(14, 2)]));
+    doc.sections.push(section("a", 2, "", vec![prose(14, 2)]));
     (doc, d)
 }
 
@@ -425,13 +431,12 @@ fn a_folded_page_has_its_text_in_its_panels_and_is_told_where_it_is_folded() {
 #[test]
 fn words_turned_along_a_spine_stand_in_it_however_thick_the_book() {
     let cover = |pages: u32| {
-        let spine =
-            json!({"carries": {"words": "{title}"}, "panel": 2, "from": "page", "top": 30, "foot": 30, "turn": 90});
+        let spine = shows("title", json!({"panel": 2, "from": "page", "top": 30, "foot": 30, "turn": 90}));
         let mut d = design(json!({"spine": {"pages": pages}, "pages": {"text": {
             "height": 500, "panels": [300, "spine", 300], "boxes": {"text": {"panel": 3}, "spine": spine},
         }}}));
         d.single = true;
-        let (_, pages) = made(&of(vec![prose(10, 1)]), &d);
+        let (_, pages) = made(&with_boxed(&of(vec![prose(10, 1)]), &[("title", "The Owls")]), &d);
         let (page, room) = (&pages[0], there(&pages[0], "spine").room);
         (page.width - 600.0, page.folds.clone(), room)
     };

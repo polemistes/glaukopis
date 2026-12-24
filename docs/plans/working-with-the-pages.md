@@ -922,8 +922,8 @@ When all is finished: what could be lost of the owner's own files, and what was 
   document type is chosen again. An image that a design held itself, as a mark on a cover, is no longer in the project.
 - **The leaflet**: its front, back and flap can show new texts, or what is *Not printed*, but not what stands in the text, since its
   inside has that.
-- **In files for Word, Writer and LaTeX** the headers and the page numbers of a type are not written for now, and captions are written as
-  ordinary paragraphs with their numbers as they are.
+- **In files for Word, Writer and LaTeX** captions are written as ordinary paragraphs with their numbers as they are, and the lists of figures and of
+  tables in them are empty for now.
 - **Documents with tables, or with images that have captions, written before this cannot be opened.** The program says so, and leaves them as they
   are on the disk.
 - **In a preface**, which has no number, a caption in a thesis, a textbook or a book reads *Figure .1*.

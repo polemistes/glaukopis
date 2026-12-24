@@ -22,10 +22,9 @@ use super::laying::{PageLaid, laid_of};
 use crate::read::adjusting::{NumbersAt, NumbersHold};
 use crate::read::design::PageNumbers;
 use crate::read::fonts::{Carrying, Whose, fonts};
-use crate::read::held::Held;
 use crate::read::picture::Framed;
 use crate::read::reading::{Item, Place, Step, What};
-use crate::read::settings::{Pad, key_of};
+use crate::read::settings::key_of;
 use crate::read::shapes::Shape;
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
 use crate::set::book::Book;
@@ -476,7 +475,7 @@ impl<'a> Numbered<'a> {
             let design = read.design(pages).unwrap_or(&book.design);
             for name in pages.row.iter().map(|one| &one.design) {
                 let boxes = || design.boxes_of(name).into_iter();
-                let says = || boxes().any(|(_, of)| of.carries.says_the_number() || is_saying(&of));
+                let says = || boxes().any(|(_, of)| is_saying(&of));
                 designs.entry((pages.by, name)).or_insert_with(says);
             }
         }
@@ -533,13 +532,10 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
             }
         }
     });
-    // What pages say of themselves is set as it is drawn: of those words, only what they name is known here.
     let asides = &book.flow.read.asides;
     let mut looks = vec![&asides.number, &asides.margin, &asides.note];
-    let boxes = book.pages.iter().flat_map(|page| &page.boxes);
     let counted = asides.lines.is_some() || book.flow.read.carried.iter().any(|carried| carried.lines.is_some());
     looks.retain(|_| counted || asides.notes);
-    looks.extend(boxes.filter_map(|of| if let Holds::Words(words) = &of.holds { Some(&words.look) } else { None }));
     for look in looks {
         let (key, name) = named(&look.font);
         all.entry(key).or_insert_with(|| (name, Asked::default())).1.asked = true;
@@ -568,13 +564,12 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
 
 fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble> {
     let mut out = Vec::new();
-    let mut gone = BTreeSet::new();
     // What is the same on every page is told of once, by the first page that has it.
     let mut same: BTreeSet<&str> = BTreeSet::new();
     for (page, running) in book.pages.iter().zip(&book.running) {
         for of in &page.boxes {
             if let Holds::Same(there) = &of.holds
-                && !page.shows_no_words()
+                && page.shows(there, &book.flow)
                 && same.insert(&there.id)
                 && let Some(Set { flow, of }) = there.set(&book.flow, of, running)
             {
@@ -582,12 +577,6 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
                     out.push(super::on_pages::over(&flow, page, &of));
                 }
                 out.extend(pictures_gone(&flow, page, &of));
-            }
-            if let Holds::Image(image) = &of.holds
-                && image.seen.is_none()
-                && gone.insert(&image.of.file)
-            {
-                out.push(Trouble::Picture { page: page.number, name: image.of.alt.trim().to_owned(), place: None });
             }
             if of.over {
                 out.push(super::on_pages::over(&book.flow, page, of));
@@ -642,8 +631,7 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     // What the page that faces it has past the spine, and so is drawn on this one too, under its own.
     if let Some(facing) = &running.facing {
         numbers(&[facing.left], &mut h);
-        let empty = facing.page.shows_no_words();
-        facing.page.boxes.iter().for_each(|of| box_stamp(flow, &facing.running, of, empty, &mut h));
+        facing.page.boxes.iter().for_each(|of| box_stamp(flow, &facing.running, of, facing.wordless, &mut h));
     }
     let empty = page.shows_no_words();
     page.boxes.iter().for_each(|of| box_stamp(flow, running, of, empty, &mut h));
@@ -680,22 +668,11 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
     lines.iter().for_each(|line| room_of(line, h));
     match holds {
         Holds::Nothing => 0u8.hash(h),
-        Holds::Words(words) => {
-            let said = words.said(flow, running).filter(|_| !empty);
-            (1u8, key_of(&words.look), said, words.stands as u8).hash(h);
-            let Pad { top, foot, start, end } = words.pad;
-            numbers(&[top, foot, start, end, words.shrink], h);
-        }
-        Holds::Image(image) => {
-            let Held { of, seen, toned, framed, .. } = &**image;
-            (4u8, &of.file, &of.alt, seen.is_some(), toned).hash(h);
-            room_of(&image.within(room), h);
-            framed_of(framed, h);
-        }
         // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
         Holds::Text(pieces) => (2u8, pieces.len()).hash(h),
         Holds::Carried(pieces) => (3u8, pieces.len()).hash(h),
         Holds::Same(same) => {
+            let empty = empty && !same.is_image(flow);
             (5u8, empty).hash(h);
             if !empty {
                 same.stamp(flow, running, h);

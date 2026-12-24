@@ -9,9 +9,10 @@ use serde_json::{Value, json};
 use super::lacks::{Lack, Lacking, SAFE, SHARP, Side, of};
 use crate::page_tests::{STYLE, design, figure};
 use crate::read::design::Design;
-use crate::read::reading_tests::{of as of_blocks, read_in, read_with_pictures};
+use crate::read::reading_tests::{of as of_blocks, read_in, read_with_pictures, shows, with_boxed};
 use crate::set::book::Book;
 use crate::set::feet_tests::gibbon;
+use crate::types_tests::{image_of, images_of};
 use glaukopis_document::fixtures::{para, text};
 use glaukopis_document::{Block, BreakKind};
 
@@ -52,10 +53,9 @@ fn narrow(figure: Block) -> Block {
     }
 }
 
-/// A box that the design holds a picture in.
-fn holding((file, extension): &(String, &str), place: Value) -> Value {
-    let mut all =
-        json!({"carries": {"image": {"file": file, "extension": extension, "alt": "A picture"}}, "from": "page"});
+/// A box with an image in it.
+fn holding(image: &(String, &str), place: Value) -> Value {
+    let mut all = json!({"carries": image_of(image), "from": "page"});
     all.as_object_mut().unwrap().extend(place.as_object().unwrap().clone());
     all
 }
@@ -76,8 +76,18 @@ fn pages(past: f64, single: bool, boxes: Value) -> Design {
     d
 }
 
+/// What is written in boxes, each by the id that a design names it by.
+const WORDS: [(&str, &str); 5] = [
+    ("words", "Words to the edge of the page"),
+    ("top", "Near the top"),
+    ("right", "Near the right"),
+    ("within", "Well within"),
+    ("bled", "In a box past the edge"),
+];
+
 fn book(blocks: Vec<Block>, design: &Design, folder: Option<&Path>) -> Book {
-    let doc = of_blocks(blocks);
+    let mut doc = with_boxed(&of_blocks(blocks), &WORDS);
+    doc.boxed.extend(images_of(design));
     let read = match folder {
         Some(folder) => read_with_pictures(&doc, design, STYLE, Some(folder.into())),
         None => read_in(&doc, design, STYLE),
@@ -177,10 +187,9 @@ fn a_picture_cut_down_by_its_frame_keeps_its_dots_and_one_turned_is_measured_alo
     shown(&book, "turned", &lacks);
     let mut dots: Vec<(f64, [f64; 4])> = not_sharp(&lacks, 1).into_iter().map(|(dots, _, at)| (dots, at)).collect();
     dots.sort_by(|a, b| a.0.total_cmp(&b.0));
-    // 1200 dots over eight inches, and 480 over three; no name of a file is known of what a design holds.
+    // 1200 dots over eight inches, and 480 over three.
     assert_eq!(dots.iter().map(|of| of.0).collect::<Vec<_>>(), [150.0, 160.0], "{lacks:?}");
     assert!(dots[1].1[3] > 150.0, "{lacks:?}");
-    assert!(not_sharp(&lacks, 1).iter().all(|(_, name, _)| name.is_none()));
 }
 
 #[test]
@@ -203,7 +212,7 @@ fn what_stops_at_the_edge_is_said_and_what_is_printed_past_it_is_not() {
             "photo": holding(&many, json!({"top": -9, "outer": -9, "width": 209, "height": 60})),
             "left": holding(&many, json!({"top": 500, "inner": 0, "width": 200, "height": 50})),
             // Words at the very edge.
-            "words": {"carries": {"words": "Words to the edge of the page"}, "from": "page", "top": 0, "inner": 0, "width": 200, "height": 30},
+            "words": shows("words", json!({"from": "page", "top": 0, "inner": 0, "width": 200, "height": 30})),
         }),
     );
     let book = book(vec![para(vec![text("A page.")])], &d, Some(folder.path()));
@@ -323,8 +332,8 @@ fn words_near(lacks: &[Lack], page: usize) -> Vec<(Vec<Side>, [f64; 4])> {
 
 #[test]
 fn words_near_where_the_page_is_cut_are_said_and_words_well_within_it_are_not() {
-    let words = |said: &str, place: Value| {
-        let mut all = json!({"carries": {"words": said}, "from": "page", "width": 300, "height": 24});
+    let words = |id: &str, place: Value| {
+        let mut all = shows(id, json!({"from": "page", "width": 300, "height": 24}));
         all.as_object_mut().unwrap().extend(place.as_object().unwrap().clone());
         all
     };
@@ -333,12 +342,12 @@ fn words_near_where_the_page_is_cut_are_said_and_words_well_within_it_are_not() 
         true,
         json!({
             // Two points from the top, and so near the right edge that their last letters are within three millimetres.
-            "top": words("Near the top", json!({"top": 2, "inner": 100})),
-            "right": words("Near the right", json!({"top": 200, "outer": 4, "style": {"align": "end"}})),
+            "top": words("top", json!({"top": 2, "inner": 100})),
+            "right": words("right", json!({"top": 200, "outer": 4, "style": {"align": "end"}})),
             // Well within the page.
-            "within": words("Well within", json!({"top": 300, "inner": 100})),
+            "within": words("within", json!({"top": 300, "inner": 100})),
             // In a box past the edge of the page, where they stand as the box puts them, past the edge too.
-            "bled": words("In a box past the edge", json!({"top": 400, "inner": -9, "height": 60, "ground": "#ddeeff"})),
+            "bled": words("bled", json!({"top": 400, "inner": -9, "height": 60, "ground": "#ddeeff"})),
         }),
     );
     let book = book(vec![para(vec![text("A page.")])], &d, None);

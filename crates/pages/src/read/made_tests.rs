@@ -312,13 +312,13 @@ fn told() -> Document {
     doc
 }
 
-/// A title page about an element, as one that says who wrote a chapter, has neither the pages nor the boxes that the
-/// document's own has: it stands in the text of the chapter, after its name.
+/// A title page about an element, as one that says who wrote a chapter, has not the pages that the document's own has:
+/// it stands in the text of the chapter, after its name.
 #[test]
 fn a_title_page_about_an_element_has_no_pages_of_its_own() {
     let doc = told();
     let design = with(json!({
-        "pages": {"quiet": {"boxes": {"number": null}}, "text": {"boxes": {"by": {"carries": {"part": "title-page"}, "top": -20}}}},
+        "pages": {"quiet": {"boxes": {"number": null}}},
         "uses": {"title-page": {"page": "quiet", "then": ["quiet"]}}
     }));
     let (flow, pages) = made_of(read(&doc, &design), &design);

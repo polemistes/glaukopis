@@ -3,9 +3,9 @@
 use serde_json::{Value, json};
 
 use super::*;
-use crate::document::fixtures::{captioned, counted, loose};
+use crate::document::fixtures::{boxed, captioned, counted, fields, loose};
 use crate::document::{Block, Document, Inline, Part, Placed, Section};
-use crate::templates::Templates;
+use crate::templates::{Templates, brought};
 use glaukopis_pages::{Design, Nearer, laid_over};
 
 fn words(text: &str) -> Vec<Inline> {
@@ -29,9 +29,8 @@ fn form_of(doc: &mut Document, design: &Value) -> Form {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_text_and_the_page_are_as_the_design_says_them() {
-    let f = form_of(&mut Document::default(), &of_type("novel"));
+    let f = form_of(&mut Document { boxed: brought("novel"), ..Document::default() }, &of_type("novel"));
     let design: Design = serde_json::from_value(of_type("novel")).unwrap();
     let (page, look) = (design.page("text", false), design.look(&design.paragraph("text", 0, &[])));
     assert_eq!((f.page.width, f.page.top, f.page.inner, f.page.outer), (page.width, page.top, page.inner, page.outer));
@@ -42,7 +41,6 @@ fn the_text_and_the_page_are_as_the_design_says_them() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     let mut doc = Document {
         language: Some("en".into()),
@@ -59,6 +57,7 @@ fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
             ..Part::default()
         }],
         order: Some(vec![Placed::Sections(0, 3), Placed::Part(0)]),
+        boxed: brought("textbook"),
         ..Document::default()
     };
     let f = form_of(&mut doc, &of_type("textbook"));
@@ -89,10 +88,34 @@ fn names_have_the_styles_of_their_levels_and_the_numbers_of_the_pages() {
     assert!(!f.header.opener.items().any(|i| matches!(i, Item::Name(_))), "{:?}", f.header.opener);
 }
 
+/// What a box shows alike on every page: the paragraphs of it one after another, but one whose fields all come to nothing.
+#[test]
+fn a_head_says_what_is_written_in_its_element() {
+    let paragraphs = ["{title}, {page}", "({subtitle})", "{number-chapter}   {name-chapter} {pages}", "Set {date}"];
+    let blocks = paragraphs.into_iter().map(|words| Block::paragraph(fields(words))).collect();
+    let mut doc = Document {
+        title: words("The sea"),
+        date: Some("in May".into()),
+        sections: vec![section(1, "One")],
+        boxed: vec![Section { blocks, ..boxed("head", "") }],
+        ..Document::default()
+    };
+    let head = |more: Value| json!({"levels": ["part", "chapter"], "pages": {"text": {"boxes": {"head": more}}}});
+    let head = |same: bool| head(json!({"carries": {"element": "head"}, "same": same, "top": -80, "foot": null}));
+    let f = form_of(&mut doc, &laid_over(&of_type("plain"), &head(true)));
+    let said = |words: &str| Item::Words(words.into());
+    let between = || said("\u{2003}");
+    let (sea, may) = (said("The sea, "), said("Set in May"));
+    let all = [sea, Item::Page, between(), Item::Name(2), said(" "), Item::Pages, between(), may];
+    assert_eq!(f.header.right.left, all);
+    // One that goes on from page to page is the text of a box, and none that a head can have.
+    let f = form_of(&mut doc, &laid_over(&of_type("plain"), &head(false)));
+    assert!(f.header.is_empty());
+}
+
 /// How the pages are numbered, as the engine works it out by elements, is what the form is told: from the first, and
 /// where an element begins that has them numbered otherwise. Where the design says nothing of it, nothing is told.
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_form_is_told_how_the_pages_are_numbered_from_an_element_on() {
     let preface = || Part {
         as_: "preface".into(),
@@ -106,6 +129,7 @@ fn the_form_is_told_how_the_pages_are_numbered_from_an_element_on() {
         sections: vec![section(1, "One"), section(2, "Within"), section(1, "Two")],
         parts: vec![preface()],
         order: Some(vec![Placed::Part(0), Placed::Sections(0, 3)]),
+        boxed: brought("textbook"),
         ..Document::default()
     };
     let arabic = |from: Option<u32>| PageNumbering { numbers: Numbers::Arabic, from, shown: true };

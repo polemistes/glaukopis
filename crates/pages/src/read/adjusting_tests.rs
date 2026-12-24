@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use super::adjusting::{AskedIn, Nearer};
 use super::design::Design;
 use super::reading::{Place, Step};
-use super::reading_tests::{of, read_whole, section};
+use super::reading_tests::{of, read_whole, section, shows, with_number};
 use crate::page_tests::nothing_is_lost;
 use crate::set::book::Book;
 use crate::set::figure_tests::shot;
@@ -324,8 +324,8 @@ fn the_top_and_the_foot_said_within_an_element_hold_on_the_pages_that_begin_in_i
 #[test]
 fn what_is_said_of_one_page_goes_with_its_letter() {
     let mut design = small(280.0, 300.0, json!({}));
-    say(&mut design, json!({"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -15, "width": 40}}}));
-    let mut doc = of((0..40).map(|n| prose(50, n)).collect());
+    say(&mut design, json!({"boxes": {"number": shows("page-number", json!({"foot": -15, "width": 40}))}}));
+    let mut doc = with_number(&of((0..40).map(|n| prose(50, n)).collect()));
     let plain = made(&doc, &design, &Nearer::default());
     let third = map(&plain, 2);
     let from = third.from.clone().unwrap();
@@ -393,16 +393,12 @@ fn a_picture_is_as_wide_as_was_said_of_it_alone_or_of_all() {
 fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
     let design = with(json!({
         "pages": {"text": {"width": 400, "height": 400, "outer": 120, "boxes": {
-            "terms": {"carries": {"part": "Terms"}, "outer": -100, "width": 90, "style": {"size": 8}}
+            "terms": {"carries": {"element": "t"}, "outer": -100, "width": 90, "style": {"size": 8}}
         }}},
-        "styles": {"text-after-heading-1": {"size": 12}},
-        "others": ["Terms"]
+        "styles": {"text-after-heading-1": {"size": 12}}
     }));
     let mut doc = of(vec![prose(40, 1), prose(40, 2)]);
-    doc.sections.push(glaukopis_document::Section {
-        as_: Some("Terms".into()),
-        ..section("t", 2, "Terms", vec![prose(12, 3), prose(12, 4)])
-    });
+    doc.sections.push(section("t", 2, "Terms", vec![prose(12, 3), prose(12, 4)]));
     let book = made(&doc, &design, &Nearer::default());
     let told = |element: &str, block: u32| ask(&book, &place(element, block), 0, None, false);
     let (first, second, boxed) = (told("e1", 0), told("e1", 1), told("t", 1));
@@ -553,7 +549,7 @@ fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
         "pages": {
             "text": {
                 "width": 280, "height": 400, "ground": "@pale",
-                "boxes": {"number": {"carries": {"words": "{page}"}, "foot": -30, "inset": 2}},
+                "boxes": {"number": shows("page-number", json!({"foot": -30, "inset": 2}))},
                 "left": {"boxes": {"number": {"inset": 4}}},
             },
             "opening": {"inner": 50, "boxes": {"number": {"width": 60}}},
@@ -561,7 +557,7 @@ fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
         "uses": {"level-1": {"page": "opening", "then": ["text"]}},
         "notes": {"before": 9},
     }));
-    let doc = of(vec![prose(400, 3), prose(400, 5), prose(400, 7)]);
+    let doc = with_number(&of(vec![prose(400, 3), prose(400, 5), prose(400, 7)]));
     let from = maps(&Book::new(read_whole(&doc, &design, &Nearer::default(), "apa", None), design.clone()));
     let spot = from[2].from.clone().unwrap();
     let said = json!({"top": {"by": 6}, "boxes/text/columns": 2});
@@ -589,7 +585,7 @@ fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
         (&json!(4.0), "pages/text/left/boxes/number/inset")
     );
     assert_eq!(number(2).paths["ground"], "pages/text/boxes/number/ground");
-    assert_eq!(number(1).look["carries"], json!({"words": "{page}"}));
+    assert_eq!(number(1).look["carries"], json!({"element": "page-number"}));
     assert!(everything(&book, &AskedOf::Box { page: 1, name: "gone".into() }).is_none());
     assert!(everything(&book, &AskedOf::Page { page: 99 }).is_none());
     // And what is said of no page: of the document, where a heading has it of what is like it.

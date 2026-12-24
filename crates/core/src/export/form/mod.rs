@@ -444,8 +444,8 @@ impl Margin {
 }
 
 /// The three places of a head or a foot, each with what stands there, one
-/// thing after another; and the pictures that the design holds there, as a
-/// mark at the head of a letter, each where it stands on the page. Only Word
+/// thing after another; and the images that boxes have there on every page, as
+/// a mark at the head of a letter, each where it stands on the page. Only Word
 /// and Writer can have those.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Sides {

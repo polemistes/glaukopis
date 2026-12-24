@@ -4,13 +4,13 @@
     "text": {
       "width": 482, "height": 680, "top": 66, "foot": 72, "inner": 64, "outer": 54, "even": true,
       "boxes": {
-        "number": { "carries": { "words": "{page}" }, "foot": -34, "style": { "align": "middle" } },
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "foot": -34, "style": { "align": "middle" } },
         "head": {
-          "carries": { "words": "{number-1}   {name-1}" }, "top": -28,
+          "carries": { "element": "numbered-chapter" }, "same": true, "textStyle": "running", "top": -28,
           "style": { "size": 8.5, "align": "end" }
         }
       },
-      "left": { "boxes": { "head": { "carries": { "words": "{title}" }, "style": { "size": 8.5, "italic": true, "align": "start" } } } }
+      "left": { "boxes": { "head": { "carries": { "element": "title" }, "same": true, "textStyle": "running", "style": { "size": 8.5, "italic": true, "align": "start" } } } }
     },
     "opening": { "top": 96, "boxes": { "head": null } },
     "title": { "boxes": { "head": null, "number": null, "text": { "stands": "middle" } } }

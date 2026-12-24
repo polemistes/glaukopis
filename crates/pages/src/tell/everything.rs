@@ -25,9 +25,8 @@ use crate::read::design::{
 use crate::read::reading::Element;
 use crate::read::settings::{Begins, Look, Said};
 use crate::read::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
-use crate::read::standing::{INK, Standing};
+use crate::read::standing::Standing;
 use crate::set::book::Book;
-use crate::set::paging::Holds;
 
 /// What all that can be said is asked of.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -367,16 +366,7 @@ fn of_box(book: &Book, number: usize, of: &str) -> Option<LookTold> {
         told.paths.insert(setting.clone(), design.where_of_box(name, left, of, &setting));
         told.look.insert(setting, value);
     }
-    let held = page.boxes.iter().find(|there| &*there.name == of).and_then(|there| match &there.holds {
-        Holds::Image(image) => Some((image, image.within(&there.room))),
-        _ => None,
-    });
-    told.dots = held.and_then(|(image, room)| image.seen.as_ref()?.dots(&room, &image.framed)).map(f64::round);
-    // The ink of a picture is that of the text where nobody said it.
-    let usual = Value::from(INK);
-    said_by_name(&mut told, design, &|setting| {
-        design.said_of_page(name, left, &["boxes", of, setting]).or((setting == "ink").then_some(&usual))
-    });
+    said_by_name(&mut told, design, &|setting| design.said_of_page(name, left, &["boxes", of, setting]));
     Some(told)
 }
 
@@ -464,7 +454,7 @@ mod tests {
         let known = known();
         assert_eq!(known["text"]["usual"]["size"], 10.5);
         assert_eq!(known["text"]["options"]["caps"], json!(["none", "small", "upper"]));
-        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 10);
+        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 7);
         assert_eq!(known["picture"]["options"]["tone"], json!(["own", "grey", "ink"]));
         assert!(known["text"]["options"].get("size").is_none());
         assert_eq!(known["cell"]["usual"], json!({"width": null, "height": null, "stands": "start", "point": ""}));

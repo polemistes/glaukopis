@@ -4,6 +4,7 @@
 use serde_json::json;
 
 use super::page_tests::{STYLE, gallery, made_of, pieces};
+use super::types_tests::{image_of, images_of};
 use crate::read::reading_tests::{read_with_pictures, section};
 use crate::set::book::Book;
 use crate::set::flow::Stands;
@@ -45,19 +46,18 @@ fn a_box_that_reaches_no_edge_keeps_its_words_where_they_are() {
 #[test]
 fn what_lies_across_two_pages_that_face_each_other_is_in_the_map_of_both() {
     let (folder, all) = gallery();
-    let (file, extension) = &all[0];
-    let picture = json!({"image": {"file": file, "extension": extension}});
+    let picture = image_of(&all[0]);
     let design = with(json!({
         "pages": {
             "text": {"width": 300, "height": 300, "top": 30, "foot": 30, "inner": 30, "outer": 30, "past": 9, "boxes": {"number": null}},
-            "across": {"boxes": {"text": null, "picture": {"carries": picture, "from": "page", "inner": -309, "outer": -9, "top": -9, "height": 160}}},
+            "across": {"boxes": {"text": null, "picture": {"carries": picture, "same": true, "from": "page", "inner": -309, "outer": -9, "top": -9, "height": 160}}},
             "words": {"boxes": {"text": {"top": 150}}}
         },
         "uses": {"level-1": {"page": "across", "then": ["words"], "begins": "left"}},
         "single": false
     }));
     let one = |c: usize| section(&format!("e{c}"), 1, &format!("Spread {c}"), vec![prose(30, c)]);
-    let doc = Document { sections: (0..2).map(one).collect(), ..Default::default() };
+    let doc = Document { sections: (0..2).map(one).collect(), boxed: images_of(&design), ..Default::default() };
     let book = Book::new(read_with_pictures(&doc, &design, STYLE, Some(folder.path().into())), design.clone());
     let across: Vec<usize> =
         (0..book.pages.len()).filter(|&n| book.pages[n].design.as_deref() == Some("across")).collect();

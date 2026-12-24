@@ -1266,12 +1266,12 @@ fn chapters_counted_through_the_parts_in_every_document() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn a_chapter_begins_a_new_page_where_the_design_says() {
     let Some(s) = setup() else { return };
     let templates = crate::templates::Templates::new(&s.resources);
     let mut r = request("chicago-notes-bibliography");
     r.design = Some(templates.design_of("novel"));
+    r.document.boxed = crate::templates::brought("novel");
     as_chapters(&mut r);
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
@@ -1948,6 +1948,8 @@ fn words_that_point() {
 /// A letter whose pages have a mark at their head, another at the foot of all but the first, one that is cut round, and
 /// something behind it all, which no other file has.
 fn a_letter(s: &Setup) -> Request {
+    use crate::document::Section;
+    use crate::document::fixtures::boxed;
     let moon = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><circle cx="150" cy="150" r="148" fill="#39506b"/><circle cx="105" cy="110" r="26" fill="#a0b4c8"/></svg>"##;
     let mut wide = std::io::Cursor::new(Vec::new());
     let sea = image::RgbImage::from_fn(400, 100, |x, y| image::Rgb([(x / 2) as u8, 90, (y * 2) as u8]));
@@ -1955,7 +1957,10 @@ fn a_letter(s: &Setup) -> Request {
     let keep = |name: &str, bytes: &[u8]| {
         let hash = add_picture(&s.pictures, name, bytes).hash;
         let extension = name.rsplit('.').next().unwrap().to_owned();
-        move |alt: &str| json!({"image": {"file": hash, "extension": extension, "alt": alt}})
+        move |id: &str, alt: &str| {
+            let image = json!({"kind": "figure", "file": hash, "extension": extension, "alt": alt});
+            Section { blocks: vec![serde_json::from_value(image).unwrap()], ..boxed(id, "") }
+        }
     };
     let (moon, sea) = (keep("moon.svg", moon.as_bytes()), keep("sea.png", wide.get_ref()));
     let mut r = request("chicago-author-date");
@@ -1964,19 +1969,33 @@ fn a_letter(s: &Setup) -> Request {
     let words = "It says no more than that of the sea, which nobody has seen. ".repeat(12);
     let more = (0..9).map(|_| Block::paragraph(vec![crate::document::fixtures::text(&words)]));
     r.document.sections[0].blocks.extend(more);
+    r.document.boxed.extend([
+        moon("moon", "The moon"),
+        sea("sea", "The sea"),
+        sea("behind", "Behind"),
+        sea("round", "Round"),
+        boxed("house", "The House"),
+    ]);
+    let shows = |id: &str, more: Value| {
+        let mut all = json!({"carries": {"element": id}, "same": true});
+        all.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        all
+    };
     r.says(json!({
         "single": false,
         "pages": {
             "text": {"width": 420, "height": 595, "top": 100, "foot": 70, "inner": 60, "outer": 80, "boxes": {
                 "number": null,
-                "mark": {"carries": moon("The moon"), "from": "page", "inner": 60, "width": 40, "top": 30},
-                "house": {"carries": {"words": "The House"}, "top": -50, "style": {"align": "end"}},
-                "foot": {"carries": sea("The sea"), "from": "page", "outer": 80, "width": 100, "foot": 20},
-                "behind": {"carries": sea("Behind"), "from": "page", "inner": 0, "outer": 0, "top": 0, "foot": 0, "order": -1}
+                "mark": shows("moon", json!({"from": "page", "inner": 60, "width": 40, "top": 30})),
+                "house": shows("house", json!({"top": -50, "style": {"align": "end"}})),
+                "foot": shows("sea", json!({"from": "page", "outer": 80, "width": 100, "foot": 20})),
+                "behind": shows("behind", json!({
+                    "from": "page", "inner": 0, "outer": 0, "top": 0, "foot": 0, "order": -1
+                }))
             }},
-            "first": {"boxes": {"foot": null, "round": {
-                "carries": sea("Round"), "from": "page", "outer": 80, "width": 60, "height": 60, "top": 20, "shape": "round", "turn": 45
-            }}}
+            "first": {"boxes": {"foot": null, "round": shows("round", json!({
+                "from": "page", "outer": 80, "width": 60, "height": 60, "top": 20, "shape": "round", "turn": 45
+            }))}}
         },
         "uses": {"all": {"page": "first", "then": ["text"]}}
     }));

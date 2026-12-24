@@ -5,13 +5,13 @@ use typst::layout::{Frame, FrameItem, Point, Transform};
 
 use super::book::Book;
 use super::feet_tests::noted;
-use super::flow::{Of, Stands};
+use super::flow::{Of, Put, Stands};
 use super::flow_tests::prose;
-use super::paging::{Holds, Page, PageBox};
+use super::paging::{Page, PageBox};
 use super::source::Kind;
 use crate::laid_tests::{doc, element, nothing_reaches, stands_in, the, told};
-use crate::page_tests::{design, figure, gallery, in_box, nothing_is_lost, pieces};
-use crate::read::reading_tests::{read_in, section};
+use crate::page_tests::{design, figure, gallery, in_box, nothing_is_lost, pieces, shown_in};
+use crate::read::reading_tests::{read_in, section, shows, with_boxed};
 use crate::tell::map::{MapThing, map};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::stamp_of;
@@ -212,20 +212,25 @@ fn a_word_that_is_wider_than_its_box_is_made_smaller_though_there_is_room_under_
 }
 
 #[test]
-fn the_words_of_a_box_are_made_smaller_too() {
+fn what_is_the_same_on_every_page_is_made_smaller_too() {
     let words = |said: &str, shrink: f64| {
         let of = json!({
-            "carries": {"words": said}, "top": 0, "height": 60, "width": 220, "inner": 0, "shrink": shrink,
+            "top": 0, "height": 60, "width": 220, "inner": 0, "shrink": shrink,
             "style": {"size": 40, "lineSpacing": 44, "hyphenate": false}
         });
-        book(&doc(vec![told("b", 1, 20)]), json!({"title": of}))
+        let doc = with_boxed(&doc(vec![told("b", 1, 20)]), &[("title", said)]);
+        let d = design(json!({"pages": {"text": {"boxes": {"title": shows("title", of)}}}}));
+        Book::new(read_in(&doc, &d, STYLE), d)
     };
     let set = |book: &Book| {
-        let there = the(&book.pages[0], "title");
-        let Holds::Words(words) = &there.holds else { panic!() };
-        let set = words.set(&book.flow, &book.running[0], &there.room).unwrap();
-        let widest = set.lines.iter().map(|(_, line)| set.set.set(line).width).fold(0.0, f64::max);
-        (set.scale, set.lines.len(), widest * set.scale)
+        let set = shown_in(&book.flow, &book.pages[0], &book.running[0], "title").unwrap();
+        let [piece] = set.of.holds.pieces() else { panic!() };
+        let width = |put: &Put| match &put.what {
+            Stands::Line(line) => set.flow.text(put.of).unwrap().set(line).width,
+            _ => 0.0,
+        };
+        let widest = piece.filled.things.iter().map(width).fold(0.0, f64::max);
+        (piece.scale(), piece.filled.things.len(), widest * piece.scale())
     };
     assert_eq!(set(&words("A title", 0.2)).0, 1.0);
     let (scale, lines, wide) = set(&words("A title that is now as long as this, and takes more lines", 0.2));
@@ -266,13 +271,11 @@ fn the_name_of_an_element_and_what_stands_by_its_line_are_made_smaller_too() {
 
     // One that stands beside its line is as high as what is in it, and is made smaller where it is said how high it may be.
     let beside = |shrink: f64| {
-        let mut d = design(json!({"pages": {"text": {"boxes": {"aside": {
-            "carries": {"part": "Aside"}, "by": "line", "outer": -80, "width": 70, "most": 0.2, "shrink": shrink,
+        let d = design(json!({"pages": {"text": {"boxes": {"aside": {
+            "carries": {"element": "p"}, "by": "line", "outer": -80, "width": 70, "most": 0.2, "shrink": shrink,
             "style": {"size": 8, "lineSpacing": 10}
         }}}}}));
-        // A box holds an other part by its id.
-        d.others.push("Aside".into());
-        let aside = crate::page_tests::part("p", 2, "Aside", "", vec![prose(60, 3)]);
+        let aside = section("p", 2, "", vec![prose(60, 3)]);
         let all = doc(vec![section("a", 1, "Of it", vec![prose(60, 1)]), aside]);
         let book = Book::new(read_in(&all, &d, STYLE), d);
         maps_are_right(&all, &book);
@@ -346,6 +349,7 @@ fn a_poster_whose_words_all_fit() {
         ),
     ]);
     doc.title = vec![text("The Festival of Winter Light")];
+    let doc = crate::page_tests::tried::with_heads(&doc);
     let d = crate::page_tests::tried::read("festival.json");
     let read = crate::read::reading_tests::read_with_pictures(&doc, &d, STYLE, Some(folder.path().into()));
     let (flow, pages) = crate::page_tests::tried::show_read(&doc, &d, "festival", read);

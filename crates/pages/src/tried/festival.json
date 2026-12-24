@@ -8,7 +8,7 @@
       "boxes": {
         "text": null,
         "title": {
-          "carries": { "words": "{title}" }, "top": 0, "height": 76, "shrink": 0.2,
+          "carries": { "element": "title" }, "same": true, "textStyle": "running", "top": 0, "height": 76, "shrink": 0.2,
           "style": { "font": "@display", "size": 120, "lineSpacing": 120, "colour": "@ink", "align": "start" }
         },
         "word": {

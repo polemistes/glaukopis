@@ -79,7 +79,14 @@ describe('a click takes', () => {
 
   it('an empty box in front of an image, a table or a formula, and not what it covers', () => {
     const drawn = box('drawn', { drawn: true, x: 150, y: 150, width: 100, height: 60 });
-    const poster = box('image', { carries: 'image', x: 0, y: 0, width: 500, height: 400 });
+    const poster = box('image', {
+      carries: 'element',
+      things: [{ ...whole('picture', 0, 0), width: 500, height: 400 }],
+      x: 0,
+      y: 0,
+      width: 500,
+      height: 400,
+    });
     const held = box('held', { carries: 'figure', things: [whole('picture', 100, 100)] });
     const behind = [
       poster,

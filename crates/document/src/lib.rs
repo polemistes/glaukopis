@@ -796,7 +796,8 @@ pub struct Document {
     pub sections: Vec<Section>,
     /// What only boxes on its pages show, and is in none of its texts: elements that are not printed, or stand under
     /// one that is not. Each stands `depth` 1 and `level` 0, with those under it after it, whose headings are from
-    /// level 1. It is in no contents, and no file without pages has it.
+    /// level 1. It is in no contents, and a file without pages has of it what is the same at the head
+    /// or the foot of every page, and nothing else.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub boxed: Vec<Section>,
     /// The order the parts and the text are printed in, which is the order

@@ -13,15 +13,15 @@
           "carries": { "element": "t" }, "heading": true, "top": 0, "foot": 0,
           "style": { "size": 9.8, "lineSpacing": 12, "language": "en" }
         },
-        "number": { "carries": { "words": "{page}" }, "from": "margins", "outer": 0, "width": 60, "top": -28, "foot": null, "style": { "align": "end", "size": 9 } },
-        "head": { "carries": { "words": "{title}" }, "top": -28, "style": { "align": "middle", "caps": "upper", "tracking": 0.1, "size": 8.5 } }
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "from": "margins", "outer": 0, "width": 60, "top": -28, "foot": null, "style": { "align": "end", "size": 9 } },
+        "head": { "carries": { "element": "title" }, "same": true, "textStyle": "running", "top": -28, "style": { "align": "middle", "caps": "upper", "tracking": 0.1, "size": 8.5 } }
       },
       "left": {
         "boxes": {
           "other": null,
           "greek": { "carries": { "element": "g" }, "heading": true, "top": 0, "foot": 0, "style": {} },
           "number": { "style": { "align": "start" } },
-          "head": { "carries": { "words": "ΠΛΑΤΩΝΟΣ" } }
+          "head": { "carries": { "element": "plato" }, "same": true, "textStyle": "running" }
         }
       }
     }

@@ -265,12 +265,6 @@ pub use read::sheet::Carries;
 /// A part of a page.
 pub use read::sheet::Rect;
 
-/// A picture of the design's own, in its box.
-pub use read::held::Held;
-
-/// The same as a file of another program can have it.
-pub use read::held::Flat;
-
 /// A number before something, by its example: `@figure 1.1.`.
 pub use read::counting::Sign;
 
@@ -283,6 +277,12 @@ pub use read::colour::hex as hex_colour;
 
 /// Tells of every element, and the numbers of pictures, tables, formulas and counts, as the pages have them.
 pub use tell::in_files::told;
+
+/// The images that boxes show on every page, as a mark at the head of a letter.
+pub use tell::repeated::Repeated;
+
+/// One of them as a file of another program can have it.
+pub use tell::repeated::Flat;
 
 /// These numbers, and what the fields say that is known without the pages.
 pub use tell::in_files::InTexts;

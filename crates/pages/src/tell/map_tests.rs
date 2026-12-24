@@ -3,11 +3,11 @@ use std::collections::HashMap;
 use serde_json::json;
 
 use super::map::*;
-use crate::page_tests::{STYLE, part};
+use crate::page_tests::STYLE;
 use crate::read::design::Design;
 use crate::read::order::in_order;
 use crate::read::reading::{Place, Step};
-use crate::read::reading_tests::{of, read_in, section, written_at};
+use crate::read::reading_tests::{of, read_in, section, shows, with_boxed, with_number, written_at};
 use crate::read::ready::{Came, Ready};
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
@@ -340,9 +340,10 @@ fn a_large_first_letter_is_of_the_first_word_and_a_sign_leads_to_its_paragraph()
 fn pictures_stand_where_they_are_drawn_each_with_what_is_said_of_it() {
     let row = Block::Row { items: vec![shot(100, None, None, "The one."), shot(100, None, None, "The other.")] };
     let doc = of(vec![prose(12, 0), row, shot(50, Some(Stand::Right), None, "")]);
+    let doc = with_boxed(&doc, &[("look", "Look")]);
     let mut design = small(300.0, 400.0, json!({"figure": {"turn": 10}}));
     let turned = json!({"width": 360, "outer": 80, "boxes": {
-        "words": {"carries": {"words": "Look"}, "outer": -70, "width": 60, "top": 0},
+        "words": shows("look", json!({"outer": -70, "width": 60, "top": 0})),
         "nothing": {"carries": "nothing", "outer": -70, "width": 60, "top": 100, "height": 4, "turn": 30}
     }});
     say(&mut design, turned);
@@ -359,7 +360,7 @@ fn pictures_stand_where_they_are_drawn_each_with_what_is_said_of_it() {
     assert!(captions().all(|of| of.turn == 0.0));
     let boxes = map(&book, 0).boxes;
     let carries: Vec<(&str, &str, f64)> = boxes.iter().map(|b| (&*b.name, &*b.carries, b.turn)).collect();
-    assert_eq!(carries, [("nothing", "nothing", 30.0), ("text", "text", 0.0), ("words", "words", 0.0)]);
+    assert_eq!(carries, [("nothing", "nothing", 30.0), ("text", "text", 0.0), ("words", "element", 0.0)]);
 }
 
 #[test]
@@ -420,11 +421,10 @@ fn a_letter_is_found_where_it_stands() {
     doc.sections.push(section("e4", 3, "Under it", vec![prose(9, 1)]));
     let mut design = small(220.0, 300.0, json!({}));
     say(&mut design, json!({"outer": 100, "width": 340}));
-    design.others.push("Aside".into());
     let aside =
-        json!({"boxes": {"aside": {"carries": {"part": "Aside"}, "outer": -80, "width": 70, "top": 40, "turn": 90}}});
+        json!({"boxes": {"aside": {"carries": {"element": "e5"}, "outer": -80, "width": 70, "top": 40, "turn": 90}}});
     say(&mut design, aside);
-    doc.sections.push(part("e5", 2, "Aside", "", vec![para(vec![text("Turned")])]));
+    doc.sections.push(section("e5", 2, "", vec![para(vec![text("Turned")])]));
     let book = book(&doc, &design);
     maps_are_right(&doc, &book);
 
@@ -519,22 +519,23 @@ fn a_text_says_how_it_is_set_and_so_does_a_word_of_it() {
 
 #[test]
 fn a_map_says_what_its_page_its_boxes_and_its_lines_are() {
-    let doc = of((0..9).map(|n| prose(40, n)).collect());
+    let doc = with_number(&of((0..9).map(|n| prose(40, n)).collect()));
     let mut design = small(200.0, 300.0, json!({"text": {"align": "justified", "letterMin": 0, "letterMax": 0}}));
-    let boxes = json!({"aside": {"carries": {"words": "{page}"}, "foot": -20}});
+    let boxes = json!({"aside": shows("page-number", json!({"foot": -20}))});
     say(&mut design, json!({"inner": 30, "outer": 20, "top": 25, "foot": 35, "boxes": boxes}));
     let mut book = book(&doc, &design);
     let first = map(&book, 0);
     assert_eq!(first.margins, Some(Margins { inner: 30.0, outer: 20.0, top: 25.0, foot: 35.0 }));
     assert_eq!((first.left, map(&book, 1).left), (false, true));
     let of = |name: &str| first.boxes.iter().find(|of| of.name == name).unwrap().said.clone();
-    assert_eq!((of("text"), of("aside")), (None, Some("{page}".into())));
+    assert_eq!((of("text"), of("aside")), (None, Some("page-number".into())));
     // The text begins at the spine, on the one side and the other.
     let x = |n: usize| map(&book, n).boxes.iter().find(|of| of.carries == "text").unwrap().x;
     assert_eq!((x(0), x(1)), (30.0, 20.0));
     // The last line of a paragraph has its spaces as they are in the font, and others more or less.
     let things = things(&book, 1, Kind::Text);
-    let lines = things[1].lines.as_ref().unwrap();
+    let paragraph = things.iter().find(|of| of.place == at("e1", &[Step::Block(0)])).unwrap();
+    let lines = paragraph.lines.as_ref().unwrap();
     assert_eq!(lines.last().unwrap().spaces, 0.0);
     assert!(lines.iter().any(|line| line.spaces != 0.0), "{lines:?}");
     book.design.single = true;

@@ -581,7 +581,7 @@ try {
     String(await app.count(`${text} figure.tabular`)),
   );
   const left = await app.exec(
-    `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).map((p) => p.textContent).join('|')`,
+    `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).map((p) => { const w = p.cloneNode(true); w.querySelectorAll('.run-line').forEach((e) => e.remove()); return w.textContent; }).join('|')`,
     text,
   );
   check(
@@ -905,7 +905,7 @@ try {
   await sleep(400);
   const inRow = await app.exec(
     `const r = document.querySelector(arguments[0] + ' .row-of'); if (!r) return null;
-     return Array.from(r.children).filter((c) => c.matches('figure')).map((c) => { const b = c.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), said: c.previousElementSibling?.textContent ?? '' } })`,
+     return Array.from(r.children).filter((c) => c.matches('figure')).map((c) => { const b = c.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), said: (() => { const w = c.previousElementSibling?.cloneNode(true); w?.querySelectorAll('.run-line').forEach((e) => e.remove()); return w?.textContent ?? ''; })() } })`,
     text,
   );
   check(

@@ -214,7 +214,7 @@ impl Request {
 
     /// The document as it is written, with what is told of each element in
     /// it, and the form it has; and what there is to say of its design.
-    /// `pictures` is the folder of those that the design holds, where the file can have them at its head and its foot.
+    /// `pictures` is the folder of the images of boxes, where the file can have them at its head and its foot.
     fn formed(&self, pictures: Option<&Path>) -> (Document, Form, Vec<String>) {
         let mut said = Vec::new();
         let design = self.design.clone().unwrap_or_else(Design::plain_said);

@@ -37,7 +37,7 @@ const page = (boxes: MapBox[]): PageMap => ({
 describe('the boxes of the running text on a page', () => {
   const map = page([
     box('left'),
-    box('number', { carries: 'words' }),
+    box('number', { carries: 'element' }),
     box('right', { drawn: true }),
     box('notes', { byLine: true }),
     box('low'),

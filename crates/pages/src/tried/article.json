@@ -5,8 +5,8 @@
       "width": 595, "height": 842, "top": 70, "foot": 72, "inner": 56, "outer": 56,
       "boxes": {
         "text": { "columns": 2, "gap": 20 },
-        "number": { "carries": { "words": "{page}" }, "foot": -32, "style": { "align": "middle", "size": 8.5 } },
-        "head": { "carries": { "words": "{name-1}" }, "top": -28, "style": { "size": 8.5, "italic": true } }
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "foot": -32, "style": { "align": "middle", "size": 8.5 } },
+        "head": { "carries": { "element": "chapter" }, "same": true, "textStyle": "running", "top": -28, "style": { "size": 8.5, "italic": true } }
       }
     },
     "opening": { "boxes": { "head": null } }

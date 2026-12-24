@@ -60,7 +60,7 @@ fn a_box_has_its_place_what_it_carries_its_columns_and_its_ground() {
         "pages": {"two": {
             "boxes": {
                 "text": {"columns": 2, "gap": 20, "top": 100},
-                "photo": {"carries": {"image": {}}, "from": "page", "top": 0, "inner": 0, "outer": 0, "height": 90, "ground": "@sea"},
+                "photo": {"carries": {"figure": ""}, "from": "page", "top": 0, "inner": 0, "outer": 0, "height": 90, "ground": "@sea"},
                 "waits": {"carries": "nothing", "empty": true, "outer": 0, "width": 50, "top": 0, "height": 50, "border": "#000000"},
             }
         }}
@@ -72,7 +72,10 @@ fn a_box_has_its_place_what_it_carries_its_columns_and_its_ground() {
     assert_eq!((text.y, text.height), (120.0, 200.0));
     assert_eq!(text.columns, [(20.0, 100.0), (140.0, 100.0)]);
     let photo = of("photo");
-    assert_eq!((photo.carries.as_str(), photo.x, photo.y, photo.width, photo.height), ("image", 0.0, 0.0, 340.0, 90.0));
+    assert_eq!(
+        (photo.carries.as_str(), photo.x, photo.y, photo.width, photo.height),
+        ("figure", 0.0, 0.0, 340.0, 90.0)
+    );
     assert_eq!(photo.ground.as_deref(), Some("#b8ccd2"));
     let waits = of("waits");
     assert_eq!(waits.carries, "nothing");
@@ -81,11 +84,11 @@ fn a_box_has_its_place_what_it_carries_its_columns_and_its_ground() {
 }
 
 #[test]
-fn words_whose_height_follows_from_them_are_a_line_high_and_what_stands_by_its_line_is_not_shown() {
+fn what_is_the_same_on_every_page_is_a_line_high_and_what_stands_by_its_line_is_not_shown() {
     let d = design(json!({"pages": {"text": {
         "grid": 13,
         "boxes": {
-            "number": {"carries": {"words": "{page}"}, "foot": -34, "width": 30},
+            "number": {"carries": {"element": "page-number"}, "same": true, "foot": -34, "width": 30},
             "notes": {"carries": "notes", "by": "line", "outer": -90, "width": 80},
         }
     }}}));
@@ -93,7 +96,7 @@ fn words_whose_height_follows_from_them_are_a_line_high_and_what_stands_by_its_l
     let text = named(&all, "text");
     assert!(text.boxes.iter().all(|b| b.name != "notes"));
     let number = text.boxes.iter().find(|b| b.name == "number").unwrap();
-    assert_eq!(number.carries, "words");
+    assert_eq!(number.carries, "element");
     assert_eq!(number.height, 13.0);
     // Its foot is 34 below the margin at the foot of the page.
     assert_eq!(number.y + number.height, 340.0 - 20.0 + 34.0);

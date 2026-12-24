@@ -6,12 +6,12 @@
 
 use serde_json::json;
 
-use super::page_tests::{design, gallery, made};
+use super::page_tests::{design, gallery, made, words_in};
 use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests::{self, works};
-use crate::read::reading_tests::{of, section};
+use crate::read::reading_tests::{of, section, shows, with_boxed};
 use crate::set::flow::Flow;
-use crate::set::paging::{Holds, Page};
+use crate::set::paging::Page;
 use crate::set::running;
 use glaukopis_document::fixtures::{captioned, cite, count, counted, kind, para, text};
 use glaukopis_document::{Block, Contributor, Document, Inline, Part, Placed, Section};
@@ -161,23 +161,21 @@ fn in_order(doc: &mut Document, before: usize) {
     doc.order = Some(order.collect());
 }
 
-/// What the words of a box say on each page, by the name of the box.
-fn words_in(flow: &Flow, pages: &[Page], design: &crate::read::design::Design, name: &str) -> Vec<Option<String>> {
-    let said = running::of(flow, pages, design);
-    let words = |page: &Page, running: &running::Running| {
-        let of = page.boxes.iter().find(|of| &*of.name == name)?;
-        let Holds::Words(words) = &of.holds else { return None };
-        words.said(flow, running)
-    };
-    pages.iter().zip(&said).map(|(page, running)| words(page, running)).collect()
-}
 #[test]
-fn the_words_of_a_box_say_the_date_and_the_place_and_where_the_author_is() {
+fn a_box_says_the_date_and_the_place_and_where_the_author_is() {
     let d = design(json!({"pages": {"text": {"boxes": {
-        "from": {"carries": {"words": "{author}, {affiliation}, {email}"}, "top": -40},
-        "when": {"carries": {"words": "{place}, {date}"}, "top": -20},
+        "from": shows("from", json!({"top": -40})),
+        "when": shows("when", json!({"top": -20})),
     }}}}));
-    let mut doc = of(vec![crate::set::flow_tests::prose(30, 1)]);
+    let said = [("from", "{author}, {affiliation}, {email}"), ("when", "{place}, {date}")];
+    let mut doc = with_boxed(&of(vec![crate::set::flow_tests::prose(30, 1)]), &said);
+    let first = |doc: &Document| {
+        let (flow, pages) = made(doc, &d);
+        let running = running::of(&flow, &pages, &d);
+        ["from", "when"].map(|name| words_in(&flow, &pages[0], &running[0], name))
+    };
+    // A document that says none of them has nothing printed there.
+    assert_eq!(first(&doc), [None, None]);
     doc.contributors = vec![
         Contributor {
             name: "Minerva Strix".into(),
@@ -189,13 +187,8 @@ fn the_words_of_a_box_say_the_date_and_the_place_and_where_the_author_is() {
     ];
     doc.date = Some("15 December 2026".into());
     doc.identifiers.insert("place".into(), "Athens".into());
-    let (flow, pages) = made(&doc, &d);
-    assert_eq!(words_in(&flow, &pages, &d, "when")[0].as_deref(), Some("Athens, 15 December 2026"));
-    let from = words_in(&flow, &pages, &d, "from");
-    assert_eq!(from[0].as_deref(), Some("Minerva Strix, Bubo Bubo, The Barn by the River, minerva@example.org"));
-    // A document that says none of them has nothing printed there.
-    let (flow, pages) = made(&of(vec![crate::set::flow_tests::prose(30, 1)]), &d);
-    assert_eq!(words_in(&flow, &pages, &d, "when")[0], None);
+    let from = "Minerva Strix, Bubo Bubo, The Barn by the River, minerva@example.org";
+    assert_eq!(first(&doc), [Some(from.to_owned()), Some("Athens, 15 December 2026".to_owned())]);
 }
 
 // ---- a paper

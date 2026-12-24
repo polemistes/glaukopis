@@ -367,6 +367,7 @@ fn a_magazine_that_is_laid_page_by_page() {
         at("rest", "Not placed yet", long(2, 5)),
     ]);
     doc.title = vec![text("Winter")];
+    let doc = super::page_tests::tried::with_heads(&doc);
     let d = super::page_tests::tried::read("magazine-laid.json");
     let read = read_with_pictures(&doc, &d, STYLE, Some(folder.path().into()));
     let (flow, pages) = super::page_tests::tried::show_read(&doc, &d, "magazine-laid", read);

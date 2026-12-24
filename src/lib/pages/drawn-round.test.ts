@@ -29,7 +29,7 @@ const map: PageMap = {
     box('text', { carries: 'text', things: [paragraph] }),
     box('notes', { carries: 'notes', byLine: true, x: 360, width: 30 }),
     box('one', { drawn: true, y: 200, width: 100, height: 40 }),
-    box('two', { carries: 'image', x: 200, y: 200, width: 100, height: 20, turn: 90 }),
+    box('two', { carries: 'element', x: 200, y: 200, width: 100, height: 20, turn: 90 }),
   ],
 };
 
@@ -51,7 +51,7 @@ describe('drawing round boxes', () => {
     expect(isBare(map, 60, 56)).toBe(false);
     expect(isBare(map, 60, 220)).toBe(false);
     // What reaches over from the page that faces it is of that.
-    const across = box('across', { carries: 'image', x: 300, y: 0, width: 330, height: 40 });
+    const across = box('across', { carries: 'element', x: 300, y: 0, width: 330, height: 40 });
     const facing = { page: 1, left: 400, boxes: [across] };
     expect(isBare({ ...map, facing }, 20, 10)).toBe(false);
   });

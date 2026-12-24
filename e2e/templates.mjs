@@ -379,6 +379,8 @@ try {
   // By the gear: the cursor is in a text, where Ctrl+, is the key of a subscript.
   await app.click('button[data-place="settings"]');
   await app.waitForText('dialog[open] header h2', 'Settings', 5000);
+  // The types are read when the settings are opened.
+  await app.waitUntil(`return Array.from(document.querySelectorAll('dialog[open] label')).some((l) => l.textContent.trim() === 'Default document type')`, 8000, 'the types in the settings');
   await sleep(300);
   const usual = await app.exec(
     `const label = Array.from(document.querySelectorAll('dialog[open] label')).find((l) => l.textContent.trim() === 'Default document type');

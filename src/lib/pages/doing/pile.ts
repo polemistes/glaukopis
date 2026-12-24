@@ -47,11 +47,7 @@ export function ordersFor(
 
 /** Which text goes through a box, told from others; nothing of one that has no text that could go on in another. */
 const textIn = ({ carries, said }: MapBox): string | null =>
-  carries === 'text'
-    ? carries
-    : carries === 'element' || carries === 'part'
-      ? `${carries} ${said}`
-      : null;
+  carries === 'text' ? carries : carries === 'element' ? `${carries} ${said}` : null;
 
 /**
  * A text goes through its boxes on a page in the order they are drawn in, where nothing else is said.

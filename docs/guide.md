@@ -1692,6 +1692,10 @@ the menu of an element does. When you choose
 another document type, what the old one put in *Boxes* goes with it, but not what you have
 written in.
 
+Files for Word, Writer and LaTeX have the header and the footer of the pages from *Boxes*, and
+those for Word and Writer the images there too. Nothing else that stands in *Boxes* is in any
+file but a PDF.
+
 Take a box on a page, and the panel says what it contains, after **Contains**. Press that
 to choose:
 

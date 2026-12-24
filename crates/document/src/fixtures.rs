@@ -23,6 +23,29 @@ pub fn field_of(says: Says, level: &str) -> Inline {
     Inline::Field { says, of: Some(level.into()), written: None, id: String::new(), marks: BTreeMap::new() }
 }
 
+/// Words with fields in them, each between braces by what it says, and of which level: `{page}`, `{name-1}`.
+pub fn fields(words: &str) -> Vec<Inline> {
+    let mut out = Vec::new();
+    for (n, piece) in words.split('{').enumerate() {
+        let (said, after) =
+            if n == 0 { (None, piece) } else { piece.split_once('}').map(|(f, a)| (Some(f), a)).unwrap() };
+        if let Some(said) = said {
+            let (says, of) = said.split_once('-').map_or((said, None), |(says, of)| (says, Some(of)));
+            let says = serde_json::from_value(says.into()).unwrap();
+            out.push(of.map_or_else(|| field(says), |of| field_of(says, of)));
+        }
+        if !after.is_empty() {
+            out.push(text(after));
+        }
+    }
+    out
+}
+
+/// An element that is seen only where a box shows it, as those in *Boxes*, with a paragraph of such words.
+pub fn boxed(id: &str, words: &str) -> Section {
+    Section { depth: 1, element: Some(id.into()), blocks: vec![para(fields(words))], ..Default::default() }
+}
+
 /// A count by which words may point to it, written as an example.
 pub fn count(id: &str, written: &str) -> Inline {
     Inline::Field { says: Says::Count, of: None, written: Some(written.into()), id: id.into(), marks: BTreeMap::new() }

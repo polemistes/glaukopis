@@ -92,7 +92,8 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     assert!(first.pages.len() > 8, "{} pages", first.pages.len());
     assert!(!first.single && first.trouble.is_empty(), "{:?}", first.trouble);
     let sizes = [first.pages[0].width, first.pages[0].height];
-    assert_eq!((sizes, first.pages[1].label.as_str()), ([300.0, 400.0], "2"));
+    // The document has no element that says the number of the page.
+    assert_eq!((sizes, first.pages[1].label.as_str()), ([300.0, 400.0], ""));
     let child = pages::serving(work, "side 1").expect("a child keeps them");
 
     let drawn = pages::drawn(work, "side 1", &[2, 900, 0, 1]).unwrap();

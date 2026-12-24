@@ -112,15 +112,13 @@ thought to Word, LibreOffice, LaTeX, web pages, EPUB and the others. They are to
 then lacks is left. When their turn comes:
 
 - **What boxes that stand in fixed places, on pages that repeat, become** in a file that has no such pages, or none at all.
-  A header and a page number are such boxes, and today these files read them from the words in the design
+  A header and a page number are such boxes, and these files have of them what is the same on each page
   (`crates/core/src/export/form/read.rs`).
 - **Captions**, which are then paragraphs, and fields in the text.
 - **A part printed or exported alone**, with the look and the levels of what it stands in, and none of its fixed pages.
 
 **Tests put aside until then** (each says so where it stands, `#[ignore = "waits for the other kinds of file…"]`):
 
-- Headers, page numbers and what they follow, which types show in boxes with elements since 2026-12-24. In
-  `crates/core/src/export/`: `form/tests.rs`, 3; `tests/latex.rs`, 3; `tests/whole.rs`, 1; `tests/word.rs`, 3; `tests/writer.rs`, 2.
 - Captions, which are paragraphs since the same day, and the numbers and the lists that these files make of them. In the same
   folder: `made_tests.rs`, 2; `pandoc.rs`, 1; `tests/web.rs`, 1; `tests/whole.rs`, 3; `tests/word.rs`, 1; `tests/writer.rs`, 2.
 

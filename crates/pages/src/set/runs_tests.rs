@@ -313,7 +313,7 @@ fn text_from_right_to_left_begins_at_the_left_of_its_heading() {
 
 #[test]
 fn what_is_run_in_holds_in_columns_and_in_what_boxes_carry() {
-    let aside = json!({"carries": {"part": "Aside"}, "outer": -108, "width": 100, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
+    let aside = json!({"carries": {"element": "a"}, "heading": true, "outer": -108, "width": 100, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
     let mut design = small(300.0, 300.0, heading(json!({"before": 10, "size": 8, "lineSpacing": 10})));
     say(&mut design, json!({"width": 560, "outer": 120, "boxes": {"text": {"columns": 2}, "aside": aside}}));
     let mut doc = named("First", vec![prose(90, 1), prose(40, 2)]);
@@ -325,9 +325,7 @@ fn what_is_run_in_holds_in_columns_and_in_what_boxes_carry() {
             vec![prose(60 + n * 9, n), prose(30, n + 3)],
         ));
     }
-    let mut part = section("a", 1, "Beside it", vec![prose(30, 4), prose(20, 5)]);
-    part.as_ = Some("Aside".into());
-    doc.sections.insert(1, part);
+    doc.sections.insert(1, section("a", 1, "Beside it", vec![prose(30, 4), prose(20, 5)]));
     let book = Book::new(read_in(&doc, &design, "chicago-author-date"), design.clone());
     nothing_is_lost(&book.flow, &book.pages);
     maps_are_right(&doc, &book);

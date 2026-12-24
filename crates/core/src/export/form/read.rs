@@ -2,16 +2,15 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
-use std::sync::Arc;
 
 use serde::Deserialize;
 use serde_json::Value;
 
 use super::*;
 use crate::document::kinds::{self, OwnKind, facts};
-use crate::document::{Block, Document, NotePlace, Section, term};
+use crate::document::{Block, Document, Inline, NotePlace, Says, Section, term};
 use crate::templates::kinds as parts;
-use glaukopis_pages::{BoxDesign, Carries, Design, Held, Look, Nearer, PageDesign, Rect, Said, Sign, TEXT, Told};
+use glaukopis_pages::{BoxDesign, Design, Look, Nearer, PageDesign, Rect, Repeated, Said, Sign, TEXT, Told};
 
 /// A font so heavy is bold.
 const BOLD: u16 = 600;
@@ -26,8 +25,8 @@ struct Reading<'a> {
     own: &'a [OwnKind],
     language: Option<&'a str>,
     told: &'a [Told],
-    /// The folder of the pictures that the design holds, for a file that can have them.
-    pictures: Option<&'a Path>,
+    /// The images that boxes show on every page, for a file that can have them.
+    images: &'a Repeated,
 }
 
 impl Reading<'_> {
@@ -192,23 +191,24 @@ impl Reading<'_> {
         }
     }
 
-    /// What the boxes of a page with words of their own have at its head, and at its foot.
+    /// What the boxes of a page have at its head, and at its foot, of what is the same on every page that has them.
     fn margins(&self, name: &str, left: bool, doc: &Document) -> [Placed; 2] {
         let page = self.design.page(name, left);
         let mut out = [Placed::default(), Placed::default()];
         // What stands at each, from the left.
         let mut found: Vec<(usize, u8, f64, Vec<Item>)> = Vec::new();
         for (_, of) in page.in_order() {
-            if let Some((at, held, room)) = picture_at_edge(&of, &page, left, self.pictures) {
-                out[at].sides.pictures.extend(held.flat(&room, of.turn));
+            if let Some(at) = image_at_edge(&of, &page, left, self.images) {
+                out[at].sides.pictures.extend(self.images.flat(&of, &page, left));
                 continue;
             }
-            let Carries::Words(words) = &of.carries else { continue };
-            let look = self.design.look(&self.design.words_in(&of, self.own));
-            let high = look.line_spacing;
+            let texts: Vec<_> = repeated(&of, &doc.boxed).collect();
+            let Some((kind, _)) = texts.first() else { continue };
+            let look = self.design.look(&self.design.in_box(&of, kind, self.own));
+            let high = look.line_spacing * texts.len() as f64;
             let rect = of.place(&page, left, Some(high));
             let Some(at) = at_edge(&rect, &page) else { continue };
-            let items = self.items(words, doc);
+            let items = self.items(texts.iter().map(|(_, content)| *content), doc);
             if items.is_empty() {
                 continue;
             }
@@ -242,63 +242,72 @@ impl Reading<'_> {
         out
     }
 
-    /// The words of a box with the fields in them.
-    fn items(&self, said: &str, doc: &Document) -> Vec<Item> {
-        let mut out: Vec<Item> = Vec::new();
-        let said = Sign::words(said, self.language);
-        let mut rest = said.as_str();
-        let mut words = String::new();
+    /// The words of some paragraphs one after another, with the fields in them: of a paragraph in which all fields come to
+    /// nothing, nothing.
+    fn items<'b>(&self, texts: impl Iterator<Item = &'b [Inline]>, doc: &Document) -> Vec<Item> {
         // A number before a name is that of the name, which has it before it.
         let level = |of: &str| match of.parse::<u8>() {
             Ok(n) => n,
             Err(_) => self.division_level(of),
         };
-        let mut skip = false;
-        while let Some(begin) = rest.find('{') {
-            let Some(end) = rest[begin..].find('}').map(|n| begin + n) else { break };
-            if !std::mem::take(&mut skip) || !rest[..begin].trim().is_empty() {
-                words.push_str(&rest[..begin]);
+        let first = || doc.authors().next();
+        let mut out: Vec<Item> = Vec::new();
+        for content in texts {
+            let mut here: Vec<Item> = Vec::new();
+            let (mut fields, mut some, mut skip) = (false, false, false);
+            for one in content {
+                let words = match one {
+                    Inline::Text { text, .. } if std::mem::take(&mut skip) && text.trim().is_empty() => continue,
+                    Inline::Text { text, .. } => text.clone(),
+                    Inline::Break => " ".to_owned(),
+                    Inline::Field { says, of, .. } => {
+                        (fields, skip) = (true, false);
+                        let of = of.as_deref().map(str::trim).filter(|of| !of.is_empty());
+                        let known = match says {
+                            Says::Title => doc.title_plain(),
+                            Says::Subtitle => doc.subtitle.clone().unwrap_or_default(),
+                            Says::Author => doc.authors().map(|a| a.name.trim()).collect::<Vec<_>>().join(", "),
+                            Says::Date => doc.date.clone().unwrap_or_default(),
+                            Says::Place => doc.identifiers.get("place").cloned().unwrap_or_default(),
+                            Says::Affiliation => first().and_then(|a| a.affiliation.clone()).unwrap_or_default(),
+                            Says::Email => first().and_then(|a| a.email.clone()).unwrap_or_default(),
+                            Says::Page | Says::Pages | Says::Name => {
+                                some = true;
+                                here.push(match says {
+                                    Says::Page => Item::Page,
+                                    Says::Pages => Item::Pages,
+                                    _ => Item::Name(of.map_or(1, level).clamp(1, LEVELS)),
+                                });
+                                continue;
+                            }
+                            Says::Number => {
+                                skip = true;
+                                continue;
+                            }
+                            Says::Count | Says::Next | Says::Previous => continue,
+                        };
+                        some |= !known.trim().is_empty();
+                        known.trim().to_owned()
+                    }
+                    _ => continue,
+                };
+                match here.last_mut() {
+                    Some(Item::Words(before)) => before.push_str(&words),
+                    _ if words.is_empty() => {}
+                    _ => here.push(Item::Words(words)),
+                }
             }
-            let field = rest[begin + 1..end].trim().to_owned();
-            rest = &rest[end + 1..];
-            let item = match field.as_str() {
-                "page" => Item::Page,
-                "pages" => Item::Pages,
-                "title" => {
-                    words.push_str(&doc.title_plain());
-                    continue;
-                }
-                "subtitle" => {
-                    words.push_str(doc.subtitle.as_deref().unwrap_or_default().trim());
-                    continue;
-                }
-                "author" => {
-                    words.push_str(&doc.authors().map(|a| a.name.trim()).collect::<Vec<_>>().join(", "));
-                    continue;
-                }
-                "name" => Item::Name(1),
-                of if of.starts_with("name-") => Item::Name(level(&of[5..]).clamp(1, LEVELS)),
-                of if of.starts_with("number") => {
-                    skip = true;
-                    continue;
-                }
-                _ => continue,
-            };
-            if !words.is_empty() {
-                out.push(Item::Words(std::mem::take(&mut words)));
+            // What has no words but spaces says nothing.
+            let blank = here.iter().all(|item| matches!(item, Item::Words(words) if words.trim().is_empty()));
+            if blank || fields && !some {
+                continue;
             }
-            out.push(item);
+            if !out.is_empty() {
+                out.push(Item::Words("\u{2003}".into()));
+            }
+            out.extend(here);
         }
-        words.push_str(rest);
-        if !words.is_empty() {
-            out.push(Item::Words(words));
-        }
-        // What has no words but spaces says nothing.
-        if out.iter().all(|item| matches!(item, Item::Words(words) if words.trim().is_empty())) {
-            Vec::new()
-        } else {
-            out
-        }
+        out
     }
 
     /// How deep the names of a level stand in the document, or would: by its place among the levels.
@@ -524,12 +533,13 @@ impl Form {
         Form::with_pictures(doc, design, nearer, None)
     }
 
-    /// The same with the pictures that the design holds of its own, which are in this folder.
+    /// The same with the images that boxes show on every page, whose files are in this folder.
     pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
+        let images = pictures.map(|folder| Repeated::read(doc, design, nearer, folder)).unwrap_or_default();
         name_all(doc);
         let (told, in_texts) = glaukopis_pages::told(doc, design, nearer);
-        let mut form = Form::told(doc, design, &told, in_texts.things, pictures);
-        form.theres = settle(doc, design, &told, pictures);
+        let mut form = Form::told(doc, design, &told, in_texts.things, &images);
+        form.theres = settle(doc, design, &told, &images);
         form
     }
 
@@ -549,17 +559,18 @@ impl Form {
         design: &Design,
         told: &[Told],
         things: HashMap<String, Written>,
-        pictures: Option<&Path>,
+        images: &Repeated,
     ) -> Form {
         let language = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty());
-        let r = Reading { design, own: &doc.kinds, language, told, pictures };
+        let r = Reading { design, own: &doc.kinds, language, told, images };
         let mut page = r.page();
         let first = told
             .first()
             .and_then(|t| t.pages.first().cloned())
             .or_else(|| design.pages_of(None).into_iter().next().map(|one| one.design));
         // The chapters and their like, or where there are none whatever else has a page of another design to begin on.
-        let opens = |t: &&Told| t.pages.first().is_some_and(|page| page != TEXT && speaks(design, page, pictures));
+        let speaks = |page: &String| page != TEXT && speaks(design, page, &doc.boxed, images);
+        let opens = |t: &&Told| t.pages.first().is_some_and(speaks);
         let opener = told.iter().filter(opens).find(|t| !t.other).or_else(|| told.iter().find(opens));
         let names = PageNames {
             opener: opener.and_then(|t| t.pages.first().cloned()).filter(|name| name != TEXT),
@@ -721,32 +732,36 @@ fn at_edge(of: &Rect, page: &PageDesign) -> Option<usize> {
     if of.foot() <= page.top + 0.01 { Some(0) } else { (of.y >= page.height - page.foot - 0.01).then_some(1) }
 }
 
-/// A picture of the design's own that a box has at the head or at the foot of
-/// a page, and the room of that box.
-fn picture_at_edge(
-    of: &BoxDesign,
-    page: &PageDesign,
-    left: bool,
-    pictures: Option<&Path>,
-) -> Option<(usize, Arc<Held>, Rect)> {
-    let (held, room) = Held::on_page(of, page, left, pictures)?;
-    Some((at_edge(&room, page)?, held, room))
+/// The paragraphs of an element that a box shows alike on every page that has it, each with its kind; none of any other.
+fn repeated<'a>(of: &BoxDesign, boxed: &'a [Section]) -> impl Iterator<Item = (&'a str, &'a [Inline])> {
+    let there = of.repeats().and_then(|id| boxed.iter().find(|section| section.element.as_deref() == Some(id)));
+    there.into_iter().flat_map(|section| &section.blocks).filter_map(|block| match block {
+        Block::Paragraph { name, content, .. } => Some((name.as_str(), content.as_slice())),
+        _ => None,
+    })
 }
 
-/// Whether pages of a design have something at their head or their foot: words of their own, or a picture.
-fn speaks(design: &Design, page: &str, pictures: Option<&Path>) -> bool {
+/// Where a box has an image alone that is the same on every page, the head of the page, 0, or its foot, 1.
+fn image_at_edge(of: &BoxDesign, page: &PageDesign, left: bool, images: &Repeated) -> Option<usize> {
+    at_edge(&images.room(of, page, left)?, page)
+}
+
+/// Whether pages of a design have something that is the same on each of them: words, or an image at their head or their
+/// foot.
+fn speaks(design: &Design, page: &str, boxed: &[Section], images: &Repeated) -> bool {
     let of_page = design.page(page, false);
-    design.boxes_of(page).iter().any(|(_, of)| {
-        matches!(of.carries, Carries::Words(_))
-            || pictures.is_some() && picture_at_edge(of, &of_page, false, pictures).is_some()
-    })
+    let boxes = design.boxes_of(page);
+    boxes
+        .iter()
+        .any(|(_, of)| repeated(of, boxed).next().is_some() || image_at_edge(of, &of_page, false, images).is_some())
 }
 
 /// What is told of every element, with nothing first; writes the number of each into it, and leaves out the names that
 /// are not printed.
-fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&Path>) -> Vec<There> {
+fn settle(doc: &mut Document, design: &Design, told: &[Told], images: &Repeated) -> Vec<There> {
     let mut theres = vec![There::default()];
-    let speaks = |page: &str| speaks(design, page, pictures);
+    let boxed = &doc.boxed;
+    let speaks = |page: &str| speaks(design, page, boxed, images);
     let others = speaks(TEXT);
     let told: HashMap<&str, &Told> = told.iter().rev().filter_map(|t| Some((t.element.as_deref()?, t))).collect();
     let of = |element: &Option<String>| element.as_deref().and_then(|id| told.get(id));

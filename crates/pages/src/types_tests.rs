@@ -15,7 +15,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::page_tests::tried::show_read;
-use super::page_tests::{gallery, pieces};
+use super::page_tests::{figure, gallery, pieces};
 use super::whole_tests::{self, article, thesis, works};
 use crate::read::adjusting::Nearer;
 use crate::read::design::{Design, Lists, laid_over};
@@ -23,8 +23,8 @@ use crate::read::reading_tests::{book, read_whole, resources, section};
 use crate::read::sheet::{Carries, Waits};
 use crate::set::flow::{Flow, Stands};
 use crate::set::paging::Page;
-use glaukopis_document::fixtures::{kind, para, text};
-use glaukopis_document::{Contributor, Document, Placed, Section};
+use glaukopis_document::fixtures::{boxed, kind, para, text};
+use glaukopis_document::{Block, Contributor, Document, Placed, Section};
 
 /// How the pages of a type are laid together, as `tried/types.json` has it of each. The engine is handed a design whole,
 /// and knows no types: a test in the core (`templates::tests`) holds that this comes to what is handed over.
@@ -123,7 +123,9 @@ pub(super) fn tried(
     style: &str,
     pictures: Option<&Path>,
 ) -> (Flow, Vec<Page>) {
-    let doc = &with_brought(doc, name);
+    let mut doc = with_brought(doc, name);
+    doc.boxed.extend(images_of(design));
+    let doc = &doc;
     let read = read_whole(doc, design, &Nearer::default(), style, pictures.map(Path::to_owned));
     let (flow, pages) = show_read(doc, design, name, read);
     as_every_type(&flow, &pages, design);
@@ -202,6 +204,41 @@ pub(super) fn contents_lists_what_it_should(flow: &Flow, pages: &[Page], design:
     }
 }
 
+/// What the id of an element begins with that holds nothing but an image that was dragged into a frame: after it come the
+/// file and its ending.
+const IMAGE: &str = "image:";
+
+/// What a box carries that has an image in it, by its file and its ending ([`images_of`]).
+pub(super) fn image_of((file, extension): &(String, &str)) -> Value {
+    json!({"element": format!("{IMAGE}{file}.{extension}")})
+}
+
+/// The elements that the images in the boxes of a design stand in, as they are added to *Boxes* when they are dragged
+/// there.
+pub(super) fn images_of(design: &Design) -> Vec<Section> {
+    let names = design.pages.keys();
+    let boxes = names.flat_map(|name| [design.page(name, false), design.page(name, true)]).flat_map(|page| page.boxes);
+    let mut out: Vec<Section> = Vec::new();
+    for (_, of) in boxes {
+        let Some(id) = of.carries.element().filter(|id| out.iter().all(|there| there.element.as_deref() != Some(*id)))
+        else {
+            continue;
+        };
+        let Some((file, extension)) = id.strip_prefix(IMAGE).and_then(|of| of.split_once('.')) else { continue };
+        out.push(boxed_image(&(file.to_owned(), extension)));
+    }
+    out
+}
+
+/// The element that such an image is in.
+pub(super) fn boxed_image((file, extension): &(String, &str)) -> Section {
+    let mut image = figure(&(file.clone(), ""), "");
+    if let Block::Figure { extension: of, alt, .. } = &mut image {
+        (*of, *alt) = ((*extension).to_owned(), "a picture".into());
+    }
+    Section { blocks: vec![image], ..boxed(&format!("{IMAGE}{file}.{extension}"), "") }
+}
+
 /// The design with the empty frames of its pages given what a writer drags into them: an element by its id into the
 /// frame of the same name, else into the next frame that waits for one, and the pictures of the library into those
 /// that wait for an image, in turn. What has no frame stays where it stands in the document, and a frame that is given
@@ -239,10 +276,7 @@ pub(super) fn filled(design: &Design, elements: &[&str], pictures: &[(String, &'
         }
         given[n] = match waits {
             Waits::Element => left.next().map(|id| json!({"element": id})),
-            Waits::Image => (!pictures.is_empty()).then(|| {
-                let (file, extension) = shown.next().unwrap();
-                json!({"image": {"file": file, "extension": extension, "alt": "a picture"}})
-            }),
+            Waits::Image => (!pictures.is_empty()).then(|| image_of(shown.next().unwrap())),
         };
     }
     for ((at, _, _), carries) in frames.iter().zip(given) {

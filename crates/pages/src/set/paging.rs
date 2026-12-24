@@ -19,13 +19,11 @@ use super::flow::{At, Filled, Flow, Of, Owed, Put, Rest, Space, Stands, State};
 use super::keeping::{Aim, Why};
 use super::onward::{self, Onward, Words};
 use super::rows::Way;
-use super::running::Words as BoxWords;
 use super::same::{self, Same};
 use crate::read::adjusting::DRAWN;
 use crate::read::adjusting::Follows;
 use crate::read::carried::Pages;
 use crate::read::design::{Design, Notes, TEXT};
-use crate::read::held::Held;
 use crate::read::letters;
 use crate::read::settings::{Begins, Look, Said};
 use crate::read::shapes::Shape;
@@ -152,9 +150,6 @@ pub enum Holds {
     Text(Vec<Piece>),
     /// What of the element it carries.
     Carried(Vec<Piece>),
-    Words(Arc<BoxWords>),
-    /// A picture of the design's own.
-    Image(Arc<Held>),
     /// A text that is the same on every page that has the box, which is set when it is drawn.
     Same(Arc<Same>),
 }
@@ -253,14 +248,14 @@ impl Holds {
     pub fn pieces(&self) -> &[Piece] {
         match self {
             Holds::Text(pieces) | Holds::Carried(pieces) => pieces,
-            Holds::Nothing | Holds::Words(_) | Holds::Image(_) | Holds::Same(_) => &[],
+            Holds::Nothing | Holds::Same(_) => &[],
         }
     }
 
     pub(super) fn pieces_mut(&mut self) -> &mut [Piece] {
         match self {
             Holds::Text(pieces) | Holds::Carried(pieces) => pieces,
-            Holds::Nothing | Holds::Words(_) | Holds::Image(_) | Holds::Same(_) => &mut [],
+            Holds::Nothing | Holds::Same(_) => &mut [],
         }
     }
 }
@@ -303,6 +298,12 @@ impl Page {
     pub fn shows_no_words(&self) -> bool {
         let drawn = self.alone.as_deref().and_then(|said| said.get(DRAWN)?.as_object()).is_some_and(|b| !b.is_empty());
         self.number > 1 && !self.laid && !drawn && self.holds_nothing()
+    }
+
+    /// What is the same on every page that has its box is printed on this one: words, or an image alone, which is there
+    /// though no words are.
+    pub fn shows(&self, same: &Same, flow: &Flow) -> bool {
+        !self.shows_no_words() || same.is_image(flow)
     }
 }
 
@@ -350,8 +351,6 @@ pub(super) struct SheetBox {
     pub named: Option<Arc<str>>,
     pub of: Arc<BoxDesign>,
     pub look: Arc<Look>,
-    pub words: Option<Arc<BoxWords>>,
-    pub image: Option<Arc<Held>>,
     /// It shows an element that is the same on every page (`same.rs`), and tells it from every other box of the kind.
     pub same: Option<u64>,
     /// The line that it prints where its text goes on on another page, and where it comes from one (`onward.rs`).
@@ -669,17 +668,11 @@ impl<'a> Maker<'a> {
         let boxes = in_order(std::mem::take(&mut page.boxes));
         let page = Arc::new(page);
         let boxes = boxes.into_iter().map(|(name, of)| {
-            let words = match &of.carries {
-                Carries::Words(words) => Some(BoxWords::new(words, design, &of, &self.flow.read.about)),
-                _ => None,
-            };
-            let image = Held::of(&of, self.flow.read.pictures.folder.as_deref());
             let named = of.carries.given().map(Arc::from);
-            let same = (of.same && of.by == By::Page && of.carries.element().is_some())
-                .then(|| same::mark_of(&of, &page, left, self.small()));
+            let same = of.repeats().map(|_| same::mark_of(&of, &page, left, self.small()));
             let onward = onward::words_of(&of, design, &self.flow.read);
             let (look, of) = (Design::box_look(&of), Arc::new(of));
-            SheetBox { name: name.into(), named, look, words, image, of, same, onward }
+            SheetBox { name: name.into(), named, look, of, same, onward }
         });
         let boxes = boxes.collect();
         let insets = self.insets(pages, name, left);

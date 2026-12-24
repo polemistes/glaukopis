@@ -5,7 +5,7 @@ use super::design::Design;
 use super::ends::{End, ends};
 use super::order::in_order;
 use super::reading::{Place, Read, Step, What};
-use super::reading_tests::{IN_PARTS, read_in, read_whole, section, tree};
+use super::reading_tests::{IN_PARTS, read_in, read_whole, section, shows, tree, with_number};
 use crate::set::book::Book;
 use crate::set::flow::{Of, Stands};
 use crate::set::flow_tests::{look_at, prose, say, small, with};
@@ -15,7 +15,7 @@ use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Asked, Leads};
 use crate::tell::map_tests::{looks_are_told, maps_are_right};
 use glaukopis_document::fixtures::{cite, para, reference, text};
-use glaukopis_document::{Block, Document, Inline, NotePlace, Section};
+use glaukopis_document::{Block, Document, Inline, NotePlace};
 
 const STYLE: &str = "chicago-author-date";
 
@@ -275,8 +275,9 @@ fn the_notes_at_the_end_are_in_the_contents_and_have_pages_of_their_own() {
         0 => vec![],
         _ => vec![para(vec![text("A work")])],
     });
+    let doc = with_number(&doc);
     let mut design = at_end(json!({"uses": {"notes": {"page": "opening", "then": ["text"]}}}));
-    say(&mut design, json!({"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -12}}}));
+    say(&mut design, json!({"boxes": {"number": shows("page-number", json!({"foot": -12}))}}));
     design.pages.insert("opening".into(), serde_json::from_value(json!({"top": 60})).unwrap());
     let read = read_in(&doc, &design, STYLE);
     let listed: Vec<String> = row(&read).into_iter().filter(|line| line.starts_with("contents")).collect();
@@ -301,7 +302,6 @@ fn a_page_of_notes_stands_under_their_name_and_not_under_the_last_chapter() {
     for of in ["level-1", "level-2", "appendix", "bibliography", "notes"] {
         design.uses.insert(of.into(), page());
     }
-    say(&mut design, json!({"boxes": {"head": {"carries": {"words": "{name-1} / {name-2}"}, "top": -12}}}));
     design.notes.at = NotePlace::End;
     let heads = |design: &Design| {
         let read = read_in(&book(), design, STYLE);
@@ -335,34 +335,23 @@ fn a_page_of_notes_stands_under_their_name_and_not_under_the_last_chapter() {
 }
 
 #[test]
-fn a_note_called_in_a_box_has_the_letters_of_the_others_at_the_end() {
+fn the_notes_of_a_text_in_a_box_stand_at_the_end_of_that_in_its_letters() {
     let mut design = small(240.0, 300.0, json!({"heading-1": {"begins": "text"}}));
-    // A box carries an other part of the document by its id.
-    design.others.push("Aside".into());
-    let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "style": {"size": 5, "lineSpacing": 6}});
+    let aside = json!({"carries": {"element": "a"}, "foot": 0, "style": {"size": 5, "lineSpacing": 6}});
     say(&mut design, json!({"boxes": {"aside": aside}}));
     design.notes.at = NotePlace::End;
     let mut doc = super::reading_tests::of(vec![calls("In the text.", None)]);
-    let in_it = Section { as_: Some("Aside".into()), ..section("a", 2, "", vec![calls("In the box.", None)]) };
-    doc.sections.push(in_it);
+    doc.sections.push(section("a", 2, "", vec![calls("In the box.", None)]));
     doc.sections.push(section("b", 1, "Second", vec![prose(8, 1)]));
-    let sizes = |design: &Design| {
-        let read = read_in(&doc, design, STYLE);
-        let of = |item: &super::reading::Item| match &item.what {
-            What::Text(text) if item.note.is_some() => Some((item.lane, text.ready.look.size)),
-            _ => None,
-        };
-        read.items.iter().filter_map(of).collect::<Vec<_>>()
+    let read = read_in(&doc, &design, STYLE);
+    let of = |item: &super::reading::Item| match &item.what {
+        What::Text(text) if item.note.is_some() => {
+            Some((item.lane == super::reading::Lane::Text, text.ready.look.size))
+        }
+        _ => None,
     };
     let usual = design.look(&design.paragraph("endnote", 0, &[])).size;
-    let all = sizes(&design);
-    assert_eq!(all.iter().map(|of| of.1).collect::<Vec<_>>(), [usual, usual]);
-    assert!(all.iter().all(|of| of.0 == super::reading::Lane::Text));
-    // Where what they end is all in the box, they stand in it.
-    design.notes.ends = 2.into();
-    let all = sizes(&design);
-    assert_eq!(all[1].1, 5.0, "{all:?}");
-    assert_ne!(all[1].0, super::reading::Lane::Text);
+    assert_eq!(read.items.iter().filter_map(of).collect::<Vec<_>>(), [(false, 5.0), (true, usual)]);
 }
 
 #[test]

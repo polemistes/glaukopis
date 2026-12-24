@@ -6,7 +6,7 @@
       "width": 595, "height": 794, "top": 62, "foot": 48, "inner": 48, "outer": 48, "past": 8.5,
       "boxes": {
         "text": { "columns": 3, "gap": 15.5 },
-        "number": { "carries": { "words": "{page}" }, "foot": -24, "style": { "font": "@sans", "weight": 700, "size": 8, "align": "end" } }
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "foot": -24, "style": { "font": "@sans", "weight": 700, "size": 8, "align": "end" } }
       },
       "left": { "boxes": { "number": { "style": { "align": "start" } } } }
     },
@@ -15,7 +15,7 @@
         "text": null, "number": null,
         "sky": { "carries": { "figure": "sky" }, "from": "page", "inner": -8.5, "outer": -8.5, "top": -8.5, "foot": -8.5, "order": -1 },
         "title": {
-          "carries": { "words": "{title}" }, "top": 20, "height": 120,
+          "carries": { "element": "title" }, "same": true, "textStyle": "running", "top": 20, "height": 120,
           "style": { "font": "@display", "size": 110, "lineSpacing": 110, "colour": "@white", "align": "middle" }
         }
       }

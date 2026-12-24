@@ -210,6 +210,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
     order.push(Placed::Sections(0, sections));
     order.extend([Placed::Part(6), Placed::Part(7)]);
     document.order = Some(order);
+    document.boxed = crate::templates::brought(of);
     let design = Templates::new(&s.resources).design_of(of);
     let mut r = Request::new(document, "chicago-author-date", Some(design), of);
     // All images are figures and all tables tables, as the writer may say of them all.

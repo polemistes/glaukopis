@@ -5,24 +5,24 @@
     "text": {
       "width": 510, "height": 680, "top": 66, "foot": 60, "inner": 48, "outer": 150, "grid": 13, "even": true,
       "boxes": {
-        "number": { "carries": { "words": "{page}" }, "outer": -102, "width": 30, "top": -24, "foot": null, "style": { "size": 8.5, "weight": 700, "align": "end" } },
-        "head": { "carries": { "words": "{name-1}" }, "outer": -64, "width": 300, "top": -24, "style": { "size": 8.5, "align": "end" } },
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "outer": -102, "width": 30, "top": -24, "foot": null, "style": { "size": 8.5, "weight": 700, "align": "end" } },
+        "head": { "carries": { "element": "chapter" }, "same": true, "textStyle": "running", "outer": -64, "width": 300, "top": -24, "style": { "size": 8.5, "align": "end" } },
         "aside": {
-          "carries": { "part": "Did you know" }, "foot": 0, "away": 13, "inset": 9, "ground": "@pale", "border": "@sea",
+          "carries": { "element": "" }, "heading": true, "foot": 0, "away": 13, "inset": 9, "ground": "@pale", "border": "@sea",
           "borderSides": "start", "borderWidth": 2,
           "style": { "font": "@sans", "size": 8.8, "lineSpacing": 12, "align": "start", "grid": false }
         }
       },
       "left": { "boxes": {
         "number": { "style": { "align": "start" } },
-        "head": { "carries": { "words": "{title}" }, "style": { "align": "start" } }
+        "head": { "carries": { "element": "title" }, "same": true, "textStyle": "running", "style": { "align": "start" } }
       } }
     },
     "opening": {
       "boxes": {
         "head": null,
         "terms": {
-          "carries": { "part": "Key terms" }, "outer": -102, "width": 88, "top": 150,
+          "carries": { "element": "" }, "heading": true, "outer": -102, "width": 88, "top": 150,
           "style": { "font": "@sans", "size": 8, "lineSpacing": 10.5, "align": "start", "indentFirst": 0, "before": 0, "after": 3, "grid": false }
         }
       }

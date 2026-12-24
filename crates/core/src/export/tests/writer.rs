@@ -5,6 +5,7 @@ use crate::document::fixtures::{cite, kind, lines, mark, marked, para, text};
 use std::collections::BTreeMap;
 
 use crate::document::{Numbering, Placed, Role};
+use crate::templates::brought;
 
 /// The design of a type that comes with the program.
 fn design_of(id: &str) -> Value {
@@ -33,6 +34,7 @@ fn whole(s: &Setup, design: &str) -> Request {
     let mut r = request("chicago-author-date");
     r.key = format!("writer-{design}");
     r.design = Some(design_of(design));
+    r.document.boxed = brought(design);
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
     let vase = add_picture(&s.pictures, "vase.png", &PNG);
     let figure = |id: &str, picture: &crate::library::FileView, extension: &str, said: &str, width: u8| {
@@ -514,7 +516,6 @@ fn a_document_of_a_type_is_set_in_writer_as_its_design_says() {
 }
 
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
     let Some(s) = setup() else { return };
     let read = Read::of(&made(&s, &whole(&s, "textbook")));
@@ -565,7 +566,6 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
 /// Where the pages are numbered otherwise from the levels on, each page has another such, numbered so, which the usual
 /// one of them follows; and the text begins those pages, from 1.
 #[test]
-#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
     let Some(s) = setup() else { return };
     let r = whole(&s, "textbook");

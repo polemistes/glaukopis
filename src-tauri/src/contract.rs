@@ -870,10 +870,10 @@ fn what_is_sent_is_what_the_interface_declares() {
             thing(MapKind::Formula, 0.0, None),
             thing(MapKind::Table, 0.0, None),
         ];
-        let boxes = ["text", "element", "part", "name", "number", "notes", "words", "nothing"].map(|carries| MapBox {
+        let boxes = ["text", "element", "figure", "name", "number", "notes", "nothing"].map(|carries| MapBox {
             name: "text".into(),
             carries: carries.into(),
-            said: (carries == "part").then(|| "Key terms".into()),
+            said: matches!(carries, "element" | "figure").then(|| "e3".into()),
             path: Some("pages/text/boxes/text".into()),
             by_line: carries == "notes",
             drawn: carries == "nothing",
@@ -883,7 +883,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             y: 72.0,
             width: 300.0,
             height: 500.0,
-            turn: if carries == "part" { 30.0 } else { 0.0 },
+            turn: if carries == "element" { 30.0 } else { 0.0 },
             order: if carries == "nothing" { 1.0 } else { 0.0 },
             things: if carries == "text" { things.clone() } else { Vec::new() },
             waits: None,

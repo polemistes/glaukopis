@@ -4,12 +4,14 @@ use super::book::Book;
 use super::feet_tests::noted;
 use super::flow::*;
 use super::flow_tests::{chapter, prose, small};
-use super::paging::{Page, Piece};
-use crate::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, made, made_of, part, pieces, quoted};
+use super::paging::{Holds, Page, Piece};
+use crate::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, made, made_of, pieces, quoted};
 use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::{adjusted, made as made_with};
 use crate::read::design::Design;
-use crate::read::reading_tests::{of, read_in, read_whole, read_with_pictures, section};
+use crate::read::reading_tests::{
+    of, read_in, read_whole, read_with_pictures, section, shows, with_boxed, with_number,
+};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
 use crate::tell::map_tests::maps_are_right;
@@ -556,7 +558,7 @@ pub(super) fn margins_are_clear(page: &Page, names: &[&str], (top, foot): (f64, 
     let mut rooms: Vec<Rect> = page
         .boxes
         .iter()
-        .filter(|b| names.contains(&&*b.name) && (!b.holds.pieces().is_empty() || b.carries == "image"))
+        .filter(|b| names.contains(&&*b.name) && (!b.holds.pieces().is_empty() || matches!(b.holds, Holds::Same(_))))
         .map(|b| b.room)
         .collect();
     rooms.sort_by(|a, b| a.y.total_cmp(&b.y));
@@ -599,24 +601,31 @@ fn notes_stand_beside_the_lines_that_call_them() {
 }
 
 #[test]
-fn notes_and_parts_share_a_margin() {
-    let d = design(json!({
+fn notes_and_elements_share_a_margin() {
+    let mut d = design(json!({
         "pages": {"text": {"height": 420, "boxes": {
             "notes": {"carries": "notes", "by": "line", "outer": -90, "width": 80},
-            "asides": {"carries": {"part": "Aside"}, "by": "line", "outer": -90, "width": 80, "ground": "#eeeeee", "inset": 4,
+            "asides": {"by": "line", "outer": -90, "width": 80, "ground": "#eeeeee", "inset": 4,
                 "style": {"size": 7, "lineSpacing": 9, "align": "start"}},
-            "there": {"carries": {"words": "{page}"}, "outer": -90, "width": 80, "top": 200}
+            "there": shows("page-number", json!({"outer": -90, "width": 80, "top": 200}))
         }}},
         "styles": {"note": {"size": 7, "lineSpacing": 9, "align": "start"}}
     }));
+    // Every chapter has pages of its own, with a box for the element that stands beside its lines.
+    for c in 0..4 {
+        let page = json!({"boxes": {"asides": {"carries": {"element": format!("p{c}")}}}});
+        d.pages.insert(format!("text-{c}"), serde_json::from_value(page).unwrap());
+        let used = json!({"page": format!("text-{c}")});
+        d.uses.insert(format!("#e{c}"), serde_json::from_value(used).unwrap());
+    }
     for seed in 0..8 {
-        let mut doc = Document::default();
+        let mut doc = with_number(&Document::default());
         for c in 0..4 {
             let mut blocks: Vec<Block> = chapter(seed + c)[..5].to_vec();
             blocks[1] = noted(50, c, &[(9, 9), (30, 14)]);
             blocks.insert(2 + c % 3, shot(100, None, None, "It is said."));
             doc.sections.push(section(&format!("e{c}"), 1, &format!("Chapter {c}"), blocks));
-            doc.sections.push(part(&format!("p{c}"), 2, "Aside", "", vec![prose(12 + seed, c)]));
+            doc.sections.push(section(&format!("p{c}"), 2, "", vec![prose(12 + seed, c)]));
         }
         let (flow, pages) = made(&doc, &d);
         for page in &pages {
@@ -678,12 +687,13 @@ fn long_words_in_the_margin_stand_on_more_lines_under_each_other() {
 fn what_is_turned_and_cut_is_drawn_so() {
     let d = design(json!({
         "pages": {"text": {"boxes": {
-            "turned": {"carries": {"words": "Look"}, "outer": -90, "width": 60, "top": 20, "turn": 30, "ground": "#eeeeee", "corners": 4},
+            "turned": shows("look", json!({"outer": -90, "width": 60, "top": 20, "turn": 30, "ground": "#eeeeee", "corners": 4})),
             "cut": {"carries": "nothing", "shape": {"points": [[0, 0], [1, 0.5], [0, 1]]}, "ground": "#333333", "outer": -60, "width": 20, "top": 120, "height": 20},
             "line": {"carries": "nothing", "border": "#333333", "borderSides": "top", "borderDash": [3, 2], "outer": -90, "width": 80, "top": 200, "height": 0}
         }}}
     }));
-    let (flow, pages) = made(&of(vec![para(vec![text("A line."), Inline::Break, text("Another.")])]), &d);
+    let doc = of(vec![para(vec![text("A line."), Inline::Break, text("Another.")])]);
+    let (flow, pages) = made(&with_boxed(&doc, &[("look", "Look")]), &d);
     let svg = crate::tell::drawing::svg(&flow, &pages[0], &Default::default());
     assert!(svg.contains("stroke-dasharray") && svg.contains("0.866"), "{svg}");
     assert_eq!(pages[0].boxes.iter().filter(|b| b.turn != 0.0).count(), 1);

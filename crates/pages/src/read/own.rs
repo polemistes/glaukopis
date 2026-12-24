@@ -47,7 +47,7 @@ pub(super) fn settle(
     whole: &Design,
     nearer: &Nearer,
 ) {
-    let tops: Vec<usize> = (0..row.len()).filter(|&n| settled[n].given).collect();
+    let tops: Vec<usize> = (0..row.len()).filter(|&n| settled[n].taken.is_some()).collect();
     if tops.is_empty() {
         return;
     }

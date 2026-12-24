@@ -1862,14 +1862,6 @@ export const template: templates.Template = {
   ],
   "description": "",
   "design": {
-    "captions": {
-      "figure": {
-        "kind": "caption-number"
-      },
-      "table": {
-        "kind": "caption-number"
-      }
-    },
     "pages": {
       "text": {
         "boxes": {
@@ -7908,20 +7900,21 @@ export const pageMaps: pages.PageMap[] = [
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
+        "said": "e3",
         "same": true,
         "things": [],
+        "turn": 30.0,
         "width": 300.0,
         "x": 72.0,
         "y": 72.0
       },
       {
-        "carries": "part",
+        "carries": "figure",
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
-        "said": "Key terms",
+        "said": "e3",
         "things": [],
-        "turn": 30.0,
         "width": 300.0,
         "x": 72.0,
         "y": 72.0
@@ -7949,16 +7942,6 @@ export const pageMaps: pages.PageMap[] = [
       {
         "byLine": true,
         "carries": "notes",
-        "height": 500.0,
-        "name": "text",
-        "path": "pages/text/boxes/text",
-        "things": [],
-        "width": 300.0,
-        "x": 72.0,
-        "y": 72.0
-      },
-      {
-        "carries": "words",
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
@@ -9428,11 +9411,8 @@ export const pagesKnown: pages.SettingsKnown = {
         "notes",
         "name",
         "number",
-        "part",
         "element",
-        "figure",
-        "words",
-        "image"
+        "figure"
       ],
       "fit": [
         "fill",
@@ -9452,11 +9432,6 @@ export const pagesKnown: pages.SettingsKnown = {
         "middle",
         "end",
         "justified"
-      ],
-      "tone": [
-        "own",
-        "grey",
-        "ink"
       ]
     },
     "usual": {
@@ -9477,7 +9452,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "continuedOnSays": [],
       "corners": 0.0,
       "empty": false,
-      "enlarged": 1.0,
       "even": true,
       "fit": "fill",
       "foot": null,
@@ -9487,7 +9461,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "ground": null,
       "heading": false,
       "height": null,
-      "ink": "@text",
       "inner": null,
       "inset": 0.0,
       "insetBottom": null,
@@ -9501,14 +9474,11 @@ export const pagesKnown: pages.SettingsKnown = {
       "panel": 0,
       "same": false,
       "shape": "square",
-      "showX": 0.5,
-      "showY": 0.5,
       "shrink": 1.0,
       "stands": "start",
       "style": {},
       "textOrder": null,
       "textStyle": null,
-      "tone": "own",
       "top": null,
       "turn": 0.0,
       "width": null,

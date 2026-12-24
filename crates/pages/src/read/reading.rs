@@ -29,7 +29,6 @@ use super::design::{After, AuthorsAt, Design, Shown as NumberShown, Together};
 use super::ends::{End, Ending};
 use super::fields::{Count, Counts, Late};
 use super::formula;
-use super::held::Pictures;
 use super::letters::Shaped;
 use super::made::AUTHORS;
 pub use super::made::Listed;
@@ -178,8 +177,6 @@ pub enum Cargo {
     Name,
     /// The number of an element, where it stands by itself apart from its name.
     Number,
-    /// A part, by the names it has.
-    Part(Vec<String>),
     /// An element that a box names, by its id.
     Element(String),
     /// A picture, a table or a formula that a box names.
@@ -215,8 +212,7 @@ pub struct Carried {
     pub cargo: Cargo,
     /// The element on whose pages it is carried; none for those of the document.
     pub of: Option<usize>,
-    /// On which of them; none where the text is to come to it, and of what
-    /// a box names, which has its own way through the document (`rows.rs`).
+    /// On which of them; none of what a box names, which has its own way through the document (`rows.rs`).
     pub on: Option<usize>,
     /// It is in none of the document's texts: what of it no box has is printed nowhere.
     pub apart: bool,
@@ -479,8 +475,6 @@ pub struct Read {
     pub missing: Vec<String>,
     /// What there is to say of it to the writer.
     pub said: Vec<String>,
-    /// The pictures that its design holds, which stand in no row.
-    pub pictures: Pictures,
     /// What each contents lists that asks what Word and Writer cannot make of
     /// the names alone, by the number of its element (`made.rs`).
     pub listed: HashMap<usize, Vec<Listed>>,
@@ -651,7 +645,6 @@ pub(crate) fn read_counted(
     let mut out = reader.out;
     out.asleep = asleep;
     out.designs.clone_from(&within.designs);
-    out.pictures = Pictures::named(pictures, design, &within.designs, &out.pins);
     out.missing = reader.asked.missing;
     out.said = reader.asked.said;
     out.said.extend(within.left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
@@ -1260,10 +1253,9 @@ impl<'a> Reader<'a> {
                 let sign = Sign::read(&look.sign, self.language);
                 let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
                 let counts = look.numbered || !usual();
-                let carried = self.settled[n].within.is_some_and(|by| !self.settled[by].given);
                 let mut overs = std::iter::successors(self.over_in_text(n), |&m| self.over_in_text(m));
                 let in_other = overs.any(|m| row[m].is_other());
-                if !carried && !in_other {
+                if !in_other {
                     let numbers = counted.deeper(usize::from(stretch.level), counts);
                     // One that was given its number by hand has as much of it as there is.
                     let given = look.numbered && self.numbered_by_hand(stretch) == Some(true);
@@ -1348,13 +1340,9 @@ impl<'a> Reader<'a> {
             self.out.elements.push(Element { id, items, over: here.over, apart: true, ..Element::default() });
             return;
         }
-        match &here.taken {
-            Some(taken) => {
-                let cargo = match stretch.element.filter(|_| here.given) {
-                    Some(id) => Cargo::Element(id.to_owned()),
-                    None => Cargo::Part(stretch.names().map(str::to_owned).collect()),
-                };
-                let lane = self.carry(taken, cargo, here.on, |reader| {
+        match here.taken.as_ref().zip(stretch.element) {
+            Some((taken, id)) => {
+                let lane = self.carry(taken, Cargo::Element(id.to_owned()), here.on, |reader| {
                     reader.own_things(n, stretch, &here);
                     (reader.box_, reader.lane)
                 });

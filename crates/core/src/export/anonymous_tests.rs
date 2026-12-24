@@ -7,7 +7,7 @@ use std::path::Path;
 
 use super::tests::setup;
 use super::*;
-use crate::document::fixtures::text;
+use crate::document::fixtures::{boxed, text};
 use crate::document::{About, Made, Placed, Role};
 use crate::files::figures::fixtures::photograph;
 use glaukopis_pages::laid_over;
@@ -70,10 +70,11 @@ fn document(photo: &str) -> Request {
         ..section(2)
     });
     document.order = Some(vec![Placed::Part(0), Placed::Sections(0, n + 2)]);
-    let over = |top: Value, words: &str| json!({"carries": {"words": words}, "top": top, "style": {"align": "start"}});
+    document.boxed.push(boxed("author", "{author}"));
+    let over = |top: i32| json!({"carries": {"element": "author"}, "same": true, "top": top});
     let design = laid_over(
         &Design::plain_said(),
-        &json!({"pages": {"text": {"boxes": {"head": over((-40).into(), "{author}"), "foot": over(700.into(), "{author}")}}}}),
+        &json!({"pages": {"text": {"boxes": {"head": over(-40), "foot": over(700)}}}}),
     );
     let format = Some(design);
     Request::new(document, "chicago-author-date", format, "anonymous")

@@ -6,19 +6,19 @@
       "width": 595, "height": 794, "top": 62, "foot": 48, "inner": 48, "outer": 48, "past": 8.5,
       "boxes": {
         "text": { "columns": 3, "gap": 15.5 },
-        "number": { "carries": { "words": "{page}" }, "foot": -24, "style": { "font": "@sans", "weight": 700, "size": 8, "align": "end" } }
+        "number": { "carries": { "element": "page-number" }, "same": true, "textStyle": "running", "foot": -24, "style": { "font": "@sans", "weight": 700, "size": 8, "align": "end" } }
       },
       "left": { "boxes": { "number": { "style": { "align": "start" } } } }
     },
     "opener": {
       "boxes": {
-        "picture": { "carries": {"image": {}}, "from": "page", "inner": -8.5, "outer": -8.5, "top": -8.5, "height": 372, "order": -1 },
+        "picture": { "carries": { "figure": "" }, "from": "page", "inner": -8.5, "outer": -8.5, "top": -8.5, "height": 372, "order": -1 },
         "name": {
           "carries": "name", "from": "page", "outer": 48, "width": 420, "top": 200, "height": 140, "stands": "end",
           "style": { "font": "@display", "size": 58, "lineSpacing": 60, "weight": 400, "colour": "@white", "before": 0, "after": 0 }
         },
         "standfirst": {
-          "carries": { "part": "standfirst" }, "from": "page", "outer": 48, "width": 230, "top": 398,
+          "carries": { "element": "s" }, "from": "page", "outer": 48, "width": 230, "top": 398,
           "style": { "font": "@sans", "size": 14, "lineSpacing": 19, "italic": false, "colour": "@ink", "align": "start", "hyphenate": false }
         },
         "text": { "from": "page", "outer": 48, "width": 230, "top": 506, "foot": 48, "columns": 1 },
@@ -30,11 +30,11 @@
         "text": { "from": "page", "inner": 48, "width": 156, "top": 62, "foot": 48, "columns": 1 },
         "text-2": { "carries": "text", "from": "page", "outer": 48, "width": 327.5, "top": 62, "foot": 48, "columns": 2, "gap": 15.5 },
         "round": {
-          "carries": {"image": {}}, "shape": "round", "away": 12, "order": -1,
+          "carries": { "figure": "" }, "shape": "round", "away": 12, "order": -1,
           "from": "page", "inner": 128, "width": 170, "top": 150, "height": 170
         },
         "box": {
-          "carries": { "part": "Box" }, "from": "page", "outer": -8.5, "width": 384, "foot": 48, "height": 120, "away": 14,
+          "carries": { "element": "b" }, "heading": true, "from": "page", "outer": -8.5, "width": 384, "foot": 48, "height": 120, "away": 14,
           "inset": 14, "ground": "@pale",
           "style": { "font": "@sans", "size": 8.6, "lineSpacing": 11.6, "align": "start", "indentFirst": 0 }
         }

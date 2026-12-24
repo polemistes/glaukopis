@@ -6,10 +6,11 @@ use super::laid_tests::{doc, element, stands_in, told};
 use super::page_tests::{STYLE, design, nothing_is_lost};
 use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
-use crate::read::reading_tests::{read_in, read_whole};
+use crate::read::reading_tests::{read_in, read_whole, shows, with_boxed};
 use crate::set::book::Book;
 use crate::tell::map_tests::maps_are_right;
 use glaukopis_document::Document;
+use glaukopis_document::fixtures::boxed;
 
 /// Pages with designs by their names, each with these boxes and no other for the text but where one is said, and the row
 /// that they stand in; those whose names begin with *own* are laid by hand.
@@ -48,15 +49,15 @@ fn two(name: &str) -> Value {
 #[test]
 fn any_page_of_a_row_comes_again_for_as_long_as_its_text_and_others_stand_after_it() {
     let whole = |id: &str| json!({"box": element(id, json!({"top": 0, "foot": 0}))});
-    let pages =
-        json!({"one": whole("a"), "own-between": {"words": {"carries": {"words": "Between"}}}, "other": whole("b")});
+    let pages = json!({"one": whole("a"), "own-between": {"words": shows("between", json!({}))}, "other": whole("b")});
     let uses = json!({"all": {"page": again("one"), "then": ["own-between", again("other")]}});
     let d = row(pages, uses);
-    let article = |a: usize, b: usize| doc(vec![told("a", 1, a), told("b", 1, b)]);
+    let with = |sections| with_boxed(&doc(sections), &[("between", "Between")]);
+    let article = |a: usize, b: usize| with(vec![told("a", 1, a), told("b", 1, b)]);
     assert_eq!(designs(&book(&article(700, 400), &d)), "one one one own-between other other");
     // Each is there once, though nothing is on it.
     assert_eq!(designs(&book(&article(10, 0), &d)), "one own-between other");
-    assert_eq!(designs(&book(&doc(vec![]), &d)), "one own-between other");
+    assert_eq!(designs(&book(&with(vec![]), &d)), "one own-between other");
     // Where the one becomes longer those after it move on.
     let mut book = book(&article(10, 300), &d);
     book.follow(read_in(&article(700, 400), &d, STYLE));
@@ -136,7 +137,7 @@ fn what_has_no_room_on_pages_of_which_none_comes_again_is_left_out_and_told() {
 
 #[test]
 fn a_page_of_the_writers_own_follows_the_text_that_it_stands_after() {
-    let header = json!({"text": {"top": 0}, "number": {"carries": {"words": "{page}"}, "foot": -20}});
+    let header = json!({"text": {"top": 0}, "number": shows("number", json!({"foot": -20}))});
     let mut d = design(json!({"pages": {"text": {"boxes": header}}, "uses": {"level-1": {"begins": "page"}}}));
     let after = |id: &str, element: &str, block: usize, more: Value| {
         let from = json!({"steps": [{"block": block}], "at": 3});
@@ -150,7 +151,7 @@ fn a_page_of_the_writers_own_follows_the_text_that_it_stands_after() {
     ]);
     let nearer = || Nearer { adjusted: serde_json::from_value(all.clone()).unwrap(), ..Nearer::default() };
     let texts = |a: usize| Document {
-        boxed: vec![glaukopis_document::Section { level: 0, ..told("shown", 1, 30) }],
+        boxed: vec![glaukopis_document::Section { level: 0, ..told("shown", 1, 30) }, boxed("number", "{page}")],
         ..doc(vec![told("z", 1, a), told("a", 1, 400), told("b", 1, 20), told("c", 1, 20)])
     };
     let made = |a: usize| {
@@ -206,8 +207,10 @@ fn a_box_that_comes_on_many_pages_begins_and_ends_at_places_in_the_text_and_is_l
         all.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         design(json!({"pages": {"text": {"boxes": {"side": all}}}}))
     };
-    let words = side(json!({"carries": {"words": "Aside"}}));
-    let texts = |z: usize| doc(vec![told("z", 1, z), told("a", 1, 1500), told("b", 1, 400)]);
+    let words = side(shows("aside", json!({})));
+    let texts = |z: usize| {
+        with_boxed(&doc(vec![told("z", 1, z), told("a", 1, 1500), told("b", 1, 400)]), &[("aside", "Aside")])
+    };
     let made = |doc: &Document, d: &Design, said: &[Value]| {
         let nearer = Nearer { adjusted: serde_json::from_value(json!(said)).unwrap(), ..Nearer::default() };
         let book = Book::new(read_whole(doc, d, &nearer, STYLE, None), d.clone());

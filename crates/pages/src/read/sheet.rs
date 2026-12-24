@@ -21,9 +21,9 @@ use serde_json::{Value, json};
 
 use super::adjusting::DRAWN;
 use super::design::{Design, TEXT, step_of};
-use super::settings::{Align, Begins, Look, Pad, Said, asked, more, read};
+use super::settings::{Align, Begins, Look, Pad, Said, asked, more, over, read};
 use super::shapes::{Around, Shape};
-use super::standing::{INK, Tone};
+use glaukopis_document::kinds::OwnKind;
 use glaukopis_document::{Document, Inline};
 
 /// The style that the text in a box is of, by its name, among what the box says of its letters.
@@ -57,16 +57,10 @@ pub enum Carries {
     Name,
     /// The number of the element that the page is of, where its number and name stand each by itself.
     Number,
-    /// An other part in it, by its id: every chapter's *Key terms*.
-    Part(String),
     /// One element, by its id, wherever in the document it stands, with all that is under it.
     Element(String),
     /// One picture, table or formula, by its id, out of the text it was written in.
     Figure(String),
-    /// Words of its own, with fields such as `{page}` and `{name-1}`.
-    Words(String),
-    /// A picture of the design's own, whatever the document has.
-    Image(OwnPicture),
 }
 
 /// What a box that has nothing given it waits for.
@@ -75,16 +69,6 @@ pub enum Carries {
 pub enum Waits {
     Image,
     Element,
-}
-
-/// A picture that a design holds of its own, by its file among those of the library.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct OwnPicture {
-    pub file: String,
-    pub extension: String,
-    /// What is seen on it, for who cannot see it.
-    pub alt: String,
 }
 
 impl Carries {
@@ -96,11 +80,8 @@ impl Carries {
             Carries::Notes => "notes",
             Carries::Name => "name",
             Carries::Number => "number",
-            Carries::Part(_) => "part",
             Carries::Element(_) => "element",
             Carries::Figure(_) => "figure",
-            Carries::Words(_) => "words",
-            Carries::Image(_) => "image",
         }
     }
 
@@ -122,24 +103,17 @@ impl Carries {
 
     /// Text, which goes round what is in its way.
     pub(crate) fn flows(&self) -> bool {
-        matches!(self, Carries::Text | Carries::Name | Carries::Number | Carries::Part(_) | Carries::Element(_))
+        matches!(self, Carries::Text | Carries::Name | Carries::Number | Carries::Element(_))
     }
 
     /// What it waits for, where it is for an image or an element and none is given it yet: it is then a frame in the
     /// window to drag one into, and prints nothing.
     pub(crate) fn waits(&self) -> Option<Waits> {
         match self {
-            Carries::Image(of) if of.file.trim().is_empty() => Some(Waits::Image),
             Carries::Figure(id) if id.trim().is_empty() => Some(Waits::Image),
             Carries::Element(id) if id.trim().is_empty() => Some(Waits::Element),
             _ => None,
         }
-    }
-
-    /// Words with the number of the page among them.
-    pub(crate) fn says_the_number(&self) -> bool {
-        let Carries::Words(words) = self else { return false };
-        words.split('{').skip(1).any(|of| of.split_once('}').is_some_and(|(field, _)| field.trim() == "page"))
     }
 }
 
@@ -172,7 +146,7 @@ pub enum By {
     /// The page: one box, that carries all there is for it.
     #[default]
     Page,
-    /// The line a thing belongs to: where a note is called, where a part or
+    /// The line a thing belongs to: where a note is called, where an element or
     /// a picture was written. Everything it carries has a box of its own.
     Line,
 }
@@ -257,14 +231,6 @@ pub struct BoxDesign {
     /// `text`: a quotation, small print. None where it is as in the document.
     pub text_style: Option<String>,
     pub fit: Fit,
-    /// Of a picture of the design's own: which part of it is seen, how much
-    /// larger it is than it must be, and in which colours it is printed, as
-    /// [`Standing`](super::standing::Standing) says it of those in the texts.
-    pub show_x: f64,
-    pub show_y: f64,
-    pub enlarged: f64,
-    pub tone: Tone,
-    pub ink: String,
 
     /// The texts in other boxes give room for it, and keep so far from it;
     /// none where they take no heed of it. Of two with text that both say so,
@@ -325,11 +291,6 @@ impl Default for BoxDesign {
             style: Said::new(),
             text_style: None,
             fit: Fit::Fill,
-            show_x: 0.5,
-            show_y: 0.5,
-            enlarged: 1.0,
-            tone: Tone::Own,
-            ink: INK.into(),
             away: None,
             around: Around::Shape,
             ground: None,
@@ -764,23 +725,27 @@ impl BoxDesign {
         said
     }
 
+    /// The element that it shows alike on every page that has it, as a head does.
+    pub fn repeats(&self) -> Option<&str> {
+        self.carries.element().filter(|_| self.same && self.by == By::Page)
+    }
+
     /// Where it comes among the boxes that one text goes through on a page.
     pub(crate) fn comes(&self) -> f64 {
         self.text_order.unwrap_or(self.order)
     }
-
-    /// It carries a part that has one of these names.
-    pub(crate) fn carries_part(&self, names: &[&str]) -> bool {
-        matches!(&self.carries, Carries::Part(part) if names.iter().any(|n| same_name(n, part)))
-    }
-}
-
-/// Two names are the same part, however they were written.
-pub fn same_name(a: &str, b: &str) -> bool {
-    a.trim().to_lowercase() == b.trim().to_lowercase()
 }
 
 impl Design {
+    /// All that is said of a paragraph of a kind in a box: running text is of the style that the box says it is, and
+    /// what the box says of its letters holds over that.
+    pub fn in_box(&self, of: &BoxDesign, kind: &str, own: &[OwnKind]) -> Said {
+        let style = of.text_style.as_deref().filter(|_| kind == TEXT).unwrap_or(kind);
+        let mut said = self.paragraph(style, 0, own);
+        over(&mut said, &of.style);
+        said
+    }
+
     /// The design of pages by a name, for a page at the left or at the
     /// right, with all that it is based on. What has no design of that name
     /// is as `text`.
@@ -899,7 +864,6 @@ impl Design {
         for of in page.boxes.values_mut() {
             self.name_ground(&mut of.ground);
             self.name_colours(&mut of.border);
-            self.name_colour(&mut of.ink);
         }
         page
     }
@@ -1048,10 +1012,10 @@ mod tests {
                 "text": {
                     "width": 400, "top": 50,
                     "boxes": {
-                        "head": {"carries": {"words": "{name-1}"}, "top": -20},
-                        "number": {"carries": {"words": "{page}"}, "foot": -20},
+                        "head": {"carries": {"element": "chapter"}, "top": -20},
+                        "number": {"carries": {"element": "page-number"}, "foot": -20},
                     },
-                    "left": {"boxes": {"head": {"carries": {"words": "{title}"}}, "number": null}},
+                    "left": {"boxes": {"head": {"carries": {"element": "title"}}, "number": null}},
                 },
                 "opening": {"top": 150, "ground": "@soft", "boxes": {"head": null, "text": {"columns": 2}}},
                 "picture": {"based": "opening", "boxes": {"text": null}},
@@ -1063,9 +1027,9 @@ mod tests {
         let text = d.page("text", false);
         assert_eq!((text.width, text.top, names(&text).as_str()), (400.0, 50.0, "head number text"));
         assert_eq!(text.boxes["text"].carries, Carries::Text);
-        assert_eq!(text.boxes["head"].carries, Carries::Words("{name-1}".into()));
+        assert_eq!(text.boxes["head"].carries, Carries::Element("chapter".into()));
         let left = d.page("text", true);
-        assert_eq!(left.boxes["head"].carries, Carries::Words("{title}".into()));
+        assert_eq!(left.boxes["head"].carries, Carries::Element("title".into()));
         assert_eq!((left.boxes["head"].top, names(&left).as_str()), (Some(-20.0), "head text"));
         let opening = d.page("opening", false);
         assert_eq!((opening.width, opening.top, names(&opening).as_str()), (400.0, 150.0, "number text"));

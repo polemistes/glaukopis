@@ -411,7 +411,7 @@ impl<'a> Reader<'a> {
                         id: id.clone(),
                         before: single_spaced(&before),
                         written: written.to_owned(),
-                        text: self.settled[n].within.filter(|&m| self.settled[m].given),
+                        text: self.settled[n].within,
                         element: n,
                         ..Count::default()
                     };

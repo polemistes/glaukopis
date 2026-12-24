@@ -626,18 +626,7 @@ export interface MapThing {
 export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
-  carries:
-    | 'text'
-    | 'element'
-    | 'figure'
-    | 'name'
-    | 'number'
-    | 'notes'
-    | 'nothing'
-    // What the core can still tell of, and no box is said to carry any more.
-    | 'part'
-    | 'words'
-    | 'image';
+  carries: 'text' | 'element' | 'figure' | 'name' | 'number' | 'notes' | 'nothing';
   /** Which element, or which picture, table or formula (`figure`), by its id. */
   said?: string;
   /** Where the design says it, for all pages like this: `pages/text/boxes/number`. */
@@ -712,8 +701,8 @@ export interface PageMap {
   facing?: { page: number; left: number; boxes: MapBox[] };
   /**
    * The boxes that show nothing on it, which `boxes` leaves out: one whose
-   * element or picture has no room here or is not there, and words that say
-   * nothing on this page. Told so that their borders can be shown.
+   * element or picture has no room here or is not there, or says nothing on
+   * this page. Told so that their borders can be shown.
    */
   empty?: EmptyBox[];
 }

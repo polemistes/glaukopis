@@ -406,7 +406,14 @@ pub(super) fn magazine_design(folder: &Path) -> Design {
         said["uses"]["#a4"] = serde_json::json!({"page": "text", "then": ["text"]});
     }
     let laid = Design::deserialize(&said).unwrap();
-    filled(&laid, &["lines"], &[painted(folder, 0, 1000, 1400)])
+    let mut design = filled(&laid, &["lines"], &[painted(folder, 0, 1000, 1400)]);
+    // The one image is on each page that has a frame for it, where a magazine would have one for each.
+    for page in ["opening", "around", "picture"] {
+        if let Some(picture) = design.pages.get_mut(page).and_then(|page| page["boxes"].get_mut("picture")) {
+            picture["same"] = true.into();
+        }
+    }
+    design
 }
 
 #[test]

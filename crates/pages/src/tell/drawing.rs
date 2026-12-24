@@ -23,7 +23,7 @@ use crate::set::leads::Where;
 use crate::set::lines::SetLine;
 use crate::set::paging::{Holds, Page, PageBox, Piece};
 use crate::set::quarter;
-use crate::set::running::{Running, SetWords};
+use crate::set::running::Running;
 use crate::set::same::Set;
 use crate::set::source::{self, At};
 
@@ -68,7 +68,7 @@ fn drawn(with: Drawn) -> Frame {
     if let Some(facing) = &with.running.facing {
         let there = Drawn { page: &facing.page, running: &facing.running, ..with };
         for of in &facing.page.boxes {
-            put_box(there, of, facing.page.shows_no_words(), facing.left, &mut frame);
+            put_box(there, of, facing.wordless, facing.left, &mut frame);
         }
     }
     // On a page with nothing of the document on it there is nothing to say.
@@ -83,7 +83,7 @@ fn drawn(with: Drawn) -> Frame {
 fn put_box(with: Drawn, of: &PageBox, empty: bool, left: f64, frame: &mut Frame) {
     // A text that is the same on every page is set as it stands on this one.
     let set = match &of.holds {
-        Holds::Same(same) if !empty => same.set(with.flow, of, with.running),
+        Holds::Same(same) if !empty || same.is_image(with.flow) => same.set(with.flow, of, with.running),
         _ => None,
     };
     if let Some(Set { flow, of }) = &set {
@@ -91,17 +91,16 @@ fn put_box(with: Drawn, of: &PageBox, empty: bool, left: f64, frame: &mut Frame)
     }
     let with = Drawn { name: &of.name, ..with };
     if of.turn == 0.0 {
-        return draw_box(with, of, empty, (left, 0.0), frame);
+        return draw_box(with, of, (left, 0.0), frame);
     }
     // One that is turned is drawn by itself, and put on the page as it stands there.
     let mut alone = Frame::hard(size(of.room.width, of.room.height));
-    draw_box(with, of, empty, (of.room.x, of.room.y), &mut alone);
+    draw_box(with, of, (of.room.x, of.room.y), &mut alone);
     push_turned(frame, (of.room.x - left, of.room.y), alone, of.turn);
 }
 
 /// Draws a box with what it holds, so much further to the left and up than it stands on the page.
-fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), frame: &mut Frame) {
-    let Drawn { flow, running, .. } = with;
+fn draw_box(with: Drawn, of: &PageBox, (left, up): (f64, f64), frame: &mut Frame) {
     let Rect { x, y, width, height } = of.room;
     let (x, y) = (x - left, y - up);
     let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
@@ -113,31 +112,13 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
         Holds::Carried(pieces) if pieces.is_empty() && !of.stays => return,
         // Nothing of it is printed here.
         Holds::Same(_) if !of.stays => return,
-        Holds::Words(words) => {
-            let set = words.set(flow, running, &Rect { x, y, width, height }).filter(|_| !empty);
-            if set.is_some() || of.stays {
-                behind(frame);
-            }
-            if let Some(SetWords { set, lines, corner, scale }) = set {
-                let lines = |(left, up): (f64, f64), frame: &mut Frame| {
-                    lines.iter().for_each(|((x, y), line)| set.set(line).onto(frame, left + x, up + y));
-                };
-                measured(frame, corner, scale, lines);
-            }
-            return;
-        }
-        Holds::Image(image) => {
-            behind(frame);
-            let room = image.within(&Rect { x, y, width, height });
-            return picture(with, image.seen.as_ref(), &room, &image.framed, frame);
-        }
         _ => behind(frame),
     }
     for line in &of.lines {
         let colour = of.look.border.as_deref().unwrap_or("#000000");
         fill(frame, [line.x - left, line.y - up, line.width, line.height], colour);
     }
-    let onward: Vec<(Flow, Piece)> = of.onward.iter().filter_map(|line| line.set(running, &of.name)).collect();
+    let onward: Vec<(Flow, Piece)> = of.onward.iter().filter_map(|line| line.set(with.running, &of.name)).collect();
     for (flow, piece) in &onward {
         pieces(Drawn { flow, ..with }, std::slice::from_ref(piece), (width, height), (left, up), frame);
     }
