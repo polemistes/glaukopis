@@ -949,13 +949,6 @@ impl Sync {
         held(&self.wake).now
     }
 
-    /// Whether the thread asks the server nothing at regular times now, and
-    /// waits until it is woken: the app is not in front, and no file was
-    /// left that is tried again in the half minute (`Wake::at_most`).
-    pub fn rests(&self) -> bool {
-        held(&self.wake).at_most().is_none()
-    }
-
     /// Ends the thread.
     pub fn end(&self) {
         held(&self.wake).end = true;

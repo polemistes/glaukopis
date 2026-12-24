@@ -50,10 +50,6 @@ impl Schema {
     pub fn type_def(&self, id: &str) -> Option<&TypeDef> {
         self.types.iter().find(|t| t.id == id)
     }
-
-    pub fn type_label(&self, id: &str) -> String {
-        self.type_def(id).map(|t| t.label.clone()).unwrap_or_else(|| id.to_owned())
-    }
 }
 
 /// Types that are whole publications with an ISBN of their own, as against

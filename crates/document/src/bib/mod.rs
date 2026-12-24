@@ -81,22 +81,3 @@ pub fn is_name_field(name: &str) -> bool {
             | "sortname"
     )
 }
-
-/// Fields that hold a list of literals separated by ` and `.
-pub fn is_list_field(name: &str) -> bool {
-    matches!(
-        name,
-        "publisher"
-            | "location"
-            | "address"
-            | "institution"
-            | "organization"
-            | "school"
-            | "language"
-            | "origlocation"
-            | "origpublisher"
-            | "lista"
-            | "listb"
-            | "listc"
-    )
-}

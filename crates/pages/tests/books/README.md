@@ -1,7 +1,7 @@
 # The books that the tests read
 
 Whole texts, for tests that need a long book, a language other than English or
-two texts side by side. `book` in `src/reading_tests.rs` reads them. All
+two texts side by side. `book` in `src/read/reading_tests.rs` reads them. All
 are typed from editions that are out of copyright.
 
 | File | What it is |

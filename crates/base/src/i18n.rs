@@ -112,8 +112,6 @@ struct Words {
     messages: HashMap<&'static str, Bundle>,
     /// What documents print, by language.
     terms: HashMap<&'static str, Bundle>,
-    /// The languages that have own words laid over those built in.
-    own: Vec<String>,
 }
 
 /// The folder of own words, `words/` of the data directory, once it is
@@ -154,15 +152,10 @@ pub fn use_own_words(dir: &Path) -> Vec<LeftOut> {
     left_out
 }
 
-/// The languages whose own words the core has laid over its own.
-pub fn own_languages() -> Vec<String> {
-    words().own.clone()
-}
-
 /// The words built in, and over them the own words of a folder, if there is
 /// one; with what of those was left out.
 fn make_words(own: Option<&Path>) -> (Words, Vec<LeftOut>) {
-    let mut words = Words { messages: HashMap::new(), terms: HashMap::new(), own: Vec::new() };
+    let mut words = Words { messages: HashMap::new(), terms: HashMap::new() };
     for &(tag, name, text) in files::FILES {
         let resource = FluentResource::try_new(text.to_owned()).unwrap_or_else(|(resource, errors)| {
             tracing::warn!(language = tag, file = name, ?errors, "a file of words has faults");
@@ -180,13 +173,8 @@ fn make_words(own: Option<&Path>) -> (Words, Vec<LeftOut>) {
         let document = name == "document.ftl";
         let into = if document { &mut words.terms } else { &mut words.messages };
         let Some(bundle) = into.get_mut(tag) else { continue };
-        let (laid, left) = lay_over(bundle, tag, &name, &text, document);
-        if laid > 0 && !words.own.iter().any(|t| t == tag) {
-            words.own.push(tag.to_owned());
-        }
-        left_out.extend(left);
+        left_out.extend(lay_over(bundle, tag, &name, &text, document));
     }
-    words.own.sort();
     for left in &left_out {
         tracing::warn!(
             language = left.language,
@@ -419,9 +407,9 @@ fn message_fault(tag: &str, message: &ast::Message<&str>, document: bool) -> Opt
 }
 
 /// Lays the messages of a file of own words over a bundle: each that fits
-/// takes the place of the one of the same name; the others are left out.
-/// How many were laid over, and what was left out.
-fn lay_over(bundle: &mut Bundle, tag: &str, file: &str, text: &str, document: bool) -> (usize, Vec<LeftOut>) {
+/// takes the place of the one of the same name; the others are left out,
+/// and are what it gives.
+fn lay_over(bundle: &mut Bundle, tag: &str, file: &str, text: &str, document: bool) -> Vec<LeftOut> {
     let left =
         |id: &str, why: String| LeftOut { language: tag.to_owned(), file: file.to_owned(), id: id.to_owned(), why };
     let mut left_out = Vec::new();
@@ -443,18 +431,16 @@ fn lay_over(bundle: &mut Bundle, tag: &str, file: &str, text: &str, document: bo
             _ => {}
         }
     }
-    let laid = good.len();
-    if laid > 0 {
+    if !good.is_empty() {
         let source = serializer::serialize(&ast::Resource { body: good });
         match FluentResource::try_new(source) {
             Ok(resource) => bundle.add_resource_overriding(resource),
             Err((_, errors)) => {
                 left_out.push(left("*", format!("not read again as it was written: {errors:?}")));
-                return (0, left_out);
             }
         }
     }
-    (laid, left_out)
+    left_out
 }
 
 /// The names of the messages in a Fluent file, in their order.
@@ -1076,7 +1062,6 @@ mod tests {
         assert_eq!(term_in(&words, Some("nb-NO"), "document-notes").as_deref(), Some("Sluttnoter"));
         assert_eq!(term_in(&words, Some("en-GB"), "document-notes").as_deref(), Some("Endnotes"));
         assert_eq!(term_in(&words, Some("nb"), "document-figure").as_deref(), Some("Figur"));
-        assert_eq!(words.own, ["en", "nb"]);
 
         let mut left: Vec<&str> = left_out.iter().map(|l| l.id.as_str()).collect();
         left.sort_unstable();
@@ -1084,8 +1069,8 @@ mod tests {
         assert!(left_out.iter().all(|l| l.language == "nb" && l.file == "core.ftl"));
 
         // Without a folder, or with an empty one, the words are those built in.
-        let (built_in, none) = make_words(None);
-        assert!(none.is_empty() && built_in.own.is_empty());
+        let (_, none) = make_words(None);
+        assert!(none.is_empty());
         let empty = tempfile::tempdir().unwrap();
         let (words, none) = make_words(Some(empty.path()));
         assert!(none.is_empty());

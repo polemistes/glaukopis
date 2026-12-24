@@ -1,7 +1,7 @@
 //! Writing entries as BibLaTeX.
 
+use super::is_verbatim_field;
 use super::latex::encode;
-use super::{is_verbatim_field, parser::RawEntry};
 
 /// The order in which fields are written. Fields not named here follow in
 /// alphabetical order; the application's own fields come last.
@@ -154,26 +154,6 @@ pub fn write_entry<'a>(
         out.push_str("},\n");
     }
     out.push_str("}\n");
-}
-
-/// A raw entry written back as it was read, for showing the source of
-/// something that is being imported.
-pub fn write_raw(entry: &RawEntry) -> String {
-    let mut out = String::new();
-    out.push('@');
-    out.push_str(&entry.entry_type);
-    out.push('{');
-    out.push_str(&entry.key);
-    out.push_str(",\n");
-    for (name, value) in &entry.fields {
-        out.push_str("  ");
-        out.push_str(name);
-        out.push_str(" = {");
-        out.push_str(&super::latex::balance(value));
-        out.push_str("},\n");
-    }
-    out.push_str("}\n");
-    out
 }
 
 #[cfg(test)]

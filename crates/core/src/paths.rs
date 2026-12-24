@@ -30,11 +30,6 @@ pub struct Claim {
 }
 
 impl DataDir {
-    /// The data directory for this user, created if it does not exist.
-    pub fn open_default() -> Result<Self> {
-        Self::open(default_root())
-    }
-
     pub fn open(root: impl Into<PathBuf>) -> Result<Self> {
         let dir = DataDir { root: root.into() };
         for sub in [
