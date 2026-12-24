@@ -1,9 +1,8 @@
 // A poster's frame for an image, as the owner tried it (2026-12-18): an image
 // dragged in from the desktop fills the frame; a box drawn over the picture
 // from Add lies in front of it and is taken by a click in it, also after the
-// picture is moved; the picture deleted, the frame waits for one again where
-// the type has it and takes another; the frame deleted by two Deletes, what
-// was given first and then the frame; a picture and a box drawn from Add each
+// picture is moved; the box of the picture deleted is gone at once, and one
+// undo has it back where it was; a picture and a box drawn from Add each
 // lie in front of what was there. Screenshots in
 // e2e/output/poster-boxes-<what>.png.
 //
@@ -189,33 +188,16 @@ try {
     await sleep(400);
   }
 
-  // ---- the image deleted, and another given ----
+  // ---- the box deleted, at once, also where something was said of it ----
   await click(app, await at(moved.x + 30, moved.y + 100));
   check('the picture is taken again', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image box'), says(await takenNow(app)));
   await follows(() => app.press('Delete'));
-  const back = (await frames()).find((f) => f.name === forImage.name);
-  const emptied = await boxNamed(forImage.name);
-  check('deleted, the frame waits for an image again, where the type has it', back && emptied && emptied.x === frameBox.x && emptied.y === frameBox.y, JSON.stringify(emptied && { x: emptied.x, y: emptied.y, waits: emptied.waits }));
-  await app.screenshot('poster-boxes-5-deleted');
-  await app.press('Escape');
-  await sleep(400);
-  const beside = { x: frameBox.x + 40, y: frameBox.y + 300 };
-  await follows(() => at(beside.x, beside.y).then(dropImage));
-  check('another image dropped on it fills it', !(await frames()).some((f) => f.name === forImage.name), JSON.stringify(await frames()));
-  await app.screenshot('poster-boxes-6-again');
-
-  // ---- the frame deleted: what was given first, then the frame itself ----
-  await app.press('Escape');
-  await sleep(400);
-  await click(app, await at(beside.x, beside.y));
-  check('the frame is taken', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image box'), says(await takenNow(app)));
-  await follows(() => app.press('Delete'));
-  check('the first Delete takes its image away', (await frames()).some((f) => f.name === forImage.name));
-  if (!(await takenNow(app))) await click(app, await at(beside.x, beside.y));
-  await follows(() => app.press('Delete'));
-  check('and the next the frame', !(await boxNamed(forImage.name)), JSON.stringify(await frames()));
-  await app.press('Escape');
-  await sleep(400);
+  check('deleted, the box is gone with its frame', !(await boxNamed(forImage.name)) && !(await frames()).some((f) => f.name === forImage.name), JSON.stringify(await frames()));
+  check('and its image stays in Boxes', (await app.exec(`return window.__glaukopisPages.inBoxes()`)).some((one) => one.id === filled.said));
+  await follows(() => app.keys(['Control', 'z']));
+  const back = await boxNamed(forImage.name);
+  check('one undo has it there again, where it was moved to', back?.said === filled.said && Math.abs(back.x - moved.x) < 1, JSON.stringify(back && { x: back.x, y: back.y }));
+  await follows(() => app.keys(['Control', 'Shift', 'z']));
   await app.screenshot('poster-boxes-7-frame-deleted');
 
   // ---- a picture and a box from Add ----
