@@ -76,14 +76,14 @@ try {
   check('a word of the speech is taken', first.taken?.is === 'word', says(first.taken));
   check('it can be tied', (await app.panel.can('tie')) === true);
   await app.panel.do('tie');
-  const waits = await until('a word to be waited for', () => app.exec(`return document.querySelector('[data-tie-waiting]')?.textContent.trim() ?? null`), 4000).catch(() => null);
+  const waits = await until('a word to be waited for', () => app.exec(`return document.querySelector('[data-asked="tie"]')?.textContent.trim() ?? null`), 4000).catch(() => null);
   check('pressed, it says to press a word in another text', waits === 'Press a word in another text', String(waits));
   await app.screenshot('tied-26-waiting.png');
 
   // A word of the same text does nothing, and another is still waited for.
   await click(app, await wordAt(app, 'stranger'));
   await sleep(600);
-  check('a word of the same text ties nothing, and another is still waited for', (await tiesNow()).length === 0 && !!(await ties('waiting()')) && (await app.exists('[data-tie-waiting]')));
+  check('a word of the same text ties nothing, and another is still waited for', (await tiesNow()).length === 0 && !!(await ties('waiting()')) && (await app.exists('[data-asked="tie"]')));
 
   // ---- the word that belongs with it in the other ----
   await click(app, await wordAt(app, 'court'));

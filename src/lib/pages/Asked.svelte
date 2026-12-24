@@ -1,36 +1,28 @@
 <script lang="ts">
   /**
-   * What is waited for after *Tie*, over the pages: that a word in another text is to be pressed,
-   * with a way out. It stands there whether or not the panel beside the pages is shown.
+   * What is waited for, over the pages, as after *Tie* that a word in another text is pressed: in a few
+   * words, with a way out. It stands there whether or not the panel beside the pages is shown.
    */
   import X from '@lucide/svelte/icons/x';
-  import { t } from '$lib/i18n';
-  import type { Tying } from './tying.svelte';
 
   interface Props {
-    tying: Tying;
-    onkeys: () => void;
+    /** What is waited for, by which the scripts know it. */
+    id: 'tie' | 'go-on';
+    words: string;
+    /** What the way out is called. */
+    out: string;
+    onout: () => void;
   }
 
-  let { tying, onkeys }: Props = $props();
+  let { id, words, out, onout }: Props = $props();
 </script>
 
-{#if tying.waiting}
-  <div class="asked" role="status" data-tie-waiting>
-    <span>{t('pages-tie-press')}</span>
-    <button
-      type="button"
-      aria-label={t('pages-tie-give-up')}
-      data-tie-give-up
-      onclick={() => {
-        tying.giveUp();
-        onkeys();
-      }}
-    >
-      <X size={13} />
-    </button>
-  </div>
-{/if}
+<div class="asked" role="status" data-asked={id}>
+  <span>{words}</span>
+  <button type="button" aria-label={out} data-asked-out onclick={onout}>
+    <X size={13} />
+  </button>
+</div>
 
 <style>
   .asked {

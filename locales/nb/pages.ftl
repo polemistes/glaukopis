@@ -348,6 +348,8 @@ pages-box-previous = Forrige
 pages-box-next = Neste
 # En bryter: en linje vises over sidene fra hver av disse boksene til den neste.
 pages-between = Linje mellom boksene
+# Over sidene, etter at Fortsett i en annen boks er trykket: boksen ventes på.
+pages-go-on-press = Trykk på en boks, eller tegn en ny
 
 ## On which of its pages a box is that comes on many.
 

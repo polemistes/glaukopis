@@ -366,6 +366,8 @@ pages-box-previous = Previous
 pages-box-next = Next
 # A switch: a line is shown over the pages from each of these boxes to the next.
 pages-between = Line between boxes
+# Over the pages, after Go on in another box is pressed: the box is waited for.
+pages-go-on-press = Press a box, or draw a new one
 
 ## On which of its pages a box is that comes on many.
 

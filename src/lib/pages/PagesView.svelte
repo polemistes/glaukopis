@@ -57,6 +57,7 @@
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';
+  import Asked from './Asked.svelte';
   import { Doing } from './doing/doing.svelte';
   import { rightClick } from './doing/right-click';
   import type { On } from './doing/things';
@@ -119,7 +120,6 @@
   import Marks from './told/Marks.svelte';
   import { Telling } from './told/telling.svelte';
   import Words from './told/Words.svelte';
-  import TieAsked from './ties/TieAsked.svelte';
   import Ties from './ties/Ties.svelte';
   import { Tying } from './ties/tying.svelte';
   import ChoosingTypes from './choosing/Choosing.svelte';
@@ -1385,7 +1385,27 @@
         <div class="coming" data-pages-coming><Spinner size={22} /></div>
       {/if}
     </div>
-    <TieAsked {tying} onkeys={focus} />
+    {#if tying.waiting}
+      <Asked
+        id="tie"
+        words={t('pages-tie-press')}
+        out={t('pages-tie-give-up')}
+        onout={() => {
+          tying.giveUp();
+          focus();
+        }}
+      />
+    {:else if goingOn.from}
+      <Asked
+        id="go-on"
+        words={t('pages-go-on-press')}
+        out={t('common-cancel')}
+        onout={() => {
+          goingOn.giveUp();
+          focus();
+        }}
+      />
+    {/if}
     <OptionChanged {changing} onkeys={focus} />
     {#if count && kept && (beside_ || !(panelOpen || levelsShown))}
       <div class="kept">
