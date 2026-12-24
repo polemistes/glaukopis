@@ -265,7 +265,7 @@ pages-go-there = Gå dit
 # fra venstre marg, og dens topp fra toppmargen. $across og $down er lengder,
 # som «12 mm».
 pages-moving-place = { $across } fra venstre, { $down } fra toppen
-pages-position = Plassering
+pages-position = Posisjon
     .also = flytte, plass, anker, fast, nederst
 pages-position-line = I linjen
 pages-position-top = Øverst

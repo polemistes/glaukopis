@@ -379,7 +379,7 @@ adjust-away = Avstand
     .also = luft
 adjust-shape = Form
     .also = sirkel, maske
-adjust-turn = Dreid
+adjust-turn = Rotasjon
     .also = rotert, vinkel
 adjust-show-x = Vannrett plassering
     .also = beskjæring, utsnitt
@@ -567,7 +567,7 @@ adjust-even = Balanser spalter
 
 ## Alle noter, innholdsfortegnelsen, linjenumrene.
 
-adjust-notes-at = Plassering
+adjust-notes-at = Posisjon
     .also = fotnoter, sluttnoter, margnoter
 adjust-notes-foot = Nederst på siden
 adjust-notes-margin = I margen
