@@ -359,9 +359,8 @@ pub fn untied(book: &Book) -> Vec<Untied> {
         // The pages that are seen with one: itself, and the page that faces it, where a tie may hold on that.
         let seen = |n: usize| {
             let mut out = vec![n];
-            if !tie.same && !book.design.single {
-                // A page at the left faces the one after it, and one at the right the one before it.
-                let other = if pages[n].number.is_multiple_of(2) { Some(n + 1) } else { n.checked_sub(1) };
+            if !tie.same {
+                let other = book.design.faced_by(pages[n].number).map(|number| number - 1);
                 out.extend(other.filter(|&m| m < pages.len()));
             }
             out

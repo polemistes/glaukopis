@@ -958,6 +958,25 @@ impl Design {
         row[there.or(any).unwrap_or(row.len() - 1..row.len())].to_vec()
     }
 
+    /// Whether the page of a number, counted from 1, stands at the left of two that face each other.
+    pub fn at_left(&self, number: usize) -> bool {
+        !self.single && number.is_multiple_of(2)
+    }
+
+    /// Whether it is the first of two that face each other, as they are read; the first page has none before it.
+    pub fn opens(&self, number: usize) -> bool {
+        self.at_left(number)
+    }
+
+    /// The page that faces it, by its number, whether or not there is one; none before the first.
+    pub fn faced_by(&self, number: usize) -> Option<usize> {
+        match (self.single, self.opens(number)) {
+            (true, _) => None,
+            (_, true) => Some(number + 1),
+            _ => (number > 1).then(|| number - 1),
+        }
+    }
+
     /// The ground and the lines of a box, as those of a paragraph are said.
     pub(crate) fn box_look(of: &BoxDesign) -> Arc<Look> {
         Arc::new(Look {

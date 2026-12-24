@@ -153,7 +153,7 @@ impl Book {
 
     /// A page stands at the left of the spine.
     pub fn at_left(&self, page: &Page) -> bool {
-        !self.design.single && page.number.is_multiple_of(2)
+        self.design.at_left(page.number)
     }
 
     /// What is said of a page alone, with which it was made (`filling.rs`).
@@ -236,7 +236,7 @@ impl Book {
                     Some(mut page) => {
                         // With the one that faces it, which was made with it.
                         let facing =
-                            maker.at_left(number).then(|| rest.next_if(|p| p.number == page.number + 1)).flatten();
+                            self.design.opens(number).then(|| rest.next_if(|p| p.number == page.number + 1)).flatten();
                         moved.page(&mut page, number);
                         pages.push(page);
                         if let Some(mut page) = facing {

@@ -409,7 +409,7 @@ impl Maker<'_> {
         let unit = pages.unit(nth);
         let astray = match from.begins {
             _ if follows.is_some() => false,
-            _ if unit.is_two() => !self.design.single && left != (pages.nth(nth) == unit.first),
+            _ if unit.is_two() => !self.design.single && self.design.opens(number) != (pages.nth(nth) == unit.first),
             Begins::Right => left && !held,
             Begins::Left => !left && !self.design.single && !held,
             _ => false,

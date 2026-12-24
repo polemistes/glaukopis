@@ -382,7 +382,7 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let next = onward::next_to(flow, pages, |page| out[page].page.clone());
     out.iter_mut().zip(next).for_each(|(running, next)| running.next = Arc::new(next));
     if !design.single {
-        let facing: Vec<_> = (0..pages.len()).map(|n| facing(pages, &out, n)).collect();
+        let facing: Vec<_> = (0..pages.len()).map(|n| facing(design, pages, &out, n)).collect();
         out.iter_mut().zip(facing).for_each(|(running, facing)| running.facing = facing);
     }
     out
@@ -390,11 +390,12 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
 
 /// What of the page that faces one reaches onto it past the spine, where pages face each other: a page at the left
 /// faces the one after it, and one at the right the one before.
-fn facing(pages: &[Page], running: &[Running], n: usize) -> Option<Arc<Facing>> {
+fn facing(design: &Design, pages: &[Page], running: &[Running], n: usize) -> Option<Arc<Facing>> {
     const NEAR: f64 = 0.01;
-    let (page, left) = (&pages[n], pages[n].number.is_multiple_of(2));
-    let other = if left { n + 1 } else { n.checked_sub(1)? };
-    let there = pages.get(other).filter(|there| there.number.is_multiple_of(2) != left)?;
+    let page = &pages[n];
+    let left = design.at_left(page.number);
+    let other = design.faced_by(page.number)? - 1;
+    let there = pages.get(other)?;
     let reaches = |of: &&PageBox| {
         let (from, to) = across(of);
         if left { from < -NEAR } else { to > there.width + NEAR }

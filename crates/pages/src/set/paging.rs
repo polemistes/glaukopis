@@ -518,7 +518,7 @@ impl<'a> Maker<'a> {
 
     /// Whether a page stands at the left of two that face each other.
     pub fn at_left(&self, number: usize) -> bool {
-        !self.design.single && number.is_multiple_of(2)
+        self.design.at_left(number)
     }
 
     /// Something that came before a place is still to be printed.
@@ -809,7 +809,7 @@ impl<'a> Maker<'a> {
             };
             self.best(&make)
         };
-        if !self.at_left(number) {
+        if !self.design.opens(number) {
             return vec![self.after(&alone(number, from)[0])];
         }
         let facing = |less: usize| {
