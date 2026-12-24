@@ -185,6 +185,9 @@ export function sidesOf(
   } as Record<Margin, number>;
 }
 
+/** Whether what is turned by so many degrees stands on its side: turned a quarter, the one way or the other. */
+export const isOnSide = (turn: number): boolean => Math.abs((Math.abs(turn) % 180) - 90) < 0.01;
+
 /** Whether something is said of a setting: a design tells what nobody said as nothing. */
 const says = (said: Readonly<Record<string, unknown>>, name: string) =>
   said[name] !== null && said[name] !== undefined;

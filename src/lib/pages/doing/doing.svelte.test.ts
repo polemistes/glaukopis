@@ -1249,6 +1249,26 @@ describe('what is dragged', () => {
   });
 });
 
+describe('a box turned a quarter', () => {
+  it('stands on its side about its middle, with the room that it takes there', async () => {
+    const there = await setUp();
+    const { take, ways, adjusting, settled, project, said } = there;
+    core.looks = { side: { turn: 0 } };
+    await take(ways.box);
+    // It is 100 wide and 300 high, and its middle 250 across the page and 200 down.
+    expect(adjusting.fix(-90, adjusting.dialOf('turn')!)).toBe(true);
+    await settled();
+    const at = { turn: -90, inner: 50, width: 300, top: 100, height: 100 };
+    expect(saidOf(there, 'side')).toEqual(at);
+    project.undo();
+    expect(said().adjusted).toEqual([]);
+    // By any other angle it is turned as it is.
+    adjusting.fix(30, adjusting.dialOf('turn')!);
+    await settled();
+    expect(saidOf(there, 'side')).toEqual({ turn: 30 });
+  });
+});
+
 describe('Centre on page', () => {
   it('puts what is taken in the middle of its page, several as one', async () => {
     const there = await setUp();

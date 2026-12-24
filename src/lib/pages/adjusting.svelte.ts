@@ -97,6 +97,7 @@ import { numbering } from '$lib/figures/numbering.svelte';
 import type { Block } from '$lib/api/text';
 import { newForBox } from '$lib/document/boxes';
 import { newId } from '$lib/util/id';
+import { isOnSide, placeOf } from './moving/sizing';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
@@ -372,6 +373,7 @@ export class Adjusting {
     const next = asked(dial, place, before, way, line ?? { spaces: 0, asked: around });
     const was = this.#sinceOf(dial, place, before).states.get(sign(before));
     const value = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
+    if (this.#turnsOver(dial, value)) return;
     if (way > 0 && dial.of !== 'spaces' && !within(dial, value)) return;
     let since: SaidSince;
     if (isFixed(next)) since = { to: value };
@@ -392,9 +394,30 @@ export class Adjusting {
     if (dial.id === 'setTogether' && to === 'apart' && this.#setApart(dial, place)) return true;
     // Where it may be nothing, that is said as any other.
     if (to === null ? dial.none === undefined : !this.#can(dial, place, to)) return false;
+    if (this.#turnsOver(dial, to)) return true;
     // The words of a line are kept where they stand, and nowhere else.
     const since = dial.of === 'spaces' ? null : { to };
     this.#say(dial, place, fixed(dial, place, to), since, dial.of === 'spaces' ? undefined : to);
+    return true;
+  }
+
+  /**
+   * A box that is turned so that it stands on its side, or no longer does. What is in one that stands so has the
+   * room that the box is given on the page, and is not turned with it: so it is given that which it takes there, and stands where
+   * it would if it were turned as by any other angle. Whether it was such.
+   */
+  #turnsOver(dial: Dial, to: unknown): boolean {
+    const now = this.#now;
+    const box = now?.there?.box;
+    if (dial.id !== 'turn' || !now?.map || !now.page || !box || fromWay(now.way) !== 'box')
+      return false;
+    const [was, turn] = [Number(dial.value ?? 0), Number(to ?? 0)];
+    if (isOnSide(was) === isOnSide(turn)) return false;
+    const { x, y, width, height } = box;
+    const aside = (width - height) / 2;
+    const over = { x: x + aside, y: y - aside, width: height, height: width };
+    const said = now.drawn?.said ?? now.told?.look ?? {};
+    this.sayOfBox({ turn, ...placeOf(now.map, now.page, over, said, { x, y, width, height }) });
     return true;
   }
 
