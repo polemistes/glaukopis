@@ -417,9 +417,12 @@ export function beginsRead({ text, kind }: CaptionSaid, about: Pick<About, 'proj
   };
 }
 
-/** The same in a few words, with a number where it has one. */
+/** The same in a few words, with a number where it has one, and without the space that comes before what is written after it. */
 export const beginsTold = ({ text }: CaptionSaid): string =>
-  text.replace(/\{(count|number)[^{}]*\}/g, '1').replace(/\{[^{}]*\}/g, '…');
+  text
+    .replace(/\{(count|number)[^{}]*\}/g, '1')
+    .replace(/\{[^{}]*\}/g, '…')
+    .trim();
 
 /** What can be chosen of those settings whose choices are the document's. */
 function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined {

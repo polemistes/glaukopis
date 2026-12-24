@@ -570,14 +570,14 @@ describe('everything about one thing', () => {
     const look = {
       ...whole.look,
       'captions/figure': { text: '@figure {number-chapter}.{count}', kind: 'caption-number' },
-      'captions/table': { text: '', kind: '' },
+      'captions/table': { text: '@table {count}. ', kind: '' },
       'captions/equation': { text: '({count})', kind: '' },
     };
     const paths = Object.fromEntries(Object.keys(look).map((name) => [name, name]));
     const all = { ...whole, look, paths };
     const of = { way: { over: 'document', page: 1 }, told: all, whole } as Taken;
     const captions = groupsOf(of, about).find((group) => group.id === 'captions')!;
-    expect(captions.told).toBe('Figure 1.1');
+    expect(captions.told).toBe('Figure 1.1, Table 1.');
     const [figure] = captions.dials;
     const now = { text: 'Figure {number-chapter}.{count}', kind: 'caption-number' };
     expect(figure.value).toEqual(now);
