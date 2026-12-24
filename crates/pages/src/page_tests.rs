@@ -178,8 +178,15 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 if piece.filled.is_turned(put) {
                     // It goes up the page from where it begins.
                     let (top, foot) = (put.y - line.room.width, put.y);
+                    // As an upright table has, so much more the narrower it is said to be.
+                    let across = piece.filled.things.iter().filter(|table| table.of.item() == put.of.item());
+                    let across = across.filter_map(|table| match table.what {
+                        Stands::Table { width, .. } => Some(width),
+                        _ => None,
+                    });
+                    let narrow = 15.0 + (100.0 - across.fold(100.0, f64::min)).max(0.0);
                     assert!(
-                        top > -15.0 && foot < piece.space.height + 0.01,
+                        top > -narrow && foot < piece.space.height + 0.01,
                         "{top} {foot} of {:?}: {here}",
                         piece.space
                     );

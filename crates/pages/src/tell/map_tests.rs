@@ -124,10 +124,23 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
                     assert!(from <= to && to <= written.len(), "{here}: {from} {to} of {}", written.len());
                     seen[from..to].iter_mut().for_each(|n| *n += 1);
                     let word = &written[from..to];
-                    if word.is_empty() || word.contains(&THING) {
-                        assert!(word.len() < 2, "{here}: a thing and more in one word");
+                    if word.is_empty() || word == [THING] {
                         continue;
                     }
+                    // What stands within a word is nothing that is printed, as a note whose sign is not.
+                    let ready = made[&thing.place];
+                    let is_printed = |at: usize| {
+                        ready.text.char_indices().any(|(n, c)| {
+                            let (from, _, came) = ready.came(n..n + c.len_utf8());
+                            came == Came::Thing && from as usize == at
+                        })
+                    };
+                    for at in (from..to).filter(|&at| written[at] == THING) {
+                        let all = String::from_utf16_lossy(written);
+                        assert!(!is_printed(at), "{here}: a thing and more in one word: {from} to {to} of {all:?}");
+                    }
+                    let word: Vec<u16> = word.iter().copied().filter(|unit| *unit != THING).collect();
+                    let word = &word[..];
                     let word = String::from_utf16(word).expect("no letter is cut in two");
                     assert!(!word.contains(char::is_whitespace), "{here}: {word:?}");
                 }

@@ -1105,9 +1105,10 @@ impl Flow {
         std::iter::successors(self.before(item), |&n| self.before(n)).find(|&n| !self.is_hung(n))
     }
 
-    /// The thing that decides how one begins: the one before it in its text, or itself.
+    /// The thing that decides how one begins: the one before it in its text, or itself. Images and tables that go on
+    /// from the page before are passed as whole ones are: how the paragraph after them begins is by what stands before them.
     pub(super) fn decides(&self, at: &At) -> usize {
-        if at.at > 0 || self.is_done(at) {
+        if self.is_done(at) || (at.at > 0 && !self.is_hung(at.item)) {
             return at.item;
         }
         self.before_pictures(at.item).or_else(|| self.before(at.item)).unwrap_or(at.item)
