@@ -104,7 +104,7 @@ function fieldGroup(ref) {
   const here = fieldHere(ref);
   if (!here) return [];
   const { p, at, f } = here;
-  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: fieldList().map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }]]];
+  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: fieldList().map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }, ...(OF_IMAGE.includes(f) && imageOver(p.id) ? [labelField(imageOver(p.id))] : [])]]];
 }
 
 function documentGroups(doc) {
@@ -247,7 +247,7 @@ function figureGroups(ref, block) {
       },
       centreField([ref], f?.spot !== 'free'),
     ]],
-    ['Size', [width, ...(block.type === 'image' ? [captionField(block)] : [])]],
+    ['Size', [width, ...(block.type === 'image' ? [captionField(block), ...(block.caption ? [labelField(block)] : [])] : [])]],
     ['Text wrap', [
       { id: 'wrap', label: '', type: 'choice', options: WRAPS.map(([k, t]) => [k, t, k === 'none' && !f]), get: () => it.wrap ?? 'over', set: (v) => put({ wrap: v }) },
       mm(() => it.away ?? 9, (v) => put({ away: v }), 'Distance', 'away', { off: it.wrap === 'none' }),
@@ -315,6 +315,8 @@ function freeWithout(e, ref) {
 
 /** The caption of an image: a paragraph of its element, that goes along with it. */
 const captionField = (block) => ({ id: 'caption', label: 'Caption', type: 'switch', get: () => !!block.caption, set: (v) => (block.caption = v ? para('caption', 'Caption') : null) });
+/** What the image is called, by which it is also counted. */
+const labelField = (block) => ({ id: 'label', label: 'Label', type: 'text', get: () => labelOf(block), set: (v) => (block.label = v || undefined) });
 function boxGroups(ref) {
   const b = boxNow(ref);
   if (!b) return [];
@@ -344,7 +346,7 @@ function boxGroups(ref) {
     say(id, (sc) => sayOfBox(ref, { [key]: v, ...(words && { [id]: words }) }, sc));
   } });
   if (what === 'text') first.push(line_('foot', 'Continued on page', 'showFoot', 'next'), line_('head', 'Continued from page', 'showHead', 'previous'));
-  if (what === 'image') first.push(captionField(e.blocks[0]));
+  if (what === 'image') first.push(captionField(e.blocks[0]), ...(e.blocks[0].caption ? [labelField(e.blocks[0])] : []));
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
   if (first.length) out.push(['', first]);
   const here = b.from === 'like' ? marksHere(ref) : [];

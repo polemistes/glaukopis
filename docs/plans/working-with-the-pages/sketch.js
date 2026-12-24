@@ -784,7 +784,7 @@ function drawMenu() {
 /** Where new elements are to go, as it is now, without making it. */
 const placeSaid = () => D().newIn ?? under(P().doc).find((e) => e.holder)?.id ?? null;
 /** Whether a field has something to say where one writes: where a text goes on it can only say in such a text. */
-const saysHere = (f) => !['next', 'previous'].includes(f) || boxSet(holding(S.sel[0]) ?? {})?.what === 'text' || !!writing()?.make;
+const saysHere = (f) => (OF_IMAGE.includes(f) ? !!writing() && !!imageOver(writing().j) : !['next', 'previous'].includes(f) || boxSet(holding(S.sel[0]) ?? {})?.what === 'text' || !!writing()?.make);
 /** Which of several alike it is: by the name of its element, or its words as they stand on the page. */
 const wordsIn = (r) => {
   const one = r.k === 'box' ? boxSet(r) : null;

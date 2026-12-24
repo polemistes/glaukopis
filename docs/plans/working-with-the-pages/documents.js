@@ -4,8 +4,10 @@ let made = 0;
 const id = (what) => `${what}${++made}`;
 const para = (s, t, o = {}) => ({ type: 'para', id: id('p'), s, t, o });
 /** What stands in a text and says something of the page: each is one letter of the text, and shown as what it says. */
-const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', name1: '\uE007', name2: '\uE008', name3: '\uE009' };
-const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', next: 'Page of the next box', previous: 'Page of the previous box' };
+const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', name1: '\uE007', name2: '\uE008', name3: '\uE009', label: '\uE00A', number: '\uE00B' };
+const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', next: 'Page of the next box', previous: 'Page of the previous box', label: 'Label', number: 'Number' };
+/** What says something of the image that a paragraph is the caption of. */
+const OF_IMAGE = ['label', 'number'];
 /**
  * And the name of what a page stands in, for each level that the document has, by what the document calls it: a chapter,
  * an act, an article. No level is known by its name here; it is how deep an element stands.

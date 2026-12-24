@@ -257,7 +257,7 @@ function* pour(doc, blocks, run = {}) {
     const fields = fieldsAt(p);
     // Nothing is printed of a paragraph that tells where a text goes on where it does not; where one writes in it there is a question mark.
     const here = fields.length && writing()?.j === p.id;
-    const says = ({ f }) => String(R.says?.(f) ?? '') || (here ? '?' : '');
+    const says = ({ f }) => String((OF_IMAGE.includes(f) ? captionSays(p, f) : R.says?.(f)) ?? '') || (here ? '?' : '');
     if (fields.some(({ f }) => ['next', 'previous'].includes(f)) && fields.every((f) => !says(f))) return;
     const parts = () => {
       let at = 0;

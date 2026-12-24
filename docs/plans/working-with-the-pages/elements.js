@@ -90,6 +90,25 @@ function found(i) {
   }
   return null;
 }
+/** The image that a paragraph is the caption of. */
+const imageOver = (i) => {
+  const at = found(i);
+  return at?.b?.type === 'image' && at.b.caption === at.p ? at.b : null;
+};
+const labelOf = (block) => block.label ?? 'Figure';
+/**
+ * What a field in a caption says of its image: its label, or its number among those with the same label in the same
+ * text. Only an image with its number in its caption is counted.
+ */
+function captionSays(p, f) {
+  const block = imageOver(p.id);
+  if (!block) return '';
+  if (f === 'label') return labelOf(block);
+  const root = rootOf(elementOf(p.id));
+  const down = (e) => [e, ...under(e.id).flatMap(down)];
+  const all = down(root).filter((e) => rootOf(e) === root).flatMap((e) => e.blocks);
+  return all.filter((b) => b.type === 'image' && b.caption?.t.includes(FIELD.number) && labelOf(b) === labelOf(block)).indexOf(block) + 1 || '';
+}
 const blockOf = (i) => found(i)?.b;
 const paraOf = (i) => found(i)?.p;
 const elementOf = (i) => found(i)?.e;

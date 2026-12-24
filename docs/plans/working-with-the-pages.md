@@ -53,7 +53,7 @@ tree. The sketch and what is built follow this.
   other, that come on every page and show an element with a field in it. An image box is a box that shows
   an element with an image.
 - **What is written comes from an element. What the program works out for itself is a setting**: the
-  numbers of lines, *Continued on page*, the numbers of chapters, notes and images, *(MORE)* before a page
+  numbers of lines, *Continued on page*, the numbers of chapters, notes and equations, *(MORE)* before a page
   break. Nobody writes these, and they are not in the tree. A line or a shape shows nothing.
 - **On the next page a text goes on, or is the same.** A box that comes on many pages says which:
   *Goes on* or *The same*. In both cases the text is an element.
@@ -134,8 +134,11 @@ tree. The sketch and what is built follow this.
   flows around it, and where it is moved, copied or deleted. It is as wide as the image. There can be several paragraphs, as
   a caption and a line with the source. Only paragraphs of the same text count: the name of an element, which is kept with
   what follows, never goes along.
-- **The label and the number** are those of the image or the table, as today, and are printed before the caption that is
-  kept with it. A caption that is kept with neither has none.
+- **The label and the number are fields** (the owner, 2026-12-24), *Label* and *Number*, that the writer puts into the
+  caption where they are wanted, with what else is to stand there: *Figure 3.*, *Fig. 3:*, or the number alone. They say
+  those of the image or the table that the paragraph is kept with, and can be put in no other text. The program prints
+  neither by itself. **Only an image with its number in its caption is counted**, among those with the same label. The label
+  is chosen for one image, or for all, as today.
 
 ### Pages
 
@@ -179,7 +182,7 @@ tree. The sketch and what is built follow this.
 ### Fields
 
 **A field can be put in any text, also in the text view**: *Page number*, *Number of pages*, *Title*, *Author*,
-*Page of the next box* and *Page of the previous box*; and for each level that the document has, the name and the
+*Page of the next box* and *Page of the previous box*; in a caption *Label* and *Number*; and for each level that the document has, the name and the
 number of the element of it that begins on the page, or else goes on there, by what the document calls the level:
 *Chapter name* in a novel, *Scene name* in a play. No level is known to the program by its name (the owner,
 2026-12-24): the document type gives its levels, the document can rename them, and what an element is follows from
@@ -334,8 +337,8 @@ the left, with the number of the page that each stands on, and *Boxes* last. The
   are tied;
 - a new one, a plain document that is written in at once.
 
-What of the rules it does not have: a contents and a bibliography, the numbering of chapters, notes
-and images, texts kept in step in other ways than by ties, a part printed alone, the text view, and files
+What of the rules it does not have: a contents and a bibliography, the numbering of chapters and
+notes, texts kept in step in other ways than by ties, a part printed alone, the text view, and files
 that are imported.
 
 On all of them things can be selected, moved, resized, put in front and behind, copied
@@ -476,7 +479,10 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
    today (`with_next` and `with_before` in `settings.rs`), and that is enough where the image stands in line. Where it stands
    elsewhere on the page, or the text flows around it, the paragraphs that are kept with it are to be set within its width
    and stand with it, as its caption is today. Where that stands, *beside* or *on the image* too, can be said as today
-   (`CaptionAt` in `standing.rs`). The list of images and that of tables are made from these paragraphs (`made.rs`). The
+   (`CaptionAt` in `standing.rs`). The fields *Label* and *Number* say those of the image or the table that their paragraph is
+   kept with, and what has no such number is not counted: today every image with a label is, and the program writes both
+   before its caption (`reading.rs`). How a number is written stays as it can be said today, and a cross-reference shows the
+   same. The list of images and that of tables are made from these paragraphs (`made.rs`). The
    caption that belongs to the image itself stays until the third piece of step 4, since the window has it until then.
 
 ### A text of its own
@@ -550,7 +556,8 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 
 - *Caption* and *Table caption* are kinds of paragraph as the others (`src/lib/editor/base/kinds.ts`), and an image and a
   table have no text of their own (`figure` and `table_caption` in the schema). The switch *Caption* at an image or a table
-  puts in a paragraph of the kind.
+  puts in a paragraph of the kind, and *Field* has *Label* and *Number* there. The label is chosen at the image or the table,
+  and at the field. For all images it is the word for a figure in the language of the document until the writer says another.
 - All that knows of captions follows: some 75 files in 25 folders of the window and 35 in the core (counted 2026-12-24).
   Nothing is converted.
 - Then the caption that belonged to the image or the table is taken out of the engine.
