@@ -100,7 +100,8 @@ told.
    is made from the *state* that the one before it left. Two pages that face each
    other are made together.
    - `filling.rs` fills the boxes of one page: first what is known to stand there,
-     then the running text; and once more where something came to be in the way.
+     then the running text; and once more where something came to be in the way. A text goes round what others give room for,
+     but not what lies behind its box: it stands on that (`in_its_way`).
    - `down.rs` takes a text down one box, line after line until one has no room, and
      then seeks backwards for the best place to end.
    - `lines.rs` chooses where the lines of a paragraph end, all of them together.

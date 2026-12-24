@@ -177,7 +177,7 @@ const ground = async (hex) => {
   await sleep(200);
 };
 /** A box drawn on a page, for an element, or for a text that is written in it at once. */
-const box = async (on, from, to, { shows, writes, what = 'Box' }) => {
+const box = async (on, from, to, { shows, writes, what = 'Text box' }) => {
   await letGo(app);
   await add(what);
   await drag(on, from, to);
@@ -399,12 +399,12 @@ try {
       );
       await wish(
         'The dedication should have a page before the first.',
-        'The first page is pressed in its margin, Add page before; a Box from Add is drawn on it, *Choose an element* in it pressed, and Dedication chosen',
+        'The first page is pressed in its margin, Add page before; a Text box from Add is drawn on it, *Choose an element* in it pressed, and Dedication chosen',
         7,
         async () => {
           await press(2, 10, 200);
           await then(() => app.panel.do('addBefore'));
-          await add('Box');
+          await add('Text box');
           await drag(2, [80, 150], [285, 230]);
           await press(2, 182, 190);
           await contains('Dedication');
@@ -694,7 +694,7 @@ try {
       const stood = (await sideWords()).turn;
       await wish(
         'The words at the side should not be turned.',
-        'They are pressed, and Turned, under *Place*, is 0; then dragged to where they have room',
+        'They are pressed, and Rotation, under *Place*, is 0; then dragged to where they have room',
         5,
         async () => {
           await press(1, 20, 330);
@@ -915,12 +915,12 @@ try {
     async () => {
       await wish(
         'A page with the title alone, before the text.',
-        'The page is pressed in its margin, Add page before; a Box from Add is drawn, Field pressed, and Title chosen',
+        'The page is pressed in its margin, Add page before; a Text box from Add is drawn, Field pressed, and Title chosen',
         6,
         async () => {
           await press(1, 20, 300);
           await then(() => app.panel.do('addBefore'));
-          await add('Box');
+          await add('Text box');
           await drag(1, [120, 250], [480, 320]);
           await app.panel.do('field');
           await app.waitFor('.menu');

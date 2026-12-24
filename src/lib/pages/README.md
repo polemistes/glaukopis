@@ -119,7 +119,11 @@ shows it, with the lines it stands at, until the pages have been made with it; `
 What is said of one box holds where *Applies to* has it. Of several, and of what is done to a box that is not taken, it holds for the page
 alone (`sayOfBoxHere` in `boxes/here.ts`). **Boxes that are deleted from one page** go by `goingHere` in `boxes/going.ts`,
 one or several: each is taken out of the page, where *Layers* has it to be put back; but where the box of the main text is
-among them the page is laid by hand, since what is said of a page goes with a letter of its text.
+among them the page is laid by hand, since what is said of a page goes with a letter of its text. Where the page is the
+only one of its design yet, both are of all pages that come of it (`isOnly`).
+
+**What stands on its side**, turned a quarter, says the room that it has there, while the map tells of it as it is before
+it is turned: `roomOf` in `drawn-boxes.ts` stands between the two, wherever a place is said.
 
 ## Writing on the pages
 
@@ -509,7 +513,7 @@ What several tests use is in `fixtures.ts` (a table and its lines, as a map tell
 `fields/testing.ts` (a field mounted as the panel has it).
 
 What the real program does is tried by the scripts of `e2e/`: the twenty called `pages*.mjs`;
-`writing`, `alike`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `poster-boxes`, `magazine-by-hand` and
+`writing`, `alike`, `wishes`, `taking`, `drawn-boxes`, `boxes-and-texts`, `laid-pages`, `rows-of-pages`, `poster-boxes`, `magazine-by-hand` and
 `keeping-the-pages`; `everything`, `adjusting`, `tables-adjusted`, `captions`, `levels` and `number-at-the-name` for what is said in the panel;
 and `choosing-a-type` and `type-of-ones-own`. They find words
 on the pages and look into the project by `window.__glaukopisPages`, which `PagesView.svelte` has
