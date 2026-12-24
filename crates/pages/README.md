@@ -414,6 +414,10 @@ its `Unit` (`carried.rs`):
 
 Where no page of a row comes again, what has no room is left out, and told.
 
+What the writer does to a page of a row is worked out in `laying.rs`. One that comes again is
+one page there, whichever of those that came of it is asked about: moved or taken away, it takes
+them all along.
+
 **A picture or a table that was taken out of its line** stands in a box drawn on the page (`Goes::Named`):
 on that where the text comes to where it was written, or, where it says `"with": "after"`, on that
 which has the first letter of the text after it.

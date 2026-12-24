@@ -577,8 +577,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let pages_made = {
         use glaukopis_core::pages::{
-            By, FontUsed, Given, NumbersHold, NumbersOf, NumbersTold, PageLaid, PageNumbers, PageOf, PagesMade, Spot,
-            Trouble, Whose, Why,
+            By, FontUsed, Given, NumbersHold, NumbersOf, NumbersTold, PageLaid, PageNumbers, PageOf, PagesMade,
+            Repeats, Spot, Trouble, Whose, Why,
         };
         PagesMade {
             pages: [None, Some("e1".into())]
@@ -596,6 +596,10 @@ fn what_is_sent_is_what_the_interface_declares() {
                         based: Some("design-d1".into()),
                         once: true,
                         first: false,
+                        repeats: Some(Repeats::Two),
+                        added: true,
+                        runs: true,
+                        faces: false,
                         every: on.as_ref().map(|_| "chapter".into()),
                     }),
                     on,
@@ -729,6 +733,9 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Copy { id: "b4".into() },
             Laying::Away,
             Laying::Move { count: 2, to: 5 },
+            Laying::AfterRun { id: "b6".into() },
+            Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two },
+            Laying::PagesOf { element: "Hx3".into(), id: "b7".into() },
             Laying::Design { name: "opening".into(), every: true, id: "b5".into() },
             Laying::Make { id: "d1".into(), name: "Two texts and a song".into() },
         ]

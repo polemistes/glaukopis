@@ -358,6 +358,14 @@ export interface PageLaid {
   once?: boolean;
   /** It is the first of its pages. */
   first?: boolean;
+  /** It comes again for as long as anything on it has more to come: alone, or together with the one that faces it. */
+  repeats?: 'one' | 'two';
+  /** It was added so, and is not the first of those: it goes when what is on it does. */
+  added?: boolean;
+  /** Something goes on from page to page on those that come again with it: a page can be put after this one, or after all of them. */
+  runs?: boolean;
+  /** It can come again together with the one that faces it. */
+  faces?: boolean;
   /** Where another design is said for every page like it, and those are of every element of a division: what that is called in the document's words. */
   every?: string;
 }
@@ -366,12 +374,29 @@ export interface PageLaid {
 export type Laying =
   /** An empty page after it, or before it. */
   | { do: 'after' | 'before'; id: string }
+  /** The same, after the last of the pages that come again with it, however many they become. */
+  | { do: 'afterRun'; id: string }
   /** A page after it with the same boxes, each that named something waiting to be told what it carries. */
   | { do: 'copy'; id: string }
-  /** It is taken away with its boxes, and never a text. */
+  /**
+   * It is taken away with its boxes, and never a text: one that comes again
+   * with all that came of it, and of two that do so together this one alone.
+   */
   | { do: 'away' }
-  /** It, or it and the page after it (`count` 2), stands before the page `to`, or after the last of its pages where `to` is one past that. */
+  /**
+   * It, or it and the page after it (`count` 2), stands before the page `to`,
+   * or after the last of its pages where `to` is one past that. One that comes
+   * again takes all that came of it along; and two that do so together change
+   * sides where one of them is moved past the other.
+   */
   | { do: 'move'; count: number; to: number }
+  /** It comes again, alone or together with the one that faces it; or it does not. */
+  | { do: 'repeat'; repeats: 'not' | 'one' | 'two' }
+  /**
+   * An element has pages of its own: a first made on this one, `design-<id>`,
+   * and one that comes again, `design-<id>-2`, said under `uses/#<element>`.
+   */
+  | { do: 'pagesOf'; element: string; id: string }
   /** Another of the document's designs for it: for it alone, or for every page like it. */
   | { do: 'design'; name: string; every: boolean; id: string }
   /** A design of the document made of it, its boxes and how they look without what they carry, by the name the writer gives. */

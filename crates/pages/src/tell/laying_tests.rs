@@ -9,6 +9,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::reading_tests::read_whole;
 use crate::read::settings::Said;
+use crate::read::sheet::Repeats;
 use crate::set::book::Book;
 use glaukopis_document::Document;
 
@@ -318,4 +319,101 @@ fn the_number_and_the_name_of_a_chapter_stand_each_by_itself_where_it_is_said_so
     let first = back.pages.iter().find(|p| in_box(&back.flow, p, "name").contains("Of b")).unwrap();
     assert!(in_box(&back.flow, first, "number").is_empty());
     assert!(in_box(&back.flow, first, "name").starts_with("Chapter 2"));
+}
+
+/// Two pages laid by hand before all others, each with a box as large as the page for an element, and the document.
+fn with_two(first: usize, second: usize) -> (Document, Design) {
+    let all = doc(vec![told("a", 1, first), told("b", 1, second), told("c", 1, 300)]);
+    let mut d = design(json!({}));
+    d = lay_on(&all, &d, 1, Laying::Before { id: "x".into() }).0;
+    d = lay_on(&all, &d, 1, Laying::After { id: "y".into() }).0;
+    let whole = |id: &str| element(id, json!({"top": 0, "foot": 0}));
+    let say = [("x", "a"), ("y", "b")].map(|(page, id)| (format!("pages/{}/boxes/one", own(page)), whole(id)));
+    let d = written(&d, &Laid { say: say.into(), ..Laid::default() });
+    (all, d)
+}
+
+fn count(names: &[String], name: &str) -> usize {
+    names.iter().filter(|one| *one == name).count()
+}
+
+#[test]
+fn a_page_is_added_after_all_that_come_again_and_stays_there() {
+    let d = design(json!({}));
+    let before = book(&three(), &d);
+    let told = laid_of(&before, 0).unwrap();
+    assert_eq!((told.repeats, told.added, told.runs), (Some(Repeats::One), false, true));
+    assert!(laid_of(&before, 1).unwrap().added);
+    let (d, after, laid) = lay_on(&three(), &d, 2, Laying::AfterRun { id: "x".into() });
+    assert_eq!((names(&after).last(), laid.page), (Some(&own("x")), before.pages.len() + 1));
+    let long = doc(vec![self::told("a", 1, 2000)]);
+    let long = book(&long, &d);
+    assert!(long.pages.len() > after.pages.len() && names(&long).last() == Some(&own("x")));
+    assert_eq!(count(&names(&long), &own("x")), 1);
+}
+
+#[test]
+fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
+    let (all, d) = with_two(900, 400);
+    let before = book(&all, &d);
+    assert_eq!(names(&before)[..3], [own("x"), own("y"), "text".into()]);
+    // Alone: what is on it goes on on others like it, and the text comes after them as before.
+    let (d, after, laid) = lay_on(&all, &d, 1, Laying::Repeat { repeats: Repeats::One });
+    assert_eq!(laid.page, 1);
+    let x = count(&names(&after), &own("x"));
+    assert!(x > 2 && names(&after)[x] == own("y"), "{:?}", names(&after));
+    assert_eq!(count(&names(&after), "text"), count(&names(&before), "text"));
+    let told = laid_of(&after, 1).unwrap();
+    assert!(told.added && told.runs && told.repeats == Some(Repeats::One), "{told:?}");
+    // Said of any of them, it comes no more.
+    let (off, again, laid) = lay_on(&all, &d, 2, Laying::Repeat { repeats: Repeats::Not });
+    assert_eq!((names(&again), laid.page), (names(&before), 1));
+    // The two that face each other: the first page stands alone at the right, so they are moved one on.
+    let (d, first, _) = lay_on(&all, &off, 1, Laying::Before { id: "z".into() });
+    let faces: Vec<bool> = (0..3).map(|n| laid_of(&first, n).unwrap().faces).collect();
+    assert_eq!(faces, [false, true, true]);
+    let (d, two, _) = lay_on(&all, &d, 3, Laying::Repeat { repeats: Repeats::Two });
+    let x = count(&names(&two), &own("x"));
+    assert!(x > 2 && x == count(&names(&two), &own("y")), "{:?}", names(&two));
+    assert_eq!(names(&two)[1..5], [own("x"), own("y"), own("x"), own("y")]);
+    // A page put among them has an empty one that faces it.
+    let (_, among, laid) = lay_on(&all, &d, 2, Laying::After { id: "w".into() });
+    assert_eq!((names(&among)[3..5].to_vec(), laid.page), (vec![own("w"), format!("{}-2", own("w"))], 4));
+    // They change sides, and one of them alone goes on.
+    let (_, other, laid) = lay_on(&all, &d, 2, Laying::Move { count: 1, to: 4 });
+    assert_eq!((names(&other)[1..3].to_vec(), laid.page), (vec![own("y"), own("x")], 3));
+    let (_, one, _) = lay_on(&all, &d, 2, Laying::Away);
+    assert_eq!(count(&names(&one), &own("x")), 0);
+    assert!(count(&names(&one), &own("y")) > 1);
+}
+
+#[test]
+fn pages_that_come_again_are_moved_and_taken_away_all_together() {
+    let (all, d) = with_two(900, 400);
+    let (d, before, _) = lay_on(&all, &d, 1, Laying::Repeat { repeats: Repeats::One });
+    let x = count(&names(&before), &own("x"));
+    let (_, moved, laid) = lay_on(&all, &d, 2, Laying::Move { count: 1, to: x + 2 });
+    assert_eq!((&names(&moved)[0], laid.page), (&own("y"), 2));
+    assert!(names(&moved)[1..=x].iter().all(|name| *name == own("x")), "{:?}", names(&moved));
+    let (_, away, laid) = lay_on(&all, &d, 3, Laying::Away);
+    assert_eq!((laid.let_go, laid.page), (vec![own("x")], 1));
+    assert_eq!(names(&away)[..2], [own("y"), "text".into()]);
+    // Those that the text goes on on can be taken away too: what is not in a box is then on no page, and nothing comes again.
+    let text = names(&before).iter().position(|name| name == "text").unwrap() + 1;
+    let gone = lay(&before, text, &Laying::Away).unwrap();
+    let after = Book::new(read_whole(&all, &written(&d, &gone), &Nearer::default(), STYLE, None), written(&d, &gone));
+    assert_eq!(count(&names(&after), "text"), 0);
+    assert_eq!(count(&names(&after), &own("y")), 1);
+}
+
+#[test]
+fn an_element_is_given_pages_of_its_own_made_on_those_it_stands_on() {
+    let d = design(json!({}));
+    let before = book(&three(), &d);
+    let page = before.pages.iter().position(|p| in_box(&before.flow, p, "text").contains("Of b")).unwrap() + 1;
+    let (_, after, _) = lay_on(&three(), &d, page, Laying::PagesOf { element: "b".into(), id: "x".into() });
+    let of_b: Vec<&str> = after.pages.iter().filter(|p| p.on.is_some()).filter_map(|p| p.design.as_deref()).collect();
+    assert_eq!(of_b[0], "design-x");
+    assert!(of_b[1..].iter().all(|name| *name == "design-x-2"), "{of_b:?}");
+    assert!(lay(&before, page, &Laying::PagesOf { element: "nowhere".into(), id: "x".into() }).is_none());
 }
