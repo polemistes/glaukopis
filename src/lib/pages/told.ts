@@ -166,9 +166,9 @@ const AS_LINE = 4;
 /**
  * What a box is called: any with a text in it is a text box, whoever that text is of; one that waits is called by
  * what it waits for, and one that holds an image or a table by itself is that. One with nothing in it is a line or a
- * shape where it is seen on paper, which `bare` tells: those of its page of which nothing is.
+ * shape where it is seen on paper, by its ground or its border.
  */
-export function boxName(box: MapBox | undefined, bare?: PageOf['waits']): string {
+export function boxName(box: MapBox | undefined): string {
   if (!box) return t('pages-box');
   if (box.waits) return t(box.waits === 'image' ? 'pages-box-image' : 'pages-box-element');
   if (box.carries === 'figure') return figureName(box);
@@ -176,8 +176,7 @@ export function boxName(box: MapBox | undefined, bare?: PageOf['waits']): string
   if (box.carries === 'notes') return t('pages-carries-notes');
   if (isPictureBox(box)) return t('pages-box-image');
   if (['text', 'element', 'name'].includes(box.carries)) return t('pages-box-text');
-  if (box.carries !== 'nothing' || !bare || bare.some(({ name }) => name === box.name))
-    return t('pages-box');
+  if (box.carries !== 'nothing' || !(box.ground || box.border)) return t('pages-box');
   return t(Math.min(box.width, box.height) <= AS_LINE ? 'pages-add-line' : 'pages-add-shape');
 }
 
@@ -198,7 +197,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });
     case 'box':
-      return boxName(there?.box, pages[way.page - 1]?.waits ?? []);
+      return boxName(there?.box);
     case 'table':
       return t('pages-thing-table');
     case 'cell':

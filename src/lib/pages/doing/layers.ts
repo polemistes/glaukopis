@@ -45,9 +45,9 @@ function wordsOf(box: MapBox, about: Pick<About, 'project' | 'called'>): string 
 /** What a box is called and its first words, once where both are the same. */
 function listed(
   box: MapBox,
-  name: string,
   about: Pick<About, 'project' | 'called'>,
 ): Pick<Layer, 'name' | 'words'> {
+  const name = boxName(box);
   const words = wordsOf(box, about);
   return { name, words: words && words !== name ? shortened(words) : null };
 }
@@ -56,16 +56,15 @@ function listed(
 function layerOf(
   map: PageMap,
   box: MapBox,
-  about: Pick<About, 'project' | 'called' | 'pages'>,
+  about: Pick<About, 'project' | 'called'>,
 ): Layer {
-  const name = boxName(box, about.pages[map.number - 1]?.waits ?? []);
-  return { way: wayOf(map, box), box, ...listed(box, name, about) };
+  return { way: wayOf(map, box), box, ...listed(box, about) };
 }
 
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */
 export function layersOf(
   map: PageMap,
-  about: Pick<About, 'project' | 'called' | 'pages'>,
+  about: Pick<About, 'project' | 'called'>,
 ): Layer[] {
   const all = map.boxes.map((box) => ({ box, layer: layerOf(map, box, about) }));
   const each = all.filter(({ box, layer }) => !box.byLine || !layer.way.box!.nth);
@@ -80,7 +79,7 @@ export interface OutLayer extends Omit<Layer, 'way'> {
 export const outOf = (
   out: readonly TakenOut[],
   about: Pick<About, 'project' | 'called'>,
-): OutLayer[] => out.map((of) => ({ of, ...listed(of.box, boxName(of.box), about) }));
+): OutLayer[] => out.map((of) => ({ of, ...listed(of.box, about) }));
 
 /**
  * What lies at a point of a page, by the ways to it: in the box in front the cell, the table or the

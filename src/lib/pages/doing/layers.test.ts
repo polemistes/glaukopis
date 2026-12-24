@@ -42,15 +42,14 @@ const map = (...boxes: MapBox[]): PageMap => ({ number: 3, stamp: 1, left: false
 
 describe('what a box is called', () => {
   it('is what is in it, or what it waits for, and else a line or a shape where it is seen', () => {
-    const bare = [box('empty')];
     const names = [
       box('a', { carries: 'element', said: tides }),
       box('a', { carries: 'figure', waits: 'image' }),
       box('a', { carries: 'element', waits: 'element' }),
-      box('empty'),
       box('a'),
-      box('a', { height: 1 }),
-    ].map((one) => boxName(one, bare));
+      box('a', { ground: '#b0412f' }),
+      box('a', { height: 1, border: '#1f2528' }),
+    ].map(boxName);
     expect(names).toEqual(['Text box', 'Image box', 'Element box', 'Box', 'Shape', 'Line']);
   });
 });
@@ -64,12 +63,16 @@ describe('what lies on a page', () => {
         box('side', { carries: 'element', said: tides, things: [text(0)] }),
         box('number', { carries: 'element', said: number }),
         box('owl', { carries: 'figure', things: [picture] }),
+        box('rule', { height: 1, border: '#1f2528' }),
+        box('circle', { ground: '#b0412f', shape: 'round' }),
         box('shape'),
       ),
       about,
     );
     expect(layers.map(({ name, words }) => [name, words])).toEqual([
+      ['Box', null],
       ['Shape', null],
+      ['Line', null],
       ['Image', null],
       ['Text box', 'Page number'],
       ['Text box', 'The tides'],
