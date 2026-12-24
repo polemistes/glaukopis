@@ -784,7 +784,8 @@ fn moved_whole(book: &Book, run: &Run, number: usize, to: usize) -> Option<Laid>
 }
 
 /// What gives an element pages of its own: the first of them, made on the page that it begins on, `n`, or on the first of
-/// those it has as every element like it, and one that comes again. None where it is not in the document.
+/// those it has as every element like it, and one that comes again. What is to be seen is the first of them, which is
+/// the next page where anything stands before it on the one that it begins on. None where it is not in the document.
 fn pages_of_its_own(book: &Book, n: usize, element: &str, id: &str) -> Option<Laid> {
     let design = &book.design;
     let of = book.flow.read.elements.iter().find(|e| e.id.as_deref() == Some(element) && !e.notes)?;
@@ -801,7 +802,12 @@ fn pages_of_its_own(book: &Book, n: usize, element: &str, id: &str) -> Option<La
         (format!("uses/{}/page", step_of(&format!("#{element}"))), made.into()),
         (format!("uses/{}/then", step_of(&format!("#{element}"))), row_said(&[then])),
     ];
-    Some(Laid { page: n + 1, say: say.into(), ..Laid::default() })
+    let begins = book.pages.iter().position(|page| page.has(of.items.start, 0));
+    let page = begins.map_or(n + 1, |on| {
+        let is_first = on == 0 || book.pages[on - 1].next.at.item >= of.items.start;
+        on + 1 + usize::from(!is_first)
+    });
+    Some(Laid { page, say: say.into(), ..Laid::default() })
 }
 
 /// What a design of pages that was made for the number and the name of a level or an element to stand each by itself
