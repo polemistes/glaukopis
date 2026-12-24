@@ -53,7 +53,7 @@ tree. The sketch and what is built follow this.
   other, that come on every page and show an element with a field in it. An image box is a box that shows
   an element with an image.
 - **What is written comes from an element. What the program works out for itself is a setting**: the
-  numbers of lines, *Continued on page*, the numbers of chapters, notes and equations, *(MORE)* before a page
+  numbers of lines, *Continued on page*, the numbers of chapters and notes, *(MORE)* before a page
   break. Nobody writes these, and they are not in the tree. A line or a shape shows nothing.
 - **On the next page a text goes on, or is the same.** A box that comes on many pages says which:
   *Goes on* or *The same*. In both cases the text is an element.
@@ -126,19 +126,22 @@ tree. The sketch and what is built follow this.
   the image in it, named after its file, as on a poster, in an advertisement, or at the top of every
   page. *Add* has both, *Image box* and *Image* in the text, so that it is the writer who says which.
   Today a box can show an image that is in no element (`OwnPicture` in `sheet.rs`); that goes.
-- **A caption is a paragraph of a kind** (the owner, 2026-12-24), written in and set as any other. It is no part of the
-  image. What holds it there is that a kind of paragraph can keep with what comes before it or after it, as any kind can
+- **A caption is a paragraph of a kind** (the owner, 2026-12-24), written in and set as any other. An image, a table and an
+  equation can have one, all in the same way, and it is no part of any of them. What holds it there is that a kind of paragraph can keep with what comes before it or after it, as any kind can
   already (*Keep with previous*, *Keep with next*). There are two kinds, since the two hold different ways: *Caption*
-  keeps with previous, and stands under an image; *Table caption* keeps with next, and stands over a table.
-- **What is kept with an image or a table goes along with it**, wherever that stands on the page and whether or not the text
+  keeps with previous, and stands after an image or an equation; *Table caption* keeps with next, and stands before a table.
+- **Where a caption stands** is said at what it is kept with, as today at an image: under it, over it, *beside* or on it. The
+  number beside an equation is a caption that stands *beside*: at the end of the line, level with the equation, which keeps
+  clear of it. The *Plain document* has that for equations, as any other setting that can be changed.
+- **What is kept with an image, a table or an equation goes along with it**, wherever that stands on the page and whether or not the text
   flows around it, and where it is moved, copied or deleted. It is as wide as the image. There can be several paragraphs, as
   a caption and a line with the source. Only paragraphs of the same text count: the name of an element, which is kept with
   what follows, never goes along.
 - **The label and the number are fields** (the owner, 2026-12-24), *Label* and *Number*, that the writer puts into the
-  caption where they are wanted, with what else is to stand there: *Figure 3.*, *Fig. 3:*, or the number alone. They say
-  those of the image or the table that the paragraph is kept with, and can be put in no other text. The program prints
-  neither by itself. **Only an image with its number in its caption is counted**, among those with the same label. The label
-  is chosen for one image, or for all, as today.
+  caption where they are wanted, with what else is to stand there: *Figure 3.*, *Fig. 3:*, *(3)*, or the number alone. They
+  say those of the image, the table or the equation that the paragraph is kept with, and can be put in no other text. The
+  program prints neither by itself, also not at an equation. **Only what has its number in its caption is counted**, among
+  those with the same label. The label is chosen for one, or for all of its sort, as today.
 
 ### Pages
 
@@ -475,15 +478,16 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
    since the window does it until then.
 3. **A box can show the same text on each of its pages**, with its fields as they are on that page. Today only the words of
    a box do, which stand in the design.
-4. **What is kept with an image or a table goes along with it.** Any kind of paragraph can keep with next or with previous
+4. **What is kept with an image, a table or an equation goes along with it.** Any kind of paragraph can keep with next or with previous
    today (`with_next` and `with_before` in `settings.rs`), and that is enough where the image stands in line. Where it stands
    elsewhere on the page, or the text flows around it, the paragraphs that are kept with it are to be set within its width
    and stand with it, as its caption is today. Where that stands, *beside* or *on the image* too, can be said as today
-   (`CaptionAt` in `standing.rs`). The fields *Label* and *Number* say those of the image or the table that their paragraph is
-   kept with, and what has no such number is not counted: today every image with a label is, and the program writes both
-   before its caption (`reading.rs`). How a number is written stays as it can be said today, and a cross-reference shows the
+   (`CaptionAt` in `standing.rs`), now of an equation too, where *beside* is the place that its number has today
+   (`formula_in` in `flow.rs`, `putting.rs`). The fields *Label* and *Number* say those of the image, the table or the
+   equation that their paragraph is kept with, and what has no such number is not counted: today all with a label are, and
+   the program writes both before a caption and beside an equation (`reading.rs`). How a number is written stays as it can be said today, and a cross-reference shows the
    same. The list of images and that of tables are made from these paragraphs (`made.rs`). The
-   caption that belongs to the image itself stays until the third piece of step 4, since the window has it until then.
+   caption that belongs to the image itself, and the number that belongs to the equation, stay until the third piece of step 4, since the window has it until then.
 
 ### A text of its own
 
@@ -555,12 +559,12 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 ### 3. Captions
 
 - *Caption* and *Table caption* are kinds of paragraph as the others (`src/lib/editor/base/kinds.ts`), and an image and a
-  table have no text of their own (`figure` and `table_caption` in the schema). The switch *Caption* at an image or a table
-  puts in a paragraph of the kind, and *Field* has *Label* and *Number* there. The label is chosen at the image or the table,
-  and at the field. For all images it is the word for a figure in the language of the document until the writer says another.
+  table have no text of their own (`figure` and `table_caption` in the schema), nor an equation a number. The switch
+  *Caption* at an image, a table or an equation puts in a paragraph of the kind, and *Field* has *Label* and *Number* there.
+  The label is chosen at the thing itself, and at the field. For all images it is the word for a figure in the language of the document until the writer says another.
 - All that knows of captions follows: some 75 files in 25 folders of the window and 35 in the core (counted 2026-12-24).
   Nothing is converted.
-- Then the caption that belonged to the image or the table is taken out of the engine.
+- Then the caption that belonged to the image or the table, and the number of the equation, are taken out of the engine.
 
 ### 4. *Boxes*, and the document types
 
