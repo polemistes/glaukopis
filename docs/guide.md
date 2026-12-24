@@ -1831,9 +1831,8 @@ makes that page one laid by hand, with a design of its own (see *Pages laid one 
 **Ctrl+Z** undoes each of these.
 
 **The box of the text deleted.** Deleted from one page, the text goes on in the
-next page that has a box for it, and the page stays, with what else it has. Deleted
-from the last page, the text that stood there gets a page after it: the last design
-of the pages comes again until the text has ended. Deleted from all pages, what
+next page that has a box for it, and the page stays, with what else it has. From a page that the
+program added for the text, its only text box cannot be deleted. Deleted from all pages, what
 stands in no box is not printed, and no page is made for it. The pages say so where
 the text would go on, **The text has no box from here on. The rest is not printed.**,
 and the list of what you should know says it before the pages are printed.

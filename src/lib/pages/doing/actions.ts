@@ -47,7 +47,7 @@ import { canGo, moveBy, runName } from '../row/row';
 import { goesOn } from '../through/going-on';
 import { isWhole, tiesAt, wordOf, type Tie, type Word } from '../ties/ties';
 import { heldBy, same, stepOf, thereOn, type Way } from '../ways';
-import { canGoHere, goingHere } from '../boxes/going';
+import { canGoHere, goingHere, isForTextIn } from '../boxes/going';
 import type { Lent } from './lent';
 import { canCopyWay, canPaste, copyForTexts, copyWays, pasteOn } from './copying';
 import { bringToEnd, ordersToEnd } from './pile';
@@ -273,9 +273,20 @@ const DELETE: Pick<Action, 'can' | 'run'> = {
     if (on.thing === 'several') {
       const all = goingOf(lent);
       const { project, at } = lent;
-      return all.every(({ map, boxes, lays }) => !!map && canGoHere(project, at, map, boxes, lays));
+      return all.every(
+        ({ page, map, boxes, lays }) =>
+          !!map &&
+          canGoHere(project, at, map, boxes, lays) &&
+          !boxes.some((box) => isForTextIn(page, map, box)),
+      );
     }
-    return !!boxOf(lent, on) || !!thingIn(lent, on.way);
+    const box = boxOf(lent, on);
+    if (!box) return !!thingIn(lent, on.way);
+    const map = mapOf(lent, on.way!.page);
+    // Of more pages than this one it can go.
+    const { place } = lent.adjusting;
+    const isHere = !place || place.at === 'here' || !!place.alone;
+    return !isHere || !map || !isForTextIn(lent.pages.pages[on.way!.page - 1], map, box);
   },
   run: (lent, on) => {
     const { project, adjusting, taking } = lent;

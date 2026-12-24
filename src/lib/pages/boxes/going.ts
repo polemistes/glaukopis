@@ -18,9 +18,22 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { keepersOf, madeOf, targetOf } from '../adjusting';
 import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo } from '../drawn-boxes';
 import { designPath, writeLaid } from '../laying';
+import { textOf } from '../through/text-of';
+import { isPictureBox } from '../ways';
 import { laidByHand } from './following';
 import { adjustedHere } from './here';
 import { canTakeOut, takeOut } from './on-pages';
+
+/** Whether a box has a text that goes on from page to page, as the design of its page has it. */
+const goesOn = (box: MapBox): boolean =>
+  !box.drawn && !box.same && (box.carries === 'text' || !!textOf(box)) && !isPictureBox(box);
+
+/**
+ * Whether a page is there for the text in a box alone: it was added since that goes on, and no other box on it has any
+ * that does. That box is not taken away from it, since the text would have the page made again.
+ */
+export const isForTextIn = (page: PageOf | undefined, map: PageMap, box: MapBox): boolean =>
+  !!page?.laid?.added && goesOn(box) && map.boxes.filter(goesOn).length === 1;
 
 /** Whether some boxes of a page can be taken away from it alone; `lays` where the page can be laid by hand for that. */
 export function canGoHere(

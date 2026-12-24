@@ -22,6 +22,7 @@ const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-settled-'));
 const told = (id, count) =>
   Array.from({ length: count }, (_, p) => `${id}${p} begins, ${'and the ice drifted north as the dogs slept beside the tent in the long blue light. '.repeat(3 + (p % 3))}`).join('\n\n');
 writeFileSync(join(desk, 'north.md'), `---\ntitle: The North\n---\n\n# The log\n\n${told('Log', 60)}\n\n# The bear\n\n${told('Bear', 14)}\n`);
+writeFileSync(join(desk, 'south.md'), `---\ntitle: The South\n---\n\n# The ice\n\n${told('Ice', 60)}\n`);
 writeFileSync(
   join(desk, 'moon.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#dcd8cf"/><circle cx="150" cy="100" r="80" fill="#b9832a"/></svg>`,
@@ -148,8 +149,8 @@ try {
   check('and then all that lies there, the page last', /^Page/.test(menu.at(-1)) && menu.length >= acts.length + 3, menu.slice(acts.length).join(' | '));
 
   // ==== a text that comes again in two boxes ends in one of them ====
-  await undo();
-  await undo();
+  // Without what was drawn: the text would go on in the box that the page alone has.
+  for (let i = 0; i < 4; i++) await undo();
   const half = (more) => ({ carries: { element: bear }, top: 0, width: 110, height: 150, ...letters, ...more });
   await remade(app, () => pages('design(arguments[0])', { 'pages/text/boxes/one': half({ inner: 0 }), 'pages/text/boxes/two': half({ inner: 130 }) }));
   const with_ = async (name) => (await boxes()).map((all) => all.includes(name));
@@ -163,10 +164,27 @@ try {
   check('and what is left over is told', now.facts.some((fact) => /^\d+ lines left over$/.test(fact)), says(now));
   await app.screenshot('settled-ends.png');
   await remade(app, () => app.click(app.panel.within('[data-ends-here]')));
-  check('and no longer: both are there again', (await with_('one'))[4] && (await with_('two'))[4]);
+  check('and no longer: both are there again', (await with_('one'))[4] && (await with_('two'))[4], JSON.stringify(await boxes()));
+
+  // ==== what is said of a box on one page is always on that page ====
+  await remade(app, () => app.click(app.panel.within('[data-ends-here]')));
+  const stands = () => app.exec(`return document.querySelector('[data-page-follows] select')?.value ?? null`);
+  check('where it ends goes with the text there', (await until('Page', stands)) === 'text');
+  await choose('[data-page-follows]', 'page').catch(() => {});
+  await sleep(500);
+  check('or is always on that page', (await stands()) === 'page' && (await with_('one')).filter(Boolean).length === 2, JSON.stringify(await boxes()));
+
+  // ==== the only text box of a page that the program added ====
+  await letGo(app).catch(() => {});
+  await takeBox(4, 'text');
+  const canDelete = () => app.exec(`return !document.querySelector('[data-action="delete"]').disabled`);
+  check('the only text box of a page that the program added cannot be deleted from that alone', !(await canDelete()), says(await takenNow(app)));
+  await app.panel.applies('All pages');
+  check('but from all pages', await canDelete());
 
   // ==== a page that is made to repeat takes what was said of it alone along ====
   await letGo(app).catch(() => {});
+  await broughtIn(app, 'The South', join(desk, 'south.md'));
   await app.chooseWhat('Journal article');
   await drawn(app);
   await sleep(800);

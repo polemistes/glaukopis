@@ -168,6 +168,18 @@ fn a_picture_that_has_no_room_waits_for_the_next_page_and_the_text_goes_on() {
     assert!(gone_on == 0 && ended > 4, "{gone_on} {ended}");
 }
 
+/// Where something on every page leaves less room than it is high, it has no room on any, and is as large as there is.
+#[test]
+fn a_picture_that_has_no_room_on_any_page_is_made_smaller() {
+    let band = json!({"carries": "nothing", "empty": true, "inner": 0, "outer": 0, "top": 0, "height": 300, "away": 4});
+    let d = plain(json!({"pages": {"text": {"boxes": {"band": band}}}}));
+    let (_, pages) = made(&of(vec![prose(40, 1), shot(100, None, None, ""), prose(300, 2)]), &d);
+    let all: Vec<Rect> = pages.iter().flat_map(pictures).map(|(_, room)| room).collect();
+    let [room] = all[..] else { panic!("{all:?}") };
+    // Between the band and the foot of the text, where at its whole width it would be 171 high.
+    assert!(room.y >= 320.0 && room.foot() <= 420.5 && room.height > 40.0, "{room:?}");
+}
+
 #[test]
 fn pictures_come_in_their_order_and_before_the_next_chapter() {
     for before in (10..300).step_by(31) {
