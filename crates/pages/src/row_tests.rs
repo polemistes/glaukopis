@@ -253,6 +253,50 @@ fn a_box_that_comes_on_many_pages_begins_and_ends_at_places_in_the_text_and_is_l
 }
 
 #[test]
+fn nothing_waits_for_a_box_of_the_pages_of_an_element_that_was_taken_off_them() {
+    let side = json!({"carries": "name", "outer": -90, "width": 80, "top": 0, "height": 100});
+    let pages = json!({"opening": {"boxes": {"side": side}}});
+    let d =
+        design(json!({"pages": pages, "uses": {"level-1": {"page": "opening", "then": ["text"], "begins": "page"}}}));
+    let texts = doc(vec![told("a", 1, 400), told("b", 1, 400), told("c", 1, 20)]);
+    let ends = at_box("1", "a", 5, json!({"here": "ends"}));
+    let nearer = Nearer { adjusted: serde_json::from_value(json!([ends])).unwrap(), ..Nearer::default() };
+    let book = Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d.clone());
+    maps_are_right(&texts, &book);
+    nothing_is_lost(&book.flow, &book.pages);
+    let with = book.pages.iter().filter(|page| page.boxes.iter().any(|of| &*of.name == "side"));
+    assert_eq!(with.map(|page| page.number).collect::<Vec<_>>(), [1]);
+    let without = Book::new(read_in(&texts, &d, STYLE), d);
+    assert_eq!(book.pages.len(), without.pages.len());
+}
+
+/// A box that was drawn where the text comes to an element is there alone, also where a page of the writer's own stands
+/// after that, and where pages come after all of the text.
+#[test]
+fn a_box_that_was_drawn_at_an_element_comes_once() {
+    let d = design(json!({"pages": {"text": {"boxes": {
+        "side": element("b", json!({"outer": -90, "width": 80, "top": 0, "height": 100})),
+    }}}}));
+    let texts = doc(vec![told("z", 1, 400), told("a", 1, 400), told("b", 1, 1500)]);
+    let words = json!({"carries": {"words": "Drawn"}, "top": 0, "height": 20});
+    let all = json!([
+        {"id": "1", "element": "a", "on": "box", "box": "drawn-1", "drawn": true, "said": words},
+        {"id": "2", "element": "a", "on": "after", "from": {"steps": [{"block": 5}], "at": 3}, "said": {}},
+    ]);
+    let nearer = Nearer { adjusted: serde_json::from_value(all).unwrap(), ..Nearer::default() };
+    let book = Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d);
+    maps_are_right(&texts, &book);
+    let with = |name: &str| -> Vec<usize> {
+        let has = |page: &&crate::set::paging::Page| page.boxes.iter().any(|of| &*of.name == name);
+        book.pages.iter().filter(has).map(|page| page.number).collect()
+    };
+    let own = book.pages.iter().find(|page| page.follows.is_some()).unwrap().number;
+    let ended = book.pages.iter().filter(|page| book.flow.is_done(&page.from.at)).count();
+    assert!(own < book.pages.len() && ended > 2, "{own}, {ended}");
+    assert_eq!(with("drawn-1").len(), 1, "{:?}", with("drawn-1"));
+}
+
+#[test]
 fn the_first_page_and_the_spine_stand_at_the_side_that_is_said() {
     let whole = |id: &str| json!({"box": element(id, json!({"top": 0, "foot": 0}))});
     let pages = json!({"own-first": {}, "one": whole("a"), "other": whole("b")});

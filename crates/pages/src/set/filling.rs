@@ -545,6 +545,20 @@ impl Maker<'_> {
                 next.owed = owed;
             }
         }
+        // What the pages of an element carry has no place where the writer has taken off the box for it, and no page
+        // after this has one: it is not printed, and nothing waits for it.
+        if !self.off.borrow().is_empty() && turned.is_none() {
+            left_over.retain(|rest| {
+                let of = self.flow.left_of(rest).and_then(|item| self.flow.carried_by(item));
+                let Some(of) = of.map(|of| &self.flow.read.carried[of]).filter(|c| c.of == on && c.on.is_some()) else {
+                    return true;
+                };
+                let has = |(name, there): (&str, &BoxDesign)| carries(there, &of.cargo) && !self.is_off(name, false);
+                sheet.boxes.iter().any(|there| carries(&there.of, &of.cargo))
+                    || of.on > Some(nth)
+                    || pages.ahead(nth).any(|n| pages.boxes_on(n).any(has))
+            });
+        }
         self.look_at_same(&sheet);
         self.keep_same(&sheet, &mut boxes, for_notes.is_some());
         let come = self.reached(&next.at);
@@ -561,6 +575,7 @@ impl Maker<'_> {
         };
         if follows.is_some() {
             (page.next.held, page.next.nth, page.next.between) = (from.held, from.nth, from.between[1..].to_vec());
+            page.next.pinned = from.pinned.clone();
             return Draft { page, sheet };
         }
         // Where neither this page nor any after it of its element has a box for the running text, what of it was to

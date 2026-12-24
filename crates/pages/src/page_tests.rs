@@ -242,6 +242,11 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
         left_out.extend(text.map(|item| item.element));
     }
     for page in pages {
+        // What a box would have had that the writer has taken off the page of its element.
+        if page.on.is_some() && page.next.shown.iter().any(|of| !of.is) {
+            let here = (0..carried.len()).filter(|&m| carried[m].of == page.on);
+            left_out.extend(here.filter_map(|m| Some(items[flow.rows.carried(m)?].element)));
+        }
         for of in page.boxes.iter().filter(|of| of.over || of.left != crate::set::paging::Left::default()) {
             let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
             if matches!(of.holds, Holds::Text(_)) {
