@@ -151,7 +151,9 @@ const add = async (what) => {
 };
 /** What the box that is taken is to contain, chosen in the list at *Contains*. */
 const contains = async (what) => {
-  if (!(await app.exists('.popover'))) await app.click(app.panel.within('[data-contains] button'));
+  const button = app.panel.within('[data-contains] button');
+  await app.waitFor(button);
+  if (!(await app.exists('.popover'))) await app.click(button);
   await app.waitFor('.popover');
   await sleep(200);
   await then(() =>
@@ -160,6 +162,31 @@ const contains = async (what) => {
       what,
     ),
   );
+};
+/** A colour written for the ground of what is taken. */
+const ground = async (hex) => {
+  const field = '.popover input[aria-label="Hex"]';
+  await app.panel.group('ground');
+  await app.click(app.panel.within('[data-setting="ground"] button'));
+  await app.waitFor(field);
+  await app.click(field);
+  await app.keys(['Control', 'a']);
+  await app.keys(hex);
+  await then(() => app.press('Enter'));
+  await app.press('Escape');
+  await sleep(200);
+};
+/** A box drawn on a page, for an element, or for a text that is written in it at once. */
+const box = async (on, from, to, { shows, writes, what = 'Box' }) => {
+  await letGo(app);
+  await add(what);
+  await drag(on, from, to);
+  if (shows) return contains(shows);
+  if (!writes) return;
+  await contains('New text');
+  await until('the cursor in the box', () => hook('cursor()'));
+  await then(() => app.keys(writes));
+  await sleep(600);
 };
 /** A list that is no setting of the core's, by where it stands in the panel. */
 const choose = (css, value) =>
@@ -423,31 +450,19 @@ try {
         await then(() => app.panel.do('delete'));
       }
       check('the sheet is empty', !(await boxes(1)).length);
-      const box = async (from, to, what) => {
-        await letGo(app);
-        await add('Box');
-        await drag(1, from, to);
-        await contains(what);
-      };
-      await box([60, 60], [782, 195], 'Title');
+      await box(1, [60, 60], [782, 195], { shows: 'Title' });
       await into(1, 90, 75);
       await app.panel.applies('Only here');
       await then(() => app.panel.write('100', 'size'));
       await then(() => app.panel.write('110', 'lineSpacing'));
       await then(() => app.panel.choose('align', 'Centred'));
-      await letGo(app);
-      await add('Shape');
-      await drag(1, [150, 300], [710, 910]);
-      await letGo(app);
-      await add('Image box');
-      await drag(1, [196, 140], [646, 778]);
+      await box(1, [150, 300], [710, 910], { what: 'Shape' });
+      await box(1, [196, 140], [646, 778], { what: 'Image box' });
       await drop(owl, 1, 420, 450);
-      await box([60, 200], [782, 244], 'An evening walk');
-      await box([60, 930], [782, 984], 'Saturday');
-      await box([120, 1030], [722, 1130], 'The mill');
-      await letGo(app);
-      await add('Line');
-      await drag(1, [300, 1000], [542, 1000]);
+      await box(1, [60, 200], [782, 244], { shows: 'An evening walk' });
+      await box(1, [60, 930], [782, 984], { shows: 'Saturday' });
+      await box(1, [120, 1030], [722, 1130], { shows: 'The mill' });
+      await box(1, [300, 1000], [542, 1000], { what: 'Line' });
       await letGo(app);
       await add('Shape');
       await drag(1, [640, 660], [760, 700], { shift: true });
@@ -542,19 +557,216 @@ try {
         5,
         async () => {
           await press(1, 20, 620);
-          await app.panel.group('ground');
-          await app.click(app.panel.within('[data-setting="ground"] button'));
-          await app.waitFor('.popover input[aria-label="Hex"]');
-          await app.click('.popover input[aria-label="Hex"]');
-          await app.keys('#1d2b4f');
-          await then(() => app.press('Enter'));
-          await app.press('Escape');
+          await ground('#1d2b4f');
         },
         async () => {
           await press(1, 20, 620);
-          const ground = await app.panel.value('ground');
-          return [ground === '#1d2b4f', ground];
+          const now = await app.panel.value('ground');
+          return [now === '#1d2b4f', now];
         },
+      );
+    },
+  );
+
+  // ==== a magazine ====
+
+  await begin(
+    'magazine',
+    async () => {
+      const table =
+        '| Day | What was done | Frost |\n| --- | --- | --- |\n| 30 September | The ship was warped into better ice | 12.6° |\n| 3 October | Wind from the north-west | 16° |\n| 4 October | Soundings to 800 fathoms | 14° |';
+      const parts = {
+        'A bear at the tent': [
+          ...[NANSEN[8], NANSEN[9], '![One of the ship’s company](owl.jpg)'],
+          ...NANSEN.slice(10, 13),
+        ],
+        'The dogs are let loose': [NANSEN[3], NANSEN[13], table, NANSEN[6], NANSEN[7], NANSEN[14]],
+        'A birthday': [NANSEN[4], NANSEN[5], NANSEN[0].split('No forms')[0]],
+        Sandhoppers: [NANSEN[1], NANSEN[2], NANSEN[15]],
+        Letters: ['Write to us before the end of the month.'],
+      };
+      await broughtIn(app, 'The Fram', write('magazine.md', written('The Fram, no. 3', parts)));
+      check('it is made a magazine', await app.chooseWhat('Magazine'));
+      await sleep(1200);
+      await drawn(app);
+      // The cover goes; the first page is at the left, and four are added before those with the text.
+      await press(1, 8, 600);
+      await then(() => app.panel.do('delete'));
+      await letGo(app);
+      await then(() => app.panel.choose('firstLeft', 'Left'));
+      for (let i = 0; i < 4; i++) {
+        await press(1, 8, 300);
+        await then(() => app.panel.do('addBefore'));
+      }
+      // Its texts are to stand in boxes of their own, so there is no box for the main text.
+      await letGo(app);
+      await press(5, 100, 200);
+      await app.panel.applies('All pages');
+      await then(() => app.panel.do('delete'));
+      const inThree = async () => {
+        await then(() => app.panel.write('3', 'columns'));
+        await then(() => app.panel.turn('heading'));
+      };
+      await box(1, [40, 60], [550, 440], { shows: 'A bear at the tent' });
+      await inThree();
+      await box(1, [40, 500], [550, 630], { shows: 'A birthday' });
+      await inThree();
+      await box(2, [45, 60], [555, 740], { shows: 'The dogs are let loose' });
+      await inThree();
+      await box(2, [205, 420], [395, 494], {
+        what: 'Shape',
+        writes: 'What sort of insect can that be?',
+      });
+      await letGo(app);
+      await press(2, 385, 484);
+      await ground('#f3d675');
+      await then(() => app.panel.choose('around', 'Is hidden by it'));
+      await box(1, [150, 460], [300, 476], { writes: 'FARTHEST NORTH' });
+      await letGo(app);
+      await press(1, 290, 466);
+      await then(() => app.panel.write('-90', 'turn'));
+      await drag(1, [225, 468], [20, 330]);
+      await box(3, [40, 60], [550, 740], {
+        writes: 'Coats and caps of wolfskin, made to measure.',
+      });
+      await letGo(app);
+      await press(3, 300, 700);
+      await ground('#e4ecec');
+      // The bear goes on in a box on the fourth page, asked for by the red sign at the first.
+      await letGo(app);
+      await at(1, 300, 300);
+      const bear = (await boxes(1)).find((one) => one.height > 350).name;
+      await app.click(`[data-go-on="${bear}"]`);
+      await sleep(300);
+      await drag(4, [45, 60], [555, 330]);
+      await box(4, [45, 360], [555, 740], { shows: 'Sandhoppers' });
+      await inThree();
+      const now = await pages();
+      const all = now.map((map) => map.boxes.length);
+      check('its four pages are made', all.length === 4, all);
+    },
+    async () => {
+      const yellow = async (on = 2) => (await boxes(on)).find((one) => near(one.height, 74, 3));
+      const words = async (name) =>
+        (await boxes(2)).find((one) => one.name === name)?.things.filter((one) => one.lines);
+      const dogs = (await boxes(2)).find((one) => one.height > 600).name;
+      await wish(
+        'The yellow box hides some of the text.',
+        'It is pressed, and Text wrap is *Around it*',
+        3,
+        async () => {
+          const { x, y } = await yellow();
+          await press(2, x + 160, y + 60);
+          await then(() => app.panel.choose('around', 'Around it'));
+        },
+        async () => {
+          const { x, y, width, height } = await yellow();
+          const reaches = (line) =>
+            line.y + line.height > y + 2 &&
+            line.y < y + height - 2 &&
+            line.words.some(([at_, wide]) => at_ + wide > x + 1 && at_ < x + width - 1);
+          const under = (await words(dogs)).flatMap((one) => one.lines.filter(reaches));
+          return [!under.length, `${under.length} lines under it`];
+        },
+      );
+      const intoCell = async () => {
+        const { page, x, y } = await thing('table');
+        for (let i = 0; i < 3; i++) await press(page, x + 12, y + 30);
+        return app.panel.value('columnWidth');
+      };
+      const wide = await intoCell();
+      await wish(
+        'The first column of the table should be wider.',
+        'A cell in it is gone into by three presses, and Column width written',
+        5,
+        async () => {
+          await intoCell();
+          await then(() => app.panel.write('24', 'columnWidth'));
+        },
+        async () => {
+          const now = await intoCell();
+          return [now === '24 mm', `${wide} to ${now}`];
+        },
+      );
+      const pageWith = async (word) =>
+        (await thingsOn(app)).find((one) => one.words.includes(word))?.page;
+      const sideWords = async () => (await boxes(1)).find((one) => near(one.width, 150, 4));
+      const stood = (await sideWords()).turn;
+      await wish(
+        'The words at the side should not be turned.',
+        'They are pressed, and Turned, under *Place*, is 0; then dragged to where they have room',
+        5,
+        async () => {
+          await press(1, 20, 330);
+          await app.panel.group('places');
+          await then(() => app.panel.write('0', 'turn'));
+          const now = await sideWords();
+          await drag(1, middle(now), [300, 710]);
+        },
+        async () => {
+          const { x, width, height, turn } = await sideWords();
+          const lies = !turn && x > 30 && width > 8 * height;
+          return [stood === -90 && lies, `${width} by ${height}`];
+        },
+      );
+      await wish(
+        'The page at the right should come first.',
+        'It is pressed in its margin, and Move earlier',
+        2,
+        async () => {
+          await press(2, 588, 300);
+          await then(() => app.panel.do('earlier'));
+        },
+        async () =>
+          (await pageWith('chart-room')) === 2 && (await boxes(1)).some((one) => one.name === dogs),
+      );
+      await wish(
+        'One more page after these two.',
+        'The second is pressed in its margin, and Add page',
+        2,
+        async () => {
+          await press(2, 588, 700);
+          await then(() => app.panel.do('add'));
+        },
+        async () => {
+          const now = await pages();
+          const own = now[2].boxes.filter((one) => one.carries === 'element' && one.height > 20);
+          return [now.length === 5 && !own.length, `${now.length} pages`];
+        },
+      );
+      const left = async (name) => app.exists(`[data-go-on="${name}"]`);
+      const birthday = (await boxes(2)).find((one) => near(one.height, 130, 2)).name;
+      await wish(
+        'There is no room for all of the birthday.',
+        'The red sign at its box is pressed, and a box drawn for the rest, on the page that is new',
+        2,
+        async () => {
+          await at(2, 300, 640);
+          await app.click(`[data-go-on="${birthday}"]`);
+          await sleep(300);
+          await drag(3, [40, 60], [550, 200]);
+        },
+        async () => {
+          await at(2, 300, 640);
+          await sleep(300);
+          const { said } = (await boxes(2)).find((one) => one.name === birthday);
+          const rest = (await boxes(3)).find((one) => one.said === said);
+          return [!(await left(birthday)) && !!rest?.things.length, rest?.things.length];
+        },
+      );
+      await wish(
+        'The yellow box should stand on the other page too.',
+        'It is pressed, Copy; the other page pressed in its margin, and Paste',
+        4,
+        async () => {
+          const { x, y } = await yellow(1);
+          await press(1, x + 160, y + 60);
+          await app.keys(['Control', 'c']);
+          await sleep(400);
+          await press(2, 588, 700);
+          await then(() => app.keys(['Control', 'v']));
+        },
+        async () => !!(await yellow(1)) && !!(await yellow(2)),
       );
     },
   );
