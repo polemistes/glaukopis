@@ -78,6 +78,24 @@ export function namedBy(carries: unknown): string | null {
 
 const round = (points: number) => Math.round(points * 100) / 100;
 
+/** Whether what is turned by so many degrees stands on its side: turned a quarter, the one way or the other. */
+export const isOnSide = (turn: number): boolean => Math.abs((Math.abs(turn) % 180) - 90) < 0.01;
+
+/** Whether how high a box is, is said, and does not follow from what is in it. */
+export const isHigh = ({ height, top, foot }: Readonly<Record<string, unknown>>): boolean =>
+  typeof height === 'number' || (typeof top === 'number' && typeof foot === 'number');
+
+/**
+ * The room that a box says it has, from where a map tells that it stands, which is before it is turned about its
+ * middle. One that stands on its side, and says how high it is (`high`), says that which it takes of the page so.
+ */
+export function roomOf(rect: Rect, turn: unknown, high: boolean): Rect {
+  if (!high || typeof turn !== 'number' || !isOnSide(turn)) return rect;
+  const { x, y, width, height } = rect;
+  const aside = (width - height) / 2;
+  return { x: x + aside, y: y - aside, width: height, height: width };
+}
+
 /**
  * Where a box stands, as it is said: from the margins of its page, the inner
  * being that at the spine, below nought where it is past them; from the edges
@@ -228,6 +246,12 @@ const FRONTMOST = 99;
 /** Where a box comes that is drawn on a page now: in front of every box there, as the last drawn is in any drawing. */
 export const inFront = (map: PageMap) =>
   Math.min(FRONTMOST, Math.max(0, ...map.boxes.map((box) => box.order ?? 0)) + 1);
+
+/** In front of all boxes of a page but one, by its name; and behind them. */
+export function atEnd(map: Pick<PageMap, 'boxes'>, but: string, front: boolean): number {
+  const others = map.boxes.filter((box) => box.name !== but).map((box) => box.order ?? 0);
+  return front ? Math.min(FRONTMOST, Math.max(0, ...others) + 1) : Math.min(0, ...others) - 1;
+}
 
 /**
  * Draws a box on a page, for that page alone, or while an option of a choice is changed for all that are made as it: with what is said of it, its
@@ -447,7 +471,8 @@ export function carryBox(
   const rest = Object.fromEntries(
     Object.entries(was).filter(([key]) => !(PLACE as readonly string[]).includes(key)),
   );
-  const said: BoxSaid = { ...rest, ...placeSaid(to.map, to.page, rect) };
+  const room = roomOf(rect, was.turn, true);
+  const said: BoxSaid = { ...rest, ...placeSaid(to.map, to.page, room) };
   // A box of another name may stand there already, as one of a page whose boxes were copied.
   const named = to.map.boxes.some((box) => box.name === name) ? `b${newId().slice(0, 8)}` : name;
   let kept: string | null = null;

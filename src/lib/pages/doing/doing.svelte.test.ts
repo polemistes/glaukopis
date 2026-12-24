@@ -1262,6 +1262,26 @@ describe('a box turned a quarter', () => {
     expect(saidOf(there, 'side')).toEqual(at);
     project.undo();
     expect(said().adjusted).toEqual([]);
+    // One that stands so, told of as it is before it is turned: it is moved with its room, and lies down where it stood.
+    const [text, side, number] = core.boxes;
+    core.boxes = [text, { ...side, turn: -90, x: 100, y: 150, width: 300, height: 100 }, number];
+    core.looks = { side: { turn: -90, inner: 150, width: 100, top: 0, height: 300 } };
+    await there.doing.lent.pages.refresh(true);
+    await take(ways.page);
+    await take(ways.box);
+    there.moving.nudge(10, 20);
+    await settled();
+    expect(saidOf(there, 'side')).toEqual({ inner: 160, width: 100, top: 20, height: 300 });
+    project.undo();
+    adjusting.fix(0, adjusting.dialOf('turn')!);
+    await settled();
+    expect(saidOf(there, 'side')).toEqual({ ...at, turn: 0 });
+    project.undo();
+    core.boxes = [text, side, number];
+    core.looks = { side: { turn: 0 } };
+    await there.doing.lent.pages.refresh(true);
+    await take(ways.page);
+    await take(ways.box);
     // By any other angle it is turned as it is.
     adjusting.fix(30, adjusting.dialOf('turn')!);
     await settled();

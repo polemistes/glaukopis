@@ -36,10 +36,17 @@ describe('how text goes about a picture or a box', () => {
   });
 
   it('is said of a box by its distance, or by what is in front', () => {
-    expect(saidOfBox('square', { away: 9 })).toEqual({ away: 9, around: 'square' });
-    expect(saidOfBox('shape', { away: null })).toEqual({ away: 6, around: 'shape' });
-    expect(saidOfBox('over', { away: 9 })).toEqual({ away: null, order: -1 });
-    expect(saidOfBox('under', {})).toEqual({ away: null, order: 1 });
+    const map = { boxes: [box('text', 'text', 0, 0), box('b1', 'figure', 0, 0)] };
+    const of = (...[going, look]: [Parameters<typeof saidOfBox>[0], object]) =>
+      saidOfBox(going, look as Record<string, unknown>, map, 'b1');
+    expect(of('square', { away: 9 })).toEqual({ away: 9, around: 'square' });
+    expect(of('shape', { away: null })).toEqual({ away: 6, around: 'shape' });
+    expect(of('over', { away: 9 })).toEqual({ away: null, order: -1 });
+    expect(of('under', {})).toEqual({ away: null, order: 1 });
+    // Among boxes that say themselves where they come it is in front of all, or behind them.
+    map.boxes.push({ ...box('b2', 'element', 0, 0), order: 4 });
+    map.boxes.unshift({ ...box('b3', 'element', 0, 0), order: -2 });
+    expect([of('under', {}).order, of('over', {}).order]).toEqual([5, -3]);
   });
 
   it('has its own shape to go round where it is a picture or is cut to one', () => {

@@ -30,7 +30,7 @@ import { readBody } from '$lib/project/model/text';
 import { putWritten } from '$lib/references/copying';
 import { newId } from '$lib/util/id';
 import { placeFor } from '../adding/picture';
-import { carriedOf, drawBox, drawnOf, inFront, placeSaid, type Rect } from '../drawn-boxes';
+import { carriedOf, drawBox, drawnOf, inFront, placeSaid, roomOf, type Rect } from '../drawn-boxes';
 import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from '../laying';
 import { AWAY } from '../moving/placing';
 import { heldBy, stepOf, type Way } from '../ways';
@@ -315,7 +315,8 @@ async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingH
   all.forEach((one, i) => {
     const rect = stands(one.rect);
     const order = inFront(map) + i;
-    const { height, ...place } = placeSaid(map, size, rect);
+    const room = one.is === 'box' ? roomOf(rect, one.said.turn, one.high) : rect;
+    const { height, ...place } = placeSaid(map, size, room);
     const draw = (said: BoxSaid, home?: Parameters<typeof drawBox>[4]) => {
       const name = drawBox(project, at, map, { ...said, order }, home);
       if (name) boxes.push(name);

@@ -12,7 +12,7 @@
  */
 
 import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
-import type { Rect } from '../drawn-boxes';
+import { atEnd, type Rect } from '../drawn-boxes';
 import type { Edge } from '../dragging';
 
 /**
@@ -55,20 +55,22 @@ export function goingOfBox(
 export const isShaped = (look: Readonly<Record<string, unknown>>, picture: boolean) =>
   picture || (!!look.shape && look.shape !== 'square');
 
-/** In front of the boxes of the text of a page, or behind them, of which those say nothing. */
-const IN_FRONT = 1;
-const BEHIND = -1;
 /** As far as other texts keep from a box that is said to have them go round it, where it said nothing before. */
 const AWAY_OF_BOX = 6;
 
 /**
  * What a box says, where the text is to go about it so: round it, as far as
  * it keeps now or else a little; over it or under it, of which no text keeps
- * any distance from it.
+ * any distance from it, and which lies behind all others of its page, or in front of them.
  */
-export function saidOfBox(going: Going, look: Readonly<Record<string, unknown>>): BoxSaid {
-  if (going === 'over') return { away: null, order: BEHIND };
-  if (going === 'under') return { away: null, order: IN_FRONT };
+export function saidOfBox(
+  going: Going,
+  look: Readonly<Record<string, unknown>>,
+  map: Pick<PageMap, 'boxes'>,
+  name: string,
+): BoxSaid {
+  if (going === 'over' || going === 'under')
+    return { away: null, order: atEnd(map, name, going === 'under') };
   const away = typeof look.away === 'number' ? look.away : AWAY_OF_BOX;
   return { away, around: going };
 }

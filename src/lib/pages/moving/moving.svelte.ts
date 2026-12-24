@@ -20,7 +20,7 @@ import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Adjusting } from '../adjusting.svelte';
 import { sayOfBoxHere } from '../boxes/here';
-import { carriedOf, drawBox, drawnOf, type Rect } from '../drawn-boxes';
+import { carriedOf, drawBox, drawnOf, isHigh, roomOf, type Rect } from '../drawn-boxes';
 import type { Pages } from '../pages.svelte';
 import { aroundOf, bounds, edgesOn, linesAt, type Edges } from '../snapping';
 import type { Taking } from '../taking.svelte';
@@ -397,8 +397,13 @@ export class Moving {
     return (await this.#pages.all({ page: way.page, box: box.name }))?.look ?? {};
   }
 
-  #placeSaid({ map, size, rect, box }: Thing, to: Rect, said: Readonly<Record<string, unknown>>) {
-    const place = placeOf(map, size, to, said, rect, box.carries === 'text');
+  #placeSaid(
+    { map, size, rect, turn, box }: Thing,
+    to: Rect,
+    said: Readonly<Record<string, unknown>>,
+  ) {
+    const room = (of: Rect) => roomOf(of, turn, isHigh(said));
+    const place = placeOf(map, size, room(to), said, room(rect), box.carries === 'text');
     // An image that was placed is as high as it comes to at its width.
     if (box.carries === 'figure' && typeof said.height !== 'number') delete place.height;
     return place;

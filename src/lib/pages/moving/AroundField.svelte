@@ -47,7 +47,9 @@
     size="sm"
     value={going}
     {options}
-    onchange={(value) => adjusting.sayOfBox(saidOfBox(value as Going, look))}
+    onchange={(value) => {
+      if (now?.map && box) adjusting.sayOfBox(saidOfBox(value as Going, look, now.map, box.name));
+    }}
   />
 </span>
 
