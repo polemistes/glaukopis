@@ -10,8 +10,10 @@ import { languages, t } from '$lib/i18n';
 import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
 import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
+import { fieldName } from '$lib/figures/fields';
 import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
+import { inlineText } from '$lib/project/model/text';
 import { isPictureBox, stepOf, type There, type Way } from './ways';
 
 /** What is read to say what something is. */
@@ -21,7 +23,7 @@ export interface About {
   at: string;
   pages: readonly PageOf[];
   single: boolean;
-  /** What elements without a name are called, by their ids. */
+  /** What elements without a name are called, by their ids: also what the fields in them say. */
   called: Readonly<Record<string, string>>;
   /** The elements that boxes contain, by their ids: the first and the last page that each stands on in such a box. */
   boxed?: Readonly<Record<string, readonly [number, number]>>;
@@ -32,11 +34,22 @@ export interface About {
 /** A page by its number as it is printed, or its count where it has none. */
 export const pageName = (pages: readonly PageOf[], n: number) => pages[n - 1]?.label || String(n);
 
-/** What an element is called: by its own name, or else by the division of the document that it is. */
+/** What the fields of a text are called that is one paragraph with nothing else in it, as that of a box with the number of the page; nothing of any other. */
+function fieldsNamed(project: Project, id: string): string {
+  if (project.fragment(id, 'body')?.length !== 1) return '';
+  const [block] = project.blocksOf(id);
+  if (block?.kind !== 'paragraph') return '';
+  const others = block.content.filter((one) => one.kind !== 'text' || one.text.trim());
+  if (!others.length || others.some((one) => one.kind !== 'field')) return '';
+  return inlineText(block.content, false, fieldName).trim();
+}
+
+/** What an element is called: by its own name, or else by the division of the document that it is, or by the fields that alone stand in it. */
 export const elementName = (
   { project, called }: Pick<About, 'project' | 'called'>,
   id: string,
-): string => project.node(id)?.title.trim() || called[id] || t('project-untitled');
+): string =>
+  project.node(id)?.title.trim() || called[id] || fieldsNamed(project, id) || t('project-untitled');
 
 /**
  * What is called otherwise than by a kind of the writer's, by the styles that

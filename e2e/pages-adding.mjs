@@ -306,6 +306,32 @@ try {
     written.length === 1 && written[0].page === 2 && written[0].words === 'Snow fell.',
     JSON.stringify(written.map((one) => [one.page, one.words])),
   );
+  // A box with the title alone, by Field, and one with the number of the page.
+  for (const [field, y] of [
+    ['Title', 200],
+    ['Page number', 320],
+  ]) {
+    await takenLetGo(app);
+    await toPage(1);
+    await choose('Text box');
+    await drawing(1, { x: 150, y }, { x: 400, y: y + 60 });
+    await letGo();
+    await app.panel.do('field');
+    await app.waitFor('.menu');
+    await remade(app, () => app.clickText('.menu [role="menuitem"]', field));
+  }
+  await inMargin(1);
+  const layers = await until('the boxes in Layers', async () => {
+    const all = await app.exec(
+      `return [...document.querySelectorAll('[data-layer]')].map((one) => one.textContent.replace(/\\s+/g, ' ').trim())`,
+    );
+    return all.length === 2 ? all : null;
+  });
+  check(
+    'Layers calls a box by what its field says, or by the name of that',
+    layers.join() === 'Text box Page number,Text box The winter',
+    layers.join(),
+  );
   await app.screenshot('adding-empty.png');
 
   const errors = await app.pageErrors();

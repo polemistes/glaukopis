@@ -22,8 +22,9 @@ use super::laying::{PageLaid, laid_of};
 use crate::read::adjusting::{NumbersAt, NumbersHold};
 use crate::read::design::PageNumbers;
 use crate::read::fonts::{Carrying, Whose, fonts};
+use crate::read::order::Is;
 use crate::read::picture::Framed;
-use crate::read::reading::{Item, Place, Step, What};
+use crate::read::reading::{Element, Item, Place, Step, Text, What};
 use crate::read::settings::key_of;
 use crate::read::shapes::Shape;
 use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
@@ -247,7 +248,8 @@ pub struct PagesMade {
     /// What was asked for in surroundings that are no more, or of what is gone, by its id: it does nothing now.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub asleep: Vec<String>,
-    /// What elements without a name are called, by their ids: the division that each is.
+    /// What elements without a name are called, by their ids: the division that each is, or what is said by the fields
+    /// that stand in it, as the title in a box.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub called: BTreeMap<String, String>,
     /// The elements and the pictures that boxes name, by their ids: the first
@@ -276,6 +278,15 @@ fn waiting(of: &PageBox, own: bool) -> Option<Waiting> {
     is_there.then(|| Waiting { name: of.name.to_string(), waits: of.waits, x, y, width, height, turn: of.turn })
 }
 
+/// The words of an element that is one paragraph with fields, of which any says something: nothing of one that has what
+/// only the pages can say, since that is another on each.
+fn said_in(book: &Book, element: &Element) -> Option<String> {
+    let [Item { what: What::Text(Text { ready, .. }), .. }] = book.flow.read.items.get(element.items.clone())? else {
+        return None;
+    };
+    (ready.says == Some(true) && ready.fields.is_empty()).then(|| ready.text.trim().to_owned())
+}
+
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
 pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let numbered = Numbered::of(book);
@@ -301,10 +312,8 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
     let called = nameless.filter_map(|e| {
-        Some((
-            e.id.as_deref()?.to_owned(),
-            book.design.called(&e.is.as_ref()?.id, book.flow.read.about.language.as_deref()),
-        ))
+        let division = |is: &Is| book.design.called(&is.id, book.flow.read.about.language.as_deref());
+        Some((e.id.as_deref()?.to_owned(), e.is.as_ref().map(division).or_else(|| said_in(book, e))?))
     });
     let (fonts, of_fonts) = fonts_of(book);
     PagesMade {

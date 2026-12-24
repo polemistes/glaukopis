@@ -179,6 +179,23 @@ fn a_header_is_the_same_on_every_page_with_what_each_says_of_itself() {
 }
 
 #[test]
+fn an_element_without_a_name_is_called_what_its_fields_say_where_that_is_the_same_on_every_page() {
+    let one = |id: &str, content| Section { blocks: vec![para(content)], ..beside(id, 0, 0) };
+    let boxed = vec![
+        one("title", vec![field(Says::Title)]),
+        one("page", vec![field(Says::Page)]),
+        one("author", vec![field(Says::Author)]),
+        one("words", vec![text("The end")]),
+    ];
+    let all = Document { title: vec![text("The sea")], ..with(vec![told("a", 1, 20)], boxed) };
+    let shown = |(n, id): (usize, &str)| (id.to_owned(), json!({"carries": {"element": id}, "top": 30 * n}));
+    let boxes: serde_json::Map<_, _> =
+        ["title", "page", "author", "words"].into_iter().enumerate().map(shown).collect();
+    let called = pages_told(&book(&all, &first(boxes.into())), &[]).called;
+    assert_eq!(called.into_iter().collect::<Vec<_>>(), [("title".to_owned(), "The sea".to_owned())]);
+}
+
+#[test]
 fn a_paragraph_whose_fields_come_to_nothing_is_not_printed_on_that_page() {
     let mut header = head(vec![text("Page "), field(Says::Page)]);
     header.blocks.push(para(vec![text("By "), field(Says::Author)]));

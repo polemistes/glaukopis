@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
+import type { Says } from '$lib/api/text';
 import { Project } from '$lib/project/model/project.svelte';
+import { paragraph } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { newForBox, PAGE_NUMBER } from '$lib/document/boxes';
 import { lineOf, tableAt } from '../fixtures';
@@ -80,6 +82,15 @@ describe('what lies on a page', () => {
       ['Text box', 'the sea rises, and twice it…'],
     ]);
     expect(layers[0].way).toEqual({ page: 3, box: { name: 'shape', nth: 0 } });
+  });
+
+  it('is of a text with a field alone what that says, or what it is called where that is not known', () => {
+    const words = (says: Says, told?: string) => {
+      const said = newForBox(project, PROJECT, { blocks: [paragraph([{ kind: 'field', says }])] });
+      const called = told ? { [said]: told } : {};
+      return layersOf(map(box('a', { carries: 'element', said })), { ...about, called })[0].words;
+    };
+    expect([words('title', 'The sea'), words('page')]).toEqual(['The sea', 'Page number']);
   });
 
   it('is said once where the name and the first words are the same', () => {

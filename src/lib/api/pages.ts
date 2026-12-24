@@ -566,7 +566,7 @@ export interface PagesMade {
   fonts?: FontUsed[];
   /** What was asked for in surroundings that are no more, by its id: it does nothing now. */
   asleep?: string[];
-  /** What elements without a name are called, by their ids: the division of the document that each is, a scene. */
+  /** What elements without a name are called, by their ids: the division of the document that each is, a scene; or what the fields in it say. */
   called?: Record<string, string>;
   /**
    * The elements and the pictures that boxes name, by their ids: the first
