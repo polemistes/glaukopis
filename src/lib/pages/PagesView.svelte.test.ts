@@ -1309,7 +1309,7 @@ describe('the panel beside the pages', () => {
   describe('Layers', () => {
     const layers = (target: HTMLElement) =>
       [...panel(target)!.querySelectorAll<HTMLElement>('[data-layer]')].map((one) => [
-        ...[...one.children].map((c) => c.textContent),
+        ...[...one.querySelectorAll('span')].map((c) => c.textContent),
         one.getAttribute('aria-current') === 'true',
       ]);
 
