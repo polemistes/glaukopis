@@ -1,7 +1,7 @@
 # Working with the pages
 
-A plan, written 2026-12-23. The owner reads it before anything is built, and says
-when to begin.
+A plan, written 2026-12-23. All of it is built (2026-12-24). What was decided on the way, and what the owner is to be told, stands
+at its end. The owner goes through the wishes beside the sketch in the program.
 
 **It is to be easy to understand how to get to the result one wants.** The owner, of how
 it is today: it was difficult even to know whether certain things were possible, and that
@@ -12,9 +12,9 @@ The means is one way of working: **a thing on a page is selected, and then chang
 the same way whatever it is. The box that holds the text of a novel is selected and
 changed as a box on a poster is.
 
-There are four steps. The code is moved, with nothing changed for the writer: done. The owner
-gets a sketch that can be clicked, and judges it: done. Then what the page engine is to be able to
-do is built, and then the window. The owner says when each of these two begins.
+There are four steps, all done. The code is moved, with nothing changed for the writer. The owner
+gets a sketch that can be clicked, and judges it. Then what the page engine is to be able to
+do is built, and then the window.
 
 **The obviously right thing, most of the time, is enough** (the owner, 2026-12-23). The program
 is not to take care of everything that can happen to a text and its pages: sometimes the writer
@@ -741,7 +741,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   the novel and the poster are made from a plain document by what the window does, saved, and give the same pages as those
   of the program.
 
-### 12. The whole gone through
+### 12. The whole gone through (done 2026-12-24)
 
 - The list of wishes beside the sketch is gone through in the program, each in the way that the sketch has it.
 - The list in the test of the table is empty. `src/lib/pages/README.md` and the guide say what holds now.
@@ -930,7 +930,7 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - ***Text wrap* of an equation in line** is grey: it stands above and below.
 - ***Position*** has *In line*, *Top*, *Bottom* and *Free*, and then on which page: that of the *Text before* or the *Text after*.
 - **The heading, the count and the style of the text** of a box are said of all the boxes that the text goes through, and not of one of them.
-- ***On the next page*** is at an image box too, where the same image can come again.
+- **An image box** that comes on many pages has the same image on each, and has no *On the next page*.
 - ***First page design*** and ***Pages after it*** say for a chapter with pages of its own which designs these have, beside the row of pages, where the
   same can be done with the pages themselves. Designs made for it are named after it.
 - **A text that begins in a new box** is an element where new texts of the project go, *Boxes*, unless it is moved, and keeps the name that the writer gives it.
@@ -941,6 +941,13 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **A kind that is based on another** does not take over what that begins with. *Text* has no key and begins with nothing.
 - ***Styles***, in the panel of the document, lists every style, so that also what stands on no page can be given its look.
 - **A text can be made smaller to 5 %** to fit its box. The least was 20 %, and the poster of the program needs 8.
+- **The lines *Continued on page* and *Continued from page*** are written in on the page, or in the panel, and have no bold and no italic: the look of the whole
+  line is a style, *Continued*. One that is emptied stays empty. They are printed only where a line of the text has room beside them.
+- ***Field*** stands among what can be done with a box, and can be pressed while the cursor waits in one that is empty.
+- **The text of a box** goes round what lies in front of it, and stands on what lies behind it.
+- **What is drawn on a page follows the text** only where the page has the main text, and no text that is itself in a box that was drawn.
+- ***Is hidden by it* and *Is printed over it*** bring the box in front of all others on the page, or behind them.
+- **What is turned a quarter** stands on its side, with the room for its text along its length.
 - **What is dragged need not be selected first**: a press that moves takes it.
 - **Where a thing is moved that stands on several pages**, *Applies to* says for which. Several things that are moved together are moved
   on their own pages alone.
@@ -977,3 +984,13 @@ When all is finished: what could be lost of the owner's own files, and what was 
   is chosen again. So it is with types of the writer's own that were saved before.
 - **Where a paragraph that a page of the writer's own follows is deleted**, or another document type is chosen, that page is no longer shown. Undo brings it back.
 - **Not built**: what is otherwise on pages at the left can be changed where a type says it, but not begun, but for where a box stands (*Mirror on facing pages*).
+- **In the program for the phone** nothing of this was tried.
+- **While one writes on the pages** there are no marks for spelling and no writing tools: these are in the text view. Input methods, for writing Chinese
+  and Japanese, were not tried.
+- **Text in a circle** begins at the top at the left, partly outside the circle, until it is aligned by hand. **Text on a dark ground** stays black until it
+  is given a colour.
+- **The colour of a page** and *Rotation* stand in groups that are closed: one step more each than in the sketch.
+- **The name of the computer** is not kept with what is collected in the Inbox: what is to give it is called by nothing. It is older than this work, and was
+  left.
+- **18 commands of the program's shell** are called by no window, most of them for the snippets as they were. They were left.
+- **Words that got another name**, in English and Norwegian, have the old one in the other languages.
