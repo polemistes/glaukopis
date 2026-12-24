@@ -1,18 +1,16 @@
 /**
  * All that lies on a page, in the one pile that it lies in, from front to back: each box of its map,
- * with what it is called by what it contains, and the first words of that, so that several of one
+ * with what it is called, as when it is taken, and the first words of what it contains, so that several of one
  * kind are told apart. *Layers* has all of the page, and the menu of a right click what of it lies at
  * a point, as a click finds it there (`waysAt` in `ways.ts`). Plain functions over the map of a page,
  * tested on their own.
  */
 
 import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
-import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { lettersAt, shortened } from '../told/said';
 import { boxName, elementName, nameOf, type About } from '../told';
-import { isNumberBox } from '../boxes/contained';
 import type { TakenOut } from '../boxes/on-pages';
 import { thereOn, wayOf, type PageSize, type Way } from '../ways';
 
@@ -22,12 +20,6 @@ export interface Layer {
   name: string;
   /** Its first words; nothing where it has none. */
   words: string | null;
-}
-
-/** What a box is called where all are listed: notes and the number of the page are told from the others. */
-function layerName(box: MapBox, project: Project): string {
-  if (box.carries === 'notes') return t('pages-carries-notes');
-  return isNumberBox(project, box) ? t('pages-carries-number') : boxName(box);
 }
 
 /** The first words of a text as they stand on the page: of the line that it begins with there. */
@@ -49,17 +41,24 @@ function wordsOf(box: MapBox, about: Pick<About, 'project' | 'called'>): string 
 }
 
 /** A box as it is listed. */
-function layerOf(map: PageMap, box: MapBox, about: Pick<About, 'project' | 'called'>): Layer {
+function layerOf(
+  map: PageMap,
+  box: MapBox,
+  about: Pick<About, 'project' | 'called' | 'pages'>,
+): Layer {
   const words = wordsOf(box, about);
   return {
     way: wayOf(map, box),
-    name: layerName(box, about.project),
+    name: boxName(box, about.pages[map.number - 1]?.waits ?? []),
     words: words && shortened(words),
   };
 }
 
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */
-export function layersOf(map: PageMap, about: Pick<About, 'project' | 'called'>): Layer[] {
+export function layersOf(
+  map: PageMap,
+  about: Pick<About, 'project' | 'called' | 'pages'>,
+): Layer[] {
   const all = map.boxes.map((box) => ({ box, layer: layerOf(map, box, about) }));
   const listed = all.filter(({ box, layer }) => !box.byLine || !layer.way.box!.nth);
   // A map has what is in front last.
@@ -76,7 +75,7 @@ export const outOf = (
 ): OutLayer[] =>
   out.map((of) => {
     const words = wordsOf(of.box, about);
-    return { of, name: layerName(of.box, about.project), words: words && shortened(words) };
+    return { of, name: boxName(of.box), words: words && shortened(words) };
   });
 
 /**

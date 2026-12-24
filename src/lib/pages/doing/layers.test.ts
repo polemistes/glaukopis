@@ -69,9 +69,9 @@ describe('what lies on a page', () => {
       about,
     );
     expect(layers.map(({ name, words }) => [name, words])).toEqual([
-      ['Box', null],
+      ['Shape', null],
       ['Image', null],
-      ['Page number', 'Page number'],
+      ['Text box', 'Page number'],
       ['Text box', 'The tides'],
       // The words that the text has on this page, and no more of them than are shown.
       ['Text box', 'the sea rises, and twice it…'],

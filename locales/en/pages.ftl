@@ -88,7 +88,7 @@ pages-box-text = Text box
 pages-box-image = Image box
 # One that waits for an element of the document.
 pages-box-element = Element box
-# Another part of a page: one with nothing in it, the notes.
+# One with nothing in it.
 pages-box = Box
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Tie

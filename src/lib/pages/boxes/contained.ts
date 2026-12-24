@@ -33,6 +33,8 @@ export function offersContains(box: MapBox | undefined): box is MapBox {
 /** What the button of a box says that it contains. */
 export function containsTold(box: MapBox, about: About): string {
   if (box.carries === 'text') return t('pages-contains-text');
+  // One that waits says itself what for.
+  if (box.waits) return t('pages-carries-nothing');
   return carried(box, about);
 }
 

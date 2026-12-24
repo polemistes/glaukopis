@@ -173,6 +173,7 @@ export function boxName(box: MapBox | undefined, bare?: PageOf['waits']): string
   if (box.waits) return t(box.waits === 'image' ? 'pages-box-image' : 'pages-box-element');
   if (box.carries === 'figure') return figureName(box);
   if (box.carries === 'number') return t('pages-number');
+  if (box.carries === 'notes') return t('pages-carries-notes');
   if (isPictureBox(box)) return t('pages-box-image');
   if (['text', 'element', 'name'].includes(box.carries)) return t('pages-box-text');
   if (box.carries !== 'nothing' || !bare || bare.some(({ name }) => name === box.name))
