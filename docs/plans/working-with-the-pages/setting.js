@@ -253,21 +253,21 @@ function* pour(doc, blocks, run = {}) {
   function* words(p) {
     const s = styleOf(doc, p);
     const lh = s.size * s.lead;
-    const fields = fieldsIn(p.t);
+    const fields = fieldsAt(p);
     // Nothing is printed of a paragraph where none of its fields has anything to say; where one writes in it, each is a question mark.
     const here = fields.length && writing()?.j === p.id;
-    const says = (f) => String(R.says?.(f) ?? '') || (here ? '?' : '');
+    const says = ({ f, of }) => String(R.says?.(f, of) ?? '') || (here ? '?' : '');
     if (fields.length && fields.every((f) => !says(f))) return;
     const parts = () => {
       let at = 0;
       return p.t.split(' ').map((t) => {
         const own = (p.m ?? []).filter((m) => m.a < at + t.length && m.b > at);
-        const signs = fields.length ? [...t].flatMap((c, k) => (Object.values(FIELD).includes(c) ? [k, k + 1] : [])) : [];
+        const signs = fields.length ? [...t].flatMap((c, k) => (fields.some((f) => f.at === at + k) ? [k, k + 1] : [])) : [];
         const cuts = [...new Set([0, t.length, ...signs, ...own.flatMap((m) => [m.a - at, m.b - at])])].filter((c) => c >= 0 && c <= t.length).sort((a, b) => a - b);
         const pieces = cuts.slice(1).map((c, k) => {
           const st = Object.assign({ ...s }, ...own.filter((m) => m.a - at <= cuts[k] && m.b - at >= c).map((m) => m.s));
           const letters = t.slice(cuts[k], c);
-          const field = fields.find((f) => FIELD[f] === letters);
+          const field = fields.find((f) => f.at === at + cuts[k] && c === cuts[k] + 1);
           const shown = field ? says(field) : letters;
           return { t: letters, st, w: wide(shown, st), ...(field && { shown }) };
         });
@@ -414,7 +414,7 @@ function layOnce(doc, pins, gaps, told, marks) {
       const first = !run.boxes.some((at) => at.pg === pg);
       const obs = about(b);
       for (let c = 0; c < cols && !run.done; c++)
-        run.done = run.gen.next({ x: whole.x + c * (wide + b.gap), y: whole.y, w: wide, h: whole.h, obs, items: one.items, page: pg.n, first: first && !c, whole, says: (f) => fieldSays(told, pg, b, f) }).done;
+        run.done = run.gen.next({ x: whole.x + c * (wide + b.gap), y: whole.y, w: wide, h: whole.h, obs, items: one.items, page: pg.n, first: first && !c, whole, says: (f, of) => fieldSays(told, pg, b, f, of) }).done;
       run.boxes.push({ pg, one, had: one.items.length > 0 });
       // In a round shape the words stand in the middle of it.
       const foot = Math.max(...one.items.map((i) => i.y + (i.all ?? i.h)));
@@ -528,24 +528,19 @@ function textBeside(block) {
 const sideOf = (block, beside = textBeside(block)) => (beside[block.fixed.side] ? block.fixed.side : beside.before ? 'before' : 'after');
 
 /** What a field says in a box of a page. */
-function fieldSays(told, pg, b, f) {
+function fieldSays(told, pg, b, f, of) {
   if (f === 'page') return pg.label;
   if (f === 'title') return nameOfEl(el(P().doc));
-  return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${b.id}`)?.[f] ?? '');
+  return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${of || b.id}`)?.[f] ?? '');
 }
-/** What is known when all pages are laid: how many they are, and for a box that tells of a run, where that goes on and comes from. */
+/** What is known when all pages are laid: how many they are, and for each box of a text where that goes on and comes from. */
 function toldBy(pages) {
   const boxes = new Map();
-  for (const pg of pages)
-    for (const { b } of pg.boxes) {
-      // Of the text of the box itself, or of the text box that it was told to tell about.
-      const of = b.of || b.id;
-      const all = [...pages.runs.values()].find((r) => r.boxes.some((at) => at.pg === pg && at.one.b.id === of))?.boxes;
-      if (!all) continue;
-      const k = all.findIndex((at) => at.pg === pg && at.one.b.id === of);
-      const label = (list) => (all[k].had ? (list.find((at) => at.had)?.pg.label ?? '') : '');
-      boxes.set(`${pg.id}|${b.id}`, { next: label(all.slice(k + 1)), previous: label(all.slice(0, k).reverse()) });
-    }
+  for (const { boxes: all } of pages.runs.values())
+    all.forEach((at, k) => {
+      const label = (list) => (at.had ? (list.find((one) => one.had)?.pg.label ?? '') : '');
+      boxes.set(`${at.pg.id}|${at.one.b.id}`, { next: label(all.slice(k + 1)), previous: label(all.slice(0, k).reverse()) });
+    });
   return { pages: pages.length, boxes };
 }
 const sameTold = (a, b) => a.pages === b.pages && JSON.stringify([...a.boxes]) === JSON.stringify([...b.boxes]);
@@ -615,7 +610,7 @@ function setOnce(doc, told) {
       if (one.what === 'image') one.src = el(one.b.text).pic.src;
       if (one.what !== 'words') continue;
       const { b } = one;
-      const R = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: 1e9, items: one.items, first: true, says: (f) => fieldSays(now_, pg, b, f) };
+      const R = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: 1e9, items: one.items, first: true, says: (f, of) => fieldSays(now_, pg, b, f, of) };
       const foot = pourIn(doc, b.paras, R);
       if (b.round) one.items.forEach((i) => shift(i, Math.max(0, (b.h - 2 * b.inset - foot + R.y) / 2)));
     }

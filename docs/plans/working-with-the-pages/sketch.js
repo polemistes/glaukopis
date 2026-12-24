@@ -370,7 +370,8 @@ function paint() {
   }
   S.sel = S.sel.map(whereNow).filter((r) => standsAt(r).length);
   // What one was asked to press for is no more, as where one went to another document.
-  for (const key of ['telling', 'goingOn']) if (S[key] && !boxNow(S[key])) S[key] = S.into = null;
+  if (S.goingOn && !boxNow(S.goingOn)) S.goingOn = S.into = null;
+  if (S.telling && (!boxNow(S.telling.ref) || !toldMark())) S.telling = S.into = null;
   if (S.tying && !placeOf(S.tying)) S.tying = null;
   drawPages();
   drawOver();
@@ -386,7 +387,7 @@ function paint() {
 function placeAsk() {
   const ask = $('#tying');
   if (ask.hidden) return;
-  const ref = S.telling ?? S.goingOn;
+  const ref = S.telling?.ref ?? S.goingOn;
   const word = S.tying && placeOf(S.tying);
   const r = ref ? around(boxNow(ref)) : word && { x: word.line.x, y: word.line.y, w: 0, h: word.line.h };
   const page = r && pageEl(ref ? pageNo(ref.p) : word.n)?.getBoundingClientRect();
@@ -415,6 +416,8 @@ const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 /** On something low or narrow the handles in the middle of its sides would hide what stands there. */
 const roomFor = (at) => HANDLES.filter((h) => (!['n', 's'].includes(h) || at.h * scale > 38) && (!['e', 'w'].includes(h) || at.w * scale > 38));
 function drawOver() {
+  // Something was changed, and is drawn whole in a moment.
+  if (waiting) return;
   const on = new Map();
   const put = (n, html) => on.set(n, (on.get(n) ?? '') + html);
   for (const page of set)
@@ -436,14 +439,16 @@ function drawOver() {
   if (writing()) {
     const box = holding(S.sel[0]);
     for (const at of box ? standsAt(box) : []) put(at.n, `<i class="written" style="${styleAt(at)}"></i>`);
-    // What stands there as a field is seen to be one while one writes.
+    // What stands there as a field is seen to be one while one writes, and most the one that the cursor is at.
+    const field_ = fieldHere();
     for (const { page, one, item } of box ? pieces() : [])
       if (page.id === box.p && one.b.id === box.b && item.lines)
         for (const line of item.lines) for (const word of line.words) {
-          let x = word.x;
+          let [x, letter] = [word.x, word.at];
           for (const piece of word.pieces) {
-            if (piece.shown) put(page.n, `<i class="field-in" style="${styleAt({ x, y: line.y, w: piece.w, h: line.h, about: one.b })}"></i>`);
+            if (piece.shown) put(page.n, `<i class="field-in${field_ && item.p === field_.p && letter === field_.at ? ' on' : ''}" style="${styleAt({ x, y: line.y, w: piece.w, h: line.h, about: one.b })}"></i>`);
             x += piece.w;
+            letter += piece.t.length;
           }
         }
   }
@@ -466,10 +471,10 @@ function drawOver() {
   const within = S.sel.length === 1 && holding(S.sel[0]) && boxNow(holding(S.sel[0]))?.text;
   for (const { a, b } of D().ties ?? []) if (S.tying || [a, b].some((one) => ROOT.get(one.i)?.id === within)) tied(a), tied(b);
   if (S.tying) tied(S.tying, ' first');
-  // The text box that this one tells about.
-  const told = S.telling ? null : tellsOf(S.sel.length === 1 && holding(S.sel[0]));
-  if (told) for (const at of standsAt(told[1])) put(at.n, `<i class="through told" style="${styleAt(at)}"></i>`);
-  if (S.telling) for (const { b, what } of pg(S.telling.p)?.boxes ?? []) if (what === 'text') put(pageNo(S.telling.p), `<i class="through${b.id === S.telling.b ? '' : ' told'}" style="${styleAt({ ...b, about: b })}"></i>`);
+  // The text boxes that the fields here tell about: those of a box, or the one that the cursor stands at.
+  const told = S.telling || S.sel.length !== 1 ? [] : tellsOf(holding(S.sel[0]));
+  for (const at of new Set(told.flatMap(([, to]) => standsAt(to)))) put(at.n, `<i class="through told" style="${styleAt(at)}"></i>`);
+  if (S.telling) for (const { b, what } of pg(S.telling.ref.p)?.boxes ?? []) if (what === 'text') put(pageNo(S.telling.ref.p), `<i class="through${b.id === S.telling.ref.b ? '' : ' told'}" style="${styleAt({ ...b, about: b })}"></i>`);
   if (S.goingOn) for (const at of standsAt(S.goingOn)) put(at.n, `<i class="through" style="${styleAt(at)}"></i>`);
   if (S.into) for (const at of S.into.box ? standsAt(S.into.box) : [S.into.at]) put(at.n, `<i class="coming" style="${styleAt(at)}"></i>`);
   const table = S.sel.length === 1 && tableOf(S.sel[0]);
@@ -486,7 +491,7 @@ function drawOver() {
   }
   $('#sheet').classList.toggle('adding', !!S.adding || !!S.goingOn);
   // A text never goes back: the pages before are out of reach while one says where it goes on.
-  for (const el of document.querySelectorAll('.page')) el.classList.toggle('past', (!!S.goingOn && Number(el.dataset.n) < pageNo(S.goingOn.p)) || (!!S.telling && Number(el.dataset.n) !== pageNo(S.telling.p)));
+  for (const el of document.querySelectorAll('.page')) el.classList.toggle('past', (!!S.goingOn && Number(el.dataset.n) < pageNo(S.goingOn.p)) || (!!S.telling && Number(el.dataset.n) !== pageNo(S.telling.ref.p)));
   drawThrough(S.lines && through[0]?.one.run ? through : [], told);
   const taken = S.sel.filter((r) => r.k === 'page').map((r) => pageNo(r.p));
   for (const el of document.querySelectorAll('.tab')) {
@@ -498,7 +503,7 @@ function drawOver() {
 }
 
 /** A line from the foot of each box of a text to the top of the next. */
-function drawThrough(through, told = null) {
+function drawThrough(through, told = []) {
   let svg = $('#through');
   if (!svg) {
     svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -516,25 +521,27 @@ function drawThrough(through, told = null) {
     return from && to ? `<path d="M${from} L${to}" marker-end="url(#arrow)"/><circle cx="${from[0]}" cy="${from[1]}" r="3.5"/>` : '';
   }).join('');
   // From the one to the nearest place of the other, where they do not touch.
-  let points = '';
-  const page = told && document.querySelector(`.page[data-n="${pageNo(told[0].p)}"]`)?.getBoundingClientRect();
-  if (page) {
-    const [a, b] = told.map((ref) => around(boxNow(ref)));
+  const points = told.map((pair) => {
+    const page = pageEl(pageNo(pair[0].p))?.getBoundingClientRect();
+    if (!page) return '';
+    const [a, b] = pair.map((ref) => around(boxNow(ref)));
     const near = (v, from, size) => Math.min(Math.max(v, from), from + size);
     const from = [near(b.x + b.w / 2, a.x, a.w), near(b.y + b.h / 2, a.y, a.h)];
     const to = [near(from[0], b.x, b.w), near(from[1], b.y, b.h)];
     const on = ([x, y]) => [page.left - sheet_.left + x * scale, page.top - sheet_.top + y * scale];
-    if (Math.hypot(from[0] - to[0], from[1] - to[1]) * scale > 4) points = `<path class="told" d="M${on(from)} L${on(to)}" marker-end="url(#arrow)"/>`;
-  }
+    return Math.hypot(from[0] - to[0], from[1] - to[1]) * scale > 4 ? `<path class="told" d="M${on(from)} L${on(to)}" marker-end="url(#arrow)"/>` : '';
+  }).join('');
   const html = (lines || points) && `<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>${lines}${points}`;
   if (svg.innerHTML !== html) svg.innerHTML = html;
 }
 
-/** A box that tells where another text goes on, and the box of that text. */
+/** A box with fields that tell where other texts go on, and each of the boxes of those texts. */
 function tellsOf(ref) {
   const one = ref ? boxSet(ref) : null;
-  const of = one?.b.of && pg(ref.p).boxes.find((at) => at.b.id === one.b.of);
-  return of ? [ref, boxRef(ref.p, of.b.id)] : null;
+  if (!one) return [];
+  const here = writing() ? [fieldHere()] : one.items.filter((i) => i.lines).flatMap((i) => fieldsAt(i.p));
+  const of = new Set(here.filter((x) => x?.of && TELLS.includes(x.f)).map((x) => x.of));
+  return [...of].filter((i) => pg(ref.p).boxes.some((at) => at.b.id === i)).map((i) => [ref, boxRef(ref.p, i)]);
 }
 /** The table that is selected, or that what is selected is in. */
 const tableOf = (ref) => {

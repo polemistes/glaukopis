@@ -161,15 +161,19 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
 
 ### Continued on page 5
 
-There are two more fields: *Page of the next box* and *Page of the previous box*. In a box whose text
-goes on in others the field tells of that text. A line under a text stands in a box of its own, since it
-would otherwise move with the text, and that box does not go on anywhere. So when the field is added
-there the writer is asked, at the box itself, to press the text box that it is to tell about; nothing is
-chosen for them, and until then the field says nothing. *Tells about*
-in the panel says which, and where the box is selected, the one it tells about is outlined with a line to
-it. (The owner, 2026-12-24, found the field telling of a box that they had not chosen.) The page number
-is always that of the page it stands on. A box of words prints nothing already where none of its fields has anything
-to say (`running.rs`), so the line is gone when the text does not go on.
+There are two more fields: *Page of the next box* and *Page of the previous box*. In a text that goes
+on in other boxes the field tells of that text. A line under a text stands in a box of its own, since it
+would otherwise move with the text, and what is in that box goes on nowhere. So when the field is added
+there the writer is asked, at the box itself, to press the text box that it is to tell about. Nothing is
+chosen for them, and until then the field says nothing.
+
+What a field tells about is kept with the field, and not with the box it stands in (the owner,
+2026-12-24), so that two fields in a box can tell about different texts. Where the cursor stands at a
+field the panel has *Field*, with what it shows and what it *Tells about*, and that text box is outlined,
+with a line to it. The page number is always that of the page it stands on.
+
+Nothing is printed already of a box of words where none of its fields has anything to say
+(`running.rs`), so the line is gone when the text does not go on.
 
 ### A newspaper, as an example
 
@@ -475,7 +479,8 @@ one element for the main text.
 5. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today
    empty pages are made up to it (`kept` in `carried.rs`).
 6. **A page that is added can follow the text.**
-7. **The fields** *Page of the next box* and *Page of the previous box*.
+7. **The fields** *Page of the next box* and *Page of the previous box*, each with the text box that it is
+   to tell about.
 8. **An image that is not in line can go with the text after it.** Today it goes with the place
    it is written at.
 

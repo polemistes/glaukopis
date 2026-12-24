@@ -15,6 +15,8 @@ const image = (w, ratio, caption, more = {}) => ({ type: 'image', id: id('f'), s
 const text = (font, size, lead, more = {}) => ({
   font, size, lead, align: 'left', colour: '#1f2528', indent: 0, before: 0, after: 0, bold: false, italic: false, ...more,
 });
+/** Words with a field after them, that tells about a text box: which one is kept with the field. */
+const telling = (s, t, f, of) => ({ ...para(s, t + FIELD[f]), m: [{ a: t.length, b: t.length + 1, s: {}, f: { id: id('m'), of } }] });
 /** A long paragraph in shorter ones, parted between sentences. */
 function parted(t, words = 120) {
   const out = [''];
@@ -139,7 +141,7 @@ function magazine() {
   plan.row = [
     sheet([
       box(m, top, wide, 60, { text: 'bear' }), bearBox,
-      box(m, top + 410, wide, 13, { paras: [para('goes', `Continued on page ${FIELD.next}`)], of: bearBox.id }),
+      box(m, top + 410, wide, 13, { paras: [telling('goes', 'Continued on page ', 'next', bearBox.id)] }),
       box(m, top + 440, wide, 150, { ...three, text: 'cook' }),
       box(-54, 210, 150, 14, { turn: -90, paras: [para('side', 'FARTHEST NORTH')] }),
     ]),
@@ -149,7 +151,7 @@ function magazine() {
     ]),
     sheet([box(m, top, wide, foot - top, { bg: '#e4ecec', inset: 40, text: 'advert' }), box(m + 130, top + 250, wide - 260, 300, { z: 2, text: 'photo' })]),
     sheet([
-      box(m, top, wide, 13, { paras: [para('goes', `Continued from page ${FIELD.previous}`)], of: bearOn.id }), bearOn,
+      box(m, top, wide, 13, { paras: [telling('goes', 'Continued from page ', 'previous', bearOn.id)] }), bearOn,
       box(m, top + 300, wide, foot - top - 300, { ...three, text: 'hoppers' }),
     ]),
   ];

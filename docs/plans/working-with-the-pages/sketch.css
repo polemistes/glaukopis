@@ -91,7 +91,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .over i.full { pointer-events: auto; cursor: pointer; } .over i.full:hover { background: #8f2f20; }
 .over i.through { outline: 1px solid var(--accent); outline-offset: 1px; opacity: .55; }
 .over i.count { display: grid; place-items: center; width: 17px !important; height: 17px !important; margin: -23px 0 0 -8px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 11px/1 Inter, sans-serif; }
-.over i.field-in { background: rgba(63, 113, 116, .16); border-radius: 2px; }
+.over i.field-in { background: rgba(63, 113, 116, .16); border-radius: 2px; } .over i.field-in.on { background: rgba(63, 113, 116, .38); }
 .over i.through.told { outline: 2px dashed var(--accent); opacity: .85; }
 #through path.told { stroke-dasharray: 5 4; }
 #through { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }

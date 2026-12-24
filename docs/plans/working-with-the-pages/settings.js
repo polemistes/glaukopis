@@ -71,7 +71,7 @@ function groupsOf(ref) {
     const whole = textFields(get, put).filter((f) => ['align', 'lead'].includes(f.id));
     const e = listOf(ref.i) && elementOf(ref.i);
     return [
-      ...(e ? [['', [nameField(e)]]] : []), ['Text', letters],
+      ...(e ? [['', [nameField(e)]]] : []), ...fieldGroup(ref), ['Text', letters],
       ['Paragraph', [...whole, pt('before', 'Space before'), pt('after', 'Space after'), mm(() => get().indent, (v) => put({ indent: v }), 'Indent', 'indent')]],
     ];
   }
@@ -90,6 +90,25 @@ function groupsOf(ref) {
     mm(() => standsAt(ref)[0]?.w ?? 0, (v) => sizeColumn(block, ref.c, v / whole()), 'Column width', 'col', { step: 2 }),
     ...textFields(() => styleOf(doc, cell), (said) => put(Object.keys(said)[0], (c) => Object.assign(c.o, said))),
   ]]];
+}
+
+/** The field that the cursor stands at: which it is, and, of one that tells where a text goes on, which text box it is about. */
+function fieldGroup(ref) {
+  const here = fieldHere(ref);
+  if (!here) return [];
+  const { p, at, f, of } = here;
+  const out = [{ id: 'field', label: 'Shows', type: 'select', options: Object.entries(FIELDS), get: () => f, set: (v) => ((p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)), asksFor({ ...here, f: v })) }];
+  if (TELLS.includes(f)) {
+    const box = holding(ref);
+    const texts = pg(box.p).boxes.filter((one) => one.what === 'text' && one.b.id !== box.b);
+    const same_ = (one) => texts.filter((t) => t.run === one.run);
+    out.push(
+      { id: 'of', label: 'Tells about', type: 'select', get: () => of ?? '', set: (v) => (markOf(p, at).f.of = v || null),
+        options: [['', goesOn(box) ? 'This text' : 'Nothing'], ...texts.map((one) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${same_(one).length > 1 ? ` (${same_(one).indexOf(one) + 1})` : ''}`])] },
+      { id: 'told', label: '', type: 'buttons', go: true, get: () => null, options: [['press', 'Choose on the page', 'link', !texts.length]], set: () => askTold(p, at) },
+    );
+  }
+  return [['Field', out]];
 }
 
 function documentGroups(doc) {
@@ -304,11 +323,6 @@ function boxGroups(ref) {
   const out = [];
 
   const first = line ? [] : [...(e ? [nameField(e)] : []), containsField(ref)];
-  const written = what === 'words' ? b.paras : e && !e.pic ? textOf(e).filter((p) => p.type === 'para') : [];
-  if (written.some((p) => fieldsIn(p.t).some((f_) => ['next', 'previous'].includes(f_)))) {
-    const texts = page.boxes.filter((one) => one.what === 'text' && one.b.id !== b.id);
-    first.push({ id: 'of', label: 'Tells about', type: 'select', get: () => b.of ?? '', set: (v) => put('of', { of: v || null }), options: [['', goesOn(ref) ? 'This box' : 'Nothing'], ...texts.map((one, k) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${texts.some((t, j) => j !== k && t.run === one.run) ? ` (${texts.filter((t) => t.run === one.run).indexOf(one) + 1})` : ''}`])] }, { id: 'told', label: '', type: 'buttons', go: true, get: () => null, options: [['press', 'Choose on the page', 'link', !texts.length]], set: () => askTold(ref) });
-  }
   if (goesThrough(ref).length > 1) first.push(runField(ref), ...(what === 'text' ? [linesField] : []));
   if (b.from === 'like')
     first.push(
@@ -386,7 +400,7 @@ const FIND = [
   { label: 'Begins here', words: 'first start from here on range', f: 'first', k: kinds('box'), of: 'Box' },
   { label: 'Ends here', words: 'last stop until range no more', f: 'last', k: kinds('box'), of: 'Box' },
   { label: 'On the next page', words: 'same every page repeat goes on continue runs text', f: 'each', k: kinds('box'), of: 'Text box' },
-  { label: 'Tells about', words: 'continued on page next previous box field points', f: 'of', k: kinds('box'), of: 'Text box' },
+  { label: 'Tells about', words: 'continued on page next previous box field points', f: 'of', k: kinds('text'), of: 'Field' },
   { label: 'Line between boxes', words: 'run thread connected follows order link', f: 'lines', k: kinds('box'), of: 'Text box' },
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'doc'), of: 'Document, page' },

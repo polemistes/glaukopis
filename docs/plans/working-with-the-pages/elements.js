@@ -42,7 +42,7 @@ function* ownWords() {
 const unmarked = ({ begin, stop, last, ones, instead, ...b }) => b;
 const boxesAnew = (list) => {
   const made = list.map((b) => ({ ...unmarked(wordsAnew(clone(b))), id: id('b') }));
-  for (const b of made) if (b.of) b.of = made[list.findIndex((one) => one.id === b.of)]?.id ?? b.of;
+  for (const b of made) tellAnew(b.paras, (of) => made[list.findIndex((one) => one.id === of)]?.id ?? of);
   return made;
 };
 const wordsAnew = (b) => (b.paras ? { ...b, paras: b.paras.map((p) => ({ ...clone(p), id: id('p') })) } : b);
@@ -50,6 +50,17 @@ const wordsAnew = (b) => (b.paras ? { ...b, paras: b.paras.map((p) => ({ ...clon
 /** Fields as they are told in a list or a name, and read again. */
 const shownWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(c, `[${FIELDS[f]}]`), t);
 const readWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(`[${FIELDS[f]}]`, c), t);
+/** The fields of a paragraph: which, at which letter, and the text box that it was told to tell about. */
+function fieldsAt(p) {
+  const out = [];
+  for (let at = 0; at < p.t.length; at++) {
+    const f = Object.keys(FIELD).find((one) => FIELD[one] === p.t[at]);
+    if (f) out.push({ f, at, of: p.m?.find((m) => m.f && m.a === at)?.f.of ?? null });
+  }
+  return out;
+}
+/** Fields that tell about text boxes tell about others: those that were made of them. */
+const tellAnew = (paras, to) => (paras ?? []).forEach((p) => (p.m ?? []).forEach((m) => m.f?.of && (m.f.of = to(m.f.of))));
 const fieldsIn = (t) => Object.keys(FIELD).filter((f) => t.includes(FIELD[f]));
 
 /** Where a piece of text or a paragraph is: its element, and what stands in that; or the words of a box (`list`). */

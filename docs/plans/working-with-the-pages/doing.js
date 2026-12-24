@@ -611,28 +611,46 @@ function askField(from) {
 }
 /**
  * A field put in where the cursor is. One that tells where a text goes on or comes from is of the text it stands in; where
- * that does not go on, the writer is asked which text box it tells about.
+ * that does not go on, the writer is asked which text box it tells about. That is kept with the field itself.
  */
 function putField(f) {
   S.menu = null;
   if (!writing()) return draw();
   writeIn(FIELD[f]);
-  const ref = holding(S.sel[0]);
-  if (['next', 'previous'].includes(f) && !boxNow(ref).of && !goesOn(ref)) askTold(ref);
+  const { i, b } = S.sel[0];
+  asksFor({ p: paraOf(i), at: b - 1, f });
 }
+/** The field that is marked, or that the cursor stands at. */
+function fieldHere(ref = writing()) {
+  if (!ref || ref.make) return null;
+  const { from, to, none } = span(ref);
+  const p = paraOf(from.i);
+  const all = fieldsAt(p);
+  const one = none ? (all.find((x) => x.at === from.at - 1) ?? all.find((x) => x.at === from.at)) : from.i === to.i && to.at === from.at + 1 ? all.find((x) => x.at === from.at) : null;
+  return one ? { ...one, p } : null;
+}
+/** What is kept with a field, to be written to. */
+function markOf(p, at) {
+  const m = p.m?.find((one) => one.f && one.a === at);
+  if (m) return m;
+  (p.m ??= []).push({ a: at, b: at + 1, s: {}, f: { id: id('m') } });
+  return p.m.at(-1);
+}
+const TELLS = ['next', 'previous'];
 /** Whether the text of a box goes on in others. */
 const goesOn = (ref) => (boxSet(ref)?.run?.boxes.length ?? 0) > 1;
-/** The writer presses the text box, on the same page, that this one is to tell about: another, or this one itself. */
-function askTold(ref) {
-  Object.assign(S, { telling: ref, menu: null, tying: null, goingOn: null, adding: null });
+const asksFor = ({ p, at, f, of }) => TELLS.includes(f) && !of && !goesOn(holding(S.sel[0])) && askTold(p, at);
+/** The writer presses the text box, on the same page, that a field is to tell about: another, or the one it stands in. */
+function askTold(p, at) {
+  Object.assign(S, { telling: { ref: holding(S.sel[0]), i: p.id, m: markOf(p, at).f.id }, menu: null, tying: null, goingOn: null, adding: null });
   draw();
 }
+const toldMark = () => paraOf(S.telling.i)?.m?.find((m) => m.f?.id === S.telling.m);
 const toldAt = (at) =>
-  at.n !== pageNo(S.telling.p) ? null : (stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && boxSet(r).what === 'text') ?? null);
+  at.n !== pageNo(S.telling.ref.p) ? null : (stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && boxSet(r).what === 'text') ?? null);
 function tellAbout(to) {
-  const from = S.telling;
+  change(() => (toldMark().f.of = to.b === S.telling.ref.b ? null : to.b));
   Object.assign(S, { telling: null, into: null });
-  change(() => (keptBox(from).b.of = to.b === from.b ? null : to.b));
 }
 /** The box with a text that is selected, or that the cursor is in. */
 const boxToGoOn = () => {
@@ -780,7 +798,11 @@ function paste() {
     const made = sheet([], { over: clone(S.clip.over), bg: S.clip.bg, ...(S.clip.margins && { margins: clone(S.clip.margins) }) });
     change(() => {
       made.boxes = S.clip.page.map((one) => madeOf(one));
-      for (const b of made.boxes) if (b.of) b.of = made.boxes[S.clip.page.findIndex((one) => one.b.id === b.of)]?.id ?? null;
+      made.boxes.forEach((b, k) => {
+        const to = (of) => made.boxes[S.clip.page.findIndex((one) => one.b.id === of)]?.id ?? null;
+        tellAnew(b.paras, to);
+        if (S.clip.page[k].e) tellAnew(el(b.text).blocks, to);
+      });
       made.over = Object.fromEntries(Object.entries(made.over).filter(([b]) => D().master.some((m) => m.id === b)));
       putBeside([made], page, true, true);
       marks();

@@ -92,7 +92,8 @@ function grow(p, at, by) {
   for (const a of placesIn(p)) if (a.at >= at && a.at) a.at += by;
   for (const m of p.m ?? []) {
     if (m.a >= at) (m.a += by), (m.b += by);
-    else if (m.b >= at) m.b += by;
+    // What is kept with a field is of that one letter, and does not grow with what is written after it.
+    else if (m.b >= at && !m.f) m.b += by;
   }
 }
 function put(p, at, t) {
