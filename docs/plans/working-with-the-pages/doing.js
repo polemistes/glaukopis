@@ -596,13 +596,14 @@ const DO = {
   back: { name: 'Send to back', icon: 'send-to-back', run: () => order(-1), can: () => canOrder(-1) },
   earlier: { name: 'Move earlier', icon: 'arrow-left', run: () => movePage(-1), can: () => canMovePage(-1) },
   later: { name: 'Move later', icon: 'arrow-right', run: () => movePage(1), can: () => canMovePage(1) },
+  captions: { name: 'Add captions', icon: 'captions', run: () => change(addCaptions), can: () => lackCaptions().length > 0 },
   goOn: { name: 'Go on in another box', icon: 'corner-down-right', run: () => goOnFromHere(), can: () => !!boxToGoOn() },
   field: { name: 'Field', icon: 'brackets', run: (from) => askField(from), can: () => !!writing() },
   tie: { name: 'Tie', icon: 'link', run: () => startTie(), can: canTie },
   untie: { name: 'Untie', icon: 'unlink', run: untie, can: () => !!tieHere() },
 };
 const CAN = {
-  doc: ['add', 'paste'],
+  doc: ['add', 'paste', 'captions'],
   page: ['add', 'copy', 'paste', 'delete', 'earlier', 'later'],
   box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn'],
   make: ['field', 'cut', 'copy', 'paste', 'delete', 'front', 'back'],
@@ -832,7 +833,8 @@ function putFigure(block, n, r, way = null) {
   const on = way === 'box' ? null : (textUnder(n, r) ?? (way === 'text' ? boxSet({ p: set[n].id, b: textBesideOf(n, r) }) : null));
   const ref = on && fixInText(block, n, r, on);
   if (ref) return ref;
-  const e = block.type === 'table' ? newElement('Table', [block]) : newElement(block.src, [{ ...block, w: 1 }]);
+  // An image or a table in a box is counted with the rest, and not from 1.
+  const e = block.type === 'table' ? newElement('Table', [block], { counts: 'on' }) : newElement(block.src, [{ ...block, w: 1 }], { counts: 'on' });
   const b = box(r.x, r.y, r.w, r.h, { z: topOf(n), text: e.id, wrap: 'round' });
   putOn(b, n);
   return boxRef(set[n].id, b.id);

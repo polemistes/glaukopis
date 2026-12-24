@@ -63,7 +63,8 @@ tree. The sketch and what is built follow this.
   three columns does the same.
 - **A text of its own is like a new document, with its element at the top.** Its name is a title
   and not a heading: *Heading*, at the box, prints it, and is off from the start. Its levels are
-  counted from it, and its chapters, notes and images are numbered from 1.
+  counted from it, and its chapters and notes are numbered from 1. So is what is counted in it, by a switch at the box,
+  *Count from 1*.
 - **A text stands in one place only.** What stands under an element that is in a box cannot be put
   in another box, but for what is *Not printed*, which is no part of that text. So nothing is dragged
   out of a text on the pages, and nothing goes back into it. A chapter that is laid by hand stays in
@@ -127,21 +128,44 @@ tree. The sketch and what is built follow this.
   page. *Add* has both, *Image box* and *Image* in the text, so that it is the writer who says which.
   Today a box can show an image that is in no element (`OwnPicture` in `sheet.rs`); that goes.
 - **A caption is a paragraph of a kind** (the owner, 2026-12-24), written in and set as any other. An image, a table and an
-  equation can have one, all in the same way, and it is no part of any of them. What holds it there is that a kind of paragraph can keep with what comes before it or after it, as any kind can
-  already (*Keep with previous*, *Keep with next*). There are two kinds, since the two hold different ways: *Caption*
-  keeps with previous, and stands after an image or an equation; *Table caption* keeps with next, and stands before a table.
+  equation can have one, all in the same way, and it is no part of any of them. What holds it there is that a kind of
+  paragraph can keep with what comes before it or after it, as any kind can already (*Keep with previous*, *Keep with
+  next*). There are two kinds, since the two hold different ways: *Caption* keeps with previous, and stands after an image
+  or an equation; *Table caption* keeps with next, and stands before a table.
 - **Where a caption stands** is said at what it is kept with, as today at an image: under it, over it, *beside* or on it. The
   number beside an equation is a caption that stands *beside*: at the end of the line, level with the equation, which keeps
   clear of it. The *Plain document* has that for equations, as any other setting that can be changed.
-- **What is kept with an image, a table or an equation goes along with it**, wherever that stands on the page and whether or not the text
-  flows around it, and where it is moved, copied or deleted. It is as wide as the image. There can be several paragraphs, as
-  a caption and a line with the source. Only paragraphs of the same text count: the name of an element, which is kept with
-  what follows, never goes along.
-- **The label and the number are fields** (the owner, 2026-12-24), *Label* and *Number*, that the writer puts into the
-  caption where they are wanted, with what else is to stand there: *Figure 3.*, *Fig. 3:*, *(3)*, or the number alone. They
-  say those of the image, the table or the equation that the paragraph is kept with, and can be put in no other text. The
-  program prints neither by itself, also not at an equation. **Only what has its number in its caption is counted**, among
-  those with the same label. The label is chosen for one, or for all of its sort, as today.
+- **What is kept with an image, a table or an equation goes along with it**, wherever that stands on the page and whether
+  or not the text flows around it, and where it is moved, copied or deleted. It is as wide as the image. There can be
+  several paragraphs, as a caption and a line with the source. Only paragraphs of the same text count: the name of an
+  element, which is kept with what follows, never goes along.
+- **The document type says what a caption begins with** (the owner, 2026-12-24): a text for images, one for tables and one
+  for equations, each with fields in it, as *Figure Count.*, or empty. They can be changed for the document, under
+  *Captions*, beside the levels. What is added gets that text as a caption, in the language of the document, and from
+  then on it is the writer's own: it is not changed when the language or the text for new ones is.
+- ***Add captions*** gives one to every image, table and equation that has none, by what the document says, and never
+  touches one that is there. It is an action beside the pages, and a choice where a document type is chosen, off each time.
+  A caption that is still just as the old type made it is as the new type makes it, or goes, as with the elements in *Boxes*.
+
+### Counting
+
+Settled with the owner, 2026-12-24. **What has a label is counted by a field, *Count*, and by nothing else.** It can be put
+in any text, and the program prints no number of an image, a table or an equation by itself.
+
+- **It says how many there have been by now with the same standing before it** in its paragraph, as that is shown: *Figure
+  3*, *Plate 3*, *Supplementary Figure 3* and *(3)* are each counted by themselves. So the label is what the writer writes,
+  and there is no list of labels. Whether letters are bold or italic and which kind of space stands there makes no
+  difference; a field that says something of the page counts for nothing.
+- **Numbers within a chapter** are had by writing the number of the chapter before it: *Figure 2.1*, *2.2*, and then *3.1*,
+  since what stands before it is then another.
+- **How the number is written**, as *3*, *iii* or *c*, is said at the field.
+- **What is counted together**: all that is typeset, but for a text in a box where *Count from 1* is on. It is on from the
+  start for a *Text box* and off for an *Image box*. What is in one text comes in the order of that, and several texts
+  with each other in the order of the pages.
+- **A cross-reference** to what has such a number says the words up to it, with it, and with the parenthesis closed where
+  one was opened: *Figure 3*, *(3)*; or the number alone.
+- **A list of figures** is a list of all with the label that the writer chooses, and there can be one of maps.
+- A label written in two ways begins two counts. That is seen on the pages, and is not told.
 
 ### Pages
 
@@ -185,12 +209,13 @@ tree. The sketch and what is built follow this.
 ### Fields
 
 **A field can be put in any text, also in the text view**: *Page number*, *Number of pages*, *Title*, *Author*,
-*Page of the next box* and *Page of the previous box*; in a caption *Label* and *Number*; and for each level that the document has, the name and the
-number of the element of it that begins on the page, or else goes on there, by what the document calls the level:
-*Chapter name* in a novel, *Scene name* in a play. No level is known to the program by its name (the owner,
-2026-12-24): the document type gives its levels, the document can rename them, and what an element is follows from
-how deep it stands or what it is set as, as today (`{name-1}`, `{name-chapter}` in `running.rs`). Where there are no
-pages a field shows what it is called, but for those that say the same everywhere, as the title and the author.
+*Page of the next box*, *Page of the previous box* and *Count*; and for each level that the document has, the name and
+the number of an element of it, by what the document calls the level: *Chapter name* in a novel, *Scene name* in a play.
+In a text it is the element that this stands in. In what stands in none, as a header, it is the one that begins on the
+page, or else goes on there. No level is known to the program by its name (the owner, 2026-12-24): the document type gives
+its levels, the document can rename them, and what an element is follows from how deep it stands or what it is set as, as
+today (`{name-1}`, `{name-chapter}` in `running.rs`). Where there are no pages a field shows what it is called, but for
+those that say the same everywhere, as the title and the author, and those that the text itself tells, as *Count*.
 
 ### Continued on page 5
 
@@ -470,7 +495,12 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
 1. **Fields in any text.** A field is one thing in a line, as a cross-reference is: in the document as the window hands it
    over (`crates/document/`), in what is read (`reading.rs`), and in the map, so that it can be selected. It says what the
    words of a box can say today (`running.rs`): page, pages, title, author and the others there, and the name and the
-   number of each level by its id. In a line it has the room that the number of a page has there today (`leads.rs`).
+   number of each level by its id: in a text those of what it stands in, else those of the page. In a line it has the room
+   that the number of a page has there today (`leads.rs`). ***Count*** is worked out when the text is read
+   (`counting.rs`), by what stands before it in its paragraph, and only for boxes that are counted with the rest when the
+   pages are made. It takes the place of the labels of images, tables and equations and of how they are numbered (`labels`
+   in the design, `reading.rs`), which stay until the third piece of step 4. A cross-reference and the lists of figures and of
+   tables (`made.rs`) go by it.
 2. **A box can show any element under the typeset one that is in no other text on the pages**, also one under an element
    that is *Not printed* (`settle` in `carried.rs`). What is *Not printed* never reaches the engine today, since the
    window leaves it out (`src/lib/project/model/document.ts`). What a box shows of it is handed over beside the text, and is
@@ -478,16 +508,13 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
    since the window does it until then.
 3. **A box can show the same text on each of its pages**, with its fields as they are on that page. Today only the words of
    a box do, which stand in the design.
-4. **What is kept with an image, a table or an equation goes along with it.** Any kind of paragraph can keep with next or with previous
-   today (`with_next` and `with_before` in `settings.rs`), and that is enough where the image stands in line. Where it stands
-   elsewhere on the page, or the text flows around it, the paragraphs that are kept with it are to be set within its width
-   and stand with it, as its caption is today. Where that stands, *beside* or *on the image* too, can be said as today
-   (`CaptionAt` in `standing.rs`), now of an equation too, where *beside* is the place that its number has today
-   (`formula_in` in `flow.rs`, `putting.rs`). The fields *Label* and *Number* say those of the image, the table or the
-   equation that their paragraph is kept with, and what has no such number is not counted: today all with a label are, and
-   the program writes both before a caption and beside an equation (`reading.rs`). How a number is written stays as it can be said today, and a cross-reference shows the
-   same. The list of images and that of tables are made from these paragraphs (`made.rs`). The
-   caption that belongs to the image itself, and the number that belongs to the equation, stay until the third piece of step 4, since the window has it until then.
+4. **What is kept with an image, a table or an equation goes along with it.** Any kind of paragraph can keep with next or
+   with previous today (`with_next` and `with_before` in `settings.rs`), and that is enough where the image stands in line.
+   Where it stands elsewhere on the page, or the text flows around it, the paragraphs that are kept with it are to be set
+   within its width and stand with it, as its caption is today. Where that stands, *beside* or *on the image* too, can be
+   said as today (`CaptionAt` in `standing.rs`), now of an equation too, where *beside* is the place that its number has
+   today (`formula_in` in `flow.rs`, `putting.rs`). The caption that belongs to the image itself, and the number that
+   belongs to the equation, stay until the third piece of step 4, since the window has them until then.
 
 ### A text of its own
 
@@ -559,9 +586,14 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 ### 3. Captions
 
 - *Caption* and *Table caption* are kinds of paragraph as the others (`src/lib/editor/base/kinds.ts`), and an image and a
-  table have no text of their own (`figure` and `table_caption` in the schema), nor an equation a number. The switch
-  *Caption* at an image, a table or an equation puts in a paragraph of the kind, and *Field* has *Label* and *Number* there.
-  The label is chosen at the thing itself, and at the field. For all images it is the word for a figure in the language of the document until the writer says another.
+  table have no text of their own (`figure` and `table_caption` in the schema), nor an equation a number, nor any of them a
+  label (`src/lib/project/model/schema.ts`, `labelOf`). The switch *Caption* at an image, a table or an equation puts in a
+  paragraph of the kind, with what the document says that it begins with.
+- What the captions begin with stands in the document types that have such (`resources/templates/`), in English and
+  Norwegian, and is changed under *Captions*, where the levels are. A type of the writer's own takes it along.
+- *Add captions*, in the panel and where a document type is chosen (`src/lib/pages/choosing/`), each one step of undo.
+- The menus for labels go, and what is said of labels in a design. The text view shows what *Count* says, without waiting
+  for the pages.
 - All that knows of captions follows: some 75 files in 25 folders of the window and 35 in the core (counted 2026-12-24).
   Nothing is converted.
 - Then the caption that belonged to the image or the table, and the number of the equation, are taken out of the engine.
@@ -648,7 +680,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - *Applies to*: *This page*, *From here on*, *Every page like this*, *All pages*; and *Begins here* and *Ends here*. What was
   taken out of a single page stands in *Layers*, to be put back.
 - *Mirror on facing pages*. *Continued on page* and *Continued from page*. *Heading*.
-- *Page*: *Follows the text* or *Always this page*.
+- *Page*: *Follows the text* or *Always this page*. *Count from 1*.
 
 ### 10. Pages, images and tables
 

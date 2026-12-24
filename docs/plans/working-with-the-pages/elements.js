@@ -23,7 +23,7 @@ function inText(e, over) {
 const textOf = (e, top = true) => [...(!top || e.heading ? [e.title] : []), ...e.blocks, ...under(e.id).filter((c) => !c.out).flatMap((c) => textOf(c, false))];
 
 /** The paragraphs of a piece of text: itself, the words under an image, the cells of a table. */
-const parasIn = (b) => (b.type === 'para' ? [b] : b.type === 'table' ? b.rows.flat() : b.caption ? [b.caption] : []);
+const parasIn = (b) => (b.type === 'para' ? [b] : [...(b.caption ? [b.caption] : []), ...(b.type === 'table' ? b.rows.flat() : [])]);
 const allParas = () => P().els.flatMap((e) => [e.title, ...e.blocks.flatMap(parasIn)]);
 
 /** The words around what the program works out for itself, which are in no element: the lines at the foot and the top of a box. */
@@ -90,25 +90,26 @@ function found(i) {
   }
   return null;
 }
-/** The image that a paragraph is the caption of. */
-const imageOver = (i) => {
-  const at = found(i);
-  return at?.b?.type === 'image' && at.b.caption === at.p ? at.b : null;
-};
-const labelOf = (block) => block.label ?? 'Figure';
-/**
- * What a field in a caption says of its image: its label, or its number among those with the same label in the same
- * text. Only an image with its number in its caption is counted.
- */
-function captionSays(p, f) {
-  const block = imageOver(p.id);
-  if (!block) return '';
-  if (f === 'label') return labelOf(block);
-  const root = rootOf(elementOf(p.id));
-  const down = (e) => [e, ...under(e.id).flatMap(down)];
-  const all = down(root).filter((e) => rootOf(e) === root).flatMap((e) => e.blocks);
-  return all.filter((b) => b.type === 'image' && b.caption?.t.includes(FIELD.number) && labelOf(b) === labelOf(block)).indexOf(block) + 1 || '';
+
+// ---- captions, that the document type gives, and that are text as any other ----
+
+/** All images and tables of what is typeset. */
+const things = () => P().els.filter((e) => upFrom(e).some((one) => one.id === P().doc)).flatMap((e) => e.blocks.filter((b) => ['image', 'table'].includes(b.type)));
+/** The caption that an image or a table begins with; none where the document says none for its sort. */
+function captionFor(block) {
+  const t = D().captions?.[block.type];
+  return t ? para('caption', `${t} `) : null;
 }
+const lackCaptions = () => things().filter((b) => !b.caption && D().captions?.[b.type]);
+const addCaptions = () => lackCaptions().forEach((b) => (b.caption = captionFor(b)));
+/** Another document type is chosen: a caption that is as the old one gave it, and that nothing was written in, is as the new one gives it. */
+function captionsAnew(old, all) {
+  for (const b of things()) if (b.caption && old?.[b.type] && b.caption.t.trim() === old[b.type]) b.caption = captionFor(b);
+  if (all) addCaptions();
+}
+/** Whether something is counted in a text. */
+const counted = (e) => textOf(e).flatMap(parasIn).some((p) => p.t.includes(FIELD.count));
+
 const blockOf = (i) => found(i)?.b;
 const paraOf = (i) => found(i)?.p;
 const elementOf = (i) => found(i)?.e;
@@ -134,7 +135,7 @@ const newElement = (name, blocks, more = {}) => {
 /** One that was given no name is called by its first words, once it is left. */
 function nameByWords(e) {
   if (!e || e.title.t) return;
-  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE009]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
+  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE00A]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
   const short = words.slice(0, 5).join(' ').replace(/[.,;:!?–—-]+$/, '');
   if (short) e.title.t = short;
 }

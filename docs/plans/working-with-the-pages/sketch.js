@@ -116,9 +116,11 @@ function inItems(items, q, up, self = null) {
       const cap = inItems(item.cap, q, pic);
       if (cap.length) return [...own, ...cap];
     } else if (item.type === 'table') {
-      if (!inside(q, item)) continue;
       const table = item.block.id === self ? up : { k: 'table', i: item.block.id, up };
       const own = table === up ? [] : [table];
+      const cap = inItems(item.cap, q, table);
+      if (cap.length) return [...own, ...cap];
+      if (!inside(q, item)) continue;
       for (const [r, cells] of item.rows.entries())
         for (const one of cells) {
           if (!inside(q, one)) continue;
@@ -226,7 +228,7 @@ function standsAt(ref) {
   for (const { page, one, item } of pieces()) {
     const put = (r) => out.push({ n: page.n, x: r.x, y: r.y, w: r.w, h: r.h, about: one.b });
     if (ref.k === 'pic' && item.type === 'image' && item.block.id === ref.i) put({ ...item, h: item.all });
-    if (ref.k === 'table' && item.type === 'table' && item.block.id === ref.i) put(item);
+    if (ref.k === 'table' && item.type === 'table' && item.block.id === ref.i) put({ ...item, y: item.y - (item.all - item.h), h: item.all });
     if (ref.k === 'cell' && item.type === 'table' && item.block.id === ref.i) put(item.rows[ref.r][ref.c]);
     if (item.type !== 'para' || (on && page.id !== on)) continue;
     if (!over?.ids.includes(item.p.id)) continue;
@@ -599,6 +601,7 @@ function fieldHtml(f) {
     case 'buttons': return row(`<span class="buttons">${f.options.map(([k, t, mark, no], i) => `<button data-o="${i}"${no || f.off ? ' disabled' : ''}>${icon(mark)}<span>${clean(t)}</span></button>`).join('')}</span>`, ' under');
     case 'text': return row(`<input class="line" value="${clean(v)}" aria-label="${clean(f.label)}" autocomplete="off" spellcheck="false"${off}>`, f.full ? ' under' : '');
     case 'select': return row(`<span class="sel"><select aria-label="${clean(f.label)}"${off}>${f.options.map((o) => (o.group ? (o.options.length ? `<optgroup label="${clean(o.group)}">${o.options.map(option).join('')}</optgroup>` : '') : option(o))).join('')}</select>${icon('chevron-down')}</span>`, f.full ? ' under' : '');
+    case 'menu': return row(`<button class="list" data-types aria-label="${clean(f.label)}"${off}><span>${clean(v)}</span>${icon('chevron-down')}</button>`);
     case 'choice': return row(`<span class="choice">${f.options.map(([k, t, no], i) => `<button data-o="${i}" class="${k === v ? 'on' : ''}"${no || f.off ? ' disabled' : ''}>${clean(t)}</button>`).join('')}</span>`, f.label && f.label.length < 12 && f.options.length < 3 ? '' : f.label ? ' under' : ' wide');
     case 'icons': return row(`<span class="choice icons">${f.options.map(([k, n], i) => `<button data-o="${i}" class="${k === v ? 'on' : ''}" aria-label="${k}">${icon(n)}</button>`).join('')}</span>`);
     case 'toggles': return row(`<span class="choice icons">${f.options.map(([k, n], i) => `<button data-o="${i}" class="${v[k] ? 'on' : ''}" aria-label="${k}">${icon(n)}</button>`).join('')}</span>`);
@@ -755,6 +758,10 @@ function drawMenu() {
   if (S.menu.where) html = places();
   else if (S.menu.fields) {
     html = fieldList().map(([f, name]) => item(`data-field="${f}"${saysHere(f) ? '' : ' disabled'}`, name)).join('');
+  } else if (S.menu.types) {
+    html = TYPE_NAMES.map(([t]) => item(`data-type="${t}"`, t, null, t === D().type ? '<em>✓</em>' : '')).join('');
+    // Said before the type is chosen, since the captions are by the type.
+    html += `<hr>${item(`data-with${things().some((b) => !b.caption) ? '' : ' disabled'}`, 'Add captions', 'captions', S.captions ? '<em>✓</em>' : '')}`;
   } else if (S.menu.add) {
     const no = set.length ? '' : ' disabled';
     const texts = set.some((page) => page.boxes.some((one) => one.what === 'text')) ? '' : ' disabled';
@@ -784,7 +791,7 @@ function drawMenu() {
 /** Where new elements are to go, as it is now, without making it. */
 const placeSaid = () => D().newIn ?? under(P().doc).find((e) => e.holder)?.id ?? null;
 /** Whether a field has something to say where one writes: where a text goes on it can only say in such a text. */
-const saysHere = (f) => (OF_IMAGE.includes(f) ? !!writing() && !!imageOver(writing().j) : !['next', 'previous'].includes(f) || boxSet(holding(S.sel[0]) ?? {})?.what === 'text' || !!writing()?.make);
+const saysHere = (f) => !['next', 'previous'].includes(f) || boxSet(holding(S.sel[0]) ?? {})?.what === 'text' || !!writing()?.make;
 /** Which of several alike it is: by the name of its element, or its words as they stand on the page. */
 const wordsIn = (r) => {
   const one = r.k === 'box' ? boxSet(r) : null;
@@ -839,7 +846,7 @@ function add() {
   let ref;
   change(() => {
     // Which it is, the writer has said: one of the text there, or one in a box of its own.
-    if (['image', 'imagebox'].includes(kind)) return void (ref = putFigure({ ...image(1, at.h / at.w, 'Caption'), ...(kind === 'imagebox' && { caption: null }) }, n, at, kind === 'image' ? 'text' : 'box'));
+    if (['image', 'imagebox'].includes(kind)) return void (ref = putFigure({ ...image(1, at.h / at.w, ''), caption: captionFor({ type: 'image' }) }, n, at, kind === 'image' ? 'text' : 'box'));
     const made = box(at.x, at.y, at.w, at.h, { z: topOf(n), wrap: 'round', ...{ words: {}, line: { kind: 'line', bg: '#1f2528' }, shape: { bg: '#dcd8cf' } }[kind] });
     putOn(made, n);
     ref = boxRef(set[n].id, made.id);
@@ -1332,6 +1339,14 @@ document.addEventListener('click', (event) => {
   const d = b.dataset;
   if (d.act) return (S.menu = null), DO[d.act].run(b), draw();
   if (d.where) return (S.menu = null), addPage(d.where);
+  if ('types' in d) {
+    S.captions = false;
+    const r = b.getBoundingClientRect();
+    S.menu = { types: true, x: r.left, y: r.bottom + 4 };
+    return draw();
+  }
+  if ('with' in d) return (S.captions = !S.captions), draw();
+  if (d.type) return (S.menu = null), useField(shownFields.get('type'), d.type), void (S.captions = false);
   if (d.field) return putField(d.field);
   if (d.add === 'field') return askField($('#add'));
   if (d.tree) {

@@ -92,7 +92,7 @@ function endHere(pg, marks, came, here) {
   }
   return out;
 }
-function boxesOf(doc, pg, pins, marks, came) {
+function boxesOf(doc, pg, pins, marks, came, told) {
   const said = saidOf(pg);
   pg.gaps = [];
   const at = (b, from, turn = false) => {
@@ -110,15 +110,15 @@ function boxesOf(doc, pg, pins, marks, came) {
     ...(pg.k ? said.boxes.map((b) => at(b, 'page')) : []),
   ];
   const own = pins.filter((p) => p.n === pg.n);
-  all.push(...own.filter((p) => !p.block).map((p) => ({ ...p.b, from: 'text' })), ...own.filter((p) => p.block).map((p) => fixedBox(doc, p, own, pg)));
+  all.push(...own.filter((p) => !p.block).map((p) => ({ ...p.b, from: 'text' })), ...own.filter((p) => p.block).map((p) => fixedBox(doc, p, own, pg, told)));
   return all.filter((b) => !b.gone).sort((a, b) => a.z - b.z);
 }
 /** An image or a table that has a place of its own on the page of its text: at the top, at the foot, or where it was dragged. */
-function fixedBox(doc, pin, beside, pg) {
+function fixedBox(doc, pin, beside, pg, told) {
   const { block, region: R } = pin;
   const f = block.fixed;
   const w = Math.max(f.w, 10);
-  const item = figure(doc, block, 0, w, (f) => (f === 'page' ? pg.label : ''));
+  const item = figure(doc, block, 0, w, (...of) => fieldSays(told, pg, null, ...of));
   const h = item.all;
   let { x, y } = f;
   if (f.spot !== 'free') {
@@ -165,7 +165,7 @@ function clear(R, x, w, from, h) {
   return from;
 }
 
-/** An image with the words under it, or a table, set to a width, with its top at nought. */
+/** An image with its caption under it, or a table with it over it, set to a width, with its top at nought. */
 function figure(doc, block, x, w, says) {
   if (block.type === 'image') {
     const h = w * block.ratio;
@@ -174,8 +174,9 @@ function figure(doc, block, x, w, says) {
     for (const c of cap) shift(c, h + 5);
     return { type: 'image', block, x, y: 0, w, h, all: h + 5 + under, cap };
   }
-  const rows = [];
-  let top = 0;
+  const [rows, cap] = [[], []];
+  const over = block.caption ? pourIn(doc, [block.caption], { x, y: 0, w, h: 1e9, items: cap, says }) + 4 : 0;
+  let top = over;
   for (const row of block.rows) {
     let left = x;
     const cells = row.map((cell, c) => {
@@ -191,7 +192,7 @@ function figure(doc, block, x, w, says) {
     rows.push(cells);
     top += high;
   }
-  return { type: 'table', block, x, y: 0, w, h: top, all: top, rows, cap: [] };
+  return { type: 'table', block, x, y: over, w, h: top - over, all: top, rows, cap };
 }
 function shift(item, by) {
   item.y += by;
@@ -257,7 +258,7 @@ function* pour(doc, blocks, run = {}) {
     const fields = fieldsAt(p);
     // Nothing is printed of a paragraph that tells where a text goes on where it does not; where one writes in it there is a question mark.
     const here = fields.length && writing()?.j === p.id;
-    const says = ({ f }) => String((OF_IMAGE.includes(f) ? captionSays(p, f) : R.says?.(f)) ?? '') || (here ? '?' : '');
+    const says = ({ f, at }) => String(R.says?.(f, p, at) ?? '') || (here ? '?' : '');
     if (fields.some(({ f }) => ['next', 'previous'].includes(f)) && fields.every((f) => !says(f))) return;
     const parts = () => {
       let at = 0;
@@ -399,7 +400,7 @@ function layOnce(doc, pins, gaps, told, marks) {
     pg.label = doc.first + pg.n;
     pg.auto = k > 0 || !!pg.chapter;
     out.push(pg);
-    const boxes = boxesOf(doc, pg, pins, marks, came);
+    const boxes = boxesOf(doc, pg, pins, marks, came, told);
     pg.boxes = boxes.map((b) => ({ b, items: b.home ? [(shift(b.item, b.y), moveTo_(b.item, b.x), b.item)] : [], what: contentOf(b) }));
     const about = (own) => (own.turn ? [] : boxes.filter((b) => b.id !== own.id && b.wrap !== 'none').map((b) => {
       const a = around(b);
@@ -410,7 +411,7 @@ function layOnce(doc, pins, gaps, told, marks) {
       const { b } = one;
       const run = (one.run = runOf(el(b.text)));
       const whole = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: b.h - 2 * b.inset };
-      const says = (f) => fieldSays(told, pg, b, f);
+      const says = (...of) => fieldSays(told, pg, b, ...of);
       const goes = told.boxes.get(`${pg.id}|${b.id}`);
       one.edges = [];
       for (const [key, shown] of [['head', b.showHead], ['foot', b.showFoot]]) {
@@ -541,13 +542,20 @@ function textBeside(block) {
 const sideOf = (block, beside = textBeside(block)) => (beside[block.fixed.side] ? block.fixed.side : beside.before ? 'before' : 'after');
 
 /** What a field says in a box of a page: of that page, or of the text that it stands in. */
-function fieldSays(told, pg, b, f) {
+function fieldSays(told, pg, b, f, p, at) {
   if (f === 'page') return pg.label;
+  if (f === 'count') return told.counts?.get(`${p.id}|${at}`) ?? '';
   // One that has no name yet is not called Untitled on its pages.
   if (f === 'title') return shownWords(el(P().doc).title.t);
   if (f === 'author') return D().author ?? '';
-  if (LEVELS.includes(f)) return told.names?.get(`${pg.id}|${f}`) ?? '';
-  return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${b.id}`)?.[f] ?? '');
+  if (LEVELS.includes(f)) {
+    // In a text it is what that stands in; in a header, which stands in none, what begins on the page or goes on there.
+    const all = p && elementOf(p.id) ? upFrom(elementOf(p.id)) : [];
+    const way = all.slice(0, all.findIndex((x) => x.id === P().doc)).reverse();
+    const own = way.some((x) => x.out) ? null : way[LEVELS.indexOf(f)];
+    return own ? shownWords(own.title.t) : (told.names?.get(`${pg.id}|${f}`) ?? '');
+  }
+  return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${b?.id}`)?.[f] ?? '');
 }
 /** What is known when all pages are laid: how many they are, and for each box of a text where that goes on and comes from. */
 function toldBy(pages) {
@@ -575,9 +583,57 @@ function toldBy(pages) {
       if (at) names.set(`${pg.id}|${f}`, shownWords(at.way[k].title.t));
     }
   }
-  return { pages: pages.length, boxes, names };
+  const told = { pages: pages.length, boxes, names };
+  return Object.assign(told, { counts: countsOf(pages, told) });
 }
-const sameTold = (a, b) => a.pages === b.pages && JSON.stringify([...(a.names ?? [])]) === JSON.stringify([...(b.names ?? [])]) && JSON.stringify([...a.boxes]) === JSON.stringify([...b.boxes]);
+/**
+ * The number of each *Count*: how many there have been by now with the same before them in their paragraph, as it is shown.
+ * So what is written before it is its label, whatever that is; with the number of a chapter before it, it begins again in each.
+ * A text in a box of its own is counted by itself, unless the box says otherwise; what is counted together comes in the order
+ * of the pages, and what is in one text in the order of that.
+ */
+function countsOf(pages, told) {
+  const counts = new Map();
+  if (!allParas().some((p) => p.t.includes(FIELD.count))) return counts;
+  const texts = new Map();
+  const seen = new Set();
+  const inside = (items) => items.flatMap((i) => [...(i.p ? [i] : []), ...inside(i.cap ?? []), ...(i.rows ? i.rows.flat().flatMap((c) => inside(c.items)) : [])]);
+  for (const pg of pages)
+    for (const one of pg.boxes) {
+      const { b } = one;
+      const own = ['image', 'words'].includes(one.what) && el(b.text);
+      const those = own ? textOf(own).flatMap(parasIn).map((p) => ({ p, y: b.y })) : inside(one.items).map((i) => ({ p: i.p, y: i.y }));
+      for (const { p, y } of those) {
+        const root = own || ROOT.get(p.id);
+        if (seen.has(p.id) || !root || !p.t.includes(FIELD.count)) continue;
+        seen.add(p.id);
+        if (!texts.has(root)) texts.set(root, []);
+        texts.get(root).push({ p, y, pg, b });
+      }
+    }
+  const together = new Map();
+  for (const [root, list] of texts) {
+    const order = textOf(root).flatMap(parasIn);
+    list.sort((a, b) => order.indexOf(a.p) - order.indexOf(b.p));
+    const by = root.id === P().doc || root.counts === 'on' ? '' : root.id;
+    together.set(by, [...(together.get(by) ?? []), list]);
+  }
+  for (const lists of together.values()) {
+    const had = new Map();
+    while (lists.some((list) => list.length)) {
+      const next = lists.filter((list) => list.length).reduce((a, b) => (b[0].pg.n < a[0].pg.n || (b[0].pg.n === a[0].pg.n && b[0].y < a[0].y) ? b : a)).shift();
+      const { p, pg, b } = next;
+      for (const { f, at } of fieldsAt(p)) {
+        if (f !== 'count') continue;
+        const before = [...p.t.slice(0, at)].map((c, k) => (fieldsAt(p).some((one) => one.at === k) ? fieldSays({ ...told, counts }, pg, b, fieldsAt(p).find((one) => one.at === k).f, p, k) : c)).join('').replace(/\s+/g, ' ').trim();
+        had.set(before, (had.get(before) ?? 0) + 1);
+        counts.set(`${p.id}|${at}`, had.get(before));
+      }
+    }
+  }
+  return counts;
+}
+const sameTold = (a, b) => a.pages === b.pages && JSON.stringify([...(a.names ?? [])]) === JSON.stringify([...(b.names ?? [])]) && JSON.stringify([...(a.counts ?? [])]) === JSON.stringify([...(b.counts ?? [])]) && JSON.stringify([...a.boxes]) === JSON.stringify([...b.boxes]);
 
 /** The whole document set: for each page its boxes from back to front, each with what stands in it. */
 function setPages(doc) {
@@ -585,7 +641,7 @@ function setPages(doc) {
   for (let k = 0; ; k++) {
     const out = setOnce(doc, told);
     // Only where a text has such a field, or a box such a line, are the pages set again with what it says.
-    const asked = out.some((pg) => pg.boxes.some(({ b }) => b.showFoot || b.showHead)) || [...out.runs.values()].some((run) => run.blocks.some((b) => parasIn(b).some((p) => fieldsIn(p.t).some((f) => ['pages', 'next', 'previous', ...LEVELS].includes(f)))));
+    const asked = out.told.counts.size > 0 || out.some((pg) => pg.boxes.some(({ b }) => b.showFoot || b.showHead)) || [...out.runs.values()].some((run) => run.blocks.some((b) => parasIn(b).some((p) => fieldsIn(p.t).some((f) => ['pages', 'next', 'previous', ...LEVELS].includes(f)))));
     if (!asked || k > 2 || sameTold(told, out.told)) return out;
     told = out.told;
   }
@@ -642,7 +698,7 @@ function setOnce(doc, told) {
   for (const pg of out)
     for (const one of pg.boxes) {
       const { b } = one;
-      const says = (f) => fieldSays(now_, pg, b, f);
+      const says = (...of) => fieldSays(now_, pg, b, ...of);
       const e = b.text && el(b.text);
       if (one.what === 'image') {
         // The image is as large as its box, but for the room of its caption.
@@ -685,6 +741,7 @@ function drawItems(c, items) {
       drawImage(c, item.block.src, item.x, item.y, item.w, item.h);
       drawItems(c, item.cap);
     } else if (item.type === 'table') {
+      drawItems(c, item.cap);
       for (const cells of item.rows)
         for (const one of cells) {
           if (one.cell.bg) (c.fillStyle = one.cell.bg), c.fillRect(one.x, one.y, one.w, one.h);

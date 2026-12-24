@@ -4,10 +4,8 @@ let made = 0;
 const id = (what) => `${what}${++made}`;
 const para = (s, t, o = {}) => ({ type: 'para', id: id('p'), s, t, o });
 /** What stands in a text and says something of the page: each is one letter of the text, and shown as what it says. */
-const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', name1: '\uE007', name2: '\uE008', name3: '\uE009', label: '\uE00A', number: '\uE00B' };
-const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', next: 'Page of the next box', previous: 'Page of the previous box', label: 'Label', number: 'Number' };
-/** What says something of the image that a paragraph is the caption of. */
-const OF_IMAGE = ['label', 'number'];
+const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', name1: '\uE007', name2: '\uE008', name3: '\uE009', count: '\uE00A' };
+const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', next: 'Page of the next box', previous: 'Page of the previous box', count: 'Count' };
 /**
  * And the name of what a page stands in, for each level that the document has, by what the document calls it: a chapter,
  * an act, an article. No level is known by its name here; it is how deep an element stands.
@@ -36,12 +34,16 @@ function parted(t, words = 120) {
 }
 const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? 'body' : 'first', t));
 
-/** What a document type gives: its page, what it calls its levels, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
+/**
+ * What a document type gives: its page, what it calls its levels, its words over and under, its text, and the caption that an
+ * image or a table begins with. Any type but the poster has a page that repeats, with a box for the text.
+ */
+const CAPTIONS = { image: `Figure ${FIELD.count}.`, table: `Table ${FIELD.count}.`, equation: `(${FIELD.count})` };
 const TYPES = {
   Plain: { font: 'Libertinus Serif', align: 'left', name: 'left', levels: [] },
   Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', levels: ['Chapter'] },
-  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', levels: ['Chapter', 'Section'] },
-  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', levels: ['Section', 'Subsection'] },
+  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', levels: ['Chapter', 'Section'], captions: CAPTIONS },
+  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', levels: ['Section', 'Subsection'], captions: CAPTIONS },
   Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left', levels: ['Article', 'Section'] },
   Poster: { font: 'Libertinus Sans', align: 'center', name: 'center', levels: ['Section'] },
 };
@@ -74,7 +76,7 @@ function design(type, of) {
   };
   const poster = type === 'Poster';
   return {
-    made, type, levels: [...TYPES[type].levels], w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
+    made, type, levels: [...TYPES[type].levels], captions: { ...TYPES[type].captions }, w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
     margins: { inner, outer, top, foot },
     master: poster || type === 'Plain' ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'Header', 'head', FIELD.title)]), words('number', h - foot * 0.78, 'Page number', 'number', FIELD.page)],
     row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
@@ -108,7 +110,7 @@ function project(els, plan, inBoxes = []) {
   return p;
 }
 /** An image as the only thing in an element, as an image box shows it. */
-const imageElement = (id_, name = 'owl') => element(id_, name, [{ ...image(1, 4 / 3, ''), caption: null }]);
+const imageElement = (id_, name = 'owl') => element(id_, name, [{ ...image(1, 4 / 3, ''), caption: null }], { counts: 'on' });
 
 function novel() {
   const pic = image(0.42, 1.25, 'The owl at the bow');

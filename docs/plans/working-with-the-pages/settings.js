@@ -22,20 +22,24 @@ function textFields(get, put, all = true) {
 const nameField = (e) => ({ id: 'name', label: 'Name', type: 'text', get: () => e.title.t, set: (v) => (e.title.t = v) });
 const typeField = (e) =>
   e.id === P().doc
-    ? { id: 'type', label: 'Document type', type: 'select', options: TYPE_NAMES, get: () => D().type, set: setType }
+    ? { id: 'type', label: 'Document type', type: 'menu', get: () => D().type, set: setType }
     : { id: 'type', label: 'Document type', type: 'select', options: [['', 'None'], ...TYPE_NAMES], get: () => e.type ?? '', set: (v) => (e.type = v || null) };
 /** The document type is chosen: how the text looks, and in a new document that nothing was changed in, its pages too. */
 function setType(t) {
   const doc = D();
+  const old = doc.captions;
   if (doc.fresh && !P().loose.length) {
     // What the old type made for its boxes goes with it, but not what the writer has written in.
     const mine = (e) => e.by && toldIn(e) === e.was && el(e.in)?.in === P().doc;
     P().els = P().els.filter((e) => !mine(e));
     P().els = P().els.filter((e) => !(e.holder && e.in === P().doc && !under(e.id).length));
-    return settle(P(), P().doc, { ...design(t, P().doc), fresh: true, newIn: doc.newIn, author: doc.author });
+    settle(P(), P().doc, { ...design(t, P().doc), fresh: true, newIn: doc.newIn, author: doc.author });
+    return captionsAnew(old, S.captions);
   }
   doc.type = t;
   doc.levels = [...TYPES[t].levels];
+  doc.captions = { ...TYPES[t].captions };
+  captionsAnew(old, S.captions);
   Object.assign(doc.styles.body, { font: TYPES[t].font, align: TYPES[t].align });
   for (const s of ['name', 'title', 'big', 'under']) if (doc.styles[s]) Object.assign(doc.styles[s], { font: TYPES[t].font, align: TYPES[t].name });
 }
@@ -104,7 +108,7 @@ function fieldGroup(ref) {
   const here = fieldHere(ref);
   if (!here) return [];
   const { p, at, f } = here;
-  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: fieldList().map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }, ...(OF_IMAGE.includes(f) && imageOver(p.id) ? [labelField(imageOver(p.id))] : [])]]];
+  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: fieldList().map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }]]];
 }
 
 function documentGroups(doc) {
@@ -128,6 +132,7 @@ function documentGroups(doc) {
       { id: 'new-in', label: 'New texts in', type: 'select', options: [['', holder ? nameOfEl(holder) : 'Boxes'], ...places], get: () => D().newIn ?? '', set: (v) => (D().newIn = v || null) },
     ]],
     ...(doc.levels.length ? [['Levels', doc.levels.map((name, k) => ({ id: `level-${k}`, label: `${k + 1}`, type: 'text', get: () => doc.levels[k], set: (v) => (doc.levels[k] = v || TYPES[doc.type].levels[k]) }))]] : []),
+    ['Captions', [['image', 'Images'], ['table', 'Tables'], ['equation', 'Equations']].map(([sort, label]) => ({ id: `caption-${sort}`, label, type: 'text', get: () => shownWords(doc.captions?.[sort] ?? ''), set: (v) => ((doc.captions ??= {})[sort] = readWords(v)) }))],
     ['Text', textFields(...style('body')).filter((f) => ['font', 'size', 'align', 'lead'].includes(f.id))],
     [`${levelName()}s`, textFields(...style('name')).filter((f) => ['font', 'size', 'colour', 'align'].includes(f.id)).map((f) => ({ ...f, id: `name-${f.id}` }))],
     ['Pages', [
@@ -247,14 +252,15 @@ function figureGroups(ref, block) {
       },
       centreField([ref], f?.spot !== 'free'),
     ]],
-    ['Size', [width, ...(block.type === 'image' ? [captionField(block), ...(block.caption ? [labelField(block)] : [])] : [])]],
+    ['Size', [width, ...[captionField(block)]]],
     ['Text wrap', [
       { id: 'wrap', label: '', type: 'choice', options: WRAPS.map(([k, t]) => [k, t, k === 'none' && !f]), get: () => it.wrap ?? 'over', set: (v) => put({ wrap: v }) },
       mm(() => it.away ?? 9, (v) => put({ away: v }), 'Distance', 'away', { off: it.wrap === 'none' }),
     ]],
   ];
-  const cells = parasIn(block);
-  if (cells.length) out.push([block.type === 'table' ? 'Text' : 'Caption', textFields(() => styleOf(D(), cells[0]), (said) => cells.forEach((c) => Object.assign(c.o, said))).filter((one) => ['font', 'size', 'align'].includes(one.id))]);
+  const letters = (name, those, id = '') => those.length && out.push([name, textFields(() => styleOf(D(), those[0]), (said) => those.forEach((c) => Object.assign(c.o, said))).filter((one) => ['font', 'size', 'align'].includes(one.id)).map((one) => ({ ...one, id: `${id}${one.id}` }))]);
+  if (block.type === 'table') letters('Text', block.rows.flat());
+  if (block.caption) letters('Caption', [block.caption], block.type === 'table' ? 'caption-' : '');
   return out;
 }
 
@@ -301,7 +307,7 @@ function containsField(ref) {
     get: () => (of ? `on:${of}` : b.text ? `e:${b.text}` : ''),
     set: (v) => {
       if (v.startsWith('on:')) return goOnFrom(ref, v.slice(3));
-      const text = v === 'image' ? newElement('owl', imageElement('').blocks).id : v.startsWith('e:') ? v.slice(2) : null;
+      const text = v === 'image' ? newElement('owl', imageElement('').blocks, { counts: 'on' }).id : v.startsWith('e:') ? v.slice(2) : null;
       say('holds', (sc) => sayOfBox(ref, { text, seq: null }, sc));
     },
   };
@@ -313,10 +319,10 @@ function freeWithout(e, ref) {
   return only && isFree(e, mine);
 }
 
-/** The caption of an image: a paragraph of its element, that goes along with it. */
-const captionField = (block) => ({ id: 'caption', label: 'Caption', type: 'switch', get: () => !!block.caption, set: (v) => (block.caption = v ? para('caption', 'Caption') : null) });
-/** What the image is called, by which it is also counted. */
-const labelField = (block) => ({ id: 'label', label: 'Label', type: 'text', get: () => labelOf(block), set: (v) => (block.label = v || undefined) });
+/** The caption of an image or a table: a paragraph of its element, that goes along with it. It begins as the document says. */
+const captionField = (block) => ({ id: 'caption', label: 'Caption', type: 'switch', get: () => !!block.caption, set: (v) => (block.caption = v ? (captionFor(block) ?? para('caption', 'Caption')) : null) });
+/** Whether what is counted in the text of a box begins at 1, or goes on with the rest of what is typeset. */
+const countField = (e) => ({ id: 'from-one', label: 'Count from 1', type: 'switch', off: e.id === P().doc || !counted(e), get: () => e.id === P().doc || e.counts !== 'on', set: (v) => (e.counts = v ? null : 'on') });
 function boxGroups(ref) {
   const b = boxNow(ref);
   if (!b) return [];
@@ -346,8 +352,9 @@ function boxGroups(ref) {
     say(id, (sc) => sayOfBox(ref, { [key]: v, ...(words && { [id]: words }) }, sc));
   } });
   if (what === 'text') first.push(line_('foot', 'Continued on page', 'showFoot', 'next'), line_('head', 'Continued from page', 'showHead', 'previous'));
-  if (what === 'image') first.push(captionField(e.blocks[0]), ...(e.blocks[0].caption ? [labelField(e.blocks[0])] : []));
+  if (what === 'image') first.push(captionField(e.blocks[0]));
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
+  if (e && ['text', 'image', 'words'].includes(what)) first.push(countField(e));
   if (first.length) out.push(['', first]);
   const here = b.from === 'like' ? marksHere(ref) : [];
 
@@ -396,6 +403,7 @@ function touching(b, texts) {
 const kinds = (...k) => k;
 const FIND = [
   ...Object.entries({
+    captions: 'figure table label number count',
     add: 'new insert extra', cut: 'move', copy: 'duplicate again same', paste: 'insert', delete: 'remove take away trash gone', front: 'over above layer order hidden forward',
     back: 'behind under below layer order backward', earlier: 'order before first move', later: 'order after move', goOn: 'continue link thread next box text room full', field: 'page number title insert continued on words', tie: 'step together translation same height', untie: 'loose',
   }).map(([act, words]) => ({ label: DO[act].name, words, act, of: act === 'add' ? 'Document' : ['earlier', 'later'].includes(act) ? 'Page' : ['front', 'back'].includes(act) ? 'Box, image' : ['tie', 'untie', 'field'].includes(act) ? 'Text' : act === 'goOn' ? 'Text box' : 'Box, image, page' })),
@@ -423,6 +431,8 @@ const FIND = [
   { label: 'Pages of its own', words: 'opening first chapter section', f: 'own-pages', k: kinds('page'), of: 'Page' },
   { label: 'Page number', words: 'numbers folio', f: 'shown-number', k: kinds('page', 'doc'), of: 'Document, page' },
   { label: 'Header', words: 'running head top', f: 'shown-head', k: kinds('page', 'doc'), of: 'Document, page' },
+  { label: 'Captions', words: 'figure table equation label number count image', f: 'caption-image', k: kinds('doc'), of: 'Document' },
+  { label: 'Count from 1', words: 'number figure begin again restart', f: 'from-one', k: kinds('box'), of: 'Text box, image box' },
   { label: 'Levels', words: 'chapter part section act scene called name', f: 'level-0', k: kinds('doc'), of: 'Document' },
   { label: 'Single pages', words: 'facing spread two sides', f: 'single', k: kinds('doc'), of: 'Document' },
   { label: 'First page', words: 'left right side begin start', f: 'first-page', k: kinds('doc'), of: 'Document' },
