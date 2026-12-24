@@ -509,7 +509,7 @@ Nothing on the list of what was to be settled is left. What can be done with wha
 `the-rest-of-the-program.md`.
 
 **The sketch is kept until step 4 is done**, and shows how everything below is to behave and what it is called. Where
-it and this plan say different things, the owner is asked.
+it and this plan say different things, the plan holds, and it is written under *Decided on the way*.
 
 ## Step 3. What the page engine is to be able to do
 
@@ -765,4 +765,23 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   *Checking*; the scripts of the pages four at a time, which takes about four minutes.
 - The `README.md` of the part, the guide and the words in English and Bokmål are changed in the same commit as what they
   tell of. The guide tells how it is now, and never how it was.
-- What turns out not to be settled is put to the owner as a question, and the rest goes on meanwhile.
+- **The owner is away while it is built, and the work does not stop for a question** (the owner, 2026-12-24). What turns out
+  not to be settled is decided by whoever builds: by the rules above, then by the sketch, then by what the program does
+  today, and else the plainest way, which is easy to change later. It is written under *Decided on the way*, below, in the
+  commit that has it.
+- **Only something quite important waits for the owner**: where the owner's own files could be lost or could no longer be
+  opened, where something that the owner has settled turns out not to be possible or to be against something else that is
+  settled, or where the work would take in something closed, paid or new to depend on. Then that point alone waits, it is
+  written under *Waits for the owner*, and all that does not stand on it goes on.
+- What nobody asked for is not built, but written there too.
+- The work is committed and pushed at every step, so that it can be taken up where it was if a session is broken off.
+
+## Decided on the way
+
+Each in a sentence or two, in plain words: what was not settled, what was chosen, and what else it could have been.
+
+Nothing yet.
+
+## Waits for the owner
+
+Nothing yet.
