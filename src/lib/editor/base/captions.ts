@@ -24,9 +24,10 @@ import { captionKind, withCaptions, type Captioned } from '$lib/project/model/ca
 import { captionSide, type BasedKind } from '$lib/project/model/families';
 import { marksOf, marksSaid } from './field-marks';
 
-/** What an editor is told of captions: what one begins with, and the kinds of the writer's own. */
+/** What an editor is told of captions: what one begins with, and the kinds of the writer's own; and what a paragraph that is given a kind begins with (`begins.ts`). */
 export interface CaptionsSaid {
   begins: (of: Captioned) => Inline[];
+  kindBegins?: (kind: string) => Inline[];
   own: () => readonly BasedKind[];
 }
 
@@ -34,6 +35,9 @@ const key = new PluginKey('captions');
 const saidIn = (state: EditorState): CaptionsSaid | undefined =>
   key.get(state)?.spec.said as CaptionsSaid | undefined;
 const ownIn = (state: EditorState) => saidIn(state)?.own() ?? [];
+/** What a paragraph that is given a kind begins with, as the document of the text says it. */
+export const kindBeginsIn = (state: EditorState, kind: string): Inline[] =>
+  saidIn(state)?.kindBegins?.(kind) ?? [];
 
 const THINGS: Readonly<Record<string, Captioned>> = {
   figure: 'figure',
@@ -94,9 +98,9 @@ export function captionEnd(doc: Node, { from, nodes }: Pick<Group, 'from' | 'nod
   return end === null ? null : TextSelection.create(doc, end);
 }
 
-/** A caption for something, as the document begins them. */
-export function captionNode(schema: Schema, of: Captioned, begins: readonly Inline[]): Node {
-  const content = begins.flatMap((i): Node[] => {
+/** What something begins with, words and fields, as they stand in a text. */
+export const beginningNodes = (schema: Schema, begins: readonly Inline[]): Node[] =>
+  begins.flatMap((i): Node[] => {
     if (i.kind === 'text') return i.text ? [schema.text(i.text, marksOf(i.marks, schema))] : [];
     if (i.kind !== 'field' || !schema.nodes.field) return [];
     const { says, of: level, written } = i;
@@ -104,8 +108,10 @@ export function captionNode(schema: Schema, of: Captioned, begins: readonly Inli
     const said = { says, of: level ?? null, written: written ?? null, marks: marksSaid(marks) };
     return [schema.nodes.field.create(said, undefined, marks)];
   });
-  return schema.nodes.paragraph.create({ kind: captionKind(of) }, content);
-}
+
+/** A caption for something, as the document begins them. */
+export const captionNode = (schema: Schema, of: Captioned, begins: readonly Inline[]): Node =>
+  schema.nodes.paragraph.create({ kind: captionKind(of) }, beginningNodes(schema, begins));
 
 /** Whether nothing is written in the captions at a position beside what the document begins one with. */
 export function captionsAsBegun(state: EditorState, pos: number): boolean {

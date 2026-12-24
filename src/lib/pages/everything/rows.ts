@@ -2,7 +2,7 @@
 
 import { t } from '$lib/i18n';
 import type { AllTold } from '$lib/api/pages';
-import type { DialOf, Taken } from '../adjusting';
+import type { Choice, DialOf, Taken } from '../adjusting';
 import { tabField, type FieldOf } from '../fields/fields-text';
 import type { About } from '../told';
 import { divisionsOf } from './groups';
@@ -30,13 +30,18 @@ export function shareRead(written: string): number | null {
 
 /** What can be put into words that have fields: those of an entry of a contents, or what captions begin with. */
 export function fieldsOf(id: string, taken: Taken, about: About): FieldOf[] {
-  const field = (said: string, name: string, args?: Record<string, string>): FieldOf => ({
-    said: `{${said}}`,
-    name: t(`adjust-field-${name}`, args),
-  });
   if (id === 'entry')
     return [field('number', 'number'), field('name', 'name'), field('page', 'page'), tabField()];
-  const divisions = divisionsOf(about, taken.whole as AllTold | null | undefined);
+  return beginsFields(divisionsOf(about, taken.whole as AllTold | null | undefined));
+}
+
+const field = (said: string, name: string, args?: Record<string, string>): FieldOf => ({
+  said: `{${said}}`,
+  name: t(`adjust-field-${name}`, args),
+});
+
+/** What can be put into what a caption, or a paragraph of a kind, begins with, in a document of some levels. */
+export function beginsFields(divisions: readonly Choice[]): FieldOf[] {
   const each = divisions.length
     ? divisions.flatMap(({ value, label }) => [
         field(`name-${value}`, 'name-of', { name: label }),

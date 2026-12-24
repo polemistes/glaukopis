@@ -1,8 +1,8 @@
 // A document type of one's own (typesetting anew, step 22), made in the window alone, nothing written by hand in a
 // file: a document of the general Manuscript is made into what a journal asks for, on its pages: its font and size,
 // its line spacing, its margins, its lines numbered, the name of the journal at the top of every page, and a
-// reference style of its own made by New style…. It is saved by Save as a type of your own… as The Journal of
-// Northern Studies, and its pages are as they were. A second document of the same text, given that type, has the
+// reference style of its own made by New style…; and a choice of its own, of which one option has another margin. It is
+// saved by Save as a type of your own… as The Journal of Northern Studies, with a description, and its pages are as they were. A second document of the same text, given that type, has the
 // same pages. The type is renamed from its menu, and deleted, with the second document's pages unchanged and its type
 // kept in it. Screenshots in e2e/output/own-type-<n>-<what>.png.
 //
@@ -135,6 +135,51 @@ try {
   await say('linesPages', null);
   check('the lines of every page are numbered', (await row('linesPages')) === true);
 
+  // ---- a choice of its own: the top margin, as it is and wider ----
+  await app.panel.group('choices');
+  const C = `${P} [data-group="choices"]`;
+  const writeIn = async (css, words) => {
+    await app.click(css);
+    await app.keys(['Control', 'a']);
+    await app.keys(words);
+    await app.press('Enter');
+    await sleep(200);
+  };
+  const chosen = () => app.exec(`const s = document.querySelector('${C} select'); return s?.selectedOptions[0]?.textContent.trim() ?? null`);
+  const textTop = async () => Math.round((await maps(app, [2]))[0].boxes.find((box) => box.name === 'text').y);
+  const top = await textTop();
+  await app.click(`${C} > [data-add]`);
+  await app.waitFor(`${C} .open input`);
+  await writeIn(`${C} .open input[aria-label="Name"]`, 'Top of the page');
+  await writeIn(`${C} [data-option] input`, 'Narrow');
+  await app.click(`${C} .more [data-add]`);
+  await app.waitFor(`${C} [data-option]:nth-of-type(3)`);
+  const wide = await app.exec(`return [...document.querySelectorAll('${C} [data-option]')].at(-1).dataset.option`);
+  await writeIn(`${C} [data-option="${wide}"] input`, 'Wide');
+  check('a choice is made, with two options, and the document has the first', (await chosen()) === 'Narrow', await chosen());
+  await app.click(`${C} [data-option="${wide}"] [data-option-change]`);
+  await app.waitForText('.pages-view [data-option-changed]', 'Top of the page: Wide', 5000);
+  await app.panel.find('Top margin');
+  await app.panel.found('setting top');
+  await until('the page to be taken', async () => /^Page/.test((await panelName()) ?? ''));
+  await sleep(400);
+  await hold('All pages', 'Everywhere like this');
+  await say('top', '50 mm');
+  await app.click('.pages-view [data-option-done]');
+  await app.waitGone('.pages-view [data-option-changed]', 5000);
+  await app.press('Escape');
+  await until('nothing to be taken', () => app.panel.nothing());
+  await app.panel.group('choices');
+  check('the option that was changed has what was said meanwhile', (await chosen()) === 'Wide' && (await textTop()) > top + 40, `${await chosen()}: ${await textTop()} over ${top}`);
+  await remade(app, () =>
+    app.exec(
+      `const s = document.querySelector('${C} select');
+       s.value = [...s.options].find((o) => o.textContent.trim() === 'Narrow').value;
+       s.dispatchEvent(new Event('change', { bubbles: true }));`,
+    ),
+  );
+  check('and the other has what was there before', (await chosen()) === 'Narrow' && (await textTop()) === top, `${await chosen()}: ${await textTop()} for ${top}`);
+
   // ---- the name of the journal at the top of every page ----
   let head;
   const journal = await boxWords(app, NAME, 'Header');
@@ -193,12 +238,15 @@ try {
   await app.openChooser();
   await app.click('dialog[open] [data-save-type]');
   await naming(NAME);
+  await app.click('[data-type-naming] [data-type-description]');
+  await app.keys('What the journal asks for');
   await app.screenshot('own-type-3-name.png');
   await app.clickText('dialog[open] footer button', 'Save');
   await app.waitGone('[data-type-naming]', 15000);
   await until('the type to be chosen', async () => (await entry(NAME))?.chosen);
   const saved = await entry(NAME);
   check('saved, it is the type of the document, first among those of one\'s own, and in view', saved.chosen && saved.mine && saved.inView && (await ownListed())[0] === NAME, JSON.stringify(saved));
+  check('its description stands under its name', saved.said[0] === 'What the journal asks for', saved.said[0]);
   check('it says what it brings: its pages, its style', saved.said.some((s) => /Liberation Sans 11/.test(s) && /Northern Studies/.test(s)), saved.said.join(' | '));
   await app.screenshot('own-type-4-saved.png');
   await app.closeChooser();

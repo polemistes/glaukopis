@@ -1,0 +1,128 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Template, TemplateSummary } from '$lib/api/templates';
+import { designOfType, typeOf } from '$lib/document/typed';
+
+// The rows are mounted and pressed, so with the browser's Svelte: the tests
+// otherwise run with the server's, in which nothing is followed.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock('$lib/api/templates', async (original) => ({
+  ...(await original<object>()),
+  templatesList: async (): Promise<Partial<TemplateSummary>[]> =>
+    ['plain', 'novel'].map((id) => ({ id, name: id })),
+  templatesDesign: async (id: string) => designOfType(id),
+  templatesGet: async (id: string): Promise<Template> => typeOf(id),
+}));
+vi.mock('$lib/api/documents', async (original) => ({
+  ...(await original<object>()),
+  stylesList: async () => [],
+}));
+
+const { flushSync } = await import('svelte');
+const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { writeBody } = await import('$lib/project/model/blocks');
+const { paragraph } = await import('$lib/project/model/text');
+const { chooseType } = await import('$lib/document/held-types.svelte');
+const { kindBegins, kindKeysAt, kindSaid, menuSaid, sayKind } =
+  await import('$lib/document/kinds-said');
+const { inHand } = await import('$lib/editor/base/kinds');
+const { makePortable, portableWhole } = await import('$lib/projects/portable');
+const { clear, named, show, stubBrowser } = await import('../fields/testing');
+const { default: KindRows } = await import('./KindRows.svelte');
+stubBrowser();
+afterEach(clear);
+
+async function aDocument(type = 'novel') {
+  const p = new Project(null);
+  p.begin('The sea');
+  p.setLanguage('nb');
+  await chooseType(p, PROJECT, type);
+  return p;
+}
+
+describe('what a document says of a kind of paragraph', () => {
+  it('is what its type says of its keys and of the menu, and what the writer says otherwise', async () => {
+    const p = await aDocument();
+    expect(kindKeysAt(p, PROJECT)).toMatchObject({ '1': 'quote', '8': 'break' });
+    expect(menuSaid(p, PROJECT)).toEqual({ epigraph: true, attribution: true, break: true });
+    expect(kindSaid(p, PROJECT, 'quote')).toMatchObject({ key: '1', menu: undefined });
+    // A key that a kind is given is taken from the one that had it, and it has one alone.
+    sayKind(p, PROJECT, 'quote', { key: '8', menu: false });
+    expect(kindKeysAt(p, PROJECT)).toMatchObject({ '8': 'quote' });
+    expect(kindKeysAt(p, PROJECT)).not.toHaveProperty('1');
+    expect(kindSaid(p, PROJECT, 'break').key).toBe('');
+    expect(inHand(p, menuSaid(p, PROJECT))).toEqual([
+      'text',
+      'item',
+      'numbered',
+      'epigraph',
+      'attribution',
+      'break',
+    ]);
+    sayKind(p, PROJECT, 'quote', { key: '' });
+    expect(Object.values(kindKeysAt(p, PROJECT))).not.toContain('quote');
+    // Nothing of it is said of text, which is always there.
+    sayKind(p, PROJECT, 'text', { key: '3', menu: false });
+    expect(kindKeysAt(p, PROJECT)['3']).toBe('item');
+  });
+
+  it('is what a paragraph of it begins with, in the language of the document', async () => {
+    const p = await aDocument();
+    const id = p.createPassageKind({ name: 'Teorem', family: 'paragraph', basedOn: 'text' })!;
+    expect(kindBegins(p, PROJECT, id)).toEqual([]);
+    sayKind(p, PROJECT, id, { begins: { text: '@figure {count-i}.', kind: 'term' } });
+    const marks = { kind: { name: 'term', lang: '' } };
+    expect(kindBegins(p, PROJECT, id)).toMatchObject([
+      { kind: 'text', text: 'Figur ', marks },
+      { kind: 'field', says: 'count', written: 'i', marks },
+      { kind: 'text', text: '.', marks },
+      { kind: 'text', text: ' ', marks: {} },
+    ]);
+    sayKind(p, PROJECT, id, { begins: { text: '', kind: '' } });
+    expect(p.designSaid(PROJECT)).toEqual({});
+  });
+
+  it('goes with the kind where the document is copied into another that has a kind of that name', async () => {
+    const p = await aDocument();
+    const id = p.createPassageKind({ name: 'Theorem', family: 'paragraph', basedOn: 'text' })!;
+    sayKind(p, PROJECT, id, { key: '9', begins: { text: 'Theorem {count}.', kind: '' } });
+    p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, [paragraph([], id)]));
+    const there = new Project(null);
+    there.begin('Another');
+    there.createPassageKind({ name: 'Theorem', family: 'paragraph', basedOn: 'text' });
+    const [copy] = makePortable(there, portableWhole(p), { under: PROJECT });
+    const [kind] = there.passageKinds.filter(({ name }) => name === 'Theorem');
+    expect(there.designSaid(copy)).toMatchObject({ 'keys/9': kind.id });
+    expect(there.designSaid(copy)).toHaveProperty(`kinds/${kind.id}/begins`);
+  });
+});
+
+describe('the rows of a kind', () => {
+  it('say what one begins with as it is read, its key and whether it stands in the menu', async () => {
+    const p = await aDocument();
+    const said: unknown[] = [];
+    const props = {
+      project: p,
+      at: PROJECT,
+      kind: 'quote',
+      onsay: (now: unknown) => said.push(now),
+    };
+    const now = kindSaid(p, PROJECT, 'quote');
+    show(KindRows, { ...props, said: { ...now, begins: { text: '@figure', kind: '' } } });
+    expect(document.querySelector('[data-kind-begins]')!.textContent).toContain('Figur');
+    const key = named<HTMLSelectElement>('Key');
+    expect(key.selectedOptions[0].textContent).toBe('Ctrl+Alt+1');
+    expect([...key.options].map((one) => one.textContent)).toContain('Ctrl+Alt+8 (Break)');
+    key.value = '9';
+    key.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = named('In the menu');
+    expect(menu.checked).toBe(true);
+    menu.click();
+    flushSync();
+    expect(said).toEqual([{ key: '9' }, { menu: false }]);
+  });
+});

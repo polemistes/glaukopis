@@ -36,6 +36,7 @@ template-own-save = Save as a type of your own…
 template-own-save-title = Save as a type of your own
 template-own-save-action = Save
 template-own-name = Name
+template-own-description = Description
 # In the dialog that saves a type of your own: the levels the document has, the other parts that come with the type, each
 # with a check, and its pages: $pages is its paper, its font and its line spacing.
 template-own-levels = Levels

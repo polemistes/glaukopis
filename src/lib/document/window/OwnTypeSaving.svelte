@@ -1,5 +1,6 @@
 <!--
-  Saves the document as a type of the writer's own (sketch 36): its name, the
+  Saves the document as a type of the writer's own (sketch 36): its name, a few
+  words about it, which stand where types are chosen, the
   levels it has, the other parts that come with it, each with a check, those
   the document has checked and in the order they stand, those its type has and
   it has not unchecked, and what its pages are. Whoever chooses the type has
@@ -23,15 +24,19 @@
     at: string;
     /** The name the field begins with. */
     name?: string;
+    /** What is written about it to begin with. */
+    description?: string;
     /** Saves it: what is said where it cannot be, else nothing, and the dialog closes. */
-    ondone: (name: string, parts: PartsOfType) => Promise<string | null>;
+    ondone: (name: string, parts: PartsOfType, description: string) => Promise<string | null>;
     onclose: () => void;
   }
 
-  let { project, at, name = '', ondone, onclose }: Props = $props();
+  let { project, at, name = '', description = '', ondone, onclose }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let value = $state(name);
+  // svelte-ignore state_referenced_locally
+  let about = $state(description);
   let error = $state<string | null>(null);
   let busy = $state(false);
 
@@ -49,7 +54,7 @@
     busy = true;
     try {
       const parts = offered.order.filter((id) => id === 'body' || checked[id]);
-      error = await ondone(value, parts);
+      error = await ondone(value, parts, about);
       if (error === null) onclose();
     } finally {
       busy = false;
@@ -74,6 +79,7 @@
       data-autofocus
       oninput={() => (error = null)}
     />
+    <TextField bind:value={about} label={t('template-own-description')} data-type-description />
     {#if levels.length}
       <section data-type-levels>
         <h3>{t('template-own-levels')}</h3>

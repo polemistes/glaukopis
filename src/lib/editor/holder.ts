@@ -89,6 +89,8 @@ export interface TextHolder {
 
   /** What a caption of something in the text of an element begins with, as its document says it; not there where a holder has no documents. */
   captionBegins?(element: string, of: Captioned): Inline[];
+  /** What a paragraph in the text of an element that is given a kind begins with; not there where a holder has no documents. */
+  kindBegins?(element: string, kind: string): Inline[];
 
   // ---- what comes into a text ----
 

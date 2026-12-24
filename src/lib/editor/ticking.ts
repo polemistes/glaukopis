@@ -12,6 +12,7 @@
 import { InputRule } from 'prosemirror-inputrules';
 import { Plugin } from 'prosemirror-state';
 import type { BasedKind } from '$lib/project/model/families';
+import { beginAs } from './base/begins';
 import { toggleDoneAt } from './base/commands';
 
 /** What prosemirror-inputrules puts for a leaf, such as a line mark, in the text it matches. */
@@ -32,9 +33,11 @@ export function boxRule(): InputRule {
     const marks = paragraph.firstChild?.type.name === 'linemark' ? 1 : 0;
     if ($start.parentOffset !== marks) return null;
     const done = match[1] === 'x' || match[1] === 'X' ? true : null;
-    return state.tr
+    const tr = state.tr
       .delete(start, end)
       .setNodeMarkup($start.before(), undefined, { ...paragraph.attrs, kind: 'todo', done });
+    beginAs(state, tr, $start.before(), paragraph.attrs.kind as string, 'todo');
+    return tr;
   });
 }
 

@@ -107,10 +107,10 @@ try {
   await menuItem('More…', 'Make a kind…');
   await app.waitForText('dialog[open]', 'A kind of your own', 3000);
   check(
-    'the dialog of a kind has its name, what it is based on and Look, and no rows of how it looks',
+    'the dialog of a kind has its name, what it is based on, what one begins with, its key, whether it is in the menu and Look, and no rows of how it looks',
     await app.exec(
       `const d = document.querySelector('dialog[open]');
-       return d.querySelectorAll('select').length === 1 && !!d.querySelector('[data-kind-look]') && !d.querySelector('.settings .row + .row, h4');`,
+       return ['begins', 'key', 'menu'].every((of) => d.querySelector('[data-kind-' + of + ']')) && !!d.querySelector('[data-kind-look]') && !d.querySelector('.settings .row + .row, h4');`,
     ),
   );
   await app.exec(`const i = document.querySelector('dialog[open] input'); i.focus(); i.select();`);

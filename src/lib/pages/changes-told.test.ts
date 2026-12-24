@@ -69,6 +69,15 @@ describe('what a document says otherwise than its design', () => {
     ]);
   });
 
+  it('is told of a kind of paragraph by what is said of it besides how it looks', () => {
+    const project = new Project(null);
+    const said = { 'kinds/quote/begins': {}, 'kinds/quote/menu': false, 'keys/3': 'quote' };
+    expect(changesTold(project, said)).toEqual([
+      'Quotation: Begins with, In the menu',
+      'Paragraph kind: Key',
+    ]);
+  });
+
   it('tells of what it has no words for together, and of nothing where there is nothing', () => {
     expect(changesTold(project, { 'pages/text/boxes/mine': {} })).toEqual(['Other changes']);
     expect(changesTold(project, {})).toEqual([]);

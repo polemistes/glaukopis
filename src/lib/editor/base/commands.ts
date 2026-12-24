@@ -13,6 +13,7 @@ import {
 import { renamed, type BasedKind } from '$lib/project/model/families';
 import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
+import { beginAs } from './begins';
 import { captionEnd, isCaption, placeOutside, withNewCaption } from './captions';
 import { FIELD } from './field-marks';
 import { catalogueKindOf, specOf } from './kinds';
@@ -105,7 +106,8 @@ const KEEPS_INDENT = ['item', 'numbered', 'todo', 'line'];
  * cursor is in: never more, never less, and nothing but the label changes.
  * The indent is kept where the kind is an item or a line of
  * verse, or based on one, and taken away otherwise; the numbering, the line
- * marks and every word stay. Ticked is said of a point to tick only, and
+ * marks and every word stay, but for what paragraphs of a kind begin with
+ * (`begins.ts`). Ticked is said of a point to tick only, and
  * goes where the paragraph becomes of another kind. A kind of words is
  * toggled on the words instead, as `toggleKind` does. An id that is not in the catalogue is a
  * kind of the writer's own, which `own` says what it is based on.
@@ -127,13 +129,14 @@ export function setKind(id: string, own: readonly BasedKind[] = []): Command {
           indent: keeps ? node.attrs.indent : 0,
           done: ticks ? (node.attrs.done ?? null) : null,
         };
+        const at = tr.mapping.map(pos);
         if (
-          attrs.kind === node.attrs.kind &&
-          attrs.indent === node.attrs.indent &&
-          attrs.done === (node.attrs.done ?? null)
+          attrs.kind !== node.attrs.kind ||
+          attrs.indent !== node.attrs.indent ||
+          attrs.done !== (node.attrs.done ?? null)
         )
-          continue;
-        tr.setNodeMarkup(pos, undefined, attrs);
+          tr.setNodeMarkup(at, undefined, attrs);
+        beginAs(state, tr, at, renamed((node.attrs.kind as string) || 'text'), kind);
       }
       dispatch(tr.scrollIntoView());
     }

@@ -31,6 +31,7 @@ import { PROJECT } from '$lib/project/model/types';
 import { TYPE_HELD } from '$lib/project/model/origins';
 import { takeBrought } from './boxes';
 import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
+import { keepingOwn } from './choices';
 import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
@@ -192,8 +193,8 @@ function holdChosen(
 /**
  * Chooses a type for an element, which is then typeset with it, and holds it
  * as this computer has it now, with the options of its choices that are taken
- * (`typeToHold`); the type it has already is taken anew. With `captions`, what
- * has none gets one. One step of undo.
+ * (`typeToHold`); the type it has already is taken anew, but for the choices
+ * that the writer made or changed. With `captions`, what has none gets one. One step of undo.
  */
 export async function chooseType(
   project: Project,
@@ -204,7 +205,8 @@ export async function chooseType(
 ) {
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
   if (project.closed || !project.node(at)) return;
-  holdChosen(project, at, chosen, held, captions);
+  const before = isAnother(project, at, chosen) ? undefined : project.node(at)?.heldType;
+  holdChosen(project, at, chosen, held && keepingOwn(held, before), captions);
 }
 
 /**

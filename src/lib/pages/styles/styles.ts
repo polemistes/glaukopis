@@ -1,0 +1,45 @@
+/**
+ * All styles that the design of a document has, whatever they are of, each with what it is called: so that
+ * how anything looks can be said, also of what stands on no page yet, as the number of a note or the date
+ * of a title page. One that is chosen is taken as a kind is (`over: 'kind'`), by the name of its style.
+ */
+
+import type { KindOf } from '$lib/api/pages';
+import { isRecord } from '$lib/document/laid';
+import { designReader } from '$lib/document/levels';
+import { CATALOGUE, specOf } from '$lib/editor/base/kinds';
+import type { Project } from '$lib/project/model/project.svelte';
+import { styleTold } from '../told';
+
+export interface Style {
+  kind: KindOf;
+  label: string;
+}
+
+/** The styles that are laid over words and not over a paragraph (`OF_WORDS` in `crates/pages/src/read/design.rs`). */
+const WORDS = new Set([
+  ...['lead', 'link', 'smallcaps', 'underline', 'strike', 'sup', 'sub', 'strong', 'em'],
+  ...['line-number', 'line-margin', 'formula', 'refmark', 'note-call'],
+]);
+
+/** Whether a style is of words: by what it is, or of the kinds of words of the writer's own. */
+function isOfWords(project: Project, name: string): boolean {
+  if (WORDS.has(name) || name.endsWith('-sign')) return true;
+  const kind = specOf(name) ?? project.passageKinds.find(({ id }) => id === name);
+  return kind?.family === 'words';
+}
+
+/** Every style of the design of a document and every kind that has none there yet, by what they are called. */
+export function stylesOf(project: Project, at: string): Style[] {
+  const said = designReader(project, at)('styles');
+  const names = new Set([
+    ...Object.keys(isRecord(said) ? said : {}),
+    ...CATALOGUE.map(({ id }) => id),
+    ...project.passageKinds.map(({ id }) => id),
+  ]);
+  const all = [...names].map((id): Style => ({
+    kind: { id, family: isOfWords(project, id) ? 'words' : 'paragraph' },
+    label: styleTold({ project, at }, id),
+  }));
+  return all.sort((a, b) => a.label.localeCompare(b.label));
+}

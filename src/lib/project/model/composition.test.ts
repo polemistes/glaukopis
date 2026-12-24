@@ -49,6 +49,19 @@ describe('what a document sets otherwise than its template', () => {
     expect(template).toEqual(article());
   });
 
+  it('sets from how much a quotation is set off, and the note, and takes them away', () => {
+    const template = article();
+    Object.assign(template.requirements, { quoteWords: 40, note: 'Notes included' });
+    const said = { quoteWords: null, quoteLines: 4, note: 'Without notes' };
+    const { requirements } = composed(template, { requirements: said });
+    expect(requirements).toMatchObject({ quoteLines: 4, note: 'Without notes' });
+    expect(requirements).not.toHaveProperty('quoteWords');
+    expect(composed(template, { requirements: { note: '' } }).requirements.note).toBe('');
+    expect(withRequired({ requirements: said }, 'note', undefined)).toEqual({
+      requirements: { quoteWords: null, quoteLines: 4 },
+    });
+  });
+
   it('sets what is required, null and nought taking a limit away', () => {
     const template = article();
     template.requirements = {

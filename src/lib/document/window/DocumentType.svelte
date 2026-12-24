@@ -26,7 +26,7 @@
     TemplateGroup,
     TemplatePages,
   } from '$lib/api/templates';
-  import { has, t } from '$lib/i18n';
+  import { t } from '$lib/i18n';
   import { styleName } from '$lib/styles/choosing';
   import { styleChosen } from '$lib/styles/held-styles.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -54,7 +54,7 @@
   import OwnTypeNaming from './OwnTypeNaming.svelte';
   import OwnTypeSaving from './OwnTypeSaving.svelte';
   import { chooseOnPages, chooseTypeTold, levelsOnPages } from '$lib/pages';
-  import { confidenceWords, templateGroupWords } from '../templates';
+  import { confidenceWords, templateGroupWords, typeDescribed } from '../templates';
   import { takeInType } from '../type-file';
 
   interface Props {
@@ -143,15 +143,6 @@
   let query = $state('');
   const q = $derived(query.trim().toLocaleLowerCase());
   const nameOfTemplate = (s: Listed) => templateName(project, s.id) || s.name;
-  /**
-   * What is said of a type in words: of one that came with the application,
-   * what the interface says of it, which is little (`template-described-<id>`);
-   * of another, what it says itself.
-   */
-  function described(s: Listed): string {
-    if (s.ofProject) return s.description;
-    return has(`template-described-${s.id}`) ? t(`template-described-${s.id}`) : '';
-  }
   /** The reference style of the plain document, which a type that names no other of its own follows. */
   const plainStyle = $derived(documents.templateSummary(PLAIN_TEMPLATE)?.pages.style);
   /**
@@ -171,7 +162,7 @@
   /** Whether a template is found by what is searched for: by its name, what is said of it or its group. */
   function fits(s: Listed): boolean {
     if (!q) return true;
-    return `${nameOfTemplate(s)}\n${s.name}\n${described(s)}\n${templateGroupWords(s.group)}`
+    return `${nameOfTemplate(s)}\n${s.name}\n${typeDescribed(s)}\n${templateGroupWords(s.group)}`
       .toLocaleLowerCase()
       .includes(q);
   }
@@ -295,7 +286,11 @@
    * holds; a name one of theirs has asks whether that is replaced. What is
    * said where it cannot be, else nothing; nothing said keeps the name asked.
    */
-  async function saveAs(name: string, parts: PartsOfType): Promise<string | null> {
+  async function saveAs(
+    name: string,
+    parts: PartsOfType,
+    description: string,
+  ): Promise<string | null> {
     const other = ownTypeNamed(name);
     if (other) {
       const replace = await confirm({
@@ -307,7 +302,7 @@
     }
     let id: string;
     try {
-      id = await saveOwnType(project, holder, name, other?.id, parts);
+      id = await saveOwnType(project, holder, name, other?.id, parts, description);
     } catch (error) {
       notifyError(t('template-save-failed'), error);
       return '';
@@ -437,7 +432,7 @@
       }}
     >
       <span class="name">{nameOfTemplate(s)}</span>
-      {#if described(s)}<span class="description">{described(s)}</span>{/if}
+      {#if typeDescribed(s)}<span class="description" data-described>{typeDescribed(s)}</span>{/if}
       {#each brought(s) as line, i (i)}<span class="description" data-brings>{line}</span>{/each}
       {#if s.ofProject}<span class="description">{t('chooser-of-project')}</span>{/if}
     </button>
@@ -486,6 +481,7 @@
     {project}
     at={holder}
     name={template?.group === 'own' ? template.name : ''}
+    description={template?.group === 'own' ? template.description : ''}
     ondone={saveAs}
     onclose={() => (naming = null)}
   />

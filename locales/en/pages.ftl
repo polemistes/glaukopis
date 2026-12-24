@@ -219,6 +219,18 @@ pages-waits-element = Drag an element here
 pages-style-new = New style…
 pages-style-new-name = Name of the new style
 pages-style-of-type = Document type styles
+# In the list of all styles of a document: the number or the sign before something ("Note, number"), a paragraph that
+# stands right after another ("Verse after Speaker"), and something so deep ("List, level 2"); and what words are set in.
+pages-style-sign = { $style }, number
+pages-style-after = { $style } after { $after }
+pages-style-depth = { $style }, level { $depth }
+pages-style-lead = First words
+pages-style-endnote = Endnote
+pages-style-notes-title = Heading over the notes
+pages-style-notes-name = Heading among the notes
+pages-style-line-number = Line number
+pages-style-note-call = Note number in the text
+pages-style-refmark = Inline number
 
 # $length: a number as the language writes it.
 pages-mm = { $length } mm
@@ -305,6 +317,8 @@ pages-holds = Applies to: { $place }
 pages-type-title = Choose { $name }?
 # Before a list of what was adjusted, a line for each thing, as in pages-changed.
 pages-type-goes = What you have adjusted for the whole document goes with the document type you leave:
+# In that list, a line for each choice of the writer's own in the document (Page size, with A5 and A4).
+pages-type-goes-choice = The choice { $name }
 # After the list. Undo is Ctrl+Z.
 pages-type-stays = What you have adjusted in one element or at one place stays.
 # Before a list, a line for each element, of what does nothing once another type is chosen: it was adjusted of something that only the old type has.

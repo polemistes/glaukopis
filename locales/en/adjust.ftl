@@ -78,6 +78,12 @@ adjust-group-folds = Folds
 adjust-group-spine = Spine
 # Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
 adjust-group-captions = Captions
+adjust-group-choices = Choices
+# Of a kind of paragraph: what one begins with, its key, and whether it stands in the menu.
+adjust-group-kind = Paragraph kind
+# All styles that the document has, each opening what can be said of it.
+adjust-group-styles = Styles
+    .also = looks, formats
 
 ## Letters.
 
@@ -293,6 +299,10 @@ adjust-short = Running head
 adjust-run-in = Run-in heading
     .also = run-in, side heading
 adjust-run-room = Room before that text
+# The same of a paragraph, as the name of a speaker, whose speech goes on on the line of it.
+adjust-paragraph-run-in = Next on the same line
+    .also = run-in
+adjust-paragraph-run-room = Room before the next
 
 ## The entry of a contents: words with fields in them.
 

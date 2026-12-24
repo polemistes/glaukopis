@@ -8,7 +8,9 @@
 
 import { languages, t } from '$lib/i18n';
 import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
+import { levelsAt } from '$lib/document/levels';
 import { kindName, specOf } from '$lib/editor/base/kinds';
+import { partSpec } from '$lib/project/model/parts';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isPictureBox, stepOf, type There, type Way } from './ways';
 
@@ -63,6 +65,13 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
   'notes-name': 'pages-thing-heading',
 };
 
+/** The kind that a style is of, where it is of one that is no plain text: of one that looks otherwise at each depth, or after something, the style says that last. */
+export function kindOfStyle({ passageKinds: own }: Project, style: string): string | undefined {
+  const kind = style.replace(/-(\d+|after-.+)$/, '');
+  const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
+  return [style, kind].find(known);
+}
+
 /**
  * What a text is, by the name of its style in the design: a paragraph by
  * its kind, as the writer knows that; what the program makes by what it is;
@@ -71,12 +80,8 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
  */
 export function textName(project: Project, style: string): string {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
-  // Of a kind that looks otherwise at each depth, or after something, the style says that last.
-  const kind = style.replace(/-(\d+|after-.+)$/, '');
-  const own = project.passageKinds;
-  const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
-  const id = [style, kind].find(known);
-  if (id) return kindName(id, own);
+  const id = kindOfStyle(project, style);
+  if (id) return kindName(id, project.passageKinds);
   return calledOnPages(style) ?? t('pages-thing-paragraph');
 }
 
@@ -90,6 +95,61 @@ export function calledOnPages(style: string): string | null {
   for (let name = style; name; name = name.slice(0, Math.max(0, name.lastIndexOf('-'))))
     if (OF_DESIGN[name]) return t(OF_DESIGN[name]);
   return null;
+}
+
+/**
+ * What a style is called in a list of them all: words that the engine sets in one of their own or that a mark
+ * is given, and what is called as another where it stands on a page.
+ */
+const LISTED: Readonly<Record<string, string>> = {
+  endnote: 'pages-style-endnote',
+  'notes-title': 'pages-style-notes-title',
+  'notes-name': 'pages-style-notes-name',
+  em: 'editor-italic',
+  strong: 'editor-bold',
+  smallcaps: 'editor-small-capitals',
+  underline: 'editor-underline',
+  strike: 'editor-struck',
+  sup: 'editor-superscript',
+  sub: 'editor-subscript',
+  lead: 'pages-style-lead',
+  'line-margin': 'pages-thing-margin',
+  'line-number': 'pages-style-line-number',
+  'note-call': 'pages-style-note-call',
+  refmark: 'pages-style-refmark',
+};
+
+/** The style of a level's name, or of its entry in a contents, with the id of the level: `heading-chapter`. */
+const OF_LEVEL = /^(heading|contents)-(.*[^\d].*)$/;
+
+/**
+ * What a style of the design is called, whatever it is of: a kind by its name, the name of a level or its entry
+ * in a contents by the level, what the program makes and what a mark gives by what that is; the number or the
+ * sign before one, one so deep, and one that stands after another, by those. Any other has its own name,
+ * as it is said, with a large letter first.
+ */
+export function styleTold(about: Pick<About, 'project' | 'at'>, style: string): string {
+  const { project, at } = about;
+  const told = (name: string) => styleTold(about, name);
+  const own = project.passageKinds;
+  if (specOf(style) || own.some((kind) => kind.id === style)) return kindName(style, own);
+  if (style.endsWith('-sign')) return t('pages-style-sign', { style: told(style.slice(0, -5)) });
+  const [, first, after] = /^(.+?)-after-(.+)$/.exec(style) ?? [];
+  if (first) return t('pages-style-after', { style: told(first), after: told(after) });
+  if (style === 'heading') return t('pages-all-names');
+  const [, of, id] = OF_LEVEL.exec(style) ?? [];
+  if (of) {
+    const level = levelsAt(project, at).called(id);
+    return t(of === 'heading' ? 'pages-level-name' : 'pages-level-entry', { level });
+  }
+  const [, over, depth] = /^(.+)-(\d+)$/.exec(style) ?? [];
+  if (over) return t('pages-style-depth', { style: told(over), depth });
+  const word = LISTED[style] ?? OF_DESIGN[style];
+  if (word) return t(word);
+  const part = partSpec(style);
+  if (part) return part.label();
+  const plain = style.replaceAll(/[-_]+/g, ' ').trim() || style;
+  return plain.charAt(0).toLocaleUpperCase() + plain.slice(1);
 }
 
 /** What an image, a table or a formula is called that stands in a box by itself. */
@@ -117,8 +177,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'element':
       return elementName(about, way.element ?? at);
     case 'kind':
-      // What every name has is said of the style that all names are based on.
-      return way.kind!.id === 'heading' ? t('pages-all-names') : textName(project, way.kind!.id);
+      return styleTold(about, way.kind!.id);
     case 'level': {
       const { look, called: level } = way.level!;
       return t(`pages-level-${look}`, { level });

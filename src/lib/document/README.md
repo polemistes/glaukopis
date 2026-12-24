@@ -13,7 +13,11 @@ there are, and what a document reads of the one it holds.
 | `held-types.svelte.ts` | *Typeset from here* turned on and off (`typesetFrom`), and when a document takes a type, and holds it |
 | `boxes.ts` | *Boxes*, in which what the boxes on the pages show stands: what a type brings, made there and let go again, and new texts |
 | `designs.ts`, `design-paths.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`); paths in it |
+| `choices.ts`, `held-choices.ts` | *Choices*: what an option says of a design and which one a design has, as plain functions; and those that a document holds with its type, made, called something, changed and chosen |
+| `words.ts` | Words in the language of the document, said with an @ (`@figure`) |
+| `laid.ts` | One design laid over another as the core lays them, and what differs between two, for what the window is to know at once |
 | `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for *Add captions*, and where another type is chosen |
+| `kinds-said.ts` | What a document says of a kind of paragraph besides how it looks: what one begins with (`kinds/<id>/begins`), whether it stands in the menu (`kinds/<id>/menu`), and which kind Ctrl+Alt with a digit gives (`keys/<digit>`) |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, also as a file |
 | `carrying-fonts.ts`, `fonts.ts`, `profiles.ts` | The fonts and the profiles of presses that a document carries |
@@ -25,13 +29,16 @@ Its window is `document/window/`.
 
 - **A document holds its type as it was when it was chosen.** Nothing reaches it afterwards. Ask
   `heldAt` and `typeAt`, never the type as the computer has it.
+- **All options of a choice say the same paths** as a document holds them (`wholeChoices`), with those that are not
+  there with an option among them (`without`). *Else* something of the option before is left when another is chosen.
 - What an element does not say comes from the nearest over it that does.
 - **What an element says of its own pages is apart from what holds within it** on the pages of what is
   typeset over it. A chapter has the first when it is seen by itself, and the second in the book. Whoever
   reads or writes either says whose pages it is on (`designSaidIn`, `sayDesignIn`). *Else* what is said of
   one shows in the other.
 - **What a type calls the elements that it brings is kept with each** (`given`), and the boxes of its design
-  name them so. So a type is held as it is, and never rewritten. Of an element that has a type of its own they
+  name them so. So a type is held as it is, and never rewritten, but for its choices, and the option of one that
+  is laid into its design. Of an element that has a type of its own they
   are its own, and not those of what is typeset over it.
 - **What the writer has written in goes nowhere**: an element that a type brought goes with it only where it is
   as the type made it.

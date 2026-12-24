@@ -1,6 +1,7 @@
 <!--
-  What a document requires: its limits and whether it is to be anonymous,
-  as its type has them, or as the document says otherwise, which is written
+  What a document requires: its limits, from how many words or lines a
+  quotation is to be set off, whether it is to be anonymous, and a note on
+  all that, as its type has them, or as the document says otherwise, which is written
   at once, a step of undo of its own. What is set to what holds without a
   word of the element's own is not said: the element then follows it.
 -->
@@ -9,8 +10,10 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import {
     LIMITS,
+    QUOTED,
     withRequired,
     type Limit,
+    type Quoted,
     type Required,
     type RequirementChanges,
   } from '$lib/project/model/composition';
@@ -46,7 +49,9 @@
   };
 
   function set<K extends Required>(which: K, value: RequirementChanges[K]) {
-    const said = value === (unsaid?.[which] ?? null) ? undefined : value;
+    // A note that is not there is said as nothing written.
+    const none = which === 'note' ? '' : null;
+    const said = value === (unsaid?.[which] ?? none) ? undefined : value;
     const composition = withRequired(project.node(at)?.document.composition, which, said);
     project.checkpoint();
     project.setDocument(at, { composition });
@@ -54,7 +59,7 @@
   }
 
   /** A limit from its field: a whole number, empty or nought for none; what can be no limit is not written. */
-  function setLimit(limit: Limit, field: HTMLInputElement) {
+  function setLimit(limit: Limit | Quoted, field: HTMLInputElement) {
     const count = Number(field.value.trim());
     if (!Number.isFinite(count) || count < 0) {
       field.value = String(used?.[limit] ?? '');
@@ -85,6 +90,24 @@
       </span>
     </label>
   {/each}
+  <div class="row">
+    <span class="what">{t('about-quoted-from')}</span>
+    {#each QUOTED as quoted (quoted)}
+      <label class="with-unit">
+        <input
+          class="short"
+          type="number"
+          min="0"
+          max="1000"
+          step="1"
+          data-limit={quoted}
+          value={used[quoted] ?? ''}
+          onchange={(e) => setLimit(quoted, e.currentTarget)}
+        />
+        <em>{t(quoted === 'quoteWords' ? 'about-quoted-words' : 'about-quoted-lines')}</em>
+      </label>
+    {/each}
+  </div>
   <label class="row check">
     <span class="what">{t('template-requirement-anonymity')}</span>
     <input
@@ -94,9 +117,26 @@
       onchange={(e) => set('anonymous', e.currentTarget.checked)}
     />
   </label>
+  <label class="note">
+    <span>{t('about-requirement-note')}</span>
+    <textarea
+      rows="3"
+      data-limit="note"
+      value={used.note}
+      onchange={(e) => set('note', e.currentTarget.value.trim())}></textarea>
+  </label>
 {/if}
 
 <style>
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  textarea {
+    resize: vertical;
+  }
   em {
     font-style: normal;
     color: var(--ink-4);

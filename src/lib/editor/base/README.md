@@ -5,6 +5,7 @@ All that the editor and those that work on a text need, without the editor itsel
 | File | What it does |
 | --- | --- |
 | `commands.ts` | What can be done to a text |
+| `begins.ts` | What a paragraph begins with that is given a kind, as the document says it at the kind, and that goes where it is given another |
 | `captions.ts` | The captions of what stands in a text: given and taken away, and brought along where that is moved, copied or deleted |
 | `kinds.ts`, `shape.ts`, `keys.ts` | The kinds of paragraph and of words, a text as paragraphs and lines, and the keys in it |
 | `ui.svelte.ts` | What an editor asks of the window around it, and what each editor was handed (`EditorHooks`) |

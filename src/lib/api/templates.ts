@@ -127,12 +127,12 @@ export interface Template {
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
   kinds: string[];
-  /** The kinds of paragraph and of words it puts in hand, by id. */
+  /** The kinds of paragraph and of words it puts in hand, by id. Its design has them (`kinds/<id>/menu`), and that is what a document reads. */
   passageKinds: string[];
   /**
    * The kinds of paragraph Ctrl+Alt with a digit gives, by the digit, "1"
    * to "9"; Ctrl+Alt+0 is text, said or not. Nothing where no
-   * digit gives a kind.
+   * digit gives a kind. Its design has them (`keys/<digit>`), and that is what a document reads.
    */
   kindKeys?: Record<string, string>;
   requirements: Requirements;
@@ -156,18 +156,25 @@ export interface Template {
 /**
  * One of the few choices a type names for itself: *Page*, *Chapters begin*.
  * Each option is a piece of design laid over the type's when it is taken, in
- * the form of what a type says otherwise than its base. Their words are
- * `type-choice-<id>` and `type-choice-<id>-<option>`. The option a document
+ * the form of what a type says otherwise than its base. The option a document
  * has is the one whose design it has whole; none where it has none.
  */
 export interface Choice {
   id: string;
+  /** What the writer calls it; else its words are `type-choice-<id>`. */
+  name?: string;
   options: ChoiceOption[];
+  /** The writer made or changed it in this document: it stays where the type is taken anew. No type is saved with this. */
+  own?: boolean;
 }
 
 export interface ChoiceOption {
   id: string;
+  /** What the writer calls it; else its words are `type-choice-<choice>-<id>`. */
+  name?: string;
   design: Record<string, unknown>;
+  /** What the design does not have where it is taken, by the paths of that: a box, say, which another option has. */
+  without?: string[];
 }
 
 // ---- the catalogue of kinds of elements that make a document ----

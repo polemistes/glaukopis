@@ -247,6 +247,8 @@ export interface EditorHooks {
   tablesAndFormulas?: boolean;
   /** What a caption of something in the text begins with, as the document says it; nothing where it says nothing. */
   captionBegins?: (of: Captioned) => Inline[];
+  /** What a paragraph that is given a kind begins with, as the document says it. */
+  kindBegins?: (kind: string) => Inline[];
   /** Takes in an image chosen among the files of this computer, as what holds the text takes its images in. */
   takePicture?: (path: string) => Promise<FigureOf | null>;
   /**
@@ -295,7 +297,7 @@ export interface EditorHooks {
   numbers?: () => NumbersLayout;
   /**
    * The kinds of paragraph Ctrl+Alt with a digit gives, by the digit: those
-   * of the document type of the element written in, with text for 0
+   * that the document of the element written in says, with text for 0
    * (`kindKeysOf`). Only text where it is not given.
    */
   kindKeys?: () => Readonly<Record<string, string>>;

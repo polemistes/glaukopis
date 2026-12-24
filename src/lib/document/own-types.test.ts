@@ -110,6 +110,8 @@ const { documents } = await import('./documents.svelte');
 const { designOf } = await import('./designs');
 const { chooseType } = await import('./held-types.svelte');
 const { newForBox } = await import('./boxes');
+const { changedOption } = await import('./choices');
+const { choicesOf, designNow, newChoice, newOption, sayChoice } = await import('./held-choices');
 const {
   documentAsType,
   ownTypeOf,
@@ -174,8 +176,8 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
       lineNumbers: true,
       contents: core.types.manuscript.contents,
       kinds: ['abstract'],
-      passageKinds: ['quote'],
-      kindKeys: { '1': 'quote' },
+      // Which kinds are in hand, and their keys, its design says.
+      passageKinds: [],
       choices: core.types.manuscript.choices,
       fonts: [HASH],
       ownKinds: of.kinds,
@@ -299,6 +301,58 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
     expect([...made.keys()]).toEqual(['number', owl]);
     expect(other.node(made.get(owl)!)?.title).toBe('Owl');
     expect(other.usedPictures().map((one) => one.hash)).toEqual([HASH]);
+  });
+
+  it('has the choices of the document, with what their boxes show, and the document keeps what its own do', async () => {
+    const { p } = await aManuscript();
+    core.types.manuscript.choices = undefined;
+    await documents.reload();
+    await chooseType(p, PROJECT, 'manuscript');
+    const owl = newForBox(p, PROJECT, { name: 'Owl' });
+    const chapter = p.addChild(PROJECT, { title: 'One' })!;
+    const id = newChoice(p, PROJECT)!;
+    const other = newOption(p, PROJECT, id)!;
+    const [choice] = choicesOf(p, PROJECT);
+    const was = designNow(p, PROJECT);
+    const now = structuredClone(was) as { pages: Record<string, unknown>; uses?: unknown };
+    now.pages = {
+      text: { boxes: { a: { carries: { element: owl } }, b: { carries: { element: chapter } } } },
+    };
+    now.uses = { '#one': { page: 'text' } };
+    sayChoice(p, PROJECT, id, changedOption(choice, other, was, now)!);
+    const saved = await saveOwnType(p, PROJECT, 'Owls', undefined, undefined, ' For owls ');
+    const { choices, elements, description } = core.types[saved];
+    expect(description).toBe('For owls');
+    expect(elements).toMatchObject([{ id: owl, name: 'Owl' }]);
+    const boxes = (of: typeof choices) => of![0].options[1].design;
+    expect(boxes(choices)).toEqual({
+      pages: {
+        text: { boxes: { a: { carries: { element: owl } }, b: { carries: { element: '' } } } },
+      },
+      uses: {},
+    });
+    // None is more the writer's than another in a type; and that of the document is as it was.
+    expect(choices![0]).not.toHaveProperty('own');
+    expect(boxes([...choicesOf(p, PROJECT)])).toMatchObject({
+      pages: { text: { boxes: { b: { carries: { element: chapter } } } } },
+    });
+  });
+
+  it('calls the bibliography what the document does, by its word where that is what it comes to', async () => {
+    const { p } = await aManuscript();
+    const called = async () => ownTypeOf(await documentAsType(p, PROJECT), 'Mine').called;
+    expect(await called()).toBeUndefined();
+    const works = p.addChild(PROJECT, { title: 'Litteratur' })!;
+    p.setAs([works], 'bibliography');
+    p.setLanguage('nb');
+    expect(await called()).toBeUndefined();
+    p.setTitle(works, 'Verk det er vist til');
+    expect(await called()).toEqual({ bibliography: 'Verk det er vist til' });
+    core.types.manuscript.called = { bibliography: 'References' };
+    await documents.reload();
+    await chooseType(p, PROJECT, 'manuscript');
+    p.setTitle(works, 'Referanser');
+    expect(await called()).toEqual({ bibliography: 'References' });
   });
 
   it('is renamed where no other of the writer’s own has the name, and deleted with the documents that hold it as they were', async () => {

@@ -20,21 +20,27 @@
   import X from '@lucide/svelte/icons/x';
   import { onMount, tick } from 'svelte';
   import type { Leads } from '$lib/api/pages';
+  import { kindSaid, sayKind } from '$lib/document/kinds-said';
+  import { specOf } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
+  import { keyLabel, kindKeys } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { keyOf } from '../adjusting';
   import Contains from '../boxes/Contains.svelte';
+  import type { Changing } from '../choosing/changing.svelte';
+  import Choices from '../choosing/Choices.svelte';
   import { isNumberBox, offersContains } from '../boxes/contained';
   import NewTextsIn from '../boxes/NewTextsIn.svelte';
   import PageDesign from '../designs/PageDesign.svelte';
   import type { Doing } from '../doing/doing.svelte';
   import { found, ROWS, type Hit } from '../doing/finding';
   import type { Group } from '../everything/groups';
-  import { kindOf } from '../everything/groups';
+  import { beginsRead, beginsTold, kindOf } from '../everything/groups';
   import Row from '../everything/Row.svelte';
   import { UNDER } from '../everything/rows';
   import InStep from '../in-step/InStep.svelte';
+  import KindRows from '../kinds/KindRows.svelte';
   import { leadsOf, leadTold } from '../leading';
   import PlacedRows from '../moving/PlacedRows.svelte';
   import PageNumbersRows from '../numbers/PageNumbersRows.svelte';
@@ -42,8 +48,9 @@
   import BoxOf from '../through/BoxOf.svelte';
   import TieRows from '../ties/TieRows.svelte';
   import AdjustedHere from '../told/AdjustedHere.svelte';
+  import StylesRows from '../styles/StylesRows.svelte';
   import { tellingOf } from '../told/telling.svelte';
-  import { ALWAYS_TOLD, factsOf, nameOf } from '../told';
+  import { ALWAYS_TOLD, factsOf, kindOfStyle, nameOf } from '../told';
   import { pathOf, stepOf } from '../ways';
   import Actions from './Actions.svelte';
   import FoundList from './Found.svelte';
@@ -53,6 +60,8 @@
   interface Props {
     doing: Doing;
     state: PanelState;
+    /** The choices of the document, and which option of one is being changed. */
+    changing: Changing;
     onclose: () => void;
     /** Goes where words lead. */
     onfollow: (leads: Leads) => void;
@@ -60,7 +69,7 @@
     onkeys: () => void;
   }
 
-  let { doing, state: panel, onclose, onfollow, onkeys }: Props = $props();
+  let { doing, state: panel, changing, onclose, onfollow, onkeys }: Props = $props();
 
   const { taking, adjusting, tying, add } = $derived(doing.lent);
   /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
@@ -97,7 +106,36 @@
     return waits && !all.length ? held : (held = all);
   });
   const first = $derived(groups.filter((group) => !group.id));
-  const rest = $derived(groups.filter((group) => group.id));
+  /** The choices of the document stand first among what is said of all of it, and all its styles last. */
+  const rest = $derived.by(() => {
+    const named = groups.filter((group) => group.id);
+    if (!first.length || stepOf(now.way) !== 'document') return named;
+    const own = (id: string, told: string) => ({
+      id,
+      name: t(`adjust-group-${id}`),
+      dials: [],
+      told,
+    });
+    return [own('choices', changing.told), ...named, own('styles', '')];
+  });
+  /** The kind that is taken, or that the paragraph that is taken is of, and what is said of it besides how it looks. */
+  const kind = $derived.by(() => {
+    if (is !== 'taken' || !first.length) return null;
+    const { kind: over, thing } = now.way;
+    const style = over
+      ? over.id
+      : stepOf(now.way) === 'thing' && thing?.kind === 'text' && thing.style;
+    const id = style ? kindOfStyle(about.project, style) : undefined;
+    const family = id && (specOf(id) ?? about.project.passageKind(id))?.family;
+    return id && family === 'paragraph'
+      ? { id, said: kindSaid(about.project, about.at, id) }
+      : null;
+  });
+  const kindTold = $derived(
+    kind &&
+      (beginsTold(beginsRead(kind.said.begins, about).value) ||
+        (kind.said.key && keyLabel(kindKeys(kind.said.key)))),
+  );
 
   /** What is told of it and cannot be turned: how sharp an image is, how small a text was made. */
   const facts = $derived.by(() => {
@@ -141,6 +179,7 @@
             on: (way) => adjusting.on(way),
             with: doing.on,
             can: (id, on) => doing.can(id, on),
+            ofKind: !!kind,
             groups: adjusting.groups,
           },
           kindOf,
@@ -184,6 +223,8 @@
       return void show(`[data-action="${what.id}"]`);
     }
     if (what.is === 'row') {
+      const { group } = ROWS[what.id];
+      if (group) panel.opened.add(group);
       if (!way) taking.letGo();
       else if (way !== taking.taken) void taking.take(way);
       return void show(ROWS[what.id].css);
@@ -247,6 +288,28 @@
     sought = '';
   }
 </script>
+
+<!-- The head of a group that is opened and closed: what it is called, whether something is said there, and what it is set to. -->
+{#snippet head(id: string, name: string, told: string, said = false)}
+  {@const open = panel.opened.has(id)}
+  <button
+    type="button"
+    class="group"
+    class:open
+    aria-expanded={open}
+    data-group-head={id}
+    onclick={() => panel.toggle(id)}
+  >
+    <ChevronRight size={14} aria-hidden="true" />
+    <span class="what">
+      {name}
+      {#if said}
+        <span class="mark" title={t('adjust-said-here')}></span>
+      {/if}
+    </span>
+    {#if !open}<span class="now">{told}</span>{/if}
+  </button>
+{/snippet}
 
 <!-- What is written here is no key of the pages. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -365,27 +428,41 @@
           {/each}
           {#if !taking.taken}<NewTextsIn {adjusting} {onkeys} />{/if}
           <div class="groups">
+            {#if kind}
+              {@const { id, said } = kind}
+              {@render head('kind', t('adjust-group-kind'), kindTold || '')}
+              {#if panel.opened.has('kind')}
+                <div class="in" data-group="kind">
+                  <KindRows
+                    project={about.project}
+                    at={about.at}
+                    kind={id}
+                    {said}
+                    onsay={(changes) =>
+                      adjusting.change(() => sayKind(about.project, about.at, id, changes))}
+                  />
+                </div>
+              {/if}
+            {/if}
             {#each rest as group (group.id)}
-              {@const open = panel.opened.has(group.id)}
-              <button
-                type="button"
-                class="group"
-                class:open
-                aria-expanded={open}
-                data-group-head={group.id}
-                onclick={() => panel.toggle(group.id)}
-              >
-                <ChevronRight size={14} aria-hidden="true" />
-                <span class="what">
-                  {group.name}
-                  {#if group.dials.some((dial) => adjusting.stands(dial).said)}
-                    <span class="mark" title={t('adjust-said-here')}></span>
-                  {/if}
-                </span>
-                {#if !open}<span class="now">{group.told}</span>{/if}
-              </button>
-              {#if open}
+              {@render head(
+                group.id,
+                group.name,
+                group.told,
+                group.dials.some((dial) => adjusting.stands(dial).said),
+              )}
+              {#if panel.opened.has(group.id)}
                 <div class="in" data-group={group.id}>
+                  {#if group.id === 'choices'}<Choices {changing} />{/if}
+                  {#if group.id === 'styles'}
+                    <StylesRows
+                      project={about.project}
+                      at={about.at}
+                      change={(what) => adjusting.change(what)}
+                      onlook={(kind) =>
+                        taking.take({ over: 'kind', kind, page: doing.lent.pageNow() })}
+                    />
+                  {/if}
                   {#each group.dials as dial (dial.id)}
                     <Row
                       {adjusting}

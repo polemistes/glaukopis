@@ -137,6 +137,12 @@ editor-own-kind-words-placeholder = Ship’s name, Latin, a key word…
 editor-own-kind-name-taken = There is a kind of that name already.
 editor-own-kind-based-on = Based on
 editor-own-kind-look = Look
+# Of a kind of paragraph: the words that a paragraph which is given it gets at its start ("Theorem 3."); its key, Ctrl+Alt and a digit; and whether it stands in the menu Paragraph kind.
+editor-kind-begins = Begins with
+    .also = label, number, prefix, count
+editor-kind-key = Key
+    .also = shortcut, keyboard
+editor-kind-menu = In the menu
 editor-own-kind-create = Create
 editor-own-kind-delete-title = Delete the kind “{ $name }”?
 editor-own-kind-delete-message = { $count ->

@@ -137,6 +137,12 @@ editor-own-kind-words-placeholder = Skipsnavn, latin, et nøkkelord …
 editor-own-kind-name-taken = Det finnes alt et slag med det navnet.
 editor-own-kind-based-on = Bygger på
 editor-own-kind-look = Utseende
+# Om en avsnittstype: ordene et avsnitt som får typen, begynner med («Teorem 3.»); tasten, Ctrl+Alt og et siffer; og om den står i menyen Avsnittstype.
+editor-kind-begins = Begynner med
+    .also = etikett, nummer, forstavelse, teller
+editor-kind-key = Tast
+    .also = snarvei, hurtigtast, tastatur
+editor-kind-menu = I menyen
 editor-own-kind-create = Opprett
 editor-own-kind-delete-title = Slette slaget «{ $name }»?
 editor-own-kind-delete-message = { $count ->

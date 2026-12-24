@@ -41,6 +41,7 @@ import type { Node } from 'prosemirror-model';
 import type { BasedKind } from '$lib/project/model/families';
 import type { Side } from '$lib/api/text';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+import { beginAs } from './base/begins';
 import { languageItems } from './base/language-menu';
 import { withinLines } from './base/changes';
 import type { NumbersLayout } from './base/ui.svelte';
@@ -139,7 +140,7 @@ export function selectRun(pos: number, own: readonly BasedKind[] = []): Command 
 
 /**
  * Makes the paragraphs of the kind of the run that begins at `pos` text,
- * and changes nothing else: their lines, their indents, their numbering,
+ * and changes nothing else but what the kind began them with (`base/begins.ts`): their lines, their indents, their numbering,
  * and the speakers and directions among them, stay as they are.
  */
 export function runToText(pos: number, own: readonly BasedKind[] = []): Command {
@@ -149,8 +150,11 @@ export function runToText(pos: number, own: readonly BasedKind[] = []): Command 
     if (dispatch) {
       const tr = state.tr;
       for (const { node, pos: at } of run.paragraphs)
-        if (kindOfNode(node) === run.kind)
-          tr.setNodeMarkup(at, undefined, { ...node.attrs, kind: 'text' });
+        if (kindOfNode(node) === run.kind) {
+          const there = tr.mapping.map(at);
+          tr.setNodeMarkup(there, undefined, { ...node.attrs, kind: 'text' });
+          beginAs(state, tr, there, run.kind, 'text');
+        }
       dispatch(tr.scrollIntoView());
     }
     return true;

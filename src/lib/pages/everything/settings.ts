@@ -370,7 +370,7 @@ const BOX = [
   on('asContent'),
   on('continuedOn'),
   on('continuedFrom'),
-  share('shrink', { least: 0.2, most: 1 }),
+  share('shrink', { least: 0.05, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('words', 'textStyle', { none: 'adjust-text-style-as-document' }),
 ] as const;

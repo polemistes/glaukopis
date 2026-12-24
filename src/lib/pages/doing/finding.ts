@@ -59,7 +59,25 @@ const OF: Readonly<Record<Exclude<Kind, 'document'>, string>> = {
 };
 
 /** What has a row of its own in the panel, and is no setting of the core's: where that is found, and what has it. */
-export const ROWS = {
+interface RowOf {
+  name: string;
+  of: readonly Thing[];
+  css: string;
+  /** The group that it stands in, which is opened. */
+  group?: string;
+}
+export type RowId =
+  | 'contains'
+  | 'newTextsIn'
+  | 'repeats'
+  | 'follows'
+  | 'ownPages'
+  | 'position'
+  | 'choices'
+  | 'styles'
+  | 'kindBegins'
+  | 'kindKey';
+export const ROWS: Readonly<Record<RowId, RowOf>> = {
   contains: { name: 'pages-carries', of: ['box'], css: '[data-contains]' },
   newTextsIn: { name: 'pages-new-texts-in', of: ['document'], css: '[data-new-texts-in]' },
   repeats: { name: 'pages-repeat', of: ['page'], css: '[data-page-repeats]' },
@@ -70,8 +88,26 @@ export const ROWS = {
     of: ['image', 'table', 'equation'],
     css: '[data-position]',
   },
-} as const satisfies Record<string, { name: string; of: readonly Thing[]; css: string }>;
-export type RowId = keyof typeof ROWS;
+  choices: {
+    name: 'adjust-group-choices',
+    of: ['document'],
+    css: '[data-group="choices"] button',
+    group: 'choices',
+  },
+  styles: {
+    name: 'adjust-group-styles',
+    of: ['document'],
+    css: '[data-group="styles"] button',
+    group: 'styles',
+  },
+  kindBegins: {
+    name: 'editor-kind-begins',
+    of: ['paragraph'],
+    css: '[data-kind-begins]',
+    group: 'kind',
+  },
+  kindKey: { name: 'editor-kind-key', of: ['paragraph'], css: '[data-kind-key]', group: 'kind' },
+};
 
 /** Something that was found, by what it is. */
 export type What =
@@ -102,6 +138,8 @@ export interface Asked {
   /** What the actions are done with now, and whether one can be done with something. */
   with: On;
   can: (id: ActionId, on: On) => boolean;
+  /** What is taken is of a kind of paragraph, of which something is said besides how it looks. */
+  ofKind?: boolean;
   /** The settings that what is taken has, by its groups. */
   groups: readonly { id: string; dials: readonly { id: string }[] }[];
 }
@@ -181,14 +219,17 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
 
   // ---- rows of their own ----
   for (const id of Object.keys(ROWS) as RowId[]) {
-    const { name } = ROWS[id];
-    const of: readonly Thing[] = ROWS[id].of;
+    const { name, of } = ROWS[id];
     if (!matches(name, sought)) continue;
     const what: What = { is: 'row', id };
     const boxOf = (i: number) => on(ways[i])?.box ?? (i ? undefined : now.there?.box);
     // An image that was given a place on the page is taken as the box that it then is.
     const isPlaced = (i: number) => id === 'position' && boxOf(i)?.carries === 'figure';
-    const at = each.findIndex(({ thing }, i) => !!thing && (of.includes(thing) || isPlaced(i)));
+    // What is said of a kind is so where that is taken, or a paragraph of it.
+    const at =
+      ROWS[id].group === 'kind'
+        ? Number(!!asked.ofKind) - 1
+        : each.findIndex(({ thing }, i) => !!thing && (of.includes(thing) || isPlaced(i)));
     const [way, there] = at < 0 ? [] : [each[at].way, on(ways[at])];
     // A box may be of the design, and only be told what it contains.
     if ((at < 0 && !of.includes('document')) || (id === 'contains' && !offersContains(boxOf(at)))) {

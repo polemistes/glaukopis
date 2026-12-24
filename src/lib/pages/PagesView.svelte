@@ -123,6 +123,8 @@
   import ChoosingTypes from './choosing/Choosing.svelte';
   import { Choosing } from './choosing/choosing.svelte';
   import { choosingAsked, choosingTaken } from './choosing/asked.svelte';
+  import { Changing } from './choosing/changing.svelte';
+  import OptionChanged from './choosing/OptionChanged.svelte';
   import Kept from './keeping/Kept.svelte';
   import KeptMarks from './keeping/KeptMarks.svelte';
   import {
@@ -1119,6 +1121,12 @@
       });
   });
 
+  // ---- the choices of the document, and the option of one that is being changed (`choosing/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const changing = new Changing(project, at);
+  onDestroy(() => changing.stop());
+
   // ---- the pages kept (`keeping/`) ----
 
   /** Whether the pages are kept: where each began is remembered. */
@@ -1365,6 +1373,7 @@
       {/if}
     </div>
     <TieAsked {tying} onkeys={focus} />
+    <OptionChanged {changing} onkeys={focus} />
     {#if count && kept && (beside_ || !(panelOpen || levelsShown))}
       <div class="kept">
         <Kept lines={keptLines} onpress={toKept} onpoint={(line) => (keptPointed = line)} />
@@ -1400,6 +1409,7 @@
           <Panel
             {doing}
             state={panelState}
+            {changing}
             onclose={() => showPanel(false)}
             onfollow={follow}
             onkeys={() => scroller?.focus({ preventScroll: true })}

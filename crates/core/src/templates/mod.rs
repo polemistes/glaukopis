@@ -151,13 +151,16 @@ pub struct Source {
 /// and are offered where it is chosen (sketch 1 of the typesetting): *Page*,
 /// *Chapters begin*. Each option is a piece of design, laid over the type's
 /// own when it is taken, in the form of what a type says otherwise than its
-/// base. What it and its options are called are words of the interface,
-/// `type-choice-<id>` and `type-choice-<id>-<option>`; which option a document
+/// base. What it and its options are called the writer says (`name`), of one
+/// that they made or named; else it is words of the interface,
+/// `type-choice-<id>` and `type-choice-<id>-<option>`. Which option a document
 /// has is the one whose design it has whole, and none where it has none.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Choice {
     pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub options: Vec<ChoiceOption>,
 }
 
@@ -166,7 +169,39 @@ pub struct Choice {
 #[serde(rename_all = "camelCase", default)]
 pub struct ChoiceOption {
     pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub design: Value,
+    /// What the design does not have where it is taken, by the paths of that: a box, say, which another option has.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub without: Vec<String>,
+}
+
+impl ChoiceOption {
+    /// The design it makes of another.
+    fn laid(&self, under: &Value) -> Value {
+        let mut with = laid_over(under, &self.design);
+        for path in &self.without {
+            let mut names = path.split('/').map(name_of).collect::<Vec<_>>();
+            let last = names.pop().unwrap_or_default();
+            let over = names.iter().try_fold(&mut with, |at, name| at.get_mut(name));
+            if let Some(Value::Object(there)) = over {
+                there.remove(&last);
+            }
+        }
+        with
+    }
+
+    /// Whether a design has all of it.
+    fn is_in(&self, design: &Value) -> bool {
+        let there = |path: &String| path.split('/').map(name_of).try_fold(design, |at, name| at.get(name));
+        holds(design, &self.design) && self.without.iter().all(|path| there(path).is_none_or(Value::is_null))
+    }
+}
+
+/// A name in a path of a design, as it is.
+fn name_of(step: &str) -> String {
+    step.replace("~1", "/").replace("~0", "~")
 }
 
 /// A template whole: what a built-in one leaves to its base is filled in on
@@ -388,10 +423,10 @@ impl Template {
             self.outputs.insert(0, Output::document());
         }
         self.choices.retain(|c| id_ok(&c.id) && !c.options.is_empty());
-        self.choices.truncate(12);
+        self.choices.truncate(60);
         for c in &mut self.choices {
             c.options.retain(|o| id_ok(&o.id) && o.design.is_object());
-            c.options.truncate(24);
+            c.options.truncate(60);
         }
         self.choices.retain(|c| !c.options.is_empty());
         let hash = |h: &String| h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit());
@@ -802,6 +837,14 @@ impl Templates {
         if let Some(notes) = first.called.get("notes") {
             own.insert("notes".into(), serde_json::json!({"title": notes}));
         }
+        // Which kinds of paragraph it puts in hand, and their keys, are the design's in a document, where they can be said otherwise.
+        if !first.kind_keys.is_empty() {
+            own.insert("keys".into(), serde_json::json!(first.kind_keys));
+        }
+        if !first.passage_kinds.is_empty() {
+            let in_menu = first.passage_kinds.iter().map(|kind| (kind.clone(), serde_json::json!({"menu": true})));
+            own.insert("kinds".into(), Value::Object(in_menu.collect()));
+        }
         let designs = self.designed(first).into_iter().rev().filter_map(|t| Some((t.id, t.design?)));
         for (id, said) in designs.chain((!own.is_empty()).then(|| (id.to_owned(), own.into()))) {
             let with = laid_over(&design, &said);
@@ -822,7 +865,7 @@ impl Templates {
         for choice in &t.choices {
             let option = chosen.get(&choice.id).and_then(|o| choice.options.iter().find(|x| &x.id == o));
             if let Some(option) = option {
-                let with = laid_over(&design, &option.design);
+                let with = option.laid(&design);
                 match Design::deserialize(&with) {
                     Ok(_) => design = with,
                     Err(e) => tracing::warn!(%e, id, choice = choice.id, "an option of a type could not be read"),
@@ -838,9 +881,9 @@ impl Templates {
     pub fn chosen_in(&self, id: &str, design: &Value) -> BTreeMap<String, String> {
         let Ok(t) = self.get(id) else { return BTreeMap::new() };
         let has = |choice: &Choice| {
-            let held = choice.options.iter().filter(|o| holds(design, &o.design));
+            let held = choice.options.iter().filter(|o| o.is_in(design));
             // `max_by_key` takes the last of equals: the first is wanted.
-            held.rev().max_by_key(|o| said(&o.design)).map(|o| o.id.clone())
+            held.rev().max_by_key(|o| said(&o.design) + o.without.len()).map(|o| o.id.clone())
         };
         t.choices.iter().filter_map(|choice| Some((choice.id.clone(), has(choice)?))).collect()
     }
@@ -1022,7 +1065,10 @@ mod tests {
         assert_eq!((text["indentFirst"].as_f64(), &sent.styles), (Some(36.0), &of("manuscript").styles));
         assert!(sent.lines.pages && !of("manuscript").lines.pages);
         for id in ["plain", "a", "gone", "../x"] {
-            assert_eq!(templates.design_of(id), Design::plain_said(), "{id}");
+            let mut design = templates.design_of(id);
+            // Of a chain that goes round the keys of the kinds are those of the plain document, which no pages read.
+            design.as_object_mut().unwrap().remove("keys");
+            assert_eq!(design, Design::plain_said(), "{id}");
         }
         // A list tells of the pages by the design, where there is one.
         let listed = templates.list();
@@ -1055,7 +1101,11 @@ mod tests {
             let mut designs: Vec<String> = templates.designed(t.clone()).into_iter().map(|t| t.id).collect();
             designs.reverse();
             let under = designs.iter().fold(Design::plain_said(), |d, id| laid_over(&d, &file(id)["design"]));
-            let whole = templates.design_of(&t.id);
+            let mut whole = templates.design_of(&t.id);
+            // Which kinds of paragraph are in hand, and their keys, are the window's to read.
+            for of_the_window in ["keys", "kinds"] {
+                whole.as_object_mut().unwrap().remove(of_the_window);
+            }
             let besides = [("lines", &whole["lines"]), ("notes", &whole["notes"])];
             let besides: serde_json::Map<String, Value> = besides
                 .into_iter()
@@ -1267,6 +1317,68 @@ mod tests {
         let told = templates.chosen_in("novel", &templates.design_of("novel"));
         assert_eq!(told, chosen(&[("numbers", "foot")]));
         assert!(templates.chosen_in("gone", &small).is_empty());
+    }
+
+    /// An option that the writer made says also what is not there with it, as a box that another option has.
+    #[test]
+    fn an_option_takes_away_what_is_not_there_with_it() {
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = tmp.path().join("resources");
+        fs::create_dir_all(resources.join("templates")).unwrap();
+        let mark = serde_json::json!({"carries": {"element": "mark"}, "top": 10});
+        let mine = serde_json::json!({"id": "mine", "name": "Mine",
+            "design": {"pages": {"text": {"boxes": {"mark/1": mark}}}},
+            "choices": [{"id": "c1", "name": "Mark", "options": [
+                {"id": "o1", "name": "With", "design": {"pages": {"text": {"boxes": {"mark/1": mark}}}}},
+                {"id": "o2", "name": "Without", "design": {}, "without": ["pages/text/boxes/mark~11"]}]}]});
+        fs::write(resources.join("templates/mine.json"), mine.to_string()).unwrap();
+        let templates = Templates::new(&resources);
+        let with = |option: &str| templates.design_with("mine", &BTreeMap::from([("c1".into(), option.into())]));
+        let boxes = |design: &Value| design["pages"]["text"]["boxes"].as_object().unwrap().contains_key("mark/1");
+        let (there, gone) = (with("o1"), with("o2"));
+        assert!(boxes(&there) && !boxes(&gone));
+        assert_eq!(templates.chosen_in("mine", &there)["c1"], "o1");
+        assert_eq!(templates.chosen_in("mine", &gone)["c1"], "o2");
+        let back = serde_json::to_value(&templates.get("mine").unwrap().choices).unwrap();
+        assert_eq!(back, mine["choices"], "read and written as it was");
+    }
+
+    /// The kinds of paragraph that a type puts in hand, and their keys, are in the design that a document holds, also those
+    /// that it has from the type it is based on; and one of the writer's own has them of its design alone.
+    #[test]
+    fn the_kinds_in_hand_and_their_keys_are_in_the_design() {
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = tmp.path().join("resources");
+        fs::create_dir_all(resources.join("templates")).unwrap();
+        let write = |said: Value| {
+            fs::write(resources.join(format!("templates/{}.json", said["id"].as_str().unwrap())), said.to_string())
+                .unwrap()
+        };
+        write(
+            serde_json::json!({"id": "play", "name": "Play", "kindKeys": {"1": "speaker"}, "passageKinds": ["speaker"]}),
+        );
+        write(serde_json::json!({"id": "sent", "name": "Sent", "group": "journal", "basedOn": "play"}));
+        let templates = Templates::new(&resources).with_own(&tmp.path().join("types"));
+        for id in ["play", "sent"] {
+            let design = templates.design_of(id);
+            assert_eq!(design["keys"], serde_json::json!({"1": "speaker"}), "{id}");
+            assert_eq!(design["kinds"], serde_json::json!({"speaker": {"menu": true}}), "{id}");
+        }
+        // A key taken from a kind, and what a paragraph of one begins with, go with the design into a type of one's own.
+        let begins = serde_json::json!({"text": "Theorem {count}.", "kind": ""});
+        let changes = serde_json::json!({"keys/1": null, "keys/2": "line", "kinds/line/begins": begins});
+        let whole =
+            Design::for_type(templates.design_of("play"), &[changes.as_object().unwrap().clone()]).unwrap().design;
+        assert_eq!(whole["keys"], serde_json::json!({"2": "line"}));
+        assert_eq!(whole["kinds"], serde_json::json!({"line": {"begins": begins}, "speaker": {"menu": true}}));
+        let mine = Template {
+            id: String::new(),
+            name: "Mine".into(),
+            design: Some(whole.clone()),
+            ..templates.get("play").unwrap()
+        };
+        let saved = templates.save_own(mine).unwrap();
+        assert_eq!(templates.design_of(&saved.id)["keys"], whole["keys"]);
     }
 
     #[test]

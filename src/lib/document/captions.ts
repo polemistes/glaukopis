@@ -8,7 +8,6 @@
  */
 
 import type { Inline, ParagraphBlock, Says } from '$lib/api/text';
-import { term } from '$lib/i18n';
 import { CAPTIONED, captionKind, type Captioned } from '$lib/project/model/captions';
 import type { Begins } from '$lib/project/model/changing/captions';
 import { walkDocument } from '$lib/project/model/document';
@@ -19,6 +18,7 @@ import { subtree } from '$lib/project/model/tree';
 import type { NodeRecord } from '$lib/project/model/types';
 import { holderOf } from './documents.svelte';
 import { designReader } from './levels';
+import { inLanguage } from './words';
 
 /** What the design says that the caption of a sort of thing begins with: words, and the kind they are of; either is empty where it says none. */
 export interface CaptionSaid {
@@ -33,14 +33,6 @@ export function captionRead(said: unknown): CaptionSaid {
 }
 export const captionSaid = (project: Project, element: string, of: Captioned): CaptionSaid =>
   captionRead(designReader(project, holderOf(project, element).holder)(`captions/${of}`));
-
-/** Words of a design in the language of a document: `@figure` is *Figur* there. */
-const inLanguage = (words: string, language: string | null | undefined): string =>
-  words.replace(
-    /@([\p{Alphabetic}-]+)/gu,
-    (_, name: string) =>
-      term(language, `document-${name}`) ?? term('en', `document-${name}`) ?? name,
-  );
 
 /** The field that stands so in the words of a design: `page`, `count`, `count-i`, `number-chapter`. */
 function fieldNamed(name: string): Inline | null {
@@ -69,17 +61,20 @@ export function wordsWithFields(said: string, language: string | null | undefine
 }
 
 /**
- * What a caption of something in an element begins with, with a space after it to write on from: that
- * which the design says at the end of it, as a wider one, or else an ordinary one. Nothing where the
- * design says nothing.
+ * What something in an element begins with, by what a design says of that, with a space after it to write
+ * on from: that which the design says at the end of it, as a wider one, or else an ordinary one, or none
+ * where it stands `alone`. Nothing where the design says nothing.
  */
-export function captionBegins(project: Project, element: string, of: Captioned): Inline[] {
-  const { text, kind } = captionSaid(project, element, of);
+export function beginsOf(
+  project: Project,
+  element: string,
+  { text, kind }: CaptionSaid,
+  alone = false,
+): Inline[] {
   if (!text.trim()) return [];
   const { language } = project.documentOf(element).settings;
   const begins = text.trim();
-  // The number of an equation stands alone.
-  const room = of === 'equation' ? '' : /\s+$/u.exec(text)?.[0] || ' ';
+  const room = alone ? '' : /\s+$/u.exec(text)?.[0] || ' ';
   if (!kind) return wordsWithFields(begins + room, language);
   // The space to write on from is of no kind, and nor is what is written after it.
   const marks = { kind: { name: kind, lang: '' } };
@@ -88,6 +83,10 @@ export function captionBegins(project: Project, element: string, of: Captioned):
   );
   return room ? [...words, { kind: 'text', text: room, marks: {} }] : words;
 }
+
+/** What a caption of something in an element begins with. The number of an equation stands alone. */
+export const captionBegins = (project: Project, element: string, of: Captioned): Inline[] =>
+  beginsOf(project, element, captionSaid(project, element, of), of === 'equation');
 
 /** A caption for something in an element, as its document begins them. */
 export const newCaption = (project: Project, element: string, of: Captioned): ParagraphBlock =>

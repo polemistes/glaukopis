@@ -207,6 +207,16 @@ pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
 pages-style-new-name = Navnet på den nye stilen
 pages-style-of-type = Stiler fra dokumenttypen
+pages-style-sign = { $style }, nummer
+pages-style-after = { $style } etter { $after }
+pages-style-depth = { $style }, nivå { $depth }
+pages-style-lead = Første ord
+pages-style-endnote = Sluttnote
+pages-style-notes-title = Overskrift over notene
+pages-style-notes-name = Overskrift blant notene
+pages-style-line-number = Linjenummer
+pages-style-note-call = Notenummer i teksten
+pages-style-refmark = Tall i linjen
 
 # $length: et tall slik språket skriver det.
 pages-mm = { $length } mm
@@ -291,6 +301,8 @@ pages-holds = Gjelder for: { $place }
 pages-type-title = Velge { $name }?
 # Foran en liste over det som er justert, en linje for hver ting, som i pages-changed.
 pages-type-goes = Det du har justert for hele dokumentet, forsvinner med dokumenttypen du går fra:
+# I den listen, en linje for hvert av skribentens egne valg i dokumentet.
+pages-type-goes-choice = Valget { $name }
 # Etter listen. Angre er Ctrl+Z.
 pages-type-stays = Det du har justert i ett element eller på ett sted, blir.
 # Foran en liste, en linje for hvert element, over det som ikke gjør noe når en annen type er valgt: det ble justert ved noe som bare den gamle typen har.

@@ -34,6 +34,7 @@ import {
   type TemplateSummary,
 } from '$lib/api/templates';
 import { composed, type CompositionChanges } from '$lib/project/model/composition';
+import { wholeChoices } from './choices';
 import { designAt, designOf } from './designs';
 import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';
@@ -182,8 +183,9 @@ class Documents {
    * A type as a document is to hold it: as this computer has
    * it now, the type and the design of its pages, with the options of the few
    * choices it names that are taken, by the ids of the choices, laid over
-   * that (sketch 1 of the typesetting); where this computer lacks it, as an
-   * element of the project holds it. Fails where neither has it.
+   * that (sketch 1 of the typesetting), and with choices whose options all say
+   * the same, so that another can be taken later (`choices.ts`); where this
+   * computer lacks it, as an element of the project holds it. Fails where neither has it.
    */
   async typeToHold(
     id: string,
@@ -192,11 +194,12 @@ class Documents {
   ): Promise<HeldType> {
     await this.load();
     if (this.templateSummary(id)) {
-      const designed = Object.keys(options).length
-        ? templatesDesignWith(id, options)
-        : templatesDesign(id);
-      const [type, design] = await Promise.all([this.templateOf(id), designed]);
-      return JSON.parse(JSON.stringify({ type, design })) as HeldType;
+      const own = templatesDesign(id);
+      const designed = Object.keys(options).length ? templatesDesignWith(id, options) : own;
+      const [type, design, base] = await Promise.all([this.templateOf(id), designed, own]);
+      const { choices } = type;
+      const whole = choices?.length ? { choices: wholeChoices(choices, base ?? {}) } : {};
+      return JSON.parse(JSON.stringify({ type: { ...type, ...whole }, design })) as HeldType;
     }
     const held = project?.heldType(id);
     if (held) return JSON.parse(JSON.stringify(held)) as HeldType;

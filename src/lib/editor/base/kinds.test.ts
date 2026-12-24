@@ -171,21 +171,21 @@ describe('the kinds at hand', () => {
       // The text model says what the texts use; until it reads the new shape, this is what is checked.
       if (hand.length > 4) {
         expect(hand).toEqual(['text', 'quote', 'item', 'numbered', 'line', 'scene', own]);
-        expect(inHand(p, ['action', 'scene', 'character'])).toEqual([
+        // Those that the document says stand in the menu, and without those that it says do not.
+        const said = { action: true, scene: true, character: true, item: false, line: false };
+        expect(inHand(p, { ...said, text: false })).toEqual([
           'text',
           'quote',
-          'item',
           'numbered',
-          'line',
           'scene',
           'action',
           'character',
           own,
         ]);
       }
-      // The template's kinds come by their new ids, whatever they were called.
-      expect(inHand(p, ['verse', 'list', 'gone'])).toContain('line');
-      expect(inHand(p, ['verse', 'list', 'gone'])).not.toContain('gone');
+      // By their new ids, whatever they were called.
+      expect(inHand(p, { verse: true, gone: true })).toContain('line');
+      expect(inHand(p, { verse: true, gone: true })).not.toContain('gone');
     },
   );
 });
@@ -380,10 +380,11 @@ describe('the cues on screen of the kinds of the catalogue', () => {
 });
 
 describe('the keys of the kinds', () => {
-  it('are what the document type gives, with text for 0 whatever it says', () => {
+  it('are what the document says, of the kinds there are, with text for 0 whatever it says', () => {
     expect(kindKeysOf(null)).toEqual({ '0': 'text' });
-    const keys = kindKeysOf({ kindKeys: { '1': 'quote', '2': 'verse', '0': 'code' } });
-    expect(keys).toEqual({ '0': 'text', '1': 'quote', '2': 'verse' });
+    const said = { '1': 'quote', '2': 'verse', '3': 'mine', '4': 'gone', '0': 'code' };
+    const keys = kindKeysOf(said, [{ id: 'mine' }]);
+    expect(keys).toEqual({ '0': 'text', '1': 'quote', '2': 'verse', '3': 'mine' });
     expect(digitOfKind(keys, 'text')).toBe('0');
     expect(digitOfKind(keys, 'quote')).toBe('1');
     // A kind by its old name is the kind it is now.

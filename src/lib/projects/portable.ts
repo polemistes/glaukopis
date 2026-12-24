@@ -35,7 +35,12 @@ import { heldPointed, type HeldType } from '$lib/project/model/changing/held-typ
 import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import type { CarriedFont } from '$lib/api/pages';
 import type { CarriedProfile } from '$lib/api/pages';
-import { isOfPages, kindRenamed, type PagesSaid } from '$lib/project/model/changing/designs';
+import {
+  isOfPages,
+  kindRenamed,
+  kindsRenamed,
+  type PagesSaid,
+} from '$lib/project/model/changing/designs';
 import { ownPartsOf, takeOwnParts, type CarriedPart } from '$lib/document/levels';
 import type { Project } from '$lib/project/model/project.svelte';
 import { nowIso } from '$lib/project/model/origins';
@@ -588,14 +593,23 @@ export function makePortable(
     const typeOf = (value: unknown): HeldType | null => {
       if (!value || typeof value !== 'object') return null;
       const held = heldPointed(structuredClone(value) as HeldType, point);
-      const styles = held.design?.styles;
-      if (!styles || typeof styles !== 'object' || [...passages].every(([a, b]) => a === b))
-        return held;
-      const renamed = Object.entries(styles).map(([name, said]) => [
-        kindRenamed(`styles/${name}`, kindOf).slice('styles/'.length),
-        said,
-      ]);
-      return { ...held, design: { ...held.design, styles: Object.fromEntries(renamed) } };
+      if ([...passages].every(([a, b]) => a === b)) return held;
+      const { type, design } = held;
+      const choices = type.choices?.map((choice) => ({
+        ...choice,
+        options: choice.options.map((option) => ({
+          ...option,
+          design: kindsRenamed(option.design, kindOf),
+          ...(option.without
+            ? { without: option.without.map((path) => kindRenamed(path, kindOf)) }
+            : {}),
+        })),
+      }));
+      return {
+        ...held,
+        type: { ...type, ...(choices ? { choices } : {}) },
+        ...(design ? { design: kindsRenamed(design, kindOf) } : {}),
+      };
     };
 
     /** Whether an element has boxes of its own (`hasBoxes`). */

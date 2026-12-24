@@ -141,7 +141,8 @@ taken and is said otherwise than in the design has rows of its own before them: 
 contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), which box of a
 text it is (`through/BoxOf.svelte`), where an image, a table or an equation of a text
 stands (`moving/PlacedRows.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
-and the document has where new texts go (`boxes/NewTextsIn.svelte`). Such a row is a `panel/Field.svelte`.
+and the document has where new texts go (`boxes/NewTextsIn.svelte`), and *Choices* first among its
+groups (`choosing/Choices.svelte`), and *Styles* last (`styles/StylesRows.svelte`). Such a row is a `panel/Field.svelte`.
 
 It stands beside the pages as the document pane stands beside a side: with the same width where
 nothing was dragged, and the same line to drag. Whether it is shown and how wide it is are the
@@ -241,6 +242,7 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 | `Tying` | Words tied to each other |
 | `Designs` | The designs of pages, and a page shown as another would make it |
 | `Bordered`, `AllShown`, `Choosing` | The borders of all boxes; all pages, small; the choosing of a document type |
+| `Changing` | The choices of the document, and the option of one that is being changed |
 
 `Telling`, `Tying` and `Designs` are reached from within the view by `tellingOf`, `tyingOf` and
 `designsHere`, which give nothing outside one.
@@ -310,11 +312,13 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `row/` | The row of pages: which hang together, *Repeat*, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
 | `numbers/` | The numbers of pages |
+| `styles/` | *Styles* in the panel: every style of the design, each opening what can be said of it, also of what stands on no page |
+| `kinds/` | What is said of a kind of paragraph besides how it looks: the group *Paragraph kind*, where a kind or a paragraph of it is taken; the dialog of a kind has the same rows |
 | `told/` | Marks beside what is wrong, with ways to mend it; what was adjusted by hand on a page |
 | `ties/`, `in-step/` | Two words kept on the same or facing pages; two texts kept beside each other all through |
 | `ending/`, `keeping/` | A page ended by hand; pages kept as they are |
 | `borders/` | The borders of all boxes, on the screen alone |
-| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time |
+| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time. And *Choices* in the panel: another option chosen, and one changed until *Done*, while all that is said of the whole is of that option |
 | `window/` | The pages in a window of their own, and what the two windows say to each other |
 
 ## Rules that must be kept
@@ -323,6 +327,10 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 pages are made again all the time, and what is taken must be found in the new ones
 (`renewed`). Where its text has been changed it is let go of. *Else* the panel comes to speak of
 another paragraph.
+
+**While an option of a choice is changed the document is changed as always** (`choosing/changing.svelte.ts`),
+and what its design was and is are compared at *Done*. So whoever says something of the whole says it in the
+design (`sayDesignIn`), and nowhere besides; and a box that is drawn meanwhile is said there too (`drawBox`).
 
 **What was asked for may come too late.** Every answer of the engine takes a moment, and
 meanwhile something else may be taken or the pages made anew. So whatever waits for an answer
@@ -400,6 +408,7 @@ The tests of a file stand beside it. All of them take some nine seconds:
 | `door.test.ts` | The doors, what is loaded with them, and that there is no circle |
 | `clicks.test.ts`, `under.test.ts`, `ways.test.ts` | What a click takes. The last goes through whole pages that the engine made (`tests/page-maps/`), and takes everything on them |
 | `everything/groups.test.ts` | That every setting the engine knows can be found and changed |
+| `everything/types.svelte.test.ts` | That the writer could make every document type that comes with Glaukopis: what they say, path by path, is said from a plain document by what the window calls; and the novel and the poster are made whole, saved and compared. What nothing says yet stands there by name (`LACKING`) |
 | `doing/doing.svelte.test.ts` | The table: each action with each thing that has it, done and undone in a project; and what comes later |
 | `adjusting.svelte.test.ts` | What each change writes in the project, and that it is undone |
 | `PagesView.svelte.test.ts` | The view and the panel in a browser made for tests, with an engine that answers from a list |

@@ -201,14 +201,18 @@ export function kindName(id: string, own: readonly { id: string; name?: string }
 export const KEY_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 /**
- * The kinds of paragraph Ctrl+Alt with a digit gives in a document type, by
- * the digit: what the type says, and text for 0, said or not.
- * Only text, where the type is not known yet.
+ * The kinds of paragraph Ctrl+Alt with a digit gives in a document, by the
+ * digit: what is said there (`document/kinds-said.ts`), of the kinds there
+ * are, and text for 0. Only text, where there is no document.
  */
 export function kindKeysOf(
-  template: { kindKeys?: Record<string, string> } | null | undefined,
+  said: Readonly<Record<string, string>> | null,
+  own: readonly { id: string }[] = [],
 ): Record<string, string> {
-  return { ...(template?.kindKeys ?? {}), '0': 'text' };
+  const known = Object.entries(said ?? {}).filter(
+    ([, kind]) => !!specOf(kind) || own.some(({ id }) => id === kind),
+  );
+  return { ...Object.fromEntries(known), '0': 'text' };
 }
 
 /** The digit that gives a kind, among the keys of a type; nothing where none does. */
@@ -223,18 +227,25 @@ export function digitOfKind(
 /** A kind of the writer's own, as much of it as the shape of a text needs: what it is based on. */
 export type OwnKindLike = BasedKind;
 
+/** Whether a kind is at hand where nobody has said it: a plain one, and one that the project's texts use. */
+export const isInHand = (project: Project, kind: string): boolean =>
+  PLAIN_KINDS.includes(renamed(kind)) ||
+  [...project.nodes.values()].some((node) => node.uses.some((id) => renamed(id) === renamed(kind)));
+
 /**
- * The kinds at hand of a project, by id: the plain kinds, every kind the
- * project's texts use, and those the template brings; in the catalogue's
+ * The kinds at hand of a project, by id: the plain kinds, and every kind the
+ * project's texts use, but for what the document says itself of a kind, that
+ * it stands in the menu or does not (`menuSaid`); in the catalogue's
  * order, the writer's own kinds after, each once. Text is always at hand.
- * There is no pinning: the menu learns from use.
  */
-export function inHand(project: Project, templateKinds: readonly string[] = []): string[] {
+export function inHand(project: Project, said: Readonly<Record<string, boolean>> = {}): string[] {
   const wanted = new Set<string>(PLAIN_KINDS);
   for (const node of project.nodes.values()) for (const id of node.uses) wanted.add(renamed(id));
-  for (const id of templateKinds) wanted.add(renamed(id));
+  for (const [id, is] of Object.entries(said))
+    if (is) wanted.add(renamed(id));
+    else if (renamed(id) !== 'text') wanted.delete(renamed(id));
   // The plain kinds first, then the rest in the catalogue's order, then the writer's own.
-  const out: string[] = [...PLAIN_KINDS];
+  const out: string[] = PLAIN_KINDS.filter((id) => wanted.has(id));
   for (const spec of CATALOGUE)
     if (wanted.has(spec.id) && !PLAIN_KINDS.includes(spec.id)) out.push(spec.id);
   for (const kind of project.passageKinds) if (wanted.has(kind.id)) out.push(kind.id);

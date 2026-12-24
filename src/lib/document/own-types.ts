@@ -8,10 +8,11 @@
  *
  * What is saved of the document of an element is what everything reads of
  * it (`holderOf`, `typeAt`): the type it holds, with its parts in their
- * order, the kinds it puts in hand and their keys, what it calls the
- * bibliography and the notes, what is made of it and its choices; what the
+ * order, what is made of it and its choices; what its bibliography is called;
+ * what the
  * document requires and its reference style as it has them now; its design
- * whole, with all that the document says otherwise laid in by the core and
+ * whole, in which are what the notes are called and the kinds of paragraph in hand with
+ * their keys, with all that the document says otherwise laid in by the core and
  * with its row of pages, those laid by hand among them, without what is said
  * within one element or follows the text; the elements in *Boxes* that its
  * boxes show, with the images in them; the writer's own kinds of paragraph and
@@ -20,7 +21,7 @@
  */
 
 import type { OwnKind } from '$lib/api/documents';
-import type { ContentsItem, GeneratedPart } from '$lib/api/templates';
+import type { Choice, ChoiceOption, ContentsItem, GeneratedPart } from '$lib/api/templates';
 import type { Design, DesignChanges } from '$lib/api/pages';
 import {
   templatesDeleteOwn,
@@ -33,7 +34,10 @@ import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { namedInBoxes } from '$lib/project/model/changing/in-boxes';
+import { documentWord } from '$lib/i18n';
+import { partOf } from '$lib/project/model/parts';
 import { elementOf } from './boxes';
+import { savedChoices } from './choices';
 import { asStep } from './design-paths';
 import { levelsAt } from './levels';
 import { designOf } from './designs';
@@ -48,8 +52,12 @@ export interface OfDocument {
   style: string;
   /** Its design whole, as a type holds it. */
   design: Design;
-  /** The elements in *Boxes* that its boxes show. */
+  /** The elements in *Boxes* that its boxes show, and those of the options of its choices. */
   elements: ElementOfType[];
+  /** Its choices, whose boxes show those too. */
+  choices: Choice[];
+  /** What its bibliography is called, where that is otherwise than usual. */
+  bibliography?: string;
   /** What the document says of its own pages alone, which the type has not: it keeps that. */
   kept: DesignChanges;
   kinds: OwnKind[];
@@ -134,13 +142,21 @@ export const typeName = (name: string) => name.replace(/\s+/g, ' ').trim();
  * It is made from the type the document holds, or from what that was made
  * from where it is of the writer's own too.
  */
-export function ownTypeOf(of: OfDocument, name: string, id = '', parts?: PartsOfType): Template {
+export function ownTypeOf(
+  of: OfDocument,
+  name: string,
+  id = '',
+  parts?: PartsOfType,
+  description = '',
+): Template {
   const {
     source: _source,
     ownKinds: _kinds,
     fonts: _fonts,
     elements: _elements,
-    choices,
+    choices: _choices,
+    called: _called,
+    kindKeys: _keys,
     ...type
   } = of.type;
   const design = parts
@@ -153,15 +169,19 @@ export function ownTypeOf(of: OfDocument, name: string, id = '', parts?: PartsOf
     id,
     name: typeName(name),
     group: 'own',
-    description: '',
+    description: description.trim(),
     ...(basedOn ? { basedOn } : {}),
     style: of.style,
     // As the design has them, which says them whole: for what reads it of the type.
     ...(lines?.pages === true ? { lineNumbers: true } : { lineNumbers: false }),
-    ...(parts ? { contents: contentsOf(parts, of.type.contents) } : {}),
+    ...(of.bibliography ? { called: { bibliography: of.bibliography } } : {}),
+    // Its contents have all of its parts.
+    ...(parts ? { contents: contentsOf(parts, of.type.contents), kinds: [] } : {}),
+    // Its design says which are in hand (`kinds-said.ts`).
+    passageKinds: [],
     design,
     ...(of.elements.length ? { elements: of.elements } : {}),
-    ...(choices?.length ? { choices } : {}),
+    ...(of.choices.length ? { choices: of.choices } : {}),
     ...(of.fonts.length ? { fonts: of.fonts } : {}),
     ...(of.kinds.length ? { ownKinds: of.kinds } : {}),
   };
@@ -203,6 +223,7 @@ function elementsForType(project: Project, at: string, type: Template, whole: De
   const kept: DesignChanges = {};
   const elements = new Map<string, ElementOfType>();
   const ofType = (name: string) => type.elements?.find((one) => one.id === name);
+  const isInBoxes = (id: string) => !!boxes && id !== boxes && project.pathTo(id).includes(boxes);
   for (const { path, box } of carryingIn(design)) {
     const { element, figure } = box.carries as { element?: unknown; figure?: unknown };
     if (typeof figure === 'string' && figure) {
@@ -211,22 +232,54 @@ function elementsForType(project: Project, at: string, type: Template, whole: De
     }
     if (typeof element !== 'string' || !element || elements.has(element)) continue;
     const id = given.get(element) ?? element;
-    if (boxes && id !== boxes && project.pathTo(id).includes(boxes))
-      elements.set(element, elementOf(project, at, id, element, ofType(element)));
+    if (isInBoxes(id)) elements.set(element, elementOf(project, at, id, element, ofType(element)));
     else {
       kept[path] = box.carries;
       box.carries = { element: '' };
     }
   }
   // What an option of a choice names comes along too, though the document has another.
+  const choices = savedChoices(structuredClone(type.choices ?? []));
   for (const name of namedInBoxes(type.choices))
     if (!elements.has(name)) {
-      const id = given.get(name);
+      const id = given.get(name) ?? (isInBoxes(name) ? name : undefined);
       const one = id ? elementOf(project, at, id, name, ofType(name)) : ofType(name);
       if (one) elements.set(name, one);
     }
-  return { design, elements: [...elements.values()], kept };
+  for (const option of choices.flatMap((choice) => choice.options)) {
+    for (const { box } of carryingIn(option.design)) {
+      const { element, figure } = box.carries as { element?: unknown; figure?: unknown };
+      if (typeof figure === 'string') box.carries = { figure: '' };
+      if (typeof element === 'string' && !elements.has(element)) box.carries = { element: '' };
+    }
+    ofNoElement(option);
+  }
+  return { design, elements: [...elements.values()], choices, kept };
 }
+
+/** An option without what it says of the pages of one element by its id, which no other document has. */
+function ofNoElement(option: ChoiceOption) {
+  const { uses } = option.design;
+  if (record(uses))
+    for (const name of Object.keys(uses)) if (name.startsWith('#')) delete uses[name];
+  const without = option.without?.filter((path) => !path.startsWith('uses/#'));
+  if (without?.length) option.without = without;
+  else delete option.without;
+}
+
+/** What the bibliography of a document is called, where that is not what is usual; as its type says it, where it is what that comes to in its language. */
+function bibliographyOf(project: Project, at: string, type: Template): string | undefined {
+  const { language } = project.documentOf(at).settings;
+  const said = type.called?.bibliography;
+  // One under a chapter is the chapter's.
+  const there = (project.tree(at).children.get(at) ?? []).find(
+    (id) => !project.node(id)?.excluded && partOf(project, id)?.id === 'bibliography',
+  );
+  const title = project.node(there)?.title.trim();
+  if (!title || title === documentWord(language, said || BIBLIOGRAPHY)) return said;
+  return title === documentWord(language, BIBLIOGRAPHY) ? undefined : title;
+}
+const BIBLIOGRAPHY = 'Bibliography';
 
 /** What is saved of the document of an element as a type, as it is now. */
 export async function documentAsType(project: Project, at: string): Promise<OfDocument> {
@@ -239,7 +292,16 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
   textsIn(made.design, named);
   const fonts = project.fonts.filter((font) => isNamed(font, named)).map((font) => font.hash);
   const of = elementsForType(project, at, type, made.design);
-  return { type, style, ...of, kept: { ...made.kept, ...of.kept }, kinds, fonts };
+  const bibliography = bibliographyOf(project, at, type);
+  return {
+    type,
+    style,
+    ...of,
+    ...(bibliography ? { bibliography } : {}),
+    kept: { ...made.kept, ...of.kept },
+    kinds,
+    fonts,
+  };
 }
 
 /** The writer's own types on this computer, as the list has them. */
@@ -267,9 +329,10 @@ export async function saveOwnType(
   name: string,
   replacing?: string,
   parts?: PartsOfType,
+  description?: string,
 ): Promise<string> {
   const of = await documentAsType(project, at);
-  const made = ownTypeOf(of, name, replacing, parts);
+  const made = ownTypeOf(of, name, replacing, parts, description);
   const saved = await templatesSaveOwn(made);
   await documents.reload();
   const type = await documents.templateOf(saved.id);
@@ -279,7 +342,10 @@ export async function saveOwnType(
     project.setDocument(at, { template: saved.id });
     project.letDesignGo(at);
     project.sayDesign(at, of.kept);
-    project.holdType(at, { type, design: made.design ?? of.design }, true);
+    // Its options go on showing what they show, also what stands elsewhere than in Boxes.
+    const choices = savedChoices(of.type.choices ?? []);
+    const held = { ...type, ...(choices.length ? { choices } : {}) };
+    project.holdType(at, { type: held, design: made.design ?? of.design }, true);
   });
   project.checkpoint();
   return saved.id;

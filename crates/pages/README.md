@@ -373,6 +373,7 @@ for a `/` within a name.
 | `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |
 | `notes`, `contents`, `lines`, `spine` | Notes, contents, the numbers of lines, the spine of a cover |
 | `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
+| `keys`, `kinds` | Which kind of paragraph Ctrl+Alt with a digit gives; and of a kind, what a paragraph that is given it `begins` with, as `captions` says it, and whether it stands in the `menu`. The window reads both, and nothing here |
 
 **A style** is based on the one it names (`based`), or else on what follows from its
 name (`Design::base`): `heading-chapter` on `heading`, in the end `text`. Some names

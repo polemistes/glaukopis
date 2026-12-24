@@ -97,6 +97,12 @@ about-words-of = { $limit ->
 about-limit-words = Word limit
 about-limit-abstract-words = Abstract word limit
 about-limit-keywords = Keyword limit
+# From how many words, or lines, a quotation is to stand by itself: a number and its unit twice in one row.
+about-quoted-from = Quotation set off from
+about-quoted-words = words
+about-quoted-lines = lines
+# What the limits count, and anything else that is asked for: a few lines of the writer's own.
+about-requirement-note = Note
 about-section-style = Reference style
 about-style-change = Change this reference style…
 # The choice of no style of the document's own: that of its document type, by its name.

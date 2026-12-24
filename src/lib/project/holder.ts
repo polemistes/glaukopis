@@ -7,11 +7,12 @@
 
 import type { TextHolder } from '$lib/editor/holder';
 import { captionBegins } from '$lib/document/captions';
+import { kindBegins, kindKeysAt } from '$lib/document/kinds-said';
 import { kindKeysOf } from '$lib/editor/base/kinds';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/files/pictures.svelte';
 import { citationWrittenIn } from '$lib/references/copying';
-import { documents, templateUsedCached } from '$lib/document/documents.svelte';
+import { documents } from '$lib/document/documents.svelte';
 import type { Project } from './model/project.svelte';
 import { thingsMoved } from './things-moved';
 
@@ -54,8 +55,12 @@ function made(project: Project): TextHolder {
       element && has(element) ? (project.documentOf(element).settings.language ?? null) : null,
     shownOf: (element) => documents.shownAt(project, element),
     captionBegins: (element, of) => captionBegins(project, element, of),
+    kindBegins: (element, kind) => kindBegins(project, element, kind),
     kindKeysOf: (element) =>
-      kindKeysOf(element && has(element) ? templateUsedCached(project, element) : null),
+      kindKeysOf(
+        element && has(element) ? kindKeysAt(project, element) : null,
+        project.passageKinds,
+      ),
     topOf: (element) => topOf(project, element),
     threadsOf: (element) => project.threadsOf(element),
     citationWritten: (element, said) => citationWrittenIn(project, element, said),

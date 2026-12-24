@@ -46,6 +46,7 @@ import {
 } from './base/commands';
 import { boxRule, ticking } from './ticking';
 import { runBrackets } from './brackets';
+import { beginAs } from './base/begins';
 import { breakKey, enterKey, indentKey, joinLineKey, lineEnterKey, lineMarks } from './base/keys';
 import { kindName } from './base/kinds';
 import { kindKeyOf } from '$lib/shell/keys.svelte';
@@ -166,6 +167,7 @@ function kindRule(
       if (had) tr.setNodeMarkup(at, undefined, { ...had.attrs, number: given });
       else tr.insert(at, linemark.create({ number: given }));
     }
+    beginAs(state, tr, $start.before(), 'text', kind);
     return tr;
   });
 }
@@ -400,7 +402,11 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     fieldMarks(),
     rows(),
     // What goes along with an image, a table or an equation: see `base/captions.ts`.
-    captions({ begins: (of) => hooks.captionBegins?.(of) ?? [], own }),
+    captions({
+      begins: (of) => hooks.captionBegins?.(of) ?? [],
+      kindBegins: (kind) => hooks.kindBegins?.(kind) ?? [],
+      own,
+    }),
     // The rings of the hard spaces: see `hard-space.ts`.
     hardSpaces(),
     // The marks of lines kept at the start of their lines: see `base/keys.ts`.

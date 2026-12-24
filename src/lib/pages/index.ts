@@ -56,5 +56,7 @@ export { elementName, pageName } from './told';
 export { troubleArea } from './told/areas';
 /** A part of a page, in points from its top left corner. */
 export type { Area } from './ways';
+/** What is said of a kind of paragraph besides how it looks, in rows: what one begins with, its key, and whether it stands in the menu. */
+export { default as KindRows } from './kinds/KindRows.svelte';
 /** Chooses a document type, after telling the writer what was said on the pages and goes with the type there was. */
 export { chooseTypeTold } from './choosing/chosen';

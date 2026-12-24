@@ -198,18 +198,11 @@ describe('what can be adjusted', () => {
     expect(shrunk(onPage({ box: { name: 'text', nth: 0 } }, small))).toBe('63 %');
   });
 
-  it('of the box of the running text is not how large it is, but where it was drawn', () => {
+  it('of the box of the running text is how large it is, as of any other', () => {
     const look = { ...told, look: { width: 300, height: 450, shrink: 1 } } as unknown as LookTold;
-    const of = (drawn: boolean) =>
-      dials(
-        onPage(
-          { box: { name: 'text', nth: 0 } },
-          page({ boxes: [box([thing()], { drawn })] }),
-          look,
-        ),
-      ).map((d) => d.id);
-    expect(of(false)).toEqual(['shrink']);
-    expect(of(true)).toEqual(['boxWidth', 'boxHeight', 'shrink']);
+    const way = { box: { name: 'text', nth: 0 } };
+    const of = dials(onPage(way, page({ boxes: [box([thing()])] }), look)).map((d) => d.id);
+    expect(of).toEqual(['boxWidth', 'boxHeight', 'shrink']);
   });
 
   it('is nothing of what nothing can be said of', () => {

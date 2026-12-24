@@ -28,6 +28,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::colour;
+use super::counting::Sign;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::Use;
 use glaukopis_document::kinds::{self, OwnKind};
@@ -82,6 +83,13 @@ pub struct Design {
     pub contents: Contents,
     /// What captions begin with.
     pub captions: Captions,
+    /// The kind of paragraph that Ctrl+Alt with a digit gives, by the digit, `1` to `9`. One said to be null gives none, so
+    /// a change of the writer's takes a key from a kind that the type gave it to. The window reads it, and nothing here.
+    #[serde(deserialize_with = "keys_said", skip_serializing_if = "BTreeMap::is_empty")]
+    pub keys: BTreeMap<String, String>,
+    /// What else is said of a kind of paragraph besides how it looks, by its id. The window reads it, and nothing here.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub kinds: BTreeMap<String, KindSaid>,
     /// The spine of the book that a cover is for, which a panel of its pages can be.
     pub spine: Spine,
 }
@@ -341,7 +349,7 @@ pub struct Captions {
     pub equation: Begins,
 }
 
-/// What a caption begins with.
+/// What a caption, or a paragraph of a kind, begins with.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Begins {
@@ -350,6 +358,18 @@ pub struct Begins {
     pub text: String,
     /// The kind of words that they are of, which says how they look; none where it is empty.
     pub kind: String,
+}
+
+/// What is said of a kind of paragraph besides how it looks.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct KindSaid {
+    /// What a paragraph that is given the kind begins with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub begins: Option<Begins>,
+    /// Whether it stands in the menu of the kinds, where nothing of the document is of it either.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub menu: Option<bool>,
 }
 
 /// What is told of in a contents. Said within the element of one contents, it
@@ -706,7 +726,8 @@ impl Design {
         self.levels.iter().position(|l| l == like)
     }
 
-    /// What the writer calls a level or an other part, for showing: else the word that comes with its id in the
+    /// What the writer calls a level or an other part, for showing, where a word after `@` is one of the language of
+    /// the document: else the word that comes with its id in the
     /// language of the document (`document-<id>`, *Kapittel*), or in English; its id where there is none.
     pub(crate) fn called(&self, id: &str, language: Option<&str>) -> String {
         let called = self.parts.get(id).and_then(|said| said.called.as_deref()).filter(|c| !c.trim().is_empty());
@@ -714,7 +735,7 @@ impl Design {
             let message = format!("document-{id}");
             glaukopis_base::i18n::term(language, &message).or_else(|| glaukopis_base::i18n::term(None, &message))
         };
-        called.map(str::to_owned).or_else(word).unwrap_or_else(|| id.to_owned())
+        called.map(|called| Sign::words(called, language)).or_else(word).unwrap_or_else(|| id.to_owned())
     }
 
     /// An id, and the id of the level it is like where it is an other part that is like one.
@@ -898,6 +919,12 @@ fn numbering_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<
     Ok(said.into_iter().filter_map(|(key, numbers)| Some((key, numbers?))).collect())
 }
 
+/// The kinds that digits give, without the digits that are said to give none.
+fn keys_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<String, String>, D::Error> {
+    let said: BTreeMap<String, Option<String>> = Deserialize::deserialize(read)?;
+    Ok(said.into_iter().filter_map(|(digit, kind)| Some((digit, kind?))).collect())
+}
+
 /// What is said by a name is what stands under it.
 fn named(value: &mut String, of: &BTreeMap<String, String>) {
     if let Some(name) = value.strip_prefix('@') {
@@ -908,7 +935,6 @@ fn named(value: &mut String, of: &BTreeMap<String, String>) {
 #[cfg(test)]
 mod tests {
     use super::super::cells::Ruled;
-    use super::super::counting::Sign;
     use super::super::sheet::BoxDesign;
     use super::super::standing::Standing;
     use super::*;
@@ -916,6 +942,14 @@ mod tests {
 
     fn design(v: Value) -> Design {
         serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn what_a_level_is_called_has_words_in_the_language_of_the_document() {
+        let d = design(json!({"levels": ["a", "b"], "parts": {"a": {"called": "@chapter"}, "b": {"called": "Song"}}}));
+        let called = |id: &str| [Some("en"), Some("nb")].map(|language| d.called(id, language));
+        assert_eq!(called("a"), ["Chapter", "Kapittel"]);
+        assert_eq!(called("b"), ["Song", "Song"]);
     }
 
     #[test]

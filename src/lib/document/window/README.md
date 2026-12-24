@@ -8,7 +8,7 @@ reference style, limits. `AboutDocumentWindow.svelte` is the window, opened by
 | --- | --- |
 | `DocumentType.svelte`, `own-type-menu.ts` | The type, and the way to its pages and levels |
 | `OwnTypeSaving.svelte`, `OwnTypeNaming.svelte` | A type of the writer's own, saved with its levels and parts |
-| `Requirements.svelte`, `checklist.ts` | What the type asks for, and what the document lacks of it |
+| `Requirements.svelte`, `checklist.ts` | What the type asks for, or the document otherwise, and what the document lacks of it |
 | `names-in-text.ts` | Where an anonymized document names its people all the same |
 | `what-they-are.svelte.ts` | What each element is (*Chapter*, *Abstract*), said where it stands while the pages or this window are open |
 

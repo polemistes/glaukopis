@@ -35,6 +35,7 @@ template-own-save = Lagre som egen type …
 template-own-save-title = Lagre som egen type
 template-own-save-action = Lagre
 template-own-name = Navn
+template-own-description = Beskrivelse
 template-own-levels = Nivåer
 template-own-parts = Deler som følger med
 template-own-pages-head = Sider

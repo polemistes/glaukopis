@@ -961,7 +961,8 @@ for them; that is the document's business, and nothing you need to tend.
 
 **Ctrl+Alt** with a digit chooses a kind of paragraph without the menu, as in
 Word and Google Docs: **Ctrl+Alt+0** is always **Text**, and the other digits
-are what the document type gives them. A plain document, an article and most
+are what the document type gives them, until you say otherwise (*What a kind
+begins with, its key and its place in the menu*, below). A plain document, an article and most
 others give 1 Quotation, 2 Verse, 3 List, 4 Numbered list, 5 Code, 6 Epigraph
 and 7 Attribution; a book adds 8 Headword and 9 Gloss, and fiction 8 Break; a
 play gives 1 Speaker, 2 Stage direction, 3 Verse, 4 Quotation, 5 List and 6
@@ -996,8 +997,8 @@ cursor is — at a line of verse, **Verse**, **Speaker** and **Stage
 direction**; in a script, every part; at a headword, **Headword** and
 **Gloss** — then the kinds **at hand**: **Text**, **Quotation**, **List**
 and **Numbered list**, every kind the document's texts use, and those the
-document type brings. There is nothing to pin: the menu learns from what you
-write. **More…** has every kind, by its group:
+document type brings; which they are can be said at each kind. **More…** has every
+kind, by its group:
 
 | Group | Kinds |
 | --- | --- |
@@ -1072,7 +1073,27 @@ italic, bold, in capitals or in a colour, as the pages set it.
 
 **Look**, under **More…** in the menu of paragraph kinds and in the menu of
 words kinds, opens the same for any kind, of Glaukopis or your own: the look of
-a quotation can be said before there is a quotation in the document.
+a quotation can be said before there is a quotation in the document. **Styles**, in the
+panel beside the pages when nothing is selected, has these and everything else that
+has a look of its own, as the number of a note, the date of a title page or verse that
+stands after a speaker, by what it is called; press one, and it opens. **New style…** makes
+one, for the text of a box.
+
+**What a kind begins with, its key and its place in the menu** are said for a document,
+of any kind of paragraph but *Text*: under **Paragraph kind** beside the pages, where
+**Look** opens it or a paragraph of the kind is selected, and for a kind of your own in its
+dialog too.
+
+- **Begins with** is a text that can have fields in it, as what captions begin with (see
+  *Captions*), and under it the kind of words that it is of: *Theorem Count.*, say, for a
+  kind that you have called *Theorem*. A paragraph that is given the kind gets it at its start,
+  *Theorem 3.*, and loses it again when it is given another, unless you have changed it.
+  **Enter** makes a paragraph of the same kind without it; give that the kind again, and it
+  has it. Paragraphs that are of the kind already stay as they are when you say something else
+  there. A count that something refers to stays the same count.
+- **Key** is **Ctrl+Alt** and a digit. One that another kind has, whose name stands beside it,
+  is taken from that.
+- **In the menu** has the kind stand among those at hand, or only under **More…**.
 Paragraphs of a kind of your own standing together have a bracket named by it,
 so that paragraphs of a kind *Letter* stand together as a letter. A kind of
 your own is kept with the document, so that those you share it with have it.
@@ -2431,6 +2452,9 @@ type of your own that is saved from it.
 
 - **Name**: what the document calls it. Until you write something, it is the word
   that comes with it, in the language of the document: *Kapittel* in a Norwegian one.
+  A word that you write with an @ before it, as *@chapter*, is that word in the language of
+  whatever document has it, also in a type of your own; so it is in what captions and
+  paragraphs of a kind begin with, as *@figure*.
 - **Begins**: **Continuous**, **On the next page**, **On a right-hand page** or
   **On a left-hand page**. Each level says this of itself, and never of what comes
   after it: so a part can stand alone on its page while the chapter after it begins
@@ -2715,7 +2739,7 @@ whose pages are those of the manuscript, are chosen in the tab. The page shown o
 each is the first on which the text of the document stands, so that a title page
 does not stand for a type alone, and they come one after another, those in view
 first. The one the document has is marked as they open. Click one, and at the right
-stand its name, the few choices it offers, **Add captions**, which is off each time
+stand its name, what is written about it, the few choices it offers, **Add captions**, which is off each time
 (see *Captions*), and **Use this**. Most offer the **page**,
 in the sizes usual for them, and the **font**; a book where **chapters begin**, where
 the **page numbers** stand, and the **running head**; others what makes
@@ -2727,6 +2751,29 @@ document with what was chosen, as choosing in the tab does: what goes with the t
 it had is told first, it is a step of undo, and the pages of the document are seen
 again in it. **Escape**, or the cross at the right, goes back to the pages, nothing
 chosen.
+
+**Choices** stay with the document, and can be of your own. They are in the panel beside
+the pages when nothing is selected, under **Choices**: those of the document type, each
+with the option that the document has, where another can be chosen at any time. Where
+something of an option has been changed since, none is shown, and choosing one again takes
+that back. What an option says nothing of stays as it is.
+
+**New choice** makes one, in any document, and the pencil beside a choice opens it: there it
+is called something, as *Page size*, and has its options, as *A5* and *A4*, with **New
+option**. The pencil beside an option begins to change it. Its name stands over the pages
+then, and until you press **Done** all that you say of the whole document is of that option
+alone: a size, a font, a level, another page, or a box, which is drawn on all pages like the
+one it is drawn on. The other options keep what was there before. What you say of one page,
+one element or one place meanwhile is of no option. The choices of the document types are
+changed in the same way. Those you have made or changed stay when the same document type is
+chosen again, go when another is, which you are told of, and are part of a type of your own
+that is saved from the document.
+
+**Every document type that comes with Glaukopis is made with the tools that you have**, and
+you can make each of them from a plain document, or one that is like none of them. There is one
+exception: a document type can have a header or a page number stand otherwise on the pages at
+the left than on those at the right, as the books have, which you can change where it is so,
+but not begin.
 
 **A document keeps its document type as it was when it was chosen.** What a
 new version of Glaukopis changes in the type reaches no document that has it:
@@ -2741,14 +2788,17 @@ can be chosen again for another element of the document.
 **A document type of your own** is what a document has made of its type, saved
 by a name, to be chosen for other documents: what a journal asks for, made on the
 pages of a manuscript, or the books of a series. **Save as a type of your own…**,
-at the top of *Document type*, asks for its name, and lists what the type is to
+at the top of *Document type*, asks for its name and a **Description**, a few words that
+stand where types are chosen, and lists what the type is to
 have: the levels of the document, and under **Parts that come with it** its other
 parts, each with a check, in the order they stand; those that the document's type
 has and the document has not are there unchecked. Who chooses the type has the
 checked parts under *Other parts* in **Levels**, with **Add**. It saves besides
 what the document requires, its reference style, its pages as they are with all
-you have changed on them for the whole document, those you have laid one by one too, what
-each level does, your own kinds of paragraph and of words, and the fonts it carries that its
+you have changed on them for the whole document, those you have laid one by one too, its
+choices, what each level does, what its captions begin with, what its bibliography and its
+notes are called, your own kinds of paragraph and of words, what is said of the keys and the
+menu of the kinds, and the fonts it carries that its
 pages are set in. The elements in *Boxes* that its boxes show go with it, with the images in
 them; a box that shows an element which stands elsewhere waits for one in the type. What
 follows the text, as a box drawn beside it, and what you have adjusted at one place or
@@ -2898,10 +2948,10 @@ opens the window at this part.
 
 **Checklist** is what is required of the document, against the text and the
 tree; nothing is cut. It says the words of the text against the limit, with
-the document type's note on what the limits count. Under it stands what is
-required: **Word limit**, **Abstract word limit**,
-**Keyword limit**, and whether the document is to be **Anonymous**, for
-review. They are as the document type has them until you write your own, for
+what is required under it: **Word limit**, **Abstract word limit**,
+**Keyword limit**, **Quotation set off from** so many words or lines, whether the
+document is to be **Anonymous**, for review, and a **Note**, as of what the limits
+count. They are as the document type has them until you write your own, for
 what an editor has asked of you; an empty field is no limit. What you write
 holds for the element and those under it, and is kept with the document. Then
 comes what there is to remark on: more words than the document type allows,
@@ -2910,7 +2960,7 @@ document type makes no cover, works cited where there is no bibliography, the
 order the document type has the parts in where they stand otherwise, a
 document type that asks for an anonymous document where **Anonymize** is not
 turned on, the places where the contributors are named in the text where it
-is, and, where the document type sets long quotations off from the text, every
+is, and, where long quotations are to be set off from the text, every
 paragraph of text with a quotation between quotation marks of so many words or
 lines. The lines are estimated from the width of the page less its margins and
 the size of the type, and said as *about*: how many lines a quotation takes is

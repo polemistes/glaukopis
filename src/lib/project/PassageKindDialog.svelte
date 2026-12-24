@@ -1,15 +1,21 @@
 <script lang="ts">
   /**
    * A kind of paragraph or of words of the writer's own, made or changed: its
-   * name and what it is based on. How it looks is said with Look, in the panel
-   * of everything about it on the pages, for the whole document; a kind that is
-   * being made is made first.
+   * name and what it is based on; and of a kind of paragraph what one begins
+   * with, its key, and whether it stands in the menu, for the document in view.
+   * How it looks is said with Look, in the panel of everything about it on the
+   * pages, for the whole document; a kind that is being made is made first.
    */
   import { tick, untrack } from 'svelte';
   import type { KindFamily } from '$lib/api/documents';
   import { CATALOGUE, GROUPS } from '$lib/editor/base/kinds';
+  import { kindSaid, NOTHING_SAID, sayKind, type KindSaid } from '$lib/document/kinds-said';
+  import { typesetAt } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
+  import { KindRows } from '$lib/pages';
   import { lookOfKind } from '$lib/sides/looks';
+  import { sides } from '$lib/sides/sides.svelte';
+  import { PROJECT } from './model/types';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -38,6 +44,18 @@
   let basedOn = $state(existing?.basedOn ?? (family === 'paragraph' ? 'text' : ''));
   let field = $state<HTMLInputElement>();
 
+  /** The document that is in view, whose design says what is said here besides the name and the base. */
+  const at = untrack(() => {
+    const side = sides.active;
+    const of = side?.kind === 'map' && openProjects.get(side.project)?.project === project;
+    return typesetAt(project, (of && side.at) || PROJECT);
+  });
+  let said = $state.raw<KindSaid>(
+    untrack(() => (id ? kindSaid(project, at, id) : { ...NOTHING_SAID })),
+  );
+  /** What of that the writer has said here. */
+  let changes: Partial<KindSaid> = {};
+
   const lower = (s: string) => s.trim().toLocaleLowerCase();
   // One name for one kind, of either family: a kind is a named style in Word and Writer.
   const taken = $derived(
@@ -62,11 +80,15 @@
   function save(): string | null {
     if (!ready) return null;
     const draft = { name, family, basedOn };
-    if (id) {
-      project.updatePassageKind(id, draft);
-      return id;
-    }
-    return project.createPassageKind(draft);
+    let kept = id;
+    project.checkpoint();
+    project.transact(() => {
+      if (id) project.updatePassageKind(id, draft);
+      else kept = project.createPassageKind(draft);
+      if (kept && Object.keys(changes).length) sayKind(project, at, kept, changes);
+    });
+    project.checkpoint();
+    return kept;
   }
 
   function keep() {
@@ -166,6 +188,20 @@
         </select>
       </label>
     </div>
+    {#if family === 'paragraph'}
+      <div class="said">
+        <KindRows
+          {project}
+          {at}
+          kind={id}
+          {said}
+          onsay={(now) => {
+            changes = { ...changes, ...now };
+            said = { ...said, ...now };
+          }}
+        />
+      </div>
+    {/if}
     <div class="look">
       <Button disabled={!ready} onclick={look} data-kind-look>{t('editor-own-kind-look')}</Button>
     </div>
@@ -191,6 +227,9 @@
   }
   .look {
     display: flex;
+  }
+  .said {
+    font-size: var(--text-sm);
   }
   .gap {
     flex: 1;

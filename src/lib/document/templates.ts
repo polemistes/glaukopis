@@ -4,7 +4,7 @@
  */
 
 import type { GeneratedPart, TemplateGroup } from '$lib/api/templates';
-import { t } from '$lib/i18n';
+import { has, t } from '$lib/i18n';
 
 /** The groups in the order they are listed: those only a document holds first, then by what is written, then by who asks. */
 export const TEMPLATE_GROUPS: readonly TemplateGroup[] = [
@@ -20,6 +20,25 @@ export const TEMPLATE_GROUPS: readonly TemplateGroup[] = [
   'publisher',
   'style-guide',
 ];
+
+/**
+ * What is said of a type in words: of one of the writer's own what they wrote where it was saved; of one that
+ * comes with the application what the interface says of it, which is little (`template-described-<id>`).
+ */
+export const typeDescribed = ({
+  id,
+  group,
+  description,
+}: {
+  id: string;
+  group: TemplateGroup;
+  description: string;
+}): string =>
+  group === 'own'
+    ? description
+    : has(`template-described-${id}`)
+      ? t(`template-described-${id}`)
+      : '';
 
 export const templateGroupWords = (group: TemplateGroup): string => t(`template-group-${group}`);
 export const generatedPartWords = (part: GeneratedPart): string => t(`template-generated-${part}`);

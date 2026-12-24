@@ -2,7 +2,7 @@
 <script lang="ts">
   import { KEY_DIGITS, kindKeysOf, kindName } from '$lib/editor/base/kinds';
   import { t } from '$lib/i18n';
-  import { templateUsedCached } from '$lib/document/documents.svelte';
+  import { kindKeysAt } from '$lib/document/kinds-said';
   import { openProjects } from '$lib/opened/open-projects.svelte';
   import { sides } from '$lib/sides/sides.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -34,8 +34,8 @@
   ];
 
   /**
-   * The kinds Ctrl+Alt with a digit gives, as the document type of the
-   * element in view on the side that has the focus gives them:
+   * The kinds Ctrl+Alt with a digit gives, as the document of the
+   * element in view on the side that has the focus says them:
    * by the digit, with the kinds of the writer's own for their names.
    * Nothing where no document is in view.
    */
@@ -45,8 +45,8 @@
     const project = openProjects.get(side.project)?.project;
     const at = side.at;
     if (!project || !at || !project.node(at)) return null;
-    const template = templateUsedCached(project, at);
-    return template ? { keys: kindKeysOf(template), own: project.passageKinds } : null;
+    const own = project.passageKinds;
+    return { keys: kindKeysOf(kindKeysAt(project, at), own), own };
   });
 
   // What is done by two keys is one row, with both. The keys of the kinds

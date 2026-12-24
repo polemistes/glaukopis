@@ -84,8 +84,13 @@ language would use, not a transliteration of the English.
 - **where it holds** — only here, in an element by its own name, or
   everywhere like this. An element is never called a chapter there, nor
   anything else by the program but what its document type says it is.
-- **style** — the reference style only: how citations and the bibliography
-  are written (author–date, notes, numbers). Never used for looks.
+- **style** — the reference style: how citations and the bibliography
+  are written (author–date, notes, numbers). Beside the pages, and nowhere
+  else, also a look with a name, of which something is: *Text style*,
+  *New style…*, *Styles*.
+- **choice**, **option** — what a document type offers to be chosen, as
+  *Page size*, and what it can be, as *A5* and *A4*. In Bokmål *valg* and
+  *alternativ*.
 - **Document properties** — the window of what is typeset from an
   element: its document type, its details (title, authors, date, keywords,
   identifiers), its parts, its look and style, its language, and the

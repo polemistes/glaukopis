@@ -3,6 +3,24 @@
 # type-choice-<choice> is what is chosen, type-choice-<choice>-<option> each
 # thing it can be. Which a type has is in its file, resources/templates/.
 
+# What a new choice and a new option are called until the writer calls them something.
+choice-unnamed = Choice { $number }
+choice-option-unnamed = Option { $number }
+
+## The choices of a document, in the panel beside the pages.
+
+choice-new = New choice
+choice-option-new = New option
+choice-delete = Delete choice
+choice-name = Name
+# The pencil at a choice, and at an option of one, which begins to change it.
+choice-edit = Edit { $name }
+choice-remove = Delete { $name }
+# Over the pages while an option is changed, beside Done.
+choice-changed = { $choice }: { $option }
+
+## The choices of the types that come with Glaukopis.
+
 type-choice-page = Page
 type-choice-page-125x195mm = 125 × 195 mm
 type-choice-page-129x198mm = 129 × 198 mm

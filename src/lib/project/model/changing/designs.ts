@@ -116,13 +116,37 @@ export interface PagesSaid {
 }
 
 /**
- * A path of the design with the style of a kind of the writer's own named by
- * the id that `kind` gives it: `styles/<id>`, with what is said of it at a depth,
- * `styles/<id>-2`, and of its sign, `styles/<id>-sign`. An id has no hyphen in it.
+ * A path of the design with a kind of the writer's own named by the id that
+ * `kind` gives it: its style, `styles/<id>`, with what is said of it at a depth,
+ * `styles/<id>-2`, and of its sign, `styles/<id>-sign`; and what else is said of
+ * it, `kinds/<id>`. An id has no hyphen in it.
  */
 export function kindRenamed(path: string, kind: (id: string) => string): string {
-  return path.replace(/^styles\/([^/-]+)/, (_, id: string) => `styles/${kind(id)}`);
+  return path.replace(
+    /^(styles|kinds)\/([^/-]+)/,
+    (_, under: string, id: string) => `${under}/${kind(id)}`,
+  );
 }
+
+/** A design, or a piece of one, with the kinds of the writer's own named so, also those that keys give. */
+export function kindsRenamed<T extends object>(design: T, kind: (id: string) => string): T {
+  const out = { ...design } as Record<string, unknown>;
+  for (const under of ['styles', 'kinds'])
+    if (record(out[under]))
+      out[under] = Object.fromEntries(
+        Object.entries(out[under]).map(([name, said]) => [
+          kindRenamed(`${under}/${name}`, kind).slice(under.length + 1),
+          said,
+        ]),
+      );
+  if (record(out.keys))
+    out.keys = Object.fromEntries(
+      Object.entries(out.keys).map(([digit, of]) => [digit, keyRenamed(of, kind)]),
+    );
+  return out as T;
+}
+const keyRenamed = (of: unknown, kind: (id: string) => string) =>
+  typeof of === 'string' ? kind(of) : of;
 
 /** What a file or another program says of the pages of an element, as an element can hold it; nothing where there is nothing. */
 export function cleanPagesSaid(value: unknown): PagesSaid | null {
@@ -454,7 +478,8 @@ export const designChanges = {
           path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id)),
           kind,
         );
-        n.set(under + there, pointed(value, point, path.endsWith('/carries')));
+        const now = pointed(value, point, path.endsWith('/carries'));
+        n.set(under + there, path.startsWith('keys/') ? keyRenamed(now, kind) : now);
       }
     for (const one of said.adjusted ?? []) {
       const now = pointed(one.said, point);

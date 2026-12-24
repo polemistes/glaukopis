@@ -1,15 +1,17 @@
 /**
  * A type chosen for an element by the writer, as Document properties chooses
  * it and the choosing on the pages does, which the element is then typeset
- * with: where what was adjusted for all its pages goes with the type it had,
- * or something adjusted in an element is of nothing that the new one has, the
- * writer is told what that is, and asked; then the type is held, with the
- * options of its choices that are taken, in one step of undo (`chooseType`),
- * and the reference style follows it.
+ * with: where what was adjusted for all its pages and the choices that the
+ * writer made go with the type it had, or something adjusted in an element is
+ * of nothing that the new one has, the writer is told what that is, and asked;
+ * then the type is held, with the options of its choices that are taken, in one
+ * step of undo (`chooseType`), and the reference style follows it.
  */
 
 import { documents, templateName } from '$lib/document/documents.svelte';
-import { chooseType, goesWith } from '$lib/document/held-types.svelte';
+import { choiceName } from '$lib/document/choices';
+import { choicesOf } from '$lib/document/held-choices';
+import { chooseType, goesWith, isAnother } from '$lib/document/held-types.svelte';
 import { idleWith } from '$lib/document/idle';
 import { t } from '$lib/i18n';
 import { levelsAt } from '$lib/document/levels';
@@ -39,7 +41,13 @@ export async function chooseTypeTold(
   options: Record<string, string> = {},
   captions = false,
 ): Promise<boolean> {
-  const goes = changesTold(project, goesWith(project, at, id));
+  const choices = isAnother(project, at, id)
+    ? choicesOf(project, at).filter((choice) => choice.own)
+    : [];
+  const goes = [
+    ...changesTold(project, goesWith(project, at, id)),
+    ...choices.map((choice) => t('pages-type-goes-choice', { name: choiceName(choice) })),
+  ];
   const { adjusted, setAs } = await idleWith(project, at, id, options);
   const levels = levelsAt(project, at);
   const nameOfElement = (element: string) => project.node(element)?.title || t('project-untitled');

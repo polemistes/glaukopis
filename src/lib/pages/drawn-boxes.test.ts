@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
+import type { Template } from '$lib/api/templates';
 import { newForBox } from '$lib/document/boxes';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
@@ -275,6 +276,15 @@ describe('a box that is drawn', () => {
     expect(project.designSaid(PROJECT)).toEqual({});
     letBoxGo(project, PROJECT, 'pages/text/boxes/number');
     expect(project.designSaid(PROJECT)).toEqual({ 'pages/text/boxes/number': null });
+    // Also where something was said of that first.
+    const design = { pages: { text: { boxes: { head: { top: 3 } } } } };
+    project.holdType(PROJECT, { type: { id: 'x' } as Template, design }, true);
+    project.sayDesign(PROJECT, { 'pages/text/boxes/head/top': 9 });
+    letBoxGo(project, PROJECT, 'pages/text/boxes/head');
+    expect(project.designSaid(PROJECT)).toEqual({
+      'pages/text/boxes/number': null,
+      'pages/text/boxes/head': null,
+    });
   });
 
   it('is said for the pages of a design by the name of that', () => {

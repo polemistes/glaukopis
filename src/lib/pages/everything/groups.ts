@@ -7,6 +7,7 @@
  */
 
 import type { AllTold, MapBox } from '$lib/api/pages';
+import type { Project } from '$lib/project/model/project.svelte';
 import { captionRead, type CaptionSaid } from '$lib/document/captions';
 import { asStep } from '$lib/document/design-paths';
 import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
@@ -114,7 +115,12 @@ const TEXT: readonly In[] = [
 const FIRST = 'font size lineSpacing align';
 
 export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
-  paragraph: [group('', `${FIRST} indentFirst before after based`), ...TEXT, set('lines')],
+  paragraph: [
+    group('', `${FIRST} indentFirst before after based`),
+    // The next can go on on its line, as what a speaker says does on that of the name.
+    ...TEXT.map((one) => (one[0] === 'place' ? ([...one, 'runIn', 'runRoom'] as const) : one)),
+    set('lines'),
+  ],
   heading: [
     group('', `${FIRST} before after number setTogether based`),
     group('name', 'named authors short runIn runRoom'),
@@ -170,14 +176,15 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('place', 'across grid'),
   ],
   'text-box': [
-    group('', 'boxWidth boxHeight columns standsInBox textOrder shrink textStyle'),
+    group('', 'boxWidth boxHeight around boxAway columns standsInBox textOrder shrink textStyle'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
     set('columns'),
-    group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
+    group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
     set('ground'),
   ],
   'picture-box': [
     group('', 'boxWidth boxHeight around boxAway fit shrink'),
-    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn empty'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
@@ -209,7 +216,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   document: [
     group('', 'colours'),
     group('fonts', 'fonts'),
-    group('pages', 'single firstLeft boundRight'),
+    group('pages', 'single firstLeft boundRight usesPage usesThen'),
     set('notes'),
     set('contents'),
     set('lines'),
@@ -233,7 +240,10 @@ const ENTRIES = /^(contents|list-of-figures|list-of-tables)(-|$)/;
 /** What is taken, as far as what can be said of it goes. */
 export function kindOf({ way, there }: Taken): Kind {
   const step = stepOf(way);
-  if (step === 'kind') return way.kind?.family === 'words' ? 'word' : 'paragraph';
+  if (step === 'kind') {
+    if (way.kind?.family === 'words') return 'word';
+    return ENTRIES.test(way.kind!.id) ? 'entry' : 'paragraph';
+  }
   if (step === 'level') return LEVEL_KINDS[way.level?.look ?? 'name'];
   if (step === 'box') return boxKind(there?.box);
   if (step !== 'thing') return step;
@@ -284,7 +294,7 @@ const paperOf = (width: number, height: number): string =>
   )?.[0] ?? '';
 
 /** Words in which `@` and a name is the word that the document has for that. */
-function wordOf(words: string, { project, at }: About): string {
+function wordOf(words: string, { project, at }: Pick<About, 'project' | 'at'>): string {
   const { language } = project.documentOf(at).settings;
   return words.replace(/@([\p{L}-]+)/gu, (all, name) => term(language, `document-${name}`) ?? all);
 }
@@ -374,6 +384,34 @@ const asDepth = (value: unknown): readonly unknown[] => [
   /^\d+$/.test(String(value)) ? Number(value) : value,
 ];
 
+/** The kinds of words that there are, the writer's own after those that come with Glaukopis, and none. */
+export function wordKinds({ passageKinds: own }: Pick<Project, 'passageKinds'>): Choice[] {
+  const kinds = [
+    ...(KINDS.find((group) => group.id === 'words')?.kinds ?? []),
+    ...own.filter(({ family }) => family === 'words').map(({ id }) => id),
+  ];
+  return [
+    { value: '', label: t('editor-plain-words') },
+    ...kinds.map((id) => ({ value: id, label: kindName(id, own) })),
+  ];
+}
+
+/** What something begins with, read in the language of the document; and as it is said again, by the names of its words while they are not changed. */
+export function beginsRead({ text, kind }: CaptionSaid, about: Pick<About, 'project' | 'at'>) {
+  const read = wordOf(text, about);
+  return {
+    value: { text: read, kind },
+    said: (now: CaptionSaid): CaptionSaid => ({
+      ...now,
+      text: now.text === read ? text : now.text,
+    }),
+  };
+}
+
+/** The same in a few words, with a number where it has one. */
+export const beginsTold = ({ text }: CaptionSaid): string =>
+  text.replace(/\{(count|number)[^{}]*\}/g, '1').replace(/\{[^{}]*\}/g, '…');
+
 /** What can be chosen of those settings whose choices are the document's. */
 function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined {
   const { whole, told } = taken;
@@ -404,20 +442,10 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       const own = paperOf(width, height) ? [] : [{ value: '', label: t('adjust-paper-own') }];
       return [...own, ...PAPERS.map(([name]) => ({ value: name, label: name }))];
     }
-    // The kinds of words that there are, the writer's own after those that come with Glaukopis.
     case 'captionFigure':
     case 'captionTable':
-    case 'captionEquation': {
-      const own = about.project.passageKinds;
-      const kinds = [
-        ...(KINDS.find((group) => group.id === 'words')?.kinds ?? []),
-        ...own.filter(({ family }) => family === 'words').map(({ id }) => id),
-      ];
-      return [
-        { value: '', label: t('editor-plain-words') },
-        ...kinds.map((id) => ({ value: id, label: kindName(id, own) })),
-      ];
-    }
+    case 'captionEquation':
+      return wordKinds(about.project);
     case 'language':
       return TEXT_LANGUAGES.map((tag) => ({ value: tag, label: languageName(tag) }));
     default:
@@ -464,6 +492,9 @@ function special(
     }
     case 'setTogether':
       return { here: [id] };
+    // The pages of a document are made by the design that every other is based on where nothing is said.
+    case 'usesPage':
+      return taken.way.over === 'document' && !look['uses/page'] ? { value: 'text' } : {};
     // As the page has it: it can be said within an element too, which the design does not tell of.
     case 'inner':
     case 'outer':
@@ -552,15 +583,8 @@ function special(
     case 'captionFigure':
     case 'captionTable':
     case 'captionEquation': {
-      const { text, kind } = captionRead(look[SETTINGS[id].names![0]]);
-      const read = wordOf(text, about);
-      return {
-        value: { text: read, kind },
-        spread: (value) => {
-          const now = value as CaptionSaid;
-          return [{ ...now, text: now.text === read ? text : now.text }];
-        },
-      };
+      const { value, said } = beginsRead(captionRead(look[SETTINGS[id].names![0]]), about);
+      return { value, spread: (now) => [said(now as CaptionSaid)] };
     }
     case 'panels':
       return { value: panelsOf(look.panels) };
@@ -612,9 +636,6 @@ function applies(id: string, taken: Taken): boolean {
   if (['firstLeft', 'boundRight'].includes(id)) return !told?.look.single;
   // What says the width of a page says nothing where it is folded.
   if (['pageWidth', 'paper', 'lying'].includes(id)) return !folded(told?.look);
-  // The box of the running text is as large as the margins let it be; one that was drawn for it, as it was drawn.
-  if (['boxWidth', 'boxHeight'].includes(id) && taken.there?.box?.carries === 'text')
-    return !!taken.there.box.drawn;
   // A box is in a panel only on a page that has more than one, or where it is said to be.
   if (id === 'panel') return panelsOn(taken) > 1 || !!told?.look.panel;
   return true;
@@ -689,11 +710,8 @@ export function dialTold(dial: Dial): string {
       return t('adjust-degrees', { degrees: value as number });
     case 'switch':
       return t(value ? 'adjust-on' : 'adjust-off');
-    // With a number where it has one.
     case 'begins':
-      return (value as CaptionSaid).text
-        .replace(/\{(count|number)[^{}]*\}/g, '1')
-        .replace(/\{[^{}]*\}/g, '…');
+      return beginsTold(value as CaptionSaid);
     case 'choice':
     case 'language':
       return dial.choices?.find((one) => one.value === value)?.label ?? String(value);

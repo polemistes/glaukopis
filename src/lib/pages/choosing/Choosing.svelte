@@ -11,8 +11,9 @@
   import { onMount, tick, untrack } from 'svelte';
   import X from '@lucide/svelte/icons/x';
   import { templateName } from '$lib/document/documents.svelte';
-  import { templateGroupWords } from '$lib/document/templates';
-  import { has, t } from '$lib/i18n';
+  import { templateGroupWords, typeDescribed } from '$lib/document/templates';
+  import { choiceName, optionName } from '$lib/document/choices';
+  import { t } from '$lib/i18n';
   import { testHook } from '$lib/shell/testing';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -50,12 +51,6 @@
   const taken = $derived(choosing.offered.find((o) => o.id === choosing.taken) ?? null);
   const choices = $derived(taken ? (choosing.choices.get(taken.id) ?? []) : []);
   const options = $derived(taken ? (choosing.options.get(taken.id) ?? {}) : {});
-
-  /** What a choice and an option are called: by the words there are, else as they are named. */
-  const choiceWords = (choice: string) =>
-    has(`type-choice-${choice}`) ? t(`type-choice-${choice}`) : choice;
-  const optionWords = (choice: string, option: string) =>
-    has(`type-choice-${choice}-${option}`) ? t(`type-choice-${choice}-${option}`) : option;
 
   // ---- what is in view ----
 
@@ -193,14 +188,15 @@
       </IconButton>
     </div>
     {#if taken}
+      {#if typeDescribed(taken)}<p class="about" data-described>{typeDescribed(taken)}</p>{/if}
       {#each choices as choice (choice.id)}
         <div class="choice" data-choice={choice.id}>
           <Select
-            label={choiceWords(choice.id)}
+            label={choiceName(choice)}
             value={options[choice.id] ?? ''}
             options={[
               ...(options[choice.id] ? [] : [{ value: '', label: t('chooser-as-it-is') }]),
-              ...choice.options.map((o) => ({ value: o.id, label: optionWords(choice.id, o.id) })),
+              ...choice.options.map((o) => ({ value: o.id, label: optionName(choice, o) })),
             ]}
             onchange={(option) => choosing.choose(taken.id, choice.id, option)}
           />
@@ -333,6 +329,12 @@
     margin: 2px 0 0;
     font-size: var(--text-lg, 17px);
     font-weight: 600;
+  }
+  .about {
+    margin: -8px 0 0;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+    line-height: 1.45;
   }
   .captions {
     display: flex;

@@ -1119,6 +1119,40 @@ describe('the panel beside the pages', () => {
     expect(project.designSaid(PROJECT)).toEqual({ 'styles/text/align': 'start' });
   });
 
+  it('of a paragraph of a kind has the key and the place in the menu of that, which are found by their names', async () => {
+    const steps = [{ block: 0 }];
+    core.things = [
+      {
+        kind: 'text',
+        place: { element: core.element, steps },
+        style: 'quote',
+        ...{ x: 50, y: 50, width: 300, height: 30, lines: [lineOf(50, 50, 0, 2)] },
+      },
+    ];
+    const { target, project, settled } = await taken();
+    expect(read(target)!.path.at(-1)).toBe('Quotation');
+    write(panel(target)!.querySelector<HTMLInputElement>('[data-find]')!, 'shortcut');
+    press(panel(target)!.querySelector<HTMLElement>('[data-found]'));
+    await settled(50);
+    const key = target.querySelector<HTMLSelectElement>('[data-kind-key] select')!;
+    key.value = '4';
+    key.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    press(target.querySelector<HTMLElement>('[data-kind-menu] input'));
+    expect(project.designSaid(PROJECT)).toEqual({ 'keys/4': 'quote', 'kinds/quote/menu': false });
+  });
+
+  it('of the document has its choices, and every style that it has, each of which is gone to', async () => {
+    const { target, settled } = await setUp();
+    const head = (id: string) => target.querySelector<HTMLElement>(`[data-group-head="${id}"]`)!;
+    press(head('choices'));
+    expect(target.querySelector('[data-group="choices"]')!.textContent).toContain('New choice');
+    press(head('styles'));
+    press(target.querySelector<HTMLElement>('[data-style-look="attribution"]'));
+    await settled();
+    expect(read(target)!.path.at(-1)).toBe('Attribution');
+  });
+
   it('what is typed is fixed, and what is no length is refused', async () => {
     core.designed = true;
     const { target, project, page, settled } = await setUp();

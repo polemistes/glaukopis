@@ -50,10 +50,13 @@
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
 import { asStep, saidIn } from '$lib/document/design-paths';
 import { designOf, designSaidIn, sayDesignIn } from '$lib/document/designs';
+import { heldAt } from '$lib/document/documents.svelte';
+import { valueAt } from '$lib/document/laid';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { isInText } from './boxes/contained';
+import { optionChanged } from './choosing/changing.svelte';
 import { designPath } from './laying';
 import { sideOn, stepsOf } from './moving/beside';
 
@@ -210,7 +213,7 @@ export const inFront = (map: PageMap) =>
   Math.min(FRONTMOST, Math.max(0, ...map.boxes.map((box) => box.order ?? 0)) + 1);
 
 /**
- * Draws a box on a page, for that page alone: with what is said of it, its
+ * Draws a box on a page, for that page alone, or while an option of a choice is changed for all that are made as it: with what is said of it, its
  * place among it (`placeSaid`), in front of what is there unless it says
  * where it comes. Gives its name; nothing where it could not be kept.
  */
@@ -225,6 +228,13 @@ export function drawBox(
   const said = 'order' in drawn ? drawn : { ...drawn, order: inFront(map) };
   if (map.own && map.design) {
     sayDesignIn(project, at, { [`${designPath(map.design)}/boxes/${name}`]: said });
+    return name;
+  }
+  // While an option of a choice is changed it is of all pages made as this one, since what is said of this alone is of no option.
+  if (optionChanged(project, at) && !home) {
+    const path = `${designPath(map.design ?? 'text')}/boxes/${name}`;
+    const each = Object.entries(said).map(([of, value]) => [`${path}/${asStep(of)}`, value]);
+    sayDesignIn(project, at, Object.fromEntries(each));
     return name;
   }
   const by = keptBy(project, at, map, said.carries, home);
@@ -302,7 +312,8 @@ export function letBoxGo(project: Project, at: string, path: string, element = a
     (said) => said === path || said.startsWith(`${path}/`),
   );
   const changes: Record<string, unknown> = Object.fromEntries(own.map((said) => [said, undefined]));
-  if (!own.length) changes[path] = null;
+  const isOfType = element === at && !!valueAt(heldAt(project, at)?.design, path);
+  if (!own.length || isOfType) changes[path] = null;
   sayDesignIn(project, at, changes, element);
 }
 

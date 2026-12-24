@@ -43,7 +43,10 @@ each, in English and Norwegian, to be looked at.
 chosen: each an `id` and `options`, each option an `id` and a piece of design
 laid over the type's, as `design` is (`Templates::design_with`); the first
 option is what the type has. Their words are `type-choice-<choice>` and
-`type-choice-<choice>-<option>` in `locales/<tag>/type.ftl`.
+`type-choice-<choice>-<option>` in `locales/<tag>/type.ftl`. Those that a writer
+makes have a `name` of their own, and an option says also what the design is
+`without` where it is taken, as a box that another option has: a document holds
+every choice so that all its options say the same (`src/lib/document/choices.ts`).
 
 `plain.json` is the root: the text and the notes, and no other part, no
 kinds, no requirements, the document output with every target, and in its
@@ -57,7 +60,10 @@ read on its own.
 
 `kindKeys` says which kind of paragraph Ctrl+Alt with a digit gives, by the
 digit, "1" to "9"; Ctrl+Alt+0 is text in every template, said or not
-(ADR 0066). The plain document and those with no kinds of their own give 1
+(ADR 0066). `passageKinds` are the kinds that stand in the menu beside the plain
+ones and those in use. A document has both in the design that it is given (`keys`, and
+`kinds/<id>/menu`), where they can be said otherwise, and a type of the writer's own says them
+in its design alone. The plain document and those with no kinds of their own give 1
 Quotation, 2 Verse, 3 List, 4 Numbered list, 5 Code, 6 Epigraph and
 7 Attribution; a book adds 8 Headword and 9 Gloss, fiction 8 Break; a
 play gives 1 Speaker, 2 Stage direction, 3 Verse, 4 Quotation, 5 List

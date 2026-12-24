@@ -78,6 +78,10 @@ adjust-group-folds = Falser
 adjust-group-spine = Rygg
 # For hele dokumentet: det bildeteksten til et bilde, en tabell og en ligning begynner med, «Figur 1.».
 adjust-group-captions = Bildetekster
+adjust-group-choices = Valg
+adjust-group-kind = Avsnittstype
+adjust-group-styles = Stiler
+    .also = utseende, formater
 
 ## Bokstaver.
 
@@ -291,6 +295,9 @@ adjust-short = Kolumnetittel
 adjust-run-in = Innfelt overskrift
     .also = innløpende overskrift
 adjust-run-room = Luft før teksten
+adjust-paragraph-run-in = Neste på samme linje
+    .also = innløpende
+adjust-paragraph-run-room = Luft før neste
 
 ## En linje i innholdsfortegnelsen: ord med felter i.
 

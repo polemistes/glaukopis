@@ -10,6 +10,7 @@
 
 import { saidIn } from './design-paths';
 import { designOf, designWithin } from './designs';
+import { inLanguage } from './words';
 import { typesetAt, typesetOver } from './documents.svelte';
 import { term } from '$lib/i18n';
 import { newId } from '$lib/util/id';
@@ -20,7 +21,7 @@ import { partSpec } from '$lib/project/model/parts';
 export interface Level {
   id: string;
   /**
-   * What the writer calls it; where nothing is said, the word that comes with it
+   * What the writer calls it, where a word after `@` is one of the language of the document; where nothing is said, the word that comes with it
    * in the language of the document (*Chapter*, *Kapittel*), else its id.
    */
   called: string;
@@ -90,7 +91,8 @@ export function levelsAt(project: Project, at: string): Levels {
     return isRecord(one) ? one : {};
   };
   const { language } = project.documentOf(at).settings;
-  const called = (id: string) => text(of(id).called) || calledByDefault(id, language);
+  const called = (id: string) =>
+    inLanguage(text(of(id).called), language) || calledByDefault(id, language);
   const levelIds = ids(read('levels'));
   const otherIds = ids(read('others')).filter((id) => !levelIds.includes(id));
   return {

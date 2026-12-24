@@ -79,6 +79,12 @@ function told(project: Project, path: string): [of: string, what: string] | null
         t('pages-thing-heading'),
         last === 'numbered' ? settingName('number') : nameIn('element', `parts/${last}`),
       );
+    case 'keys':
+      return [t('editor-paragraph-kind'), t('editor-kind-key')];
+    case 'kinds':
+      return last === 'begins' || last === 'menu'
+        ? [textName(project, name), t(`editor-kind-${last}`)]
+        : null;
     case 'colours':
     case 'fonts':
       return [settingName(part), name];

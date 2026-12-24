@@ -78,7 +78,8 @@
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
   import { fieldItems } from '$lib/figures/field-view.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
-  import { documents, templateUsedCached, typeAtCached } from '$lib/document/documents.svelte';
+  import { documents } from '$lib/document/documents.svelte';
+  import { kindKeysAt, menuSaid } from '$lib/document/kinds-said';
   import { insertPartItems } from '$lib/document/adding-parts';
   import { panes } from '$lib/sides/panes.svelte';
   import { openProjects } from '$lib/opened/open-projects.svelte';
@@ -283,18 +284,16 @@
   const ofDocument = $derived(
     element && project?.node(element) ? project.documentOf(element) : null,
   );
-  // What the document is made with: for the kinds its type suggests. A text of no project has no document.
+  // What the document is made with. A text of no project has no document.
   $effect(() => {
     if (project) documents.load();
   });
-  // The kinds Ctrl+Alt with a digit gives in the document type of the element, for the menu to show.
+  // The kinds Ctrl+Alt with a digit gives in the document of the element, for the menu to show.
   const kindKeys = $derived(
-    kindKeysOf(project && element && ofDocument ? templateUsedCached(project, element) : null),
+    kindKeysOf(project && element && ofDocument ? kindKeysAt(project, element) : null, ownKinds),
   );
-  // The kinds the type the document holds puts in hand; nothing until it is read.
-  const suggests = $derived(
-    (project && element && ofDocument ? typeAtCached(project, element) : null)?.passageKinds ?? [],
-  );
+  // The kinds that are said there to stand in the menu, or not to.
+  const inMenu = $derived(project && element && ofDocument ? menuSaid(project, element) : {});
   const ownParagraphs = $derived(ownKinds.filter((k) => k.family === 'paragraph'));
   const ownWords = $derived(ownKinds.filter((k) => k.family === 'words'));
 
@@ -856,7 +855,7 @@
     // stage direction in verse, every part of a script in one; then the kinds
     // at hand, less those shown already.
     const roles = rolesOf(view);
-    const hand = (project ? inHand(project, suggests) : [...SNIPPET_KINDS]).filter(
+    const hand = (project ? inHand(project, inMenu) : [...SNIPPET_KINDS]).filter(
       (id) => ofParagraphs(id) && !roles.includes(id),
     );
     open(event, [

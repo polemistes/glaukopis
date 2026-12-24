@@ -575,6 +575,8 @@
         untrack(() =>
           owner && holder.has(owner) ? (holder.captionBegins?.(owner, of) ?? []) : [],
         ),
+      kindBegins: (of: string) =>
+        untrack(() => (owner && holder.has(owner) ? (holder.kindBegins?.(owner, of) ?? []) : [])),
       takePicture: (path: string) => holder.pictureFromFile(path),
       point: kind === 'body' ? point : undefined,
       element: untrack(() => element),
@@ -592,12 +594,9 @@
       copyCitation,
       // A text is shared where the one who writes is told to the others by name (`Presence.present`).
       shared: () => !!(holder.awareness.getLocalState() as { user?: unknown } | null)?.user,
-      // The keys of the kinds, as the document type of the element written in gives them.
+      // The keys of the kinds, as the document of the element written in says them.
       kindKeys: () => untrack(() => holder.kindKeysOf(owner)),
     };
-    // Asked once now, so that the document type is read before the first key
-    // of a kind is pressed, and not by that press, which would then do nothing.
-    if (kind === 'body') untrack(() => holder.kindKeysOf(owner));
 
     const created = untrack(() => {
       const plugins = [

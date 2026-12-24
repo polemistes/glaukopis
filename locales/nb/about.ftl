@@ -88,6 +88,10 @@ about-words-of = { $count } av { $limit } ord
 about-limit-words = Ordgrense
 about-limit-abstract-words = Ordgrense for sammendrag
 about-limit-keywords = Maks antall nøkkelord
+about-quoted-from = Sitat satt for seg fra
+about-quoted-words = ord
+about-quoted-lines = linjer
+about-requirement-note = Merknad
 about-section-style = Referansestil
 about-style-change = Endre denne referansestilen …
 # Valget av ingen egen stil for dokumentet: den dokumenttypen har, med navnet.

@@ -511,11 +511,7 @@
       {:else if section === 'checklist'}
         <h3>{t('about-section-checklist')}</h3>
         <div class="row">
-          <span class="what"
-            >{t('about-requirement-words')}{#if template?.requirements.note}<small
-                >{template.requirements.note}</small
-              >{/if}</span
-          >
+          <span class="what">{t('about-requirement-words')}</span>
           <span class="count" class:over={!!wordsMost && words.text > wordsMost}>
             {wordsMost
               ? t('about-words-of', { count: words.text, limit: wordsMost })

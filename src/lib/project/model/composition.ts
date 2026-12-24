@@ -18,7 +18,10 @@ export interface RequirementChanges {
   words?: number | null;
   abstractWords?: number | null;
   keywords?: number | null;
+  quoteWords?: number | null;
+  quoteLines?: number | null;
   anonymous?: boolean | null;
+  note?: string | null;
 }
 
 /** A requirement a document can say otherwise than its template. */
@@ -29,12 +32,16 @@ export interface CompositionChanges {
   requirements?: RequirementChanges;
 }
 
-/** The requirements that are limits: how many words, words of the abstract, keywords at most; nothing or nought for none. */
+/** The requirements that are the most there may be: words, words of the abstract, keywords; nothing or nought for none. */
 export const LIMITS = ['words', 'abstractWords', 'keywords'] as const;
 export type Limit = (typeof LIMITS)[number];
+/** From how many words, and from how many lines, a quotation stands by itself; nothing or nought for any number. */
+export const QUOTED = ['quoteWords', 'quoteLines'] as const;
+export type Quoted = (typeof QUOTED)[number];
+const COUNTED = [...LIMITS, ...QUOTED];
 
 /** Every requirement a document can say otherwise. */
-export const REQUIRED: readonly Required[] = [...LIMITS, 'anonymous'];
+export const REQUIRED: readonly Required[] = [...COUNTED, 'anonymous', 'note'];
 
 /**
  * What the changes of one element say of each requirement, as far as it is
@@ -44,13 +51,14 @@ export function requiredOtherwise(changes: CompositionChanges | undefined): Requ
   const said = changes?.requirements;
   const out: RequirementChanges = {};
   if (!said || typeof said !== 'object') return out;
-  for (const limit of LIMITS) {
+  for (const limit of COUNTED) {
     const value = said[limit];
     if (value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0))
       out[limit] = value;
   }
   if (said.anonymous === null || typeof said.anonymous === 'boolean')
     out.anonymous = said.anonymous;
+  if (said.note === null || typeof said.note === 'string') out.note = said.note;
   return out;
 }
 
@@ -96,6 +104,12 @@ export function composed(template: Template, changes: CompositionChanges | undef
   const asked = requiredOtherwise(changes);
   for (const limit of LIMITS)
     if (asked[limit] !== undefined) out.requirements[limit] = asked[limit] || null;
+  for (const quoted of QUOTED) {
+    const from = asked[quoted];
+    if (from) out.requirements[quoted] = from;
+    else if (from !== undefined) delete out.requirements[quoted];
+  }
   if (asked.anonymous !== undefined) out.requirements.anonymous = asked.anonymous ?? false;
+  if (asked.note !== undefined) out.requirements.note = asked.note ?? '';
   return out;
 }

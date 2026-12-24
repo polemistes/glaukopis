@@ -33,6 +33,8 @@ export interface Offered {
   id: string;
   name: string;
   group: TemplateGroup;
+  /** What the type says of itself, of one of the writer's own. */
+  description: string;
   /** How large its page is, in millimetres, as the list tells: for its place before it is made. */
   width: number;
   height: number;
@@ -49,6 +51,7 @@ export function offeredTypes(
     id: t.id,
     name: t.name,
     group: t.group,
+    description: t.description ?? '',
     width: t.pages?.width || 210,
     height: t.pages?.height || 297,
   });
@@ -58,6 +61,7 @@ export function offeredTypes(
       id: h.type.id,
       name: h.type.name,
       group: 'own',
+      description: h.type.description,
       width: 210,
       height: 297,
       held: h,

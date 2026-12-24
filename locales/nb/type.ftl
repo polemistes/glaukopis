@@ -1,6 +1,22 @@
 # De få valgene en dokumenttype nevner for seg selv, som tilbys ved siden av
 # siden dens der en type velges på sidene (planen for satsen, steg 22).
 
+# Det et nytt valg og et nytt alternativ heter til skribenten kaller dem noe.
+choice-unnamed = Valg { $number }
+choice-option-unnamed = Alternativ { $number }
+
+## Valgene i et dokument, i panelet ved siden av sidene.
+
+choice-new = Nytt valg
+choice-option-new = Nytt alternativ
+choice-delete = Slett valget
+choice-name = Navn
+choice-edit = Rediger { $name }
+choice-remove = Slett { $name }
+choice-changed = { $choice }: { $option }
+
+## Valgene i typene som følger med Glaukopis.
+
 type-choice-page = Side
 type-choice-page-125x195mm = 125 × 195 mm
 type-choice-page-129x198mm = 129 × 198 mm
