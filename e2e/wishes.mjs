@@ -117,6 +117,28 @@ const drag = async (n, from, to, { shift = false } = {}) => {
   await sleep(900);
   await drawn(app);
 };
+/** A press with Shift, which takes one thing more. */
+const pressMore = async (n, x, y) => {
+  const { x: left, y: top } = await at(n, x, y);
+  const keys = [
+    { type: 'keyDown', value: Key.Shift },
+    ...Array(4).fill({ type: 'pause' }),
+    { type: 'keyUp', value: Key.Shift },
+  ];
+  const mouse = [
+    { type: 'pause' },
+    { type: 'pointerMove', origin: 'viewport', x: left, y: top },
+    { type: 'pointerDown', button: 0 },
+    { type: 'pointerUp', button: 0 },
+  ];
+  await app.cmd('POST', '/actions', {
+    actions: [
+      { type: 'key', id: 'keyboard', actions: keys },
+      { type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: mouse },
+    ],
+  });
+  await sleep(300);
+};
 /** Something that makes the pages anew, waited for. */
 const then = (does) => remade(app, does);
 /** Something chosen in the menu Add. */
@@ -364,6 +386,174 @@ try {
           const on = (await thingsOn(app)).filter((one) => one.words.includes('christened'));
           const next = (await thingsOn(app)).find((one) => one.words.startsWith('Tuesday'));
           return [on.length === 1 && on[0].page === 2 && next.page === 3, `page ${on[0]?.page}`];
+        },
+      );
+    },
+  );
+
+  // ==== a poster ====
+
+  await begin(
+    'poster',
+    async () => {
+      const parts = {
+        'An evening walk': ['An evening walk in the forest'],
+        Saturday: ['Saturday 16 January at 19'],
+        'The mill': [
+          'We meet at the old mill. Bring a torch and warm clothes, and something hot to drink.',
+        ],
+        Free: ['Free'],
+      };
+      await broughtIn(app, 'Night Owls', write('poster.md', written('Night Owls', parts)));
+      check('it is made a poster', await app.chooseWhat('Poster'));
+      await sleep(1200);
+      await drawn(app);
+      // The whole sheet is seen.
+      await app.exec(`${scroller}.focus()`);
+      for (let i = 0; i < 5; i++) await app.keys(['Control', '-']);
+      await sleep(400);
+      await drawn(app);
+      // What the type has on it is deleted: the frames together, and the title and the text.
+      await app.keys(['Control', 'a']);
+      await sleep(300);
+      await then(() => app.press('Delete'));
+      for (const name of ['title', 'text']) {
+        await letGo(app);
+        await app.panel.layer(name);
+        await then(() => app.panel.do('delete'));
+      }
+      check('the sheet is empty', !(await boxes(1)).length);
+      const box = async (from, to, what) => {
+        await letGo(app);
+        await add('Box');
+        await drag(1, from, to);
+        await contains(what);
+      };
+      await box([60, 60], [782, 195], 'Title');
+      await into(1, 90, 75);
+      await app.panel.applies('Only here');
+      await then(() => app.panel.write('100', 'size'));
+      await then(() => app.panel.write('110', 'lineSpacing'));
+      await then(() => app.panel.choose('align', 'Centred'));
+      await letGo(app);
+      await add('Shape');
+      await drag(1, [150, 300], [710, 910]);
+      await letGo(app);
+      await add('Image box');
+      await drag(1, [196, 140], [646, 778]);
+      await drop(owl, 1, 420, 450);
+      await box([60, 200], [782, 244], 'An evening walk');
+      await box([60, 930], [782, 984], 'Saturday');
+      await box([120, 1030], [722, 1130], 'The mill');
+      await letGo(app);
+      await add('Line');
+      await drag(1, [300, 1000], [542, 1000]);
+      await letGo(app);
+      await add('Shape');
+      await drag(1, [640, 660], [760, 700], { shift: true });
+      await app.panel.to('shape');
+      await then(() => app.panel.choose('shape', 'Ellipse'));
+      await contains('Free');
+      check('all its boxes are drawn', (await boxes(1)).length === 8);
+    },
+    async () => {
+      const by = async (test) => (await boxes(1)).filter(test);
+      const titled = (box) => box.height > 130 && box.height < 140;
+      await wish(
+        'The owl hides a part of the title.',
+        'The title is pressed where it is seen, and Bring to front',
+        2,
+        async () => {
+          await press(1, 320, 100);
+          await then(() => app.panel.do('front'));
+        },
+        async () => titled((await boxes(1)).at(-1)),
+      );
+      const isGrey = (box) => box.carries === 'nothing' && box.height > 500;
+      await wish(
+        'The grey behind the owl should go.',
+        'It is pressed, and Delete',
+        2,
+        async () => {
+          await press(1, 300, 860);
+          await then(() => app.press('Delete'));
+        },
+        async () => !(await by(isGrey)).length && (await boxes(1)).length === 7,
+      );
+      const round = (box) => near(box.width, 114, 12) && near(box.width, box.height, 0.5);
+      await wish(
+        'There should be three circles, not one.',
+        'It is pressed, Copy, and Paste twice; two are dragged to where they are to stand',
+        6,
+        async () => {
+          const [one] = await by(round);
+          await press(1, one.x + one.width - 20, one.y + 60);
+          await app.keys(['Control', 'c']);
+          await sleep(400);
+          await then(() => app.keys(['Control', 'v']));
+          await then(() => app.keys(['Control', 'v']));
+          const last = (await boxes(1)).at(-1);
+          await drag(1, middle(last), [150, 760]);
+          await letGo(app);
+          const second = (await boxes(1)).at(-2);
+          await drag(1, [second.x + 95, second.y + 60], [180, 500]);
+        },
+        async () => {
+          const all = await by(round);
+          return [all.length === 3 && new Set(all.map((box) => box.x)).size === 3, all.length];
+        },
+      );
+      const tops = async () => {
+        const all = await by((box) => titled(box) || (box.y < 210 && box.height < 60));
+        return all.map((box) => box.y).sort((a, b) => a - b);
+      };
+      const were = await tops();
+      await wish(
+        'The title and the line under it should both stand a little higher.',
+        'The title is pressed, and the line with Shift; the arrow up with Shift moves them a centimetre',
+        3,
+        async () => {
+          await press(1, 300, 120);
+          await pressMore(1, 120, 215);
+          await then(() => app.keys([Key.Shift, Key.ArrowUp]));
+        },
+        async () => {
+          const now = await tops();
+          const cm = 720 / 25.4;
+          return [now.length === 2 && now.every((y, i) => near(were[i] - y, cm, 0.2)), now];
+        },
+      );
+      let found = null;
+      await wish(
+        'The title should bend in an arc.',
+        'Not possible, as in the sketch: the search finds nothing for it',
+        2,
+        async () => {
+          await press(1, 300, 90);
+          found = await app.panel.find('arc');
+          await app.screenshot('wish-poster-arc.png');
+          await app.panel.find('');
+        },
+        () => [found?.length === 0, found?.length],
+      );
+      await wish(
+        'The whole sheet should be dark blue.',
+        'The page is pressed in its margin, *Background and border* opened, Background pressed, and a colour written',
+        5,
+        async () => {
+          await press(1, 20, 620);
+          await app.panel.group('ground');
+          await app.click(app.panel.within('[data-setting="ground"] button'));
+          await app.waitFor('.popover input[aria-label="Hex"]');
+          await app.click('.popover input[aria-label="Hex"]');
+          await app.keys('#1d2b4f');
+          await then(() => app.press('Enter'));
+          await app.press('Escape');
+        },
+        async () => {
+          await press(1, 20, 620);
+          const ground = await app.panel.value('ground');
+          return [ground === '#1d2b4f', ground];
         },
       );
     },
