@@ -1535,23 +1535,12 @@ span.math.selected {
   color: var(--accent-strong);
 }
 
-/* Words taken in from elsewhere, in a snippet of the notebook:
-   a faint dotted line under them where they stand among the writer's own
-   words, and a faint line beside a paragraph that was taken whole, which
-   the notebook's plugin marks (notebook/taken-lines.ts). */
+/* Words taken in from elsewhere: a faint dotted line under them where they
+   stand among the writer's own words. */
 .prose .taken {
   text-decoration: underline dotted var(--line-strong);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.28em;
-}
-.prose .taken-whole {
-  box-shadow:
-    -0.75em 0 0 0 var(--paper),
-    -0.75em 0 0 2px var(--line-strong);
-  clip-path: inset(0 0 0 calc(-0.75em - 2px));
-}
-.prose .taken-whole .taken {
-  text-decoration: none;
 }
 
 /* A file a note holds, which is no image: a block by itself, shown by its
