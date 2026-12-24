@@ -44,15 +44,17 @@ should be made anew. What is replaced is then taken out whole before the new is 
 
 ## How one works with the pages
 
-Its plan is `working-with-the-pages.md`. This is what can be done with what, as the sketch has it. An empty
-place is grey in the window.
+Its plan is `working-with-the-pages.md`. This is what can be done with what, as the program has it (`HAS` in
+`src/lib/pages/doing/actions.ts`, and what is dragged). An empty place is not there in the window; what a thing has and
+what cannot be done now is grey.
 
 | Thing on a page | Look | Move | Resize | In front or behind | Copy | Delete |
 | --- | --- | --- | --- | --- | --- | --- |
 | Box, whatever it shows; line; shape | yes | yes | yes | yes | yes | yes |
+| Several boxes together | | yes, also to the middle of the page | | yes | yes | yes |
 | Image, table or equation in a text | yes | anywhere on the page of the text before or after it, and by cutting and pasting in the text | yes | where it is not in line | yes | yes |
-| Cell of a table | yes | | the width of its column | | | |
-| Paragraph, words | yes | by cutting and pasting | | | yes | yes |
+| Cell of a table | yes | | the width of its column, the height of its row | | | |
+| Paragraph, words | yes | by cutting and pasting | | | what is marked | what is marked |
 | Page | yes | yes, one that the program has not added | in its settings | | yes | yes, one that the program has not added |
 | All that is typeset | yes | | in its settings, with the margins | | | |
 
