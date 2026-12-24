@@ -1,26 +1,33 @@
-// The elements of the sketch's projects: one tree, of which each document typesets one element. The name of an element is
-// a paragraph, so that it is written in where it is printed. What is typeset of a tree is a design, kept by the element.
+// The elements of the sketch's projects: one tree, of which any element can be typeset. The name of an element is a
+// paragraph, so that it is written in where it is printed. What is typeset is a design, kept by the element.
 
 const el = (i) => P().els.find((e) => e.id === i);
-const under = (i) => P().els.filter((e) => e.in === i);
+/** What stands under an element, with its Boxes last. */
+const under = (i) => P().els.filter((e) => e.in === i).sort((a, b) => !!a.holder - !!b.holder);
+const topElement = () => P().els.find((e) => !e.in);
 /** An element and those it stands in, from it and up. */
 const upFrom = (e) => (e ? [e, ...upFrom(el(e.in))] : []);
-const isUnder = (e, over) => upFrom(e).some((one) => one.id === over.id);
 const nameOfEl = (e) => shownWords(e?.title.t ?? '') || 'Untitled';
-/** The top has the name of the element that is typeset, until it is given one of its own. */
-const nameOfTop = () => P().name || nameOfEl(P().els.find((e) => P().docs[e.id]?.marked) ?? P().els[0]);
+/** Whether an element has an image and nothing else, which a box then shows as large as it is itself. */
+const isImage = (e) => e.blocks.length === 1 && e.blocks[0].type === 'image' && !under(e.id).length;
+/** Whether an element is a part of the text of another: what is not printed, and what stands under that, is not. */
+function inText(e, over) {
+  for (let one = e; one; one = el(one.in)) {
+    if (one === over) return true;
+    if (one.out) return false;
+  }
+  return false;
+}
 
 /** All that is in an element, in the order it is read: of the element a box contains, its name only where that is printed. */
-const textOf = (e, top = true) =>
-  e.pic ? [] : [...(!top || e.heading ? [e.title] : []), ...e.blocks, ...under(e.id).flatMap((c) => textOf(c, false))];
+const textOf = (e, top = true) => [...(!top || e.heading ? [e.title] : []), ...e.blocks, ...under(e.id).filter((c) => !c.out).flatMap((c) => textOf(c, false))];
 
 /** The paragraphs of a piece of text: itself, the words under an image, the cells of a table. */
 const parasIn = (b) => (b.type === 'para' ? [b] : b.type === 'table' ? b.rows.flat() : b.caption ? [b.caption] : []);
 const allParas = () => P().els.flatMap((e) => [e.title, ...e.blocks.flatMap(parasIn)]);
 
-/** What a box has words in: itself, and the lines at its foot and its top that tell where its text goes on and comes from. */
-const WORDS = ['paras', 'foot', 'head'];
-/** The words that boxes have of their own, as a page number: they are in no element, and the same wherever the box comes again. */
+/** The words around what the program works out for itself, which are in no element: the lines at the foot and the top of a box. */
+const WORDS = ['foot', 'head'];
 function* ownWords() {
   const of = function* (one) {
     for (const b of [...(one?.boxes ?? []), ...Object.values(one?.over ?? {})])
@@ -40,7 +47,7 @@ function* ownWords() {
   yield* pages(P().loosePages);
   for (const e of P().els) yield* pages(e.row);
 }
-/** The same boxes once more, with words of their own. */
+/** The same boxes once more, with lines of their own. */
 const unmarked = ({ begin, stop, last, ones, instead, ...b }) => b;
 const boxesAnew = (list) => list.map((b) => ({ ...unmarked(wordsAnew(clone(b))), id: id('b') }));
 const wordsAnew = (b) => {
@@ -84,25 +91,27 @@ const paraOf = (i) => found(i)?.p;
 const elementOf = (i) => found(i)?.e;
 
 /** The element whose text a paragraph is read in: the one that a box contains. */
-const rootOf = (e) => upFrom(e).find((one) => set.boxed?.has(one.id)) ?? e;
+const rootOf = (e) => upFrom(e).find((one) => set.boxed?.has(one.id) && inText(e, one)) ?? e;
 /** What a paragraph stands among, from the first to the last; none for the words of a cell or a caption. */
 function listOf(i) {
   const at = found(i);
   return at?.list ?? (at && at.b.id === i ? textOf(rootOf(at.e)) : null);
 }
 
-/** An element can be put in a box where nothing of it is in one, and it stands in no text that is. */
-const isFree = (e) => !P().els.some((one) => set.boxed?.has(one.id) && (isUnder(e, one) || isUnder(one, e)));
+/** An element can be put in a box where nothing of its text is in one, and it is no part of a text that is. */
+const isFree = (e, but = null) => !P().els.some((one) => one.id !== but && set.boxed?.has(one.id) && (inText(e, one) || inText(one, e)));
 
+/** Where a new element goes: in Boxes, or where the writer has said. */
+const placeForNew = () => (D().newIn && el(D().newIn) ? D().newIn : boxesOfElement(P(), P().doc).id);
 const newElement = (name, blocks, more = {}) => {
-  const made = { id: id('e'), in: el(P().newIn) ? P().newIn : null, title: para('name', name), blocks, heading: false, type: null, ...more };
+  const made = { id: id('e'), in: placeForNew(), title: para('name', name), blocks, heading: false, type: null, ...more };
   P().els.push(made);
   return made;
 };
 /** One that was given no name is called by its first words, once it is left. */
 function nameByWords(e) {
-  if (!e || e.title.t || e.pic) return;
-  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE005]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
+  if (!e || e.title.t) return;
+  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE007]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
   const short = words.slice(0, 5).join(' ').replace(/[.,;:!?–—-]+$/, '');
   if (short) e.title.t = short;
 }
@@ -151,48 +160,17 @@ function putAfter(p, made) {
   else e.blocks.splice(e.blocks.indexOf(p) + 1, 0, made);
 }
 
-// ---- which document one sees ----
+// ---- which pages one sees ----
 
-/** The nearest document at an element or over it; where there is none, the element by itself. */
+/** The pages of the nearest typeset element at the one where one is or over it: the top always is typeset. */
 function goTo(i) {
   const p = P();
   p.at = i;
-  const own = i && upFrom(el(i)).find((e) => p.docs[e.id]?.marked);
-  const marked = Object.keys(p.docs).filter((d) => p.docs[d].marked && el(d));
-  const to = own?.id ?? (i || (marked.includes(p.seen) ? p.seen : marked[0]) || p.els[0].id);
-  p.docs[to] ??= byItself(to);
-  if (p.docs[to].marked) p.seen = to;
-  p.doc = to;
+  p.doc = upFrom(el(i)).find((e) => p.docs[e.id] && !p.docs[e.id].off).id;
 }
-/** The pages of an element that is no document: as those of the document there is, with nothing of its own on them. */
-function byItself(i) {
-  const like = P().docs[P().seen] ?? Object.values(P().docs)[0];
-  const { styles, margins, master, w, h, facing, bg } = clone(like);
-  const first = clone(like.row.find((p) => p.repeat) ?? { boxes: [] });
-  const look = first.boxes.find((b) => b.fill) ?? {};
-  return {
-    marked: false, type: el(i).type ?? like.type, w, h, facing, bg, styles, margins, master: master.map(wordsAnew), first: 1, ties: [],
-    row: [{ id: id('page'), over: {}, repeat: 'one', left: false, boxes: [box(0, 0, 0, 0, { z: 0, fill: true, text: i, cols: look.cols ?? 1 })] }],
-  };
-}
-/** The first page or fixed box that is added makes the element a document. */
-const marks = () => {
-  D().marked = true;
-  P().seen = P().doc;
-};
-/** The pages go along to another element: what a box contained of the one is now the other. */
-function movePages(from, to) {
-  const p = P();
-  const design = (p.docs[to] = p.docs[from]);
-  delete p.docs[from];
-  const swap = (b) => b.text === from && (b.text = to);
-  const all = (pages) => pages.forEach((page) => {
-    page.boxes.forEach(swap);
-    Object.values(page.over ?? {}).forEach(swap);
-    Object.values(page.copies ?? {}).forEach((c) => (c.boxes.forEach(swap), Object.values(c.over).forEach(swap)));
-    all(page.inserts ?? []);
-  });
-  all(design.row);
-  P().els.forEach((e) => all(e.row ?? []));
-  design.master.forEach(swap);
+/** An element is typeset: it gets pages of its own, as a plain document, or has again those that it had. */
+function typeset(i) {
+  if (P().docs[i]) delete P().docs[i].off;
+  else settle(P(), i, { ...design('Plain', i), fresh: true });
+  goTo(i);
 }

@@ -316,7 +316,7 @@ It opens in the browser, outside the program: `docs/plans/working-with-the-pages
 Made 2026-12-23, and to be judged by the owner. It looks as Glaukopis does. Its text is set
 simply by the sketch itself, so that it moves as things are moved; it is not as good as
 Glaukopis' own. It follows *One kind of page and one kind of box*, and has the list of elements at
-the left, with the number of the page that each stands on. There are five projects:
+the left, with the number of the page that each stands on, and *Boxes* last. There are five projects:
 
 - a novel, with a page that repeats, chapters, and in *Boxes* the header, the page number and a dedication
   that stands on no page yet;

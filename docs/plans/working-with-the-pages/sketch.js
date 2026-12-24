@@ -29,7 +29,7 @@ for (const [name, [, make]] of Object.entries(DOCUMENTS)) DOCS[name] = { doc: ma
 
 const S = {
   at: 'novel', sel: [], scope: 'one', since: new Map(), hover: null, clip: null, adding: null, drag: null, guides: [],
-  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '', tying: null, goingOn: null, wrote: null, into: null, naming: null, lines: kept_('lines', false),
+  first: 'box', drop: null, zoom: {}, flash: null, menu: null, find: '', tying: null, goingOn: null, wrote: null, into: null, naming: null, folded: new Set(), lines: kept_('lines', false),
 };
 let set = [];
 let scale = 1;
@@ -72,8 +72,7 @@ function nameOfBox(b) {
   if (!b) return '';
   const what = contentOf(b);
   if (what === 'home') return blockOf(b.home)?.type === 'table' ? 'Table' : 'Image';
-  if (what === 'words') return { head: 'Header', number: 'Page number' }[b.id] ?? 'Text box';
-  return { text: 'Text box', image: 'Image', line: 'Line' }[what] ?? (b.bg || b.border ? 'Shape' : 'Box');
+  return { text: 'Text box', words: 'Text box', image: 'Image', line: 'Line' }[what] ?? (b.bg || b.border ? 'Shape' : 'Box');
 }
 const nameWithin = (b) => (b.text && el(b.text) ? nameOfEl(el(b.text)) : '');
 /** What the document type calls the names of the elements in its text. */
@@ -165,7 +164,8 @@ function besideWords(n, x, y, { b, what, items, run }, ref) {
   const at = here.size && caretNear(n, x, y, (i) => here.has(i));
   if (at) return [{ k: 'text', i: at.i, a: at.at, j: at.i, b: at.at, up: ref, near: true }];
   // Words that say nothing on this page, or that are not written yet.
-  if (what === 'words') return [{ k: 'text', i: b.paras[0].id, a: 0, j: b.paras[0].id, b: 0, up: ref, near: true }];
+  const first = what === 'words' && textOf(el(b.text)).find((p) => p.type === 'para');
+  if (first) return [{ k: 'text', i: first.id, a: 0, j: first.id, b: 0, up: ref, near: true }];
   // A text that has ended before this box is written on where it ends.
   const last = what === 'text' && run?.blocks.findLast((p) => p.type === 'para');
   if (last) {
@@ -257,7 +257,7 @@ function change(fn, key) {
   keepBefore(key);
   fn();
   // A new document whose pages were changed keeps them when another type is chosen.
-  if (D().fresh && !S.typing && pagesTold() !== S.told) delete D().fresh;
+  if (D().fresh && !S.typing && S.told?.of === P().doc && pagesTold() !== S.told.pages) delete D().fresh;
   set = setPages(D());
   draw();
 }
@@ -354,7 +354,7 @@ function paint() {
   if (S.wrote && S.wrote !== e?.id) nameByWords(el(S.wrote));
   S.wrote = e?.id ?? null;
   set = setPages(D());
-  if (D().fresh) S.told = pagesTold();
+  if (D().fresh) S.told = { of: P().doc, pages: pagesTold() };
   const doc = D();
   const view = $('#pages');
   const across = doc.facing ? 2 : 1;
@@ -534,7 +534,7 @@ const tableOf = (ref) => {
 // ---- the tree at the left ----
 
 const pageOfElement = (e) => {
-  const boxed = set.find((page) => page.boxes.some((one) => ['text', 'image'].includes(one.what) && one.b.text === e.id));
+  const boxed = set.find((page) => page.boxes.some((one) => ['text', 'image', 'words'].includes(one.what) && one.b.text === e.id));
   return boxed?.label ?? [e.title, ...e.blocks].map((p) => placeOf({ i: p.id, at: 0 })).find(Boolean)?.pg.label;
 };
 let tree = '';
@@ -543,26 +543,24 @@ function drawTree() {
   const mine = S.sel.length === 1 && (isText(S.sel[0]) && !S.sel[0].make && listOf(S.sel[0].i) ? elementOf(S.sel[0].i)?.id : boxNow(holding(S.sel[0]) ?? {})?.text);
   const on = mine || P().at;
   const seen = (e) => e.id === P().doc || pageOfElement(e) !== undefined || under(e.id).some(seen);
-  const line = (i, name, deep, more = '') => `<button data-el="${i ?? ''}" class="${on === i ? 'on' : ''}${more}" style="padding-left:${8 + deep * 14}px">`;
-  const rows = (up, deep) => under(up).flatMap((e) => {
+  const rows = (e, deep) => {
     const at = pageOfElement(e);
-    const doc = P().docs[e.id]?.marked;
-    return [
-      `${line(e.id, '', deep, `${seen(e) ? '' : ' off'}${e.title.t ? '' : ' unnamed'}`)}${doc ? icon('file-text') : e.pic ? icon('image') : '<b></b>'}<span>${clean(nameOfEl(e))}</span><em>${at ?? ''}</em></button>`,
-      ...rows(e.id, deep + 1),
-    ];
-  });
-  const html = `${line(null, '', 0, ' top')}<span>${clean(nameOfTop())}</span></button>${rows(null, 1).join('')}`;
+    const [doc, all] = [P().docs[e.id] && !P().docs[e.id].off, under(e.id)];
+    const mark = `${on === e.id ? 'on' : ''}${e.in ? '' : ' top'}${seen(e) ? '' : ' off'}${e.title.t ? '' : ' unnamed'}${S.folded.has(e.id) ? ' folded' : ''}`;
+    const fold = all.length && e.in ? `<i data-fold="${e.id}">${icon('chevron-down')}</i>` : '<i></i>';
+    return `<button data-el="${e.id}" class="${mark}" style="padding-left:${2 + deep * 13}px">${fold}${doc ? icon('file-text') : isImage(e) ? icon('image') : ''}<span>${clean(nameOfEl(e))}</span><em>${at ?? ''}</em></button>${S.folded.has(e.id) ? '' : all.map((c) => rows(c, deep + 1)).join('')}`;
+  };
+  const html = rows(topElement(), 0);
   if (html !== tree) $('#tree div').innerHTML = tree = html;
 }
 /** The name written where it stands in the tree. */
 function rename(i) {
-  const button = $(`#tree [data-el="${i ?? ''}"]`);
+  const button = $(`#tree [data-el="${i}"]`);
   if (!button) return;
   S.menu = null;
   S.naming = { i };
   const input = document.createElement('input');
-  input.value = i ? el(i).title.t : nameOfTop();
+  input.value = el(i).title.t;
   $('span', button).replaceWith(input);
   input.focus();
   input.select();
@@ -574,30 +572,16 @@ function named(input, keep) {
   S.naming = null;
   tree = '';
   const t = input.value.trim();
-  if (keep && t && t !== (i ? el(i).title.t : nameOfTop())) change(() => (i ? (el(i).title.t = t) : (P().name = t)));
+  if (keep && t && t !== el(i).title.t) change(() => (el(i).title.t = t));
   draw();
 }
-/** An element is marked as a document. Where one over it or under it is, the pages can come along. */
+/** An element is typeset, with pages of its own; or no longer, and they are kept until it is again. The top always is. */
 function typesetFrom(i) {
-  const p = P();
   S.menu = null;
-  if (p.docs[i]?.marked) return change(() => ((p.docs[i].marked = false), goTo(p.at)));
-  const other = [...upFrom(el(i)).slice(1), ...p.els.filter((e) => e.id !== i && isUnder(e, el(i)))].find((e) => p.docs[e.id]?.marked);
-  if (other) return (S.menu = { ask: { from: other.id, to: i }, ...S.menuAt }), draw();
+  const design_ = P().docs[i];
   change(() => {
-    goTo(i);
-    marks();
-    goTo(i);
-  });
-  take([]);
-}
-function answer(along) {
-  const { from, to } = S.menu.ask;
-  S.menu = null;
-  change(() => {
-    if (along) movePages(from, to);
-    else (P().docs[to] ??= byItself(to)), (P().docs[to].marked = true);
-    goTo(to);
+    if (design_ && !design_.off) (design_.off = true), goTo(P().at);
+    else typeset(i);
   });
   take([]);
 }
@@ -740,7 +724,7 @@ function drawTop() {
   $('#redo').disabled = !now().next.length;
   $('#zoom').textContent = `${Math.round((scale / (96 / 72)) * 100)} %`;
   $('#where').textContent = set[pageHere()]?.label ?? '';
-  $('#name').textContent = nameOfTop();
+  $('#name').textContent = nameOfEl(topElement());
   $('#tying').hidden = !S.tying && !S.goingOn;
   $('#tying span').textContent = S.goingOn ? 'Press a box, or draw a new one' : 'Press a word in another text';
   const list = $('#found');
@@ -752,7 +736,7 @@ function drawTop() {
 }
 /** The two places a page can be added at, where the page one is at hangs together with others. */
 const wheres = () => {
-  const L = runOfPage(set[pageHere()]);
+  const L = runningPage(set[pageHere()]);
   return L ? [['page', 'After this page'], ['run', `After “${short(nameOfRun(L))}”`]] : [['page', 'After this page']];
 };
 function askWhere(from) {
@@ -778,13 +762,13 @@ function drawMenu() {
     html = kinds_([['words', 'Text box', 'type'], ['imagebox', 'Image box', 'image'], ['line', 'Line', 'slash'], ['shape', 'Shape', 'shapes']], no);
     html += `<hr><h4>In the text</h4>${kinds_([['image', 'Image', 'image']], texts)}${item(`data-add="field"${writing() ? '' : ' disabled'}`, 'Field', 'brackets')}`;
     html += asksWhere() ? `<hr><h4>Page</h4>${places()}` : `<hr>${item('data-where="page"', 'Page', 'file-plus')}`;
-  } else if (S.menu.ask) {
-    html = `<p>Bring the pages of “${clean(nameOfEl(el(S.menu.ask.from)))}” along?</p><div class="ask"><button data-along="1">Bring along</button><button data-along="">New pages</button><button data-along="no">Cancel</button></div>`;
   } else if ('el' in S.menu) {
     const { el: i } = S.menu;
     const check = (on) => (on ? '<em>✓</em>' : '');
     html = [
-      ...(i && !el(i).pic ? [item('data-tree="doc"', 'Typeset from here', 'file-text', check(P().docs[i]?.marked)), item('data-tree="place"', 'New texts here', 'plus', check(P().newIn === i))] : []),
+      item(`data-tree="doc"${el(i).in ? '' : ' disabled'}`, 'Typeset from here', 'file-text', check(P().docs[i] && !P().docs[i].off)),
+      item('data-tree="place"', 'New texts here', 'plus', check(placeSaid() === i)),
+      item(`data-tree="out"${el(i).in ? '' : ' disabled'}`, 'Not printed', 'minus', check(el(i).out)),
       item('data-tree="name"', 'Rename', 'type'),
     ].join('');
   } else {
@@ -797,13 +781,15 @@ function drawMenu() {
   menu.style.left = `${Math.min(S.menu.x, innerWidth - menu.offsetWidth - 8)}px`;
   menu.style.top = `${Math.min(S.menu.y, innerHeight - menu.offsetHeight - 8)}px`;
 }
+/** Where new elements are to go, as it is now, without making it. */
+const placeSaid = () => D().newIn ?? under(P().doc).find((e) => e.holder)?.id ?? null;
 /** Whether a field has something to say where one writes: where a text goes on it can only say in such a text. */
 const saysHere = (f) => !['next', 'previous'].includes(f) || boxSet(holding(S.sel[0]) ?? {})?.what === 'text' || !!writing()?.make;
 /** Which of several alike it is: by the name of its element, or its words as they stand on the page. */
 const wordsIn = (r) => {
   const one = r.k === 'box' ? boxSet(r) : null;
   const printed = () => one.items.flatMap((i) => i.lines ?? []).flatMap((l) => l.words).map((w) => w.pieces.map((p) => p.shown ?? p.t).join('')).join(' ');
-  const t = ['text', 'image'].includes(one?.what) ? nameOfEl(el(one.b.text)) : one?.what === 'home' ? nameOfEl(elementOf(one.b.home)) : one?.what === 'words' ? printed() || shownWords(one.b.paras.map((p) => p.t).join(' ')) : null;
+  const t = ['text', 'image'].includes(one?.what) || (one?.what === 'words' && !printed()) ? nameOfEl(el(one.b.text)) : one?.what === 'home' ? nameOfEl(elementOf(one.b.home)) : one?.what === 'words' ? `${nameOfEl(el(one.b.text))}: ${printed()}` : null;
   return t ? ` <q>${clean(t)}</q>` : '';
 };
 
@@ -853,7 +839,7 @@ function add() {
   let ref;
   change(() => {
     // Which it is, the writer has said: one of the text there, or one in a box of its own.
-    if (['image', 'imagebox'].includes(kind)) return void (ref = putFigure(image(1, at.h / at.w, 'Caption'), n, at, kind === 'image' ? 'text' : 'box'));
+    if (['image', 'imagebox'].includes(kind)) return void (ref = putFigure({ ...image(1, at.h / at.w, 'Caption'), ...(kind === 'imagebox' && { caption: null }) }, n, at, kind === 'image' ? 'text' : 'box'));
     const made = box(at.x, at.y, at.w, at.h, { z: topOf(n), wrap: 'round', ...{ words: {}, line: { kind: 'line', bg: '#1f2528' }, shape: { bg: '#dcd8cf' } }[kind] });
     putOn(made, n);
     ref = boxRef(set[n].id, made.id);
@@ -1220,6 +1206,8 @@ const zoomBy = (k) => ((S.zoom[S.at] = Math.max(0.2, Math.min(4, scale * k))), d
 $('#tree').addEventListener('pointerdown', (event) => {
   const b = event.target.closest('[data-el]');
   if (!b || event.button !== 0 || S.naming) return;
+  const fold = event.target.closest('[data-fold]')?.dataset.fold;
+  if (fold) return S.folded.has(fold) ? S.folded.delete(fold) : S.folded.add(fold), draw();
   S.carry = { i: b.dataset.el || null, x: event.clientX, y: event.clientY };
 });
 $('#tree').addEventListener('dblclick', (event) => {
@@ -1242,14 +1230,14 @@ window.addEventListener('pointermove', (event) => {
   document.body.classList.add('dragging');
   const e = c.i && el(c.i);
   const at = pointAt(event);
-  const no = !e || !isFree(e) || e.id === P().doc;
+  const no = !e || !isFree(e);
   document.body.classList.toggle('refused', no);
   S.into = null;
   if (at && !no) {
     // A box that has nothing in it takes the element; anywhere else a new box is made for it.
     const on = stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && boxSet(r).what === null);
     const w = Math.min(D().w * 0.42, 260);
-    S.into = on ? { box: on } : { at: { n: at.n, x: at.x - w / 2, y: at.y - 10, w, h: e.pic ? w * 1.33 : highOf(e, w) } };
+    S.into = on ? { box: on } : { at: { n: at.n, x: at.x - w / 2, y: at.y - 10, w, h: isImage(e) ? w * 1.33 : highOf(e, w) } };
   }
   drawOver();
 });
@@ -1267,7 +1255,7 @@ window.addEventListener('pointerup', () => {
   let ref = into.box;
   if (ref) take([ref]);
   change(() => {
-    if (ref) return sayOfBox(ref, { text: c.i, paras: null }, 'one');
+    if (ref) return sayOfBox(ref, { text: c.i }, 'one');
     const { n, x, y, w, h } = into.at;
     const b = box(x, y, w, h, { z: topOf(n), text: c.i, wrap: 'round' });
     putOn(b, n);
@@ -1346,13 +1334,13 @@ document.addEventListener('click', (event) => {
   if (d.where) return (S.menu = null), addPage(d.where);
   if (d.field) return putField(d.field);
   if (d.add === 'field') return askField($('#add'));
-  if ('along' in d) return d.along === 'no' ? ((S.menu = null), draw()) : answer(!!d.along);
   if (d.tree) {
     const { el: i } = S.menu;
     if (d.tree === 'doc') return typesetFrom(i);
     if (d.tree === 'name') return rename(i);
     S.menu = null;
-    return change(() => (P().newIn = P().newIn === i ? null : i));
+    if (d.tree === 'out') return change(() => (el(i).out = !el(i).out));
+    return change(() => (D().newIn = placeSaid() === i || el(i).holder ? null : i));
   }
   if (d.add) return startAdding(d.add);
   if (d.under) return take([S.menu.under[Number(d.under)]]);

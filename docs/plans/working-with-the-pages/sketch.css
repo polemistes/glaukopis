@@ -112,11 +112,12 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 #tree { width: 204px; flex: none; border-right: 1px solid var(--line); background: var(--paper); overflow: auto; padding: 8px 7px; }
 #tree div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 #tree button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 26px; padding: 3px 7px; text-align: left; color: var(--ink); touch-action: none; }
-#tree button b { width: 14px; flex: none; }
 #tree button .i { width: 14px; height: 14px; color: var(--accent); }
 #tree button span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tree button em { font-style: normal; font-size: 11.5px; color: var(--ink-4); }
 #tree .top { font-weight: 600; }
+#tree button > i { width: 15px; flex: none; display: grid; place-items: center; } #tree button > i .i { width: 12px; height: 12px; color: var(--ink-4); transition: transform .12s; }
+#tree .folded > i .i { transform: rotate(-90deg); }
 #tree .off { color: var(--ink-4); } #tree .off .i { color: var(--ink-4); }
 #tree .unnamed span { font-style: italic; }
 #tree button:hover { background: var(--hover); } #tree button.on { background: var(--soft); color: var(--accent-2); }

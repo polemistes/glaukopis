@@ -56,7 +56,7 @@ function caretNear(n, x, y, wanted) {
   return best;
 }
 /** The words of a box that comes again are on many pages; of those only the page that the cursor is on. */
-const onlyOn = (ref) => (found(ref.j)?.list ? (holding(ref)?.p ?? null) : null);
+const onlyOn = (ref) => (found(ref.j)?.list || boxNow(holding(ref) ?? {})?.each ? (holding(ref)?.p ?? null) : null);
 const lineAt = (i, at, on = null) => {
   for (const { page, one, item } of pieces()) {
     if (item.type !== 'para' || item.p.id !== i || (on && page.id !== on)) continue;
@@ -151,7 +151,7 @@ function begin_(ref) {
   else {
     const made = newElement('', [p]);
     // In a box that comes on every page the text is of all of them, and goes on from the first.
-    sayOfBox(ref.up, { text: made.id, paras: null }, 'all');
+    sayOfBox(ref.up, { text: made.id }, 'all');
   }
   return { k: 'text', i: p.id, a: 0, j: p.id, b: 0, up: ref.up };
 }

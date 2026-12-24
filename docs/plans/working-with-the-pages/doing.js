@@ -247,38 +247,8 @@ function setScope(to) {
 }
 /** Whether the text of a box that comes on every page can be the same on each: where it is whole in the first of them. */
 function canBeSame(ref) {
-  const { b, run } = boxSet(ref);
-  const e = b.text && el(b.text);
-  return !!run && !e.pic && run.boxes.filter((at) => at.had).length < 2 && !run.boxes.at(-1).one.full && !under(e.id).length && !P().docs[e.id] && e.blocks.every((p) => p.type === 'para' && !placesIn(p).length);
-}
-/**
- * What the writer says of a text in a box that comes on every page. It goes on from box to box, from the start and however
- * short it is, and is an element; or its words are the box's own and the same on each page, as a page number is.
- */
-function sameOnEach(ref, same_) {
-  const { b } = keptBox(ref);
-  if (same_) {
-    const e = el(b.text);
-    b.paras = [...(e.heading ? [e.title] : []), ...e.blocks];
-    b.text = null;
-    spliced(P().els, e);
-  } else {
-    const made = newElement('', b.paras);
-    b.paras = null;
-    b.text = made.id;
-    nameByWords(made);
-  }
-}
-/** Something said of the words that a box has of its own: on this page alone, where they are then others, or wherever it comes. */
-function sayOfWords(ref, fn, scope) {
-  const { b, from } = keptBox(ref);
-  if (scope === 'one' && ['like', 'master'].includes(from)) {
-    const mine = from === 'like' ? oneHere(ref, true) : (saidHere(pg(ref.p)).over[b.id] ??= {});
-    mine.paras ??= wordsAnew({ paras: boxNow(ref).paras }).paras;
-    return mine.paras.forEach(fn);
-  }
-  if (boxNow(ref).paras !== b.paras) sayOfBox(ref, { paras: boxNow(ref).paras }, scope);
-  (b.paras ?? []).forEach(fn);
+  const { run } = boxSet(ref);
+  return !!run && run.boxes.filter((at) => at.had).length < 2 && !run.boxes.at(-1).one.full;
 }
 const scopesOf = (ref) => {
   if (!ref) return null;
@@ -332,7 +302,6 @@ function fixOn(b, page) {
   delete b.follow;
   if (page.alike && !page.k) b.alone = true;
   saidHere(page).boxes.push(b);
-  marks();
 }
 /** A box that is new on a page: it follows the text where there is text to follow, and is otherwise fixed. */
 function putOn(b, n, fixed = false) {
@@ -394,7 +363,7 @@ const mateOf = (L) => {
   const list = listWith(L);
   return L.repeat === 'both' ? list[list.indexOf(L) + 1] : null;
 };
-const nameOfRun = (L) => nameOfEl(el(L.boxes.find((b) => b.text && !el(b.text)?.pic)?.text) ?? el(P().doc));
+const nameOfRun = (L) => nameOfEl(el(L.boxes.find((b) => b.text && el(b.text) && !isImage(el(b.text)))?.text) ?? el(P().doc));
 
 /** Puts pages before or after another: in the row, or among those that come again. */
 function putBeside(those, page, after, exact = false) {
@@ -439,20 +408,26 @@ function putBeside(those, page, after, exact = false) {
   into(list, list.indexOf(page.src) + 1, page.src);
 }
 /** Whether a page is added after this page, or after all that hang together with it. */
-const asksWhere = () => !!runOfPage(set[pageHere()]);
+const asksWhere = () => !!runningPage(set[pageHere()]);
+/** The page that repeats, where it has a text that makes pages, or has made some. */
+function runningPage(page) {
+  const L = runOfPage(page);
+  const texts = L && [L, mateOf(L)].some((src) => src?.boxes.some((b) => !b.alone && contentOf(b) === 'text'));
+  return L && (texts || set.filter((one) => one.run === L.id).length > (L.repeat === 'both' ? 2 : 1)) ? L : null;
+}
 function addPage(where) {
   const page = set[pageHere()];
   // It has what the document type puts on all pages, as the number; where there is no type, nothing.
   const made = sheet([]);
   change(() => {
-    if (where === 'run') {
+    // After a page that repeats with no text on it there is nothing to stand among: the new one is the next in the row.
+    if (where === 'run' || (page && runOfPage(page) && !runningPage(page))) {
       const L = runOfPage(page);
       const list = listWith(L);
       if (L.after !== undefined) made.after = L.after;
       if (L.follow) made.follow = clone(L.follow);
       list.splice(list.indexOf(L) + (mateOf(L) ? 2 : 1), 0, made);
     } else putBeside([made], page, true, true);
-    marks();
   });
   take([{ k: 'page', p: made.id }]);
   show(made.id);
@@ -540,7 +515,6 @@ function pageFollows(page, on) {
 }
 function setRepeat(page, to) {
   const L = page.both ? runOfPage(page) : page.src;
-  const list = listWith(L);
   // It is the page that repeats, with all that is on it: what was said of it alone holds for all that come of it.
   const whole = (src) => {
     const { over = {}, bg, margins } = src;
@@ -553,8 +527,16 @@ function setRepeat(page, to) {
     if (to && !page.alike) whole(L);
     return void (L.repeat = to || undefined, (L.left = isLeft(D(), page.n)));
   }
-  const first = opens(D(), page.n) ? L : list[list.indexOf(L) - 1];
-  const second = list[list.indexOf(first) + 1];
+  if (page.both) return;
+  const at = opens(D(), page.n) ? page.n : page.n - 1;
+  const [first, second] = [set[at].src, set[at + 1].src];
+  // One that stood among the pages of the first is now the other of the two.
+  if (first.inserts?.includes(second)) {
+    spliced(first.inserts, second);
+    delete second.after;
+    const row = listWith(first);
+    row.splice(row.indexOf(first) + 1, 0, second);
+  }
   if (!first.repeat) whole(first);
   if (!second.repeat) whole(second);
   delete second.repeat;
@@ -566,6 +548,9 @@ function facingPage(page) {
   const other = set[page.n + (opens(D(), page.n) ? 1 : -1)];
   if (page.both) return other;
   const list = listWith(page.src);
+  // One that was put right after the page that repeats faces it as well.
+  const right = (a, b) => a.inserts?.[0] === b && b.after === 0;
+  if (laid(other) && (right(page.src, other.src) || right(other.src, page.src))) return other;
   return laid(other) && Math.abs(list.indexOf(other.src) - list.indexOf(page.src)) === 1 && list.includes(other.src) ? other : null;
 }
 /** The chapter that begins on a page, or else goes on there, in a text that makes pages. */
@@ -580,7 +565,6 @@ function ownPages(e, page, on) {
   if (!on) return void delete e.row;
   const like = (more) => sheet(boxesAnew(page.src.boxes.filter((b) => !b.alone && page.boxes.some((one) => one.b.id === b.id))), { left: page.src.left, ...(page.src.like && { like: { ...clone(page.src.like), over: {} } }), ...more });
   e.row = [like({}), like({ again: true })];
-  marks();
 }
 
 // ---- the actions ----
@@ -676,7 +660,7 @@ function goOnIn(at, drawn) {
 
 // ---- words that are tied, in two texts that go through boxes of their own ----
 
-const textsHere = () => [...(set.runs?.values() ?? [])].filter((run) => run.boxes.length > 1 || run.e.id !== P().newIn);
+const textsHere = () => [...(set.runs?.values() ?? [])];
 function wordHere() {
   const ref = writing();
   const p = ref && !ref.make && paraOf(ref.i);
@@ -749,7 +733,7 @@ const canCopy = () => taken().some((r) => ['page', 'box', 'pic', 'table'].includ
 function boxCopy(one, cut) {
   const { from, follow, alone, item, home, seq, fill, begin, stop, last, ones, instead, ...b } = clone({ ...one.b, item: undefined });
   const e = b.text && el(b.text);
-  const whole = e && (e.pic || (one.run?.boxes.length === 1 && !one.full));
+  const whole = e && (one.what !== 'text' || (one.run?.boxes.length === 1 && !one.full));
   return { b: { ...b, ...(fill && { fill }) }, fixed: from !== 'text', e: whole ? { ...clone(e), id: undefined, of: e.id } : null, cut };
 }
 function copy(cut = false) {
@@ -773,7 +757,7 @@ function madeOf({ b, e, cut }, shift = {}) {
   if (e) {
     // What was cut is the same element again, where it is not in another box by now.
     const was = el(e.of);
-    made.text = cut && was && isFree(was) ? was.id : (P().els.push({ ...clone(e), of: undefined, id: id('e'), title: anewBlock(e.title), blocks: e.blocks.map(anewBlock) }), P().els.at(-1).id);
+    made.text = cut && was && isFree(was) ? was.id : (P().els.push({ ...clone(e), of: undefined, by: undefined, was: undefined, in: placeForNew(), id: id('e'), title: anewBlock(e.title), blocks: e.blocks.map(anewBlock) }), P().els.at(-1).id);
   }
   return made;
 }
@@ -786,7 +770,6 @@ function paste() {
       made.boxes = S.clip.page.map((one) => madeOf(one));
       made.over = Object.fromEntries(Object.entries(made.over).filter(([b]) => D().master.some((m) => m.id === b)).map(([b, said]) => [b, wordsAnew(said)]));
       putBeside([made], page, true, true);
-      marks();
     });
     take([{ k: 'page', p: made.id }]);
     return show(made.id);
@@ -832,7 +815,7 @@ function putFigure(block, n, r, way = null) {
   const on = way === 'box' ? null : (textUnder(n, r) ?? (way === 'text' ? boxSet({ p: set[n].id, b: textBesideOf(n, r) }) : null));
   const ref = on && fixInText(block, n, r, on);
   if (ref) return ref;
-  const e = block.type === 'table' ? newElement('Table', [block]) : newElement(block.src, [], { pic: { src: block.src } });
+  const e = block.type === 'table' ? newElement('Table', [block]) : newElement(block.src, [{ ...block, w: 1 }]);
   const b = box(r.x, r.y, r.w, r.h, { z: topOf(n), text: e.id, wrap: 'round' });
   putOn(b, n);
   return boxRef(set[n].id, b.id);

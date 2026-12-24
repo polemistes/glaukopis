@@ -4,9 +4,9 @@ let made = 0;
 const id = (what) => `${what}${++made}`;
 const para = (s, t, o = {}) => ({ type: 'para', id: id('p'), s, t, o });
 /** What stands in a text and says something of the page: each is one letter of the text, and shown as what it says. */
-const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005' };
-const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', next: 'Page of the next box', previous: 'Page of the previous box' };
-/** A box: a place, that contains an element (`text`), words of its own (`paras`), or nothing. */
+const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', chapter: '\uE007' };
+const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', chapter: 'Chapter', next: 'Page of the next box', previous: 'Page of the previous box' };
+/** A box: a place, that shows an element (`text`), or nothing. With `each` it is the same on each of its pages, and does not go on. */
 const box = (x, y, w, h, more = {}) => ({ id: id('b'), x, y, w, h, z: 1, turn: 0, wrap: 'none', away: 9, inset: 0, cols: 1, gap: 14, ...more });
 const element = (id, name, blocks = [], more = {}) => ({ id, in: null, title: para('name', name), blocks, heading: false, type: null, ...more });
 const sheet = (boxes, more = {}) => ({ id: id('page'), over: {}, boxes, ...more });
@@ -30,8 +30,7 @@ const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? '
 
 /** What a document type gives: its page, what it calls the names in its text, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
 const TYPES = {
-  // Nothing says anything of the pages: one empty page, and what the writer puts on it.
-  None: { font: 'Libertinus Serif', align: 'left', name: 'left', level: 'Heading' },
+  Plain: { font: 'Libertinus Serif', align: 'left', name: 'left', level: 'Heading' },
   Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', level: 'Chapter name' },
   'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', level: 'Chapter name' },
   Report: { font: 'Libertinus Sans', align: 'left', name: 'left', level: 'Heading' },
@@ -41,8 +40,8 @@ const TYPES = {
 function design(type, of) {
   const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
   const { font, align, name } = TYPES[type];
-  const [w, h] = { None: [210, 297], Novel: [148, 210], 'Academic book': [160, 240], Report: [210, 297], Magazine: [210, 280], Poster: [297, 420] }[type].map((v) => v * MM);
-  const size = { None: 11, Novel: 10.5, 'Academic book': 10.5, Report: 11, Magazine: 11, Poster: 25 }[type];
+  const [w, h] = { Plain: [210, 297], Novel: [148, 210], 'Academic book': [160, 240], Report: [210, 297], Magazine: [210, 280], Poster: [297, 420] }[type].map((v) => v * MM);
+  const size = { Plain: 11, Novel: 10.5, 'Academic book': 10.5, Report: 11, Magazine: 11, Poster: 25 }[type];
   const lead = { Novel: 1.12, Magazine: 1.27, Poster: 1.35 }[type] ?? 1.25;
   const k = size / 10.5;
   const styles = {
@@ -57,28 +56,60 @@ function design(type, of) {
     head: text(font, 9, 1.2, { align: 'center', italic: true }),
     number: text(font, 10, 1.2, { align: 'center' }),
   };
-  const book = { None: [25, 25, 25, 25], Novel: [11, 10, 13, 16], 'Academic book': [20, 16, 20, 22], Report: [25, 25, 24, 26], Magazine: [17, 17, 19, 20], Poster: [20, 20, 20, 20] }[type].map((v) => v * MM);
+  const book = { Plain: [25, 25, 25, 25], Novel: [11, 10, 13, 16], 'Academic book': [20, 16, 20, 22], Report: [25, 25, 24, 26], Magazine: [17, 17, 19, 20], Poster: [20, 20, 20, 20] }[type].map((v) => v * MM);
   const [inner, outer, top, foot] = book;
-  const words = (id, y, s, t) => box(inner, y, w - inner - outer, 13, { id, z: 0, paras: [para(s, t)] });
-  const bare = ['Poster', 'None'].includes(type);
+  // What the type needs for its boxes: elements, that go under the typeset one in Boxes.
+  const made = [];
+  const words = (id_, y, name, s, t) => {
+    made.push(element(id('e'), name, [para(s, t)], { by: type }));
+    return box(inner, y, w - inner - outer, 13, { id: id_, z: 0, text: made.at(-1).id, each: true });
+  };
+  const poster = type === 'Poster';
   return {
-    marked: true, type, w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
+    made, type, w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
     margins: { inner, outer, top, foot },
-    master: bare ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'head', FIELD.title)]), words('number', h - foot * 0.78, 'number', FIELD.page)],
-    row: [bare ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
+    master: poster || type === 'Plain' ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'Header', 'head', FIELD.title)]), words('number', h - foot * 0.78, 'Page number', 'number', FIELD.page)],
+    row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],
   };
 }
-const project = (name, els, of, plan, more = {}) => ({ name, els, docs: { [of]: plan }, doc: of, at: of, seen: of, newIn: null, loose: [], loosePages: [], ...more });
+/** What an element says, to tell whether it was written in. */
+const toldIn = (e) => [e.title, ...e.blocks].map((b) => b.t ?? b.type).join('|');
+/** The design of a typeset element, with the elements that its document type made put in Boxes. */
+function settle(p, of, plan) {
+  const { made, ...design_ } = plan;
+  for (const e of made) {
+    p.els.push(Object.assign(e, { in: boxesOfElement(p, of).id }));
+    e.was = toldIn(e);
+  }
+  p.docs[of] = design_;
+}
+/** The element under a typeset one that has the elements of its boxes: it is not printed, and is made when it is needed. */
+function boxesOfElement(p, of) {
+  const there = p.els.find((e) => e.in === of && e.holder);
+  if (there) return there;
+  p.els.push(element(id('e'), 'Boxes', [], { in: of, holder: true, out: true }));
+  return p.els.at(-1);
+}
+/** A project: its elements, of which the first is the top, that is typeset; and those that stand in its Boxes. */
+function project(els, plan, inBoxes = []) {
+  const of = els[0].id;
+  const p = { els, docs: {}, doc: of, at: of, loose: [], loosePages: [] };
+  for (const e of els.slice(1)) e.in ??= of;
+  settle(p, of, plan);
+  for (const e of inBoxes) p.els.push(Object.assign(e, { in: boxesOfElement(p, of).id }));
+  return p;
+}
+/** An image as the only thing in an element, as an image box shows it. */
+const imageElement = (id_, name = 'owl') => element(id_, name, [{ ...image(1, 4 / 3, ''), caption: null }]);
 
 function novel() {
   const pic = image(0.42, 1.25, 'The owl at the bow');
   const [n0, n1, ...rest] = running(...NANSEN.slice(0, 4), NANSEN[4].split('Here follows')[0], NANSEN[6]);
-  return project(null, [
+  return project([
     element('novel', 'Farthest North'),
     element('september', 'September', [n0, n1, ...rest.slice(0, 4), pic, ...rest.slice(4)], { in: 'novel' }),
     element('october', 'October', running(...NANSEN.slice(7, 13)), { in: 'novel' }),
-    element('dedication', 'Dedication', [para('free', 'To her who christened the ship and had the courage to wait')]),
-  ], 'novel', design('Novel', 'novel'));
+  ], { ...design('Novel', 'novel'), author: 'Fridtjof Nansen' }, [element('dedication', 'Dedication', [para('free', 'To her who christened the ship and had the courage to wait')])]);
 }
 
 function poster() {
@@ -91,7 +122,7 @@ function poster() {
     when: text(sans, 42, 1.2, { bold: true, align: 'center' }),
     sign: text(sans, 27, 1.1, { bold: true, align: 'center', colour: '#ffffff' }),
   });
-  const of = (id, s, t) => element(id, t.split(' ').slice(0, 5).join(' ').replace(/\.$/, ''), [para(s, t)], { in: 'poster' });
+  const of = (id, s, t, name = t.split(' ').slice(0, 5).join(' ').replace(/\.$/, '')) => element(id, name, [para(s, t)], { in: 'poster' });
   plan.row = [sheet([
     box(60, 70, w - 120, 125, { text: 'big' }),
     box(60, 196, w - 120, 44, { z: 6, text: 'under' }),
@@ -102,15 +133,14 @@ function poster() {
     box(120, 1020, w - 240, 110, { z: 4, text: 'body' }),
     box(650, 660, 118, 118, { z: 5, bg: '#b9832a', round: true, inset: 8, text: 'free' }),
   ])];
-  return project('Night Owls', [
-    element('poster', 'Poster'),
-    of('big', 'big', 'Night Owls'), of('under', 'under', 'An evening walk in the forest'),
-    element('owl', 'owl', [], { in: 'poster', pic: { src: 'owl' } }),
+  return project([
+    element('poster', 'Night Owls'),
+    of('big', 'big', 'Night Owls', 'Name'), of('under', 'under', 'An evening walk in the forest'),
+    imageElement('owl'),
     of('when', 'when', 'Saturday 16 January at 19'),
     of('body', 'body', 'We meet at the old mill. Bring a torch and warm clothes, and something hot to drink.'),
     of('free', 'sign', 'Free'),
-    element('way', 'The way there', [para('body', 'Bus 12 stops at the mill.')]),
-  ], 'poster', plan, { newIn: 'poster' });
+  ], plan, [element('way', 'The way there', [para('body', 'Bus 12 stops at the mill.')])]);
 }
 
 function magazine() {
@@ -145,7 +175,7 @@ function magazine() {
     sheet([
       box(m, top, wide, 60, { text: 'bear' }), bearBox,
       box(m, top + 440, wide, 150, { ...three, text: 'cook' }),
-      box(-54, 210, 150, 14, { turn: -90, paras: [para('side', 'FARTHEST NORTH')] }),
+      box(-54, 210, 150, 14, { turn: -90, text: 'side' }),
     ]),
     sheet([
       box(0, 0, 0, 0, { z: 0, fill: true, ...three, text: 'dogs' }),
@@ -160,16 +190,18 @@ function magazine() {
   const own = { in: 'magazine', heading: true };
   const bears = element('bear', 'A bear at the tent', [b0, ...bear.slice(0, 2), image(1, 0.8, 'One of the ship’s company'), ...bear.slice(2)], own);
   bears.title.o = { size: 50, lead: 1 };
-  return project('The Fram', [
+  return project([
     element('magazine', 'The Fram, no. 3'), bears,
     element('dogs', 'The dogs are let loose', [d0, d1, table, ...dogs], own),
     element('cook', 'A birthday', running(NANSEN[4], NANSEN[5], NANSEN[0].split('No forms')[0]), own),
     element('hoppers', 'Sandhoppers', running(NANSEN[1], NANSEN[2], NANSEN[15]), own),
-    element('quote', 'What sort of insect', [para('quote', 'What sort of insect can that be?')], { in: 'magazine' }),
-    element('advert', 'Advertisement', [para('advert', 'Coats and caps of wolfskin, made to measure. Møller’s, by the harbour.')]),
-    element('photo', 'owl', [], { pic: { src: 'owl' } }),
     element('letters', 'Letters', [para('free', 'Write to us before the end of the month.')]),
-  ], 'magazine', plan);
+  ], plan, [
+    element('quote', 'What sort of insect', [para('quote', 'What sort of insect can that be?')]),
+    element('side', 'Farthest North', [para('side', 'FARTHEST NORTH')]),
+    element('advert', 'Advertisement', [para('advert', 'Coats and caps of wolfskin, made to measure. Møller’s, by the harbour.')]),
+    imageElement('photo'),
+  ]);
 }
 
 /** A text and its translation, on pages that face each other. */
@@ -189,16 +221,15 @@ function translation() {
     tie(0, 'Eorum una', 'One part'), tie(1, 'Apud', 'Among'), tie(1, 'Pro multitudine', 'They thought'), tie(2, 'His rebus', 'Induced'),
     tie(3, 'Ea res', 'When this'), tie(3, 'Cum civitas', 'While the state'), tie(4, 'Post eius', 'After his'),
   ];
-  return project(null, [
+  return project([
     element('war', 'The Gallic War'),
     element('latin', 'De bello Gallico', latin, { in: 'war' }),
     element('english', 'The war in Gaul', english, { in: 'war' }),
-    element('note', 'Note', [para('free', 'The translation is that of W. A. McDevitte and W. S. Bohn, 1869.')]),
-  ], 'war', plan);
+  ], { ...plan, author: 'Julius Caesar' }, [element('note', 'Note', [para('free', 'The translation is that of W. A. McDevitte and W. S. Bohn, 1869.')])]);
 }
 
-/** A new project: one element, that is typeset, and is written in at once. */
-const empty = () => project(null, [element('new', '', [para('first', '')])], 'new', { ...design('Novel', 'new'), fresh: true });
+/** A new project: a plain document, that is written in at once. */
+const empty = () => project([element('new', '', [para('first', '')])], { ...design('Plain', 'new'), fresh: true });
 
 const DOCUMENTS = { novel: ['Novel', novel], poster: ['Poster', poster], magazine: ['Magazine', magazine], translation: ['Translation', translation], empty: ['New', empty] };
 
