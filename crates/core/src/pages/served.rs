@@ -697,15 +697,12 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
         | Answer::Look(_)
         | Answer::Boxes(_)
         | Answer::Laid(_)
-        | Answer::Pdf(_) => {
-            told(answer);
-            true
-        }
-        Answer::Designs(_) | Answer::InStep(_) | Answer::Lacks(_) | Answer::Booklet(_) | Answer::Letters(_) => {
-            told(answer);
-            true
-        }
-        Answer::Letters(_) | Answer::Nearest(_) => {
+        | Answer::Pdf(_)
+        | Answer::Designs(_)
+        | Answer::InStep(_)
+        | Answer::Lacks(_)
+        | Answer::Booklet(_)
+        | Answer::Letters(_) => {
             told(answer);
             true
         }
