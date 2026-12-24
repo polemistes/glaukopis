@@ -254,7 +254,7 @@ try {
   await takeBox(app, 1, 'aurora');
   await app.panel.to('ground');
   const ground = await takenNow(app, 'ground');
-  check('a ground said for all boxes of a text is said of each', !!ground?.said && ground.holds.includes('All boxes'), JSON.stringify(ground));
+  check('a ground said for all boxes of a text is said of each', !!ground?.said && ground.value === 'Grey', JSON.stringify(ground));
   await app.screenshot('through-21b-another.png');
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));

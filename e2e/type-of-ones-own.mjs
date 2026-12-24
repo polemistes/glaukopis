@@ -145,7 +145,9 @@ try {
     await app.press('Enter');
     await sleep(200);
   };
-  const chosen = () => app.exec(`const s = document.querySelector('${C} select'); return s?.selectedOptions[0]?.textContent.trim() ?? null`);
+  // The type has choices of its own, and this is the last.
+  const last = `[...document.querySelectorAll('${C} [data-choice-of]')].at(-1).querySelector('select')`;
+  const chosen = () => app.exec(`const s = ${last}; return s?.selectedOptions[0]?.textContent.trim() ?? null`);
   const textTop = async () => Math.round((await maps(app, [2]))[0].boxes.find((box) => box.name === 'text').y);
   const top = await textTop();
   await app.click(`${C} > [data-add]`);
@@ -159,6 +161,7 @@ try {
   check('a choice is made, with two options, and the document has the first', (await chosen()) === 'Narrow', await chosen());
   await app.click(`${C} [data-option="${wide}"] [data-option-change]`);
   await app.waitForText('.pages-view [data-option-changed]', 'Top of the page: Wide', 5000);
+  await clickInto(app, await wordAt(app, 'Paragraph0x2'));
   await app.panel.find('Top margin');
   await app.panel.found('setting top');
   await until('the page to be taken', async () => /^Page/.test((await panelName()) ?? ''));
@@ -173,7 +176,7 @@ try {
   check('the option that was changed has what was said meanwhile', (await chosen()) === 'Wide' && (await textTop()) > top + 40, `${await chosen()}: ${await textTop()} over ${top}`);
   await remade(app, () =>
     app.exec(
-      `const s = document.querySelector('${C} select');
+      `const s = ${last};
        s.value = [...s.options].find((o) => o.textContent.trim() === 'Narrow').value;
        s.dispatchEvent(new Event('change', { bubbles: true }));`,
     ),

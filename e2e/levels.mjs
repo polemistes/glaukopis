@@ -719,6 +719,8 @@ try {
   const frame = waiting.find((f) => f.waits === 'element');
   if (frame) {
     const sunday = await idOf('Sunday 21 June');
+    // A box takes an element that is in no other text on the pages.
+    await follows(() => app.exec('window.__glaukopisPages.notPrinted(arguments[0])', [sunday]));
     const middleOf = (element) =>
       app.exec(`arguments[0].scrollIntoView({ block: 'nearest' }); const r = arguments[0].getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`, element);
     const from = await middleOf(await rowOf('Sunday 21 June'));

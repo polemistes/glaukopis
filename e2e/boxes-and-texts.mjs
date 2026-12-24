@@ -343,6 +343,9 @@ try {
     'Follows the text: it is as it was drawn again',
     (await pages('drawn()')).some((one) => one.box === three[2].name),
   );
+  // The page is one of those that repeat again.
+  await undo();
+  await undo();
 
   // ==== a mark that every page has ====
   await letGo(app).catch(() => {});

@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, clickInto, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -125,6 +125,7 @@ try {
   const tried = JSON.parse(readFileSync(join(root, 'crates/pages/src/tried/margin.json'), 'utf8'));
   const stamps = () => stampsOf(app);
   const were = await stamps();
+  const numbered = await boxWords(app, '{page}', 'Page number');
   await app.exec(
     `const tried = arguments[0]; const changes = {};
      for (const part of ['colours', 'fonts', 'pages', 'uses', 'styles'])
@@ -134,8 +135,10 @@ try {
      // The book came as one element, with those it is divided into under it.
      changes['uses/level-2'] = { page: 'opening', begins: 'page' };
      delete changes['uses/level-1/page'];
+     Object.assign(changes['pages/text/boxes'].number, arguments[1]);
      window.__glaukopisPages.design(changes);`,
     tried,
+    numbered,
   );
   await until('the pages in the design', async () => (await stamps()) !== were, 20000);
   await drawn(app);
