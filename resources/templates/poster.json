@@ -47,6 +47,7 @@
           "text": {"from": "page", "top": 863.28, "inner": 42.52, "outer": 42.52, "height": 138.76, "shrink": 0.5},
           "element-1": {
             "carries": {"element": ""},
+            "heading": true,
             "from": "page",
             "top": 1018.03,
             "inner": 42.52,
@@ -57,6 +58,7 @@
           },
           "element-2": {
             "carries": {"element": ""},
+            "heading": true,
             "from": "page",
             "top": 1018.03,
             "inner": 302.8,
@@ -67,6 +69,7 @@
           },
           "element-3": {
             "carries": {"element": ""},
+            "heading": true,
             "from": "page",
             "top": 1018.03,
             "inner": 563.09,
@@ -115,6 +118,7 @@
           "text": {"from": "page", "top": 286.52, "inner": 637.8, "outer": 42.52, "height": 366.85, "shrink": 0.5},
           "element-1": {
             "carries": {"element": ""},
+            "heading": true,
             "from": "page",
             "top": 669.37,
             "inner": 637.8,
@@ -125,6 +129,7 @@
           },
           "element-2": {
             "carries": {"element": ""},
+            "heading": true,
             "from": "page",
             "top": 669.37,
             "inner": 815.87,
@@ -135,6 +140,7 @@
           },
           "element-3": {
             "carries": {"element": ""},
+            "heading": true,
             "from": "page",
             "top": 669.37,
             "inner": 993.95,
@@ -232,6 +238,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1018.03,
                     "inner": 42.52,
@@ -242,6 +249,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1018.03,
                     "inner": 302.8,
@@ -252,6 +260,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1018.03,
                     "inner": 563.09,
@@ -307,6 +316,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 669.37,
                     "inner": 637.8,
@@ -317,6 +327,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 669.37,
                     "inner": 815.87,
@@ -327,6 +338,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 669.37,
                     "inner": 993.95,
@@ -418,6 +430,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 719.9,
                     "inner": 30.07,
@@ -428,6 +441,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 719.9,
                     "inner": 214.11,
@@ -438,6 +452,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 719.9,
                     "inner": 398.14,
@@ -493,6 +508,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 473.29,
                     "inner": 451.01,
@@ -503,6 +519,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 473.29,
                     "inner": 576.94,
@@ -513,6 +530,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 473.29,
                     "inner": 702.86,
@@ -604,6 +622,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1439.8,
                     "inner": 60.13,
@@ -614,6 +633,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1439.8,
                     "inner": 428.21,
@@ -624,6 +644,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1439.8,
                     "inner": 796.28,
@@ -679,6 +700,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 946.57,
                     "inner": 902.02,
@@ -689,6 +711,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 946.57,
                     "inner": 1153.88,
@@ -699,6 +722,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 946.57,
                     "inner": 1405.73,
@@ -790,6 +814,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1054.33,
                     "inner": 41.82,
@@ -800,6 +825,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1054.33,
                     "inner": 285.81,
@@ -810,6 +836,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 1054.33,
                     "inner": 529.79,
@@ -865,6 +892,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 622.33,
                     "inner": 653.82,
@@ -875,6 +903,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 622.33,
                     "inner": 837.81,
@@ -885,6 +914,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 622.33,
                     "inner": 1021.79,
@@ -976,6 +1006,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 672.03,
                     "inner": 29.57,
@@ -986,6 +1017,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 672.03,
                     "inner": 219.42,
@@ -996,6 +1028,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 672.03,
                     "inner": 409.27,
@@ -1051,6 +1084,7 @@
                   },
                   "element-1": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 492.03,
                     "inner": 425.57,
@@ -1061,6 +1095,7 @@
                   },
                   "element-2": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 492.03,
                     "inner": 543.42,
@@ -1071,6 +1106,7 @@
                   },
                   "element-3": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "from": "page",
                     "top": 492.03,
                     "inner": 661.27,

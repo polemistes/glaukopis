@@ -26,14 +26,13 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use super::adjusting::On;
 use super::counting::Sign;
 use super::design::Design;
 use super::order::{Is, Stretch};
-use super::reading::{About, Here, Place, Reader, Stands, Step, Target, Under};
+use super::reading::{About, Here, Place, Reader, Step, Target, Under};
 use super::ready::{Came, Ready, To};
 use super::settings::Look;
-use glaukopis_document::kinds;
+use glaukopis_document::kinds::{self, OwnKind};
 use glaukopis_document::{Block, Inline, Says, plain};
 
 /// So deep names are known.
@@ -47,6 +46,9 @@ pub enum Late {
     /// The number of the page that this stands on itself, and how many pages there are.
     Page,
     Pages,
+    /// The number of the page that the next box of the text it stands in is on, and that of the one before it.
+    Next,
+    Previous,
     /// The name and the number of an element that the page is of.
     Name(Whose),
     Number(Whose),
@@ -98,7 +100,9 @@ impl About {
             Says::Place => &self.place,
             Says::Affiliation => &self.affiliation,
             Says::Email => &self.email,
-            Says::Page | Says::Pages | Says::Name | Says::Number | Says::Count => return None,
+            Says::Page | Says::Pages | Says::Name | Says::Number | Says::Count | Says::Next | Says::Previous => {
+                return None;
+            }
         })
     }
 }
@@ -175,9 +179,14 @@ impl<'a> Reader<'a> {
         if let Some(told) = self.out.about.says(says) {
             return Some(Ok(told.to_owned()));
         }
+        if let Some(m) = of.and_then(|id| self.in_own_text(n, id)) {
+            return Some(Ok(self.told_of(m, says == Says::Name)));
+        }
         let whose = match says {
             Says::Page => return Some(Err((Late::Page, self.noughts.to_owned()))),
             Says::Pages => return Some(Err((Late::Pages, self.noughts.to_owned()))),
+            Says::Next => return Some(Err((Late::Next, self.noughts.to_owned()))),
+            Says::Previous => return Some(Err((Late::Previous, self.noughts.to_owned()))),
             Says::Name | Says::Number => Whose::read(self.whole, of)?,
             _ => return None,
         };
@@ -186,8 +195,7 @@ impl<'a> Reader<'a> {
             return Some(Ok(self.told_of(m, is_name)));
         }
         // As wide as the widest that it may come to be, on one line, as a number is.
-        let row = self.row;
-        let all: Vec<usize> = (0..row.len()).filter(|&m| self.is_whose(&row[m], whose)).collect();
+        let all: Vec<usize> = (0..self.row.len()).filter(|&m| self.is_whose(&self.row[m], whose)).collect();
         let said = all.into_iter().map(|m| self.told_of(m, is_name));
         let longest = said.max_by_key(|said| said.chars().count()).filter(|said| !said.is_empty())?;
         let late = if is_name { Late::Name(whose) } else { Late::Number(whose) };
@@ -196,11 +204,21 @@ impl<'a> Reader<'a> {
 
     /// An element is one that is meant, wherever it stands. Of those whose pages something stands on, it is any that has some.
     fn is_whose(&self, stretch: &Stretch, whose: Whose) -> bool {
+        let there = stretch.by_tree.as_ref().map(|there| (&there.is, there.level));
+        let (is, level) = there.unwrap_or((&stretch.is, stretch.level));
         match whose {
             Whose::Pages => stretch.name.is_some(),
-            Whose::Deep(deep) => stretch.name.is_some() && usize::from(stretch.level) == deep,
-            Whose::Division(slot) => stretch.is.iter().flat_map(|is| slots(self.whole, is)).any(|of| of == slot),
+            Whose::Deep(deep) => stretch.name.is_some() && usize::from(level) == deep,
+            Whose::Division(slot) => is.iter().flat_map(|is| slots(self.whole, is)).any(|of| of == slot),
         }
+    }
+
+    /// The element that is of the level or the other part with an id in a text of its own, of those that one there stands
+    /// in: what the levels of that text are is said by it alone.
+    fn in_own_text(&self, n: usize, id: &str) -> Option<usize> {
+        let text = self.settled.get(n)?.text?;
+        let within = std::iter::successors(Some(n), |&m| self.settled[m].over.filter(|_| m != text));
+        within.into_iter().find(|&m| self.row[m].is.as_ref().is_some_and(|is| *is.id == *id))
     }
 
     /// The element that is meant of those that one stands in, itself among them.
@@ -226,15 +244,21 @@ impl<'a> Reader<'a> {
     pub(super) fn field(&mut self, ready: &mut Ready, under: &Under, inline: &Inline, here: &mut Here) {
         let Inline::Field { says, of, marks, .. } = inline else { return };
         let look = self.words_look(under, marks);
+        let mut something = false;
         if let Some(&n) = self.counts.of.get(&std::ptr::from_ref(inline)) {
             self.count_said(ready, n, &look, here);
-            return;
+            something = true;
+        } else {
+            match self.said(self.element, *says, of.as_deref()) {
+                Some(Ok(said)) => {
+                    something = !said.trim().is_empty();
+                    self.made(ready, &said, &look, here);
+                }
+                Some(Err((late, instead))) => self.late(ready, &instead, late, &look, here),
+                None => {}
+            }
         }
-        match self.said(self.element, *says, of.as_deref()) {
-            Some(Ok(said)) => self.made(ready, &said, &look, here),
-            Some(Err((late, instead))) => self.late(ready, &instead, late, &look, here),
-            None => {}
-        }
+        ready.says = Some(something || ready.says == Some(true));
     }
 
     /// Puts in the place of what only the pages can say.
@@ -296,7 +320,7 @@ impl<'a> Reader<'a> {
             if id.is_empty() || is_called {
                 continue;
             }
-            let (from, to) = self.kept_with(list, i, within);
+            let (from, to) = self.keeping_with(list, i, within);
             let kept = (i + 1..to).chain(from..i);
             let count = kept.filter_map(|k| match &list[k] {
                 Block::Paragraph { content, .. } => {
@@ -313,7 +337,7 @@ impl<'a> Reader<'a> {
     fn count_block(&mut self, n: usize, block: &'a Block, place: &Place) {
         match block {
             Block::Paragraph { name, content, .. } => {
-                if kinds::facts(name, &self.doc.kinds).base != "draft" {
+                if !is_draft(name, &self.doc.kinds) {
                     self.count_line(n, content, &|| place.clone());
                 }
             }
@@ -337,29 +361,6 @@ impl<'a> Reader<'a> {
             }
             Block::Equation { .. } | Block::Break { .. } => {}
         }
-    }
-
-    /// The paragraphs that are kept with a thing, and so go along with it: right after it those that keep with what is
-    /// before them, right before it those that keep with what comes next. From the first of them, or the thing itself,
-    /// up to the place after the last.
-    pub(super) fn kept_with(&mut self, list: &[Block], i: usize, within: &Place) -> (usize, usize) {
-        let mut keeps = |k: usize, next: bool| {
-            let Block::Paragraph { name, indent, .. } = &list[k] else { return false };
-            if kinds::facts(name, &self.doc.kinds).base == "draft" {
-                return false;
-            }
-            let style = kinds::renamed(name);
-            let stands = Stands { depth: *indent + 1, ..Stands::of(style) };
-            let mut under = self.under(stands);
-            let by_hand = self.adjusting.whole(On::Paragraph, &within.to(Step::Block(k as u32)));
-            if !by_hand.is_empty() {
-                under = self.laid(&under, &by_hand);
-            }
-            if next { under.look.with_next } else { under.look.with_before }
-        };
-        let to = (i + 1..list.len()).find(|&k| !keeps(k, false)).unwrap_or(list.len());
-        let from = (0..i).rev().find(|&k| !keeps(k, true)).map_or(0, |k| k + 1);
-        (from, to)
     }
 
     /// Counts what is counted in one line of text and in the notes in it.
@@ -471,6 +472,11 @@ impl<'a> Reader<'a> {
         }
         (Some(Inline::Text { text, marks: marks.clone() }), rest)
     }
+}
+
+/// A paragraph of a kind is a note to oneself, which is on no page.
+pub(super) fn is_draft(kind: &str, own: &[OwnKind]) -> bool {
+    kinds::facts(kind, own).base == "draft"
 }
 
 /// Words with one space wherever some were written, whichever they are, and none before them.

@@ -64,6 +64,7 @@
           },
           "front": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 3,
             "top": 417.34,
             "foot": 0,
@@ -72,6 +73,7 @@
           },
           "back": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 2,
             "top": 0,
             "foot": 0,
@@ -87,6 +89,7 @@
           },
           "flap": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 1,
             "top": 0,
             "foot": 0,
@@ -142,6 +145,7 @@
           },
           "front": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 1,
             "top": 417.34,
             "foot": 0,
@@ -159,6 +163,7 @@
         "boxes": {
           "back": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 1,
             "top": 0,
             "foot": 0,
@@ -214,6 +219,7 @@
           },
           "front": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 2,
             "top": 417.34,
             "foot": 0,
@@ -222,6 +228,7 @@
           },
           "back": {
             "carries": {"element": ""},
+            "heading": true,
             "panel": 1,
             "top": 0,
             "foot": 0,
@@ -338,6 +345,7 @@
                   },
                   "front": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 3,
                     "top": 417.34,
                     "foot": 0,
@@ -346,6 +354,7 @@
                   },
                   "back": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 2,
                     "top": 0,
                     "foot": 0,
@@ -361,6 +370,7 @@
                   },
                   "flap": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 0,
                     "foot": 0,
@@ -416,6 +426,7 @@
                   },
                   "front": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 417.34,
                     "foot": 0,
@@ -433,6 +444,7 @@
                 "boxes": {
                   "back": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 0,
                     "foot": 0,
@@ -488,6 +500,7 @@
                   },
                   "front": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 2,
                     "top": 417.34,
                     "foot": 0,
@@ -496,6 +509,7 @@
                   },
                   "back": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 0,
                     "foot": 0,
@@ -576,6 +590,7 @@
                   },
                   "front": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 3,
                     "top": 426.7,
                     "foot": 0,
@@ -584,6 +599,7 @@
                   },
                   "back": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 2,
                     "top": 0,
                     "foot": 0,
@@ -599,6 +615,7 @@
                   },
                   "flap": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 0,
                     "foot": 0,
@@ -654,6 +671,7 @@
                   },
                   "front": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 426.7,
                     "foot": 0,
@@ -671,6 +689,7 @@
                 "boxes": {
                   "back": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 0,
                     "foot": 0,
@@ -726,6 +745,7 @@
                   },
                   "front": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 2,
                     "top": 426.7,
                     "foot": 0,
@@ -734,6 +754,7 @@
                   },
                   "back": {
                     "carries": {"element": ""},
+                    "heading": true,
                     "panel": 1,
                     "top": 0,
                     "foot": 0,

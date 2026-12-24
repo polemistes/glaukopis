@@ -38,7 +38,9 @@ export type Step =
    * work in a bibliography or a line of a title page, by its number among
    * those. It is no text of the writer's: nothing can be said of it alone.
    */
-  | { made: number };
+  | { made: number }
+  /** A line that a box prints itself, in no element: 0 where its text goes on on another page, 1 where it comes from one. */
+  | { onward: number };
 
 /** Where a text stands in the document: the element it is of, and the way to it there. */
 export interface TextPlace {

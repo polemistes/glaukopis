@@ -111,6 +111,7 @@
       "between": 0
     },
     "break": {"align": "middle", "indentFirst": 0, "sign": "* * *", "before": 14, "after": 14, "withNext": true},
+    "continued": {"based": "running", "align": "end", "italic": true},
     "running": {"scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "hyphenate": false},
     "note": {"scale": 0.8095, "lineScale": 0.7857, "indentFirst": 0, "sign": "1", "numbered": true, "signRoom": 4},
     "note-sign": {"scale": 0.7, "raise": 0.45, "figures": "lining"},
@@ -136,11 +137,27 @@
       "cellRoom": 2.5,
       "cellSides": 6
     },
-    "caption": {"scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "signRoom": 5},
+    "caption": {
+      "scale": 0.8571,
+      "lineScale": 0.8571,
+      "align": "start",
+      "indentFirst": 0,
+      "signRoom": 5,
+      "withBefore": true
+    },
+    "table-caption": {"based": "caption", "withBefore": false, "withNext": true},
     "caption-figure": {"sign": "@figure 1."},
     "caption-table": {"sign": "@table 1."},
     "caption-sign": {"weight": 600},
-    "equation": {"align": "middle", "indentFirst": 0, "sign": "(1)", "before": 7, "after": 7, "fits": true},
+    "equation": {
+      "align": "middle",
+      "indentFirst": 0,
+      "sign": "(1)",
+      "before": 7,
+      "after": 7,
+      "fits": true,
+      "captionAt": "beside"
+    },
     "cell": {
       "scale": 0.8571,
       "lineScale": 0.8571,

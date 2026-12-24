@@ -22,7 +22,7 @@
 //! stands in them, which is brought to one height where something over all
 //! comes after it, and at its end where the design says so.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -31,8 +31,10 @@ use super::down::half;
 use super::figure::Wall;
 use super::fitted::{Fitted, fitted};
 use super::flow::{At, Called, Filled, Of, Owed, Put, Rest, Space, Stands, State};
+use super::onward;
 use super::paging::{Draft, Even, Holds, Lead, Left, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
 use super::rows::Way;
+use super::same::Same;
 use crate::read::adjusting::{DRAWN, Goes, Pin};
 use crate::read::carried::Pages;
 use crate::read::picture::Framed;
@@ -77,6 +79,17 @@ pub(super) enum GoesOn {
     There,
 }
 
+/// How a box has a text, beside where it stands.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Pouring {
+    /// Where what has no room in it goes on.
+    pub on: GoesOn,
+    /// It may be left empty, where the text had a box on the page before it.
+    pub pass: bool,
+    /// How many lines of the text stand before it on the page, where they are counted.
+    pub lines: Option<usize>,
+}
+
 /// What a box carries, put into it.
 #[derive(Debug, Default)]
 struct Loaded {
@@ -85,6 +98,8 @@ struct Loaded {
     /// What had no room.
     rest: Vec<Rest>,
     down: f64,
+    /// The notes that are called in it, where those stand in a box of their own.
+    owed: Option<Owed>,
 }
 
 /// Text that was put into a room, in one column or more.
@@ -279,12 +294,15 @@ impl Maker<'_> {
     /// The same, with what is said of it alone.
     fn filled(&self, number: usize, from: &State, even: &mut Even, alone: Option<&Said>) -> Draft {
         self.making.set(number);
+        self.turned_now.set(self.turned(from));
         let left = self.at_left(number);
         let held = self.is_held(from);
         let on = self.on(from);
-        let opens = !held && self.flow.opens(&from.at);
+        // The pages of an element of a text of its own: the running text waits, where they have no box for it.
+        let turned = self.turned(from);
+        let opens = !held && turned.is_none() && self.flow.opens(&from.at);
         let pages = self.pages_of(on);
-        let nth = if opens { 0 } else { from.nth };
+        let nth = if opens || turned.is_some_and(|(_, begins)| begins) { 0 } else { from.nth };
         let within = self.design_at(from).unwrap_or(pages.by);
         let sheet = self.sheet(&pages, nth, left, alone, within);
         self.drawn_later.replace(self.drawn_later(from, alone));
@@ -303,7 +321,7 @@ impl Maker<'_> {
             margins: [sheet.page.inner + more_inner, sheet.page.outer + more_outer, sheet.page.top, sheet.page.foot],
             folds: sheet.page.folds(left),
             on,
-            opens,
+            opens: opens || turned.is_some_and(|(_, begins)| begins),
             from: from.clone(),
             next: from.clone(),
             boxes: Vec::new(),
@@ -336,12 +354,23 @@ impl Maker<'_> {
         } else if held {
             flows = self.holds_text(&text);
         }
+        if turned.is_some() && !sheet.boxes.iter().any(|there| there.of.carries == Carries::Text) {
+            flows = false;
+        }
 
+        // How high the boxes of the running text are that are as high as what is in them, where others give room for them.
+        let mut low: HashMap<usize, f64> = HashMap::new();
         // What is known to stand here: what is left, and what this page of its element carries.
         let run = self.run(from);
-        let mut loads = from.waits.clone();
+        let mut loads: Vec<Rest> = match turned {
+            Some(_) => from.waits.iter().map(|rest| self.flow.past_opening(rest.clone())).collect(),
+            None => from.waits.clone(),
+        };
         self.add_to(&mut loads, |c| c.of == on && c.on == Some(nth));
-        let begun = self.begin_named(&mut loads, &pages, (run, nth), (&from.begun, &from.placed));
+        let begun = match turned {
+            Some(_) => from.begun.clone(),
+            None => self.begin_named(&mut loads, &pages, (run, nth), (&from.begun, &from.placed)),
+        };
         let mut placed = from.placed.clone();
         if alone.is_some() {
             self.begin_drawn(&sheet, &mut loads, &mut placed);
@@ -356,6 +385,8 @@ impl Maker<'_> {
         // The box for the notes, and how high it has come to be where the text gives room for it.
         let for_notes = sheet.boxes.iter().position(|b| b.of.carries == Carries::Notes);
         let beside_lines = for_notes.is_some_and(|n| sheet.boxes[n].of.by == By::Line);
+        self.notes_apart.set(for_notes.is_some() && !beside_lines);
+        self.owed_by.borrow_mut().clear();
         let stays = for_notes.map(|n| &sheet.boxes[n]).filter(|there| there.stays()).map(|there| there.of.pad());
         let mut high = stays.map_or(0.0, |pad| pad.top + pad.foot);
         let (mut boxes, mut left_over, mut next, mut came);
@@ -365,20 +396,33 @@ impl Maker<'_> {
         let goes_on = pages.later(pages.nth(nth), |b| b.carries == Carries::Text);
         loop {
             let with_claims: Vec<Rest> = loads.iter().cloned().chain(claims.iter().map(|&n| Rest::start(n))).collect();
-            (boxes, left_over) = self.boxes(&sheet, &with_claims, &pages, at, high);
+            (boxes, left_over) = self.boxes(&sheet, &with_claims, &pages, at, (high, &low));
             *even = start.clone();
             let further = || self.further(&pages, nth);
             let how = (flows, for_notes.is_some(), high > 0.0, goes_on);
             next = self.running(&sheet, &mut boxes, &text, how, &further, even);
             let in_one = for_notes.filter(|_| !beside_lines);
+            // Those of the texts in other boxes come after those of the running text.
+            let own = next.owed.take();
+            next.owed = if in_one.is_some() { self.owed_by_all(own) } else { own };
             if let Some((n, owed)) = in_one.and_then(|n| Some((n, next.owed.take()?))) {
                 (boxes[n], next.owed) = self.notes_in(&sheet, &sheet.boxes[n], &owed);
+                // Where no page after this has a place for them, what has no room is left out, which the box says.
+                if next.owed.is_some()
+                    && !pages.later(pages.nth(nth), |b| matches!(b.carries, Carries::Notes | Carries::Text))
+                {
+                    (boxes[n].over, next.owed) = (true, None);
+                }
                 // The more room they take the fewer there are: as high as they came to be is enough.
                 let needs = boxes[n].room.height;
                 if sheet.boxes[n].of.away.is_some() && needs > high + 0.5 {
                     high = needs;
                     continue;
                 }
+            }
+            // A box of the text that is lower than was thought leaves the others more room.
+            if self.come_lower(&sheet, &mut boxes, &mut low) {
+                continue;
             }
             // An element with no text of its own is passed on the page it begins on.
             came = if (flows || opens) && !held { self.came_to(&from.at, &next.at) } else { Vec::new() };
@@ -400,7 +444,7 @@ impl Maker<'_> {
             let come = claims.iter().chain(&came).map(|&n| Rest::start(n));
             let all: Vec<Rest> = loads.iter().cloned().chain(come).collect();
             let text: Vec<PageBox> = boxes;
-            (boxes, left_over) = self.boxes(&sheet, &all, &pages, at, high);
+            (boxes, left_over) = self.boxes(&sheet, &all, &pages, at, (high, &low));
             for (n, (there, with)) in boxes.iter_mut().zip(text).enumerate() {
                 if matches!(with.holds, Holds::Text(_)) || Some(n) == for_notes {
                     *there = with;
@@ -417,6 +461,8 @@ impl Maker<'_> {
                 next.owed = owed;
             }
         }
+        self.look_at_same(&sheet);
+        self.keep_same(&sheet, &mut boxes, for_notes.is_some());
         let come = self.reached(&next.at);
         let passed = |n: &usize| *n < come;
         page.boxes = boxes.into_iter().map(PageBox::with_scaled).collect();
@@ -442,13 +488,77 @@ impl Maker<'_> {
             page.next.begins = Begins::Page;
             page.boxless = Some(first);
         }
-        if self.is_past(on, &page.next.at) {
+        if turned.is_some() {
+            // What comes of the pages that this stands among is as it was; those of the document, or of the element whose
+            // text has ended, are asked whether more of them come, as after the last that comes once.
+            let run = self.run(from);
+            let about = self.pages_of(run.and_then(|run| self.flow.rows.on_run(run)));
+            if self.flow.is_done(&page.next.at) || from.held {
+                self.hold_for_named(&mut page.next, &about, (run, about.designs.len()));
+            }
+        } else if self.is_past(on, &page.next.at) {
             // What was to stand on later pages of the element, which the text does not come to.
             self.add_to(&mut page.next.waits, |c| c.of == on && c.on.is_some_and(|page| page > nth));
             self.hold_for_named(&mut page.next, &pages, (run, nth));
         }
         page.next.nth = self.nth_after(on, nth, &page.next);
         Draft { page, sheet }
+    }
+
+    /// Where a box of the running text stands that is so high, and no higher.
+    fn lower(&self, sheet: &Sheet, there: &SheetBox, high: f64) -> Rect {
+        let of = BoxDesign { height: Some(high), ..(*there.of).clone() };
+        // Of one whose top and foot are both said the top holds.
+        let foot = of.foot.filter(|_| of.top.is_none());
+        BoxDesign { foot, ..of }.place(&sheet.page, sheet.left, None)
+    }
+
+    /// Makes the boxes of the running text that are to be as high as what is in them no higher than that. Says whether
+    /// any that others give room for came to be lower than was known, so that the page is to be made again.
+    fn come_lower(&self, sheet: &Sheet, boxes: &mut [PageBox], low: &mut HashMap<usize, f64>) -> bool {
+        let mut again = false;
+        for (n, there) in sheet.boxes.iter().enumerate() {
+            if there.of.carries != Carries::Text || !there.of.as_content {
+                continue;
+            }
+            let with = &mut boxes[n];
+            let pad = there.of.pad();
+            let top = with.room.y + pad.top;
+            let feet =
+                with.holds.pieces().iter().map(Piece::foot).chain(with.onward.iter().map(|line| line.room.foot()));
+            let deep = feet.map(|foot| foot - top).fold(0.0, f64::max);
+            let high = if with.holds.pieces().iter().all(|piece| piece.filled.things.is_empty()) {
+                0.0
+            } else {
+                (deep + pad.top + pad.foot).min(with.room.height)
+            };
+            let before = low.get(&n).copied();
+            if there.of.away.is_some() && before.is_none() && high < with.room.height - 0.5 {
+                low.insert(n, high);
+                again = true;
+                continue;
+            }
+            let room = self.lower(sheet, there, before.unwrap_or(high));
+            let by = room.y - with.room.y;
+            with.holds.pieces_mut().iter_mut().for_each(|piece| piece.move_down(by));
+            with.lines.iter_mut().for_each(|line| line.y += by);
+            with.onward.iter_mut().for_each(|line| line.room.y += by);
+            with.room = room;
+            if with.holds.pieces().iter().all(|piece| piece.filled.things.is_empty()) {
+                with.holds = Holds::Text(Vec::new());
+            }
+        }
+        again
+    }
+
+    /// The notes that are owed to the running text, and after them those of the texts in other boxes.
+    fn owed_by_all(&self, own: Option<Owed>) -> Option<Owed> {
+        let owed = self.owed_by.borrow();
+        let others = owed.values().cloned();
+        own.into_iter().chain(others).reduce(|mut all, more| {
+            all.notes.extend(more.notes);
+            all
+        })
     }
 
     /// How high the highest box for the text is on the pages of an element that come after its `nth`, whichever side
@@ -494,7 +604,7 @@ impl Maker<'_> {
     ) -> Vec<String> {
         let mut begun = before.to_vec();
         let nth = pages.nth(nth);
-        self.look_at_named(pages.given(nth).iter().map(|of| &of.carries));
+        self.look_at_named(pages.given(nth).iter().filter(|of| !of.how.same).map(|of| &of.carries));
         let rows = &self.flow.rows;
         for &of in rows.given() {
             let here = rows.first_stop(of).filter(|stop| Some(stop.run) == run && stop.nth == nth);
@@ -600,7 +710,8 @@ impl Maker<'_> {
     /// stands in the running text after it.
     fn hold_for_named(&self, next: &mut State, pages: &Pages, (run, nth): (Option<usize>, usize)) {
         let nth = pages.nth(nth);
-        self.look_at_named((nth + 1..pages.designs.len()).flat_map(|nth| pages.given(nth)).map(|of| &of.carries));
+        let later = (nth + 1..pages.designs.len()).flat_map(|nth| pages.given(nth)).filter(|of| !of.how.same);
+        self.look_at_named(later.map(|of| &of.carries));
         let rows = &self.flow.rows;
         if let Some(run) = run {
             for &of in rows.given() {
@@ -669,7 +780,7 @@ impl Maker<'_> {
         loads: &[Rest],
         pages: &Pages,
         (run, nth): (Option<usize>, usize),
-        noted: f64,
+        (noted, low): (f64, &HashMap<usize, f64>),
     ) -> (Vec<PageBox>, Vec<Rest>) {
         let empty = |there: &SheetBox| {
             let of = &there.of;
@@ -680,9 +791,16 @@ impl Maker<'_> {
             let nothing = Some(if there.stays() { pad.top + pad.foot } else { 0.0 });
             match (&of.carries, &there.words) {
                 _ if of.by == By::Line => holding(Some(0.0), Holds::Carried(Vec::new())),
+                _ if there.same.is_some() => holding(nothing, self.same(sheet, there, Vec::new())),
                 // A frame to drag an image or an element into, as high as is said, or as a few lines where nothing is.
                 _ if of.carries.waits().is_some() => holding(Some(WAITS + pad.top + pad.foot), Holds::Nothing),
-                (Carries::Text, _) => holding(None, Holds::Text(Vec::new())),
+                (Carries::Text, _) => {
+                    let known = sheet.boxes.iter().position(|b| std::ptr::eq(b, there)).and_then(|n| low.get(&n));
+                    match known {
+                        Some(high) => there.holding(self.lower(sheet, there, *high), Holds::Text(Vec::new())),
+                        None => holding(None, Holds::Text(Vec::new())),
+                    }
+                }
                 (_, Some(words)) => {
                     let high = words.height() + words.pad.top + words.pad.foot;
                     holding(Some(high), Holds::Words(words.clone()))
@@ -699,7 +817,9 @@ impl Maker<'_> {
                 _ => holding(nothing, Holds::Carried(Vec::new())),
             }
         };
-        let carriers = self.in_filling_order(sheet);
+        let mut carriers = self.in_filling_order(sheet);
+        // What is the same on every page is set when that is drawn, but where others must know how high it is.
+        carriers.retain(|&n| sheet.boxes[n].same.is_none() || self.is_heeded(sheet, n));
         let mut out: Vec<PageBox> = sheet.boxes.iter().map(empty).collect();
         let mut left = Vec::new();
         for _ in 0..AGAIN {
@@ -709,9 +829,19 @@ impl Maker<'_> {
             let mut there: Vec<(usize, Vec<Outline>)> = Vec::new();
             // What had a box on this page before.
             let mut begun: Vec<usize> = Vec::new();
+            // How many lines of each text stand on the page already, where they are counted.
+            let mut lines: HashMap<usize, usize> = HashMap::new();
             for (turn, &n) in carriers.iter().enumerate() {
                 let of = &sheet.boxes[n].of;
                 let mut mine = Vec::new();
+                if sheet.boxes[n].same.is_some() {
+                    let Some(item) = self.named_by(&of.carries) else { continue };
+                    let away = self.in_its_way(sheet, &out, n, noted > 0.0);
+                    let how = Pouring { on: GoesOn::Not, pass: false, lines: None };
+                    out[n] = self.carried(sheet, &sheet.boxes[n], &[Rest::start(item)], how, &away).0;
+                    there.push((n, away));
+                    continue;
+                }
                 // Of parts as many as have room.
                 loads.retain(|rest| {
                     let cargo = self.flow.left_of(rest).and_then(|item| self.cargo(item));
@@ -730,7 +860,15 @@ impl Maker<'_> {
                 let here = carriers[turn + 1..].iter().any(|&m| carries(&sheet.boxes[m].of, cargo));
                 let later = if here { GoesOn::There } else { self.goes_on_where(cargo, &mine[0], pages, (run, nth)) };
                 let pass = begun.contains(&item);
-                let (filled, rest) = self.carried(sheet, &sheet.boxes[n], &mine, (later, pass), &away);
+                let of_text = self.flow.carried_by(item).filter(|_| self.flow.lines_counted(item).is_some());
+                let before = of_text.map(|of| lines.get(&of).copied().unwrap_or(0));
+                self.filling.set(n);
+                let how = Pouring { on: later, pass, lines: before };
+                let (filled, rest) = self.carried_onward(sheet, &sheet.boxes[n], &mine, how, &away, here);
+                if let Some(of) = of_text {
+                    let here = filled.holds.pieces().iter().map(|piece| piece.filled.lines).sum::<usize>();
+                    *lines.entry(of).or_default() += here;
+                }
                 // It goes on in the next box for it, here or on a page that comes.
                 let of_rest = |rest: &Rest| self.flow.left_of(rest);
                 begun.extend(rest.iter().filter_map(of_rest));
@@ -749,6 +887,42 @@ impl Maker<'_> {
             }
         }
         (out, left)
+    }
+
+    /// Remembers what is the same on every page and had a part in how this one came out, or that it is not there.
+    fn look_at_same(&self, sheet: &Sheet) {
+        let heeded = (0..sheet.boxes.len()).filter(|&n| sheet.boxes[n].same.is_some() && self.is_heeded(sheet, n));
+        self.look_at_named(heeded.map(|n| &sheet.boxes[n].of.carries));
+    }
+
+    /// Whether how high a box is has a part in where others stand: the texts give room for it, or what stands by its
+    /// line is to stand clear of it.
+    fn is_heeded(&self, sheet: &Sheet, n: usize) -> bool {
+        sheet.boxes[n].of.away.is_some() || sheet.boxes.iter().any(|there| there.of.by == By::Line)
+    }
+
+    /// A text that is the same on every page, with what stands in its way on one.
+    fn same(&self, sheet: &Sheet, there: &SheetBox, away: Vec<Outline>) -> Holds {
+        Holds::Same(Arc::new(Same {
+            id: there.named.clone().unwrap_or_else(|| "".into()),
+            of: there.of.clone(),
+            page: sheet.page.clone(),
+            left: sheet.left,
+            away: away.into(),
+            design: self.small().clone(),
+            mark: there.same.unwrap_or_default(),
+        }))
+    }
+
+    /// Has the boxes of a page whose text is the same on every one keep no more than how that is to be set, when all
+    /// others stand where they do.
+    fn keep_same(&self, sheet: &Sheet, boxes: &mut [PageBox], noted: bool) {
+        let same: Vec<usize> = (0..sheet.boxes.len()).filter(|&n| sheet.boxes[n].same.is_some()).collect();
+        let away: Vec<Vec<Outline>> = same.iter().map(|&n| self.in_its_way(sheet, boxes, n, noted)).collect();
+        for (n, away) in same.into_iter().zip(away) {
+            let there = &sheet.boxes[n];
+            boxes[n] = there.holding(boxes[n].room, self.same(sheet, there, away));
+        }
     }
 
     /// The boxes of a page that carry something of the document and stand at
@@ -792,6 +966,11 @@ impl Maker<'_> {
         (run, nth): (Option<usize>, usize),
     ) -> GoesOn {
         let nth = pages.nth(nth);
+        // On the pages of an element of a text of its own that goes on on those, or on the pages after them.
+        if let (Some(of), Some((_, _))) = (self.named(rest), self.turned_now.get()) {
+            let more = pages.later(nth, |there| carries(there, cargo)) || self.flow.rows.has_stops(of);
+            return if more { GoesOn::There } else { GoesOn::Not };
+        }
         let alike = |later: usize| pages.designs[later] == pages.designs[nth];
         let further = |later: Vec<bool>| match &later[..] {
             [] => GoesOn::Not,
@@ -830,6 +1009,8 @@ impl Maker<'_> {
                 _ if of.of.carries.waits().is_some() => false,
                 _ if of.stays() => true,
                 Carries::Notes if noted => true,
+                // One that shows nothing yet, or that no text gives room for.
+                _ if matches!(b.holds, Holds::Same(_)) => false,
                 _ => !matches!(&b.holds, Holds::Carried(pieces) if pieces.is_empty()),
             }
         };
@@ -847,7 +1028,7 @@ impl Maker<'_> {
         sheet: &Sheet,
         there: &SheetBox,
         loads: &[Rest],
-        (goes_on, pass): (GoesOn, bool),
+        Pouring { on: goes_on, pass, lines }: Pouring,
         away: &[Outline],
     ) -> (PageBox, Vec<Rest>) {
         let of = &there.of;
@@ -867,28 +1048,47 @@ impl Maker<'_> {
                 (room.times(1.0 / scale, corner), &larger[..])
             };
             let mut out = Loaded::default();
-            for (n, load) in loads.iter().enumerate() {
-                let Some(item) = self.flow.left_of(load) else { continue };
+            let mut loads: VecDeque<Rest> = loads.iter().cloned().collect();
+            let mut n = 0;
+            while let Some(load) = loads.pop_front() {
+                let load = self.flow.without_a_break(load);
+                let Some(item) = self.flow.left_of(&load) else { continue };
                 let apart = match out.pieces.last().and_then(|p| p.filled.last) {
                     Some(last) => self.flow.between(Of::Item(last), Of::Item(item)).max(self.text.line / 2.0),
                     None => 0.0,
                 };
                 let left = Rect { y: room.y + out.down + apart, height: room.height - out.down - apart, ..room };
                 if n > 0 && left.height < self.text.line {
-                    out.rest.extend(loads[n..].iter().cloned());
+                    out.rest.push(load);
+                    out.rest.extend(loads);
                     break;
                 }
                 let alone = Into::alone(left, of, self.text);
                 let goal = self.limit_of(item);
-                let into = Into { pass: pass || n > 0, away, narrowest, goal, ..alone };
-                let poured = self.load(sheet, item, load, into);
+                // Of a text of its own the notes go to the box for notes, where the page has one.
+                let later = self.notes_apart.get() && self.flow.goes_on(item);
+                let before = lines.map(|lines| lines + out.pieces.iter().map(|p| p.filled.lines).sum::<usize>());
+                let into = Into { pass: pass || n > 0, away, narrowest, goal, later, lines: before, ..alone };
+                let mut poured = self.load(sheet, item, &load, into);
+                if later && let Some(owed) = poured.next.owed.take() {
+                    match &mut out.owed {
+                        Some(all) => all.notes.extend(owed.notes),
+                        none => *none = Some(owed),
+                    }
+                }
+                n += 1;
                 out.down += apart + poured.height;
                 out.lines.extend(poured.lines);
                 out.pieces.extend(poured.pieces);
                 let left = Rest { page: poured.next.begins >= Begins::Page, ..poured.next.rest() };
                 if self.flow.left_of(&left).is_some() {
+                    // A page or a column that ends here ends nothing where there is no other for the text to go on in.
+                    if goes_on == GoesOn::Not && poured.next.begins > Begins::Text && left.at != load.at {
+                        loads.push_front(Rest { page: false, ..left });
+                        continue;
+                    }
                     out.rest.push(left);
-                    out.rest.extend(loads[n + 1..].iter().cloned());
+                    out.rest.extend(loads);
                     break;
                 }
             }
@@ -981,7 +1181,62 @@ impl Maker<'_> {
             left = left.and(cut(&mut out.pieces, whole.less(&pad).foot()));
         }
         let over = dropped || left != Left::default() || !fits;
+        match out.owed.take() {
+            Some(owed) => _ = self.owed_by.borrow_mut().insert(self.filling.get(), owed),
+            None => _ = self.owed_by.borrow_mut().remove(&self.filling.get()),
+        }
         (PageBox { lines: out.lines, over, left, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
+    }
+
+    /// The same with the lines that the box prints where its text comes from another page, or goes on on one: that is
+    /// known when it is filled, and it is then filled again with so much less room. Another box on the page may be `here`
+    /// for what has no room.
+    fn carried_onward(
+        &self,
+        sheet: &Sheet,
+        there: &SheetBox,
+        loads: &[Rest],
+        how: Pouring,
+        away: &[Outline],
+        here: bool,
+    ) -> (PageBox, Vec<Rest>) {
+        let [foot, top] = &there.onward;
+        let comes = loads.first().is_some_and(|rest| !how.pass && self.flow.goes_on_from(&rest.at));
+        let top = top.as_ref().filter(|_| comes);
+        let usual = match top {
+            Some(_) => self.carried(sheet, &self.less_room(sheet, there, [top, None]), loads, how, away),
+            None => self.carried(sheet, there, loads, how, away),
+        };
+        let goes_on = usual.1.first().is_some_and(|rest| (!here || rest.page) && self.flow.goes_on_from(&rest.at));
+        let foot = foot.as_ref().filter(|_| goes_on);
+        let (mut of, rest) = match foot {
+            Some(_) => self.carried(sheet, &self.less_room(sheet, there, [top, foot]), loads, how, away),
+            None => usual,
+        };
+        let room = of.room.less(&there.of.pad());
+        of.onward.extend(foot.map(|words| words.at(&room, true)));
+        of.onward.extend(top.map(|words| words.at(&room, false)));
+        (of, rest)
+    }
+
+    /// A box whose text has so much less room as such lines take at its top and its foot.
+    fn less_room(&self, sheet: &Sheet, there: &SheetBox, lines: [Option<&onward::Words>; 2]) -> SheetBox {
+        let of = &there.of;
+        let width = of.place(&sheet.page, sheet.left, None).less(&of.pad()).width;
+        let [top, foot] = lines.map(|words| {
+            words.map_or(0.0, |words| {
+                let (high, apart) = words.takes(width);
+                high + apart
+            })
+        });
+        let less = BoxDesign {
+            inset_top: Some(of.inset_top.unwrap_or(of.inset) + top),
+            inset_bottom: Some(of.inset_bottom.unwrap_or(of.inset) + foot),
+            ..(**of).clone()
+        };
+        let (name, named, look) = (there.name.clone(), there.named.clone(), there.look.clone());
+        let onward = Default::default();
+        SheetBox { of: less.into(), name, named, look, words: None, image: None, same: there.same, onward }
     }
 
     /// All that a box carries has room in it, where it may be so high, and no word is wider than its line.
@@ -1100,7 +1355,13 @@ impl Maker<'_> {
             let away = self.in_its_way(sheet, boxes, n, noted);
             let (there, with) = (&sheet.boxes[n], &mut boxes[n]);
             let of = &there.of;
-            let room = with.room.less(&of.pad());
+            let whole = with.room.less(&of.pad());
+            // The line that it prints where the text comes from another page.
+            let [onward, back] = &there.onward;
+            let back = back.as_ref().filter(|_| first && self.flow.goes_on_from(&state.at));
+            let back = back.map(|words| (words.at(&whole, false), words.takes(whole.width)));
+            let over = back.as_ref().map_or(0.0, |(_, (high, apart))| high + apart);
+            let room = Rect { y: whole.y + over, height: whole.height - over, ..whole };
             let lines = counted.then_some(lines_before);
             let pass = !first;
             let further = further();
@@ -1120,7 +1381,18 @@ impl Maker<'_> {
                 even.lead = None;
             }
             let from = state.clone();
+            let before = even.clone();
             let mut poured = self.poured(sheet, &into, state, even);
+            // And that where it goes on on another, for which the text has the less room.
+            let goes = turn + 1 == turns.len() && self.flow.goes_on_from(&poured.next.at);
+            let onward = onward.as_ref().filter(|_| goes).map(|words| words.at(&whole, true));
+            let (mut into, mut room) = (into, room);
+            if let Some(line) = &onward {
+                let apart = line.words.takes(whole.width).1;
+                room.height -= line.room.height + apart;
+                (into.room, *even) = (room, before);
+                poured = self.poured(sheet, &into, from.clone(), even);
+            }
             // Where no box comes after this for the text of the element, what has no room is made smaller here.
             let mut left = None;
             let last = turn + 1 == turns.len() && !goes_on;
@@ -1150,6 +1422,7 @@ impl Maker<'_> {
             lines_before += poured.pieces.iter().map(|p| p.filled.lines).sum::<usize>();
             (state, with.holds, with.lines) = (poured.next, Holds::Text(poured.pieces), poured.lines);
             (with.over, with.left) = (left.is_some(), left.unwrap_or_default());
+            with.onward = onward.into_iter().chain(back.map(|(line, _)| line)).collect();
             first = false;
             if by_itself {
                 // It has the page, whatever other boxes there are for the text.

@@ -10,7 +10,7 @@
       "boxes": {
         "text": null,
         "other": {
-          "carries": { "element": "t" }, "top": 0, "foot": 0,
+          "carries": { "element": "t" }, "heading": true, "top": 0, "foot": 0,
           "style": { "size": 9.8, "lineSpacing": 12, "language": "en" }
         },
         "number": { "carries": { "words": "{page}" }, "from": "margins", "outer": 0, "width": 60, "top": -28, "foot": null, "style": { "align": "end", "size": 9 } },
@@ -19,7 +19,7 @@
       "left": {
         "boxes": {
           "other": null,
-          "greek": { "carries": { "element": "g" }, "top": 0, "foot": 0, "style": {} },
+          "greek": { "carries": { "element": "g" }, "heading": true, "top": 0, "foot": 0, "style": {} },
           "number": { "style": { "align": "start" } },
           "head": { "carries": { "words": "ΠΛΑΤΩΝΟΣ" } }
         }

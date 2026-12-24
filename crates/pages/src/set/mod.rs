@@ -31,6 +31,7 @@ pub(crate) mod lines;
 mod lines_tests;
 mod margin;
 pub(crate) mod numbered;
+pub(crate) mod onward;
 pub(crate) mod paging;
 mod putting;
 pub(crate) mod quarter;
@@ -39,6 +40,7 @@ pub(crate) mod running;
 mod runs;
 #[cfg(test)]
 mod runs_tests;
+pub(crate) mod same;
 pub(crate) mod source;
 mod table;
 #[cfg(test)]

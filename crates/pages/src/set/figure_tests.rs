@@ -1,18 +1,21 @@
 use serde_json::{Value, json};
 
 use super::book::Book;
-use super::feet_tests::noted;
+use super::feet_tests::{note, noted};
 use super::flow::*;
 use super::flow_tests::{chapter, prose, small};
 use super::paging::{Page, Piece};
+use super::running;
 use crate::page_tests::{STYLE, design, figure, gallery, in_box, made, made_of, part, pieces, quoted};
 use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::{adjusted, made as made_with};
 use crate::read::design::Design;
-use crate::read::reading_tests::{of, read_whole, read_with_pictures, section};
+use crate::read::reading_tests::{of, read_in, read_whole, read_with_pictures, section};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
-use glaukopis_document::fixtures::{kind, para, text};
+use crate::tell::drawing::svg;
+use crate::tell::map_tests::maps_are_right;
+use glaukopis_document::fixtures::{count, kind, para, text};
 use glaukopis_document::{Block, Document, Inline, Stand};
 
 /// A picture that is not there, so wide, at a side or in the middle, with or without text beside it.
@@ -75,7 +78,7 @@ pub(super) fn nothing_stands_on_a_picture(flow: &Flow, pages: &[Page]) {
 fn stands_clear(flow: &Flow, piece: &Piece, about: &[Outline], number: usize, but: Option<usize>) {
     for line in &piece.filled.things {
         let Stands::Line(chosen) = &line.what else { continue };
-        if matches!(line.of, Of::Caption { item, .. } if Some(item) == but) {
+        if matches!(line.of, Of::Caption { item, .. } | Of::Kept { item, .. } if Some(item) == but) {
             continue;
         }
         let up = flow.text(line.of).unwrap().reach(chosen).0;
@@ -768,4 +771,178 @@ fn pictures_to_look_at() {
         nothing_stands_on_a_picture(&flow, &pages);
         super::flow_tests::look_at(&flow, &pages, &d, &format!("pictures-{n}"));
     }
+}
+
+/// The same with the captions of its images and tables as paragraphs that keep with them.
+fn with_kept(doc: &Document) -> Document {
+    let mut doc = doc.clone();
+    for section in &mut doc.sections {
+        let blocks = std::mem::take(&mut section.blocks);
+        for mut block in blocks {
+            match &mut block {
+                Block::Figure { caption, .. } => {
+                    let caption = std::mem::take(caption);
+                    section.blocks.push(block);
+                    if !caption.is_empty() {
+                        section.blocks.push(kind("caption", caption));
+                    }
+                }
+                Block::Table(table) => {
+                    let caption = std::mem::take(&mut table.caption);
+                    section.blocks.extend([kind("table-caption", caption), block]);
+                }
+                _ => section.blocks.push(block),
+            }
+        }
+    }
+    doc
+}
+
+#[test]
+fn a_caption_that_is_kept_with_an_image_or_a_table_stands_as_one_of_its_own_does() {
+    let words = "What was seen of it on the shore, in the evening, when the lantern was lit and the tide came in.";
+    let mut large = crate::set::table_tests::table(60, 3, |r, c| vec![text(&format!("{r} and {c}"))]);
+    large.caption = vec![text(words), note(9, 3)];
+    let mut small = crate::set::table_tests::table(5, 3, |r, c| vec![text(&format!("{r} and {c}"))]);
+    small.caption = vec![text("Few of them.")];
+    let named = |mut block: Block| {
+        if let Block::Figure { id, .. } = &mut block {
+            *id = "boxed".into();
+        }
+        block
+    };
+    let doc = of(vec![
+        prose(60, 1),
+        shot(70, None, None, words),
+        prose(200, 2),
+        shot(40, Some(Stand::Left), Some(true), words),
+        prose(220, 3),
+        shot(100, None, None, ""),
+        Block::Table(small),
+        prose(120, 4),
+        shot(50, Some(Stand::Right), None, "One."),
+        prose(300, 5),
+        named(shot(100, None, None, words)),
+        Block::Table(large),
+        prose(60, 6),
+    ]);
+    let kept = with_kept(&doc);
+    let (mut all, mut notes) = (0, 0);
+    for (figure, table) in [
+        (json!({}), json!({})),
+        (json!({"captionAt": "over", "captionRoom": 11}), json!({"captionAt": "under"})),
+        (json!({"captionAt": "beside", "align": "end"}), json!({"fits": true, "align": "start"})),
+        (
+            json!({"captionAt": "on", "ground": "#eeeeee", "inset": 5}),
+            json!({"captionAt": "under", "around": "square"}),
+        ),
+        (json!({"captionAt": "beside", "turn": 20, "around": "shape"}), json!({"sideways": true})),
+        (json!({"height": 150, "fits": false}), json!({"captionRoom": 0, "width": 120})),
+    ] {
+        let boxed = json!({"carries": {"figure": "boxed"}, "top": 0, "outer": -90, "width": 80, "away": 6});
+        let mut d = plain(json!({
+            "styles": {"figure": figure, "table": table},
+            "pages": {"text": {"outer": 100, "width": 380, "boxes": {"boxed": boxed}}}
+        }));
+        // What is said of a caption is said of either.
+        d.styles.entry("caption".into()).or_default().extend(json!({"italic": true}).as_object().unwrap().clone());
+        let (one, other) = (made(&doc, &d), made(&kept, &d));
+        let drawn = |(flow, pages): &(Flow, Vec<Page>)| {
+            let running = running::of(flow, pages, &d);
+            pages.iter().zip(&running).map(|(page, running)| svg(flow, page, running)).collect::<Vec<_>>()
+        };
+        assert_eq!(one.1.len(), other.1.len(), "{figure} {table}");
+        for (n, (a, b)) in drawn(&one).iter().zip(drawn(&other)).enumerate() {
+            assert!(*a == b, "page {} of {figure} {table}", n + 1);
+        }
+        all += one.1.len();
+        notes += other.1.iter().flat_map(put_on).filter(|put| matches!(put.of, Of::Note { .. })).count();
+        maps_are_right(&kept, &Book::new(read_in(&kept, &d, STYLE), d.clone()));
+    }
+    assert!(all > 40 && notes >= 6, "{all} {notes}");
+}
+
+fn put_on(page: &Page) -> impl Iterator<Item = &Put> {
+    page.boxes.iter().flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things)
+}
+
+/// Where the lines of some words stand on a page: from where, how high up, and how wide.
+fn words_at(flow: &Flow, page: &Page, words: &str) -> Vec<(f64, f64, f64)> {
+    let of = |put: &Put| match put.what {
+        Stands::Line(line) => {
+            let text = flow.text(put.of)?;
+            let set = text.set(&line);
+            text.ready.text[line.start..line.end].contains(words).then_some((put.x + set.start, put.y, set.width))
+        }
+        _ => None,
+    };
+    put_on(page).filter_map(of).collect()
+}
+
+#[test]
+fn a_line_with_the_source_stands_under_a_table_whose_caption_is_over_it_and_where_that_ends() {
+    let source = || kind("source", vec![text("By one who counted.")]);
+    let doc = |rows: usize| {
+        let mut table = crate::set::table_tests::table(rows, 2, |r, c| vec![text(&format!("{r} and {c}"))]);
+        table.caption.clear();
+        of(vec![
+            prose(30, 1),
+            kind("table-caption", vec![text("How many")]),
+            Block::Table(table),
+            source(),
+            prose(40, 2),
+        ])
+    };
+    let d = plain(json!({"styles": {"source": {"based": "caption"}}}));
+    let (flow, pages) = made(&doc(4), &d);
+    let (over, under) = (words_at(&flow, &pages[0], "How many")[0], words_at(&flow, &pages[0], "By one")[0]);
+    assert!(over.1 < under.1 && words_at(&flow, &pages[0], "4 and 1")[0].1 < under.1);
+    let (flow, pages) = made(&doc(80), &d);
+    let on =
+        |words: &str| (0..pages.len()).filter(|&n| !words_at(&flow, &pages[n], words).is_empty()).collect::<Vec<_>>();
+    let ends = on("80 and 1");
+    assert_eq!((on("How many"), on("By one")), (vec![0], ends.clone()));
+    assert!(ends[0] > 0);
+}
+
+#[test]
+fn what_goes_along_with_several_beside_each_other_stands_under_them_all() {
+    let row = Block::Row { items: vec![shot(50, None, None, ""), shot(50, None, None, "")] };
+    let doc = of(vec![row, kind("caption", vec![text("Two of them.")]), prose(30, 1)]);
+    let (flow, pages) = made(&doc, &plain(json!({})));
+    let foot = put_on(&pages[0]).filter_map(|put| match put.what {
+        Stands::Picture { height, .. } => Some(put.y + height),
+        _ => None,
+    });
+    let foot = foot.fold(0.0, f64::max);
+    let said = words_at(&flow, &pages[0], "Two of them.")[0];
+    assert!(said.1 > foot && said.1 < foot + 25.0, "{said:?} under {foot}");
+}
+
+#[test]
+fn the_number_beside_an_equation_is_a_caption_that_stands_at_the_end_of_its_line() {
+    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), label: None, align: None };
+    let number = || kind("caption", vec![text("("), count("", "1"), text(")")]);
+    let refers = Inline::CrossRef { target: "q".into(), form: Default::default() };
+    let doc = of(vec![para(vec![text("As in "), refers]), equation("a^2 + b^2 = c^2"), number(), prose(30, 1)]);
+    let of_equation = |more: Value| {
+        let d = plain(json!({"styles": {"equation": more}}));
+        let (flow, pages) = made(&doc, &d);
+        maps_are_right(&doc, &Book::new(read_in(&doc, &d, STYLE), d.clone()));
+        assert_eq!(words_at(&flow, &pages[0], "As in (1)").len(), 1);
+        let whole = put_on(&pages[0]).find_map(|put| match put.what {
+            Stands::Whole { scale, .. } => Some((put.x, put.y, flow.whole(put.of)?.width().to_pt() * scale)),
+            _ => None,
+        });
+        let after = words_at(&flow, &pages[0], "").iter().map(|line| line.1).nth(2).unwrap();
+        (whole.unwrap(), words_at(&flow, &pages[0], "(1)")[1], after)
+    };
+    let (whole, said, after) = of_equation(json!({}));
+    assert!((said.0 + said.2 - 260.0).abs() < 0.5 && (said.1 - whole.1).abs() < 0.01, "{whole:?} {said:?}");
+    assert!((whole.0 + whole.2 / 2.0 - 130.0).abs() < 0.5);
+    // Before it, or under it, as is said.
+    let (whole, said, _) = of_equation(json!({"signFirst": true}));
+    assert!(said.0 < 0.5 && (said.1 - whole.1).abs() < 0.01);
+    let (whole, said, lower) = of_equation(json!({"captionAt": "under", "captionRoom": 9}));
+    assert!(said.1 > whole.1 + 9.0 && lower > after + 9.0, "{whole:?} {said:?} {lower} {after}");
 }

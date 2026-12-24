@@ -16,9 +16,9 @@
 //!   the foot or at the head than it is to have there; a paragraph that is
 //!   kept together, divided; and a picture with no room, put off to a later
 //!   page. Besides, fewer lines on the last page before what begins a page
-//!   than may stand alone there (`end_lines`, `keeping.rs`). Only the running
-//!   text is looked at, and a page is told of once: the first of those, in
-//!   that order. The lines at the foot, at the head and on such a last page
+//!   than may stand alone there (`end_lines`, `keeping.rs`). The running text
+//!   is looked at, and then every text of its own that goes on through boxes;
+//!   and a page is told of once: the first of those, in that order. The lines at the foot, at the head and on such a last page
 //!   are told wherever they are; the rest only where something adjusted by
 //!   hand stands on one of the two pages about the place.
 //!
@@ -41,10 +41,10 @@ use serde_json::Value;
 
 use super::told::{PagesMade, Trouble};
 use crate::read::adjusting::{Adjusted, On, Pin};
-use crate::read::reading::{Place, What};
+use crate::read::reading::{Cargo, Place, What};
 use crate::read::settings::{Begins, Said};
 use crate::set::book::Book;
-use crate::set::flow::{Flow, Of, Put, Stands};
+use crate::set::flow::{At, Flow, Of, Put, Rest, Stands, State};
 use crate::set::lines::Line;
 use crate::set::paging::{Holds, Left, Page, PageBox};
 use crate::set::source::source_of;
@@ -239,8 +239,7 @@ fn holds_all(all: &Said, said: &Said) -> bool {
 /// What is told of a box that has no room for all it carries: what it
 /// contains, the element or the picture by its id, and what of that is left
 /// over, which is not printed.
-pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
-    let flow = &book.flow;
+pub fn over(flow: &Flow, page: &Page, of: &PageBox) -> Trouble {
     let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
     let contains = of.named.as_deref().map(str::to_owned).or_else(|| {
         let first = things().next()?;
@@ -320,39 +319,109 @@ pub(crate) fn thing_of(flow: &Flow, put: &Put) -> Option<(Thing, Place)> {
 // A rule broken
 // ---------------------------------------------------------------------------
 
-/// The lines of the running text on a page, in their order, with what each is of.
-fn running_lines(page: &Page) -> Vec<(Of, &Line)> {
-    let text = page.boxes.iter().filter(|of| matches!(of.holds, Holds::Text(_)));
-    let things = text.flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things);
-    things.filter_map(|put| if let Stands::Line(line) = &put.what { Some((put.of, line)) } else { None }).collect()
+/// A text that goes on from page to page: the running text, or one of its own that boxes show, by its id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Which<'a> {
+    Running,
+    Own(&'a str),
 }
 
-/// The last thing of the running text on a page is a line, and not a picture after it.
-fn ends_with_a_line(page: &Page) -> bool {
-    let text = page.boxes.iter().rev().find(|of| matches!(of.holds, Holds::Text(_)) && !of.holds.pieces().is_empty());
-    let last = text.and_then(|of| of.holds.pieces().iter().rev().find_map(|piece| piece.filled.things.last()));
-    last.is_some_and(|put| matches!(put.what, Stands::Line(_)))
+/// Where a text goes on after a page.
+struct Further<'a> {
+    at: At,
+    begins: Begins,
+    put_off: &'a [At],
 }
 
-/// Whether a page has text and nothing else in its running text that is hung, a picture or a table.
-fn only_lines(page: &Page) -> bool {
-    let text = page.boxes.iter().filter(|of| matches!(of.holds, Holds::Text(_)));
-    let mut things = text.flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things);
-    !things.any(|put| matches!(put.what, Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole { .. }))
+impl Which<'_> {
+    fn is_in(self, of: &PageBox) -> bool {
+        match self {
+            Which::Running => matches!(of.holds, Holds::Text(_)),
+            Which::Own(id) => matches!(of.holds, Holds::Carried(_)) && of.named.as_deref() == Some(id),
+        }
+    }
+
+    /// The boxes on a page that have it, in the order that it goes through them.
+    fn boxes(self, page: &Page) -> Vec<&PageBox> {
+        let mut all: Vec<&PageBox> = page.boxes.iter().filter(|of| self.is_in(of)).collect();
+        if self != Which::Running {
+            all.sort_by(|a, b| a.comes.total_cmp(&b.comes));
+        }
+        all
+    }
+
+    fn things(self, page: &Page) -> impl DoubleEndedIterator<Item = &Put> {
+        self.boxes(page).into_iter().flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things)
+    }
+
+    /// Its lines on a page, in their order, with what each is of.
+    fn lines(self, page: &Page) -> Vec<(Of, &Line)> {
+        self.things(page)
+            .filter_map(|put| if let Stands::Line(line) = &put.what { Some((put.of, line)) } else { None })
+            .collect()
+    }
+
+    /// The last thing of it on a page is a line, and not a picture after it.
+    fn ends_with_a_line(self, page: &Page) -> bool {
+        self.things(page).next_back().is_some_and(|put| matches!(put.what, Stands::Line(_)))
+    }
+
+    /// Whether a page has text and nothing else in it that is hung, a picture or a table.
+    fn has_only_lines(self, page: &Page) -> bool {
+        !self
+            .things(page)
+            .any(|put| matches!(put.what, Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole { .. }))
+    }
+
+    /// Where it goes on after a page; nothing where it has ended.
+    fn further<'p>(self, flow: &Flow, page: &'p Page) -> Option<Further<'p>> {
+        let id = match self {
+            Which::Running => {
+                let State { at, begins, put_off, .. } = &page.next;
+                return Some(Further { at: *at, begins: *begins, put_off });
+            }
+            Which::Own(id) => id,
+        };
+        let is_it = |rest: &&Rest| {
+            let of = flow.left_of(rest).and_then(|item| flow.carried_by(item));
+            of.is_some_and(|of| flow.read.carried[of].cargo.id() == Some(id))
+        };
+        page.next.waits.iter().find(is_it).map(|rest| {
+            let begins = if rest.page { Begins::Page } else { Begins::Text };
+            Further { at: rest.at, begins, put_off: &rest.put_off }
+        })
+    }
 }
 
 /// Where pages break the rules of how they end: the least lines of a paragraph and of the last
 /// page before what begins a page everywhere, the rest where something adjusted by hand is near.
 fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
+    let mut told: Vec<Option<Trouble>> = vec![None; book.pages.len()];
+    broken_in(book, Which::Running, &adjusted_near, &mut told);
+    for carried in &book.flow.read.carried {
+        if let Cargo::Element(id) = &carried.cargo
+            && !carried.same
+        {
+            broken_in(book, Which::Own(id), &adjusted_near, &mut told);
+        }
+    }
+    told.into_iter().flatten().collect()
+}
+
+/// The same of one text, each page told of once.
+fn broken_in(book: &Book, which: Which, adjusted_near: &dyn Fn(usize) -> bool, told: &mut [Option<Trouble>]) {
     let (flow, pages) = (&book.flow, &book.pages);
-    let mut told: Vec<Option<Trouble>> = vec![None; pages.len()];
     let place = |of: Of| source_of(flow, of).map(|source| source.place);
-    for (n, page) in pages.iter().enumerate() {
-        let Some(next) = pages.get(n + 1) else { continue };
-        let near = adjusted_near(n) || adjusted_near(n + 1);
-        let here = running_lines(page);
+    let has = |n: &usize| which == Which::Running || pages[*n].boxes.iter().any(|of| which.is_in(of));
+    let all: Vec<usize> = (0..pages.len()).filter(has).collect();
+    for two in all.windows(2) {
+        let (n, after) = (two[0], two[1]);
+        let (page, next) = (&pages[n], &pages[after]);
+        let near = adjusted_near(n) || adjusted_near(after);
+        let here = which.lines(page);
         let Some(&(last, line)) = here.last() else { continue };
-        let goes_on = !flow.is_done(&page.next.at) && page.next.begins == Begins::Text;
+        let Some(further) = which.further(flow, page) else { continue };
+        let goes_on = !flow.is_done(&further.at) && further.begins == Begins::Text;
         let mut tell = |at: usize, rule: Rule, of: Of, room: Option<f64>| {
             if told[at].is_none()
                 && let Some(place) = place(of)
@@ -360,20 +429,20 @@ fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
                 told[at] = Some(Trouble::Broken { page: at + 1, rule, place, room });
             }
         };
-        if ends_with_a_line(page) && goes_on {
+        if which.ends_with_a_line(page) && goes_on {
             let look = flow.look(last);
             if line.end_of_paragraph {
-                let after = flow.read.items.get(page.next.at.item).filter(|_| page.next.at.at == 0);
-                if near && look.with_next && !look.run_in && after.is_some() {
+                let there = flow.read.items.get(further.at.item).filter(|_| further.at.at == 0);
+                if near && look.with_next && !look.run_in && there.is_some() {
                     // As many lines of what follows as may begin a page, with the room between the two, and
                     // half a line more for what keeps the text from what is in its way.
-                    let next = flow.look(Of::Item(page.next.at.item));
+                    let next = flow.look(Of::Item(further.at.item));
                     let lines = (f64::from(next.orphans.max(1)) + 0.5) * next.line_spacing;
                     tell(n, Rule::Heading, last, Some(lines + look.after.max(next.before)));
                 }
             } else {
                 let of_it = |lines: &[(Of, &Line)]| lines.iter().filter(|(of, _)| *of == last).count();
-                let there = running_lines(next);
+                let there = which.lines(next);
                 let (on_this, on_next) = (of_it(&here), of_it(&there));
                 let begun = here.iter().find(|(of, _)| *of == last).is_some_and(|(_, line)| line.start == 0);
                 let ends =
@@ -386,24 +455,28 @@ fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
                 } else if begun && on_this < look.orphans as usize {
                     tell(n, Rule::Foot, last, Some((look.orphans as usize - on_this) as f64 * spacing));
                 } else if ends && on_next > 0 && on_next < look.widows as usize {
-                    tell(n + 1, Rule::Head, last, Some(on_next as f64 * spacing));
+                    tell(after, Rule::Head, last, Some(on_next as f64 * spacing));
                 }
             }
         }
         // The next page is the last before what begins a page, and has fewer lines than may stand alone there.
-        let there: Vec<_> = running_lines(next).into_iter().filter(|(of, _)| matches!(of, Of::Item(_))).collect();
+        let there: Vec<_> = which.lines(next).into_iter().filter(|(of, _)| matches!(of, Of::Item(_))).collect();
         if goes_on
-            && !flow.page_begins(&page.next.at)
-            && flow.page_begins(&next.next.at)
+            && !flow.page_begins(&further.at)
+            && which.further(flow, next).is_some_and(|further| flow.page_begins(&further.at))
             && let Some(&(first, _)) = there.first()
             && there.len() < flow.look(first).end_lines as usize
-            && only_lines(next)
+            && which.has_only_lines(next)
         {
-            tell(n + 1, Rule::End, first, Some(there.len() as f64 * flow.look(first).line_spacing));
+            tell(after, Rule::End, first, Some(there.len() as f64 * flow.look(first).line_spacing));
         }
         // What was put off on this page, and not on one before it.
-        let later = if near { page.next.put_off.as_slice() } else { &[] };
-        for at in later.iter().filter(|at| !page.from.put_off.contains(at)) {
+        let later = if near { further.put_off } else { &[] };
+        let before = match which {
+            Which::Running => page.from.put_off.clone(),
+            Which::Own(_) => page.from.waits.iter().flat_map(|rest| rest.put_off.iter().copied()).collect(),
+        };
+        for at in later.iter().filter(|at| !before.contains(at)) {
             if let Some(item) = flow.read.items.get(at.item) {
                 let of = match item.what {
                     What::Table(_) => Of::Item(at.item),
@@ -421,5 +494,4 @@ fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
             }
         }
     }
-    told.into_iter().flatten().collect()
 }

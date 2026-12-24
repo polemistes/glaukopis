@@ -17,6 +17,9 @@ document-works-cited = Works Cited
 document-references-and-notes = References and Notes
 document-contents = Contents
 document-figure = Figure
+# The line that a box prints where its text goes on on another page, or comes from one, before the number of that page.
+document-continued-on = Continued on page
+document-continued-from = Continued from page
 document-fig = Fig.
 document-figures = Figures
 document-table = Table

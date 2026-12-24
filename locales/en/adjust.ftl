@@ -536,6 +536,17 @@ adjust-stands-in-box = Vertical alignment
     .also = vertical alignment
 adjust-empty = Keep when empty
 adjust-anew = Count from 1
+# Of a box with an element, on every page that has the box: it does not go on there, but is the same on each. A switch.
+adjust-same = The same on each page
+    .also = header, footer, repeat
+# Whether the name of the element that is in a box is printed over it. A switch.
+adjust-heading = Heading
+    .also = name, title
+# A box is no higher than the text in it. A switch.
+adjust-as-content = As high as its text
+# The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
+adjust-continued-on = Continued on page
+adjust-continued-from = Continued from page
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Shrink to fit, down to
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
@@ -602,8 +613,8 @@ adjust-contents-order = Order
 adjust-contents-document = As in the document
 adjust-contents-alphabet = Alphabetical
 adjust-contents-of = Only
-adjust-contents-label = Label
     .also = register, poems, songs
+adjust-contents-label = Label
 # All the elements that the contents has, and not those of one level or other part only.
 adjust-contents-all = All
 adjust-lines-every = Every so many lines

@@ -163,6 +163,9 @@ pub enum Says {
     Number,
     /// How many there have been by now with the same standing before it in its paragraph.
     Count,
+    /// Of a text that goes through boxes: the number of the page that the next of them is on, and the one before it.
+    Next,
+    Previous,
 }
 
 /// What words point by.

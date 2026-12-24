@@ -22,7 +22,7 @@ fn drawn(name: &str, element: &str, block: Option<u32>, mut said: Value) -> Valu
 
 /// At the side of the text, so far down and so high.
 fn beside(carries: Value, top: f64, height: f64) -> Value {
-    json!({"carries": carries, "outer": -90, "width": 80, "top": top, "height": height})
+    json!({"carries": carries, "heading": true, "outer": -90, "width": 80, "top": top, "height": height})
 }
 
 fn three() -> Document {
@@ -151,7 +151,7 @@ fn the_text_in_a_box_is_of_the_style_that_the_box_says() {
     let smaller = made(&three(), &d, &said(json!({"textStyle": "quote", "style": {"size": 9}})));
     assert_eq!(styles(&smaller)[1], ("quote".to_owned(), 9.0));
     // So does a box of a design.
-    let boxes = json!({"x": {"carries": {"element": "b"}, "textStyle": "quote", "outer": -90, "width": 80, "top": 0}});
+    let boxes = json!({"x": {"carries": {"element": "b"}, "heading": true, "textStyle": "quote", "outer": -90, "width": 80, "top": 0}});
     let mut laid =
         design(json!({"pages": {"first": {"boxes": boxes}}, "uses": {"all": {"page": "first", "then": ["text"]}}}));
     laid.styles.insert("quote".into(), serde_json::from_value(json!({"italic": true, "size": 12})).unwrap());

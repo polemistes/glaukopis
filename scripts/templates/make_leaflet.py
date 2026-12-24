@@ -78,17 +78,17 @@ def sides(paper, fold):
         "height": 96, "shrink": 0.3, "stands": "end", "style": "@title",
     }
     boxes[side]["front"] = {
-        "carries": {"element": ""}, "panel": n, "top": r(picture_high + 14 + 96 + 8 - M["top"]), "foot": 0,
+        "carries": {"element": ""}, "heading": True, "panel": n, "top": r(picture_high + 14 + 96 + 8 - M["top"]), "foot": 0,
         "shrink": 0.6, "style": "@front",
     }
     # The back: a box for an element at the foot of its panel, as who it is from and how they are reached.
     side, n = places["back"]
-    boxes[side]["back"] = {"carries": {"element": ""}, "panel": n, "top": 0, "foot": 0, "stands": "end",
+    boxes[side]["back"] = {"carries": {"element": ""}, "heading": True, "panel": n, "top": 0, "foot": 0, "stands": "end",
                            "style": "@back"}
     # The flap, which is seen when the front is opened: a box for an element.
     if places["flap"]:
         side, n = places["flap"]
-        boxes[side]["flap"] = {"carries": {"element": ""}, "panel": n, "top": 0, "foot": 0, "style": "@flap"}
+        boxes[side]["flap"] = {"carries": {"element": ""}, "heading": True, "panel": n, "top": 0, "foot": 0, "style": "@flap"}
     # The text, panel by panel.
     for k, (side, n) in enumerate(places["text"]):
         name = "text" if k == 0 else f"text-{k + 1}"

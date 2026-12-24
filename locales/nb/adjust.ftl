@@ -525,6 +525,17 @@ adjust-stands-in-box = Loddrett justering
     .also = loddrett justering
 adjust-empty = Behold når tom
 adjust-anew = Tell fra 1
+# Om en boks med et element, på hver side som har boksen: det fortsetter ikke der, men er det samme på hver av dem. En bryter.
+adjust-same = Det samme på hver side
+    .also = topptekst, bunntekst, gjenta
+# Om navnet på elementet som er i en boks, trykkes over det. En bryter.
+adjust-heading = Overskrift
+    .also = navn, tittel
+# En boks er ikke høyere enn teksten i den. En bryter.
+adjust-as-content = Så høy som teksten
+# Linjen som en boks trykker nederst der teksten i den fortsetter på en annen side, og den øverst der den kommer fra en. Brytere.
+adjust-continued-on = Fortsetter på side
+adjust-continued-from = Fortsatt fra side
 # En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
 adjust-shrink = Krymp ved behov, ned til
 adjust-fits = Gjør mindre så det får plass
@@ -588,8 +599,8 @@ adjust-contents-order = Rekkefølge
 adjust-contents-document = Som i dokumentet
 adjust-contents-alphabet = Alfabetisk
 adjust-contents-of = Bare
-adjust-contents-label = Etikett
     .also = register, dikt, sanger
+adjust-contents-label = Etikett
 # Alle elementene innholdsfortegnelsen har, og ikke bare de på ett nivå eller av én annen del.
 adjust-contents-all = Alle
 adjust-lines-every = Hver så mange linjer

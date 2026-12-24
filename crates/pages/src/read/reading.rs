@@ -34,12 +34,13 @@ use super::letters::Shaped;
 use super::made::AUTHORS;
 pub use super::made::Listed;
 use super::order::{Is, Stretch, in_order};
+use super::own;
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over};
 use super::shapes::Around;
 use super::sheet::{Carries, TEXT_STYLE};
-use super::standing::{FIGURE, OwnWidth, Standing};
+use super::standing::{CaptionAt, FIGURE, OwnWidth, Standing};
 use super::toned::Toned;
 use super::within::{Holds, Within};
 use glaukopis_base::tr;
@@ -86,6 +87,9 @@ pub enum Step {
     /// A paragraph that the program makes there, as an entry of a contents or
     /// a line of a title page, by its number among those.
     Made(u32),
+    /// In no element, but in the design of a box: the line that this prints where its text goes on on another page, 0, or
+    /// comes from one, 1.
+    Onward(u32),
 }
 
 /// Where a text stands in the document: the element it is of, and the way
@@ -149,6 +153,8 @@ pub struct Element {
     pub design: usize,
     /// It is in none of the document's texts, and printed only where a box shows it.
     pub apart: bool,
+    /// It is in a text of its own, which a box shows.
+    pub in_own: bool,
     /// It is none of the document's, but the notes that stand at the end of
     /// the one over it, or of the document (`ends.rs`). Such come last of all
     /// elements, wherever their things are in the row.
@@ -216,6 +222,10 @@ pub struct Carried {
     pub on: Option<usize>,
     /// It is in none of the document's texts: what of it no box has is printed nowhere.
     pub apart: bool,
+    /// It is the same on every page that has its box, and does not go on (`set/same.rs`).
+    pub same: bool,
+    /// Of a text of its own: every how many of its lines show their number, and on which side, where they are counted.
+    pub lines: Option<(u32, Side)>,
 }
 
 /// A paragraph.
@@ -281,6 +291,10 @@ pub struct Item {
     /// The note that it is, by its number in [`Read::notes`], where it is one that stands at the end.
     pub note: Option<usize>,
     pub what: What,
+    /// The paragraphs that go along with it, as its caption (`kept.rs`): those before it in the text, so many, and then
+    /// those after it.
+    pub kept: Vec<Item>,
+    pub kept_before: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -308,6 +322,8 @@ pub struct Formula {
     pub parts: Vec<Thing>,
     pub number: Option<Arc<Ready>>,
     pub align: Option<Stand>,
+    /// Where the paragraphs that go along with it stand, and how far from it.
+    pub caption: (CaptionAt, f64),
 }
 
 #[derive(Debug, Clone)]
@@ -483,6 +499,7 @@ impl Read {
         }
         fn go<'a>(items: &'a [Item], show: &mut dyn FnMut(&Place, &'a Text)) {
             for item in items {
+                go(&item.kept, show);
                 match &item.what {
                     What::Text(text) => show(&item.place, text),
                     What::Picture(p) => caption(&item.place, &p.caption, show),
@@ -532,11 +549,15 @@ pub(crate) fn read_counted(
     asked: Answers,
     pictures: Option<&std::path::Path>,
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
-    let within = Within::of(row, design, &nearer.within);
+    let mut within = Within::of(row, design, &nearer.within);
     // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
     let drawn: Vec<Drawn> = nearer.adjusted.iter().filter_map(Adjusted::names).collect();
-    let (settled, pages) = settle(row, design, &within, &drawn);
+    let (mut settled, pages) = settle(row, design, &within, &drawn);
     let figures = figures(&settled, &pages, &drawn);
+    // What a box shows is a text of its own, whose levels and design are not those of the document.
+    let mut row = row.to_vec();
+    own::settle(&mut row, &mut settled, &mut within, design, nearer);
+    let row = &row[..];
     let mut reader = Reader {
         doc,
         row,
@@ -574,6 +595,7 @@ pub(crate) fn read_counted(
         line_before: 0.0,
         noted: [0; 2],
         counted: None,
+        texts: Vec::new(),
         ending: Vec::new(),
         ends_boxed: false,
         ends: Rc::from([]),
@@ -672,6 +694,13 @@ pub(super) enum Target<'a> {
         number: Option<Written>,
         name: &'a [Inline],
     },
+}
+
+/// How far the notes of a text are counted, and those of it that are still to stand at an end.
+struct Noted {
+    noted: [u32; 2],
+    counted: Option<usize>,
+    ending: Vec<Ending>,
 }
 
 /// How far one has come in a paragraph.
@@ -814,6 +843,8 @@ pub(super) struct Reader<'a> {
     noted: [u32; 2],
     /// The element that they were counted from 1 at.
     counted: Option<usize>,
+    /// How far they were counted in the texts that the one which is read now stands in, the innermost last.
+    texts: Vec<Noted>,
     /// The notes that are to stand at the next end, and whether that is in the box that what is read now is in.
     pub(super) ending: Vec<Ending>,
     ends_boxed: bool,
@@ -877,6 +908,29 @@ impl<'a> Reader<'a> {
         self.design = self.within.design(self.by).unwrap_or(self.whole);
     }
 
+    /// The design of the text that is read: that of the document, or of a text of its own.
+    pub(super) fn of_text(&self) -> &'a Design {
+        self.of_text_at(self.element)
+    }
+
+    /// The same of the text that an element is in.
+    pub(super) fn of_text_at(&self, n: usize) -> &'a Design {
+        let own = self.settled.get(n).and_then(|of| self.settled[of.text?].text_design);
+        own.and_then(|by| self.within.design(by)).unwrap_or(self.whole)
+    }
+
+    /// A text of its own has been read, and that which it stands in goes on.
+    pub(super) fn leave(&mut self) {
+        if let Some(Noted { noted, counted, ending }) = self.texts.pop() {
+            (self.noted, self.counted, self.ending) = (noted, counted, ending);
+        }
+    }
+
+    /// Where the notes of the text that is read stand.
+    fn notes_at(&self) -> NotePlace {
+        self.of_text().notes.at
+    }
+
     /// From here on that of the document holds.
     pub(super) fn hold_whole(&mut self) {
         (self.design, self.by) = (self.whole, 0);
@@ -914,13 +968,12 @@ impl<'a> Reader<'a> {
         (self.box_, self.lane) = (0, Lane::Text);
         let text = self.under(Stands::of(super::design::TEXT));
         let note = self.under(Stands::of("note"));
-        let lines = &self.design.lines;
         Asides {
             text: text.look.clone(),
             number: self.named_look(&text, "line-number"),
             margin: self.named_look(&text, "line-margin"),
             note: self.sign_look(&note, "note"),
-            lines: lines.pages.then_some((lines.every.max(1), lines.side)),
+            lines: counted_lines(self.design),
             notes: self.design.notes.lines,
         }
     }
@@ -1018,22 +1071,27 @@ impl<'a> Reader<'a> {
         Arc::new(ready.done())
     }
 
+    /// A box names an image, a table or a formula, by its id.
+    pub(super) fn is_boxed(&self, id: &str) -> bool {
+        self.figures.contains_key(id)
+    }
+
     /// From here on what is read stands in a box that says this of its
     /// letters. Gives back what held before.
     fn give(&mut self, said: &Said) -> usize {
         let mut said = said.clone();
         // No page begins within a box.
         said.insert("begins".into(), "text".into());
-        let there = self.given.iter().position(|g| *g == said).unwrap_or_else(|| {
-            self.given.push(said);
-            self.given.len() - 1
-        });
+        let there = self.given_as(said);
         std::mem::replace(&mut self.box_, there)
     }
 
     /// Reads what stands in a box that carries it, as a text of its own.
     fn carry<T>(&mut self, taken: &Taken, cargo: Cargo, of: Option<usize>, read: impl FnOnce(&mut Self) -> T) -> T {
-        self.out.carried.push(Carried { cargo, of, on: taken.on, apart: self.apart });
+        let same = taken.how.same;
+        let lines = matches!(cargo, Cargo::Element(_)).then(|| counted_lines(self.of_text_at(self.out.elements.len())));
+        let lines = lines.flatten();
+        self.out.carried.push(Carried { cargo, of, on: taken.on, apart: self.apart, same, lines });
         let lane = Lane::Box(self.out.carried.len() - 1);
         let before = (self.give(&taken.how.style), std::mem::replace(&mut self.lane, lane));
         let out = read(self);
@@ -1111,22 +1169,18 @@ impl<'a> Reader<'a> {
     /// words may point to, wherever in the document they stand.
     fn count(&mut self, row: &'a [Stretch<'a>]) {
         let design = self.design;
-        let mut counted = Counted::new();
+        // Each text of its own is counted by itself.
+        let mut all: HashMap<Option<usize>, Counted> = HashMap::new();
         // Of a sign that asks for more numbers than there are, only those that there are.
         let write = |sign: Sign, numbers: &[u32]| sign.of_no_more(numbers.len()).write(numbers);
         for (n, stretch) in row.iter().enumerate() {
             self.hold(n);
-            // What only a box shows is counted with nothing, but by its fields.
-            if stretch.apart {
-                if let (Some(id), Some(name)) = (stretch.element, stretch.name) {
-                    self.targets.entry(id).or_insert(Target::Element { number: None, name });
-                }
+            // Of what no box shows nothing is read.
+            if stretch.apart && self.settled[n].within.is_none() {
                 self.headings.push(None);
-                if self.settled[n].within.is_some() {
-                    self.count_fields(n);
-                }
                 continue;
             }
+            let counted = all.entry(self.counted_in(n)).or_default();
             let mut number = None;
             if let Some(is) = &stretch.is {
                 // Counted with those of its id, from 1 again in each element of the level said, where it stands in one:
@@ -1150,7 +1204,7 @@ impl<'a> Reader<'a> {
                 // in has none it has none either, and is not counted.
                 let sign = Sign::read(&self.name_under(stretch).look.sign, self.language);
                 let mut before = Vec::new();
-                let mut over = self.settled[n].over;
+                let mut over = self.over_in_text(n);
                 // What stands in one of its own level, as what is deeper than the last level does, is counted with
                 // that, and has not its number before its own: a section under a section of chapter 3 is 3.3.
                 let rank = |is: &Is| is.level.or(is.like);
@@ -1161,7 +1215,7 @@ impl<'a> Reader<'a> {
                 while before.len() + 1 < sign.numbers() {
                     let Some(m) = over else { break };
                     if beside(m) {
-                        over = self.settled[m].over;
+                        over = self.over_in_text(m);
                         continue;
                     }
                     match counted.written(m) {
@@ -1169,9 +1223,9 @@ impl<'a> Reader<'a> {
                         None if before.is_empty() && row[m].is.is_some() => break,
                         None => {}
                     }
-                    over = self.settled[m].over;
+                    over = self.over_in_text(m);
                 }
-                let mut overs = std::iter::successors(self.settled[n].over, |&m| self.settled[m].over);
+                let mut overs = std::iter::successors(self.over_in_text(n), |&m| self.over_in_text(m));
                 let stands_in = overs.find(|&m| !beside(m)).is_some_and(|m| row[m].is.is_some());
                 let lacking = sign.numbers() > 1 && stands_in && before.is_empty();
                 let own = counted.next(&is.id, within, counts && !lacking);
@@ -1193,8 +1247,8 @@ impl<'a> Reader<'a> {
                 let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
                 let counts = look.numbered || !usual();
                 let carried = self.settled[n].within.is_some_and(|by| !self.settled[by].given);
-                let in_other =
-                    std::iter::successors(self.settled[n].over, |&m| self.settled[m].over).any(|m| row[m].is_other());
+                let mut overs = std::iter::successors(self.over_in_text(n), |&m| self.over_in_text(m));
+                let in_other = overs.any(|m| row[m].is_other());
                 if !carried && !in_other {
                     let numbers = counted.deeper(usize::from(stretch.level), counts);
                     // One that was given its number by hand has as much of it as there is.
@@ -1259,7 +1313,7 @@ impl<'a> Reader<'a> {
                                 Some(written) => before.insert(0, written.to_owned()),
                                 None => break,
                             }
-                            at = self.settled[m].over;
+                            at = self.over_in_text(m);
                         }
                         let own = counted.next(&format!("@{label}"), within, true);
                         let before: Vec<&str> = before.iter().map(String::as_str).collect();
@@ -1278,9 +1332,21 @@ impl<'a> Reader<'a> {
         self.counted_fields();
     }
 
-    /// The nearest element over one that is of the level with this id, or an other part that is like it.
+    /// The nearest element over one in its text that is of the level with this id, or an other part that is like it.
     fn over_of(&self, row: &[Stretch], n: usize, id: &str) -> Option<usize> {
-        std::iter::successors(self.settled[n].over, |&m| self.settled[m].over).find(|&m| self.is_like(&row[m], id))
+        std::iter::successors(self.over_in_text(n), |&m| self.over_in_text(m)).find(|&m| self.is_like(&row[m], id))
+    }
+
+    /// The text that an element is counted in: one of its own, by the element at the top of that, or that of the
+    /// document. The one at the top, where its name is printed, is counted where it stands.
+    fn counted_in(&self, n: usize) -> Option<usize> {
+        let text = self.settled[n].text;
+        if text == Some(n) { self.settled[n].over.and_then(|over| self.settled[over].text) } else { text }
+    }
+
+    /// The element right over one, where the two are counted in the same text.
+    fn over_in_text(&self, n: usize) -> Option<usize> {
+        self.settled[n].over.filter(|&over| self.counted_in(over) == self.counted_in(n))
     }
 
     /// The same, of the element itself or one over it.
@@ -1300,8 +1366,14 @@ impl<'a> Reader<'a> {
     /// is under it, one after another, into the same text.
     fn stretch(&mut self, n: usize, stretch: &Stretch<'a>) {
         let here = self.settled[n].clone();
-        self.go_home(here.within);
+        self.go_home(here.within, here.on);
         self.apart = stretch.apart;
+        // The notes of a text of its own are counted from 1, and stand at its own end.
+        if here.text == Some(n) {
+            let ending = std::mem::take(&mut self.ending);
+            self.texts.push(Noted { noted: self.noted, counted: self.counted, ending });
+            (self.noted, self.counted) = ([0; 2], None);
+        }
         // Of what no box shows nothing is read.
         if stretch.apart && here.within.is_none() {
             let (id, items) = (stretch.element.map(Into::into), self.out.items.len()..self.out.items.len());
@@ -1328,8 +1400,21 @@ impl<'a> Reader<'a> {
 
     /// From here on what is read goes on in the text of an element that a box
     /// carries, also where one under that stood in another; or in the running text.
-    pub(super) fn go_home(&mut self, within: Option<usize>) {
-        (self.box_, self.lane) = within.and_then(|n| self.homes.get(&n).copied()).unwrap_or((0, Lane::Text));
+    /// That has what the box for it says of its letters, on the pages of the element `on`, or of the document.
+    pub(super) fn go_home(&mut self, within: Option<usize>, on: Option<usize>) {
+        let home = within.and_then(|n| self.homes.get(&n).copied());
+        (self.box_, self.lane) = home.unwrap_or_else(|| {
+            let pages = on.and_then(|on| self.settled[on].pages.as_ref()).unwrap_or(&self.out.pages);
+            (self.given_as(pages.text.clone()), Lane::Text)
+        });
+    }
+
+    /// What a box says of its letters, by its number among all that is said so.
+    fn given_as(&mut self, said: Said) -> usize {
+        self.given.iter().position(|given| *given == said).unwrap_or_else(|| {
+            self.given.push(said);
+            self.given.len() - 1
+        })
     }
 
     /// What an element is called by what the design says of all like it: the
@@ -1367,7 +1452,7 @@ impl<'a> Reader<'a> {
             numbered: self.design.part(stretch.names()).numbered.unwrap_or(NumberShown::Never),
             together,
             listed: self.listed_plain(n),
-            level: stretch.level,
+            level: stretch.by_tree.as_ref().map_or(stretch.level, |there| there.level),
             depth: stretch.depth,
             items: from..from,
             over: here.over,
@@ -1375,9 +1460,10 @@ impl<'a> Reader<'a> {
             pages: here.pages.clone().map(Arc::new),
             design: self.by,
             apart: stretch.apart,
+            in_own: here.text.is_some(),
             notes: false,
         });
-        if here.again || (stretch.apart && here.taken.is_some()) {
+        if here.again {
             (self.noted, self.counted) = ([0; 2], Some(n));
         }
         // No line of it begins where one of another element ended.
@@ -1452,7 +1538,22 @@ impl<'a> Reader<'a> {
     pub(super) fn item(&self, place: Place, style: String, what: What) -> Item {
         let (element, lane) = (self.element, self.lane);
         let (opens, paired, after, pair, note) = (false, false, String::new(), None, None);
-        Item { place, element, kind: style.clone(), style, opens, paired, after, lane, pair, note, what }
+        let (kept, kept_before) = (Vec::new(), 0);
+        Item {
+            place,
+            element,
+            kind: style.clone(),
+            style,
+            opens,
+            paired,
+            after,
+            lane,
+            pair,
+            note,
+            what,
+            kept,
+            kept_before,
+        }
     }
 
     /// A thing is the name of an element, though a box carries it: the text after it begins as after one.
@@ -1502,12 +1603,31 @@ impl<'a> Reader<'a> {
 
     fn blocks(&mut self, list: &[Block], within: &Place, out: &mut Vec<Item>) {
         let shown = self.line_numbers(list);
+        let kept = self.all_kept(list, within);
         // How far each depth of a list has been counted, and for which kind.
         let mut counted: Vec<(u32, &str, u32)> = Vec::new();
         for (n, block) in list.iter().enumerate() {
             let place = within.to(Step::Block(n as u32));
+            // It is read with what it goes along with.
+            if kept.has(n) {
+                continue;
+            }
             let Block::Paragraph { name, indent, new, done, content, .. } = block else {
                 counted.clear();
+                let (before, after) = kept.of(n);
+                let with = |reader: &mut Self| {
+                    let mut all = reader.read_kept(list, before, within, &shown);
+                    let kept_before = all.len();
+                    let thing = reader.thing(block, &place);
+                    all.extend(reader.read_kept(list, after, within, &shown));
+                    match thing {
+                        Some((style, what)) => {
+                            vec![Item { kept: all, kept_before, ..reader.item(place.clone(), style, what) }]
+                        }
+                        // What cannot be shown leaves them to stand by themselves.
+                        None => all,
+                    }
+                };
                 let named = match block {
                     Block::Figure { id, .. } | Block::Equation { id, .. } => Some(id),
                     Block::Table(table) => Some(&table.id),
@@ -1515,19 +1635,13 @@ impl<'a> Reader<'a> {
                 };
                 let named = named.filter(|_| within.steps.is_empty()).and_then(|id| self.figures.remove_entry(id));
                 if let Some((id, style)) = named {
-                    let taken = Taken { on: None, how: How { style, anew: false } };
-                    let read = |reader: &mut Self| {
-                        reader.thing(block, &place).map(|(style, what)| reader.item(place.clone(), style, what))
-                    };
-                    out.extend(self.carry(&taken, Cargo::Figure(id), None, read));
+                    let taken = Taken { on: None, how: How { style, ..How::default() } };
+                    out.extend(self.carry(&taken, Cargo::Figure(id), None, with));
                     continue;
                 }
                 match block {
                     Block::Parallel { left, right } => self.beside_each_other(left, right, &place, out),
-                    _ => {
-                        let thing = self.thing(block, &place);
-                        out.extend(thing.map(|(style, what)| self.item(place, style, what)));
-                    }
+                    _ => out.extend(with(self)),
                 }
                 continue;
             };
@@ -1551,44 +1665,67 @@ impl<'a> Reader<'a> {
             } else {
                 counted.clear();
             }
-            let style = match name {
-                "text" => self.text.clone(),
-                _ if facts.base == "todo" && *done => {
-                    if self.design.styles.contains_key(&format!("{name}-done")) {
-                        format!("{name}-done")
-                    } else {
-                        "todo-done".into()
-                    }
-                }
-                _ => name.to_owned(),
-            };
-            let depth = *indent + 1;
+            let style = self.style_of_kind(name, *done);
             let before = match out.iter().rev().find(|i| (i.lane == self.lane || self.is_name(i)) && i.kind != AUTHORS)
             {
                 None if within.steps.is_empty() => self.before(),
                 before => before.filter(|i| !matches!(i.what, What::Opening(_))),
             };
             let after = self.after(&style, before);
-            let stands = Stands { style: &style, depth, steps: *indent, after: &after };
-            let look = self.under(stands).look.clone();
-            let sign = (listed || content.is_empty()).then(|| {
-                let sign = Sign::read(&look.sign, self.language);
-                match number.filter(|_| look.numbered) {
-                    Some(number) => sign.write(&[number]),
-                    None => Written { whole: look.sign.clone(), ..Default::default() },
-                }
-            });
-            let sign = sign.filter(|s| !s.whole.trim().is_empty());
-            let beside = (!shown[n].0.is_empty()).then(|| (shown[n].0.as_slice(), shown[n].1));
-            let verse = facts.base == "line";
-            let text = self.paragraph(&place, stands, content, sign.as_ref(), beside, verse);
-            if let Some(mut text) = text {
-                text.broken = self.broken(&style, &text.ready.look, out);
-                let kind = if listed { "list".to_owned() } else { style.clone() };
-                let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
-                out.push(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), after, ..item });
+            let Some(mut item) = self.one_paragraph(block, place, &shown[n], number, after) else { continue };
+            if let What::Text(text) = &mut item.what {
+                text.broken = self.broken(&style, &text.ready.look.clone(), out);
             }
+            out.push(item);
         }
+    }
+
+    /// The style of a paragraph of a kind, `done` where that is a point to tick which is ticked.
+    fn style_of_kind(&self, name: &str, done: bool) -> String {
+        match name {
+            "text" => self.text.clone(),
+            _ if kinds::facts(name, self.own).base == "todo" && done => {
+                let own = format!("{name}-done");
+                if self.design.styles.contains_key(&own) { own } else { "todo-done".into() }
+            }
+            _ => name.to_owned(),
+        }
+    }
+
+    /// One paragraph of a text, with its number where it is of a list, and the style that is said of it for what it
+    /// stands after; nothing of one with nothing in it.
+    pub(super) fn one_paragraph(
+        &mut self,
+        block: &Block,
+        place: Place,
+        (shown, side): &(Vec<Option<Shown>>, Side),
+        number: Option<u32>,
+        after: String,
+    ) -> Option<Item> {
+        let Block::Paragraph { name, indent, done, content, .. } = block else { return None };
+        let facts = kinds::facts(name, self.own);
+        if facts.base == "draft" {
+            return None;
+        }
+        let listed = facts.group == "list";
+        let style = self.style_of_kind(kinds::renamed(name), *done);
+        let depth = *indent + 1;
+        let stands = Stands { style: &style, depth, steps: *indent, after: &after };
+        let look = self.under(stands).look.clone();
+        let sign = (listed || content.is_empty()).then(|| {
+            let sign = Sign::read(&look.sign, self.language);
+            match number.filter(|_| look.numbered) {
+                Some(number) => sign.write(&[number]),
+                None => Written { whole: look.sign.clone(), ..Default::default() },
+            }
+        });
+        let sign = sign.filter(|s| !s.whole.trim().is_empty());
+        let beside = (!shown.is_empty()).then_some((shown.as_slice(), *side));
+        let verse = facts.base == "line";
+        let text = self.paragraph(&place, stands, content, sign.as_ref(), beside, verse)?;
+        let kind = if listed { "list".to_owned() } else { style.clone() };
+        let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
+        Some(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), after, ..item })
     }
 
     /// The numbers of the lines of each paragraph, and the side they stand on.
@@ -1666,7 +1803,9 @@ impl<'a> Reader<'a> {
                 let parts = self.asked.parts(true, tex).and_then(|parts| formula::parts(&parts, &under.look, true));
                 let (id, look, align) = (id.clone(), under.look.clone(), *align);
                 let parts = parts.unwrap_or_default();
-                ("equation".into(), What::Formula(Formula { id, look, formula, parts, number, align }))
+                let stands = self.design.standing(&under.said);
+                let caption = (stands.caption_at, stands.caption_room);
+                ("equation".into(), What::Formula(Formula { id, look, formula, parts, number, align, caption }))
             }
             Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
                 let of = place.to(Step::Caption);
@@ -1788,7 +1927,7 @@ impl<'a> Reader<'a> {
     /// How a picture or a table stands, by its style and by what the writer
     /// said of it alone: at which side, whether the text goes beside it, and
     /// how wide it is. What was said by hand on the page holds over both.
-    fn standing(
+    pub(super) fn standing(
         &mut self,
         style: &str,
         (align, wrap, wide): (Option<Stand>, Option<bool>, &mut Option<f64>),
@@ -1892,6 +2031,11 @@ impl<'a> Reader<'a> {
             let from = ready.text.len();
             ready.given(&sign.whole, &look, 0);
             ready.places.whole.push(from..ready.text.len());
+        }
+        // Of what is the same on every page a paragraph is not there where all that its fields say comes to nothing.
+        let same = matches!(self.lane, Lane::Box(n) if self.out.carried[n].same);
+        if same && ready.says == Some(false) && ready.fields.is_empty() {
+            return None;
         }
         // A list keeps an item that nothing is written in, as the writer sees it stand there.
         if ready.text.trim().is_empty() && apart.is_none() {
@@ -2269,7 +2413,11 @@ impl<'a> Reader<'a> {
     fn letter_of(&self, element: &Arc<str>, from: &There) -> Option<(usize, usize)> {
         let is_own = |e: &&Element| e.id.as_ref() == Some(element);
         let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
-        let own = items.find(|&item| self.out.items[item].place.steps == from.steps);
+        let is_there = |item: &Item| item.place.steps == from.steps;
+        let own = items.find(|&item| {
+            let item = &self.out.items[item];
+            is_there(item) || item.kept.iter().any(is_there)
+        });
         // A note of the element may stand at the end of what that is in.
         let is = |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(element);
         let item = own.or_else(|| self.out.items.iter().position(is))?;
@@ -2465,7 +2613,7 @@ impl<'a> Reader<'a> {
         here: &mut Here,
     ) {
         let n = self.out.notes.len();
-        let usual = self.whole.notes.at;
+        let usual = self.notes_at();
         let at_end = stands.unwrap_or(usual) == NotePlace::End;
         // Those that the writer set against what the others have are counted by themselves.
         let apart = stands.is_some_and(|stands| stands != usual);
@@ -2665,6 +2813,12 @@ impl<'a> Reader<'a> {
             }
         }
     }
+}
+
+/// Every how many of the lines of a page show their number, and on which side, where a design has them counted.
+fn counted_lines(design: &Design) -> Option<(u32, Side)> {
+    let lines = &design.lines;
+    lines.pages.then_some((lines.every.max(1), lines.side))
 }
 
 /// About so many letters go on a page, at the least.

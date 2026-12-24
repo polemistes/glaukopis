@@ -21,36 +21,39 @@ use crate::read::sheet::Rect;
 use crate::set::flow::{Aside, Flow, Put, Stands};
 use crate::set::leads::Where;
 use crate::set::lines::SetLine;
-use crate::set::paging::{Holds, Page, PageBox};
+use crate::set::paging::{Holds, Page, PageBox, Piece};
 use crate::set::quarter;
 use crate::set::running::{Running, SetWords};
+use crate::set::same::Set;
 use crate::set::source::{self, At};
 
 /// What a page is drawn with.
 #[derive(Clone, Copy)]
-struct Drawn<'a> {
+struct Drawn<'a, 'w> {
     flow: &'a Flow,
     page: &'a Page,
     running: &'a Running,
     /// Where everything stands that its words lead to, where they are to be pressed.
-    leads: Option<&'a Where<'a>>,
+    leads: Option<&'w Where<'w>>,
+    /// The name of the box that is drawn.
+    name: &'a str,
     /// For the window, whose pictures have no more dots than are seen.
     light: bool,
 }
 
 /// Draws a page, with what it says of itself.
 pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
-    drawn(Drawn { flow, page, running, leads: None, light: false })
+    drawn(Drawn { flow, page, running, leads: None, name: "", light: false })
 }
 
 /// The same with all that its words lead to, for what can be pressed.
 pub(super) fn leading<'a>(page: &'a Page, running: &'a Running, leads: &'a Where<'a>) -> Frame {
-    drawn(Drawn { flow: leads.flow, page, running, leads: Some(leads), light: false })
+    drawn(Drawn { flow: leads.flow, page, running, leads: Some(leads), name: "", light: false })
 }
 
 /// The same, `light` for the window, whose pictures have no more dots than are seen.
 pub(super) fn page_drawn(flow: &Flow, page: &Page, running: &Running, light: bool) -> Frame {
-    drawn(Drawn { flow, page, running, leads: None, light })
+    drawn(Drawn { flow, page, running, leads: None, name: "", light })
 }
 
 fn drawn(with: Drawn) -> Frame {
@@ -78,6 +81,15 @@ fn drawn(with: Drawn) -> Frame {
 
 /// Puts a box on the page, so much further to the left than it stands on its own.
 fn put_box(with: Drawn, of: &PageBox, empty: bool, left: f64, frame: &mut Frame) {
+    // A text that is the same on every page is set as it stands on this one.
+    let set = match &of.holds {
+        Holds::Same(same) if !empty => same.set(with.flow, of, with.running),
+        _ => None,
+    };
+    if let Some(Set { flow, of }) = &set {
+        return put_box(Drawn { flow, ..with }, of, empty, left, frame);
+    }
+    let with = Drawn { name: &of.name, ..with };
     if of.turn == 0.0 {
         return draw_box(with, of, empty, (left, 0.0), frame);
     }
@@ -99,6 +111,8 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
     }
     match &of.holds {
         Holds::Carried(pieces) if pieces.is_empty() && !of.stays => return,
+        // Nothing of it is printed here.
+        Holds::Same(_) if !of.stays => return,
         Holds::Words(words) => {
             let set = words.set(flow, running, &Rect { x, y, width, height }).filter(|_| !empty);
             if set.is_some() || of.stays {
@@ -123,7 +137,16 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
         let colour = of.look.border.as_deref().unwrap_or("#000000");
         fill(frame, [line.x - left, line.y - up, line.width, line.height], colour);
     }
-    for piece in of.holds.pieces() {
+    let onward: Vec<(Flow, Piece)> = of.onward.iter().filter_map(|line| line.set(running, &of.name)).collect();
+    for (flow, piece) in &onward {
+        pieces(Drawn { flow, ..with }, std::slice::from_ref(piece), (width, height), (left, up), frame);
+    }
+    pieces(with, of.holds.pieces(), (width, height), (left, up), frame);
+}
+
+/// Draws some pieces of a box so large, so much further to the left and up than they stand on the page.
+fn pieces(with: Drawn, all: &[Piece], (width, height): (f64, f64), (left, up): (f64, f64), frame: &mut Frame) {
+    for piece in all {
         // What is behind comes first.
         let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
             piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
@@ -172,7 +195,7 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
     match &put.what {
         Stands::Line(line) => {
             let Some(text) = flow.text(put.of) else { return };
-            let numbered = running.put_in(flow, put.of, line);
+            let numbered = running.put_in(flow, put.of, line, with.name);
             let (text, line) = numbered.as_ref().map_or((text, line), |(text, line)| (text, line));
             let set = text.set(line);
             set.onto(frame, x, y);
@@ -401,14 +424,17 @@ fn sheet(with: Drawn) -> typst_layout::Page {
 
 /// A page as a picture for the window, as it is when it is cut.
 pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
-    typst_svg::svg(&sheet(Drawn { flow, page, running, leads: None, light: true }), &typst_svg::SvgOptions::default())
+    typst_svg::svg(
+        &sheet(Drawn { flow, page, running, leads: None, name: "", light: true }),
+        &typst_svg::SvgOptions::default(),
+    )
 }
 
 /// The pages as Typst writes them as a PDF, for what we write to be held to.
 #[cfg(test)]
 pub(super) fn pdf_by_typst(flow: &Flow, pages: &[Page], running: &[Running]) -> Vec<u8> {
     let leads = Where::of(flow, pages);
-    let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads), light: false });
+    let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads), name: "", light: false });
     let sheets = pages.iter().zip(running).map(sheet).collect();
     let options = typst_pdf::PdfOptions { tagged: false, ..Default::default() };
     typst_pdf::pdf(&typst_layout::PagedDocument::new(sheets, Default::default()), &options).unwrap()

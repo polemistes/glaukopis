@@ -769,7 +769,7 @@ impl Flow {
         let calls = self.calls(item).iter().enumerate();
         let is_here = |of: Of, at: usize| match of {
             Of::Cell { nth, .. } => place(nth, at).is_some_and(|cut| !before(cut, from) && before(cut, to)),
-            _ if self.said_under(item) => to == set.end(),
+            of if self.is_said_under(of) => to == set.end(),
             _ => from == Cut::default(),
         };
         calls.filter(|(_, call)| is_here(call.of, call.at)).map(|(n, _)| n).collect()

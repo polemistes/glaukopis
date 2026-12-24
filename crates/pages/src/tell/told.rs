@@ -24,10 +24,10 @@ use crate::read::design::PageNumbers;
 use crate::read::fonts::{Carrying, Whose, fonts};
 use crate::read::held::Held;
 use crate::read::picture::Framed;
-use crate::read::reading::{Place, Step, What};
+use crate::read::reading::{Item, Place, Step, What};
 use crate::read::settings::{Pad, key_of};
 use crate::read::shapes::Shape;
-use crate::read::sheet::{ALL, Fit, Rect, Waits};
+use crate::read::sheet::{ALL, BoxDesign, Fit, Rect, Waits};
 use crate::set::book::Book;
 use crate::set::flow::{Flow, Of, Put, Stands};
 use crate::set::keeping::Why;
@@ -35,6 +35,7 @@ use crate::set::lines::{Line, SAME_ROOM};
 use crate::set::numbered::{self, By, LEVELS, first_level};
 use crate::set::paging::{Holds, Page, PageBox};
 use crate::set::running::Running;
+use crate::set::same::{self, Set};
 use crate::set::source::{self, Spot};
 use glaukopis_base::tr;
 
@@ -408,7 +409,10 @@ fn moved(book: &Book, page: &Page) -> bool {
 fn boxed(book: &Book) -> BTreeMap<String, (usize, usize)> {
     let mut out: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     for page in &book.pages {
-        let holding = page.boxes.iter().filter(|of| !of.holds.pieces().is_empty());
+        let holding = page.boxes.iter().filter(|of| match &of.holds {
+            Holds::Same(same) => same.items(&book.flow).next().is_some(),
+            holds => !holds.pieces().is_empty(),
+        });
         for id in holding.filter_map(|of| of.named.as_deref()) {
             out.entry(id.to_owned()).or_insert((page.number, page.number)).1 = page.number;
         }
@@ -458,10 +462,14 @@ impl<'a> Numbered<'a> {
         let read = &book.flow.read;
         let all = read.elements.iter().filter_map(|e| e.pages.as_ref()).chain([&read.pages]);
         let mut designs: HashMap<(usize, &str), bool> = HashMap::new();
+        // Of the elements that boxes show, those that say it.
+        let saying = same::saying_the_number(&book.flow);
+        let is_saying = |of: &BoxDesign| of.carries.element().is_some_and(|id| saying.contains(id));
         for pages in all {
             let design = read.design(pages).unwrap_or(&book.design);
             for name in &pages.designs {
-                let says = || design.boxes_of(name).iter().any(|(_, of)| of.carries.says_the_number());
+                let boxes = || design.boxes_of(name).into_iter();
+                let says = || boxes().any(|(_, of)| of.carries.says_the_number() || is_saying(&of));
                 designs.entry((pages.by, name)).or_insert_with(says);
             }
         }
@@ -522,7 +530,8 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
     let asides = &book.flow.read.asides;
     let mut looks = vec![&asides.number, &asides.margin, &asides.note];
     let boxes = book.pages.iter().flat_map(|page| &page.boxes);
-    looks.retain(|_| asides.lines.is_some() || asides.notes);
+    let counted = asides.lines.is_some() || book.flow.read.carried.iter().any(|carried| carried.lines.is_some());
+    looks.retain(|_| counted || asides.notes);
     looks.extend(boxes.filter_map(|of| if let Holds::Words(words) = &of.holds { Some(&words.look) } else { None }));
     for look in looks {
         let (key, name) = named(&look.font);
@@ -553,8 +562,20 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
 fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble> {
     let mut out = Vec::new();
     let mut gone = BTreeSet::new();
-    for page in &book.pages {
+    // What is the same on every page is told of once, by the first page that has it.
+    let mut same: BTreeSet<&str> = BTreeSet::new();
+    for (page, running) in book.pages.iter().zip(&book.running) {
         for of in &page.boxes {
+            if let Holds::Same(there) = &of.holds
+                && !page.shows_no_words()
+                && same.insert(&there.id)
+                && let Some(Set { flow, of }) = there.set(&book.flow, of, running)
+            {
+                if of.over {
+                    out.push(super::on_pages::over(&flow, page, &of));
+                }
+                out.extend(pictures_gone(&flow, page, &of));
+            }
             if let Holds::Image(image) = &of.holds
                 && image.seen.is_none()
                 && gone.insert(&image.of.file)
@@ -562,7 +583,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
                 out.push(Trouble::Picture { page: page.number, name: image.of.alt.trim().to_owned(), place: None });
             }
             if of.over {
-                out.push(super::on_pages::over(book, page, of));
+                out.push(super::on_pages::over(&book.flow, page, of));
             }
         }
         if let Some(first) = page.boxless {
@@ -571,19 +592,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
             let (name, lines, others, wide) = (String::new(), 0, 0, false);
             out.push(Trouble::Over { page: page.number, name, contains, lines, others, wide });
         }
-        for of in &page.boxes {
-            for put in of.holds.pieces().iter().flat_map(|piece| &piece.filled.things) {
-                if !matches!(put.what, Stands::Picture { .. }) || book.flow.picture_of(put.of).is_some() {
-                    continue;
-                }
-                let Some(item) = book.flow.shown(put.of) else { continue };
-                let name = match &item.what {
-                    What::Picture(of) if !of.name.trim().is_empty() => of.name.trim().to_owned(),
-                    _ => String::new(),
-                };
-                out.push(Trouble::Picture { page: page.number, name, place: Some(item.place.clone()) });
-            }
-        }
+        out.extend(page.boxes.iter().flat_map(|of| pictures_gone(&book.flow, page, of)));
     }
     out.extend(super::on_pages::past(&book.flow, &book.pages));
     out.extend(of_fonts);
@@ -596,6 +605,22 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
         out.push(Trouble::Said { words: tr!("core-pages-nowhere", count = astray) });
     }
     out
+}
+
+/// The pictures in a box whose files are not there, or cannot be shown.
+fn pictures_gone(flow: &Flow, page: &Page, of: &PageBox) -> Vec<Trouble> {
+    let things = of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
+    let gone = things
+        .filter(|put| matches!(put.what, Stands::Picture { .. }) && flow.picture_of(put.of).is_none())
+        .filter_map(|put| flow.shown(put.of));
+    let told = |item: &Item| {
+        let name = match &item.what {
+            What::Picture(of) => of.name.trim().to_owned(),
+            _ => String::new(),
+        };
+        Trouble::Picture { page: page.number, name, place: Some(item.place.clone()) }
+    };
+    gone.map(told).collect()
 }
 
 /// As many whole numbers as JavaScript can tell apart.
@@ -623,7 +648,7 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
     // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
     // it names is told with its map, which is asked for with this.
     let PageBox {
-        name: _,
+        name,
         carries: _,
         named,
         comes: _,
@@ -637,6 +662,7 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
         left: _,
         stays,
         waits,
+        onward,
     } = of;
     named.hash(h);
     room_of(room, h);
@@ -662,6 +688,16 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
         // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
         Holds::Text(pieces) => (2u8, pieces.len()).hash(h),
         Holds::Carried(pieces) => (3u8, pieces.len()).hash(h),
+        Holds::Same(same) => {
+            (5u8, empty).hash(h);
+            if !empty {
+                same.stamp(flow, running, h);
+            }
+        }
+    }
+    for line in onward {
+        room_of(&line.room, h);
+        line.seen(running, name).hash(h);
     }
     for piece in holds.pieces() {
         let filled = &piece.filled;
@@ -669,13 +705,13 @@ fn box_stamp(flow: &Flow, running: &Running, of: &PageBox, empty: bool, h: &mut 
         filled.things.len().hash(h);
         filled.things.iter().for_each(|put| {
             filled.is_turned(put).hash(h);
-            thing(flow, running, put, h);
+            thing(flow, running, put, name, h);
         });
     }
 }
 
 /// A thing, by what it is and not by its number in the document.
-fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
+fn thing(flow: &Flow, running: &Running, put: &Put, name: &str, h: &mut DefaultHasher) {
     let Put { of, x, y, what } = put;
     let (kind, nth) = match *of {
         Of::Item(_) => (0u8, 0),
@@ -683,9 +719,10 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         Of::Caption { nth, .. } => (2, nth),
         Of::Note { .. } => (3, 0),
         Of::Cell { nth, .. } => (4, nth),
+        Of::Kept { nth, .. } => (5, nth),
     };
     let key = match of {
-        Of::Caption { item, .. } | Of::Cell { item, .. } => flow.block(Of::Item(*item)).key,
+        Of::Caption { item, .. } | Of::Cell { item, .. } | Of::Kept { item, .. } => flow.block(Of::Item(*item)).key,
         of => flow.block(*of).key,
     };
     (kind, nth, key).hash(h);
@@ -711,7 +748,7 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
             (0u8, start, end, hyphen, last).hash(h);
             numbers(&[room.x, room.width, *loose, *gives], h);
             // What the page says in it, which has no part in its key.
-            running.in_line(flow, put.of, line).for_each(|said| said.hash(h));
+            running.in_line(flow, put.of, line, name).for_each(|said| said.hash(h));
         }
         Stands::Sign => 1u8.hash(h),
         Stands::Initial => 2u8.hash(h),
@@ -738,7 +775,7 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         Stands::Scaled { scale, width, height, things } => {
             10u8.hash(h);
             numbers(&[*scale, *width, *height], h);
-            things.iter().for_each(|put| thing(flow, running, put, h));
+            things.iter().for_each(|put| thing(flow, running, put, name, h));
         }
         Stands::Panel { width, height, look, begins, ends } => {
             (9u8, key_of(look), begins, ends).hash(h);

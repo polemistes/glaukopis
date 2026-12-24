@@ -284,6 +284,15 @@ impl<'a> Reader<'a> {
         let row = self.row;
         let mut entries: Vec<(Option<usize>, Entry<'a>)> = Vec::new();
         for (m, stretch) in row.iter().enumerate().take(about.end) {
+            // What stands in another text than this is what it is by the tree of the document.
+            let seen;
+            let stretch = match &stretch.by_tree {
+                Some(there) if self.settled[m].text != self.settled[n].text || self.settled[n].text == Some(m) => {
+                    seen = Stretch { is: there.is.clone(), level: there.level, ..stretch.clone() };
+                    &seen
+                }
+                _ => stretch,
+            };
             while let Some((_, made)) = ends.next_if(|(end, _)| *end <= m) {
                 entries.push((None, ended(made)));
             }

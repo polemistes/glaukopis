@@ -584,7 +584,7 @@ impl Design {
     }
 
     /// The style and those it is based on, the nearest first, `text` not among them.
-    fn chain(&self, style: &str, own: &[OwnKind]) -> Vec<String> {
+    pub(super) fn chain(&self, style: &str, own: &[OwnKind]) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         let mut at = Some(style.to_owned());
         while let Some(name) = at.filter(|n| n != TEXT && !out.contains(n)) {

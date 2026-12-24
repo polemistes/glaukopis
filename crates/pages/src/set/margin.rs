@@ -10,7 +10,7 @@
 
 use std::ops::Range;
 
-use super::filling::{GoesOn, carries};
+use super::filling::{GoesOn, Pouring, carries};
 use super::flow::{Of, Owed, Put, Rest, Stands};
 use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox, text_in};
 use crate::read::carried::Pages;
@@ -186,13 +186,28 @@ impl Maker<'_> {
     /// Puts a thing in a box of its own, as high as it is, or so high at most.
     fn thing(&self, sheet: &Sheet, of: usize, load: Load, line: Option<f64>, most: Option<f64>) -> Thing {
         let there = &sheet.boxes[of];
-        let design = BoxDesign { top: Some(0.0), foot: None, height: most, ..there.of.clone() };
+        let design = BoxDesign { top: Some(0.0), foot: None, height: most, ..(*there.of).clone() };
         let (name, named, look) = (there.name.clone(), there.named.clone(), there.look.clone());
-        let alone = SheetBox { of: design, name, named, look, words: None, image: None };
+        let alone = SheetBox {
+            of: design.into(),
+            name,
+            named,
+            look,
+            words: None,
+            image: None,
+            same: None,
+            onward: Default::default(),
+        };
         let (there, rest) = match &load {
             Load::Carried(rest) => {
                 let goes_on = if most.is_some() { GoesOn::There } else { GoesOn::Not };
-                let (there, rest) = self.carried(sheet, &alone, std::slice::from_ref(rest), (goes_on, false), &[]);
+                let (there, rest) = self.carried(
+                    sheet,
+                    &alone,
+                    std::slice::from_ref(rest),
+                    Pouring { on: goes_on, pass: false, lines: None },
+                    &[],
+                );
                 (there, rest.into_iter().next().map(Load::Carried))
             }
             Load::Note(owed) => {
@@ -319,7 +334,7 @@ impl Maker<'_> {
         let on = on.find(|(_, put)| match (&put.of, &put.what) {
             (Of::Item(_), Stands::Line(line)) => (line.start..line.next).contains(&call.at),
             // What is said of a picture has its notes at its first line.
-            (Of::Caption { .. }, _) => true,
+            (Of::Caption { .. } | Of::Kept { .. }, _) => true,
             _ => false,
         });
         on.map(|(y, _)| y).or(first)

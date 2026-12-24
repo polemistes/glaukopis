@@ -46,6 +46,15 @@ pub struct Stretch<'a> {
     pub authors: &'a [String],
     /// It is in none of the document's texts, and printed only where a box shows it.
     pub apart: bool,
+    /// What it is by the tree of the document, where it stands in a text of its own (`own.rs`).
+    pub by_tree: Option<ByTree>,
+}
+
+/// What an element is by where it stands in the tree of the document.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ByTree {
+    pub is: Option<Is>,
+    pub level: u8,
 }
 
 /// The level or the other part that an element is.
@@ -151,8 +160,6 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
 /// Settles what each element is: the level as deep as it stands under what it
 /// stands in, or what the writer set it as.
 fn settle(row: &mut [Stretch], design: &Design) {
-    let levels = &design.levels;
-    let last = levels.len().checked_sub(1);
     // Those that the next may stand under, the nearest last: how deep each
     // stands, and the level of what stands right under it.
     let mut open: Vec<(u8, usize)> = Vec::new();
@@ -165,21 +172,48 @@ fn settle(row: &mut [Stretch], design: &Design) {
             continue;
         }
         let by_place = open.last().map_or(0, |over| over.1);
-        let at = |level: usize| last.map(|last| level.min(last));
-        let (is, under) = match stretch.as_.and_then(|id| design.is_of(id).map(|of| (id, of))) {
-            Some((id, IsOf::Level(level))) => (Some(Is { id: id.into(), level: Some(level), like: None }), level + 1),
-            Some((id, IsOf::Other(like))) => {
-                (Some(Is { id: id.into(), level: None, like }), like.unwrap_or(by_place) + 1)
-            }
-            None => {
-                let level = at(by_place);
-                let is = level.map(|level| Is { id: levels[level].as_str().into(), level: Some(level), like: None });
-                (is, by_place + 1)
-            }
-        };
+        let (is, under) = is_at(stretch.as_, by_place, design);
         // The levels are those of the document's own text.
         stretch.is = is.filter(|is| !stretch.apart || is.is_other());
         open.push((stretch.depth, under));
+    }
+}
+
+/// What an element is that stands under something whose own have this level, and the level of what stands under it.
+fn is_at(set_as: Option<&str>, by_place: usize, design: &Design) -> (Option<Is>, usize) {
+    match set_as.and_then(|id| design.is_of(id).map(|of| (id, of))) {
+        Some((id, IsOf::Level(level))) => (Some(Is { id: id.into(), level: Some(level), like: None }), level + 1),
+        Some((id, IsOf::Other(like))) => (Some(Is { id: id.into(), level: None, like }), like.unwrap_or(by_place) + 1),
+        None => {
+            let level = design.levels.len().checked_sub(1).map(|last| by_place.min(last));
+            let id = |level: usize| design.levels[level].as_str().into();
+            (level.map(|level| Is { id: id(level), level: Some(level), like: None }), by_place + 1)
+        }
+    }
+}
+
+/// The same of a text of its own (`own.rs`), the element at its top the first: its levels are counted from that, which
+/// is itself of none and has no heading, but where its name is printed over it as where it stands in the tree.
+pub(super) fn settle_levels(row: &mut [Stretch], design: &Design, heading: bool) {
+    let Some((top, under)) = row.split_first_mut() else { return };
+    if !heading {
+        (top.level, top.heading) = (0, None);
+        // One that the program makes is still that.
+        top.is = top.is.take().filter(Is::is_other);
+    }
+    // The first headings in it are as those of the first level.
+    let least = under.iter().map(|stretch| stretch.level).min().unwrap_or(1);
+    let mut open: Vec<(u8, usize)> = vec![(top.depth, 0)];
+    for stretch in under {
+        while open.len() > 1 && open.last().is_some_and(|over| over.0 >= stretch.depth) {
+            open.pop();
+        }
+        let by_place = open.last().map_or(0, |over| over.1);
+        let (is, below) = is_at(stretch.as_, by_place, design);
+        open.push((stretch.depth, below));
+        (stretch.is, stretch.level) = (is, stretch.level.saturating_sub(least) + 1);
+        let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
+        stretch.heading = stretch.name.filter(|_| shown);
     }
 }
 
@@ -199,6 +233,7 @@ fn section(s: &Section) -> Stretch<'_> {
         made: s.made.as_ref(),
         authors: &s.authors,
         apart: false,
+        by_tree: None,
     }
 }
 

@@ -25,6 +25,7 @@ use std::ops::Range;
 use super::blocks::is_hung;
 use super::flow::{Flow, Of, Stands};
 use super::paging::Page;
+use super::same;
 use super::source::{self, At, Spot};
 use crate::read::fields::{Count, Late};
 use crate::read::reading::{Item, Place, Step, What};
@@ -163,9 +164,13 @@ impl<'a> Where<'a> {
         if let Some(note) = read.notes.iter().position(|note| note.place == *place) {
             return self.find(&To::Note(note));
         }
-        let is_there = |item: &usize| place.steps.starts_with(&read.items[*item].place.steps);
+        let is_there = |item: &usize| {
+            let item = &read.items[*item];
+            let steps = |item: &Item| !item.place.steps.is_empty() && place.steps.starts_with(&item.place.steps);
+            steps(item) || item.kept.iter().any(steps)
+        };
         let all = read.elements.get(count.element)?.items.clone();
-        self.item(all.into_iter().filter(|&item| !read.items[item].place.steps.is_empty()).find(is_there)?, None)
+        self.item(all.into_iter().find(is_there)?, None)
     }
 
     fn element(&self, n: usize) -> Option<At<'a>> {
@@ -330,7 +335,12 @@ fn in_order_of_pages(counts: &[Count], stands: &Where) -> HashMap<usize, String>
         together.entry(count.with).or_default().entry(count.text).or_default().push_back(n);
     }
     let place = |n: usize| {
-        let Some(at) = stands.count(n) else { return (usize::MAX, 0.0, 0.0) };
+        let Some(at) = stands.count(n) else {
+            // What is the same on every page is counted on the first that has it.
+            let first = stands.flow.read.elements.get(counts[n].element).map(|element| element.items.start);
+            let first = first.and_then(|item| same::first_with(stands.flow, stands.pages, item));
+            return first.map_or((usize::MAX, 0.0, 0.0), |(page, of)| (page, of.room.y, of.room.x));
+        };
         let (x, y) = at.piece.at(at.put);
         (at.page, y, x)
     };

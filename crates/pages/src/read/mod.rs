@@ -22,11 +22,15 @@ pub(crate) mod formula;
 pub(crate) mod held;
 #[cfg(test)]
 mod held_tests;
+mod kept;
+#[cfg(test)]
+mod kept_tests;
 pub(crate) mod letters;
 pub(crate) mod made;
 #[cfg(test)]
 mod made_tests;
 pub(crate) mod order;
+mod own;
 pub(crate) mod picture;
 pub(crate) mod reading;
 #[cfg(test)]

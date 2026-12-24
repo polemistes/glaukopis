@@ -151,7 +151,7 @@ impl Flow {
         match row.of {
             Of::Item(item) => {
                 let first = row.from_start && row.nth == 0;
-                let numbered = self.read.asides.lines.zip(row.number.filter(|_| !row.again));
+                let numbered = self.lines_counted(item).zip(row.number.filter(|_| !row.again));
                 if let Some(((_, side), number)) = numbered.filter(|((every, _), n)| n % *every as usize == 0) {
                     beside(number.to_string(), Aside::Number, side);
                 }
@@ -181,7 +181,7 @@ impl Flow {
                     out.push(Put { of: row.of, x, y: row.y, what });
                 }
             }
-            Of::Picture { .. } | Of::Caption { .. } | Of::Cell { .. } => {}
+            Of::Picture { .. } | Of::Caption { .. } | Of::Kept { .. } | Of::Cell { .. } => {}
         }
     }
 
@@ -211,9 +211,11 @@ impl Flow {
             }
             Kind::Whole { align, number, .. } => {
                 let Some((frame, broken, scale)) = self.formula_in(row.of, row.width) else { return };
+                let under = row.y + frame.descent().to_pt() * scale;
+                self.put_with_formula(row, (row.y - frame.ascent().to_pt() * scale, under), space, out);
                 let left = row.width - x - look.indent_end - block.pad.end - frame.width().to_pt() * scale;
                 // It keeps clear of its number, at the one side or the other.
-                let takes = number.as_ref().map_or(0.0, |number| number.width + look.sign_room);
+                let takes = self.beside_formula(row.of);
                 let (least, most) = if look.sign_first { (takes, left) } else { (0.0, left - takes) };
                 let by = match align {
                     Align::Middle => (left / 2.0).min(most).max(least),

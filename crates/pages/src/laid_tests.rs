@@ -25,7 +25,9 @@ pub(super) fn doc(sections: Vec<Section>) -> Document {
     Document { language: Some("en".into()), sections, ..Default::default() }
 }
 
-pub(super) fn element(id: &str, more: Value) -> Value {
+/// A box with an element, whose name is printed over it but where something else is said.
+pub(super) fn element(id: &str, mut more: Value) -> Value {
+    more.as_object_mut().unwrap().entry("heading").or_insert(true.into());
     carrying(json!({"element": id}), more)
 }
 

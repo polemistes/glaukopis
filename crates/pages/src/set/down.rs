@@ -418,11 +418,11 @@ impl Flow {
         let mut y = c.y + lower;
         let column = self.room_of(c, item, space);
         let (mut x, mut width) = open.set.whole.unwrap_or(column);
-        if let Kind::Whole { frame, number, .. } = &block.kind
+        if let Kind::Whole { frame, .. } = &block.kind
             && !laid.away.is_empty()
         {
             // A formula stands in the middle of what is free, where that is wide enough for it.
-            let number = number.as_ref().map_or(0.0, |n| n.width + look.sign_room);
+            let number = self.beside_formula(of);
             let wide = frame.width().to_pt() + number + look.indent_start + look.indent_end;
             let (up, down, _) = block.takes(None);
             y = place(&laid.away, column, y, (wide, up + down), Align::Start).1;
@@ -455,6 +455,12 @@ impl Flow {
                 None => (base.up * scale, base.down * scale),
             };
             base = Base { y: y + up, up, down, deep: down, on_grid: None };
+        }
+        // What goes along with a formula stands over it and under it.
+        if !block.kept.is_empty() {
+            let [above, below] = self.about_formula(of, width);
+            let (up, down) = (base.up + above, base.down + below);
+            base = Base { y: base.y + above, up, down, deep: base.deep + below, on_grid: base.on_grid };
         }
         // Large letters need their lines, however few the paragraph has.
         let initial = self.initial(of).filter(|_| c.from.0 == 0 && open.nth == 0);

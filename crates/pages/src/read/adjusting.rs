@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::carried::How;
-use super::design::PageNumbers;
+use super::design::{Design, PageNumbers};
 use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Look, Said, read};
@@ -36,6 +36,9 @@ use super::sheet::{Carries, lay_alone};
 pub struct Nearer {
     /// What is said of the design within an element and all that stands under it, by its id (`within.rs`).
     pub within: BTreeMap<String, Said>,
+    /// The designs of elements that have a document type of their own, by their ids: each holds where the element is a
+    /// text of its own in a box (`own.rs`).
+    pub types: BTreeMap<String, Design>,
     pub adjusted: Vec<Adjusted>,
 }
 

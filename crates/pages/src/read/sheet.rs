@@ -24,6 +24,7 @@ use super::design::{Design, TEXT, step_of};
 use super::settings::{Align, Begins, Look, Pad, Said, asked, more, read};
 use super::shapes::{Around, Shape};
 use super::standing::{INK, Tone};
+use glaukopis_document::Inline;
 
 /// The style that the text in a box is of, by its name, among what the box says of its letters.
 pub const TEXT_STYLE: &str = "textStyle";
@@ -100,6 +101,14 @@ impl Carries {
             Carries::Figure(_) => "figure",
             Carries::Words(_) => "words",
             Carries::Image(_) => "image",
+        }
+    }
+
+    /// The one element that it names.
+    pub(crate) fn element(&self) -> Option<&str> {
+        match self {
+            Carries::Element(id) if !id.trim().is_empty() => Some(id),
+            _ => None,
         }
     }
 
@@ -221,6 +230,23 @@ pub struct BoxDesign {
     pub empty: bool,
     /// Of an element: what is counted in its text is counted from 1, and not with the rest of the document.
     pub anew: bool,
+    /// Of an element: it is the same on every page that has the box, from its beginning, as a header is; else it goes on
+    /// from one of them to the next.
+    pub same: bool,
+    /// It prints a line at its foot where the text in it goes on on another page, and one at its top where that comes from
+    /// another: so long as it does.
+    pub continued_on: bool,
+    pub continued_from: bool,
+    /// What those lines say, in the writer's words, with fields in them; as the language of the document has it where
+    /// there are none.
+    pub continued_on_says: Vec<Inline>,
+    pub continued_from_says: Vec<Inline>,
+    /// Of the running text: the box is as high as what stands in it, as any other is of which nobody says how high it is,
+    /// and is not there where nothing does. Else it goes down to the foot of what it is placed from.
+    pub as_content: bool,
+    /// Of an element: its name is printed over its text as a heading, as where it stands in the tree of the document,
+    /// and is in a contents of that; else it is a title, and is not printed.
+    pub heading: bool,
     /// Where what it carries is to end in it and has no room, all of that is
     /// made smaller until it has: to so small a part of its size at most, and
     /// no smaller than it must be. 1 where it is not made smaller.
@@ -288,6 +314,13 @@ impl Default for BoxDesign {
             even: true,
             empty: false,
             anew: true,
+            same: false,
+            continued_on: false,
+            continued_from: false,
+            continued_on_says: Vec::new(),
+            continued_from_says: Vec::new(),
+            as_content: false,
+            heading: false,
             shrink: 1.0,
             style: Said::new(),
             text_style: None,

@@ -213,7 +213,7 @@ pub struct Numbers {
 
 /// Tells the numbers of a document.
 pub fn numbers(asked: NumbersAsked) -> Numbers {
-    let nearer = Nearer { within: asked.within, adjusted: asked.adjusted };
+    let nearer = Nearer { within: asked.within, adjusted: asked.adjusted, ..Nearer::default() };
     let (told, things) = glaukopis_pages::told(&asked.document, &asked.said.read(), &nearer);
     let (mut elements, mut is) = (BTreeMap::new(), BTreeMap::new());
     for of in told {

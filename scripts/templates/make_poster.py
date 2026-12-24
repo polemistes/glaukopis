@@ -64,7 +64,7 @@ def title_box(place, s, weight=800):
 
 def waiting(place):
     """A box that waits for an element, which the writer drags into it."""
-    return {"carries": {"element": ""}, "from": "page", **place, "shrink": 0.5, "stands": "start"}
+    return {"carries": {"element": ""}, "heading": True, "from": "page", **place, "shrink": 0.5, "stands": "start"}
 
 
 def pages(w, h):

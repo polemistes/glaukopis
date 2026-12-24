@@ -236,7 +236,7 @@ fn in_text(read: &Read) -> Vec<usize> {
         .filter(|&n| {
             let e = &read.elements[n];
             let item = read.items.get(e.items.start);
-            !e.notes && !e.apart && item.is_none_or(|i| i.lane == Lane::Text || e.pages.is_some())
+            !e.notes && !e.apart && !e.in_own && item.is_none_or(|i| i.lane == Lane::Text || e.pages.is_some())
         })
         .collect();
     out.sort_by_key(|&n| read.elements[n].items.start);

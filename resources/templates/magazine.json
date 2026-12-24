@@ -81,6 +81,7 @@
         "boxes": {
           "quote": {
             "carries": {"element": ""},
+            "heading": true,
             "textStyle": "pull-quote",
             "inner": 0,
             "outer": 0,
@@ -152,6 +153,7 @@
           "text": null,
           "lines": {
             "carries": {"element": ""},
+            "heading": true,
             "textStyle": "cover-line",
             "outer": 0,
             "width": 250,

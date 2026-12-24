@@ -539,9 +539,9 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
    window leaves it out (`src/lib/project/model/document.ts`). What a box shows of it is handed over beside the text, and is
    in no contents and no count. That an element is taken out of a text for a box goes with the fourth piece of step 4,
    since the window does it until then.
-3. **A box can show the same text on each of its pages**, with its fields as they are on that page. Today only the words of
+3. (*Done 2026-12-24.*) **A box can show the same text on each of its pages**, with its fields as they are on that page. Today only the words of
    a box do, which stand in the design.
-4. **What is kept with an image, a table or an equation goes along with it.** Any kind of paragraph can keep with next or
+4. (*Done 2026-12-24.*) **What is kept with an image, a table or an equation goes along with it.** Any kind of paragraph can keep with next or
    with previous today (`with_next` and `with_before` in `settings.rs`), and that is enough where the image stands in line.
    Where it stands elsewhere on the page, or the text flows around it, the paragraphs that are kept with it are to be set
    within its width and stand with it, as its caption is today. Where that stands, *beside* or *on the image* too, can be
@@ -551,13 +551,13 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
 
 ### A text of its own
 
-5. **It can do what the main text can.** Today chapters in an element that is in a box have no pages of their own
+5. (*Done 2026-12-24.*) **It can do what the main text can.** Today chapters in an element that is in a box have no pages of their own
    (`settle_with` in `carried.rs`), a page break that is written does nothing, lines are not numbered, notes do not go into
    the box for notes, and what no longer fits is not looked for. And the box of the main text cannot be as high as what
    is in it, nor have a text style. (21, 36 and 37 in `page-engine-doubts.md`.)
-6. **It is as a new document**: its levels, its numbers, its name that is not printed, its document type or none. Today it is
+6. (*Done 2026-12-24.*) **It is as a new document**: its levels, its numbers, its name that is not printed, its document type or none. Today it is
    numbered, and has its levels, by where it stands in the tree (`reading.rs`).
-7. **The lines** *Continued on page* and *Continued from page*, that a box prints itself, in the writer's words, and
+7. (*Done 2026-12-24.*) **The lines** *Continued on page* and *Continued from page*, that a box prints itself, in the writer's words, and
    which take no room where they are not printed; and the fields *Page of the next box* and *Page of the previous box*, of
    the text that they stand in.
 
@@ -791,7 +791,41 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **What stands in several texts on one page** is counted from the top of the page down.
 - **What a list of figures lists** is what has the word *Figure* before its count, in the language of the document, and a list
   of tables what has *Table*. Another label is said in the list, and holds for that list alone.
+- **In what is the same on every page a paragraph is not printed where all that its fields say comes to nothing**, as the
+  strokes about a page number that is not shown. So the words of a box have it today. In any other text a field that says
+  nothing leaves only itself out.
+- **A text of its own looks in all as the text of the document whose pages it is on**, and not in its font and size alone: it
+  has the kinds of paragraph as that has them, but no levels, no numbers and no other parts. So the articles of a
+  newspaper, a header and a page number look as the document type says. To give it only the font and the size would have
+  meant to say all the rest again in each.
+- **Where *Heading* is on**, the name is the heading that it would be where the element stands in the tree, with the number
+  of that, so that ten articles have the same heads whether they stand in boxes or not. What is under it is counted from it
+  all the same.
+- **What stands in a text of its own is in a contents outside it as what it is in the tree.** So a contents that has the
+  articles and not their sections is as it was.
+- **The notes of a text of its own** stand at the foot of its box, or in the box for notes where the page has one, after
+  those of the main text. Notes that stand at the end stand at the end of that text.
+- **Every line of a text of its own is numbered** where that is said within its element. What the document says of its own
+  lines is of its own text, and not of headers and captions.
+- **An element in a text of its own has pages of its own** where that is said of the element itself, and they have a box for
+  the text; the document's own text waits meanwhile, where they have none for it. They cannot have a box for an element that
+  has none elsewhere: that stands in the text then, as before.
+- **What stands before an image and keeps with next, and is no caption**, as a heading of the writer's own, goes along with
+  the image only where that stands elsewhere on the page or the text flows around it. In line it keeps its own width, and is
+  not set as wide as the image. A caption is a kind that is based on *Caption*.
+- **Where there are paragraphs on both sides of an image or a table**, *Under* and *Over* say where its caption stands, which
+  comes after an image and before a table; what is on the other side in the text, as a line with the source under a table,
+  stays on that side.
 - **Any count can be pointed to**, also one that belongs to no image, as *Theorem 3*: the count has an id of its own for that.
+
+- **A text goes on on another page** also where the writer ended the page in the middle of it: the lines *Continued on page*
+  and *Continued from page* are printed there. They are not where an element that begins a page comes next, nor where the
+  rest stands in another box on the same page.
+- **The lines are in a kind of paragraph of their own**, *Continued*, somewhat smaller than the text and in italics, so that they
+  can be made to look otherwise as any other. In the text of the box they are not: nothing can be said of them that would
+  move with the text.
+- **The leaflet, the poster and the magazine of the program have *Heading* on** for the elements in their boxes, so that they
+  come out as before.
 
 ## To tell the owner
 

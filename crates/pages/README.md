@@ -132,6 +132,8 @@ told.
 | opening | The pages that are seen together: two that face each other, or one that faces none |
 | pin | What is said of one page alone, kept by a letter; the page is the one that has the letter. A page laid by hand has a design of its own instead, and a place in the list of designs (`laying.rs`) |
 | stop | A page that has a box for an element or a picture that the box names |
+| own text | An element that a box shows, with all that is under it: as a new document, with the element at its top (`own.rs`) |
+| turned | A page that is one of those of an element in an own text, which has pages of its own (`Maker::turned`) |
 | field | A name or a number that follows when what it says is another: the title, the number of the page, a count (`fields.rs`) |
 | late | What only the pages can say, as the number of one (`Late`). It has something as wide in its stead in the lines, and is put there as the line is drawn |
 
@@ -160,13 +162,14 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `colour.rs`, `shapes.rs` | Colours, inks, and grounds that shade; the outlines of what text goes round, and what is free beside them |
 | `fonts.rs`, `letters.rs` | The fonts there are; Typst asked for letters |
 | `order.rs`, `counting.rs` | The elements in order and their levels; how a number is written |
+| `own.rs` | A text of its own in a box: which design holds in it, and what its elements are there |
 | `within.rs` | The design that holds within one element |
 | `carried.rs` | What boxes carry, and whose pages an element stands on; what is counted anew at a level (`AsDeep`) |
 | `adjusting.rs` | What is said of one place alone, among it which places are tied and where the pages that are kept began |
 | `asked.rs` | What must be asked of another program before the reading, and what was answered |
 | `reading.rs`, `ready.rs` | The document into things; a paragraph ready for its lines, with where each letter came from |
 | `made.rs`, `ends.rs` | What the program makes; the notes at the end |
-| `standing.rs` | How a picture or a table is to stand |
+| `standing.rs`, `kept.rs` | How a picture or a table is to stand; the paragraphs that go along with it |
 | `cells.rs` | How a table is ruled; what is said of columns, rows and cells |
 | `fields.rs` | What fields say, and what they count: what is known as the document is read, and what waits for the pages |
 | `held.rs`, `picture.rs`, `toned.rs` | Pictures of the design's own; a picture read and cut to its room; made grey or of one ink |
@@ -190,6 +193,8 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `book.rs` | A document with its pages, which follow a change |
 | `source.rs` | From what stands on the pages back to the paragraph it is of, and its place in the writer's text |
 | `running.rs`, `numbered.rs`, `leads.rs` | What is known when all pages are made |
+| `same.rs` | A text that is the same on every page that has its box, as a header |
+| `onward.rs` | The lines a box prints where its text goes on on another page or comes from one, and which pages those are |
 
 **Telling**, `tell/`: of the pages when they are made: drawn, written, and all that is asked of them.
 
@@ -409,12 +414,22 @@ counted by themselves, stand beside this until the window has taken them out.
   `number` of the element, an other `part`, one `element` or one `figure` by its id,
   `words` with fields such as `{page}` and `{name-1}` (`running.rs`), an `image` of
   the design's own, or nothing;
+- *what becomes of an element on the next page* (`same`): it goes on there, or it is the same on
+  every page that has the box, from its beginning and with its fields as they are on that page.
+  Then it is set when it is drawn, so what is written in it has no page made again, unless
+  the text gives room for it. A paragraph whose fields all come to nothing is not printed there;
 - *where it stands*: from the margins, the edges of the page or a panel. What is not
   said follows from the rest, or from what is in it. `by: "line"` makes one box for
   each thing it carries, beside the line that this belongs to;
+- *what it says of that itself*: a line at its foot where the text in it goes on on another page, and
+  one at its top where it comes from one (`continuedOn`, `continuedFrom`; `onward.rs`), in the style
+  `continued` and in the writer's words (`continuedOnSays`, `continuedFromSays`), or else in the
+  words of the program in the language of the document. They take their room from the text
+  only where they are printed, so a page that has one is filled twice;
 - *how the text stands in it*: columns, the room within it, a style of its own,
   smaller until it fits (`shrink`). Boxes that carry the same text are gone through
-  in their `textOrder`;
+  in their `textOrder`. That of the running text goes down to its foot, or is as high as what is
+  in it, as others are of which no height is said (`asContent`);
 - *how it is to others*: `order` says what is in front, and with `away` the texts of
   other boxes give room for it, along its shape;
 - *how it looks*: ground, border, round corners, shape, turned.
@@ -427,6 +442,27 @@ paragraph has, and besides: how wide and high it is, which part of it is seen, i
 colours, shape and turn, whether the text goes round it, where its caption stands,
 whether it is put off to the next page where it has no room, and whether it stands
 sideways on a page by itself.
+
+**An element that a box shows is a text of its own** (`own.rs`), and as a new document. Its name
+is a title and not printed, but where the box says so (`heading`), and is then the heading that
+it would be where it stands in the tree. Its levels are counted from it, and what is numbered in it is
+numbered by itself: its notes stand in its box, or in the box for notes of the page. It
+looks as the document whose pages it is on, without the levels, the numbers and the other parts
+of that, or as a document type of its own (`Nearer::types`), with what is said within it over
+that. It can do what the running text can: a page that ends in it, lines that are numbered
+where its own design says so, pages of its own for an element in it (`uses/#<id>`, where those
+have a box for it), and the rules of how pages end. What an element of it is by the tree is
+kept for a contents that lists it from outside (`ByTree`).
+
+**What is kept with a picture, a table or a formula goes along with it** (`kept.rs`): the
+paragraphs right after it that keep with what is before them (`withBefore`), and those right
+before it that keep with what comes next (`withNext`), as a caption and a line with the
+source. They are no things of the row, but stand with it (`Item::kept`, `Of::Kept`), as wide
+as it is, where its caption is said to (`captionAt`), in the text, beside the text and in
+a box of its own. In line with the text only a caption goes along from before it; any other
+paragraph there stands as it would. The number at the end of the line of a formula is such a
+caption, which stands *beside*. The caption that is a picture's or a table's own, and
+the number that is a formula's own, stand in the same places until the window has taken them out.
 
 **A table** has the style `table`, with all that a picture has, and besides
 (`Ruled`, `cells.rs`) its lines, the room in its cells, its grounds, and whether its

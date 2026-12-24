@@ -18,6 +18,7 @@
 //! Where all the fields in them come to nothing, nothing is printed.
 
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use super::filling::part_of;
@@ -26,6 +27,7 @@ use super::flow::{Flow, Of};
 use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
 use super::numbered::{self, Numbered};
+use super::onward;
 use super::paging::{Holds, Page, PageBox};
 use super::source;
 use crate::read::counting::Sign;
@@ -89,6 +91,9 @@ pub struct Running {
     pub under: [Option<usize>; DEEP],
     /// The same by the levels of the document and then its other parts.
     pub divisions: Vec<Option<usize>>,
+    /// Of the boxes on it by their names, the numbers of the pages that the next box of the same text and the one before
+    /// it are on; of none where nothing says any.
+    pub next: Arc<HashMap<Arc<str>, [String; 2]>>,
     /// The numbers of pages that the text says, those of the whole document.
     pub numbers: Arc<Numbers>,
     /// What the page that faces it has that reaches past the spine onto this one, which is drawn here too.
@@ -114,8 +119,9 @@ impl Design {
 }
 
 impl Running {
-    /// What it says where only the pages can say something.
-    pub fn says<'a>(&'a self, flow: &'a Flow, late: &Late) -> Cow<'a, str> {
+    /// What it says where only the pages can say something, in a box by its name.
+    pub fn says<'a>(&'a self, flow: &'a Flow, late: &Late, name: &str) -> Cow<'a, str> {
+        let next = |nth: usize| self.next.get(name).map_or("", |next| next[nth].as_str());
         let element = |whose: &Whose| {
             let n = match *whose {
                 Whose::Pages => self.on,
@@ -129,6 +135,8 @@ impl Running {
             Late::Page if self.numbered.shown => self.page.as_str().into(),
             Late::Page => "".into(),
             Late::Pages => self.pages.to_string().into(),
+            Late::Next => next(0).into(),
+            Late::Previous => next(1).into(),
             // What stands for a name there, where that is said of it.
             Late::Name(whose) => element(whose)
                 .map_or("", |e| {
@@ -150,6 +158,7 @@ impl Running {
         flow: &'a Flow,
         of: Of,
         line: &Line,
+        name: &'a str,
     ) -> impl Iterator<Item = Cow<'a, str>> + use<'a> {
         // What was measured has the places of all that waits too, and is there at once.
         let has = flow.text(of).is_some_and(|text| !text.ready.fields.is_empty());
@@ -157,16 +166,16 @@ impl Running {
         let (from, to) = (line.start, line.end);
         let fields = read.into_iter().flat_map(|text| &text.ready.fields);
         let here = fields.filter(move |f| from <= f.range.start && f.range.end <= to);
-        here.map(|field| self.says(flow, &field.of))
+        here.map(move |field| self.says(flow, &field.of, name))
     }
 
     /// A line with what the page says in it: the paragraph as it was read, so that
     /// its letters lead back, with no more of it measured than that line.
     /// Nothing of a line in which nothing waits for the pages.
-    pub(crate) fn put_in(&self, flow: &Flow, of: Of, line: &Line) -> Option<(Measured, Line)> {
-        self.in_line(flow, of, line).next()?;
+    pub(crate) fn put_in(&self, flow: &Flow, of: Of, line: &Line, name: &str) -> Option<(Measured, Line)> {
+        self.in_line(flow, of, line, name).next()?;
         let read = &source::as_read(flow, of)?.ready;
-        let (ready, end) = read.with_said(&(line.start..line.end), |late| self.says(flow, late));
+        let (ready, end) = read.with_said(&(line.start..line.end), |late| self.says(flow, late, name));
         let line = Line { end, next: end + line.next - line.end, ..*line };
         Some((Measured::of_line(ready, &line), line))
     }
@@ -234,7 +243,7 @@ impl Words {
                     continue;
                 }
                 Part::Told(says) => flow.read.about.says(*says).unwrap_or_default().into(),
-                Part::Late(late) => running.says(flow, late),
+                Part::Late(late) => running.says(flow, late, ""),
             };
             fields = true;
             some |= !said.trim().is_empty();
@@ -300,7 +309,7 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         .elements
         .iter()
         .enumerate()
-        .filter(|(_, e)| !e.apart)
+        .filter(|(_, e)| !e.apart && !e.in_own)
         .filter(|(_, e)| named(e) || e.is.as_ref().is_some_and(|is| slots(design, is).next().is_some()))
         .filter(|(_, e)| read.items.get(e.items.start).is_none_or(|i| i.lane == Lane::Text || e.pages.is_some()))
         .collect();
@@ -364,12 +373,14 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         let numbered = numbered.next().unwrap_or_default();
         let on = page.on;
         let page = numbered.label();
-        let numbers = Arc::default();
+        let (numbers, next) = Default::default();
         let (under, divisions) = (here, here_divisions);
-        out.push(Running { page, numbered, pages: pages.len(), on, under, divisions, numbers, facing: None });
+        out.push(Running { page, numbered, pages: pages.len(), on, under, divisions, next, numbers, facing: None });
     }
     let numbers = Arc::new(Numbers::of(flow, pages, |page| &out[page].page));
     out.iter_mut().for_each(|running| running.numbers = numbers.clone());
+    let next = onward::next_to(flow, pages, |page| out[page].page.clone());
+    out.iter_mut().zip(next).for_each(|(running, next)| running.next = Arc::new(next));
     if !design.single {
         let facing: Vec<_> = (0..pages.len()).map(|n| facing(pages, &out, n)).collect();
         out.iter_mut().zip(facing).for_each(|(running, facing)| running.facing = facing);

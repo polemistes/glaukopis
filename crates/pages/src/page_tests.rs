@@ -149,8 +149,12 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 if *come == text.len() && line.start == 0 && stands_again(flow, put.of) {
                     *come = 0;
                 }
-                // A row divided in a room wider than the column it goes on in begins again there, whole.
-                if line.start == 0 && matches!(put.of, Of::Cell { .. }) && !here.contains(&put.of) {
+                // A row divided in a room wider than the column it goes on in begins again there, whole, with its notes.
+                let of_cell = match put.of {
+                    Of::Note { item, nth } => matches!(flow.calls(item)[nth].of, Of::Cell { .. }),
+                    of => matches!(of, Of::Cell { .. }),
+                };
+                if line.start == 0 && of_cell && !here.contains(&put.of) {
                     *come = 0;
                 }
                 here.insert(put.of);
@@ -223,6 +227,14 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
 /// and where it is the running text, of all that its page was to hold.
 pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bool {
     let (items, elements, carried) = (&flow.read.items, &flow.read.elements, &flow.read.carried);
+    // What is the same on every page is set as that is drawn; and what is in no text is on no page where no box has it.
+    let own = elements[element].items.clone();
+    if own.clone().filter_map(|item| flow.carried_by(item)).any(|of| carried[of].same || carried[of].apart) {
+        let things = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things);
+        if is_the_same(flow, element) || !things.map(|put| put.of.item()).any(|item| own.contains(&item)) {
+            return true;
+        }
+    }
     let mut left_out: Vec<usize> = Vec::new();
     // Of the running text where no page has a box for it from a page on, nothing is printed from there, which is told.
     if let Some(first) = pages.iter().find_map(|page| page.boxless) {
@@ -254,6 +266,12 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
         }
     }
     std::iter::successors(Some(element), |&e| elements[e].over).any(|e| left_out.contains(&e))
+}
+
+/// An element is, or stands in, one that is the same on every page that has its box.
+pub(super) fn is_the_same(flow: &Flow, element: usize) -> bool {
+    let of = flow.read.elements[element].items.clone().find_map(|item| flow.carried_by(item));
+    of.is_some_and(|of| flow.read.carried[of].same)
 }
 
 /// Holds that nothing stands past the foot of a box that left out what it had no room for: no line, by where its

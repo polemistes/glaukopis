@@ -1,0 +1,288 @@
+//! A text that is the same on every page that has its box: a header, the
+//! number of the page, an image at the top of each (`same` of [`BoxDesign`]).
+//!
+//! It does not go on from one page to the next, and stands from its beginning
+//! on each, with what its fields say there. Where no other text gives room for
+//! it, it has no part in how pages are made, and a page has only its box and
+//! what is in its way ([`Same`]): it is set when it is drawn, or its map asked
+//! for. So one who writes in a header has no page made again, and one page more
+//! at the beginning changes nothing but the numbers. Where others go round it,
+//! how high it is is known when they are set, by what stands in the stead of
+//! what the page says.
+//!
+//! It is set as a little document of its own ([`Set`]), with what the page
+//! says put in as words are. A paragraph whose fields all come to nothing is
+//! not printed there, whatever else is in it: the strokes about a number that
+//! is not shown.
+
+use std::borrow::Cow;
+use std::collections::{HashMap, HashSet};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::Arc;
+
+use super::filling::{GoesOn, Pouring};
+use super::flow::{Flow, Rest};
+use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox};
+use super::running::Running;
+use crate::read::design::{Design, TEXT};
+use crate::read::fields::Late;
+use crate::read::reading::{Carried, Item, Lane, Note, Read, Text, What};
+use crate::read::shapes::Outline;
+use crate::read::sheet::{BoxDesign, PageDesign};
+
+/// How a box has a text that is the same wherever it is: which, and what it is set by.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Same {
+    /// The element that it shows, by its id.
+    pub id: Arc<str>,
+    pub of: Arc<BoxDesign>,
+    pub page: Arc<PageDesign>,
+    /// On a page at the left.
+    pub left: bool,
+    /// What stands in its way there.
+    pub away: Arc<[Outline]>,
+    /// What of the design has a part in how it is set, but for how its letters look.
+    pub design: Arc<Design>,
+    /// Told apart by this from what would be set otherwise, but for what is in it and in its way.
+    pub mark: u64,
+}
+
+/// Such a text as it stands on one page.
+#[derive(Debug)]
+pub struct Set {
+    /// Nothing but it, with what the page says in it.
+    pub flow: Flow,
+    /// Its box, as that stands there.
+    pub of: PageBox,
+}
+
+/// What has a part in how such a text is set, of a design and of a box: the notes at its foot, and the lines of the text.
+pub(super) fn design_for(design: &Design) -> Design {
+    Design {
+        colours: design.colours.clone(),
+        fonts: design.fonts.clone(),
+        styles: design.styles.get(TEXT).map(|said| (TEXT.to_owned(), said.clone())).into_iter().collect(),
+        notes: design.notes.clone(),
+        single: design.single,
+        ..Design::default()
+    }
+}
+
+/// Tells a box from every other that such a text would be set otherwise in.
+pub(super) fn mark_of(of: &BoxDesign, page: &PageDesign, left: bool, design: &Design) -> u64 {
+    let mut h = DefaultHasher::new();
+    (serde_json::to_string(&(of, page, design)).unwrap_or_default(), left).hash(&mut h);
+    h.finish()
+}
+
+impl Same {
+    /// The text as it stands on a page, with what that says; nothing where nothing of it is printed there.
+    pub fn set(&self, flow: &Flow, there: &PageBox, running: &Running) -> Option<Set> {
+        let carried = carried_by_id(&flow.read, &self.id)?;
+        let own = |item: &Item| item.lane == Lane::Box(carried);
+        let read = alone(&flow.read, &own, &|late| running.says(flow, late, &there.name));
+        if read.items.is_empty() {
+            return None;
+        }
+        let flow = Flow::after(read, Some(flow));
+        let maker = Maker::new(&flow, &self.design);
+        let page = self.page.clone();
+        let there_ = SheetBox {
+            name: there.name.clone(),
+            named: there.named.clone(),
+            of: self.of.clone(),
+            look: there.look.clone(),
+            words: None,
+            image: None,
+            same: Some(self.mark),
+            onward: Default::default(),
+        };
+        let sheet = Sheet { name: "".into(), page, left: self.left, boxes: Vec::new(), insets: Arc::default() };
+        let loads = [Rest::start(0)];
+        let (of, _) =
+            maker.carried(&sheet, &there_, &loads, Pouring { on: GoesOn::Not, pass: false, lines: None }, &self.away);
+        let of = of.with_scaled();
+        drop(maker);
+        Some(Set { flow, of })
+    }
+
+    /// What is seen of it on a page, into the stamp of that.
+    pub fn stamp(&self, flow: &Flow, running: &Running, h: &mut DefaultHasher) {
+        self.mark.hash(h);
+        for outline in self.away.iter() {
+            format!("{outline:?}").hash(h);
+        }
+        let Some(carried) = carried_by_id(&flow.read, &self.id) else { return };
+        for (n, item) in flow.read.items.iter().enumerate().filter(|(_, item)| item.lane == Lane::Box(carried)) {
+            flow.keys[n].hash(h);
+            each_text(item, &mut |text| {
+                for field in &text.ready.fields {
+                    (&field.range, running.says(flow, &field.of, "")).hash(h);
+                }
+            });
+        }
+    }
+
+    /// The numbers of its things in the row, where it is there.
+    pub fn items<'a>(&self, flow: &'a Flow) -> impl Iterator<Item = usize> + 'a {
+        let lane = carried_by_id(&flow.read, &self.id).map(Lane::Box);
+        let items = flow.read.items.iter().enumerate();
+        items.filter(move |(_, item)| Some(item.lane) == lane).map(|(n, _)| n)
+    }
+}
+
+/// What a box shows of the element with an id, by its number in [`Read::carried`].
+fn carried_by_id(read: &Read, id: &str) -> Option<usize> {
+    read.carried.iter().position(|carried| carried.cargo.id() == Some(id))
+}
+
+/// Shows every paragraph of a thing, but for its notes.
+fn each_text<'a>(item: &'a Item, show: &mut dyn FnMut(&'a Text)) {
+    item.kept.iter().for_each(|item| each_text(item, show));
+    match &item.what {
+        What::Text(text) => show(text),
+        What::Picture(picture) => picture.caption.iter().for_each(show),
+        What::Table(table) => {
+            table.caption.iter().for_each(&mut *show);
+            table.rows.iter().flatten().flat_map(|cell| &cell.items).for_each(|item| each_text(item, show));
+        }
+        What::Row(all) => all.iter().for_each(|item| each_text(item, show)),
+        What::Formula(_) | What::Break(_) | What::Opening(_) | What::Empty => {}
+    }
+}
+
+/// What a page says in a text, and what of the document goes with that.
+struct Filled<'a> {
+    read: &'a Read,
+    says: &'a dyn Fn(&Late) -> Cow<'a, str>,
+    /// The notes that are called, by their number in the document.
+    notes: HashMap<usize, usize>,
+    out: Vec<Note>,
+}
+
+impl Filled<'_> {
+    /// A paragraph with what the page says in it; none where all that its fields say comes to nothing.
+    fn text(&mut self, text: &Text) -> Option<Text> {
+        let mut ready = text.ready.clone();
+        if !ready.fields.is_empty() {
+            let nothing = ready.fields.iter().all(|field| (self.says)(&field.of).trim().is_empty());
+            if nothing && ready.says != Some(true) {
+                return None;
+            }
+            ready = Arc::new(ready.with_all_said(|late| (self.says)(late)));
+        }
+        if !ready.notes.is_empty() {
+            let mut with = (*ready).clone();
+            for (note, _) in &mut with.notes {
+                *note = self.note(*note);
+            }
+            ready = Arc::new(with);
+        }
+        Some(Text { ready, ..text.clone() })
+    }
+
+    fn note(&mut self, note: usize) -> usize {
+        if let Some(&known) = self.notes.get(&note) {
+            return known;
+        }
+        let there = &self.read.notes[note];
+        let n = self.out.len();
+        self.notes.insert(note, n);
+        self.out.push(Note { text: None, at_end: None, ..there.clone() });
+        self.out[n].text = there.text.as_ref().and_then(|text| self.text(text));
+        n
+    }
+
+    fn item(&mut self, item: &Item) -> Option<Item> {
+        let what = match &item.what {
+            What::Text(text) => What::Text(self.text(text)?),
+            What::Picture(picture) => {
+                let caption = picture.caption.as_ref().and_then(|text| self.text(text));
+                What::Picture(crate::read::reading::Picture { caption, ..picture.clone() })
+            }
+            What::Table(table) => {
+                let mut table = table.clone();
+                table.caption = table.caption.as_ref().and_then(|text| self.text(text));
+                for cell in table.rows.iter_mut().flatten() {
+                    cell.items = cell.items.iter().filter_map(|item| self.item(item)).collect();
+                }
+                What::Table(table)
+            }
+            What::Row(all) => What::Row(all.iter().filter_map(|item| self.item(item)).collect()),
+            other => other.clone(),
+        };
+        let kept = item.kept.iter().map(|item| self.item(item)).collect::<Vec<_>>();
+        let kept_before = kept[..item.kept_before.min(kept.len())].iter().flatten().count();
+        Some(Item { what, note: None, kept: kept.into_iter().flatten().collect(), kept_before, ..item.clone() })
+    }
+}
+
+/// One of the texts of a document by itself, that which has these things, with what a page says in it.
+pub(super) fn alone<'a>(read: &'a Read, own: &dyn Fn(&Item) -> bool, says: &'a dyn Fn(&Late) -> Cow<'a, str>) -> Read {
+    let mut pairs: HashMap<usize, usize> = HashMap::new();
+    for pair in read.items.iter().filter(|item| own(item)).filter_map(|item| item.pair) {
+        let next = pairs.len();
+        pairs.entry(pair).or_insert(next);
+    }
+    let is_of = |item: &&Item| {
+        own(item) || (item.lane == Lane::Right && item.pair.is_some_and(|pair| pairs.contains_key(&pair)))
+    };
+    let mut elements: Vec<usize> = Vec::new();
+    let mut filled = Filled { read, says, notes: HashMap::new(), out: Vec::new() };
+    let mut items = Vec::new();
+    for item in read.items.iter().filter(is_of) {
+        let Some(mut item) = filled.item(item) else { continue };
+        if matches!(item.lane, Lane::Box(_)) {
+            item.lane = Lane::Box(0);
+        }
+        item.pair = item.pair.and_then(|pair| pairs.get(&pair).copied());
+        item.element = match elements.iter().position(|&n| n == item.element) {
+            Some(known) => known,
+            None => {
+                elements.push(item.element);
+                elements.len() - 1
+            }
+        };
+        items.push(item);
+    }
+    let elements = elements.iter().enumerate().map(|(k, &n)| {
+        let first = items.iter().position(|item| item.element == k).unwrap_or(0);
+        let last = items.iter().rposition(|item| item.element == k).map_or(0, |last| last + 1);
+        let of = read.elements[n].clone();
+        crate::read::reading::Element { items: first..last, over: None, on: None, pages: None, design: 0, ..of }
+    });
+    let elements = elements.collect();
+    let carried = read.items.iter().find(|item| own(item)).and_then(|item| match item.lane {
+        Lane::Box(of) => Some(Carried { of: None, on: None, ..read.carried[of].clone() }),
+        _ => None,
+    });
+    let carried = carried.into_iter().collect();
+    let asides = crate::read::reading::Asides { lines: None, notes: false, ..read.asides.clone() };
+    Read { asides, about: read.about.clone(), elements, items, carried, notes: filled.out, ..Read::default() }
+}
+
+/// The elements that boxes show and that say the number of the page, by their ids.
+pub(crate) fn saying_the_number(flow: &Flow) -> HashSet<&str> {
+    let mut out = HashSet::new();
+    for item in &flow.read.items {
+        let Lane::Box(of) = item.lane else { continue };
+        let Some(id) = flow.read.carried[of].cargo.id() else { continue };
+        each_text(item, &mut |text| {
+            if text.ready.fields.iter().any(|field| field.of == Late::Page) {
+                out.insert(id);
+            }
+        });
+    }
+    out
+}
+
+/// Where such a text of a document stands first, by a thing of it: the page, and the box there.
+pub(crate) fn first_with<'a>(
+    flow: &Flow,
+    pages: &'a [super::paging::Page],
+    item: usize,
+) -> Option<(usize, &'a PageBox)> {
+    let id = flow.read.carried.get(flow.carried_by(item)?).filter(|carried| carried.same)?.cargo.id()?;
+    let of = |of: &&PageBox| matches!(&of.holds, Holds::Same(same) if *same.id == *id);
+    pages.iter().enumerate().find_map(|(n, page)| Some((n, page.boxes.iter().find(of)?)))
+}

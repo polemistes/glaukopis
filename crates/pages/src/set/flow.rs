@@ -37,11 +37,11 @@ use super::table::{Grid, Part};
 use super::ties::{Found, Ties};
 use crate::read::formula;
 use crate::read::picture::{Framed, Shown};
-use crate::read::reading::{Item, Lane, Read, Text, What};
+use crate::read::reading::{Cargo, Carried, Item, Lane, Read, Text, What};
 use crate::read::settings::{Align, Begins, Look};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
-use glaukopis_document::BreakKind;
+use glaukopis_document::{BreakKind, Side};
 
 /// No formula is made smaller than this, in parts of its size.
 const LEAST_FORMULA: f64 = 0.2;
@@ -219,13 +219,14 @@ pub struct Space {
 
 /// What a thing in a box is of: one of the row, by its number in
 /// [`Read::items`]; the `nth` of the pictures and other things that one is,
-/// and what is said of it; the `nth` of what is in the cells of those that are
+/// and what is said of it; the `nth` of the paragraphs that go along with one; the `nth` of what is in the cells of those that are
 /// tables; or the `nth` of the notes that one calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Of {
     Item(usize),
     Picture { item: usize, nth: usize },
     Caption { item: usize, nth: usize },
+    Kept { item: usize, nth: usize },
     Cell { item: usize, nth: usize },
     Note { item: usize, nth: usize },
 }
@@ -237,6 +238,7 @@ impl Of {
             Of::Item(item)
             | Of::Picture { item, .. }
             | Of::Caption { item, .. }
+            | Of::Kept { item, .. }
             | Of::Cell { item, .. }
             | Of::Note { item, .. } => item,
         }
@@ -512,12 +514,18 @@ impl Row {
 
 /// The texts of a thing that may call notes, in the order they are read in:
 /// its own, or what is said of what is hung there, and what is in the cells
-/// of those that are tables.
-fn texts_of(item: usize, what: &What) -> Vec<(Of, &Text)> {
+/// of those that are tables, with what goes along with it before and after those.
+fn texts_of(item: usize, there: &Item) -> Vec<(Of, &Text)> {
+    let what = &there.what;
     if let What::Text(text) = what {
         return vec![(Of::Item(item), text)];
     }
-    let mut out = Vec::new();
+    let kept = there.kept.iter().enumerate().filter_map(|(nth, kept)| match &kept.what {
+        What::Text(text) => Some((Of::Kept { item, nth }, text)),
+        _ => None,
+    });
+    let kept: Vec<(Of, &Text)> = kept.collect();
+    let mut out = kept[..there.kept_before.min(kept.len())].to_vec();
     let mut cells = 0;
     for (nth, hung) in hung_in(what).into_iter().enumerate() {
         let said = match hung {
@@ -534,6 +542,7 @@ fn texts_of(item: usize, what: &What) -> Vec<(Of, &Text)> {
             cells += 1;
         }
     }
+    out.extend_from_slice(&kept[there.kept_before.min(kept.len())..]);
     out
 }
 
@@ -547,11 +556,11 @@ impl Flow {
     /// The same for a document that is another after a change: what was there
     /// before is not measured again.
     pub fn after(read: Read, before: Option<&Flow>) -> Flow {
-        let of_items: Vec<u64> = read.items.iter().map(|item| Job::What(&item.what).key()).collect();
+        let of_items: Vec<u64> = read.items.iter().map(|item| Job::of(item).key()).collect();
         // Those at the end have their text in the row.
         let at_foot = |n: usize| read.notes.get(n)?.text.as_ref();
         let of_notes: Vec<Option<u64>> = (0..read.notes.len()).map(|n| Some(Job::Note(at_foot(n)?).key())).collect();
-        let items = of_items.iter().copied().zip(read.items.iter().map(|item| Job::What(&item.what)));
+        let items = of_items.iter().copied().zip(read.items.iter().map(Job::of));
         let notes = (0..read.notes.len()).filter_map(|n| Some((of_notes[n]?, Job::Note(at_foot(n)?))));
         let none = HashMap::new();
         let known = blocks::measure(items.chain(notes), before.map_or(&none, |b| &b.known));
@@ -562,7 +571,7 @@ impl Flow {
         let mut keys = Vec::with_capacity(read.items.len());
         for (n, (item, key)) in read.items.iter().zip(&of_items).enumerate() {
             let (mut called, mut at_end) = (Vec::new(), Vec::new());
-            for (of, text) in texts_of(n, &item.what) {
+            for (of, text) in texts_of(n, item) {
                 for &(note, at) in &text.ready.notes {
                     // One that stands within another comes right after it.
                     let mut open = vec![note];
@@ -624,7 +633,7 @@ impl Flow {
     }
 
     /// The first thing that something is left of; none where nothing is.
-    pub(super) fn left_of(&self, rest: &Rest) -> Option<usize> {
+    pub(crate) fn left_of(&self, rest: &Rest) -> Option<usize> {
         let at = [Some(rest.at), rest.beside].into_iter().flatten().find(|at| !self.is_done(at));
         let put_off = || rest.put_off.first().map(|at| at.item);
         at.map(|at| at.item).or_else(put_off).or_else(|| Some(rest.owed.as_ref()?.notes.first()?.item))
@@ -661,6 +670,7 @@ impl Flow {
                 let caption = self.shot(item, nth).and_then(|shot| shot.caption.as_ref());
                 caption.unwrap_or(&self.blocks[item])
             }
+            Of::Kept { item, nth } => self.blocks[item].kept.get(nth).unwrap_or(&self.blocks[item]),
             Of::Cell { item, nth } => self.inner(item, nth).map_or(&self.blocks[item], |inner| &inner.block),
             Of::Note { item, nth } => &self.calls[item][nth].block,
         }
@@ -718,6 +728,8 @@ impl Flow {
         let Some(shot) = shot else { return true };
         match of {
             Of::Picture { nth, .. } | Of::Caption { nth, .. } => nth == shot,
+            // What goes along with all of them stands under the last.
+            Of::Kept { item, .. } => shot + 1 == self.shots(item).len(),
             Of::Cell { item, nth } => {
                 self.grid_in(item, Some(shot)).is_some_and(|grid| grid.cells.iter().any(|c| c.inner.contains(&nth)))
             }
@@ -745,6 +757,12 @@ impl Flow {
             What::Row(all) => all.iter().filter(|of| blocks::is_hung(&of.what)).nth(nth),
             _ => Some(there),
         }
+    }
+
+    /// A paragraph that goes along with a thing, as it was read.
+    pub fn kept_of(&self, of: Of) -> Option<&Item> {
+        let Of::Kept { item, nth } = of else { return None };
+        self.read.items.get(item)?.kept.get(nth)
     }
 
     /// What is in a cell, as it was read.
@@ -819,7 +837,7 @@ impl Flow {
     pub(super) fn formula_in(&self, of: Of, width: f64) -> Option<(Cow<'_, Frame>, Option<f64>, f64)> {
         let frame = self.whole(of)?;
         let (look, pad) = (self.look(of), self.block(of).pad);
-        let number = self.sign(of).map_or(0.0, |number| number.width + look.sign_room);
+        let number = self.beside_formula(of);
         let room = width - look.indent_start - look.indent_end - pad.start - pad.end - number;
         let broken = match &self.block(of).kind {
             Kind::Whole { parts, .. } => formula::broken(frame, parts, room, look),
@@ -832,6 +850,14 @@ impl Flow {
         // Made smaller only where it is said to be (*Make smaller to fit*): else what is past its room is not printed.
         let scale = if look.fits { (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0) } else { 1.0 };
         Some((frame, at, scale))
+    }
+
+    /// How much of the width what stands beside a formula takes, with the room between the two: its number, or what goes
+    /// along with it.
+    pub(super) fn beside_formula(&self, of: Of) -> f64 {
+        let own = self.sign(of).map(|number| number.width);
+        let kept = || self.kept_beside(of).map(|kept| self.width_of(kept));
+        own.or_else(kept).map_or(0.0, |wide| wide + self.look(of).sign_room)
     }
 
     /// A formula as it stands: whole, or broken in a room so wide.
@@ -879,13 +905,52 @@ impl Flow {
     }
 
     /// Whether a thing is nothing that is seen, and nothing is seen for it.
-    /// A page or a column is ended in the running text alone, and not by
-    /// what a box carries or by one of two texts beside each other.
+    /// A page or a column is ended in the running text and in a text of its own in a box, and not by
+    /// what else a box carries, or is the same on every page, or by one of two texts beside each other.
     pub(super) fn is_nothing(&self, item: usize) -> bool {
         match self.blocks[item].kind {
             Kind::Nothing => self.two(item).is_none(),
-            Kind::Break(_) => self.read.items[item].lane != Lane::Text || self.two(item).is_some(),
+            Kind::Break(_) => !self.goes_on(item) || self.two(item).is_some(),
             _ => false,
+        }
+    }
+
+    /// A thing is of a text that goes on from page to page: the running text, or one of its own in a box.
+    pub(super) fn goes_on(&self, item: usize) -> bool {
+        match self.read.items[item].lane {
+            Lane::Text => true,
+            Lane::Right => false,
+            Lane::Box(of) => matches!(&self.read.carried[of], Carried { cargo: Cargo::Element(_), same: false, .. }),
+        }
+    }
+
+    /// What is left of a text in a box, without that the pages of an element begin, on those pages.
+    pub(super) fn past_opening(&self, rest: Rest) -> Rest {
+        let next = self.next(rest.at.item).filter(|_| rest.at.at == 0 && self.opens(&rest.at));
+        next.map_or(rest.clone(), |next| Rest { at: At::start(next), ..rest })
+    }
+
+    /// What is left of a text in a box, without a page that ends before anything of it has come.
+    pub(super) fn without_a_break(&self, rest: Rest) -> Rest {
+        let begins = |at: &At| {
+            let block = self.blocks.get(at.item);
+            at.at == 0 && block.is_some_and(|b| matches!(b.kind, Kind::Break(_))) && self.before(at.item).is_none()
+        };
+        if begins(&rest.at) { Rest { at: self.settled(Some(rest.at.item), Begins::Text).0, ..rest } } else { rest }
+    }
+
+    /// A text that is at a place has come from before that, and does not begin there: neither the text nor what was said
+    /// to begin a page.
+    pub(super) fn goes_on_from(&self, at: &At) -> bool {
+        !self.is_done(at) && (at.at > 0 || (self.before(at.item).is_some() && !self.begun(at)))
+    }
+
+    /// Every how many of the lines of the text that a thing is of show their number, and on which side, where they are
+    /// counted.
+    pub(super) fn lines_counted(&self, item: usize) -> Option<(u32, Side)> {
+        match self.carried_by(item) {
+            Some(of) => self.read.carried[of].lines,
+            None => self.read.asides.lines,
         }
     }
 
@@ -983,6 +1048,7 @@ impl Flow {
         match of {
             Of::Item(item) | Of::Picture { item, .. } => &self.read.items[item].kind,
             Of::Caption { .. } => "caption",
+            Of::Kept { .. } => self.kept_of(of).map_or("caption", |item| &item.kind),
             Of::Cell { .. } => self.in_cell_of(of).map_or("cell", |item| &item.kind),
             Of::Note { .. } => "note",
         }
@@ -1055,7 +1121,7 @@ impl Flow {
                         matches!(self.blocks[before].kind, Kind::Text(_)) && !self.read.items[before].opens
                     })
             }
-            Of::Picture { .. } | Of::Caption { .. } => false,
+            Of::Picture { .. } | Of::Caption { .. } | Of::Kept { .. } => false,
             Of::Cell { item, nth } => self.inner(item, nth).is_some_and(|inner| !inner.first),
             Of::Note { .. } => true,
         };

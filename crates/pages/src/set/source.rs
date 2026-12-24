@@ -58,6 +58,10 @@ pub(crate) fn as_read(flow: &Flow, of: Of) -> Option<&Text> {
             What::Text(text) => Some(text),
             _ => None,
         },
+        Of::Kept { .. } => match &flow.kept_of(of)?.what {
+            What::Text(text) => Some(text),
+            _ => None,
+        },
         Of::Note { .. } => flow.read.notes.get(flow.note(of)?)?.text.as_ref(),
         Of::Picture { .. } => None,
     }
@@ -92,6 +96,10 @@ pub(crate) fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
         }
         Of::Cell { .. } => {
             let item = flow.in_cell_of(of)?;
+            Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style, made: None }
+        }
+        Of::Kept { .. } => {
+            let item = flow.kept_of(of)?;
             Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style, made: None }
         }
         Of::Note { .. } => source_of_note(flow, flow.note(of)?, text),
@@ -135,6 +143,8 @@ pub(crate) fn all_put(pages: &[Page]) -> impl Iterator<Item = At<'_>> {
 /// notes called in it, also those that stand at the end.
 pub(crate) fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
     let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
+    let kept = flow.read.items.get(item).map_or(0, |item| item.kept.len());
+    let captions = captions.chain((0..kept).map(move |nth| Of::Kept { item, nth }));
     let cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
     let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });
     let at_end = flow.ended(item).iter().map(|&note| Of::Item(note));

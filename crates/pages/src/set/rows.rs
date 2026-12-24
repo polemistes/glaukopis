@@ -86,7 +86,8 @@ impl Rows {
         let mut come: HashSet<Option<usize>> = HashSet::new();
         let on_pages_of = |item: &Item| read.elements.get(item.element).and_then(|e| e.on);
         let is_given = |of: usize| read.carried[of].cargo.is_given();
-        out.given = (0..read.carried.len()).filter(|&of| is_given(of)).collect();
+        // What is the same on every page goes no way through the document.
+        out.given = (0..read.carried.len()).filter(|&of| is_given(of) && !read.carried[of].same).collect();
         if !out.given.is_empty() {
             let first = read.items.iter().find(|item| item.lane == Lane::Text);
             let last = read.pages.designs.len().saturating_sub(1);
@@ -344,5 +345,5 @@ impl Rows {
 
 /// The `nth` of some pages has a box that names this.
 fn stops_on(pages: &Pages, nth: usize, cargo: &Cargo) -> bool {
-    pages.given(nth).iter().any(|of| cargo.is_named_by(&of.carries))
+    pages.given(nth).iter().any(|of| !of.how.same && cargo.is_named_by(&of.carries))
 }

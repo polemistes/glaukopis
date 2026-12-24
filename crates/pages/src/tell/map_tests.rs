@@ -144,6 +144,7 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
         let elements = &book.flow.read.elements;
         let element = elements.iter().position(|e| e.id == place.element);
         let left = element.is_some_and(|e| crate::page_tests::may_be_left_out(&book.flow, &book.pages, e));
+        let same = element.is_some_and(|e| crate::page_tests::is_the_same(&book.flow, e));
         let Some((written, seen)) = come.get(&place) else {
             let made = book.flow.read.notes.iter().any(|note| note.made && note.place == place);
             assert!(made || left, "{place:?} is in no map");
@@ -155,7 +156,7 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
                 letters += 1;
                 let once = seen[at] == 1 || (seen[at] == 0 && left);
                 let again = (seen[at] > 1 && stands_again(&place)) || (seen[at] == 2 && begun_again(&place));
-                assert!(once || again, "{at} of {place:?}: {text}");
+                assert!(once || again || same, "{at} of {place:?}: {text}");
             }
         }
     }
@@ -163,8 +164,9 @@ pub(crate) fn maps_are_right(doc: &Document, book: &Book) {
 }
 
 /// It is a text that the program makes, as the words over the notes at the end.
+/// What stands at no place in what was written: what is made, and the lines that a box prints itself.
 fn is_made(place: &Place) -> bool {
-    matches!(place.steps.last(), Some(Step::Made(_)))
+    matches!(place.steps.last(), Some(Step::Made(_) | Step::Onward(_)))
 }
 
 /// The pages with what their maps say drawn over them, to be looked at: `GLAUKOPIS_MAPS=<folder>` says where they are put.

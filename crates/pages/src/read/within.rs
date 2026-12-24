@@ -90,6 +90,54 @@ impl Within {
         out
     }
 
+    /// Has it known of every element which design holds in it, of so many as there are.
+    pub(super) fn fill(&mut self, elements: usize) {
+        if self.of.is_empty() {
+            self.of = vec![0; elements];
+        }
+    }
+
+    /// Takes in one more design, and gives back its number.
+    pub(super) fn add(&mut self, design: Design) -> usize {
+        let mut h = DefaultHasher::new();
+        serde_json::to_string(&design).unwrap_or_default().hash(&mut h);
+        self.designs.push(Arc::new(Holds { design, mark: h.finish() }));
+        self.designs.len()
+    }
+
+    /// Says which design holds in an element.
+    pub(super) fn set(&mut self, element: usize, by: usize) {
+        self.of[element] = by;
+    }
+
+    /// Has a design hold in some elements, the first of which all the others stand under, with what is said within any
+    /// of them laid over it.
+    pub(super) fn hold(
+        &mut self,
+        row: &[Stretch],
+        which: std::ops::Range<usize>,
+        by: usize,
+        whole: &Design,
+        said: &BTreeMap<String, Said>,
+    ) {
+        let mut open: Vec<(u8, usize)> = Vec::new();
+        for n in which {
+            while open.last().is_some_and(|over| over.0 >= row[n].depth) {
+                open.pop();
+            }
+            let mut holds = open.last().map_or(by, |over| over.1);
+            if let Some(changes) = row[n].element.and_then(|id| said.get(id)).filter(|changes| !changes.is_empty()) {
+                let about = serde_json::to_value(self.design(holds).unwrap_or(whole)).unwrap_or_default();
+                // What could not be read was told of already.
+                if let Ok((design, _)) = Design::changed(about, changes) {
+                    holds = self.add(design);
+                }
+            }
+            open.push((row[n].depth, holds));
+            self.of[n] = holds;
+        }
+    }
+
     /// A design by its number; none for that of the document.
     pub fn design(&self, nth: usize) -> Option<&Design> {
         self.designs.get(nth.checked_sub(1)?).map(|holds| &holds.design)

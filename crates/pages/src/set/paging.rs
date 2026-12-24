@@ -8,16 +8,18 @@
 //!
 //! What stands in the boxes of one page is `filling.rs`.
 
-use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::cell::{Cell, OnceCell, RefCell};
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::Arc;
 
 use super::around::LEAST;
-use super::flow::{At, Filled, Flow, Of, Put, Rest, Space, Stands, State};
+use super::flow::{At, Filled, Flow, Of, Owed, Put, Rest, Space, Stands, State};
 use super::keeping::{Aim, Why};
+use super::onward::{self, Onward, Words};
 use super::rows::Way;
-use super::running::Words;
+use super::running::Words as BoxWords;
+use super::same::{self, Same};
 use crate::read::adjusting::DRAWN;
 use crate::read::carried::Pages;
 use crate::read::design::{Design, Notes, TEXT};
@@ -100,6 +102,8 @@ pub struct PageBox {
     pub stays: bool,
     /// It is for an image or an element and has none: a frame in the window, of which nothing is printed.
     pub waits: Option<Waits>,
+    /// The lines that it prints itself, as its text goes on on another page or comes from one (`onward.rs`).
+    pub onward: Vec<Onward>,
 }
 
 /// What a box had no room for and leaves out: so many lines, and so many pictures, tables or parts of them.
@@ -144,9 +148,11 @@ pub enum Holds {
     Text(Vec<Piece>),
     /// What of the element it carries.
     Carried(Vec<Piece>),
-    Words(Arc<Words>),
+    Words(Arc<BoxWords>),
     /// A picture of the design's own.
     Image(Arc<Held>),
+    /// A text that is the same on every page that has the box, which is set when it is drawn.
+    Same(Arc<Same>),
 }
 
 /// Text in a column, from its top left corner on the page. What is in it has
@@ -243,14 +249,14 @@ impl Holds {
     pub fn pieces(&self) -> &[Piece] {
         match self {
             Holds::Text(pieces) | Holds::Carried(pieces) => pieces,
-            Holds::Nothing | Holds::Words(_) | Holds::Image(_) => &[],
+            Holds::Nothing | Holds::Words(_) | Holds::Image(_) | Holds::Same(_) => &[],
         }
     }
 
     pub(super) fn pieces_mut(&mut self) -> &mut [Piece] {
         match self {
             Holds::Text(pieces) | Holds::Carried(pieces) => pieces,
-            Holds::Nothing | Holds::Words(_) | Holds::Image(_) => &mut [],
+            Holds::Nothing | Holds::Words(_) | Holds::Image(_) | Holds::Same(_) => &mut [],
         }
     }
 }
@@ -324,7 +330,7 @@ pub fn pages(flow: &Flow, design: &Design) -> Vec<Page> {
 #[derive(Debug)]
 pub(super) struct Sheet {
     pub name: Arc<str>,
-    pub page: PageDesign,
+    pub page: Arc<PageDesign>,
     pub left: bool,
     pub boxes: Vec<SheetBox>,
     /// What the things of an element take from the left and the right of the running text, or give, where the design
@@ -338,10 +344,14 @@ pub(super) struct SheetBox {
     pub name: Arc<str>,
     /// What it names, where it names one thing.
     pub named: Option<Arc<str>>,
-    pub of: BoxDesign,
+    pub of: Arc<BoxDesign>,
     pub look: Arc<Look>,
-    pub words: Option<Arc<Words>>,
+    pub words: Option<Arc<BoxWords>>,
     pub image: Option<Arc<Held>>,
+    /// It shows an element that is the same on every page (`same.rs`), and tells it from every other box of the kind.
+    pub same: Option<u64>,
+    /// The line that it prints where its text goes on on another page, and where it comes from one (`onward.rs`).
+    pub onward: [Option<Words>; 2],
 }
 
 impl SheetBox {
@@ -363,6 +373,7 @@ impl SheetBox {
             left: Left::default(),
             stays: self.stays(),
             waits: self.of.carries.waits(),
+            onward: Vec::new(),
         }
     }
 
@@ -457,6 +468,15 @@ pub(super) struct Maker<'a> {
     /// The pages seen together are made several times over: what each page that was to end somewhere came to
     /// the first time (`keeping.rs`).
     pub(super) tried: RefCell<Vec<super::keeping::Tried>>,
+    /// What of the design has a part in how a text is set that is the same on every page.
+    small: OnceCell<Arc<Design>>,
+    /// The notes of the texts in boxes stand in the box for notes that the page has: those that each box calls, by its
+    /// number there, and which box is being filled.
+    pub(super) notes_apart: Cell<bool>,
+    pub(super) owed_by: RefCell<BTreeMap<usize, Owed>>,
+    pub(super) filling: Cell<usize>,
+    /// The page that is being made is one of those of an element of a text of its own.
+    pub(super) turned_now: Cell<Option<(usize, bool)>>,
 }
 
 impl<'a> Maker<'a> {
@@ -476,7 +496,17 @@ impl<'a> Maker<'a> {
             drawn_later: RefCell::default(),
             narrowest: RefCell::default(),
             tried: RefCell::default(),
+            small: OnceCell::new(),
+            notes_apart: Cell::default(),
+            owed_by: RefCell::default(),
+            filling: Cell::default(),
+            turned_now: Cell::default(),
         }
+    }
+
+    /// What of the design has a part in how a text is set that is the same on every page.
+    pub(super) fn small(&self) -> &Arc<Design> {
+        self.small.get_or_init(|| Arc::new(same::design_for(self.design)))
     }
 
     /// Whether a page stands at the left of two that face each other.
@@ -538,8 +568,24 @@ impl<'a> Maker<'a> {
         parts.into_iter().find_map(|rest| self.flow.left_of(rest))
     }
 
+    /// The element of a text of its own that has pages of its own, where such a text is to go on in it: the page that
+    /// begins so is one of those, whatever the running text is at. And whether the text begins it there.
+    pub fn turned(&self, state: &State) -> Option<(usize, bool)> {
+        let read = &self.flow.read;
+        state.waits.iter().find_map(|rest| {
+            let item = self.flow.left_of(rest).filter(|&item| self.flow.goes_on(item))?;
+            self.flow.carried_by(item)?;
+            let over = std::iter::successors(Some(read.items[item].element), |&n| read.elements[n].over);
+            let element = over.take_while(|&n| read.elements[n].in_own).find(|&n| read.elements[n].pages.is_some())?;
+            Some((element, rest.at.at == 0 && self.flow.opens(&rest.at)))
+        })
+    }
+
     /// The element on whose pages the one stands that begins so.
     pub fn on(&self, state: &State) -> Option<usize> {
+        if let Some((element, _)) = self.turned(state) {
+            return Some(element);
+        }
         if state.held {
             return self.run(state).and_then(|run| self.flow.rows.on_run(run));
         }
@@ -602,17 +648,24 @@ impl<'a> Maker<'a> {
             None => alone.cloned(),
         };
         let mut page = design.page_with(name, left, alone.as_ref());
-        let boxes = in_order(std::mem::take(&mut page.boxes)).into_iter().map(|(name, of)| {
+        let boxes = in_order(std::mem::take(&mut page.boxes));
+        let page = Arc::new(page);
+        let boxes = boxes.into_iter().map(|(name, of)| {
             let words = match &of.carries {
-                Carries::Words(words) => Some(Words::new(words, design, &of, &self.flow.read.about)),
+                Carries::Words(words) => Some(BoxWords::new(words, design, &of, &self.flow.read.about)),
                 _ => None,
             };
             let image = Held::of(&of, self.flow.read.pictures.folder.as_deref());
             let named = of.carries.given().map(Arc::from);
-            SheetBox { name: name.into(), named, look: Design::box_look(&of), words, image, of }
+            let same = (of.same && of.by == By::Page && of.carries.element().is_some())
+                .then(|| same::mark_of(&of, &page, left, self.small()));
+            let onward = onward::words_of(&of, design, &self.flow.read);
+            let (look, of) = (Design::box_look(&of), Arc::new(of));
+            SheetBox { name: name.into(), named, look, words, image, of, same, onward }
         });
+        let boxes = boxes.collect();
         let insets = self.insets(pages, name, left);
-        let sheet = Rc::new(Sheet { name: name.as_str().into(), boxes: boxes.collect(), page, left, insets });
+        let sheet = Rc::new(Sheet { name: name.as_str().into(), boxes, page, left, insets });
         self.sheets.borrow_mut().insert(key, sheet.clone());
         sheet
     }
@@ -676,9 +729,8 @@ impl<'a> Maker<'a> {
 
     /// What a box names, by its first thing in the row; none where it is not there.
     pub fn named_by(&self, carries: &Carries) -> Option<usize> {
-        let (rows, read) = (&self.flow.rows, &self.flow.read);
-        let of = rows.given().iter().find(|&&of| read.carried[of].cargo.is_named_by(carries))?;
-        rows.carried(*of)
+        let of = self.flow.read.carried.iter().position(|of| of.cargo.is_named_by(carries))?;
+        self.flow.rows.carried(of)
     }
 
     /// Remembers that what some boxes name had a part in what is being made,
@@ -791,6 +843,13 @@ impl<'a> Maker<'a> {
         }
         let there = self.on(next);
         let last = self.pages_of(there).designs.len() - 1;
+        // A text of its own begins an element that has pages of its own, or comes out of one.
+        if let Some((_, begins)) = self.turned(next) {
+            return if begins || there != on { 0 } else { (nth + 1).min(last) };
+        }
+        if on.is_some_and(|on| self.flow.read.elements[on].in_own) {
+            return last;
+        }
         match there == on {
             true => (nth + 1).min(last),
             false if self.flow.rows.comes_back(next.at.item) => last,

@@ -130,6 +130,7 @@ impl Moved {
                     Of::Item(item) => Of::Item(self.to(item)),
                     Of::Picture { item, nth } => Of::Picture { item: self.to(item), nth },
                     Of::Caption { item, nth } => Of::Caption { item: self.to(item), nth },
+                    Of::Kept { item, nth } => Of::Kept { item: self.to(item), nth },
                     Of::Cell { item, nth } => Of::Cell { item: self.to(item), nth },
                     Of::Note { item, nth } => Of::Note { item: self.to(item), nth },
                 };

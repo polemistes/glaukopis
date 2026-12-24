@@ -22,6 +22,7 @@ use super::counting::{Sign, Written};
 use super::design::Design;
 use super::made::text_of;
 use super::order::Stretch;
+use super::own;
 use super::reading::{Element, Here, Item, Place, Reader, Stands, Step, Text, What};
 use super::ready::Ready;
 use super::settings::Begins;
@@ -42,6 +43,8 @@ pub(super) struct End {
     /// The element that they are the notes of, with what is in it; none where
     /// they are those of the document, or of what stands before the first such.
     pub of: Option<usize>,
+    /// That is a text of its own.
+    pub own: bool,
 }
 
 /// A note that is to stand at the end, and which element it was counted from 1 in.
@@ -78,7 +81,7 @@ pub(super) fn ends(
             }
             at = last;
         }
-        End { at, of: *of }
+        End { at, of: *of, own: false }
     };
     heads.iter().enumerate().map(end).collect()
 }
@@ -88,26 +91,31 @@ impl Reader<'_> {
     /// Each with the element its notes will be, by its number among all, where any are called before it: so a
     /// contents, made before they are, can list them.
     pub(super) fn ends(&self) -> Vec<(End, Option<usize>)> {
-        let calls = |stretch: &Stretch| {
+        let calls_with = |stretch: &Stretch, usual: NotePlace| {
             let mut found = false;
-            let mut look = |line: &[Inline]| found |= line.iter().any(|inline| self.calls_at_end(inline));
+            let mut look = |line: &[Inline]| found |= line.iter().any(|inline| self.calls_at_end(inline, usual));
             stretch.heading.into_iter().for_each(&mut look);
             walk(stretch.blocks, &mut |_| {}, &mut look);
             found
         };
-        // What only boxes show comes after all of the document, and each of that has its own at its end.
+        let calls = |stretch: &Stretch| calls_with(stretch, self.whole.notes.at);
+        // What only boxes show comes after all of the document; and every text of its own has its notes at its end.
         let upto = self.row.iter().position(|stretch| stretch.apart).unwrap_or(self.row.len());
         let mut all = ends(&self.row[..upto], &self.settled, self.whole, &calls);
-        for n in (upto..self.row.len()).filter(|&n| self.settled[n].taken.is_some()) {
-            let further = self.row[n + 1..].iter().take_while(|under| under.depth > self.row[n].depth).count();
-            all.push(End { at: n + 1 + further, of: Some(n) });
-        }
+        let own = (0..self.row.len()).filter(|&n| self.settled[n].text == Some(n));
+        all.extend(own.map(|n| End { at: own::reach(self.row, n).end, of: Some(n), own: true }));
+        // Of several that end together the innermost first, and that of the document last.
+        all.sort_by_key(|end| (end.at, !end.own, end.of.map(|of| self.row.len() - of)));
         let (mut from, mut made) = (0, self.row.len());
         let mut out = Vec::with_capacity(all.len());
         for end in all {
-            // The notes called since the last end stand at this one.
-            let called = self.row[from.min(end.at)..end.at].iter().any(calls);
-            from = from.max(end.at);
+            // The notes called since the last end stand at this one, but for those of a text of its own.
+            let (since, text) = if end.own { (end.of.unwrap_or(0), end.of) } else { (from.min(end.at), None) };
+            let usual = self.of_text_at(since.min(self.row.len().saturating_sub(1))).notes.at;
+            let called = (since..end.at).any(|n| self.settled[n].text == text && calls_with(&self.row[n], usual));
+            if !end.own {
+                from = from.max(end.at);
+            }
             out.push((end, called.then(|| (made, made += 1).0)));
         }
         out
@@ -115,12 +123,11 @@ impl Reader<'_> {
 
     /// Some words call a note that stands at the end: one that was written there, or one in it, or what the
     /// reference style made of a citation.
-    fn calls_at_end(&self, inline: &Inline) -> bool {
-        let usual = self.whole.notes.at;
+    fn calls_at_end(&self, inline: &Inline, usual: NotePlace) -> bool {
         match inline {
             Inline::Footnote { content, place } => {
                 !content.is_empty() && place.unwrap_or(usual) == NotePlace::End
-                    || content.iter().any(|inline| self.calls_at_end(inline))
+                    || content.iter().any(|inline| self.calls_at_end(inline, usual))
             }
             Inline::Citation { .. } if usual == NotePlace::End => {
                 self.asked.citation(inline).is_some_and(|made| made.iter().any(|of| of["t"] == "Note"))
@@ -140,6 +147,15 @@ impl Reader<'_> {
     /// over them; nothing where there are none. They are an element of their
     /// own, by its number among all, under that which they are the notes of.
     pub(super) fn end(&mut self, end: &End, element: usize) -> Option<Element> {
+        let made = self.end_of(end, element);
+        // What the text stands in goes on as it was.
+        if end.own {
+            self.leave();
+        }
+        made
+    }
+
+    fn end_of(&mut self, end: &End, element: usize) -> Option<Element> {
         let mut notes = std::mem::take(&mut self.ending);
         notes.retain(|of| self.out.notes[of.note].text.is_some());
         if notes.is_empty() {
@@ -147,7 +163,8 @@ impl Reader<'_> {
         }
         // Where what they end is in a box, they go on in that.
         let there = (self.box_, self.lane);
-        self.go_home(end.of.and_then(|n| self.settled.get(n)?.within));
+        let of = end.of.and_then(|n| self.settled.get(n));
+        self.go_home(of.and_then(|of| of.within), of.and_then(|of| of.on));
         match end.of {
             Some(n) => self.hold(n),
             None => self.hold_whole(),
@@ -160,7 +177,8 @@ impl Reader<'_> {
         let mut on = over.and_then(|over| over.on);
         // They have pages of their own where the design says which, as a part named `notes`.
         let whole = self.whole;
-        let pages = whole.use_of(None, [NOTES], None).map(|used| {
+        let used = whole.use_of(None, [NOTES], None).filter(|_| !end.own);
+        let pages = used.map(|used| {
             let begins = used.begins.unwrap_or_default().max(Begins::Page);
             let item = self.item(place.clone(), "opening".into(), What::Opening(begins));
             self.out.items.push(item);

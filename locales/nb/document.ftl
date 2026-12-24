@@ -14,6 +14,9 @@ document-works-cited = Siterte verk
 document-references-and-notes = Referanser og noter
 document-contents = Innhold
 document-figure = Figur
+# Linjen som en boks trykker der teksten i den fortsetter på en annen side, eller kommer fra en, før nummeret på siden.
+document-continued-on = Fortsetter på side
+document-continued-from = Fortsatt fra side
 document-fig = Fig.
 document-figures = Figurer
 document-table = Tabell

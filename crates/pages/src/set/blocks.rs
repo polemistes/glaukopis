@@ -20,7 +20,7 @@ use crate::read::picture::Shown;
 use crate::read::reading::{self, Formula, Item, Text, What};
 use crate::read::ready::{Ready, THING, Thing};
 use crate::read::settings::{Align, Begins, Look, Pad, key_of};
-use crate::read::standing::{OwnWidth, Standing};
+use crate::read::standing::{CaptionAt, OwnWidth, Standing};
 use crate::read::{formula, letters};
 use glaukopis_document::{BreakKind, Side, Stand};
 
@@ -38,6 +38,9 @@ pub struct Block {
     pub band: (f64, f64),
     /// The room within its ground and border: at its top and foot, its start and end.
     pub pad: Pad,
+    /// The paragraphs that go along with it (`read/kept.rs`), so many of them before it in the text.
+    pub kept: Vec<Arc<Block>>,
+    pub kept_before: usize,
 }
 
 #[derive(Debug)]
@@ -49,6 +52,8 @@ pub enum Kind {
         number: Option<Box<Single>>,
         /// Of a formula that the writer said may break, its parts; none else.
         parts: Vec<Thing>,
+        /// Where what goes along with it stands, and how far from it.
+        caption: (CaptionAt, f64),
     },
     Break(BreakKind),
     /// The pages of an element begin here.
@@ -156,8 +161,20 @@ pub struct Initial {
 /// What is to be measured.
 #[derive(Debug, Clone, Copy)]
 pub enum Job<'a> {
-    What(&'a What),
+    /// A thing, with the paragraphs that go along with it, so many of them before it in the text.
+    What(&'a What, &'a [Item], usize),
     Note(&'a Text),
+}
+
+impl<'a> Job<'a> {
+    pub fn of(item: &'a Item) -> Job<'a> {
+        Job::What(&item.what, &item.kept, item.kept_before)
+    }
+
+    /// A thing by itself.
+    fn alone(what: &'a What) -> Job<'a> {
+        Job::What(what, &[], 0)
+    }
 }
 
 impl Job<'_> {
@@ -174,17 +191,32 @@ impl Job<'_> {
                 (key_of(&broken.look), &broken.under, &broken.over, broken.after, broken.on).hash(h);
             }
         };
-        match self {
-            Job::Note(of) => text(of, &mut h),
-            Job::What(What::Text(of)) => text(of, &mut h),
-            Job::What(What::Formula(f)) => {
+        let what = match self {
+            Job::Note(of) => {
+                text(of, &mut h);
+                return h.finish();
+            }
+            Job::What(what, kept, before) => {
+                if !kept.is_empty() {
+                    (kept.len(), before).hash(&mut h);
+                    for item in kept.iter() {
+                        (Job::of(item).key(), &item.kind).hash(&mut h);
+                    }
+                }
+                what
+            }
+        };
+        match what {
+            What::Text(of) => text(of, &mut h),
+            What::Formula(f) => {
                 (1u8, key_of(&f.look), f.formula.key, f.number.as_ref().map(|n| n.key)).hash(&mut h);
                 f.parts.iter().for_each(|part| part.key.hash(&mut h));
                 std::mem::discriminant(&formula_stands(f.align, &f.look)).hash(&mut h);
+                (f.caption.0 as u8, f.caption.1.to_bits()).hash(&mut h);
             }
-            Job::What(What::Break(kind)) => (2u8, *kind == BreakKind::Page).hash(&mut h),
-            Job::What(What::Opening(begins)) => (4u8, *begins as u8).hash(&mut h),
-            Job::What(What::Picture(of)) => {
+            What::Break(kind) => (2u8, *kind == BreakKind::Page).hash(&mut h),
+            What::Opening(begins) => (4u8, *begins as u8).hash(&mut h),
+            What::Picture(of) => {
                 (5u8, &of.file, &of.alt, of.seen.is_some(), key_of(&of.look), of.wide.map(f64::to_bits)).hash(&mut h);
                 of.own.map(OwnWidth::key).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
@@ -192,7 +224,7 @@ impl Job<'_> {
                     text(of, &mut h);
                 }
             }
-            Job::What(What::Table(of)) => {
+            What::Table(of) => {
                 (7u8, key_of(&of.look), of.wide.map(f64::to_bits), of.ruled.told(), of.empty.to_bits()).hash(&mut h);
                 of.own.map(OwnWidth::key).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
@@ -205,17 +237,17 @@ impl Job<'_> {
                     for cell in row {
                         (cell.columns, cell.rows, cell.head, cell.own.as_ref().map(|own| own.key)).hash(&mut h);
                         for item in cell.items.iter().filter(|item| stands_in_a_cell(item)) {
-                            (Job::What(&item.what).key(), &item.kind, item.opens, item.paired).hash(&mut h);
+                            (Job::alone(&item.what).key(), &item.kind, item.opens, item.paired).hash(&mut h);
                         }
                         u8::MAX.hash(&mut h);
                     }
                 }
             }
-            Job::What(What::Row(of)) => {
+            What::Row(of) => {
                 6u8.hash(&mut h);
-                of.iter().filter(|of| is_hung(&of.what)).for_each(|of| Job::What(&of.what).key().hash(&mut h));
+                of.iter().filter(|of| is_hung(&of.what)).for_each(|of| Job::alone(&of.what).key().hash(&mut h));
             }
-            Job::What(_) => 3u8.hash(&mut h),
+            What::Empty => 3u8.hash(&mut h),
         }
         h.finish()
     }
@@ -223,7 +255,10 @@ impl Job<'_> {
     fn measure(&self, kept: &Kept) -> Block {
         match self {
             Job::Note(text) => Block::text(text, kept),
-            Job::What(what) => Block::of(what, kept),
+            Job::What(what, with, kept_before) => {
+                let with = with.iter().map(|item| Arc::new(Block::of(&item.what, kept))).collect();
+                Block { kept: with, kept_before: *kept_before, ..Block::of(what, kept) }
+            }
         }
     }
 }
@@ -322,8 +357,8 @@ impl Block {
             What::Formula(formula) => {
                 let (frame, number) = Block::formula(formula);
                 let align = formula_stands(formula.align, &formula.look);
-                let parts = formula.parts.clone();
-                Block::with(formula.look.clone(), Kind::Whole { frame, align, number, parts })
+                let (parts, caption) = (formula.parts.clone(), formula.caption);
+                Block::with(formula.look.clone(), Kind::Whole { frame, align, number, parts, caption })
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
             What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),
@@ -336,6 +371,7 @@ impl Block {
 
     /// Every text that is set in it: its own, the sign before it, what is said of it, and those in its cells.
     pub fn texts<'a>(&'a self, each: &mut dyn FnMut(&'a Measured)) {
+        self.kept.iter().for_each(|kept| kept.texts(each));
         match &self.kind {
             Kind::Text(paragraph) => {
                 let Paragraph { text, sign, initial } = &**paragraph;
@@ -406,7 +442,8 @@ impl Block {
         let reach = letters::reach(&look);
         // The room between lines is half over the letters and half under.
         let up = reach.0 + (look.line_spacing - reach.0 - reach.1) / 2.0;
-        Block { key: 0, kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look }
+        let (kept, kept_before) = (Vec::new(), 0);
+        Block { key: 0, kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look, kept, kept_before }
     }
 
     /// How high over where it stands a line reaches that is the first of a box, where no room is to be over it.

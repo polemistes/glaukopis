@@ -120,7 +120,7 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
         }
         _ => {
             let Block::Paragraph { content, .. } = blocks[block].clone() else { unreachable!() };
-            blocks[block] = kind(if at.is_multiple_of(2) { "quote" } else { "text" }, content);
+            blocks[block] = kind(["quote", "text", "caption"][at % 3], content);
             "another kind"
         }
     }
@@ -215,7 +215,9 @@ impl Stamps {
         let says = |n: &usize| {
             let page = &book.pages[*n];
             source::all_put(std::slice::from_ref(page)).any(|at| match &at.put.what {
-                Stands::Line(line) => book.running[*n].in_line(&book.flow, at.put.of, line).next().is_some(),
+                Stands::Line(line) => {
+                    book.running[*n].in_line(&book.flow, at.put.of, line, &at.of.name).next().is_some()
+                }
                 _ => false,
             })
         };
@@ -427,7 +429,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 20;
+const DESIGNS: usize = 22;
 
 /// The pictures that a design may hold of its own, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
@@ -788,6 +790,42 @@ fn with_boxes(which: usize) -> Design {
                 "boxes": {"text": {"panel": 3}, "terms": spine, "aside": null, "text-2": null}});
             design.pages.insert("opening".into(), page(cover));
         }
+        21 => {
+            // A text of its own goes on under the running text, which is as high as what is in it, and has an element with
+            // pages of its own; the notes of both have a box; and both say where they go on.
+            let e4 = |more: serde_json::Value| boxed(json!({"element": "e4"}), more);
+            let boxes = json!({
+                "text": {"top": 0, "height": 150, "textStyle": "quote", "continuedOn": true, "continuedFrom": true},
+                "e4": e4(json!({"top": 160, "height": 80, "heading": true, "continuedOn": true, "continuedOnSays": [
+                    {"kind": "text", "text": "Of "}, {"kind": "field", "says": "title"},
+                    {"kind": "text", "text": " there is more on "}, {"kind": "field", "says": "next"}
+                ]})),
+                "notes": {"carries": "notes", "foot": 0, "away": 6},
+            });
+            say(&mut design, json!({"boxes": boxes}));
+            let alone = json!({"boxes": {"text": null, "e4": {"top": 0, "height": 220, "columns": 2}}});
+            design.pages.insert("alone".into(), page(alone));
+            let low = json!({"top": 60, "boxes": {"text": {"asContent": true, "away": 7, "ground": "#eeeeee"}}});
+            design.pages.insert("opening".into(), page(low));
+            let used = json!({"page": "alone", "then": ["alone", "text"]});
+            design.uses.insert("#e5".into(), serde_json::from_value(used).unwrap());
+        }
+        20 => {
+            // Two elements are the same on every page, from their beginning: one over the text, whose height nothing asks
+            // for, and one in the margin, which the text gives room for as it reaches into it.
+            let same = |id: &str, more: serde_json::Value| {
+                let mut all = page(more);
+                all.insert("same".into(), true.into());
+                boxed(json!({"element": id}), all.into())
+            };
+            let boxes = json!({
+                "head": same("g1", json!({"top": -20, "shrink": 0.5})),
+                "e3": same("e3", json!({"outer": -60, "width": 90, "top": 20, "away": 6, "most": 0.3})),
+                "aside": aside,
+            });
+            say(&mut design, json!({"boxes": boxes}));
+            design.pages.insert("opening".into(), page(json!({"top": 60, "boxes": {"head": null}})));
+        }
         19 => {
             // Each element is a page, as a slide, its text made smaller there until it has room, and none goes on.
             let slide = json!({"top": 40, "boxes": {"text": {"top": 0, "foot": 0, "shrink": 0.3}, "name": {"carries": "name", "top": -30}}});
@@ -815,7 +853,7 @@ fn with_boxes(which: usize) -> Design {
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left", "right", "page", "right", "page",
+        "page", "page", "left", "right", "page", "right", "page", "page", "page",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     // Of the pages laid by hand all are the document's own, and the text goes through them.
@@ -913,6 +951,21 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
             blocks.insert(block, picture.clone());
             blocks.insert(block, picture);
             "two pictures put in"
+        }
+        2 | 3 => {
+            // What is said of it are paragraphs that keep with it, one or two of them, and one before it.
+            let mut picture = picture;
+            let Block::Figure { caption, .. } = &mut picture else { unreachable!() };
+            let caption = kind("caption", [std::mem::take(caption), vec![text(" So it was.")]].concat());
+            let mut with = vec![picture, caption];
+            if dice.next(2) == 0 {
+                with.push(kind("caption", vec![text("Figure "), count("", "1"), text(", by one who saw it.")]));
+            }
+            if dice.next(3) == 0 {
+                with.insert(0, kind("table-caption", vec![text("Of the owl")]));
+            }
+            blocks.splice(block..block, with);
+            "a picture put in with paragraphs that keep with it"
         }
         _ => {
             blocks.insert(block + dice.next(2), picture);
@@ -1105,7 +1158,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(if (12..16).contains(&which) || which == 17 { 11 } else { 8 }) {
+            let what = match dice.next(if (12..16).contains(&which) || which == 17 || which > 19 { 11 } else { 8 }) {
                 8.. => change_named(&mut doc, &mut dice, &mut gone),
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),
@@ -1172,15 +1225,13 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         eprintln!("{which}: {} texts and {} notes began on the line of another", begun.0 - begun.1, begun.1);
         // The fifth has so narrow a text that there is no room after a name; in the sixteenth an element and all
         // under it stand in one box of the first page, which leaves out what it has no room for. The chapters of the
-        // tenth begin in a column that is as narrow, and only what a throw puts in a wider one is run in.
-        assert!([4, 9, 15].contains(&which) || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
+        // tenth begin in a column that is as narrow, and only what a throw puts in a wider one is run in;
+        // and of the few slides of the twentieth a throw may leave none that has room after its name.
+        assert!([4, 9, 15, 19].contains(&which) || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
         eprintln!("{which}: {smaller} were made smaller until they had room");
-        // The thirteenth makes text smaller in every turn; the twelfth, and the slides of the twentieth, where a throw has made one long.
-        assert!(
-            if which == 13 { smaller > 0 || turn > 0 } else { smaller == 0 || [12, 19].contains(&which) },
-            "{smaller}"
-        );
+        // In these a throw may have made one long that is made smaller where it ends; how it is, is held in `fitted_tests.rs`.
+        assert!(smaller == 0 || [12, 13, 19].contains(&which), "{smaller}");
         // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages
         // that has them after a change in it: that may come to be most of the document. So on the pages laid by hand, whose
         // boxes carry elements.
@@ -1188,7 +1239,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // change in one is much of them.
         let most = match which {
             14 => 0.85,
-            2 | 4 | 5 | 12 | 13 | 15 | 17 | 19 => 0.75,
+            2 | 4 | 5 | 12 | 13 | 15 | 17 | 19..=21 => 0.75,
             _ => 0.5,
         };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");

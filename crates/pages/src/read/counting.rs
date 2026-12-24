@@ -39,10 +39,6 @@ pub struct Counted {
 }
 
 impl Counted {
-    pub fn new() -> Counted {
-        Counted::default()
-    }
-
     /// The next number of what has this id, in the element where it begins
     /// again, or through the whole; nought, and nothing counted, where it does not count.
     pub fn next(&mut self, id: &str, within: Option<usize>, counts: bool) -> u32 {
@@ -309,7 +305,7 @@ mod tests {
 
     #[test]
     fn each_id_is_counted_by_itself_and_from_1_again_where_it_is_said() {
-        let mut of = Counted::new();
+        let mut of = Counted::default();
         assert_eq!([of.next("chapter", None, true), of.next("chapter", Some(3), true)], [1, 1]);
         assert_eq!([of.next("chapter", Some(3), false), of.next("chapter", Some(3), true)], [0, 2]);
         assert_eq!([of.next("chapter", None, true), of.next("appendix", None, true)], [2, 1]);

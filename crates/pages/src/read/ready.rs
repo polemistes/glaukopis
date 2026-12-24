@@ -181,6 +181,9 @@ pub struct Ready {
     pub fields: Vec<Field>,
     /// The styles of words that have one of their own.
     pub styles: Vec<(Range<usize>, String)>,
+    /// Whether any of the fields in it says something, of those that were known as it was read: none where it has none.
+    /// What the pages say besides is not among it.
+    pub says: Option<bool>,
     pub places: Places,
     /// Tells this paragraph from every other that would be set otherwise.
     pub key: u64,
@@ -199,6 +202,7 @@ impl Ready {
             links: Vec::new(),
             fields: Vec::new(),
             styles: Vec::new(),
+            says: None,
             places: Places::default(),
             key: 0,
         }
@@ -423,11 +427,7 @@ impl Ready {
         let here = |field: &&Field| stretch.start <= field.range.start && field.range.end <= stretch.end;
         let fields: Vec<(&Range<usize>, Cow<str>)> =
             self.fields.iter().filter(here).map(|field| (&field.range, says(&field.of))).collect();
-        // What stands after one is moved by what that is longer than what stood in its stead, or shorter.
-        let to = |at: usize| {
-            let before = fields.iter().take_while(|(range, _)| range.end <= at);
-            before.fold(at, |at, (range, said)| at + said.len() - range.len())
-        };
+        let to = |at: usize| moved_by(&fields, at);
         let moved = |range: &Range<usize>| to(range.start)..to(range.end);
         let mut text = String::with_capacity(self.text.len() + 8);
         let mut from = 0;
@@ -451,10 +451,33 @@ impl Ready {
             links: self.links.iter().map(|(range, of)| (moved(range), of.clone())).collect(),
             fields: Vec::new(),
             styles: Vec::new(),
+            says: None,
             places: Places { gaps: gaps(of_a_width), wider: gaps(wider), ..Places::default() },
             key: 0,
         };
         (ready, to(stretch.end))
+    }
+
+    /// The same of all of it, to be set as if the words had been written: with all that was said of places in it, and
+    /// a key of its own.
+    pub fn with_all_said<'n>(&self, says: impl Fn(&Late) -> Cow<'n, str>) -> Ready {
+        let fields: Vec<(&Range<usize>, Cow<str>)> = self.fields.iter().map(|f| (&f.range, says(&f.of))).collect();
+        let to = |at: usize| moved_by(&fields, at);
+        let moved = |range: &Range<usize>| to(range.start)..to(range.end);
+        let (with, _) = self.with_said(&(0..self.text.len()), &says);
+        let Places { wishes, ends, pages, whole, close, divided, .. } = &self.places;
+        let places = Places {
+            wishes: wishes.iter().map(|wish| Wish { range: moved(&wish.range), ..wish.clone() }).collect(),
+            ends: ends.iter().map(|at| to(*at)).collect(),
+            pages: pages.iter().map(|at| to(*at)).collect(),
+            whole: whole.iter().map(moved).collect(),
+            close: close.iter().map(moved).collect(),
+            divided: divided.iter().map(|(range, at)| (moved(range), at.iter().map(|at| to(*at)).collect())).collect(),
+            ..with.places.clone()
+        };
+        let marks = self.marks.iter().map(|(label, at)| (label.clone(), to(*at))).collect();
+        let styles = self.styles.iter().map(|(range, style)| (moved(range), style.clone())).collect();
+        Ready { places, marks, styles, says: self.says, ..with }.done()
     }
 
     /// Says that nothing more is put in.
@@ -494,6 +517,13 @@ impl Ready {
         let n = self.pieces.partition_point(|p| p.range.end <= at);
         self.pieces.get(n).or(self.pieces.last()).map_or(&self.look, |p| &p.look)
     }
+}
+
+/// Where a place is when what the pages say stands where something did in its stead: what stands after one is moved by
+/// what that is longer than what stood there, or shorter.
+fn moved_by(fields: &[(&Range<usize>, Cow<str>)], at: usize) -> usize {
+    let before = fields.iter().take_while(|(range, _)| range.end <= at);
+    before.fold(at, |at, (range, said)| at + said.len() - range.len())
 }
 
 fn has_small_capitals(family: &str) -> bool {

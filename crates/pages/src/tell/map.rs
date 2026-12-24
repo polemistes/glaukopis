@@ -36,6 +36,7 @@ use crate::set::lines::{Line, Measured, Placed};
 use crate::set::paging::{Holds, Page, PageBox, Piece};
 use crate::set::quarter;
 use crate::set::running::Running;
+use crate::set::same::{self, Set};
 use crate::set::source::{At, Kind, Source, Spot, all_put, source_of, texts_of};
 
 /// Some letters of a line that stand together: from where on the page and how
@@ -366,9 +367,8 @@ fn facing_of(book: &Book, n: usize) -> Option<FacingMap> {
     // The boxes that reach, by their names and where they stand: of several of one name, as notes by their lines, those.
     let reaches = |of: &MapBox| {
         facing.page.boxes.iter().any(|there| {
-            *there.name == *of.name
-                && (near(there.room.x) - of.x).abs() < 0.02
-                && (near(there.room.y) - of.y).abs() < 0.02
+            let at_its_place = || (near(there.room.x) - of.x).abs() < 0.02 && (near(there.room.y) - of.y).abs() < 0.02;
+            *there.name == *of.name && (matches!(there.holds, Holds::Same(_)) || at_its_place())
         })
     };
     let boxes: Vec<MapBox> = alone(book, other).boxes.into_iter().filter(reaches).collect();
@@ -493,7 +493,7 @@ pub fn boxes_of(book: &Book, id: &str) -> Vec<BoxOn> {
             width: near(of.room.width),
             height: near(of.room.height),
             drawn: drawn(of),
-            empty: of.holds.pieces().is_empty(),
+            empty: of.holds.pieces().is_empty() && !matches!(of.holds, Holds::Same(_)),
         }));
     }
     out
@@ -692,9 +692,10 @@ fn printed_words(book: &Book, of: Of, ready: &Ready, from: u32, to: u32) -> Opti
     if ready.fields.is_empty() {
         return None;
     }
-    let page = all_put(&book.pages).find(|at| at.put.of == of).map_or(0, |at| at.page);
+    let at = all_put(&book.pages).find(|at| at.put.of == of);
+    let (page, name) = at.map_or((0, ""), |at| (at.page, &*at.of.name));
     let running = book.running.get(page)?;
-    let (with, _) = ready.with_said(&(0..ready.text.len()), |late| running.says(&book.flow, late));
+    let (with, _) = ready.with_said(&(0..ready.text.len()), |late| running.says(&book.flow, late, name));
     Some(words_of(&with, from, to))
 }
 
@@ -811,8 +812,9 @@ fn leads(book: &Book, to: &To) -> Option<Leads> {
 fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     let Of::Item(n) = of else { return out };
-    let found = || all_put(&book.pages).find(|at| at.put.of == Of::Item(n));
-    let page = found().map(|at| (&book.pages[at.page], at.of));
+    let found = || all_put(&book.pages).find(|at| at.put.of == Of::Item(n)).map(|at| (at.page, at.of));
+    let page = found().or_else(|| same::first_with(&book.flow, &book.pages, n));
+    let page = page.map(|(page, of)| (&book.pages[page], of));
     let design = page.map_or(&book.design, |(page, _)| book.design_of(page));
     if let Some(said) = design.styles.get(&item.after) {
         let path = |name: &String| format!("styles/{}/{}", step_of(&item.after), step_of(name));
@@ -838,15 +840,28 @@ fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
         _ if of.stays => true,
         Holds::Carried(pieces) => !pieces.is_empty(),
         Holds::Words(words) => !page.shows_no_words() && words.said(&book.flow, &book.running[n]).is_some(),
+        Holds::Same(same) => !page.shows_no_words() && same.set(&book.flow, of, &book.running[n]).is_some(),
+        // One that is as high as what is in it is not there where nothing is.
+        Holds::Text(_) if of.room.height <= 0.0 => false,
         Holds::Text(_) | Holds::Nothing | Holds::Image(_) => true,
     }
 }
 
 fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
+    // A text that is the same on every page is told as it stands on this one.
+    if let Holds::Same(same) = &of.holds
+        && let Some(Set { flow, of }) = same.set(flow, of, running)
+    {
+        return of_box(&flow, &of, running);
+    }
     let mut things = Vec::new();
     for piece in of.holds.pieces() {
         // What goes on in another column is another thing there.
-        things.extend(in_piece(flow, running, piece, &|_| true).into_iter().filter_map(Standing::told));
+        things.extend(in_piece(flow, (running, &of.name), piece, &|_| true).into_iter().filter_map(Standing::told));
+    }
+    // The lines that the box prints itself are told after what is in it.
+    for (flow, piece) in of.onward.iter().filter_map(|line| line.set(running, &of.name)) {
+        things.extend(in_piece(&flow, (running, &of.name), &piece, &|_| true).into_iter().filter_map(Standing::told));
     }
     let Rect { x, y, width, height } = of.room;
     MapBox {
@@ -871,7 +886,12 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
 /// What some of all that is put in a piece comes to be. What stands sideways
 /// is put together as if it were upright, and then turned where it stands:
 /// each thing about its own middle, as any that is turned is told of.
-fn in_piece<'a>(flow: &'a Flow, running: &Running, piece: &Piece, which: &dyn Fn(&Put) -> bool) -> Vec<Standing<'a>> {
+fn in_piece<'a>(
+    flow: &'a Flow,
+    says: (&Running, &str),
+    piece: &Piece,
+    which: &dyn Fn(&Put) -> bool,
+) -> Vec<Standing<'a>> {
     let (mut sideways, mut here) = (Vec::new(), Vec::new());
     let (corner, scale) = (piece.corner(), piece.scale());
     // What was made smaller is told of as it is said to be, and that is then made as much smaller as it is on the page.
@@ -880,9 +900,9 @@ fn in_piece<'a>(flow: &'a Flow, running: &Running, piece: &Piece, which: &dyn Fn
         let (x, y) = (left + put.x, top + put.y);
         if piece.filled.is_turned(put) {
             let (x, y) = quarter::upright((x, y));
-            thing(flow, running, put, x, y, &mut sideways);
+            thing(flow, says, put, x, y, &mut sideways);
         } else {
-            thing(flow, running, put, x, y, &mut here);
+            thing(flow, says, put, x, y, &mut here);
         }
     }
     for all in [&mut sideways, &mut here] {
@@ -991,7 +1011,14 @@ impl<'a> Standing<'a> {
 }
 
 /// Puts into the map what is put on the page.
-fn thing<'a>(flow: &'a Flow, running: &Running, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
+fn thing<'a>(
+    flow: &'a Flow,
+    (running, name): (&Running, &str),
+    put: &Put,
+    x: f64,
+    y: f64,
+    out: &mut Vec<Standing<'a>>,
+) {
     let of = put.of;
     match &put.what {
         Stands::Line(line) => {
@@ -1001,7 +1028,7 @@ fn thing<'a>(flow: &'a Flow, running: &Running, put: &Put, x: f64, y: f64, out: 
             let standing = text(of, &source, out);
             let initial = std::mem::take(&mut standing.initial);
             let sign = standing.sign.take();
-            let mut told = match running.put_in(flow, of, line) {
+            let mut told = match running.put_in(flow, of, line, name) {
                 Some((set, line)) => of_line(&set.ready, &set, &line, (x, y), initial, sign),
                 None => of_line(&source.text.ready, measured, line, (x, y), initial, sign),
             };
@@ -1235,6 +1262,9 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
 /// element. Where it is printed more than once, the first at a page or after
 /// it. Only the one paragraph that is found is set.
 pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
+    if let Some(found) = find_in_same(book, spot, from) {
+        return Some(found);
+    }
     let flow = &book.flow;
     let elements = &flow.read.elements;
     let is_own = |n: &usize| elements[*n].id == spot.place.element;
@@ -1270,6 +1300,31 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
         near.extend(under.filter_map(|n| nearest(book, &elements[n].items, &spot.place)).next());
     }
     first_from(near.iter().filter_map(|at| found_at(book, at, None)).collect(), from)
+}
+
+/// The same of a text that is the same on every page: where it stands on the page asked for, or on the first after it
+/// that has it, or the first of all.
+fn find_in_same(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
+    let read = &book.flow.read;
+    let is_own = |item: &Item| item.place.element == spot.place.element;
+    let there = read.items.iter().find(|item| is_own(item)).and_then(|item| match item.lane {
+        Lane::Box(of) => Some(&read.carried[of]).filter(|carried| carried.same),
+        _ => None,
+    });
+    let id = there?.cargo.id()?;
+    let mut pages: Vec<usize> = (0..book.pages.len()).collect();
+    pages.sort_by_key(|&n| (book.pages[n].number < from, n));
+    pages.into_iter().find_map(|n| {
+        let page = &book.pages[n];
+        let of = |of: &&PageBox| matches!(&of.holds, Holds::Same(same) if *same.id == *id);
+        let of = page.boxes.iter().find(of).filter(|_| !page.shows_no_words())?;
+        let Holds::Same(same) = &of.holds else { return None };
+        let Set { flow, of } = same.set(&book.flow, of, &book.running[n])?;
+        // It is looked for as in a document that has nothing but this page, with nothing on it but this.
+        let pages = vec![Page { boxes: vec![of], ..page.clone() }];
+        let alone = Book { flow, design: book.design.clone(), pages, running: vec![book.running[n].clone()] };
+        find(&alone, spot, from)
+    })
 }
 
 /// Of some places the first at a page or after it, or else the first of all.
@@ -1312,7 +1367,7 @@ fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At
 fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
     let put = at.put;
     let running = &book.running[at.page];
-    let here = in_piece(&book.flow, running, at.piece, &|there| there.of == put.of);
+    let here = in_piece(&book.flow, (running, &at.of.name), at.piece, &|there| there.of == put.of);
     let there = here.into_iter().find(|there| there.style != MARGIN)?;
     let apart = |letter: u32, word: &MapWord| match letter {
         n if n < word.2 => word.2 - n,

@@ -219,7 +219,7 @@ impl Request {
             (Design::plain(), Vec::new())
         });
         said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
-        let nearer = Nearer { within: self.within.clone(), adjusted: self.adjusted.clone() };
+        let nearer = Nearer { within: self.within.clone(), adjusted: self.adjusted.clone(), ..Nearer::default() };
         let mut document = self.document.clone();
         let form = Form::with_pictures(&mut document, &design, &nearer, pictures);
         (document, form, said)

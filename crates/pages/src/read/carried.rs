@@ -24,7 +24,7 @@ use super::adjusting::Drawn;
 use super::design::{Design, DownTo, IsOf};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
-use super::sheet::{BoxDesign, Carries, Use};
+use super::sheet::{BoxDesign, By, Carries, Use};
 use super::within::Within;
 use glaukopis_document::parts::GeneratedPart;
 
@@ -36,7 +36,7 @@ const AGAIN: usize = 12;
 pub struct Given {
     pub carries: Carries,
     /// How it carries that.
-    how: How,
+    pub how: How,
     /// It is there on a page at the left, and on one at the right.
     pub sides: [bool; 2],
 }
@@ -54,6 +54,8 @@ pub struct Pages {
     boxes: Vec<Vec<BoxDesign>>,
     /// Those of them that name something.
     given: Vec<Vec<Given>>,
+    /// What the first box for the running text on them says of its letters.
+    pub text: Said,
     /// How many of them come before the last that was laid by hand, with it: a design of
     /// one page's own (`own` in `sheet.rs`), which is made though nothing is put on it.
     pub kept: usize,
@@ -66,12 +68,16 @@ pub struct How {
     pub style: Said,
     /// What is counted in it is counted from 1, by itself.
     pub anew: bool,
+    /// It is the same on every page that has the box, and does not go on.
+    pub same: bool,
+    /// Its name is printed over it as a heading.
+    pub heading: bool,
 }
 
 impl How {
     /// As a box says it, with the style of the text in it.
     pub(super) fn of(of: &BoxDesign) -> How {
-        How { style: of.of_text(), anew: of.anew }
+        How { style: of.of_text(), anew: of.anew, same: of.same && of.by == By::Page, heading: of.heading }
     }
 }
 
@@ -100,6 +106,10 @@ pub struct Settled {
     pub given: bool,
     /// The element it is carried with, itself or one over it.
     pub within: Option<usize>,
+    /// The element at the top of the text of its own that it is in, itself or one over it (`own.rs`); and of that element
+    /// the design that holds in that text, by its number.
+    pub text: Option<usize>,
+    pub text_design: Option<usize>,
     /// Its name is carried by a box of the page it begins on.
     pub name: Option<Taken>,
     /// So is its number, where that stands by itself (`together: apart`).
@@ -124,7 +134,9 @@ impl Pages {
         let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
         let last = designs.len() - 1;
         let kept = designs[..last].iter().rposition(|name| design.is_own(name)).map_or(0, |n| n + 1);
-        Pages { by, kept, begins: of.and_then(|u| u.begins), designs, boxes, given }
+        let text = boxes.iter().flatten().find(|of| of.carries == Carries::Text).map(BoxDesign::of_text);
+        let text = text.unwrap_or_default();
+        Pages { by, kept, begins: of.and_then(|u| u.begins), designs, boxes, given, text }
     }
 
     /// Which of its pages has a design by its number from the first: the last of them for all after it.
@@ -168,7 +180,8 @@ fn given_on(design: &Design, name: &str) -> Vec<Given> {
         boxes.retain(|of| of.carries.given().is_some_and(|id| !id.is_empty()));
         boxes.sort_by(|a, b| a.comes().total_cmp(&b.comes()));
         for of in boxes {
-            let there = match out.iter_mut().find(|there| there.carries == of.carries) {
+            let is = |there: &&mut Given| there.carries == of.carries && there.how.same == How::of(&of).same;
+            let there = match out.iter_mut().find(is) {
                 Some(there) => there,
                 None => {
                     out.push(Given { how: How::of(&of), carries: of.carries, sides: [false; 2] });
@@ -226,7 +239,9 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]
             // box that was drawn it is not known before the pages are made whose page it is on.
             let holds_them = std::iter::successors(on, |&on| settled[on].over).any(|on| on == n);
             if !holds_them && !barred.contains(&n) {
-                found.entry(n).or_insert_with(|| how.clone());
+                let there = found.entry(n).or_insert_with(|| how.clone());
+                // It goes on where any box has it go on.
+                there.same &= how.same;
             }
         }
         if found == given {
@@ -311,7 +326,7 @@ fn settle_with(
             if stretch.may_be_numbered() {
                 let first = |carries: Carries| {
                     let of = pages.boxes[0].iter().find(|b| b.carries == carries);
-                    of.map(|b| Taken { on: Some(0), how: How { style: b.style.clone(), anew: false } })
+                    of.map(|b| Taken { on: Some(0), how: How { style: b.style.clone(), ..How::default() } })
                 };
                 (here.name, here.number) = (first(Carries::Name), first(Carries::Number));
             }
@@ -331,7 +346,7 @@ fn settle_with(
                     once.get((*count).min(once.len()).saturating_sub(1)).map(|(on, of)| (Some(*on), *of))
                 }
             };
-            here.taken = taken.map(|(on, of)| Taken { on, how: How { style: of.of_text(), anew: false } });
+            here.taken = taken.map(|(on, of)| Taken { on, how: How { style: of.of_text(), ..How::default() } });
             here.within = here.taken.is_some().then_some(n);
         }
         out.push(here);

@@ -22,6 +22,9 @@ const ELSEWHERE: Record<string, string> = {
   // The boxes of a page are each taken by themselves, and what one says of its text is said at that text.
   'page boxes': 'a box is taken',
   'box style': 'the text in it is taken',
+  // They are written where the line stands on the page.
+  'box continuedOnSays': 'what the line says',
+  'box continuedFromSays': 'the same of the other',
 };
 /** What has the settings of each set that the core knows, and how they are called there. */
 const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = {

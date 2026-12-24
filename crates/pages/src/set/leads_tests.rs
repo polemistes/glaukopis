@@ -51,7 +51,7 @@ fn lines(book: &Book, place: &Place) -> Vec<(MapLine, String)> {
             continue;
         };
         let running = &book.running[at.page];
-        let said = match running.put_in(&book.flow, at.put.of, line) {
+        let said = match running.put_in(&book.flow, at.put.of, line, &at.of.name) {
             Some((set, line)) => set.ready.text[line.start..line.end].to_owned(),
             None => source.text.ready.text[line.start..line.end].to_owned(),
         };
