@@ -70,6 +70,8 @@ pub struct LeanDocument {
     /// The parts of the document, sent whole: they are short.
     pub parts: Vec<Part>,
     pub sections: Vec<LeanSection>,
+    /// The elements that only boxes show, with all that stands under them.
+    pub boxed: Vec<LeanSection>,
     /// Where the parts stand among the runs of the text, as the tree has them.
     pub order: Option<Vec<Placed>>,
     pub references: Vec<CarriedReference>,
@@ -108,21 +110,20 @@ impl Sent {
         let mut all = self.all();
         let kept = all.get_or_insert_with(HashMap::new).entry(key.to_owned()).or_default();
         let mut texts: HashMap<String, Arc<Vec<Block>>> = HashMap::with_capacity(document.sections.len());
-        let mut sections = Vec::with_capacity(document.sections.len());
         let mut lacking = 0usize;
-        for section in document.sections {
+        let mut whole = |section: LeanSection| {
             let blocks = match section.blocks {
                 Some(blocks) => Arc::new(blocks),
                 None => match texts.get(&section.stamp).or_else(|| kept.texts.get(&section.stamp)) {
                     Some(blocks) => blocks.clone(),
                     None => {
                         lacking += 1;
-                        continue;
+                        return None;
                     }
                 },
             };
             texts.insert(section.stamp, blocks.clone());
-            sections.push(Section {
+            Some(Section {
                 level: section.level,
                 heading: section.heading,
                 blocks: blocks.as_ref().clone(),
@@ -134,8 +135,10 @@ impl Sent {
                 authors: section.authors,
                 bounds: Default::default(),
                 there: Default::default(),
-            });
-        }
+            })
+        };
+        let sections: Vec<Section> = document.sections.into_iter().filter_map(&mut whole).collect();
+        let boxed: Vec<Section> = document.boxed.into_iter().filter_map(&mut whole).collect();
         if lacking > 0 {
             return Err(glaukopis_core::Error::Refused {
                 kind: LACKING,
@@ -158,6 +161,7 @@ impl Sent {
             identifiers: document.identifiers,
             parts: document.parts,
             sections,
+            boxed,
             order: document.order,
             references: document.references,
             kinds: document.kinds,
