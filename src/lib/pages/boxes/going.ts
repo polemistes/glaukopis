@@ -4,6 +4,7 @@
  * - One that was drawn there goes as the adjustment that it is.
  * - Of a page that is laid by hand its own design says it.
  * - One of a design is taken out of the page, and can be put back in *Layers* (`on-pages.ts`).
+ * - Where the page is the only one of its design yet, that says it, so that the next one has none of them either.
  * - The box of the main text cannot be taken out so: what is said of a page goes with a letter of its text, which would
  *   go with that. The page is laid by hand for it, with all that it had but the boxes that go, and so stays where it was.
  *
@@ -17,7 +18,7 @@ import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { keepersOf, madeOf, targetOf } from '../adjusting';
-import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo } from '../drawn-boxes';
+import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo, pathFor } from '../drawn-boxes';
 import { designPath, writeLaid } from '../laying';
 import { textOf } from '../through/text-of';
 import { isPictureBox } from '../ways';
@@ -37,16 +38,23 @@ const goesOn = (box: MapBox): boolean =>
 export const isForTextIn = (page: PageOf | undefined, map: PageMap, box: MapBox): boolean =>
   !!page?.laid?.added && goesOn(box) && map.boxes.filter(goesOn).length === 1;
 
-/** Whether some boxes of a page can be taken away from it alone; `lays` where the page can be laid by hand for that. */
+/** Of the page that boxes are taken away from: whether it can be laid by hand for that, and whether it is the only one of its design (`isOnly`). */
+export interface Of {
+  lays: boolean;
+  only: boolean;
+}
+
+/** Whether some boxes of a page can be taken away from it alone. */
 export function canGoHere(
   project: Project,
   at: string,
   map: PageMap,
   boxes: readonly MapBox[],
-  lays: boolean,
+  { lays, only }: Of,
 ): boolean {
   const own = boxes.filter((box) => !box.drawn);
   if (!own.length || (map.own && map.design)) return true;
+  if (only) return own.every((box) => !!box.path);
   if (own.some((box) => box.carries === 'text')) return lays && !!map.design;
   return own.every((box) => canTakeOut(project, at, map, box));
 }
@@ -120,26 +128,30 @@ function staysHere(
 
 /**
  * Takes some boxes away from their page alone: gives what does it, as part of a change. `page` is what the pages tell of
- * it, and `key` what they are made under, which is given where the page can be laid by hand.
+ * it, and `key` what they are made under.
  */
 export async function goingHere(
   project: Project,
   at: string,
-  key: string | null,
+  key: string,
   page: PageOf | undefined,
   map: PageMap,
   boxes: readonly MapBox[],
+  { lays, only }: Of,
 ): Promise<() => void> {
   const own = boxes.filter((box) => !drawnOf(project, box));
   const { design } = map;
-  const lays = !map.own && own.some((box) => box.carries === 'text');
-  const made = key && lays ? await laidByHand(key, map) : null;
+  const isOfAll = only && !map.own;
+  const withText = !isOfAll && !map.own && own.some((box) => box.carries === 'text');
+  const made = lays && withText ? await laidByHand(key, map) : null;
   return () => {
     for (const box of boxes) {
       const drawn = drawnOf(project, box);
       if (drawn) letDrawnGo(project, drawn);
     }
-    if (map.own && design)
+    if (isOfAll) {
+      for (const { path } of own) if (path) letBoxGo(project, at, pathFor(path, design));
+    } else if (map.own && design)
       for (const { name } of own) sayDesignIn(project, at, goneFrom(project, at, design, name));
     else if (made?.laid) {
       const path = designPath(made.design);
@@ -151,6 +163,6 @@ export async function goingHere(
       const stay = map.boxes.filter((box) => !names.includes(box.name));
       staysHere(project, at, map, page, stay, path);
       for (const one of gone) letBoxGo(project, at, one);
-    } else if (!lays) for (const box of own) takeOut(project, at, map, box);
+    } else if (!withText) for (const box of own) takeOut(project, at, map, box);
   };
 }

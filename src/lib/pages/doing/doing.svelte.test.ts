@@ -47,6 +47,8 @@ const core = {
   adjusted: [] as string[],
   /** What is said of a box besides how large it is, by its name. */
   looks: {} as Record<string, object>,
+  /** There is the first page alone. */
+  only: false,
   /** A text goes on from page to page on them. */
   runs: false,
   /** How often something was put on the clipboard of the system. */
@@ -82,7 +84,7 @@ vi.mock('$lib/api/pages', () => ({
     await core.making;
     const laid = { ...page.laid!, ...(core.runs ? { runs: true } : {}) };
     const first = { ...page, laid, adjusted: core.adjusted };
-    return { pages: [first, page], single: false, trouble: [] };
+    return { pages: core.only ? [first] : [first, page], single: false, trouble: [] };
   },
   pagesDrawn: async () => [],
   pagesMaps: async (_: string, numbers: number[]) => numbers.map(map),
@@ -262,6 +264,7 @@ async function setUp() {
   Object.assign(core, {
     laid: [],
     runs: false,
+    only: false,
     adjusted: [],
     looks: {},
     written: 0,
@@ -1061,6 +1064,18 @@ describe('the box of the main text', () => {
     expect(said().adjusted).toEqual([]);
     project.undo();
     expect(JSON.stringify(said())).toBe(was);
+  });
+
+  it('is deleted with all others of the only page for those that come, too', async () => {
+    const { doing, said, settled, takeAll } = await setUp();
+    core.only = true;
+    await doing.lent.pages.refresh(true);
+    await settled();
+    await takeAll('text', 'side', 'number');
+    doing.run('delete');
+    await settled();
+    const gone = ['text', 'side', 'number'].map((name) => [`pages/text/boxes/${name}`, null]);
+    expect([said().design, said().adjusted]).toEqual([Object.fromEntries(gone), []]);
   });
 
   it('leaves a box that begins there, and one that ends there, as they were', async () => {

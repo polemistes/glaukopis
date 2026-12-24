@@ -384,7 +384,7 @@ export class Moving {
       this.#adjusting.change(() => {
         all.forEach(({ thing, to }, i) => {
           const said = this.#placeSaid(thing, to, looks[i]);
-          sayOfBoxHere(this.#project, this.#at, thing.map, thing.box, said, this.#pages.asleep);
+          sayOfBoxHere(this.#project, this.#at, thing.map, thing.box, said, this.#pages);
         });
       }),
     );

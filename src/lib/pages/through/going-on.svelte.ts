@@ -120,7 +120,7 @@ export class GoingOn extends Drawing {
       const drawn = saidOf('box', now.drawn, map, size);
       const there = await this.#orderOn(map, from.carries);
       this.#done(map.number, from, () =>
-        goOnDrawn(this.#project, this.#at, from, { map, drawn, now: there }, this.#pages.asleep),
+        goOnDrawn(this.#project, this.#at, from, { map, drawn, now: there }, this.#pages),
       );
       return;
     }
@@ -135,7 +135,7 @@ export class GoingOn extends Drawing {
     const now = await this.#orderOn(map, from.carries);
     const others = !hasText(box, from.carries) && box.said ? await this.#boxesOf(box.said) : [];
     this.#done(map.number, from, () => {
-      goOnIn(this.#project, this.#at, from, { map, box, now, others }, this.#pages.asleep);
+      goOnIn(this.#project, this.#at, from, { map, box, now, others }, this.#pages);
       return box.name;
     });
   }

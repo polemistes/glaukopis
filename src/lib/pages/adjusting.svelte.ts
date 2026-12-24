@@ -773,7 +773,10 @@ export class Adjusting {
       });
     } else if (place?.at === 'here' && now.map) {
       const [project, at, { key }] = [this.#project, this.#at, this.#pages];
-      const goes = await goingHere(project, at, key, now.page, now.map, [box]);
+      const goes = await goingHere(project, at, key, now.page, now.map, [box], {
+        lays: !!now.page?.laid,
+        only: false,
+      });
       this.change(() => {
         goes();
         besides();

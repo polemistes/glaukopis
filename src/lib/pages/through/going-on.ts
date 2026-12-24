@@ -12,7 +12,7 @@
 
 import type { BoxOn, BoxSaid, CarriesSaid, MapBox, PageMap } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import { adjustedHere, sayOfBoxHere } from '../boxes/here';
+import { adjustedHere, sayOfBoxHere, type AsMade } from '../boxes/here';
 import { boxSaidIn } from '../boxes/in-design';
 import { drawBox, drawnOf } from '../drawn-boxes';
 import { isPictureBox } from '../ways';
@@ -109,7 +109,7 @@ export function goOnIn(
   at: string,
   from: From,
   to: { map: PageMap; box: MapBox; now: readonly string[]; others?: readonly Kept[] },
-  asleep: ReadonlySet<string> = new Set(),
+  pages?: AsMade,
 ) {
   const { map, box, now, others = [] } = to;
   const { carries, text = {} } = from;
@@ -128,14 +128,14 @@ export function goOnIn(
     const isSaid = elsewhere.some((one) => one.page === map.number && one.name === name);
     // What was said of this page alone would hold here still.
     const again = () =>
-      adjustedHere(project, at, map, there, asleep)?.some((one) => 'carries' in one.said);
+      adjustedHere(project, at, map, there, pages?.asleep)?.some((one) => 'carries' in one.said);
     const said: BoxSaid = {
       ...(!own && come.includes(name) && (!isSaid || again())
         ? { carries, ...(there.drawn ? text : asText(text, textSaid(project, at, map, there))) }
         : {}),
       ...(order.length > 1 ? { textOrder: i + 1 } : {}),
     };
-    if (Object.keys(said).length) sayOfBoxHere(project, at, map, there, said, asleep);
+    if (Object.keys(said).length) sayOfBoxHere(project, at, map, there, said, pages);
   });
 }
 
@@ -145,7 +145,7 @@ export function goOnDrawn(
   at: string,
   from: From,
   { map, drawn, now }: { map: PageMap; drawn: BoxSaid; now: readonly string[] },
-  asleep: ReadonlySet<string> = new Set(),
+  pages?: AsMade,
 ): string | null {
   const NEW = '';
   const order = orderAfter(now, map.number === from.page ? from.name : null, [NEW]);
@@ -155,6 +155,6 @@ export function goOnDrawn(
   const made = drawBox(project, at, map, said);
   if (made === null) return null;
   for (const box of map.boxes)
-    if (now.includes(box.name)) sayOfBoxHere(project, at, map, box, comes(box.name), asleep);
+    if (now.includes(box.name)) sayOfBoxHere(project, at, map, box, comes(box.name), pages);
   return made;
 }

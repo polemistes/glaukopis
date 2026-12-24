@@ -48,6 +48,7 @@ import { goesOn } from '../through/going-on';
 import { isWhole, tiesAt, wordOf, type Tie, type Word } from '../ties/ties';
 import { heldBy, same, stepOf, thereOn, type Way } from '../ways';
 import { canGoHere, goingHere, isForTextIn } from '../boxes/going';
+import { isOnly } from '../boxes/here';
 import type { Lent } from './lent';
 import { canCopyWay, canPaste, copyForTexts, copyWays, pasteOn } from './copying';
 import { bringToEnd, ordersToEnd } from './pile';
@@ -242,13 +243,14 @@ const COPY: Pick<Action, 'can' | 'run'> = {
 /** The boxes that are taken together, by their pages. Of one page alone that can be laid by hand: more of them are not at once. */
 function goingOf(lent: Lent) {
   const those = lent.taking.several;
+  const { pages } = lent.pages;
   const numbers = [...new Set(those.map((way) => way.page))];
-  return numbers.map((page) => {
-    const map = mapOf(lent, page);
-    const names = those.flatMap((way) => (way.page === page && way.box?.name) || []);
+  return numbers.map((n) => {
+    const map = mapOf(lent, n);
+    const names = those.flatMap((way) => (way.page === n && way.box?.name) || []);
     const boxes = map?.boxes.filter((box) => names.includes(box.name)) ?? [];
-    const of = lent.pages.pages[page - 1];
-    return { page: of, map, boxes, lays: numbers.length === 1 && !!of?.laid };
+    const lays = numbers.length === 1 && !!pages[n - 1]?.laid;
+    return { page: pages[n - 1], map, boxes, of: { lays, only: !!map && isOnly(pages, map) } };
   });
 }
 
@@ -257,8 +259,8 @@ async function severalGo(lent: Lent) {
   const { project, at, pages, adjusting, taking } = lent;
   const all = goingOf(lent);
   const go = await Promise.all(
-    all.flatMap(({ page, map, boxes, lays }) =>
-      map ? [goingHere(project, at, lays ? pages.key : null, page, map, boxes)] : [],
+    all.flatMap(({ page, map, boxes, of }) =>
+      map ? [goingHere(project, at, pages.key, page, map, boxes, of)] : [],
     ),
   );
   adjusting.change(() => {
@@ -275,9 +277,9 @@ const DELETE: Pick<Action, 'can' | 'run'> = {
       const all = goingOf(lent);
       const { project, at } = lent;
       return all.every(
-        ({ page, map, boxes, lays }) =>
+        ({ page, map, boxes, of }) =>
           !!map &&
-          canGoHere(project, at, map, boxes, lays) &&
+          canGoHere(project, at, map, boxes, of) &&
           !boxes.some((box) => isForTextIn(page, map, box)),
       );
     }
