@@ -35,6 +35,7 @@ function setType(t) {
     return settle(P(), P().doc, { ...design(t, P().doc), fresh: true, newIn: doc.newIn, author: doc.author });
   }
   doc.type = t;
+  doc.levels = [...TYPES[t].levels];
   Object.assign(doc.styles.body, { font: TYPES[t].font, align: TYPES[t].align });
   for (const s of ['name', 'title', 'big', 'under']) if (doc.styles[s]) Object.assign(doc.styles[s], { font: TYPES[t].font, align: TYPES[t].name });
 }
@@ -103,7 +104,7 @@ function fieldGroup(ref) {
   const here = fieldHere(ref);
   if (!here) return [];
   const { p, at, f } = here;
-  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: Object.entries(FIELDS).map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }]]];
+  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: fieldList().map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }]]];
 }
 
 function documentGroups(doc) {
@@ -126,6 +127,7 @@ function documentGroups(doc) {
       nameField(e), { id: 'author', label: 'Author', type: 'text', get: () => doc.author ?? '', set: (v) => (doc.author = v) }, typeField(e),
       { id: 'new-in', label: 'New texts in', type: 'select', options: [['', holder ? nameOfEl(holder) : 'Boxes'], ...places], get: () => D().newIn ?? '', set: (v) => (D().newIn = v || null) },
     ]],
+    ...(doc.levels.length ? [['Levels', doc.levels.map((name, k) => ({ id: `level-${k}`, label: `${k + 1}`, type: 'text', get: () => doc.levels[k], set: (v) => (doc.levels[k] = v || TYPES[doc.type].levels[k]) }))]] : []),
     ['Text', textFields(...style('body')).filter((f) => ['font', 'size', 'align', 'lead'].includes(f.id))],
     [`${levelName()}s`, textFields(...style('name')).filter((f) => ['font', 'size', 'colour', 'align'].includes(f.id)).map((f) => ({ ...f, id: `name-${f.id}` }))],
     ['Pages', [
@@ -404,7 +406,7 @@ const FIND = [
   { label: 'Text', words: 'font size letters body larger smaller', f: 'size', k: kinds('doc'), of: 'Document' },
   { label: 'Line spacing', words: 'leading lines distance close room between', f: 'lead', k: kinds('text', 'box', 'doc'), of: 'Paragraph, box, document' },
   { label: 'Alignment', words: 'left right centre center justify middle', f: 'align', k: kinds('text', 'box', 'doc', 'cell'), of: 'Paragraph, box, document' },
-  { get label() { return `${levelName()}s`; }, words: 'chapter headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document' },
+  { get label() { return `${levelName()}s`; }, words: 'names headings titles size', f: 'name-size', k: kinds('doc'), of: 'Document' },
   { label: 'Begins here', words: 'first start from here on range', f: 'first', k: kinds('box'), of: 'Box' },
   { label: 'Ends here', words: 'last stop until range no more', f: 'last', k: kinds('box'), of: 'Box' },
   { label: 'On the next page', words: 'same every page repeat goes on continue runs text', f: 'each', k: kinds('box'), of: 'Text box' },
@@ -416,9 +418,10 @@ const FIND = [
   { label: 'Fill the margins', words: 'whole page room size', f: 'fill', k: kinds('box'), of: 'Box' },
   { label: 'Mirror on facing pages', words: 'same side left right outer inner margin opposite', f: 'mirror', k: kinds('box'), of: 'Box' },
   { label: 'Repeat', words: 'again every more pages text page', f: 'repeat', k: kinds('page'), of: 'Page' },
-  { label: 'Pages of its own', words: 'chapter opening first', f: 'own-pages', k: kinds('page'), of: 'Page of a chapter' },
+  { label: 'Pages of its own', words: 'opening first chapter section', f: 'own-pages', k: kinds('page'), of: 'Page' },
   { label: 'Page number', words: 'numbers folio', f: 'shown-number', k: kinds('page', 'doc'), of: 'Document, page' },
   { label: 'Header', words: 'running head top', f: 'shown-head', k: kinds('page', 'doc'), of: 'Document, page' },
+  { label: 'Levels', words: 'chapter part section act scene called name', f: 'level-0', k: kinds('doc'), of: 'Document' },
   { label: 'Single pages', words: 'facing spread two sides', f: 'single', k: kinds('doc'), of: 'Document' },
   { label: 'First page', words: 'left right side begin start', f: 'first-page', k: kinds('doc'), of: 'Document' },
   { label: 'Spine', words: 'binding left right direction side', f: 'spine', k: kinds('doc'), of: 'Document' },

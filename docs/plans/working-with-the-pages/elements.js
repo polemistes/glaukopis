@@ -59,6 +59,10 @@ const wordsAnew = (b) => {
 /** Fields as they are told in a list or a name, and read again. */
 const shownWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(c, `[${FIELDS[f]}]`), t);
 const readWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(`[${FIELDS[f]}]`, c), t);
+/** The levels that the document has, by what it calls them; where it has none they are told by how deep they are. */
+const levelsNow = () => D().levels ?? [];
+/** The fields there are to choose among. */
+const fieldList = () => Object.entries(FIELDS).filter(([f]) => !LEVELS.includes(f) || LEVELS.indexOf(f) < Math.max(levelsNow().length, 1));
 /** The fields of a paragraph: which, and at which letter. */
 function fieldsAt(p) {
   const out = [];
@@ -111,7 +115,7 @@ const newElement = (name, blocks, more = {}) => {
 /** One that was given no name is called by its first words, once it is left. */
 function nameByWords(e) {
   if (!e || e.title.t) return;
-  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE007]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
+  const words = e.blocks.map((b) => (b.type === 'para' ? b.t.replace(/[\uE001-\uE009]/g, '').trim() : '')).find(Boolean)?.split(/\s+/) ?? [];
   const short = words.slice(0, 5).join(' ').replace(/[.,;:!?–—-]+$/, '');
   if (short) e.title.t = short;
 }

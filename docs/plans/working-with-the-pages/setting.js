@@ -546,7 +546,7 @@ function fieldSays(told, pg, b, f) {
   // One that has no name yet is not called Untitled on its pages.
   if (f === 'title') return shownWords(el(P().doc).title.t);
   if (f === 'author') return D().author ?? '';
-  if (f === 'chapter') return told.chapters?.get(pg.id) ?? '';
+  if (LEVELS.includes(f)) return told.names?.get(`${pg.id}|${f}`) ?? '';
   return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${b.id}`)?.[f] ?? '');
 }
 /** What is known when all pages are laid: how many they are, and for each box of a text where that goes on and comes from. */
@@ -559,17 +559,25 @@ function toldBy(pages) {
       // A line tells of another page, and not of a box beside this one.
       boxes.set(`${at.pg.id}|${at.one.b.id}`, { next: next?.label ?? '', previous: previous?.label ?? '', foot: !!next && next !== at.pg, head: !!previous && previous !== at.pg });
     });
-  // The chapter that begins on a page, or else goes on there, of the texts that stand on it.
-  const chapters = new Map();
-  if (allParas().some((p) => p.t.includes(FIELD.chapter)))
-    for (const pg of pages) {
-      const those = pg.boxes.flatMap((one) => (one.what === 'text' ? one.items.filter((i) => i.lines).map((i) => ({ p: i.p, e: elementOf(i.p.id), run: one.run.e })) : []));
-      const at = those.find(({ p, e, run }) => e !== run && e.title === p) ?? those.find(({ e, run }) => e !== run);
-      if (at) chapters.set(pg.id, shownWords(at.e.title.t));
+  // For each level the element of it that begins on a page, or else the one that goes on there.
+  const names = new Map();
+  const asked = LEVELS.filter((f) => allParas().some((p) => p.t.includes(FIELD[f])));
+  for (const pg of asked.length ? pages : []) {
+    const those = pg.boxes.flatMap((one) => (one.what === 'text' ? one.items.filter((i) => i.lines).map((i) => {
+      const e = elementOf(i.p.id);
+      // From the typeset element and down to the one that the paragraph is in.
+      const way = upFrom(e).slice(0, upFrom(e).findIndex((x) => x.id === P().doc)).reverse();
+      return { way: way.some((x) => x.out) ? [] : way, begins: e.title === i.p || (e === one.run.e && one.run.boxes[0].pg === pg && one.items[0] === i) };
+    }) : []));
+    for (const f of asked) {
+      const k = LEVELS.indexOf(f);
+      const at = those.find((x) => x.begins && x.way.length === k + 1) ?? those.find((x) => x.way[k]);
+      if (at) names.set(`${pg.id}|${f}`, shownWords(at.way[k].title.t));
     }
-  return { pages: pages.length, boxes, chapters };
+  }
+  return { pages: pages.length, boxes, names };
 }
-const sameTold = (a, b) => a.pages === b.pages && JSON.stringify([...(a.chapters ?? [])]) === JSON.stringify([...(b.chapters ?? [])]) && JSON.stringify([...a.boxes]) === JSON.stringify([...b.boxes]);
+const sameTold = (a, b) => a.pages === b.pages && JSON.stringify([...(a.names ?? [])]) === JSON.stringify([...(b.names ?? [])]) && JSON.stringify([...a.boxes]) === JSON.stringify([...b.boxes]);
 
 /** The whole document set: for each page its boxes from back to front, each with what stands in it. */
 function setPages(doc) {
@@ -577,7 +585,7 @@ function setPages(doc) {
   for (let k = 0; ; k++) {
     const out = setOnce(doc, told);
     // Only where a text has such a field, or a box such a line, are the pages set again with what it says.
-    const asked = out.some((pg) => pg.boxes.some(({ b }) => b.showFoot || b.showHead)) || [...out.runs.values()].some((run) => run.blocks.some((b) => parasIn(b).some((p) => fieldsIn(p.t).some((f) => ['pages', 'next', 'previous', 'chapter'].includes(f)))));
+    const asked = out.some((pg) => pg.boxes.some(({ b }) => b.showFoot || b.showHead)) || [...out.runs.values()].some((run) => run.blocks.some((b) => parasIn(b).some((p) => fieldsIn(p.t).some((f) => ['pages', 'next', 'previous', ...LEVELS].includes(f)))));
     if (!asked || k > 2 || sameTold(told, out.told)) return out;
     told = out.told;
   }

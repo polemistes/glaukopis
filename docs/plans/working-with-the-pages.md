@@ -175,9 +175,13 @@ tree. The sketch and what is built follow this.
 ### Fields
 
 **A field can be put in any text, also in the text view**: *Page number*, *Number of pages*, *Title*, *Author*,
-*Chapter*, *Page of the next box* and *Page of the previous box*. Where there are no pages it shows its name, but
-for those that say the same everywhere, as the title and the author. *Chapter* is the one that begins on the page,
-or else goes on there. What a page number becomes in a file without pages is decided when that is built.
+*Page of the next box* and *Page of the previous box*; and for each level that the document has, the name and the
+number of the element of it that begins on the page, or else goes on there, by what the document calls the level:
+*Chapter name* in a novel, *Scene name* in a play. No level is known to the program by its name (the owner,
+2026-12-24): the document type gives its levels, the document can rename them, and what an element is follows from
+how deep it stands or what it is set as, as today (`{name-1}`, `{name-chapter}` in `running.rs`). Where there are no
+pages a field shows what it is called, but for those that say the same everywhere, as the title and the author. What
+a page number becomes in a file without pages is decided when that is built.
 
 ### Continued on page 5
 

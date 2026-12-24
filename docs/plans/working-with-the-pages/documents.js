@@ -4,8 +4,14 @@ let made = 0;
 const id = (what) => `${what}${++made}`;
 const para = (s, t, o = {}) => ({ type: 'para', id: id('p'), s, t, o });
 /** What stands in a text and says something of the page: each is one letter of the text, and shown as what it says. */
-const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', chapter: '\uE007' };
-const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', chapter: 'Chapter', next: 'Page of the next box', previous: 'Page of the previous box' };
+const FIELD = { page: '\uE001', pages: '\uE002', title: '\uE003', next: '\uE004', previous: '\uE005', author: '\uE006', name1: '\uE007', name2: '\uE008', name3: '\uE009' };
+const FIELDS = { page: 'Page number', pages: 'Number of pages', title: 'Title', author: 'Author', next: 'Page of the next box', previous: 'Page of the previous box' };
+/**
+ * And the name of what a page stands in, for each level that the document has, by what the document calls it: a chapter,
+ * an act, an article. No level is known by its name here; it is how deep an element stands.
+ */
+const LEVELS = ['name1', 'name2', 'name3'];
+LEVELS.forEach((f, k) => Object.defineProperty(FIELDS, f, { enumerable: true, get: () => `${levelsNow()[k] ?? `Level ${k + 1}`} name` }));
 /** A box: a place, that shows an element (`text`), or nothing. With `each` it is the same on each of its pages, and does not go on. */
 const box = (x, y, w, h, more = {}) => ({ id: id('b'), x, y, w, h, z: 1, turn: 0, wrap: 'none', away: 9, inset: 0, cols: 1, gap: 14, ...more });
 const element = (id, name, blocks = [], more = {}) => ({ id, in: null, title: para('name', name), blocks, heading: false, type: null, ...more });
@@ -28,14 +34,14 @@ function parted(t, words = 120) {
 }
 const running = (...ts) => ts.flatMap((t) => parted(t)).map((t, i) => para(i ? 'body' : 'first', t));
 
-/** What a document type gives: its page, what it calls the names in its text, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
+/** What a document type gives: its page, what it calls its levels, its words over and under, its text. Any type but the poster has a page that repeats, with a box for the text. */
 const TYPES = {
-  Plain: { font: 'Libertinus Serif', align: 'left', name: 'left', level: 'Heading' },
-  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', level: 'Chapter name' },
-  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', level: 'Chapter name' },
-  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', level: 'Heading' },
-  Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left', level: 'Heading' },
-  Poster: { font: 'Libertinus Sans', align: 'center', name: 'center', level: 'Heading' },
+  Plain: { font: 'Libertinus Serif', align: 'left', name: 'left', levels: [] },
+  Novel: { font: 'Libertinus Serif', align: 'justify', name: 'center', levels: ['Chapter'] },
+  'Academic book': { font: 'Libertinus Serif', align: 'justify', name: 'left', levels: ['Chapter', 'Section'] },
+  Report: { font: 'Libertinus Sans', align: 'left', name: 'left', levels: ['Section', 'Subsection'] },
+  Magazine: { font: 'Libertinus Serif', align: 'left', name: 'left', levels: ['Article', 'Section'] },
+  Poster: { font: 'Libertinus Sans', align: 'center', name: 'center', levels: ['Section'] },
 };
 function design(type, of) {
   const [serif, sans] = ['Libertinus Serif', 'Libertinus Sans'];
@@ -66,7 +72,7 @@ function design(type, of) {
   };
   const poster = type === 'Poster';
   return {
-    made, type, w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
+    made, type, levels: [...TYPES[type].levels], w, h, facing: !['Poster', 'Report'].includes(type), spine: 'left', first: 1, bg: '#ffffff', styles, ties: [],
     margins: { inner, outer, top, foot },
     master: poster || type === 'Plain' ? [] : [...(type === 'Magazine' ? [] : [words('head', top / 2, 'Header', 'head', FIELD.title)]), words('number', h - foot * 0.78, 'Page number', 'number', FIELD.page)],
     row: [poster ? sheet([]) : sheet([box(0, 0, 0, 0, { z: 0, fill: true, text: of, cols: type === 'Magazine' ? 3 : 1 })], { repeat: 'one', left: false })],

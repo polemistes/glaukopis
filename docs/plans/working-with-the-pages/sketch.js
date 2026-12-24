@@ -75,8 +75,8 @@ function nameOfBox(b) {
   return { text: 'Text box', words: 'Text box', image: 'Image', line: 'Line' }[what] ?? (b.bg || b.border ? 'Shape' : 'Box');
 }
 const nameWithin = (b) => (b.text && el(b.text) ? nameOfEl(el(b.text)) : '');
-/** What the document type calls the names of the elements in its text. */
-const levelName = () => TYPES[D().type].level;
+/** What the names in a text are called: by the first level of the document, or just headings where it has none. */
+const levelName = () => (levelsNow()[0] ? `${levelsNow()[0]} name` : 'Heading');
 function nameOf(ref) {
   // Where nothing is selected it is what is typeset, by its name.
   if (!ref) return nameOfEl(el(P().doc));
@@ -754,7 +754,7 @@ function drawMenu() {
   let html;
   if (S.menu.where) html = places();
   else if (S.menu.fields) {
-    html = Object.entries(FIELDS).map(([f, name]) => item(`data-field="${f}"${saysHere(f) ? '' : ' disabled'}`, name)).join('');
+    html = fieldList().map(([f, name]) => item(`data-field="${f}"${saysHere(f) ? '' : ' disabled'}`, name)).join('');
   } else if (S.menu.add) {
     const no = set.length ? '' : ' disabled';
     const texts = set.some((page) => page.boxes.some((one) => one.what === 'text')) ? '' : ' disabled';
@@ -1346,7 +1346,7 @@ document.addEventListener('click', (event) => {
   if (d.under) return take([S.menu.under[Number(d.under)]]);
   if (d.way) return take([[null, ...pathOf(S.sel[0])][Number(d.way)]].filter(Boolean));
   if (d.scope) return setScope(d.scope);
-  if (d.gap) return change(() => putBack(set[pageHere()], d.gap));
+  if (d.gap) return set.length ? change(() => putBack(set[pageHere()], d.gap)) : undefined;
   if (d.found) return go(FIND[Number(d.found)]);
   if (d.doc) return openProject(d.doc);
   if (d.first) return (S.first = d.first), take([]);
@@ -1419,6 +1419,8 @@ document.addEventListener('keydown', (event) => {
     if (key !== 'Escape' && !(event.ctrlKey && key.toLowerCase() === 'z')) return;
     field.blur();
   }
+  // A menu is closed first, and the cursor stays where it is.
+  if (key === 'Escape' && S.menu) return event.preventDefault(), (S.menu = null), draw();
   if (event.isComposing || textKey(event)) return;
   const ctrl = event.ctrlKey || event.metaKey;
   const low = key.toLowerCase();
