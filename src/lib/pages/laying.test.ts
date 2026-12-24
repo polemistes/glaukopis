@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import type { PageOf } from '$lib/api/pages';
-import {
-  designPath,
-  laying,
-  letAloneGo,
-  ownDesignIn,
-  writeFollowing,
-  writeLaid,
-} from './laying';
+import { designPath, laying, letAloneGo, ownDesignIn, writeFollowing, writeLaid } from './laying';
 
 describe('pages laid by hand', () => {
   it('are written as the core says, all that was said of a design that is let go first', () => {

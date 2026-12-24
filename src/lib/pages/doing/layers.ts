@@ -53,19 +53,12 @@ function listed(
 }
 
 /** A box as it is listed. */
-function layerOf(
-  map: PageMap,
-  box: MapBox,
-  about: Pick<About, 'project' | 'called'>,
-): Layer {
+function layerOf(map: PageMap, box: MapBox, about: Pick<About, 'project' | 'called'>): Layer {
   return { way: wayOf(map, box), box, ...listed(box, about) };
 }
 
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */
-export function layersOf(
-  map: PageMap,
-  about: Pick<About, 'project' | 'called'>,
-): Layer[] {
+export function layersOf(map: PageMap, about: Pick<About, 'project' | 'called'>): Layer[] {
   const all = map.boxes.map((box) => ({ box, layer: layerOf(map, box, about) }));
   const each = all.filter(({ box, layer }) => !box.byLine || !layer.way.box!.nth);
   // A map has what is in front last.
