@@ -92,8 +92,7 @@ function grow(p, at, by) {
   for (const a of placesIn(p)) if (a.at >= at && a.at) a.at += by;
   for (const m of p.m ?? []) {
     if (m.a >= at) (m.a += by), (m.b += by);
-    // What is kept with a field is of that one letter, and does not grow with what is written after it.
-    else if (m.b >= at && !m.f) m.b += by;
+    else if (m.b >= at) m.b += by;
   }
 }
 function put(p, at, t) {
@@ -258,7 +257,7 @@ function textKey(event) {
   if (!ref) return false;
   const { key, shiftKey: mark } = event;
   const ctrl = event.ctrlKey || event.metaKey;
-  if ((S.tying || S.telling) && key === 'Escape') return (S.tying = S.telling = S.into = null), draw(), true;
+  if (S.tying && key === 'Escape') return (S.tying = null), draw(), true;
   if (ref.make) {
     if (key === 'Escape') take([ref.up]);
     else if (['Enter', 'Tab', 'Backspace', 'Delete'].includes(key) || key.startsWith('Arrow')) event.preventDefault();

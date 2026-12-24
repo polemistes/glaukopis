@@ -256,7 +256,7 @@ function* pour(doc, blocks, run = {}) {
     const fields = fieldsAt(p);
     // Nothing is printed of a paragraph where none of its fields has anything to say; where one writes in it, each is a question mark.
     const here = fields.length && writing()?.j === p.id;
-    const says = ({ f, of }) => String(R.says?.(f, of) ?? '') || (here ? '?' : '');
+    const says = ({ f }) => String(R.says?.(f) ?? '') || (here ? '?' : '');
     if (fields.length && fields.every((f) => !says(f))) return;
     const parts = () => {
       let at = 0;
@@ -409,12 +409,24 @@ function layOnce(doc, pins, gaps, told, marks) {
       const { b } = one;
       const run = (one.run = runOf(el(b.text)));
       const whole = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: b.h - 2 * b.inset };
+      const says = (f) => fieldSays(told, pg, b, f);
+      const goes = told.boxes.get(`${pg.id}|${b.id}`);
+      one.edges = [];
+      for (const [key, shown] of [['head', b.showHead], ['foot', b.showFoot]]) {
+        if (!shown || !b[key] || !goes?.[key]) continue;
+        const items = [];
+        const high = pourIn(doc, b[key], { x: whole.x, y: 0, w: whole.w, h: 1e9, items, says });
+        items.forEach((i) => shift(i, key === 'head' ? whole.y : whole.y + whole.h - high));
+        one.edges.push(...items);
+        whole.h = Math.max(whole.h - high - 4, 1);
+        if (key === 'head') whole.y += high + 4;
+      }
       const cols = b.cols ?? 1;
       const wide = Math.max((whole.w - b.gap * (cols - 1)) / cols, 10);
       const first = !run.boxes.some((at) => at.pg === pg);
       const obs = about(b);
       for (let c = 0; c < cols && !run.done; c++)
-        run.done = run.gen.next({ x: whole.x + c * (wide + b.gap), y: whole.y, w: wide, h: whole.h, obs, items: one.items, page: pg.n, first: first && !c, whole, says: (f, of) => fieldSays(told, pg, b, f, of) }).done;
+        run.done = run.gen.next({ x: whole.x + c * (wide + b.gap), y: whole.y, w: wide, h: whole.h, obs, items: one.items, page: pg.n, first: first && !c, whole, says }).done;
       run.boxes.push({ pg, one, had: one.items.length > 0 });
       // In a round shape the words stand in the middle of it.
       const foot = Math.max(...one.items.map((i) => i.y + (i.all ?? i.h)));
@@ -527,19 +539,21 @@ function textBeside(block) {
 }
 const sideOf = (block, beside = textBeside(block)) => (beside[block.fixed.side] ? block.fixed.side : beside.before ? 'before' : 'after');
 
-/** What a field says in a box of a page. */
-function fieldSays(told, pg, b, f, of) {
+/** What a field says in a box of a page: of that page, or of the text that it stands in. */
+function fieldSays(told, pg, b, f) {
   if (f === 'page') return pg.label;
   if (f === 'title') return nameOfEl(el(P().doc));
-  return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${of || b.id}`)?.[f] ?? '');
+  return f === 'pages' ? told.pages : (told.boxes.get(`${pg.id}|${b.id}`)?.[f] ?? '');
 }
 /** What is known when all pages are laid: how many they are, and for each box of a text where that goes on and comes from. */
 function toldBy(pages) {
   const boxes = new Map();
   for (const { boxes: all } of pages.runs.values())
     all.forEach((at, k) => {
-      const label = (list) => (at.had ? (list.find((one) => one.had)?.pg.label ?? '') : '');
-      boxes.set(`${at.pg.id}|${at.one.b.id}`, { next: label(all.slice(k + 1)), previous: label(all.slice(0, k).reverse()) });
+      const other = (list) => (at.had ? list.find((one) => one.had)?.pg : null);
+      const [next, previous] = [other(all.slice(k + 1)), other(all.slice(0, k).reverse())];
+      // A line tells of another page, and not of a box beside this one.
+      boxes.set(`${at.pg.id}|${at.one.b.id}`, { next: next?.label ?? '', previous: previous?.label ?? '', foot: !!next && next !== at.pg, head: !!previous && previous !== at.pg });
     });
   return { pages: pages.length, boxes };
 }
@@ -550,8 +564,8 @@ function setPages(doc) {
   let told = { pages: 0, boxes: new Map() };
   for (let k = 0; ; k++) {
     const out = setOnce(doc, told);
-    // Only where a text has such a field are the pages set again with what it says.
-    const asked = [...out.runs.values()].some((run) => run.blocks.some((b) => parasIn(b).some((p) => fieldsIn(p.t).some((f) => ['pages', 'next', 'previous'].includes(f)))));
+    // Only where a text has such a field, or a box such a line, are the pages set again with what it says.
+    const asked = out.some((pg) => pg.boxes.some(({ b }) => b.showFoot || b.showHead)) || [...out.runs.values()].some((run) => run.blocks.some((b) => parasIn(b).some((p) => fieldsIn(p.t).some((f) => ['pages', 'next', 'previous'].includes(f)))));
     if (!asked || k > 2 || sameTold(told, out.told)) return out;
     told = out.told;
   }
@@ -610,7 +624,7 @@ function setOnce(doc, told) {
       if (one.what === 'image') one.src = el(one.b.text).pic.src;
       if (one.what !== 'words') continue;
       const { b } = one;
-      const R = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: 1e9, items: one.items, first: true, says: (f, of) => fieldSays(now_, pg, b, f, of) };
+      const R = { x: b.x + b.inset, y: b.y + b.inset, w: Math.max(b.w - 2 * b.inset, 10), h: 1e9, items: one.items, first: true, says: (f) => fieldSays(now_, pg, b, f) };
       const foot = pourIn(doc, b.paras, R);
       if (b.round) one.items.forEach((i) => shift(i, Math.max(0, (b.h - 2 * b.inset - foot + R.y) / 2)));
     }
@@ -662,7 +676,7 @@ function drawImage(c, src, x, y, w, h) {
   const [sw, sh] = [w / k, h / k];
   c.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
-function drawBox(c, { b, items, src }) {
+function drawBox(c, { b, items, src, edges = [] }) {
   c.save();
   if (b.turn) {
     c.translate(b.x + b.w / 2, b.y + b.h / 2);
@@ -681,6 +695,7 @@ function drawBox(c, { b, items, src }) {
   }
   if (b.border) (c.strokeStyle = b.borderColour ?? '#1f2528'), (c.lineWidth = b.border), c.stroke();
   drawItems(c, items);
+  drawItems(c, edges);
   c.restore();
 }
 function drawPage(canvas, doc, page, scale) {

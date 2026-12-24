@@ -92,23 +92,12 @@ function groupsOf(ref) {
   ]]];
 }
 
-/** The field that the cursor stands at: which it is, and, of one that tells where a text goes on, which text box it is about. */
+/** The field that the cursor stands at. */
 function fieldGroup(ref) {
   const here = fieldHere(ref);
   if (!here) return [];
-  const { p, at, f, of } = here;
-  const out = [{ id: 'field', label: 'Shows', type: 'select', options: Object.entries(FIELDS), get: () => f, set: (v) => ((p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)), asksFor({ ...here, f: v })) }];
-  if (TELLS.includes(f)) {
-    const box = holding(ref);
-    const texts = pg(box.p).boxes.filter((one) => one.what === 'text' && one.b.id !== box.b);
-    const same_ = (one) => texts.filter((t) => t.run === one.run);
-    out.push(
-      { id: 'of', label: 'Tells about', type: 'select', get: () => of ?? '', set: (v) => (markOf(p, at).f.of = v || null),
-        options: [['', goesOn(box) ? 'This text' : 'Nothing'], ...texts.map((one) => [one.b.id, `“${short(nameOfEl(one.run.e))}”${same_(one).length > 1 ? ` (${same_(one).indexOf(one) + 1})` : ''}`])] },
-      { id: 'told', label: '', type: 'buttons', go: true, get: () => null, options: [['press', 'Choose on the page', 'link', !texts.length]], set: () => askTold(p, at) },
-    );
-  }
-  return [['Field', out]];
+  const { p, at, f } = here;
+  return [['Field', [{ id: 'field', label: 'Shows', type: 'select', options: Object.entries(FIELDS).map(([k, t]) => [k, t, !saysHere(k)]), get: () => f, set: (v) => (p.t = p.t.slice(0, at) + FIELD[v] + p.t.slice(at + 1)) }]]];
 }
 
 function documentGroups(doc) {
@@ -334,6 +323,12 @@ function boxGroups(ref) {
       id: 'each', label: 'On the next page', type: 'choice', options: [['on', 'Goes on', b.from === 'master'], ['same', 'The same', what === 'text' && !canBeSame(ref)]],
       get: () => (what === 'words' ? 'same' : 'on'), set: (v) => (v === 'same') !== (what === 'words') && sameOnEach(ref, v === 'same'),
     });
+  // A line in the box itself, at its foot or its top, where its text goes on on another page or comes from one.
+  const line_ = (id, label, key, f_) => ({ id, label, type: 'switch', get: () => !!boxNow(ref)[key], set: (v) => {
+    const words = v && !boxNow(ref)[id] ? goesLine(f_) : null;
+    say(id, (sc) => sayOfBox(ref, { [key]: v, ...(words && { [id]: words }) }, sc));
+  } });
+  if (what === 'text') first.push(line_('foot', 'Continued on page', 'showFoot', 'next'), line_('head', 'Continued from page', 'showHead', 'previous'));
   if (what === 'text') first.push({ id: 'heading', label: 'Heading', type: 'switch', get: () => e.heading, set: (v) => (e.heading = v) }, typeField(e));
   if (first.length) out.push(['', first]);
   const here = b.from === 'like' ? marksHere(ref) : [];
@@ -400,7 +395,8 @@ const FIND = [
   { label: 'Begins here', words: 'first start from here on range', f: 'first', k: kinds('box'), of: 'Box' },
   { label: 'Ends here', words: 'last stop until range no more', f: 'last', k: kinds('box'), of: 'Box' },
   { label: 'On the next page', words: 'same every page repeat goes on continue runs text', f: 'each', k: kinds('box'), of: 'Text box' },
-  { label: 'Tells about', words: 'continued on page next previous box field points', f: 'of', k: kinds('text'), of: 'Field' },
+  { label: 'Continued on page', words: 'line foot goes on next more jump', f: 'foot', k: kinds('box'), of: 'Text box' },
+  { label: 'Continued from page', words: 'line top comes previous jump', f: 'head', k: kinds('box'), of: 'Text box' },
   { label: 'Line between boxes', words: 'run thread connected follows order link', f: 'lines', k: kinds('box'), of: 'Text box' },
   { label: 'Heading', words: 'title name printed', f: 'heading', k: kinds('box'), of: 'Text box' },
   { label: 'Margins', words: 'edge edges room side near inner outer top bottom', f: 'inner', k: kinds('page', 'doc'), of: 'Document, page' },

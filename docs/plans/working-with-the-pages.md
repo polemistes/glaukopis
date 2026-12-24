@@ -161,19 +161,15 @@ Settled with the owner, 2026-12-23. The sketch and what is built follow this.
 
 ### Continued on page 5
 
-There are two more fields: *Page of the next box* and *Page of the previous box*. In a text that goes
-on in other boxes the field tells of that text. A line under a text stands in a box of its own, since it
-would otherwise move with the text, and what is in that box goes on nowhere. So when the field is added
-there the writer is asked, at the box itself, to press the text box that it is to tell about. Nothing is
-chosen for them, and until then the field says nothing.
+It is a setting of the text box, by two switches (the owner, 2026-12-24): *Continued on page* prints a line
+at the foot of the box where its text goes on on another page, and *Continued from page* one at the top
+where it comes from another. The words are the writer's own, and are written in on the page. Where the
+text does not go on on another page there is no line, and its room is the text's.
 
-What a field tells about is kept with the field, and not with the box it stands in (the owner,
-2026-12-24), so that two fields in a box can tell about different texts. Where the cursor stands at a
-field the panel has *Field*, with what it shows and what it *Tells about*, and that text box is outlined,
-with a line to it. The page number is always that of the page it stands on.
-
-Nothing is printed already of a box of words where none of its fields has anything to say
-(`running.rs`), so the line is gone when the text does not go on.
+**No field talks about another box.** A field says something of the place it stands at: *Page number*,
+*Number of pages*, *Title*, and in a text that goes through boxes *Page of the next box* and *Page of the
+previous box*, which say nothing where there is none. To tell which page something else is on is what a
+cross-reference is for.
 
 ### A newspaper, as an example
 
@@ -306,7 +302,7 @@ the left, with the number of the page that each stands on. There are five projec
 - a novel, with a page that repeats, chapters, and a dedication that stands on no page yet;
 - a poster, where each text and the image is an element in a box of its own;
 - four pages of a magazine, with several articles in boxes of their own. One goes on on a later page,
-  with *Continued on page* under it, and one has no room for all of its text;
+  with *Continued on page* at the foot of its box, and one has no room for all of its text;
 - a text and its translation, on two pages that face each other and repeat together, with words that
   are tied;
 - a new one, with one element that has no name and is written in at once.
@@ -479,8 +475,8 @@ one element for the main text.
 5. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today
    empty pages are made up to it (`kept` in `carried.rs`).
 6. **A page that is added can follow the text.**
-7. **The fields** *Page of the next box* and *Page of the previous box*, each with the text box that it is
-   to tell about.
+7. **The lines** *Continued on page* and *Continued from page*, that a box prints itself, and the fields *Page of
+   the next box* and *Page of the previous box*, of the text that they stand in.
 8. **An image that is not in line can go with the text after it.** Today it goes with the place
    it is written at.
 

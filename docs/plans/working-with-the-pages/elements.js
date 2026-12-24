@@ -18,11 +18,13 @@ const textOf = (e, top = true) =>
 const parasIn = (b) => (b.type === 'para' ? [b] : b.type === 'table' ? b.rows.flat() : b.caption ? [b.caption] : []);
 const allParas = () => P().els.flatMap((e) => [e.title, ...e.blocks.flatMap(parasIn)]);
 
+/** What a box has words in: itself, and the lines at its foot and its top that tell where its text goes on and comes from. */
+const WORDS = ['paras', 'foot', 'head'];
 /** The words that boxes have of their own, as a page number: they are in no element, and the same wherever the box comes again. */
 function* ownWords() {
   const of = function* (one) {
     for (const b of [...(one?.boxes ?? []), ...Object.values(one?.over ?? {})])
-      for (const said of [b, ...(b.ones ?? []).map((o) => o.said)]) if (said.paras) yield said.paras;
+      for (const said of [b, ...(b.ones ?? []).map((o) => o.said)]) for (const key of WORDS) if (said[key]) yield said[key];
   };
   const pages = function* (list) {
     for (const p of list ?? []) {
@@ -38,29 +40,27 @@ function* ownWords() {
   yield* pages(P().loosePages);
   for (const e of P().els) yield* pages(e.row);
 }
-/** The same boxes once more, with words of their own, telling of each other as those did. */
+/** The same boxes once more, with words of their own. */
 const unmarked = ({ begin, stop, last, ones, instead, ...b }) => b;
-const boxesAnew = (list) => {
-  const made = list.map((b) => ({ ...unmarked(wordsAnew(clone(b))), id: id('b') }));
-  for (const b of made) tellAnew(b.paras, (of) => made[list.findIndex((one) => one.id === of)]?.id ?? of);
+const boxesAnew = (list) => list.map((b) => ({ ...unmarked(wordsAnew(clone(b))), id: id('b') }));
+const wordsAnew = (b) => {
+  const made = { ...b };
+  for (const key of WORDS) if (b[key]) made[key] = b[key].map((p) => ({ ...clone(p), id: id('p') }));
   return made;
 };
-const wordsAnew = (b) => (b.paras ? { ...b, paras: b.paras.map((p) => ({ ...clone(p), id: id('p') })) } : b);
 
 /** Fields as they are told in a list or a name, and read again. */
 const shownWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(c, `[${FIELDS[f]}]`), t);
 const readWords = (t) => Object.entries(FIELD).reduce((out, [f, c]) => out.replaceAll(`[${FIELDS[f]}]`, c), t);
-/** The fields of a paragraph: which, at which letter, and the text box that it was told to tell about. */
+/** The fields of a paragraph: which, and at which letter. */
 function fieldsAt(p) {
   const out = [];
   for (let at = 0; at < p.t.length; at++) {
     const f = Object.keys(FIELD).find((one) => FIELD[one] === p.t[at]);
-    if (f) out.push({ f, at, of: p.m?.find((m) => m.f && m.a === at)?.f.of ?? null });
+    if (f) out.push({ f, at });
   }
   return out;
 }
-/** Fields that tell about text boxes tell about others: those that were made of them. */
-const tellAnew = (paras, to) => (paras ?? []).forEach((p) => (p.m ?? []).forEach((m) => m.f?.of && (m.f.of = to(m.f.of))));
 const fieldsIn = (t) => Object.keys(FIELD).filter((f) => t.includes(FIELD[f]));
 
 /** Where a piece of text or a paragraph is: its element, and what stands in that; or the words of a box (`list`). */

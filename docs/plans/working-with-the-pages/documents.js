@@ -15,8 +15,8 @@ const image = (w, ratio, caption, more = {}) => ({ type: 'image', id: id('f'), s
 const text = (font, size, lead, more = {}) => ({
   font, size, lead, align: 'left', colour: '#1f2528', indent: 0, before: 0, after: 0, bold: false, italic: false, ...more,
 });
-/** Words with a field after them, that tells about a text box: which one is kept with the field. */
-const telling = (s, t, f, of) => ({ ...para(s, t + FIELD[f]), m: [{ a: t.length, b: t.length + 1, s: {}, f: { id: id('m'), of } }] });
+/** The line that a box prints at its foot where its text goes on on another page, or over it where it comes from one. */
+const goesLine = (f) => [para('goes', `${f === 'next' ? 'Continued on page' : 'Continued from page'} ${FIELD[f]}`)];
 /** A long paragraph in shorter ones, parted between sentences. */
 function parted(t, words = 120) {
   const out = [''];
@@ -50,6 +50,7 @@ function design(type, of) {
     name: text(font, type === 'Magazine' ? 15 : 27, 1.15, { align: name, ...(type === 'Magazine' ? { font: sans, bold: true, before: 12, after: 3 } : { before: 60, after: 34, newPage: true }) }),
     title: text(type === 'Magazine' ? sans : font, 20 * k, 1.12, { align: name, bold: type === 'Magazine', after: 7 * k }),
     caption: text(type === 'Magazine' ? sans : font, 9 * Math.min(k, 1.6), 1.25, { align: name, italic: type !== 'Magazine' }),
+    goes: text(font, 9 * Math.min(k, 1.6), 1.25, { align: 'right', italic: true }),
     cell: text(sans, 9.5, 1.25), cellHead: text(sans, 9.5, 1.25, { bold: true }),
     head: text(font, 9, 1.2, { align: 'center', italic: true }),
     number: text(font, 10, 1.2, { align: 'center' }),
@@ -136,12 +137,11 @@ function magazine() {
   const [d0, d1, ...dogs] = running(NANSEN[3], NANSEN[13], NANSEN[6], NANSEN[7], NANSEN[14]);
   const wide = w - 2 * m;
   const three = { cols: 3, gap: 15 };
-  const bearBox = box(m, top + 66, wide, 340, { ...three, text: 'bear' });
-  const bearOn = box(m, top + 20, wide, 250, { ...three, text: 'bear' });
+  const bearBox = box(m, top + 66, wide, 354, { ...three, text: 'bear', showFoot: true, foot: goesLine('next') });
+  const bearOn = box(m, top, wide, 270, { ...three, text: 'bear', showHead: true, head: goesLine('previous') });
   plan.row = [
     sheet([
       box(m, top, wide, 60, { text: 'bear' }), bearBox,
-      box(m, top + 410, wide, 13, { paras: [telling('goes', 'Continued on page ', 'next', bearBox.id)] }),
       box(m, top + 440, wide, 150, { ...three, text: 'cook' }),
       box(-54, 210, 150, 14, { turn: -90, paras: [para('side', 'FARTHEST NORTH')] }),
     ]),
@@ -151,7 +151,7 @@ function magazine() {
     ]),
     sheet([box(m, top, wide, foot - top, { bg: '#e4ecec', inset: 40, text: 'advert' }), box(m + 130, top + 250, wide - 260, 300, { z: 2, text: 'photo' })]),
     sheet([
-      box(m, top, wide, 13, { paras: [telling('goes', 'Continued from page ', 'previous', bearOn.id)] }), bearOn,
+      bearOn,
       box(m, top + 300, wide, foot - top - 300, { ...three, text: 'hoppers' }),
     ]),
   ];
