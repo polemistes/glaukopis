@@ -22,7 +22,7 @@ use super::rows::Way;
 use super::same::{self, Same};
 use crate::read::adjusting::DRAWN;
 use crate::read::adjusting::Follows;
-use crate::read::carried::Pages;
+use crate::read::carried::{Pages, Unit};
 use crate::read::design::{Design, Notes, TEXT};
 use crate::read::letters;
 use crate::read::settings::{Begins, Look, Said};
@@ -880,14 +880,15 @@ impl<'a> Maker<'a> {
     }
 
     /// Which page of an element comes after its `nth`, where something goes on on them: the one after it in the row, or
-    /// the same again where that comes again and has a box for what goes on.
+    /// the same again where that comes again and has a box for what goes on. One that comes again and has come already,
+    /// as the page before it was changed by hand, is passed by where nothing that goes on has a box on it.
     fn nth_on(&self, on: Option<usize>, pages: &Pages, nth: usize, next: &State) -> usize {
         let (nth, unit) = (pages.nth(nth), pages.unit(nth));
         if nth < unit.last {
             return nth + 1;
         }
-        let has = |carries: &dyn Fn(&BoxDesign) -> bool| unit.all().any(|n| pages.has_on(n, carries));
-        let goes_on = || {
+        let goes_on = |unit: &Unit| {
+            let has = |carries: &dyn Fn(&BoxDesign) -> bool| unit.all().any(|n| pages.has_on(n, carries));
             let text = !self.is_past(on, &next.at) || self.holds_text(next);
             let cargo = |rest: &Rest| {
                 let of = self.flow.carried_by(self.flow.left_of(rest)?)?;
@@ -896,10 +897,15 @@ impl<'a> Maker<'a> {
             (text && has(&|of| of.carries == Carries::Text))
                 || next.waits.iter().filter_map(cargo).any(|cargo| has(&|of| !of.same && carries(of, cargo)))
         };
-        match unit.again && (unit.last + 1 == pages.row.len() || goes_on()) {
-            true => unit.first,
-            false => pages.nth(nth + 1),
+        let is_last = |unit: &Unit| unit.last + 1 == pages.row.len();
+        if unit.again && (is_last(&unit) || goes_on(&unit)) {
+            return unit.first;
         }
+        let mut next = pages.unit(pages.nth(nth + 1));
+        while next.again && next.came && !is_last(&next) && !goes_on(&next) {
+            next = pages.unit(next.last + 1);
+        }
+        next.first
     }
 }
 

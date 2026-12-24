@@ -31,7 +31,7 @@ pub const TEXT_STYLE: &str = "textStyle";
 
 /// What is said of pages by a set that is not read into [`PageDesign`].
 pub(crate) const BASED: &str = "based";
-const LEFT: &str = "left";
+pub const LEFT: &str = "left";
 pub(crate) const BOXES: &str = "boxes";
 /// A design of pages that is one page's own, laid by hand: what is said of that page alone is said in it (`laying.rs`).
 pub const OWN: &str = "own";
@@ -878,6 +878,19 @@ impl Design {
     /// Whether a design of pages is one page's own, laid by hand.
     pub(crate) fn is_own(&self, name: &str) -> bool {
         self.pages.get(name).and_then(|said| said.get(OWN)).and_then(Value::as_bool).unwrap_or(false)
+    }
+
+    /// The design that a page comes for: of one laid by hand that has all the boxes of the design it is made on, that,
+    /// as it is one of those of that design that was changed; else its own.
+    pub(crate) fn stands_for<'a>(&'a self, name: &'a str) -> &'a str {
+        let Some(said) = self.pages.get(name).filter(|_| self.is_own(name)) else { return name };
+        let lacks = |said: &Said| {
+            said.get(BOXES).and_then(Value::as_object).is_some_and(|boxes| boxes.values().any(Value::is_null))
+        };
+        if lacks(said) || said.get(LEFT).and_then(Value::as_object).is_some_and(lacks) {
+            return name;
+        }
+        said.get(BASED).and_then(Value::as_str).filter(|on| !on.trim().is_empty()).unwrap_or(TEXT)
     }
 
     /// The boxes of a design in their order, as they are at either side.

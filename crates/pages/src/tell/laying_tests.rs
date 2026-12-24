@@ -450,6 +450,71 @@ fn pages_that_come_again_are_moved_and_taken_away_all_together() {
     assert_eq!(count(&names(&after), &own("y")), 1);
 }
 
+/// A page comes again since its box `one` is to be on every page like it: as the window writes it, which has the box
+/// said for all of them.
+fn again_with_its_box(all: &Document, d: &Design, page: usize, name: &str, id: &str) -> (Design, Book) {
+    let (d, _, laid) = lay_on(all, d, page, Laying::Again { id: id.into() });
+    assert_eq!(laid.page, page);
+    let mut alone = serde_json::to_value(&d.pages[name]).unwrap();
+    let one = alone["boxes"].as_object_mut().unwrap().remove("one").unwrap();
+    let say = [(format!("pages/{name}"), alone), (format!("pages/{}/boxes/one", own(id)), one)].into();
+    let d = written(&d, &Laid { let_go: vec![name.into()], say, ..Laid::default() });
+    let after = book(all, &d);
+    (d, after)
+}
+
+#[test]
+fn a_page_comes_again_with_a_box_that_is_to_be_on_every_page_like_it_and_what_else_is_on_it_stays_there() {
+    let (all, d) = with_two(900, 400);
+    let mark = json!({"carries": "nothing", "empty": true, "top": 0, "height": 20, "outer": 0, "width": 20});
+    let more = [("top", json!(90)), ("boxes/mark", mark)];
+    let say = more.into_iter().map(|(path, said)| (format!("pages/{}/{path}", own("x")), said)).collect();
+    let d = written(&d, &Laid { say, ..Laid::default() });
+    let none_like = |book: &Book| [0, 1].map(|n| laid_of(book, n).unwrap().none_like);
+    let before = book(&all, &d);
+    let (d, after) = again_with_its_box(&all, &d, 1, &own("x"), "r");
+    assert_eq!([none_like(&before), none_like(&after)], [[true, true], [false, false]]);
+    let r = count(&names(&after), &own("r"));
+    assert!(r > 1 && names(&after)[..2] == [own("x"), own("r")] && names(&after)[r + 1] == own("y"));
+    // Its look goes along, and its other box does not.
+    let has = |n: usize| after.pages[n].boxes.iter().any(|of| &*of.name == "mark");
+    assert_eq!((has(0), has(1), after.pages[1].margins[2]), (true, false, 90.0));
+    // It is the first of those, which are moved and taken away with it.
+    let (one, next) = (laid_of(&after, 0).unwrap(), laid_of(&after, 1).unwrap());
+    assert_eq!(
+        (one.repeats, one.added, next.repeats, next.added),
+        (Some(Repeats::One), false, Some(Repeats::One), true)
+    );
+    let (_, moved, laid) = lay_on(&all, &d, 1, Laying::Move { count: 1, to: r + 3 });
+    assert_eq!((names(&moved)[..3].to_vec(), laid.page), (vec![own("y"), own("x"), own("r")], 2));
+    let (_, away, laid) = lay_on(&all, &d, 1, Laying::Away);
+    assert_eq!((&names(&away)[0], laid.let_go), (&own("y"), vec![own("r"), own("x")]));
+    // It comes no more: that page is left as it is. And it does not come where nothing on it has more to come.
+    let (_, off, _) = lay_on(&all, &d, 2, Laying::Repeat { repeats: Repeats::Not });
+    assert_eq!(names(&off)[..2], [own("x"), own("y")]);
+    let (short, d) = with_two(20, 400);
+    let (_, after) = again_with_its_box(&short, &d, 1, &own("x"), "r");
+    assert_eq!(names(&after)[..2], [own("x"), own("y")]);
+    // One of those that come again has others like it already.
+    assert!(lay(&after, 1, &Laying::Again { id: "q".into() }).is_none());
+    assert!(lay(&book(&all, &design(json!({}))), 1, &Laying::Again { id: "q".into() }).is_none());
+}
+
+#[test]
+fn a_page_whose_box_is_to_be_on_every_page_like_it_comes_again_with_the_one_that_faces_it_where_that_does() {
+    let (all, d) = with_two(900, 900);
+    let (d, _, _) = lay_on(&all, &d, 1, Laying::Before { id: "z".into() });
+    let (d, before, _) = lay_on(&all, &d, 3, Laying::Repeat { repeats: Repeats::One });
+    assert_eq!(names(&before)[1..4], [own("x"), own("y"), own("y")]);
+    let (d, after) = again_with_its_box(&all, &d, 2, &own("x"), "r");
+    assert_eq!(names(&after)[1..6], [own("x"), own("y"), own("r"), own("y"), own("r")]);
+    let told = [1, 2, 3].map(|n| laid_of(&after, n).unwrap());
+    assert_eq!(told.map(|of| (of.repeats, of.added)), [false, false, true].map(|added| (Some(Repeats::Two), added)));
+    // One of the two taken away, the other comes again alone.
+    let (_, one, _) = lay_on(&all, &d, 3, Laying::Away);
+    assert_eq!(names(&one)[1..4], [own("x"), own("r"), own("r")]);
+}
+
 /// Lays a page as the window writes it where some pages follow the text: that which one was, where it does so no longer,
 /// is taken out of those adjustments, and what follows it now is put in.
 fn follow_on(

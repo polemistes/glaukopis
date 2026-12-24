@@ -24,6 +24,10 @@
 //!   or moved, it takes them all with it. Of two that come again together one can be taken away, and the other then comes
 //!   again alone, or they can change sides. A page put among such two and two is put there with an empty one that faces
 //!   it, so that the two go on facing each other.
+//! - **A page with a box that is to be on every page like it** comes again from then on, where it does not already
+//!   ([`Laying::Again`]): a page is made of it, with its look and without its boxes, that comes again after it; and it is
+//!   made on that itself, so that what else is on it stays on it alone. It is the first of those then, as any is that
+//!   was changed by hand and has all their boxes ([`Design::stands_for`]).
 //! - **A page that follows the text** has no place in the row, but a letter that it stands after (`On::After`), and a
 //!   design of its own as a page of the row that is laid by hand has. The window writes the letter, which is worked out
 //!   here ([`Laid::follows`]): of the page that is added beside such a one, that is copied, moved, or no longer
@@ -46,7 +50,8 @@ use crate::read::adjusting::{Follows, Goes, Pin};
 use crate::read::carried::Pages;
 use crate::read::design::{Design, TEXT, step_of};
 use crate::read::reading::{Element, What};
-use crate::read::sheet::{ALL, BASED, BOXES, Carries, InRow, NAME, OWN, Repeats, Use};
+use crate::read::settings::Said;
+use crate::read::sheet::{ALL, BASED, BOXES, Carries, InRow, LEFT, NAME, OWN, Repeats, Use};
 use crate::set::book::Book;
 use crate::set::flow::{Of, Stands};
 use crate::set::paging::Page;
@@ -81,6 +86,10 @@ pub enum Laying {
     /// It comes again for as long as anything on it has more to come, alone or together with the one that faces it; or
     /// it does not.
     Repeat { repeats: Repeats },
+    /// A box of it is to be on every page like it, of which there are none: it comes again from now on, with the page
+    /// that faces it where that does so already. What it is made on then has its look, by `id`, and nothing of its own
+    /// boxes, which stay on this page: the window says the box there.
+    Again { id: String },
     /// The element has pages of its own: its first page, made on the one it begins on now, and one that comes again,
     /// made on that which its text goes on on, both by `id`; and what the two are called where one chooses a design.
     PagesOf {
@@ -174,6 +183,9 @@ pub struct PageLaid {
     /// It was added so, and is not the first of those: it goes when what is on it does.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub added: bool,
+    /// There is no page like it, as it was laid by hand and does not come again ([`Laying::Again`]).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub none_like: bool,
     /// Something goes on from page to page on those that come again with it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub runs: bool,
@@ -195,6 +207,7 @@ pub struct PageLaid {
 
 /// The pages that a page is one of.
 struct Run<'a> {
+    design: &'a Design,
     /// What `uses` says them by: `all`, or `#` and the id of the element.
     key: String,
     element: Option<&'a Element>,
@@ -240,17 +253,42 @@ impl Run<'_> {
 
     /// How many pages stand right before one that comes again in the row, by its place there, and are as that, with
     /// nothing said of them: the writer sees one page that comes again, whichever of these the text came to first.
-    fn leads(&self, nth: usize) -> usize {
+    fn plain(&self, nth: usize) -> usize {
         let (row, unit) = (&self.pages.row, self.pages.unit(nth));
         let is_as = |one: &&InRow| !one.is_marked() && one.design == row[unit.first].design;
         if unit.again && !unit.is_two() { row[..unit.first].iter().rev().take_while(is_as).count() } else { 0 }
+    }
+
+    /// How many places before those the first of them has, where that was laid by hand and has all their boxes: one or
+    /// two, as they come again. One among them that was changed so is a page of its own.
+    fn head(&self, nth: usize) -> usize {
+        let (row, unit) = (&self.pages.row, self.pages.unit(nth));
+        let (first, long) = (unit.first - self.plain(nth), unit.last + 1 - unit.first);
+        // Whether so many pages from there on are as those, and whether any of them was changed.
+        let is_as = |from: usize| {
+            let those = || row[from..from + long].iter().zip(&row[unit.first..]);
+            let is = |(one, of): (&InRow, &InRow)| !one.is_marked() && self.design.stands_for(&one.design) == of.design;
+            those().all(is).then(|| those().any(|(one, of)| one.design != of.design))
+        };
+        let is_head = unit.again && first >= long && is_as(first - long) == Some(true);
+        if is_head && !(first >= 2 * long && is_as(first - 2 * long).is_some()) { long } else { 0 }
+    }
+
+    /// How many places all of them have together, before those that come again.
+    fn leads(&self, nth: usize) -> usize {
+        self.plain(nth) + self.head(nth)
     }
 
     /// The same page, as one of those that come again where it stands before them as they are.
     fn whole(self) -> Self {
         let after = (self.nth + 1..self.pages.row.len()).find(|&nth| self.pages.unit(nth).again);
         match after.filter(|&nth| nth - self.nth <= self.leads(nth)) {
-            Some(nth) if !self.pages.unit(self.nth).again => Run { nth, copy: 0, before: nth - self.nth, ..self },
+            Some(nth) if !self.pages.unit(self.nth).again => {
+                // Of two that come again together it is the one at the same side.
+                let unit = self.pages.unit(nth);
+                let nth = unit.last - (nth - self.nth - 1) % (unit.last + 1 - unit.first);
+                Run { nth, copy: 0, before: nth - self.nth, ..self }
+            }
             _ => self,
         }
     }
@@ -273,14 +311,14 @@ impl Run<'_> {
     }
 
     /// The row as it is said, with it said too of the last that it comes again, where it does because nothing is said,
-    /// so that another can be put after it; and without those that stand before the page as it is. With how many places
-    /// that and all after it stand before where they stood.
+    /// so that another can be put after it; and without those that stand before the page and are as it is. With how many
+    /// places that and all after it stand before where they stood.
     fn said(&self) -> (Vec<InRow>, usize) {
         let mut row = self.pages.row.clone();
         if let Some(last) = row.last_mut().filter(|_| !self.pages.marked) {
             last.repeats = Some(Repeats::One);
         }
-        let (first, by) = (self.pages.unit(self.nth).first, self.leads(self.nth));
+        let (first, by) = (self.pages.unit(self.nth).first, self.plain(self.nth));
         row.drain(first - by..first);
         (row, by)
     }
@@ -300,6 +338,17 @@ impl Run<'_> {
     /// The design of the page.
     fn name(&self) -> &str {
         self.pages.design(self.nth)
+    }
+
+    /// Whether there is no page like it: it is laid by hand, and does not come again. One that was changed and is one of
+    /// those that come again has others like it.
+    fn has_none_like(&self) -> bool {
+        let row = 0..self.pages.row.len();
+        let comes = self.design.stands_for(self.name());
+        let mut again = row.filter(|&nth| self.pages.unit(nth).again);
+        self.design.is_own(self.name())
+            && self.comes_once(self.design, 0)
+            && again.all(|nth| self.pages.design(nth) != comes)
     }
 
     /// Whether the page, or one so many after it in the row, has a place of its own among its pages, which can be taken
@@ -331,7 +380,7 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         .filter(|e| key == e.like)
         .and_then(|e| e.is.as_ref())
         .map(|is| design.called(&is.id, book.flow.read.about.language.as_deref()));
-    let (once, first) = (run.comes_once(design, 0), run.nth == 0);
+    let (once, first, none_like) = (run.comes_once(design, 0), run.nth == 0, run.has_none_like());
     let run = run.whole();
     let unit = run.pages.unit(run.nth);
     Some(PageLaid {
@@ -342,6 +391,7 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         first,
         repeats: run.repeats(),
         added: unit.again && (run.copy > 0 || run.leads(run.nth) > run.before),
+        none_like,
         runs: unit.again
             && (run.copy > 0 || unit.all().any(|nth| goes_on(run.pages, nth)) || run.after(book, n) > n + 2),
         faces: !unit.is_two() && facing(book, &run, n).is_some(),
@@ -409,38 +459,47 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             out.page = whole.after(book, n);
         }
         Laying::Away => {
-            let gone = if those.again {
+            let gone: Vec<String> = if those.again {
                 let by;
                 (list, by) = whole.said();
                 if those.is_two() {
                     list[those.first - by].repeats = None;
                     list[those.first + those.last - whole.nth - by].repeats = Some(Repeats::One);
                 }
-                let gone = list.remove(whole.nth - by);
+                // With the first of them, where that was changed.
+                let there = whole.nth - by;
+                let first = there.checked_sub(whole.head(whole.nth)).filter(|first| *first < there);
+                let gone = [Some(there), first].into_iter().flatten().map(|n| list.remove(n).design).collect();
                 // None of those that are left is to come again because it is the last.
                 if !list.iter().any(InRow::is_marked) {
                     list.last_mut()?.repeats = Some(Repeats::Not);
                 }
                 out.page = whole.first(book, number);
-                gone.design
+                gone
             } else if run.comes_once(design, 0) {
                 out.page = number.min(book.pages.len().saturating_sub(1)).max(1);
-                list.remove(at).design
+                vec![list.remove(at).design]
             } else {
                 return None;
             };
-            if design.is_own(&gone) && list.iter().all(|one| one.design != gone) {
-                out.let_go.push(gone);
-            }
+            let is_left = |gone: &String| list.iter().any(|one| one.design == *gone);
+            out.let_go.extend(gone.into_iter().filter(|gone| design.is_own(gone) && !is_left(gone)));
         }
         Laying::Repeat { repeats } => match repeats {
             _ if *repeats == whole.repeats().unwrap_or(Repeats::Not) => return None,
             Repeats::Not => {
                 let by;
                 (list, by) = whole.said();
-                list[those.first - by].repeats = None;
+                let mut first = those.first - by;
+                list[first].repeats = None;
+                // The first of them that was changed is the page that is left, and not one more.
+                let head = whole.head(whole.nth);
+                if head > 0 {
+                    list.drain(first..first + head);
+                    first -= head;
+                }
                 if !list.iter().any(InRow::is_marked) {
-                    list[those.first - by].repeats = Some(Repeats::Not);
+                    list[first].repeats = Some(Repeats::Not);
                 }
                 out.page = whole.first(book, number);
             }
@@ -449,6 +508,9 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 (list, by) = whole.said();
                 list[those.first - by].repeats = None;
                 list[whole.nth - by].repeats = Some(Repeats::One);
+                if whole.head(whole.nth) > 0 {
+                    list.remove(those.first + those.last - whole.nth - by);
+                }
             }
             Repeats::One => comes_again(&mut list, at..at + 1, Repeats::One, run.pages, &[run.nth]),
             Repeats::Two => {
@@ -459,6 +521,41 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 comes_again(&mut list, first..first + 2, Repeats::Two, run.pages, &[run.nth, other.nth]);
             }
         },
+        Laying::Again { id } => {
+            if !run.has_none_like() {
+                return None;
+            }
+            let now = run.name().to_owned();
+            let made = own_name(id)?;
+            let (whole, alone) = apart_from_its_boxes(design, &now, &made);
+            page(&made, whole);
+            page(&now, alone);
+            // The page that faces it, where the one right after the two is the same and comes again.
+            let faced = facing(book, &run, n).and_then(|other| {
+                let (reached, places) = run.reached(&[(other.nth, other.copy)]);
+                let (first, next) = (places[0].min(places[1]), places[0].max(places[1]) + 1);
+                let is_again = |one: &InRow| match run.pages.marked {
+                    true => one.repeats == Some(Repeats::One),
+                    false => next + 1 == reached.len(),
+                };
+                let comes = reached.get(next).is_some_and(|one| one.design == other.name() && is_again(one));
+                comes.then_some((reached, places[0], first, next))
+            });
+            match faced {
+                Some((reached, mine, first, next)) => {
+                    list = reached;
+                    let mut both: Vec<InRow> = vec![list[first].clone(), list[first + 1].clone()];
+                    both[mine - first] = made.into();
+                    both[0].repeats = Some(Repeats::Two);
+                    list.splice(next..=next, both);
+                }
+                None => {
+                    list.insert(at + 1, made.into());
+                    comes_again(&mut list, at + 1..at + 2, Repeats::One, run.pages, &[run.nth]);
+                }
+            }
+            out.let_go.push(now);
+        }
         Laying::Follow { id } => {
             let (there, follows) = last_before(book, n).filter(|_| run.comes_once(design, 0) && !those.again)?;
             out.page = there + 2 + followers(book, there);
@@ -712,6 +809,25 @@ fn goes_on(pages: &Pages, nth: usize) -> bool {
     pages.has_on(nth, |of| of.carries == Carries::Text) || pages.given(nth).iter().any(|of| !of.how.same)
 }
 
+/// What a page says for itself, in two: its look, and what it says of the boxes of the design it is made on, as a page to
+/// be made of it says; and its own boxes, as it says itself then, made on that.
+fn apart_from_its_boxes(design: &Design, now: &str, made: &str) -> (Value, Value) {
+    let there: Vec<String> = design.boxes_of(&based_of(design, now)).into_iter().map(|b| b.0).collect();
+    let mut whole = design.pages.get(now).cloned().unwrap_or_default();
+    let own = |said: &mut Said| match said.get_mut(BOXES) {
+        Some(Value::Object(boxes)) => {
+            let own: Vec<String> = boxes.keys().filter(|name| !there.contains(name)).cloned().collect();
+            Value::Object(own.into_iter().filter_map(|name| boxes.remove_entry(&name)).collect())
+        }
+        _ => json!({}),
+    };
+    let mut alone = json!({OWN: true, BASED: made, BOXES: own(&mut whole)});
+    if let Some(Value::Object(left)) = whole.get_mut(LEFT) {
+        alone[LEFT] = json!({BOXES: own(left)});
+    }
+    (whole.into(), alone)
+}
+
 /// The page that faces one, of the same pages, where the two can come again together: they stand beside each other in
 /// the row, and neither does so already with another.
 fn facing<'a>(book: &'a Book, run: &Run, n: usize) -> Option<Run<'a>> {
@@ -768,13 +884,15 @@ fn moved_whole(book: &Book, run: &Run, number: usize, to: usize) -> Option<Laid>
     if let Some(last) = said.last().filter(|_| !run.pages.marked) {
         list[*last].repeats = Some(Repeats::One);
     }
-    let by = run.leads(run.nth);
-    let from = said[unit.first] - by;
+    let (by, head) = (run.plain(run.nth), run.head(run.nth));
+    let from = said[unit.first] - by - head;
     let there = places.first().copied().unwrap_or(list.len());
-    if (from..from + by).contains(&there) {
+    if (from..from + by + head).contains(&there) {
         return None;
     }
-    list.drain(from..from + by);
+    // The first of them that was changed goes along with them.
+    let long = long + head;
+    list.drain(from + head..from + head + by);
     let there = if there > from { there - by } else { there };
     if (from..=from + long).contains(&there) {
         return None;
@@ -947,7 +1065,7 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
             }
         }
     }
-    Some(Run { key, element, pages, nth, copy, before: 0 })
+    Some(Run { design: &book.design, key, element, pages, nth, copy, before: 0 })
 }
 
 /// Whether a page is the first after all of some pages.

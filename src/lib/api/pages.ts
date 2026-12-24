@@ -366,6 +366,11 @@ export interface PageLaid {
   repeats?: 'one' | 'two';
   /** It was added so, and is not the first of those: it goes when what is on it does. */
   added?: boolean;
+  /**
+   * There is no page like it: it was laid by hand and does not come again, nor is it one of those that do. A box that is
+   * to be on every page like it has it come again (`Laying`, `again`).
+   */
+  noneLike?: boolean;
   /** Something goes on from page to page on those that come again with it: a page can be put after this one, or after all of them. */
   runs?: boolean;
   /** It can come again together with the one that faces it. */
@@ -406,6 +411,11 @@ export type Laying =
   | { do: 'stay' }
   /** It comes again, alone or together with the one that faces it; or it does not. */
   | { do: 'repeat'; repeats: 'not' | 'one' | 'two' }
+  /**
+   * A box of it is to be on every page like it, of which there are none (`PageLaid.noneLike`): it comes again from now
+   * on, with the page that faces it where that does so. The box is then to be said on `page-<id>`, which it is made on.
+   */
+  | { do: 'again'; id: string }
   /**
    * An element has pages of its own: a first made on this one, `design-<id>`,
    * and one that comes again, `design-<id>-2`, said under `uses/#<element>`.

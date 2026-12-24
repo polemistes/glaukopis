@@ -102,6 +102,7 @@ import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
 import type { About } from './told';
 import { optionChanged } from './choosing/changing.svelte';
+import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, stayOnPage } from './boxes/following';
 import { settingPath } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
@@ -428,6 +429,8 @@ export class Adjusting {
   choose(to: Place) {
     const from = this.place;
     if (!from || keyOf(from) === keyOf(to)) return;
+    if (this.#now?.page?.laid?.noneLike && this.#now.alone && (to.at === 'again' || to.at === 'on'))
+      return void this.#onAllLikeIt();
     if (this.#chooseOfBox(from, to)) return this.#choose(keyOf(to));
     const goes = this.dials.flatMap((dial) => {
       const since = this.#sinceNow().get(dial.id);
@@ -457,6 +460,17 @@ export class Adjusting {
       });
   }
 
+  /** Has the box that its page alone has be on every page like that, which comes again from then on. */
+  async #onAllLikeIt() {
+    const [project, at, takes] = [this.#project, this.#at, this.#taking.takes];
+    const { map, there } = this.#now ?? {};
+    const carried = map && there?.box && aloneOf(project, at, map, there.box);
+    const again = carried && (await comesAgain(this.#pages.key, map.number));
+    if (!carried || !again || takes !== this.#taking.takes) return;
+    this.change(() => holdOnAll(project, at, again, carried));
+    this.#choose(again.design);
+  }
+
   /**
    * Of a box, what comes of its holding elsewhere as a whole: one that its page alone has is a box of the
    * design from then on; from this page on another comes in the place of one of the design; and that is there
@@ -471,7 +485,7 @@ export class Adjusting {
     if (alone && !to.alone && to.at !== 'here' && to.at !== 'through') {
       const there = pathFor(path, to.at === 'within' ? map.design : to.of);
       this.change(() =>
-        to.at === 'on'
+        to.at === 'on' && now.among?.after
           ? aloneFromHereOn(project, at, map, box, alone, there)
           : holdElsewhere(project, at, alone, to.element, there),
       );

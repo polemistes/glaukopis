@@ -316,11 +316,12 @@ export function captionedOf({
 
 export interface Place {
   /**
-   * `on`: of a box, from this page on, on the pages of its design (`boxes/on-pages.ts`). `through`: all boxes that the
-   * text of an element runs through, each where it is kept (`through/all-boxes.ts`).
+   * `on`: of a box, from this page on, on the pages of its design (`boxes/on-pages.ts`). `again`: of one that its page
+   * alone has, every page like that, of which there are none yet: it comes again from then on (`boxes/again.ts`).
+   * `through`: all boxes that the text of an element runs through, each where it is kept (`through/all-boxes.ts`).
    */
-  at: 'here' | 'on' | 'through' | 'within' | 'everywhere';
-  /** Of `on`: the box that is taken begins on this page, and is that which is there from here on; else another is made. */
+  at: 'here' | 'on' | 'again' | 'through' | 'within' | 'everywhere';
+  /** Of `on`: the box that is taken is that which is there from here on, as no page before has it; else another is made. */
   begun?: boolean;
   /**
    * A part of the table that is taken, `row-2`, by what stands before the
@@ -471,18 +472,27 @@ export function placesOf(taken: Taken, about: About): Place[] {
   if (own) out.push({ ...everywhere('pages-only-this-page', own), alone: true });
   else if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
   const { on, among } = taken;
-  // From the first of its pages on is the same as on every one of them.
-  const from = on ? on.begins || !on.first : !!taken.alone && !!among?.after && !!map?.from;
+  const laid = taken.page?.laid;
   const boxPath = there?.box?.path;
+  // Its page comes again from then on, where there is none like it yet.
+  const again = !!taken.alone && !!laid?.noneLike;
+  // The first of its pages, where that was laid by hand: what is on it by the design of them all is on every one.
+  const isFirst = !!own && !!laid?.repeats && !!boxPath && designIn(boxPath) === laid.based;
+  // One that this page alone has is said with a letter to begin on it, where there are others like it before.
+  const begins = !!taken.alone && !laid?.follows && (!among?.after || !!map?.from);
+  const from = !!on || isFirst || again || begins;
   // An image of a text stands in it once.
-  if (step === 'box' && from && boxPath && there?.box?.carries !== 'figure')
+  if (step === 'box' && from && boxPath && there?.box?.carries !== 'figure') {
     out.push({
       at: 'on',
       element: about.at,
-      of: on ? designIn(boxPath) : ((own ? taken.page?.laid?.based : map?.design) ?? TEXT),
+      of: on || isFirst ? designIn(boxPath) : ((own ? laid?.based : map?.design) ?? TEXT),
       name: t('pages-from-here-on'),
-      ...(on?.begins ? { begun: true } : {}),
+      // From the first of its pages on is the same as on every one of them.
+      ...(on?.begins || on?.first || isFirst ? { begun: true } : {}),
     });
+    if (again) out.push({ at: 'again', element: about.at, name: t('pages-every-page') });
+  }
   // What is the same on every page runs through no boxes.
   const same = (told?.look as { same?: unknown } | undefined)?.same === true;
   const text = step === 'box' && !same ? textOf(there?.box) : null;
@@ -531,7 +541,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
       ? (taken.page?.laid?.based ?? TEXT)
       : (map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : designIn(path)));
     const said = [path, ...Object.values(map?.paths ?? {})];
-    if (design !== TEXT) out.push(everywhere('pages-every-page', design));
+    if (design !== TEXT && !again) out.push(everywhere('pages-every-page', design));
     if (said.some((one) => one.startsWith(OF_TEXT))) out.push(everywhere('pages-all-pages'));
   }
   return out;
@@ -551,7 +561,7 @@ export function placeFor(
   const through = dial.ofText && places.find((place) => place.at === 'through');
   if (through) return through;
   // The box that is to be there from here on is not on the pages yet.
-  if (chosen?.at === 'on' && !chosen.begun) return undefined;
+  if (chosen?.at === 'again' || (chosen?.at === 'on' && !chosen.begun)) return undefined;
   if (!chosen || can(chosen)) return chosen;
   const at = places.findIndex((place) => keyOf(place) === keyOf(chosen));
   return places.slice(at + 1).find(can) ?? places.slice(0, Math.max(0, at)).findLast(can);
@@ -614,7 +624,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
   const { here, own, at, paths } = dial;
   const { of } = place;
   if (place.margins && !MARGINS.has(dial.id)) return [];
-  if (place.at === 'on' && !place.begun) return [];
+  if (place.at === 'again' || (place.at === 'on' && !place.begun)) return [];
   // Of all boxes of a text it is said of each as of one alone.
   if (place.at === 'through') return at ? [] : (dial.ofText ?? here);
   if (place.at === 'here') {

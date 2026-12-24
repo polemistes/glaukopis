@@ -70,6 +70,8 @@ pub struct Unit {
     pub last: usize,
     /// They come again for as long as anything on them has more to come.
     pub again: bool,
+    /// The same have come right before them, so that they come only as they are needed.
+    pub came: bool,
     /// They are made though nothing comes to them: a page laid by hand, which has a design of its own (`own` in
     /// `sheet.rs`); and of the document's own pages one that is said to come again, the first time.
     pub always: bool,
@@ -98,11 +100,16 @@ impl Unit {
                 Some(repeats) => repeats != Repeats::Not,
                 None => !marked && last + 1 == row.len(),
             };
-            let names = |from: usize| (0..=last - first).map(move |n| &row[from + n].design);
-            // One that has come already in the same run comes only as it is needed.
-            let has_come = (since..first).any(|n| n + last < 2 * first && names(n).eq(names(first)));
-            let always = if again { whole && one.is_marked() && !has_come } else { design.is_own(&one.design) };
-            out.extend((first..=last).map(|_| Unit { first, last, again, always }));
+            // One that has come already in the same run comes only as it is needed: also as one that was laid by hand.
+            let is = |n: usize| {
+                n + last < 2 * first
+                    && (first..=last).zip(&row[n..]).all(|(at, came)| {
+                        came.design == row[at].design || design.stands_for(&came.design) == row[at].design
+                    })
+            };
+            let came = (since..first).any(is);
+            let always = if again { whole && one.is_marked() && !came } else { design.is_own(&one.design) };
+            out.extend((first..=last).map(|_| Unit { first, last, again, came, always }));
             if again {
                 since = last + 1;
             }

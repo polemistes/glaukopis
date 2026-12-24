@@ -597,6 +597,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                         first: false,
                         repeats: Some(Repeats::Two),
                         added: true,
+                        none_like: true,
                         runs: true,
                         faces: false,
                         follows: Some("e1".into()),
@@ -741,6 +742,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Move { count: 2, to: 5 },
             Laying::AfterRun { id: "b6".into() },
             Laying::Follow { id: "b8".into() },
+            Laying::Again { id: "b9".into() },
             Laying::Stay,
             Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two },
             Laying::PagesOf {

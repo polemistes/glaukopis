@@ -79,7 +79,16 @@ export function writeFollowing(
 /** A laying, with a new id for what it makes where it makes something. */
 export function laying(
   what:
-    'after' | 'afterRun' | 'before' | 'copy' | 'follow' | 'pagesOf' | 'away' | 'make' | 'design',
+    | 'after'
+    | 'afterRun'
+    | 'before'
+    | 'copy'
+    | 'follow'
+    | 'again'
+    | 'pagesOf'
+    | 'away'
+    | 'make'
+    | 'design',
   more: { name?: string; every?: boolean; element?: string; names?: [string, string] } = {},
 ): Laying {
   const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
@@ -89,6 +98,7 @@ export function laying(
     case 'before':
     case 'copy':
     case 'follow':
+    case 'again':
       return { do: what, id };
     case 'pagesOf':
       return { do: 'pagesOf', id, element: more.element ?? '', names: more.names ?? ['', ''] };

@@ -432,7 +432,10 @@ describe('where it can hold', () => {
       placesOf({ ...onPage(box), on, ...more }, about());
     const names = (places: Place[]) => places.map((place) => place.name);
     const usual = names(at());
-    expect(names(at({ begins: false, ends: false, first: true }))).toEqual(usual);
+    // On the first of them it is the same as on every one.
+    const first = at({ begins: false, ends: false, first: true });
+    expect(names(first)).toEqual([usual[0], 'From here on', ...usual.slice(1)]);
+    expect([first[1].of, first[1].begun]).toEqual(['text', true]);
     const later = at({ begins: false, ends: false, first: false });
     expect(names(later)).toEqual([usual[0], 'From here on', ...usual.slice(1)]);
     expect([later[1].of, later[1].begun, keyOf(later[1])]).toEqual(['text', undefined, 'on']);
@@ -447,9 +450,17 @@ describe('where it can hold', () => {
     // One that this page alone has comes to be of the design of those after it.
     const alone = at(undefined, { alone: true, among: { after: true, only: false } });
     expect(names(alone)).toContain('From here on');
-    expect(names(at(undefined, { alone: true, among: { after: false, only: false } }))).toEqual(
-      usual,
-    );
+    const none = page({ design: 'page-a', own: true });
+    const laid = { design: 'page-a', based: 'text', own: true, once: true };
+    const own = (more: object) => ({ ...size, begins: null, laid: { ...laid, ...more } }) as never;
+    // Of a page that has none like it, every page like it are those that come again from then on.
+    const again = at(undefined, { alone: true, map: none, page: own({ noneLike: true }) });
+    expect(again.slice(0, 3).map(({ at }) => at)).toEqual(['everywhere', 'on', 'again']);
+    expect(names(again).slice(0, 3)).toEqual(['This page', 'From here on', 'Every page like this']);
+    expect(namesAt(dial, again[2])).toEqual([]);
+    // One that follows the text has none like it, and none that come after it.
+    const follows = at(undefined, { alone: true, map: none, page: own({ follows: 'a' }) });
+    expect(names(follows)).not.toContain('From here on');
   });
 });
 

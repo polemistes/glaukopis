@@ -7054,6 +7054,7 @@ export const pagesMade: pages.PagesMade = {
         "canFollow": true,
         "design": "page-a1",
         "follows": "e1",
+        "noneLike": true,
         "once": true,
         "own": true,
         "repeats": "two",
@@ -7188,6 +7189,7 @@ export const pagesMade: pages.PagesMade = {
         "design": "page-a1",
         "every": "chapter",
         "follows": "e1",
+        "noneLike": true,
         "once": true,
         "own": true,
         "repeats": "two",
@@ -7476,6 +7478,10 @@ export const pagesLayings: pages.Laying[] = [
   {
     "do": "follow",
     "id": "b8"
+  },
+  {
+    "do": "again",
+    "id": "b9"
   },
   {
     "do": "stay"
