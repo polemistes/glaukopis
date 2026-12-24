@@ -2001,7 +2001,8 @@ alone before you made it repeat. What you say for **This page** after that is of
 one you said it on.
 
 A page that the program added cannot be moved or deleted by itself: move or delete
-the page that repeats, and all that came of it go with it. A page that you add between
+the page that repeats, and all that came of it go with it. Pages of your own that stand among
+them are moved along, and stay when it is deleted. A page that you add between
 two that repeat together comes with another, so that the two go on facing each
 other.
 

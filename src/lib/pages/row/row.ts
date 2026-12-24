@@ -6,7 +6,7 @@
  * letter.
  */
 
-import type { Laying, PageMap, PageOf } from '$lib/api/pages';
+import type { Laying, PageLaid, PageMap, PageOf } from '$lib/api/pages';
 import { opens, type Sides } from '../sides';
 import { elementName, type About } from '../told';
 
@@ -28,6 +28,25 @@ export function beside(pages: Made, n: number, way: 1 | -1): number | null {
   return isInRow(pages, m) && pages[m - 1].on === pages[n - 1].on ? m : null;
 }
 
+/** Whether a page is one of the writer's own, that has its place in the row and does not come again. */
+const isOwn = (laid: PageLaid | undefined) =>
+  !!laid?.own && !!laid.once && !laid.repeats && !laid.follows;
+
+/** The next page of the same row, or the one before, that is none of the writer's own. */
+function pastOwn(pages: Made, n: number, way: 1 | -1): number | null {
+  let m = beside(pages, n, way);
+  while (m && isOwn(laidOf(pages, m))) m = beside(pages, m, way);
+  return m;
+}
+
+/** Whether a page of the writer's own stands among those that came of one that repeats, which hang together all the same. */
+function isAmong(pages: Made, n: number): boolean {
+  if (!isOwn(laidOf(pages, n))) return false;
+  const [before, after] = [pastOwn(pages, n, -1), pastOwn(pages, n, 1)];
+  const [one, other] = [before && laidOf(pages, before), after && laidOf(pages, after)];
+  return !!one && !!other && !!other.added && !!one.repeats && one.repeats === other.repeats;
+}
+
 /** The first and the last of the pages that hang together with one: all that came of one that repeats, or of two. */
 export function spanOf(pages: Made, n: number, sides: Sides): [number, number] {
   const laid = laidOf(pages, n);
@@ -35,7 +54,7 @@ export function spanOf(pages: Made, n: number, sides: Sides): [number, number] {
   const same = (m: number | null): m is number => !!m && laidOf(pages, m)!.repeats === laid.repeats;
   let first = n;
   while (laidOf(pages, first)!.added) {
-    const before = beside(pages, first, -1);
+    const before = pastOwn(pages, first, -1);
     if (!same(before)) break;
     first = before;
   }
@@ -50,7 +69,7 @@ export function spanOf(pages: Made, n: number, sides: Sides): [number, number] {
     if (same(second)) last = second;
   }
   for (;;) {
-    const next = beside(pages, last, 1);
+    const next = pastOwn(pages, last, 1);
     if (!same(next) || !laidOf(pages, next)!.added) return [first, last];
     last = next;
   }
@@ -86,6 +105,7 @@ export function canGo(pages: Made, n: number, sides: Sides): boolean {
   // Of a row something is always left.
   if (laid.repeats === 'two') return true;
   const [first, last] = spanOf(pages, n, sides);
+  for (let m = first + 1; m < last; m++) if (isOwn(laidOf(pages, m))) return true;
   return !!beside(pages, first, -1) || !!beside(pages, last, 1);
 }
 
@@ -138,6 +158,7 @@ export interface Seen {
 export function seenAs(pages: Made, n: number, sides: Sides): Seen {
   const laid = laidOf(pages, n);
   const joined = (a: number | null, b: number | null) => {
+    if (a && b && (isAmong(pages, a) || isAmong(pages, b))) return true;
     const [one, other] = [a && laidOf(pages, a), b && laidOf(pages, b)];
     if (!one || !other || !one.repeats || one.repeats !== other.repeats) return false;
     return !!other.added || (one.repeats === 'two' && !one.added && opens(a!, sides));

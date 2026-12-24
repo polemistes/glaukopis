@@ -460,6 +460,25 @@ fn pages_that_come_again_are_moved_and_taken_away_all_together() {
     assert_eq!(count(&names(&after), &own("y")), 1);
 }
 
+#[test]
+fn pages_that_come_again_are_one_run_though_the_writers_own_stand_among_them() {
+    let long = doc(vec![told("a", 1, 1500)]);
+    let (d, _, _) = lay_on(&long, &design(json!({})), 2, Laying::After { id: "x".into() });
+    let (d, before, _) = lay_on(&long, &d, 4, Laying::AfterRun { id: "y".into() });
+    let last = before.pages.len();
+    assert!(names(&before)[2] == own("x") && names(&before)[last - 1] == own("y") && last > 6);
+    let told: Vec<_> = (0..5).map(|n| laid_of(&before, n).unwrap()).map(|of| (of.repeats, of.added)).collect();
+    let one = Some(Repeats::One);
+    assert_eq!(told, [(one, false), (one, true), (None, false), (one, true), (one, true)]);
+    // Moved, whichever of them is asked about, that stays among them; taken away or said not to come again, it is left.
+    let (_, moved, laid) = lay_on(&long, &d, 5, Laying::Move { count: 1, to: last + 1 });
+    assert_eq!((names(&moved)[..4].to_vec(), laid.page), (vec![own("y"), "text".into(), "text".into(), own("x")], 2));
+    let (_, away, _) = lay_on(&long, &d, 1, Laying::Away);
+    assert_eq!(names(&away), [own("x"), own("y")]);
+    let (_, off, _) = lay_on(&long, &d, 4, repeat(Repeats::Not));
+    assert_eq!(names(&off), ["text".into(), own("x"), own("y")]);
+}
+
 /// A page comes again since its box `one` is to be on every page like it: as the window writes it, which has the box
 /// said for all of them.
 fn again_with_its_box(all: &Document, d: &Design, page: usize, name: &str, id: &str) -> (Design, Book) {

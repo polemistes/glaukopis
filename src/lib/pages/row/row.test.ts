@@ -49,6 +49,26 @@ describe('the row of pages', () => {
       for (const n of [2, 3, 4, 5]) expect(spanOf(facing, n, sides)).toEqual([2, 5]);
   });
 
+  it('has them together also where a page of the writer’s own stands among them', () => {
+    const among = [
+      page({ ...one, first: true }, text),
+      page(own),
+      page({ ...one, ...added }, text),
+      page(own),
+    ];
+    for (const n of [1, 3]) expect(spanOf(among, n, TWO)).toEqual([1, 3]);
+    expect([1, 2, 3, 4].map((n) => canGo(among, n, TWO))).toEqual([true, true, false, true]);
+    expect(moveBy(among, 1, 1, TWO)).toEqual(move(5));
+    expect(moveBy(among, 2, 1, TWO)).toEqual(move(4));
+    const line = [1, 2, 3, 4].map((n) => seenAs(among, n, TWO)).map((of) => [of.before, of.after]);
+    expect(line).toEqual([
+      [false, true],
+      [true, true],
+      [true, false],
+      [false, false],
+    ]);
+  });
+
   it('has a page taken away and moved that has a place of its own, and of those that repeat the first', () => {
     const can = (pages: PageOf[]) =>
       pages.flatMap((_, i) => (canGo(pages, i + 1, TWO) ? [i + 1] : []));
