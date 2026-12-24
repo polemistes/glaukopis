@@ -260,6 +260,22 @@ describe('the designs of the pages that follow', () => {
     expect(told).toEqual([['quiet', { design: 'quiet', repeats: 'one' }, 'page-x']]);
   });
 
+  it('are called by the numbers of their pages where those are laid by hand', () => {
+    const again = { design: 'text', repeats: 'one' };
+    const value = ['page-a', again, 'page-b', 'page-c', 'quiet'];
+    const numbers = { 'page-a': '2', 'page-b': '7', 'page-c': '8', text: '3' };
+    show(DesignsField, { value, designs, numbers });
+    const names = all('.designs .name').map((el) => el.textContent);
+    expect(names).toEqual(['Page 2', 'From page 3', 'Page 7', 'Page 8', 'After them']);
+  });
+
+  it('are two where two repeat together, which may have the designs of pages before them', () => {
+    const value = ['page-b', { design: 'page-a', repeats: 'two' }, 'page-b', 'text'];
+    show(DesignsField, { value, designs, numbers: { 'page-a': '1', 'page-b': '2' } });
+    const names = all('.designs .name').map((el) => el.textContent);
+    expect(names).toEqual(['Page 2', 'From page 3', 'From page 4', 'After them']);
+  });
+
   it('may be none', () => {
     const { told } = show(DesignsField, { value: [], designs });
     press(one('[data-add]'));

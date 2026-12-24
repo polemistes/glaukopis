@@ -6,7 +6,7 @@
  * each comes to as a dial (`adjusting.ts`), by which it is said as anything is.
  */
 
-import type { AllTold, MapBox } from '$lib/api/pages';
+import type { AllTold, MapBox, PageOf } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
   captionRead,
@@ -32,7 +32,7 @@ import {
   type Dial,
   type Taken,
 } from '../adjusting';
-import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
+import { hundredths, lengthTold, mmBoth, nameOf, pageName, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { designOf, withDesign, type InRow } from '../fields/in-row';
@@ -477,6 +477,15 @@ export function designsOf(whole: AllTold | null | undefined): Choice[] {
     value: name,
     label: designName(name, called[name]),
   }));
+}
+
+/** The numbers of the pages laid by hand, as they are printed, by the designs that are theirs alone. */
+export function laidNumbers(pages: readonly PageOf[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  pages.forEach(({ laid }, i) => {
+    if (laid?.own) out[laid.design] ??= pageName(pages, i + 1);
+  });
+  return out;
 }
 
 /** The room between notes that are put into the margin and the text, and the edge of the page. */

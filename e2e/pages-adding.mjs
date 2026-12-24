@@ -332,6 +332,26 @@ try {
     layers.join() === 'Text box Page number,Text box The winter',
     layers.join(),
   );
+  // Two pages after the text, each called by its own number in Pages.
+  for (const n of [2, 3]) {
+    await inMargin(n);
+    await remade(app, async () => {
+      await app.panel.do('add');
+      await sleep(300);
+      if (await app.exists('.menu'))
+        await app.clickText('.menu [role="menuitem"]', 'After “The winter”');
+    });
+  }
+  await takenLetGo(app);
+  await app.panel.group('pages');
+  const rows = await app.exec(
+    `return [...document.querySelectorAll('.designs .name')].map((one) => one.textContent.trim())`,
+  );
+  check(
+    'the rows of Pages call each page laid by hand by its number',
+    rows.join() === 'From page 2,Page 3,Page 4',
+    rows.join(),
+  );
   await app.screenshot('adding-empty.png');
 
   const errors = await app.pageErrors();

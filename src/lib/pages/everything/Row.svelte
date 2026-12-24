@@ -52,7 +52,7 @@
   import type { Adjusting } from '../adjusting.svelte';
   import { spacesTold } from '../told';
   import { stepOf } from '../ways';
-  import { designsOf, divisionsOf, namesIn, shareTold } from './groups';
+  import { designsOf, divisionsOf, laidNumbers, namesIn, shareTold } from './groups';
   import { fieldsOf, shareRead, UNDER } from './rows';
 
   interface Props {
@@ -412,6 +412,7 @@
           name: value,
           label,
         }))}
+        numbers={laidNumbers(adjusting.about.pages)}
         onchange={fix}
       />
     {:else if dial.of === 'colours'}

@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
    * The designs of the pages that follow on the first, one for each, and one of them for all the rest: the
-   * last, or another that the writer has made to repeat, with those that come after them.
+   * last, or another that the writer has made to repeat, with those that come after them. A page laid by hand is
+   * called by the number that it has among all (`numbers`), wherever it stands in the row.
    */
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
@@ -16,17 +17,28 @@
     value: readonly InRow[];
     onchange: (value: InRow[]) => void;
     designs: readonly { name: string; label: string }[];
+    /** The numbers of the pages laid by hand, as they are printed, by their designs. */
+    numbers?: Readonly<Record<string, string>>;
     /** The number of the page that the first of them is for. */
     from?: number;
   }
 
-  let { label, value, onchange, designs, from = 2 }: Props = $props();
+  let { label, value, onchange, designs, numbers = {}, from = 2 }: Props = $props();
 
   let now = $derived(value);
   const again = $derived(repeating(now));
+  /** The last of those that repeat, where two do together. */
+  const upTo = $derived.by(() => {
+    const one = now[again];
+    return typeof one === 'object' && one.repeats === 'two' ? again + 1 : again;
+  });
   const nameOf = (i: number) => {
-    if (again >= 0 && i > again) return t('dials-page-after');
-    return t(i === again ? 'dials-pages-from' : 'dials-page', { number: from + i });
+    const isAgain = again >= 0 && i >= again && i <= upTo;
+    const design = designOf(now[i]);
+    const isOnce = now.filter((one) => designOf(one) === design).length === 1;
+    if (!isAgain && isOnce && numbers[design]) return t('dials-page', { number: numbers[design] });
+    if (again >= 0 && i > upTo) return t('dials-page-after');
+    return t(isAgain ? 'dials-pages-from' : 'dials-page', { number: from + i });
   };
   /** Those there are, and that of a page laid by hand, which is of that page alone. */
   const choices = (design: string) => {
