@@ -8,7 +8,7 @@
   import type { Adjusting } from '../adjusting.svelte';
   import Field from '../panel/Field.svelte';
   import PageField from '../panel/PageField.svelte';
-  import { beginHere, endHere } from './on-pages';
+  import { beginHere, besidesOf, endHere } from './on-pages';
 
   interface Props {
     adjusting: Adjusting;
@@ -22,10 +22,17 @@
   const on = $derived(now?.on);
   const follows = $derived(adjusting.follows);
 
-  function say(how: typeof beginHere, is: boolean) {
+  function begin(is: boolean) {
     const [map, box] = [now?.map, now?.there?.box];
     const { project, at } = adjusting.about;
-    if (map && box) adjusting.change(() => how(project, at, map, box, is));
+    if (map && box) adjusting.change(() => beginHere(project, at, map, box, is));
+  }
+  function end(is: boolean) {
+    const [map, box] = [now?.map, now?.there?.box];
+    const { project, at, pages } = adjusting.about;
+    if (!map || !box) return;
+    const besides = besidesOf(adjusting.through?.boxes ?? [], pages, map, box);
+    adjusting.change(() => endHere(project, at, map, box, is, besides));
   }
 </script>
 
@@ -37,7 +44,7 @@
       checked={on.begins}
       disabled={on.first && !on.begins}
       data-begins-here
-      onchange={(event) => say(beginHere, event.currentTarget.checked)}
+      onchange={(event) => begin(event.currentTarget.checked)}
     />
   </Field>
   <Field name={t('pages-ends-here')} row="ends">
@@ -46,7 +53,7 @@
       aria-label={t('pages-ends-here')}
       checked={on.ends}
       data-ends-here
-      onchange={(event) => say(endHere, event.currentTarget.checked)}
+      onchange={(event) => end(event.currentTarget.checked)}
     />
   </Field>
 {/if}

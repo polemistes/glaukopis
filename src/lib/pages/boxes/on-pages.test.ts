@@ -5,10 +5,12 @@ import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
 import { drawBox, drawnBy } from '../drawn-boxes';
 import { lineOf } from '../fixtures';
+import type { Kept } from '../through/all-boxes';
 import { boxSaidIn, copyBox, letBoxGoAll, settingPath } from './in-design';
 import {
   aloneFromHereOn,
   beginHere,
+  besidesOf,
   endHere,
   fromHereOn,
   fromTheStart,
@@ -180,6 +182,36 @@ describe('the pages that a box is on', () => {
     beginHere(project, PROJECT, map(3), box(3), false);
     endHere(project, PROJECT, map(5), box(5), false);
     expect(said().flat()).toEqual([]);
+  });
+
+  it('end with the last of the boxes that a text comes again in, and those after it are there no more', () => {
+    const { project, map, pages, said } = setUp();
+    const kept = (page: number, name: string, more: object = {}) =>
+      ({ page, name, design: 'text', path: `pages/text/boxes/${name}`, ...more }) as Kept;
+    // Three on each page, and one that the writer drew on a page after.
+    const run = [
+      ...[3, 4].flatMap((page) => ['one', 'mark', 'three'].map((name) => kept(page, name))),
+      kept(5, 'drawn', { drawn: true }),
+    ];
+    const box = map(3).boxes.find(({ name }) => name === 'mark')!;
+    const besides = besidesOf(run, pages(), map(3), box);
+    expect(besides).toEqual({ before: ['one'], after: ['three'] });
+    endHere(project, PROJECT, map(3), box, true, besides);
+    const all = () =>
+      said().flatMap((there) => there.map(([, one]) => (one as { here: string }).here));
+    expect(all().sort()).toEqual(['ends', 'ends', 'stops']);
+    // Another page is the last instead; and none is.
+    endHere(
+      project,
+      PROJECT,
+      map(4),
+      map(4).boxes.find(({ name }) => name === 'mark')!,
+      true,
+      besides,
+    );
+    expect(all().sort()).toEqual(['ends', 'ends', 'stops']);
+    endHere(project, PROJECT, map(4), box, false, besides);
+    expect(all()).toEqual([]);
   });
 
   it('are said nothing of where a page alone has it, or has no letter', () => {

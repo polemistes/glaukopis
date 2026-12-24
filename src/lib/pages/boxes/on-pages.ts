@@ -22,6 +22,7 @@ import { isMade } from '$lib/project/model/spots';
 import { newId } from '$lib/util/id';
 import { holdElsewhere, letterBeside, type Carried } from '../drawn-boxes';
 import { designPath } from '../laying';
+import type { Kept } from '../through/all-boxes';
 import { textOf } from '../through/text-of';
 import type { OnPages } from '../adjusting';
 import { adjustedHere } from './here';
@@ -137,11 +138,61 @@ export function beginHere(project: Project, at: string, map: PageMap, box: MapBo
   say(project, box.name, mark, 'begins');
 }
 
-/** Has a page be the last that a box is on; or no longer. */
-export function endHere(project: Project, at: string, map: PageMap, box: MapBox, on: boolean) {
+/** The other boxes that the text of one comes again in, by their names: those that it comes to on the page before that, and those that it comes to after it, there or on pages that come. */
+export function besidesOf(
+  run: readonly Kept[],
+  pages: readonly PageOf[],
+  map: PageMap,
+  box: MapBox,
+): { before: string[]; after: string[] } {
+  // One that a page alone has comes once, and the text goes on in it as before.
+  const comes = run.filter(
+    ({ page, path, drawn, name }) =>
+      !!path && !drawn && !pages[page - 1]?.laid?.own && name !== box.name,
+  );
+  const nth = run.findIndex(({ page, name }) => page === map.number && name === box.name);
+  const isBefore = (one: Kept) => one.page === map.number && run.indexOf(one) < nth;
+  const before = [...new Set(comes.filter(isBefore).map(({ name }) => name))];
+  const later = comes.filter((one) => one.page >= map.number && !isBefore(one));
+  const after = [...new Set(later.map(({ name }) => name))].filter(
+    (name) => !before.includes(name),
+  );
+  return { before, after };
+}
+
+/**
+ * Has a page be the last that a box is on; or no longer. Of a text it is the last of all the boxes that this comes again
+ * in (`besidesOf`): those that it comes to before it on that page end there too, and none that it would come to after it
+ * is there. What has no room then is told at the box.
+ */
+export function endHere(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+  on: boolean,
+  { before, after }: { before: string[]; after: string[] } = { before: [], after: [] },
+) {
   const mark = markOn(project, at, map, box);
-  letHere(project, box.name, ['ends', 'stops']);
-  if (on && mark) say(project, box.name, mark, 'ends');
+  const others = [...before, ...after];
+  const place = ({ element, from }: Pick<Adjusted, 'element' | 'from'>) =>
+    JSON.stringify([element, from]);
+  // Where any of them ended before, by which all of them did.
+  const ended = new Set(
+    [box.name, ...others]
+      .flatMap((name) => saidOf(project, name))
+      .filter((one) => one.said.here === 'ends')
+      .map(place),
+  );
+  project.transact(() => {
+    letHere(project, box.name, ['ends', 'stops']);
+    for (const one of others.flatMap((name) => saidOf(project, name)))
+      if ((one.said.here === 'ends' || one.said.here === 'stops') && ended.has(place(one)))
+        sayAgain(project, one, { said: without(one.said, 'here') });
+    if (!on || !mark) return;
+    for (const name of [...before, box.name]) say(project, name, mark, 'ends');
+    for (const name of after) say(project, name, mark, 'stops');
+  });
 }
 
 // ---- another box from a page on ----
