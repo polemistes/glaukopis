@@ -64,6 +64,7 @@ import {
   type Taken,
   type Target,
 } from './adjusting';
+import { goingHere } from './boxes/going';
 import {
   aloneOf,
   carriedOf,
@@ -80,7 +81,7 @@ import {
 import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
-import { designPath, writeLaid } from './laying';
+import { writeLaid } from './laying';
 import {
   backFrom,
   designOfPath,
@@ -104,14 +105,7 @@ import { optionChanged } from './choosing/changing.svelte';
 import { canFollow, followText, laidByHand, stayOnPage } from './boxes/following';
 import { settingPath } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
-import {
-  aloneFromHereOn,
-  fromHereOn,
-  fromTheStart,
-  letCopyGo,
-  onPages,
-  takeOut,
-} from './boxes/on-pages';
+import { aloneFromHereOn, fromHereOn, fromTheStart, letCopyGo, onPages } from './boxes/on-pages';
 import { stepOf as fromWay, thereOn, type There, type Way } from './ways';
 
 /** What a line was when something was first asked of it, of which a wish for it alone is made. */
@@ -612,9 +606,26 @@ export class Adjusting {
 
   /** A change that is one step of undo, whatever was done just before it. */
   change(change: () => void) {
-    this.#project.checkpoint();
-    this.#project.transact(change);
-    this.#project.checkpoint();
+    const project = this.#project;
+    const joins = this.#joins;
+    const goesOn =
+      joins && this.#joined?.by === joins && this.#joined.said === project.pagesChanged;
+    if (!goesOn) project.checkpoint();
+    project.transact(change);
+    if (joins) this.#joined = { by: joins, said: project.pagesChanged };
+    else project.checkpoint();
+  }
+  #joins: string | null = null;
+  #joined: { by: string; said: number } | null = null;
+
+  /** Something done again and again, as by a key that is held: what is changed by it, by its name, is one step of undo with what it changed right before. */
+  joining(by: string, does: () => void) {
+    this.#joins = by;
+    try {
+      does();
+    } finally {
+      this.#joins = null;
+    }
   }
 
   // ---- a box as a whole ----
@@ -719,46 +730,43 @@ export class Adjusting {
   /**
    * Takes the box that is taken away (*Delete the box*): one that was drawn on
    * this page, from it; one of the design, from all pages that have it by what
-   * is said at the place that is shown, or from this page alone
-   * (`takeOut`), where *Layers* has it to be put back. That of the running text
-   * makes of this page one that is laid by hand, with a design of its own made of
-   * the one it had (`laying.ts`), which stays where it was: what is said of a page
-   * alone goes with a letter of the text on it, and that goes with that box.
-   * What it named stands in the text again, where no other box names it; the
-   * running text goes on where a page has a box for it. One step of undo.
+   * is said at the place that is shown, or from this page alone (`goingHere` in
+   * `boxes/going.ts`), where *Layers* has it to be put back. That of the running text
+   * makes of this page one that is laid by hand. What it named stands in the text again,
+   * where no other box names it; the running text goes on where a page has a box for it.
+   * One step of undo, with what is done `besides` as part of it.
    */
-  async letBoxGo() {
+  async letBoxGo(besides: () => void = () => {}) {
     const [now, place] = [this.#now, this.place];
     const box = now?.there?.box;
     if (!now || !box || fromWay(now.way) !== 'box') return;
     if (now.drawn) {
       const drawn = now.drawn;
-      this.change(() => letDrawnGo(this.#project, drawn));
-    } else if (place?.at === 'here' && box.carries !== 'text' && now.map) {
-      // Of this page alone: it is taken out of it, and can be put back (`boxes/on-pages.ts`).
-      const { map } = now;
-      this.change(() => takeOut(this.#project, this.#at, map, box));
-    } else if (place?.at === 'on') {
-      this.change(() => letCopyGo(this.#project, this.#at, box.name));
-    } else if (place?.at === 'here') {
-      // Of this page alone: it becomes one laid by hand, whose own design has all that it had but the box.
-      const page = now.map ? await laidByHand(this.#pages.key, now.map) : null;
-      if (!page?.laid) return;
-      const { laid, design } = page;
-      const path = `${designPath(design)}/boxes/${asStep(box.name)}`;
-      const say = Object.fromEntries(
-        Object.entries(laid.say).filter(([at]) => at !== path && !at.startsWith(`${path}/`)),
-      );
       this.change(() => {
-        writeLaid(this.#project, this.#at, { ...laid, say });
-        letBoxGo(this.#project, this.#at, path);
+        letDrawnGo(this.#project, drawn);
+        besides();
+      });
+    } else if (place?.at === 'here' && now.map) {
+      const [project, at, { key }] = [this.#project, this.#at, this.#pages];
+      const goes = await goingHere(project, at, key, now.page, now.map, [box]);
+      this.change(() => {
+        goes();
+        besides();
+      });
+    } else if (place?.at === 'on') {
+      this.change(() => {
+        letCopyGo(this.#project, this.#at, box.name);
+        besides();
       });
     } else if (box.path && place) {
       // Of all boxes of a text, this one, as the document says it.
       const [design, element] =
         place.at === 'through' ? [now.map?.design, this.#at] : [place.of, place.element];
       const path = pathFor(box.path, place.at === 'within' ? now.map?.design : design);
-      this.change(() => letBoxGo(this.#project, this.#at, path, element));
+      this.change(() => {
+        letBoxGo(this.#project, this.#at, path, element);
+        besides();
+      });
     }
   }
 

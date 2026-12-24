@@ -185,3 +185,7 @@ keys-pages-copy = Kopier
 keys-pages-paste = Lim inn
 keys-pages-delete = Slett
 keys-pages-delete-back = Slett
+keys-pages-take-all = Velg alt
+# Pilene: de flytter det som er valgt.
+keys-pages-move = Flytt, eller bla
+keys-pages-move-far = Flytt lenger

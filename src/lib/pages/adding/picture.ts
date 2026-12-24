@@ -30,6 +30,7 @@ export interface PictureOf {
   name: string;
   extension: string;
   width?: number | null;
+  height?: number | null;
   alt?: string;
 }
 

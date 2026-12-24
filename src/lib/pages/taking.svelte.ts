@@ -18,7 +18,17 @@ import { followed } from './laid';
 import { followable } from './leading';
 import type { Pages } from './pages.svelte';
 import { cameFrom, facingAt, under } from './under';
-import { heldBy, inwards, isText, renewed, same, stepOf, waysAt, type Way } from './ways';
+import {
+  heldBy,
+  inwards,
+  isPictureBox,
+  isText,
+  renewed,
+  same,
+  stepOf,
+  waysAt,
+  type Way,
+} from './ways';
 
 /** A point of a page, in points from its top left corner. */
 export interface Point {
@@ -154,6 +164,28 @@ export class Taking {
     return theirs ? { ...point, ...there } : point;
   }
 
+  /** The same where the maps are there already, for a press that is not to be waited for. */
+  #ownNow(point: Point): Point {
+    const map = this.#pages.mapNow(point.page);
+    const there = map && facingAt(map, point.x, point.y);
+    return there && this.#pages.mapNow(there.page) ? { ...point, ...there } : point;
+  }
+
+  /** What a click at a point would take, where its map is there. */
+  wouldTake(point: Point): Way | null {
+    const [to] = this.#at(this.#ownNow(point));
+    return to ? inwards(this.taken, to) : null;
+  }
+
+  /** The image that is in front at a point, where it stands in a text and is not all that its box has. */
+  imageAt(point: Point): Way | null {
+    const { page, x, y } = this.#ownNow(point);
+    const map = this.#pages.mapNow(page);
+    const lies = map && under(map, x, y);
+    if (!lies || lies.thing?.kind !== 'picture' || isPictureBox(lies.box)) return null;
+    return waysAt(map, x, y)[0] ?? null;
+  }
+
   /** The pointer is over a point of a page. */
   async over(over: Point) {
     const turn = this.#turn;
@@ -264,6 +296,20 @@ export class Taking {
       void this.#read(boxes);
     } else if (boxes.length) void this.take(boxes[0]);
     else this.letGo();
+  }
+
+  /** Takes boxes by their names, once the pages have been made with them: on a page, or one near it. */
+  async takeNamed(names: readonly string[], page: number) {
+    const turn = this.#turn;
+    const count = this.#pages.pages.length;
+    const near = [page, page + 1, page - 1, page + 2].filter((n) => n >= 1 && n <= count);
+    await this.#pages.maps(near);
+    if (turn !== this.#turn) return;
+    const ways = names.flatMap((name) => {
+      const on = near.find((n) => this.#pages.mapNow(n)?.boxes.some((box) => box.name === name));
+      return on ? [{ page: on, box: { name, nth: 0 } }] : [];
+    });
+    if (ways.length) this.takeAll(ways);
   }
 
   #hold(way: Way, pages: readonly PageOf[]) {

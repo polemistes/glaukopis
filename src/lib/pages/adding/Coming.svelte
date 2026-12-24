@@ -4,8 +4,8 @@
    * laid over all of them while a thing is chosen, so that the pointer draws
    * and nothing on a page is taken. It shows the box that is coming, the
    * edges that it holds on to as thin lines across its page, and its size
-   * beside the pointer; nothing else. A press beside the pages, and Escape,
-   * give it up.
+   * under it; nothing follows the pointer, which is a cross. A press beside
+   * the pages, and Escape, give it up.
    */
   import { onMount } from 'svelte';
   import { testHook } from '$lib/shell/testing';
@@ -69,7 +69,7 @@
   function onpointermove(event: PointerEvent) {
     const now = drawing.underway;
     if (!now || held !== event.pointerId) return;
-    drawing.move(onPage(now.page, pointOf(event)), NEAR / scaleOf(now.page));
+    drawing.move(onPage(now.page, pointOf(event)), NEAR / scaleOf(now.page), event.shiftKey);
   }
 
   /** The pointer that drew is let go of, on every way out. */
@@ -148,7 +148,6 @@
       },
       xs: edges.xs.map((x) => left + x * scale),
       ys: edges.ys.map((y) => top + y * scale),
-      pointer: { x: left + now.to.x * scale, y: top + now.to.y * scale },
       line: upright !== undefined,
       size: sizeWords(now.drawn),
     };
@@ -195,14 +194,8 @@
         style:width="{coming.rect.width}px"
         style:height="{coming.rect.height}px"
         data-coming
-      ></div>
-      <div
-        class="size"
-        style:left="{coming.pointer.x + 14}px"
-        style:top="{coming.pointer.y + 14}px"
-        data-coming-size
       >
-        {coming.size}
+        <span class="size" data-coming-size>{coming.size}</span>
       </div>
     {/if}
   </div>
@@ -246,15 +239,17 @@
     border-left: none;
     border-top: 1px dashed #c0504d;
   }
+  /* As where something would come to stand that is moved (`moving/Moved.svelte`). */
   .size {
     position: absolute;
-    padding: 2px 6px;
-    border-radius: var(--radius-s);
-    background: var(--ink, #222);
-    color: var(--paper, #fff);
-    font-size: var(--text-xs, 11px);
+    top: calc(100% + 4px);
+    left: 0;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #3f7174;
+    color: #fff;
+    font-size: 11px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    pointer-events: none;
   }
 </style>

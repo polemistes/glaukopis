@@ -14,6 +14,7 @@ import type { BoxSaid, MapBox, MapThing, PageMap, TextPlace } from '$lib/api/pag
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay, sharedAt } from '$lib/project/model/spots';
 import { namedBy, placeSaid, type Home, type Rect } from '../drawn-boxes';
+import { bounds } from '../snapping';
 import { stepOf, type There, type Way } from '../ways';
 
 /** What can be placed: a picture, a table or a formula of the writer's, by the id that a box names it by. */
@@ -54,14 +55,6 @@ export function placeableOf(project: Project, way: Way, there?: There): Placeabl
   const id = node instanceof Y.XmlElement ? node.getAttribute('id') : undefined;
   if (typeof id !== 'string' || !id) return null;
   return { id, home: { element: held.element, steps: held.steps }, kind: held.kind };
-}
-
-/** The least part of a page that has all of some things in it. */
-export function bounds(all: readonly Rect[]): Rect {
-  const [left, top] = [Math.min(...all.map((a) => a.x)), Math.min(...all.map((a) => a.y))];
-  const right = Math.max(...all.map((a) => a.x + a.width));
-  const foot = Math.max(...all.map((a) => a.y + a.height));
-  return { x: left, y: top, width: right - left, height: foot - top };
 }
 
 /** Where a thing stands on a page with its captions there, which go with it: they are texts of their own beside it. */

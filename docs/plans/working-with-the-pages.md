@@ -699,7 +699,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   leaves it.
 - The panel is of the paragraph that the cursor is in, or of the words that are marked.
 
-### 8. Things are moved, resized and deleted alike
+### 8. Things are moved, resized and deleted alike (done 2026-12-24)
 
 - **The box of the main text is as any other.** Where it is an exception today it is taken out: `moving/Dragged.svelte`,
   `adjusting.ts` and `adjusting.svelte.ts`, `boxes/back.ts`, `through/dropping.ts`, `drawn-boxes.ts`, `under.ts`.
@@ -939,6 +939,17 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **A kind that is based on another** does not take over what that begins with. *Text* has no key and begins with nothing.
 - ***Styles***, in the panel of the document, lists every style, so that also what stands on no page can be given its look.
 - **A text can be made smaller to 5 %** to fit its box. The least was 20 %, and the poster of the program needs 8.
+- **What is dragged need not be selected first**: a press that moves takes it.
+- **Where a thing is moved that stands on several pages**, *Applies to* says for which. Several things that are moved together are moved
+  on their own pages alone.
+- **A line** has a handle at each end. **An image** has them at its corners and keeps its form, but for while *Shift* is held.
+- **The arrow keys** that are pressed one after another are one step of undo.
+- ***Ctrl+A*** takes all boxes of the page but the main text, the notes, the header and the page number, as drawing round them does.
+- **An image of the text that is placed on a page is deleted with its caption** from the document, as one in line is.
+- **A box that is copied** takes a copy of its text with it where it has the whole of it. An image that is pasted goes into the text where the cursor is, or
+  into a box of its own, with an element in *Boxes*. What was copied in another window is not pasted.
+- **A page that is copied and pasted** has copies of the texts of its boxes, and says where it stands as a page that was added.
+- **The box of the main text can be moved to another page**, but has no *Follows the text* and no *From here on*, since the text is what it follows.
 
 ## To tell the owner
 
@@ -951,7 +962,6 @@ When all is finished: what could be lost of the owner's own files, and what was 
 - **A project with a field in it cannot be opened by an earlier version of the program**, nor be shared with one. It says so, and
   leaves the project as it is.
 - **On the phone** a paragraph with nothing in it but a citation or a field now counts as text.
-- **Not built**: *Ctrl+A* takes all boxes of a page in the sketch. The plan says nothing of it.
 - **Documents that are there already** get no elements in *Boxes* by themselves: their headers and page numbers are gone from the pages until the
   document type is chosen again. An image that a design held itself, as a mark on a cover, is no longer in the project.
 - **The leaflet**: its front, back and flap can show new texts, or what is *Not printed*, but not what stands in the text, since its

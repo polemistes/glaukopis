@@ -5,11 +5,14 @@
  */
 
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
-import type { Node } from 'prosemirror-model';
+import { Slice, type Node } from 'prosemirror-model';
+import * as Y from 'yjs';
+import type { Block } from '$lib/api/text';
 import { fieldsMarked } from '$lib/editor/base/field-marks';
 import { copiedOf } from '$lib/editor/clipboard';
 import { fieldsOf } from '$lib/figures/field-view.svelte';
 import { numbering, pointerText } from '$lib/figures/numbering.svelte';
+import { writeBody } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { refForm } from '$lib/project/model/text';
@@ -92,4 +95,17 @@ export async function copiedFrom(
     pointerText(numbers.byId.get(target), refForm(form));
   const field = (one: Node) => fields.get(one) ?? '';
   return copiedOf(slice, settings.language, project.passageKinds, pointed, field);
+}
+
+/** Some blocks of a text, as words and as HTML, as a copy from the text is made. */
+export function blocksCopied(
+  project: Project,
+  at: string,
+  blocks: readonly Block[],
+): { text: string; html: string } {
+  const body = new Y.Doc().getXmlFragment('body');
+  writeBody(body, [...blocks]);
+  const doc = yXmlFragmentToProseMirrorRootNode(body, bodySchema);
+  const { settings } = project.documentOf(at);
+  return copiedOf(new Slice(doc.content, 0, 0), settings.language, project.passageKinds);
 }

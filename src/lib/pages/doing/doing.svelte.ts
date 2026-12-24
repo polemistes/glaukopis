@@ -7,7 +7,9 @@
 import { t } from '$lib/i18n';
 import { keysFor, type Binding } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { actionOf, HAS, type ActionId, type Lent } from './actions';
+import { PT_PER } from '../adjusting';
+import { actionOf, HAS, type ActionId } from './actions';
+import type { Lent } from './lent';
 import { thingOf, type On } from './things';
 
 /** An action as it is shown: whether it can be done now, and of one that is turned on and off, whether it is on. */
@@ -17,6 +19,16 @@ export interface Listed {
   can: boolean;
   on?: boolean;
 }
+
+/** Which way each of the arrows goes. */
+const ARROWS: Readonly<Record<string, readonly [x: number, y: number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+/** So far the arrows move something with Shift, in millimetres; else one. */
+const FAR = 10;
 
 export class Doing {
   readonly lent: Lent;
@@ -87,13 +99,32 @@ export class Doing {
     });
   }
 
-  /** What the keys of the pages do, while they are those of the pages (`here`): for `shortcuts.bind`. */
+  /**
+   * What the keys of the pages do, while they are those of the pages (`here`): for `shortcuts.bind`. The arrows move the
+   * boxes that are taken; where nothing is, those to the left and the right turn the pages, and the others scroll them.
+   */
   keys(here: () => boolean): Record<string, Binding> {
     const of = (id: ActionId): Binding => ({
       run: () => void this.run(id),
       when: () => here() && this.can(id),
     });
+    const { moving, taking, turn, takeAllOn } = this.lent;
+    const moves = (far: number): Binding => ({
+      run: ({ key }) => {
+        const [x, y] = ARROWS[key] ?? [0, 0];
+        if (!moving.boxes.length) return turn(x > 0 ? 1 : -1);
+        moving.nudge(x * far * PT_PER.mm, y * far * PT_PER.mm);
+      },
+      when: (event) => {
+        if (!here()) return false;
+        const [x] = ARROWS[event?.key ?? ''] ?? [0];
+        return moving.boxes.length > 0 || (far === 1 && !!x && !taking.all.length);
+      },
+    });
     return {
+      'pages-move': moves(1),
+      'pages-move-far': moves(FAR),
+      'pages-take-all': { run: takeAllOn, when: here },
       'pages-cut': of('cut'),
       'pages-copy': of('copy'),
       'pages-paste': of('paste'),

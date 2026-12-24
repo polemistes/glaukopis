@@ -3,8 +3,8 @@
 // corner, and says its place whole; a box of the design is moved and keeps
 // being said from the sides it was said from (the outer margin and the foot),
 // on all pages; a picture in the text is dragged out of it to the foot of its
-// page, where it has a box of its own that says where it stands, and is let go
-// again into its text; and the text is brought nearer and farther, by Nearer
+// page, where it has a box of its own that says where it stands, and is deleted
+// there; and the text is brought nearer and farther, by Nearer
 // and Farther and by the dashed line on the page, of a picture in the text and
 // of a box, whose text may also be printed over it or hidden by it. Each is
 // undone. Screenshots in e2e/output/moving-<what>.png.
@@ -173,9 +173,9 @@ try {
   check('it is taken, and what is said of it holds on this page until more is chosen', b.is === 'box' && b.holds === 'This page', `${b.path} | ${b.holds}`);
   await app.panel.applies('All pages');
   at = await middleOf('[data-box-inside]');
-  await drag(at, [Math.round(-40 * k), Math.round(-10 * k)], 'moving-design-moved');
+  await drag(at, [Math.round(-40 * k), Math.round(-20 * k)], 'moving-design-moved');
   let moved = await stamps();
-  check('moved, it stands there on every page', moved.every((one, i) => near(one.y, first[i].y - 10, 2)) && near(moved[0].x, first[0].x - 40, 2), moved.map((one) => `${one.x},${one.y}`).join(' '));
+  check('moved, it stands there on every page', moved.every((one, i) => near(one.y, first[i].y - 20, 2)) && near(moved[0].x, first[0].x - 40, 2), moved.map((one) => `${one.x},${one.y}`).join(' '));
   at = await middleOf('[data-box-handle="left"]');
   await drag(at, [Math.round(-30 * k), 0]);
   const wider = await stamps();
@@ -230,7 +230,9 @@ try {
   await until('the box of the picture to be taken', async () => (await takenNow(app))?.is === 'box');
   await remade(app, () => app.panel.do('delete'));
   picture = await pictureNow();
-  check('its box deleted, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
+  check('deleted there, it is out of the document, with its caption', !picture && (await hook(app, 'drawn()')).length === 0 && !(await thingsOn(app)).some((one) => one.words.includes('Harbourwords')));
+  await undo();
+  await undo();
   await letGo(app).catch(() => {});
 
   // ==== how near the text may come to a picture in the text ====

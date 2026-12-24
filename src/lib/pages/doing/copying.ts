@@ -1,0 +1,388 @@
+/**
+ * What is taken of the pages copied, and put on them again (`clip.svelte.ts`).
+ *
+ * - **A box** is copied with all that is said of it. A text that stands whole in it is copied, as a
+ *   new element where new texts go; one that goes through more boxes goes on in the copy, as one more
+ *   box of it. What was cut is the same element again, where it is in no other box by then.
+ * - **An image, a table or an equation** goes into the text that it is put on, with a place of its own
+ *   on the page, and into a box of its own beside all texts. It is on the clipboard of the system as well,
+ *   to be put into a text where one writes.
+ * - **A page** is put after the one that is taken, or in view, with the boxes it had and what they contained.
+ *
+ * Each is one step of undo, and what was put there is taken.
+ */
+
+import * as Y from 'yjs';
+import {
+  pagesBoxes,
+  pagesLay,
+  type BoxSaid,
+  type MapBox,
+  type PageMap,
+  type Step,
+} from '$lib/api/pages';
+import type { Block } from '$lib/api/text';
+import { placeForNew } from '$lib/document/boxes';
+import { makePortable, portable, type Portable } from '$lib/projects/portable';
+import { blockElements, sayFormOf } from '$lib/project/model/blocks';
+import type { Project } from '$lib/project/model/project.svelte';
+import { readBody } from '$lib/project/model/text';
+import { putWritten } from '$lib/references/copying';
+import { newId } from '$lib/util/id';
+import { placeFor } from '../adding/picture';
+import { carriedOf, drawBox, drawnOf, inFront, placeSaid, type Rect } from '../drawn-boxes';
+import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from '../laying';
+import { AWAY } from '../moving/placing';
+import { heldBy, stepOf, type Way } from '../ways';
+import { blocksCopied } from '../writing/copying';
+import type { Lent } from './lent';
+import { clip, type BoxHeld, type PageHeld, type ThingHeld } from './clip.svelte';
+
+type On = Pick<Lent, 'project' | 'at' | 'pages' | 'taking' | 'adjusting'>;
+
+/** What is said of where a box stands, of what it contains, and of its place among others, which a copy has anew. */
+const ANEW = new Set([
+  ...['carries', 'from', 'inner', 'outer', 'top', 'foot', 'width', 'height', 'panel', 'more', 'by'],
+  ...['order', 'textOrder', 'same', 'here', 'with'],
+]);
+
+/** What says something: a design tells what nobody said as nothing. */
+const says = (value: unknown): boolean =>
+  value !== null &&
+  value !== undefined &&
+  value !== '' &&
+  !(typeof value === 'object' && !Object.keys(value).length);
+
+// ---- copied ----
+
+/** A box of a page as it is held. */
+async function boxHeld(on: On, map: PageMap, box: MapBox): Promise<BoxHeld | ThingHeld | null> {
+  const { project, at, pages } = on;
+  const { x, y, width, height } = box;
+  const rect = { x, y, width, height };
+  if (box.carries === 'figure' && box.said) {
+    // An image that was placed is one of its text all the same.
+    const there = project.whereIsThing(box.said);
+    return there && thingHeld(project, there.element, there.steps, rect);
+  }
+  const own = drawnOf(project, box)?.said ?? ownSaid(project, at, map, box);
+  const told = own ? null : await pages.all({ page: map.number, box: box.name });
+  const look: Record<string, unknown> = own ?? { ...told?.look, ...told?.named };
+  const said = Object.fromEntries(
+    Object.entries(look).filter(([name, value]) => !ANEW.has(name) && says(value)),
+  );
+  const high = says(look.height) || (says(look.top) && says(look.foot)) || box.carries === 'text';
+  const id = box.carries === 'element' ? box.said : undefined;
+  if (!id || !project.node(id))
+    return { is: 'box', said, rect, high, carries: carriesOf(box), text: null };
+  const boxes = await pagesBoxes(pages.key, id).catch(() => []);
+  const full = pages.trouble.some(
+    (one) => one.kind === 'over' && !one.wide && one.box === box.name && one.page === map.number,
+  );
+  const whole = !!box.same || (boxes.filter((one) => !one.empty).length < 2 && !full);
+  const text = { id, portable: portable(project, [id]), whole };
+  return { is: 'box', said, rect, high, carries: { element: id }, text };
+}
+
+const ownSaid = (project: Project, at: string, map: PageMap, box: MapBox) => {
+  const carried = carriedOf(project, at, map, box);
+  return carried && 'said' in carried ? carried.said : null;
+};
+
+const carriesOf = ({ carries }: MapBox): BoxSaid['carries'] & string =>
+  carries === 'element' || carries === 'figure' ? 'nothing' : carries;
+
+/** An image, a table or an equation of a text, with its captions, as an element that has nothing else. */
+function thingHeld(
+  project: Project,
+  element: string,
+  steps: readonly Step[],
+  rect: Rect,
+): ThingHeld | null {
+  const text = project.thingAt(element, [...steps]);
+  const all = portable(project, [element]);
+  const [of] = all.elements;
+  if (!text.length || !of) return null;
+  const alone = { id: of.id, name: [], text, facts: {}, children: [] };
+  return { is: 'thing', portable: { ...all, elements: [alone], links: [] }, rect };
+}
+
+/** Whether something that a way leads to can be copied. */
+export const canCopyWay = (
+  { project, pages }: Pick<On, 'project' | 'pages'>,
+  way: Way,
+): boolean => {
+  if (stepOf(way) === 'page') return !!pages.pages[way.page - 1]?.laid;
+  if (stepOf(way) === 'box') return true;
+  const place = heldBy(way)?.place;
+  return !!place?.element && project.thingAt(place.element, place.steps).length > 0;
+};
+
+/** Holds what some ways lead to; whether anything was. */
+export async function copyWays(on: On, ways: readonly Way[], cut = false): Promise<boolean> {
+  const { project, at, pages } = on;
+  const [first] = ways;
+  if (!first) return false;
+  const from = { project, at, page: first.page };
+  const hold = (all: (BoxHeld | ThingHeld)[] | PageHeld) => {
+    // What was cut is put where it stood the first time.
+    clip.held = { all, from, cut, times: cut ? -1 : 0 };
+    return true;
+  };
+  if (stepOf(first) === 'page') {
+    const page = await pageHeld(on, first.page);
+    return !!page && hold(page);
+  }
+  const all: (BoxHeld | ThingHeld)[] = [];
+  for (const way of ways) {
+    const map = await pages.map(way.page);
+    if (!map) continue;
+    const place = heldBy(way)?.place;
+    if (stepOf(way) === 'box') {
+      const box = map.boxes.filter((one) => one.name === way.box?.name)[way.box?.nth ?? 0];
+      const held = box && (await boxHeld(on, map, box));
+      if (held) all.push(held);
+    } else if (place?.element) {
+      const thing = map.boxes
+        .flatMap((box) => box.things)
+        .find((one) => JSON.stringify(one.place) === JSON.stringify(place));
+      const { x, y, width, height } = thing ?? { x: 0, y: 0, width: 100, height: 100 };
+      const held = thingHeld(project, place.element, place.steps, { x, y, width, height });
+      if (held) all.push(held);
+    }
+  }
+  return !!all.length && hold(all);
+}
+
+/** Puts an image, a table or an equation on the clipboard of the system too, as a copy from the text does: asked at once, while the key is answered. */
+export function copyForTexts({ project, at }: On, way: Way) {
+  const place = heldBy(way)?.place;
+  if (!place?.element) return;
+  const blocks = project.thingAt(place.element, place.steps);
+  if (blocks.length)
+    putWritten(Promise.resolve(blocksCopied(project, at, blocks))).catch((error) =>
+      console.warn('it was not put on the clipboard', error),
+    );
+}
+
+/** A page as it is held: the design that a copy of it would have, and what its boxes contain. */
+async function pageHeld(on: On, page: number): Promise<PageHeld | null> {
+  const { pages } = on;
+  const laid = await pagesLay(pages.key, page, laying('copy'));
+  const map = await pages.map(page);
+  const own = laid && ownDesignIn(laid);
+  const design = own ? (laid.say[designPath(own)] as Record<string, unknown>) : null;
+  if (!design || !map) return null;
+  const boxes = new Map<string, BoxHeld | ThingHeld>();
+  for (const box of map.boxes) {
+    if (box.carries !== 'element' && box.carries !== 'figure') continue;
+    const held = await boxHeld(on, map, box);
+    if (held) boxes.set(box.name, held);
+  }
+  return { is: 'page', design, boxes };
+}
+
+// ---- put on the pages ----
+
+/** Something that is made in a project, where new elements go: that has been there before what is made in it. */
+class Making {
+  readonly project: Project;
+  readonly at: string;
+  #under: string | null = null;
+  /** The elements that something was cut from, which boxes were given again. */
+  readonly #given = new Set<string>();
+
+  constructor(project: Project, at: string) {
+    this.project = project;
+    this.at = at;
+  }
+
+  /** Has it a place where new elements go, before the change that makes them. */
+  begin(all: readonly (BoxHeld | ThingHeld)[]) {
+    if (all.some((one) => one.is === 'thing' || one.text))
+      this.#under = placeForNew(this.project, this.at);
+  }
+
+  /** An element made anew, where new texts go. */
+  element(of: Portable): string | null {
+    if (!this.#under) return null;
+    return makePortable(this.project, of, { under: this.#under })[0] ?? null;
+  }
+
+  /** What a box contains again. */
+  carries({ carries, text }: BoxHeld, cut: boolean, free: (id: string) => boolean): BoxSaid {
+    if (!text) return { carries };
+    const { id, portable: of, whole } = text;
+    const isHere = !!this.project.node(id);
+    // What was cut is the same again, where nothing else has it by now; a text that goes on, goes on.
+    const again = isHere && (whole ? cut && free(id) && !this.#given.has(id) : true);
+    if (again) this.#given.add(id);
+    const element = again ? id : this.element(of);
+    return element ? { carries: { element } } : { carries: 'nothing', empty: true };
+  }
+
+  /** The blocks of a thing, to be put into a text of this document: with what it brings of works, kinds and files. */
+  blocks(of: Portable): Block[] {
+    const made = this.element(of);
+    const body = made ? this.project.fragment(made, 'body') : null;
+    const blocks = body ? readBody(body, this.project.passageKinds) : [];
+    if (made) this.project.remove([made]);
+    return blocks;
+  }
+}
+
+/** Another block than the one that it was copied from. */
+const anew = (block: Block): Block => ('id' in block ? { ...block, id: newId() } : block);
+
+/** Whether a text of a page is under some of it, which an image that is put there goes into. */
+const textUnder = (map: PageMap, at: Rect) =>
+  map.boxes.some(
+    (box) =>
+      ['text', 'element'].includes(box.carries) &&
+      box.things.some((one) => one.kind === 'text' && !!one.lines) &&
+      at.x < box.x + box.width &&
+      at.x + at.width > box.x &&
+      at.y < box.y + box.height &&
+      at.y + at.height > box.y,
+  );
+
+/** So far aside a copy is put on the page that it came from, as a part of how wide that is. */
+const ASIDE = 0.045;
+/** So much of what is put on a page is within it at least, in points. */
+const WITHIN = 20;
+
+/** Whether what is held can be put on a page. */
+export function canPaste({ pages }: Pick<On, 'pages'>, page: number): boolean {
+  const { held } = clip;
+  if (!held) return false;
+  return Array.isArray(held.all) ? page <= pages.pages.length : !!pages.pages[page - 1]?.laid;
+}
+
+/** Puts what is held on a page, or after it. Gives what was put there, by the names of the boxes, and the page to be seen. */
+export async function pasteOn(
+  on: On,
+  page: number,
+): Promise<{ page: number; boxes: string[] } | null> {
+  const { held } = clip;
+  if (!held) return null;
+  const { all } = held;
+  return Array.isArray(all) ? pasteThings(on, page, all) : pastePage(on, page, all);
+}
+
+/**
+ * A text goes through its boxes on a page from back to front, where they say nothing else. Where they do, one more box
+ * of it says that it comes after them.
+ */
+async function lastOf({ pages }: On, map: PageMap, carries: BoxSaid['carries']): Promise<BoxSaid> {
+  const id = typeof carries === 'object' && 'element' in carries ? carries.element : null;
+  const boxes = map.boxes.filter((box) =>
+    id
+      ? box.carries === 'element' && box.said === id
+      : box.carries === 'text' && carries === 'text',
+  );
+  const told = await Promise.all(
+    boxes.map((box) => pages.all({ page: map.number, box: box.name })),
+  );
+  const said = told.map((one) => (one?.look as BoxSaid | undefined)?.textOrder);
+  if (!said.some((order) => typeof order === 'number')) return {};
+  return { textOrder: Math.max(...said.map((order, i) => order ?? boxes[i].order ?? 0)) + 1 };
+}
+
+async function pasteThings(on: On, page: number, all: readonly (BoxHeld | ThingHeld)[]) {
+  const { project, at, pages } = on;
+  const held = clip.held!;
+  const map = await pages.map(page);
+  const size = pages.pages[page - 1];
+  if (!map || !size) return null;
+  const next = page < pages.pages.length ? await pages.map(page + 1) : null;
+  const isBack = held.from.project === project && held.from.at === at && held.from.page === page;
+  const times = isBack ? held.times + 1 : 0;
+  const by = size.width * ASIDE * times;
+  // Where the document has got another size of pages it is within them all the same.
+  const stands = ({ x, y, width, height }: Rect): Rect => ({
+    ...{ x: Math.min(x + by, size.width - WITHIN), y: Math.min(y + by, size.height - WITHIN) },
+    ...{ width, height },
+  });
+  const making = new Making(project, at);
+  const boxes: string[] = [];
+  const last = await Promise.all(
+    all.map((one) => (one.is === 'box' ? lastOf(on, map, one.carries) : {})),
+  );
+  // One after another, so that each finds what was made before it: between the two marks they are one step of undo.
+  project.checkpoint();
+  making.begin(all);
+  const free = (id: string) => !(id in pages.boxed);
+  all.forEach((one, i) => {
+    const rect = stands(one.rect);
+    const order = inFront(map) + i;
+    const { height, ...place } = placeSaid(map, size, rect);
+    const draw = (said: BoxSaid, home?: Parameters<typeof drawBox>[4]) => {
+      const name = drawBox(project, at, map, { ...said, order }, home);
+      if (name) boxes.push(name);
+    };
+    if (one.is === 'box') {
+      const carries = making.carries(one, held.cut, free);
+      // A text that goes on in it comes there after the others that it has on the page.
+      const goesOn = JSON.stringify(carries.carries) === JSON.stringify(one.carries);
+      const order = goesOn ? last[i] : {};
+      return draw({ ...one.said, ...place, ...(one.high ? { height } : {}), ...carries, ...order });
+    }
+    const into = textUnder(map, rect) ? placeFor(project, map, next, rect) : null;
+    const body = into && project.fragment(into.element, 'body');
+    const blocks = into ? making.blocks(one.portable).map(anew) : [];
+    const thing = blocks.find((block) => 'id' in block);
+    if (into && body && thing && 'id' in thing) {
+      project.transact(() => {
+        const elements = blockElements(blocks) as Y.XmlElement[];
+        sayFormOf(body, elements);
+        body.insert(Math.min(into.index, body.length), elements);
+      });
+      const home = { element: into.element, steps: into.steps };
+      return draw({ carries: { figure: thing.id }, ...place, away: AWAY }, home);
+    }
+    const element = making.element(one.portable);
+    if (element) draw({ carries: { element }, ...place, away: AWAY });
+  });
+  project.checkpoint();
+  // What was cut is a copy from then on.
+  clip.held = { ...held, cut: false, times: isBack ? times : held.times };
+  return { page, boxes };
+}
+
+/** A page put after another, with the design that it had, and its texts copied. */
+async function pastePage(on: On, page: number, { design, boxes: had }: PageHeld) {
+  const { project, at, pages } = on;
+  const what = laying('after');
+  const laid = await pagesLay(pages.key, page, what);
+  const made = laid && ownDesignIn(laid);
+  if (!laid || !made) return null;
+  const making = new Making(project, at);
+  project.checkpoint();
+  making.begin([...had.values()]);
+  const boxes = { ...(design.boxes as Record<string, unknown> | undefined) };
+  for (const [name, said] of Object.entries(boxes)) {
+    const one = had.get(name);
+    const { carries } = (said ?? {}) as BoxSaid;
+    // The core tells what named something as empty, to be told what it contains.
+    if (!one || carries !== 'nothing') continue;
+    // What is the same on every page, as a header, is that on this one too.
+    const isSame = (said as BoxSaid).same === true && one.is === 'box' && one.text;
+    const element =
+      one.is === 'thing'
+        ? making.element(one.portable)
+        : isSame && project.node(isSame.id)
+          ? isSame.id
+          : null;
+    const again = element
+      ? { carries: { element } }
+      : one.is === 'box' && making.carries(one, false, () => false);
+    if (again) boxes[name] = { ...(said as object), empty: false, ...again };
+  }
+  const say = { ...laid.say, [designPath(made)]: { ...design, boxes } };
+  project.transact(() => {
+    writeLaid(project, at, { ...laid, say });
+    writeFollowing(project, at, what, laid, pages.pages[page - 1]?.laid);
+  });
+  project.checkpoint();
+  return { page: laid.page, boxes: [] };
+}

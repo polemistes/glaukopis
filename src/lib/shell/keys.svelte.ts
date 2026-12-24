@@ -276,6 +276,10 @@ const ENTRIES = [
   { id: 'pages-paste', keys: 'Ctrl+V', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-delete', keys: 'Delete', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-delete-back', keys: 'Backspace', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-take-all', keys: 'Ctrl+A', place: 'pages', bound: true, notInFields: true },
+  // They move what is taken; to the left and the right they turn the pages where nothing is.
+  { id: 'pages-move', keys: '↑↓←→', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-move-far', keys: 'Shift+↑↓←→', place: 'pages', bound: true, notInFields: true },
 
   // A file shown in a side: how large it is, and its pages.
   { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },
@@ -467,9 +471,23 @@ export function keyOf(event: Pick<KeyboardEvent, 'key' | 'code'>): string {
   return placed && !/\d/.test(placed) ? placed : written;
 }
 
+/** The arrows, as the table writes them and as an event names them. */
+const ARROWS: Readonly<Record<string, string>> = {
+  ...{ '↑': 'ArrowUp', '↓': 'ArrowDown', '←': 'ArrowLeft', '→': 'ArrowRight' },
+};
+
 export function matches(entry: KeyEntry, event: KeyboardEvent): boolean {
   if (!entry.keys) return false;
   const want = parse(entry.keys);
+  // Several arrows are one entry: any of them is a key of it.
+  const arrows = [...want.key].map((sign) => ARROWS[sign]);
+  if (arrows.every(Boolean))
+    return (
+      arrows.includes(event.key) &&
+      want.mod === (event.ctrlKey || event.metaKey) &&
+      want.shift === event.shiftKey &&
+      want.alt === event.altKey
+    );
   // A sign is where the keyboard has it, with Shift or without: `/` is Shift+7 on a Norwegian one.
   const sign = want.key.length === 1 && !/[a-z0-9]/.test(want.key);
   return (
@@ -482,8 +500,8 @@ export function matches(entry: KeyEntry, event: KeyboardEvent): boolean {
 
 export interface Binding {
   run: (event: KeyboardEvent) => void;
-  /** Whether it can be done now; a key that cannot is left to others. */
-  when?: () => boolean;
+  /** Whether it can be done now, with the key where it is asked by one; a key that cannot is left to others. */
+  when?: (event?: KeyboardEvent) => boolean;
 }
 
 class Shortcuts {
@@ -515,11 +533,11 @@ class Shortcuts {
   }
 
   /** What is bound to an entry and can be done now: the last bound that can, as the zoom of the pages where the pointer is. */
-  binding(id: string): Binding | null {
+  binding(id: string, event?: KeyboardEvent): Binding | null {
     const list = this.#bound.get(id) ?? [];
     for (let i = list.length - 1; i >= 0; i--) {
       const b = list[i];
-      if (!b.when || b.when()) return b;
+      if (!b.when || b.when(event)) return b;
     }
     return null;
   }
@@ -536,7 +554,7 @@ class Shortcuts {
     );
     for (const entry of KEYS) {
       if (!entry.bound || (entry.notInFields && writing) || !matches(entry, event)) continue;
-      const b = this.binding(entry.id);
+      const b = this.binding(entry.id, event);
       if (!b) continue;
       event.preventDefault();
       b.run(event);

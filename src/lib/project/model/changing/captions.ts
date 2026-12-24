@@ -1,20 +1,20 @@
 /**
  * Captions given and taken away where no text is being written: at one thing,
  * found by the way to it as the pages have it, or at all in the text of an
- * element. A caption is a paragraph beside what it is said of
+ * element; and the thing itself read with its captions, and taken out of its text with them. A caption is a paragraph beside what it is said of
  * (`project/model/captions.ts`). These are methods of `Project`, which takes
  * them in (see there).
  */
 
 import * as Y from 'yjs';
-import type { Inline, ParagraphBlock } from '$lib/api/text';
+import type { Block, Inline, ParagraphBlock } from '$lib/api/text';
 import type { Spot } from '$lib/api/pages';
 import { blockElements, sayFormOf } from '../blocks';
 import { withCaptions, type Captioned } from '../captions';
 import { captionSide } from '../families';
 import type { Project } from '../project.svelte';
-import { blocksOfElement } from '../text';
-import { at as sharedAt, shared } from '../spots';
+import { blocksOfElement, paragraph } from '../text';
+import { at as sharedAt, shared, texts } from '../spots';
 
 const THINGS: Readonly<Record<string, Captioned>> = {
   figure: 'figure',
@@ -92,6 +92,22 @@ function plain(content: readonly Inline[]): string {
   return JSON.stringify(line.filter((i) => i.kind !== 'text' || i.text));
 }
 
+/** What must have something in it: a side of two that stand beside each other, and a cell. */
+const NEVER_EMPTY = new Set(['parallel_side', 'table_cell', 'table_header']);
+
+/** Takes some of what a text holds out of it. The last of a row takes that with it, and what must have something in it keeps an empty paragraph. */
+function takeFrom(holder: Holder, from: number, to: number) {
+  const all = to - from === holder.length;
+  const over = holder instanceof Y.XmlElement ? (holder.parent as Holder | null) : null;
+  if (all && over && holder instanceof Y.XmlElement && holder.nodeName === 'row') {
+    const at = (over.toArray() as unknown[]).indexOf(holder);
+    return takeFrom(over, at, at + 1);
+  }
+  holder.delete(from, to - from);
+  if (all && holder instanceof Y.XmlElement && NEVER_EMPTY.has(holder.nodeName))
+    holder.insert(0, blockElements([paragraph([])]));
+}
+
 function put(holder: Holder, at: number, of: Captioned, caption: ParagraphBlock) {
   const made = blockElements([caption]);
   sayFormOf(holder as Y.XmlFragment, made);
@@ -126,6 +142,34 @@ export const captionChanges = {
         out.push(besideWay(steps, n - at));
       }
     return out;
+  },
+
+  /** An image, a table or an equation of an element as a text has it, with its captions about it; nothing where there is none such there. */
+  thingAt(this: Project, element: string, steps: Spot['steps']): Block[] {
+    const there = placeOf(this, element, steps);
+    if (!there) return [];
+    const { from, to } = around(this, there.holder, there.at);
+    return (there.holder.toArray().slice(from, to) as Y.XmlElement[]).flatMap(blocksOfElement);
+  },
+
+  /** Where one is written, by its id; nothing where none has it. */
+  whereIsThing(this: Project, id: string): { element: string; steps: Spot['steps'] } | null {
+    for (const element of this.nodes.keys()) {
+      const body = this.fragment(element, 'body');
+      for (const { node, steps, text } of body ? texts(shared, body) : [])
+        if (!text && node instanceof Y.XmlElement && node.getAttribute('id') === id)
+          return { element, steps };
+    }
+    return null;
+  },
+
+  /** Takes one out of its text, with its captions. Whether it was there. */
+  removeThing(this: Project, element: string, steps: Spot['steps']): boolean {
+    const there = placeOf(this, element, steps);
+    if (!there) return false;
+    const { from, to } = around(this, there.holder, there.at);
+    this.transact(() => takeFrom(there.holder, from, to));
+    return true;
   },
 
   /** Gives one a caption, or with nothing takes away those it has; and gives the way to where it then stands. */

@@ -57,10 +57,15 @@ export interface Drawn {
   upright?: boolean;
 }
 
+interface Size {
+  width: number;
+  height: number;
+}
+
 const within = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));
 
 /** A point brought onto its page. */
-export const onPage = (p: At, page: { width: number; height: number }): At => ({
+export const onPage = (p: At, page: Size): At => ({
   x: within(p.x, 0, page.width),
   y: within(p.y, 0, page.height),
 });
@@ -70,9 +75,29 @@ const at = (all: readonly number[], ...lengths: number[]) =>
   all.filter((edge) => lengths.some((n) => Math.abs(edge - n) < 0.005));
 
 /**
+ * Where a corner comes of what has a form, so many times as high as it is wide, drawn from one corner towards a point:
+ * as far as the point is the one way or the other, whichever makes it larger, and no farther than its page goes. The
+ * side by which it is made larger is brought to an edge near it.
+ */
+function formed(from: At, to: At, form: number, edges: Edges, near: number, page: Size): At {
+  const [right, down] = [to.x >= from.x ? 1 : -1, to.y >= from.y ? 1 : -1];
+  const wide = Math.abs(to.x - from.x) >= Math.abs(to.y - from.y) / form;
+  const width = wide
+    ? Math.abs(held(to.x, edges.xs, near) - from.x)
+    : Math.abs(held(to.y, edges.ys, near) - from.y) / form;
+  const room = {
+    x: right > 0 ? page.width - from.x : from.x,
+    y: down > 0 ? page.height - from.y : from.y,
+  };
+  const w = Math.min(width, room.x, room.y / form);
+  return { x: from.x + right * w, y: from.y + down * w * form };
+}
+
+/**
  * What is drawn from one point to another: a box from corner to corner, or
  * a line along the way the pointer went the farther, lying or upright; each
- * side brought to an edge no farther than `near` points from it.
+ * side brought to an edge no farther than `near` points from it. What has a
+ * `form` is so many times as high as it is wide.
  */
 export function drawnBetween(
   added: Added,
@@ -80,7 +105,8 @@ export function drawnBetween(
   to: At,
   edges: Edges,
   near: number,
-  page: { width: number; height: number },
+  page: Size,
+  form?: number | null,
 ): Drawn {
   const [a, b] = [onPage(from, page), onPage(to, page)];
   if (added === 'line') {
@@ -96,8 +122,10 @@ export function drawnBetween(
     const rect = { x: Math.min(x0, x1), y, width: Math.abs(x1 - x0), height: LINE };
     return { rect, held: { xs: at(edges.xs, x0, x1), ys: at(edges.ys, y) }, upright };
   }
-  const [x0, x1] = [held(a.x, edges.xs, near), held(b.x, edges.xs, near)];
-  const [y0, y1] = [held(a.y, edges.ys, near), held(b.y, edges.ys, near)];
+  const [x0, y0] = [held(a.x, edges.xs, near), held(a.y, edges.ys, near)];
+  const { x: x1, y: y1 } = form
+    ? formed({ x: x0, y: y0 }, b, form, edges, near, page)
+    : { x: held(b.x, edges.xs, near), y: held(b.y, edges.ys, near) };
   const rect = {
     x: Math.min(x0, x1),
     y: Math.min(y0, y1),
@@ -126,8 +154,11 @@ export function saidOf(
 ): BoxSaid {
   const place = placeSaid(map, page, rect);
   switch (added) {
-    case 'picture':
-      return { carries: figure ? { figure } : 'nothing', ...place, away: AWAY.picture };
+    // It is as high as it comes to at its width.
+    case 'picture': {
+      const { height: _, ...wide } = place;
+      return { carries: figure ? { figure } : 'nothing', ...wide, away: AWAY.picture };
+    }
     case 'shape':
       return {
         carries: 'nothing',

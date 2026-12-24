@@ -162,7 +162,7 @@ try {
   const image = await until('something to be taken', () => takenNow(app), 4000).catch(() => null);
   check('a click on the picture beside the box takes the box of the picture', image?.path.endsWith('Image box'), says(image));
   {
-    const [a, b] = [await at(imageAt.x, imageAt.y), await at(imageAt.x + 200, imageAt.y + 60)];
+    const [a, b] = [await at(imageAt.x, imageAt.y), await at(imageAt.x + 200, imageAt.y + 70)];
     await follows(async () => {
       await pointer(app, [
         { type: 'pointerMove', origin: 'viewport', x: a.x, y: a.y },

@@ -17,7 +17,7 @@
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import { takenOut } from '../boxes/on-pages';
   import { layersOf, outOf, type Layer, type OutLayer } from '../doing/layers';
-  import type { Lent } from '../doing/actions';
+  import type { Lent } from '../doing/lent';
   import { putInPile } from '../doing/pile';
   import { nameOf } from '../told';
   import { same, type Way } from '../ways';

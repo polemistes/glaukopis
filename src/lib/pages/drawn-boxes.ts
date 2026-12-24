@@ -32,7 +32,7 @@
  *
  * What a box names, an element or a picture, begins in the first box that
  * names it; what has no room goes on in the next. A picture of a text is out of
- * that meanwhile, and stands in it again when the box is deleted; an element
+ * that meanwhile, and stands in it again where no box names it; an element
  * stays where it is in the document, and is on no page.
  *
  * **Carried to another page** (`carryBox`), by dragging it there, a box stands
@@ -371,7 +371,7 @@ export function carriedOf(
   map: Pick<PageMap, 'own' | 'design'>,
   box: Pick<MapBox, 'name' | 'drawn' | 'path' | 'carries'>,
 ): Carried | null {
-  if (box.carries === 'text' || box.carries === 'notes') return null;
+  if (box.carries === 'notes') return null;
   if (box.drawn) {
     const drawn = drawnBy(project, box.name);
     return drawn ? { drawn } : null;
@@ -393,7 +393,8 @@ export function aloneOf(
   box: MapBox,
 ): Carried | null {
   const drawn = drawnOf(project, box);
-  return drawn ? { drawn } : carriedOf(project, at, map, box);
+  if (drawn) return { drawn };
+  return box.carries === 'text' ? null : carriedOf(project, at, map, box);
 }
 
 /** The changes that take a box away from the design of a page laid by hand. */

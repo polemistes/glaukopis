@@ -4,9 +4,6 @@
  * action once: its name, its icon and its keys, whether it can be done now, and what does it, which
  * is in the part that it is of. `HAS` says which kind of thing has which, in the order they stand
  * in. What a thing has and cannot be done now is shown grey, and is never left out.
- *
- * What the program cannot do yet has a `can` that says so (`never`), and stands in a list in the
- * test, by the piece of the plan that brings it.
  */
 
 import type { Component } from 'svelte';
@@ -35,63 +32,30 @@ import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Undo2 from '@lucide/svelte/icons/undo-2';
 import Unlink from '@lucide/svelte/icons/unlink';
-import type { Laying, MapBox, TextPlace } from '$lib/api/pages';
+import type { MapBox, TextPlace } from '$lib/api/pages';
 import { addCaptions, canAddCaptions, newCaption } from '$lib/document/captions';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { KeyId } from '$lib/shell/keys.svelte';
 import type { Added } from '../adding/adding';
 import { captionedOf, targetOf } from '../adjusting';
-import type { Adjusting } from '../adjusting.svelte';
 import { boxToLetGo } from '../boxes/letting-go';
 import { samePlace } from '../under';
 import { endPage, letPageEndGo, pageEndsAt } from '../ending/ending';
 import { laying } from '../laying';
-import type { Pages } from '../pages.svelte';
 import { canGo, moveBy, runName } from '../row/row';
-import type { Point, Taking } from '../taking.svelte';
 import { goesOn } from '../through/going-on';
-import type { GoingOn } from '../through/going-on.svelte';
 import { isWhole, tiesAt, wordOf, type Tie, type Word } from '../ties/ties';
-import type { Tying } from '../ties/tying.svelte';
-import { heldBy, same, thereOn } from '../ways';
-import type { Writing } from '../writing/writing.svelte';
+import { heldBy, same, stepOf, thereOn, type Way } from '../ways';
+import { canGoHere, goingHere } from '../boxes/going';
+import type { Lent } from './lent';
+import { canCopyWay, canPaste, copyForTexts, copyWays, pasteOn } from './copying';
+import { bringToEnd, ordersToEnd } from './pile';
+import { isMade } from '$lib/project/model/spots';
 import type { On, Thing } from './things';
 import { fieldItems } from '$lib/figures/field-view.svelte';
 import { insertField } from '$lib/editor/base/commands';
 import { openMenu } from '$lib/ui/menu.svelte';
-
-/** What a view of pages lends to what is done on them. */
-export interface Lent {
-  project: Project;
-  /** The document: the element whose pages they are. */
-  at: string;
-  pages: Pages;
-  taking: Taking;
-  adjusting: Adjusting;
-  /** What is written in, as far as something is done with it. */
-  writing: Writes;
-  tying: Tying;
-  goingOn: GoingOn;
-  /** The page in view, counted from 1. */
-  pageNow: () => number;
-  /** Does something to a page by hand, and goes to where it is then to be seen. */
-  lay: (page: number, what: Laying) => void;
-  /** Something is to be drawn on a page. */
-  add: (what: Added) => void;
-  /** Puts the cursor in the text of an element that the box which is taken was just given. */
-  write: (element: string) => void;
-  /** A point of a page is pressed, as by a click there. */
-  press: (point: Point) => Promise<void>;
-  /** Shows in the text what stands at a place there, up to another. */
-  toText: (place: TextPlace, from: number, to: number) => void;
-}
-
-/** What is written in on the pages, as far as what is done with it goes (`writing/writing.svelte.ts`). */
-export type Writes = Pick<
-  Writing,
-  'mark' | 'across' | 'head' | 'copy' | 'word' | 'line' | 'with' | 'seen' | 'isOnMark' | 'takeLine'
->;
 
 export interface Action {
   /** The message with its name; what stands after `.also` there is what it is found by besides. */
@@ -107,10 +71,6 @@ export interface Action {
   /** The ways it can be done with something, by their names, where it is asked in which: a page goes after another or after all of a text. */
   asks?: (lent: Lent, on: On) => readonly { id: string; name: string; run: () => void }[];
 }
-
-/** Of what the program cannot do yet. */
-const never = () => false;
-const nothing = () => {};
 
 // ---- of a page ----
 
@@ -159,6 +119,48 @@ const isTaken = ({ adjusting }: Lent, { way }: On) =>
 /** The box that is taken, where it can be taken away. */
 const boxOf = (lent: Lent, on: On): MapBox | null =>
   isTaken(lent, on) ? boxToLetGo(lent.adjusting) : null;
+
+/** The ways to what something is done with: that to it, or those to the boxes that are taken together. */
+const waysOf = ({ taking }: Lent, on: On): readonly Way[] =>
+  on.thing === 'several' ? taking.several : on.way ? [on.way] : [];
+
+/** The boxes that something is done with, by the names they have on their pages; nothing where that is no box. */
+const namesOf = (lent: Lent, on: On) =>
+  waysOf(lent, on).flatMap((way) =>
+    stepOf(way) === 'box' && way.box ? [{ page: way.page, name: way.box.name }] : [],
+  );
+
+const mapOf = ({ pages, taking }: Lent, page: number) =>
+  pages.mapNow(page) ?? taking.maps.get(page);
+
+/** In front of all else on its page, or behind it. */
+const toEnd = (front: boolean): Pick<Action, 'can' | 'run'> => ({
+  can: (lent, on) => {
+    const boxes = namesOf(lent, on);
+    return [...new Set(boxes.map(({ page }) => page))].some((page) => {
+      const map = mapOf(lent, page);
+      const names = boxes.filter((box) => box.page === page).map(({ name }) => name);
+      return !!map && ordersToEnd(map, names, front).size > 0;
+    });
+  },
+  run: (lent, on) => void bringToEnd(lent, namesOf(lent, on), front),
+});
+
+// ---- of an image, a table or an equation ----
+
+/** Takes out of its text what a box shows that was placed, as part of a change. */
+function imageOut(project: Project, { carries, said }: MapBox) {
+  const there = carries === 'figure' && said ? project.whereIsThing(said) : null;
+  if (there) project.removeThing(there.element, there.steps);
+}
+
+/** Where one stands in a text of the writer's, by the way to it. */
+function thingIn({ project }: Lent, way: Way | null) {
+  const place = way && ['thing', 'table'].includes(stepOf(way)) ? heldBy(way)?.place : null;
+  if (!place?.element || isMade(place.steps)) return null;
+  const { element, steps } = place;
+  return project.thingAt(element, steps).length ? { element, steps } : null;
+}
 
 // ---- of words ----
 
@@ -222,37 +224,117 @@ function placeOf(
 
 const captionedIn = ({ way }: On) => (way ? captionedOf({ way }) : null);
 
+// ---- of anything that is taken ----
+
+const COPY: Pick<Action, 'can' | 'run'> = {
+  can: (lent, on): boolean =>
+    on.thing === 'word'
+      ? !!lent.writing.mark
+      : waysOf(lent, on).some((way) => canCopyWay(lent, way)),
+  run: (lent, on) => {
+    if (on.thing === 'word') return lent.writing.copy();
+    if (on.way) copyForTexts(lent, on.way);
+    void copyWays(lent, waysOf(lent, on));
+  },
+};
+
+/** The boxes that are taken together, by their pages. Of one page alone that can be laid by hand: more of them are not at once. */
+function goingOf(lent: Lent) {
+  const those = lent.taking.several;
+  const numbers = [...new Set(those.map((way) => way.page))];
+  return numbers.map((page) => {
+    const map = mapOf(lent, page);
+    const names = those.flatMap((way) => (way.page === page && way.box?.name) || []);
+    const boxes = map?.boxes.filter((box) => names.includes(box.name)) ?? [];
+    const of = lent.pages.pages[page - 1];
+    return { page: of, map, boxes, lays: numbers.length === 1 && !!of?.laid };
+  });
+}
+
+/** Takes them away from their pages, and the images that were placed out of the document: one step of undo. */
+async function severalGo(lent: Lent) {
+  const { project, at, pages, adjusting, taking } = lent;
+  const all = goingOf(lent);
+  const go = await Promise.all(
+    all.flatMap(({ page, map, boxes, lays }) =>
+      map ? [goingHere(project, at, lays ? pages.key : null, page, map, boxes)] : [],
+    ),
+  );
+  adjusting.change(() => {
+    for (const { boxes } of all) boxes.forEach((box) => imageOut(project, box));
+    go.forEach((goes) => goes());
+  });
+  taking.letGo();
+}
+
+const DELETE: Pick<Action, 'can' | 'run'> = {
+  can: (lent, on): boolean => {
+    if (on.thing === 'page') return pageCanGo(lent, on);
+    if (on.thing === 'several') {
+      const all = goingOf(lent);
+      const { project, at } = lent;
+      return all.every(({ map, boxes, lays }) => !!map && canGoHere(project, at, map, boxes, lays));
+    }
+    return !!boxOf(lent, on) || !!thingIn(lent, on.way);
+  },
+  run: (lent, on) => {
+    const { project, at, adjusting, taking } = lent;
+    if (on.thing === 'page') return lent.lay(pageOf(lent, on), laying('away'));
+    if (on.thing === 'several') return void severalGo(lent);
+    const box = boxOf(lent, on);
+    // An image that was placed is what is deleted, and its box with it.
+    if (box) return void adjusting.letBoxGo(() => imageOut(project, box));
+    const it = thingIn(lent, on.way);
+    if (!it) return;
+    adjusting.change(() => project.removeThing(it.element, it.steps));
+    taking.letGo();
+  },
+};
+
 export const ACTIONS = {
   add: { name: 'doing-add', icon: FilePlus, ...lays('after'), asks: addsWhere },
   addBefore: { name: 'doing-add-before', icon: FilePlusCorner, ...lays('before') },
   duplicate: { name: 'doing-duplicate', icon: CopyPlus, ...lays('copy') },
-  cut: { name: 'doing-cut', icon: Scissors, keys: 'pages-cut', can: never, run: nothing },
+  cut: {
+    name: 'doing-cut',
+    icon: Scissors,
+    keys: 'pages-cut',
+    can: (lent, on) => COPY.can(lent, on) && DELETE.can(lent, on),
+    run: (lent, on) => {
+      const ways = waysOf(lent, on);
+      if (on.way) copyForTexts(lent, on.way);
+      void copyWays(lent, ways, true).then((held) => held && DELETE.run(lent, on));
+    },
+  },
   copy: {
     name: 'doing-copy',
     icon: Copy,
     keys: 'pages-copy',
-    can: ({ writing }, { thing }) => thing === 'word' && !!writing.mark,
-    run: ({ writing }) => writing.copy(),
+    ...COPY,
   },
   paste: {
     name: 'doing-paste',
     icon: ClipboardPaste,
     keys: 'pages-paste',
-    can: never,
-    run: nothing,
+    can: (lent, on) => canPaste(lent, pageOf(lent, on)),
+    run: (lent, on) => {
+      void pasteOn(lent, pageOf(lent, on)).then(async (made) => {
+        if (!made) return;
+        await lent.pages.refresh();
+        if (made.boxes.length) return lent.taking.takeNamed(made.boxes, made.page);
+        void lent.taking.take({ page: made.page });
+        lent.toPage(made.page);
+      });
+    },
   },
   delete: {
     name: 'doing-delete',
     icon: Trash2,
     keys: 'pages-delete',
-    can: (lent, on) => (on.thing === 'page' ? pageCanGo(lent, on) : !!boxOf(lent, on)),
-    run: (lent, on) => {
-      if (on.thing === 'page') lent.lay(pageOf(lent, on), laying('away'));
-      else void lent.adjusting.letBoxGo();
-    },
+    ...DELETE,
   },
-  front: { name: 'doing-front', icon: BringToFront, can: never, run: nothing },
-  back: { name: 'doing-back', icon: SendToBack, can: never, run: nothing },
+  front: { name: 'doing-front', icon: BringToFront, ...toEnd(true) },
+  back: { name: 'doing-back', icon: SendToBack, ...toEnd(false) },
   goOn: {
     name: 'doing-go-on',
     icon: CornerDownRight,

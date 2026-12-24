@@ -8,7 +8,7 @@
 
 import type { MapBox, PageMap } from '$lib/api/pages';
 import { sayOfBoxHere } from '../boxes/here';
-import type { Lent } from './actions';
+import type { Lent } from './lent';
 
 /** The boxes of a page from back to front, those that share a name once, since what is said is said of all of them. */
 const pileOn = (map: PageMap): MapBox[] =>
@@ -83,20 +83,15 @@ async function textOrders(
   return out;
 }
 
-/** Brings a box of a page right in front of another there, or right behind it, by their names: one step of undo. Whether anything was to be done. */
-export async function putInPile(
-  lent: Pick<Lent, 'project' | 'at' | 'pages' | 'adjusting'>,
-  page: number,
-  name: string,
-  beside: string,
-  behind: boolean,
-): Promise<boolean> {
-  const { project, at, pages, adjusting } = lent;
-  const map = await pages.map(page);
-  const orders = map ? ordersFor(map, name, beside, behind) : new Map<string, number>();
-  if (!map || !orders.size) return false;
+/** Says of the boxes of a page in which order they come, for that page alone, as part of a change. */
+async function ordersSaid(
+  lent: Pick<Lent, 'project' | 'at' | 'pages'>,
+  map: PageMap,
+  orders: ReadonlyMap<string, number>,
+): Promise<() => void> {
+  const { project, at, pages } = lent;
   const texts = await textOrders(lent, map, orders);
-  adjusting.change(() => {
+  return () => {
     for (const box of pileOn(map)) {
       const [order, textOrder] = [orders.get(box.name), texts.get(box.name)];
       if (order === undefined && textOrder === undefined) continue;
@@ -106,6 +101,64 @@ export async function putInPile(
       };
       sayOfBoxHere(project, at, map, box, said, pages.asleep);
     }
-  });
+  };
+}
+
+/** Brings a box of a page right in front of another there, or right behind it, by their names: one step of undo. Whether anything was to be done. */
+export async function putInPile(
+  lent: Pick<Lent, 'project' | 'at' | 'pages' | 'adjusting'>,
+  page: number,
+  name: string,
+  beside: string,
+  behind: boolean,
+): Promise<boolean> {
+  const map = await lent.pages.map(page);
+  const orders = map ? ordersFor(map, name, beside, behind) : new Map<string, number>();
+  if (!map || !orders.size) return false;
+  const say = await ordersSaid(lent, map, orders);
+  lent.adjusting.change(say);
   return true;
+}
+
+/**
+ * The orders that are to be said for some boxes of a page, by their names, to come in front of all
+ * others there, or behind them: they keep their order among each other. Nothing where they do.
+ */
+export function ordersToEnd(
+  map: PageMap,
+  names: readonly string[],
+  front: boolean,
+): Map<string, number> {
+  const pile = pileOn(map);
+  const those = pile.filter((box) => names.includes(box.name));
+  const end = front ? pile.slice(pile.length - those.length) : pile.slice(0, those.length);
+  const out = new Map<string, number>();
+  if (end.every((box) => those.includes(box))) return out;
+  let boxes = pile;
+  for (const { name } of front ? those : [...those].reverse()) {
+    const others = boxes.filter((box) => box.name !== name);
+    const beside = others[front ? others.length - 1 : 0].name;
+    for (const [of, order] of ordersFor({ ...map, boxes }, name, beside, !front))
+      out.set(of, order);
+    boxes = boxes
+      .map((box) => ({ ...box, order: out.get(box.name) ?? box.order }))
+      .sort((a, b) => orderOf(a) - orderOf(b) || (a.name < b.name ? -1 : 1));
+  }
+  return out;
+}
+
+/** Brings boxes in front of all others of their pages, or behind them: one step of undo. */
+export async function bringToEnd(
+  lent: Pick<Lent, 'project' | 'at' | 'pages' | 'adjusting'>,
+  boxes: readonly { page: number; name: string }[],
+  front: boolean,
+) {
+  const says: (() => void)[] = [];
+  for (const page of new Set(boxes.map((box) => box.page))) {
+    const map = await lent.pages.map(page);
+    const names = boxes.filter((box) => box.page === page).map((box) => box.name);
+    const orders = map && ordersToEnd(map, names, front);
+    if (map && orders?.size) says.push(await ordersSaid(lent, map, orders));
+  }
+  if (says.length) lent.adjusting.change(() => says.forEach((say) => say()));
 }

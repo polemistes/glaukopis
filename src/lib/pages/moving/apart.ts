@@ -20,10 +20,9 @@ import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldAt } from '$lib/document/documents.svelte';
 import { designReader } from '$lib/document/levels';
-import { letBoxGo } from '../drawn-boxes';
+import { letBoxGo, placeSaid } from '../drawn-boxes';
 import { designPath, writeLaid } from '../laying';
 import type { Rect } from '../drawn-boxes';
-import { placeOf } from './sizing';
 import { given } from '../under';
 
 export { numberOf } from '../under';
@@ -65,13 +64,7 @@ export function placedApart(
   if (!made?.boxes) return laid;
   // As high as what is in it, and a little wider than the words were, so that they stand on one line as they did.
   const at = (rect: Rect): BoxSaid => {
-    const { height: _, ...said } = placeOf(
-      map,
-      page,
-      { ...rect, width: rect.width + ROOM },
-      {},
-      true,
-    );
+    const { height: _, ...said } = placeSaid(map, page, { ...rect, width: rect.width + ROOM });
     return said;
   };
   const top = map.margins?.top ?? 0;

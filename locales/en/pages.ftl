@@ -215,6 +215,11 @@ pages-own-first = { $name }, first page
 # Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
 pages-new-texts-in = New texts in
     .also = place, elements, tree, under, boxes
+# To put a box in the middle of its page.
+pages-centre = Centre on page
+    .also = middle, horizontally, vertically, align
+pages-centre-across = Horizontally
+pages-centre-down = Vertically
 # In a box on the pages that waits for something to be dragged into it, which is not printed.
 pages-waits-image = Drag an image here
 pages-waits-element = Drag an element here

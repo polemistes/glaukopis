@@ -2,7 +2,7 @@
  * A box dragged past its page to another: what the view of the pages tells of
  * itself for that, where the box comes to stand on the page under the pointer,
  * and how fast the pages scroll where the pointer comes to the top or the foot
- * of the view. Plain functions, tested on their own; `Dragged.svelte` drags,
+ * of the view. Plain functions, tested on their own; `moving.svelte.ts` drags,
  * and `Adjusting.carryBox` says where the box is then.
  */
 
@@ -17,26 +17,20 @@ export interface OnPage {
   y: number;
 }
 
-/** What a box dragged onto another page comes to there, to be shown on it. */
-export interface Shown {
-  page: number;
-  rect: Rect;
-  /** Where it stands, said as it is while it is dragged. */
-  told: string;
-}
-
-/** What the view of the pages tells of itself, and does, for a box that is dragged past its page. */
+/** What the view of the pages tells of itself, and does, for what is dragged on them. */
 export interface Across {
   /** The page at a point of the window, or the nearest, and the point on it; nothing where there are no pages. */
   at(clientX: number, clientY: number): OnPage | null;
+  /** A point of the window as one of all that the pages stand on, in points: it stays where that is scrolled. */
+  sheet(clientX: number, clientY: number): { x: number; y: number };
+  /** So many pixels a point is shown as. */
+  scale(): number;
   /** The map of a page where it is at hand; it is asked for where it is not. */
   map(page: number): PageMap | undefined;
   /** How large a page is, in points. */
   size(page: number): { width: number; height: number } | undefined;
   /** What the pages are scrolled in. */
   scroller(): HTMLElement | undefined;
-  /** Shows what is dragged where it would stand on another page; nothing takes it away. */
-  show(shown: Shown | null): void;
   /** Keeps a page drawn while something on it is held, though it is scrolled far out of view. */
   hold(page: number | null): void;
 }

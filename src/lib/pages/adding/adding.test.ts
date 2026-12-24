@@ -63,6 +63,17 @@ describe('what is drawn between two points', () => {
     expect(drawn.held).toEqual({ xs: [], ys: [60] });
   });
 
+  it('has the form it is given, as large as the pointer went the one way or the other, on its page', () => {
+    const from = { x: 100, y: 300 };
+    const of = (to: { x: number; y: number }, form: number, near = 0) =>
+      drawnBetween('box', from, to, edges, near, page, form).rect;
+    expect(of({ x: 200, y: 340 }, 1)).toEqual({ x: 100, y: 300, width: 100, height: 100 });
+    expect(of({ x: 90, y: 200 }, 2)).toEqual({ x: 50, y: 200, width: 50, height: 100 });
+    // The side by which it is made larger takes hold of an edge.
+    expect(of({ x: 197, y: 340 }, 1, 5)).toEqual({ x: 100, y: 300, width: 100, height: 100 });
+    expect(of({ x: 390, y: 900 }, 4)).toEqual({ x: 100, y: 300, width: 75, height: 300 });
+  });
+
   it('is nothing where it was only clicked', () => {
     expect(
       isDrawn(drawnBetween('box', { x: 100, y: 100 }, { x: 101, y: 140 }, edges, 0, page)),
@@ -112,10 +123,11 @@ describe('what a box that is drawn says', () => {
     expect(saidOf('line', upright, map, page)).toMatchObject({ width: LINE, borderSides: 'start' });
   });
 
-  it('is a picture that names its figure', () => {
+  it('is an image that names its figure, as high as that comes to', () => {
+    const { height: _, ...wide } = place;
     expect(saidOf('picture', drawn, map, page, 'f1')).toEqual({
       carries: { figure: 'f1' },
-      ...place,
+      ...wide,
       away: AWAY.picture,
     });
   });

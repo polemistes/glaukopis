@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, PageMap } from '$lib/api/pages';
-import { ordersFor } from './pile';
+import { ordersFor, ordersToEnd } from './pile';
 
 /** A page with boxes of some orders, given from back to front. */
 const page = (...boxes: [name: string, order: number][]): PageMap => ({
@@ -46,5 +46,24 @@ describe('a box brought in front of another, or behind it', () => {
     expect(put('a', 'b', true)[1]).toEqual({});
     expect(put('a', 'gone', true)[1]).toEqual({});
     expect(put('gone', 'a', true)[1]).toEqual({});
+  });
+});
+
+describe('boxes brought in front of all others, or behind them', () => {
+  const map = page(['text', 0], ['a', 1], ['b', 2], ['c', 5]);
+  const bring = (names: string[], front: boolean) => pile(map, ordersToEnd(map, names, front));
+
+  it('are there, in the order that they had among each other', () => {
+    expect(bring(['a'], true)).toBe('text b c a');
+    expect(bring(['b', 'text'], true)).toBe('a c text b');
+    expect(bring(['c'], false)).toBe('c text a b');
+    expect(bring(['c', 'b'], false)).toBe('b c text a');
+  });
+
+  it('are said nothing where they are there already', () => {
+    expect(ordersToEnd(map, ['c'], true).size).toBe(0);
+    expect(ordersToEnd(map, ['c', 'b'], true).size).toBe(0);
+    expect(ordersToEnd(map, ['text'], false).size).toBe(0);
+    expect(ordersToEnd(map, ['gone'], false).size).toBe(0);
   });
 });

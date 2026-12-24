@@ -190,3 +190,7 @@ keys-pages-copy = Copy
 keys-pages-paste = Paste
 keys-pages-delete = Delete
 keys-pages-delete-back = Delete
+keys-pages-take-all = Select all
+# The arrows: they move what is selected.
+keys-pages-move = Move, or turn the pages
+keys-pages-move-far = Move further

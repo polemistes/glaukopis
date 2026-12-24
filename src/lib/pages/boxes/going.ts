@@ -1,0 +1,125 @@
+/**
+ * Boxes taken away from the page that they are on, and from that alone: one or several of it at once.
+ *
+ * - One that was drawn there goes as the adjustment that it is.
+ * - Of a page that is laid by hand its own design says it.
+ * - One of a design is taken out of the page, and can be put back in *Layers* (`on-pages.ts`).
+ * - The box of the main text cannot be taken out so: what is said of a page goes with a letter of its text, which would
+ *   go with that. The page is laid by hand for it, with all that it had but the boxes that go, and so stays where it was.
+ *
+ * Plain functions over the project and the map of a page; whoever calls what they give makes the step of undo.
+ */
+
+import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
+import { asStep } from '$lib/document/design-paths';
+import { sayDesignIn } from '$lib/document/designs';
+import type { Adjusted } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
+import { keepersOf, madeOf, targetOf } from '../adjusting';
+import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo } from '../drawn-boxes';
+import { designPath, writeLaid } from '../laying';
+import { laidByHand } from './following';
+import { adjustedHere } from './here';
+import { canTakeOut, takeOut } from './on-pages';
+
+/** Whether some boxes of a page can be taken away from it alone; `lays` where the page can be laid by hand for that. */
+export function canGoHere(
+  project: Project,
+  at: string,
+  map: PageMap,
+  boxes: readonly MapBox[],
+  lays: boolean,
+): boolean {
+  const own = boxes.filter((box) => !box.drawn);
+  if (!own.length || (map.own && map.design)) return true;
+  if (own.some((box) => box.carries === 'text')) return lays && !!map.design;
+  return own.every((box) => canTakeOut(project, at, map, box));
+}
+
+/** What was adjusted of a page alone. */
+function adjustedOfPage(project: Project, map: PageMap): Adjusted[] {
+  const area = { x: 0, y: 0, width: 0, height: 0 };
+  const target = targetOf({ way: { page: map.number }, map, there: { area } });
+  if (!target) return [];
+  const all = keepersOf(target, map).flatMap((id) => project.adjustmentsOf(id));
+  return madeOf(target, all, map);
+}
+
+/** The boxes that were taken out of a page, as that is said. */
+const outOfPage = (project: Project, page: PageOf | undefined): Adjusted[] =>
+  project
+    .elementsOfPages()
+    .flatMap((id) => project.adjustmentsOf(id))
+    .filter((one) => one.said.here === 'out' && !!page?.adjusted?.includes(one.id));
+
+/**
+ * What was said of a page alone, and of its boxes that stay, goes into its own design, where `path` says that: it went
+ * with letters of the text, which goes on elsewhere. What goes with an image that was placed goes on with that; and on
+ * which of its pages a box begins and ends goes on being said with a letter.
+ */
+function staysHere(
+  project: Project,
+  at: string,
+  map: PageMap,
+  page: PageOf | undefined,
+  stay: readonly MapBox[],
+  path: string,
+) {
+  for (const { id, element, said } of adjustedOfPage(project, map)) {
+    const each = Object.entries(said).map(([name, value]) => [`${path}/${name}`, value]);
+    project.letAdjustmentGo(element, id);
+    sayDesignIn(project, at, Object.fromEntries(each));
+  }
+  for (const { id, element, box } of outOfPage(project, page)) {
+    project.letAdjustmentGo(element, id);
+    sayDesignIn(project, at, { [`${path}/boxes/${asStep(box!)}`]: null });
+  }
+  for (const box of stay) {
+    const drawn = drawnOf(project, box);
+    for (const one of drawn ? [drawn] : (adjustedHere(project, map, box) ?? [])) {
+      const { here, ...said } = one.said;
+      if (!one.from || !Object.keys(said).length) continue;
+      const there = `${path}/boxes/${asStep(box.name)}`;
+      holdElsewhere(project, at, { drawn: { ...one, said } }, at, there);
+      if (here)
+        project.adjust(one.element, { on: 'box', box: box.name, from: one.from, said: { here } });
+    }
+  }
+}
+
+/**
+ * Takes some boxes away from their page alone: gives what does it, as part of a change. `page` is what the pages tell of
+ * it, and `key` what they are made under, which is given where the page can be laid by hand.
+ */
+export async function goingHere(
+  project: Project,
+  at: string,
+  key: string | null,
+  page: PageOf | undefined,
+  map: PageMap,
+  boxes: readonly MapBox[],
+): Promise<() => void> {
+  const own = boxes.filter((box) => !drawnOf(project, box));
+  const { design } = map;
+  const lays = !map.own && own.some((box) => box.carries === 'text');
+  const made = key && lays ? await laidByHand(key, map) : null;
+  return () => {
+    for (const box of boxes) {
+      const drawn = drawnOf(project, box);
+      if (drawn) letDrawnGo(project, drawn);
+    }
+    if (map.own && design)
+      for (const { name } of own) sayDesignIn(project, at, goneFrom(project, at, design, name));
+    else if (made?.laid) {
+      const path = designPath(made.design);
+      const gone = own.map(({ name }) => `${path}/boxes/${asStep(name)}`);
+      const isOf = (said: string) => gone.some((one) => said === one || said.startsWith(`${one}/`));
+      const say = Object.fromEntries(Object.entries(made.laid.say).filter(([said]) => !isOf(said)));
+      writeLaid(project, at, { ...made.laid, say });
+      const names = boxes.map((box) => box.name);
+      const stay = map.boxes.filter((box) => !names.includes(box.name));
+      staysHere(project, at, map, page, stay, path);
+      for (const one of gone) letBoxGo(project, at, one);
+    } else if (!lays) for (const box of own) takeOut(project, at, map, box);
+  };
+}

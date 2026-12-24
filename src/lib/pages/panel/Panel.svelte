@@ -33,6 +33,7 @@
   import { isNumberBox, offersContains } from '../boxes/contained';
   import NewTextsIn from '../boxes/NewTextsIn.svelte';
   import OnPages from '../boxes/OnPages.svelte';
+  import Centre from '../moving/Centre.svelte';
   import PageDesign from '../designs/PageDesign.svelte';
   import type { Doing } from '../doing/doing.svelte';
   import { found, ROWS, type Hit } from '../doing/finding';
@@ -43,6 +44,7 @@
   import InStep from '../in-step/InStep.svelte';
   import KindRows from '../kinds/KindRows.svelte';
   import { leadsOf, leadTold } from '../leading';
+  import { canMove } from '../moving/moving.svelte';
   import PlacedRows from '../moving/PlacedRows.svelte';
   import PageNumbersRows from '../numbers/PageNumbersRows.svelte';
   import PageRows from '../row/PageRows.svelte';
@@ -73,7 +75,7 @@
 
   let { doing, state: panel, changing, onclose, onfollow, onkeys }: Props = $props();
 
-  const { pages, taking, adjusting, tying, writing, add } = $derived(doing.lent);
+  const { pages, taking, adjusting, tying, writing, moving, add } = $derived(doing.lent);
   /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
   const telling = tellingOf();
 
@@ -414,6 +416,8 @@
       <Actions {doing} {onkeys} />
       {#if is === 'tie' && tying.tie}
         <TieRows {tying} tie={tying.tie} labels={about.pages} />
+      {:else if is === 'several'}
+        <Centre {moving} {onkeys} />
       {:else if is === 'taken'}
         {#if adjusting.place && (taking.taken || adjusting.places.length > 1)}
           <div class="applies">
@@ -497,6 +501,7 @@
                       alone={group.dials.length === 1 && UNDER.has(dial.of)}
                     />
                   {/each}
+                  {#if group.id === 'places' && canMove(box)}<Centre {moving} {onkeys} />{/if}
                 </div>
               {/if}
             {/each}

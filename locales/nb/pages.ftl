@@ -204,6 +204,11 @@ pages-own-first = { $name }, første side
 # Blant det som sies om hele dokumentet: elementet som det som skrives i en ny boks, legges i, valgt fra en liste.
 pages-new-texts-in = Nye tekster i
     .also = sted, elementer, tre, under, bokser
+# Å sette en boks midt på siden sin.
+pages-centre = Midtstill på siden
+    .also = midten, sentrer, vannrett, loddrett, juster
+pages-centre-across = Vannrett
+pages-centre-down = Loddrett
 pages-waits-image = Dra et bilde hit
 pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …

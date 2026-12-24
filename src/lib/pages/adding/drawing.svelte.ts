@@ -138,15 +138,21 @@ export class Drawing {
     this.underway = { page, from: at, to: at, drawn, edges };
   }
 
-  /** The pointer is moved to a point of the page that is drawn on; `near` is how near an edge is taken hold of, in points. */
-  move(to: At, near: number) {
+  /** So many times as high as it is wide what is drawn is to be: an image keeps its form, and all else is with Shift as wide as it is high. */
+  #form(even: boolean): number | null {
+    const { width, height } = this.picture ?? {};
+    return width && height ? height / width : even ? 1 : null;
+  }
+
+  /** The pointer is moved to a point of the page that is drawn on; `near` is how near an edge is taken hold of, in points, and `even` whether it is to be as wide as it is high. */
+  move(to: At, near: number, even = false) {
     const now = this.underway;
     if (!now || !this.added) return;
     const size = this.#pages.pages[now.page - 1];
     if (!size) return;
     const map = this.#pages.mapNow(now.page);
     const edges = now.edges === NONE && map ? edgesOn(map, size) : now.edges;
-    const drawn = drawnBetween(this.added, now.from, to, edges, near, size);
+    const drawn = drawnBetween(this.added, now.from, to, edges, near, size, this.#form(even));
     this.underway = { ...now, to, drawn, edges };
   }
 

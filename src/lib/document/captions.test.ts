@@ -214,3 +214,30 @@ describe('the space after what a caption begins with', () => {
     expect(begins('Plate {count}.\u2002')).toEqual(['caption: Plate #.\u2002', 'caption: (#)']);
   });
 });
+
+describe('something taken out of a text', () => {
+  it('goes with its captions, is found by its id, and one undo brings it back', () => {
+    const p = document();
+    write(p, PROJECT, said('One', 'text'), figure('f'), said('Under it', 'caption'), table('t'));
+    expect(p.whereIsThing('f')).toEqual({ element: PROJECT, steps: [{ block: 1 }] });
+    expect(told(p.thingAt(PROJECT, [{ block: 1 }]))).toEqual(['f', 'caption: Under it']);
+    p.checkpoint();
+    expect(p.removeThing(PROJECT, [{ block: 1 }])).toBe(true);
+    expect(textOf(p, PROJECT)).toEqual(['text: One', 't']);
+    p.undo();
+    expect(textOf(p, PROJECT)).toEqual(['text: One', 'f', 'caption: Under it', 't']);
+    // A paragraph is none such.
+    expect([p.removeThing(PROJECT, [{ block: 0 }]), p.whereIsThing('gone')]).toEqual([false, null]);
+  });
+
+  it('leaves the others of its row, and a cell with a paragraph in it', () => {
+    const p = document();
+    const row: Block = { kind: 'row', items: [figure('a'), figure('b')] };
+    write(p, PROJECT, row, table('t', [equation('e')]));
+    p.removeThing(PROJECT, [{ block: 0 }, { of: 0 }]);
+    expect(p.whereIsThing('b')).not.toBeNull();
+    p.removeThing(PROJECT, [{ block: 1 }, { cell: [0, 0] }, { block: 0 }]);
+    const [, last] = readBody(p.fragment(PROJECT, 'body')!);
+    expect(last.kind === 'table' && last.rows[0][0].content).toHaveLength(1);
+  });
+});

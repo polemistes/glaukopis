@@ -9,6 +9,7 @@
 
 import type { MapBox, PageMap } from '$lib/api/pages';
 import type { Rect } from './drawn-boxes';
+import { aroundOf } from './snapping';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import { facingAt, pileAt } from './under';
@@ -25,21 +26,13 @@ export function isBare(map: PageMap, x: number, y: number): boolean {
   return isGround(front.box) && !front.thing && !front.table;
 }
 
-/** As much of a page as a box takes, also where it is turned about its middle. */
-function boundsOf({ x, y, width, height, turn = 0 }: MapBox): Rect {
-  const a = (turn * Math.PI) / 180;
-  const [cos, sin] = [Math.abs(Math.cos(a)), Math.abs(Math.sin(a))];
-  const [wide, high] = [width * cos + height * sin, width * sin + height * cos];
-  return { x: x + (width - wide) / 2, y: y + (height - high) / 2, width: wide, height: high };
-}
-
 const touches = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** The boxes of a page that a part of it touches, in points, but those that the others stand on. */
 export const boxesRound = (map: PageMap, area: Rect): Way[] =>
   map.boxes.flatMap((box) =>
-    !isGround(box) && touches(boundsOf(box), area) ? [wayOf(map, box)] : [],
+    !isGround(box) && touches(aroundOf(box, box.turn), area) ? [wayOf(map, box)] : [],
   );
 
 /** What the view tells of itself. */

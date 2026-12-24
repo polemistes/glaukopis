@@ -18,6 +18,7 @@ import {
 import type { Taken } from '../adjusting';
 import { nameOf, type About } from '../told';
 import { offersContains } from '../boxes/contained';
+import { canMove } from '../moving/moving.svelte';
 import { goesOn } from '../through/going-on';
 import { pathOf, same, stepOf, type There, type Way } from '../ways';
 import { actionOf, ACTIONS, ADDS, HAS, type ActionId } from './actions';
@@ -77,6 +78,7 @@ export type RowId =
   | 'ends'
   | 'between'
   | 'newTextsIn'
+  | 'centre'
   | 'repeats'
   | 'follows'
   | 'ownPages'
@@ -106,6 +108,13 @@ export const ROWS: Readonly<Record<RowId, RowOf>> = {
     has: ({ there }) => !!goesOn(there?.box),
   },
   newTextsIn: { name: 'pages-new-texts-in', of: ['document'], css: '[data-new-texts-in]' },
+  centre: {
+    name: 'pages-centre',
+    of: ['box'],
+    css: '[data-centre]',
+    group: 'places',
+    has: ({ there }) => canMove(there?.box),
+  },
   repeats: { name: 'pages-repeat', of: ['page'], css: '[data-page-repeats]' },
   follows: {
     name: 'pages-page-is',

@@ -113,6 +113,10 @@ export function newTextsIn(project: Project, at: string): string | null {
   return there && said !== project.boxesOf(at) ? said : null;
 }
 
+/** The element that new texts for the boxes of a typeset one go in, which is there from then on. */
+export const placeForNew = (project: Project, at: string): string =>
+  newTextsIn(project, at) ?? project.transact(() => boxesMade(project, at));
+
 /**
  * Makes an element for a box of what is typeset, where new texts go: a name in
  * words, or `@` and one of the words of documents. Gives its id.

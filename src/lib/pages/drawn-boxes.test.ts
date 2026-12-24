@@ -398,6 +398,14 @@ describe('a box carried to another page', () => {
 
   it('goes from the design of one page laid by hand to that of another', () => {
     const { project } = document();
+    // The box of the main text as any other.
+    const main = { [`pages/page-z/boxes/main`]: { ...said, carries: 'text' } };
+    project.sayDesign(PROJECT, main);
+    const path = 'pages/page-z/boxes/main';
+    const first = page([], { design: 'page-z', own: true });
+    const text = { name: 'main', carries: 'text' as const, path };
+    expect(carriedOf(project, PROJECT, first, text)).toMatchObject({ name: 'main' });
+    project.undo();
     const own = page([], { design: 'page-x', own: true });
     const name = drawBox(project, PROJECT, own, said)!;
     project.sayDesign(PROJECT, { [`pages/page-x/boxes/${name}/width`]: 150 });
@@ -449,7 +457,7 @@ describe('a box carried to another page', () => {
     });
   });
 
-  it('is never one of a design that holds for more pages, nor the running text', () => {
+  it('is never one of a design that holds for more pages', () => {
     const { project } = document();
     const own = page([], { design: 'page-x', own: true });
     // Of the design its own is made on, adjusted on this page alone: not this page's own box.

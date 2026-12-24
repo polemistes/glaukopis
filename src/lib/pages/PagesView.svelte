@@ -65,7 +65,8 @@
   import { PanelState } from './panel/state.svelte';
   import { tellTheList } from './boxes/in-the-list.svelte';
   import { drawn } from './drawn';
-  import { DrawnRound, isBare } from './drawn-round.svelte';
+  import { DrawnRound, isBare, isGround } from './drawn-round.svelte';
+  import { isOn } from './doing/layers';
   import Edges from './Edges.svelte';
   import { taken, wantedOnPages } from './going.svelte';
   import {
@@ -85,8 +86,8 @@
   import { Bordered } from './borders/borders.svelte';
   import Marked from './Marked.svelte';
   import Dragged from './moving/Dragged.svelte';
-  import ShownAcross from './moving/ShownAcross.svelte';
-  import type { Across, Shown } from './moving/across';
+  import Moved from './moving/Moved.svelte';
+  import { Moving } from './moving/moving.svelte';
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
   import { chooseFont, fontsTold } from '$lib/document/carrying-fonts';
@@ -101,7 +102,17 @@
   import { GoingOn } from './through/going-on.svelte';
   import Through from './through/Through.svelte';
   import { lettersAt, wordsOn, written } from './testing';
-  import { holderOf, inwards, isText, same, stepOf, thereOn, type LevelOf, type Way } from './ways';
+  import {
+    holderOf,
+    inwards,
+    isText,
+    same,
+    stepOf,
+    thereOn,
+    wayOf,
+    type LevelOf,
+    type Way,
+  } from './ways';
   import { followable } from './leading';
   import { nameByWords, writtenInBox } from './writing/made';
   import Pen from './writing/Pen.svelte';
@@ -651,8 +662,8 @@
   function onpointermove(event: PointerEvent, n: number) {
     // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
-    // While words are marked, boxes drawn round or a page is moved, nothing that a click would take is outlined.
-    if (writing.dragging || round.frame || movesPage) taking.out();
+    // While words are marked, boxes drawn round or something is moved, nothing that a click would take is outlined.
+    if (writing.dragging || round.frame || movesPage || moving.dragging) taking.out();
     else void taking.over(pointAt(event, n));
   }
 
@@ -761,12 +772,16 @@
       round.press(event);
   }
 
-  // ---- a box dragged to another page (`moving/across.ts`) ----
+  // ---- what is moved (`moving/`) ----
 
-  /** What is dragged onto another page, shown there until the pages it was made with are made anew. */
-  let acrossShown = $state.raw<(Shown & { made: typeof pages.pages }) | null>(null);
-  const across: Across = {
+  // svelte-ignore state_referenced_locally
+  const moving = new Moving(project, at, pages, taking, adjusting, {
     at: onPages,
+    sheet: (clientX, clientY) => {
+      const box = sheet?.getBoundingClientRect();
+      return { x: (clientX - (box?.left ?? 0)) / scale, y: (clientY - (box?.top ?? 0)) / scale };
+    },
+    scale: () => scale,
     map: (n) => {
       const map = pages.mapNow(n);
       if (!map) void pages.maps([n]);
@@ -774,29 +789,57 @@
     },
     size: (n) => pages.pages[n - 1],
     scroller: () => scroller,
-    show: (shown) => (acrossShown = shown && { ...shown, made: pages.pages }),
     hold: (n) => (holding = n),
-  };
+  });
+  onDestroy(() => moving.destroy());
 
   /**
-   * A press on a page marks words where it is dragged, and draws round boxes where nothing is there
-   * that it could be for.
+   * A press on a page moves what is there where it is dragged: what is taken, an image in the text, and a box of its
+   * own. Over words it marks them, in the text of the document and where one writes; and where nothing is that it could
+   * be for it draws round boxes. With Shift what is moved goes straight, with all that is taken besides.
    */
   function onpointerdown(event: PointerEvent, n: number) {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-      return;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey) return;
     if ((event.target as Element).closest('[data-edge], button, input')) return;
     const point = pointAt(event, n);
     const map = pages.mapNow(n);
-    if (map && isBare(map, point.x, point.y)) round.press(event);
-    else if (map && under(map, point.x, point.y)?.thing?.lines) writing.drag(event, point);
+    if (!map) return;
+    const taken = taking.follows ? [] : taking.all.filter((way) => stepOf(way) !== 'page');
+    const would = taking.wouldTake(point);
+    const box = would && stepOf(would) === 'box' ? boxOf(would) : undefined;
+    const isOwn = !!box && !isGround(box);
+    // What is taken goes before what lies over it, but for what the other boxes of the page stand on.
+    const held = taken.some((way) => {
+      const own = holds(way, point) && boxOf(way);
+      return own && !(isOwn && isGround(own));
+    });
+    if (held && moving.press(event, taken)) return;
+    if (event.shiftKey) {
+      if (isOwn)
+        moving.press(event, [...taken.filter((way) => stepOf(way) === 'box'), would!], true);
+      return;
+    }
+    const image = taking.imageAt(point);
+    if (image && moving.press(event, [image], true)) return;
+    if (isOwn && moving.press(event, [would!], true)) return;
+    if (isBare(map, point.x, point.y)) round.press(event);
+    else if (under(map, point.x, point.y)?.thing?.lines) writing.drag(event, point);
   }
+
+  const boxOf = ({ page, box }: Way) =>
+    pages.mapNow(page)?.boxes.filter((one) => one.name === box?.name)[box?.nth ?? 0];
+
+  /** Whether what a way leads to is at a point of a page, turned as it stands. */
+  const holds = (way: Way, { page, x, y }: Point): boolean => {
+    const [map, size] = [pages.mapNow(page), pages.pages[page - 1]];
+    return !!map && !!size && isOn(way, map, size, x, y);
+  };
 
   // The click that ends a drag that marked is none, wherever the pointer was let go of.
   onMount(() => {
     const onclick = (event: MouseEvent) => {
-      const [words, boxes] = [writing.swallowed(), round.swallowed()];
-      if (!words && !boxes) return;
+      const [words, boxes, moved] = [writing.swallowed(), round.swallowed(), moving.swallowed()];
+      if (!words && !boxes && !moved) return;
       event.stopPropagation();
       event.preventDefault();
     };
@@ -813,9 +856,7 @@
 
   /** Whether a box that is taken has nothing in it that a further click could be for but letters that are to be written. What is as thin as a line is one. */
   function isEmptyBox(way: Way): boolean {
-    const box = pages.mapNow(way.page)?.boxes.filter((one) => one.name === way.box?.name)[
-      way.box?.nth ?? 0
-    ];
+    const box = boxOf(way);
     if (!box || box.things.length || Math.min(box.width, box.height) < 4) return false;
     return ['nothing', 'element', 'text'].includes(box.carries);
   }
@@ -1182,9 +1223,19 @@
     adjusting,
     writing,
     tying,
+    moving,
     pageNow: () => page,
     lay: (n, what) => allPages.lay(n, what),
     goingOn,
+    toPage: (n) => toPage(n),
+    turn: (way) => toPage(page + way * (paired ? 2 : 1)),
+    takeAllOn: () => {
+      const n = taking.all[0]?.page ?? page;
+      const map = pages.mapNow(n);
+      if (map)
+        taking.takeAll(map.boxes.filter((box) => !isGround(box)).map((box) => wayOf(map, box)));
+      else void pages.map(n).then((map) => map && doing.lent.takeAllOn());
+    },
     add,
     write: (element) => void writeIn(element),
     press: (point) => press(point),
@@ -1405,7 +1456,7 @@
                       {adjusting}
                       {taking}
                       {scale}
-                      {across}
+                      {moving}
                     />{/if}
                 {/if}
               {/if}
@@ -1458,9 +1509,7 @@
               style="left: {x}px; top: {y}px; width: {width}px; height: {height}px;"
             ></div>
           {/if}
-          {#if acrossShown && (holding !== null || acrossShown.made === pages.pages)}
-            <ShownAcross shown={acrossShown} {laid} {scale} />
-          {/if}
+          {#if moving.shown}<Moved shown={moving.shown} {laid} {scale} />{/if}
           <Designing {laid} {scale} drawnPages={near.near} />
           {#if numbersUi.asked?.shown === numbersShown}
             <PageNumbersPopover

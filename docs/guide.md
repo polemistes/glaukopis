@@ -1349,7 +1349,8 @@ pages lets go of all.
 **Several boxes** are taken together with **Shift** and a click on each, and a click with
 **Shift** on one of them lets go of that. Or draw round them: press where nothing is, on the page or
 beside the pages, and drag. All boxes that the frame touches are taken, but not the text of the
-document with its notes, nor the header and the number of the page.
+document with its notes, nor the header and the number of the page. **Ctrl+A** takes the same of the
+whole page. What you then do is done with all of them, as one thing.
 
 Beside the pages stands the **panel**, which is of what you have taken, and of the
 whole of what is typeset where nothing is taken. Nothing on the pages moves when you
@@ -1445,12 +1446,30 @@ it, the cursor goes to the end of that text.
 ### What can be done with it
 
 Under the name in the panel stands what can be done with what you have taken: a page can
-be added after it, duplicated or deleted, a box deleted, a word tied to another. All
+be added after it, duplicated or deleted, a box copied or put behind the others, a word tied to another. All
 that such a thing has is there, and what cannot be done now is grey. The same is in the
 menu of a **right click**, in the same order: it takes what is under the pointer, as a
 click does, unless that is taken already, and under what can be done lists all that lies there, from
-front to back, and the page itself. Choose one to take it, however well hidden it is. **Delete** or
-**Backspace** deletes what is taken.
+front to back, and the page itself. Choose one to take it, however well hidden it is.
+
+**Delete**, or the same key or **Backspace**, deletes what is taken: a box, several, or a page, and no
+text with them (see *What a box contains* and *Pages laid one by one*); and an image, a table or an equation out of
+the document, with its caption, whether it stands in the text or has a place of its own.
+
+**Cut**, **Copy** and **Paste** (**Ctrl+X**, **Ctrl+C**, **Ctrl+V**) go for a box, several, an image, a
+table, an equation and a page. It is put on the page that is taken, or in view, also in another document or
+another project in the same window:
+
+- **A box** stands there with all that is said of it, a little aside where that is the page it came from.
+  A text that stood whole in it is copied, as an element of its own in *Boxes*; a text that goes through more
+  boxes goes on in the copy. What was cut is put there with the same text again.
+- **An image**, a table or an equation goes into the text that it is put on, with its caption, and stands
+  where it stood on its page. Beside all texts it gets a box with an element of its own. It can be put into a text
+  where you write, too.
+- **A page** is put after the one that is taken or in view, with its boxes and copies of their texts.
+
+**Bring to front** and **Send to back** put a box, or several, in front of all else on the page, or behind it, on that
+page alone.
 
 **Layers**, at the foot of the panel, lists all that lies on the page, from front to
 back, each by what it is and its first words. The list is the same whatever you have
@@ -1652,8 +1671,8 @@ with the window it belongs to, and the next time it opens as large as it was.
 
 At the end of the bar of the pages is **Add**, with **Box**, **Image**, **Line**,
 **Shape** and **Image box**. Choose one, then press on a page where it is to begin and drag to where it
-is to end. While you drag, its size is shown beside the pointer, such as *36 × 58 mm*,
-and of a line its length. Near the edge of something that is there already, a
+is to end. While you drag, its size is shown under it, such as *36 × 58 mm*,
+and of a line its length. With **Shift** it is as wide as it is high. Near the edge of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
 that edge, and a thin line shows which. Let go, and it is there, on that page alone,
 and taken. **Escape** while you drag gives it up. One thing is
@@ -1664,8 +1683,8 @@ drawn each time: choose again in **Add** for the next.
 - A **line** lies or stands upright, as you drag it across or down.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
   its ground, are chosen in the panel, under *Shape* and *Background and border*.
-- A **image** is chosen first among the files of your computer, and then drawn.
-  It is put into the text that stands nearest to where you drew it, after the
+- An **image** is chosen first among the files of your computer, and then drawn, and
+  keeps its form. It is put into the text that stands nearest to where you drew it, after the
   paragraph there, and placed where you drew it. It goes with that text if the
   text comes to another page. Where the page has no text of yours, Glaukopis says
   so, and nothing is added.
@@ -1673,8 +1692,8 @@ drawn each time: choose again in **Add** for the next.
 
 The text goes round all of them. What you draw lies in front of everything that is on
 the page already, an image behind the text or a box drawn before it, so that
-you can take it by a click wherever it is. To put it further back, drag its line in **Layers**, or
-write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
+you can take it by a click wherever it is. To put it further back, choose **Send to back**, drag its line in
+**Layers**, or write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
 what was drawn, and an image with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
@@ -1688,30 +1707,39 @@ from then on, on all those pages.
 
 #### Moving a box and an image
 
-**A box** that you have taken has small squares at its corners. Drag a corner or a side to make
-it larger or smaller, and drag its inside to move it; its size, or where it stands, is shown
-while you drag. It takes hold of the edges of what is near: the margins, the other boxes and
-their columns, the images. A box you have drawn can be dragged by its inside to another page:
+Drag **a box** by its inside to move it, whether it is taken or not; where it stands is shown
+while you drag. The box of the text of the document is taken first, by a click: until then a drag over its words marks
+them. Several that are taken are moved together. A box that you have taken has small squares at its corners and sides: drag
+one to make it larger or smaller. A box that stands turned is moved and made larger as it stands.
+
+What you drag takes hold of the edges of what is near: the margins, the other boxes and
+their columns, the images; and its middle of the middle of the page and of the others. Thin lines show what
+it stands at. Drag it up or down, and it keeps its place across until you take it well aside, and the other
+way about; with **Shift** it always does. The **arrow keys** move what is taken a millimetre, and with **Shift**
+ten. **Centre on page**, in the panel under *Place*, puts it in the middle, **Horizontally** or **Vertically**, and
+several as one.
+
+A box you have drawn can be dragged by its inside to another page:
 near the top or the foot of the pages they scroll, and where you let go it stands, on that page,
 as far from its margins as it was dropped. From then on it goes with the text of that page;
 **Ctrl+Z** brings it back. A box drawn on a page laid
 by hand goes to another page the same way. A box that the
 document type has stands as **Applies to** says, on this page, in an element or on all
 pages, and one that stands from the outer margin or the foot of the page goes on standing from
-there. **Escape** while you drag leaves it where it was.
+there. Where several are moved, it is said of their pages alone. **Escape** while you drag leaves all where it was.
 
-**An image** in the text can be dragged out of it: take it, and drag it where it is to stand.
+**An image** in the text can be dragged out of it: drag it where it is to stand.
 There it has a box of its own, as wide as it was, and the text closes up where it stood. It
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
-A table and an equation are dragged out in the same way. One in a table, or beside
-another image, is not.
+It keeps its form when it is made larger. A table and an equation are taken first, and then dragged out
+in the same way. One in a table, or beside another image, is not.
 
 **Position** in the panel says the same without dragging: **In line**, where it was written;
 **Top** or **Bottom** of the text on its page; or **Free**, wherever you drag it. One that is not in
 line has **Alignment** besides, to the left, centred or to the right. **On the page
 of** says which page it is on, that of the **Text before** it or of the **Text after** it, in
 the same element. Dragged to the other of the two pages, it is on that. To have it further away,
-move it in the text. **In line** puts it back, as **Delete** does with its box.
+move it in the text. **In line** puts it back where it was written.
 
 **Text wrap**, of an image and of a box, says how the text goes about it:
 
@@ -1792,7 +1820,8 @@ it is said of the style, and so of every box that has it.
 
 **Delete** takes the box away, as **Delete** or **Backspace** on the keyboard does while the
 box is taken: from this page alone where **Applies to** has **This page**, or from all
-pages like it. Every box can be deleted so, an empty one, one that the document type
+pages like it. Several that are taken together are deleted from their pages alone. Every box can be
+deleted so, an empty one, one that the document type
 gave, and the box of the text that runs from page to page. What the box contained stays where
 it is in the document, and is on no page until a box contains it again. A box that comes on
 many pages and was deleted from one alone stands last in **Layers** on that page, grey: press
@@ -6661,6 +6690,9 @@ finds a command by its name, and does it.
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
 | **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane |
+| **↑**, **↓**, **←**, **→** | In the pages of a document: what is taken is moved a millimetre, and with **Shift** ten; where nothing is taken, **←** and **→** turn the pages |
+| **Ctrl+A** | In the pages of a document: all boxes of the page |
+| **Ctrl+X**, **Ctrl+C**, **Ctrl+V**, **Delete** | In the pages of a document: what is taken is cut, copied, put there, deleted |
 | **Home**, **End** | In the pages of a document: the first page, the last; where you write there, the ends of the line |
 | **Ctrl+Shift+A** | In the pages of a document: all pages, small, and back again |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
