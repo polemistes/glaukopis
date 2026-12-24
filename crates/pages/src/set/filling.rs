@@ -1168,8 +1168,10 @@ impl Maker<'_> {
         let there = |(m, (of, b)): &(usize, (&SheetBox, &PageBox))| {
             let Some(_) = of.of.away.filter(|_| *m != n && of.of.by == By::Page) else { return false };
             // Of two that would both have the room the one in front has it: a text that was put on a shape or on an image
-            // stands on that.
-            let has = me.away.is_none() || *m > n;
+            // stands on that. One that no text gives room for gives it itself; but not to a text that is said to lie
+            // behind it, unless it is that of the running text.
+            let is_behind = of.of.carries.flows() && of.of.order < me.order && me.carries != Carries::Text;
+            let has = *m > n || (me.away.is_none() && !is_behind);
             has && match &of.of.carries {
                 // What waits to be given something is no more than a frame in the window.
                 _ if of.of.carries.waits().is_some() => false,

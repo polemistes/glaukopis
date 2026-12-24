@@ -111,21 +111,28 @@ fn a_box_carries_one_element_wherever_in_the_document_it_stands() {
 }
 
 #[test]
-fn a_text_that_was_put_on_a_shape_stands_on_it() {
-    let with = |order: i32| {
-        let shape = json!({
-            "carries": "nothing", "empty": true, "ground": "#cccccc",
-            "inner": 0, "width": 200, "top": 0, "height": 100, "away": 8,
-        });
-        let at = json!({"inner": 40, "width": 120, "top": 20, "height": 60, "away": 8, "order": order});
-        let boxes = json!({"shape": shape, "words": element("a", at)});
+fn a_text_stands_on_what_lies_behind_its_box() {
+    let at = |order: i32, away: Value| json!({"inner": 40, "width": 120, "top": 20, "height": 60, "away": away, "order": order});
+    let behind = json!({"inner": 0, "width": 200, "top": 0, "height": 100, "away": 8});
+    let shape = {
+        let mut of = carrying(json!("nothing"), behind.clone());
+        of.as_object_mut().unwrap().extend([("empty".into(), true.into()), ("ground".into(), "#cccccc".into())]);
+        of
+    };
+    let with = |under: &Value, over: Value| {
+        let boxes = json!({"under": under, "words": element("a", over)});
         design(json!({"pages": {"first": {"boxes": boxes}}, "uses": {"all": {"page": "first", "then": ["text"]}}}))
     };
-    let all = doc(vec![told("a", 1, 6), told("b", 1, 40)]);
-    let (flow, pages) = made(&all, &with(1));
-    assert_eq!(stands_in(&flow, &pages, "a5"), ["1.words"]);
+    let all = doc(vec![told("a", 1, 6), told("c", 1, 30), told("b", 1, 40)]);
+    // One that others go round, and one that hides what it reaches.
+    for (under, away) in
+        [(&shape, json!(8)), (&element("c", behind.clone()), json!(8)), (&element("c", behind), Value::Null)]
+    {
+        let (flow, pages) = made(&all, &with(under, at(1, away)));
+        assert_eq!(stands_in(&flow, &pages, "a5"), ["1.words"]);
+    }
     // Where the shape lies in front the text goes round it, and there is no room beside it.
-    let (flow, pages) = made(&all, &with(-1));
+    let (flow, pages) = made(&all, &with(&shape, at(-1, json!(8))));
     assert!(stands_in(&flow, &pages, "a5").is_empty());
 }
 
