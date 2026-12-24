@@ -408,8 +408,10 @@ its `Unit` (`carried.rs`):
 - it may *come again* (`{"design": …, "repeats": "one"}`) for as long as any text on it has
   more to come, and the next in the row comes after that; or it does together with the one
   after it, which it faces (`"two"`). Where nothing in the row says it, the last comes again.
-- one that was *laid by hand*, with a design of its own (`own`), is always there. Any other
-  comes as the text does, and is passed by where the text has ended: so a page laid by hand
+- one that was *laid by hand*, with a design of its own (`own`), is always there. One of those that come
+  again that was only changed so (`changed`) is of them still, and stands in the place of one of them
+  (`Design::stands_for`); else it is the writer's own, and may stand among them (`Run::others`). A page that
+  was not laid by hand comes as the text does, and is passed by where the text has ended: so a page laid by hand
   that the text does not reach stands right after it (`Maker::coming`). Of the document's
   own row what is said to come again is there once too.
 - the running text goes on on one of them, the row's *home*. Elements with pages of
