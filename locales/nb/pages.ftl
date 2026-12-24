@@ -105,7 +105,7 @@ pages-thing-paragraph = Avsnitt
 pages-thing-heading = Overskrift
 pages-thing-note = Note
 pages-thing-picture = Bilde
-pages-thing-formula = Formel
+pages-thing-formula = Ligning
 pages-thing-table = Tabell
 # Ett av feltene i en tabell, med det som står i det.
 pages-cell = Celle
@@ -293,7 +293,7 @@ pages-in = I «{ $name }»
 pages-everywhere = Alle steder som dette
 pages-all-images = Alle bilder
 pages-all-tables = Alle tabeller
-pages-all-formulas = Alle formler
+pages-all-formulas = Alle ligninger
 pages-all-pages = Alle sider
 # Der dokumentet har sider av flere utforminger: alle med samme utforming som denne.
 pages-every-page = Alle sider som denne
@@ -561,7 +561,7 @@ pages-told-end = For få linjer står alene på denne siden, den siste før en n
 pages-told-past = { $what ->
     [table] Denne tabellen
     [picture] Dette bildet
-    [formula] Denne formelen
+    [formula] Denne ligningen
    *[text] Denne teksten
 } har ikke plass på noen side, og står nedenfor bunnen av siden.
 # Om en tabell som er snudd på siden, der hodet og den første raden er høyere enn siden er bred.

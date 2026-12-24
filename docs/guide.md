@@ -1317,11 +1317,11 @@ the width it was divided in; where the column on the next page is narrower, the
 row begins again there whole, and its first lines stand on both pages. Its
 columns are as wide as what is in them needs.
 
-**Make smaller to fit**, a switch in the panel of an image, a table or a formula,
+**Make smaller to fit**, a switch in the panel of an image, a table or an equation,
 makes it smaller where it is larger than the room where it stands, and no more
 than it must; said **Only here** it is of that one, and of **All images**, **All
-tables** or **All formulas** for all of them. It is on from the start for images
-and formulas, and off for tables. Off, the thing has its own size, what is past
+tables** or **All equations** for all of them. It is on from the start for images
+and equations, and off for tables. Off, the thing has its own size, what is past
 its box is not printed, and the sign at its corner says so. A table that is too
 wide has its letters made smaller with it where it is on; where it is off, its
 columns give way, as narrow as their words allow.
@@ -1384,7 +1384,7 @@ is marked but the space between two words, of that space.
 - **Applies to** is where it holds: **Only here**, or **This page**; in
   each element it stands in, by its own name, such as *In The tides*, and then it
   holds in that and in all under it; or **Everywhere like this**, which is
-  **All images**, **All tables** or **All formulas** of those, and for a
+  **All images**, **All tables** or **All equations** of those, and for a
   page **All pages**. What you have just adjusted goes along when you choose
   another. What Glaukopis makes, as an entry in the contents, is adjusted in an
   element or everywhere, and not alone.
@@ -1522,7 +1522,7 @@ beside its name, and **Fix** where it was asked for.
   row or its column, as you choose under **Applies to**. It stays with that cell, row or
   column when you put others in before it, and goes when you take it out. Figures in a
   column can be lined up by the point or the comma.
-- **What you say of a table, an image or a formula goes with it** where you move it:
+- **What you say of a table, an image or an equation goes with it** where you move it:
   dragged elsewhere in the text, put beside another or by itself again, or cut and
   pasted, in the same text, in another element or in another document. A copy is a
   thing of its own: it has what is said of it in the text, such as how wide it is,
@@ -1542,7 +1542,7 @@ beside its name, and **Fix** where it was asked for.
   size you gave it, and under its name stands how it is seen: **Shrunk to** *72 %*.
   **Room inside** is how far its words keep from its edges: nothing else keeps them in
   from the edge of the page.
-- **An image, a table or a formula** has **Make smaller to fit** (see *What stands on
+- **An image, a table or an equation** has **Make smaller to fit** (see *What stands on
   the pages*), and where its caption stands: under it, over it, beside it or on it. The
   caption is a paragraph, and is itself selected by a click on it.
 - **An element**, taken by the way in from its page and out, has its number, whether its
@@ -1948,10 +1948,10 @@ needs, and the image is made smaller to its room. Turned on their side, they
 are set so where they are higher than the page is wide, each on a page of its
 own.
 
-What nothing can hold all the same, as a formula higher than a page, or a
+What nothing can hold all the same, as an equation higher than a page, or a
 table turned on its side whose head and first row are higher than the page is
 wide, stands past the foot of the page, or past its side, and has the sign
-beside it: **This formula has no room on any page, and stands past the foot of
+beside it: **This equation has no room on any page, and stands past the foot of
 the page.** It is printed so, and said before the pages are printed.
 
 ### Pages laid one by one

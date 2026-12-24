@@ -113,7 +113,7 @@ pages-thing-paragraph = Paragraph
 pages-thing-heading = Heading
 pages-thing-note = Note
 pages-thing-picture = Image
-pages-thing-formula = Formula
+pages-thing-formula = Equation
 pages-thing-table = Table
 # One of the fields of a table, with what is in it.
 pages-cell = Cell
@@ -310,7 +310,7 @@ pages-everywhere = Everywhere like this
 # Of an image, a table and a formula: all of them in the document.
 pages-all-images = All images
 pages-all-tables = All tables
-pages-all-formulas = All formulas
+pages-all-formulas = All equations
 pages-all-pages = All pages
 # Where the document has pages of several designs: all of the same design as this one.
 pages-every-page = Every page like this
@@ -568,7 +568,7 @@ pages-told-end = Too few lines stand alone on this page, the last before a new p
 pages-told-past = { $what ->
     [table] This table
     [picture] This image
-    [formula] This formula
+    [formula] This equation
    *[text] This text
 } has no room on any page, and stands past the foot of the page.
 # Of a table turned on its side whose head and first row are higher than the page is wide.

@@ -637,8 +637,8 @@ try {
       const on = () => app.panel.value('fits');
       check('it is on from the start', (await on()) === 'On', String(await on()));
       const holds = await app.panel.places();
-      check('it holds here alone, in its element, or for all formulas', holds.includes('All formulas') && holds.some((w) => /^In \S/.test(w)), holds.join(' | '));
-      await app.panel.applies('All formulas');
+      check('it holds here alone, in its element, or for all equations', holds.includes('All equations') && holds.some((w) => /^In \S/.test(w)), holds.join(' | '));
+      await app.panel.applies('All equations');
       await follows(() => app.panel.turn('fits'));
       await app.screenshot('levels-34');
       check('turned off, it is off', (await on()) === 'Off', String(await on()));
