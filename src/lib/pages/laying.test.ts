@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { designPath, laying, saidAlone, writeFollowing, writeLaid } from './laying';
+import { designPath, laying, ownDesignIn, saidAlone, writeFollowing, writeLaid } from './laying';
 
 describe('pages laid by hand', () => {
   it('are written as the core says, all that was said of a design that is let go first', () => {
@@ -24,6 +24,15 @@ describe('pages laid by hand', () => {
       'uses/all/then': ['page-b', 'text'],
       'pages/page-b': { own: true },
     });
+  });
+
+  it('are given a design of their own, which is known by its name', () => {
+    const say = {
+      'uses/all/then': ['page-b', 'text'],
+      'pages/page-b': { own: true, based: 'text' },
+    };
+    expect(ownDesignIn({ say, page: 2 })).toBe('page-b');
+    expect(ownDesignIn({ say: { 'pages/design-b': { name: 'Two' } }, page: 2 })).toBeNull();
   });
 
   it('name what they make by a new id that the core takes', () => {

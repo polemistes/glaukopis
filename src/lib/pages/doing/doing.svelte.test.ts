@@ -80,6 +80,9 @@ vi.mock('$lib/api/pages', () => ({
   // Each thing that is done is told as another change of the design, as the core tells it.
   pagesLay: async (_: string, number: number, what: Laying): Promise<Laid> => {
     core.laid.push([number, what]);
+    // One that is given a design has one of its own from then on.
+    if (what.do === 'design')
+      return { say: { [`pages/page-${what.id}`]: { own: true, based: what.name } }, page: number };
     return { say: { [`pages/${what.do}`]: 'laid' }, page: number };
   },
   pagesStop: async () => {},
@@ -729,7 +732,9 @@ describe('where a box stands', () => {
     expect([page, what.do]).toEqual([1, 'design']);
     const id = (what as { id: string }).id;
     expect(project.adjustmentsOf(place.element!)).toEqual([]);
-    expect(project.designSaid(PROJECT)).toMatchObject({ [`pages/${id}/boxes/b1`]: kept });
+    expect(project.designSaid(PROJECT)).toMatchObject({
+      [`pages/page-${id}/boxes/b1`]: kept,
+    });
     expect(taking.taken?.box?.name).toBe('b1');
   });
 });

@@ -11,7 +11,7 @@ import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { goneFrom, keptBy, type Carried } from '../drawn-boxes';
-import { designPath, laying, writeLaid } from '../laying';
+import { designPath, laying, ownDesignIn, writeLaid } from '../laying';
 
 /** What a box is kept by where it follows the text of its page; nothing where the page has no text beside it. */
 function textBeside(project: Project, at: string, map: PageMap, { said, name }: Whole) {
@@ -50,7 +50,8 @@ export async function laidByHand(
   if (map.own && map.design) return { laid: null, design: map.design };
   const what = laying('design', { name: map.design ?? '', every: false });
   const laid = map.design ? await pagesLay(key, map.number, what) : null;
-  return laid && what.do === 'design' ? { laid, design: what.id } : null;
+  const design = laid && ownDesignIn(laid);
+  return design ? { laid, design } : null;
 }
 
 /** Has a box that follows the text always be on the page it is on now, in the design that this has alone. */

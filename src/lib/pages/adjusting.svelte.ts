@@ -80,7 +80,7 @@ import {
 import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
-import { designPath, laying, writeLaid } from './laying';
+import { designPath, writeLaid } from './laying';
 import {
   backFrom,
   designOfPath,
@@ -742,19 +742,17 @@ export class Adjusting {
       this.change(() => letCopyGo(this.#project, this.#at, box.name));
     } else if (place?.at === 'here') {
       // Of this page alone: it becomes one laid by hand, whose own design has all that it had but the box.
-      const what = laying('design', { name: now.map?.design ?? '', every: false });
-      const laid = now.map?.design ? await pagesLay(this.#pages.key, now.way.page, what) : null;
-      if (laid && what.do === 'design') {
-        const path = `${designPath(what.id)}/boxes/${asStep(box.name)}`;
-        const say = Object.fromEntries(
-          Object.entries(laid.say).filter(([at]) => at !== path && !at.startsWith(`${path}/`)),
-        );
-        this.change(() => {
-          writeLaid(this.#project, this.#at, { ...laid, say });
-          letBoxGo(this.#project, this.#at, path);
-        });
-        return;
-      }
+      const page = now.map ? await laidByHand(this.#pages.key, now.map) : null;
+      if (!page?.laid) return;
+      const { laid, design } = page;
+      const path = `${designPath(design)}/boxes/${asStep(box.name)}`;
+      const say = Object.fromEntries(
+        Object.entries(laid.say).filter(([at]) => at !== path && !at.startsWith(`${path}/`)),
+      );
+      this.change(() => {
+        writeLaid(this.#project, this.#at, { ...laid, say });
+        letBoxGo(this.#project, this.#at, path);
+      });
     } else if (box.path && place) {
       // Of all boxes of a text, this one, as the document says it.
       const [design, element] =

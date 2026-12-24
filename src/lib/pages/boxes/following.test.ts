@@ -7,7 +7,7 @@ const laid = { say: { 'pages/new': { based: 'text', own: true } }, page: 2 };
 vi.mock('$lib/api/pages', () => ({
   pagesLay: async (_: string, __: number, what: { id: string }) => ({
     ...laid,
-    say: { [`pages/${what.id}`]: laid.say['pages/new'] },
+    say: { [`pages/page-${what.id}`]: laid.say['pages/new'] },
   }),
 }));
 

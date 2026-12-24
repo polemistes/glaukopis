@@ -379,6 +379,19 @@ fn a_page_is_added_after_all_that_come_again_and_stays_there() {
 }
 
 #[test]
+fn a_page_that_is_moved_past_all_that_come_again_is_told_where_it_then_is() {
+    let long = doc(vec![told("a", 1, 2000)]);
+    let (d, _, _) = lay_on(&long, &design(json!({})), 2, Laying::After { id: "x".into() });
+    let (d, before, _) = lay_on(&long, &d, 4, Laying::AfterRun { id: "y".into() });
+    let last = before.pages.len();
+    assert!(last > 6 && names(&before)[2] == own("x") && names(&before)[last - 1] == own("y"));
+    let (d, after, laid) = lay_on(&long, &d, 3, Laying::Move { count: 1, to: last });
+    assert_eq!((names(&after)[last - 2..].to_vec(), laid.page), (vec![own("x"), own("y")], last - 1));
+    let (_, back, laid) = lay_on(&long, &d, last - 1, Laying::Move { count: 1, to: 2 });
+    assert_eq!((names(&back)[1].clone(), laid.page), (own("x"), 2));
+}
+
+#[test]
 fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
     let (all, d) = with_two(900, 400);
     let before = book(&all, &d);

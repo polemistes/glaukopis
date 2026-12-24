@@ -480,6 +480,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 _ if to.checked_sub(1)? == book.pages.len() || is_after(book, &run, to - 1) => None,
                 _ => return None,
             };
+            let is_before = there.is_some();
             let (at, there) = match there {
                 Some(there) => {
                     let (reached, places) = run.reached(&[there]);
@@ -495,7 +496,12 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             }
             let moving: Vec<InRow> = list.drain(at..at + count).collect();
             let there = if there > at { there - count } else { there };
-            out.page = (number + there).saturating_sub(at).max(1);
+            // Before a page it takes the place of that, however many of those between have one place in the row.
+            out.page = match is_before {
+                true if *to > number => to - count,
+                true => *to,
+                false => (number + there).saturating_sub(at).max(1),
+            };
             list.splice(there..there, moving);
         }
         Laying::Design { name, every, id } => {

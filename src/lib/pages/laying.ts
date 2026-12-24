@@ -14,7 +14,7 @@
  */
 
 import { pagesLay, type Laid, type Laying, type PageLaid } from '$lib/api/pages';
-import { asStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
@@ -38,6 +38,16 @@ export function writeLaid(project: Project, at: string, laid: Laid, element = at
   }
   Object.assign(changes, laid.say);
   sayDesignIn(project, at, changes, element);
+}
+
+/** The design that a page is given that is laid by hand, by the name that the core gives it; nothing where it is given none. */
+export function ownDesignIn({ say }: Laid): string | null {
+  for (const [path, said] of Object.entries(say)) {
+    const [pages, name, ...more] = path.split('/').map(fromStep);
+    const isOwn = !!said && typeof said === 'object' && 'own' in said && said.own === true;
+    if (pages === 'pages' && name && !more.length && isOwn) return name;
+  }
+  return null;
 }
 
 /** What says that a page follows the text: said in the element that has the letter it stands after, by its design. */
