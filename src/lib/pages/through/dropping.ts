@@ -18,6 +18,7 @@ import { ELEMENTS_OF, elementsOf } from '$lib/projects/elements-of';
 import type { ElementsPayload } from '$lib/projects/elements-of';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DragPayload } from '$lib/ui/drag.svelte';
+import { withSame } from '../boxes/contained';
 import { pathFor, placeSaid, sayOfDrawn, drawnOf, type Rect } from '../drawn-boxes';
 import { isPictureBox } from '../ways';
 
@@ -174,13 +175,15 @@ export function newBoxSaid(
  * it. Whoever calls it makes the step of undo.
  */
 export function giveToBox(project: Project, at: string, map: PageMap, box: MapBox, id: string) {
-  const carries = { element: id };
+  const said: BoxSaid = { carries: { element: id } };
   const drawn = drawnOf(project, box);
   if (drawn) {
-    sayOfDrawn(project, at, drawn, { carries }, map);
+    sayOfDrawn(project, at, drawn, said, map);
     return true;
   }
   if (!box.path) return false;
-  sayDesignIn(project, at, { [`${pathFor(box.path, map.design)}/carries`]: carries });
+  const path = pathFor(box.path, map.design);
+  const all = Object.entries(withSame(project, said, box));
+  sayDesignIn(project, at, Object.fromEntries(all.map(([of, value]) => [`${path}/${of}`, value])));
   return true;
 }

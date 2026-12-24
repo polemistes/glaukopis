@@ -6,7 +6,7 @@
  * chapter: only what the document itself says.
  */
 
-import type { MapBox, PageOf, Trouble } from '$lib/api/pages';
+import type { BoxSaid, MapBox, PageOf, Trouble } from '$lib/api/pages';
 import type { Block } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { inHand, kindName, specOf } from '$lib/editor/base/kinds';
@@ -15,6 +15,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
 import { carried, elementName, pageName, styleTold, type About } from '../told';
+import { isPictureBox } from '../ways';
 
 /**
  * Whether what a box contains is chosen in its panel: of one that was drawn,
@@ -28,6 +29,26 @@ export function offersContains(box: MapBox | undefined): box is MapBox {
   // One that waits for an image or an element is given one by choosing it as well as by dragging it there.
   if (box.waits || ['element', 'nothing'].includes(box.carries)) return true;
   return !!box.drawn && box.carries === 'text';
+}
+
+/** Whether an element is an image and nothing else. */
+export function isImageAlone(project: Project, id: string): boolean {
+  const all = project
+    .blocksOf(id)
+    .filter((block) => block.kind !== 'paragraph' || block.content.length);
+  return all.length === 1 && all[0].kind === 'figure';
+}
+
+/**
+ * What a box of a design says with what it is to contain: an image does not go on, and is the same on every page that
+ * has the box; where a text takes the place of one, that goes on again.
+ */
+export function withSame(project: Project, said: BoxSaid, box?: MapBox): BoxSaid {
+  if (!('carries' in said) || 'same' in said) return said;
+  const { carries } = said;
+  const id = carries && typeof carries === 'object' && 'element' in carries ? carries.element : '';
+  if (id && isImageAlone(project, id)) return { ...said, same: true };
+  return box?.same && isPictureBox(box) ? { ...said, same: undefined } : said;
 }
 
 /** What the button of a box says that it contains. */

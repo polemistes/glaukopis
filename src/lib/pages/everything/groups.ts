@@ -198,7 +198,6 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'picture-box': [
     group('', 'boxWidth boxHeight around boxAway fit shrink'),
-    group('', 'same'),
     group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn empty'),
     group('shapes', 'shape corners'),
     GROUND_CUT,
@@ -751,8 +750,9 @@ function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
     case 'mirror':
       // That of the running text is as wide as the margins are apart, where nothing is said of where it stands.
       return comes && (box.carries !== 'text' || [told?.look.inner, told?.look.outer].some(isSaid));
+    // An image is the same on every page that has it.
     case 'same':
-      return comes && ofElement;
+      return comes && ofElement && !image;
     case 'heading':
       return ofElement && !image;
     case 'anew':

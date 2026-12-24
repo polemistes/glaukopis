@@ -3,6 +3,8 @@ import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
 import { ELEMENTS_OF } from '$lib/projects/elements-of';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
+import { writeBody } from '$lib/project/model/blocks';
+import { elementWith } from '../adding/picture';
 import { drawBox, drawnBy, drawnIn } from '../drawn-boxes';
 import {
   AWAY,
@@ -149,6 +151,26 @@ describe('an element given to a box that is there', () => {
     const { project, dogs } = document();
     const map = { ...page(), design: 'opening' };
     giveToBox(project, PROJECT, map, box('aside', { path: 'pages/text/boxes/aside' }), dogs);
+    expect(project.designSaid(PROJECT)).toEqual({
+      'pages/opening/boxes/aside/carries': { element: dogs },
+    });
+  });
+
+  it('is the same on every page that has the box where it is an image, and goes on where it is a text again', () => {
+    const { project, dogs } = document();
+    const map = { ...page(), design: 'opening' };
+    const owl = project.addChild(PROJECT, { title: 'Owl' })!;
+    const blocks = elementWith({ hash: 'a1', name: 'owl.png', extension: 'png' }).blocks;
+    project.transact(() => writeBody(project.fragment(owl, 'body')!, blocks));
+    const path = 'pages/text/boxes/aside';
+    giveToBox(project, PROJECT, map, box('aside', { path }), owl);
+    expect(project.designSaid(PROJECT)).toEqual({
+      'pages/opening/boxes/aside/carries': { element: owl },
+      'pages/opening/boxes/aside/same': true,
+    });
+    const things = [{ kind: 'picture' }] as MapBox['things'];
+    const shown = box('aside', { path, carries: 'element', said: owl, same: true, things });
+    giveToBox(project, PROJECT, map, shown, dogs);
     expect(project.designSaid(PROJECT)).toEqual({
       'pages/opening/boxes/aside/carries': { element: dogs },
     });

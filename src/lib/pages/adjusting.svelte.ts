@@ -64,6 +64,7 @@ import {
   type Taken,
   type Target,
 } from './adjusting';
+import { withSame } from './boxes/contained';
 import { goingHere } from './boxes/going';
 import {
   aloneOf,
@@ -520,8 +521,12 @@ export class Adjusting {
     const [map, box] = [now?.map, now?.there?.box];
     if (!now || !map || !box?.path || fromWay(now.way) !== 'box') return false;
     const { path } = box;
-    const alone = aloneOf(project, at, map, box);
-    if (alone && !to.alone && to.at !== 'here' && to.at !== 'through') {
+    const was = aloneOf(project, at, map, box);
+    if (was && !to.alone && to.at !== 'here' && to.at !== 'through') {
+      const alone: Carried =
+        'drawn' in was
+          ? { drawn: { ...was.drawn, said: { ...withSame(project, was.drawn.said) } } }
+          : { ...was, said: withSame(project, was.said) };
       const there = pathFor(path, to.at === 'within' ? map.design : to.of);
       this.change(() =>
         to.at === 'on' && now.among?.after
@@ -721,7 +726,10 @@ export class Adjusting {
     const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
     const said = (name: string) => settingPath(this.#project, this.#at, path, name);
     const changes = Object.fromEntries(
-      Object.entries(more).map(([name, value]) => [said(name), value]),
+      Object.entries(withSame(this.#project, more, box)).map(([name, value]) => [
+        said(name),
+        value,
+      ]),
     );
     this.change(() => {
       sayDesignIn(this.#project, this.#at, changes, place.element);

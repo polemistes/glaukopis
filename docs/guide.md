@@ -1441,8 +1441,8 @@ What opens as you write, to choose a work or a field, or to write a note or a fo
 beside what it is of.
 
 **A box with nothing in it** is written in too: one you have just drawn at once, another as any text,
-by a click more. With the first letter it gets an element of its own in *Boxes* (see *What a box
-contains*), which is named by its first words when you leave it. Where the text of a box ends before
+by a click more. With the first letter, or with a **Field** that is put in there, it gets an element of its own in
+*Boxes* (see *What a box contains*), which is named by its first words when you leave it. Where the text of a box ends before
 it, the cursor goes to the end of that text.
 
 ### What can be done with it
@@ -1802,7 +1802,8 @@ name while the pages of the document are shown, so that you see what is left to 
 Under it stands what is said of the text in the box:
 
 - **On the next page**, of a box that comes on many pages: the text **Goes on** there, or is **The
-  same** on each, as a header is. It can be the same where all of it has room in the first of its boxes;
+  same** on each, as a header is. It can be the same where all of it has room in the first of its boxes. An
+  image is the same on every page;
 - **Continued on page** prints a line at the foot of the box where its text goes on on another page, with the
   number of that, and **Continued from page** one at the top where it comes from another. Where it does
   neither there is no line, and its room is the text's. What it says is yours: write in it on the page, or in
