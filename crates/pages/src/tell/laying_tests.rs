@@ -10,7 +10,7 @@ use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::reading_tests::{read_whole, shows, with_boxed, with_number};
 use crate::read::settings::Said;
-use crate::read::sheet::Repeats;
+use crate::read::sheet::{Repeats, Waits};
 use crate::set::book::Book;
 use crate::set::source::Spot;
 use crate::tell::map_tests::maps_are_right;
@@ -136,7 +136,7 @@ fn a_page_whose_boxes_are_copied_has_them_waiting_for_what_they_carry() {
     assert_eq!(laid.page, 2);
     assert_eq!(names(&after)[..2], [own("x"), own("y")]);
     let copied = after.pages[1].boxes.iter().find(|b| &*b.name == "one").expect("the box is copied");
-    assert_eq!((copied.carries, copied.named.as_deref(), copied.stays), ("nothing", None, true));
+    assert_eq!((copied.carries, copied.named.as_deref(), copied.waits), ("element", Some(""), Some(Waits::Element)));
     assert_eq!(copied.look.ground, Some("#eeeeee".into()));
     // Given another element, that stands there.
     let path = format!("pages/{}/boxes/one/carries", own("y"));
@@ -188,11 +188,11 @@ fn a_design_made_of_a_page_is_its_boxes_without_what_they_carry_and_is_chosen_fo
     assert!(told.own);
     let made = &d.pages["design-m"];
     assert_eq!(made["name"], json!("Two texts"));
-    assert_eq!(made["boxes"]["one"]["carries"], json!("nothing"));
+    assert_eq!(made["boxes"]["one"]["carries"], json!({"element": ""}));
     // Chosen for the other page, its boxes are there and wait for what they carry; the first page keeps its.
     let (_, after, _) = lay_on(&all, &d, 2, Laying::Design { name: "design-m".into(), every: false, id: "z".into() });
-    let waits: Vec<(&str, &str)> = after.pages[1].boxes.iter().map(|b| (&*b.name, b.carries)).collect();
-    assert!(waits.contains(&("one", "nothing")) && waits.contains(&("two", "nothing")), "{waits:?}");
+    let waits: Vec<&str> = after.pages[1].boxes.iter().filter(|b| b.waits.is_some()).map(|b| &*b.name).collect();
+    assert_eq!(waits, ["one", "two"]);
     assert_eq!(stands_in(&after.flow, &after.pages, "a1"), ["1.one"]);
 }
 
@@ -477,6 +477,13 @@ fn pages_that_come_again_are_one_run_though_the_writers_own_stand_among_them() {
     assert_eq!(names(&away), [own("x"), own("y")]);
     let (_, off, _) = lay_on(&long, &d, 4, repeat(Repeats::Not));
     assert_eq!(names(&off), ["text".into(), own("x"), own("y")]);
+    // One of them that is changed by hand is one of them still, and a copy of one is the writer's own.
+    let changed = Laying::Design { name: "text".into(), every: false, id: "z".into() };
+    for (laying, at, repeats) in [(changed, 3, one), (Laying::Copy { id: "z".into() }, 4, None)] {
+        let (_, after, _) = lay_on(&long, &d, 4, laying);
+        let told = laid_of(&after, at).unwrap();
+        assert_eq!((names(&after)[at].clone(), told.repeats, told.added), (own("z"), repeats, repeats.is_some()));
+    }
 }
 
 /// A page comes again since its box `one` is to be on every page like it: as the window writes it, which has the box

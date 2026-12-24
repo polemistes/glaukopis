@@ -26,8 +26,8 @@
 //!   it, so that the two go on facing each other.
 //! - **A page with a box that is to be on every page like it** comes again from then on, where it does not already
 //!   ([`Laying::Again`]): a page is made of it, with its look and without its boxes, that comes again after it; and it is
-//!   made on that itself, so that what else is on it stays on it alone. It is the first of those then, as any is that
-//!   was changed by hand and has all their boxes ([`Design::stands_for`]).
+//!   made on that itself, so that what else is on it stays on it alone. It is the first of those then: one of them that
+//!   was changed by hand, as any is that is laid by hand where it comes again ([`Design::stands_for`]).
 //! - **A page that follows the text** has no place in the row, but a letter that it stands after (`On::After`), and a
 //!   design of its own as a page of the row that is laid by hand has. The window writes the letter, which is worked out
 //!   here ([`Laid::follows`]): of the page that is added beside such a one, that is copied, moved, or no longer
@@ -51,7 +51,7 @@ use crate::read::carried::Pages;
 use crate::read::design::{Design, TEXT, step_of};
 use crate::read::reading::{Element, What};
 use crate::read::settings::Said;
-use crate::read::sheet::{ALL, BASED, BOXES, Carries, InRow, LEFT, NAME, OWN, Repeats, Use};
+use crate::read::sheet::{ALL, BASED, BOXES, CHANGED, Carries, InRow, LEFT, NAME, OWN, Repeats, Use};
 use crate::set::book::Book;
 use crate::set::flow::{Of, Stands};
 use crate::set::paging::Page;
@@ -668,7 +668,15 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 page(&now, said);
             } else {
                 let own = own_name(id)?;
-                page(&own, json!({OWN: true, BASED: name}));
+                let is_one_of_them = those.again && design.stands_for(&now) == name;
+                page(
+                    &own,
+                    if is_one_of_them {
+                        json!({OWN: true, CHANGED: true, BASED: name})
+                    } else {
+                        json!({OWN: true, BASED: name})
+                    },
+                );
                 list[at] = own.into();
             }
         }
@@ -888,7 +896,7 @@ fn apart_from_its_boxes(design: &Design, now: &str, made: &str) -> (Value, Value
         }
         _ => json!({}),
     };
-    let mut alone = json!({OWN: true, BASED: made, BOXES: own(&mut whole)});
+    let mut alone = json!({OWN: true, CHANGED: true, BASED: made, BOXES: own(&mut whole)});
     if let Some(Value::Object(left)) = whole.get_mut(LEFT) {
         alone[LEFT] = json!({BOXES: own(left)});
     }
@@ -1183,6 +1191,7 @@ fn copy_of(book: &Book, n: usize, now: &str) -> Value {
         serde_json::Map::from_iter([(BASED.to_owned(), Value::from(now))])
     };
     said.insert(OWN.into(), true.into());
+    said.remove(CHANGED);
     said.remove(NAME);
     if let Some(Value::Object(drawn)) =
         book.pages[n].alone.as_deref().and_then(|a| a.get(crate::read::adjusting::DRAWN))
@@ -1203,12 +1212,10 @@ fn emptied(said: &mut serde_json::Map<String, Value>) {
     let Some(Value::Object(boxes)) = said.get_mut(BOXES) else { return };
     for of in boxes.values_mut() {
         let Value::Object(of) = of else { continue };
-        let names = of
-            .get("carries")
-            .and_then(Value::as_object)
-            .is_some_and(|c| c.contains_key("element") || c.contains_key("figure"));
-        if names {
-            of.insert("carries".into(), "nothing".into());
+        let carries = of.get("carries").and_then(Value::as_object);
+        let kind = ["element", "figure"].into_iter().find(|kind| carries.is_some_and(|c| c.contains_key(*kind)));
+        if let Some(kind) = kind {
+            of.insert("carries".into(), json!({kind: ""}));
             of.insert("empty".into(), true.into());
         }
     }

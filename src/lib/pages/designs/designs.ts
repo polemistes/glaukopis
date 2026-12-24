@@ -179,9 +179,9 @@ export function smallOf(map: PageMap, width: number, height: number): DesignShow
 const WAITS_AT_LEAST = { width: 36, height: 24 };
 
 /**
- * The boxes of a page that wait to be told what they contain: those that
- * contain nothing and are large enough to hold something, each with which of
- * its name it is (`BoxOf.nth`). A line or a shape is seen by its colour, and waits for nothing.
+ * The boxes of a page that wait to be told what they contain: those of a design that had something, and those that
+ * contain nothing and of which nothing is seen, where they are large enough to hold something; each with which of its
+ * name it is (`BoxOf.nth`). A line or a shape is something by itself, and waits for nothing.
  */
 export function waitingIn(map: PageMap): { box: MapBox; nth: number }[] {
   const seen = new Map<string, number>();
@@ -189,7 +189,8 @@ export function waitingIn(map: PageMap): { box: MapBox; nth: number }[] {
   for (const box of map.boxes) {
     const nth = seen.get(box.name) ?? 0;
     seen.set(box.name, nth + 1);
-    if (box.carries !== 'nothing' || box.byLine || box.ground || box.border) continue;
+    const isBare = box.carries === 'nothing' && !box.ground && !box.border;
+    if (box.byLine || !(box.waits || isBare)) continue;
     if (box.width < WAITS_AT_LEAST.width || box.height < WAITS_AT_LEAST.height) continue;
     out.push({ box, nth });
   }

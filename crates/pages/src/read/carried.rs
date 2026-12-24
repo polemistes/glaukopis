@@ -104,7 +104,8 @@ impl Unit {
             let is = |n: usize| {
                 n + last < 2 * first
                     && (first..=last).zip(&row[n..]).all(|(at, came)| {
-                        came.design == row[at].design || design.stands_for(&came.design) == row[at].design
+                        came.design == row[at].design
+                            || (design.stands_for(&came.design) == row[at].design && !design.lacks_a_box(&came.design))
                     })
             };
             let came = (since..first).any(is);

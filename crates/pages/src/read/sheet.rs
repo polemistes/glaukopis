@@ -35,6 +35,9 @@ pub const LEFT: &str = "left";
 pub(crate) const BOXES: &str = "boxes";
 /// A design of pages that is one page's own, laid by hand: what is said of that page alone is said in it (`laying.rs`).
 pub const OWN: &str = "own";
+/// The same, where that page is one of those that come again, and was only changed by hand: it hangs together with them,
+/// and is none that the writer has put among them.
+pub const CHANGED: &str = "changed";
 /// What the writer calls a design of pages that was made of a page.
 pub const NAME: &str = "name";
 /// No page is less wide or high than this.
@@ -880,17 +883,21 @@ impl Design {
         self.pages.get(name).and_then(|said| said.get(OWN)).and_then(Value::as_bool).unwrap_or(false)
     }
 
-    /// The design that a page comes for: of one laid by hand that has all the boxes of the design it is made on, that,
-    /// as it is one of those of that design that was changed; else its own.
+    /// The design that a page comes for: of one of those that come again that was changed by hand, that which they
+    /// have; else its own.
     pub(crate) fn stands_for<'a>(&'a self, name: &'a str) -> &'a str {
-        let Some(said) = self.pages.get(name).filter(|_| self.is_own(name)) else { return name };
+        let changed = |said: &&Said| said.get(CHANGED).and_then(Value::as_bool).unwrap_or(false);
+        let Some(said) = self.pages.get(name).filter(|_| self.is_own(name)).filter(changed) else { return name };
+        said.get(BASED).and_then(Value::as_str).filter(|on| !on.trim().is_empty()).unwrap_or(TEXT)
+    }
+
+    /// Whether a design lets go of a box of that which it is made on, at either side.
+    pub(crate) fn lacks_a_box(&self, name: &str) -> bool {
         let lacks = |said: &Said| {
             said.get(BOXES).and_then(Value::as_object).is_some_and(|boxes| boxes.values().any(Value::is_null))
         };
-        if lacks(said) || said.get(LEFT).and_then(Value::as_object).is_some_and(lacks) {
-            return name;
-        }
-        said.get(BASED).and_then(Value::as_str).filter(|on| !on.trim().is_empty()).unwrap_or(TEXT)
+        let Some(said) = self.pages.get(name) else { return false };
+        lacks(said) || said.get(LEFT).and_then(Value::as_object).is_some_and(lacks)
     }
 
     /// The boxes of a design in their order, as they are at either side.

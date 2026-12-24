@@ -363,8 +363,9 @@ async function pastePage(on: On, page: number, { design, boxes: had }: PageHeld)
   for (const [name, said] of Object.entries(boxes)) {
     const one = had.get(name);
     const { carries } = (said ?? {}) as BoxSaid;
-    // The core tells what named something as empty, to be told what it contains.
-    if (!one || carries !== 'nothing') continue;
+    // The core tells what named something as waiting, to be told what it contains.
+    const waits = typeof carries === 'object' && Object.values(carries).includes('');
+    if (!one || !waits) continue;
     // What is the same on every page, as a header, is that on this one too.
     const isSame = (said as BoxSaid).same === true && one.is === 'box' && one.text;
     const element =

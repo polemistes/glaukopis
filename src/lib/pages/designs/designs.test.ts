@@ -211,12 +211,14 @@ describe('a page laid by hand', () => {
         box({ name: 'first' }),
         box({ name: 'rule', height: 1 }),
         box({ name: 'circle', ground: '#b0412f', shape: 'round' }),
+        box({ name: 'song', carries: 'element', waits: 'element', ground: '#eeeeee' }),
         box({ name: 'first', y: 200 }),
         box({ name: 'text', carries: 'text' }),
       ]),
     );
     expect(waiting.map(({ box, nth }) => [box.name, nth])).toEqual([
       ['first', 0],
+      ['song', 0],
       ['first', 1],
     ]);
   });

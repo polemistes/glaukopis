@@ -16,9 +16,11 @@
     waits: readonly Waiting[];
     /** So many pixels a point is shown as. */
     scale: number;
+    /** What a box is for is not said in it: on a page laid by hand it is chosen there (`designs/Designing.svelte`). */
+    bare?: boolean;
   }
 
-  let { waits, scale }: Props = $props();
+  let { waits, scale, bare = false }: Props = $props();
 
   /** How high the frame is, in pixels, for the words to stand under the sign. */
   const UNDER = 48;
@@ -28,7 +30,7 @@
   {@const high = box.height * scale}
   <div
     class="waiting"
-    class:low={box.waits && high < UNDER}
+    class:low={box.waits && !bare && high < UNDER}
     class:bare={!box.waits}
     data-waits={box.waits}
     data-waiting={box.waits ? box.name : undefined}
@@ -39,7 +41,7 @@
     style:height="{high}px"
     style:transform={box.turn ? `rotate(${box.turn}deg)` : null}
   >
-    {#if box.waits}
+    {#if box.waits && !bare}
       {#if box.waits === 'image'}<Image size={16} />{:else}<FileText size={16} />{/if}
       <span>{t(box.waits === 'image' ? 'pages-waits-image' : 'pages-waits-element')}</span>
     {/if}

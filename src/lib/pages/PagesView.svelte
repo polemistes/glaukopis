@@ -1419,7 +1419,7 @@
               ></canvas>
               <Folds folds={pages.pages[i].folds} {scale} />
               {#if pages.pages[i].waits?.length}
-                <Waiting waits={pages.pages[i].waits!} {scale} />
+                <Waiting waits={pages.pages[i].waits!} {scale} bare={!!pages.pages[i].laid?.own} />
               {/if}
               {#if bordered.shown && bordered.maps.get(n)}
                 <Borders map={bordered.maps.get(n)!} {scale} />
