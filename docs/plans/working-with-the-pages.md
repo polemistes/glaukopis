@@ -12,10 +12,9 @@ The means is one way of working: **a thing on a page is selected, and then chang
 the same way whatever it is. The box that holds the text of a novel is selected and
 changed as a box on a poster is.
 
-There are four steps. The code is moved, with nothing changed for the writer. The owner
-gets a sketch that can be clicked, and judges it; it does not wait for the moving. Only then
-is anything built: what the page engine is to be able to do, and then the window, which is
-written out when the sketch is judged.
+There are four steps. The code is moved, with nothing changed for the writer: done. The owner
+gets a sketch that can be clicked, and judges it: done. Then what the page engine is to be able to
+do is built, and then the window. The owner says when each of these two begins.
 
 **The obviously right thing, most of the time, is enough** (the owner, 2026-12-23). The program
 is not to take care of everything that can happen to a text and its pages: sometimes the writer
@@ -314,10 +313,10 @@ done. Nobody else builds meanwhile.
 *Done when* the test holds, all tests and the 20 scripts of the pages pass, and nothing
 the writer sees is another.
 
-## Step 2. A sketch that can be clicked
+## Step 2. A sketch that can be clicked: done 2026-12-24
 
 It opens in the browser, outside the program: `docs/plans/working-with-the-pages/sketch.html`.
-Made 2026-12-23, and to be judged by the owner. It looks as Glaukopis does. Its text is set
+Made 2026-12-23, and tried and judged by the owner until 2026-12-24. It looks as Glaukopis does. Its text is set
 simply by the sketch itself, so that it moves as things are moved; it is not as good as
 Glaukopis' own. It follows *One kind of page and one kind of box*, and has the list of elements at
 the left, with the number of the page that each stands on, and *Boxes* last. There are five projects:
@@ -441,80 +440,226 @@ and not explained.
 Nothing on the list of what was to be settled is left. What can be done with what is the table in
 `the-rest-of-the-program.md`.
 
-*Done when* the owner has tried the sketch as it is now, and says so. Step 4 is then written out by what is settled.
-**Nothing of steps 3 and 4 is built before that**, and the owner says when each begins.
+**The sketch is kept until step 4 is done**, and shows how everything below is to behave and what it is called. Where
+it and this plan say different things, the owner is asked.
 
 ## Step 3. What the page engine is to be able to do
 
-One thing at a time, each into `main` when it is done. Nothing in the engine is to take the text of
-one element for the main text.
+One point at a time, in this order, each into `main` when it is done. Nothing in the engine is to take the text of
+one element for the main text. How the engine goes about its work, and where a change is made, is in
+`crates/pages/README.md`; the files named here are in `crates/pages/src/`, in the folder of their part.
 
-1. **A text in any box can do what the main text can.** Today chapters in an element that is in a box
-   have no pages of their own (`settle_with` in `carried.rs`), a page break that is written does
-   nothing, lines are not numbered, notes do not go into the box for notes, and what no longer fits
-   is not looked for. And the box of the main text cannot be as high as what is in it, nor have a
-   text style. (21, 36 and 37 in `page-engine-doubts.md`.)
-2. **A box can show any element under the typeset one that is in no other text on the pages**, also one under an
-   element that is *Not printed*, and nothing is taken out of a text for a box any more (`settle` in
-   `carried.rs`). That the element stands under the typeset one is so already.
-3. **A text of its own is as a new document**: its levels, its numbers, its name that is not printed,
-   its document type or none. Today it is numbered, and has its levels, by where it stands in the
-   tree (`reading.rs`).
-4. **Any page in a row can repeat**, with others after it. Today it is always the last of the pages of
-   a document, or of an element (`pages_of` in `sheet.rs`), and one that is put after it is passed by
-   when the text becomes longer.
-5. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today
-   empty pages are made up to it (`kept` in `carried.rs`).
-6. **A page that is added can follow the text.**
-7. **The lines** *Continued on page* and *Continued from page*, that a box prints itself, and the fields *Page of
-   the next box* and *Page of the previous box*, of the text that they stand in.
-8. **An image that is not in line can go with the text after it.** Today it goes with the place
-   it is written at.
-9. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an
-   even number is at the left (`paging.rs`, `book.rs`, `running.rs`, `ties.rs`), or the pages are single.
-10. **A box that shows the same text on each of its pages**, with its fields as they are on that page. Today words
-   of a box are said in the design, with fields (`Carries::Words`), and no element can be shown again.
-11. **Fields in any text**, and a caption that is a paragraph of its element.
+**What a box carries now** (`Carries` in `sheet.rs`) stays as it is all through this step, since the window and the
+document types say it until step 4. When the window says it no longer, `Words`, `Part` and `Image(OwnPicture)` are taken
+out, in the third piece there. What stays is the text of the typeset element, an element, the notes, and the name and the
+number of the element that the page is of: these are a heading that stands in the text, printed in a box, and no text
+besides. `Figure` stays as the way in which an image of a text has a place of its own on a page.
+
+### A text in any box
+
+1. **Fields in any text.** A field is one thing in a line, as a cross-reference is: in the document as the window hands it
+   over (`crates/document/`), in what is read (`reading.rs`), and in the map, so that it can be selected. It says what the
+   words of a box can say today (`running.rs`): page, pages, title, author and the others there, and the name and the
+   number of each level by its id. In a line it has the room that the number of a page has there today (`leads.rs`).
+2. **A box can show any element under the typeset one that is in no other text on the pages**, also one under an element
+   that is *Not printed* (`settle` in `carried.rs`). What is *Not printed* never reaches the engine today, since the
+   window leaves it out (`src/lib/project/model/document.ts`). What a box shows of it is handed over beside the text, and is
+   in no contents, no count and, but for what 5 says, no other kind of file. That an element is taken out of a text for a
+   box goes with the third piece of step 4, since the window does it until then.
+3. **A box can show the same text on each of its pages**, with its fields as they are on that page. Today only the words of
+   a box do, which stand in the design.
+4. **A caption that is a paragraph of its element.** One of the kind *Caption* right under an image, or right over a
+   table, is read as the caption that these have today, with its label and number. **It waits for the owner's answer** to
+   what is asked in the ninth piece of step 4. Nothing else waits for it.
+5. **The other kinds of file read the header and the page number from the element that the box shows**
+   (`crates/core/src/export/form/read.rs`), for Word, LibreOffice and LaTeX. What a page number in a text becomes in a file
+   without pages, as a web page, **is asked of the owner** when this is built.
+
+### A text of its own
+
+6. **It can do what the main text can.** Today chapters in an element that is in a box have no pages of their own
+   (`settle_with` in `carried.rs`), a page break that is written does nothing, lines are not numbered, notes do not go into
+   the box for notes, and what no longer fits is not looked for. And the box of the main text cannot be as high as what
+   is in it, nor have a text style. (21, 36 and 37 in `page-engine-doubts.md`.)
+7. **It is as a new document**: its levels, its numbers, its name that is not printed, its document type or none. Today it is
+   numbered, and has its levels, by where it stands in the tree (`reading.rs`).
+8. **The lines** *Continued on page* and *Continued from page*, that a box prints itself, in the writer's words, and
+   which take no room where they are not printed; and the fields *Page of the next box* and *Page of the previous box*, of
+   the text that they stand in.
+
+### The row of pages
+
+9. **Any page in a row can repeat**, with others after it, alone or with the one it faces. Today it is always the last of the
+   pages of a document, or of an element (`pages_of` in `sheet.rs`), and one that is put after it is passed by when the
+   text becomes longer.
+10. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today empty pages are made
+    up to it (`kept` in `carried.rs`). A page that the text had made, and that has something of its own, stays likewise.
+11. **A page that is added can follow the text**, or stand after the last page of a run.
+12. **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
+    contain something else there. The place follows the text as that of an adjustment does. Where a text ends in such a box
+    and there is more of it, that is told as of any box that is full.
+13. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an even number is
+    at the left (`paging.rs`, `book.rs`, `running.rs`, `ties.rs`), or the pages are single. First the question is
+    gathered in one function, which changes nothing, and then the function is changed.
+14. **An image that is not in line can go with the text after it.** Today it goes with the place it is written at.
+
+### What writing on the pages needs
+
+15. **Where each letter of a paragraph stands, and which letter is nearest a point.** The map has only words (`MapWord`),
+    and one letter at a time can be asked for (`pages_find`). It is asked of the paragraph that the cursor is in, and never
+    of whole pages. An empty paragraph has a place, and so has a box with no text yet.
 
 *Done when* a document with nothing in boxes of its own gives exactly the same pages as before, but
-for the empty pages that 5 takes away.
+for the empty pages that 10 takes away.
 
-## Step 4. The window, one thing at a time
+## Step 4. The window
 
-What is certain already, whatever the sketch settles:
+Ten pieces, in this order. Each goes into `main` when it is done, but for 5 and 6, which go together. What a piece replaces
+is taken out whole, and not kept beside the new. The files named are in `src/lib/pages/` where nothing else is said.
 
-1. **The window treats the box of the main text as any other.** Where it is made an exception today,
-   as in `moving/Dragged.svelte`, `adjusting.ts`, `boxes/back.ts` and `through/dropping.ts`, that is
-   taken out.
-2. **The table is data in the code**: for each kind of thing, what can be done with it. The
-   panel, the menu and the keys all read it, so that they never say different things.
-3. **One test goes through the table** and tries each action on each thing. What does not hold
-   yet stands in a list in the test, which can only grow shorter.
-4. **Selecting is made anew, not mended again.** From what the engine tells of a page comes one
-   list of all that is under the pointer, from front to back, and one rule says which of them a
-   click takes. The special rules are taken out whole. What was mended in December is tried by
-   tests first, so that none of it comes back.
-5. **Each action is made once**, for everything that has it. What there is today of it, in
-   several places, is taken out in the same step.
-6. **What cannot be done is grey**, from the same table: no action is left out.
-7. **Several things can be selected**, and moved or deleted together, as one step of undo.
-8. **The arrow keys** move what is selected.
-9. **Deleting a box or a page deletes no text.**
-10. **New boxes make elements**, in *Boxes* or in the place chosen for them, and named as above.
-11. **Follow the text, or fixed**, is chosen at a box and at a page that is added, and a page is added
-    after a page or after a run.
-12. **An image, a table or an equation stands in line, or anywhere on the page of the text before or
-    after it**, with the switch.
-13. **The row of pages belongs to the typeset element**, and that it is typeset is saved in the document. Today a chapter that is typeset alone has the pages laid by hand for the book too (`designOf` in
-    `src/lib/document/designs.ts`), and those laid by hand for a chapter are not used in the book.
+**The sketch is the list of what there is to be made**: `doing.js` has what can be done with each kind of thing,
+`settings.js` what stands in the panel for each, with the words. What the program has besides and the sketch does not, stays:
+all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks beside what is wrong.
 
-Each thing on the list is of use by itself, and goes into `main` when it is done. The guide
-and the words in English and Bokmål go with it.
+### 1. What is typeset is saved in the document
+
+- **An element is typeset where it has a document type**, and the top always is. *Typeset from here* on an element gives it
+  the *Plain document* until another is chosen. Taken off, it keeps what was said of its pages, and has it again when it is
+  put on. So the mark that is kept with how a project was looked at goes (`marked` in `src/lib/sides/layout.ts`).
+- A side shows the pages of the nearest typeset element at or over the one in view (`holderOf` in
+  `src/lib/document/documents.svelte.ts`).
+- **The row of pages and the fixed boxes belong to that element.** Today a chapter that is typeset alone has those of the book
+  too (`designOf` in `src/lib/document/designs.ts`). What is said of its own pages is kept apart from what is said within
+  it in the book: today both are the same values at the element (`designSaid`), and what was said in the book is passed
+  over there once the element has a type of its own (`hasDesignOfItsOwn`). What follows the text is kept with the text,
+  as today, and is right in both.
+- **A part printed alone is not typeset by that.** It keeps the look and the levels of what it stands in, and has none of
+  its fixed pages. Today one gets that by opening the element, or by the mark that goes (`documentOf` in
+  `src/lib/sides/layout.ts`), so *Print* and *Export* must have it. **Where it is chosen there is asked of the owner.**
+- A new document is a *Plain document*, with nothing in its tree but the top.
+
+### 2. Fields in the text
+
+- A field in the schema of a text (`src/lib/project/model/schema.ts`), as one letter, shown in the text view as what it is
+  called, or as what it says where that is the same everywhere. *Field* puts it in, where the other things are put in.
+- The levels are listed by what the document calls them (`src/lib/document/levels.ts`), and none is known by its name.
+- It is in all that a text goes through: copying, search, comparing, the Org form, and import and export.
+
+### 3. *Boxes*, and the document types
+
+- **The element *Boxes*** is made by the first that needs it, under the typeset element and last there. It is *Not
+  printed* and has a mark of its own, and its name is in the language of the document. *New texts in* chooses another.
+- **A document type has elements**, each with an id, a name, and a text with fields. A box in its design names the id. When the
+  type is chosen (`src/lib/document/held-types.svelte.ts`) they are made in *Boxes*, in the same step of undo, and what the
+  design names is found by the id that the type gave. So the type is held as it is.
+- **When another type is chosen**, those that the old one made go, but for those whose text the writer has changed.
+- **All types in `resources/templates/` are turned over**: every box with words, and every box that waits for an element or an
+  image. Those of the poster and the leaflet are written by `scripts/templates/`. A type of the writer's own takes the
+  elements with it (`own-types.ts`, `type-file.ts`).
+- **What a box contains** is chosen from all elements that are in no other text on the pages (`boxes/contained.ts`).
+  Nothing is dragged out of a text into a box, and *Back into the text* goes (`through/dropping.ts`, `boxes/back.ts`).
+- **An image box shows an element with an image.** The images that a design holds itself go, with what follows them through a
+  project (`src/lib/project/model/changing/design-pictures.ts`), a book cover's among them.
+- Then `Words`, `Part` and `Image(OwnPicture)` go from the engine and from the contract.
+- *Tried* by every type making the same pages as before, by the tests in `crates/pages/src/types_*tests.rs`.
+
+### 4. The table, and the panel beside the pages
+
+- **What can be done is data**: the kinds of things, the actions, and which kind has which. An action is made once, with its
+  name, icon and keys, and whether it can be done now. The panel, the right click and the keys read this, so that they never
+  say different things. What cannot be done is grey, and is never left out.
+- **The panel** has first the name of what is selected and what can be done with it, then its settings, then *Layers*. Where
+  nothing is selected it is of all that is typeset. One search finds actions and settings.
+- `TakenBar.svelte`, `bar-place.ts` and the three dots go. What only stood there gets its place in the panel. So does what
+  stood in the menu of a page (`all/menu.ts`).
+- **One test goes through the table** and does each action with each kind of thing, in the project as it is in the window's
+  tests. What does not hold yet stands in a list in the test, which can only grow shorter, and is empty after piece 9.
+- The scripts of `e2e/` that find things by the bar are changed here, once.
+
+### 5. Selecting
+
+- **What lies under the pointer is one list**, from front to back, made from the map; and one rule says which of them a click
+  takes: the one in front, whatever it is. The special rules in `under.ts` and `ways.ts` are taken out whole. What
+  was mended there on 17 and 18 December is first written as tests of what is to be selected, so that none of it comes back.
+- **The first click takes the box**, the image or the table, and the next puts the cursor in its text. This holds for every
+  box alike. A cell of a table is selected as in the sketch.
+- What can be selected is a page, a box, an image, a table, an equation, a cell, and several boxes together, with *Shift*
+  or by drawing around them. A paragraph and a word are what the cursor is in, and what is marked.
+- *Layers* lists all that is on the page, and a line in it can be dragged. A right click lists all that lies there.
+- What is selected is found again when the pages come anew, by its place in the text or its box, as today (`renewed`).
+
+### 6. Writing on the pages
+
+**The largest piece.** The program has nothing of it today: a double click goes to the text.
+
+- **An editor that is not seen has the text.** It is the editor of the text view (`src/lib/editor/RichText.svelte`), with the
+  same text, the same keys and the same undo. It takes what is typed, pasted and composed, and stands where the
+  cursor is, so that the windows of an input method come at the right place. What is seen is the page, with the cursor and
+  the marking drawn over it by what the engine tells of the letters. So nothing is written in two ways, and no line is
+  chosen by the window.
+- **Up, down, *Home* and *End* go by the lines on the page**, from box to box and from page to page, and so does what is
+  marked by dragging. This takes the place of `selecting/`.
+- What an editor opens, as a citation, a note or an equation, opens here too.
+- **The pause before the pages are made anew** (`AFTER` in `pages.svelte.ts`) goes for what is written here. The next change is
+  sent when the pages of the last have come, so that they never queue. First the time from a key to what is seen is measured,
+  in the program and in a book of 588 pages. The engine takes 30 to 50 ms to read the document: if that is felt, it is to
+  read only the text that was changed.
+- **An element is made with the first letter** in a new box, and gets its name from its first words when the writer
+  leaves it.
+- The panel is of the paragraph that the cursor is in, or of the words that are marked.
+
+### 7. Things are moved, resized and deleted alike
+
+- **The box of the main text is as any other.** Where it is an exception today it is taken out: `moving/Dragged.svelte`,
+  `adjusting.ts` and `adjusting.svelte.ts`, `boxes/back.ts`, `through/dropping.ts`, `drawn-boxes.ts`, `under.ts`.
+- What is turned can be moved and resized. *Shift* moves straight, and what is dragged up or down keeps its place across until
+  it is taken well aside. *Centre on page*.
+- *Bring to front* and *Send to back*; *Cut*, *Copy* and *Paste*; the arrow keys, which turn the pages where nothing is
+  selected; several things together. Each is one step of undo.
+- **Deleting a box or a page deletes no text.** Deleting an image or a table deletes it from the document.
+- What is added is drawn with a cross, and nothing follows the pointer.
+
+### 8. Boxes and their texts
+
+- *On the next page*: *Goes on* or *The same*.
+- *Go on in another box*, and the red sign at a box that is full: then a box is pressed, or one is drawn. All boxes of the run
+  are outlined and numbered, with *Previous* and *Next*, and *Line between boxes* is a switch.
+- *Applies to*: *This page*, *From here on*, *Every page like this*, *All pages*; and *Begins here* and *Ends here*. What was
+  taken out of a single page stands in *Layers*, to be put back.
+- *Mirror on facing pages*. *Continued on page* and *Continued from page*. *Heading*.
+- *Page*: *Follows the text* or *Always this page*.
+
+### 9. Pages, images and tables
+
+- **Pages**: *Add* has the page, after this one or after a run. Which pages the program has added is seen on them, and a
+  page that can be moved has its grip. *Repeat*, also two and two; among such, two pages are added. *Pages of its own* for an
+  element. Which side the first page and the spine are on. *Delete* of a page that repeats takes those that came of it.
+- **Images, tables and equations** in a text: *Position*, in line or anywhere on the page of the *Text before* or the *Text
+  after*, and *Text wrap*, in all cases.
+- **A caption** is written in and set as any other text, stands right under its image or right over its table, and goes
+  along where that is moved, copied or deleted; and an image box can have one. **How it is kept is asked of the owner.**
+  Today it is a line within the image or the table (`figure` and `table_caption` in the schema), and all of the above can
+  be had with that. To make it a paragraph of the text by itself touches what knows of captions, some 75 files in 25
+  folders of the window and 35 in the core (counted 2026-12-24), and converts what is written. What the writer would gain
+  is a caption that can stand without its image. The advice is to keep it as it is.
+
+### 10. The whole gone through
+
+- The list of wishes beside the sketch is gone through in the program, each in the way that the sketch has it.
+- The list in the test of the table is empty. `src/lib/pages/README.md` and the guide say what holds now.
+- The table in `the-rest-of-the-program.md` holds, and the sketch is taken away when the owner says so.
+
+*Done when* the owner has gone through the wishes in the program.
 
 ## How the work is done
 
-- On the branch `modular`, as with the page engine. Each step gets *done* and the date after
-  its heading.
-- The 591 tests are run after every change. The 20 scripts are run once at the end of each
-  step, four at a time, which takes about four minutes.
-- A fault found on the way in step 1 is told to the owner, and not mended there.
+- On the branch `modular`. Each point of step 3 and each piece of step 4 gets *done* and the date after its
+  heading, in the commit that finishes it, so that whoever goes on sees where the work stands.
+- **Step 3 is one session's work and step 4 another's**, or several's after each other. Whoever begins reads
+  `CLAUDE.md`, this plan from *One kind of page and one kind of box*, and the `README.md` of the part, and tries the
+  sketch.
+- While working, only the test of what is changed. When a point or a piece is whole, what `CLAUDE.md` says under
+  *Checking*; the scripts of the pages four at a time, which takes about four minutes.
+- The `README.md` of the part, the guide and the words in English and Bokmål are changed in the same commit as what they
+  tell of. The guide tells how it is now, and never how it was.
+- What turns out not to be settled is put to the owner as a question, and the rest goes on meanwhile.

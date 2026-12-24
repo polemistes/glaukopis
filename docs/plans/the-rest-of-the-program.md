@@ -24,14 +24,14 @@ way. Three things decide it:
 | --- | --- | --- | --- |
 | Done | The page engine divided off, and the pages in the window behind one door | `page-engine-by-itself.md`, `working-with-the-pages.md`, step 1 | |
 | 2, done | The rest divided, the window and the core | `dividing-the-rest.md` | |
-| 1 | The sketch of how one works with the pages, until the owner has judged it | `working-with-the-pages.md`, step 2 | |
+| 1, done | The sketch of how one works with the pages, tried and judged by the owner | `working-with-the-pages.md`, step 2 | |
 | 3 | What the page engine is to be able to do | `working-with-the-pages.md`, step 3 | |
 | 4 | The window with the pages | `working-with-the-pages.md`, step 4 | |
 | 5 | References and files as two places, and any view in a side | to be written, with a sketch; below | its sketch with 3 and 4 |
 | 6 | A cross-reference to a place in the text | below | with 5 |
 | 7 | The whole gone through: every test and script, the guide, and the owner's own trial | | |
 
-- **3 waits for the sketch.** The engine is divided already.
+- **3 is next.** It waits for nothing but the owner's word.
 - **4 waits for 3.**
 - **5 waits for 4**, since both change what a side of the window is.
 
