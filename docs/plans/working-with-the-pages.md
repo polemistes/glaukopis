@@ -679,7 +679,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - *Layers* lists all that is on the page, and a line in it can be dragged. A right click lists all that lies there.
 - What is selected is found again when the pages come anew, by its place in the text or its box, as today (`renewed`).
 
-### 7. Writing on the pages
+### 7. Writing on the pages (done 2026-12-24)
 
 **The largest piece.** The program has nothing of it today: a double click goes to the text.
 
@@ -710,7 +710,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - **Deleting a box or a page deletes no text.** Deleting an image or a table deletes it from the document.
 - What is added is drawn with a cross, and nothing follows the pointer.
 
-### 9. Boxes and their texts
+### 9. Boxes and their texts (done 2026-12-24)
 
 - *On the next page*: *Goes on* or *The same*.
 - *Go on in another box*, and the red sign at a box that is full: then a box is pressed, or one is drawn. All boxes of the run
@@ -720,7 +720,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - *Mirror on facing pages*. *Continued on page* and *Continued from page*. *Heading*.
 - *Page*: *Follows the text* or *Always this page*. *Count from 1*.
 
-### 10. Pages, images and tables
+### 10. Pages, images and tables (done 2026-12-24)
 
 - **Pages**: *Add* has the page, after this one or after a run. Which pages the program has added is seen on them, and a
   page that can be moved has its grip. *Repeat*, also two and two; among such, two pages are added. *Pages of its own* for an
@@ -728,7 +728,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - **Images, tables and equations** in a text: *Position*, in line or anywhere on the page of the *Text before* or the *Text
   after*, and *Text wrap*, in all cases.
 
-### 11. Document types of the writer's own
+### 11. Document types of the writer's own (done 2026-12-24)
 
 - **Choices**, as in the sketch (`choices.js`). A choice is kept as today, in the type: each option a piece of design by its
   paths (`Choice` in `src/lib/api/templates.ts`), now with names that the writer gives. Which option a document has is found as
@@ -905,6 +905,40 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
   stays.
 - **A list of figures** has what is counted with the word for a figure before the count.
 - **A table from a file** gets a caption that begins as the document says, and then has the name of the file. One that is pasted gets none.
+- **While the cursor is in a text, one click puts it in any other text of the same box**, on any page and in any cell. Only a box that one is not in
+  yet is taken first.
+- **The cursor comes together with the letter**, when the page is made, and is not moved on ahead of it.
+- **What is marked over several elements** can be copied. To type then puts the letters at the cursor, and deletes nothing.
+- **Backspace at the start of a text** goes to the text before it, and joins nothing. *Enter* in a name goes to its text.
+- **A note is written in its own panel**, which opens beside the note on the page.
+- **An element is dragged onto the pages from the list, the text or the outline**, and no longer by its heading on the page, since a drag there marks.
+- **What is said of a page or a box holds for *This page* first**, and where only one page has that design, for all pages. It is *This page* everywhere, where it
+  was *Only this page* in some places.
+- ***From here on*** puts another box, alike, in the place of the first from that page on. On the first page that has the box it is left out, since it would be the same
+  as every page.
+- **The red sign at a full box** is for a text that can go on. What cannot, as a word that is too wide, has the mark it had.
+- **Whether *Line between boxes* is on** stays on this computer.
+- **A box that is empty**, with no ground and no border, is a dashed frame on the screen.
+- **On a page that is laid by hand**, *Every page like this* puts the box on the pages that it was made on. It does not make the page repeat.
+- **Under each page stands its number as a tab**: pale where the program added the page, with a grip where it can be moved, and a sign where it repeats. The page is dragged by it.
+- ***First page* and *Spine*** are there only where pages face each other. Where the spine is moved, the first page goes to the other side with it.
+- **A page is moved within its own row**, and not from the pages of the document into those of a chapter.
+- ***Pages of its own* turned off** gives a chapter the pages of others like it, and lets go of all that was said of its own.
+- ***Text wrap* of an equation in line** is grey: it stands above and below.
+- ***Position*** has *In line*, *Top*, *Bottom* and *Free*, and then on which page: that of the *Text before* or the *Text after*.
+- **The heading, the count and the style of the text** of a box are said of all the boxes that the text goes through, and not of one of them.
+- ***On the next page*** is at an image box too, where the same image can come again.
+- ***First page design*** and ***Pages after it*** say for a chapter with pages of its own which designs these have, beside the row of pages, where the
+  same can be done with the pages themselves. Designs made for it are named after it.
+- **A text that begins in a new box** is an element where new texts of the project go, *Boxes*, unless it is moved, and keeps the name that the writer gives it.
+- ***Go to the text*** takes the cursor along to the same letter.
+- ***Continued on page* and *Continued from page*** are written in the panel, under *Words*, with the number of the page as a field, and not in the line on the page.
+- **While an option of a choice is changed**, what is said of the whole is said of it alone. What is said of one page, one element or one place belongs to no option.
+- **A choice of the writer's own stays** when the same type is chosen again, and goes, which is told, when another is.
+- **A paragraph gets what its kind begins with when it is given the kind**, and not by *Enter*.
+- **A kind that is based on another** does not take over what that begins with. *Text* has no key and begins with nothing.
+- ***Styles***, in the panel of the document, lists every style, so that also what stands on no page can be given its look.
+- **A text can be made smaller to 5 %** to fit its box. The least was 20 %, and the poster of the program needs 8.
 
 ## To tell the owner
 
@@ -927,3 +961,7 @@ When all is finished: what could be lost of the owner's own files, and what was 
 - **Documents with tables, or with images that have captions, written before this cannot be opened.** The program says so, and leaves them as they
   are on the disk.
 - **In a preface**, which has no number, a caption in a thesis, a textbook or a book reads *Figure .1*.
+- **In documents that are there already** only *Ctrl+Alt+0* is a key of a kind of paragraph, and the menu has only the kinds in use, until the document type
+  is chosen again. So it is with types of the writer's own that were saved before.
+- **Where a paragraph that a page of the writer's own follows is deleted**, or another document type is chosen, that page is no longer shown. Undo brings it back.
+- **Not built**: what is otherwise on pages at the left can be changed where a type says it, but not begun, but for where a box stands (*Mirror on facing pages*).
