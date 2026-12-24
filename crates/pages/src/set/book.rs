@@ -13,7 +13,7 @@ use super::paging::{Maker, Page, PageBox, pages};
 use super::running::{self, Running};
 use crate::read::adjusting::{Goes, Pin};
 use crate::read::design::Design;
-use crate::read::reading::Read;
+use crate::read::reading::{Lane, Read};
 use crate::read::settings::Said;
 
 /// A document, how it looks, and its pages.
@@ -142,6 +142,12 @@ impl Moved {
     }
 }
 
+/// What was drawn on single pages and goes with no letter.
+fn drawn_alone(read: &Read) -> impl Iterator<Item = (&Said, &Goes)> {
+    let all = read.pins.iter().filter(|pin| matches!(pin.goes, Goes::Place | Goes::Named(_)));
+    all.map(|pin| (&pin.said, &pin.goes))
+}
+
 impl Book {
     /// The design that a page is made by: that of the document, or what
     /// holds within the element whose page it is.
@@ -186,7 +192,11 @@ impl Book {
         let (first, last) = alike(old, new);
         // Where a document comes to have ties of its texts, or has none any more, where pages end is kept, or not, on
         // every page (`keeping.rs`): none is as it was.
-        let anew = before.ties.is_empty() != self.flow.ties.is_empty();
+        let is_tied = before.ties.is_empty() != self.flow.ties.is_empty();
+        // Where nothing is written in the text, what is drawn on a page goes with nothing that stands there: no thing is
+        // another where that is.
+        let is_written = self.flow.read.items.iter().any(|item| item.lane == Lane::Text);
+        let anew = is_tied || (!is_written && !drawn_alone(&before.read).eq(drawn_alone(&self.flow.read)));
         let mut made = Vec::new();
         let moved = Moved { first, same: old.len() - last, by: new.len() as isize - old.len() as isize };
         let maker = Maker::new(&self.flow, &self.design);

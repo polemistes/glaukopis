@@ -3,10 +3,10 @@
 use serde_json::{Value, json};
 
 use super::laid_tests::{doc, stands_in, the, told};
-use super::page_tests::{design, in_box, nothing_past_a_box};
+use super::page_tests::{STYLE, design, in_box, nothing_past_a_box};
 use crate::read::adjusting_tests::{adjusted, made, maps};
 use crate::read::reading::{Item, What};
-use crate::read::reading_tests::{read_whole, section};
+use crate::read::reading_tests::{read_whole, section, with_boxed};
 use crate::set::book::Book;
 use glaukopis_document::Document;
 
@@ -124,6 +124,29 @@ fn one_that_names_nothing_and_has_no_letter_stands_where_the_text_comes_to_what_
     let with: Vec<usize> =
         book.pages.iter().filter(|p| p.boxes.iter().any(|b| &*b.name == "x")).map(|p| p.number).collect();
     assert_eq!(with, [book.pages.len()]);
+}
+
+#[test]
+fn one_that_is_drawn_where_nothing_is_written_is_there_at_once() {
+    let d = design(json!({}));
+    let read = |all: Value| read_whole(&doc(vec![]), &d, &adjusted(all), STYLE, None);
+    let boxes = |book: &Book| -> Vec<Vec<String>> {
+        book.pages.iter().map(|page| page.boxes.iter().map(|of| of.name.to_string()).collect()).collect()
+    };
+    let shape = json!({"carries": "nothing", "outer": -90, "width": 80, "top": 0, "height": 40, "ground": "#cccccc", "empty": true});
+    let mut book = Book::new(read(json!([])), d.clone());
+    assert_eq!(boxes(&book), [["text"]]);
+    book.follow(read(json!([drawn("shape", "whole", None, shape.clone())])));
+    assert_eq!(boxes(&book), [["shape", "text"]]);
+    book.follow(read(json!([])));
+    assert_eq!(boxes(&book), [["text"]]);
+    // So also where something stands in a box alone, or in none.
+    let all = with_boxed(&doc(vec![]), &[("b", "in no box"), ("c", "in a box")]);
+    let d = design(json!({"pages": {"text": {"boxes": {"title": {"carries": {"element": "c"}, "top": 90}}}}}));
+    let read = |all_of: Value| read_whole(&all, &d, &adjusted(all_of), STYLE, None);
+    let mut book = Book::new(read(json!([])), d.clone());
+    book.follow(read(json!([drawn("shape", "whole", None, shape)])));
+    assert_eq!(boxes(&book), [["shape", "text", "title"]]);
 }
 
 #[test]
