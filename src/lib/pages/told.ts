@@ -90,7 +90,7 @@ export function textName(project: Project, style: string): string {
  * kinds: a heading, or what the program makes, with what is nearer said of
  * it (`contents-2`); nothing where they call it nothing of its own.
  */
-export function calledOnPages(style: string): string | null {
+function calledOnPages(style: string): string | null {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
   for (let name = style; name; name = name.slice(0, Math.max(0, name.lastIndexOf('-'))))
     if (OF_DESIGN[name]) return t(OF_DESIGN[name]);
@@ -115,6 +115,7 @@ const LISTED: Readonly<Record<string, string>> = {
   lead: 'pages-style-lead',
   'line-margin': 'pages-thing-margin',
   'line-number': 'pages-style-line-number',
+  running: 'pages-style-running',
   'note-call': 'pages-style-note-call',
   refmark: 'pages-style-refmark',
 };

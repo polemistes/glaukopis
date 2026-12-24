@@ -192,9 +192,18 @@ describe('the style of the text in a box', () => {
     expect(Object.keys(project.designSaid(PROJECT))).toEqual([]);
   });
 
-  it('may be one of the type, of those the core says a paragraph can be set in, named as the pages name them', () => {
+  it('may be one of the type, of those the core says a paragraph can be set in, named as in the list of all styles', () => {
     const { project } = document();
-    const told = ['text', 'standfirst', 'quote', 'heading-1', 'heading-chapter', 'caption', 'pull'];
+    const told = [
+      'text',
+      'standfirst',
+      'quote',
+      'heading-1',
+      'heading-chapter',
+      'caption',
+      'pull',
+      'running',
+    ];
     const shown = vi
       .spyOn(documents, 'shownAt')
       .mockReturnValue({ styles: told } as unknown as DesignShown);
@@ -208,11 +217,8 @@ describe('the style of the text in a box', () => {
       expect(ofType.map((row) => row.name)).not.toContain('text');
       expect(ofType.find((row) => row.name === 'standfirst')?.label).toBe('Standfirst');
       expect(ofType.find((row) => row.name === 'caption')?.label).toBe('Caption');
-      // Two that the pages call by one name are told apart by their own.
-      expect(ofType.find((row) => row.name === 'heading-chapter')?.label).toBe(
-        'Heading · heading-chapter',
-      );
-      expect(ofType.find((row) => row.name === 'pull')?.label).toBe('pull');
+      expect(ofType.find((row) => row.name === 'running')?.label).toBe('Header and footer');
+      expect(ofType.find((row) => row.name === 'pull')?.label).toBe('Pull');
       expect(rows.indexOf(ofType[0])).toBeGreaterThan(
         rows.findIndex((row) => row.name === 'quote'),
       );
@@ -224,6 +230,6 @@ describe('the style of the text in a box', () => {
   it('is offered as it is said, where it is none of the others', () => {
     const { project } = document();
     const named = textStylesOf(project, PROJECT, 'sidebar').find((s) => s.name === 'sidebar');
-    expect(named?.label).toBe('sidebar');
+    expect(named?.label).toBe('Sidebar');
   });
 });

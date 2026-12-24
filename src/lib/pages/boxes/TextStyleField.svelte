@@ -35,7 +35,7 @@
   let field = $state<HTMLInputElement>();
 
   const styles = $derived(open ? textStylesOf(project, at, value) : []);
-  const told = $derived(value ? styleName(project, value) : null);
+  const told = $derived(value ? styleName(project, at, value) : null);
 
   $effect(() => {
     if (!open) naming = false;

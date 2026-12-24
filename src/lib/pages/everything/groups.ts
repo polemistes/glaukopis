@@ -432,7 +432,7 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       const self = told && 'path' in told ? told.path?.replace(/^styles\//, '') : undefined;
       const styles = textStylesOf(about.project, about.at, typeof now === 'string' ? now : null);
       return [
-        { value: 'text', label: styleName(about.project, 'text') },
+        { value: 'text', label: styleName(about.project, about.at, 'text') },
         ...styles
           // What it is based on now is among the styles, whatever it is: the running text stands first already.
           .filter((row) => row.name !== self && row.name !== 'text')

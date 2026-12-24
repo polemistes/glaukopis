@@ -14,8 +14,7 @@ import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
 import { documents } from '$lib/document/documents.svelte';
-import { partSpec } from '$lib/project/model/parts';
-import { calledOnPages, carried, elementName, pageName, type About } from '../told';
+import { carried, elementName, pageName, styleTold, type About } from '../told';
 
 /**
  * Whether what a box contains is chosen in its panel: of one that was drawn,
@@ -232,10 +231,10 @@ export function textStylesOf(project: Project, at: string, now?: string | null):
     if (!out.has(name)) out.set(name, { name, label: name });
   const ofType = (documents.shownAt(project, at)?.styles ?? [])
     .filter((name) => !out.has(name) && !NO_STYLE.has(name))
-    .map((name) => ({ name, label: styleName(project, name), ofType: true }));
+    .map((name) => ({ name, label: styleTold({ project, at }, name), ofType: true }));
   for (const row of apart(ofType).sort((a, b) => a.label.localeCompare(b.label)))
     out.set(row.name, row);
-  if (now && !out.has(now)) out.set(now, { name: now, label: styleName(project, now) });
+  if (now && !out.has(now)) out.set(now, { name: now, label: styleName(project, at, now) });
   return [...out.values()];
 }
 
@@ -248,18 +247,9 @@ function apart(rows: StyleRow[]): StyleRow[] {
   );
 }
 
-/**
- * What a style is called: a kind of paragraph by its name; one that a part of
- * the document is set in by the part's; what the program makes, as the pages
- * call it; any other by its own.
- */
-export function styleName(project: Project, name: string): string {
-  if (specOf(name) || project.passageKinds.some((kind) => kind.id === name))
-    return kindName(name, project.passageKinds);
-  const part = partSpec(name);
-  if (part) return part.label();
-  return calledOnPages(name) ?? name;
-}
+/** What a style is called: one that was made for text here as it was written; any other as in the list of all styles. */
+export const styleName = (project: Project, at: string, name: string): string =>
+  ownStyles(project, at).includes(name) ? name : styleTold({ project, at }, name);
 
 /**
  * The style that a new one of a name is: one that is there already by that
