@@ -770,7 +770,213 @@ try {
       );
     },
   );
-  // ==== the rest follows here ====
+
+  // ==== a text and its translation ====
+
+  await begin(
+    'translation',
+    async () => {
+      const parts = { 'De bello Gallico': CAESAR[0], 'The war in Gaul': CAESAR[1] };
+      await broughtIn(app, 'Caesar', write('caesar.md', written('The Gallic War', parts)));
+      await app.panel.group('pages');
+      await app.panel.choose('firstLeft', 'Left');
+      await sleep(600);
+      await press(1, 5, 300);
+      await app.panel.applies('All pages');
+      await then(() => app.panel.choose('paper', 'A5'));
+      const margins = { inner: 15, outer: 13, top: 18, foot: 19 };
+      for (const [id, mm] of Object.entries(margins))
+        await then(() => app.panel.write(String(mm), id));
+      // Two pages for the two texts, in the place of the one that the main text ran on.
+      await letGo(app);
+      await press(1, 200, 300);
+      await app.panel.applies('All pages');
+      await then(() => app.panel.do('delete'));
+      await letGo(app);
+      await press(1, 5, 300);
+      await app.panel.do('addBefore');
+      await sleep(900);
+      await letGo(app);
+      await press(1, 5, 300);
+      await then(() => app.panel.do('add'));
+      await box(1, [37, 51], [377, 541], { shows: 'De bello Gallico' });
+      await box(2, [43, 51], [382, 541], { shows: 'The war in Gaul' });
+      await letGo(app);
+      await press(1, 5, 300);
+      await choose('[data-page-repeats] select', 'two');
+      const now = await pages();
+      check('the two texts face each other, page by page', now.length === 4, `${now.length} pages`);
+    },
+    async () => {
+      const wordsOn = async (on) =>
+        (await thingsOn(app))
+          .filter((one) => one.page === on)
+          .map((one) => one.words)
+          .join(' ');
+      await wish(
+        'The translation should stand at the left.',
+        'Its page is pressed in the margin, and Move earlier',
+        2,
+        async () => {
+          await press(2, 415, 300);
+          await then(() => app.panel.do('earlier'));
+        },
+        async () => {
+          const [left, right, next] = [await wordsOn(1), await wordsOn(2), await wordsOn(3)];
+          return (
+            left.startsWith('All Gaul') &&
+            right.startsWith('Gallia est') &&
+            !next.startsWith('Gallia')
+          );
+        },
+      );
+      await wish(
+        'The owl should stand by the words about the Rhine.',
+        'Image in the menu Add; the file is chosen, and drawn beside the words',
+        4,
+        async () => {
+          // The file is chosen by the hook, in place of the dialog of the system.
+          await app.execAsync(`return await window.__glaukopisAdding.picture(arguments[0])`, owl);
+          await sleep(400);
+          await drag(1, [260, 120], [370, 230]);
+        },
+        async () => {
+          const image = await thing('picture');
+          const lines = (await thingsOn(app))
+            .filter((one) => one.page === 1 && one.lines && one.words.includes('Rhine'))
+            .flatMap((one) => one.lines);
+          const beside = lines.some((line) => line.y > image.y && line.y < image.y + image.height);
+          return [image.page === 1 && image.box.carries === 'figure' && beside, `${image.y}`];
+        },
+      );
+      await wish(
+        'A page with an image after the first two.',
+        'The second page is pressed in its margin, Add page and *After this page*; an Image box from Add is drawn, and the image dropped on it. Two pages are added, so that the texts face each other still',
+        6,
+        async () => {
+          await press(2, 415, 300);
+          await app.panel.do('add');
+          await app.waitFor('.menu');
+          await then(() => app.clickText('.menu [role="menuitem"]', 'After this page'));
+          await box(3, [80, 120], [330, 440], { what: 'Image box' });
+          await drop(owl, 3, 200, 280);
+        },
+        async () => {
+          const now = await pages();
+          const [three, four] = [now[2].boxes, now[3].boxes];
+          const has = three.some((one) => one.things.some((it) => it.kind === 'picture'));
+          const goesOn = (await wordsOn(5)).length > 100 && (await wordsOn(6)).length > 100;
+          return [now.length === 6 && has && !four.length && goesOn, `${now.length} pages`];
+        },
+      );
+      await wish(
+        'The translation should be smaller than the Latin.',
+        'A paragraph of it is pressed twice, *Applies to* is In “The war in Gaul”, and Size made less',
+        6,
+        async () => {
+          await intoWord('Helvetii,');
+          await app.panel.applies('In “The war in Gaul”');
+          await app.panel.less('size');
+          await then(() => app.panel.less('size'));
+        },
+        async () => {
+          await press(1, 200, 440);
+          await press(1, 200, 440);
+          const english = (await app.panel.read('size')).value;
+          await letGo(app);
+          await press(2, 200, 440);
+          await press(2, 200, 440);
+          const latin = (await app.panel.read('size')).value;
+          return [english === '9.5 pt' && latin === '10.5 pt', `${english}, ${latin}`];
+        },
+      );
+    },
+  );
+
+  // ==== a new, empty project ====
+
+  await begin(
+    'empty',
+    async () => {
+      await app.beginProject();
+      await app.type('dialog input', 'The winter');
+      await app.clickText('dialog footer button', 'Create');
+      await app.waitFor('.text-view .section', 8000);
+      await app.view('pages');
+      await sleep(800);
+      await drawn(app);
+      // It is written in at once.
+      await into(1, 200, 200);
+      await then(() => app.keys(NANSEN[2].slice(0, 260)));
+      await sleep(500);
+      const text = (await thingsOn(app)).map((one) => one.words).join(' ');
+      check('it is written in on its page', text.startsWith('Bentzen'), text.slice(0, 40));
+    },
+    async () => {
+      await wish(
+        'A page with the title alone, before the text.',
+        'The page is pressed in its margin, Add page before; a Box from Add is drawn, Field pressed, and Title chosen',
+        6,
+        async () => {
+          await press(1, 20, 300);
+          await then(() => app.panel.do('addBefore'));
+          await add('Box');
+          await drag(1, [120, 250], [480, 320]);
+          await app.panel.do('field');
+          await app.waitFor('.menu');
+          await app.screenshot('wish-empty-field.png');
+          await then(() => app.clickText('.menu [role="menuitem"]', 'Title'));
+        },
+        async () => {
+          const words = (await thingsOn(app)).map((one) => [one.page, one.words]);
+          const first = words.filter(([on]) => on === 1);
+          return [
+            first.length === 1 && first[0][1].trim() === 'The winter' && words[1][0] === 2,
+            words.map(([on, said]) => `${on}: ${said.slice(0, 20)}`).join('; '),
+          ];
+        },
+      );
+      await wish(
+        'Two columns.',
+        'The box of the text is pressed, and Columns made more',
+        2,
+        async () => {
+          await press(2, 200, 400);
+          await then(() => app.panel.more('columns'));
+        },
+        async () => {
+          await letGo(app);
+          await press(2, 200, 400);
+          const { rows } = await app.panel.whole();
+          const { value } = rows.find(({ id }) => id === 'columns');
+          const xs = new Set(
+            (await boxes(2))[0].things.flatMap((one) =>
+              (one.lines ?? []).map((l) => Math.round(l.x)),
+            ),
+          );
+          return [value === '2' && xs.size >= 2, `${value}, ${[...xs]}`];
+        },
+      );
+      await wish(
+        'An image at the top of every page.',
+        'An Image box from Add is drawn at the top, the image dropped on it, and *Applies to* is All pages',
+        6,
+        async () => {
+          await box(2, [113, 85], [482, 185], { what: 'Image box' });
+          await drop(owl, 2, 300, 130);
+          await then(() => app.panel.applies('All pages'));
+        },
+        async () => {
+          const all = (await pages()).map((map) =>
+            map.boxes.some(
+              (one) => near(one.y, 85, 3) && one.things.some((it) => it.kind === 'picture'),
+            ),
+          );
+          return [all.length === 2 && all.every(Boolean), all];
+        },
+      );
+    },
+  );
 } catch (error) {
   check('the script ran to its end', false, String(error.stack ?? error).slice(0, 900));
   await app.screenshot('wish-failed.png').catch(() => {});
