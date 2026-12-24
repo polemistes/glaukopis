@@ -144,7 +144,7 @@ const caption = await app.exec(`const r = document.querySelector('[data-cursor]'
   await clickInto(app, await wordAt(app, 'Notewords1'));
   b = await takenNow(app);
   await app.screenshot('taking-note-in-margin');
-  check('a note in the margin is a note in a box', !!b && /^Page .+ > Box > Note$/.test(b.path), says(b));
+  check('a note in the margin is a note in the box of the notes', !!b && /^Page .+ > Notes > Note$/.test(b.path), says(b));
   await app.panel.step('box');
   b = await takenNow(app);
   check('and the box says that it has notes', b?.facts[0] === 'Contains Notes', says(b));
