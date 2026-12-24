@@ -30,13 +30,14 @@ export function hereOf(map: PageMap, box: MapBox): Target | null {
  */
 export function adjustedHere(
   project: Project,
+  at: string,
   map: PageMap,
   box: MapBox,
   asleep = NONE,
 ): Adjusted[] | null {
   const target = hereOf(map, box);
   if (!target) return null;
-  const all = keepersOf(target, map).flatMap((id) => project.adjustmentsOf(id));
+  const all = keepersOf(target, map, at).flatMap((id) => project.adjustmentsOf(id));
   const awake = all.filter((one) => !one.drawn && !asleep.has(one.id));
   return madeOf(target, awake, map);
 }
@@ -55,12 +56,12 @@ export function sayOfBoxHere(
   // What is said of an option of a choice that is changed is of all pages that it is of.
   const target = optionChanged(project, at) ? null : hereOf(map, box);
   if (target) {
-    const last = adjustedHere(project, map, box, asleep)?.at(-1);
+    const last = adjustedHere(project, at, map, box, asleep)?.at(-1);
     const { element, from } = last ?? target;
     const now = Object.fromEntries(
       Object.entries({ ...last?.said, ...said }).filter(([, value]) => value !== undefined),
     );
-    if (Object.keys(now).length)
+    if (Object.keys(now).some((name) => name !== 'onPage'))
       project.adjust(element, { on: 'box', box: box.name, from, said: now }, last?.id);
     else if (last) project.letAdjustmentGo(element, last.id);
   } else if (box.path) {

@@ -274,7 +274,7 @@ impl Maker<'_> {
         }
         let taken = |pin: &Pin| from.pinned.contains(&(pin.item, pin.at));
         // Where something goes with a place and not with a letter, the page is of all that the text passes on it.
-        if pins.iter().any(|pin| !matches!(pin.goes, Goes::Letter | Goes::After)) {
+        if pins.iter().any(|pin| !matches!(pin.goes, Goes::Letter | Goes::After | Goes::Page(_))) {
             let passed = self.passed(&from.at, &draft.page.next.at);
             if let Some(last) = self.flow.read.items.len().checked_sub(1).filter(|_| passed.start < passed.end) {
                 self.look(passed.start.min(last), (passed.end - 1).min(last));
@@ -330,7 +330,7 @@ impl Maker<'_> {
             Goes::Letter => !draft.page.has(pin.item, pin.at),
             Goes::Place => true,
             Goes::Named(id) => !draft.page.next.placed.iter().any(|placed| **placed == **id),
-            Goes::After => false,
+            Goes::After | Goes::Page(_) => false,
         });
         let mut gone: Vec<(usize, usize)> = gone.map(|pin| (pin.item, pin.at)).collect();
         gone.dedup();
@@ -359,6 +359,7 @@ impl Maker<'_> {
             Goes::Letter => page.has(pin.item, pin.at),
             Goes::Named(id) => page.has(pin.item, 0) || (!from.placed.iter().any(|placed| **placed == **id) && comes()),
             Goes::Place => comes(),
+            Goes::Page(there) => *there == page.number,
             Goes::After => false,
         }
     }
@@ -805,6 +806,7 @@ impl Maker<'_> {
                         at >= (from.at.item, from.at.at) || from.between.iter().any(|there| (there.0, there.1) == at)
                     }
                     Goes::Place => pin.item >= start,
+                    Goes::Page(_) => false,
                     Goes::Named(id) => !from.placed.iter().any(|placed| **placed == **id),
                 }
         };

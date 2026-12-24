@@ -799,7 +799,11 @@ export function madeOf(
   map: PageMap | undefined,
 ): Adjusted[] {
   const sure = (one: Adjusted): number => {
-    if (one.on !== target.on || !one.from) return 0;
+    if (one.on !== target.on) return 0;
+    // Of one that is always on its page, by the number of that.
+    if (one.on === 'box' && !one.from && !one.drawn)
+      return one.box === target.box && one.said.onPage === map?.number ? 2 : 0;
+    if (!one.from) return 0;
     if (one.on === 'page' || one.on === 'box') {
       if (one.box !== target.box || !map) return 0;
       if (!standsOn(map, { element: one.element, ...one.from })) return 0;
@@ -824,9 +828,9 @@ export function madeOf(
     .map(({ one }) => one);
 }
 
-/** The elements that may keep an adjustment of what is taken: of a page, all that stand on it. */
-export function keepersOf(target: Target, map: PageMap | undefined): string[] {
+/** The elements that may keep an adjustment of what is taken: of a page, all that stand on it, and the one whose pages they are. */
+export function keepersOf(target: Target, map: PageMap | undefined, at: string): string[] {
   if (target.on !== 'page' && target.on !== 'box') return [target.element];
   const on = (map?.boxes ?? []).flatMap((box) => box.things.map((thing) => thing.place.element));
-  return [...new Set([target.element, ...on.filter((id): id is string => !!id)])];
+  return [...new Set([target.element, at, ...on.filter((id): id is string => !!id)])];
 }

@@ -271,6 +271,17 @@ fn a_box_that_comes_on_many_pages_begins_and_ends_at_places_in_the_text_and_is_l
         assert_eq!(with(&book), (from..=to).filter(|&n| n != without).collect::<Vec<_>>());
         assert_eq!(with(&made(&texts, &words, &[begins, stops])), (from..to).collect::<Vec<_>>());
     }
+    // Always on a page, it is said of that by its number, whatever text comes to it, also as the text is written.
+    let always = |id: &str, n: usize, said: &str| json!({"id": id, "element": "a", "on": "box", "box": "side", "said": {"here": said, "onPage": n}});
+    let all = [always("1", 3, "begins"), always("2", 5, "out")];
+    let fixed = |book: &Book| (3..=book.pages.len()).filter(|&n| n != 5).collect::<Vec<_>>();
+    let nearer = Nearer { adjusted: serde_json::from_value(json!(all)).unwrap(), ..Nearer::default() };
+    let mut book = made(&texts(10), &words, &all);
+    assert_eq!(with(&book), fixed(&book));
+    let before = book.pages.len();
+    book.follow(read_whole(&texts(900), &words, &nearer, STYLE, None));
+    assert!(book.pages.len() > before);
+    assert_eq!(with(&book), fixed(&book));
     // An element in it waits for the first page that it is on, and what has no room on the last is left out, and told.
     let shown = side(json!({"carries": {"element": "b"}}));
     let all = [at_box("1", "a", 5, here("begins")), at_box("2", "a", 12, here("ends"))];

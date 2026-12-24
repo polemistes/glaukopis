@@ -128,7 +128,7 @@ export function goOnIn(
     const isSaid = elsewhere.some((one) => one.page === map.number && one.name === name);
     // What was said of this page alone would hold here still.
     const again = () =>
-      adjustedHere(project, map, there, asleep)?.some((one) => 'carries' in one.said);
+      adjustedHere(project, at, map, there, asleep)?.some((one) => 'carries' in one.said);
     const said: BoxSaid = {
       ...(!own && come.includes(name) && (!isSaid || again())
         ? { carries, ...(there.drawn ? text : asText(text, textSaid(project, at, map, there))) }

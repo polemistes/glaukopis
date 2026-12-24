@@ -1473,7 +1473,7 @@ another project in the same window:
 page alone.
 
 **Layers**, at the foot of the panel, lists all that lies on the page, from front to
-back, each by what it is and its first words. The list is the same whatever you have
+back, each with a small image of it, by what it is and its first words. The list is the same whatever you have
 selected, which is marked in it. Point at a line and its box is outlined on the page; press it
 and it is selected. Drag a line up or down, and its box comes in front of another or behind it, on
 that page. Press **Layers** to fold the list away.
@@ -1852,15 +1852,22 @@ to**:
 Where a document has only one page of a design yet, what you say is of all that come to be.
 
 A box that you have drawn is on its page alone. Choose **From here on**, **Every page like this** or
-**All pages**, and it comes on those too.
+**All pages**, and it comes on those too. A page that you have added has none like it: chosen for a box
+there, **Every page like this** has the page repeat from then on, together with the one that faces it
+where that repeats already. What else is on the page stays on it alone.
 
 A box stands as far from the spine on a left page as on a right one, and so the two are each other's
 mirror image. Turn off **Mirror on facing pages**, under *Place*, and it stands at the same place on every
 page, however you move it. In a document where no page faces another it is grey.
 
 **Begins here** says that no page before this one has the box, and **Ends here** that no page after it
-has. They go along with the text beside the box, where that comes to another page, as what is said of
-one page does.
+has. A text that comes again in several boxes ends in the box where you say so: those after it are gone
+from that page too, and the panel says how many lines are left over.
+
+What is said of such a box on one page, and where it begins and ends, goes along with the text beside it, where
+that comes to another page. Choose **Always this page** at **Page**, and it stays on the page of that number.
+
+An image that comes on several pages says which of them it is, **Box 2 of 5**, with **Previous** and **Next**.
 
 #### An element in a box
 
@@ -1990,8 +1997,9 @@ translation at the right. Any page can repeat, and others can stand after it: an
 article, a page of images, and then another article. The page that repeats has the
 sign for it under it, and a line joins it with those that came of it.
 
-What is on a page that repeats is on all of them. What you say for **This page**
-is of the one you said it on.
+What is on a page that repeats is on all of them, also what you had said of that page
+alone before you made it repeat. What you say for **This page** after that is of the
+one you said it on.
 
 A page that the program added cannot be moved or deleted by itself: move or delete
 the page that repeats, and all that came of it go with it. A page that you add between

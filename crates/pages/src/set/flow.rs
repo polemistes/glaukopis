@@ -672,8 +672,9 @@ impl Flow {
         for pin in &read.pins {
             let Some(key) = keys.len().checked_sub(1).map(|last| &mut keys[pin.item.min(last)]) else { continue };
             let mut h = DefaultHasher::new();
-            (*key, pin.at, pin.goes == Goes::After, &pin.here, serde_json::to_string(&pin.said).unwrap_or_default())
-                .hash(&mut h);
+            let number = if let Goes::Page(number) = pin.goes { number } else { 0 };
+            let goes = (pin.at, number, pin.goes == Goes::After);
+            (*key, goes, &pin.here, serde_json::to_string(&pin.said).unwrap_or_default()).hash(&mut h);
             *key = h.finish();
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();

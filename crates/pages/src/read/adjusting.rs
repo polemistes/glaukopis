@@ -238,9 +238,15 @@ const HERE: &str = "here";
 /// before it: `"after"`.
 const WITH: &str = "with";
 
+/// What says that something said of a box holds on a page by the number that this has among all, counted from 1, and
+/// follows no text: `"onPage": 3`. It has no letter then.
+const ON_PAGE: &str = "onPage";
+
 /// What something that is said of one page goes with, and so which page that is.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Goes {
+    /// The page of this number, whatever stands on it.
+    Page(usize),
     /// A letter: the page that has it.
     Letter,
     /// What it names, of a box that was drawn, by the id of that: the page
@@ -280,6 +286,7 @@ impl Pin {
                 let mut of = one.said.clone();
                 of.remove(HERE);
                 of.remove(WITH);
+                of.remove(ON_PAGE);
                 let boxes = Said::from_iter([(name.clone(), Value::from(of))]);
                 let of = if one.drawn { DRAWN } else { "boxes" };
                 Some(Said::from_iter([(of.to_owned(), boxes.into())]))
@@ -296,6 +303,12 @@ impl Pin {
     /// Whether a box that was drawn goes with the text after what it names.
     pub(super) fn is_after(one: &Adjusted) -> bool {
         one.drawn && one.said.get(WITH).and_then(Value::as_str) == Some("after")
+    }
+
+    /// The number of the page that something said of a box of a design is always on, where it follows no text.
+    pub fn always_on(one: &Adjusted) -> Option<usize> {
+        let is_of_design = one.on == On::Box && !one.drawn && one.from.is_none();
+        one.said.get(ON_PAGE).filter(|_| is_of_design)?.as_u64().map(|n| n as usize)
     }
 
     /// Which pages it says that a box of their design is on.

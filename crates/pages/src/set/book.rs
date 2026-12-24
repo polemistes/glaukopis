@@ -11,6 +11,7 @@ use super::flow::{Aside, At, Called, Flow, Of, Owed, Rest, Stands, State};
 use super::keeping::Why;
 use super::paging::{Maker, Page, PageBox, pages};
 use super::running::{self, Running};
+use crate::read::adjusting::{Goes, Pin};
 use crate::read::design::Design;
 use crate::read::reading::Read;
 use crate::read::settings::Said;
@@ -194,6 +195,12 @@ impl Book {
             let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
             let mut state = self.flow.start();
             let place = |at: &At| (at.item, at.at);
+            // What is said of a page by its number is of another page where those before it are more or fewer.
+            let by_number = |read: &'_ Read, number: usize| -> Vec<Pin> {
+                read.pins.iter().filter(|pin| pin.goes == Goes::Page(number)).cloned().collect()
+            };
+            let (had, has) = (&before.read, &self.flow.read);
+            let is_said_so = |was: usize, number: usize| by_number(had, was) == by_number(has, number);
             while pages.is_empty() || !maker.is_done(&state) {
                 let number = pages.len() + 1;
                 // Those that begin before this are passed, and those that begin in what is gone.
@@ -215,6 +222,8 @@ impl Book {
                         Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
                     };
                     let same = !anew
+                        && is_said_so(page.number, number)
+                        && is_said_so(page.number + 1, number + 1)
                         && (number > 1) == (page.number > 1)
                         && aims(&page)
                         && maker.at_left(page.number) == maker.at_left(number)

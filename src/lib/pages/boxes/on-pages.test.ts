@@ -11,6 +11,8 @@ import {
   aloneFromHereOn,
   beginHere,
   besidesOf,
+  canGoWithText,
+  goWithText,
   endHere,
   fromHereOn,
   fromTheStart,
@@ -214,13 +216,36 @@ describe('the pages that a box is on', () => {
     expect(all()).toEqual([]);
   });
 
-  it('are said nothing of where a page alone has it, or has no letter', () => {
+  it('follow the text there, or are always of that page, by its number, and are so from the start where it has no letter', () => {
+    const { project, map, box, pages } = setUp();
+    const all = () =>
+      project
+        .elementsOfPages()
+        .flatMap((id) => project.adjustmentsOf(id))
+        .map(({ element, from, said }) => [element === PROJECT, !!from, said]);
+    beginHere(project, PROJECT, map(3), box('mark'), true);
+    expect(all()).toEqual([[false, true, { here: 'begins' }]]);
+    const page = () => pages()[2];
+    goWithText(project, PROJECT, page(), map(3), box('mark'), false);
+    expect(all()).toEqual([[true, false, { here: 'begins', onPage: 3 }]]);
+    // The core tells that it acts there still.
+    const ids = project.adjustmentsOf(PROJECT).map(({ id }) => id);
+    goWithText(project, PROJECT, { ...page(), adjusted: ids }, map(3), box('mark'), true);
+    expect(all()).toEqual([[false, true, { here: 'begins' }]]);
+    beginHere(project, PROJECT, map(3), box('mark'), false);
+    const bare = { ...map(4), from: undefined, boxes: [box('mark')] };
+    expect(canGoWithText(project, PROJECT, bare, box('mark'))).toBe(false);
+    endHere(project, PROJECT, bare, box('mark'), true);
+    expect(all()).toEqual([[true, false, { here: 'ends', onPage: 4 }]]);
+  });
+
+  it('are said nothing of where a page alone has it', () => {
     const { project, map, pages } = setUp();
     const here = (more: Partial<PageMap>, box: Partial<MapBox> = {}) =>
       onPages(project, PROJECT, pages(), { ...map(3), ...more }, { ...map(3).boxes[1], ...box });
     expect(here({})).not.toBeNull();
     expect(here({ own: true })).toBeNull();
-    expect(here({ from: undefined, boxes: [] })).toBeNull();
+    expect(here({ from: undefined, boxes: [] })).not.toBeNull();
     expect(here({}, { drawn: true })).toBeNull();
   });
 });

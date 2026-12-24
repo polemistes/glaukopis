@@ -2321,7 +2321,12 @@ impl<'a> Reader<'a> {
                     let item = self.out.elements.iter().find(is_own).map_or(0, |e| e.items.start);
                     Pin { item, at: NO_LETTER, said, goes: Goes::Place, here: None }
                 }
-                (None, None) => continue,
+                (None, None) => match Pin::always_on(one) {
+                    Some(number) => {
+                        Pin { item: 0, at: NO_LETTER, said, goes: Goes::Page(number), here: Pin::here(one) }
+                    }
+                    None => continue,
+                },
             };
             pins.push(pin);
             self.adjusting.uses(n);

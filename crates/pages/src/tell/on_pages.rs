@@ -133,7 +133,8 @@ fn acting(book: &Book, all: &[&Adjusted]) -> Vec<Vec<usize>> {
         }
         for (n, said, letter) in &of_pages {
             // What says which pages a box is on is told where it begins to be so.
-            let is_here = Pin::here(all[*n]).is_some() && letter.is_some_and(|(item, at)| page.has(item, at));
+            let is_here = Pin::here(all[*n]).is_some() && letter.is_some_and(|(item, at)| page.has(item, at))
+                || Pin::always_on(all[*n]) == Some(page.number);
             if !here.contains(n) && (is_here || pinned_on(page, all[*n], said, *letter)) {
                 here.push(*n);
             }

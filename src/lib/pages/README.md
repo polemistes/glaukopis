@@ -248,10 +248,12 @@ A length is asked to be so much more than it would be, `{ by: 2 }`, or fixed as 
 **A box is on all pages of its design, or on some of them** (`boxes/on-pages.ts`): it *begins* on
 one, that is the last it is on (*ends*), it is on none from there on (*stops*), or it is not on one alone
 (*out*). Each is an adjustment with a letter of the text beside the box, `said: { here: … }`, so that it
-goes along with that. *From here on* makes another box of it, by the same name with a full stop and an id
+goes along with that; or, where the writer has it always on that page or the page has no letter, one of the
+document with the number of the page, `said: { here: …, onPage: 3 }` (`goWithText`). A text that comes again in
+several boxes ends in all of them at once (`besidesOf`). *From here on* makes another box of it, by the same name with a full stop and an id
 after it, which begins there while the first stops; chosen to hold for all pages again, it takes the
 place of that. A box that one page alone has, drawn there or in the design of a page laid by hand, becomes one
-of the design (`holdElsewhere`). What was taken out of one page stands last in *Layers*, to be put
+of the design (`holdElsewhere`); where its page has none like it, that comes again from then on (`boxes/again.ts`). What was taken out of one page stands last in *Layers*, to be put
 back (`takenOut`). `boxes/in-design.ts` says what a design has of a box, and makes and takes away all of it.
 
 **A box that one page alone has** follows the text there, or is always on that page

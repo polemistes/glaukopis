@@ -37,11 +37,11 @@ export function canGoHere(
 }
 
 /** What was adjusted of a page alone. */
-function adjustedOfPage(project: Project, map: PageMap): Adjusted[] {
+function adjustedOfPage(project: Project, at: string, map: PageMap): Adjusted[] {
   const area = { x: 0, y: 0, width: 0, height: 0 };
   const target = targetOf({ way: { page: map.number }, map, there: { area } });
   if (!target) return [];
-  const all = keepersOf(target, map).flatMap((id) => project.adjustmentsOf(id));
+  const all = keepersOf(target, map, at).flatMap((id) => project.adjustmentsOf(id));
   return madeOf(target, all, map);
 }
 
@@ -65,7 +65,7 @@ function staysHere(
   stay: readonly MapBox[],
   path: string,
 ) {
-  for (const { id, element, said } of adjustedOfPage(project, map)) {
+  for (const { id, element, said } of adjustedOfPage(project, at, map)) {
     const each = Object.entries(said).map(([name, value]) => [`${path}/${name}`, value]);
     project.letAdjustmentGo(element, id);
     sayDesignIn(project, at, Object.fromEntries(each));
@@ -76,13 +76,16 @@ function staysHere(
   }
   for (const box of stay) {
     const drawn = drawnOf(project, box);
-    for (const one of drawn ? [drawn] : (adjustedHere(project, map, box) ?? [])) {
-      const { here, ...said } = one.said;
-      if (!one.from || !Object.keys(said).length) continue;
+    for (const one of drawn ? [drawn] : (adjustedHere(project, at, map, box) ?? [])) {
+      const { here, onPage, ...said } = one.said;
+      if (!(one.from || onPage) || !Object.keys(said).length) continue;
       const there = `${path}/boxes/${asStep(box.name)}`;
       holdElsewhere(project, at, { drawn: { ...one, said } }, at, there);
       if (here)
-        project.adjust(one.element, { on: 'box', box: box.name, from: one.from, said: { here } });
+        project.adjust(one.element, {
+          ...{ on: 'box', box: box.name },
+          ...(one.from ? { from: one.from, said: { here } } : { said: { here, onPage } }),
+        });
     }
   }
 }

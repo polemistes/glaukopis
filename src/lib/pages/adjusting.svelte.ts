@@ -106,7 +106,16 @@ import { comesAgain, holdOnAll } from './boxes/again';
 import { canFollow, followText, laidByHand, stayOnPage } from './boxes/following';
 import { settingPath } from './boxes/in-design';
 import { keepInPlace, sheetOf } from './boxes/mirrored';
-import { aloneFromHereOn, fromHereOn, fromTheStart, letCopyGo, onPages } from './boxes/on-pages';
+import {
+  aloneFromHereOn,
+  fromHereOn,
+  fromTheStart,
+  goWithText,
+  canGoWithText,
+  letCopyGo,
+  onPages,
+  saidHere,
+} from './boxes/on-pages';
 import { stepOf as fromWay, thereOn, type There, type Way } from './ways';
 
 /** What a line was when something was first asked of it, of which a wish for it alone is made. */
@@ -233,7 +242,9 @@ export class Adjusting {
     const [now, target] = [this.#now, this.#target];
     if (!now || !target) return [];
     if (now.drawn) return [now.drawn];
-    const all = keepersOf(target, now.map).flatMap((id) => [...this.#project.adjustedIn(id)]);
+    const all = keepersOf(target, now.map, this.#at).flatMap((id) => [
+      ...this.#project.adjustedIn(id),
+    ]);
     return madeOf(
       target,
       // Where a page ends is said by a button of its own, apart from what else is said of its line.
@@ -784,12 +795,22 @@ export class Adjusting {
     }
   }
 
-  /** Of a box that its page alone has, whether it follows the text there, and whether it can; or is always on that page, and whether it can be. */
+  /**
+   * Of a box that its page alone has, whether it follows the text there, and whether it can; or is always on that page,
+   * and whether it can be. The same of what is said of one that comes on many pages, on this one alone; nothing where
+   * nothing is.
+   */
   get follows(): { is: boolean; can: boolean } | null {
     const [now, box] = [this.#now, this.#now?.there?.box];
     // Where an image of a text stands is said by its Position (`moving/PlacedRows.svelte`).
-    if (!now?.alone || !now.map || !box || box.carries === 'figure') return null;
+    if (!now?.map || !box || box.carries === 'figure') return null;
     const { map, page, drawn } = now;
+    if (!now.alone) {
+      const said = now.on ? saidHere(this.#project, page, box.name) : [];
+      if (!said.length) return null;
+      const is = said.some(({ from }) => !!from);
+      return { is, can: is || canGoWithText(this.#project, this.#at, map, box) };
+    }
     const carried = aloneOf(this.#project, this.#at, map, box);
     if (!carried) return null;
     return drawn
@@ -797,10 +818,14 @@ export class Adjusting {
       : { is: false, can: canFollow(this.#project, this.#at, map, carried) };
   }
 
-  /** Has the box that is taken, which its page alone has, follow the text there, or always be on that page. One step of undo. */
+  /** Has the box that is taken, which its page alone has, or what is said of it on this page alone, follow the text there, or always be on that page. One step of undo. */
   async follow(text: boolean) {
     const [map, box] = [this.#now?.map, this.#now?.there?.box];
     const [project, at] = [this.#project, this.#at];
+    if (map && box && !this.#now?.alone) {
+      const { page } = this.#now!;
+      return this.change(() => goWithText(project, at, page, map, box, text));
+    }
     const carried = map && box && aloneOf(project, at, map, box);
     if (!map || !carried || 'drawn' in carried === text) return;
     if (!('drawn' in carried)) return this.change(() => followText(project, at, map, carried));
@@ -1047,6 +1072,8 @@ export class Adjusting {
   /** Where it is kept: at what is taken, and at all that was adjusted with it before, as both halves of a word or of a paragraph that was divided since. */
   #stretch(target: Target, before: Adjusted | undefined): Target {
     const [from, to] = [before?.from, before?.to];
+    // What is always of this page stays so.
+    if (before?.on === 'box' && !from) return before;
     if (!before || !from || target.on === 'line')
       return target.on === 'paragraph' ? { ...target, ...this.#wholeOf(target) } : target;
     if (target.on !== 'words' || !to || !target.from || !target.to) return before;
@@ -1061,7 +1088,7 @@ export class Adjusting {
   /** Keeps an adjustment with what it is to say, in the place of one that there was; or lets that go where it says nothing. */
   #keep(at: Target, said: Record<string, unknown>, before?: Adjusted, asked?: AskedIn) {
     const { on, element, from, to, box, drawn } = at;
-    if (!Object.keys(said).length) {
+    if (!Object.keys(said).some((name) => name !== 'onPage')) {
       if (before) this.#project.letAdjustmentGo(before.element, before.id);
       return;
     }

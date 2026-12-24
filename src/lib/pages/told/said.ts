@@ -197,14 +197,15 @@ const HERE: Readonly<Record<string, string>> = {
 
 /** What was said: of a line its spaces, looser or tighter; of one setting, what it was fixed at or asked to be; of more, their names. */
 function saidOf(one: Adjusted): string {
-  const said = one.said;
+  // On which page it always is, is no part of what it says.
+  const { onPage: _on, ...said } = one.said;
   if (isPlaced(one)) return t('pages-told-placed');
   if (isHalf(one)) return t(one.said.pages === 'same' ? 'pages-tie-same' : 'pages-tie-facing');
   if (endsThePage(one) && Object.keys(said).length === 1) return t('pages-page-ends');
   if (one.on === 'box' && one.drawn) return t('pages-told-drawn');
   if (one.on === 'numbers') return numbersSaid(one.said);
   if (one.on === 'box' && typeof one.said.here === 'string') {
-    const { here, ...rest } = one.said;
+    const { here, ...rest } = said;
     const more = Object.keys(rest).length ? `, ${saidOf({ ...one, said: rest })}` : '';
     return (HERE[here as string] ? t(HERE[here as string]) : '') + more;
   }

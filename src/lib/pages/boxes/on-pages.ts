@@ -30,7 +30,9 @@ import { boxSaidIn, copyBox, letBoxGoAll, pagesSaid } from './in-design';
 
 export type Here = 'begins' | 'ends' | 'stops' | 'out';
 
-type Mark = Pick<Adjusted, 'element'> & { from: NonNullable<Adjustment['from']> };
+/** What something said of a box on a page goes with: a letter of the text there, or the page itself, by its number. */
+type Mark = Pick<Adjusted, 'element'> &
+  ({ from: NonNullable<Adjustment['from']> } | { from?: undefined; onPage: number });
 
 /** All that is said of a box of a design at single places, by its name. As it is now, also within a change that goes on. */
 const saidOf = (project: Project, name: string): Adjusted[] =>
@@ -47,16 +49,21 @@ export const marksOf = (project: Project, name: string, here: Here): Adjusted[] 
     .filter((one) => one.on === 'box' && one.box === name && one.said.here === here);
 
 /** The letter that something said of a box on a page goes with: one of what is not in the box, where there is any; nothing where the page has none. */
-function letterOn(project: Project, at: string, map: PageMap, box: MapBox): Mark | null {
+function letterOn(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+): Extract<Mark, { from: object }> | null {
   const beside = letterBeside(project, at, map, textOf(box));
   if (beside && !isMade(beside.from.steps)) return beside;
   const { from } = map;
   if (!from?.element || isMade(from.steps)) return null;
   return { element: from.element, from: { steps: from.steps, at: from.at } };
 }
-/** The same, but of a page that is laid by hand, whose own design says all of its boxes. */
-const markOn = (project: Project, at: string, map: PageMap, box: MapBox) =>
-  map.own ? null : letterOn(project, at, map, box);
+/** The same, or the page itself, where that has none; but nothing of a page that is laid by hand, whose own design says all of its boxes. */
+const markOn = (project: Project, at: string, map: PageMap, box: MapBox): Mark | null =>
+  map.own ? null : (letterOn(project, at, map, box) ?? { element: at, onPage: map.number });
 
 const without = (said: Adjusted['said'], name: string) =>
   Object.fromEntries(Object.entries(said).filter(([of]) => of !== name));
@@ -65,7 +72,7 @@ const without = (said: Adjusted['said'], name: string) =>
 function sayAgain(project: Project, one: Adjusted, now: Partial<Adjustment>) {
   const { id, element, ...was } = one;
   const next = { ...was, ...now };
-  if (Object.keys(next.said).length) project.adjust(element, next, id);
+  if (Object.keys(without(next.said, 'onPage')).length) project.adjust(element, next, id);
   else project.letAdjustmentGo(element, id);
 }
 
@@ -76,8 +83,54 @@ function letHere(project: Project, name: string, of: readonly Here[]) {
       sayAgain(project, one, { said: without(one.said, 'here') });
 }
 
-const say = (project: Project, name: string, { element, from }: Mark, here: Here) =>
-  project.adjust(element, { on: 'box', box: name, from, said: { here } });
+const say = (project: Project, name: string, { element, ...of }: Mark, here: Here) =>
+  project.adjust(element, {
+    ...{ on: 'box', box: name },
+    ...(of.from ? { from: of.from, said: { here } } : { said: { here, onPage: of.onPage } }),
+  });
+
+/** What something said goes with, to be compared. */
+const placeOf = ({ element, from, said }: Adjusted) =>
+  JSON.stringify([element, from, said.onPage ?? null]);
+
+// ---- whether that follows the text, or is always on its page ----
+
+/** What is said of a box of a design on a page alone, or from it on or up to it, by what the core tells acts there (`PageOf.adjusted`). */
+export const saidHere = (project: Project, page: PageOf | undefined, name: string): Adjusted[] =>
+  saidOf(project, name).filter(({ id }) => page?.adjusted?.includes(id));
+
+/** Whether there is a letter on a page that what is said of a box there can go with. */
+export const canGoWithText = (project: Project, at: string, map: PageMap, box: MapBox): boolean =>
+  !map.own && !!letterOn(project, at, map, box);
+
+/**
+ * Has what is said of a box on a page go with the text beside it, or always be of that page; and what was said together
+ * with it of the other boxes of its text.
+ */
+export function goWithText(
+  project: Project,
+  at: string,
+  page: PageOf | undefined,
+  map: PageMap,
+  box: MapBox,
+  text: boolean,
+) {
+  const places = new Set(saidHere(project, page, box.name).map(placeOf));
+  const letter = text ? letterOn(project, at, map, box) : null;
+  if (text && !letter) return;
+  const those = project
+    .elementsOfPages()
+    .flatMap((id) => project.adjustmentsOf(id))
+    .filter((one) => one.on === 'box' && !one.drawn && places.has(placeOf(one)));
+  project.transact(() => {
+    for (const one of those) {
+      project.letAdjustmentGo(one.element, one.id);
+      const [of, said] = [{ on: 'box' as const, box: one.box }, without(one.said, 'onPage')];
+      if (letter) project.adjust(letter.element, { ...of, from: letter.from, said });
+      else project.adjust(at, { ...of, said: { ...said, onPage: map.number } });
+    }
+  });
+}
 
 // ---- the pages that it is on ----
 
@@ -175,19 +228,17 @@ export function endHere(
 ) {
   const mark = markOn(project, at, map, box);
   const others = [...before, ...after];
-  const place = ({ element, from }: Pick<Adjusted, 'element' | 'from'>) =>
-    JSON.stringify([element, from]);
   // Where any of them ended before, by which all of them did.
   const ended = new Set(
     [box.name, ...others]
       .flatMap((name) => saidOf(project, name))
       .filter((one) => one.said.here === 'ends')
-      .map(place),
+      .map(placeOf),
   );
   project.transact(() => {
     letHere(project, box.name, ['ends', 'stops']);
     for (const one of others.flatMap((name) => saidOf(project, name)))
-      if ((one.said.here === 'ends' || one.said.here === 'stops') && ended.has(place(one)))
+      if ((one.said.here === 'ends' || one.said.here === 'stops') && ended.has(placeOf(one)))
         sayAgain(project, one, { said: without(one.said, 'here') });
     if (!on || !mark) return;
     for (const name of [...before, box.name]) say(project, name, mark, 'ends');
@@ -222,8 +273,11 @@ export function fromHereOn(
   project.transact(() => {
     copyBox(project, at, box.name, name);
     // What was said of this page alone holds from here on.
-    const here = adjustedHere(project, map, box) ?? [];
-    const own = Object.assign({}, ...here.map((one) => without(one.said, 'here'))) as object;
+    const here = adjustedHere(project, at, map, box) ?? [];
+    const own = Object.assign(
+      {},
+      ...here.map((one) => without(without(one.said, 'here'), 'onPage')),
+    ) as object;
     const changes = Object.entries(own).map(([of, value]): [string, unknown] => [
       `${path}/${asStep(name)}/${asStep(of)}`,
       value,
@@ -262,8 +316,6 @@ export function aloneFromHereOn(
 /** A box begins where the one that it came in the place of did, which goes; or, where there is none, on the first of its pages. */
 export function fromTheStart(project: Project, at: string, name: string) {
   const begun = saidOf(project, name).find((one) => one.said.here === 'begins');
-  // The two are said with one letter.
-  const place = ({ element, from }: Adjusted) => JSON.stringify([element, from]);
   const was =
     begun &&
     project
@@ -275,7 +327,7 @@ export function fromTheStart(project: Project, at: string, name: string) {
           !!one.box &&
           one.box !== name &&
           familyOf(one.box) === familyOf(name) &&
-          place(one) === place(begun),
+          placeOf(one) === placeOf(begun),
       )?.box;
   project.transact(() => {
     letHere(project, name, ['begins']);

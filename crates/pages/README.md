@@ -433,7 +433,7 @@ page laid by hand; `order` says where it stands among those of the same letter. 
 to such a page is worked out in `laying.rs` too, which finds the letter for the window
 (`Laid::follows`).
 
-**A box of a design can be on some of its pages only**, by letters in the text (`Here`): it
+**A box of a design can be on some of its pages only**, by letters in the text, or by the number of a page that it is always said of (`Goes::Page`), each a `Here`: it
 *begins* on a page, that is the last it is on (*ends*), it is on none from there on (*stops*),
 or it is not on that one alone (*out*). `State::shown` has what is so from page to page. What
 goes on in it is told as in any box that is full where it never comes again (`Maker::off`).
