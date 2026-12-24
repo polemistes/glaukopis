@@ -47,6 +47,7 @@ import { describeError } from '$lib/ui/toast.svelte';
 import { KEPT } from '$lib/ui/pages';
 import { runsOn } from './boxes/contained';
 import { pagesAsked } from './request';
+import type { Sides } from './sides';
 
 /** So long after the last change the pages are made anew, in milliseconds, at the least and at the most. */
 export const AFTER = { least: 350, most: 2500 };
@@ -68,8 +69,8 @@ export interface Read {
 export class Pages {
   /** The pages there are, in their order, as they were made last. */
   pages = $state.raw<readonly PageOf[]>([]);
-  /** Whether no page faces another. */
-  single = $state(false);
+  /** At which side of the spine they stand, or that no page faces another. */
+  sides = $state.raw<Sides>({ single: false });
   trouble = $state.raw<readonly Trouble[]>([]);
   /** The fonts they are set in, as the core tells them (`PagesMade.fonts`). */
   fonts = $state.raw<readonly FontUsed[]>([]);
@@ -240,7 +241,8 @@ export class Pages {
       this.#tried.clear();
       this.#maps.clear();
       this.#mapping.clear();
-      this.single = made.single;
+      const { single, firstLeft = false, boundRight = false } = made;
+      this.sides = { single, firstLeft, boundRight };
       this.trouble = made.trouble;
       this.fonts = made.fonts ?? [];
       this.asleep = new Set(made.asleep);

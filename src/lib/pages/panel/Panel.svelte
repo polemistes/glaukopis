@@ -36,8 +36,9 @@
   import { UNDER } from '../everything/rows';
   import InStep from '../in-step/InStep.svelte';
   import { leadsOf, leadTold } from '../leading';
-  import { isPlacedSaid, standsAt } from '../moving/placing';
+  import PlacedRows from '../moving/PlacedRows.svelte';
   import PageNumbersRows from '../numbers/PageNumbersRows.svelte';
+  import PageRows from '../row/PageRows.svelte';
   import BoxOf from '../through/BoxOf.svelte';
   import TieRows from '../ties/TieRows.svelte';
   import AdjustedHere from '../told/AdjustedHere.svelte';
@@ -98,19 +99,11 @@
   const first = $derived(groups.filter((group) => !group.id));
   const rest = $derived(groups.filter((group) => group.id));
 
-  /** What is told of it and cannot be turned: how sharp an image is, how small a text was made, where what was placed stands. */
+  /** What is told of it and cannot be turned: how sharp an image is, how small a text was made. */
   const facts = $derived.by(() => {
-    const all = factsOf(now.way, about, now.there).filter(
+    return factsOf(now.way, about, now.there).filter(
       ({ id }) => (!groups.length || ALWAYS_TOLD.includes(id)) && (id !== 'carries' || !contains),
     );
-    const { drawn, there, map, page } = now;
-    if (drawn && isPlacedSaid(drawn.said) && there && map && page)
-      all.push({
-        id: 'placed',
-        name: t('pages-place'),
-        value: t(`pages-placed-${standsAt(map, page, there.area)}`),
-      });
-    return all;
   });
   const dots = $derived(now.told?.dots ?? null);
   const leads = $derived(taking.taken ? leadsOf(taking.taken, taking.look) : null);
@@ -182,6 +175,8 @@
     if (what.is === 'add') return add(what.id);
     if (what.is === 'action') {
       if (hit.on) {
+        const asked = doing.asked(what.id, hit.on);
+        if (asked.length && field) return openMenu(field, asked);
         doing.run(what.id, hit.on);
         return onkeys();
       }
@@ -350,6 +345,7 @@
         {/if}
         <div inert={waits}>
           {#if stepOf(now.way) === 'page'}
+            <PageRows {doing} page={now.way.page} {onkeys} />
             <PageDesign {taking} {adjusting} {onkeys} />
             {#if telling}<AdjustedHere page={now.way.page} {about} />{/if}
           {/if}
@@ -357,6 +353,7 @@
             <Contains {adjusting} box={contains} {onkeys} onwrite={doing.lent.write} />
             <InStep {adjusting} box={contains} {onkeys} />
           {/if}
+          <PlacedRows {adjusting} {taking} {onkeys} />
           {#if box && adjusting.through}<BoxOf through={adjusting.through} />{/if}
           {#if isNumberBox(about.project, box)}
             <PageNumbersRows {adjusting} page={now.way.page} {onkeys} />

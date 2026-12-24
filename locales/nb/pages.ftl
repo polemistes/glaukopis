@@ -188,6 +188,17 @@ pages-contains-none-found = Ikke noe slikt element
 pages-contains-on = s. { $page }
 # Det samme der det fortsetter gjennom bokser på flere sider.
 pages-contains-from-to = s. { $first }–{ $last }
+pages-repeat = Gjenta
+    .also = igjen, hver, flere sider, tekstside
+pages-repeat-off = Av
+pages-repeat-one = Denne siden
+pages-repeat-two = Begge sidene
+pages-page-is = Side
+    .also = følge, fast, flytte, bli, tekst
+pages-page-follows = Følger teksten
+pages-page-stays = Alltid denne siden
+pages-own-pages = Egne sider
+    .also = åpning, første, kapittel, avsnitt
 # Blant det som sies om hele dokumentet: elementet som det som skrives i en ny boks, legges i, valgt fra en liste.
 pages-new-texts-in = Nye tekster i
     .also = sted, elementer, tre, under, bokser
@@ -236,12 +247,15 @@ pages-go-there = Gå dit
 # fra venstre marg, og dens topp fra toppmargen. $across og $down er lengder,
 # som «12 mm».
 pages-moving-place = { $across } fra venstre, { $down } fra toppen
-# Om et bilde som ble dratt ut av teksten sin og så har en plass for seg selv
-# på siden: foran hvor den er, en av de tre etter.
-pages-place = Plass
-pages-placed-top = Øverst på siden
-pages-placed-middle = Midt på siden
-pages-placed-foot = Nederst på siden
+pages-position = Plassering
+    .also = flytte, plass, anker, fast, nederst
+pages-position-line = I linjen
+pages-position-top = Øverst
+pages-position-foot = Nederst
+pages-position-free = Fri
+pages-page-of = På siden til
+pages-text-before = Teksten før
+pages-text-after = Teksten etter
 # Teksten går rundt det; der det har en egen form, rundt den eller rundt et rektangel.
 pages-text-round = Rundt den
 # Om en boks: teksten i en annen boks trykkes over den, eller den skjuler den teksten.
@@ -303,6 +317,7 @@ pages-add-shape = Form
 # En boks som venter på et bilde, eller på et element, som dras inn i den; den skriver ikke ut noe før det.
 pages-add-image-frame = Bildeboks
 pages-add-element-frame = Ramme for et element
+pages-add-page = Side
 # Tittelen på dialogen der bildet som skal tegnes på en side, velges.
 pages-add-picture-choose = Velg et bilde
 # Et bilde ble tegnet på en side som ikke har noe av teksten i dokumentet å sette det inn i.

@@ -116,6 +116,8 @@ search all read the same table, so that they never say different things.
 - **`Doing`** (`doing.svelte.ts`) is the table as it is now: what something is done with (`on`), what
   that has and what of it can be done (`list`), the same as entries of a menu (`items`), and the
   doing of it (`run`).
+- **What can be done in several ways asks in which** (`asks`): a page is added after the one that is
+  taken, or after all that a text goes on on. The panel asks in a menu, and a menu has the ways in it.
 - **What cannot be done now is grey, and is never left out.** What the program cannot do yet
   has a `can` that says no, and stands by the piece of the plan that brings it in `NOT_YET` in
   `doing.svelte.test.ts`. That list may only grow shorter: whoever makes one of them takes it
@@ -135,9 +137,10 @@ of it; its actions; *Applies to*, where what is said holds (`Place`); its settin
 
 The settings are those of `everything/`, and nowhere else is there a list of them. What is
 taken and is said otherwise than in the design has rows of its own before them: the design of a page
-(`designs/PageDesign.svelte`), what was adjusted on it (`told/AdjustedHere.svelte`), what a box
+(`designs/PageDesign.svelte`), what it is in the row (`row/PageRows.svelte`), what was adjusted on it (`told/AdjustedHere.svelte`), what a box
 contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), which box of a
-text it is (`through/BoxOf.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
+text it is (`through/BoxOf.svelte`), where an image, a table or an equation of a text
+stands (`moving/PlacedRows.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
 and the document has where new texts go (`boxes/NewTextsIn.svelte`). Such a row is a `panel/Field.svelte`.
 
 It stands beside the pages as the document pane stands beside a side: with the same width where
@@ -195,7 +198,8 @@ What is said is kept in the project, with the element it belongs to
 | --- | --- |
 | Of one place in the text alone | An *adjustment* (`project.adjust`), tied to letters of the text, so that it follows them |
 | Within an element, or everywhere | A change of the design by its path, `styles/text/size` (`sayDesignIn` in `document/designs.ts`), with that element or with the one whose pages these are. The two are kept apart: a chapter that is typeset by itself too says of its own pages what the book does not have |
-| Of a page laid by hand | A change of the design that this page has alone (`laying.ts`). Such a page may have no letters to tie anything to |
+| Of a page laid by hand | A change of the design that this page has alone (`laying.ts`). Such a page may have no letters to tie anything to. Where it repeats its design is of all that came of it, and what is said of one alone is an adjustment |
+| Where a page of the writer's own stands that follows the text | An adjustment `on: 'after'` with the letter it stands after, which names its design (`writeFollowing` in `laying.ts`). It is not listed with what was adjusted |
 | Of a box drawn on one page | One adjustment that says all of the box (`drawn-boxes.ts`) |
 | Of any box, taken or not, for its page alone | Where such a box is kept, one of the three before this (`sayOfBoxHere` in `boxes/here.ts`) |
 | Whether something has a caption, or whether a name is printed | In the document itself, as its menu there says it |
@@ -261,6 +265,7 @@ Some words have two meanings, since they were chosen in different files.
 | through | A text that runs through several boxes, and the steps that a way leads through |
 | kept | Pages kept as they are, by the switch in the bar (`keeping/`). `Kept` in `through/all-boxes.ts` is a box with where it is said |
 | laid by hand | Of a page: it has a design of its own, `PageLaid.own` |
+| the row | The pages of the document, or of an element that has pages of its own, as the design says them. One that repeats is one of the row, whatever comes of it; one that follows the text is none |
 | stamp | A number that is another where a page, or a text, is another |
 | spot | A letter in the writer's text |
 | boxed | Of an element: it stands in a box, on these pages |
@@ -278,6 +283,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `pages.svelte.ts`, `request.ts` | The pages asked for and kept |
 | `drawn.ts`, `painted.ts`, `outlined.ts` | The drawing of a page put on its canvas |
 | `laid.ts` | Where the pages stand in the view, and how large |
+| `sides.ts` | At which side of the spine a page stands, and which page faces it: asked here alone |
 | `under.ts`, `ways.ts`, `taking.svelte.ts` | From a click to what is taken |
 | `drawn-round.svelte.ts` | Several boxes taken by drawing round them |
 | `adjusting.ts`, `adjusting.svelte.ts` | Where what is said of it can hold, how it is said, and the changes |
@@ -300,7 +306,8 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `adding/` | Drawing a box, a picture, a line or a shape |
 | `selecting/` | Words selected and copied |
 | `designs/` | The design of a page, chosen or made |
-| `all/` | All pages, small; pages moved by hand |
+| `all/` | All pages, small; which pages are moved together, and where to |
+| `row/` | The row of pages: which hang together, *Repeat*, *Page* and *Pages of its own* in the panel, and the tab under each page, by which it is moved |
 | `levels/` | The panel of levels and other parts |
 | `numbers/` | The numbers of pages |
 | `told/` | Marks beside what is wrong, with ways to mend it; what was adjusted by hand on a page |
@@ -401,6 +408,6 @@ What several tests use is in `fixtures.ts` (a table and its lines, as a map tell
 `fields/testing.ts` (a field mounted as the panel has it).
 
 What the real program does is tried by the scripts of `e2e/`: the twenty called `pages*.mjs`,
-and `taking`, `drawn-boxes`, `laid-pages`, `poster-boxes` and `keeping-the-pages`. They find words
+and `taking`, `drawn-boxes`, `laid-pages`, `rows-of-pages`, `poster-boxes` and `keeping-the-pages`. They find words
 on the pages and look into the project by `window.__glaukopisPages`, which `PagesView.svelte` has
 only while they run. `docs/checking.md` says how they are run.

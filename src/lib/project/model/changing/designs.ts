@@ -64,6 +64,7 @@ export const ADJUSTABLE = [
   'table',
   'box',
   'page',
+  'after',
   'tie',
   'kept',
   'numbers',
@@ -90,7 +91,9 @@ export interface Adjustment {
    * 'same'` where the two stand on the same page and not only on two that face each other; and, of a half without a
    * place, which keeps two elements in step all through, `ways`, some of `numbers`, `paragraphs` and `evenly`. Of a
    * line, `pageEnds: true` ends the page after it. Of where a page began when the pages were kept (`on: 'kept'`, one at
-   * the first letter of each page, `crates/pages/src/set/keeping.rs`): `page`, the number it had then.
+   * the first letter of each page, `crates/pages/src/set/keeping.rs`): `page`, the number it had then. Of a page that
+   * follows the text (`on: 'after'`, which has the letter that it stands after): `design`, which is its own, and
+   * `order`, by which it stands among those that follow the same letter.
    */
   said: Record<string, unknown>;
   /** It was asked for in these surroundings, and does nothing in others; else it holds until it is let go. */

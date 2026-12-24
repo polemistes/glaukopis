@@ -104,7 +104,8 @@ export function groupsOf(grouping: Grouping): Group[] {
   let [first, last] = [0, -1];
   pages.forEach((page, i) => {
     if (page.on && page.on !== at) return;
-    if (!page.laid?.own) return;
+    // One that follows the text stands among the pages of that, and says nothing of those about it.
+    if (!page.laid?.own || page.laid.follows) return;
     if (last < 0) first = i;
     last = i;
   });

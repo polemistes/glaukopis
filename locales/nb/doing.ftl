@@ -26,6 +26,8 @@ doing-element = Element
 
 doing-add = Legg til side
     .also = ny, sett inn, ekstra, etter
+doing-after-page = Etter denne siden
+doing-after-run = Etter «{ $name }»
 doing-add-before = Legg til side foran
     .also = ny, sett inn, ekstra, før
 # En ny side etter den med de samme boksene, tomme.

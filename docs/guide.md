@@ -1225,7 +1225,7 @@ character style *Reference Mark* can be changed.
 **Ctrl+T**, or **Pages** in the bar of a side, after **Diagram** and **Text**,
 shows the document as pages. They are read as a book is:
 one page under another, or two that face each other side by side, with the
-first alone at the right. Turn the wheel to go through them, or use the
+first alone at the right unless the document says otherwise. Turn the wheel to go through them, or use the
 arrows, **PageUp** and **PageDown**; **Home** and **End** go to the first page
 and the last. **Ctrl+T** once more shows the text again.
 
@@ -1655,9 +1655,15 @@ there. **Escape** while you drag leaves it where it was.
 **An image** in the text can be dragged out of it: take it, and drag it where it is to stand.
 There it has a box of its own, as wide as it was, and the text closes up where it stood. It
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
-Under the name of its box stands where that is, such as **Place** *Foot of the page*.
-**Delete** the box, and the image stands in its text again. A table and an equation
-are dragged out in the same way. One in a table, or beside another image, is not.
+A table and an equation are dragged out in the same way. One in a table, or beside
+another image, is not.
+
+**Position** in the panel says the same without dragging: **In line**, where it was written;
+**Top** or **Bottom** of the text on its page; or **Free**, wherever you drag it. One that is not in
+line has **Alignment** besides, to the left, centred or to the right. **On the page
+of** says which page it is on, that of the **Text before** it or of the **Text after** it, in
+the same element. Dragged to the other of the two pages, it is on that. To have it further away,
+move it in the text. **In line** puts it back, as **Delete** does with its box.
 
 **Text wrap**, of an image and of a box, says how the text goes about it:
 
@@ -1834,6 +1840,15 @@ after the pages you have laid, as ordinary text from page to page, so that the e
 of the document always shows what is left. When everything has a box, nothing is
 there.
 
+Under each page stands its number. A page that can be moved has a grip there, and
+one that the program added, since a text went on, is pale.
+
+**Add page**, in the panel of a page or of the document, adds an empty page, and so does
+**Page**, last in the menu **Add** of the bar. Where a text goes on from page to page,
+you are asked where: **After this page**, or after the text by its name, as **After “The
+aurora”**. The first keeps its place among the pages; the other comes after all the
+pages that the text fills, however many they become.
+
 A page that you add is laid by hand. It is empty, and the text goes on after it.
 It stays where you put it among the pages, whatever is written before it, and it
 is there even when nothing stands on it yet. What you draw on such a page, and
@@ -1841,6 +1856,39 @@ what you say there of **Only this page**, belongs to that page alone. It stays
 with the page and not with the text on it, so a page that holds nothing but boxes
 keeps them where they are. Its head names the first element that begins in its
 boxes.
+
+#### Pages that repeat
+
+A page can repeat: for as long as any text on it has more to come, the program adds
+another page like it, with all that is on it. Select the page, and **Repeat** in
+the panel says whether it does: **Off**, **This page**, or **Both pages**, where it
+repeats together with the one that faces it, as a text at the left and its
+translation at the right. Any page can repeat, and others can stand after it: an
+article, a page of images, and then another article. The page that repeats has the
+sign for it under it, and a line joins it with those that came of it.
+
+What is on a page that repeats is on all of them. What you say for **Only this page**
+is of the one you said it on.
+
+A page that the program added cannot be moved or deleted by itself: move or delete
+the page that repeats, and all that came of it go with it. A page that you add between
+two that repeat together comes with another, so that the two go on facing each
+other.
+
+#### A page that follows the text
+
+A page keeps its place among the pages: the third is the third, whatever is written
+before it. Where a page belongs to what is told, as an image to a scene, choose
+**Follows the text** after **Page** in the panel. It then stands right after the page
+with the last words before it, and moves on with those as more is written. **Always
+this page** gives it its place among the pages again.
+
+#### Pages of its own
+
+A chapter, or any other element, can have pages that no other has. Select a page that it
+stands on, and turn on **Pages of its own**, after its name in the panel: it gets a page that it
+begins on and one that repeats, as those it had, and what you change on them is
+changed for this element alone. Turned off, it has the same pages as the others again.
 
 #### The design of a page
 
@@ -1898,7 +1946,12 @@ of 240 pages on paper of 80 g/m² has a spine of 12 millimetres, and the cover g
 with the book. A box turned a quarter stands in the room you give it, so that a title
 runs along the spine.
 
-Where two pages face each other, whatever reaches past the spine on one is printed on
+Where pages face each other, the first page stands at the right and the book is bound
+at the left. With nothing selected on the pages, **First page** and **Spine**, under **Pages**
+in the panel, say for the whole document at which side each is. Where the spine is at the
+right, the pages run from right to left.
+
+Whatever reaches past the spine on one of two such pages is printed on
 the other too, under what stands there: an image can lie across a spread. It can be
 taken on either page, and is marked on both: what you adjust is said of the one image,
 whichever page you took it on.
@@ -2096,24 +2149,29 @@ Each page has a menu, from the three dots at its corner when the pointer is on
 it, or by a right click. It has what can be done with the page, as the panel has it for a
 page that is taken as you read the pages; what cannot be done with it is grey.
 
-- **Add page** adds an empty page after it, and **Add page before** one before it. It
+- **Add page** adds an empty page after it, or after the text that goes on there, and
+  **Add page before** one before it. It
   is laid by hand: draw boxes on it and give them elements (see *Things added,
   drawn and moved*), and the rest of the text goes on after it.
 - **Duplicate** adds a page after it with the same boxes,
   empty, waiting for the elements you give them.
 - **Delete** deletes the page with its boxes, never a text:
   what the boxes contained stands among what is not placed yet. It can be done
-  only with a page that has a place of its own, as one added or laid by hand.
+  only with a page that has a place of its own, as one added or laid by hand, and
+  with one that repeats: those that came of it go with it.
+- **Move earlier** and **Move later** put the page before the one before it, or after
+  the one after it.
 - **Design…** goes to the page, taken, where the panel says what its design is.
 
 The page that something was done to is then marked, and **Ctrl+Z** takes it back.
 
 #### Pages moved
 
-A page laid by hand is moved by dragging it: a line between the pages shows
+A page with a grip under it is moved by dragging it: a line between the pages shows
 where it will stand, and it is there when you let go. Where two pages that
-face each other are both laid by hand, the two are dragged together.
-**Escape** while you drag leaves it where it was. The numbers of the pages
+face each other are both laid by hand, the two are dragged together, and with a page
+that repeats go all that came of it. As you read the pages, a page is dragged by its
+number, under it. **Escape** while you drag leaves it where it was. The numbers of the pages
 follow, and so does a text that runs through boxes on them, unless you have
 said its order by hand.
 

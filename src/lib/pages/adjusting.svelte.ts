@@ -168,7 +168,7 @@ export class Adjusting {
     project: this.#project,
     at: this.#at,
     pages: this.#pages.pages,
-    single: this.#pages.single,
+    single: this.#pages.sides.single,
     called: this.#pages.called,
     boxed: this.#pages.boxed,
     runs: this.#pages.runs,

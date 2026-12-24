@@ -87,7 +87,6 @@ const SETS = {
   contents: 'contentsHas contentsLists contentsOrder contentsOf contentsLabel',
   lines: 'linesEvery linesSide linesPages',
   columns: 'columns widths gap gapLine even',
-  round: 'around away',
   caption: 'captionAt captionRoom',
 } as const;
 
@@ -147,12 +146,11 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
   table: [
-    group('', 'hungWidth stands lines fits'),
+    group('', 'hungWidth stands around away lines fits'),
     group('sizes', 'hungWidth wide stretch'),
     group('ruled', 'lines lineWidth outerWidth lineColour'),
     group('cells', 'cellRoom cellSides cellStands headGround otherGround'),
     group('keep', 'together headAgain putOff'),
-    set('round'),
     set('caption'),
     group('room', 'before after apart'),
     group('place', 'across sideways'),
@@ -211,7 +209,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   document: [
     group('', 'colours'),
     group('fonts', 'fonts'),
-    group('pages', 'single'),
+    group('pages', 'single firstLeft boundRight'),
     set('notes'),
     set('contents'),
     set('lines'),
@@ -481,6 +479,16 @@ function special(
             : undefined;
       return { ...(name ? { name } : {}), ...(value === undefined ? {} : { value }) };
     }
+    case 'firstLeft':
+      return { value: look.firstLeft ? 'left' : 'right', spread: (at) => [at === 'left'] };
+    case 'boundRight': {
+      const { boundRight, firstLeft } = look;
+      const spread = (at: unknown) => {
+        const right = at === 'right';
+        return [right, right === boundRight ? firstLeft : !firstLeft];
+      };
+      return { value: boundRight ? 'right' : 'left', spread };
+    }
     case 'paper': {
       const { width, height } = look as Record<string, number>;
       const sides = (name: unknown) => {
@@ -600,6 +608,8 @@ function applies(id: string, taken: Taken): boolean {
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
     return numbersIt(taken) || !!told?.look.sign;
   if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);
+  // Where no page faces another none is at the left or the right, and there is no spine.
+  if (['firstLeft', 'boundRight'].includes(id)) return !told?.look.single;
   // What says the width of a page says nothing where it is folded.
   if (['pageWidth', 'paper', 'lying'].includes(id)) return !folded(told?.look);
   // The box of the running text is as large as the margins let it be; one that was drawn for it, as it was drawn.
@@ -773,8 +783,6 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return told('columns');
     case 'grid':
       return told('lineOfGrid');
-    case 'round':
-      return dial('around') && value('boxAway') !== null ? told('around') : t('adjust-none');
     case 'caption':
       return told('captionAt');
     case 'tones':

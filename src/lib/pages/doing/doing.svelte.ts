@@ -61,18 +61,29 @@ export class Doing {
     return true;
   }
 
-  /** The same as entries of a menu. */
+  /** The ways an action can be done now, as entries of a menu, where it is asked in which; else none. */
+  asked(id: ActionId, on: On = this.on): MenuItem[] {
+    const { icon, asks } = actionOf(id);
+    if (!asks || !this.can(id, on)) return [];
+    return asks(this.lent, on).map(({ name, run }) => ({ label: name, icon, action: run }));
+  }
+
+  /** The same as entries of a menu; one that is asked how to do is those ways, under its name. */
   items(on: On = this.on): MenuItem[] {
-    return this.list(on).map(({ id, name, can, on: is }) => {
+    return this.list(on).flatMap(({ id, name, can, on: is }): MenuItem[] => {
       const { icon, keys } = actionOf(id);
-      return {
-        label: name,
-        icon,
-        disabled: !can,
-        ...(is === undefined ? {} : { checked: is }),
-        ...(keys ? { shortcut: keysFor(keys) } : {}),
-        action: () => void this.run(id, on),
-      };
+      const asked = this.asked(id, on);
+      if (asked.length) return [{ kind: 'heading', label: name }, ...asked, { kind: 'separator' }];
+      return [
+        {
+          label: name,
+          icon,
+          disabled: !can,
+          ...(is === undefined ? {} : { checked: is }),
+          ...(keys ? { shortcut: keysFor(keys) } : {}),
+          action: () => void this.run(id, on),
+        },
+      ];
     });
   }
 

@@ -543,7 +543,7 @@ pub(crate) fn read_counted(
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let mut within = Within::of(row, design, &nearer.within);
     // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
-    let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(Adjusted::all_named).collect();
+    let drawn: Vec<Drawn> = nearer.adjusted.iter().flat_map(|one| one.all_named(design)).collect();
     let (mut settled, pages) = settle(row, design, &within, &drawn);
     let figures = figures(&settled, &pages, &drawn);
     // What a box shows is a text of its own, whose levels and design are not those of the document.
@@ -2290,7 +2290,9 @@ impl<'a> Reader<'a> {
     fn pin(&mut self) {
         let mut pins = Vec::new();
         for (n, one) in self.adjusting.of_pages() {
-            let Some(said) = Pin::said(one) else { continue };
+            let Some(said) = Pin::said(one).filter(|_| one.on != On::After || one.is_page(self.whole)) else {
+                continue;
+            };
             let named = one.names().and_then(|drawn| self.named_by(&drawn.carries));
             let is_own = |e: &&Element| e.id.as_deref() == Some(&*one.element);
             let lettered = one.from.as_ref().and_then(|from| self.letter_of(&one.element, from));
@@ -2324,7 +2326,7 @@ impl<'a> Reader<'a> {
             pins.push(pin);
             self.adjusting.uses(n);
         }
-        pins.sort_by_key(|pin| (pin.item, pin.at));
+        pins.sort_by(|a, b| (a.item, a.at).cmp(&(b.item, b.at)).then_with(|| a.order().total_cmp(&b.order())));
         self.out.pins = pins;
     }
 

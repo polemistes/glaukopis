@@ -40,7 +40,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::told::{PagesMade, Trouble};
-use crate::read::adjusting::{Adjusted, On, Pin};
+use crate::read::adjusting::{Adjusted, DESIGN, ORDER, On, Pin};
 use crate::read::reading::{Cargo, Place, What};
 use crate::read::settings::{Begins, Said};
 use crate::set::book::Book;
@@ -109,11 +109,13 @@ fn acting(book: &Book, all: &[&Adjusted]) -> Vec<Vec<usize>> {
                     of_pages.push((n, said, letter_of(flow, one)));
                 }
             }
-            On::After => after.push((n, letter_of(flow, one))),
+            On::After if one.is_page(&book.design) => after.push((n, letter_of(flow, one))),
+            On::After => {}
             _ if one.from.is_some() => in_texts.entry(&one.element).or_default().push(n),
             _ => {}
         }
     }
+    after.sort_by(|(a, _), (b, _)| all[*a].order().total_cmp(&all[*b].order()));
     let mut out = Vec::with_capacity(book.pages.len());
     for page in &book.pages {
         let mut here: Vec<usize> = Vec::new();
@@ -139,7 +141,9 @@ fn acting(book: &Book, all: &[&Adjusted]) -> Vec<Vec<usize>> {
         // One of the pages that follow a letter is made by what is said of it, which is that many of those of the letter.
         if let Some((item, at, nth)) = page.follows {
             let of_letter = after.iter().filter(|(_, letter)| *letter == Some((item, at)));
-            here.extend(of_letter.map(|(n, _)| *n).nth(nth));
+            // Which design it has, and where it stands, is not told as something that was adjusted on it.
+            let adjusts = |n: &usize| all[*n].said.keys().any(|name| name != DESIGN && name != ORDER);
+            here.extend(of_letter.map(|(n, _)| *n).nth(nth).filter(adjusts));
         }
         here.sort_unstable();
         out.push(here);

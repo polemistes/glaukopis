@@ -599,6 +599,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                         added: true,
                         runs: true,
                         faces: false,
+                        follows: Some("e1".into()),
+                        can_follow: true,
                         every: on.as_ref().map(|_| "chapter".into()),
                     }),
                     on,
@@ -723,6 +725,11 @@ fn what_is_sent_is_what_the_interface_declares() {
         ]
         .into(),
         page: 3,
+        follows: Some(glaukopis_core::pages::Following {
+            design: "page-b2".into(),
+            from: glaukopis_core::pages::Spot { place: text_place.clone(), at: 12 },
+            order: 1.5,
+        }),
     };
     let pages_layings = {
         use glaukopis_core::pages::Laying;
@@ -733,6 +740,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Away,
             Laying::Move { count: 2, to: 5 },
             Laying::AfterRun { id: "b6".into() },
+            Laying::Follow { id: "b8".into() },
+            Laying::Stay,
             Laying::Repeat { repeats: glaukopis_core::pages::Repeats::Two },
             Laying::PagesOf { element: "Hx3".into(), id: "b7".into() },
             Laying::Design { name: "opening".into(), every: true, id: "b5".into() },

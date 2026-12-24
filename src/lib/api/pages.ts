@@ -138,6 +138,7 @@ export interface AdjustedAt {
     | 'table'
     | 'box'
     | 'page'
+    | 'after'
     | 'tie'
     | 'kept'
     | 'numbers';
@@ -172,6 +173,8 @@ export type CarriesSaid =
  */
 export interface BoxSaid {
   carries?: CarriesSaid;
+  /** Of one that was drawn and has a figure of a text: it goes with the text after that, and not with the text before it. */
+  with?: 'after';
   from?: 'margins' | 'page';
   inner?: number;
   outer?: number;
@@ -364,6 +367,13 @@ export interface PageLaid {
   runs?: boolean;
   /** It can come again together with the one that faces it. */
   faces?: boolean;
+  /**
+   * It has no place in a row of pages, but follows the text: an adjustment `on: 'after'` says after which letter it
+   * stands, and which design is its own. This is the element that has the letter.
+   */
+  follows?: string;
+  /** It has a place in the row, and there is text before it that it can follow instead. */
+  canFollow?: boolean;
   /** Where another design is said for every page like it, and those are of every element of a division: what that is called in the document's words. */
   every?: string;
 }
@@ -388,6 +398,9 @@ export type Laying =
    * sides where one of them is moved past the other.
    */
   | { do: 'move'; count: number; to: number }
+  /** It follows the text, with a design of its own by the id where it has none; or one that does so is always this page. */
+  | { do: 'follow'; id: string }
+  | { do: 'stay' }
   /** It comes again, alone or together with the one that faces it; or it does not. */
   | { do: 'repeat'; repeats: 'not' | 'one' | 'two' }
   /**
@@ -430,6 +443,12 @@ export interface Laid {
   say: Record<string, unknown>;
   /** The page, counted from 1, on which what was done is to be seen. */
   page: number;
+  /**
+   * A page follows the text, so: which design is its own, the letter that it stands after, and where it stands among
+   * those that follow the same letter. One that followed it and was moved, taken away or put into the row does so no
+   * longer.
+   */
+  follows?: { design: string; from: Spot; order: number };
 }
 
 /** Something the writer is to know of the pages. */
@@ -670,7 +689,8 @@ export interface PageMap {
   /**
    * Its design is its own alone, laid by hand (`PageLaid.own`): what is said of
    * this page alone, a box drawn on it among it, is said there, `pages/<design>/…`,
-   * and not as an adjustment that goes with a letter.
+   * and not as an adjustment that goes with a letter. Not of one that repeats: its
+   * design is of all that came of it.
    */
   own?: boolean;
   /** How wide its margins are, the inner being that at the spine. None of a page that is left empty. */

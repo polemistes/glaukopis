@@ -29,8 +29,10 @@ export interface Reading {
   /** Goes to a page as it is read, or to a place on one, which is lit. */
   toPage: (n: number) => void;
   showAt: (found: Found) => void;
-  /** Takes a page, with the panel that says what it is. */
+  /** Takes a page. */
   take: (n: number) => void;
+  /** Shows the panel, which says what is taken. */
+  panel: () => void;
   /** Gives the pages as they are read the keys. */
   focus: () => void;
 }
@@ -41,8 +43,8 @@ export class AllShown {
   /** The view of them, while it is there. */
   view = $state<AllView>();
   readonly #reading: Reading;
-  /** The page that something done by hand said to go to, once the pages are made with it. */
-  #laidTo: { page: number; were: readonly PageOf[] } | null = null;
+  /** The page that something done by hand said to go to, once the pages are made with it, and whether it is taken there. */
+  #laidTo: { page: number; takes: boolean; were: readonly PageOf[] } | null = null;
 
   constructor(reading: Reading) {
     this.#reading = reading;
@@ -57,6 +59,7 @@ export class AllShown {
         if (!to || now === to.were) return;
         this.#laidTo = null;
         this.#reading.toPage(to.page);
+        if (to.takes) this.#reading.take(to.page);
       });
     });
   }
@@ -81,15 +84,22 @@ export class AllShown {
   designOf(n: number) {
     this.openAt(n);
     this.#reading.take(n);
+    this.#reading.panel();
   }
 
-  /** Does something to a page by hand, one step of undo, and goes to where it is then to be seen. */
+  /**
+   * Does something to a page by hand, one step of undo, and goes to where it is then to be seen. The page is then what
+   * is taken, but for one that was taken away.
+   */
   lay(n: number, what: Laying) {
     if (this.shown && this.view) return this.view.lay(n, what);
-    const { project, at, key, pages } = this.#reading;
+    const { project, at, key, pages, letGo } = this.#reading;
     const were = pages();
-    void layPage(project, at, key, n, what).then((to) => {
-      if (to !== null) this.#laidTo = { page: to, were };
+    void layPage(project, at, key, n, what, were[n - 1]?.laid).then((to) => {
+      if (to === null) return;
+      const takes = what.do !== 'away';
+      if (!takes) letGo();
+      this.#laidTo = { page: to, takes, were };
     });
   }
 }

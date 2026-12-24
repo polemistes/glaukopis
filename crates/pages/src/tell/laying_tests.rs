@@ -11,6 +11,8 @@ use crate::read::reading_tests::{read_whole, shows, with_boxed, with_number};
 use crate::read::settings::Said;
 use crate::read::sheet::Repeats;
 use crate::set::book::Book;
+use crate::set::source::Spot;
+use crate::tell::map_tests::maps_are_right;
 use glaukopis_document::Document;
 
 fn book(doc: &Document, design: &Design) -> Book {
@@ -365,6 +367,11 @@ fn a_page_comes_again_alone_or_with_the_one_that_faces_it_and_no_longer() {
     assert_eq!(count(&names(&after), "text"), count(&names(&before), "text"));
     let told = laid_of(&after, 1).unwrap();
     assert!(told.added && told.runs && told.repeats == Some(Repeats::One), "{told:?}");
+    // What is said of one of them alone is not said in its design, which the others have too.
+    let is_own = |book: &Book, n: usize| crate::tell::map::map(book, n).own;
+    assert_eq!((is_own(&before, 0), is_own(&after, 0), is_own(&after, 1)), (true, false, false));
+    let (_, one, _) = lay_on(&all, &d, 2, Laying::Design { name: "text".into(), every: false, id: "v".into() });
+    assert_eq!(names(&one)[..3], [own("x"), own("v"), own("x")]);
     // Said of any of them, it comes no more.
     let (off, again, laid) = lay_on(&all, &d, 2, Laying::Repeat { repeats: Repeats::Not });
     assert_eq!((names(&again), laid.page), (names(&before), 1));
@@ -404,6 +411,117 @@ fn pages_that_come_again_are_moved_and_taken_away_all_together() {
     let after = Book::new(read_whole(&all, &written(&d, &gone), &Nearer::default(), STYLE, None), written(&d, &gone));
     assert_eq!(count(&names(&after), "text"), 0);
     assert_eq!(count(&names(&after), &own("y")), 1);
+}
+
+/// Lays a page as the window writes it where some pages follow the text: that which one was, where it does so no longer,
+/// is taken out of those adjustments, and what follows it now is put in.
+fn follow_on(
+    doc: &Document,
+    (design, all): (&Design, &[Value]),
+    page: usize,
+    laying: Laying,
+) -> (Design, Vec<Value>, Book, Laid) {
+    let made = |design: &Design, all: &[Value]| {
+        let nearer = Nearer { adjusted: serde_json::from_value(json!(all)).unwrap(), ..Nearer::default() };
+        let book = Book::new(read_whole(doc, design, &nearer, STYLE, None), design.clone());
+        nothing_is_lost(&book.flow, &book.pages);
+        maps_are_right(doc, &book);
+        book
+    };
+    let before = made(design, all);
+    let laid = lay(&before, page, &laying).unwrap_or_else(|| panic!("{laying:?} on page {page}"));
+    let mut all = all.to_vec();
+    if matches!(laying, Laying::Away | Laying::Stay | Laying::Move { .. }) {
+        all.retain(|one| Some(one["said"]["design"].as_str().unwrap()) != before.pages[page - 1].design.as_deref());
+    }
+    if let Some(follows) = &laid.follows {
+        let Spot { place, at } = &follows.from;
+        all.push(json!({
+            "id": format!("a{}", all.len()), "element": place.element, "on": "after",
+            "from": {"steps": place.steps, "at": at}, "said": {"design": follows.design, "order": follows.order},
+        }));
+    }
+    let design = written(design, &laid);
+    let after = made(&design, &all);
+    (design, all, after, laid)
+}
+
+#[test]
+fn a_page_follows_the_text_or_is_always_this_page_and_others_are_put_beside_it() {
+    let d = design(json!({}));
+    let long = |a: usize| doc(vec![told("a", 1, a), told("b", 1, 200)]);
+    let text = long(900);
+    let (d, _, _) = lay_on(&text, &d, 2, Laying::After { id: "x".into() });
+    let said = json!({"carries": {"words": "Here"}, "top": 0, "height": 20});
+    let d =
+        Design::changed(serde_json::to_value(&d).unwrap(), &Said::from_iter([("pages/page-x/boxes/one".into(), said)]))
+            .unwrap()
+            .0;
+    let before = book(&text, &d);
+    let told = laid_of(&before, 2).unwrap();
+    assert!(told.can_follow && told.follows.is_none(), "{told:?}");
+    // It stands where it stood, with its boxes, and is of no row; nor is the page after it another for that.
+    let (d, all, after, laid) = follow_on(&text, (&d, &[]), 3, Laying::Follow { id: "n".into() });
+    assert_eq!((names(&after), laid.page), (names(&before), 3));
+    assert!(after.pages[2].follows.is_some() && after.pages[2].boxes.iter().any(|of| &*of.name == "one"));
+    let told = laid_of(&after, 2).unwrap();
+    assert!(
+        told.follows.as_deref() == Some("a") && told.own && told.once && told.based.as_deref() == Some("text"),
+        "{told:?}"
+    );
+    let next = laid_of(&after, 3).unwrap();
+    assert!(next.added && next.repeats == Some(Repeats::One), "{next:?}");
+    assert_eq!(next.design, laid_of(&after, 0).unwrap().design);
+    // More text before it, and it is further on; a page of the row would be where it was.
+    let nearer = Nearer { adjusted: serde_json::from_value(json!(all)).unwrap(), ..Nearer::default() };
+    let longer = doc(vec![self::told("z", 1, 900), self::told("a", 1, 900), self::told("b", 1, 200)]);
+    let further = Book::new(read_whole(&longer, &d, &nearer, STYLE, None), d.clone());
+    assert!(names(&further).iter().position(|name| *name == own("x")).unwrap() > 3);
+    // Others beside it follow the same letter, before and after it.
+    let (d, all, _, laid) = follow_on(&text, (&d, &all), 3, Laying::After { id: "y".into() });
+    assert_eq!(laid.page, 4);
+    let (d, all, _, _) = follow_on(&text, (&d, &all), 3, Laying::After { id: "z".into() });
+    let (d, all, many, _) = follow_on(&text, (&d, &all), 3, Laying::Before { id: "w".into() });
+    assert_eq!(names(&many)[2..6], [own("w"), own("x"), own("z"), own("y")]);
+    // Moved among them, and after the next page with text.
+    let (_, _, moved, laid) = follow_on(&text, (&d, &all), 3, Laying::Move { count: 1, to: 6 });
+    assert_eq!((names(&moved)[2..6].to_vec(), laid.page), (vec![own("x"), own("z"), own("w"), own("y")], 5));
+    let (d, all, moved, laid) = follow_on(&text, (&d, &all), 3, Laying::Move { count: 1, to: 8 });
+    assert_eq!(
+        (names(&moved)[2..7].to_vec(), laid.page),
+        (vec![own("x"), own("z"), own("y"), "text".into(), own("w")], 7)
+    );
+    // One is taken away with what its design said, and one is a page of the row, after the other that follows its letter.
+    let (d, all, away, laid) = follow_on(&text, (&d, &all), 5, Laying::Away);
+    assert_eq!((laid.let_go, count(&names(&away), &own("y"))), (vec![own("y")], 0));
+    let (_, all, stays, laid) = follow_on(&text, (&d, &all), 3, Laying::Stay);
+    assert_eq!((names(&stays)[2..4].to_vec(), laid.page), (vec![own("z"), own("x")], 4));
+    assert!(stays.pages[3].follows.is_none() && all.len() == 2);
+    let told = laid_of(&stays, 3).unwrap();
+    assert!(told.once && told.own && told.can_follow, "{told:?}");
+}
+
+#[test]
+fn a_page_before_all_text_follows_none_and_a_page_moved_past_one_that_follows_stands_after_it() {
+    let text = doc(vec![told("a", 1, 900)]);
+    let (d, first, _) = lay_on(&text, &design(json!({})), 1, Laying::Before { id: "x".into() });
+    assert!(!laid_of(&first, 0).unwrap().can_follow);
+    assert!(lay(&first, 1, &Laying::Follow { id: "n".into() }).is_none());
+    // One whose design is not its own has one made on that.
+    let d = Design::changed(
+        serde_json::to_value(&d).unwrap(),
+        &Said::from_iter([
+            ("pages/plate".into(), json!({"boxes": {"text": null}})),
+            ("uses/all/then".into(), json!(["text", "plate", "text"])),
+        ]),
+    )
+    .unwrap()
+    .0;
+    let (d, all, after, laid) = follow_on(&text, (&d, &[]), 3, Laying::Follow { id: "p".into() });
+    assert_eq!((names(&after)[..4].to_vec(), laid.page), (vec![own("x"), "text".into(), own("p"), "text".into()], 3));
+    assert_eq!(laid_of(&after, 2).unwrap().based.as_deref(), Some("plate"));
+    let (_, _, moved, _) = follow_on(&text, (&d, &all), 1, Laying::Move { count: 1, to: 3 });
+    assert_eq!(names(&moved)[..4], ["text".to_owned(), own("p"), own("x"), "text".into()]);
 }
 
 #[test]

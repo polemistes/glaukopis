@@ -173,6 +173,8 @@ const whole: AllTold = {
     ...usual(['uses', 'uses']),
     'boxes/notes': null,
     single: false,
+    firstLeft: false,
+    boundRight: false,
     levels: ['part', 'chapter'],
     colours: { text: '#000000', accent: '#1d5c7c' },
     fonts: { text: 'Alpha' },
@@ -184,7 +186,9 @@ const whole: AllTold = {
     'uses/count': 'uses/all/count',
     'uses/numbers': 'uses/all/numbers',
     'uses/front': 'uses/all/front',
-    ...Object.fromEntries(['single', 'levels', 'colours', 'fonts'].map((n) => [n, n])),
+    ...Object.fromEntries(
+      ['single', 'firstLeft', 'boundRight', 'levels', 'colours', 'fonts'].map((n) => [n, n]),
+    ),
   },
 };
 const told = (look: Record<string, unknown> = {}, more: Partial<AllTold> = {}): AllTold => ({
@@ -264,6 +268,12 @@ describe('everything about one thing', () => {
     ]);
     expect(places(none).map((place) => place.name)).toEqual(['The whole document']);
     expect(saidAt(none, 'single', true)).toEqual(['The whole document', { single: true }]);
+    expect(saidAt(none, 'firstLeft', 'left')).toEqual(['The whole document', { firstLeft: true }]);
+    // Bound at the other side, the first page is as far into the first two as it was.
+    expect(saidAt(none, 'boundRight', 'right')).toEqual([
+      'The whole document',
+      { boundRight: true, firstLeft: true },
+    ]);
   });
 
   it('is said by what the core calls it, at the place that is chosen', () => {

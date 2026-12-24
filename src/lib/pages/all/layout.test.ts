@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { layAll, nearest, ROOM, seenOf, slotsOf, topOf, unitsOf } from './layout';
 
+const TWO = { single: false };
+const ONE = { single: true };
 const sizes = (count: number) => Array.from({ length: count }, () => ({ width: 400, height: 600 }));
 
 describe('all pages laid out', () => {
   it('stand two that face each other together, the first alone at the right', () => {
-    expect(unitsOf([1, 2, 3, 4, 5], false)).toEqual([[1], [2, 3], [4, 5]]);
-    expect(unitsOf([3, 4, 5, 6], false)).toEqual([[3], [4, 5], [6]]);
-    expect(unitsOf([1, 2, 3], true)).toEqual([[1], [2], [3]]);
+    expect(unitsOf([1, 2, 3, 4, 5], TWO)).toEqual([[1], [2, 3], [4, 5]]);
+    expect(unitsOf([3, 4, 5, 6], TWO)).toEqual([[3], [4, 5], [6]]);
+    expect(unitsOf([1, 2, 3], ONE)).toEqual([[1], [2], [3]]);
     // Of those that are shown only some, two face each other only where both are.
-    expect(unitsOf([2, 5], false)).toEqual([[2], [5]]);
+    expect(unitsOf([2, 5], TWO)).toEqual([[2], [5]]);
+    // The first at the left faces the second, and so it does where the book is bound at the right.
+    expect(unitsOf([1, 2, 3], { ...TWO, firstLeft: true })).toEqual([[1, 2], [3]]);
+    expect(unitsOf([1, 2, 3], { ...TWO, boundRight: true })).toEqual([[1, 2], [3]]);
   });
 
   it('as many in a row as the width holds, a group under its heading', () => {
@@ -20,7 +25,7 @@ describe('all pages laid out', () => {
         { pages: [6, 7, 8, 9], headed: true },
       ],
       sizes(9),
-      false,
+      TWO,
       100,
       2 * ROOM.around + 134 * 2 + 20,
     );
@@ -42,7 +47,7 @@ describe('all pages laid out', () => {
     const laid = layAll(
       [{ pages: sizes(200).map((_, i) => i + 1), headed: false }],
       sizes(200),
-      true,
+      ONE,
       100,
       500,
     );
@@ -55,13 +60,7 @@ describe('all pages laid out', () => {
 });
 
 describe('where a page that is moved will stand', () => {
-  const laid = layAll(
-    [{ pages: [1, 2, 3, 4, 5, 6, 7], headed: false }],
-    sizes(7),
-    false,
-    100,
-    2000,
-  );
+  const laid = layAll([{ pages: [1, 2, 3, 4, 5, 6, 7], headed: false }], sizes(7), TWO, 100, 2000);
   const at = (n: number) => laid.placed[laid.at.get(n)!];
 
   it('is before each page of its pages, at the spine before a right one, and after the last', () => {
@@ -71,6 +70,19 @@ describe('where a page that is moved will stand', () => {
     expect(slots[0].x).toBe(at(2).x - ROOM.between / 2);
     // After the fifth, a right page: past its edge.
     expect(slots[4].x).toBe(at(5).x + at(5).width + ROOM.between / 2);
+  });
+
+  it('is at the other side of each where the book is bound at the right', () => {
+    const pages = [1, 2, 3, 4];
+    const sides = { ...TWO, boundRight: true };
+    const back = layAll([{ pages, headed: false }], sizes(4), sides, 100, 2000);
+    const of = (n: number) => back.placed[back.at.get(n)!];
+    // The first of two that face each other is at the right of the second.
+    expect(of(1).x).toBe(of(2).x + of(2).width);
+    const slots = slotsOf(back, pages);
+    expect(slots[0].x).toBe(of(1).x + of(1).width + ROOM.between / 2);
+    expect(slots[1].x).toBe(of(1).x);
+    expect(slots[4].x).toBe(of(4).x - ROOM.between / 2);
   });
 
   it('is the place nearest the pointer', () => {

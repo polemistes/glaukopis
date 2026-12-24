@@ -80,7 +80,7 @@ pub use tell::map::BoxOn;
 pub use tell::laying::Laying;
 
 /// What is to be said of the design for that to be done.
-pub use tell::laying::Laid;
+pub use tell::laying::{Following, Laid};
 
 /// A design of pages that can be chosen for a page, as it is shown.
 pub use tell::designs::DesignShown;

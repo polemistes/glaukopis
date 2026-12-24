@@ -426,7 +426,11 @@ on that where the text comes to where it was written, or, where it says `"with":
 which has the first letter of the text after it.
 
 **A page of the writer's own can follow the text** instead (`On::After`): it stands right after
-the page that has its letter, and is no part of a row (`State::between`, `Page::follows`).
+the page that has its letter, and is no part of a row (`State::between`, `Page::follows`). `design`
+in what is said of it names the design that is its own, which is made and changed as that of any
+page laid by hand; `order` says where it stands among those of the same letter. What the writer does
+to such a page is worked out in `laying.rs` too, which finds the letter for the window
+(`Laid::follows`).
 
 **A box of a design can be on some of its pages only**, by letters in the text (`Here`): it
 *begins* on a page, that is the last it is on (*ends*), it is on none from there on (*stops*),

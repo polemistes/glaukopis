@@ -5,6 +5,8 @@
     value: T;
     label: string;
     group?: string;
+    /** It is grey, and cannot be chosen. */
+    disabled?: boolean;
   }
 
   interface Props {
@@ -55,12 +57,12 @@
         {#if group.name}
           <optgroup label={group.name}>
             {#each group.options as option (option.value)}
-              <option value={option.value}>{option.label}</option>
+              <option value={option.value} disabled={option.disabled}>{option.label}</option>
             {/each}
           </optgroup>
         {:else}
           {#each group.options as option (option.value)}
-            <option value={option.value}>{option.label}</option>
+            <option value={option.value} disabled={option.disabled}>{option.label}</option>
           {/each}
         {/if}
       {/each}

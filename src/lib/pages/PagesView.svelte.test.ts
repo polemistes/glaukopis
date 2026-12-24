@@ -3,10 +3,12 @@ import type {
   AllAsked,
   AllTold,
   Found,
+  Laying,
   Leads,
   LookAsked,
   MapBox,
   MapThing,
+  PageLaid,
   PageMap,
   PagesMade,
   PagesRequest,
@@ -54,6 +56,10 @@ const core = {
   opened: [] as string[],
   /** Whether the text stands further down on its page the larger it is. */
   moves: false,
+  /** What each page is in its row, where it can be laid by hand. */
+  laid: [] as PageLaid[],
+  /** What was asked to be done to a page. */
+  layings: [] as [page: number, what: Laying][],
 };
 /** What a length comes to by what is said of it for the whole document. */
 const comesTo = (length: number, path: string) => {
@@ -116,6 +122,7 @@ vi.mock('$lib/api/pages', () => ({
         height: 600,
         label: core.labels(i + 1),
         on: core.on,
+        ...(core.laid[i] ? { laid: core.laid[i] } : {}),
       })),
       single: core.single,
       trouble: core.trouble,
@@ -146,6 +153,11 @@ vi.mock('$lib/api/pages', () => ({
           ),
         },
   pagesFont: async () => null,
+  pagesDesigns: async () => [],
+  pagesLay: async (_: string, page: number, what: Laying) => {
+    core.layings.push([page, what]);
+    return null;
+  },
   pagesStop: async () => {},
 }));
 vi.mock('$lib/api/documents', async (original) => ({
@@ -1456,5 +1468,81 @@ describe('the panel beside the pages', () => {
       await settled();
       expect(read(target)!.is).toBe('box');
     });
+  });
+});
+
+describe('the row of pages', () => {
+  const own: PageLaid = { design: 'page-a', own: true, once: true, canFollow: true };
+  const text: PageLaid = { design: 'text', repeats: 'one', runs: true };
+  afterEach(() => void ((core.laid = []), (core.layings = [])));
+  const tab = (target: HTMLElement, n: number) =>
+    target.querySelector<HTMLElement>(`[data-page-tab="${n}"]`)!;
+  const at = (type: string, clientX: number, clientY: number) =>
+    new PointerEvent(type, { clientX, clientY, bubbles: true });
+  const take = (target: HTMLElement, n: number) => {
+    const it = tab(target, n);
+    it.dispatchEvent(at('pointerdown', 0, 0));
+    window.dispatchEvent(at('pointerup', 0, 0));
+    it.click();
+  };
+
+  it('is seen under the pages, by which one is taken, and dragged to another place', async () => {
+    core.laid = [own, text, { ...text, added: true }, { ...text, added: true }];
+    const { target, settled } = await setUp();
+    const seen = (n: number) =>
+      ['.added', '[data-grip]', '[data-repeats]'].map((css) => !!tab(target, n).querySelector(css));
+    expect([seen(1), seen(2), seen(3)]).toEqual([
+      [false, true, false],
+      [false, true, true],
+      [true, false, false],
+    ]);
+    take(target, 1);
+    await settled();
+    expect(read(target)).toMatchObject({ is: 'page', path: ['Wrath', 'Page 1'] });
+    expect(tab(target, 1).getAttribute('aria-pressed')).toBe('true');
+
+    // Past the page that repeats and those that came of it: the line is under the last page.
+    tab(target, 1).dispatchEvent(at('pointerdown', 100, 100));
+    window.dispatchEvent(at('pointermove', 100, 9000));
+    flushSync();
+    expect(target.querySelector<HTMLElement>('[data-page-line]')!.dataset.pageLine).toBe('5');
+    window.dispatchEvent(at('pointerup', 100, 9000));
+    await settled();
+    expect(core.layings).toEqual([[1, { do: 'move', count: 1, to: 5 }]]);
+    // One that the program added is not dragged.
+    tab(target, 3).dispatchEvent(at('pointerdown', 100, 100));
+    window.dispatchEvent(at('pointermove', 100, 9000));
+    flushSync();
+    expect(target.querySelector('[data-page-line]')).toBeNull();
+  });
+
+  it('is chosen in the panel: whether a page repeats, and whether it follows the text', async () => {
+    core.laid = [own, text, { ...text, added: true }];
+    const { target, settled } = await setUp();
+    take(target, 1);
+    await settled();
+    const chooser = (css: string) =>
+      panel(target)!.querySelector<HTMLSelectElement>(`${css} select`)!;
+    const choose = async (css: string, value: string) => {
+      const select = chooser(css);
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settled();
+    };
+    const options = [...chooser('[data-page-repeats]').options];
+    expect(options.map((one) => [one.value, one.disabled])).toEqual([
+      ['not', false],
+      ['one', false],
+      ['two', true],
+    ]);
+    await choose('[data-page-repeats]', 'one');
+    await choose('[data-page-follows]', 'text');
+    expect(core.layings).toMatchObject([
+      [1, { do: 'repeat', repeats: 'one' }],
+      [1, { do: 'follow' }],
+    ]);
+    take(target, 2);
+    await settled();
+    expect(chooser('[data-page-follows]').disabled).toBe(true);
   });
 });

@@ -32,13 +32,14 @@ use super::onward;
 use super::paging::{Draft, Even, Holds, Lead, Left, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
 use super::rows::{Stop, Way};
 use super::same::Same;
-use crate::read::adjusting::{DRAWN, Follows, Goes, Pin};
+use crate::read::adjusting::{Follows, Goes, Pin, boxes_drawn};
 use crate::read::carried::{Pages, Unit};
+use crate::read::design::{Design, TEXT};
 use crate::read::picture::Framed;
 use crate::read::reading::{Cargo, Carried, What};
 use crate::read::settings::{Align, Begins, Said};
 use crate::read::shapes::{Around, Outline, Shape, free, turned};
-use crate::read::sheet::{BoxDesign, By, Carries, Rect, lay_alone};
+use crate::read::sheet::{BASED, BOXES, BoxDesign, By, Carries, Rect, lay_alone};
 
 /// As high as a box is thought to be where nothing is said of it.
 pub(super) const ANY: f64 = 20_000.0;
@@ -341,16 +342,22 @@ impl Maker<'_> {
         })
     }
 
-    /// What is said of a page of the writer's own that follows the text, whose boxes are those of the pages about it: but
-    /// for those with a text that goes on, which it stands between.
+    /// What is said of a page of the writer's own that follows the text, whose boxes are those of the pages about it, or
+    /// of the design that its own is made on: but for those with a text that goes on, which it stands between.
     fn of_its_own(&self, pages: &Pages, said: Option<&Said>) -> Said {
         let mut out = said.cloned().unwrap_or_default();
+        let design = self.design_of(pages);
+        let own = design.own_of(&out).and_then(|own| design.pages.get(own));
+        let on = own.map(|own| own.get(BASED).and_then(Value::as_str).unwrap_or(TEXT));
+        let boxes_of_its_own = own.and_then(|own| own.get(BOXES)?.as_object());
+        let is_own = |name: &str| boxes_of_its_own.is_some_and(|boxes| boxes.contains_key(name));
         let boxes = out.entry("boxes").or_insert_with(|| Value::Object(Default::default()));
         let goes_on = |of: &BoxDesign| match &of.carries {
             Carries::Text | Carries::Notes => true,
             carries => carries.given().is_some() && !of.same,
         };
-        for (name, _) in self.design_of(pages).boxes_of(pages.design(pages.home)).iter().filter(|(_, of)| goes_on(of)) {
+        let on = on.unwrap_or_else(|| pages.design(pages.home));
+        for (name, _) in design.boxes_of(on).iter().filter(|(name, of)| goes_on(of) && !is_own(name)) {
             if let Value::Object(boxes) = boxes {
                 boxes.insert(name.clone(), Value::Null);
             }
@@ -771,9 +778,12 @@ impl Maker<'_> {
         };
         let mut to_come: HashMap<String, isize> = HashMap::new();
         for pin in read.pins.iter().filter(|pin| comes(pin)) {
-            drawn_ids(&pin.said).for_each(|id| *to_come.entry(id).or_default() += 1);
+            drawn_ids(self.design, &pin.said).for_each(|id| *to_come.entry(id).or_default() += 1);
         }
-        alone.into_iter().flat_map(drawn_ids).for_each(|id| *to_come.entry(id).or_default() -= 1);
+        alone
+            .into_iter()
+            .flat_map(|said| drawn_ids(self.design, said))
+            .for_each(|id| *to_come.entry(id).or_default() -= 1);
         to_come.into_iter().filter(|(_, more)| *more > 0).map(|(id, _)| id).collect()
     }
 
@@ -2158,9 +2168,8 @@ pub(super) fn carries(of: &BoxDesign, cargo: &Cargo) -> bool {
 }
 
 /// The ids of what the boxes name that are drawn in what is said of one page.
-fn drawn_ids(said: &Said) -> impl Iterator<Item = String> + '_ {
-    let boxes = said.get(DRAWN).and_then(Value::as_object).into_iter().flat_map(|boxes| boxes.values());
-    boxes.filter_map(|of| {
+fn drawn_ids<'a>(design: &'a Design, said: &'a Said) -> impl Iterator<Item = String> + 'a {
+    boxes_drawn(design, said).filter_map(|of| {
         let carries: Carries = serde_json::from_value(of.get("carries")?.clone()).ok()?;
         carries.given().filter(|id| !id.is_empty()).map(str::to_owned)
     })

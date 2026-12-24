@@ -19,7 +19,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::adjusting::DRAWN;
+use super::adjusting::{DESIGN, DRAWN, ORDER};
 use super::design::{Design, TEXT, step_of};
 use super::settings::{Align, Begins, Look, Pad, Said, asked, more, over, read};
 use super::shapes::{Around, Shape};
@@ -836,6 +836,8 @@ impl Design {
         }
         if let Some(alone) = alone {
             let mut alone = alone.clone();
+            // Which design it is made by, and where it stands, is no part of how it looks.
+            alone.retain(|name, _| name != DESIGN && name != ORDER);
             // The boxes that were drawn on this page are there, whatever the design has.
             if let Some(Value::Object(drawn)) = alone.remove(DRAWN) {
                 lay(&mut all, &Said::from_iter([(BOXES.to_owned(), drawn.into())]), false);
@@ -866,6 +868,11 @@ impl Design {
             self.name_colours(&mut of.border);
         }
         page
+    }
+
+    /// The design that is the own of a page that follows the text, by what is said of that page alone.
+    pub(crate) fn own_of<'a>(&self, alone: &'a Said) -> Option<&'a str> {
+        alone.get(DESIGN)?.as_str().filter(|name| self.is_own(name))
     }
 
     /// Whether a design of pages is one page's own, laid by hand.

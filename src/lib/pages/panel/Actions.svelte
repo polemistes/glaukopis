@@ -3,6 +3,7 @@
    * What can be done with what is taken, each with its icon and its name (`doing/actions.ts`): all
    * that such a thing has, of which what cannot be done now is grey.
    */
+  import { openMenu } from '$lib/ui/menu.svelte';
   import type { ActionId } from '../doing/actions';
   import { actionOf } from '../doing/actions';
   import type { Doing } from '../doing/doing.svelte';
@@ -17,7 +18,10 @@
 
   const all = $derived(doing.list());
 
-  function press(id: ActionId) {
+  function press(event: MouseEvent, id: ActionId) {
+    // Where it can be done in several ways, a menu asks in which.
+    const asked = doing.asked(id);
+    if (asked.length) return openMenu(event.currentTarget as HTMLElement, asked);
     doing.run(id);
     onkeys();
   }
@@ -33,9 +37,10 @@
         class:on
         disabled={!can}
         aria-pressed={on}
+        aria-haspopup={doing.asked(id).length ? 'menu' : undefined}
         data-action={id}
         onmousedown={(event) => event.preventDefault()}
-        onclick={() => press(id)}
+        onclick={(event) => press(event, id)}
       >
         <Icon size={16} />
         <span>{name}</span>

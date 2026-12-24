@@ -9,7 +9,8 @@
  * what is said of that page alone is said there, by its path
  * `pages/<its design>/…`, and not as an adjustment that goes with a letter,
  * since such a page may hold nothing but boxes, whose letters move where
- * those do (`saidAlone`).
+ * those do (`saidAlone`). That is so too of one that follows the text
+ * (`PageLaid.follows`): what goes with a letter is where it stands, and no more.
  */
 
 import { pagesLay, type Laid, type Laying, type PageLaid } from '$lib/api/pages';
@@ -39,17 +40,48 @@ export function writeLaid(project: Project, at: string, laid: Laid, element = at
   sayDesignIn(project, at, changes, element);
 }
 
+/** What says that a page follows the text: said in the element that has the letter it stands after, by its design. */
+const followingOf = (project: Project, { design, follows }: PageLaid) =>
+  follows
+    ? project.adjustmentsOf(follows).find((one) => one.on === 'after' && one.said.design === design)
+    : undefined;
+
+/**
+ * Writes where a page that follows the text stands: what said it before is let go where it does so no longer, or stands
+ * elsewhere, and what it follows now is said.
+ */
+export function writeFollowing(
+  project: Project,
+  at: string,
+  what: Laying,
+  laid: Laid,
+  page: PageLaid | undefined,
+) {
+  const before = page && followingOf(project, page);
+  if (before && ['away', 'stay', 'move'].includes(what.do))
+    project.letAdjustmentGo(before.element, before.id);
+  if (!laid.follows) return;
+  const { design, order, from: spot } = laid.follows;
+  const { element, ...from } = spot;
+  project.adjust(element ?? at, { on: 'after', from, said: { design, order } });
+}
+
 /** A laying, with a new id for what it makes where it makes something. */
 export function laying(
-  what: 'after' | 'before' | 'copy' | 'away' | 'make' | 'design',
-  more: { name?: string; every?: boolean } = {},
+  what:
+    'after' | 'afterRun' | 'before' | 'copy' | 'follow' | 'pagesOf' | 'away' | 'make' | 'design',
+  more: { name?: string; every?: boolean; element?: string } = {},
 ): Laying {
   const id = newId().replace(/[^A-Za-z0-9_-]/g, '');
   switch (what) {
     case 'after':
+    case 'afterRun':
     case 'before':
     case 'copy':
+    case 'follow':
       return { do: what, id };
+    case 'pagesOf':
+      return { do: 'pagesOf', id, element: more.element ?? '' };
     case 'away':
       return { do: 'away' };
     case 'make':
@@ -60,8 +92,8 @@ export function laying(
 }
 
 /**
- * Does something to a page, counted from 1, of the pages made under a key:
- * asks the core what it comes to, and writes that as one step of undo.
+ * Does something to a page, counted from 1, of the pages made under a key, with what the core told of
+ * it: asks the core what it comes to, and writes that as one step of undo.
  * Says on which page it is to be seen, or nothing where it could not be done.
  */
 export async function layPage(
@@ -70,11 +102,15 @@ export async function layPage(
   key: string,
   page: number,
   what: Laying,
+  of: PageLaid | undefined,
 ): Promise<number | null> {
   const laid = await pagesLay(key, page, what);
   if (!laid) return null;
   project.checkpoint();
-  project.transact(() => writeLaid(project, at, laid));
+  project.transact(() => {
+    writeLaid(project, at, laid);
+    writeFollowing(project, at, what, laid, of);
+  });
   project.checkpoint();
   return laid.page;
 }

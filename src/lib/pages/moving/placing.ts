@@ -105,21 +105,3 @@ export const isPlacedSaid = (said: Record<string, unknown> | undefined): boolean
   const carries = said?.carries;
   return !!namedBy(carries) && typeof carries === 'object' && !!carries && 'figure' in carries;
 };
-
-/** Where on its page a box stands, in a word: what it is nearest to of the top of the text, its middle and its foot. */
-export function standsAt(
-  map: Pick<PageMap, 'margins'>,
-  page: { height: number },
-  { y, height }: Rect,
-): 'top' | 'middle' | 'foot' {
-  const { top, foot } = map.margins ?? { top: 0, foot: 0 };
-  const [upper, lower] = [top, page.height - foot];
-  const far = {
-    top: Math.abs(y - upper),
-    middle: Math.abs(y + height / 2 - (upper + lower) / 2),
-    foot: Math.abs(lower - (y + height)),
-  };
-  return (['top', 'middle', 'foot'] as const).reduce((best, one) =>
-    far[one] < far[best] ? one : best,
-  );
-}

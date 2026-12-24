@@ -369,6 +369,7 @@
     adding={view?.adding() ?? null}
     disabled={!count}
     {narrow}
+    pages={() => view?.pagesToAdd() ?? []}
     onadd={(added) => view?.add(added)}
   />
 

@@ -145,11 +145,15 @@ export class Telling {
 
   // ---- what was adjusted ----
 
-  /** Every adjustment of the document made by hand, by its id: not where pages began when they were kept (`keeping/`). */
+  /**
+   * Every adjustment of the document made by hand, by its id: not where pages began when they were kept (`keeping/`), nor
+   * where a page of the writer's own stands in the text (`row/`).
+   */
   readonly #all = $derived.by(() => {
     const out = new Map<string, Adjusted>();
     for (const id of this.#project.elementsOfPages())
-      for (const one of this.#project.adjustedIn(id)) if (!isKept(one)) out.set(one.id, one);
+      for (const one of this.#project.adjustedIn(id))
+        if (!isKept(one) && one.on !== 'after') out.set(one.id, one);
     return out;
   });
 

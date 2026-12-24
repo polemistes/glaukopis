@@ -84,6 +84,8 @@ function told(project: Project, path: string): [of: string, what: string] | null
       return [settingName(part), name];
     case 'divisions':
     case 'single':
+    case 'firstLeft':
+    case 'boundRight':
       return [t('pages-whole-document'), settingName(part)];
     default:
       return null;

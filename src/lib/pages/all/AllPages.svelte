@@ -12,9 +12,9 @@
    *
    * A page pressed is gone to: the pages are read again as they were, at it.
    * Its menu, from the three dots at it or its own, has what can be done with it
-   * (`doing/actions.ts`), and leads to its design; a page laid by hand
+   * (`doing/actions.ts`), and leads to its design; a page that can be moved
    * is dragged to another place among its pages (`moving.ts`), a line showing
-   * where. Only what is in view is drawn, and its pictures asked for.
+   * where, and the tab under it says that it can (`row/Tab.svelte`). Only what is in view is drawn, and its pictures asked for.
    */
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -51,6 +51,8 @@
     topOf,
     type Slot,
   } from './layout';
+  import { seenAs } from '../row/row';
+  import Tab from '../row/Tab.svelte';
   import { movedOf, placesFor, type Moved } from './moving';
 
   interface Props {
@@ -120,7 +122,7 @@
     layAll(
       shownGroups.map((group) => ({ pages: group.pages, headed: headed(group) })),
       pages.pages,
-      pages.single,
+      pages.sides,
       HEIGHTS[high],
       room.width,
     ),
@@ -288,7 +290,7 @@
   /** Does something to a page by hand: one step of undo. */
   export async function lay(n: number, what: Laying) {
     const were = pages.pages;
-    const page = await layPage(project, at, key, n, what);
+    const page = await layPage(project, at, key, n, what, were[n - 1]?.laid);
     if (page === null) return;
     marked = page;
     foundAt = null;
@@ -326,7 +328,8 @@
   function ghostOf(of: Held) {
     const list: { n: number; x: number; width: number; height: number }[] = [];
     let x = 0;
-    for (let n = of.moved.page; n < of.moved.page + of.moved.count; n++) {
+    // Of many that hang together the first two are seen.
+    for (let n = of.moved.page; n < of.moved.page + Math.min(2, of.moved.count); n++) {
       const i = laid.at.get(n);
       if (i === undefined) continue;
       const { width, height } = laid.placed[i];
@@ -340,7 +343,7 @@
   function onpointerdown(event: PointerEvent, n: number) {
     dragged = false;
     if (event.button !== 0 || shown !== 'all') return;
-    const moved = movedOf(pages.pages, n, pages.single);
+    const moved = movedOf(pages.pages, n, pages.sides);
     const first = moved ? laid.at.get(moved.page) : undefined;
     if (!moved || first === undefined) return;
     const at = within(event.clientX, event.clientY);
@@ -420,7 +423,7 @@
   onMount(() => {
     testHook('__glaukopisAllPages', {
       move: (page: number, to: number) => {
-        const moved = movedOf(pages.pages, page, pages.single);
+        const moved = movedOf(pages.pages, page, pages.sides);
         if (!moved || !placesFor(pages.pages, moved).includes(to)) return null;
         return movePages(moved, to).then(() => marked);
       },
@@ -592,17 +595,23 @@
               </button>
             {/if}
           </div>
+          <!-- The page is moved by the grip as by the page itself; its keys are those of the page. -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div
             class="label"
             style:left="{p.x}px"
             style:top="{p.y + p.height}px"
             style:width="{p.width}px"
+            data-all-tab={p.n}
+            onpointerdown={(event) => onpointerdown(event, p.n)}
           >
-            {called(p.n)}{#if adjustedOn(page)}<span
-                class="dot"
-                title={t('pages-all-adjusted')}
-                data-all-adjusted
-              ></span>{/if}
+            <Tab label={called(p.n)} seen={seenAs(pages.pages, p.n, pages.sides)}>
+              {#if adjustedOn(page)}<span
+                  class="dot"
+                  title={t('pages-all-adjusted')}
+                  data-all-adjusted
+                ></span>{/if}
+            </Tab>
           </div>
         {/each}
         {#if held?.moves && held.to}
@@ -877,10 +886,6 @@
     justify-content: center;
     gap: 4px;
     height: 20px;
-    color: var(--ink-2);
-    font-size: var(--text-xs, 11px);
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
   }
   .dot {
     display: inline-block;

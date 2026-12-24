@@ -120,7 +120,8 @@ try {
   await allDrawn(app);
 
   // ---- pages laid by hand, from the menu of a page ----
-  await laidAnew(app, () => fromMenu(app, 1, 'Add page'));
+  // The text goes on from the first page, so it is asked where: after this page, or after all of the text.
+  await laidAnew(app, () => fromMenu(app, 1, 'After this page'));
   let ofPages = await laid(app);
   check('a page is added after the first, empty, with a design of its own', (await count(app)) === pagesAtFirst + 1 && ofPages[1]?.own && ofPages[1]?.once, JSON.stringify(ofPages.slice(0, 3)));
   check('and is the page gone to', (await all(app)).marked === 2);

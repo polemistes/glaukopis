@@ -19,6 +19,7 @@
    * one writes in the text beside.
    */
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
+  import FilePlus from '@lucide/svelte/icons/file-plus';
   import LayoutTemplate from '@lucide/svelte/icons/layout-template';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
@@ -50,7 +51,7 @@
   import Divider from '$lib/ui/Divider.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import type { MenuItem } from '$lib/ui/menu.svelte';
+  import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
   import { levelsAt } from '$lib/document/levels';
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
@@ -58,6 +59,7 @@
   import { Adjusting } from './adjusting.svelte';
   import { Doing } from './doing/doing.svelte';
   import { rightClick } from './doing/right-click';
+  import type { On } from './doing/things';
   import Panel from './panel/Panel.svelte';
   import { PanelState } from './panel/state.svelte';
   import { tellTheList } from './boxes/in-the-list.svelte';
@@ -99,9 +101,11 @@
   import { lettersAt, wordsOn, written } from './testing';
   import Selected from './selecting/Selected.svelte';
   import { Selecting } from './selecting/selecting.svelte';
-  import { holderOf, thereOn, type LevelOf } from './ways';
+  import { holderOf, stepOf, thereOn, type LevelOf } from './ways';
   import Levels from './levels/Levels.svelte';
   import { levelsAsked, levelsTaken } from './levels/asked.svelte';
+  import Tabs from './row/Tabs.svelte';
+  import { atLeft, facedBy } from './sides';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
   import Designing from './designs/Designing.svelte';
@@ -361,10 +365,10 @@
 
   const count = $derived(pages.pages.length);
   /** Whether there are two to choose: a document of which no page faces another has none. */
-  const faces = $derived(!pages.single && count > 1);
+  const faces = $derived(!pages.sides.single && count > 1);
   const paired = $derived(faces && (two ?? roomForTwo(pages.pages, room)));
   const scale = $derived(scaleOf(zoom, pages.pages, paired, room));
-  const laid = $derived(lay(pages.pages, scale, paired, room.width));
+  const laid = $derived(lay(pages.pages, scale, paired, room.width, pages.sides));
   const near = $derived(seen(laid, scrolled, scrolled + room.height));
   /** The page of a box that is held to be dragged to another, kept drawn though it is scrolled far from it. */
   let holding = $state<number | null>(null);
@@ -436,7 +440,8 @@
       (scroller?.scrollTop ?? 0) + room.height / 2,
     );
     // Of two with the spine in the middle, the right one where that was gone to.
-    const right = laid.two && found.x === 1 && asked === found.page + 1 && asked % 2 === 1;
+    const right =
+      laid.two && found.x === 1 && asked > 0 && asked === facedBy(found.page, pages.sides, count);
     return right ? { ...found, page: asked, x: 0 } : found;
   }
 
@@ -966,7 +971,8 @@
           given: project.node(id)?.given,
         })),
       // Something done to a page by hand, as its menu does it (`laying.ts`); and what each page is among its pages.
-      lay: (n: number, what: Laying) => layPage(project, at, key, n, what),
+      lay: (n: number, what: Laying) =>
+        layPage(project, at, key, n, what, pages.pages[n - 1]?.laid),
       laid: () => pages.pages.map((page) => page.laid ?? null),
       sizes: () => pages.pages.map((page) => [page.width, page.height]),
       boxes: (id: string) => pagesBoxes(key, id),
@@ -1039,10 +1045,8 @@
     },
     toPage,
     showAt: (found) => void showAt(found, ++asking),
-    take: (n) => {
-      void taking.take({ page: n });
-      showPanel(true);
-    },
+    take: (n) => void taking.take({ page: n }),
+    panel: () => showPanel(true),
     focus: () => scroller?.focus({ preventScroll: true }),
   });
   allPages.follow();
@@ -1064,6 +1068,15 @@
     write: (element) => ontext({ element, steps: [{ block: 0 }], at: 0 }, 0),
   });
   onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));
+
+  /** How a page is added, last in the menu *Add* of the bar: after the page that is taken, or that in view. */
+  export function pagesToAdd(): MenuItem[] {
+    const on: On = doing.on.thing === 'page' ? doing.on : { thing: 'document', way: null };
+    const asked = doing.asked('add', on);
+    if (asked.length) return [{ kind: 'heading', label: t('pages-add-page') }, ...asked];
+    const [label, disabled] = [t('pages-add-page'), !doing.can('add', on)];
+    return [{ label, icon: FilePlus, disabled, action: () => void doing.run('add', on) }];
+  }
 
   /** The menu of a page where all of them are shown: what can be done with it, and its design, which is gone to. */
   const itemsOfPage = (n: number): MenuItem[] => [
@@ -1202,12 +1215,12 @@
         >
           {#each drawnPages as n (n)}
             {@const i = n - 1}
-            {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
+            {@const facing = laid.two && facedBy(n, pages.sides, count) !== null}
             <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
             <div
               class="page"
-              class:left={facing && n % 2 === 0}
-              class:right={facing && n % 2 === 1}
+              class:left={facing && atLeft(n, pages.sides)}
+              class:right={facing && !atLeft(n, pages.sides)}
               role="img"
               aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
               data-page={n}
@@ -1285,6 +1298,22 @@
               {/if}
             </div>
           {/each}
+          <Tabs
+            {pages}
+            {laid}
+            {drawnPages}
+            {scroller}
+            taken={taking.taken && stepOf(taking.taken) === 'page' ? taking.taken.page : null}
+            ontake={(n) => {
+              void taking.take({ page: n });
+              focus();
+            }}
+            onmenu={(event, n) => {
+              void taking.take({ page: n });
+              openContextMenu(event, doing.items({ thing: 'page', way: { page: n } }));
+            }}
+            lay={(n, what) => allPages.lay(n, what)}
+          />
           {#if round.frame}
             {@const { x, y, width, height } = round.frame}
             <div

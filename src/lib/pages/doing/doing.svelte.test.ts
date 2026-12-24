@@ -37,6 +37,8 @@ const core = {
   from: undefined as PageMap['from'],
   /** What was asked to be done to a page. */
   laid: [] as [page: number, what: Laying][],
+  /** A text goes on from page to page on them. */
+  runs: false,
 };
 const page: PageOf = {
   stamp: 1,
@@ -56,7 +58,10 @@ const map = (number: number): PageMap => ({
 });
 vi.mock('$lib/api/pages', () => ({
   LACKING: 'lacking',
-  pagesMake: async (): Promise<PagesMade> => ({ pages: [page, page], single: false, trouble: [] }),
+  pagesMake: async (): Promise<PagesMade> => {
+    const laid = { ...page.laid!, ...(core.runs ? { runs: true } : {}) };
+    return { pages: [{ ...page, laid }, page], single: false, trouble: [] };
+  },
   pagesDrawn: async () => [],
   pagesMaps: async (_: string, numbers: number[]) => numbers.map(map),
   pagesFind: async () => null,
@@ -208,6 +213,7 @@ async function setUp() {
   });
   Object.assign(core, {
     laid: [],
+    runs: false,
     own: false,
     from: { element: one, steps: [{ block: 0 }], at: 0 },
     boxes: [
@@ -238,7 +244,7 @@ async function setUp() {
       selecting: selecting as unknown as Selecting,
       tying,
       pageNow: () => 2,
-      lay: (n, what) => void layPage(project, PROJECT, 'left', n, what),
+      lay: (n, what) => void layPage(project, PROJECT, 'left', n, what, pages.pages[n - 1]?.laid),
       add: () => {},
       write: () => {},
     });
@@ -324,9 +330,9 @@ interface Case {
   nothing?: boolean;
 }
 const laid =
-  (what: Laying['do'], page: number) =>
+  (what: Laying['do'], page: number, more: Partial<Laying> = {}) =>
   ({ said }: There) => {
-    expect(core.laid).toMatchObject([[page, { do: what }]]);
+    expect(core.laid).toMatchObject([[page, { do: what, ...more }]]);
     expect(said().design).toEqual({ [`pages/${what}`]: 'laid' });
   };
 const ofPage = (what: Laying['do']): Case => ({
@@ -359,6 +365,8 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   'page addBefore': ofPage('before'),
   'page duplicate': ofPage('copy'),
   'page delete': ofPage('away'),
+  'page earlier': { given: ({ take }) => take({ page: 2 }), changes: laid('move', 2, { to: 1 }) },
+  'page later': { given: ({ take }) => take({ page: 1 }), changes: laid('move', 1, { to: 3 }) },
   'box delete': boxGone,
   'document captions': {
     given: () => {},
@@ -432,8 +440,6 @@ const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 7 | 8 | 9 | 10>> = {
   'document paste': 8,
   'page copy': 8,
   'page paste': 8,
-  'page earlier': 10,
-  'page later': 10,
   'box cut': 8,
   'box copy': 8,
   'box paste': 8,
@@ -615,6 +621,24 @@ describe('what is done with what', () => {
     key.run(new KeyboardEvent('keydown'));
     await settled();
     expect(said().design).toEqual({ 'pages/text/boxes/side': null });
+  });
+});
+
+describe('a page added where a text goes on from page to page', () => {
+  it('is asked for after this page or after the text, in the panel and in a menu', async () => {
+    const { doing, take, ways, settled } = await setUp();
+    await take(ways.page);
+    expect(doing.asked('add')).toEqual([]);
+    core.runs = true;
+    await doing.lent.pages.refresh(true);
+    await settled();
+    const [heading, page, run, rule] = doing.items();
+    expect(heading).toEqual({ kind: 'heading', label: 'Add page' });
+    expect([page, run]).toMatchObject([{ label: 'After this page' }, { label: 'After “The sea”' }]);
+    expect(rule).toEqual({ kind: 'separator' });
+    if ('action' in run) run.action();
+    await settled();
+    expect(core.laid).toMatchObject([[1, { do: 'afterRun' }]]);
   });
 });
 

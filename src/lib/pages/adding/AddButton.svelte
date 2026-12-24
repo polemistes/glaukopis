@@ -2,13 +2,13 @@
   /**
    * **Add**, at the end of the bar of the pages: a menu of what can be drawn
    * on a page, a box, a picture, a line, a shape, an image box, or a frame that
-   * waits for an element (`drawing.svelte.ts`).
+   * waits for an element (`drawing.svelte.ts`); and last a page.
    * Pressed while something is chosen, it is given up.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Plus from '@lucide/svelte/icons/plus';
   import { t } from '$lib/i18n';
-  import { openMenu } from '$lib/ui/menu.svelte';
+  import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { ADDS } from '../doing/actions';
   import type { Added } from './adding';
@@ -19,10 +19,12 @@
     disabled?: boolean;
     /** Only its sign, where the bar has little room. */
     narrow?: boolean;
+    /** How a page is added, as entries of the menu. */
+    pages: () => MenuItem[];
     onadd: (added: Added | null) => void;
   }
 
-  let { adding, disabled = false, narrow = false, onadd }: Props = $props();
+  let { adding, disabled = false, narrow = false, pages, onadd }: Props = $props();
 
   function menu(event: MouseEvent) {
     if (adding) return onadd(null);
@@ -35,7 +37,13 @@
     const waits = ADDS.findIndex(({ what }) => what === 'image-frame');
     openMenu(
       event.currentTarget as HTMLElement,
-      [...all.slice(0, waits), { kind: 'separator' as const }, ...all.slice(waits)],
+      [
+        ...all.slice(0, waits),
+        { kind: 'separator' as const },
+        ...all.slice(waits),
+        { kind: 'separator' as const },
+        ...pages(),
+      ],
       { align: 'end' },
     );
   }

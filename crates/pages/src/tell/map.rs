@@ -436,7 +436,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
         stamp: told::stamp_of(book, n),
         left,
         design: Some(name.to_string()),
-        own: design.is_own(name),
+        own: super::laying::is_its_own(book, n),
         margins: Some(Margins { inner, outer, top, foot }),
         paths: said.map(|of| (of.to_owned(), design.where_said(name, left, &[of]))).into(),
         within: within(book, n),

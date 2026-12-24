@@ -39,7 +39,9 @@
  * where it was let go, said from that page's margins, and is kept as a box
  * drawn there is, worked out anew with the map of that page: it goes with the
  * text of that page from then on, also where what it names was written
- * elsewhere. A box of a page laid by hand goes from the design of the one page
+ * elsewhere; but an image of a text that has the text before it, or after it, on
+ * that page goes with that (`with`), as is chosen in the panel (`moving/position.ts`).
+ * A box of a page laid by hand goes from the design of the one page
  * to that of the other, or becomes an adjustment where the other is not laid by
  * hand, and the other way. A box of a design that holds for more pages than one
  * is not carried.
@@ -53,6 +55,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { isInText } from './boxes/contained';
 import { designPath } from './laying';
+import { sideOn, stepsOf } from './moving/beside';
 
 /** A part of a page, in points from its top left corner. */
 export interface Rect {
@@ -369,6 +372,14 @@ function goneFrom(project: Project, at: string, design: string, name: string) {
   return changes;
 }
 
+/** Of a box with something of a text in it, whether a page has the text before that or after it; nothing where it has neither. */
+function sideOf(project: Project, { element, said }: Adjusted, map: PageMap) {
+  const { carries, with: goes } = said as BoxSaid;
+  const id = carries && typeof carries === 'object' && 'figure' in carries && carries.figure;
+  const steps = id ? stepsOf(project, element, id) : null;
+  return steps && sideOn(project, map, element, steps, goes ?? 'before');
+}
+
 /**
  * Carries a box to another page, to stand at `rect` of it: from where it is
  * said now to where that page has it said (see the head of this file). Gives
@@ -399,7 +410,14 @@ export function carryBox(
       kept = named;
       return;
     }
-    const by = keptBy(project, at, to.map, said.carries);
+    // Something of a text goes with that on the page of the text before it, or after it.
+    const side = 'drawn' in carried ? sideOf(project, carried.drawn, to.map) : null;
+    if (side === 'after') said.with = 'after';
+    else delete said.with;
+    const by =
+      side && 'drawn' in carried
+        ? { element: carried.drawn.element }
+        : keptBy(project, at, to.map, said.carries);
     kept = project.adjust(by.element, asAdjustment(named, said, by.from)) === null ? null : named;
   });
   return kept;

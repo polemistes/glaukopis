@@ -5,7 +5,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
-import { areaWithCaptions, AWAY, isPlacedSaid, placeableOf, placedSaid, standsAt } from './placing';
+import { areaWithCaptions, AWAY, isPlacedSaid, placeableOf, placedSaid } from './placing';
 
 const figure = (id: string): Block => ({
   kind: 'figure',
@@ -115,13 +115,5 @@ describe('a thing placed', () => {
     expect(placedSaid(map, { width: 400 }, rect, placed).away).toBe(AWAY);
     expect(isPlacedSaid(said)).toBe(true);
     expect(isPlacedSaid({ carries: { element: 'e' } })).toBe(false);
-  });
-
-  it('is told where it stands by what it is nearest to', () => {
-    const map = { margins: { inner: 0, outer: 0, top: 60, foot: 70 } };
-    const page = { height: 800 };
-    expect(standsAt(map, page, { x: 0, y: 70, width: 10, height: 100 })).toBe('top');
-    expect(standsAt(map, page, { x: 0, y: 350, width: 10, height: 100 })).toBe('middle');
-    expect(standsAt(map, page, { x: 0, y: 600, width: 10, height: 120 })).toBe('foot');
   });
 });

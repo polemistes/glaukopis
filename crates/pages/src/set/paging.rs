@@ -648,7 +648,8 @@ impl<'a> Maker<'a> {
     /// and what is said of the page alone over them.
     pub fn sheet(&self, pages: &Pages, nth: usize, left: bool, alone: Option<&Said>, within: usize) -> Rc<Sheet> {
         let again = pages.unit(nth).again;
-        let name = pages.design(nth);
+        let own = alone.and_then(|said| self.design.own_of(said));
+        let name = own.unwrap_or_else(|| pages.design(nth));
         let ends = self.ends_within(pages, name, left, within);
         let alone_key = alone.map(|said| serde_json::to_string(said).unwrap_or_default()).unwrap_or_default();
         let key = (pages.by, name.to_owned(), left, again, alone_key, ends.map(|ends| ends.map(f64::to_bits)));

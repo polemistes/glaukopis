@@ -23,7 +23,7 @@ function setUp(adding: 'box' | null = null) {
   const onadd = vi.fn();
   const target = document.createElement('div');
   document.body.append(target);
-  const button = mount(AddButton, { target, props: { adding, onadd } });
+  const button = mount(AddButton, { target, props: { adding, onadd, pages: () => [] } });
   flushSync();
   done = () => {
     void unmount(button);

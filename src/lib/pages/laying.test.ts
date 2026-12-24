@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { designPath, laying, saidAlone, writeLaid } from './laying';
+import { designPath, laying, saidAlone, writeFollowing, writeLaid } from './laying';
 
 describe('pages laid by hand', () => {
   it('are written as the core says, all that was said of a design that is let go first', () => {
@@ -31,6 +31,39 @@ describe('pages laid by hand', () => {
     expect(made).toMatchObject({ do: 'make', name: 'Two texts' });
     expect('id' in made && /^[A-Za-z0-9_-]+$/.test(made.id)).toBe(true);
     expect(laying('away')).toEqual({ do: 'away' });
+  });
+
+  it('follow the text by a letter, and do so no longer where they are moved or put into the row', () => {
+    const project = new Project(null);
+    project.begin('The North');
+    const [one, two] = ['The ice lay still.', 'It broke.'].map((body) =>
+      project.addChild(PROJECT, { title: 'A text', body })!,
+    );
+    const letter = (element: string, at: number) => ({ element, steps: [{ block: 0 }], at });
+    const follows = (element: string) => ({
+      say: {},
+      page: 2,
+      follows: { design: 'page-a', from: letter(element, 4), order: 1.5 },
+    });
+    const said = () =>
+      [one, two].flatMap((id) =>
+        project.adjustmentsOf(id).map(({ on, from, said }) => [id, on, from!.at, said]),
+      );
+    const page = (element: string) => ({ design: 'page-a', own: true, follows: element });
+    writeFollowing(project, PROJECT, laying('follow'), follows(one), { design: 'page-a' });
+    expect(said()).toEqual([[one, 'after', 4, { design: 'page-a', order: 1.5 }]]);
+    // Another beside it has its own.
+    const other = follows(one);
+    other.follows.design = 'page-b';
+    writeFollowing(project, PROJECT, laying('after'), other, page(one));
+    expect(said().length).toBe(2);
+    writeFollowing(project, PROJECT, { do: 'move', count: 1, to: 4 }, follows(two), page(one));
+    expect(said().map(([id, , , of]) => [id, (of as { design: string }).design])).toEqual([
+      [one, 'page-b'],
+      [two, 'page-a'],
+    ]);
+    writeFollowing(project, PROJECT, { do: 'stay' }, { say: {}, page: 3 }, page(two));
+    expect(said().length).toBe(1);
   });
 
   it('say what is of one page alone in its own design, as a path is escaped', () => {

@@ -54,6 +54,8 @@ const WHAT: Readonly<Record<Adjustable, string>> = {
   table: 'pages-thing-table',
   box: 'pages-box',
   page: 'pages-told-page',
+  // Where a page of the writer's own stands that follows the text: no more listed than where it is in the row.
+  after: 'pages-told-page',
   tie: 'pages-tie',
   // Where a page began when the pages were kept, which is never listed with what was adjusted by hand (`keeping/`).
   kept: 'pages-keep',
@@ -70,6 +72,7 @@ const KIND: Readonly<Record<Adjustable, Kind>> = {
   table: 'table',
   box: 'box',
   page: 'page',
+  after: 'page',
   tie: 'word',
   kept: 'page',
   numbers: 'page',

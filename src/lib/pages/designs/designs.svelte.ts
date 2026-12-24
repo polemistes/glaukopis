@@ -24,6 +24,7 @@ import {
   pagesStop,
   type DesignShown,
   type PageOf,
+  type Laying,
 } from '$lib/api/pages';
 import { carriedLooked } from '$lib/document/carrying-fonts';
 import { designSaidIn } from '$lib/document/designs';
@@ -207,12 +208,17 @@ export class Designs {
   /** Another design for a page, counted from 1, for it alone or for every page like it. Says the page it is then seen on. */
   async choose(page: number, name: string, every: boolean): Promise<number | null> {
     this.point(page, null, every);
-    return layPage(this.project, this.at, this.key, page, laying('design', { name, every }));
+    return this.#lay(page, laying('design', { name, every }));
   }
 
   /** A design of the document made of a page, by the name the writer gives it, by which the page is then made. */
   async make(page: number, name: string): Promise<number | null> {
-    return layPage(this.project, this.at, this.key, page, laying('make', { name: name.trim() }));
+    return this.#lay(page, laying('make', { name: name.trim() }));
+  }
+
+  #lay(page: number, what: Laying): Promise<number | null> {
+    const { laid } = this.pages.pages[page - 1] ?? {};
+    return layPage(this.project, this.at, this.key, page, what, laid);
   }
 }
 

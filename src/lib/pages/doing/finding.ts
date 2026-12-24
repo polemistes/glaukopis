@@ -60,9 +60,17 @@ const OF: Readonly<Record<Exclude<Kind, 'document'>, string>> = {
 
 /** What has a row of its own in the panel, and is no setting of the core's: where that is found, and what has it. */
 export const ROWS = {
-  contains: { name: 'pages-carries', of: 'box', css: '[data-contains]' },
-  newTextsIn: { name: 'pages-new-texts-in', of: 'document', css: '[data-new-texts-in]' },
-} as const satisfies Record<string, { name: string; of: Thing; css: string }>;
+  contains: { name: 'pages-carries', of: ['box'], css: '[data-contains]' },
+  newTextsIn: { name: 'pages-new-texts-in', of: ['document'], css: '[data-new-texts-in]' },
+  repeats: { name: 'pages-repeat', of: ['page'], css: '[data-page-repeats]' },
+  follows: { name: 'pages-page-is', of: ['page'], css: '[data-page-follows]' },
+  ownPages: { name: 'pages-own-pages', of: ['page'], css: '[data-own-pages]' },
+  position: {
+    name: 'pages-position',
+    of: ['image', 'table', 'equation'],
+    css: '[data-position]',
+  },
+} as const satisfies Record<string, { name: string; of: readonly Thing[]; css: string }>;
 export type RowId = keyof typeof ROWS;
 
 /** Something that was found, by what it is. */
@@ -173,15 +181,20 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
 
   // ---- rows of their own ----
   for (const id of Object.keys(ROWS) as RowId[]) {
-    const { name, of } = ROWS[id];
+    const { name } = ROWS[id];
+    const of: readonly Thing[] = ROWS[id].of;
     if (!matches(name, sought)) continue;
     const what: What = { is: 'row', id };
-    const at = each.findIndex(({ thing }) => thing === of);
+    const boxOf = (i: number) => on(ways[i])?.box ?? (i ? undefined : now.there?.box);
+    // An image that was given a place on the page is taken as the box that it then is.
+    const isPlaced = (i: number) => id === 'position' && boxOf(i)?.carries === 'figure';
+    const at = each.findIndex(({ thing }, i) => !!thing && (of.includes(thing) || isPlaced(i)));
     const [way, there] = at < 0 ? [] : [each[at].way, on(ways[at])];
     // A box may be of the design, and only be told what it contains.
-    if (id === 'contains' && (at < 0 || !offersContains(there?.box ?? now.there?.box)))
-      others.push({ what, name: t(name), of: t(CALLED.box), way: null, can: false });
-    else
+    if ((at < 0 && !of.includes('document')) || (id === 'contains' && !offersContains(boxOf(at)))) {
+      const called = of.map((one) => CALLED[one as Exclude<Thing, 'document'>]);
+      others.push({ what, name: t(name), of: listed(called), way: null, can: false });
+    } else
       hits.push({
         what,
         name: t(name),

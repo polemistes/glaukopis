@@ -1,12 +1,14 @@
 /**
  * Where the pages of a document stand in their view, and how large: plain
  * functions, tested on their own. Pages stand one under another, or two
- * beside each other as a book lies open: the first alone at the right, and
- * from there on each two that face each other, joined at the spine.
+ * beside each other as a book lies open, joined at the spine: the first alone
+ * at the right, and from there on each two that face each other, or as the
+ * document says it (`sides.ts`).
  */
 
 import { PX_PER_PT } from '$lib/ui/zoom';
 import type { Zoom, Place } from '$lib/api/pages';
+import { atLeft, opens, type Sides } from './sides';
 
 /** The size of a page, in points. */
 export interface Size {
@@ -69,7 +71,13 @@ export function roomForTwo(pages: readonly Size[], room: Size): boolean {
 }
 
 /** The pages laid out at a scale, in the middle of a view that is wider than they are. */
-export function lay(pages: readonly Size[], scale: number, two: boolean, room: number): Laid {
+export function lay(
+  pages: readonly Size[],
+  scale: number,
+  two: boolean,
+  room: number,
+  sides: Sides = { single: !two },
+): Laid {
   // Whole pixels, so that the edges of the pages are sharp, and none too many, so that pages
   // that are fitted to the view are not moved sideways in it.
   const whole = (points: number) => Math.max(1, Math.floor(points * scale + 0.001));
@@ -83,12 +91,12 @@ export function lay(pages: readonly Size[], scale: number, two: boolean, room: n
   const rows: Row[] = [];
   let top = AROUND.top;
   for (let i = 0; i < pages.length;) {
-    // The first stands alone, as at the right in a book that is opened.
-    const last = two && i > 0 && i + 1 < pages.length ? i + 1 : i;
+    // One that faces none stands alone, as the first at the right in a book that is opened.
+    const last = two && opens(i + 1, sides) && i + 1 < pages.length ? i + 1 : i;
     const height = Math.max(heights[i], heights[last]);
     for (let n = i; n <= last; n++) {
-      const right = n === 0 || n > i;
-      lefts.push(two ? (right ? middle : middle - widths[n]) : middle - Math.floor(widths[n] / 2));
+      const left = atLeft(n + 1, sides);
+      lefts.push(two ? (left ? middle - widths[n] : middle) : middle - Math.floor(widths[n] / 2));
       tops.push(top);
     }
     rows.push({ first: i, last, top, height });
@@ -141,8 +149,10 @@ export function seen(laid: Laid, from: number, to: number): { view: number[]; ne
 export function placeAt(laid: Laid, x: number, y: number): Place {
   const row = laid.rows[rowAt(laid, y)];
   if (!row) return { page: 1, x: 0.5, y: 0 };
-  // On the spine itself, which is in the middle of the view as two are read, the left one: the first of them.
-  const i = row.last > row.first && x > laid.lefts[row.last] + 1 ? row.last : row.first;
+  // On the spine itself, which is in the middle of the view as two are read, the left one.
+  const [left, right] =
+    laid.lefts[row.last] < laid.lefts[row.first] ? [row.last, row.first] : [row.first, row.last];
+  const i = right !== left && x > laid.lefts[right] + 1 ? right : left;
   return {
     page: i + 1,
     x: within((x - laid.lefts[i]) / laid.widths[i], 0, 1),

@@ -28,7 +28,7 @@ use super::design::{Design, PageNumbers};
 use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Look, Said, read};
-use super::sheet::{Carries, lay_alone};
+use super::sheet::{BOXES, Carries, lay_alone};
 
 /// What is said of less than the whole document.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -266,6 +266,11 @@ pub const NO_LETTER: usize = usize::MAX;
 /// The boxes of one page alone that no design has, in what is said of that page.
 pub const DRAWN: &str = "drawn";
 
+/// The design that is the own of a page that follows the text, in what is said of that page; and where it stands among
+/// those that follow the same letter, the least first.
+pub const DESIGN: &str = "design";
+pub const ORDER: &str = "order";
+
 impl Pin {
     /// What an adjustment of a page, or of a box on it, says of that page.
     pub fn said(one: &Adjusted) -> Option<Said> {
@@ -281,6 +286,11 @@ impl Pin {
             }
             _ => None,
         }
+    }
+
+    /// Where it stands among those of the same letter: of pages of the writer's own, in the order that is said.
+    pub fn order(&self) -> f64 {
+        if self.goes == Goes::After { order_of(&self.said) } else { 0.0 }
     }
 
     /// Whether a box that was drawn goes with the text after what it names.
@@ -409,14 +419,37 @@ impl Adjusted {
 
     /// All that boxes name on one page alone: this, which was drawn or shows something else there than on the others; or
     /// those on this page of the writer's own.
-    pub(super) fn all_named(&self) -> Vec<Drawn> {
+    pub(super) fn all_named(&self, design: &Design) -> Vec<Drawn> {
         if self.on != On::After {
             return Drawn::of(&self.said).filter(|_| self.on == On::Box).into_iter().collect();
         }
         let said = opened(&self.said);
-        let boxes = said.get(DRAWN).and_then(Value::as_object);
-        boxes.into_iter().flat_map(|boxes| boxes.values()).filter_map(|of| Drawn::of(of.as_object()?)).collect()
+        boxes_drawn(design, &said).filter_map(|of| Drawn::of(of.as_object()?)).collect()
     }
+
+    /// Whether it is a page of the writer's own that follows the text: one that names a design and has lost it, as where
+    /// another document type was chosen, is none.
+    pub fn is_page(&self, design: &Design) -> bool {
+        self.on == On::After && (!self.said.contains_key(DESIGN) || design.own_of(&self.said).is_some())
+    }
+
+    /// Where a page of the writer's own stands among those that follow the same letter.
+    pub fn order(&self) -> f64 {
+        order_of(&self.said)
+    }
+}
+
+/// The same, by what is said of the page.
+pub(crate) fn order_of(said: &Said) -> f64 {
+    said.get(ORDER).and_then(Value::as_f64).unwrap_or(0.0)
+}
+
+/// The boxes of a page that no other page has, as what is said of it alone has them: those that were drawn on it, and
+/// those that its own design says, where it follows the text and has one.
+pub(crate) fn boxes_drawn<'a>(design: &'a Design, said: &'a Said) -> impl Iterator<Item = &'a Value> {
+    let own = design.own_of(said).and_then(|own| design.pages.get(own)?.get(BOXES));
+    let drawn = [said.get(DRAWN), own].into_iter().flatten().filter_map(Value::as_object);
+    drawn.flat_map(|boxes| boxes.values())
 }
 
 impl Drawn {

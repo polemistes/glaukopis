@@ -36,6 +36,7 @@ import Undo2 from '@lucide/svelte/icons/undo-2';
 import Unlink from '@lucide/svelte/icons/unlink';
 import type { Laying, MapBox } from '$lib/api/pages';
 import { addCaptions, canAddCaptions, newCaption } from '$lib/document/captions';
+import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { KeyId } from '$lib/shell/keys.svelte';
 import type { Added } from '../adding/adding';
@@ -45,6 +46,7 @@ import { boxToLetGo } from '../boxes/letting-go';
 import { endPage, letPageEndGo, pageEndsAt } from '../ending/ending';
 import { laying } from '../laying';
 import type { Pages } from '../pages.svelte';
+import { canGo, moveBy, runName } from '../row/row';
 import type { Selecting } from '../selecting/selecting.svelte';
 import type { Taking } from '../taking.svelte';
 import { isWhole, tiesAt, wordOf, type Tie } from '../ties/ties';
@@ -83,6 +85,8 @@ export interface Action {
   run: (lent: Lent, on: On) => void;
   /** Whether it is on, of one that is turned on and off. */
   on?: (lent: Lent, on: On) => boolean;
+  /** The ways it can be done with something, by their names, where it is asked in which: a page goes after another or after all of a text. */
+  asks?: (lent: Lent, on: On) => readonly { id: string; name: string; run: () => void }[];
 }
 
 /** Of what the program cannot do yet. */
@@ -99,8 +103,33 @@ const lays = (what: 'after' | 'before' | 'copy'): Pick<Action, 'can' | 'run'> =>
   can: (lent, on) => !!laidOf(lent, on),
   run: (lent, on) => lent.lay(pageOf(lent, on), laying(what)),
 });
-/** A page goes only where it has a place of its own. */
-const canGo = (lent: Lent, on: On) => !!on.way && !!laidOf(lent, on)?.once;
+/** A page goes only where it has a place of its own, or is the first of those that repeat. */
+const pageCanGo = (lent: Lent, on: On) =>
+  !!on.way && canGo(lent.pages.pages, on.way.page, lent.pages.sides);
+/** A page is put before the one before it, or after the one after it. */
+const moves = (way: 1 | -1): Pick<Action, 'can' | 'run'> => {
+  const by = ({ pages }: Lent, on: On) =>
+    on.way ? moveBy(pages.pages, on.way.page, way, pages.sides) : null;
+  return {
+    can: (lent, on) => !!by(lent, on),
+    run: (lent, on) => {
+      const what = by(lent, on);
+      if (what) lent.lay(on.way!.page, what);
+    },
+  };
+};
+/** A page is added after this one, or after all that the text goes on on, where it does so on the pages that this is one of. */
+const addsWhere: NonNullable<Action['asks']> = (lent, on) => {
+  const page = pageOf(lent, on);
+  const { pages } = lent.pages;
+  if (!pages[page - 1]?.laid?.runs) return [];
+  const lays = (what: 'after' | 'afterRun') => () => lent.lay(page, laying(what));
+  const name = runName(lent.adjusting.about, pages, page, lent.pages.mapNow(page));
+  return [
+    { id: 'page', name: t('doing-after-page'), run: lays('after') },
+    { id: 'run', name: t('doing-after-run', { name }), run: lays('afterRun') },
+  ];
+};
 
 // ---- of a box ----
 
@@ -134,7 +163,7 @@ function endOf(lent: Lent, on: On) {
 const captionedIn = ({ way }: On) => (way ? captionedOf({ way }) : null);
 
 export const ACTIONS = {
-  add: { name: 'doing-add', icon: FilePlus, ...lays('after') },
+  add: { name: 'doing-add', icon: FilePlus, ...lays('after'), asks: addsWhere },
   addBefore: { name: 'doing-add-before', icon: FilePlusCorner, ...lays('before') },
   duplicate: { name: 'doing-duplicate', icon: CopyPlus, ...lays('copy') },
   cut: { name: 'doing-cut', icon: Scissors, keys: 'pages-cut', can: never, run: nothing },
@@ -156,7 +185,7 @@ export const ACTIONS = {
     name: 'doing-delete',
     icon: Trash2,
     keys: 'pages-delete',
-    can: (lent, on) => (on.thing === 'page' ? canGo(lent, on) : !!boxOf(lent, on)),
+    can: (lent, on) => (on.thing === 'page' ? pageCanGo(lent, on) : !!boxOf(lent, on)),
     run: (lent, on) => {
       if (on.thing === 'page') lent.lay(pageOf(lent, on), laying('away'));
       else void lent.adjusting.letBoxGo();
@@ -165,8 +194,8 @@ export const ACTIONS = {
   front: { name: 'doing-front', icon: BringToFront, can: never, run: nothing },
   back: { name: 'doing-back', icon: SendToBack, can: never, run: nothing },
   goOn: { name: 'doing-go-on', icon: CornerDownRight, can: never, run: nothing },
-  earlier: { name: 'doing-earlier', icon: ArrowLeft, can: never, run: nothing },
-  later: { name: 'doing-later', icon: ArrowRight, can: never, run: nothing },
+  earlier: { name: 'doing-earlier', icon: ArrowLeft, ...moves(-1) },
+  later: { name: 'doing-later', icon: ArrowRight, ...moves(1) },
   // A switch: the caption is a paragraph beside the thing, which stands there or not.
   caption: {
     name: 'doing-caption',

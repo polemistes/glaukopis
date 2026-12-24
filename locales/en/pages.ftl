@@ -196,6 +196,20 @@ pages-contains-none-found = No such element
 pages-contains-on = p. { $page }
 # The same where it goes on through boxes on several pages.
 pages-contains-from-to = p. { $first }–{ $last }
+# Whether a page comes again, with all that is on it, for as long as any text on it has more to come: it does not, it does alone, or together with the page that faces it.
+pages-repeat = Repeat
+    .also = again, every, more pages, text page
+pages-repeat-off = Off
+pages-repeat-one = This page
+pages-repeat-two = Both pages
+# Where a page of the writer's own stands: with a place in the text, so that it moves on as more is written before it, or always as that page of the document.
+pages-page-is = Page
+    .also = follow, fixed, move, stay, text
+pages-page-follows = Follows the text
+pages-page-stays = Always this page
+# A switch, after the name of an element, as a chapter: the pages it stands on are its own, and not those of every element like it.
+pages-own-pages = Pages of its own
+    .also = opening, first, chapter, section
 # Among what is said of the whole document: the element that what is written in a new box goes in, chosen from a list.
 pages-new-texts-in = New texts in
     .also = place, elements, tree, under, boxes
@@ -244,12 +258,17 @@ pages-go-there = Go there
 # from the left margin, and its top from the top margin. $across and $down are
 # lengths, as "12 mm".
 pages-moving-place = { $across } from the left, { $down } from the top
-# Of a picture that was dragged out of its text and so has a place of its own
-# on the page: before where that is, one of the three after it.
-pages-place = Place
-pages-placed-top = Top of the page
-pages-placed-middle = Middle of the page
-pages-placed-foot = Foot of the page
+# Where an image, a table or an equation of a text stands: in line, where it was written, or on the page at the top of the text, at the bottom, or wherever it was let go.
+pages-position = Position
+    .also = move, place, anchor, fixed, foot
+pages-position-line = In line
+pages-position-top = Top
+pages-position-foot = Bottom
+pages-position-free = Free
+# Of one that is not in line, on which page it is: "On the page of [Text before]", the page that has the text before it, or the first of the text after it.
+pages-page-of = On the page of
+pages-text-before = Text before
+pages-text-after = Text after
 # The text goes round it; where it has a shape of its own, round that or round a square.
 pages-text-round = Around it
 # Of a box: the text of another box is printed over it, or it hides that text.
@@ -313,6 +332,8 @@ pages-add-shape = Shape
 # A box that waits for an image, or for an element, to be dragged into it; it prints nothing until then.
 pages-add-image-frame = Image box
 pages-add-element-frame = Frame for an element
+# The last entry of that menu: a page. Where it can be put in more places than one, these stand under it.
+pages-add-page = Page
 # The title of the dialog in which the picture to be drawn on a page is chosen.
 pages-add-picture-choose = Choose an image
 # A picture was drawn on a page that has no text of the document on it to put it into.

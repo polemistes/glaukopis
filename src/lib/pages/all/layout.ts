@@ -6,6 +6,7 @@
  */
 
 import type { Size } from '../laid';
+import { atLeft, opens, type Sides } from '../sides';
 
 /** The room around and between, in pixels. */
 export const ROOM = {
@@ -63,19 +64,16 @@ export interface AllLaid {
   rows: Row[];
   /** Where each page that is placed is among them, by its number. */
   at: Map<number, number>;
+  /** Of two that face each other the one at the right comes first. */
+  fromRight: boolean;
 }
 
-/**
- * The pages of a group as they are seen together: one, or two that face each
- * other. Where pages face each other the first is alone at the right, and
- * from there an even page at the left and the one after it at the right.
- */
-export function unitsOf(pages: readonly number[], single: boolean): number[][] {
-  if (single) return pages.map((n) => [n]);
+/** The pages of a group as they are seen together: one, or two that face each other (`sides.ts`). */
+export function unitsOf(pages: readonly number[], sides: Sides): number[][] {
   const out: number[][] = [];
   for (let i = 0; i < pages.length; i++) {
     const n = pages[i];
-    if (n % 2 === 0 && pages[i + 1] === n + 1) {
+    if (opens(n, sides) && pages[i + 1] === n + 1) {
       out.push([n, n + 1]);
       i++;
     } else out.push([n]);
@@ -91,10 +89,11 @@ export function unitsOf(pages: readonly number[], single: boolean): number[][] {
 export function layAll(
   groups: readonly { pages: readonly number[]; headed: boolean }[],
   sizes: readonly Size[],
-  single: boolean,
+  sides: Sides,
   high: number,
   width: number,
 ): AllLaid {
+  const { single } = sides;
   const tallest = Math.max(1, ...sizes.map((s) => s.height));
   const scale = high / tallest;
   const widest = Math.max(1, ...sizes.map((s) => s.width));
@@ -115,7 +114,7 @@ export function layAll(
       headings.push({ group: g, y });
       y += ROOM.heading;
     }
-    const units = unitsOf(group.pages, single);
+    const units = unitsOf(group.pages, sides);
     for (let u = 0; u < units.length; u += across) {
       const row: Row = { top: y, bottom: 0, first: placed.length, last: placed.length - 1 };
       let rowHigh = 0;
@@ -128,7 +127,7 @@ export function layAll(
             Math.max(1, Math.round(size.width * scale)),
             Math.max(1, Math.round(size.height * scale)),
           ];
-          const side: Placed['side'] = single ? undefined : n % 2 === 0 ? 'left' : 'right';
+          const side: Placed['side'] = single ? undefined : atLeft(n, sides) ? 'left' : 'right';
           const x = single
             ? left + Math.floor((page - w) / 2)
             : side === 'left'
@@ -156,7 +155,7 @@ export function layAll(
   });
   const wide =
     ROOM.around * 2 +
-    Math.min(across, Math.max(1, ...groups.map((g) => unitsOf(g.pages, single).length))) *
+    Math.min(across, Math.max(1, ...groups.map((g) => unitsOf(g.pages, sides).length))) *
       (slot + ROOM.between) -
     ROOM.between;
   return {
@@ -166,6 +165,7 @@ export function layAll(
     headings,
     rows,
     at,
+    fromRight: !single && !!sides.boundRight,
   };
 }
 
@@ -205,29 +205,28 @@ export interface Slot {
 
 /**
  * The places between pages that some pages can be put in, shown by a line:
- * before each of the pages `among`, and after the last of them. Before the
- * right one of two that face each other the line is at the spine.
+ * before each of the pages `among`, and after the last of them. Between two
+ * that face each other the line is at the spine.
  */
 export function slotsOf(laid: AllLaid, among: readonly number[]): Slot[] {
   const out: Slot[] = [];
   const half = ROOM.between / 2;
+  /** The line at one edge of a page: past it, but at the spine, where the page that faces it stands or would. */
+  const edge = (p: Placed, right: boolean) => {
+    const room = p.side === (right ? 'left' : 'right') ? 0 : half;
+    return right ? p.x + p.width + room : p.x - room;
+  };
   for (const n of among) {
     const i = laid.at.get(n);
     if (i === undefined) continue;
     const p = laid.placed[i];
-    // Before a right page the line is at the spine, where the page before it stands or would.
-    out.push({ to: n, x: p.side === 'right' ? p.x : p.x - half, y: p.y, height: p.height });
+    out.push({ to: n, x: edge(p, laid.fromRight), y: p.y, height: p.height });
   }
   const last = among[among.length - 1];
   const i = last === undefined ? undefined : laid.at.get(last);
   if (i !== undefined) {
     const p = laid.placed[i];
-    out.push({
-      to: last + 1,
-      x: p.x + p.width + (p.side === 'left' ? 0 : half),
-      y: p.y,
-      height: p.height,
-    });
+    out.push({ to: last + 1, x: edge(p, !laid.fromRight), y: p.y, height: p.height });
   }
   return out;
 }

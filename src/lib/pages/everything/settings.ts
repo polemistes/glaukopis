@@ -108,6 +108,12 @@ const BEGINS = [
   ['left', 'adjust-begins-left'],
 ] as const;
 
+/** At which side a page or the spine is. */
+const AT_LEFT = [
+  ['left', 'adjust-left'],
+  ['right', 'adjust-right'],
+] as const;
+
 const NONE = 'adjust-none';
 
 // ---- of letters ----
@@ -412,6 +418,9 @@ const WHOLE = [
   }),
   length('spineWidth', { names: ['spine/width'], none: 'adjust-by-the-pages', steps: true }),
   on('single'),
+  choice('firstLeft', AT_LEFT, { only: 'whole' }),
+  // The first page is as far into the first two as before when the book is bound at the other side.
+  choice('boundRight', AT_LEFT, { names: ['boundRight', 'firstLeft'], only: 'whole' }),
   of('colours', 'colours'),
   of('fonts', 'fonts'),
 ] as const;

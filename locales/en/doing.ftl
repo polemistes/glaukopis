@@ -27,6 +27,9 @@ doing-element = Element
 
 doing-add = Add page
     .also = new, insert, extra, after
+# Where a page is added: right after the one that is taken, or after the last of all the pages that a text goes on on, however long that becomes. $name is what the text is called.
+doing-after-page = After this page
+doing-after-run = After “{ $name }”
 doing-add-before = Add page before
     .also = new, insert, extra
 # A new page after it with the same boxes, empty.

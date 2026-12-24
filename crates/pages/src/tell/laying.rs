@@ -24,6 +24,10 @@
 //!   or moved, it takes them all with it. Of two that come again together one can be taken away, and the other then comes
 //!   again alone, or they can change sides. A page put among such two and two is put there with an empty one that faces
 //!   it, so that the two go on facing each other.
+//! - **A page that follows the text** has no place in the row, but a letter that it stands after (`On::After`), and a
+//!   design of its own as a page of the row that is laid by hand has. The window writes the letter, which is worked out
+//!   here ([`Laid::follows`]): of the page that is added beside such a one, that is copied, moved, or no longer
+//!   has its place in the row.
 //! - **Pages of its own** for an element are its first and one that comes again, each made on what the element stands on.
 //! - **Another design for a page** is said of it alone, or of every page like it:
 //!   where the design comes in what an element of a kind has, of all of those.
@@ -38,11 +42,15 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::read::adjusting::{Follows, Goes, Pin};
 use crate::read::carried::Pages;
 use crate::read::design::{Design, TEXT, step_of};
-use crate::read::reading::Element;
+use crate::read::reading::{Element, What};
 use crate::read::sheet::{ALL, BASED, BOXES, Carries, InRow, NAME, OWN, Repeats, Use};
 use crate::set::book::Book;
+use crate::set::flow::{Of, Stands};
+use crate::set::paging::Page;
+use crate::set::source::Spot;
 
 /// Where a box stands on a page, by any of which it has a place of its own.
 const PLACE: [&str; 7] = ["from", "inner", "outer", "top", "foot", "width", "height"];
@@ -65,6 +73,11 @@ pub enum Laying {
     /// before the page `to`, counted from 1, or after the last of them where
     /// `to` is one past that.
     Move { count: usize, to: usize },
+    /// It follows the text: it has no place in the row any more, and stands after the last letter before it, with a
+    /// design of its own by this id where it has none.
+    Follow { id: String },
+    /// One that follows the text is always this page: it has the place in the row where it stands.
+    Stay,
     /// It comes again for as long as anything on it has more to come, alone or together with the one that faces it; or
     /// it does not.
     Repeat { repeats: Repeats },
@@ -111,10 +124,25 @@ pub struct Laid {
     pub say: BTreeMap<String, Value>,
     /// The page on which what was done is to be seen, counted from 1.
     pub page: usize,
+    /// A page follows the text, so. One that followed it before and was moved, taken away or put into the row follows
+    /// it so no longer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follows: Option<Following>,
+}
+
+/// How a page of the writer's own is to follow the text, as an adjustment (`On::After`) says it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Following {
+    /// The design that is its own.
+    pub design: String,
+    /// The letter that it stands after, which is in an element.
+    pub from: Spot,
+    /// Where it stands among those that follow the same letter, the least first.
+    pub order: f64,
 }
 
 /// What a page is among the pages it is one of, where it can be laid by hand.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PageLaid {
     /// The name of its design.
@@ -147,6 +175,12 @@ pub struct PageLaid {
     /// It can come again together with the one that faces it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub faces: bool,
+    /// It has no place in a row of pages, but follows the text: the element that has the letter it stands after.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follows: Option<String>,
+    /// It has a place in the row, and there is text before it that it can follow instead.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub can_follow: bool,
     /// Where another design is said for every page like it, and those are of
     /// every element of a division: what that is called in the document's own
     /// words, *chapter*.
@@ -222,11 +256,15 @@ impl Run<'_> {
         unit.again.then_some(if unit.is_two() { Repeats::Two } else { Repeats::One })
     }
 
-    /// The number of the first of the pages that come again with it, whose own is `number`.
-    fn first(&self, number: usize) -> usize {
+    /// The number of the first of the pages that come again with it, whose own is `number`. What stands among them and
+    /// is none of the row, as a page that follows the text, is passed by.
+    fn first(&self, book: &Book, number: usize) -> usize {
         let unit = self.pages.unit(self.nth);
         let come = self.copy * (unit.last + 1 - unit.first) + self.nth - unit.first + self.leads(self.nth);
-        (number + self.before).saturating_sub(come).max(1)
+        let is_in_row =
+            |n: &usize| book.pages.get(n - 1).is_some_and(|page| page.design.is_some() && !page.follows.is_some());
+        let mut before = (1..number).rev().filter(is_in_row);
+        come.checked_sub(self.before + 1).and_then(|back| before.nth(back)).unwrap_or(number)
     }
 
     /// The row as it is said, with it said too of the last that it comes again, where it does because nothing is said,
@@ -246,6 +284,7 @@ impl Run<'_> {
     fn after(&self, book: &Book, n: usize) -> usize {
         let unit = self.pages.unit(self.nth);
         let is_past = |m: &usize| match run_of(book, *m) {
+            _ if book.pages[*m].follows.is_some() => false,
             Some(other) if other.key == self.key => other.nth > unit.last,
             // Where elements have pages of their own these stand in the place of the pages that the text goes on on.
             _ => self.key != ALL || !unit.all().contains(&self.pages.home),
@@ -271,8 +310,14 @@ impl Run<'_> {
 
 /// What a page is among those it is one of; none where it cannot be laid by hand.
 pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
-    let run = run_of(book, n)?;
     let design = &book.design;
+    if let Some(name) = follower(book, n) {
+        let (design, based) = (name.to_owned(), Some(based_of(design, name)));
+        let of = book.pages[n].follows.and_then(|(item, ..)| book.flow.read.items[item].place.element.as_deref());
+        let follows = Some(of.unwrap_or_default().to_owned());
+        return Some(PageLaid { design, based, own: true, once: true, follows, ..PageLaid::default() });
+    }
+    let run = run_of(book, n)?;
     let name = run.name().to_owned();
     let (page_key, then_key) = keys_of(design, &run);
     let key = if run.nth == 0 { page_key } else { then_key };
@@ -291,10 +336,12 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         once,
         first,
         repeats: run.repeats(),
-        added: unit.again && run.first(n + 1) + run.nth - unit.first != n + 1,
+        added: unit.again && (run.copy > 0 || run.leads(run.nth) > run.before),
         runs: unit.again
             && (run.copy > 0 || unit.all().any(|nth| goes_on(run.pages, nth)) || run.after(book, n) > n + 2),
         faces: !unit.is_two() && facing(book, &run, n).is_some(),
+        follows: None,
+        can_follow: once && !unit.again && last_before(book, n).is_some(),
         every,
         design: name,
     })
@@ -312,6 +359,9 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     }
     if let Laying::PagesOf { element, id } = laying {
         return pages_of_its_own(book, n, element, id);
+    }
+    if let Some(name) = follower(book, n) {
+        return lay_follower(book, n, name, laying);
     }
     let run = run_of(book, n)?;
     let design = &book.design;
@@ -366,7 +416,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 if !list.iter().any(InRow::is_marked) {
                     list.last_mut()?.repeats = Some(Repeats::Not);
                 }
-                out.page = whole.first(number);
+                out.page = whole.first(book, number);
                 gone.design
             } else if run.comes_once(design, 0) {
                 out.page = number.min(book.pages.len().saturating_sub(1)).max(1);
@@ -387,7 +437,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 if !list.iter().any(InRow::is_marked) {
                     list[those.first - by].repeats = Some(Repeats::Not);
                 }
-                out.page = whole.first(number);
+                out.page = whole.first(book, number);
             }
             Repeats::One if those.again => {
                 let by;
@@ -404,8 +454,22 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 comes_again(&mut list, first..first + 2, Repeats::Two, run.pages, &[run.nth, other.nth]);
             }
         },
-        Laying::Move { to, .. } if those.again => return moved_whole(book, &whole, number, *to),
+        Laying::Follow { id } => {
+            let (there, follows) = last_before(book, n).filter(|_| run.comes_once(design, 0) && !those.again)?;
+            out.page = there + 2 + followers(book, there);
+            let name = match list.remove(at).design {
+                own if design.is_own(&own) => own,
+                on => {
+                    let own = own_name(id)?;
+                    page(&own, json!({OWN: true, BASED: on}));
+                    own
+                }
+            };
+            out.follows = Some(Following { design: name, ..follows });
+        }
+        Laying::Move { to, .. } if those.again => return moved_whole(book, &whole, number, in_row_from(book, *to)),
         Laying::Move { count, to } => {
+            let to = &in_row_from(book, *to);
             let count = (*count).clamp(1, 2);
             if (0..count).any(|n| !run.comes_once(design, n)) {
                 return None;
@@ -442,7 +506,8 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 return every_page(design, &run, name, number);
             }
             let now = run.name().to_owned();
-            if design.is_own(&now) {
+            // One of those that come again has its design with the others, and gets one of its own.
+            if design.is_own(&now) && !unit.again {
                 let said = own_based_on(design, &now, name);
                 out.let_go.push(now.clone());
                 page(&now, said);
@@ -452,21 +517,13 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 list[at] = own.into();
             }
         }
-        Laying::Apart { .. } | Laying::PagesOf { .. } => return None,
+        Laying::Apart { .. } | Laying::PagesOf { .. } | Laying::Stay => return None,
         Laying::Make { id, name } => {
             let made = format!("design-{}", own_id(id)?);
             let now = run.name().to_owned();
             let alone = book.pages[n].alone.as_deref();
             if design.is_own(&now) {
-                let said = design.pages.get(&now).cloned().unwrap_or_default();
-                let mut of: serde_json::Map<String, Value> = said.clone();
-                of.remove(OWN);
-                of.insert(NAME.into(), name.as_str().into());
-                emptied(&mut of);
-                let carried = carried_only(&said);
-                page(&made, of.into());
-                page(&now, json!({OWN: true, BASED: made, BOXES: carried}));
-                out.let_go.push(now);
+                made_of_own(design, &now, (&made, name), &mut out);
             } else {
                 page(&made, json!({NAME: name, BASED: now}));
                 let own = own_name(id)?;
@@ -482,6 +539,160 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
     }
     say_list(design, &run, &list, &mut out.say);
     Some(out)
+}
+
+/// Whether the design of a page is that page's alone, so that what is said of it alone is said there: a design that is a
+/// page's own, but not where that page comes again, since it is then of all that came of it.
+pub(super) fn is_its_own(book: &Book, n: usize) -> bool {
+    let name = book.pages[n].design.as_deref();
+    let comes_again = || run_of(book, n).is_some_and(|run| run.pages.unit(run.nth).again);
+    name.is_some_and(|name| book.design.is_own(name)) && !comes_again()
+}
+
+/// The design that is the own of a page that follows the text, where it is such a page.
+fn follower(book: &Book, n: usize) -> Option<&str> {
+    let page = book.pages.get(n)?;
+    page.follows.and(page.design.as_deref()).filter(|name| book.design.is_own(name))
+}
+
+/// How many pages that follow the text stand right after a page.
+fn followers(book: &Book, n: usize) -> usize {
+    book.pages[n + 1..].iter().take_while(|page| page.follows.is_some()).count()
+}
+
+/// What is to be said for something to be done to a page that follows the text, which has a design of its own.
+fn lay_follower(book: &Book, n: usize, name: &str, laying: &Laying) -> Option<Laid> {
+    let design = &book.design;
+    let number = n + 1;
+    let mut out = Laid { page: number, ..Laid::default() };
+    let mut made = |id: &str, said: Value| {
+        let name = own_name(id)?;
+        out.say.insert(format!("pages/{}", step_of(&name)), said);
+        Some(name)
+    };
+    match laying {
+        Laying::After { id } | Laying::Copy { id } => {
+            let is_copy = matches!(laying, Laying::Copy { .. });
+            let said = if is_copy { copy_of(book, n, name) } else { empty_page(design, &based_of(design, name)) };
+            let own = made(id, said)?;
+            out.page = number + 1;
+            out.follows = Some(Following { design: own, ..stands_before(book, number + 1, None)? });
+        }
+        Laying::Before { id } => {
+            let own = made(id, empty_page(design, &based_of(design, name)))?;
+            out.follows = Some(Following { design: own, ..stands_before(book, number, None)? });
+        }
+        Laying::Move { to, .. } => {
+            if *to == number || *to == number + 1 || !(1..=book.pages.len() + 1).contains(to) {
+                return None;
+            }
+            out.page = if *to > number { to - 1 } else { *to };
+            out.follows = Some(Following { design: name.to_owned(), ..stands_before(book, *to, Some(n))? });
+        }
+        Laying::Away => {
+            out.let_go.push(name.to_owned());
+            out.page = number.min(book.pages.len().saturating_sub(1)).max(1);
+        }
+        Laying::Stay => {
+            // Right after the page of the row that it stands after, and so after the others that follow the same letter.
+            let there = (0..n).rev().find(|&n| run_of(book, n).is_some())?;
+            let run = run_of(book, there)?;
+            let (mut list, places) = run.reached(&[]);
+            list.insert(places[0] + 1, name.to_owned().into());
+            out.page = there + 1 + followers(book, there);
+            say_list(design, &run, &list, &mut out.say);
+        }
+        Laying::Design { name: on, every: false, .. } if design.pages.contains_key(on) || on == TEXT => {
+            out.say.insert(format!("pages/{}", step_of(name)), own_based_on(design, name, on));
+            out.let_go.push(name.to_owned());
+        }
+        Laying::Make { id, name: called } => {
+            made_of_own(design, name, (&format!("design-{}", own_id(id)?), called), &mut out);
+        }
+        _ => return None,
+    }
+    Some(out)
+}
+
+/// What a page is to follow so that it stands before the page `to`, or after the last where `to` is one past that; with
+/// a page passed by that is itself moved. No design is said. None where the page before has no text to follow.
+fn stands_before(book: &Book, to: usize, moved: Option<usize>) -> Option<Following> {
+    let near = |n: usize| book.pages.get(n)?.follows;
+    let past = to - 1 + usize::from(moved == Some(to - 1));
+    let before = (0..to - 1).rev().find(|&n| Some(n) != moved);
+    let (first, second) = (before.and_then(near), near(past));
+    let Some((item, at, _)) = first.or(second) else {
+        return last_before(book, to - 1).filter(|(n, _)| Some(*n) == before).map(|(_, follows)| follows);
+    };
+    // Between the two that it is to stand between, of those that follow that letter.
+    let orders = orders_at(book, item, at);
+    let of = |follows: Option<Follows>| {
+        follows.filter(|there| (there.0, there.1) == (item, at)).and_then(|(.., nth)| orders.get(nth).copied())
+    };
+    let order = match (of(first), of(second)) {
+        (Some(a), Some(b)) => a.midpoint(b),
+        (Some(a), None) => a + 1.0,
+        (None, b) => b.unwrap_or_default() - 1.0,
+    };
+    let of = &book.flow.read.items[item];
+    let at = if let What::Text(text) = &of.what { text.ready.source(at) } else { 0 };
+    Some(Following { design: String::new(), from: Spot { place: of.place.clone(), at }, order })
+}
+
+/// Where each of the pages stands that follow a letter, in their order.
+fn orders_at(book: &Book, item: usize, at: usize) -> Vec<f64> {
+    let pins = book.flow.read.pins.iter();
+    pins.filter(|pin| pin.goes == Goes::After && (pin.item, pin.at) == (item, at)).map(Pin::order).collect()
+}
+
+/// The last letter of the running text that stands before a page, for a page to follow after all that follow it
+/// already; and the page that has it. None where the page with the last of the text before it has no letter that a page
+/// can be told by, as where that is all within a table.
+fn last_before(book: &Book, n: usize) -> Option<(usize, Following)> {
+    let read = &book.flow.read;
+    let things = |n: usize| {
+        let page = Some(&book.pages[n]).filter(|page| page.follows.is_none());
+        page.into_iter().flat_map(Page::text).flat_map(|piece| &piece.filled.things)
+    };
+    let there = (0..n).rev().find(|&n| things(n).next().is_some())?;
+    let page = &book.pages[there];
+    let all: Vec<_> = things(there).collect();
+    all.into_iter().rev().find_map(|put| {
+        let Of::Item(n) = put.of else { return None };
+        let item = Some(&read.items[n]).filter(|item| item.place.element.is_some() && item.note.is_none())?;
+        // The last letter of its last line, or else the first.
+        let letters = match (&put.what, &item.what) {
+            (Stands::Line(line), What::Text(text)) => {
+                [line.end.saturating_sub(1).max(line.start), line.start].map(|at| text.ready.source(at))
+            }
+            _ => [0; 2],
+        };
+        let place = |at: u32| if let What::Text(text) = &item.what { text.ready.place(at) } else { 0 };
+        let at = letters.into_iter().find(|&at| page.has(n, place(at)))?;
+        let order = orders_at(book, n, place(at)).last().map_or(0.0, |last| last + 1.0);
+        Some((there, Following { design: String::new(), from: Spot { place: item.place.clone(), at }, order }))
+    })
+}
+
+/// The first page from one on, counted from 1, that has a place in a row, or is left empty in it: what is put before a
+/// page that follows the text stands in the row before what comes after that.
+fn in_row_from(book: &Book, to: usize) -> usize {
+    let is_in_row = |to: &usize| book.pages.get(to.wrapping_sub(1)).is_none_or(|page| page.follows.is_none());
+    (to..).find(is_in_row).unwrap_or(to)
+}
+
+/// A design of the document made of one that is a page's own, by its name and what the writer calls it: its boxes and how
+/// they look. The page keeps what each of them carries.
+fn made_of_own(design: &Design, own: &str, (made, called): (&str, &str), out: &mut Laid) {
+    let said = design.pages.get(own).cloned().unwrap_or_default();
+    let mut of: serde_json::Map<String, Value> = said.clone();
+    of.remove(OWN);
+    of.insert(NAME.into(), called.into());
+    emptied(&mut of);
+    let carried = carried_only(&said);
+    out.say.insert(format!("pages/{}", step_of(made)), of.into());
+    out.say.insert(format!("pages/{}", step_of(own)), json!({OWN: true, BASED: made, BOXES: carried}));
+    out.let_go.push(own.to_owned());
 }
 
 /// Whether a page of a row has a box with something that goes on from page to page: the running text, or an element that
@@ -557,7 +768,7 @@ fn moved_whole(book: &Book, run: &Run, number: usize, to: usize) -> Option<Laid>
     if (from..=from + long).contains(&there) {
         return None;
     }
-    let first = run.first(number);
+    let first = run.first(book, number);
     out.page = if there < from { to } else { to + first - run.after(book, number - 1) };
     let moving: Vec<InRow> = list.drain(from..from + long).collect();
     let there = if there > from { there - long } else { there };
@@ -683,7 +894,7 @@ fn apart_on(
 /// left empty, of one of pages that the text comes back to after those of
 /// another element, and of one of pages of a design within an element.
 fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
-    let page = book.pages.get(n)?;
+    let page = book.pages.get(n).filter(|page| page.follows.is_none())?;
     page.design.as_ref()?;
     let read = &book.flow.read;
     let (key, element, pages) = match page.on {
@@ -700,7 +911,8 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
     let mut copy = 0;
     // Of those that the text goes on on it is known which it is where they all stand together from the first of them.
     if pages.unit(nth).again {
-        for (start, here) in book.pages[..=n].iter().enumerate().rev() {
+        let in_row = book.pages[..=n].iter().enumerate().rev().filter(|(_, page)| page.follows.is_none());
+        for (start, here) in in_row {
             if here.on != page.on {
                 return None;
             }

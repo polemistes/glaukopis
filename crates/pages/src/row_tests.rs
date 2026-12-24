@@ -194,6 +194,41 @@ fn a_page_of_the_writers_own_follows_the_text_that_it_stands_after() {
     assert_eq!(own(&Book::new(read_whole(&texts(10), &d, &nearer(), STYLE, None), d.clone())), own(&short));
 }
 
+#[test]
+fn a_page_that_follows_the_text_can_have_a_design_of_its_own_whose_boxes_are_as_if_they_were_drawn_on_it() {
+    let shown = element("shown", json!({"top": 0, "height": 60}));
+    let pages = json!({
+        "text": {"boxes": {"text": {"top": 0}, "number": {"carries": {"words": "{page}"}, "foot": -20}}},
+        "own-x": {"own": true, "based": "text", "ground": "#ff0000", "boxes": {"text": null, "here": shown}},
+    });
+    let d = design(json!({"pages": pages}));
+    let texts = Document {
+        boxed: vec![glaukopis_document::Section { level: 0, ..told("shown", 1, 300) }],
+        ..doc(vec![told("a", 1, 900)])
+    };
+    let made = |all: Value| {
+        let nearer = Nearer { adjusted: serde_json::from_value(all).unwrap(), ..Nearer::default() };
+        let book = Book::new(read_whole(&texts, &d, &nearer, STYLE, None), d.clone());
+        maps_are_right(&texts, &book);
+        nothing_is_lost(&book.flow, &book.pages);
+        book
+    };
+    let after = |id: &str, block: usize, design: &str| {
+        let from = json!({"steps": [{"block": block}], "at": 3});
+        json!({"id": id, "element": "a", "on": "after", "from": from, "said": {"design": design}})
+    };
+    let book = made(json!([after("one", 5, "own-x"), after("two", 12, "own-gone")]));
+    let own: Vec<usize> = (0..book.pages.len()).filter(|&n| book.pages[n].follows.is_some()).collect();
+    // One whose design is gone is no page.
+    assert_eq!(own.len(), 1);
+    let map = crate::tell::map::map(&book, own[0]);
+    assert_eq!((map.design.as_deref(), map.own), (Some("own-x"), true));
+    let here = map.boxes.iter().find(|of| of.name == "here").unwrap();
+    assert!(!here.drawn && here.path.as_deref() == Some("pages/own-x/boxes/here"), "{here:?}");
+    assert_eq!(book.pages[own[0]].ground.as_deref(), Some("#ff0000"));
+    assert_eq!(stands_in(&book.flow, &book.pages, "shown0"), [format!("{}.here", own[0] + 1)]);
+}
+
 /// What is said of a box of the design by a letter: which pages it is on, or what it shows there.
 fn at_box(id: &str, element: &str, block: usize, said: Value) -> Value {
     let from = json!({"steps": [{"block": block}], "at": 3});

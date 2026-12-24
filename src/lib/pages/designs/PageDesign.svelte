@@ -121,7 +121,8 @@
             value={every ? 'every' : 'here'}
             options={[
               { value: 'here', label: holds[0].label },
-              { value: 'every', label: holds[1].label },
+              // One that follows the text is like no other.
+              { value: 'every', label: holds[1].label, disabled: !!laid.follows },
             ]}
             onchange={(value) => (every = value === 'every')}
           />
