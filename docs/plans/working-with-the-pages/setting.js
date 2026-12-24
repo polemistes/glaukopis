@@ -254,9 +254,9 @@ function* pour(doc, blocks, run = {}) {
     const s = styleOf(doc, p);
     const lh = s.size * s.lead;
     const fields = fieldsIn(p.t);
-    // Nothing is printed of a paragraph where none of its fields has anything to say; where one writes in it, they are named.
+    // Nothing is printed of a paragraph where none of its fields has anything to say; where one writes in it, each is a question mark.
     const here = fields.length && writing()?.j === p.id;
-    const says = (f) => String(R.says?.(f) ?? '') || (here ? `[${FIELDS[f]}]` : '');
+    const says = (f) => String(R.says?.(f) ?? '') || (here ? '?' : '');
     if (fields.length && fields.every((f) => !says(f))) return;
     const parts = () => {
       let at = 0;

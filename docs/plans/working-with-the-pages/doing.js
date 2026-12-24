@@ -620,22 +620,19 @@ function putField(f) {
   const ref = holding(S.sel[0]);
   if (['next', 'previous'].includes(f) && !boxNow(ref).of && !goesOn(ref)) askTold(ref);
 }
-/** Whether the text of a box goes on in others, or would if there were one. */
-const goesOn = (ref) => {
-  const one = boxSet(ref);
-  return !!one?.run && (one.run.boxes.length > 1 || !!one.full);
-};
-/** The writer presses the text box, on the same page, that this one is to tell about. */
+/** Whether the text of a box goes on in others. */
+const goesOn = (ref) => (boxSet(ref)?.run?.boxes.length ?? 0) > 1;
+/** The writer presses the text box, on the same page, that this one is to tell about: another, or this one itself. */
 function askTold(ref) {
   Object.assign(S, { telling: ref, menu: null, tying: null, goingOn: null, adding: null });
   draw();
 }
 const toldAt = (at) =>
-  at.n !== pageNo(S.telling.p) ? null : (stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && r.b !== S.telling.b && boxSet(r).what === 'text') ?? null);
+  at.n !== pageNo(S.telling.p) ? null : (stackAt(at.n, at.x, at.y).map((way) => way[0]).find((r) => r.k === 'box' && boxSet(r).what === 'text') ?? null);
 function tellAbout(to) {
   const from = S.telling;
   Object.assign(S, { telling: null, into: null });
-  change(() => (keptBox(from).b.of = to.b));
+  change(() => (keptBox(from).b.of = to.b === from.b ? null : to.b));
 }
 /** The box with a text that is selected, or that the cursor is in. */
 const boxToGoOn = () => {

@@ -124,8 +124,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 #tree button:hover { background: var(--hover); } #tree button.on { background: var(--soft); color: var(--accent-2); }
 #tree input { flex: 1; min-width: 0; height: 21px; border: 1px solid var(--accent); border-radius: 4px; outline: 0; padding: 0 4px; background: var(--raised); font-weight: 400; user-select: text; }
 body.refused, body.refused * { cursor: not-allowed !important; }
-#tying { display: inline-flex; align-items: center; gap: 4px; padding-left: 10px; height: 28px; border-radius: 7px; background: var(--soft); color: var(--accent-2); }
-#tying button { padding: 0 6px; }
+#tying { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 4px; padding-left: 12px; height: 32px; border-radius: 8px; background: var(--accent-2); color: #fff; font-weight: 500; box-shadow: var(--shadow); white-space: nowrap; }
+#tying button { display: grid; place-items: center; height: 32px; padding: 0 9px; color: #fff; }
 
 #panel { flex: 1; min-height: 0; overflow: auto; padding-bottom: 20px; }
 #panel header { position: relative; padding: 13px 16px 10px; }

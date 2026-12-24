@@ -197,7 +197,12 @@ function further(way) {
   const shared = way.findLastIndex((r) => before.some((b) => same(b, r)));
   return way[Math.min(way.length - 1, Math.max(least, shared + 1))];
 }
-const wouldTake = (n, x, y) => edgeAt(n, x, y) ?? further(stackAt(n, x, y)[0]);
+function wouldTake(n, x, y) {
+  const edge = edgeAt(n, x, y);
+  // Where one writes, a press in the box is for its text, up to its edge.
+  const mine = edge && writing() && same(holding(S.sel[0]), edge) && boxNow(edge);
+  return edge && !(mine && inside(turned(mine, x, y), mine)) ? edge : further(stackAt(n, x, y)[0]);
+}
 
 /** Where a thing stands: on each page it is on, with what it is turned about. */
 function standsAt(ref) {
@@ -372,6 +377,22 @@ function paint() {
   placePen();
   drawTop();
   drawMenu();
+  placeAsk();
+}
+/** What one is asked to press is said at the box that it is about, or at the edge of the view where that is out of sight. */
+function placeAsk() {
+  const ask = $('#tying');
+  if (ask.hidden) return;
+  const ref = S.telling ?? S.goingOn;
+  const word = S.tying && placeOf(S.tying);
+  const r = ref ? around(boxNow(ref)) : word && { x: word.line.x, y: word.line.y, w: 0, h: word.line.h };
+  const page = r && pageEl(ref ? pageNo(ref.p) : word.n)?.getBoundingClientRect();
+  if (!page) return;
+  const view = $('#stage').getBoundingClientRect();
+  const [top, foot] = [page.top + r.y * scale - view.top, page.top + (r.y + r.h) * scale - view.top];
+  const y = top - ask.offsetHeight - 9 > 6 ? top - ask.offsetHeight - 9 : foot + 9;
+  ask.style.left = `${Math.max(8, Math.min(page.left + r.x * scale - view.left, view.width - ask.offsetWidth - 24))}px`;
+  ask.style.top = `${Math.max(8, Math.min(y, view.height - ask.offsetHeight - 14))}px`;
 }
 function drawPages() {
   const view = $('#pages').getBoundingClientRect();
@@ -445,7 +466,7 @@ function drawOver() {
   // The text box that this one tells about.
   const told = S.telling ? null : tellsOf(S.sel.length === 1 && holding(S.sel[0]));
   if (told) for (const at of standsAt(told[1])) put(at.n, `<i class="through told" style="${styleAt(at)}"></i>`);
-  if (S.telling) for (const at of standsAt(S.telling)) put(at.n, `<i class="through" style="${styleAt(at)}"></i>`);
+  if (S.telling) for (const { b, what } of pg(S.telling.p)?.boxes ?? []) if (what === 'text') put(pageNo(S.telling.p), `<i class="through${b.id === S.telling.b ? '' : ' told'}" style="${styleAt({ ...b, about: b })}"></i>`);
   if (S.goingOn) for (const at of standsAt(S.goingOn)) put(at.n, `<i class="through" style="${styleAt(at)}"></i>`);
   if (S.into) for (const at of S.into.box ? standsAt(S.into.box) : [S.into.at]) put(at.n, `<i class="coming" style="${styleAt(at)}"></i>`);
   const table = S.sel.length === 1 && tableOf(S.sel[0]);
@@ -1197,7 +1218,7 @@ $('#pages').addEventListener('dblclick', () => {
 $('#pages').addEventListener('pointerup', letGo);
 $('#pages').addEventListener('pointercancel', letGo);
 $('#pages').addEventListener('pointerleave', () => S.hover && ((S.hover = null), drawOver()));
-$('#pages').addEventListener('scroll', () => (drawPages(), drawPile(), ($('#where').textContent = set[pageHere()]?.label ?? '')));
+$('#pages').addEventListener('scroll', () => (placeAsk(), drawPages(), drawPile(), ($('#where').textContent = set[pageHere()]?.label ?? '')));
 $('#pages').addEventListener('wheel', (event) => {
   if (!event.ctrlKey) return;
   event.preventDefault();
@@ -1208,7 +1229,9 @@ $('#pages').addEventListener('contextmenu', (event) => {
   const at = pointAt(event);
   if (!at) return;
   const stack = stackAt(at.n, at.x, at.y);
-  if (!S.sel.some((r) => holds(r, at) && r.k !== 'page')) take([wouldTake(at.n, at.x, at.y)]);
+  // The cursor is put where one presses in the text that one writes in; what is marked stays marked.
+  const empty_ = writing()?.make && holds(holding(writing()), at);
+  if (!empty_ && !S.sel.some((r) => holds(r, at) && r.k !== 'page')) take([wouldTake(at.n, at.x, at.y)]);
   // Of each thing at the point that by which it is moved or deleted, and the words of the one in front.
   const inner = stack[0].filter((r) => ['pic', 'table', 'cell'].includes(r.k)).reverse();
   S.menu = { x: event.clientX, y: event.clientY, under: [...inner, ...stack.map((way) => way[0])] };
