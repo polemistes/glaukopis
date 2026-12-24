@@ -97,6 +97,6 @@ pub use glaukopis_pages::{
     Following, FontFamily, FontHas, FontUsed, ForType, Found, Given, InStep, Lack, Lacking, Laid, Laying, Leads,
     LettersLine, Look, LookTold, Made, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, Nearer, Nearest,
     NumbersHold, NumbersOf, NumbersTold, On, PageEdge, PageLaid, PageMap, PageNumbers, PageOf, PagesMade, Place,
-    Repeats, Rule, Spot, Step, There, Thing, Trouble, Unheld, Untied, Whose, Why, font_families, font_file, font_has,
-    known, said_of, settle_fonts,
+    Repeats, Rule, Shape, Spot, Step, There, Thing, Trouble, Unheld, Untied, Whose, Why, font_families, font_file,
+    font_has, known, said_of, settle_fonts,
 };

@@ -7961,6 +7961,22 @@ export const pageMaps: pages.PageMap[] = [
         "name": "text",
         "path": "pages/text/boxes/text",
         "said": "e3",
+        "shape": {
+          "points": [
+            [
+              0.5,
+              0.0
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
         "things": [],
         "width": 300.0,
         "x": 72.0,
@@ -7998,12 +8014,15 @@ export const pageMaps: pages.PageMap[] = [
         "y": 72.0
       },
       {
+        "border": "#1f2528",
         "carries": "nothing",
         "drawn": true,
+        "ground": "#3f7174",
         "height": 500.0,
         "name": "text",
         "order": 1.0,
         "path": "pages/text/boxes/text",
+        "shape": "round",
         "things": [],
         "width": 300.0,
         "x": 72.0,

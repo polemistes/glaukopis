@@ -678,6 +678,13 @@ export interface MapBox {
   turn?: number;
   /** Where it comes among the boxes of its page as they are drawn, the higher in front; nought where nothing is said. */
   order?: number;
+  /**
+   * The colour of its ground, of one that shades the first, and that of the line about it, as `#rrggbb`; and what it is
+   * cut to where that is not the whole of its room, the points of it in parts of its width and its height.
+   */
+  ground?: string;
+  border?: string;
+  shape?: 'round' | { points: [number, number][] };
   things: MapThing[];
 }
 

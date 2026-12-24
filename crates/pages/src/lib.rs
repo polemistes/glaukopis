@@ -111,6 +111,9 @@ pub use read::reading::Place;
 /// One step of that way.
 pub use read::reading::Step;
 
+/// What a box or an image is cut to.
+pub use read::shapes::Shape;
+
 /// What is known of a page before it is drawn.
 pub use tell::told::PageOf;
 

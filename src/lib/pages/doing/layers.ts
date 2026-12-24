@@ -20,6 +20,8 @@ export interface Layer {
   name: string;
   /** Its first words; nothing where it has none. */
   words: string | null;
+  /** The box itself, of a line that is of one. */
+  box?: MapBox;
 }
 
 /** The first words of a text as they stand on the page: of the line that it begins with there. */
@@ -57,7 +59,7 @@ function layerOf(
   about: Pick<About, 'project' | 'called' | 'pages'>,
 ): Layer {
   const name = boxName(box, about.pages[map.number - 1]?.waits ?? []);
-  return { way: wayOf(map, box), ...listed(box, name, about) };
+  return { way: wayOf(map, box), box, ...listed(box, name, about) };
 }
 
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */

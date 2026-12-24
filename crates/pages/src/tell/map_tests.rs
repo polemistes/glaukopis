@@ -9,6 +9,7 @@ use crate::read::order::in_order;
 use crate::read::reading::{Place, Step};
 use crate::read::reading_tests::{of, read_in, section, shows, with_boxed, with_number, written_at};
 use crate::read::ready::{Came, Ready};
+use crate::read::shapes::Shape;
 use crate::set::book::Book;
 use crate::set::feet_tests::note;
 use crate::set::figure_tests::shot;
@@ -562,6 +563,8 @@ fn a_map_tells_where_the_boxes_are_that_show_nothing() {
     let boxes = json!({
         "lost": {"carries": {"element": "not-there"}, "inner": 10, "top": 10, "width": 50, "height": 40, "turn": 90},
         "plain": {"carries": "nothing", "inner": 70, "top": 10, "width": 30, "height": 20},
+        "round": {"carries": "nothing", "inner": 110, "top": 10, "width": 20, "height": 20, "ground": "#3f7174",
+            "border": "#1f2528", "borderWidth": 0.5, "shape": "round"},
     });
     say(&mut design, json!({"inner": 30, "outer": 20, "top": 25, "foot": 35, "boxes": boxes}));
     let book = book(&doc, &design);
@@ -574,4 +577,11 @@ fn a_map_tells_where_the_boxes_are_that_show_nothing() {
     // One that carries nothing is seen, if only by its ground, and is among the boxes as before.
     assert!(first.boxes.iter().any(|of| of.name == "plain") && first.empty.iter().all(|of| of.name != "plain"));
     assert!(first.boxes.iter().any(|of| of.carries == "text"));
+    // Its colours and its shape are told, where it has any.
+    let seen = |name: &str| {
+        let of = first.boxes.iter().find(|of| of.name == name).unwrap();
+        (of.ground.as_deref(), of.border.as_deref(), of.shape.clone())
+    };
+    assert_eq!(seen("round"), (Some("#3f7174"), Some("#1f2528"), Some(Shape::Round)));
+    assert_eq!(seen("plain"), (None, None, None));
 }

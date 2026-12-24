@@ -21,6 +21,7 @@
   import { putInPile } from '../doing/pile';
   import { nameOf } from '../told';
   import { same, type Way } from '../ways';
+  import SmallImage from './SmallImage.svelte';
   import type { PanelState } from './state.svelte';
 
   interface Props {
@@ -151,6 +152,7 @@
           onpointerleave={() => point(null)}
           onclick={() => take(layer)}
         >
+          <SmallImage project={lent.project} box={layer.box!} />
           <span class="name">{layer.name}</span>
           {#if layer.words}<span class="words">{layer.words}</span>{/if}
         </button>
@@ -166,6 +168,7 @@
             onkeys();
           }}
         >
+          <i></i>
           <span class="name">{name}</span>
           {#if words}<span class="words">{words}</span>{/if}
           <span class="back">{t('pages-put-back')}</span>
@@ -220,10 +223,10 @@
   }
   .layer {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    align-items: center;
+    gap: 9px;
     min-width: 0;
-    padding: 5px 7px;
+    padding: 3px 7px;
     border: 0;
     border-radius: var(--radius-s);
     background: none;
@@ -249,6 +252,15 @@
   }
   .layer.out {
     color: var(--ink-4);
+  }
+  /* In the place of the small image of what is there. */
+  .out i {
+    flex: none;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 4px;
   }
   .back {
     flex: none;

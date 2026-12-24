@@ -21,6 +21,7 @@ use super::everything::{of_design, of_element, said_by_name, said_of};
 use super::{letters, told};
 use crate::read::adjusting::{DRAWN, words_of};
 use crate::read::cells::{self, Own, Parts};
+use crate::read::colour;
 use crate::read::counting::Sign;
 use crate::read::design::{Design, step_of};
 use crate::read::reading::{Item, Lane, Place, Read, Step, Table, What};
@@ -168,6 +169,14 @@ pub struct MapBox {
     /// Where it comes among the boxes of its page as they are drawn, the higher in front (the `order` of its design).
     #[serde(default, skip_serializing_if = "is_nought")]
     pub order: f64,
+    /// The colour of its ground, of one that shades the first, and that of the line about it, as `#rrggbb`; and what it
+    /// is cut to, where that is not the whole of its room. So it can be shown small without its page.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ground: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<Shape>,
     pub things: Vec<MapThing>,
 }
 
@@ -884,6 +893,9 @@ fn of_box(flow: &Flow, of: &PageBox, running: &Running) -> MapBox {
         height: near(height),
         turn: of.turn,
         order: 0.0,
+        ground: of.look.ground.as_deref().and_then(colour::hex),
+        border: of.look.border.as_deref().filter(|_| of.look.border_width > 0.0).and_then(colour::hex),
+        shape: Some(of.shape.clone()).filter(|shape| *shape != Shape::Square),
         things,
     }
 }
