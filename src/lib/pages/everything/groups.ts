@@ -7,12 +7,13 @@
  */
 
 import type { AllTold, MapBox } from '$lib/api/pages';
+import { captionRead, type CaptionSaid } from '$lib/document/captions';
 import { asStep } from '$lib/document/design-paths';
+import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
   asSaid,
   LEAST,
-  labelDial,
   lookOf,
   numberForms,
   numberingOf,
@@ -27,7 +28,6 @@ import {
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
 import { panelsOf } from '../fields/panels';
-import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { levelsAt } from '$lib/document/levels';
 import { isPictureBox, stepOf, type Step, type Way } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
@@ -136,8 +136,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   line: [group('', 'spaces over')],
   space: [group('', 'space')],
   picture: [
-    group('', 'hungWidth stands around away captionAt label fits'),
-    group('counted', 'again'),
+    group('', 'hungWidth stands around away captionAt fits'),
     group('sizes', 'hungWidth wide hungHeight'),
     group('shown', 'showX showY enlarged shape corners turn'),
     group('tones', 'tone ink'),
@@ -148,8 +147,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
   table: [
-    group('', 'hungWidth stands lines label fits'),
-    group('counted', 'again'),
+    group('', 'hungWidth stands lines fits'),
     group('sizes', 'hungWidth wide stretch'),
     group('ruled', 'lines lineWidth outerWidth lineColour'),
     group('cells', 'cellRoom cellSides cellStands headGround otherGround'),
@@ -168,9 +166,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('point', 'point'),
   ],
   formula: [
-    group('', 'size stands label number fits'),
-    group('counted', 'again'),
-    group('signs', 'number signRoom signFirst'),
+    group('', 'size stands captionAt signFirst captionRoom fits'),
     group('letters', 'colour'),
     group('room', 'before after'),
     group('place', 'across grid'),
@@ -219,7 +215,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('notes'),
     set('contents'),
     set('lines'),
-    group('labels', 'labelFigure labelTable labelEquation'),
+    group('captions', 'captionFigure captionTable captionEquation'),
     group('spine', 'spinePages spinePaper spineThickness spineWidth'),
   ],
 };
@@ -388,8 +384,6 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return depths(about, whole, t('adjust-ends-document'));
     case 'notesAgain':
       return depths(about, whole, t('adjust-again-never'));
-    case 'again':
-      return [{ value: '', label: t('adjust-again-never') }, ...levelsOf(whole)];
     case 'contentsOf':
       return levelsAndOthers(about);
     case 'usesPage':
@@ -407,23 +401,24 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
           .map(({ name, label }) => ({ value: name, label })),
       ];
     }
-    case 'labelFigure':
-    case 'labelTable':
-    case 'labelEquation': {
-      const kind = id === 'labelFigure' ? 'figure' : id === 'labelTable' ? 'table' : 'equation';
-      const now = whole?.look[`labels/${kind}`];
-      const { options } = labelChoices(
-        kind,
-        typeof now === 'string' ? now : '',
-        '',
-        ownLabelsIn(about.project, about.at),
-      );
-      return options.filter((option) => option.value !== NEW_LABEL);
-    }
     case 'paper': {
       const { width, height } = (told?.look ?? {}) as Record<string, number>;
       const own = paperOf(width, height) ? [] : [{ value: '', label: t('adjust-paper-own') }];
       return [...own, ...PAPERS.map(([name]) => ({ value: name, label: name }))];
+    }
+    // The kinds of words that there are, the writer's own after those that come with Glaukopis.
+    case 'captionFigure':
+    case 'captionTable':
+    case 'captionEquation': {
+      const own = about.project.passageKinds;
+      const kinds = [
+        ...(KINDS.find((group) => group.id === 'words')?.kinds ?? []),
+        ...own.filter(({ family }) => family === 'words').map(({ id }) => id),
+      ];
+      return [
+        { value: '', label: t('editor-plain-words') },
+        ...kinds.map((id) => ({ value: id, label: kindName(id, own) })),
+      ];
     }
     case 'language':
       return TEXT_LANGUAGES.map((tag) => ({ value: tag, label: languageName(tag) }));
@@ -545,6 +540,20 @@ function special(
       // Said by its name, it is the word of whatever language the document is in.
       return { value: own, spread: (words) => [words === own ? title : words] };
     }
+    // Read in the language of the document; said by its name while it is not changed.
+    case 'captionFigure':
+    case 'captionTable':
+    case 'captionEquation': {
+      const { text, kind } = captionRead(look[SETTINGS[id].names![0]]);
+      const read = wordOf(text, about);
+      return {
+        value: { text: read, kind },
+        spread: (value) => {
+          const now = value as CaptionSaid;
+          return [{ ...now, text: now.text === read ? text : now.text }];
+        },
+      };
+    }
     case 'panels':
       return { value: panelsOf(look.panels) };
     // A box stands in no more panels than its page has, or in the one it is said to.
@@ -573,8 +582,7 @@ const folded = (look: Record<string, unknown> | undefined) => panelsOf(look?.pan
 
 /**
  * Whether the sign of something is its number, which it may be without: of a name; not of an item,
- * which has its sign. Whether an image, a table or a formula has a number is its label, and its sign
- * says only how that is written.
+ * which has its sign.
  */
 function numbersIt({ way }: Taken): boolean {
   if (way.over) return way.over !== 'kind';
@@ -671,6 +679,11 @@ export function dialTold(dial: Dial): string {
       return t('adjust-degrees', { degrees: value as number });
     case 'switch':
       return t(value ? 'adjust-on' : 'adjust-off');
+    // With a number where it has one.
+    case 'begins':
+      return (value as CaptionSaid).text
+        .replace(/\{(count|number)[^{}]*\}/g, '1')
+        .replace(/\{[^{}]*\}/g, '…');
     case 'choice':
     case 'language':
       return dial.choices?.find((one) => one.value === value)?.label ?? String(value);
@@ -752,8 +765,8 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return told('notesAt');
     case 'contents':
       return told('contentsLists');
-    case 'labels':
-      return [told('labelFigure'), told('labelTable')].join(', ');
+    case 'captions':
+      return [told('captionFigure'), told('captionTable')].filter(Boolean).join(', ');
     case 'lines':
       return told('linesEvery');
     case 'columns':
@@ -809,7 +822,6 @@ export function groupsOf(taken: Taken, about: About): Group[] {
     if (id === 'spaces') return lineSpaces(taken);
     if (id === 'space') return spaceBetween(taken);
     if (id === 'over') return lineOver(taken);
-    if (id === 'label') return labelDial(taken, about);
     return dialFrom(SETTINGS[id], taken, about);
   };
   return GROUPS[kindOf(taken)].flatMap(([id, ...settings]) => {

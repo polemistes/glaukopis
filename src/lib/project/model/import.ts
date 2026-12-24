@@ -40,12 +40,9 @@ function citedIn(blocks: Block[], out: Set<string>) {
     else if (b.kind === 'parallel') {
       citedIn(b.left, out);
       citedIn(b.right, out);
-    } else if (b.kind === 'figure') line(b.caption);
-    else if (b.kind === 'row') citedIn(b.items, out);
-    else if (b.kind === 'table') {
-      line(b.caption);
+    } else if (b.kind === 'row') citedIn(b.items, out);
+    else if (b.kind === 'table')
       for (const row of b.rows) for (const cell of row) citedIn(cell.content, out);
-    }
   }
 }
 

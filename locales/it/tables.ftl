@@ -81,4 +81,3 @@ tables-drop-on-text = Lascia cadere una tabella sul testo a cui appartiene
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Ciò che si dice della tabella

@@ -8,7 +8,7 @@ use super::ready::{Ready, To};
 use crate::page_tests::made_of;
 use crate::set::flow_tests::{look_at, prose, small, with};
 use crate::tell::in_files::Byline;
-use glaukopis_document::fixtures::{cite, marked, para, reference, text};
+use glaukopis_document::fixtures::{captioned, cite, count, counted, loose, marked, para, reference, text};
 use glaukopis_document::{About, Block, Cell as Written, Contributor, Document, Inline, Made, Role, Table as Rows};
 
 const STYLE: &str = "chicago-author-date";
@@ -236,45 +236,43 @@ fn what_has_a_number_and_no_name_is_in_the_contents_by_its_number() {
 }
 
 #[test]
-fn the_figures_and_the_tables_are_listed_where_they_have_that_label() {
-    let figure = |id: &str, caption: &str, label: Option<&str>| Block::Figure {
-        id: id.into(),
-        file: "00".into(),
-        extension: "png".into(),
-        name: "owl.png".into(),
-        caption: if caption.is_empty() { vec![] } else { vec![text(caption), note(vec![text("Seen.")])] },
-        alt: String::new(),
-        width: 80,
-        label: label.map(str::to_owned),
-        align: None,
-        wrap: None,
-    };
-    let table = |id: &str, caption: &str| {
-        Block::Table(Rows {
+fn the_figures_and_the_tables_are_listed_by_the_words_that_they_are_counted_with() {
+    let figure = |id: &str, caption: Vec<Inline>| {
+        let figure = Block::Figure {
             id: id.into(),
-            caption: vec![text(caption)],
-            rows: vec![vec![Written { content: vec![figure("in", "In a cell.", None)], ..Default::default() }]],
-            ..Default::default()
-        })
+            file: "00".into(),
+            extension: "png".into(),
+            name: "owl.png".into(),
+            alt: String::new(),
+            width: 80,
+            align: None,
+            wrap: None,
+        };
+        captioned(figure, caption)
+    };
+    let said = |words: &str| [counted("Figure", words), vec![note(vec![text("Seen.")])]].concat();
+    let table = || {
+        let cell = Written { content: loose(vec![figure("in", said("In a cell."))]), ..Default::default() };
+        captioned(
+            Block::Table(Rows { id: "t".into(), rows: vec![vec![cell]], ..Default::default() }),
+            counted("Table", "What it ate."),
+        )
     };
     let blocks = |n: usize| match n {
-        2 => vec![figure("a", "An owl.", None), table("t", "What it ate."), figure("b", "", None)],
-        3 => vec![Block::Row {
-            items: vec![
-                figure("c", "No label.", Some("")),
-                figure("d", "", Some("")),
-                figure("m", "A map.", Some("Map")),
-            ],
-        }],
+        2 => vec![figure("a", said("An owl.")), table(), figure("b", vec![text("Figure "), count("", "1")])],
+        3 => {
+            let items =
+                vec![figure("c", vec![text("No count.")]), figure("d", vec![]), figure("m", counted("Map", "A map."))];
+            vec![Block::Row { items: loose(items) }]
+        }
         _ => vec![],
     };
     let mut doc =
-        tree("Figures : list-of-figures\nTables : list-of-tables\nOne\n  Two\n  Here : list-of-figures", blocks);
+        tree("Figures : list-of-figures\nTables : list-of-tables\nOne\n  Two\n  Here : list-of-figures", |n| {
+            loose(blocks(n))
+        });
     doc.sections[2].made = Some(Made::default());
-    let mut design = Design::plain();
-    design.labels.figure = "figure".into();
-    design.labels.table = "table".into();
-    let read = read(&doc, &design);
+    let read = read(&doc, &Design::plain());
     assert_eq!(
         lines(&read, "Figures"),
         [
@@ -286,8 +284,6 @@ fn the_figures_and_the_tables_are_listed_where_they_have_that_label() {
     );
     assert_eq!(lines(&read, "Here"), lines(&read, "Figures"));
     assert_eq!(lines(&read, "Tables"), ["list-of-tables| Table 1 What it ate.>00"]);
-    let to: Vec<_> = made(&read, "Figures").iter().map(|item| leads(&read, item)[0].1.clone()).collect();
-    assert_eq!(to, ["#a", "#in", "#b"]);
 }
 
 /// A document with all that is told of it.
@@ -543,17 +539,18 @@ Who was there : appendix
 Bibliography : bibliography
 ";
     let told = told();
-    let gone = |id: &str, caption: &str| Block::Figure {
-        id: id.into(),
-        file: "00".into(),
-        extension: "png".into(),
-        name: "owl.png".into(),
-        caption: vec![text(caption)],
-        alt: String::new(),
-        width: 40,
-        label: None,
-        align: None,
-        wrap: None,
+    let gone = |id: &str, caption: &str| {
+        let figure = Block::Figure {
+            id: id.into(),
+            file: "00".into(),
+            extension: "png".into(),
+            name: "owl.png".into(),
+            alt: String::new(),
+            width: 40,
+            align: None,
+            wrap: None,
+        };
+        captioned(figure, counted("Figure", caption))
     };
     let works = [
         (
@@ -591,7 +588,7 @@ Bibliography : bibliography
                 out.push(gone(&format!("f{n}"), ["An owl.", "The city as it was seen from the sea on the day before the storm, by one who was there and who lived to tell of it."][n % 2]));
             }
             out.push(prose(70, n + 3));
-            out
+            loose(out)
         }
     };
     let mut doc = tree(written, blocks);

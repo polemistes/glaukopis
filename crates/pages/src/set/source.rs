@@ -16,7 +16,6 @@ use crate::read::reading::{Place, Step, Text, What};
 pub enum Kind {
     Text,
     Note,
-    Caption,
     Picture,
     Formula,
     Table,
@@ -48,9 +47,8 @@ pub(crate) fn as_read(flow: &Flow, of: Of) -> Option<&Text> {
             What::Text(text) => Some(text),
             _ => None,
         },
+        // A formula beside others that could not be read.
         Of::Caption { .. } => match &flow.shown(of)?.what {
-            What::Picture(picture) => picture.caption.as_ref(),
-            What::Table(table) => table.caption.as_ref(),
             What::Text(text) => Some(text),
             _ => None,
         },
@@ -82,17 +80,7 @@ pub(crate) fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
         }
         Of::Caption { .. } => {
             let item = flow.shown(of)?;
-            match &item.what {
-                // A formula beside others that could not be read.
-                What::Text(_) => {
-                    let (place, style) = (item.place.clone(), item.style.as_str());
-                    Source { text, kind: Kind::Formula, place, style, made: None }
-                }
-                what => {
-                    let style = if matches!(what, What::Table(_)) { "caption-table" } else { "caption-figure" };
-                    Source { text, kind: Kind::Caption, place: item.place.to(Step::Caption), style, made: None }
-                }
-            }
+            Source { text, kind: Kind::Formula, place: item.place.clone(), style: &item.style, made: None }
         }
         Of::Cell { .. } => {
             let item = flow.in_cell_of(of)?;
@@ -139,11 +127,11 @@ pub(crate) fn all_put(pages: &[Page]) -> impl Iterator<Item = At<'_>> {
     })
 }
 
-/// The texts that a thing has: its own, what is said of its pictures, and the
+/// The texts that a thing has: its own, those that go along with it, and the
 /// notes called in it, also those that stand at the end.
 pub(crate) fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
     let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
-    let kept = flow.read.items.get(item).map_or(0, |item| item.kept.len());
+    let kept = flow.read.items.get(item).map_or(0, |item| item.all_kept().count());
     let captions = captions.chain((0..kept).map(move |nth| Of::Kept { item, nth }));
     let cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
     let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });

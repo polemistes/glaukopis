@@ -44,7 +44,6 @@ import {
   isSaid,
   keepersOf,
   keyOf,
-  labelledOf,
   lookOf,
   madeOf,
   namesAt,
@@ -276,12 +275,6 @@ export class Adjusting {
   #saying(place: Place, dial: Dial): Saying {
     // A length said as a part of what it would be is said of it too.
     const names = withParts(namesAt(dial, place));
-    if (dial.inText && place.at === 'here') {
-      // The label of an image alone is said in the text, as its panel there says it.
-      const of = this.#now && labelledOf(this.#now);
-      const label = of && this.#project.labelSaid(of.element, of.steps);
-      return typeof label === 'string' ? { said: { label } } : NOTHING;
-    }
     if (place.at === 'through') {
       const taken = this.#takenBox();
       return { said: taken ? saidOf(this.#project, this.#at, taken, names) : {} };
@@ -884,16 +877,8 @@ export class Adjusting {
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */
-  #write(place: Place, given: readonly Say[]) {
+  #write(place: Place, says: readonly Say[]) {
     const project = this.#project;
-    // What is said in the text itself at one place is said there, and not as an adjustment.
-    const inText = place.at === 'here' ? given.filter(({ dial }) => dial.inText) : [];
-    const of = inText.length && this.#now ? labelledOf(this.#now) : null;
-    for (const { saying } of inText) {
-      const { label } = saying.said;
-      if (of) project.sayLabel(of.element, of.steps, typeof label === 'string' ? label : null);
-    }
-    const says = given.filter((say) => !inText.includes(say));
     // What says a length as a part of what it would be goes with it where it is fixed or let go of.
     const namesOf = ({ dial, saying }: Say) => writtenNames(namesAt(dial, place), saying.said);
     if (place.at === 'through') {

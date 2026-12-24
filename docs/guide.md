@@ -404,8 +404,8 @@ is under **More** (see *Glaukopis snippets, on a phone*).
   changes it: text, quotation, list, numbered list, verse, and the rest under
   **More…**, and kinds of your own (see *Kinds of paragraph and of words*).
 - **Words kind** says what some words are: foreign words, in a language; the
-  title of a work; a term; a mention of a word; a speaker or a stage direction
-  within a line; and kinds of your own. The document type gives each kind its
+  title of a work; a term; a mention of a word; what a caption begins with; a speaker
+  or a stage direction within a line; and kinds of your own. The document type gives each kind its
   look, so a term is a term in every type. The language of a passage is set
   here too.
 - **Bold** and **Italic** set the words selected in bold or in italics, or
@@ -638,8 +638,8 @@ so that they are told from the numbered ones.
 
 ### Images in the text
 
-An *image* is a file: a photograph, a drawing. Put in a text, it stands there
-with its caption, and nothing before that. The same image
+An *image* is a file: a photograph, a drawing. Put in a text, it stands there,
+with a caption or without one (see *Captions* below). The same image
 can stand in many texts.
 
 Put an image in with **Insert** › **Image**, from the images of the document or of the library, or a new one from a file;
@@ -648,10 +648,10 @@ that was copied; or by dragging an image from the images in the document
 pane (see *Images* below). An image dropped
 on an element in the diagram stands at the end of its text.
 
-The caption is written under the image, where the cursor is when the
-image has been put in. It can hold citations and formulas. **Enter** leaves
-the image, and the writing goes on under it. To move it, drag it by the image
-to where it is to stand in the text; undo takes it back.
+Where the document says what captions begin with, the image has one when it has been
+put in, and the cursor is in it; else the writing goes on after the image. To move
+the image, drag it to where it is to stand in the text: its caption goes along. Undo
+takes it back.
 
 Pressing the image opens the rest that can be said of it:
 
@@ -664,10 +664,7 @@ Pressing the image opens the rest that can be said of it:
   *Where things stand* below.
 - **Alt text**: what the image shows, in words, for those who cannot see it.
   This goes into the kinds of file that can hold it.
-- Its **Label**: **No label**, **Figure**, **Table**, a label of your own that
-  the document has already, or **New label…**, where you write one, such as
-  *Map* or *Plate*, which is then in the list for the rest of the document. See
-  *Labels* below.
+- **Caption**: whether it has one.
 - **Another image…** in its place, or **Remove the image**.
 - **Versions**, where the image has been edited or copied: the image it was
   first made from and every copy made from it, each with its size in pixels,
@@ -675,35 +672,55 @@ Pressing the image opens the rest that can be said of it:
   document alone; every other place it stands goes on showing the one it
   names. See *Editing an image*.
 
-#### Labels
-
-An image is an image: it has no number and no word before its caption. Give it
-a **label**, and it has: *Figure 1* before its caption, or
-*Map 1* where the label is one of your own. Each label is counted by itself,
-so that *Figure 2* comes after *Figure 1* whatever maps stand between them, and
-each can be referred to (see *Cross-references* below). A table is given a label
-in the same way, and a numbered equation has its number as its label.
-
-No document type gives anything a label. Where all images, all tables or all
-formulas of a document are to have one, say so on the pages: take one of them,
-choose **Label** in the panel, and under **Applies to** **All images**, **All
-tables** or **All formulas**; or, with nothing taken on the pages, choose in the panel
-under **Labels**. One by itself can still have none, or another: its own label
-is said in its panel, or on the pages with **Only here**. Its panel then has
-**As for all images** first, with the label they have.
-
-How a label looks is said by the document type: *Figure 1.* under the image
-in one, **Fig. 1.1** over it in another. Each label is counted through the
-whole document, or from 1 again in each element of a level, as **From 1 again
-in** says under **Numbers** in the panel of the image on the pages:
-**Never**, or a level by what your document calls it, as **Chapter** (see
-*Levels and other parts*). Counted so, its number
-is that of the chapter and its own, *Figure 3.2*. A label of your own looks as
-*Figure* does, with its own word, and is counted by itself in the same way.
-
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
 into PNG when they are put in, since not every kind of file can hold
 them. One image may hold 50 MB.
+
+#### Captions
+
+A **caption** is a paragraph of the kind **Caption**, right after an image or an
+equation, or of the kind **Table caption**, right before a table. It is written,
+copied, searched and commented on as any other paragraph, and can hold citations,
+formulas and notes. It goes along where its image, table or equation is moved,
+copied or removed. **Enter** at the end of it goes on in a new paragraph after both.
+
+**Caption** gives an image, a table or an equation a caption, or takes it away: in the
+panel that opens where it is pressed, in the menu of a cell of a table, and beside the
+pages when it is selected there. Two paragraphs of the kind after an image are both its
+captions, and are taken away together.
+
+A number in a caption is a *Count* (see *Fields* below): write *Figure* and put in
+**Count** after it, and it is *Figure 1*; write *Map* and a *Count*, and it is *Map 1*.
+Each word is counted by itself, so that *Figure 2* comes after *Figure 1* whatever
+maps stand between them, and each can be referred to (see *Cross-references* below).
+A caption without a *Count* has no number. The number of an equation is a caption as
+well, *(1)*, which stands beside it.
+
+**What captions begin with** is said by the document. With nothing selected on the
+pages, the panel has it under **Captions**: for **Images**, **Tables** and
+**Equations**, each a text that can have fields in it, and under it the kind of words
+that this is of. What you put in after that gets
+a caption that begins so, and from then on it is your own text: it is not changed when
+you say something else there. Where nothing is said, what you put in has no caption.
+The journal article, the paper, the report, the thesis, the academic book and the
+textbook say it, *Figure 1.* in some and *Figure 2.1*, by chapter, in others, as do the
+types that are based on them.
+
+**How it looks** is said by its kind of words, as with any other (see *Kinds of paragraph
+and of words*). For images and tables this is **Caption number**, which is bold, and in
+the report and the textbook in the colour of the type. Select *Figure 1.* in one caption
+on the pages and choose **Everywhere like this**, and what you say holds for all of
+them. In one caption you can take the kind away, or set the words otherwise, as in any
+text. The number of an equation is of no kind, and is as large as the text.
+
+**Add captions** gives a caption to every image, table and equation in the document that
+has none, and leaves those that are there as they are. It is beside the pages when
+nothing is selected, and where a document type is chosen under **Document types**.
+
+When you choose another document type, a caption in which nothing is written but what
+the old type began it with begins as the new type has it, or goes where that says
+nothing. One that you have written in stays as it is, and so does one with a *Count*
+that something refers to.
 
 ### Tables
 
@@ -714,26 +731,23 @@ headings. The cursor then stands in the first cell.
 - **Tab** goes to the next cell and **Shift+Tab** to the one before; **Tab**
   in the last cell makes a new row. The arrows go from cell to cell where a
   cell ends.
-- The caption is written over the table. It can hold
-  citations and formulas, as a cell can. **Enter** there leaves the table.
+- **Tab** in the caption before the table goes to its first cell, and **Shift+Tab**
+  there to the caption.
 - While the cursor is in the table, a small bar stands over it: rows and
   columns are added and removed, cells joined and split, the first row and
   the first column made headings, and what the cells hold set to the left,
   in the middle or to the right. Drag over cells to select several. The
   same is in the menu that opens by the right button of the mouse.
 - **Table** in the bar opens what can be said of the whole table: how wide
-  it is, as wide as it needs or a share of the width of the text; its
-  **label**, as an image has (see *Labels* above), which the menu of a cell has
+  it is, as wide as it needs or a share of the width of the text; whether it has a
+  **caption** (see *Captions* above), which the menu of a cell has
   too; where it stands and whether the text flows around it
   (see *Where things stand* below); and the table removed.
 - **Backspace** at the beginning of a table in which nothing is written
-  takes the table away.
+  takes the table away, and its caption, where nothing is written in that either.
 
-A table has no number and no word before its caption, unless it is
-given a label, *Table* or one of your own; then it is counted, and can be
-referred to. How the label looks, whether what is
-said of the table stands over or under it, the lines of the table and the size
-of its type are said by the document type: most have a line over the table,
+Whether the caption is printed over the table or under it, the lines of the table and
+the size of its type are said by the document type: most have a line over the table,
 one under its headings and one under the table, and no lines between the
 columns.
 
@@ -755,8 +769,8 @@ dropped on an element in the diagram becomes a table at the end of its text.
 
 You are shown the first rows as they will be, and say which sheet it is to
 be where the file has several, whether the first row and the first column
-are headings, and the caption. Columns that hold numbers are
-set to the right.
+are headings, and what the caption says, after what the document has captions begin
+with. Columns that hold numbers are set to the right.
 
 What is brought in is what the cells hold, as text: a formula comes as what
 it gave, a date as `2024-03-01`. How a cell was set to be shown is not
@@ -1077,11 +1091,9 @@ often wanted are in the panel, to be put in by pressing them; what is
 selected goes into what is put in.
 
 A **formula** stands in the line, among the words. An **equation** stands on a
-line of its own, and can be numbered: choose **Numbered** at the head of its
-panel, or **Not numbered**; where all formulas of the document are said to be
-numbered (see *Labels*), **As for all formulas** is first. What stands around
-the number, as in (1), is said by the document type. Pressing either opens it
-again.
+line of its own, and can have a number, as in (1): this is its caption, which
+**Caption** in its panel gives it or takes away (see *Captions*). Pressing either
+opens it again.
 
 A formula is set whole where a line has room for it. Where it may break when
 a line has none, put the cursor there and press the button with the broken
@@ -1107,7 +1119,7 @@ type** takes what you said back. The panel tells what the document type says.
 
 Several can stand **beside each other**: open the panel of the second, and
 choose **Put it beside the one before it**. A third and a fourth can join
-them. Each has its share of the width, its own caption and its own label;
+them. Each has its share of the width and its own caption;
 the images stand with their feet on one line. **By itself again** takes
 one out of the row. Give one of them a width in its panel, and it is that
 share of the width of the text: the others give way, sharing what is left
@@ -1123,18 +1135,18 @@ own way of doing it.
 ### Cross-references to images, tables, equations and parts
 
 Where the text says *see figure 2*, the number should follow the image: if
-another image with the label *Figure* is put in before it, the text is to say
+another image called *Figure* is put in before it, the text is to say
 *figure 3*. Make such a cross-reference with **Insert › Cross-reference…**, or
-**Ctrl+Alt+R**, and choose what it refers to: an image, a table, a numbered
-equation, a *Count* (see *Fields*), or a part of the document, which is an
+**Ctrl+Alt+R**, and choose what it refers to: an image, a table, an
+equation with a number, a *Count* (see *Fields*), or a part of the document, which is an
 element, by its name. They can be found by their captions, and a *Count* by what
 stands after it. The counts stand under what they count, as *Plate*.
 
 The cross-reference then says what the document calls the thing:
 
-- an **image** or a **table** with a label by its label and its number,
-  *Figure 2*, *Table 1*, *Map 3*, or by the number alone; one without a label
-  by the word the document has for such things, or by the number of its page;
+- an **image** or a **table** by the words and the number that its caption begins with,
+  *Figure 2*, *Table 1*, *Map 3*, or by the number alone; one without a *Count* in a
+  caption by the word the document has for such things, or by the number of its page;
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
 - a **count** by the words before it and its number, *Plate 3*, or by the number
@@ -1182,8 +1194,8 @@ without one, which is not printed.
 
 **Count** says how many there have been by now with the same standing before it
 in its paragraph. *Figure* and a *Count* after it is *Figure 1* the first time and
-*Figure 2* the next, and *Plate* and a *Count* is *Plate 1*. So the label is what
-you write, and each is counted by itself. For numbers within a chapter, put
+*Figure 2* the next, and *Plate* and a *Count* is *Plate 1*. So you write what is
+counted, and each is counted by itself. For numbers within a chapter, put
 **Chapter number** and a stop before the *Count*: *Figure 2.1*, *Figure 2.2*, and in
 the next chapter *Figure 3.1*. A cross-reference can refer to it (see above).
 
@@ -1441,8 +1453,8 @@ beside its name, and **Fix** where it was asked for.
 - **What you say of a table, an image or a formula goes with it** where you move it:
   dragged elsewhere in the text, put beside another or by itself again, or cut and
   pasted, in the same text, in another element or in another document. A copy is a
-  thing of its own: it has what is said of it in the text, such as how wide it is
-  and its label, and nothing of what was said of the first on the pages.
+  thing of its own: it has what is said of it in the text, such as how wide it is,
+  and its caption, and nothing of what was said of the first on the pages.
 - **A note** has what is said of all notes: at the foot of the page, at the end or in the
   margin, where they are counted anew, the line over them, and whether they run on
   after one another.
@@ -1459,7 +1471,8 @@ beside its name, and **Fix** where it was asked for.
   **Room inside** is how far its words keep from its edges: nothing else keeps them in
   from the edge of the page.
 - **An image, a table or a formula** has **Make smaller to fit** (see *What stands on
-  the pages*), and under **Numbers**, **Restart numbering in** (see *Labels*).
+  the pages*), and where its caption stands: under it, over it, beside it or on it. The
+  caption is a paragraph, and is itself selected by a click on it.
 - **An element**, taken by the way in from its page and out, has its number, whether its
   name is printed, and the pages it begins with and those after, and the side it begins
   on: said of it alone, where the level it is of says otherwise (see *Levels and other
@@ -2227,8 +2240,9 @@ under**, and is printed where it stands, in the book as in the chapter by
 itself:
 
 - a **table of contents** under chapter three lists the headings in
-  chapter three, and a **list of figures** or **of tables** the images with
-  the label *Figure* or the tables with the label *Table* there;
+  chapter three, and a **list of figures** or **of tables** what is counted there
+  with the word *Figure* or the word *Table* before the number, in the language of the
+  document;
 - a **bibliography** under chapter three lists the works cited in chapter
   three. The citations there are set for that chapter alone: in a style of
   numbers the first work cited in the chapter is 1, in a style of notes the
@@ -2456,6 +2470,10 @@ stay, as labels, and print nothing any more. What the document said of its type 
 ways there are no more, as what it was divided into, how far down its contents went
 and pages before the text, is let go: the type is taken again as it is now.
 
+A document of an earlier version that has tables in it, or images with captions, is
+not opened, since its captions stood in another way there. You are told so, and
+nothing is written in it.
+
 ## What you are writing
 
 Every document begins as a **plain document**: a blank page, with the font
@@ -2552,7 +2570,7 @@ in every kind of file (see *The pages*):
   together at the end of the book under the name of each chapter, opening as a chapter
   does and in the contents;
 - the **academic book**, of 156 by 234, its chapters and sections numbered, its notes at
-  the foot counted anew in each chapter, its labels counted by chapter;
+  the foot counted anew in each chapter, its captions numbered by chapter;
 - the **textbook**, of 180 by 240, its notes in a wide margin;
 - **poems**, of 138 by 216, each poem beginning a page of its own a little way down, its
   title the poem's name; a part of the collection is numbered on a page of its own. Write
@@ -2635,7 +2653,8 @@ whose pages are those of the manuscript, are chosen in the tab. The page shown o
 each is the first on which the text of the document stands, so that a title page
 does not stand for a type alone, and they come one after another, those in view
 first. The one the document has is marked as they open. Click one, and at the right
-stand its name, the few choices it offers and **Use this**. Most offer the **page**,
+stand its name, the few choices it offers, **Add captions**, which is off each time
+(see *Captions*), and **Use this**. Most offer the **page**,
 in the sizes usual for them, and the **font**; a book where **chapters begin**, where
 the **page numbers** stand, and the **running head**; others what makes
 sense for them, as whether poems begin a page, where a play's speaker stands, or the
@@ -3020,16 +3039,12 @@ and one of its own for those that look otherwise, as *Heading Appendix*; the
 paragraph styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
 *Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source Code*
 and *Section Break*; the character styles *Speaker*, *Stage Direction*,
-*Foreign*, *Title of a Work*, *Term* and *Mention*; for a kind of your own, a
-style of its name; and for the text of a dedication, an abstract and their like
+*Foreign*, *Title of a Work*, *Term*, *Mention* and *Caption Number*; for a kind of your
+own, a style of its name; and for the text of a dedication, an abstract and their like
 a paragraph style of its name as well. The contents, the lists, the notes and
 the numbers of the pages are the program's own, and follow what is changed there.
-So are the numbers of what has a label: each label is counted by Word's or
-Writer's own field for it, *Figure*, *Table* or *Map* as you named it, with
-the numbers the pages have, so that a caption added there is counted with
-the others. The list of figures has what has the label *Figure* and nothing
-else, and the list of tables what has the label *Table*; in **LaTeX** a
-label of your own is a kind of float of its own, with a list of its own.
+A caption is a paragraph there as it is in the text, in the style *Caption* or *Table
+Caption*, with the numbers the pages have.
 
 A **web page** stands in a column of a width that is good to read, and an **e-book**
 leaves the font and the size of the text to the reader, and says of everything
@@ -5068,13 +5083,12 @@ writing*), where more is told of each. A file brought into a document is a
 part of it, and is of its type.
 
 **Leave out the numbers** is one check, for the numbers written into names and
-the words and numbers before captions, and it is off until you check it. You are
+those that captions begin with, and it is off until you check it. You are
 told how many there are; checked, it shows one of each kind as it was and as it
 will be. *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
 *Chapter 4: Spring* becomes *Spring*, since Glaukopis numbers what it prints, and
-*Figure 1:* before a caption is left out and gives the image the label *Figure*
-(see *Labels*). Left off, every name stays as it is written, and a caption keeps
-*Figure 1:* as its words, with no label, so that nothing is numbered twice. A
+in a caption the number in *Figure 1:* becomes a *Count* (see *Fields*), the words about
+it staying as they are, and *Figure 1:* is set as **Caption number**. Left off, every name and every caption stays as it is written. A
 number is taken for one where it counts: where the headings of one level are
 numbered one after another, or where *2.1* stands in *2*. So *1984*, *39 Steps*
 and *1 Samuel* keep theirs. A heading that is nothing but its number, *Chapter 4*,
@@ -5116,22 +5130,15 @@ What becomes of what is in the file:
   their own, as a word processor writes them between the points, stand
   under the point as text, set in, and the count of the points goes on past
   them.
-- **Tables** become tables, with their headings, cells that span, and what
-  is said of them.
+- **Tables** become tables, with their headings, cells that span, and their
+  captions.
 - **Captions** are found where the file has them: with the figure or
   the table, or as a paragraph beside it, as Word and LibreOffice write
-  them, also where the image stands in a frame. With **Leave out the
-  numbers** checked, *Figure 1:* before the words is left out, since
-  Glaukopis writes the label and its number itself, and gives the image
-  the label *Figure*; *Table 1.* gives a table the label *Table*. Another
-  word in that place, *Map 3:* or *Plate IV.*, gives a label of your own
-  by that word. A caption that Word or Writer counted itself has the label
-  it was counted by.
-  An image or a table with no such words before its caption, or with no
-  caption, has no label of its own: it is as is said of all of them,
-  which is no label until **All images** or **All tables** says one.
-  Where the text says *see Figure 1*, that stays text as it was
-  written; put a cross-reference in its place if the number is to follow.
+  them, also where the image stands in a frame. Each becomes a paragraph of the kind
+  *Caption* or *Table caption* (see *Captions*), in the words of the file. With **Leave
+  out the numbers** checked, the number in *Figure 1:*, *Table 1.*, *Map 3:* or *Plate
+  IV.* at the head of it is a *Count*. Where the text says *see Figure 1*, that stays text
+  as it was written; put a cross-reference in its place if the number is to follow.
 - **Mathematics** is kept as it is written, in the line or as equations.
 - **Citations** written by key (Markdown `[@homer]`, LaTeX `\cite{homer}`)
   become citations when the key is in your library, with page and words
@@ -5515,7 +5522,7 @@ that begins with *It*, and replacing it with `ends. It` makes the two one
 paragraph; replacing `; ` with `;\p` begins a new paragraph after every
 semicolon, and `\n` in what replaces breaks the line there. A search with
 `\p` reads across the paragraphs of the text of one element, not into its
-name, its notes, the captions of figures and tables, the cells of a table, or
+name, its notes, the cells of a table, or
 from one side of a parallel text to the other. (`\p{L}` and the other
 classes of Unicode keep their meaning.)
 
@@ -6427,7 +6434,7 @@ it a topic, in its order. What crosses: each name, with its italics, small
 capitals, raised and lowered letters in Freeplane; each text, as the topic's
 note, with its paragraphs, lists, quotations, marks and tables, citations as
 their words, *(Nagy 1979, 12)*, notes in square brackets where they stand, an
-image as its caption and an equation as its source; what is folded; how far
+image as nothing but its caption, and an equation as its source; what is folded; how far
 the writing has come, as Freeplane's icons of an idea, a pencil and a tick,
 and as XMind's task markers; its part, the time and whether it is not printed,
 as attributes named *Kind*, *Time* and *Left out* in Freeplane and as labels

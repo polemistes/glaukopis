@@ -93,7 +93,6 @@ export function intoElements(nb: Notebook, p: Project, name: string) {
             file: s.image.hash,
             extension: s.image.extension,
             name: s.image.name,
-            caption: [],
             alt: s.image.alt ?? '',
             width: 100,
           },

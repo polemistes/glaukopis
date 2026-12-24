@@ -19,10 +19,10 @@ import { mount, unmount } from 'svelte';
 import { currentProject } from '$lib/editor/base/references.svelte';
 import { tableWidth, type Stand } from '$lib/project/model/schema';
 import { hooksOf } from '$lib/editor/base/ui.svelte';
-import { captionLabel, numbering, topOf } from '$lib/figures/numbering.svelte';
+import { numbering, topOf } from '$lib/figures/numbering.svelte';
+import { groupAt, setCaption } from '$lib/editor/base/captions';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
-import { labelChoices, labelChosen, NEW_LABEL } from '$lib/figures/labels';
-import { labelsIn, numberOf, showPlacing } from '$lib/figures/views.svelte';
+import { showPlacing } from '$lib/figures/views.svelte';
 import { t } from '$lib/i18n';
 import { place, type RectLike } from '$lib/ui/floating';
 import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -58,27 +58,19 @@ function shownIn(view: EditorView) {
   return numbering.shown(project, hooks?.at ?? topOf(project, element));
 }
 
-/**
- * A table as it stands in the text: what is said of it, with the word and
- * the number before it, and the table. Which of the two is shown over the
- * other is said by the design of the document; in the text what is said
- * comes first.
- */
+/** A table as it stands in the text, with the lines and the place that the design of the document gives it. */
 export class TabularView implements NodeView {
   dom: HTMLElement;
   contentDOM: HTMLElement;
   #node: Node;
   #view: EditorView;
-  #getPos: () => number | undefined;
-  /** Rises when the table or the text around it has changed, and its number may have. */
+  /** Rises when what is said of the table has changed. */
   #moved = $state(0);
   #stop: () => void;
-  #gone = false;
 
-  constructor(node: Node, view: EditorView, getPos: () => number | undefined) {
+  constructor(node: Node, view: EditorView) {
     this.#node = node;
     this.#view = view;
-    this.#getPos = getPos;
     this.dom = document.createElement('figure');
     this.dom.className = 'tabular';
     this.dom.setAttribute('data-table', '');
@@ -86,21 +78,6 @@ export class TabularView implements NodeView {
     this.#read();
 
     this.#stop = $effect.root(() => {
-      // The word and the number before what is said of it, as the document has them.
-      $effect(() => {
-        void this.#moved;
-        const number = numberOf(this.#view, 'table', this.#getPos());
-        const label = captionLabel(number, (this.#node.firstChild?.content.size ?? 0) > 0);
-        const said = this.dom.querySelector<HTMLElement>(':scope > figcaption');
-        if (!said) {
-          // It is drawn after the table that holds it.
-          requestAnimationFrame(() => {
-            if (!this.#gone) this.#moved++;
-          });
-          return;
-        }
-        say(said, 'data-label', label || null);
-      });
       $effect(() => dress(this.dom, shownIn(this.#view)));
       // Where it stands, which the design says where nothing is said of it.
       $effect(() => {
@@ -122,9 +99,6 @@ export class TabularView implements NodeView {
     say(this.dom, 'data-width', width ? String(width) : null);
     wide(this.dom, width);
     this.#stand();
-    const blank = (this.#node.firstChild?.content.size ?? 0) === 0;
-    if (this.dom.classList.contains('uncaptioned') !== blank)
-      this.dom.classList.toggle('uncaptioned', blank);
     this.#moved++;
   }
 
@@ -151,35 +125,7 @@ export class TabularView implements NodeView {
   }
 
   destroy() {
-    this.#gone = true;
     this.#stop();
-  }
-}
-
-/**
- * What is said of a table. The word and the number before it are put
- * there by the table: that is no change to what is written.
- */
-export class CaptionView implements NodeView {
-  dom: HTMLElement;
-  contentDOM: HTMLElement;
-  #node: Node;
-
-  constructor(node: Node) {
-    this.#node = node;
-    this.dom = document.createElement('figcaption');
-    this.contentDOM = this.dom;
-  }
-
-  update(node: Node): boolean {
-    if (node.type !== this.#node.type) return false;
-    this.#node = node;
-    return true;
-  }
-
-  ignoreMutation(mutation: { type: string; target: globalThis.Node }): boolean {
-    if (mutation.type === 'selection') return false;
-    return mutation.type === 'attributes' && mutation.target === this.dom;
   }
 }
 
@@ -300,12 +246,22 @@ export class TableTools {
     }
   }
 
+  /** Where the table stands, with the captions over it. */
+  #area(drawn: HTMLElement): RectLike {
+    const { left, right, width, top, bottom, height } = drawn.getBoundingClientRect();
+    const from = this.now ? (groupAt(this.view.state, this.now.pos)?.from ?? this.now.pos) : 0;
+    const caption = this.now && from < this.now.pos ? this.view.nodeDOM(from) : null;
+    if (!(caption instanceof HTMLElement)) return { left, right, width, top, bottom, height };
+    const over = Math.min(top, caption.getBoundingClientRect().top);
+    return { left, right, width, top: over, bottom, height: bottom - over };
+  }
+
   /** The bar stands over the table, within the part of the window the text is seen in. */
   #place() {
     const bar = this.#bar;
     const drawn = this.#drawn();
     if (!bar || !drawn) return;
-    const table = drawn.getBoundingClientRect();
+    const table = this.#area(drawn);
     const seen = seenIn(this.view.dom);
     const hidden = table.bottom < seen.top + 12 || table.top > seen.bottom - 12;
     if (bar.hidden !== hidden) bar.hidden = hidden;
@@ -338,8 +294,8 @@ export class TableTools {
     return !!this.#panel;
   }
 
-  /** Opens the panel of the table; `write` to write a new label in it at once. */
-  openPanel(write = false) {
+  /** Opens the panel of the table. */
+  openPanel() {
     if (this.#panel || !this.now) return;
     // Beside the table where there is room, and under it otherwise; the
     // table is found anew each time, since it is drawn anew as it changes.
@@ -350,11 +306,15 @@ export class TableTools {
       target: panel.el,
       props: {
         tools: this,
-        write,
         ontry: (width: number) => this.#try(width),
         onchange: (change: Record<string, unknown>) => {
           setTable(change)(this.view.state, this.view.dispatch);
           this.#follow();
+        },
+        oncaption: (on: boolean) => {
+          this.closePanel();
+          this.#move((pos) => setCaption(pos, on));
+          this.view.focus();
         },
         onbeside: () => this.#move(standBeside),
         onalone: () => this.#move(standAlone),
@@ -378,11 +338,6 @@ export class TableTools {
     if (pos === undefined) return;
     how(pos)(this.view.state, this.view.dispatch);
     this.#follow();
-  }
-
-  /** The label of all tables that say none, and the labels of the writer's own that the document has. */
-  labels(): { usually: string; own: string[] } {
-    return labelsIn(this.view, 'table');
   }
 
   /** What the design of the document says of where tables stand. */
@@ -500,8 +455,11 @@ export class TableTools {
       { label: t('tables-middle'), checked: at === 'center', action: () => this.align('center') },
       { label: t('tables-right'), checked: at === 'right', action: () => this.align('right') },
       { kind: 'separator' },
-      { kind: 'heading', label: t('figures-label') },
-      ...this.#labels(now),
+      {
+        label: t('figures-caption'),
+        checked: !!now?.captioned,
+        action: () => now && this.run(setCaption(now.pos, !now.captioned)),
+      },
       { kind: 'separator' },
       {
         label: t('tables-the-table'),
@@ -509,20 +467,6 @@ export class TableTools {
       },
       { label: t('tables-remove'), danger: true, action: () => this.run(removeTable) },
     ];
-  }
-
-  /** The labels the table can be given, as its panel has them: a new one is written there. */
-  #labels(now: TableNow | null): MenuItem[] {
-    const { usually, own } = this.labels();
-    const { options, chosen } = labelChoices('table', now?.label ?? null, usually, own);
-    return options.map((option) => ({
-      label: option.label,
-      ...(option.value === NEW_LABEL ? {} : { checked: chosen === option.value }),
-      action: () =>
-        option.value === NEW_LABEL
-          ? this.openPanel(true)
-          : this.run(setTable({ label: labelChosen(option.value) })),
-    }));
   }
 
   /**

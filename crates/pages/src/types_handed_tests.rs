@@ -13,7 +13,7 @@ use crate::read::reading_tests::{of, section};
 use crate::set::flow::Flow;
 use crate::set::paging::{Holds, Page};
 use crate::set::running;
-use glaukopis_document::fixtures::{cite, kind, para, text};
+use glaukopis_document::fixtures::{captioned, cite, count, counted, kind, para, text};
 use glaukopis_document::{Block, Contributor, Document, Inline, Part, Placed, Section};
 
 /// The language a document is written in, with words of it to fill its text.
@@ -103,22 +103,21 @@ impl Tongue {
 
 /// A picture with what is said of it, numbered as the design says.
 fn picture((file, extension): &(String, &str), id: &str, caption: &str) -> Block {
-    Block::Figure {
+    let figure = Block::Figure {
         id: id.into(),
         file: file.clone(),
         extension: (*extension).into(),
         name: "a picture".into(),
-        caption: vec![text(caption)],
         alt: "what it shows".into(),
         width: 70,
-        label: None,
         align: None,
         wrap: None,
-    }
+    };
+    captioned(figure, counted("Figure", caption))
 }
 
 /// A table of so many rows, of what was counted.
-fn counted(t: Tongue, id: &str, rows: usize, caption: &str) -> Block {
+fn of_owls(t: Tongue, id: &str, rows: usize, caption: &str) -> Block {
     let heads = [t.says("Night", "Natt"), t.says("Place", "Sted"), t.says("Owls", "Ugler"), t.says("Mice", "Mus")];
     let places =
         [t.says("the barn", "låven"), t.says("the old elm", "den gamle almen"), t.says("the church", "kirken")];
@@ -133,17 +132,13 @@ fn counted(t: Tongue, id: &str, rows: usize, caption: &str) -> Block {
     };
     let mut table = crate::set::table_tests::table(rows, 4, cell);
     table.id = id.into();
-    table.caption = vec![text(caption)];
-    Block::Table(table)
+    captioned(Block::Table(table), counted("Table", caption))
 }
 
 fn equation(id: &str) -> Block {
-    Block::Equation {
-        id: id.into(),
-        tex: "d = \\frac{c\\,\\Delta t}{\\sin \\theta}".into(),
-        label: Some("equation".into()),
-        align: None,
-    }
+    let equation =
+        Block::Equation { id: id.into(), tex: "d = \\frac{c\\,\\Delta t}{\\sin \\theta}".into(), align: None };
+    captioned(equation, vec![text("("), count("", "1"), text(")")])
 }
 
 /// A part of the document, of a kind, with its name and text; its element is named by the kind and the name.
@@ -245,7 +240,7 @@ fn a_paper(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
             t.says("What the ear hears", "Hva øret hører"),
             vec![
                 t.citing(70, 10, "r3", Some("416")),
-                counted(t, "t1", 6, t.says("Owls and mice, night by night.", "Ugler og mus, natt for natt.")),
+                of_owls(t, "t1", 6, t.says("Owls and mice, night by night.", "Ugler og mus, natt for natt.")),
                 t.prose(150, 11),
                 t.noted(100, 12, 50),
             ],
@@ -285,7 +280,7 @@ fn chapters(t: Tongue, all: &[(String, &'static str); 4], names: &[&str], length
             t.prose(100 * length, c + 7),
             picture(&all[c % 2], &id(10), &caption),
             t.prose(60, c + 8),
-            counted(t, &id(11), 4 + c, &format!("{} {}.", t.says("The nights of", "Nettene i"), name.to_lowercase())),
+            of_owls(t, &id(11), 4 + c, &format!("{} {}.", t.says("The nights of", "Nettene i"), name.to_lowercase())),
             t.noted(110 * length, c + 9, 50),
         ];
         out.push(section(&id(1), 2, under[0], blocks));
@@ -343,7 +338,7 @@ fn a_thesis(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
                 t.prose(50, 5),
             ],
         ),
-        part("appendix", nights, vec![t.prose(40, 3), counted(t, "all", 40, nights)]),
+        part("appendix", nights, vec![t.prose(40, 3), of_owls(t, "all", 40, nights)]),
         part("bibliography", t.says("Bibliography", "Litteratur"), vec![]),
     ];
     in_order(&mut doc, 6);
@@ -372,7 +367,7 @@ fn a_report(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
         part("title-page", "", vec![]),
         part("abstract", t.says("Summary", "Sammendrag"), vec![t.prose(110, 4), t.prose(70, 5)]),
         part("contents", t.says("Contents", "Innhold"), vec![]),
-        part("appendix", farms, vec![t.prose(40, 3), counted(t, "farms", 24, farms)]),
+        part("appendix", farms, vec![t.prose(40, 3), of_owls(t, "farms", 24, farms)]),
         part("appendix", t.says("The Form Used", "Skjemaet"), vec![t.prose(60, 8)]),
         part("bibliography", t.says("References", "Referanser"), vec![]),
     ];

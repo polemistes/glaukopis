@@ -138,10 +138,6 @@ core-import-document-heading-notes = { $count ->
     [one] En note til en overskrift står i begyndelsen af teksten under den: en overskrift kan ikke have en note.
    *[other] { $count } noter til overskrifter står i begyndelsen af teksten under dem: en overskrift kan ikke have en note.
 }
-core-import-document-caption-notes = { $count ->
-    [one] En note i det, der siges om en figur eller en tabel, står der i parentes.
-   *[other] { $count } noter i det, der siges om figurer eller tabeller, står der i parentes.
-}
 core-import-document-headings = { $count ->
     [one] Én overskrift i et citat, en liste eller en tabel hentes ind som et afsnit med fed skrift.
    *[other] { $count } overskrifter i citater, lister eller tabeller hentes ind som afsnit med fed skrift.

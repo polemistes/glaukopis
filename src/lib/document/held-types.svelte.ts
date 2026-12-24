@@ -30,6 +30,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { TYPE_HELD } from '$lib/project/model/origins';
 import { takeBrought } from './boxes';
+import { addCaptions, beginCaptionsAnew, captionsAsNow } from './captions';
 import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
@@ -160,36 +161,50 @@ export const goesWith = (project: Project, at: string, chosen: string): DesignCh
  * and the elements that its boxes show (`boxes.ts`): one step of undo. Where the type is another, what the element says of its
  * pages otherwise than its design goes with the design it was said of; what
  * holds within it or within the elements under it, and what was adjusted at
- * one place, stays.
+ * one place, stays. A caption that is still just as the type it had began it
+ * is as the new one begins it, or goes; and with `captions` all that has none
+ * gets one. In what is typeset only now, the captions are as they were in the
+ * document that it is in.
  */
-function holdChosen(project: Project, at: string, chosen: string, held: HeldType | null) {
+function holdChosen(
+  project: Project,
+  at: string,
+  chosen: string,
+  held: HeldType | null,
+  captions: boolean,
+) {
   const another = isAnother(project, at, chosen);
-  const was = project.node(at)?.heldType;
+  const before = project.node(at)?.heldType;
+  const begun = isTypeset(project, at) ? captionsAsNow(project, at) : null;
   project.checkpoint();
   project.transact(() => {
     project.setDocument(at, { template: chosen });
     if (another) project.letDesignGo(at);
     if (!held || !project.holdType(at, held, true)) return;
     carried(project, held, true);
-    takeBrought(project, at, held, was);
+    takeBrought(project, at, held, before);
   });
+  if (begun && held) beginCaptionsAnew(project, at, begun);
+  if (captions) addCaptions(project, at);
   project.checkpoint();
 }
 
 /**
  * Chooses a type for an element, which is then typeset with it, and holds it
  * as this computer has it now, with the options of its choices that are taken
- * (`typeToHold`); the type it has already is taken anew. One step of undo.
+ * (`typeToHold`); the type it has already is taken anew. With `captions`, what
+ * has none gets one. One step of undo.
  */
 export async function chooseType(
   project: Project,
   at: string,
   chosen: string,
   options: Record<string, string> = {},
+  captions = false,
 ) {
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
   if (project.closed || !project.node(at)) return;
-  holdChosen(project, at, chosen, held);
+  holdChosen(project, at, chosen, held, captions);
 }
 
 /**

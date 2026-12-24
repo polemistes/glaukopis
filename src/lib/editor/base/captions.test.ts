@@ -1,0 +1,227 @@
+import type { Node } from 'prosemirror-model';
+import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import { afterEach, describe, expect, it } from 'vitest';
+import { field } from '$lib/project/model/text';
+import type { Inline } from '$lib/api/text';
+import { bodySchema } from '$lib/project/model/schema';
+import { bodyPlugins } from '../plugins';
+import { captionsAsBegun, groupAt, hasCaptionAt, leaveCaption, setCaption } from './captions';
+import { insertEquation, insertFigure } from './commands';
+import type { Captioned } from '$lib/project/model/captions';
+
+/** Captions in an editor of a text (`captions.ts`), with all that such an editor has. */
+
+let view: EditorView | undefined;
+afterEach(() => {
+  view?.destroy();
+  view = undefined;
+  said = usual;
+  document.body.innerHTML = '';
+});
+
+const words = (text: string): Inline => ({ kind: 'text', text, marks: {} });
+const count = field({ says: 'count' })!;
+/** What a document says that captions begin with: tables have none. */
+const usual = (of: Captioned): Inline[] =>
+  of === 'figure'
+    ? [words('Figure '), count, words('. ')]
+    : of === 'equation'
+      ? [words('('), count, words(')')]
+      : [];
+
+let said = usual;
+
+const { paragraph, figure, equation, row, tabular, table, table_row, table_cell } =
+  bodySchema.nodes;
+const p = (text: string, kind = 'text') =>
+  paragraph.create({ kind }, text ? bodySchema.text(text) : undefined);
+const fig = (id: string) =>
+  figure.create({ id, file: id.repeat(64).slice(0, 64), extension: 'png', name: '' });
+const eq = (id: string) => equation.create({ id, tex: 'a = b' });
+const tab = (id: string) =>
+  tabular.create({ id }, [
+    table.create(null, [table_row.create(null, [table_cell.create(null, p('x'))])]),
+  ]);
+
+function editor(...blocks: Node[]): EditorView {
+  const plugins = bodyPlugins(bodySchema, {
+    undo: () => {},
+    redo: () => {},
+    captionBegins: (of) => said(of),
+  });
+  view = new EditorView(document.body.appendChild(document.createElement('div')), {
+    state: EditorState.create({ doc: bodySchema.node('doc', null, blocks), plugins }),
+  });
+  return view;
+}
+
+/** What stands in the text: a thing by its id, a caption in brackets, a row in square ones. */
+const nameOf = (n: Node): string => {
+  if (n.type.name === 'row') return `[${n.content.content.map(nameOf).join(' ')}]`;
+  if (n.type.name !== 'paragraph') return n.attrs.id;
+  let said = '';
+  n.forEach((i) => (said += i.isText ? i.text : '#'));
+  return n.attrs.kind === 'text' ? `p:${said}` : `(${said})`;
+};
+const shape = (v: EditorView) => v.state.doc.content.content.map(nameOf).join(' ');
+const at = (v: EditorView, id: string) => {
+  let found = -1;
+  v.state.doc.descendants((n, pos) => {
+    if (n.attrs.id === id) found = pos;
+  });
+  return found;
+};
+const select = (v: EditorView, id: string) =>
+  v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, at(v, id))));
+const cursorAtEnd = (v: EditorView, text: string) => {
+  let to = -1;
+  v.state.doc.descendants((n, pos) => {
+    if (n.isTextblock && n.textContent === text) to = pos + 1 + n.content.size;
+  });
+  v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, to)));
+};
+
+describe('what is put in', () => {
+  it('gets the caption that the document begins one with, and the cursor is in it', () => {
+    const v = editor(p('Before'));
+    insertFigure({ hash: 'a'.repeat(64), extension: 'png', name: '' })(v.state, v.dispatch);
+    v.dispatch(v.state.tr.insertText('A vase'));
+    expect(shape(v)).toMatch(/^p:Before \S+ \(Figure #\. A vase\)$/);
+    // An equation goes after both, and is itself what is written next.
+    insertEquation(v.state, v.dispatch);
+    expect(shape(v)).toMatch(/^p:Before \S+ \(Figure #\. A vase\) \S+ \(\(#\)\)$/);
+    expect((v.state.selection as NodeSelection).node.type.name).toBe('equation');
+  });
+
+  it('begins with the kind of words that the document says, and what is written goes on without it', () => {
+    const marks = { kind: { name: 'caption-number', lang: '' } };
+    const v = editor(p('Before'));
+    said = () => [{ ...words('Figure '), marks }, field({ says: 'count', marks })!, words(' ')];
+    insertFigure({ hash: 'a'.repeat(64), extension: 'png', name: '' })(v.state, v.dispatch);
+    expect(captionsAsBegun(v.state, v.state.doc.child(0).nodeSize)).toBe(true);
+    v.dispatch(v.state.tr.insertText('A vase'));
+    const caption = v.state.doc.child(2);
+    const kinds = caption.content.content.map((n) => n.marks[0]?.attrs.name ?? '');
+    expect(kinds).toEqual(['caption-number', 'caption-number', '']);
+    expect(caption.child(1).attrs.marks).toEqual(marks);
+    expect(caption.child(2).text).toBe(' A vase');
+  });
+
+  it('never parts a table from its caption', () => {
+    const v = editor(p('The poems', 'table-caption'), tab('t'), p('After'));
+    cursorAtEnd(v, 'The poems');
+    insertFigure({ hash: 'a'.repeat(64), extension: 'png', name: '' })(v.state, v.dispatch);
+    expect(shape(v)).toMatch(/^\(The poems\) t \S+ \(Figure #\. \) p:After$/);
+  });
+});
+
+describe('the switch', () => {
+  it('gives a caption with the cursor in it, and takes away all there are', () => {
+    const v = editor(fig('a'), p('After'));
+    expect(hasCaptionAt(v.state, 0)).toBe(false);
+    expect(setCaption(0, true)(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('a (Figure #. ) p:After');
+    expect(captionsAsBegun(v.state, 0)).toBe(true);
+    v.dispatch(v.state.tr.insertText('A vase'));
+    expect(shape(v)).toBe('a (Figure #. A vase) p:After');
+    expect(captionsAsBegun(v.state, 0)).toBe(false);
+    // What is as it is asked to be is not done.
+    expect(setCaption(0, true)(v.state, v.dispatch)).toBe(false);
+    expect(setCaption(0, false)(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('a p:After');
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('a');
+  });
+
+  it('puts that of a table before it, empty where the document says nothing', () => {
+    const v = editor(p('Before'), tab('t'));
+    setCaption(at(v, 't'), true)(v.state, v.dispatch);
+    expect(shape(v)).toBe('p:Before () t');
+    expect(v.state.selection.$from.parent.attrs.kind).toBe('table-caption');
+  });
+
+  it('is of the one thing in a row', () => {
+    const v = editor(row.create(null, [fig('a'), p('A', 'caption'), fig('b')]));
+    setCaption(at(v, 'b'), true)(v.state, v.dispatch);
+    expect(shape(v)).toBe('[a (A) b (Figure #. )]');
+    setCaption(at(v, 'a'), false)(v.state, v.dispatch);
+    expect(shape(v)).toBe('[a b (Figure #. )]');
+  });
+});
+
+describe('the captions of a thing', () => {
+  const blocks = () => [
+    p('One'),
+    fig('a'),
+    p('A vase', 'caption'),
+    p('The museum', 'caption'),
+    p('Of the next', 'table-caption'),
+    tab('t'),
+    p('Two'),
+  ];
+
+  it('are those that stand after an image and before a table', () => {
+    const v = editor(...blocks());
+    const of = (id: string) => groupAt(v.state, at(v, id))!.nodes.map((n) => n.textContent);
+    expect(of('a')).toEqual(['', 'A vase', 'The museum']);
+    expect(of('t')).toEqual(['Of the next', 'x']);
+  });
+
+  it('are copied with it', () => {
+    const v = editor(...blocks());
+    select(v, 'a');
+    const { slice } = v.serializeForClipboard(v.state.selection.content());
+    expect(slice.content.content.map((n) => n.textContent)).toEqual(['', 'A vase', 'The museum']);
+  });
+
+  it('go with it where it is cut or dragged', () => {
+    const v = editor(...blocks());
+    select(v, 'a');
+    v.dispatch(v.state.tr.deleteSelection().setMeta('uiEvent', 'cut'));
+    expect(shape(v)).toBe('p:One (Of the next) t p:Two');
+    select(v, 't');
+    const { slice } = v.serializeForClipboard(v.state.selection.content());
+    const tr = v.state.tr.deleteSelection();
+    v.dispatch(tr.insert(0, slice.content).setMeta('uiEvent', 'drop'));
+    expect(shape(v)).toBe('(Of the next) t p:One p:Two');
+  });
+
+  it('are deleted with it, by the keys', () => {
+    const v = editor(...blocks());
+    select(v, 't');
+    const press = new KeyboardEvent('keydown', { key: 'Backspace' });
+    expect(v.someProp('handleKeyDown', (f) => f(v, press))).toBe(true);
+    expect(shape(v)).toBe('p:One a (A vase) (The museum) p:Two');
+  });
+
+  it('are left by Enter at the end, for the text after what they are of', () => {
+    const v = editor(
+      row.create(null, [
+        p('Of the table', 'table-caption'),
+        tab('t'),
+        eq('e'),
+        p('(1)', 'caption'),
+      ]),
+      fig('a'),
+      p('A vase', 'caption'),
+      p('The museum', 'caption'),
+      p(''),
+    );
+    // Not from within it, where Enter makes a paragraph.
+    cursorAtEnd(v, 'A vase');
+    v.dispatch(
+      v.state.tr.setSelection(TextSelection.create(v.state.doc, v.state.selection.from - 2)),
+    );
+    expect(leaveCaption(v.state, v.dispatch)).toBe(false);
+    // The paragraph that stands empty there is the one.
+    cursorAtEnd(v, 'A vase');
+    expect(leaveCaption(v.state, v.dispatch)).toBe(true);
+    expect(v.state.doc.childCount).toBe(5);
+    expect(v.state.selection.$from.index(0)).toBe(4);
+    // Out of a row.
+    cursorAtEnd(v, 'Of the table');
+    expect(leaveCaption(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('[(Of the table) t e ((1))] p: a (A vase) (The museum) p:');
+    expect(v.state.selection.$from.index(0)).toBe(1);
+  });
+});

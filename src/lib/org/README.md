@@ -18,6 +18,9 @@ now (`past.ts`, `diff.ts`, `OrgDiff.svelte`).
   first.
 - All but `of-project.ts`, `past.ts` and `folder.ts` is pure, so that it can run in a worker: no
   words of the interface, no state.
+- A caption is a paragraph after an image or a formula and before a table, and `#+CAPTION:` before
+  the thing in Org. It is written so where it would be read back as it was, else as a block of its
+  kind.
 - The readable copy is written after a save, seldom, and when the window is idle. It is never read
   back by itself.
 - A file written by hand is read as Org has it. Reading never throws.

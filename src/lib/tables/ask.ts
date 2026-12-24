@@ -10,7 +10,12 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { tableRead, type Sheet } from '$lib/api/tables';
 import { placeForBlock } from '$lib/editor/base/commands';
+import { captionBegins, captionFor } from '$lib/document/captions';
+import { blockElements, sayFormOf } from '$lib/project/model/blocks';
+import { captionKind } from '$lib/project/model/captions';
+import { formOfText, raiseForm } from '$lib/project/model/form';
 import { bodySchema } from '$lib/project/model/schema';
+import { paragraph } from '$lib/project/model/text';
 import { rectAt } from '$lib/editor/base/ui.svelte';
 import { t } from '$lib/i18n';
 import { fileEnding } from '$lib/util/file-name';
@@ -103,11 +108,19 @@ export function addTable(project: Project, element: string, given: TableOf): boo
   const body = project.fragment(element, 'body');
   const node = tableNode(bodySchema, given);
   if (!body || !node) return false;
+  const said = given.caption?.trim();
+  const caption = said
+    ? paragraph(
+        [...captionBegins(project, element, 'table'), { kind: 'text', text: said, marks: {} }],
+        captionKind('table'),
+      )
+    : captionFor(project, element, 'table');
   // As the editor would keep it.
   const held = new Y.Doc().getXmlFragment('table');
   prosemirrorToYXmlFragment(bodySchema.node('doc', null, [node]), held);
-  const made = held.get(0);
-  if (!(made instanceof Y.XmlElement)) return false;
+  const table = held.get(0);
+  if (!(table instanceof Y.XmlElement)) return false;
+  const made = caption ? blockElements([caption]) : [];
   project.checkpoint();
   project.transact(() => {
     // An empty paragraph at the end gives way.
@@ -116,7 +129,9 @@ export function addTable(project: Project, element: string, given: TableOf): boo
       last instanceof Y.XmlElement && last.nodeName === 'paragraph' && last.length === 0
         ? body.length - 1
         : body.length;
-    body.insert(at, [made.clone()]);
+    sayFormOf(body, made);
+    if (body.doc) raiseForm(body.doc, formOfText(node));
+    body.insert(at, [...made, table.clone()]);
   });
   project.checkpoint();
   return true;

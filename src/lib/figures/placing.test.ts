@@ -21,15 +21,16 @@ import {
   usualOf,
 } from './placing';
 
-const { paragraph, figure, equation, row, tabular, table, table_row, table_cell, table_caption } =
+const { paragraph, figure, equation, row, tabular, table, table_row, table_cell } =
   bodySchema.nodes;
 const fig = (id: string, attrs = {}) =>
   figure.create({ id, file: 'a'.repeat(64), extension: 'png', name: `${id}.png`, ...attrs });
 const eq = (id: string, attrs = {}) => equation.create({ id, tex: 'a = b', ...attrs });
 const text = (words: string) => paragraph.create(null, bodySchema.text(words));
+const said = (words: string, kind = 'caption') =>
+  paragraph.create({ kind }, bodySchema.text(words));
 const tab = (id: string, attrs = {}) =>
   tabular.create({ id, ...attrs }, [
-    table_caption.create(null, bodySchema.text('Poems')),
     table.create(null, [
       table_row.create(null, [
         table_cell.create(null, text('Iliad')),
@@ -56,14 +57,21 @@ function editor(...blocks: ReturnType<typeof text>[]) {
   return view;
 }
 
+/** A thing by its id, a caption by what it says in brackets, any other paragraph as p. */
+const nameOf = (n: ReturnType<typeof text>) =>
+  n.type.name !== 'paragraph'
+    ? String(n.attrs.id)
+    : n.attrs.kind === 'text'
+      ? 'p'
+      : `(${n.textContent})`;
 const shape = (v: EditorView) => {
   const out: string[] = [];
   v.state.doc.forEach((n) => {
     if (n.type.name === 'row') {
       const inner: string[] = [];
-      n.forEach((c) => inner.push(c.attrs.id));
+      n.forEach((c) => inner.push(nameOf(c)));
       out.push(`[${inner.join(' ')}]`);
-    } else out.push(n.type.name === 'paragraph' ? 'p' : n.attrs.id);
+    } else out.push(nameOf(n));
   });
   return out.join(' ');
 };
@@ -104,6 +112,28 @@ describe('beside each other', () => {
     expect(standAlone(at(v, 'c'))(v.state, v.dispatch)).toBe(false);
   });
 
+  it('takes the captions along', () => {
+    const v = editor(
+      fig('a'),
+      said('A'),
+      fig('b'),
+      said('B'),
+      said('source'),
+      said('C', 'table-caption'),
+      tab('c'),
+      text('After'),
+    );
+    expect(standBeside(at(v, 'b'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('[a (A) b (B) (source)] (C) c p');
+    expect(standBeside(at(v, 'c'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('[a (A) b (B) (source) (C) c] p');
+    expect((v.state.selection as NodeSelection).node.attrs.id).toBe('c');
+    expect(standAlone(at(v, 'a'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('[b (B) (source) (C) c] a (A) p');
+    expect(standAlone(at(v, 'c'))(v.state, v.dispatch)).toBe(true);
+    expect(shape(v)).toBe('b (B) (source) (C) c a (A) p');
+  });
+
   it('a row holds so many and no more, and a row of one is no row', () => {
     const v = editor(fig('a'), fig('b'), fig('c'), fig('d'), fig('e'));
     for (const id of ['b', 'c', 'd']) standBeside(at(v, id))(v.state, v.dispatch);
@@ -124,7 +154,11 @@ describe('beside each other', () => {
     p.begin('Wrath');
     const a = p.addChild(PROJECT, { title: 'A' })!;
     const doc = bodySchema.node('doc', null, [
-      row.create(null, [fig('a', { align: 'left', flow: 'around', width: 40 }), tab('t')]),
+      row.create(null, [
+        fig('a', { align: 'left', flow: 'around', width: 40 }),
+        said('Poems', 'table-caption'),
+        tab('t'),
+      ]),
       row.create(null, [eq('e', { align: 'right' })]),
       tab('u', { align: 'right', flow: 'apart', width: 50 }),
     ]);
@@ -135,11 +169,11 @@ describe('beside each other', () => {
       kind: 'row',
       items: [
         { kind: 'figure', id: 'a', align: 'left', wrap: true, width: 40 },
+        { kind: 'paragraph', name: 'table-caption', content: [{ kind: 'text', text: 'Poems' }] },
         {
           kind: 'table',
           id: 't',
           width: 0,
-          caption: [{ kind: 'text', text: 'Poems' }],
           rows: [
             [
               { header: false, colspan: 1, content: [{ kind: 'paragraph' }] },
@@ -149,7 +183,7 @@ describe('beside each other', () => {
         },
       ],
     });
-    expect(blocks[0].kind === 'row' && 'align' in blocks[0].items[1]).toBe(false);
+    expect(blocks[0].kind === 'row' && 'align' in blocks[0].items[2]).toBe(false);
     // One alone in a row stands as it would without the row.
     expect(blocks[1]).toMatchObject({ kind: 'equation', id: 'e', align: 'right' });
     expect(blocks[2]).toMatchObject({ kind: 'table', align: 'right', wrap: false, width: 50 });
@@ -162,7 +196,7 @@ describe('beside each other', () => {
     ]);
 
     const html = blocksHtml(blocks);
-    expect(html).toContain('<div class="row-of" data-row><figure class="figure uncaptioned"');
+    expect(html).toContain('<div class="row-of" data-row><figure class="figure"');
     expect(html).toContain('data-align="left" data-flow="around"');
     expect(html).toContain(
       '<figure class="tabular" data-table data-align="right" data-flow="apart"',

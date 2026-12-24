@@ -15,7 +15,9 @@
 import * as Y from 'yjs';
 import type { MapThing, PageMap, Step, TextPlace } from '$lib/api/pages';
 import { widthFor } from '$lib/project/model/picture-width';
+import { captionFor } from '$lib/document/captions';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
+import { captioned } from '$lib/project/model/captions';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay, shared, texts } from '$lib/project/model/spots';
 import type { Block, FigureBlock } from '$lib/api/text';
@@ -117,7 +119,6 @@ export const figureOf = (picture: PictureOf): FigureBlock => ({
   file: picture.hash,
   extension: picture.extension,
   name: picture.name,
-  caption: [],
   alt: picture.alt ?? '',
   width: widthFor(picture),
 });
@@ -147,12 +148,16 @@ export function anotherImage(project: Project, element: string, picture: Picture
 const isFigure = (node: unknown): node is Y.XmlElement =>
   node instanceof Y.XmlElement && node.nodeName === 'figure';
 
-/** Puts a figure of a picture into the text of an element, where `into` says, and gives its id. */
+/**
+ * Puts a figure of a picture into the text of an element, where `into` says, with a caption where
+ * the document says what one begins with, and gives its id.
+ */
 export function figureInto(project: Project, into: Into, picture: PictureOf): string | null {
   const body = project.fragment(into.element, 'body');
   if (!body) return null;
   const figure = figureOf(picture);
-  const elements = blockElements([figure]);
+  const caption = captionFor(project, into.element, 'figure');
+  const elements = blockElements(caption ? captioned(figure, caption) : [figure]);
   project.transact(() => {
     sayFormOf(body, elements);
     body.insert(Math.min(into.index, body.length), elements);

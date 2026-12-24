@@ -152,12 +152,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } przypisów do nagłówków stoi na początku tekstu pod nimi: nagłówek nie może mieć przypisu.
    *[other] { $count } przypisów do nagłówków stoi na początku tekstu pod nimi: nagłówek nie może mieć przypisu.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Przypis w opisie ryciny lub tabeli stoi tam w nawiasie.
-    [few] { $count } przypisy w opisach rycin lub tabel stoją tam w nawiasach.
-    [many] { $count } przypisów w opisach rycin lub tabel stoi tam w nawiasach.
-   *[other] { $count } przypisów w opisach rycin lub tabel stoi tam w nawiasach.
-}
 core-import-document-headings = { $count ->
     [one] { $count } nagłówek w cytacie, liście lub tabeli wczytano jako akapit pogrubiony.
     [few] { $count } nagłówki w cytatach, listach lub tabelach wczytano jako akapity pogrubione.

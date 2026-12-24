@@ -79,7 +79,7 @@ const everything: Block[] = [
     },
     { kind: 'footnote', content: [t('At the end.')], place: 'end' },
   ),
-  { kind: 'equation', id: 'e1', tex: 'a^2 + b^2 = c^2', label: 'equation', align: 'left' },
+  { kind: 'equation', id: 'e1', tex: 'a^2 + b^2 = c^2', align: 'left' },
   { kind: 'equation', id: 'e2', tex: '\\sum_{i=1}^{n} i' },
   paragraph([t('Sing, goddess, the wrath.')], 'quote'),
   paragraph([t('Of Achilles.', { em: {} })], 'epigraph'),
@@ -140,26 +140,26 @@ const everything: Block[] = [
     file: HASH,
     extension: 'png',
     name: 'The shield.png',
-    caption: [t('The shield of '), t('Achilles', { em: {} }), { kind: 'math', tex: 'x' }],
     alt: 'A round shield',
     width: 50,
-    label: 'figure',
   },
+  paragraph(
+    [t('The shield of '), t('Achilles', { em: {} }), { kind: 'math', tex: 'x' }],
+    'caption',
+  ),
   {
     kind: 'figure',
     id: 'f2',
     file: HASH,
     extension: 'svg',
     name: 'forms.svg',
-    caption: [],
     alt: '',
     width: 100,
-    label: '',
   },
+  paragraph([t('Forms of the word')], 'table-caption'),
   {
     kind: 'table',
     id: 't1',
-    caption: [t('Forms of the word')],
     rows: [
       [
         { content: [p(t('Form'))], colspan: 1, rowspan: 1, header: true },
@@ -175,7 +175,6 @@ const everything: Block[] = [
         { content: [paragraph([t('Iliad')], 'quote')], colspan: 1, rowspan: 1, header: false },
       ],
     ],
-    label: 'table',
     width: 80,
     align: 'center',
     wrap: false,
@@ -189,12 +188,11 @@ const everything: Block[] = [
         file: HASH,
         extension: 'jpg',
         name: 'one.jpg',
-        caption: [t('One')],
         alt: '',
         width: 40,
-        label: 'figure',
       },
-      { kind: 'equation', id: 'e3', tex: 'x = 1', label: 'equation' },
+      paragraph([t('One')], 'caption'),
+      { kind: 'equation', id: 'e3', tex: 'x = 1' },
     ],
   },
   p(t('After it all.')),
@@ -387,10 +385,10 @@ describe('text written without an editor', () => {
     ]);
   });
 
-  it('counts what is said of a table apart from what stands in it', () => {
+  it('counts what stands in a table', () => {
     const table = everything.find((b) => b.kind === 'table')!;
-    // Forms of the word; Form, Where, mênis, 12, lines, 3, Iliad.
-    expect(bodyFacts([table]).words).toBe(11);
+    // Form, Where, mênis, 12, lines, 3, Iliad.
+    expect(bodyFacts([table]).words).toBe(7);
   });
 
   it('counts no reference mark as a word', () => {
@@ -441,17 +439,13 @@ describe('text written without an editor', () => {
           file: HASH,
           extension: 'png',
           name: '',
-          caption: [],
           alt: '',
           width: 100,
-          label: 'figure',
         },
         {
           kind: 'table',
           id: '',
-          caption: [],
           rows: [[{ content: [], colspan: 1, rowspan: 1, header: false }]],
-          label: 'table',
           width: 0,
         },
       ]),
@@ -472,15 +466,12 @@ describe('text written without an editor', () => {
           file: HASH,
           extension: 'png',
           name: '',
-          caption: [t('Said'), note, { kind: 'refmark', label: '1' }, linemark({ number: '1' })],
           alt: '',
           width: 100,
-          label: 'figure',
         },
         {
           kind: 'table',
           id: 't',
-          caption: [],
           rows: [
             [
               {
@@ -497,14 +488,13 @@ describe('text written without an editor', () => {
               },
             ],
           ],
-          label: 'table',
           width: 0,
         },
         { kind: 'row', items: [] },
       ]),
     );
     expect(back[0]).toEqual(p(t('Text.'), { kind: 'footnote', content: [t('Outer')] }));
-    expect(back[1]).toMatchObject({ kind: 'figure', caption: [t('Said')] });
+    expect(back[1]).toMatchObject({ kind: 'figure', id: 'f' });
     expect(back[2]).toMatchObject({
       rows: [
         [{ content: [paragraph([t('one')], 'item'), paragraph([t('two')], 'item'), p(t('x'))] }],

@@ -35,6 +35,10 @@ function drawnOf(dom: Element): Element[] {
   return [...dom.children].filter((c) => !c.classList.contains(OURS));
 }
 
+/** Whether a row is drawn as one: where it holds more than one thing. One alone stands without the row, with its captions. */
+const standsAsRow = (y: Y.XmlElement): boolean =>
+  elements(y).filter((c) => c.nodeName !== 'paragraph' && drawnCount(c)).length > 1;
+
 /** How many elements a block is drawn as: none, where it is not drawn. */
 function drawnCount(y: Y.XmlElement): number {
   switch (y.nodeName) {
@@ -47,10 +51,8 @@ function drawnCount(y: Y.XmlElement): number {
       const table = elements(y).find((c) => c.nodeName === 'table');
       return table && elements(table).some((row) => elements(row).length) ? 1 : 0;
     }
-    case 'row': {
-      const n = elements(y).reduce((sum, c) => sum + drawnCount(c), 0);
-      return n ? 1 : 0;
-    }
+    case 'row':
+      return standsAsRow(y) ? 1 : elements(y).reduce((sum, c) => sum + drawnCount(c), 0);
     default:
       return 1;
   }
@@ -68,7 +70,7 @@ function drawnUnits(dom: Element): Element[] {
   );
 }
 
-/** The elements drawn for the blocks of a container, by the place of each block in it. */
+/** The elements drawn for the blocks of a container, by the place of each block in it: the first, of one that is drawn as several. */
 function drawnBlocks(y: Y.XmlFragment, dom: Element): (Element | null)[] {
   const drawn = drawnUnits(dom);
   let at = 0;
@@ -79,7 +81,9 @@ function drawnBlocks(y: Y.XmlFragment, dom: Element): (Element | null)[] {
       at += count;
       return null;
     }
-    return count ? (drawn[at++] ?? null) : null;
+    const first = count ? (drawn[at] ?? null) : null;
+    at += count;
+    return first;
   });
 }
 
@@ -90,10 +94,6 @@ function within(y: Y.XmlElement, dom: Element, index: number): [Y.XmlElement, El
   if (!child) return null;
   switch (y.nodeName) {
     case 'tabular': {
-      if (child.nodeName === 'table_caption') {
-        const said = dom.querySelector(':scope > figcaption');
-        return said ? [child, said] : null;
-      }
       const body = dom.querySelector(':scope > table > tbody');
       return body ? [child, body] : null;
     }
@@ -108,9 +108,13 @@ function within(y: Y.XmlElement, dom: Element, index: number): [Y.XmlElement, El
       return cell ? [child, cell] : null;
     }
     case 'row': {
-      // A row of one stands without the row.
-      const shown = kids.filter((c) => drawnCount(c));
-      if (shown.length === 1) return shown[0] === child ? [child, dom] : null;
+      if (!standsAsRow(y)) {
+        // What stands without the row is drawn from the first of it on.
+        const at = kids.filter((c) => drawnCount(c)).indexOf(child);
+        const beside = dom.parentElement ? drawnOf(dom.parentElement) : [];
+        const drawn = at < 0 ? undefined : beside[beside.indexOf(dom) + at];
+        return drawn ? [child, drawn] : null;
+      }
       const drawn = drawnBlocks(y, dom)[index];
       return drawn ? [child, drawn] : null;
     }
@@ -121,7 +125,7 @@ function within(y: Y.XmlElement, dom: Element, index: number): [Y.XmlElement, El
   }
 }
 
-/** The element that holds the text of a block, drawn: a paragraph, what is said of a figure or a table. */
+/** The element drawn for a block: the paragraph that holds its text, and an image or a table as it is. */
 export function drawnHolder(
   root: HTMLElement,
   fragment: Y.XmlFragment | null,
@@ -147,8 +151,6 @@ export function drawnHolder(
     if (!next) return null;
     [y, dom] = next;
   }
-  if (y.nodeName === 'figure' || y.nodeName === 'tabular')
-    return dom.querySelector(':scope > figcaption');
   return dom;
 }
 

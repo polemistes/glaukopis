@@ -138,10 +138,6 @@ core-import-document-heading-notes = { $count ->
     [one] En not till en rubrik står i början av texten under den: en rubrik kan inte ha någon not.
    *[other] { $count } noter till rubriker står i början av texten under dem: en rubrik kan inte ha någon not.
 }
-core-import-document-caption-notes = { $count ->
-    [one] En not i det som sägs om en figur eller en tabell står där inom hakparentes.
-   *[other] { $count } noter i det som sägs om figurer eller tabeller står där inom hakparentes.
-}
 core-import-document-headings = { $count ->
     [one] { $count } rubrik i ett citat, en lista eller en tabell hämtas in som ett stycke i fetstil.
    *[other] { $count } rubriker i citat, listor eller tabeller hämtas in som stycken i fetstil.

@@ -10,6 +10,7 @@
       "epigraph": {"page": "text", "then": ["text"]},
       "copyright": {"page": "text", "then": ["text"]}
     },
+    "captions": {"figure": {"kind": "caption-number"}, "table": {"kind": "caption-number"}},
     "styles": {"heading-1": {"before": 28, "after": 10}}
   },
   "elements": [

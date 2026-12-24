@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * What can be said of a table as a whole: how wide it is, its label, where
-   * it stands.
+   * What can be said of a table as a whole: how wide it is, whether it has a
+   * caption, where it stands.
    */
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { untrack } from 'svelte';
   import type { Flow, Stand } from '$lib/project/model/schema';
-  import LabelChoice from '$lib/figures/LabelChoice.svelte';
+  import CaptionSwitch from '$lib/figures/CaptionSwitch.svelte';
   import Placing from '$lib/figures/Placing.svelte';
   import { t } from '$lib/i18n';
   import type { TableTools } from './views.svelte';
@@ -14,16 +14,11 @@
 
   interface Props {
     tools: TableTools;
-    /** A new label is written at once. */
-    write?: boolean;
     /** While the width is being set: shown, and not yet kept. */
     ontry: (width: number) => void;
-    onchange: (change: {
-      width?: number;
-      label?: string | null;
-      align?: Stand;
-      flow?: Flow;
-    }) => void;
+    onchange: (change: { width?: number; align?: Stand; flow?: Flow }) => void;
+    /** It is given a caption, or let go of it. */
+    oncaption: (on: boolean) => void;
     /** It is put beside what is before it, or stands by itself again. */
     onbeside: () => void;
     onalone: () => void;
@@ -31,23 +26,13 @@
     onclose: () => void;
   }
 
-  let {
-    tools,
-    write = false,
-    ontry,
-    onchange,
-    onbeside,
-    onalone,
-    onremove,
-    onclose,
-  }: Props = $props();
+  let { tools, ontry, onchange, oncaption, onbeside, onalone, onremove, onclose }: Props = $props();
 
   const now = $derived(tools.now);
   const usual = $derived(tools.usual());
 
   /** Nought for as wide as it needs to be. */
   let wide = $state(untrack(() => tools.now?.width ?? 0));
-  const labels = $derived(now ? tools.labels() : { usually: '', own: [] });
   /** What the bar stands at while the table is as wide as it needs to be. */
   let share = $state(untrack(() => tools.now?.width || 100));
 
@@ -118,14 +103,7 @@
     </div>
   </div>
 
-  <LabelChoice
-    kind="table"
-    label={now?.label ?? null}
-    usually={labels.usually}
-    own={labels.own}
-    {write}
-    onchange={(label) => onchange({ label })}
-  />
+  <CaptionSwitch on={now?.captioned ?? false} onchange={oncaption} />
 
   <Placing
     kind="table"

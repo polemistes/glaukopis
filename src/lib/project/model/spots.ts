@@ -62,7 +62,7 @@ function blocks<N>(r: Reading<N>, parent: N): N[] {
           return rowsOf(r, node).length ? [node] : [];
         case 'row': {
           const items = blocks(r, node);
-          return items.length > 1 ? [node] : items;
+          return items.filter((item) => r.name(item) !== 'paragraph').length > 1 ? [node] : items;
         }
         default:
           return [node];
@@ -97,11 +97,8 @@ function* standing<N>(r: Reading<N>, steps: Step[], node: N): Generator<Standing
   switch (r.name(node)) {
     case 'pagebreak':
     case 'equation':
-      yield { steps, node, text: false };
-      return;
     case 'figure':
       yield { steps, node, text: false };
-      yield { steps: [...steps, 'caption'], node, text: true };
       return;
     case 'parallel':
       for (const [n, side] of r.within(node).entries())
@@ -113,8 +110,6 @@ function* standing<N>(r: Reading<N>, steps: Step[], node: N): Generator<Standing
       return;
     case 'tabular': {
       yield { steps, node, text: false };
-      const said = r.within(node).find((n) => r.name(n) === 'table_caption');
-      if (said) yield { steps: [...steps, 'caption'], node: said, text: true };
       for (const [row, cells] of rowsOf(r, node).entries())
         for (const [n, cell] of cells.entries())
           yield* texts(r, cell, [...steps, { cell: [row, n] }]);

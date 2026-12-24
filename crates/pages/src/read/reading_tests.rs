@@ -12,7 +12,9 @@ use super::reading::*;
 use super::ready::{THING, To};
 use crate::answers_tests::answered;
 use crate::set::flow_tests::with;
-use glaukopis_document::fixtures::{cite, kind, lines, mark, marked, para, reference, sample, text};
+use glaukopis_document::fixtures::{
+    captioned, cite, count, counted, kind, lines, loose, mark, marked, para, reference, sample, text,
+};
 use glaukopis_document::parts::entry_of;
 use glaukopis_document::{
     Block, Cell as Written, Document, Inline, Numbering, Part, Placed, RefForm, Section, Side, Table as Rows,
@@ -79,7 +81,7 @@ pub(crate) fn of(blocks: Vec<Block>) -> Document {
 
 pub(crate) fn section(id: &str, level: u8, name: &str, blocks: Vec<Block>) -> Section {
     let heading = (!name.is_empty()).then(|| vec![text(name)]);
-    Section { level, heading, blocks, element: Some(id.into()), ..Default::default() }
+    Section { level, heading, blocks: loose(blocks), element: Some(id.into()), ..Default::default() }
 }
 
 /// A document by its tree: an element on each line, set in by two spaces for
@@ -157,8 +159,6 @@ pub(crate) fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline]
                 At::Blocks(if *n == 0 { left } else { right })
             }
             (Step::Of(n), At::Block(Block::Row { items })) => At::Block(&items[*n as usize]),
-            (Step::Caption, At::Block(Block::Figure { caption, .. })) => At::Line(caption),
-            (Step::Caption, At::Block(Block::Table(t))) => At::Line(&t.caption),
             (Step::Cell(r, c), At::Block(Block::Table(t))) => At::Blocks(&t.rows[*r as usize][*c as usize].content),
             (Step::Note(offset), at) => {
                 let line = match at {
@@ -414,10 +414,8 @@ pub(crate) fn in_parts(more: Value) -> Design {
         "styles": {
             "heading-part": {"based": "heading-1", "numbered": true, "sign": "Part I:"},
             "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
-            "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
-            "caption-figure": {"sign": "@figure 1.1:", "again": "chapter"}
+            "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"}
         },
-        "labels": {"figure": "figure"},
         "notes": {"again": "chapter"}
     }));
     over(&mut design, more);
@@ -430,19 +428,19 @@ pub(crate) fn over(design: &mut Design, more: Value) {
     *design = serde_json::from_value(all).unwrap();
 }
 
+/// A picture whose caption counts.
 fn owl(caption: &str) -> Block {
-    Block::Figure {
+    let owl = Block::Figure {
         id: String::new(),
         file: "00".into(),
         extension: "png".into(),
         name: "owl.png".into(),
-        caption: vec![text(caption)],
         alt: String::new(),
         width: 80,
-        label: None,
         align: None,
         wrap: None,
-    }
+    };
+    captioned(owl, counted("Figure", caption))
 }
 
 #[test]
@@ -455,7 +453,7 @@ fn chapters_go_on_through_the_parts_and_what_is_in_them_has_their_numbers() {
     for line in printed(&read).iter().filter(|line| !line.contains("said.")) {
         match line.strip_prefix("It is") {
             Some(_) if said.len().is_multiple_of(3) => said.extend([String::from("-"), line.clone()]),
-            _ => said.push(line.replace(":_An owl.", "")),
+            _ => said.push(line.replace(". An owl.", "")),
         }
     }
     let said: Vec<[&str; 3]> = said.as_chunks::<3>().0.iter().map(|of| [0, 1, 2].map(|n| of[n].as_str())).collect();
@@ -463,44 +461,40 @@ fn chapters_go_on_through_the_parts_and_what_is_in_them_has_their_numbers() {
     assert_eq!(
         said,
         [
-            // A preface is like a chapter, and what is in it begins again there; it has no number to write before.
+            // A preface is like a chapter, and what is in it begins again there; its figures are counted with all others.
             ["Before all", first, "Figure 1"],
             ["Who helped", next, "Figure 2"],
-            ["1._Introduction", first, "Figure 1.1"],
-            ["1.1_Why", next, "Figure 1.2"],
-            // What is in no chapter is counted through them.
-            ["Part I:_The sea", first, "Figure 1"],
-            ["2._Waves", first, "Figure 2.1"],
-            ["3._Tides", first, "Figure 3.1"],
-            ["3.1_Of the moon", next, "Figure 3.2"],
-            ["3.2_Of the wind", "It is5 so6", "Figure 3.3"],
+            ["1._Introduction", first, "Figure 3"],
+            ["1.1_Why", next, "Figure 4"],
+            ["Part I:_The sea", first, "Figure 5"],
+            ["2._Waves", first, "Figure 6"],
+            ["3._Tides", first, "Figure 7"],
+            ["3.1_Of the moon", next, "Figure 8"],
+            ["3.2_Of the wind", "It is5 so6", "Figure 9"],
             // What is deeper than the last level is of that, and counted with the others of its chapter.
-            ["3.3_Storms", "It is7 so8", "Figure 3.4"],
-            ["Part II:_The land", first, "Figure 2"],
+            ["3.3_Storms", "It is7 so8", "Figure 10"],
+            ["Part II:_The land", first, "Figure 11"],
             // One without a name is a chapter as deep as any other, and what is in it are sections.
-            ["4.", first, "Figure 4.1"],
-            ["4.1_Shores", next, "Figure 4.2"],
-            ["4.2_Sand", "It is5 so6", "Figure 4.3"],
-            ["What to know", "It is7 so8", "Figure 4.4"],
-            ["4.3_Dunes", "It is9 so10", "Figure 4.5"],
-            ["5._Hills", first, "Figure 5.1"],
-            ["Part III:_In the end", first, "Figure 3"],
-            ["A_The tables", first, "Figure A.1"],
-            ["A.1_More of them", next, "Figure A.2"],
+            ["4.", first, "Figure 12"],
+            ["4.1_Shores", next, "Figure 13"],
+            ["4.2_Sand", "It is5 so6", "Figure 14"],
+            ["What to know", "It is7 so8", "Figure 15"],
+            ["4.3_Dunes", "It is9 so10", "Figure 16"],
+            ["5._Hills", first, "Figure 17"],
+            ["Part III:_In the end", first, "Figure 18"],
+            ["A_The tables", first, "Figure 19"],
+            ["A.1_More of them", next, "Figure 20"],
         ]
     );
     leads_back(&doc, &in_parts(json!({})), &read);
     // A sign that asks for more has the part too, and where there is none nothing in its place.
-    let styles = json!({"heading-section": {"sign": "I.1.1"}, "caption-figure": {"sign": "@figure 1.1.1"}});
+    let styles = json!({"heading-section": {"sign": "I.1.1"}});
     let read = read_in(&doc, &in_parts(json!({"styles": styles})), "chicago-author-date");
     let numbers = |read: &Read| {
         let of = |e: &&Element| e.is.as_ref().and_then(|is| is.level) == Some(2);
         read.elements.iter().filter(of).filter_map(|e| e.number.clone()).collect::<Vec<_>>().join(" ")
     };
     assert_eq!(numbers(&read), "1.1 I.3.1 I.3.2 I.3.3 II.4.1 II.4.2 II.4.3 A.1");
-    let figures: Vec<String> =
-        printed(&read).iter().filter_map(|l| Some(l.strip_suffix("_An owl.")?.to_owned())).collect();
-    assert_eq!(figures[5..10], ["Figure I.2.1", "Figure I.3.1", "Figure I.3.2", "Figure I.3.3", "Figure I.3.4"]);
 }
 
 /// A play, whose second scene has no name, with an aside in a scene, and a scene that stands in no act.
@@ -671,10 +665,8 @@ Two
         "parts": {"chapter": {"numbered": "always"}, "section": {"numbered": "always", "again": "chapter"}},
         "styles": {
             "heading-chapter": {"based": "heading-1", "sign": "1."},
-            "heading-section": {"based": "heading-2", "sign": "1.1"},
-            "caption-figure": {"sign": "@figure 1.1", "again": "chapter"}
-        },
-        "labels": {"figure": "figure"}
+            "heading-section": {"based": "heading-2", "sign": "1.1"}
+        }
     }));
     let said = json!({"adjusted": [{
         "id": "n", "element": "Introduction", "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"numbered": false}
@@ -683,12 +675,12 @@ Two
     let all =
         |design: &Design, nearer: &Nearer| printed(&read_whole(&doc, design, nearer, "chicago-author-date", None));
     let expected = [
-        ["Introduction", "Figure 1_An owl."],
-        ["Why", "Figure 2_An owl."],
-        ["1._One", "Figure 1.1_An owl."],
-        ["1.1_First", "Figure 1.2_An owl."],
-        ["2._Two", "Figure 2.1_An owl."],
-        ["2.1_Second", "Figure 2.2_An owl."],
+        ["Introduction", "Figure 1. An owl."],
+        ["Why", "Figure 2. An owl."],
+        ["1._One", "Figure 3. An owl."],
+        ["1.1_First", "Figure 4. An owl."],
+        ["2._Two", "Figure 5. An owl."],
+        ["2.1_Second", "Figure 6. An owl."],
     ];
     assert_eq!(all(&design, &nearer), expected.concat());
     // The same of the names by depth, where no levels are said.
@@ -795,62 +787,50 @@ fn lists_count_by_their_depths() {
 }
 
 #[test]
-fn things_have_their_captions_and_their_labels() {
-    let figure = |id: &str, caption: &str, label: Option<&str>| Block::Figure {
-        id: id.into(),
-        file: "00".into(),
-        extension: ".PNG".into(),
-        name: "owl.png".into(),
-        caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
-        alt: String::new(),
-        width: 80,
-        label: label.map(str::to_owned),
-        align: None,
-        wrap: None,
+fn things_have_their_captions_and_are_called_by_the_counts_in_them() {
+    let figure = |id: &str, caption: Vec<Inline>| {
+        let figure = Block::Figure {
+            id: id.into(),
+            file: "00".into(),
+            extension: ".PNG".into(),
+            name: "owl.png".into(),
+            alt: String::new(),
+            width: 80,
+            align: None,
+            wrap: None,
+        };
+        captioned(figure, caption)
     };
     let cell = |words: &str, header| Written { content: vec![para(vec![text(words)])], header, ..Default::default() };
     let to = |target: &str| Inline::CrossRef { target: target.into(), form: RefForm::Full };
+    let alone = |word: &str| vec![text(word), count("", "1")];
+    let table = Block::Table(Rows {
+        id: "t1".into(),
+        rows: vec![vec![cell("Kind", true), cell("Length", true)], vec![cell("Little", false), cell("23 cm", false)]],
+        ..Default::default()
+    });
     let mut doc = of(vec![
         para(vec![text("In "), to("f2"), text(", "), to("f3"), text(" and "), to("t1"), text(".")]),
-        figure("f1", "An owl.", None),
-        figure("m1", "A map.", Some("Map")),
-        Block::Row { items: vec![figure("f2", "", None), figure("f3", "Not counted.", Some(""))] },
-        Block::Table(Rows {
-            id: "t1".into(),
-            caption: vec![text("Of owls.")],
-            rows: vec![
-                vec![cell("Kind", true), cell("Length", true)],
-                vec![cell("Little", false), cell("23 cm", false)],
-            ],
-            ..Default::default()
-        }),
+        figure("f1", counted("Figure", "An owl.")),
+        figure("m1", counted("Map", "A map.")),
+        Block::Row { items: vec![figure("f2", alone("Figure ")), figure("f3", vec![text("Not counted.")])] },
+        captioned(table, counted("Table", "Of owls.")),
         Block::Parallel { left: vec![para(vec![text("μῆνιν")])], right: vec![para(vec![text("wrath")])] },
     ]);
-    doc.sections.push(section("e2", 1, "Second", vec![figure("f4", "Another.", None), figure("m2", "", Some("Map"))]));
-    // What has no label of its own has none until one is said for all of them.
-    let none = printed(&read_plain(&doc));
-    assert_eq!(none[1], "In Figure, Figure and Table.");
-    assert!(
-        ["An owl.", "Map 1._A map.", "Of owls.", "Map 2."].iter().all(|line| none.iter().any(|l| l == line)),
-        "{none:?}"
-    );
-    assert!(!none.iter().any(|line| line.starts_with("Figure") || line.starts_with("Table")), "{none:?}");
-
-    let mut all = Design::plain();
-    all.labels.figure = "figure".into();
-    all.labels.table = "table".into();
-    let read = read_in(&doc, &all, "chicago-author-date");
+    let more = vec![figure("f4", counted("Figure", "Another.")), figure("m2", alone("Map "))];
+    doc.sections.push(section("e2", 1, "Second", more));
+    let read = read_plain(&doc);
     assert_eq!(
         printed(&read),
         [
             "First",
+            // One that no count calls is called what such things are.
             "In Figure 2, Figure and Table 1.",
-            "Figure 1._An owl.",
-            // Each label is counted by itself.
-            "Map 1._A map.",
-            "Figure 2.",
+            "Figure 1. An owl.",
+            "Map 1. A map.",
+            "Figure 2",
             "Not counted.",
-            "Table 1._Of owls.",
+            "Table 1. Of owls.",
             "Kind",
             "Length",
             "Little",
@@ -858,29 +838,11 @@ fn things_have_their_captions_and_their_labels() {
             "μῆνιν",
             "wrath",
             "Second",
-            "Figure 3._Another.",
-            "Map 2.",
+            "Figure 3. Another.",
+            "Map 2",
         ]
     );
-    leads_back(&doc, &all, &read);
-
-    // Counted from 1 again in each chapter, where the style says so, with the number of the chapter where the sign
-    // asks for it; a label of one's own as the style of its kind.
-    let mut design = all;
-    over(
-        &mut design,
-        json!({
-            "levels": ["chapter"],
-            "parts": {"chapter": {"numbered": "always"}},
-            "styles": {"heading-chapter": {"sign": "1"}, "caption-figure": {"sign": "@figure 1.1:", "again": "chapter"}}
-        }),
-    );
-    let read = read_in(&doc, &design, "chicago-author-date");
-    let printed = printed(&read);
-    assert_eq!(
-        (printed[1].as_str(), printed[14].as_str(), printed[15].as_str()),
-        ("In Figure 1.2, Figure and Table 1.", "Figure 2.1:_Another.", "Map 2.1:")
-    );
+    leads_back(&doc, &Design::plain(), &read);
 }
 
 #[test]
@@ -1024,11 +986,9 @@ fn citations_are_what_the_style_makes_of_them() {
 
 #[test]
 fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
-    let equation = |id: &str, tex: &str, numbered: bool| Block::Equation {
-        id: id.into(),
-        tex: tex.into(),
-        label: numbered.then(|| "equation".into()),
-        align: None,
+    let equation = |id: &str, tex: &str, numbered: bool| {
+        let number = if numbered { vec![text("("), count("", "1"), text(")")] } else { vec![] };
+        captioned(Block::Equation { id: id.into(), tex: tex.into(), align: None }, number)
     };
     let doc = of(vec![
         para(vec![
@@ -1047,17 +1007,17 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
     assert_eq!(t.ready.text, format!("Let {THING} be as in (1)."));
     assert_eq!(t.ready.things.len(), 1);
     let What::Formula(q) = &read.items[2].what else { panic!("{:?}", read.items[2].what) };
-    assert_eq!(q.number.as_ref().map(|n| n.text.as_str()), Some("(1)"));
+    let What::Text(number) = &read.items[2].kept[0].what else { panic!() };
+    assert_eq!(number.ready.text, "(1)");
     assert!(q.formula.frame.width().to_pt() > 40.0);
-    assert!(matches!(&read.items[3].what, What::Formula(f) if f.number.is_none()));
+    assert!(matches!(&read.items[3].what, What::Formula(_)) && read.items[3].kept.is_empty());
     assert!(matches!(&read.items[4].what, What::Text(t) if t.ready.text == "\\frac{1}{"));
     assert_eq!(read.said.len(), 1);
 }
 
 #[test]
 fn a_formula_that_may_break_is_read_in_its_parts() {
-    let equation =
-        |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), label: Some("equation".into()), align: None };
+    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), align: None };
     let doc = of(vec![
         para(vec![text("So "), Inline::Math { tex: "a + b \\allowbreak = c \\allowbreak + d".into() }, text(".")]),
         equation("x^2 + y^2 \\allowbreak = \\frac{1 \\allowbreak + z}{2}"),

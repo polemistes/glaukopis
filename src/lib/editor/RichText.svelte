@@ -15,6 +15,7 @@
   import { ySyncPlugin, yCursorPlugin } from 'y-prosemirror';
   import type * as Y from 'yjs';
   import type { Came, TextHolder } from './holder';
+  import type { Captioned } from '$lib/project/model/captions';
   import type { RefRecord } from '$lib/project/model/types';
   import { library } from '$lib/references/library.svelte';
   import type { ResolvedPos, Slice } from 'prosemirror-model';
@@ -73,6 +74,7 @@
     FigureView,
     FormulaView,
     pointedIn,
+    RowView,
   } from '$lib/figures/views.svelte';
   import { fieldsShown, FieldView } from '$lib/figures/field-view.svelte';
   import { insertCrossRef, insertFigure } from './base/commands';
@@ -569,6 +571,10 @@
       // Not where the holder keeps pictures apart from its texts.
       picture: kind === 'body' && !holder.pictureElsewhere ? picture : undefined,
       tablesAndFormulas: kind === 'body' && holder.tablesAndFormulas !== false,
+      captionBegins: (of: Captioned) =>
+        untrack(() =>
+          owner && holder.has(owner) ? (holder.captionBegins?.(owner, of) ?? []) : [],
+        ),
       takePicture: (path: string) => holder.pictureFromFile(path),
       point: kind === 'body' ? point : undefined,
       element: untrack(() => element),
@@ -631,6 +637,7 @@
                 math: (node, v, getPos) => new FormulaView(node, v, getPos),
                 equation: (node, v, getPos) => new FormulaView(node, v, getPos),
                 figure: (node, v, getPos) => new FigureView(node, v, getPos),
+                row: (node) => new RowView(node),
                 crossref: (node, v, getPos) => new CrossRefView(node, v, getPos),
                 refmark: (node, v, getPos) => new RefMarkView(node, v, getPos),
                 field: (node, v, getPos) => new FieldView(node, v, getPos),

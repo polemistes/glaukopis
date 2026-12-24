@@ -8,10 +8,12 @@ import {
   TextSelection,
   type Command,
   type EditorState,
+  type Transaction,
 } from 'prosemirror-state';
 import { renamed, type BasedKind } from '$lib/project/model/families';
 import type { InlineField, RefForm } from '$lib/api/text';
 import { newId } from '$lib/util/id';
+import { captionEnd, isCaption, placeOutside, withNewCaption } from './captions';
 import { FIELD } from './field-marks';
 import { catalogueKindOf, specOf } from './kinds';
 import { bodySchema } from '$lib/project/model/schema';
@@ -469,24 +471,29 @@ export const insertMath: Command = (state, dispatch) => {
 
 /**
  * Where something that stands by itself goes: in place of the paragraph the
- * cursor is in when that is empty, and after it otherwise. Within what is
- * said of a figure, after the figure; within a table, after the table.
+ * cursor is in when that is empty, and after it otherwise. Within a table,
+ * after the table; and never between a thing and its caption.
  */
 export function placeForBlock(
   state: EditorState,
   type: NodeType,
 ): { from: number; to: number } | null {
   const { selection } = state;
+  /** After what stands at a place among the children of a node, and its captions. */
+  const after = (parent: Node, index: number, at: number) => {
+    const outside = placeOutside(state, parent, index + 1);
+    let to = at;
+    for (let n = index + 1; n < outside; n++) to += parent.child(n).nodeSize;
+    return parent.canReplaceWith(outside, outside, type) ? { from: to, to } : null;
+  };
   if (selection instanceof NodeSelection && selection.node.isBlock) {
-    const $after = state.doc.resolve(selection.to);
-    return $after.parent.canReplaceWith($after.index(), $after.index(), type)
-      ? { from: selection.to, to: selection.to }
-      : null;
+    const { $from } = selection;
+    return after($from.parent, $from.index(), selection.to);
   }
   const { $from } = selection;
   for (let d = $from.depth; d > 0; d--) {
     let node = $from.node(d);
-    if (!node.isTextblock && node.type.name !== 'figure') continue;
+    if (!node.isTextblock) continue;
     // A table holds no tables, nor anything else that stands by itself.
     for (let up = d - 1; up > 0; up--) {
       if ($from.node(up).type.name !== 'tabular') continue;
@@ -496,23 +503,32 @@ export function placeForBlock(
     const parent = $from.node(d - 1);
     const index = $from.index(d - 1);
     const empty = node.type.name === 'paragraph' && node.content.size === 0;
-    if (empty && parent.canReplaceWith(index, index + 1, type))
+    // An empty caption is still that of what it stands at.
+    if (empty && !isCaption(state, node) && parent.canReplaceWith(index, index + 1, type))
       return { from: $from.before(d), to: $from.after(d) };
-    if (parent.canReplaceWith(index + 1, index + 1, type))
-      return { from: $from.after(d), to: $from.after(d) };
-    return null;
+    return after(parent, index, $from.after(d));
   }
   return null;
 }
 
-/** An equation on a line of its own. It is left selected, which opens it. */
+/** Puts the cursor into the text after something, in a paragraph that is made where there is none. */
+export function textAfter(tr: Transaction, at: number): Transaction {
+  const $at = tr.doc.resolve(at);
+  const { paragraph } = tr.doc.type.schema.nodes;
+  if (!$at.nodeAfter?.isTextblock && $at.parent.canReplaceWith($at.index(), $at.index(), paragraph))
+    tr.insert(at, paragraph.create());
+  return tr.setSelection(Selection.near(tr.doc.resolve(Math.min(at + 1, tr.doc.content.size)), 1));
+}
+
+/** An equation on a line of its own, with its number where the document says one. It is left selected, which opens it. */
 export const insertEquation: Command = (state, dispatch) => {
   const type = state.schema.nodes.equation;
   if (!type) return false;
   const at = placeForBlock(state, type);
   if (!at) return false;
   if (dispatch) {
-    const tr = state.tr.replaceWith(at.from, at.to, type.create({ id: newId() }));
+    const made = withNewCaption(state, type.create({ id: newId() }));
+    const tr = state.tr.replaceWith(at.from, at.to, made);
     tr.setSelection(NodeSelection.create(tr.doc, at.from));
     dispatch(tr.scrollIntoView());
   }
@@ -520,9 +536,10 @@ export const insertEquation: Command = (state, dispatch) => {
 };
 
 /**
- * A figure with this picture. `at` is where in the text, when that is not
- * where the cursor is. The cursor is put into what is said of the figure,
- * which is the document's own and begins empty.
+ * A figure with this picture, and with a caption where the document says what
+ * one begins with. `at` is where in the text, when that is not where the
+ * cursor is. The cursor is put into the caption, or else into the text after
+ * the figure.
  */
 export function insertFigure(picture: FigureOf, at?: number): Command {
   return (state, dispatch) => {
@@ -548,9 +565,11 @@ export function insertFigure(picture: FigureOf, at?: number): Command {
         alt: picture.alt ?? '',
         width: widthFor(picture),
       });
-      const tr = state.tr.replaceWith(where.from, where.to, node);
-      // The cursor is at the end of what is said of it.
-      tr.setSelection(TextSelection.create(tr.doc, where.from + node.nodeSize - 1));
+      const made = withNewCaption(state, node);
+      const tr = state.tr.replaceWith(where.from, where.to, made);
+      const caption = captionEnd(tr.doc, { from: where.from, nodes: made });
+      if (caption) tr.setSelection(caption);
+      else textAfter(tr, where.from + node.nodeSize);
       dispatch(tr.scrollIntoView());
     }
     return true;
@@ -588,41 +607,6 @@ export function insertField(said: Pick<InlineField, 'says' | 'of'>): Command {
     return true;
   };
 }
-
-/**
- * Enter in what is said of a figure or of a table: the writing goes on
- * after the figure or the table.
- */
-export const leaveCaption: Command = (state, dispatch) => {
-  const { $from, empty } = state.selection;
-  const said = $from.parent.type.name;
-  if (!empty || (said !== 'figure' && said !== 'table_caption')) return false;
-  const paragraph = state.schema.nodes.paragraph;
-  if (!paragraph) return false;
-  // What is said of a table is part of the table. And what stands beside
-  // others in a row is left together with the row, which holds no text.
-  let depth = said === 'figure' ? $from.depth : $from.depth - 1;
-  while (
-    depth > 1 &&
-    !$from
-      .node(depth - 1)
-      .canReplaceWith($from.indexAfter(depth - 1), $from.indexAfter(depth - 1), paragraph)
-  )
-    depth--;
-  const after = $from.after(depth);
-  const $after = state.doc.resolve(after);
-  if (dispatch) {
-    const tr = state.tr;
-    const next = $after.nodeAfter;
-    if (!next || next.type !== paragraph || next.content.size > 0) {
-      if (!$after.parent.canReplaceWith($after.index(), $after.index(), paragraph)) return false;
-      tr.insert(after, paragraph.create());
-    }
-    tr.setSelection(TextSelection.create(tr.doc, after + 1));
-    dispatch(tr.scrollIntoView());
-  }
-  return true;
-};
 
 /** The cursor to the very beginning or end of the text. */
 export function cursorTo(where: 'start' | 'end'): Command {

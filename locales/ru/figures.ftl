@@ -114,4 +114,3 @@ figures-targets-none = Указывать пока не на что: ни рис
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Изображения нет на этом компьютере
-figures-caption-placeholder = Что сказано об изображении

@@ -14,7 +14,6 @@ const picture = (file: string): FigureBlock => ({
   file,
   extension: 'jpg',
   name: `${file}.jpg`,
-  caption: [],
   alt: '',
   width: 100,
 });

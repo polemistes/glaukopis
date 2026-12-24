@@ -13,10 +13,8 @@ const figure = (file: string): Block => ({
   file,
   extension: 'png',
   name: '',
-  caption: [],
   alt: '',
   width: 100,
-  label: 'figure',
 });
 
 const A = 'a'.repeat(64);

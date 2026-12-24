@@ -65,10 +65,8 @@ const figure: Block = {
   file: PNG,
   extension: 'png',
   name: 'owl.png',
-  caption: [],
   alt: 'An owl',
   width: 50,
-  label: 'figure',
 };
 
 const note = (over: Partial<ReadNote>): ReadNote => ({
@@ -236,7 +234,13 @@ describe('notes read from another program, made snippets', () => {
             key: 'p',
             name: 'Plate',
             blocks: [
-              { ...figure, caption: [{ kind: 'text', text: 'An owl at night', marks: {} }] },
+              figure,
+              {
+                kind: 'paragraph',
+                name: 'caption',
+                indent: 0,
+                content: [{ kind: 'text', text: 'An owl at night', marks: {} }],
+              },
             ],
             held: [picture],
           }),

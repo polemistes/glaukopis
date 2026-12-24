@@ -8,8 +8,8 @@
  * written: paragraphs with their kind, indent and stretch
  * settings, line marks at the start of lines, and page and column breaks.
  *
- * What the schema has no place for is not written: a note within a note, a
- * note in what is said of a figure, anything but paragraphs in a cell.
+ * What the schema has no place for is not written: a note within a note,
+ * anything but paragraphs in a cell.
  */
 
 import { ySyncPluginKey } from 'y-prosemirror';
@@ -29,8 +29,8 @@ import type {
   TableCell,
 } from '$lib/api/text';
 
-/** Where a line stands: in the text, in a note, or in what is said of a figure or a table. */
-type Line = 'text' | 'note' | 'said';
+/** Where a line stands: in the text, in a note, or in a name. */
+type Line = 'text' | 'note' | 'name';
 
 type Child = Y.XmlElement | Y.XmlText;
 
@@ -116,6 +116,7 @@ function element(
   attrs: Record<string, unknown> = {},
   children: Child[] = [],
 ): Y.XmlElement {
+  needed = Math.max(needed, formOfNode(name));
   const el = new Y.XmlElement(name);
   for (const [key, value] of Object.entries(attrs))
     if (value !== null && value !== undefined) el.setAttribute(key, value as unknown as string);
@@ -125,8 +126,7 @@ function element(
 
 /**
  * The children of an element that holds inline content: a text of XML for
- * each run of words, an element for what is not words. In a note, no note;
- * in what is said of a figure or a table, no note and no reference mark.
+ * each run of words, an element for what is not words. In a note, no note.
  */
 function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Child[] {
   const out: Child[] = [];
@@ -162,14 +162,14 @@ function inlineChildren(inlines: Inline[], line: Line, known = BODY_MARKS): Chil
         if (i.target) out.push(element('crossref', { target: i.target, form: i.form }));
         break;
       case 'refmark':
-        if (line !== 'said' && i.label.trim())
+        if (line !== 'name' && i.label.trim())
           out.push(element('refmark', { label: i.label.trim() }));
         break;
       case 'field':
         out.push(fieldElement(i, known));
         break;
       case 'linemark':
-        // A line is a line of the text, not of a note or of what is said of a figure.
+        // A line is a line of the text, not of a note.
         if (line === 'text') out.push(lineMarkElement(i));
         break;
       case 'footnote':
@@ -274,33 +274,29 @@ function cellElement(cell: TableCell): Y.XmlElement {
   );
 }
 
-/** What stands by itself: an equation, a figure, a table. Nothing of one that holds nothing. */
+/** What stands by itself: an equation, a figure, a table; and, in a row of them, a caption. Nothing of one that holds nothing. */
 function setOff(block: Block): Y.XmlElement | null {
   switch (block.kind) {
+    case 'paragraph':
+      return paragraphElement(block);
     case 'equation':
       if (!block.tex.trim()) return null;
       return element('equation', {
         id: block.id || newId(),
         tex: block.tex.trim(),
-        label: block.label ?? null,
         align: block.align ?? '',
       });
     case 'figure':
-      return element(
-        'figure',
-        {
-          id: block.id || newId(),
-          file: block.file,
-          extension: block.extension,
-          name: block.name,
-          alt: block.alt,
-          width: figureWidth(block.width),
-          label: block.label ?? null,
-          align: block.align ?? '',
-          flow: flowOf(block.wrap),
-        },
-        inlineChildren(block.caption, 'said'),
-      );
+      return element('figure', {
+        id: block.id || newId(),
+        file: block.file,
+        extension: block.extension,
+        name: block.name,
+        alt: block.alt,
+        width: figureWidth(block.width),
+        align: block.align ?? '',
+        flow: flowOf(block.wrap),
+      });
     case 'table': {
       const rows = block.rows
         .filter((row) => row.length)
@@ -310,15 +306,11 @@ function setOff(block: Block): Y.XmlElement | null {
         'tabular',
         {
           id: block.id || newId(),
-          label: block.label ?? null,
           align: block.align ?? '',
           flow: flowOf(block.wrap),
           width: tableWidth(block.width),
         },
-        [
-          element('table_caption', {}, inlineChildren(block.caption, 'said')),
-          element('table', {}, rows),
-        ],
+        [element('table', {}, rows)],
       );
     }
     default:
@@ -359,8 +351,9 @@ function plainElements(blocks: readonly Block[]): Y.XmlElement[] {
       }
       case 'row': {
         const items = block.items.flatMap((item) => setOff(item) ?? []);
-        if (items.length === 1) out.push(items[0]);
-        else if (items.length) out.push(element('row', {}, items));
+        // One thing alone stands as it would without the row, with its captions.
+        if (items.filter((el) => el.nodeName !== 'paragraph').length < 2) out.push(...items);
+        else out.push(element('row', {}, items));
         break;
       }
       default: {
@@ -382,7 +375,7 @@ export function nameElement(name: Inline[]): Y.XmlElement {
     const clean = text.replace(/\s+/g, ' ');
     if (clean) words.push({ kind: 'text', text: clean, marks: i.kind === 'text' ? i.marks : {} });
   }
-  return element('title', {}, inlineChildren(words, 'said', TITLE_MARKS));
+  return element('title', {}, inlineChildren(words, 'name', TITLE_MARKS));
 }
 
 /**

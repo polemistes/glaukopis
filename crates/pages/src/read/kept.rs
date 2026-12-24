@@ -7,11 +7,14 @@
 //! it those that keep with what comes next; only paragraphs of the same text,
 //! and never the name of an element.
 //!
-//! They stand with it as its own caption does, as wide as it is, and are no
-//! things of the row themselves ([`Item::kept`]). One before a thing in line
-//! with the text, that is no caption, is a paragraph like any other there, as
-//! a heading of the writer's own over an image: that it keeps with it is all
-//! there is to that.
+//! They stand with it, as wide as it is, and are no things of the row
+//! themselves ([`Item::kept`]). One before a thing in line with the text, that
+//! is no caption, is a paragraph like any other there, as a heading of the
+//! writer's own over an image: that it keeps with it is all there is to that.
+//!
+//! Where several things stand beside each other, all paragraphs among them are
+//! of one of them: of the one before, and of the next where they keep with
+//! what comes next.
 
 use super::adjusting::On;
 use super::cells::TABLE;
@@ -62,25 +65,45 @@ impl Reader<'_> {
     /// those that keep with what comes next. From the first of them, or the thing itself, up to the place after the last.
     pub(super) fn keeping_with(&mut self, list: &[Block], i: usize, within: &Place) -> (usize, usize) {
         let mut to = i + 1;
-        while to < list.len() && self.keeps(&list[to], to, within, false) {
+        while to < list.len() && self.keeps(&list[to], &within.to(Step::Block(to as u32)), false) {
             to += 1;
         }
         let mut from = i;
-        while from > 0 && self.keeps(&list[from - 1], from - 1, within, true) {
+        while from > 0 && self.keeps(&list[from - 1], &within.to(Step::Block(from as u32 - 1)), true) {
             from -= 1;
         }
         (from, to)
     }
 
+    /// The things that stand beside each other in a row, by their numbers there, each with those that are of it: from the
+    /// first of them, or the thing itself, up to the place after the last.
+    pub(super) fn beside_in_row(&mut self, list: &[Block], within: &Place) -> Vec<(usize, usize, usize)> {
+        let things: Vec<usize> = (0..list.len()).filter(|&i| is_thing(&list[i])).collect();
+        let mut from = 0;
+        let mut out = Vec::new();
+        for (k, &i) in things.iter().enumerate() {
+            let mut to = things.get(k + 1).copied().unwrap_or(list.len());
+            while k + 1 < things.len()
+                && to > i + 1
+                && self.keeps(&list[to - 1], &within.to(Step::Of(to as u32 - 1)), true)
+            {
+                to -= 1;
+            }
+            out.push((i, from, to));
+            from = to;
+        }
+        out
+    }
+
     /// A paragraph keeps with what comes next, or with what is before it. A note to oneself stands between no two.
-    fn keeps(&mut self, block: &Block, n: usize, within: &Place, next: bool) -> bool {
+    fn keeps(&mut self, block: &Block, place: &Place, next: bool) -> bool {
         let Block::Paragraph { name, indent, .. } = block else { return false };
         if is_draft(name, &self.doc.kinds) {
             return true;
         }
         let stands = Stands { depth: *indent + 1, ..Stands::of(kinds::renamed(name)) };
         let mut under = self.under(stands);
-        let by_hand = self.adjusting.whole(On::Paragraph, &within.to(Step::Block(n as u32)));
+        let by_hand = self.adjusting.whole(On::Paragraph, place);
         if !by_hand.is_empty() {
             under = self.laid(&under, &by_hand);
         }
@@ -133,17 +156,28 @@ impl Reader<'_> {
         is_draft(name, own) || self.design.chain(kinds::renamed(name), own).iter().any(|style| style == CAPTION)
     }
 
-    /// Reads the paragraphs that go along with a thing, each as any other.
+    /// The style of what goes along after an equation, where the design has one for that: the number of an equation is a
+    /// caption, and is as large as the text all the same (`caption-after-equation`).
+    fn after_equation(&self, block: &Block) -> Option<String> {
+        let Block::Paragraph { name, .. } = block else { return None };
+        let own = format!("{}-after-equation", kinds::renamed(name));
+        self.design.styles.contains_key(&own).then_some(own)
+    }
+
+    /// Reads the paragraphs that go along with a thing, each as any other; `step` is that from what holds them to each.
     pub(super) fn read_kept(
         &mut self,
         list: &[Block],
         which: std::ops::Range<usize>,
-        within: &Place,
+        (within, step): (&Place, fn(u32) -> Step),
         shown: &LineNumbers,
     ) -> Vec<Item> {
+        // What goes along after an equation begins right after it.
+        let equation = which.start > 0 && matches!(list[which.start - 1], Block::Equation { .. });
         let read = |n: usize| {
-            let place = within.to(Step::Block(n as u32));
-            self.one_paragraph(&list[n], place, &shown[n], None, String::new())
+            let place = within.to(step(n as u32));
+            let style = equation.then(|| self.after_equation(&list[n])).flatten();
+            self.one_paragraph(&list[n], place, &shown[n], None, (style, String::new()))
         };
         which.filter_map(read).collect()
     }

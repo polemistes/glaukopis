@@ -73,7 +73,7 @@
   $effect(() => {
     const root = document.documentElement.style;
     root.setProperty('--words-picture-absent', JSON.stringify(t('figures-picture-absent')));
-    root.setProperty('--words-picture-caption', JSON.stringify(t('figures-caption-placeholder')));
+    root.setProperty('--words-caption', JSON.stringify(t('figures-caption')));
   });
 
   // ---- the look ----

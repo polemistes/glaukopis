@@ -97,6 +97,11 @@
       "copyright": {"page": "copyright", "then": ["copyright"]}
     },
     "notes": {"again": "chapter"},
+    "captions": {
+      "figure": {"text": "@figure {number-chapter}.{count}.\u2002"},
+      "table": {"text": "@table {number-chapter}.{count}.\u2002"},
+      "equation": {"text": "({number-chapter}.{count})"}
+    },
     "styles": {
       "text": {"size": 10, "lineSpacing": 13, "indentFirst": 13, "grid": true},
       "heading-part": {
@@ -145,10 +150,7 @@
       "figure": {"before": 13, "after": 13, "grid": false},
       "table": {"before": 13, "after": 13, "grid": false},
       "caption": {"size": 8.5, "lineSpacing": 11, "grid": false},
-      "caption-figure": {"sign": "@figure 1.1.", "again": "chapter"},
-      "caption-table": {"sign": "@table 1.1.", "again": "chapter"},
-      "caption-sign": {"weight": 700, "colour": "@accent"},
-      "equation": {"sign": "(1.1)", "again": "chapter"},
+      "caption-number": {"weight": 700, "colour": "@accent"},
       "cell": {"size": 8.8, "lineSpacing": 11.5},
       "cell-head": {"colour": "@accent", "weight": 700},
       "note": {"size": 8, "lineSpacing": 10, "align": "start", "grid": false},

@@ -148,11 +148,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } notes sur des titres se trouvent au début du texte qui les suit : un titre ne peut pas porter de note.
    *[other] { $count } notes sur des titres se trouvent au début du texte qui les suit : un titre ne peut pas porter de note.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Une note dans ce qui est dit d’une figure ou d’un tableau y est mise entre crochets.
-    [many] { $count } notes dans ce qui est dit de figures ou de tableaux y sont mises entre crochets.
-   *[other] { $count } notes dans ce qui est dit de figures ou de tableaux y sont mises entre crochets.
-}
 core-import-document-headings = { $count ->
     [one] { $count } titre dans une citation, une liste ou un tableau est importé comme un paragraphe en gras.
     [many] { $count } titres dans une citation, une liste ou un tableau sont importés comme des paragraphes en gras.

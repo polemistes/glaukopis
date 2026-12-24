@@ -1025,7 +1025,6 @@ export class SnippetTree {
           file: image.hash,
           extension: image.extension,
           name: image.name,
-          caption: [],
           alt: image.alt ?? '',
           width: widthFor(image),
         },

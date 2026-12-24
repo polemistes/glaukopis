@@ -450,13 +450,13 @@ try {
   const table = await app.exec(
     `const s = ${section('Its forms')}.querySelector('.prose.body');
      return {
-       said: (s.querySelector('figure.tabular figcaption') || {}).textContent,
+       said: (s.querySelector('p[data-kind="table-caption"]') || {}).textContent,
        heads: Array.from(s.querySelectorAll('figure.tabular th')).map((e) => e.textContent.trim()),
        cells: Array.from(s.querySelectorAll('figure.tabular td')).map((e) => e.textContent.trim()),
      };`,
   );
   check(
-    'the table is a table, with its headings and what is said of it',
+    'the table is a table, with its headings and its caption',
     table.said === 'Forms of the word' &&
       JSON.stringify(table.heads) === '["Form","Lines"]' &&
       JSON.stringify(table.cells) === '["mênis","12","kotos","7"]',
@@ -470,7 +470,7 @@ try {
   );
   const figure = await app.exec(
     `const f = ${section('In the Iliad')}.querySelector('figure.figure');
-     return { said: f.querySelector('figcaption').textContent, width: f.querySelector('.picture').style.width };`,
+     return { said: f.nextElementSibling.matches('p[data-kind="caption"]') && f.nextElementSibling.textContent, width: f.querySelector('.picture').style.width };`,
   );
   check(
     'the figure is there with its picture, as wide as the file says',

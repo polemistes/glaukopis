@@ -18,14 +18,8 @@ import type { Accepted, Items, Piece, Place } from '$lib/history/types';
 /** The block of a text a place names, in the name or the text of an element. */
 export function blockAt(fragment: Y.XmlFragment | null, place: Place): Y.XmlElement | null {
   const at = nodeAt(fragment, place);
-  // The text of a table as a whole is what is said of it.
-  if (at?.nodeName === 'tabular') {
-    const said = at
-      .toArray()
-      .find((c): c is Y.XmlElement => c instanceof Y.XmlElement && c.nodeName === 'table_caption');
-    return said ?? null;
-  }
-  return at;
+  // An image and a table as a whole have no text of their own.
+  return at?.nodeName === 'tabular' || at?.nodeName === 'figure' ? null : at;
 }
 
 /** The node a place names, as it stands in the tree of blocks: a figure or a table as a whole. */

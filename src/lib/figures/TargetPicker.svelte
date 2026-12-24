@@ -64,7 +64,8 @@
     const found = numbers.all.filter((p) => {
       // What has nothing to be pointed by, or stands in the document twice, is offered once or not at all.
       const key = keyOf(p);
-      if (!key || seen.has(key)) return false;
+      // A count in the caption of something is that thing, which stands here itself.
+      if (!key || p.inCaption || seen.has(key)) return false;
       seen.add(key);
       if ((p.kind === 'equation' || p.kind === 'count') && p.number === null) return false;
       const hay = `${called(p)} ${p.words}`.toLowerCase();

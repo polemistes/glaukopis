@@ -276,7 +276,6 @@ describe('an abstract or a cover in the settings of an element', () => {
         kind: 'figure',
         file: 'abc123',
         extension: 'png',
-        label: '',
       }),
     ]);
     // Named as documents name it, in the language of the document.

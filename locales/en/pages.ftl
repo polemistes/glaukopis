@@ -111,10 +111,6 @@ pages-page-ends = Page ends here
 pages-thing-paragraph = Paragraph
 pages-thing-heading = Heading
 pages-thing-note = Note
-# The text at an image that says what it is.
-pages-thing-caption = Caption
-# The same of a table.
-pages-thing-table-caption = Caption
 pages-thing-picture = Image
 pages-thing-formula = Formula
 pages-thing-table = Table

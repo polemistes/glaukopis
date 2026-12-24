@@ -468,12 +468,9 @@ function retold(
         return { ...b, name: kind(b.name), content: line(b.content) };
       case 'parallel':
         return { ...b, left: list(b.left), right: list(b.right) };
-      case 'figure':
-        return { ...b, caption: line(b.caption) };
       case 'table':
         return {
           ...b,
-          caption: line(b.caption),
           rows: b.rows.map((row) => row.map((cell) => ({ ...cell, content: list(cell.content) }))),
         };
       case 'row':

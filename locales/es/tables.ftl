@@ -79,4 +79,3 @@ tables-drop-on-text = Suelte una tabla sobre el texto al que pertenece
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Lo que se dice de la tabla

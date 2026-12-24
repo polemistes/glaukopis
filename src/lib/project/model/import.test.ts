@@ -242,11 +242,10 @@ describe('a document made into a branch', () => {
             file: 'a'.repeat(64),
             extension: 'png',
             name: 'shield.png',
-            caption: [t('The shield')],
             alt: '',
             width: 50,
-            label: 'figure',
           },
+          paragraph([t('The shield')], 'caption'),
         ),
       ]),
     )!;
@@ -350,11 +349,9 @@ describe('the styles found in a PDF, named by the writer', () => {
             {
               kind: 'table',
               id: 'tab',
-              caption: [],
               rows: [
                 [{ content: [styled(1, 'In a cell')], colspan: 1, rowspan: 1, header: false }],
               ],
-              label: '',
               width: 0,
             },
           ),

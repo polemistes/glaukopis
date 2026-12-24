@@ -258,8 +258,8 @@
     ],
     "tables": ["ask.ts", "commands.ts", "plugins.ts"],
     "figures": [
+      "CaptionSwitch.svelte",
       "HeldFile.svelte",
-      "LabelChoice.svelte",
       "Placing.svelte",
       "TargetPicker.svelte",
       "field-view.svelte.ts",
@@ -269,7 +269,6 @@
       "html.ts",
       "hydrate.svelte.ts",
       "images.svelte.ts",
-      "labels.ts",
       "math.svelte.ts",
       "numbering.svelte.ts",
       "placing.ts",
@@ -284,6 +283,7 @@
       "notes.svelte.ts"
     ],
     "editor/base": [
+      "captions.ts",
       "changes.ts",
       "commands.ts",
       "dragged.ts",
@@ -364,6 +364,7 @@
       "adding-parts.ts",
       "boxes.ts",
       "brings.ts",
+      "captions.ts",
       "carrying-fonts.ts",
       "design-paths.ts",
       "designs.ts",
@@ -398,6 +399,8 @@
     ],
     "project/model": [
       "blocks.ts",
+      "captions.ts",
+      "changing/captions.ts",
       "changing/chat.ts",
       "changing/designs.ts",
       "changing/elements.ts",

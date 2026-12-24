@@ -429,10 +429,8 @@ const figureFull: Block = {
   file: '3f9ac2',
   extension: 'png',
   name: 'hull drawing.png',
-  caption: [t('The hull of the '), t('Argo', { em: true })],
   alt: 'A drawing of a "hull"',
   width: 60,
-  label: '',
 };
 
 const figurePlain: Block = {
@@ -441,16 +439,13 @@ const figurePlain: Block = {
   file: 'd41d8c',
   extension: 'jpg',
   name: '',
-  caption: [],
   alt: '',
   width: 100,
-  label: 'figure',
 };
 
 const simpleTable: Block = {
   kind: 'table',
   id: 'crew',
-  caption: [t('The crew by rank')],
   rows: [
     [cell([p([t('Rank')])], { header: true }), cell([p([t('Name')])], { header: true })],
     [cell([p([t('Helmsman')])]), cell([p([t('Tiphys')])])],
@@ -460,19 +455,16 @@ const simpleTable: Block = {
     ],
     [cell([]), cell([p([t('Orpheus', { em: true })])], { align: 'center' })],
   ],
-  label: 'table',
   width: 0,
 };
 
 const columnTable: Block = {
   kind: 'table',
   id: 'sides',
-  caption: [],
   rows: [
     [cell([p([t('Port')])], { header: true }), cell([p([t('left')])])],
     [cell([p([t('Starboard')])], { header: true }), cell([p([t('right')])])],
   ],
-  label: '',
   align: 'left',
   wrap: false,
   width: 50,
@@ -481,7 +473,6 @@ const columnTable: Block = {
 const gridTable: Block = {
   kind: 'table',
   id: 'grid',
-  caption: [t('A grid')],
   rows: [
     [cell([p([t('Heading')])], { header: true }), cell([p([t('Heading')])], { header: true })],
     [
@@ -504,21 +495,53 @@ const gridTable: Block = {
       cell([p([mark({ indent: 1 }), t('verse')], 'line')], { header: true }),
     ],
   ],
-  label: 'table',
   width: 80,
 };
 
+/** What a caption begins with, *Figure 3. *, of the kind of words that this has. */
+const number = { kind: { name: 'caption-number', lang: '' } };
+const counted = (words: string, id?: string): Inline[] => [
+  t(`${words} `, number),
+  { kind: 'field', says: 'count', ...(id ? { id } : {}), marks: number },
+  t('.', number),
+  t(' '),
+];
+
 const blocks: Block[] = [
   figureFull,
+  p(
+    [...counted('Figure', 'hull-count'), t('The hull of the '), t('Argo', { em: true })],
+    'caption',
+  ),
   figurePlain,
-  { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', label: 'equation', align: 'center' },
+  // Two that go with it, and one that begins with what looks like a sign.
+  p([t('| The mast'), br, t('* seen from below')], 'caption'),
+  p([t('Source: '), t('the harbour office', lang('en'))], 'caption'),
+  { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', align: 'center' },
   { kind: 'equation', id: '', tex: 'a^2 + b^2\n= c^2' },
-  { kind: 'equation', id: 'sum', tex: '\\sum_{i=1}^n i\n= \\frac{n(n+1)}{2}', label: 'equation' },
+  { kind: 'equation', id: 'sum', tex: '\\sum_{i=1}^n i\n= \\frac{n(n+1)}{2}' },
   { kind: 'equation', id: 'plain', tex: 'x = 1' },
+  p([t('('), { kind: 'field', says: 'count' }, t(')')], 'caption'),
+  p([t('The crew.')], 'text'),
+  p([t('Drawn up in Iolcus')], 'table-caption'),
+  p(
+    [...counted('Table'), t('The crew by rank'), { kind: 'footnote', content: [t('As told.')] }],
+    'table-caption',
+  ),
   simpleTable,
   columnTable,
+  p([...counted('Table'), t('A grid')], 'table-caption', { indent: 1 }),
   gridTable,
-  { kind: 'row', items: [figurePlain, { ...simpleTable, id: 'crew2' }] },
+  p([t('A caption of nothing')], 'caption'),
+  {
+    kind: 'row',
+    items: [
+      figurePlain,
+      p([t('The mast')], 'caption'),
+      p([t('The crew')], 'table-caption'),
+      { ...simpleTable, id: 'crew2' },
+    ],
+  },
   { kind: 'break', what: 'page' },
   { kind: 'break', what: 'column' },
   {

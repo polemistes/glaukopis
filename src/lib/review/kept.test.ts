@@ -52,7 +52,7 @@ describe('the block a place names', () => {
     expect(blockAt(body, place([1, 'note', 1]))).toBeNull();
   });
 
-  it('of a name is its one line, and of a table what is said of it', () => {
+  it('of a name is its one line, and of a table none', () => {
     const doc = new Y.Doc();
     const title = doc.getXmlFragment('title');
     const line = new Y.XmlElement('title');
@@ -60,10 +60,9 @@ describe('the block a place names', () => {
     expect(blockAt(title, { element: 'e', part: 'title', path: [] })).toBe(line);
     const body = doc.getXmlFragment('body');
     const tabular = new Y.XmlElement('tabular');
-    const said = new Y.XmlElement('table_caption');
-    tabular.insert(0, [said, new Y.XmlElement('table')]);
+    tabular.insert(0, [new Y.XmlElement('table')]);
     body.insert(0, [tabular]);
-    expect(blockAt(body, place([0]))).toBe(said);
+    expect(blockAt(body, place([0]))).toBeNull();
   });
 
   it('has the text the history counts: a thing that is no text is one sign', () => {

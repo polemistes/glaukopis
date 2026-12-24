@@ -60,6 +60,11 @@
       "appendix": {"page": "opening", "then": ["text"], "begins": "page"},
       "bibliography": {"page": "opening", "then": ["text"], "begins": "page"}
     },
+    "captions": {
+      "figure": {"text": "@figure {count}\u2002"},
+      "table": {"text": "@table {count}\u2002"},
+      "equation": {"text": "({count})"}
+    },
     "styles": {
       "text": {"size": 11, "lineSpacing": 15.5, "indentFirst": 0, "between": 7.75},
       "heading-section": {
@@ -94,12 +99,9 @@
         "after": 3
       },
       "heading-appendix": {"sign": "@appendix A", "signRoom": 12},
-      "caption-figure": {"sign": "@figure 1"},
-      "caption-table": {"sign": "@table 1"},
-      "equation": {"sign": "(1)"},
       "note": {"size": 9, "lineSpacing": 12, "between": 3},
       "caption": {"size": 9.5, "lineSpacing": 13, "between": 0},
-      "caption-sign": {"colour": "@accent"},
+      "caption-number": {"colour": "@accent"},
       "cell": {"size": 9, "lineSpacing": 12},
       "cell-head": {"colour": "@accent"},
       "quote": {"size": 10, "lineSpacing": 13, "indentStart": 30, "indentEnd": 30},

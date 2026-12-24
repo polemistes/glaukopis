@@ -492,14 +492,14 @@ $$E = mc^2$$
     const out = [];
     for (const r of CSS.highlights.get('search') ?? []) {
       const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
-      out.push({ text: r.toString(), drawn: !!el?.closest('.static'), where: el?.closest('td, th, figcaption')?.tagName ?? 'P' });
+      out.push({ text: r.toString(), drawn: !!el?.closest('.static'), where: el?.closest('p[data-kind="table-caption"]') ? 'CAPTION' : (el?.closest('td, th')?.tagName ?? 'P') });
     }
     return out;`);
   check(
-    'in a table drawn without an editor, what is found is marked in its cells and in what is said of it',
+    'in a table drawn without an editor, what is found is marked in its cells and in its caption',
     inTable.length === 4 &&
       inTable.every((x) => x.text.toLowerCase() === 'sorrow') &&
-      ['TH', 'TD', 'FIGCAPTION'].every((w) => inTable.some((x) => x.drawn && x.where === w)),
+      ['TH', 'TD', 'CAPTION'].every((w) => inTable.some((x) => x.drawn && x.where === w)),
     JSON.stringify(inTable),
   );
   await app.screenshot('search-10-table');

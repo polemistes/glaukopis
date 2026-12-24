@@ -89,33 +89,13 @@ pub struct Written {
     pub called: String,
     /// The number alone: `2`.
     pub number: String,
-    /// Of an image, a table or a formula, the label it has: `figure`, `table`,
-    /// `equation` or a name of the writer's own; empty where it has none.
+    /// Of a count, and of an image, a table or a formula that one calls: what it counts, as the writer calls that.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub label: String,
 }
 
 impl Sign {
     pub(crate) fn read(example: &str, language: Option<&str>) -> Sign {
-        Sign::read_as(example, language, None)
-    }
-
-    /// Read with a word of the writer's own, as a label of their own is, in
-    /// place of the words said by a name after `@`: `Map 1.` of `@figure 1.`.
-    /// Where it has none, the word stands before its first number.
-    pub(super) fn read_as(example: &str, language: Option<&str>, own: Option<&str>) -> Sign {
-        let mut sign = Sign::reading(example, language, own);
-        if let Some(own) = own.filter(|_| !example.contains('@')) {
-            let more = sign.0.len() > 1;
-            match sign.0.first_mut() {
-                Some(Part::Words(words)) if more => *words = format!("{own} "),
-                _ => sign.0.insert(0, Part::Words(format!("{own} "))),
-            }
-        }
-        sign
-    }
-
-    fn reading(example: &str, language: Option<&str>, own: Option<&str>) -> Sign {
         let chars: Vec<char> = example.chars().collect();
         let mut parts = Vec::new();
         let mut words = String::new();
@@ -130,7 +110,7 @@ impl Sign {
                 let name: String = chars[i + 1..].iter().take_while(|c| c.is_alphabetic() || **c == '-').collect();
                 if !name.is_empty() {
                     i += 1 + name.chars().count();
-                    words.push_str(&own.map_or_else(|| word(&name, language), str::to_owned));
+                    words.push_str(&word(&name, language));
                     continue;
                 }
             }
@@ -324,17 +304,6 @@ mod tests {
         // Where it stands in nothing with a number, its own alone.
         assert_eq!(with("1.1.", &[], 2), "2.");
         assert_eq!(Sign::read("1.1", None).write_with(&["iv"], 2).number, "iv.2");
-    }
-
-    #[test]
-    fn a_label_of_ones_own_is_written_in_place_of_the_word() {
-        let own = |example: &str| Sign::read_as(example, Some("nb"), Some("Kart")).write(&[2, 3]).whole;
-        assert_eq!(own("@figure 1.1."), "Kart 2.3.");
-        // Where the example has no word said by a name, the label's stands before the number.
-        assert_eq!(own("Fig. 1"), "Kart 3");
-        assert_eq!(own("1:"), "Kart 3:");
-        // A letter of it is no number.
-        assert_eq!(Sign::read_as("@table a", None, Some("Plate i")).write(&[2]).whole, "Plate i b");
     }
 
     #[test]

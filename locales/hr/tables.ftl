@@ -79,4 +79,3 @@ tables-drop-on-text = Ispustite tablicu na tekst kojemu pripada
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Što se o tablici kaže

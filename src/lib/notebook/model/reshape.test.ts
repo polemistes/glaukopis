@@ -116,7 +116,11 @@ function untaken(xml: string): string {
 function wordsBefore(nb: Notebook, id: string): string[] {
   return nb
     .snippet(id)!
-    .pieces.flatMap((p) => (p.kind === 'file' ? [] : [blocksText(p.blocks, true)]))
+    .pieces.flatMap((p) =>
+      p.kind === 'file'
+        ? []
+        : [blocksText(p.blocks, true), p.kind === 'figure' ? (p.said ?? '') : ''],
+    )
     .join(' ')
     .split(/\s+/)
     .filter(Boolean);

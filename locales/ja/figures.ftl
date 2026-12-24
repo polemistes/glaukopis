@@ -118,7 +118,6 @@ figures-targets-none = 参照できるものがまだありません。図も表
 figures-picture-absent = 画像がこのデバイスにありません
 # このコンピューターにあるが読めなかった画像。reason は読み込みが言ったこと。
 figures-picture-unread = 画像を読み込めませんでした：{ $reason }
-figures-caption-placeholder = 画像の説明
 
 # 一か所にまとめたファイル（ADR 0070）：描画である画像の種類。
 figures-kind-svg = SVG（描画）
@@ -128,5 +127,3 @@ figures-versions = バージョン
 # バージョンの大きさ。メニューでその名前の後に。
 figures-version-size = { $width } × { $height }
 
-# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
-figures-number = 番号

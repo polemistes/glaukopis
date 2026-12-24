@@ -114,4 +114,3 @@ figures-targets-none = Nie ma jeszcze na co wskazać: żadnej ryciny, tabeli, nu
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Obrazu nie ma na tym komputerze
-figures-caption-placeholder = Co się mówi o obrazie

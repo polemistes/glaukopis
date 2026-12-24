@@ -236,6 +236,16 @@ export class Taking {
     this.taken = way;
   }
 
+  /** What was done to what is taken has put it at another place in its text, or changed the text beside it: it stays taken. */
+  standsAt(steps: Spot['steps']) {
+    const way = this.taken;
+    const held = way && heldBy(way);
+    if (!way || !held?.place.element) return;
+    const now = { ...held, place: { ...held.place, steps } };
+    this.taken = way.thing ? { ...way, thing: now } : { ...way, table: now };
+    this.#text = this.#project.stampOf(held.place.element);
+  }
+
   letGo() {
     this.#turn++;
     this.taken = this.next = this.point = this.look = null;

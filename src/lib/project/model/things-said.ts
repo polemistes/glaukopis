@@ -6,6 +6,8 @@
  * the editor makes a new one wherever a thing is moved, so that what was kept
  * at the old no longer finds it. It is therefore taken, with its places counted
  * from the thing, and put at the thing it is now (`project/things-moved.ts`).
+ * So is what is said of its captions, which are paragraphs beside it and go
+ * along with it: with them it is told how far from the thing they stand.
  *
  * What is said of the columns, the rows and the cells of a table is said by
  * what they are called (`column-2:width`) while it is taken, and marked anew on
@@ -15,6 +17,7 @@
 
 import * as Y from 'yjs';
 import type { Spot } from '$lib/api/pages';
+import { besideWay, placeIn } from './changing/captions';
 import { ADJUSTED, type Adjustment } from './changing/designs';
 import type { Project } from './project.svelte';
 import { sameWay, standingsOf, type Parts } from './spots';
@@ -49,7 +52,7 @@ export function thingsOf(text: Y.XmlFragment | Y.XmlElement): Map<string, Y.XmlE
 /** What was said within a thing: the adjustments by their ids, and the same with their places counted from the thing. */
 export interface SaidWithin {
   ids: string[];
-  said: Adjustment[];
+  said: { one: Adjustment; beside: number }[];
 }
 
 /** Whether a way begins with another, and what is left of it after that. */
@@ -66,8 +69,9 @@ const partsOf = (p: Project, element: string): Parts => ({
 
 /**
  * What is said within each of some things of the text of an element, by the
- * things' ids; nothing of those within which nothing is said. Only what is
- * all within one thing: a stretch from it into the text after it stays.
+ * things' ids, and of its captions; nothing of those within which nothing is
+ * said. Only what is all within one: a stretch from it into the text after it
+ * stays.
  */
 export function saidWithin(
   p: Project,
@@ -81,13 +85,19 @@ export function saidWithin(
   const standings = standingsOf(partsOf(p, element));
   const ways = [...things].flatMap(([id, thing]) => {
     const steps = standings(thing, 'thing')?.steps;
-    return steps ? [{ id, steps }] : [];
+    if (!steps) return [];
+    const captions = p.captionsAt(element, steps).map((caption) => ({
+      id,
+      steps: caption,
+      by: placeIn(caption)! - placeIn(steps)!,
+    }));
+    return [{ id, steps, by: 0 }, ...captions];
   });
   if (!ways.length) return out;
   for (const one of p.adjustmentsOf(element)) {
     const { id: adjustment, element: _of, from, to, ...rest } = one;
     if (!from) continue;
-    for (const { id, steps } of ways) {
+    for (const { id, steps, by } of ways) {
       const first = after(from.steps, steps);
       const last = to ? after(to.steps, steps) : null;
       if (!first || (to && !last)) continue;
@@ -98,7 +108,7 @@ export function saidWithin(
       };
       const within = out.get(id) ?? { ids: [], said: [] };
       within.ids.push(adjustment);
-      within.said.push(said);
+      within.said.push({ one: said, beside: by });
       out.set(id, within);
       break;
     }
@@ -130,15 +140,21 @@ export function putWithin(
   p: Project,
   element: string,
   thing: Y.XmlElement,
-  said: Adjustment[],
+  said: SaidWithin['said'],
 ): boolean {
   const steps = standingsOf(partsOf(p, element))(thing, 'thing')?.steps;
   if (!steps) return false;
-  const at = (spot: Adjustment['from']) =>
-    spot && { steps: [...steps, ...spot.steps], at: spot.at };
+  const captions = p.captionsAt(element, steps);
   p.transact(() => {
-    for (const one of said) {
+    for (const { one, beside: by } of said) {
+      const place = besideWay(steps, by);
+      // The captions that it had and has no longer are no place for what was said of them.
+      if (by && !captions.some((caption) => sameWay(caption, place))) continue;
       const { from, to, ...rest } = one;
+      const at = (spot: Omit<Spot, 'element'>) => ({
+        steps: [...place, ...spot.steps],
+        at: spot.at,
+      });
       p.adjust(element, {
         ...rest,
         ...(from ? { from: at(from) } : {}),

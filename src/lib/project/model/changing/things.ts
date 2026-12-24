@@ -156,7 +156,6 @@ function figureBlock(id: string, picture: ElementPicture) {
     file: picture.hash,
     extension: picture.extension,
     name: picture.name,
-    caption: [],
     alt: picture.alt ?? '',
     width: widthFor(picture),
   };

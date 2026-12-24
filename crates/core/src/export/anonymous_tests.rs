@@ -40,10 +40,8 @@ fn document(photo: &str) -> Request {
         file: photo.into(),
         extension: "jpg".into(),
         name: "photo.jpg".into(),
-        caption: vec![],
         alt: String::new(),
         width: 50,
-        label: Some(String::new()),
         align: None,
         wrap: None,
     });

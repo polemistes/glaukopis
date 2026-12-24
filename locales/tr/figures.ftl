@@ -114,4 +114,3 @@ figures-targets-none = Henüz gönderme yapılacak bir şey yok: şekil yok, tab
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Resim bu bilgisayarda yok
-figures-caption-placeholder = Resim hakkında söylenen

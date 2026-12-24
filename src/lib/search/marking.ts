@@ -91,7 +91,7 @@ export function readEditor(view: EditorView, part: Part, labels: Labels | null):
 
 /**
  * The elements of drawn text that hold the passages, in the order of the
- * passages: a paragraph, what is said of a figure or a table, an equation;
+ * passages: a paragraph, an equation;
  * and, after a paragraph, the numbers of its notes, whose texts are the
  * passages that follow it.
  */
@@ -99,7 +99,7 @@ function drawnHolders(root: HTMLElement): HTMLElement[] {
   const known = holdersRead.get(root);
   if (known?.round === round) return known.holders;
   const out: HTMLElement[] = [];
-  for (const el of root.querySelectorAll<HTMLElement>('p, figcaption, div.equation')) {
+  for (const el of root.querySelectorAll<HTMLElement>('p, div.equation')) {
     out.push(el);
     if (el.tagName === 'P') out.push(...el.querySelectorAll<HTMLElement>('span.footnote'));
   }

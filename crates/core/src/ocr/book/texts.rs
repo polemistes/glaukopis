@@ -122,15 +122,13 @@ fn without_pointers(blocks: &mut [Block]) {
                 without_pointers(left);
                 without_pointers(right);
             }
-            Block::Figure { caption, .. } => inlines(caption),
             Block::Table(table) => {
-                inlines(&mut table.caption);
                 for cell in table.rows.iter_mut().flatten() {
                     without_pointers(&mut cell.content);
                 }
             }
             Block::Row { items } => without_pointers(items),
-            Block::Equation { .. } | Block::Break { .. } => {}
+            Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
         }
     }
 }

@@ -43,10 +43,9 @@ const taken = (over: Partial<NotebookFile> = {}): NotebookFile => ({
 });
 
 const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
-const figure = (file: string, caption = '') => ({
+const figure = (file: string) => ({
   type: 'figure',
   attrs: { file, extension: 'png', name: `${file[0]}.png`, alt: 'said' },
-  ...(caption ? { content: [{ type: 'text', text: caption }] } : {}),
 });
 const doc = (content: unknown[]) => Node.fromJSON(bodySchema, { type: 'doc', content });
 
@@ -62,7 +61,8 @@ describe('a document parted into snippets of one kind', () => {
       doc([
         paragraph('One'),
         paragraph('Two'),
-        figure(A, 'An owl'),
+        figure(A),
+        { ...paragraph('An owl'), attrs: { kind: 'caption' } },
         paragraph('Three'),
         { type: 'row', content: [figure(B)] },
         { type: 'file', attrs: { hash: 'c'.repeat(64), name: 'letter.pdf', extension: 'pdf' } },

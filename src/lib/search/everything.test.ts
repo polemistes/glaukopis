@@ -243,17 +243,22 @@ describe('what stands outside the text, as each document of a project says it', 
     file: HASH,
     extension: 'png',
     name: 'shield.png',
-    caption: [t('The shield')],
     alt: '',
     width: 100,
-    label: 'figure',
   });
+  const caption: Block = {
+    kind: 'paragraph',
+    name: 'caption',
+    indent: 0,
+    content: [t('Plate '), { kind: 'field', says: 'count' }, t('. The shield')],
+  };
   /** Two documents, each with a figure; the second points to its own and cites a chapter. */
   function two() {
     const { pr, elements } = project(
-      [figure('f0'), p(t('The first.'))],
+      [figure('f0'), caption, p(t('The first.'))],
       [
         figure('f1'),
+        caption,
         p(t('See '), { kind: 'crossref', target: 'f1', form: 'full' }, t(' and '), {
           kind: 'citation',
           items: [{ id: 'r1', locator: '4', label: 'chapter' }],
@@ -268,7 +273,7 @@ describe('what stands outside the text, as each document of a project says it', 
   }
   const german: LabelWords = {
     citation: { ...PLAIN_WORDS.citation, noDate: 'o. J.', locators: { chapter: 'Kap.' } },
-    pointer: { ...PLAIN_WORDS.pointer, figure: 'Abbildung' },
+    pointer: PLAIN_WORDS.pointer,
   };
 
   it('are the documents of the project, each with what is said of it over what the project says', () => {
@@ -280,37 +285,31 @@ describe('what stands outside the text, as each document of a project says it', 
     ]);
   });
 
-  it('say what the document calls a figure and a locator, with the words the window sent', () => {
+  it('say what the caption of a figure calls it, and a locator with the words the window sent', () => {
     const { pr, elements } = two();
     const said = found(
-      searchProject(read(pr), 'Abbildung', options({ labels: true }), 300, {
-        [elements[1]]: german,
-      }),
+      searchProject(read(pr), '1 and', options({ labels: true }), 300, { [elements[1]]: german }),
     );
     expect(said.count).toBe(1);
     // Counted in its own document, where it is the first. The words around
     // what is found show every space as one.
-    expect(`${said.found[0].text}${said.found[0].after}`).toMatch(
-      /^Abbildung 1 and \(Nagy 1979, Kap\. 4\)/,
-    );
-    expect(
-      searchProject(read(pr), 'Figure', options({ labels: true }), 300, { [elements[1]]: german }),
-    ).toMatchObject({ count: 0 });
+    expect(said.found[0].before).toMatch(/See Plate $/);
+    expect(said.found[0].after).toMatch(/^ \(Nagy 1979, Kap\. 4\)/);
   });
 
   it('are those of a document without a layout of its own where none were sent', () => {
     const { pr } = two();
-    const said = found(searchProject(read(pr), 'Figure', options({ labels: true })));
+    const said = found(searchProject(read(pr), '1 and', options({ labels: true })));
     expect(said.count).toBe(1);
-    expect(said.found[0].after).toMatch(/^ 1 and \(Nagy 1979, ch\. 4\)/);
+    expect(said.found[0].after).toMatch(/^ \(Nagy 1979, ch\. 4\)/);
   });
 
   it('are read anew when other words are sent for the same project', () => {
     const { pr, elements } = two();
     const once = read(pr);
-    expect(searchProject(once, 'Figure', options({ labels: true }))).toMatchObject({ count: 1 });
+    expect(searchProject(once, 'ch. 4', options({ labels: true }))).toMatchObject({ count: 1 });
     expect(
-      searchProject(once, 'Abbildung', options({ labels: true }), 300, { [elements[1]]: german }),
+      searchProject(once, 'Kap. 4', options({ labels: true }), 300, { [elements[1]]: german }),
     ).toMatchObject({ count: 1 });
   });
 });

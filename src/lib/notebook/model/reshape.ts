@@ -36,7 +36,6 @@
 import { generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
-import { inlineText } from '$lib/project/model/text';
 import { copyUntaken, unmarkAll } from './marks';
 import { nameFor } from '$lib/project/model/names';
 import { metOf, piecesOf } from './pieces';
@@ -166,12 +165,7 @@ function imageOfFigure(piece: FigurePiece): SnippetImage {
 }
 
 /** What was said under a figure, as plain words; none where nothing was. */
-function captionOf(piece: FigurePiece): string | null {
-  const block = piece.blocks[0];
-  if (block?.kind !== 'figure') return null;
-  const words = inlineText(block.caption).replace(/\s+/g, ' ').trim();
-  return words || null;
-}
+const captionOf = ({ said }: FigurePiece): string | null => said || null;
 
 /** The source of the file a figure shows, as a list. */
 function figureSources(piece: FigurePiece, parts: Parts): string[] {

@@ -114,4 +114,3 @@ figures-targets-none = Zatím není nač odkazovat: žádné vyobrazení, žádn
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Obrázek není v tomto počítači
-figures-caption-placeholder = Co se o obrázku říká

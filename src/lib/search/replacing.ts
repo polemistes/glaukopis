@@ -40,7 +40,7 @@ export interface Kept {
 export interface ReadY {
   passages: Passage[];
   refs: Kept[][];
-  /** What holds each passage: a paragraph, what is said of a figure or a table, a note; the name. */
+  /** What holds each passage: a paragraph, a note; the name. */
   holders: (Y.XmlElement | Y.XmlFragment | null)[];
 }
 
@@ -58,14 +58,9 @@ class Reader {
     return { passages: this.maker.passages, refs: this.maker.refs, holders: this.holders };
   }
 
-  line(
-    holder: Y.XmlElement | Y.XmlFragment,
-    kind: 'line' | 'note',
-    within?: Passage['within'],
-    said = false,
-  ) {
+  line(holder: Y.XmlElement | Y.XmlFragment, kind: 'line' | 'note', within?: Passage['within']) {
     const { maker } = this;
-    const passage = maker.begin(kind, within, said);
+    const passage = maker.begin(kind, within);
     this.holders[passage.index] = holder;
     const notes: { holder: Y.XmlElement; at: number }[] = [];
     const visit = (parent: Y.XmlElement | Y.XmlFragment) => {
@@ -94,7 +89,6 @@ class Reader {
             child.nodeName,
             (key) => child.getAttribute(key) as unknown,
             at,
-            said,
           );
           if (sign?.kind === 'note' && kind === 'line')
             notes.push({ holder: child, at: passage.text.length - 1 });
@@ -138,7 +132,7 @@ class Reader {
           this.table(child);
           break;
         case 'figure':
-          this.line(child, 'line', undefined, true);
+          this.maker.part();
           break;
         default:
           this.line(child, 'line');
@@ -147,19 +141,11 @@ class Reader {
   }
 
   table(tabular: Y.XmlElement) {
-    const parts = tabular.toArray().filter((c): c is Y.XmlElement => c instanceof Y.XmlElement);
-    const said = parts.find((c) => c.nodeName === 'table_caption');
-    const table = parts.find((c) => c.nodeName === 'table');
-    const rows = (table?.toArray() ?? [])
-      .filter((r): r is Y.XmlElement => r instanceof Y.XmlElement)
-      .map((row) => row.toArray().filter((c): c is Y.XmlElement => c instanceof Y.XmlElement))
-      .filter((row) => row.length);
-    // A table without cells is not shown, and is not read.
-    if (!rows.length) return;
-    if (said) this.line(said, 'line', undefined, true);
-    else this.holders[this.maker.begin('line', undefined, true).index] = null;
+    const within = (parent: Y.XmlElement) =>
+      parent.toArray().filter((c): c is Y.XmlElement => c instanceof Y.XmlElement);
     this.maker.inCells++;
-    for (const row of rows) for (const cell of row) this.blocks(cell);
+    for (const table of within(tabular))
+      for (const row of within(table)) for (const cell of within(row)) this.blocks(cell);
     this.maker.inCells--;
   }
 }
@@ -285,8 +271,7 @@ function putWords(tr: Transform, pos: number, words: string, marks: readonly Mar
  * What is found replaced in a document, as an editor would replace it: what
  * ran across paragraphs joins them, the first keeping its kind; a paragraph
  * break splits the paragraph, the part after it of the same kind; where a
- * line cannot be split, as what is said of a figure or the text of a note, a
- * break within the line is put in instead.
+ * line cannot be split, as the text of a note, a break within the line is put in instead.
  */
 function replaceInDoc(doc: Node, from: number, to: number, text: string): Transform {
   const tr = new Transform(doc);

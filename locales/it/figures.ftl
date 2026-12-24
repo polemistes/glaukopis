@@ -118,7 +118,6 @@ figures-targets-none = Non c'è ancora nulla a cui rimandare: nessuna figura, ne
 figures-picture-absent = L'immagine non è su questo dispositivo
 # A picture that is on this computer and could not be read: the reason is what the reading said.
 figures-picture-unread = L'immagine non si è potuta leggere: { $reason }
-figures-caption-placeholder = Ciò che si dice dell'immagine
 
 # One place for files (ADR 0070): the kind of an image that is a drawing.
 figures-kind-svg = SVG, un disegno
@@ -128,5 +127,3 @@ figures-versions = Versioni
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
 
-# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
-figures-number = Numero

@@ -32,7 +32,7 @@
   import { lengthTold, mmBoth } from '../told';
   import { isPictureBox, stepOf } from '../ways';
   import { awayEdges, awayLine, goingOfBox, goingOfPicture } from './around';
-  import { areaWithCaption, bounds, placeableOf, placedSaid } from './placing';
+  import { areaWithCaptions, bounds, placeableOf, placedSaid } from './placing';
   import { dragged, HANDLES, placeOf, sidesOf, type Handle } from './sizing';
 
   interface Props {
@@ -66,8 +66,10 @@
   const placeable = $derived.by(() => {
     const there = now?.there;
     if (!now || !there?.thing || !there.box || there.area.turns?.length) return null;
-    const placed = placeableOf(adjusting.about.project, now.way, there);
-    return placed && { placed, thing: there.thing, area: areaWithCaption(there.box, there.thing) };
+    const { project } = adjusting.about;
+    const placed = placeableOf(project, now.way, there);
+    const area = placed && areaWithCaptions(project, there.box, there.thing);
+    return placed && area && { placed, thing: there.thing, area };
   });
 
   /** The dashed line about what is taken that is how near text may come, with the dial it turns. */
@@ -92,7 +94,8 @@
     const going = goingOfPicture(look);
     const dial = adjusting.dialOf('away');
     if (going === 'none' || !dial || typeof look.away !== 'number' || !there.thing) return null;
-    const line = awayLine(areaWithCaption(there.box, there.thing), look.away, going, look);
+    const area = areaWithCaptions(adjusting.about.project, there.box, there.thing);
+    const line = awayLine(area, look.away, going, look);
     return line && { line, going, dial, value: look.away };
   });
 

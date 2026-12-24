@@ -2,21 +2,20 @@
 
 import { open as openFile } from '@tauri-apps/plugin-dialog';
 import type { Node } from 'prosemirror-model';
-import { NodeSelection, Selection, TextSelection, type Command } from 'prosemirror-state';
+import { NodeSelection, TextSelection, type Command } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount, untrack } from 'svelte';
 import { currentProject } from '$lib/editor/base/references.svelte';
-import type { DesignShown, Written as NumberWritten } from '$lib/api/design';
-import { labelsAt } from '$lib/document/designs';
+import type { DesignShown } from '$lib/api/design';
 import {
-  figureWidth,
-  flow,
-  labelOf,
-  stand,
-  tableWidth,
-  withLabel,
-  type Labelled,
-} from '$lib/project/model/schema';
+  captionEnd,
+  groupAt,
+  hasCaptionAt,
+  removeGroup,
+  setCaption,
+} from '$lib/editor/base/captions';
+import { textAfter } from '$lib/editor/base/commands';
+import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
 import { hooksOf, OPEN, passing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
@@ -25,17 +24,10 @@ import { fileEnding } from '$lib/util/file-name';
 import { openMenu } from '$lib/ui/menu.svelte';
 import { belongs, Panel } from '$lib/ui/panel';
 import FigurePanel from './FigurePanel.svelte';
-import { givingWay } from './row';
+import { givingWay, layRow } from './row';
 import FormulaPanel from './FormulaPanel.svelte';
 import { showFormula } from './math.svelte';
-import {
-  captionLabel,
-  formsOf,
-  numbering,
-  pointerText,
-  topOf,
-  type Numbers,
-} from './numbering.svelte';
+import { formsOf, numbering, pointerText, topOf, type Numbers } from './numbering.svelte';
 import { pictures, PICTURE_ENDINGS, showPicture } from '$lib/files/pictures.svelte';
 import {
   canStandBeside,
@@ -49,7 +41,7 @@ import {
 
 /** What the panel of a formula can be asked. */
 interface Written {
-  written: () => { tex: string; label: string | null };
+  written: () => string;
   focus: () => void;
 }
 
@@ -125,61 +117,10 @@ export function showPlacing(
   }
 }
 
-/**
- * The number of a figure or an equation: that of its place among those of
- * its kind in the text it stands in. Nothing, when the text is not part of
- * the document, or the thing has no number.
- */
-export function numberOf(
-  view: EditorView,
-  kind: 'figure' | 'table' | 'equation',
-  pos: number | undefined,
-): NumberWritten | null {
-  const of = documentOf(view);
-  if (!of || pos === undefined) return null;
-  let index = 0;
-  view.state.doc.nodesBetween(0, Math.min(pos, view.state.doc.content.size), (node, at) => {
-    if (at >= pos) return false;
-    // A table is a `tabular` in the text.
-    if (node.type.name !== (kind === 'table' ? 'tabular' : kind)) return !node.isTextblock;
-    // An equation in which nothing is written yet is not counted.
-    if (kind !== 'equation' || String(node.attrs.tex ?? '').trim()) index++;
-    return false;
-  });
-  return of.numbers.within.get(of.element)?.[kind][index] ?? null;
-}
-
-/**
- * What the labels of the document are, for a thing of a kind in the text of an
- * editor: that of all of the kind that say none of their own, and those of the
- * writer's own that the document has. Nothing of what is no part of a document.
- */
-export function labelsIn(view: EditorView, kind: Labelled): { usually: string; own: string[] } {
-  const of = documentOf(view);
-  const project = currentProject();
-  if (!of || !project) return { usually: '', own: [] };
-  return { usually: labelsAt(project, of.at)[kind], own: of.numbers.labels };
-}
-
-/** Puts the cursor after a block, in a paragraph that is made if there is none. */
+/** Puts the cursor after a block and its captions, in a paragraph that is made if there is none. */
 function cursorAfter(view: EditorView, pos: number) {
-  const { state } = view;
-  const node = state.doc.nodeAt(pos);
-  if (!node) return;
-  const after = pos + node.nodeSize;
-  const resolved = state.doc.resolve(after);
-  const tr = state.tr;
-  if (
-    !resolved.nodeAfter ||
-    !resolved.nodeAfter.isTextblock ||
-    resolved.nodeAfter.type.spec.isolating
-  ) {
-    const paragraph = state.schema.nodes.paragraph;
-    if (paragraph && resolved.parent.canReplaceWith(resolved.index(), resolved.index(), paragraph))
-      tr.insert(after, paragraph.create());
-  }
-  tr.setSelection(Selection.near(tr.doc.resolve(Math.min(after + 1, tr.doc.content.size)), 1));
-  view.dispatch(tr.scrollIntoView());
+  const group = groupAt(view.state, pos);
+  if (group) view.dispatch(textAfter(view.state.tr, group.to).scrollIntoView());
 }
 
 /**
@@ -194,7 +135,7 @@ export class FormulaView implements NodeView {
   #getPos: () => number | undefined;
   #display: boolean;
   #tex = $state('');
-  /** Rises when the text around the equation has changed, and its number may have. */
+  /** Rises when what is said of the equation has changed. */
   #moved = $state(0);
   #stop: () => void;
   #panel: Panel | null = null;
@@ -226,14 +167,6 @@ export class FormulaView implements NodeView {
         $effect(() => {
           void this.#moved;
           showPlacing(this.dom, this.#node.attrs, usualIn(this.#view, 'equation'), 'equation');
-        });
-        $effect(() => {
-          void this.#moved;
-          // Only what has a label, its own or that of all formulas, is given a number.
-          const number = numberOf(this.#view, 'equation', this.#getPos());
-          const shown = number?.whole ?? '';
-          if (!shown) delete this.dom.dataset.number;
-          else if (this.dom.dataset.number !== shown) this.dom.dataset.number = shown;
         });
       }
     });
@@ -273,16 +206,16 @@ export class FormulaView implements NodeView {
       props: {
         tex: this.#tex,
         display: this.#display,
-        label: labelOf(this.#node.attrs, 'equation'),
-        usually: labelsIn(this.#view, 'equation').usually,
+        captioned: hasCaptionAt(this.#view.state, this.#getPos()),
         align: stand(this.#node.attrs.align),
         usual: usualIn(this.#view, 'equation'),
         beside: besideAt(this.#view, this.#getPos()),
         onplace: (change: { align?: string }) => this.#place(change),
         onbeside: () => this.#move(standBeside),
         onalone: () => this.#move(standAlone),
-        ondone: (tex: string, label: string | null) => this.#leave(tex, label),
-        oncancel: () => this.#leave(this.#tex, labelOf(this.#node.attrs, 'equation')),
+        oncaption: (on: boolean) => this.#caption(on),
+        ondone: (tex: string) => this.#leave(tex),
+        oncancel: () => this.#leave(this.#tex),
       },
     });
     this.#mounted = mounted;
@@ -291,6 +224,17 @@ export class FormulaView implements NodeView {
       if (this.#panel === panel) this.#written?.focus();
     });
     window.addEventListener('pointerdown', this.#outside, true);
+  }
+
+  /** Gives the equation a caption, or takes it away. What is being written is kept first. */
+  #caption(on: boolean) {
+    const written = this.#written?.written();
+    this.#close();
+    if (written && !this.#keep(written)) return;
+    const pos = this.#getPos();
+    const view = this.#view;
+    if (pos !== undefined) setCaption(pos, on)(view.state, view.dispatch);
+    view.focus();
   }
 
   /** Says where the equation stands. What is being written is kept first. */
@@ -303,7 +247,7 @@ export class FormulaView implements NodeView {
     if (!node || node.type !== this.#node.type) return;
     const tr = view.state.tr.setNodeMarkup(pos, undefined, {
       ...node.attrs,
-      ...(written?.tex ? { tex: written.tex, ...this.#labelled(node, written.label) } : {}),
+      ...(written ? { tex: written } : {}),
       ...change,
     });
     // The equation stays the one that is selected, and its panel open.
@@ -315,7 +259,7 @@ export class FormulaView implements NodeView {
     const written = this.#written?.written();
     const view = this.#view;
     this.#close();
-    if (written && !this.#keep(written.tex, written.label)) return;
+    if (written !== undefined && !this.#keep(written)) return;
     const pos = this.#getPos();
     if (pos !== undefined) how(pos)(view.state, view.dispatch);
   }
@@ -326,38 +270,32 @@ export class FormulaView implements NodeView {
     // What was written is kept; the cursor goes where the pointer puts it.
     const written = this.#written?.written();
     this.#close();
-    if (written) this.#keep(written.tex, written.label);
+    if (written !== undefined) this.#keep(written);
   };
 
-  /** What is said of an equation's label where it is kept: nothing where that is as it was, which keeps how an earlier version said it. */
-  #labelled(node: Node, label: string | null) {
-    return this.#display && label !== labelOf(node.attrs, 'equation') ? withLabel(label) : {};
-  }
-
   /** Keeps what was written. A formula left empty was not wanted. Returns whether it is still there. */
-  #keep(tex: string, label: string | null): boolean {
+  #keep(tex: string): boolean {
     const pos = this.#getPos();
     if (pos === undefined) return false;
     const view = this.#view;
     const node = view.state.doc.nodeAt(pos);
     if (!node || node.type !== this.#node.type) return false;
     if (!tex) {
-      view.dispatch(view.state.tr.delete(pos, pos + node.nodeSize));
+      // An equation that was not wanted goes with the number it was given.
+      const tr = this.#display ? removeGroup(view.state, pos) : null;
+      view.dispatch(tr ?? view.state.tr.delete(pos, pos + node.nodeSize));
       return false;
     }
-    const labelled = this.#labelled(node, label);
-    if (tex !== node.attrs.tex || Object.keys(labelled).length) {
-      const attrs = this.#display ? { ...node.attrs, tex, ...labelled } : { tex };
-      view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs));
-    }
+    if (tex !== node.attrs.tex)
+      view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, tex }));
     return true;
   }
 
   /** Closes the panel and goes on writing after the formula. */
-  #leave(tex: string, label: string | null) {
+  #leave(tex: string) {
     const view = this.#view;
     this.#close();
-    const there = this.#keep(tex, label);
+    const there = this.#keep(tex);
     const pos = this.#getPos();
     if (there && pos !== undefined) {
       if (this.#display) cursorAfter(view, pos);
@@ -421,20 +359,53 @@ export async function choosePicture(
 }
 
 /**
- * A figure: the picture, and under it what is said of it, which is written
- * where it stands. Pressing the picture selects the figure, and opens a panel
- * with the rest that can be said of it.
+ * What stands beside each other, with their captions among them: each caption
+ * under its own, or over it where it is a table's (`placing.css`).
+ */
+export class RowView implements NodeView {
+  dom: HTMLElement;
+  contentDOM: HTMLElement;
+  #type: Node['type'];
+
+  constructor(node: Node) {
+    this.#type = node.type;
+    this.dom = document.createElement('div');
+    this.dom.className = 'row-of';
+    this.dom.dataset.row = '';
+    this.contentDOM = this.dom;
+    this.#lay();
+  }
+
+  /** What is in it is drawn after it. */
+  #lay() {
+    requestAnimationFrame(() => layRow(this.dom));
+  }
+
+  update(node: Node): boolean {
+    if (node.type !== this.#type) return false;
+    this.#lay();
+    return true;
+  }
+
+  ignoreMutation(mutation: { type: string; target: globalThis.Node }): boolean {
+    // How wide its columns are is said here.
+    return mutation.type === 'attributes' && mutation.target === this.dom;
+  }
+}
+
+/**
+ * A figure: the picture. Pressing it selects the figure, and opens a panel
+ * with what can be said of it.
  */
 export class FigureView implements NodeView {
   dom: HTMLElement;
-  contentDOM: HTMLElement;
   #picture: HTMLElement;
   #img: HTMLImageElement;
   #node: Node;
   #view: EditorView;
   #getPos: () => number | undefined;
   #file = $state.raw<{ file: string; extension: string }>({ file: '', extension: '' });
-  /** Rises when the figure or the text around it has changed, and its number may have. */
+  /** Rises when what is said of the figure has changed. */
   #moved = $state(0);
   #stop: () => void;
   #panel: Panel | null = null;
@@ -456,8 +427,7 @@ export class FigureView implements NodeView {
     // Its shape decides its share of a row where no width is said of it.
     this.#img.addEventListener('load', () => this.#share(figureWidth(this.#node.attrs.width)));
     this.#picture.append(this.#img);
-    this.contentDOM = document.createElement('figcaption');
-    this.dom.append(this.#picture, this.contentDOM);
+    this.dom.append(this.#picture);
     this.dom.addEventListener(OPEN, this.#asked);
     this.#read();
 
@@ -474,14 +444,6 @@ export class FigureView implements NodeView {
         void this.#moved;
         showPlacing(this.dom, this.#node.attrs, usualIn(this.#view, 'figure'), 'figure');
       });
-      // The word and the number before what is said of it, as the document has them.
-      $effect(() => {
-        void this.#moved;
-        const number = numberOf(this.#view, 'figure', this.#getPos());
-        const label = captionLabel(number, this.#node.content.size > 0);
-        if (!label) delete this.contentDOM.dataset.label;
-        else if (this.contentDOM.dataset.label !== label) this.contentDOM.dataset.label = label;
-      });
     });
     this.#picture.addEventListener('click', this.#press);
   }
@@ -494,7 +456,6 @@ export class FigureView implements NodeView {
     this.#share(figureWidth(a.width));
     this.#picture.dataset.name = String(a.name ?? '');
     this.#img.alt = String(a.alt ?? '');
-    this.dom.classList.toggle('uncaptioned', this.#node.content.size === 0);
     this.#moved++;
   }
 
@@ -509,6 +470,7 @@ export class FigureView implements NodeView {
     const { naturalWidth: w, naturalHeight: h } = this.#img;
     const share = width < 100 ? width : w > 0 && h > 0 ? (100 * w) / h : 100;
     this.dom.style.setProperty('--share', `${share}%`);
+    layRow(this.dom.parentElement);
   }
 
   /**
@@ -521,29 +483,34 @@ export class FigureView implements NodeView {
     const view = this.#view;
     const resolved = view.state.doc.resolve(pos);
     const row = resolved.parent;
-    const items = this.dom.parentElement?.children;
-    const all = row.type.name === 'row' && items && items.length === row.childCount;
+    // What stands beside it, each with where it stands; the captions among them stand under or over their own.
+    const beside: { node: Node; at: number }[] = [];
+    row.forEach((node, offset) => {
+      if (!node.isTextblock) beside.push({ node, at: resolved.start() + offset });
+    });
+    const items = [...(this.dom.parentElement?.children ?? [])].filter((el) =>
+      el.matches('.figure'),
+    );
     if (
-      !all ||
-      !Array.from({ length: row.childCount }, (_, n) => row.child(n)).every(
-        (c) => c.type === this.#node.type,
-      )
+      row.type.name !== 'row' ||
+      items.length !== beside.length ||
+      !beside.every(({ node }) => node.type === this.#node.type)
     ) {
       this.#change({ width });
       return;
     }
     // The shares they have now, as they are drawn.
     const whole = this.dom.parentElement!.getBoundingClientRect().width || 1;
-    const shares = Array.from(items, (item) => (100 * item.getBoundingClientRect().width) / whole);
-    const at = resolved.index();
-    const widths = givingWay(shares, at, width);
+    const shares = items.map((item) => (100 * item.getBoundingClientRect().width) / whole);
+    const widths = givingWay(
+      shares,
+      beside.findIndex(({ at }) => at === pos),
+      width,
+    );
     let tr = view.state.tr;
-    let child = resolved.start();
-    for (let n = 0; n < row.childCount; n++) {
-      const node = row.child(n);
-      tr = tr.setNodeMarkup(child, undefined, { ...node.attrs, width: widths[n] });
-      child += node.nodeSize;
-    }
+    beside.forEach(({ node, at }, n) => {
+      tr = tr.setNodeMarkup(at, undefined, { ...node.attrs, width: widths[n] });
+    });
     view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
   }
 
@@ -602,8 +569,7 @@ export class FigureView implements NodeView {
         name: String(a.name ?? ''),
         alt: String(a.alt ?? ''),
         width: figureWidth(a.width),
-        label: labelOf(a, 'figure'),
-        ...labelsIn(this.#view, 'figure'),
+        captioned: hasCaptionAt(this.#view.state, this.#getPos()),
         align: stand(a.align),
         flow: flow(a.flow),
         usual: usualIn(this.#view, 'figure'),
@@ -616,15 +582,13 @@ export class FigureView implements NodeView {
           this.#picture.style.width = `${figureWidth(width)}%`;
           this.#share(figureWidth(width));
         },
-        // A label said is said in place of how an earlier version said it.
         onchange: (change) => {
           // A width said in a row makes the others give way.
           if (Object.keys(change).length === 1 && typeof change.width === 'number')
             return this.#widen(change.width);
-          this.#change(
-            'label' in change ? { ...change, ...withLabel(change.label ?? null) } : change,
-          );
+          this.#change(change);
         },
+        oncaption: (on) => this.#move((pos) => setCaption(pos, on)),
         onreplace: () => void this.#replace(),
         onversion: (f) => {
           this.#change({ file: f.hash, extension: fileEnding(f.name), name: f.name });
@@ -650,12 +614,13 @@ export class FigureView implements NodeView {
     this.#leave();
   };
 
-  /** Puts the figure beside what is before it, or by itself again. */
+  /** Puts the figure beside what is before it, or by itself again, or gives it a caption or takes that away. */
   #move(how: (pos: number) => Command) {
     const pos = this.#getPos();
     const view = this.#view;
     this.#close();
     if (pos !== undefined) how(pos)(view.state, view.dispatch);
+    view.focus();
   }
 
   /** The panel follows the picture as it grows and shrinks. */
@@ -675,34 +640,21 @@ export class FigureView implements NodeView {
     const pos = this.#getPos();
     const view = this.#view;
     this.#close();
-    if (pos !== undefined) {
-      const node = view.state.doc.nodeAt(pos);
-      if (node) {
-        const tr = view.state.tr.delete(pos, pos + node.nodeSize);
-        // The cursor goes into the text beside where the figure stood, and
-        // not onto what stands by itself there, which would open it.
-        const at = tr.doc.resolve(Math.min(pos, tr.doc.content.size));
-        const beside =
-          Selection.findFrom(at, -1, true) ??
-          Selection.findFrom(at, 1, true) ??
-          Selection.near(at, -1);
-        view.dispatch(tr.setSelection(beside));
-      }
-    }
+    const tr = pos === undefined ? null : removeGroup(view.state, pos);
+    if (tr) view.dispatch(tr);
     view.focus();
   }
 
-  /** Closes the panel and puts the cursor into what is said of the figure. */
+  /** Closes the panel and puts the cursor into the caption of the figure, or into the text after it. */
   #leave() {
     const pos = this.#getPos();
     const view = this.#view;
     this.#close();
-    if (pos !== undefined) {
-      const node = view.state.doc.nodeAt(pos);
-      if (node) {
-        const end = pos + node.nodeSize - 1;
-        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, end)));
-      }
+    const group = pos === undefined ? null : groupAt(view.state, pos);
+    if (group) {
+      const caption = captionEnd(view.state.doc, group);
+      const { tr } = view.state;
+      view.dispatch(caption ? tr.setSelection(caption) : textAfter(tr, group.to));
     }
     view.focus();
   }
@@ -739,12 +691,8 @@ export class FigureView implements NodeView {
     return this.#picture.contains(target) && event.type.startsWith('mouse');
   }
 
-  ignoreMutation(mutation: { type: string; target: globalThis.Node }): boolean {
-    // What is written in the caption is the editor's to read; the rest is
-    // set here, and so is the word and the number before the caption.
-    if (mutation.type === 'selection') return false;
-    if (mutation.type === 'attributes' && mutation.target === this.contentDOM) return true;
-    return !this.contentDOM.contains(mutation.target);
+  ignoreMutation(): boolean {
+    return true;
   }
 
   destroy() {

@@ -62,6 +62,8 @@ export const KIND_FACTS: Record<string, KindFacts> = {
   item: f('list', true),
   numbered: f('list', true),
   todo: f('list', true),
+  caption: f('none', false),
+  'table-caption': f('none', false),
   code: f('code', true),
   break: f('none', false),
   draft: f('none', false),
@@ -69,6 +71,7 @@ export const KIND_FACTS: Record<string, KindFacts> = {
   title: f('words', false),
   term: f('words', false),
   mention: f('words', false),
+  'caption-number': f('words', false),
   highlight: f('words', false),
 };
 
@@ -93,6 +96,35 @@ export const renamed = (id: string): string => RENAMED[id] ?? id;
 export interface BasedKind {
   id: string;
   basedOn?: string | null;
+}
+
+/** The kind of the catalogue a kind is, or is based on through the writer's own; text for one based on nothing known. */
+export function baseOf(id: string, own: readonly BasedKind[] = []): string {
+  const seen = new Set<string>();
+  let at = renamed(id);
+  for (let depth = 0; depth < 8 && !seen.has(at); depth++) {
+    seen.add(at);
+    if (KIND_FACTS[at]) return at;
+    const kind = own.find((k) => k.id === at);
+    if (!kind?.basedOn) break;
+    at = renamed(kind.basedOn);
+  }
+  return 'text';
+}
+
+/** The kinds of what is said of something beside it: after an image or an equation, and before a table. */
+export const CAPTION = 'caption';
+export const TABLE_CAPTION = 'table-caption';
+/** The kind of words that a caption begins with from the start: *Figure 1.* */
+export const CAPTION_NUMBER = 'caption-number';
+
+/** Which side of a thing a caption of a kind stands at; nothing of a kind that is none. */
+export function captionSide(
+  kind: string,
+  own: readonly BasedKind[] = [],
+): 'after' | 'before' | null {
+  const base = baseOf(kind, own);
+  return base === CAPTION ? 'after' : base === TABLE_CAPTION ? 'before' : null;
 }
 
 /**

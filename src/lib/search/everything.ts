@@ -28,6 +28,7 @@ import {
   type LabelWords,
   type PointedKind,
 } from '$lib/project/model/labels';
+import { captionFacts, type CaptionFacts } from '$lib/project/model/captions';
 import { endsWritten, linkArrow } from '$lib/project/model/changing/links';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import {
@@ -73,6 +74,8 @@ interface ElementRead {
   heading: boolean;
   include: string | null;
   set: SetOff[];
+  /** What the captions in its text say. */
+  captions: CaptionFacts;
   /** What is said of it as a document, of its own. */
   document: DocumentSettings;
   /**
@@ -163,6 +166,7 @@ export function readProject(
       heading: n.get('heading') !== false,
       include: (n.get('include') as string | null | undefined) || null,
       set: bodyFacts(blocks).set,
+      captions: captionFacts(blocks, own),
       document: (n.get('document') as DocumentSettings | undefined) ?? {},
       tree: pathTo(tree, nodeId)[1] ?? null,
     });
@@ -242,14 +246,15 @@ export function documentsOf(project: ProjectRead): ReadDocument[] {
 /**
  * What words that point say in the document of an element. A document that
  * is searched is not open, and the numbers it is printed with are not known
- * here: what says itself that it has a label is counted one by one from the
- * beginning, each label by itself, a count by the words before it, and nothing else has a number. The document is walked from `top`:
+ * here: a count is counted one by one from the beginning by the words before
+ * it, and an image, a table or an equation is called by the count in its
+ * caption. The document is walked from `top`:
  * the tree under the project that is the document, or the project itself,
  * for the whole of it.
  */
 function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map<string, Pointed> {
   const out = new Map<string, Pointed>();
-  // Each label is counted by itself.
+  // By what stands before the counts.
   const counted = new Map<string, number>();
   const walkBranch = (branch: string, within: Set<string>) => {
     const walk = (id: string, root: boolean) => {
@@ -257,34 +262,34 @@ function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map
       if (!e || e.excluded) return;
       if (!root && e.name && !out.has(id))
         out.set(id, { kind: 'part', number: null, called: '', words: e.name });
-      for (const s of e.set) {
-        if (s.kind === 'count') {
-          const before = s.before ?? '';
-          const n = (counted.get(`#${before}`) ?? 0) + 1;
-          counted.set(`#${before}`, n);
-          const called = `${before}${n}`.replace(/ /g, '\u00a0');
-          if (s.id && !out.has(s.id))
-            out.set(s.id, { kind: s.kind, number: String(n), called, words: s.words });
-          continue;
-        }
-        const label = s.label;
-        const number = label
-          ? String(counted.set(label, (counted.get(label) ?? 0) + 1).get(label))
-          : null;
-        // What a label is called: the word of the document for one of the program's own, else its name.
-        const word =
-          label === 'figure' || label === 'table'
-            ? words[label]
-            : label || words[s.kind === 'table' ? 'table' : 'figure'];
+      /** What the first count in the caption of each thing calls it, by the place of that. */
+      const calls = new Map<number, { number: string; called: string }>();
+      const put = (s: SetOff, nth: number, call?: { number: string; called: string }) => {
+        if (!s.id || out.has(s.id)) return;
+        const word = s.kind === 'figure' || s.kind === 'table' ? words[s.kind] : '';
+        out.set(s.id, {
+          kind: s.kind,
+          number: call?.number ?? null,
+          called: call?.called ?? word,
+          words: e.captions.words.get(nth) || s.words,
+        });
+      };
+      e.set.forEach((s, nth) => {
+        if (s.kind !== 'count') return;
+        const before = s.before ?? '';
+        const n = (counted.get(before) ?? 0) + 1;
+        counted.set(before, n);
+        const closed = /\([^)]*$/.test(before) ? ')' : '';
         // A space that does not break: "Figure" and its number stay on one line.
-        const called =
-          s.kind === 'equation'
-            ? number
-              ? `(${number})`
-              : ''
-            : [word, number].filter(Boolean).join('\u00a0');
-        if (s.id && !out.has(s.id)) out.set(s.id, { kind: s.kind, number, called, words: s.words });
-      }
+        const call = {
+          number: String(n),
+          called: `${before}${n}${closed}`.replace(/ /g, '\u00a0'),
+        };
+        put(s, nth, call);
+        const thing = e.captions.of.get(nth);
+        if (thing !== undefined && !calls.has(thing)) calls.set(thing, call);
+      });
+      e.set.forEach((s, nth) => s.kind !== 'count' && put(s, nth, calls.get(nth)));
       if (!root && e.include && !within.has(e.include))
         walkBranch(e.include, new Set([...within, e.include]));
       for (const child of project.tree.children.get(id) ?? []) walk(child, false);

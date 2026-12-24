@@ -51,8 +51,22 @@ type Part =
   | { kind: 'empty' }
   | { kind: 'own'; blocks: Block[] }
   | { kind: 'passage'; blocks: Block[]; passage: string }
-  | { kind: 'figure'; blocks: Block[]; hash: string; extension: string; name: string }
+  | { kind: 'figure'; blocks: Block[]; hash: string; extension: string; name: string; said: string }
   | { kind: 'file'; hash: string; name: string; extension: string };
+
+/** The words that a figure of the old shape holds itself. */
+function wordsIn(figure: Y.XmlElement): string {
+  const words = (part: Y.XmlText) =>
+    (part.toDelta() as { insert: unknown }[])
+      .map(({ insert }) => (typeof insert === 'string' ? insert : ' '))
+      .join('');
+  return figure
+    .toArray()
+    .map((part) => (part instanceof Y.XmlText ? words(part) : ' '))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function partOf(child: Y.XmlElement): Part {
   if (child.nodeName === 'file')
@@ -70,6 +84,7 @@ function partOf(child: Y.XmlElement): Part {
       hash: text(child.getAttribute('file') as unknown),
       extension: text(child.getAttribute('extension') as unknown),
       name: text(child.getAttribute('name') as unknown),
+      said: wordsIn(child),
     };
   if (child.nodeName === 'paragraph' && blocks.length === 1 && blocks[0].kind === 'paragraph') {
     const p = blocks[0];
@@ -148,6 +163,7 @@ export function piecesOf(fragment: Y.XmlFragment | null | undefined): Piece[] {
         hash: part.hash,
         extension: part.extension,
         name: part.name,
+        said: part.said,
       });
     else
       pieces.push({
@@ -176,7 +192,7 @@ export function eachBlock(blocks: Block[], visit: (block: Block) => void) {
   }
 }
 
-/** Every piece of inline content of the blocks, notes and what is said of figures and tables with it. */
+/** Every piece of inline content of the blocks, notes with it. */
 export function eachInline(blocks: Block[], visit: (inline: Inline) => void) {
   const inlines = (list: Inline[]) => {
     for (const i of list) {
@@ -186,7 +202,6 @@ export function eachInline(blocks: Block[], visit: (inline: Inline) => void) {
   };
   eachBlock(blocks, (b) => {
     if (b.kind === 'paragraph') inlines(b.content);
-    else if (b.kind === 'figure' || b.kind === 'table') inlines(b.caption);
   });
 }
 
@@ -218,7 +233,6 @@ export function metOf(pieces: Piece[]): Met[] {
         }
       };
       if (b.kind === 'paragraph') visit(b.content);
-      else if (b.kind === 'figure' || b.kind === 'table') visit(b.caption);
     });
   }
   return out;

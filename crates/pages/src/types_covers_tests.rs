@@ -8,7 +8,7 @@ use super::page_tests::gallery;
 use super::types_tests::{by_type, by_type_with, filled, of_style, of_type_with, tried};
 use super::whole_tests;
 use crate::read::reading_tests::section;
-use glaukopis_document::fixtures::{kind, para, text};
+use glaukopis_document::fixtures::{captioned, kind, para, text};
 use glaukopis_document::{Block, Contributor, Document, Placed};
 
 /// The language a document is written in, with words of it to fill its text.
@@ -72,18 +72,17 @@ impl Tongue {
 
 /// A picture with what is said of it.
 fn picture((file, extension): &(String, &str), id: &str, caption: &str) -> Block {
-    Block::Figure {
+    let figure = Block::Figure {
         id: id.into(),
         file: file.clone(),
         extension: (*extension).into(),
         name: "a picture".into(),
-        caption: vec![text(caption)],
         alt: "what it shows".into(),
         width: 100,
-        label: None,
         align: None,
         wrap: None,
-    }
+    };
+    captioned(figure, vec![text(caption)])
 }
 
 fn by(doc: &mut Document, title: &str, name: &str) {
@@ -129,8 +128,8 @@ fn a_presentation(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
         };
         let mut table = crate::set::table_tests::table(4, 3, cell);
         table.id = "t1".into();
-        table.caption = vec![text(t.says("Owls counted, winter by winter.", "Ugler talt, vinter for vinter."))];
-        Block::Table(table)
+        let caption = vec![text(t.says("Owls counted, winter by winter.", "Ugler talt, vinter for vinter."))];
+        captioned(Block::Table(table), caption)
     };
     let sections = [
         (1, names[0], vec![t.item(9, 1), t.item(12, 2), t.item(7, 3)]),

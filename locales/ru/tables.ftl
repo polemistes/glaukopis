@@ -81,4 +81,3 @@ tables-drop-on-text = Перетащите таблицу на текст, к к
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Что сказано о таблице

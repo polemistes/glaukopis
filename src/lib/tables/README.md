@@ -9,4 +9,7 @@ whole. How a table looks is told by the design of the document (`figures/table-l
 done. **Do not take it out**: what is said on the pages of one column, row or cell is tied to those
 (`project/model/table-parts.ts`), and would come to stand at another.
 
-Tests beside the files. Scripts: `tables`, `tables-adjusted`, `tables-moved`, `labels`.
+The caption is a paragraph before the table and no part of it (`editor/base/captions.ts`). The bar is not shown while the
+cursor is in it.
+
+Tests beside the files. Scripts: `tables`, `tables-adjusted`, `tables-moved`, `captions`.

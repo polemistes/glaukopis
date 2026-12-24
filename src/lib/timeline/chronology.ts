@@ -46,9 +46,7 @@ export function addChronology(project: Project, at: string): string | null {
   const table: Block = {
     kind: 'table',
     id: newId(),
-    caption: [],
     rows,
-    label: '',
     width: 0,
   };
   project.checkpoint();

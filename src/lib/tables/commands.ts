@@ -28,7 +28,16 @@ import {
 } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import { placeForBlock } from '$lib/editor/base/commands';
-import { flow, labelOf, stand, tableWidth, type Flow, type Stand } from '$lib/project/model/schema';
+import {
+  captionNode,
+  groupAt,
+  captionsAsBegun,
+  hasCaptionAt,
+  removeGroup,
+  withNewCaption,
+} from '$lib/editor/base/captions';
+import { captionKind } from '$lib/project/model/captions';
+import { flow, stand, tableWidth, type Flow, type Stand } from '$lib/project/model/schema';
 import { canStandBeside, inRow } from '$lib/figures/placing';
 import { newId } from '$lib/util/id';
 
@@ -58,7 +67,7 @@ export interface TableOf {
   headerRow: boolean;
   /** Whether the first column holds the headings of the rows. */
   headerColumn: boolean;
-  /** What is said of the table. */
+  /** What its caption says, after what the document begins one with. */
   caption?: string;
 }
 
@@ -97,10 +106,8 @@ export function numberColumns(given: TableOf): boolean[] {
 
 /** The table as it stands in a text. Columns that hold numbers are set to the right. */
 export function tableNode(schema: Schema, given: TableOf): Node | null {
-  const { tabular, table_caption, table, table_row, table_cell, table_header, paragraph } =
-    schema.nodes;
-  if (!tabular || !table_caption || !table || !table_row || !table_cell || !table_header)
-    return null;
+  const { tabular, table, table_row, table_cell, table_header, paragraph } = schema.nodes;
+  if (!tabular || !table || !table_row || !table_cell || !table_header) return null;
   const width = widest(given.rows.map((r) => r.length));
   if (!given.rows.length || !width) return null;
   const numbers = numberColumns(given);
@@ -118,11 +125,21 @@ export function tableNode(schema: Schema, given: TableOf): Node | null {
       }),
     ),
   );
-  const said = (given.caption ?? '').trim();
-  return tabular.create({ id: newId() }, [
-    table_caption.create(null, said ? schema.text(said) : undefined),
-    table.create(null, rows),
-  ]);
+  return tabular.create({ id: newId() }, table.create(null, rows));
+}
+
+/** What a table that is made says in its caption, beside what the document begins one with. */
+const saidOf = (given: TableOf): string => (given.caption ?? '').trim();
+
+/** The table with its caption before it, begun as the document begins one: where it is to say something, or the document has it begin with something. */
+export function captionedTable(state: EditorState, given: TableOf): Node[] | null {
+  const table = tableNode(state.schema, given);
+  const said = saidOf(given);
+  if (!table) return null;
+  const made = withNewCaption(state, table);
+  if (!said) return made;
+  const begun = made.length > 1 ? made[0] : captionNode(state.schema, 'table', []);
+  return [begun.copy(begun.content.append(Fragment.from(state.schema.text(said)))), table];
 }
 
 /** An empty table of so many rows and columns. */
@@ -138,8 +155,8 @@ export function emptyTable(rows: number, columns: number, headerRow = true): Tab
 
 /**
  * Puts a table into the text. `at` is where, when that is not where the
- * cursor is. The cursor goes into the first cell; or, where something is
- * said of the table already, what is said is selected, to be changed.
+ * cursor is. The cursor goes into the first cell; or, where something is said
+ * in its caption, that is selected, to be changed.
  */
 export function insertTable(given: TableOf, at?: number): Command {
   return (state, dispatch) => {
@@ -156,18 +173,17 @@ export function insertTable(given: TableOf, at?: number): Command {
     }
     const where = placeForBlock(from, type);
     if (!where) return false;
-    const node = tableNode(state.schema, given);
-    if (!node) return false;
+    const made = captionedTable(from, given);
+    if (!made) return false;
     if (dispatch) {
-      const tr = state.tr.replaceWith(where.from, where.to, node);
-      const said = node.firstChild!;
-      if (said.content.size) {
-        tr.setSelection(
-          TextSelection.create(tr.doc, where.from + 2, where.from + 2 + said.content.size),
-        );
+      const tr = state.tr.replaceWith(where.from, where.to, made);
+      const said = saidOf(given);
+      if (said) {
+        const end = where.from + 1 + made[0].content.size;
+        tr.setSelection(TextSelection.create(tr.doc, end - said.length, end));
       } else {
-        const first = tr.doc.resolve(where.from + 1 + said.nodeSize + 1);
-        tr.setSelection(Selection.near(first, 1));
+        const table = made.length > 1 ? where.from + made[0].nodeSize : where.from;
+        tr.setSelection(Selection.near(tr.doc.resolve(table + 2), 1));
       }
       dispatch(tr.scrollIntoView());
     }
@@ -195,11 +211,6 @@ export function tableAround(state: EditorState): Around | null {
   return null;
 }
 
-/** Whether the cursor is in what is said of a table. */
-export function inCaption(state: EditorState): boolean {
-  return state.selection.$from.parent.type.name === 'table_caption';
-}
-
 /** Where the rows of a table begin, given where the table stands in the text. */
 function rowsOf(around: Around): { table: Node; start: number } | null {
   let found: { table: Node; start: number } | null = null;
@@ -213,7 +224,7 @@ function rowsOf(around: Around): { table: Node; start: number } | null {
 export interface TableNow {
   pos: number;
   id: string;
-  /** Whether the selection is among the cells, and not in what is said of the table. */
+  /** Whether the selection is among the cells, and is not the table as a whole. */
   cells: boolean;
   rows: number;
   columns: number;
@@ -223,8 +234,8 @@ export interface TableNow {
   headerColumn: boolean;
   /** Where what the cells that are selected hold stands; nothing, where they differ. */
   align: Stand | 'left' | null;
-  /** Its label: null as for all tables, empty for none (`figures/labels.ts`). */
-  label: string | null;
+  /** Whether it has a caption. */
+  captioned: boolean;
   width: number;
   /** Where the table stands, and whether the text flows around it, where that is said of it. */
   stands: Stand;
@@ -258,7 +269,7 @@ export function tableNow(state: EditorState): TableNow | null {
     headerRow: rowIsHeader(map, inner.table, 0),
     headerColumn: columnIsHeader(map, inner.table, 0),
     align,
-    label: labelOf(around.node.attrs, 'table'),
+    captioned: hasCaptionAt(state, around.pos),
     width: tableWidth(around.node.attrs.width),
     stands: stand(around.node.attrs.align),
     flow: flow(around.node.attrs.flow),
@@ -269,8 +280,8 @@ export function tableNow(state: EditorState): TableNow | null {
 // ---- what is done to the whole table ----
 
 /**
- * Does to the table what is done from among its cells, also where the
- * cursor is in what is said of the table: the cursor stays where it is.
+ * Does to the table what is done from among its cells, also where the table
+ * is selected as a whole: what is selected stays so.
  */
 export function inTable(command: Command): Command {
   return (state, dispatch, view) => {
@@ -320,67 +331,32 @@ export function alignCells(to: Stand | 'left'): Command {
   };
 }
 
-/** Says something of the table the cursor is in: its label, how wide it is. A label is said in place of how an earlier version said it. */
+/** Says something of the table the cursor is in, as how wide it is. */
 export function setTable(change: Record<string, unknown>): Command {
   return (state, dispatch) => {
     const around = tableAround(state);
     if (!around) return false;
-    const labelled = 'label' in change ? { numbered: null } : {};
     if (dispatch)
       dispatch(
         state.tr.setNodeMarkup(around.pos, undefined, {
           ...around.node.attrs,
           ...change,
-          ...labelled,
         }),
       );
     return true;
   };
 }
 
-/**
- * Takes something that stands by itself out of the text, with the row it
- * stood in if it stood there alone. Where nothing would be left, an empty
- * paragraph is. The cursor goes into the text beside where it stood.
- */
-function takeOut(state: EditorState, pos: number): Transaction | null {
-  const node = state.doc.nodeAt(pos);
-  if (!node) return null;
-  let $at = state.doc.resolve(pos);
-  let from = pos;
-  let to = pos + node.nodeSize;
-  while ($at.depth > 0 && $at.parent.childCount === 1 && $at.parent.type.name === 'row') {
-    from = $at.before();
-    to = $at.after();
-    $at = state.doc.resolve(from);
-  }
-  const tr = state.tr;
-  const paragraph = state.schema.nodes.paragraph;
-  if ($at.parent.canReplace($at.index(), $at.index() + 1)) {
-    tr.delete(from, to);
-    const $there = tr.doc.resolve(Math.min(from, tr.doc.content.size));
-    tr.setSelection(
-      Selection.findFrom($there, -1, true) ??
-        Selection.findFrom($there, 1, true) ??
-        Selection.near($there, -1),
-    );
-  } else if (paragraph && $at.parent.canReplaceWith($at.index(), $at.index() + 1, paragraph)) {
-    tr.replaceWith(from, to, paragraph.create());
-    tr.setSelection(TextSelection.create(tr.doc, from + 1));
-  } else return null;
-  return tr;
-}
-
-/** Removes the table the cursor is in. */
+/** Removes the table the cursor is in, with its captions. */
 export const removeTable: Command = (state, dispatch) => {
   const around = tableAround(state);
-  const tr = around && takeOut(state, around.pos);
+  const tr = around && removeGroup(state, around.pos);
   if (!tr) return false;
   if (dispatch) dispatch(tr.scrollIntoView());
   return true;
 };
 
-/** Whether nothing is written in the table, nor said of it. */
+/** Whether nothing is written in the table. */
 export function isBlank(tabular: Node): boolean {
   let blank = true;
   tabular.descendants((node) => {
@@ -402,14 +378,32 @@ function atCell(state: EditorState, which: 'first' | 'last'): boolean {
   return at === (which === 'first' ? map.map[0] : map.map[map.map.length - 1]);
 }
 
+/** The table that the cursor stands in a caption before; nothing elsewhere. */
+function captionOf(state: EditorState): Around | null {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.depth < 1 || $from.parent.type.name !== 'paragraph') return null;
+  const parent = $from.node(-1);
+  let pos = $from.after();
+  for (let n = $from.index(-1) + 1; n < parent.childCount; n++) {
+    const node = parent.child(n);
+    if (node.type.name === 'tabular') {
+      const group = groupAt(state, pos);
+      return group && group.from <= $from.before() ? { pos, node } : null;
+    }
+    if (!node.isTextblock) return null;
+    pos += node.nodeSize;
+  }
+  return null;
+}
+
 /**
- * Tab: to the next cell, and from the last cell to a new row. From what is
- * said of the table, to its first cell.
+ * Tab: to the next cell, and from the last cell to a new row. From the
+ * caption before the table, to its first cell.
  */
 export const tabForward: Command = (state, dispatch, view) => {
-  if (inCaption(state)) {
-    const around = tableAround(state);
-    const inner = around && rowsOf(around);
+  const captioned = captionOf(state);
+  if (captioned) {
+    const inner = rowsOf(captioned);
     if (!inner) return false;
     if (dispatch) {
       const first = Selection.near(state.doc.resolve(inner.start), 1);
@@ -432,24 +426,23 @@ export const tabForward: Command = (state, dispatch, view) => {
   return true;
 };
 
-/** Shift-Tab: to the cell before, and from the first cell to what is said of the table. */
+/** Shift-Tab: to the cell before, and from the first cell to the caption before the table, where there is one. */
 export const tabBack: Command = (state, dispatch, view) => {
   if (!isInTable(state)) return false;
   if (goToNextCell(-1)(state, dispatch, view)) return true;
   const around = tableAround(state);
   if (!around || !atCell(state, 'first')) return true;
-  if (dispatch) {
-    const said = around.node.firstChild;
-    const end = around.pos + 1 + (said ? said.nodeSize - 1 : 1);
-    dispatch(state.tr.setSelection(TextSelection.create(state.doc, end)).scrollIntoView());
-  }
+  const group = groupAt(state, around.pos);
+  if (dispatch && group && group.from < around.pos)
+    dispatch(
+      state.tr.setSelection(TextSelection.create(state.doc, around.pos - 1)).scrollIntoView(),
+    );
   return true;
 };
 
 /**
  * Backspace at the beginning of the first cell of a table in which nothing
- * is written, and of which nothing is said: the table was not wanted, and
- * is taken away. In a table that holds something the key does what it does
+ * is written: the table was not wanted, and is taken away. In a table that holds something the key does what it does
  * in any text, and does not harm the table.
  */
 export const removeBlankTable: Command = (state, dispatch) => {
@@ -457,31 +450,12 @@ export const removeBlankTable: Command = (state, dispatch) => {
   if (!selection.empty || !atCell(state, 'first')) return false;
   if (selection.$from.parentOffset > 0 || selection.$from.index(-1) > 0) return false;
   const around = tableAround(state);
-  if (!around || !isBlank(around.node)) return false;
+  if (!around || !isBlank(around.node) || !captionsAsBegun(state, around.pos)) return false;
   return removeTable(state, dispatch);
 };
 
-/** Whether the table is shown with what is said of it under it. */
-function captionBelow(view: EditorView | undefined, pos: number): boolean {
-  const dom = view?.nodeDOM(pos);
-  return dom instanceof HTMLElement && dom.dataset.caption === 'below';
-}
-
-/**
- * The cursor in a table that is come to from over it or from under it: in
- * what is said of it, where that is on the side that is come from, and in
- * its nearest row otherwise.
- */
-function into(
-  state: EditorState,
-  view: EditorView | undefined,
-  around: Around,
-  dir: -1 | 1,
-): Selection | null {
-  const below = captionBelow(view, around.pos);
-  const said = around.node.firstChild;
-  if (said && (dir > 0 ? !below : below))
-    return TextSelection.create(state.doc, around.pos + 1 + (dir > 0 ? 1 : said.nodeSize - 1));
+/** The cursor in the nearest row of a table that is come to from over it or from under it. */
+function into(state: EditorState, around: Around, dir: -1 | 1): Selection | null {
   const inner = rowsOf(around);
   if (!inner) return null;
   const map = TableMap.get(inner.table);
@@ -490,17 +464,12 @@ function into(
 }
 
 /** The cursor beside a table, in what stands before it or after it; between, where there is nothing. */
-function beside(
-  state: EditorState,
-  view: EditorView | undefined,
-  around: Around,
-  dir: -1 | 1,
-): Selection | null {
+function beside(state: EditorState, around: Around, dir: -1 | 1): Selection | null {
   const edge = dir < 0 ? around.pos : around.pos + around.node.nodeSize;
   const $edge = state.doc.resolve(edge);
   const next = dir < 0 ? $edge.nodeBefore : $edge.nodeAfter;
   if (next?.type.name === 'tabular')
-    return into(state, view, { pos: dir < 0 ? edge - next.nodeSize : edge, node: next }, dir);
+    return into(state, { pos: dir < 0 ? edge - next.nodeSize : edge, node: next }, dir);
   if (next) {
     const found = Selection.findFrom($edge, dir, true);
     // Not beyond what stands next to it.
@@ -513,10 +482,7 @@ function beside(
   return Selection.findFrom($edge, dir, true);
 }
 
-/**
- * The arrows up and down at the edges of a table, which is shown with what
- * is said of it over it or under it: the cursor goes where the eye goes.
- */
+/** The arrows up and down at the edges of a table: the cursor goes where the eye goes. */
 export function leaveByArrow(dir: -1 | 1): Command {
   return (state, dispatch, view) => {
     const { selection } = state;
@@ -525,30 +491,14 @@ export function leaveByArrow(dir: -1 | 1): Command {
     const inner = around && rowsOf(around);
     if (!around || !inner) return false;
     if (!view.endOfTextblock(dir < 0 ? 'up' : 'down')) return false;
-    const below = captionBelow(view, around.pos);
-    const said = around.node.firstChild;
-    const caption = said
-      ? TextSelection.create(state.doc, around.pos + 1 + (dir < 0 ? said.nodeSize - 1 : 1))
-      : null;
-    let to: Selection | null = null;
-
-    if (inCaption(state)) {
-      // Towards the table, into its nearest row; away from it, out of the table.
-      if (below ? dir < 0 : dir > 0) {
-        const map = TableMap.get(inner.table);
-        const cell = dir > 0 ? map.map[0] : map.map[map.map.length - map.width];
-        to = Selection.near(state.doc.resolve(inner.start + cell + 1), 1);
-      } else to = beside(state, view, around, dir);
-    } else if (isInTable(state)) {
-      const $cell = selectionCell(state);
-      const { $from } = selection;
-      // Only from the first or the last paragraph of the cell, in a row at the edge.
-      const edge =
-        dir < 0 ? $from.index(-1) === 0 : $from.indexAfter(-1) === $cell.nodeAfter?.childCount;
-      if (!edge || nextCell($cell, 'vert', dir)) return false;
-      // Towards what is said of the table, to that; away from it, out of the table.
-      to = (below ? dir > 0 : dir < 0) ? caption : beside(state, view, around, dir);
-    } else return false;
+    if (!isInTable(state)) return false;
+    const $cell = selectionCell(state);
+    const { $from } = selection;
+    // Only from the first or the last paragraph of the cell, in a row at the edge.
+    const edge =
+      dir < 0 ? $from.index(-1) === 0 : $from.indexAfter(-1) === $cell.nodeAfter?.childCount;
+    if (!edge || nextCell($cell, 'vert', dir)) return false;
+    const to = beside(state, around, dir);
 
     if (!to || to.eq(selection)) return false;
     if (dispatch) dispatch(state.tr.setSelection(to).scrollIntoView());
@@ -627,8 +577,8 @@ export function pasteText(text: string, refused?: (size: TooLarge) => void): Com
 
 /**
  * What was copied from a spreadsheet or a page, in which a table is a
- * `<table>` and nothing more, as this text has its tables: with what is
- * said of them, which is what the table had for a caption, or nothing.
+ * `<table>` and nothing more, as this text has its tables: what it had for a
+ * caption is a paragraph before it.
  * What was copied from a text of ours is as it should be, but for cells
  * that were copied by themselves, which become a table of their own.
  */
@@ -650,9 +600,15 @@ export function tablesOfHtml(html: string): string {
     if (table.parentElement?.closest('table, figure[data-table]')) continue;
     const said = table.querySelector(':scope > caption');
     said?.remove();
-    const figure = wrap(read, null, said);
+    const figure = wrap(read, null);
     table.replaceWith(figure);
     figure.append(table);
+    if (said?.textContent?.trim()) {
+      const caption = read.createElement('p');
+      caption.setAttribute('data-kind', captionKind('table'));
+      caption.append(...said.childNodes);
+      figure.before(caption);
+    }
   }
   return read.body.innerHTML;
 }
@@ -687,12 +643,9 @@ function saneSpans(doc: Document): boolean {
   return changed;
 }
 
-function wrap(doc: Document, rows: Element[] | null, said: Element | null = null): HTMLElement {
+function wrap(doc: Document, rows: Element[] | null): HTMLElement {
   const figure = doc.createElement('figure');
   figure.setAttribute('data-table', '');
-  const caption = doc.createElement('figcaption');
-  if (said) caption.append(...said.childNodes);
-  figure.append(caption);
   if (rows) {
     const table = doc.createElement('table');
     const body = doc.createElement('tbody');

@@ -135,10 +135,6 @@ core-import-document-heading-notes = { $count ->
     [one] Eine Anmerkung zu einer Überschrift steht am Anfang des Textes darunter: eine Überschrift kann keine Anmerkung haben.
    *[other] { $count } Anmerkungen zu Überschriften stehen am Anfang des Textes darunter: eine Überschrift kann keine Anmerkung haben.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Eine Anmerkung in dem, was zu einer Abbildung oder Tabelle gesagt wird, steht dort in Klammern.
-   *[other] { $count } Anmerkungen in dem, was zu Abbildungen oder Tabellen gesagt wird, stehen dort in Klammern.
-}
 core-import-document-headings = { $count ->
     [one] { $count } Überschrift in einem Zitat, einer Liste oder einer Tabelle wird als fetter Absatz eingelesen.
    *[other] { $count } Überschriften in einem Zitat, einer Liste oder einer Tabelle werden als fette Absätze eingelesen.

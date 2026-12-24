@@ -54,6 +54,7 @@ describe('the catalogue', () => {
       'title',
       'term',
       'mention',
+      'caption-number',
       'highlight',
     ]);
     expect(CATALOGUE.map((k) => k.id)).toContain('line');

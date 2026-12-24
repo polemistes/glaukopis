@@ -32,12 +32,11 @@ function plain1(b: Block): Block {
       return { ...b, content: plainInlines(b.content) };
     case 'figure':
       // A figure put in twice is two figures: each is given an id of its own.
-      return { ...b, id: '', caption: plainInlines(b.caption) };
+      return { ...b, id: '' };
     case 'table':
       return {
         ...b,
         id: '',
-        caption: plainInlines(b.caption),
         rows: b.rows.map((row) =>
           row.map((cell) => ({ ...cell, content: plainBlocks(cell.content) })),
         ),

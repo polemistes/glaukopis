@@ -71,12 +71,14 @@ adjust-group-columns = Spalter
 adjust-group-places = Plassering
 adjust-group-shapes = Form
 adjust-group-grid = Rutenett
+# For et nivå: hvordan elementene dets telles.
 adjust-group-counted = Nummerering
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
 adjust-group-folds = Falser
 adjust-group-spine = Rygg
-adjust-group-labels = Etiketter
+# For hele dokumentet: det bildeteksten til et bilde, en tabell og en ligning begynner med, «Figur 1.».
+adjust-group-captions = Bildetekster
 
 ## Bokstaver.
 
@@ -254,15 +256,13 @@ adjust-heading-number = Nummer
     .also = nummerering
 adjust-element-number = Nummer
     .also = nummerering
-adjust-formula-number = Nummerets form
-    .also = formelnummer
-adjust-label = Etikett
-    .also = bildetekst, figur, tabell
-adjust-formula-label = Nummer
-    .also = formelnummer
-adjust-label-figure = Bilder
-adjust-label-table = Tabeller
-adjust-label-equation = Formler
+# Det en bildetekst begynner med, under Bildetekster: for bilder, for tabeller og for ligninger.
+adjust-caption-figure = Bilder
+    .also = figur, etikett, nummer, løpenummer
+adjust-caption-table = Tabeller
+    .also = etikett, nummer, løpenummer
+adjust-caption-equation = Ligninger
+    .also = formel, nummer, løpenummer
 adjust-sign-room = Luft etter
     .also = kulepunkt
 adjust-sign-apart = Utenfor teksten
@@ -272,7 +272,8 @@ adjust-sign-over = På en egen linje
 # Om navnet på et nivå eller en annen del: hvordan nummeret står til det, valgt med ordene i panelet Nivåer (levels-together-…).
 adjust-set-together = Satt sammen
     .also = nummer ved siden av navnet, foran, over, på samme linje
-adjust-sign-first = Nummer til venstre
+# For en formel med bildeteksten ved siden av seg.
+adjust-sign-first = Bildeteksten til venstre
     .also = formelnummer
 adjust-tabs = Tabulatorer
     .also = utpunktering
@@ -297,8 +298,15 @@ adjust-run-room = Luft før teksten
 adjust-entry = Oppføringstekst
     .also = utpunktering
 adjust-field-number = Nummer
+# Hvor mange det til nå har vært med de samme ordene foran.
+adjust-field-count = Løpenummer
 adjust-field-name = Navn
 adjust-field-page = Sidetall
+adjust-field-title = Tittel
+adjust-field-author = Forfatter
+# Of what captions begin with: the name and the number of what stands over it in the document, as the writer calls that: Chapter.
+adjust-field-name-of = { $name }: navn
+adjust-field-number-of = { $name }: nummer
 
 ## Et ord.
 
@@ -524,8 +532,6 @@ adjust-continued-from = Fortsatt fra side
 # En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
 adjust-shrink = Krymp ved behov, ned til
 adjust-fits = Gjør mindre så det får plass
-adjust-again = Start nummerering på nytt i
-    .also = tilpass tekst, skaler tekst
 adjust-box-away = Avstand fra tekst
     .also = tekstflyt, luft
 adjust-away-none = Over teksten

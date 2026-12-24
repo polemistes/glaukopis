@@ -81,4 +81,3 @@ tables-drop-on-text = Upuść tabelę na tekst, do którego należy
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Co się mówi o tabeli

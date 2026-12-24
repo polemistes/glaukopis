@@ -3,6 +3,7 @@ import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Spot } from '$lib/api/pages';
+import { groupAt } from '$lib/editor/base/captions';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from './model/schema';
 import { standBeside } from '$lib/figures/placing';
@@ -33,7 +34,6 @@ const para = (text: string): Block => ({
 const table = (id: string): TableBlock => ({
   kind: 'table',
   id,
-  caption: [{ kind: 'text', text: 'Ships', marks: {} }],
   rows: [
     ['Name', 'Oars', 'Crew'],
     ['Argo', '50', ''],
@@ -50,12 +50,18 @@ const figure: Block = {
   file: 'a'.repeat(64),
   extension: 'png',
   name: '',
-  caption: [{ kind: 'text', text: 'The sea', marks: {} }],
   alt: '',
   width: 100,
 };
 
 const equation: Block = { kind: 'equation', id: 'e', tex: 'a^2+b^2' };
+
+const caption: Block = {
+  kind: 'paragraph',
+  name: 'caption',
+  indent: 0,
+  content: [{ kind: 'text', text: 'The sea', marks: {} }],
+};
 
 /** A document whose text is these blocks, with nothing to undo. */
 function project(blocks: Block[]): Project {
@@ -99,14 +105,14 @@ const block = (v: EditorView, n: number) => {
   return pos;
 };
 
-/** A thing dragged to stand before the block of a number, as the editor drops what it moves. */
+/** A thing dragged with its captions to stand before the block of a number, as the editor drops what it moves. */
 function drag(v: EditorView, name: string, to: number) {
   const from = where(v, name);
-  const node = v.state.doc.nodeAt(from)!;
+  v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, from)));
+  const { nodes, thing } = groupAt(v.state, from)!;
   const target = block(v, to);
-  const tr = v.state.tr.delete(from, from + node.nodeSize);
-  const at = tr.mapping.map(target);
-  tr.replaceRangeWith(at, at, node);
+  const tr = v.state.tr.delete(from, from + thing.nodeSize);
+  tr.insert(tr.mapping.map(target), nodes);
   v.dispatch(tr.setMeta('uiEvent', 'drop'));
 }
 
@@ -291,14 +297,14 @@ describe('what was said of a table on the pages', () => {
   });
 });
 
-describe('what was said of an image and a formula on the pages', () => {
+describe('what was said of an image, its caption and a formula on the pages', () => {
   const things = () => {
-    const p = project([para('One'), figure, equation, para('Two')]);
+    const p = project([para('One'), figure, caption, equation, para('Two')]);
     const all: Adjustment[] = [
       { on: 'picture', from: at(1), said: { width: 90 } },
       { on: 'page', from: at(1), said: { width: 400 } },
-      { on: 'paragraph', from: at(1, 'caption'), said: { size: 8 } },
-      { on: 'paragraph', from: at(2), said: { size: 9 } },
+      { on: 'paragraph', from: at(2), said: { size: 8 } },
+      { on: 'paragraph', from: at(3), said: { size: 9 } },
     ];
     for (const one of all) p.adjust(PROJECT, one);
     p.undoManager.clear();
@@ -308,15 +314,15 @@ describe('what was said of an image and a formula on the pages', () => {
     [
       { on: 'picture', from: at(picture), said: { width: 90 } },
       { on: 'page', from: at(picture), said: { width: 400 } },
-      { on: 'paragraph', from: at(picture, 'caption'), said: { size: 8 } },
+      { on: 'paragraph', from: at(picture + 1), said: { size: 8 } },
       { on: 'paragraph', from: at(formula), said: { size: 9 } },
     ].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 
   it('goes with them where they are dragged, and back by undo', async () => {
     const p = things();
     const v = editor(p);
-    expect(said(p)).toEqual(saidAt(1, 2));
-    drag(v, 'figure', 4);
+    expect(said(p)).toEqual(saidAt(1, 3));
+    drag(v, 'figure', 5);
     await settled();
     expect(said(p)).toEqual(saidAt(3, 1));
     p.undoManager.stopCapturing();
@@ -326,7 +332,7 @@ describe('what was said of an image and a formula on the pages', () => {
     p.undo();
     expect(said(p)).toEqual(saidAt(3, 1));
     p.undo();
-    expect(said(p)).toEqual(saidAt(1, 2));
+    expect(said(p)).toEqual(saidAt(1, 3));
   });
 
   it('goes with them where they are cut and pasted into another document', async () => {
@@ -338,6 +344,6 @@ describe('what was said of an image and a formula on the pages', () => {
     paste(b, copy(a, 'equation', true));
     await settled();
     expect(said(p)).toEqual([]);
-    expect(said(q)).toEqual(saidAt(1, 2));
+    expect(said(q)).toEqual(saidAt(1, 3));
   });
 });

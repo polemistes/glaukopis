@@ -1,8 +1,11 @@
 /** What the rows of everything about one thing need that is no markup (`Row.svelte`). */
 
 import { t } from '$lib/i18n';
-import type { DialOf } from '../adjusting';
+import type { AllTold } from '$lib/api/pages';
+import type { DialOf, Taken } from '../adjusting';
 import { tabField, type FieldOf } from '../fields/fields-text';
+import type { About } from '../told';
+import { divisionsOf } from './groups';
 
 /** The fields that stand under their name, with all the room there is. */
 export const UNDER: ReadonlySet<DialOf> = new Set([
@@ -11,6 +14,7 @@ export const UNDER: ReadonlySet<DialOf> = new Set([
   'widths',
   'panels',
   'fields',
+  'begins',
   'designs',
   'colours',
   'fonts',
@@ -24,13 +28,20 @@ export function shareRead(written: string): number | null {
   return Math.round((found[1] ? -share : share) * 1e6) / 1e6;
 }
 
-/** What can be put into the words of an entry of a contents. */
-export function entryFields(): FieldOf[] {
-  const field = (said: string, name: string): FieldOf => ({ said: `{${said}}`, name: t(name) });
-  return [
-    field('number', 'adjust-field-number'),
-    field('name', 'adjust-field-name'),
-    field('page', 'adjust-field-page'),
-    tabField(),
-  ];
+/** What can be put into words that have fields: those of an entry of a contents, or what captions begin with. */
+export function fieldsOf(id: string, taken: Taken, about: About): FieldOf[] {
+  const field = (said: string, name: string, args?: Record<string, string>): FieldOf => ({
+    said: `{${said}}`,
+    name: t(`adjust-field-${name}`, args),
+  });
+  if (id === 'entry')
+    return [field('number', 'number'), field('name', 'name'), field('page', 'page'), tabField()];
+  const divisions = divisionsOf(about, taken.whole as AllTold | null | undefined);
+  const each = divisions.length
+    ? divisions.flatMap(({ value, label }) => [
+        field(`name-${value}`, 'name-of', { name: label }),
+        field(`number-${value}`, 'number-of', { name: label }),
+      ])
+    : [field('name-1', 'name'), field('number-1', 'number')];
+  return [field('count', 'count'), ...each, field('title', 'title'), field('author', 'author')];
 }

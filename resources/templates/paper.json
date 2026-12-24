@@ -33,6 +33,11 @@
         "boxes": {"number": {"foot": -40}}
       }
     },
+    "captions": {
+      "figure": {"text": "@figure {count}.\u2002"},
+      "table": {"text": "@table {count}.\u2002"},
+      "equation": {"text": "({count})"}
+    },
     "styles": {
       "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
       "heading-section": {"weight": 700, "size": 14, "lineSpacing": 18, "sign": "1", "before": 27, "after": 9},

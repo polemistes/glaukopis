@@ -53,6 +53,9 @@ doing-back = Plasser bakerst
 # Teksten i boksen fortsetter i en annen boks.
 doing-go-on = Fortsett i en annen boks
     .also = lenke, tråd, neste, full, plass
+# En bryter: gir bildet, tabellen eller ligningen en bildetekst, eller tar den bort.
+doing-caption = Bildetekst
+    .also = etikett, nummer, løpenummer, tekst
 # Gir en bildetekst til hvert bilde, hver tabell og hver formel som ikke har noen.
 doing-captions = Legg til bildetekster
     .also = figur, tabell, etikett, nummer, tell

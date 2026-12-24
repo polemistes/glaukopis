@@ -78,8 +78,8 @@ describe('the order of the document', () => {
     expect(compareKeys(keyOf(order, p('a', 1), 5), note)).toBeGreaterThan(0);
   });
 
-  it('has what is said of a table before what is in its cells', () => {
-    const said = keyOf(order, { element: 'a', steps: [{ block: 2 }, 'caption'] }, 9);
+  it('has the caption of a table before what is in its cells', () => {
+    const said = keyOf(order, p('a', 1), 9);
     const cell = keyOf(
       order,
       { element: 'a', steps: [{ block: 2 }, { cell: [0, 0] }, { block: 0 }] },

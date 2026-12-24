@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 use typst::visualize::ImageKind;
 
-use super::page_tests::{STYLE, design, figure, gallery, in_box, nothing_is_lost};
+use super::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, nothing_is_lost};
 use crate::read::adjusting::Nearer;
 use crate::read::design::Design;
 use crate::read::picture::Framed;
@@ -83,7 +83,7 @@ fn what_is_said_of_one_of_some_pictures_beside_each_other_is_said_of_that_alone(
     let (folder, all) = gallery();
     let doc = of(vec![Block::Row { items: vec![figure(&all[0], "One."), figure(&all[0], "Other.")] }]);
     let said = json!({"showX": 1, "enlarged": 2, "height": 50, "tone": "grey"});
-    let at = json!({"steps": [{"block": 0}, {"of": 1}]});
+    let at = json!({"steps": [{"block": 0}, {"of": 2}]});
     let adjusted = json!([{"id": "1", "element": "e1", "on": "picture", "from": at, "said": said}]);
     let book = book(&doc, &plain(json!({})), adjusted, folder.path());
     let [(_, one, usual), (_, other, framed)] = &pictures(&book.pages[0])[..] else { panic!() };
@@ -94,8 +94,10 @@ fn what_is_said_of_one_of_some_pictures_beside_each_other_is_said_of_that_alone(
 
 /// A picture with the id that a box names it by, `f`.
 fn given(mut picture: Block) -> Block {
-    if let Block::Figure { id, .. } = &mut picture {
-        *id = "f".into();
+    match &mut picture {
+        Block::Figure { id, .. } => *id = "f".into(),
+        Block::Row { items } => items[0] = given(items[0].clone()),
+        _ => {}
     }
     picture
 }
@@ -338,15 +340,11 @@ fn what_a_box_carries_stands_upright_whatever_is_said_of_it() {
 fn words_that_lead_to_what_stands_sideways_lead_to_where_it_is_seen() {
     use glaukopis_document::{Inline, RefForm};
     let (folder, all) = gallery();
-    let Block::Figure { file, extension, name, caption, alt, label, .. } = figure(&all[0], "It is said.") else {
-        panic!()
-    };
-    let (id, width, align, wrap) = ("f".into(), 100, None, None);
-    let shown = Block::Figure { id, file, extension, name, caption, alt, label, width, align, wrap };
+    let shown = given(figure(&all[0], "It is said."));
     let target = Inline::CrossRef { target: "f".into(), form: RefForm::Page };
     let doc = of(vec![glaukopis_document::fixtures::para(vec![text("See "), target, text(".")]), shown]);
     let book = book(&doc, &plain(json!({"sideways": true})), json!([]), folder.path());
-    let there = map::find(&book, &Spot { place: at(&[Step::Block(1), Step::Caption]), at: 1 }, 1).unwrap();
+    let there = map::find(&book, &Spot { place: at(&[Step::Block(2)]), at: 1 }, 1).unwrap();
     // At the right of the picture, and near its foot, where what is said of it begins.
     assert!(there.page == 2 && there.x > 260.0 && there.y > 380.0, "{there:?}");
     let pressed = crate::tell::drawing::pressed(&book.flow, &book.pages, &book.running);
@@ -367,12 +365,11 @@ fn at(steps: &[Step]) -> crate::read::reading::Place {
 #[test]
 fn pictures_to_look_at() {
     let (folder, all) = gallery();
-    let shown = |which: usize, width: u8, side: Option<Stand>, caption: &str| {
-        let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
-            panic!()
-        };
-        let (align, wrap, label) = (side, side.map(|_| true), None);
-        Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, label }
+    let shown = |which: usize, of: u8, side: Option<Stand>, caption: &str| {
+        figure_with(&all[which], caption, |figure| {
+            let Block::Figure { width, align, wrap, .. } = figure else { panic!() };
+            (*width, *align, *wrap) = (of, side, side.map(|_| true));
+        })
     };
     let names = ["Own", "Grey", "Blue", "Cut", "Drawn", "Beside"];
     let one = |n: usize| {

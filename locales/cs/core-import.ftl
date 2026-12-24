@@ -142,11 +142,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } poznámky k nadpisům stojí na začátku textu pod nimi: nadpis poznámku mít nemůže.
    *[other] { $count } poznámek k nadpisům stojí na začátku textu pod nimi: nadpis poznámku mít nemůže.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Poznámka v popisku vyobrazení či tabulky tam stojí v závorkách.
-    [few] { $count } poznámky v popiscích vyobrazení či tabulek tam stojí v závorkách.
-   *[other] { $count } poznámek v popiscích vyobrazení či tabulek tam stojí v závorkách.
-}
 core-import-document-headings = { $count ->
     [one] { $count } nadpis v citátu, seznamu nebo tabulce je načten jako odstavec tučně.
     [few] { $count } nadpisy v citátu, seznamu nebo tabulce jsou načteny jako odstavce tučně.

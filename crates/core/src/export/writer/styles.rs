@@ -427,7 +427,11 @@ pub fn paragraphs(f: &Form) -> Vec<Style> {
         for (side, to) in [("", hung.caption.align), (" Left", Align::Start), (" Right", Align::End)] {
             let set =
                 Set { before: over, after: under, align: to, with_next: hung.caption_over, ..hung.caption.clone() };
-            s.push(Style::new(format!("{what} Caption{side}"), set).uncounted());
+            // The kind *Table caption* has the name of one of them, and is there already.
+            let name = format!("{what} Caption{side}");
+            if s.iter().all(|one| !one.name.eq_ignore_ascii_case(&name)) {
+                s.push(Style::new(name, set).uncounted());
+            }
         }
     };
     hung(&mut out, "Figure", &f.figures);

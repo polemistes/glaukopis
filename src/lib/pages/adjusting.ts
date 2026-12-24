@@ -28,9 +28,7 @@ import type {
   Spot,
   Step,
 } from '$lib/api/pages';
-import { labelsAt } from '$lib/document/designs';
-import type { Labelled } from '$lib/project/model/schema';
-import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
+import type { Captioned } from '$lib/project/model/captions';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
@@ -60,6 +58,7 @@ export type DialOf =
   | 'language'
   | 'words'
   | 'fields'
+  | 'begins'
   | 'forms'
   | 'sides'
   | 'dash'
@@ -130,8 +129,6 @@ export interface Dial {
   at?: readonly PartOfTable[];
   /** It is of the whole document or of nothing: where notes stand, and how they are counted. */
   whole?: boolean;
-  /** At one place alone it is said in the text itself, as the label of an image is, and not as an adjustment. */
-  inText?: Labelled;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
 }
@@ -270,56 +267,25 @@ export function pathsOf(told: Taken['told'], names: readonly string[]): string[]
   return all.every((path) => path !== undefined) ? all : null;
 }
 
-// ---- the label of an image, a table or a formula ----
+// ---- what can have a caption ----
 
-/** What has a label, of what is taken: an image, a table, a formula on a line of its own, with the way to it in its element. */
-export function labelledOf({
+/** An image, a table or an equation on a line of its own that is taken, with the way to it in its element. */
+export function captionedOf({
   way,
-}: Taken): { kind: Labelled; element: string; steps: Step[] } | null {
+}: Pick<Taken, 'way'>): { of: Captioned; element: string; steps: Step[] } | null {
   const step = stepOf(way);
-  const of = step === 'table' ? way.table : step === 'thing' ? way.thing : undefined;
-  const kind =
+  const it = step === 'table' ? way.table : step === 'thing' ? way.thing : undefined;
+  const of =
     step === 'table'
       ? 'table'
-      : of?.kind === 'picture'
+      : it?.kind === 'picture'
         ? 'figure'
-        : of?.kind === 'formula'
+        : it?.kind === 'formula'
           ? 'equation'
           : null;
-  const element = of?.place.element;
-  if (!of || !kind || !element || isMade(of.place.steps)) return null;
-  return { kind, element, steps: of.place.steps };
-}
-
-/**
- * The label of what is taken: said of it alone in the text, as its panel there
- * says it; everywhere it is that of all images, all tables or all formulas
- * of the document (`labels/figure` and the others), which one by itself can
- * still say otherwise. Nothing of what has none.
- */
-export function labelDial(taken: Taken, { project, at }: About): Dial | null {
-  const of = labelledOf(taken);
-  if (!of) return null;
-  const own = project.labelSaid(of.element, of.steps);
-  if (own === undefined) return null;
-  const usually = labelsAt(project, at)[of.kind];
-  const value = own ?? usually;
-  const { options } = labelChoices(of.kind, value, '', ownLabelsIn(project, at));
-  return {
-    id: 'label',
-    name: t(of.kind === 'equation' ? 'adjust-formula-label' : 'adjust-label'),
-    of: 'choice',
-    value,
-    choices: options.filter((option) => option.value !== NEW_LABEL),
-    unit: 'mm',
-    step: 0,
-    less: '',
-    more: '',
-    here: ['label'],
-    inText: of.kind,
-    paths: [`labels/${of.kind}`],
-    whole: true,
-  };
+  const element = it?.place.element;
+  if (!it || !of || !element || isMade(it.place.steps)) return null;
+  return { of, element, steps: it.place.steps };
 }
 
 // ---- where it can hold ----

@@ -285,7 +285,7 @@ function blocksSeen(fragment: Fragment, seen: Seen, out: Piece[]) {
       out.push({ text: kind === 'parenthetical' ? `(${words})` : words, close });
       continue;
     }
-    // What is said of a figure or a table.
+    // A name, which is a line of its own kind.
     if (child.isTextblock) {
       const words = wordsSeen(child.content, seen);
       if (words) out.push({ text: words, close: false });

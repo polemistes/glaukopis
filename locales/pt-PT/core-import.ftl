@@ -142,11 +142,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } notas em títulos ficam no início do texto que está sob cada um: um título não pode ter nota.
    *[other] { $count } notas em títulos ficam no início do texto que está sob cada um: um título não pode ter nota.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Uma nota na legenda de uma figura ou de uma tabela fica aí, entre parênteses.
-    [many] { $count } notas nas legendas de figuras ou tabelas ficam aí, entre parênteses.
-   *[other] { $count } notas nas legendas de figuras ou tabelas ficam aí, entre parênteses.
-}
 core-import-document-headings = { $count ->
     [one] { $count } título dentro de uma citação, de uma lista ou de uma tabela é trazido como parágrafo em negrito.
     [many] { $count } títulos dentro de citações, listas ou tabelas são trazidos como parágrafos em negrito.

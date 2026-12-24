@@ -112,7 +112,7 @@ try {
   if (shown) {
     const box = shown.boxes.find((b) => b.name === 'picture');
     const picture = box?.things.find((thing) => thing.kind === 'picture');
-    const caption = box?.things.find((thing) => thing.kind === 'caption');
+    const caption = box?.things.find((thing) => thing.style === 'caption');
     const lines = caption?.lines ?? [];
     check(
       'the picture reaches from the spine past the outer edge and the top',

@@ -2,9 +2,8 @@
  * What a search reads of a text: its passages.
  *
  * A passage is a line of text as the writer wrote it: the name of an
- * element, a paragraph (of whatever kind, in a cell as well), what is
- * said of a figure or a table, the text of a note, and the formula of an
- * equation. The passages of a text are numbered in the order they are read,
+ * element, a paragraph (of whatever kind, in a cell as well), the text of
+ * a note, and the formula of an equation. The passages of a text are numbered in the order they are read,
  * and a note is read right after the passage it stands in, so that every
  * reader of the same text numbers them alike: this one, which reads the
  * text as `model/text.ts` gives it, `editors.ts`, which reads an editor, and
@@ -19,8 +18,9 @@
  *
  * Where a search crosses paragraphs, the lines of a text that
  * follow one another are read as one, joined by a paragraph separator
- * (`joined`). The name, a note, an equation, what is said of a figure or a
- * table and the paragraphs of a cell stand apart, and are never joined.
+ * (`joined`). The name, a note, an equation and the paragraphs of a cell
+ * stand apart, and are never joined; and an image, which is no line, parts
+ * what is before it from what is after.
  */
 
 import type { CiteItem, CiteMode } from '$lib/api/text';
@@ -58,7 +58,7 @@ export interface Passage {
   pieces: Piece[];
   /** Of a note: the passage it stands in, and where in it. */
   within?: { passage: number; at: number };
-  /** Of a line that is never joined to those around it: what is said of a figure or a table, a cell. */
+  /** Of a line that is never joined to those around it: of a cell. */
   apart?: true;
   /** A line that begins a run of its own, as the first of a side of a parallel text does. */
   parted?: true;
@@ -167,21 +167,22 @@ export class PassageMaker<Ref = undefined> {
   /**
    * Parts the lines before from those after, in a search across paragraphs:
    * the sides of a parallel text are each read by themselves, and what
-   * follows the parallel text is not joined to its last side.
+   * follows the parallel text is not joined to its last side; nor what
+   * follows an image to what is before it.
    */
   part() {
     this.#parted = true;
   }
 
-  /** Begins a passage; with `apart`, a line that is never joined to others. */
-  begin(kind: Passage['kind'], within?: Passage['within'], apart = false): Passage {
+  /** Begins a passage. */
+  begin(kind: Passage['kind'], within?: Passage['within']): Passage {
     const passage: Passage = {
       index: this.passages.length,
       kind,
       text: '',
       pieces: [],
       ...(within ? { within } : {}),
-      ...(kind === 'line' && (apart || this.inCells > 0) ? { apart: true as const } : {}),
+      ...(kind === 'line' && this.inCells > 0 ? { apart: true as const } : {}),
       ...(kind === 'line' && this.#parted ? { parted: true as const } : {}),
     };
     if (kind === 'line') this.#parted = false;
@@ -201,19 +202,17 @@ export class PassageMaker<Ref = undefined> {
   /**
    * Adds what a thing in the line that is no text stands as (`signOf`).
    * Returns what it was, so that the reader can read a note after the line;
-   * nothing for what stands as nothing, or for a note in what is said of a
-   * figure or a table (`said`), which holds none; `undefined` for what this
-   * version does not know.
+   * nothing for what stands as nothing; `undefined` for what this version
+   * does not know.
    */
   sign(
     passage: Passage,
     name: string,
     attr: (key: string) => unknown,
     ref: Ref,
-    said = false,
   ): Sign | null | undefined {
     const sign = signOf(name, attr, this.labels);
-    if (!sign || (said && sign.kind === 'note')) return sign && null;
+    if (!sign) return sign;
     this.put(passage, sign.kind, sign.text, ref);
     return sign;
   }
@@ -232,9 +231,8 @@ function line(
   inlines: Inline[],
   kind: 'line' | 'note',
   within?: Passage['within'],
-  said = false,
 ): void {
-  const passage = maker.begin(kind, within, said);
+  const passage = maker.begin(kind, within);
   const notes: { content: Inline[]; at: number }[] = [];
   for (const i of inlines) {
     if (i.kind === 'text') {
@@ -242,14 +240,12 @@ function line(
       continue;
     }
     const attrs = i as unknown as Record<string, unknown>;
-    // What is said of a figure or a table holds no note.
-    const sign = maker.sign(passage, NODE_OF[i.kind], (key) => attrs[key], undefined, said);
+    const sign = maker.sign(passage, NODE_OF[i.kind], (key) => attrs[key], undefined);
     // A note within a note is not a thing: it is read as nothing more.
     if (sign?.kind === 'note' && i.kind === 'footnote' && kind === 'line')
       notes.push({ content: i.content, at: passage.text.length - 1 });
   }
-  for (const n of notes)
-    line(maker, n.content, 'note', { passage: passage.index, at: n.at }, false);
+  for (const n of notes) line(maker, n.content, 'note', { passage: passage.index, at: n.at });
 }
 
 function blocks(maker: PassageMaker, list: Block[]): void {
@@ -266,10 +262,9 @@ function blocks(maker: PassageMaker, list: Block[]): void {
         maker.part();
         break;
       case 'figure':
-        line(maker, b.caption, 'line', undefined, true);
+        maker.part();
         break;
       case 'table':
-        line(maker, b.caption, 'line', undefined, true);
         maker.inCells++;
         for (const row of b.rows) for (const cell of row) blocks(maker, cell.content);
         maker.inCells--;

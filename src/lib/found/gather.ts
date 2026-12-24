@@ -18,32 +18,25 @@ import { markName } from '$lib/search/nodes';
 
 export { NO_TEXT };
 
-/** Whether what holds a passage is what is said of a figure or a table, which holds no note. */
-export function isSaid(holder: string): boolean {
-  return holder === 'figure' || holder === 'table_caption';
-}
-
 /**
  * What a thing in the line that is no text stands as in the text of a
  * passage, by the rules the search reads an editor with (`signOf`), so that
  * a passage read here is found again in an editor: one sign for a citation,
  * a note, a formula and words that point; a new line for a break of the
- * line; nothing for a reference mark or a line mark, or for a note in what
- * is said of a figure or a table. What this version does not know is one
- * sign: it is no text, and a text that holds it is not changed.
+ * line; nothing for a reference mark or a line mark. What this version does
+ * not know is one sign: it is no text, and a text that holds it is not
+ * changed.
  */
-export function signIn(holder: string, name: string, attr: (key: string) => unknown): string {
+export function signIn(name: string, attr: (key: string) => unknown): string {
   const sign = signOf(name, attr);
-  if (sign === undefined) return NO_TEXT;
-  if (!sign || (sign.kind === 'note' && isSaid(holder))) return '';
-  return sign.text;
+  return sign === undefined ? NO_TEXT : (sign?.text ?? '');
 }
 
 /** A passage, with where it is in the project. */
 export interface Place extends Passage {
   /** The element whose text it is part of. */
   element: string;
-  /** What holds it in the project: a paragraph, what is said of a figure or a table, or a note. */
+  /** What holds it in the project: a paragraph or a note. */
   holder: Y.XmlElement;
   /** Of a note: the passage it stands in, and where in it. */
   stands?: { passage: string; at: number };
@@ -162,7 +155,7 @@ function read(
       run = null;
       const at = place.text.length;
       // A break of the line is room between words, as it is where the text is read.
-      const sign = signIn(holder.nodeName, child.nodeName, (key) => child.getAttribute(key));
+      const sign = signIn(child.nodeName, (key) => child.getAttribute(key));
       place.text += sign;
       if (!sign) continue;
       if (child.nodeName === 'citation') take(place.taken, at, at + 1);

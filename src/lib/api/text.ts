@@ -193,7 +193,7 @@ export interface BreakBlock {
   what: 'page' | 'column';
 }
 
-/** A picture with what is said of it. The picture is a file of the project. */
+/** A picture. It is a file of the project. A caption is a paragraph after it. */
 export interface FigureBlock {
   kind: 'figure';
   /** By which words in the text point to it. */
@@ -206,20 +206,15 @@ export interface FigureBlock {
   file: string;
   extension: string;
   name: string;
-  caption: Inline[];
   alt: string;
   /** In hundredths of the width of the text. */
   width: number;
-  /** Its label: `figure`, `table` or a name of the writer's own; empty for none, and nothing where it is as is said for all images. */
-  label?: string | null;
 }
 
 export interface EquationBlock {
   kind: 'equation';
   id: string;
   tex: string;
-  /** Its label, `equation` for a number; empty for none, and nothing where it is as is said for all formulas. */
-  label?: string | null;
   align?: Stand;
 }
 
@@ -230,7 +225,7 @@ export interface ParallelBlock {
   right: Block[];
 }
 
-/** Figures, tables and equations that stand beside each other. */
+/** Figures, tables and equations that stand beside each other, each with its captions: after a figure or an equation, before a table. */
 export interface RowBlock {
   kind: 'row';
   items: Block[];
@@ -249,14 +244,11 @@ export interface TableCell {
   align?: Stand;
 }
 
-/** A table, with what is said of it. */
+/** A table. A caption is a paragraph before it. */
 export interface TableBlock {
   kind: 'table';
   id: string;
-  caption: Inline[];
   rows: TableCell[][];
-  /** Its label, as a figure's is. */
-  label?: string | null;
   align?: Stand;
   wrap?: boolean;
   /** In hundredths of the width of the text; nought for as wide as it needs to be. */

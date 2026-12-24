@@ -61,6 +61,8 @@ export type Piece =
       hash: string;
       extension: string;
       name: string;
+      /** The words that stood under it, in a snippet of the old shape. */
+      said?: string;
     }
   | { kind: 'file'; from: number; to: number; hash: string; name: string; extension: string };
 

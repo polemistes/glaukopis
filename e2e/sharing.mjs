@@ -494,7 +494,12 @@ try {
     theirs.length === 1 && readFileSync(join(guest.dataDir, 'library', theirs[0].path), 'utf8') === drawing,
     theirRecord.map((f) => f.name).join(', '),
   );
-  await guest.click('.box .text figure figcaption');
+  // The one who was given it writes beside it: its caption, which the other sees.
+  await guest.click('.box .text figure .picture');
+  await guest.waitFor('.figure-panel [data-caption-switch]', 3000);
+  await sleep(250);
+  await guest.click('.figure-panel [data-caption-switch]');
+  await guest.waitGone('.figure-panel');
   await guest.keys('The shield');
   await guest.screenshot('sharing-7c-figure');
   await guest.press('Escape');

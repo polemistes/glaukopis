@@ -141,14 +141,15 @@ impl Converter<'_> {
     }
 
     /// The label of a figure or a table, as it stands before what is said of
-    /// it: `Figure 1.`, set as the design has it. Nothing for one without a number.
+    /// it: `Figure 1.`, set as the design has it. Nothing for one before which nothing stands, as of one that is
+    /// called by the count in its caption.
     ///
     /// In a word processor the thing's own number in it is a field that counts
     /// it, of its label alone, as one that the writer makes there is: `SEQ
     /// Figure` in Word, a sequence in Writer. So the program counts it on as
     /// the pages do, and lists what has the label by it.
     fn label(&self, kind: Kind, id: &str) -> Vec<Value> {
-        let written = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
+        let written = self.extras.form.things.get(id).filter(|written| !written.whole.trim().is_empty());
         let Some(written) = written else { return Vec::new() };
         let set = &self.hung(kind).label;
         let upper = |mut words: Vec<Value>| {
@@ -207,12 +208,12 @@ impl Converter<'_> {
         }
     }
 
-    /// The label of a figure or a table as words alone, as a line that says where it belongs has it.
+    /// What a figure or a table is called, as a line that says where it belongs has it.
     fn label_words(&self, kind: Kind, id: &str) -> Vec<Value> {
         let written = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
         let Some(written) = written else { return Vec::new() };
         let mut label = Vec::new();
-        tokens(&written.whole.trim().replace(' ', "\u{a0}"), &mut label);
+        tokens(&written.called.trim().replace(' ', "\u{a0}"), &mut label);
         if self.hung(kind).label.caps == Caps::Upper {
             super::pandoc::upper(&mut label);
         }
@@ -379,7 +380,6 @@ impl Converter<'_> {
         file: &str,
         extension: &str,
         name: &str,
-        caption: &[Inline],
         alt: &str,
         place: Place,
         width: f64,
@@ -420,7 +420,7 @@ impl Converter<'_> {
             }
             _ => vec![picture],
         };
-        let said = self.caption(Kind::Figure, &label, caption, id, None, place);
+        let said = self.caption(Kind::Figure, &label, &[], id, None, place);
         let which = if label.is_empty() { name.trim().to_owned() } else { String::new() };
         (self.parts(Kind::Figure, body, said), label, which)
     }
@@ -450,9 +450,7 @@ impl Converter<'_> {
                 body.push(raw("openxml", format!("<!--gk:table stand={} within={}-->", word(place.stand), within)));
                 body.push(inner);
                 // A table of a word processor has no room after it of its own.
-                if self.hung(Kind::Table).caption_over || table.caption.is_empty() {
-                    body.push(raw("openxml", AFTER_TABLE_WORD));
-                }
+                body.push(raw("openxml", AFTER_TABLE_WORD));
             }
             Flavour::Odt => {
                 body.push(raw(
@@ -460,16 +458,14 @@ impl Converter<'_> {
                     format!("<!--gk:table stand={} within={}-->", word(place.stand), within),
                 ));
                 body.push(inner);
-                if self.hung(Kind::Table).caption_over || table.caption.is_empty() {
-                    body.push(raw("opendocument", "<text:p text:style-name=\"GkAfterTable\"/>"));
-                }
+                body.push(raw("opendocument", "<text:p text:style-name=\"GkAfterTable\"/>"));
             }
             Flavour::Plain => body.push(inner),
         }
         // Its place, for what points to it, is in what is said of it; where
         // nothing is said, in a line before it.
         let anchor = x.anchor(&table.id);
-        let said = self.caption(Kind::Table, &label, &table.caption, &table.id, anchor.clone(), place);
+        let said = self.caption(Kind::Table, &label, &[], &table.id, anchor.clone(), place);
         if said.is_empty()
             && let Some(anchor) = anchor
         {
@@ -581,7 +577,7 @@ impl Converter<'_> {
         // paragraph of its own would be a line of its own.
         let anchor = x.anchor(id);
         let name = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).map(str::to_owned);
-        let number = x.form.things.get(id).filter(|w| !w.number.is_empty()).map(|w| w.whole.trim().to_owned());
+        let number = x.form.things.get(id).map(|w| w.whole.trim().to_owned()).filter(|whole| !whole.is_empty());
         // Beside others, an equation stands in the middle of its room.
         let stand = if place.beside { Stand::Center } else { place.stand };
         let math = |tex: &str, with: Option<Value>| {
@@ -900,11 +896,11 @@ impl Converter<'_> {
             place
         };
         match block {
-            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
+            Block::Figure { id, file, extension, name, alt, width, align, wrap } => {
                 let width = f64::from((*width).clamp(5, 100)) / 100.0;
                 // With the text flowing around it, a figure is no wider than leaves room for the text.
                 let place = within(self.place(Some(Kind::Figure), *align, *wrap, width.min(0.6)));
-                let (parts, label, which) = self.figure(id, file, extension, name, caption, alt, place, width);
+                let (parts, label, which) = self.figure(id, file, extension, name, alt, place, width);
                 Some((Some(Kind::Figure), parts, place, label, which))
             }
             Block::Table(table) => {

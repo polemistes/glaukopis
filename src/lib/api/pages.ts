@@ -23,13 +23,11 @@ export type Step =
   | 'number'
   /** A paragraph or another thing, by its number in the text it stands in. */
   | { block: number }
-  /** What is said of a figure or a table. */
-  | 'caption'
   /** A cell of a table, by its row and its number there. */
   | { cell: [number, number] }
   /** One of two texts that stand beside each other: 0 the left, 1 the right. */
   | { side: number }
-  /** One of several things in a row. */
+  /** One of what stands in a row: the things beside each other, with the captions among them. */
   | { of: number }
   /** The note that stands at a place in a paragraph. */
   | { note: number }
@@ -599,11 +597,11 @@ export interface MapCell {
 /**
  * What stands in a box. A table comes before what is in it: the paragraphs of
  * its cells are things of their own, each with its place, in which the steps
- * of the table come first and then that of its cell. What is said of a table
- * is a `caption`, as that of a picture.
+ * of the table come first and then that of its cell. A caption is a text as
+ * any other, after a picture or a formula and before a table.
  */
 export interface MapThing {
-  kind: 'text' | 'note' | 'caption' | 'picture' | 'formula' | 'table';
+  kind: 'text' | 'note' | 'picture' | 'formula' | 'table';
   /** The text it is, or the thing that stands in one. */
   place: TextPlace;
   /** The name of its style in the design. */
@@ -1076,7 +1074,7 @@ export type SettingsKnown = Record<
   | 'lines'
   | 'uses'
   | 'spine'
-  | 'labels'
+  | 'captions'
   | 'parts'
   | 'numbering',
   SettingsOf

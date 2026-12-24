@@ -360,7 +360,7 @@ fn mathematics_in_the_line_and_by_itself() {
         read.sections[0].blocks,
         vec![
             paragraph(vec![text("Where "), Inline::Math { tex: "x_i \\leq \\alpha".into() }, text(" and")]),
-            Block::Equation { id: String::new(), tex: "a^2 + b^2 = c^2".into(), label: None, align: None },
+            Block::Equation { id: String::new(), tex: "a^2 + b^2 = c^2".into(), align: None },
             paragraph(vec![text("holds.")]),
         ]
     );
@@ -507,24 +507,20 @@ fn pictures_become_figures() {
                 file: "a".repeat(64),
                 extension: "png".into(),
                 name: "The shield.png".into(),
-                caption: vec![text("The shield of Achilles")],
                 alt: "A round shield".into(),
                 width: 50,
-                // What is said of it has no word and number before it: nothing is said of its label.
-                label: None,
                 align: None,
                 wrap: None,
             },
+            Block::of_kind("caption", vec![text("The shield of Achilles")]),
             Block::Figure {
                 id: String::new(),
                 file: "a".repeat(64),
                 extension: "png".into(),
                 name: "image2.png".into(),
-                caption: vec![],
                 alt: "A round shield".into(),
                 // As suits a picture of 480 points.
                 width: 50,
-                label: None,
                 align: None,
                 wrap: None,
             },
@@ -553,11 +549,7 @@ fn what_stands_with_a_picture_that_is_said_to_be_a_figure_is_said_of_it() {
         ),
         &none,
     );
-    assert_eq!(read.captions, vec![CaptionFound { written: "Figure 1:".into(), label: "figure".into() }]);
-    // As it is written, with no label, where the numbers are not left out.
-    let Block::Figure { caption, label, .. } = &read.sections[0].blocks[0] else { panic!() };
-    assert_eq!((document::plain(caption), label.as_deref()), ("Figure 1: The shield".into(), Some("")));
-    let read = left_out(read);
+    assert_eq!(read.captions, vec![CaptionFound { written: "Figure 1:".into() }]);
     assert_eq!(
         read.sections[0].blocks,
         vec![
@@ -566,13 +558,13 @@ fn what_stands_with_a_picture_that_is_said_to_be_a_figure_is_said_of_it() {
                 file: "a".repeat(64),
                 extension: "png".into(),
                 name: "1.png".into(),
-                caption: vec![text("The shield")],
                 alt: String::new(),
                 width: 50,
-                label: Some("figure".into()),
                 align: None,
                 wrap: None,
             },
+            // As it is written.
+            Block::of_kind("caption", vec![text("Figure 1: The shield")]),
             paragraph(vec![text("After.")]),
         ]
     );
@@ -603,10 +595,8 @@ fn tables_with_headings_and_spans() {
         row(&[cell("AlignDefault", 1, 1, "3"), cell("AlignDefault", 1, 1, "")]),
     );
     let read = read_json(&doc("{}", &[table]), &none);
-    let Block::Table(table) = &read.sections[0].blocks[0] else { panic!("{:?}", read.sections[0].blocks) };
-    assert_eq!(table.caption, vec![text("Forms of the word")]);
-    // Nothing before what is said of it gives it a label: it is as the document says of all.
-    assert_eq!(table.label, None);
+    assert_eq!(read.sections[0].blocks[0], Block::of_kind("table-caption", vec![text("Forms of the word")]));
+    let Block::Table(table) = &read.sections[0].blocks[1] else { panic!("{:?}", read.sections[0].blocks) };
     assert_eq!(table.width, 80);
     type Shape = (String, u16, u16, bool, Option<Stand>);
     let shape: Vec<Vec<Shape>> = table
@@ -1027,6 +1017,7 @@ fn kinds(blocks: &[Block]) -> Vec<&'static str> {
                 "item" | "numbered" | "todo" => "list",
                 "code" => "code",
                 "headword" | "gloss" => "glossary",
+                "caption" | "table-caption" => "caption",
                 _ => "paragraph",
             },
             Block::Equation { .. } => "equation",
@@ -1038,7 +1029,7 @@ fn kinds(blocks: &[Block]) -> Vec<&'static str> {
         })
         // Paragraphs of a kind that the document groups, by the grouping, once for each run.
         .fold(Vec::new(), |mut out: Vec<&'static str>, k| {
-            if k == "paragraph" || out.last() != Some(&k) {
+            if matches!(k, "paragraph" | "caption") || out.last() != Some(&k) {
                 out.push(k);
             }
             out
@@ -1108,12 +1099,10 @@ fn markdown_with_everything_in_it() {
     assert_eq!(found[0].1.by, By::Key);
     assert_eq!(found[0].1.items, vec![FoundItem { locator: Some("12".into()), ..by_key("nokey") }]);
     assert!(content.contains(&Inline::Math { tex: "x_i \\leq \\alpha".into() }));
-    assert_eq!(kinds(&read.sections[2].blocks), vec!["table", "figure"]);
-    let Block::Figure { caption, alt, width, label, file, extension, name, .. } = &read.sections[2].blocks[1] else {
-        panic!()
-    };
-    assert_eq!(caption, &vec![text("The shield of Achilles")]);
-    assert_eq!((alt.as_str(), *width, label.as_deref()), ("", 50, None));
+    assert_eq!(kinds(&read.sections[2].blocks), vec!["caption", "table", "figure", "caption"]);
+    let Block::Figure { alt, width, file, extension, name, .. } = &read.sections[2].blocks[2] else { panic!() };
+    assert_eq!(read.sections[2].blocks[3], Block::of_kind("caption", vec![text("The shield of Achilles")]));
+    assert_eq!((alt.as_str(), *width), ("", 50));
     assert_eq!(name, "shield.png");
     assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension);
     assert_eq!(read.pictures, vec![file.clone()]);
@@ -1425,29 +1414,6 @@ fn all_text(read: &Imported) -> String {
     text
 }
 
-/// The document as it is made where the writer lets the numbers be left out: the word and the number that each caption
-/// begins with taken out of it, and the label they give given it, as the window does (`documents/numbers.ts`).
-fn left_out(mut read: Imported) -> Imported {
-    let found = read.captions.clone();
-    let each = |caption: &mut Vec<Inline>, label: &mut Option<String>| {
-        let begins = captions::beginning(caption);
-        let room = begins.chars().take_while(|c| c.is_whitespace()).count();
-        let Some(one) = found.iter().find(|f| begins.trim_start().starts_with(&f.written)) else { return };
-        captions::without(caption, room + one.written.chars().count());
-        super::convert::trim(caption);
-        *label = Some(one.label.clone());
-    };
-    for section in &mut read.sections {
-        for block in &mut section.blocks {
-            match block {
-                Block::Figure { caption, label, .. } => each(caption, label),
-                Block::Table(table) => each(&mut table.caption, &mut table.label),
-                _ => {}
-            }
-        }
-    }
-    read
-}
 const TRACKED: &str = "The file has changes that are tracked. The text is brought in as it stands when all of \
                            them are accepted.";
 
@@ -1459,7 +1425,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
         // LibreOffice writes the keywords of a DOCX with nothing but room between them.
         ("captions.docx", vec!["Homer", "the", "shield"], ["A round shield", "The river round the rim"], "Figure 1."),
     ] {
-        let read = left_out(s.read(&written(name)).unwrap());
+        let read = s.read(&written(name)).unwrap();
         assert_eq!(read.title, vec![text("The shield of "), marked("Achilles", &["em"])], "{name}");
         assert_eq!(read.authors, vec![Author { name: "A. Scholar".into(), ..Default::default() }], "{name}");
         assert_eq!(read.keywords, keywords, "{name}");
@@ -1480,7 +1446,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
         assert_eq!(read.remarks, vec![TRACKED.to_owned()], "{name}");
 
         // The frame stood in the paragraph that is before it now.
-        assert_eq!(kinds(&read.sections[1].blocks), vec!["paragraph", "paragraph", "figure"], "{name}");
+        assert_eq!(kinds(&read.sections[1].blocks), vec!["paragraph", "paragraph", "figure", "caption"], "{name}");
         assert_eq!(
             read.sections[1].blocks[..2],
             [
@@ -1489,36 +1455,35 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
             ],
             "{name}"
         );
-        let Block::Figure { caption, label, alt, file, extension, .. } = &read.sections[1].blocks[2] else {
-            panic!("{name}")
-        };
-        assert_eq!(caption, &vec![text("The shield, with its "), marked("rings", &["em"])], "{name}");
-        assert!(label.as_deref() == Some("figure"), "{name}");
+        let Block::Figure { alt, file, extension, .. } = &read.sections[1].blocks[2] else { panic!("{name}") };
+        let Block::Paragraph { content, .. } = &read.sections[1].blocks[3] else { panic!("{name}") };
+        // With the word and the number, as it is written.
+        assert!(document::plain(content).ends_with("The shield, with its rings"), "{name}: {content:?}");
+        assert_eq!(content.last(), Some(&marked("rings", &["em"])), "{name}");
         assert_eq!(alt, shows[0], "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension, "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.width, Some(120), "{name}");
 
         // What is said of the table stood over it.
-        assert_eq!(kinds(&read.sections[2].blocks), vec!["table", "paragraph"], "{name}");
-        let Block::Table(table) = &read.sections[2].blocks[0] else { panic!("{name}") };
-        assert_eq!(table.caption, vec![text("What the shield shows")], "{name}");
-        assert_eq!(table.label.as_deref(), Some("table"), "{name}");
+        assert_eq!(kinds(&read.sections[2].blocks), vec!["caption", "table", "paragraph"], "{name}");
+        let Block::Paragraph { name: kind, content, .. } = &read.sections[2].blocks[0] else { panic!("{name}") };
+        assert_eq!(kind, "table-caption", "{name}");
+        assert!(document::plain(content).ends_with("What the shield shows"), "{name}: {content:?}");
+        let Block::Table(table) = &read.sections[2].blocks[1] else { panic!("{name}") };
         assert_eq!(table.rows.len(), 3, "{name}");
         assert!(table.rows[0].iter().all(|c| c.header), "{name}");
         // What names the table is text, and no caption.
         assert_eq!(
-            read.sections[2].blocks[1],
+            read.sections[2].blocks[2],
             paragraph(vec![text("Table 1 shows that the rings are many.")]),
             "{name}"
         );
 
         // A picture in the line, and what is said of it in the paragraph under it.
-        assert_eq!(kinds(&read.sections[3].blocks), vec!["figure", "paragraph"], "{name}");
-        let Block::Figure { caption, label, alt, file, extension, .. } = &read.sections[3].blocks[0] else {
-            panic!("{name}")
-        };
-        assert_eq!(caption, &vec![text("Ocean, the river")], "{name}");
-        assert!(label.as_deref() == Some("figure"), "{name}");
+        assert_eq!(kinds(&read.sections[3].blocks), vec!["figure", "caption", "paragraph"], "{name}");
+        let Block::Figure { alt, file, extension, .. } = &read.sections[3].blocks[0] else { panic!("{name}") };
+        let Block::Paragraph { content, .. } = &read.sections[3].blocks[1] else { panic!("{name}") };
+        assert!(document::plain(content).ends_with("Ocean, the river"), "{name}: {content:?}");
         assert_eq!(alt, shows[1], "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension, "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.width, Some(60), "{name}");
@@ -1532,7 +1497,6 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
         assert!(!all.contains("taken out"), "{name}: {all}");
         assert!(all.contains("This was put in."), "{name}: {all}");
         assert!(!all.contains(lifting::MARK), "{name}: {all}");
-        assert!(!all.contains("Figure 1:") && !all.contains("Table 1:"), "{name}: {all}");
     }
 }
 
@@ -1541,16 +1505,16 @@ fn a_frame_that_holds_text_alone() {
     let Some(s) = setup() else { return };
     // In these the picture was lost when LibreOffice read what they were made of: they hold none.
     for name in ["book.odt", "book.docx"] {
-        let read = left_out(s.read(&written(name)).unwrap());
+        let read = s.read(&written(name)).unwrap();
         assert_eq!(document::plain(&read.title), "The wrath of Achilles", "{name}");
         assert_eq!(read.authors, vec![Author { name: "Robert Emil Berge".into(), ..Default::default() }], "{name}");
         assert_eq!(read.keywords, vec!["Homer", "wrath"], "{name}");
         assert_eq!(read.language, None, "{name}");
         let forms = read.sections.iter().find(|s| document::plain(&s.heading) == "Its forms").unwrap();
-        assert_eq!(kinds(&forms.blocks), vec!["table", "paragraph"], "{name}");
-        let Block::Table(table) = &forms.blocks[0] else { panic!("{name}") };
-        assert_eq!(table.caption, vec![text("Forms of the word")], "{name}");
-        assert_eq!(table.label.as_deref(), Some("table"), "{name}");
+        assert_eq!(kinds(&forms.blocks), vec!["caption", "table", "paragraph"], "{name}");
+        let Block::Paragraph { name: kind, content, .. } = &forms.blocks[0] else { panic!("{name}") };
+        assert_eq!(kind, "table-caption", "{name}");
+        assert!(document::plain(content).ends_with("Forms of the word"), "{name}: {content:?}");
         let iliad = read.sections.iter().find(|s| document::plain(&s.heading) == "In the Iliad").unwrap();
         assert_eq!(
             iliad.blocks,
@@ -1591,7 +1555,8 @@ fn pictures_that_the_file_holds_and_the_text_has_not_are_told_of() {
     );
     // What was said of it had nothing to be said of, and stands as it was written.
     let river = read.sections.iter().find(|s| document::plain(&s.heading) == "The river").unwrap();
-    assert_eq!(river.blocks[0], paragraph(vec![text("Figure 1. Ocean, the river")]));
+    let Block::Paragraph { content, .. } = &river.blocks[0] else { panic!() };
+    assert_eq!(document::plain(content), "Figure 1. Ocean, the river");
 }
 
 #[test]
@@ -1640,43 +1605,48 @@ Text between.
     )
     .unwrap();
     s.pandoc(&["word.md", "-o", "word.docx"]);
-    let read = left_out(s.read(&desk.join("word.docx")).unwrap());
+    let read = s.read(&desk.join("word.docx")).unwrap();
     let blocks = &read.sections[0].blocks;
     assert_eq!(
         kinds(blocks),
-        vec!["paragraph", "figure", "table", "paragraph", "paragraph", "table", "figure"],
+        vec![
+            "paragraph",
+            "figure",
+            "caption",
+            "caption",
+            "table",
+            "caption",
+            "paragraph",
+            "caption",
+            "table",
+            "figure",
+            "caption"
+        ],
         "{blocks:?}"
     );
-    let said: Vec<(String, bool)> = blocks
-        .iter()
-        .filter_map(|b| match b {
-            Block::Figure { caption, label, .. } => {
-                Some((document::plain(caption), label.as_deref() == Some("figure")))
-            }
-            Block::Table(table) => Some((document::plain(&table.caption), table.label.as_deref() == Some("table"))),
-            _ => None,
-        })
-        .collect();
     assert_eq!(
-        said,
-        vec![
-            ("The shield of Achilles".to_owned(), true),
-            ("Rings".to_owned(), true),
-            ("As Pandoc writes what is said of a table".to_owned(), true),
-            ("As Pandoc writes what is said of a figure".to_owned(), true),
+        captions_in(blocks),
+        [
+            ("caption", "Figure 1: The shield of Achilles"),
+            ("table-caption", "Table 1 Rings"),
+            // One of the style beside nothing is of the kind all the same.
+            ("caption", "Of nothing that stands here"),
+            ("table-caption", "Table 2: As Pandoc writes what is said of a table"),
+            ("caption", "Figure 2. As Pandoc writes what is said of a figure"),
         ]
+        .map(|(kind, words)| (kind.to_owned(), words.to_owned()))
     );
-    let Block::Figure { caption, alt, .. } = &blocks[1] else { panic!() };
-    assert_eq!(caption, &vec![text("The shield of "), marked("Achilles", &["em"])]);
+    let Block::Figure { alt, .. } = &blocks[1] else { panic!() };
+    let Block::Paragraph { content, .. } = &blocks[2] else { panic!() };
+    assert_eq!(content.last(), Some(&marked("Achilles", &["em"])));
     assert_eq!(alt, "A round shield");
     assert_eq!(blocks[0], paragraph(vec![text("Before it, Figure 1 is named.")]));
-    assert_eq!(blocks[3], paragraph(vec![text("Of nothing that stands here")]));
-    assert_eq!(blocks[4], paragraph(vec![text("Text between.")]));
+    assert_eq!(blocks[6], paragraph(vec![text("Text between.")]));
     assert!(read.remarks.is_empty(), "{:?}", read.remarks);
     assert_eq!(read.captions.len(), 4);
     assert!(!all_text(&read).contains(lifting::MARK));
     // What the second shows was said in the words that are said of it.
-    let Block::Figure { alt, .. } = &blocks[6] else { panic!() };
+    let Block::Figure { alt, .. } = &blocks[9] else { panic!() };
     assert_eq!(alt, "");
 
     // A line break in Markdown is a break, as in a text file.
@@ -1710,20 +1680,27 @@ Text between.
         .unwrap();
     let read = s.read(&desk.join("shape.md")).unwrap();
     let blocks = &read.sections[0].blocks;
-    assert_eq!(kinds(blocks), vec!["figure", "table", "paragraph"], "{blocks:?}");
-    let Block::Figure { caption, label, .. } = &blocks[0] else { panic!() };
-    // The word and the number stay in what is said, and it has no label, until the writer leaves them out.
-    assert_eq!((document::plain(caption).as_str(), label.as_deref()), ("Figur 1 – Skjoldet", Some("")));
-    let Block::Table(table) = &blocks[1] else { panic!() };
-    let said = (document::plain(&table.caption), table.label.as_deref());
-    assert_eq!((said.0.as_str(), said.1), ("Tabell 1. Ringene", Some("")));
-    assert_eq!(blocks[2], paragraph(vec![text("Tabell 1 viser ringene.")]));
+    assert_eq!(kinds(blocks), vec!["figure", "caption", "caption", "table", "paragraph"], "{blocks:?}");
+    let said = [("caption", "Figur 1 – Skjoldet"), ("table-caption", "Tabell 1. Ringene")];
+    assert_eq!(captions_in(blocks), said.map(|(kind, words)| (kind.to_owned(), words.to_owned())));
+    assert_eq!(blocks[4], paragraph(vec![text("Tabell 1 viser ringene.")]));
 }
 
-/// A Word document with the three kinds of caption: those that say *Figure* or *Table*, one that says a word of the
-/// writer's own, as *Map*, and none; and the captions that Word itself makes, counted by a field, which says the label.
+/// The captions among some blocks, each by its kind and what it says.
+fn captions_in(blocks: &[Block]) -> Vec<(String, String)> {
+    let of = |block: &Block| match block {
+        Block::Paragraph { name, content, .. } if name.ends_with("caption") => {
+            Some((name.clone(), document::plain(content)))
+        }
+        _ => None,
+    };
+    blocks.iter().filter_map(of).collect()
+}
+
+/// A Word document with the three kinds of caption: those that begin with *Figure* or *Table* and a number, one that has
+/// a word of the writer's own, as *Map*, and none; and the captions that Word itself makes, counted by a field.
 #[test]
-fn the_labels_of_figures_and_tables_as_word_has_them() {
+fn the_captions_of_figures_and_tables_as_word_has_them() {
     let Some(s) = setup() else { return };
     let desk = s.desk();
     fs::write(desk.join("shield.png"), PNG).unwrap();
@@ -1758,34 +1735,47 @@ fn the_labels_of_figures_and_tables_as_word_has_them() {
     ];
     fs::write(desk.join("labels.md"), parts.join("\n")).unwrap();
     s.pandoc(&["labels.md", "-o", "labels.docx"]);
-    let read = left_out(s.read(&desk.join("labels.docx")).unwrap());
+    let read = s.read(&desk.join("labels.docx")).unwrap();
     let blocks = &read.sections[0].blocks;
-    let said: Vec<(&str, String, Option<&str>)> = blocks
-        .iter()
-        .filter_map(|b| match b {
-            Block::Figure { caption, label, .. } => Some(("figure", document::plain(caption), label.as_deref())),
-            Block::Table(table) => Some(("table", document::plain(&table.caption), table.label.as_deref())),
-            _ => None,
-        })
-        .collect();
-    // Where the file says no label, nothing is said of it: the image is as the document says of all.
-    let of = |kind, said: &str, label: &'static str| (kind, said.to_owned(), Some(label).filter(|l| !l.is_empty()));
+    let mut order = kinds(blocks);
+    order.retain(|kind| *kind != "paragraph");
     assert_eq!(
-        said,
-        vec![
-            of("figure", "The shield", "figure"),
-            of("figure", "The coast", "Map"),
-            of("figure", "Of the shield, with nothing before it", ""),
-            // Without a caption, nothing either.
-            of("figure", "", ""),
-            of("table", "Rings", "table"),
-            of("table", "Of the rings, with nothing before it", ""),
-            of("figure", "Skjoldet", "figure"),
-            of("figure", "Kysten", "Kart"),
-            of("table", "Ringene", "table"),
-        ],
+        order,
+        [
+            ["figure", "caption"],
+            ["figure", "caption"],
+            ["figure", "caption"],
+            // Without a caption.
+            ["figure", "caption"],
+            ["table", "caption"],
+            ["table", "figure"],
+            ["caption", "figure"],
+            ["caption", "caption"],
+        ]
+        .concat()
+        .into_iter()
+        .chain(["table"])
+        .collect::<Vec<_>>(),
         "{blocks:?}"
     );
+    let said: Vec<String> = captions_in(blocks).into_iter().map(|(_, words)| words).collect();
+    assert_eq!(
+        said[..5],
+        [
+            "Figure 1: The shield",
+            "Map 1: The coast",
+            "Of the shield, with nothing before it",
+            "Table 1: Rings",
+            "Of the rings, with nothing before it",
+        ]
+    );
+    // Of the fields the number may not come with the file.
+    let ends = ["Skjoldet", "Kysten", "Ringene"];
+    assert!(said[5..].iter().zip(ends).all(|(said, end)| said.ends_with(end)) && said.len() == 8, "{said:?}");
+    // Those of tables are found first, as Pandoc has them.
+    let mut found: Vec<&str> = read.captions.iter().map(|found| found.written.split(' ').next().unwrap()).collect();
+    found.sort_unstable();
+    assert_eq!(found, ["Figur", "Figure", "Kart", "Map", "Tabell", "Table"]);
     assert!(!all_text(&read).contains(lifting::MARK) && !all_text(&read).contains(lifting::SEQUENCE));
 }
 

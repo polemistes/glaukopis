@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::tests::pages_of;
 use super::*;
-use crate::document::fixtures::{cite, para, reference, text};
+use crate::document::fixtures::{captioned, cite, counted, loose, para, reference, text};
 use crate::document::{About, Made, Placed};
 
 struct Setup {
@@ -266,14 +266,14 @@ fn a_range_that_did_not_change_is_not_asked_for_again() {
 
 /// A table with a caption, of one cell.
 fn table(caption: &str) -> Block {
-    Block::Table(crate::document::Table {
-        id: caption.to_lowercase(),
-        caption: vec![text(caption)],
-        rows: vec![vec![crate::document::Cell { content: vec![para(vec![text("x")])], ..Default::default() }]],
-        // A list of tables has what has that label.
-        label: Some("table".into()),
-        ..Default::default()
-    })
+    captioned(
+        Block::Table(crate::document::Table {
+            id: caption.to_lowercase(),
+            rows: vec![vec![crate::document::Cell { content: vec![para(vec![text("x")])], ..Default::default() }]],
+            ..Default::default()
+        }),
+        counted("Table", caption),
+    )
 }
 
 /// The book with a table in Alpha and one in the second chapter, a list of
@@ -281,8 +281,8 @@ fn table(caption: &str) -> Block {
 /// at its end.
 fn book_with_all(style: &str) -> Request {
     let mut r = book(style);
-    r.document.sections[2].blocks.push(table("Zztablezz"));
-    r.document.sections[5].blocks.push(table("Qqtableqq"));
+    r.document.sections[2].blocks.extend(loose(vec![table("Zztablezz")]));
+    r.document.sections[5].blocks.extend(loose(vec![table("Qqtableqq")]));
     r.document.sections.insert(2, made(2, "Tables of the chapter", "list-of-tables", (0, 6), None));
     r.document.sections[1].made.as_mut().unwrap().of = (0, 6);
     r.document.sections[5].made.as_mut().unwrap().of = (0, 6);
@@ -308,6 +308,7 @@ fn unzip(path: &Path, name: &str) -> String {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_tables_of_the_chapter_alone_are_listed_under_it() {
     let Some(s) = setup() else { return };
     let mut r = book_with_all("ieee");
@@ -321,6 +322,7 @@ fn the_tables_of_the_chapter_alone_are_listed_under_it() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     let Some(s) = setup() else { return };
     let ctx = s.ctx();

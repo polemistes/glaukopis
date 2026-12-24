@@ -25,7 +25,7 @@ use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::{Trouble, stamp_of, told};
 use crate::whole_tests::works;
 use glaukopis_base::testing::side_by_side;
-use glaukopis_document::fixtures::{cite, count, field, field_of, kind, para, text};
+use glaukopis_document::fixtures::{captioned, cite, count, field, field_of, kind, loose, para, text};
 use glaukopis_document::{Block, BreakKind, Document, Inline, NotePlace, Part, Placed, RefForm, Says, Section};
 
 /// Numbers that are the same each time.
@@ -498,12 +498,14 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
                 return "the picture of a box taken out";
             }
             let caption = ["", "It is said."][dice.next(2)];
-            let mut of = shot([100, 40][dice.next(2)], None, None, caption);
+            let mut of = shot([100, 40][dice.next(2)], None, None, "");
             if let Block::Figure { id, .. } = &mut of {
                 *id = "g2".into();
             }
+            let of = captioned(of, if caption.is_empty() { vec![] } else { vec![text(caption)] });
             let blocks = &mut doc.sections[n].blocks;
-            blocks.insert(dice.next(blocks.len() + 1), of);
+            let at = dice.next(blocks.len() + 1);
+            blocks.splice(at..at, loose(vec![of]));
             "a picture put in that stands in a box"
         }
         4 => match gone.pop() {
@@ -961,17 +963,18 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
         let align = [None, Some(Stand::Left), Some(Stand::Center), Some(Stand::Right)][dice.next(4)];
         let width = [100, 100, 80, 45, 30, 20][dice.next(6)];
         let caption = ["", "It is said.", "More is said of this one, so that it stands on some lines."][dice.next(3)];
-        let mut of = shot(width, align, [None, Some(true), Some(false)][if wrap { dice.next(3) } else { 0 }], caption);
-        if let Block::Figure { id, caption, .. } = &mut of {
+        let mut of = shot(width, align, [None, Some(true), Some(false)][if wrap { dice.next(3) } else { 0 }], "");
+        if let Block::Figure { id, .. } = &mut of {
             *id = format!("f{}", dice.next(1000));
-            if !caption.is_empty() && dice.next(3) == 0 {
-                caption.push(note(3 + dice.next(30), width.into()));
-            }
         }
-        of
+        let mut said = if caption.is_empty() { vec![] } else { vec![text(caption)] };
+        if !caption.is_empty() && dice.next(3) == 0 {
+            said.push(note(3 + dice.next(30), width.into()));
+        }
+        loose(vec![captioned(of, said)])
     };
     let picture = one(true);
-    let row = Block::Row { items: vec![one(false), one(false)] };
+    let row = Block::Row { items: [one(false), one(false)].concat() };
     let blocks = &mut doc.sections[section].blocks;
     match dice.next(6) {
         0 => {
@@ -979,16 +982,13 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
             "pictures beside each other put in"
         }
         1 => {
-            blocks.insert(block, picture.clone());
-            blocks.insert(block, picture);
+            blocks.splice(block..block, [picture.clone(), picture].concat());
             "two pictures put in"
         }
         2 | 3 => {
-            // What is said of it are paragraphs that keep with it, one or two of them, and one before it.
-            let mut picture = picture;
-            let Block::Figure { caption, .. } = &mut picture else { unreachable!() };
-            let caption = kind("caption", [std::mem::take(caption), vec![text(" So it was.")]].concat());
-            let mut with = vec![picture, caption];
+            // More paragraphs keep with it, one or two of them after it, and one before it.
+            let mut with = picture;
+            with.push(kind("caption", vec![text("So it was.")]));
             if dice.next(2) == 0 {
                 with.push(kind("caption", vec![text("Figure "), count("", "1"), text(", by one who saw it.")]));
             }
@@ -999,7 +999,8 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
             "a picture put in with paragraphs that keep with it"
         }
         _ => {
-            blocks.insert(block + dice.next(2), picture);
+            let at = block + dice.next(2);
+            blocks.splice(at..at, picture);
             "a picture put in"
         }
     }
@@ -1168,10 +1169,10 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
         // Higher than a page, upright or turned on its side, as where a narrow cell breaks a long word into many
         // lines, what stands beside each other is set under each other.
         0 => Block::Row { items: vec![Block::Table(small), shot(40, None, None, "Beside it.")] },
-        1 | 2 => Block::Table(Table { caption: vec![text("What is said of it, "), note(6, 3)], ..small }),
-        _ => Block::Table(Table { caption: vec![text("What is said of it.")], ..large }),
+        1 | 2 => captioned(Block::Table(small), vec![text("What is said of it, "), note(6, 3)]),
+        _ => captioned(Block::Table(large), vec![text("What is said of it.")]),
     };
-    doc.sections[section].blocks.insert(block, of);
+    doc.sections[section].blocks.splice(block..block, loose(vec![of]));
     "a table put in"
 }
 
@@ -2161,8 +2162,10 @@ fn with_formulas(doc: &mut Document, dice: &mut Dice) {
         let tex = MAY_BREAK[dice.next(MAY_BREAK.len())].to_owned();
         let blocks = &mut doc.sections[section].blocks;
         if n % 3 == 2 {
-            let (id, label) = (format!("q{n}"), Some(if dice.next(2) == 0 { "equation" } else { "" }.to_owned()));
-            blocks.insert(block + 1, Block::Equation { id, tex, label, align: None });
+            blocks.insert(block + 1, Block::Equation { id: format!("q{n}"), tex, align: None });
+            if dice.next(2) == 0 {
+                blocks.insert(block + 2, kind("caption", vec![text("("), count("", "1"), text(")")]));
+            }
         } else if let Block::Paragraph { content, .. } = &mut blocks[block] {
             content.extend([text(" so that "), Inline::Math { tex }, text(" holds")]);
         }

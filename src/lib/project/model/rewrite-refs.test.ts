@@ -47,11 +47,10 @@ function written(): Uint8Array {
       file: 'b'.repeat(64),
       extension: 'png',
       name: 'shield.png',
-      caption: [t('The shield, after '), cite('r3')],
       alt: '',
       width: 50,
-      label: 'figure',
     },
+    paragraph([t('The shield, after '), cite('r3')], 'caption'),
   ];
   p.transact(() => {
     writeBody(p.fragment(a, 'body')!, body);

@@ -12,7 +12,7 @@
 import * as Y from 'yjs';
 import type { BoxSaid, MapBox, MapThing, PageMap, TextPlace } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import { sharedAt } from '$lib/project/model/spots';
+import { sameWay, sharedAt } from '$lib/project/model/spots';
 import { namedBy, placeSaid, type Home, type Rect } from '../drawn-boxes';
 import { stepOf, type There, type Way } from '../ways';
 
@@ -56,13 +56,6 @@ export function placeableOf(project: Project, way: Way, there?: There): Placeabl
   return { id, home: { element: held.element, steps: held.steps }, kind: held.kind };
 }
 
-/** Whether a thing on a page is what is said of another, its caption: the way to it is that and one step more. */
-const isCaptionOf = (thing: MapThing, of: TextPlace) =>
-  thing.place.element === of.element &&
-  thing.place.steps.length === of.steps.length + 1 &&
-  thing.place.steps.at(-1) === 'caption' &&
-  JSON.stringify(thing.place.steps.slice(0, -1)) === JSON.stringify(of.steps);
-
 /** The least part of a page that has all of some things in it. */
 export function bounds(all: readonly Rect[]): Rect {
   const [left, top] = [Math.min(...all.map((a) => a.x)), Math.min(...all.map((a) => a.y))];
@@ -71,9 +64,18 @@ export function bounds(all: readonly Rect[]): Rect {
   return { x: left, y: top, width: right - left, height: foot - top };
 }
 
-/** Where a thing stands on a page with what is said of it there, which goes with it. */
-export const areaWithCaption = (box: MapBox, thing: MapThing): Rect =>
-  bounds([thing, ...box.things.filter((one) => isCaptionOf(one, thing.place))]);
+/** Where a thing stands on a page with its captions there, which go with it: they are texts of their own beside it. */
+export function areaWithCaptions(project: Project, box: MapBox, thing: MapThing): Rect {
+  const { element, steps } = thing.place;
+  const captions = element ? project.captionsAt(element, steps) : [];
+  return bounds([
+    thing,
+    ...box.things.filter(
+      ({ place }) =>
+        place.element === element && captions.some((caption) => sameWay(caption, place.steps)),
+    ),
+  ]);
+}
 
 /** So far other texts keep from a thing that is placed, where nothing else is said: as far as a picture's own text keeps (`Standing` in `crates/pages/src/read/standing.rs`). */
 export const AWAY = 12;

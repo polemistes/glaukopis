@@ -9,7 +9,7 @@ use super::types_tests::{of_style, of_type, tried};
 use super::whole_tests::{self, works};
 use crate::read::reading_tests::{book, section};
 use crate::set::table_tests::table;
-use glaukopis_document::fixtures::{cite, kind, para, text};
+use glaukopis_document::fixtures::{captioned, cite, counted, kind, para, text};
 use glaukopis_document::{About, Block, Contributor, Document, Inline, Made, Placed, Role, Section, Stand, Table};
 
 /// What a book says in one language: its name and its people, and the names of its parts, chapters and sections.
@@ -168,25 +168,15 @@ impl Words {
 
 /// A picture with what is said of it, numbered as the design says.
 fn pictured(of: &(String, &str), caption: &str) -> Block {
-    match figure(of, caption) {
-        Block::Figure { file, extension, name, caption, alt, align, wrap, .. } => Block::Figure {
-            id: String::new(),
-            file,
-            extension,
-            name,
-            caption,
-            alt,
-            width: 80,
-            label: None,
-            align,
-            wrap,
-        },
-        block => block,
+    let mut figure = figure(of, "");
+    if let Block::Figure { width, .. } = &mut figure {
+        *width = 80;
     }
+    captioned(figure, counted("Figure", caption))
 }
 
 /// A table of some years, its numbers at the right of their columns.
-fn lamps(words: &Words) -> Table {
+fn lamps(words: &Words) -> Block {
     let (caption, heads) = words.table;
     let of = |r: usize, c: usize| {
         let said = match (r, c) {
@@ -196,9 +186,9 @@ fn lamps(words: &Words) -> Table {
         };
         vec![text(&said)]
     };
-    let mut out = Table { id: "lamps".into(), caption: vec![text(caption)], ..table(8, 4, of) };
+    let mut out = Table { id: "lamps".into(), ..table(8, 4, of) };
     out.rows.iter_mut().flat_map(|row| row.iter_mut().skip(1)).for_each(|cell| cell.align = Some(Stand::Right));
-    out
+    captioned(Block::Table(out), counted("Table", caption))
 }
 
 /// The body of a book: two parts of three chapters, some with sections, and pictures in two of them. Where there is
@@ -220,7 +210,7 @@ fn body(words: &Words, pictures: &[(String, &'static str); 4], real: Option<Docu
             blocks.insert(3, pictured(&pictures[0], words.captions[0]));
         }
         if c == 2 {
-            blocks.insert(4, Block::Table(lamps(words)));
+            blocks.insert(4, lamps(words));
         }
         if c == 3 {
             blocks.insert(5, pictured(&pictures[1], words.captions[1]));
@@ -340,10 +330,7 @@ fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool
     let (folder, pictures) = gallery();
     let real = real.and_then(|name| book(name, words.language));
     let doc = a_book(words, &pictures, real, front, hands);
-    // The writer gives the images and the tables of the book a label, for all of them.
-    let mut design = of_type(id);
-    design.labels.figure = "figure".into();
-    design.labels.table = "table".into();
+    let design = of_type(id);
     tried(&doc, &design, &format!("type-{id}-{}", words.language), &of_style(id), Some(folder.path()));
 }
 

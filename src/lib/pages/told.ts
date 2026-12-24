@@ -44,8 +44,6 @@ export const elementName = (
 const OF_DESIGN: Readonly<Record<string, string>> = {
   note: 'pages-thing-note',
   endnote: 'pages-thing-note',
-  caption: 'pages-thing-caption',
-  'caption-table': 'pages-thing-table-caption',
   figure: 'pages-thing-picture',
   equation: 'pages-thing-formula',
   table: 'pages-thing-table',
@@ -73,8 +71,8 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
  */
 export function textName(project: Project, style: string): string {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
-  // Of a kind that looks otherwise at each depth, the style has the depth last.
-  const kind = style.replace(/-\d+$/, '');
+  // Of a kind that looks otherwise at each depth, or after something, the style says that last.
+  const kind = style.replace(/-(\d+|after-.+)$/, '');
   const own = project.passageKinds;
   const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
   const id = [style, kind].find(known);
@@ -140,7 +138,6 @@ export function nameOf(way: Way, about: About, there?: There): string {
       if (kind === 'text')
         return style === 'line-margin' ? t('pages-thing-margin') : textName(project, style);
       if (kind === 'note') return t('pages-thing-note');
-      if (kind === 'caption') return textName(project, style);
       return t(kind === 'picture' ? 'pages-thing-picture' : 'pages-thing-formula');
     }
     case 'line':

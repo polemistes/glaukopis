@@ -114,4 +114,3 @@ figures-targets-none = Er is nog niets om naar te verwijzen: geen figuur, geen t
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = De afbeelding staat niet op deze computer
-figures-caption-placeholder = Wat over de afbeelding wordt gezegd

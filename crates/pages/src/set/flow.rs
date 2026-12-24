@@ -562,29 +562,35 @@ fn texts_of(item: usize, there: &Item) -> Vec<(Of, &Text)> {
     if let What::Text(text) = what {
         return vec![(Of::Item(item), text)];
     }
-    let kept = there.kept.iter().enumerate().filter_map(|(nth, kept)| match &kept.what {
-        What::Text(text) => Some((Of::Kept { item, nth }, text)),
-        _ => None,
-    });
-    let kept: Vec<(Of, &Text)> = kept.collect();
-    let mut out = kept[..there.kept_before.min(kept.len())].to_vec();
-    let mut cells = 0;
-    for (nth, hung) in hung_in(what).into_iter().enumerate() {
-        let said = match hung {
-            What::Picture(of) => of.caption.as_ref(),
-            What::Table(of) => of.caption.as_ref(),
-            What::Text(of) => Some(of),
+    let kept: Vec<&Item> = there.all_kept().collect();
+    let kept = |of: std::ops::Range<usize>| {
+        let all = of.filter_map(|nth| match &kept.get(nth)?.what {
+            What::Text(text) => Some((Of::Kept { item, nth }, text)),
             _ => None,
-        };
-        out.extend(said.map(|text| (Of::Caption { item, nth }, text)));
+        });
+        all.collect::<Vec<(Of, &Text)>>()
+    };
+    let mut out = kept(0..there.kept_before);
+    let mut cells = 0;
+    let row: &[Item] = if let What::Row(row) = what { row } else { &[] };
+    let mut from = there.kept.len();
+    for (nth, hung) in hung_in(what).into_iter().enumerate() {
+        // What goes along with one of several stands about that one.
+        let (before, all) = row.get(nth).map_or((0, 0), |one| (one.kept_before, one.kept.len()));
+        out.extend(kept(from..from + before));
+        if let What::Text(text) = hung {
+            out.push((Of::Caption { item, nth }, text));
+        }
         for inner in blocks::in_cells(hung) {
             if let What::Text(text) = &inner.what {
                 out.push((Of::Cell { item, nth: cells }, text));
             }
             cells += 1;
         }
+        out.extend(kept(from + before..from + all));
+        from += all;
     }
-    out.extend_from_slice(&kept[there.kept_before.min(kept.len())..]);
+    out.extend(kept(there.kept_before..there.kept.len()));
     out
 }
 
@@ -775,12 +781,20 @@ impl Flow {
         match of {
             Of::Picture { nth, .. } | Of::Caption { nth, .. } => nth == shot,
             // What goes along with all of them stands under the last.
-            Of::Kept { item, .. } => shot + 1 == self.shots(item).len(),
+            Of::Kept { item, nth } => match self.shot_of_kept(item, nth) {
+                Some(own) => own == shot,
+                None => shot + 1 == self.shots(item).len(),
+            },
             Of::Cell { item, nth } => {
                 self.grid_in(item, Some(shot)).is_some_and(|grid| grid.cells.iter().any(|c| c.inner.contains(&nth)))
             }
             _ => false,
         }
+    }
+
+    /// The one of several beside each other that a paragraph goes along with; nothing of one that goes with all of them.
+    pub(super) fn shot_of_kept(&self, item: usize, nth: usize) -> Option<usize> {
+        self.shots(item).iter().position(|shot| (shot.kept.0..shot.kept.2).contains(&nth))
     }
 
     /// The table that a thing is, where it is one and stands beside no other.
@@ -808,7 +822,7 @@ impl Flow {
     /// A paragraph that goes along with a thing, as it was read.
     pub fn kept_of(&self, of: Of) -> Option<&Item> {
         let Of::Kept { item, nth } = of else { return None };
-        self.read.items.get(item)?.kept.get(nth)
+        self.read.items.get(item)?.all_kept().nth(nth)
     }
 
     /// What is in a cell, as it was read.
@@ -849,12 +863,8 @@ impl Flow {
 
     pub fn sign(&self, of: Of) -> Option<&Single> {
         match (of, &self.block(of).kind) {
-            (Of::Picture { item, nth }, _) => match &self.shot(item, nth)?.what {
-                Hanging::Formula { number, .. } => number.as_deref(),
-                _ => None,
-            },
+            (Of::Picture { .. }, _) => None,
             (_, Kind::Text(p)) => p.sign.as_ref(),
-            (_, Kind::Whole { number, .. }) => number.as_deref(),
             _ => None,
         }
     }
@@ -898,12 +908,10 @@ impl Flow {
         Some((frame, at, scale))
     }
 
-    /// How much of the width what stands beside a formula takes, with the room between the two: its number, or what goes
-    /// along with it.
+    /// How much of the width what stands beside a formula takes, with the room between the two.
     pub(super) fn beside_formula(&self, of: Of) -> f64 {
-        let own = self.sign(of).map(|number| number.width);
-        let kept = || self.kept_beside(of).map(|kept| self.width_of(kept));
-        own.or_else(kept).map_or(0.0, |wide| wide + self.look(of).sign_room)
+        let Kind::Whole { caption: (_, room), .. } = self.block(of).kind else { return 0.0 };
+        self.kept_beside(of).map_or(0.0, |kept| self.width_of(kept) + room)
     }
 
     /// A formula as it stands: whole, or broken in a room so wide.

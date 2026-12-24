@@ -114,4 +114,3 @@ figures-targets-none = Поки що немає на що посилатися: 
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Зображення немає на цьому компʼютері
-figures-caption-placeholder = Що сказано про зображення

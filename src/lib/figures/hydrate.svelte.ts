@@ -12,7 +12,8 @@ import { refForm } from '$lib/project/model/text';
 import type { Says } from '$lib/api/text';
 import { fieldName, fieldSays, showField } from './fields';
 import { showFormula } from './math.svelte';
-import { captionLabel, numbering, pointerText, topOf } from './numbering.svelte';
+import { numbering, pointerText, topOf } from './numbering.svelte';
+import { layRow } from './row';
 import { pictures, showPicture } from '$lib/files/pictures.svelte';
 import { dress } from './table-look';
 import { NO_NOTES_BEFORE, numberNotes } from '$lib/project/model/note-numbers';
@@ -70,30 +71,9 @@ function fill(root: HTMLElement, shown: Shown) {
   const within = numbers.within.get(shown.element);
   // The notes of an element that is not in the document are numbered from one.
   numberNotes(root, within?.notes ?? NO_NOTES_BEFORE);
-  root.querySelectorAll<HTMLElement>('figure.figure').forEach((figure, i) => {
-    const said = figure.querySelector<HTMLElement>('figcaption');
-    if (!said) return;
-    const captioned = !figure.classList.contains('uncaptioned');
-    const label = captionLabel(within?.figure[i] ?? null, captioned);
-    if (label) said.dataset.label = label;
-    else delete said.dataset.label;
-  });
-  root.querySelectorAll<HTMLElement>('figure.tabular').forEach((table, i) => {
-    // Its lines, and where what is said of it stands, as the design has them.
-    dress(table, design);
-    const said = table.querySelector<HTMLElement>('figcaption');
-    if (!said) return;
-    const captioned = !table.classList.contains('uncaptioned');
-    const label = captionLabel(within?.table[i] ?? null, captioned);
-    if (label) said.dataset.label = label;
-    else delete said.dataset.label;
-  });
-  root.querySelectorAll<HTMLElement>('.equation').forEach((equation, i) => {
-    const number = within?.equation[i];
-    // The core gives a number only to what has a label, its own or that of all formulas.
-    if (number) equation.dataset.number = number.whole;
-    else delete equation.dataset.number;
-  });
+  // Their lines, as the design has them; and what stands beside each other, with captions among it.
+  for (const table of root.querySelectorAll<HTMLElement>('figure.tabular')) dress(table, design);
+  root.querySelectorAll('.row-of').forEach(layRow);
   let counts = 0;
   for (const el of root.querySelectorAll<HTMLElement>('[data-field]')) {
     const field = { says: el.dataset.field as Says, of: el.dataset.of };

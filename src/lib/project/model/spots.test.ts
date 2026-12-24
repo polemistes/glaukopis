@@ -16,15 +16,20 @@ const para = (...content: Inline[]): Block => ({
   content,
 });
 const note = (...content: Inline[]): Inline => ({ kind: 'footnote', content });
-const figure = (said: string): Block => ({
+const figure = (id: string): Block => ({
   kind: 'figure',
-  id: said,
+  id,
   file: 'f',
   extension: 'png',
   name: '',
-  caption: [t(said)],
   alt: '',
   width: 100,
+});
+const caption = (said: string, name = 'caption'): Block => ({
+  kind: 'paragraph',
+  name,
+  indent: 0,
+  content: [t(said)],
 });
 const cell = (...content: Block[]) => ({ content, colspan: 1, rowspan: 1, header: false });
 
@@ -44,13 +49,14 @@ const TEXT: Block[] = [
     note(t('A note')),
   ),
   { kind: 'equation', id: 'e', tex: '' },
-  figure('Said of it'),
-  { kind: 'row', items: [figure('Left'), figure('Right')] },
+  figure('a'),
+  caption('Said of it'),
+  { kind: 'row', items: [figure('b'), caption('Left'), figure('c'), caption('Right')] },
   { kind: 'parallel', left: [para(t('Greek'))], right: [para(t('English'))] },
+  caption('A table', 'table-caption'),
   {
     kind: 'table',
     id: 't',
-    caption: [t('A table')],
     rows: [[cell(para(t('a'))), cell(para(t('b')), para(t('c')))]],
     width: 0,
   } as Block,
@@ -63,21 +69,21 @@ describe('places in the text as the pages know them', () => {
     const all = [...texts(shared, body as never)];
     const ways = all.filter((one) => one.text).map((one) => JSON.stringify(one.steps));
     // The equation with nothing in it is not sent, and so is not counted.
-    expect(buildDocument(p, PROJECT).sections[0].blocks.length).toBe(6);
+    expect(buildDocument(p, PROJECT).sections[0].blocks.length).toBe(8);
     expect(ways).toEqual(
       [
         [{ block: 0 }],
         [{ block: 0 }, { note: 9 }],
-        [{ block: 1 }, 'caption'],
-        [{ block: 2 }, { of: 0 }, 'caption'],
-        [{ block: 2 }, { of: 1 }, 'caption'],
-        [{ block: 3 }, { side: 0 }, { block: 0 }],
-        [{ block: 3 }, { side: 1 }, { block: 0 }],
-        [{ block: 4 }, 'caption'],
-        [{ block: 4 }, { cell: [0, 0] }, { block: 0 }],
-        [{ block: 4 }, { cell: [0, 1] }, { block: 0 }],
-        [{ block: 4 }, { cell: [0, 1] }, { block: 1 }],
+        [{ block: 2 }],
+        [{ block: 3 }, { of: 1 }],
+        [{ block: 3 }, { of: 3 }],
+        [{ block: 4 }, { side: 0 }, { block: 0 }],
+        [{ block: 4 }, { side: 1 }, { block: 0 }],
         [{ block: 5 }],
+        [{ block: 6 }, { cell: [0, 0] }, { block: 0 }],
+        [{ block: 6 }, { cell: [0, 1] }, { block: 0 }],
+        [{ block: 6 }, { cell: [0, 1] }, { block: 1 }],
+        [{ block: 7 }],
       ].map((way) => JSON.stringify(way)),
     );
   });
@@ -101,7 +107,7 @@ describe('places in the text as the pages know them', () => {
   it('follows a letter through changes before it, and says when its text is gone', () => {
     const { p, body, title } = written(TEXT);
     const parts = { title, body };
-    const way: Step[] = [{ block: 5 }];
+    const way: Step[] = [{ block: 7 }];
     const keep = (so: number, before = false) =>
       anchored(sharedAt(parts, { steps: way })!.node, so, before);
     const [from, to] = [keep(4), keep(8, true)];
@@ -114,14 +120,14 @@ describe('places in the text as the pages know them', () => {
       const before = new Y.XmlElement('paragraph');
       before.insert(0, [new Y.XmlText('New')]);
       body.insert(0, [before]);
-      const last = sharedAt(parts, { steps: [{ block: 6 }] })!.node as Y.XmlElement;
+      const last = sharedAt(parts, { steps: [{ block: 8 }] })!.node as Y.XmlElement;
       (last.get(0) as Y.XmlText).insert(0, 'Not ');
       (last.get(0) as Y.XmlText).insert(12, ' of them');
     });
     // What is written right after a stretch is no part of it.
     expect(now()).toEqual([
-      { place: [{ block: 6 }], at: 8 },
-      { place: [{ block: 6 }], at: 12 },
+      { place: [{ block: 8 }], at: 8 },
+      { place: [{ block: 8 }], at: 12 },
     ]);
     p.transact(() => body.delete(body.length - 1, 1));
     expect(now()[0]).toBeNull();

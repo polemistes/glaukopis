@@ -1,0 +1,224 @@
+/**
+ * Captions given and taken away where no text is being written: at one thing,
+ * found by the way to it as the pages have it, or at all in the text of an
+ * element. A caption is a paragraph beside what it is said of
+ * (`project/model/captions.ts`). These are methods of `Project`, which takes
+ * them in (see there).
+ */
+
+import * as Y from 'yjs';
+import type { Inline, ParagraphBlock } from '$lib/api/text';
+import type { Spot } from '$lib/api/pages';
+import { blockElements, sayFormOf } from '../blocks';
+import { withCaptions, type Captioned } from '../captions';
+import { captionSide } from '../families';
+import type { Project } from '../project.svelte';
+import { blocksOfElement } from '../text';
+import { at as sharedAt, shared } from '../spots';
+
+const THINGS: Readonly<Record<string, Captioned>> = {
+  figure: 'figure',
+  tabular: 'table',
+  equation: 'equation',
+};
+/** What holds blocks as the text itself does. */
+const WITHIN = new Set(['row', 'parallel', 'parallel_side']);
+type Holder = Y.XmlFragment | Y.XmlElement;
+/** What a caption begins with, for a sort of thing: nothing where it is to have none. */
+export type Begins = (of: Captioned) => ParagraphBlock | null;
+
+/** What a part of a text is, where it can have a caption: not an equation in which nothing is written. */
+const thingOf = (part: unknown): Captioned | null =>
+  part instanceof Y.XmlElement &&
+  Object.hasOwn(THINGS, part.nodeName) &&
+  (part.nodeName !== 'equation' || String((part.getAttribute('tex') as unknown) ?? '').trim())
+    ? THINGS[part.nodeName]
+    : null;
+
+const kindOfPart = (part: Y.XmlElement) => String((part.getAttribute('kind') as unknown) ?? '');
+
+/** The captions of what stands among the parts of a text, by their places: from the first of them up to the place after the last, itself among them. */
+function around(p: Project, holder: Holder, at: number) {
+  const parts = holder.toArray();
+  const kindOf = (n: number) => {
+    const part = parts[n];
+    return part instanceof Y.XmlElement && part.nodeName === 'paragraph' ? kindOfPart(part) : null;
+  };
+  return withCaptions(parts.length, at, kindOf, p.passageKinds);
+}
+
+/** Everything in a text that can have a caption, with what holds it and its place there; what stands in the cells of a table is of the table. */
+function* thingsIn(holder: Holder): Generator<{ holder: Holder; at: number; of: Captioned }> {
+  const parts = holder.toArray();
+  for (let at = 0; at < parts.length; at++) {
+    const part = parts[at];
+    const of = thingOf(part);
+    if (of) yield { holder, at, of };
+    else if (part instanceof Y.XmlElement && WITHIN.has(part.nodeName)) yield* thingsIn(part);
+  }
+}
+
+/** Where a thing stands: what holds it, and its place there. */
+function placeOf(p: Project, element: string, steps: Spot['steps']) {
+  const body = p.fragment(element, 'body');
+  const node = body && sharedAt(shared, body, steps)?.node;
+  const of = thingOf(node);
+  const holder = node instanceof Y.XmlElement ? (node.parent as Holder | null) : null;
+  if (!of || !holder) return null;
+  return { of, holder, at: (holder.toArray() as unknown[]).indexOf(node) };
+}
+
+/** Which of those beside it a way leads to; nothing where it is to no such place. */
+export function placeIn(steps: Spot['steps']): number | null {
+  const last = steps.at(-1);
+  if (typeof last !== 'object') return null;
+  return 'block' in last ? last.block : 'of' in last ? last.of : null;
+}
+
+/** The way to what stands so many places after another in the same text or row, or before it. */
+export function besideWay(steps: Spot['steps'], by: number): Spot['steps'] {
+  const last = steps.at(-1);
+  if (!by || typeof last !== 'object') return steps;
+  const to =
+    'block' in last ? { block: last.block + by } : 'of' in last ? { of: last.of + by } : last;
+  return [...steps.slice(0, -1), to];
+}
+
+/** What is written in a caption, without what its counts are known by, and the room at its end. */
+function plain(content: readonly Inline[]): string {
+  const line = content.map((i) => (i.kind === 'field' ? { ...i, id: undefined } : i));
+  const last = line.at(-1);
+  if (last?.kind === 'text') line[line.length - 1] = { ...last, text: last.text.trimEnd() };
+  return JSON.stringify(line.filter((i) => i.kind !== 'text' || i.text));
+}
+
+function put(holder: Holder, at: number, of: Captioned, caption: ParagraphBlock) {
+  const made = blockElements([caption]);
+  sayFormOf(holder as Y.XmlFragment, made);
+  holder.insert(of === 'table' ? at : at + 1, made);
+}
+
+export const captionChanges = {
+  /** Whether an image, a table or an equation of an element has a caption; nothing where there is none such there. */
+  hasCaption(this: Project, element: string, steps: Spot['steps']): boolean | null {
+    void this.nodes.get(element);
+    const there = placeOf(this, element, steps);
+    if (!there) return null;
+    const { from, to } = around(this, there.holder, there.at);
+    return to - from > 1;
+  },
+
+  /** The ways to the captions that one has. */
+  captionsAt(this: Project, element: string, steps: Spot['steps']): Spot['steps'][] {
+    const body = this.fragment(element, 'body');
+    const at = placeIn(steps);
+    if (!body || at === null) return [];
+    const out: Spot['steps'][] = [];
+    for (const [side, by] of [
+      ['before', -1],
+      ['after', 1],
+    ] as const)
+      for (let n = at + by; n >= 0; n += by) {
+        const node = sharedAt(shared, body, besideWay(steps, n - at))?.node;
+        const kind =
+          node instanceof Y.XmlElement && node.nodeName === 'paragraph' && kindOfPart(node);
+        if (!kind || captionSide(kind, this.passageKinds) !== side) break;
+        out.push(besideWay(steps, n - at));
+      }
+    return out;
+  },
+
+  /** Gives one a caption, or with nothing takes away those it has; and gives the way to where it then stands. */
+  setCaption(
+    this: Project,
+    element: string,
+    steps: Spot['steps'],
+    caption: ParagraphBlock | null,
+  ): Spot['steps'] {
+    const there = placeOf(this, element, steps);
+    if (!there) return steps;
+    const { holder, at, of } = there;
+    const { from, to } = around(this, holder, at);
+    if (caption ? to - from > 1 : to - from < 2) return steps;
+    this.transact(() => {
+      if (caption) return put(holder, at, of, caption);
+      if (to > at + 1) holder.delete(at + 1, to - at - 1);
+      if (from < at) holder.delete(from, at - from);
+    });
+    return besideWay(steps, caption ? (of === 'table' ? 1 : 0) : from - at);
+  },
+
+  /**
+   * Which images, tables and equations in the text of an element have no
+   * caption: the sort of each, in their order.
+   */
+  lackingCaptions(this: Project, element: string): Captioned[] {
+    const body = this.fragment(element, 'body');
+    if (!body) return [];
+    return [...thingsIn(body)]
+      .filter(({ holder, at }) => {
+        const { from, to } = around(this, holder, at);
+        return to - from === 1;
+      })
+      .map(({ of }) => of);
+  },
+
+  /**
+   * Gives each image, table and equation in the text of an element that has no
+   * caption the one that `begins` gives for its sort, where it gives any.
+   */
+  addCaptions(this: Project, element: string, begins: Begins) {
+    const body = this.fragment(element, 'body');
+    if (!body) return;
+    const lacking = [...thingsIn(body)].flatMap(({ holder, at, of }) => {
+      const { from, to } = around(this, holder, at);
+      const caption = to - from > 1 ? null : begins(of);
+      return caption ? [{ holder, at, of, caption }] : [];
+    });
+    if (!lacking.length) return;
+    this.transact(() => {
+      // From the end, so that what is before stays where it is.
+      for (const { holder, at, of, caption } of lacking.reverse()) put(holder, at, of, caption);
+    });
+  },
+
+  /**
+   * Where the caption of something in the text of an element is still just what
+   * `was` gives, it becomes what `now` gives, or goes where that gives none. A
+   * count in it that words refer to is the same count, and does not go.
+   */
+  beginCaptionsAnew(this: Project, element: string, was: Begins, now: Begins) {
+    const body = this.fragment(element, 'body');
+    if (!body) return;
+    type Anew = { holder: Holder; place: number; next: ParagraphBlock | null };
+    const anew = [...thingsIn(body)].flatMap(({ holder, at, of }): Anew[] => {
+      const { from, to } = around(this, holder, at);
+      const before = was(of);
+      if (to - from !== 2 || !before) return [];
+      const place = from === at ? at + 1 : from;
+      const part = holder.get(place) as Y.XmlElement;
+      const [block] = blocksOfElement(part);
+      if (block?.kind !== 'paragraph' || block.name !== before.name) return [];
+      if (plain(block.content) !== plain(before.content)) return [];
+      const ids = block.content.flatMap((i) => (i.kind === 'field' && i.id ? [i.id] : []));
+      const next = now(of);
+      if (!next) return ids.length ? [] : [{ holder, place, next }];
+      const content = next.content.map((i) =>
+        i.kind === 'field' && i.says === 'count' && ids.length ? { ...i, id: ids.shift()! } : i,
+      );
+      return ids.length || plain(content) === plain(block.content)
+        ? []
+        : [{ holder, place, next: { ...next, content } }];
+    });
+    if (!anew.length) return;
+    this.transact(() => {
+      for (const { holder, place, next } of anew.reverse()) {
+        holder.delete(place, 1);
+        if (!next) continue;
+        const made = blockElements([next]);
+        sayFormOf(holder as Y.XmlFragment, made);
+        holder.insert(place, made);
+      }
+    });
+  },
+};

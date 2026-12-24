@@ -1,7 +1,6 @@
 //! Documents made as every kind of file but a PDF, and looked into. What is
 //! of all of them, or of none, is in `whole.rs`.
 
-mod labels;
 mod latex;
 mod web;
 mod whole;
@@ -13,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 use crate::document::OwnKind;
-use crate::document::fixtures::sample;
+use crate::document::fixtures::{captioned, counted, loose, sample};
 use glaukopis_pages::laid_over;
 
 /// An image taken into the library at `dir`, as a figure finds it.
@@ -239,55 +238,49 @@ fn unzip(path: &Path, name: &str) -> String {
 /// The sample, with a drawing, a photograph that is not there, and mathematics.
 fn with_figures(s: &Setup) -> Request {
     use crate::document::Block;
-    use crate::document::fixtures::text;
+    use crate::document::fixtures::{count, text};
     use crate::files::figures::fixtures::{PNG, SVG};
     let mut r = request("chicago-author-date");
     r.key = "p1".into();
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
     let picture = add_picture(&s.pictures, "vase.png", &PNG);
     let blocks = &mut r.document.sections[1].blocks;
-    blocks.push(Block::Figure {
+    let shield = Block::Figure {
         id: "fig-shield".into(),
         align: None,
         wrap: None,
         file: drawing.hash,
         extension: "svg".into(),
         name: drawing.name,
-        caption: vec![text("The shield, as "), cite_of("r2"), text(" has it")],
         alt: "A circle".into(),
         width: 40,
-        label: None,
-    });
+    };
+    let mut said = counted("Figure", "The shield, as ");
+    said.extend([cite_of("r2"), text(" has it")]);
+    blocks.extend(loose(vec![captioned(shield, said)]));
     blocks.push(Block::paragraph(vec![
         text("Where "),
         Inline::Math { tex: "x_i \\leq \\alpha".into() },
         text(" holds:"),
     ]));
-    blocks.push(Block::Equation {
-        align: None,
-        id: "eq-sum".into(),
-        tex: "a^2 + b^2 = c^2".into(),
-        label: Some("equation".into()),
-    });
-    blocks.push(Block::Equation { align: None, id: "".into(), tex: "e^{i\\pi} = -1".into(), label: None });
-    blocks.push(Block::Equation {
-        align: None,
-        id: "eq-series".into(),
-        tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into(),
-        label: Some("equation".into()),
-    });
-    blocks.push(Block::Figure {
+    let equation = |id: &str, tex: &str| Block::Equation { align: None, id: id.into(), tex: tex.into() };
+    let number = || vec![text("("), count("", "1"), text(")")];
+    blocks.extend(loose(vec![
+        captioned(equation("eq-sum", "a^2 + b^2 = c^2"), number()),
+        equation("", "e^{i\\pi} = -1"),
+        captioned(equation("eq-series", "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"), number()),
+    ]));
+    let vase = Block::Figure {
         id: "fig-vase".into(),
         align: None,
         wrap: None,
         file: picture.hash,
         extension: "png".into(),
         name: picture.name,
-        caption: vec![text("A vase")],
         alt: String::new(),
         width: 100,
-        label: None,
-    });
+    };
+    blocks.extend(loose(vec![captioned(vase, counted("Figure", "A vase"))]));
     blocks.push(Block::Figure {
         id: "".into(),
         align: None,
@@ -295,10 +288,8 @@ fn with_figures(s: &Setup) -> Request {
         file: "c".repeat(64),
         extension: "jpg".into(),
         name: "lost.jpg".into(),
-        caption: vec![],
         alt: String::new(),
         width: 100,
-        label: Some(String::new()),
     });
     r
 }
@@ -310,8 +301,13 @@ fn cite_of(id: &str) -> Inline {
     }
 }
 
+/// A table of poems with a caption, in a row of the one: [`loose`] has the two one after the other.
+fn poems_said(id: &str, said: &str) -> Block {
+    captioned(Block::Table(poems(id)), counted("Table", said))
+}
+
 /// A table of poems.
-fn poems(id: &str, said: &str) -> crate::document::Table {
+fn poems(id: &str) -> crate::document::Table {
     use crate::document::fixtures::text;
     use crate::document::{Block, Cell, Stand, Table};
     let cell = |words: &str, header: bool, to: Option<Stand>| Cell {
@@ -323,13 +319,11 @@ fn poems(id: &str, said: &str) -> crate::document::Table {
     let right = Some(Stand::Right);
     Table {
         id: id.into(),
-        caption: if said.is_empty() { vec![] } else { vec![text(said)] },
         rows: vec![
             vec![cell("Poem", true, None), cell("Lines", true, right)],
             vec![cell("Iliad", false, None), cell("15 693", false, right)],
             vec![cell("Odyssey", false, None), cell("12 109", false, right)],
         ],
-        label: Some("table".into()),
         ..Default::default()
     }
 }
@@ -420,10 +414,8 @@ fn figure_of(picture: &crate::library::FileView, extension: &str) -> Block {
         file: picture.hash.clone(),
         extension: extension.into(),
         name: picture.name.clone(),
-        caption: Vec::new(),
         alt: String::new(),
         width: 100,
-        label: Some("figure".into()),
     }
 }
 

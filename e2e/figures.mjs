@@ -174,18 +174,13 @@ try {
   await app.keys(' i = \\frac{n(n+1)}{2}');
   const written = await app.exec(`return document.querySelector('.formula-panel textarea').value`);
   check('signs can be put in by pressing them', written === '\\sum_{i=1}^{} i = \\frac{n(n+1)}{2}', written);
-  // Numbered, which a new equation is not, since no document type gives formulas a label.
-  await app.exec(`const s = document.querySelector('.formula-panel select.counted'); s.value = 'equation'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
   await until('the equation to be shown', () => app.exists('.formula-panel .shown math'));
   await app.screenshot('figures-3-equation');
   await app.exec(`document.querySelector('.formula-panel textarea').focus()`);
   await app.press('Enter');
   await app.waitGone('.formula-panel');
   await until('the equation in the text', () => app.exists('.box .text .equation math'));
-  const number = await until('the number of the equation', () =>
-    app.exec(`return document.querySelector('.box .text .equation').dataset.number || null`),
-  );
-  check('it stands on a line of its own, with its number', number === '(1)', number);
+  check('it stands on a line of its own, without a number', (await app.count('.box .text p[data-kind="caption"]')) === 0);
   await app.keys('And so on.');
   const after = await app.exec(
     `const e = document.querySelector('.box .text .equation'); return e.nextElementSibling ? e.nextElementSibling.textContent : null`,
@@ -197,9 +192,9 @@ try {
   await app.waitFor('.formula-panel textarea', 3000);
   await sleep(200);
   const again = await app.exec(
-    `return document.querySelector('.formula-panel textarea').value + '|' + document.querySelector('.formula-panel select.counted').value`,
+    `return document.querySelector('.formula-panel textarea').value + '|' + document.querySelector('.formula-panel [data-caption-switch]').checked`,
   );
-  check('opened again, it holds what was written', again === '\\sum_{i=1}^{} i = \\frac{n(n+1)}{2}|equation', again);
+  check('opened again, it holds what was written, and has no caption', again === '\\sum_{i=1}^{} i = \\frac{n(n+1)}{2}|false', again);
   await app.press('Escape');
   await app.waitGone('.formula-panel');
 
@@ -217,19 +212,12 @@ try {
   check('as it was', readFileSync(pathOf(app.dataDir, files()[0])).equals(readFileSync(join(desk, 'The shield.png'))));
   check('and not with the document', !existsSync(join(app.dataDir, 'projects', project, 'files')));
   await sleep(200);
-  await app.keys('The shield of Achilles, as the poem has it');
-  const caption = await app.text('.box .text figure figcaption');
-  check('what is typed then is what is said of it', caption === 'The shield of Achilles, as the poem has it', caption);
-  // What is typeset of a new document numbers no pictures: no word and no number before it.
-  await sleep(500);
-  const label = await app.exec(`return document.querySelector('.box .text figure figcaption').dataset.label || null`);
-  check('before which stand no word and no number: an image has no label', label === null, JSON.stringify(label));
-  await app.press('Enter');
   await app.keys('After the figure.');
-  const under = await app.exec(
-    `const f = document.querySelector('.box .text figure'); return (f.nextElementSibling ? f.nextElementSibling.textContent : null) + '|' + document.querySelectorAll('.box .text figure').length`,
-  );
-  check('Enter leaves the figure, and does not make two of it', under === 'After the figure.|1', under);
+  const under = () =>
+    app.exec(
+      `const f = document.querySelector('.box .text figure'); const out = [document.querySelectorAll('.box .text figure').length]; for (let e = f.nextElementSibling; e; e = e.nextElementSibling) { const w = e.cloneNode(true); w.querySelectorAll('.run-line').forEach((l) => l.remove()); out.push((e.dataset.kind ?? '') + ':' + w.textContent); } return out.join('|')`,
+    );
+  check('what is typed then goes on after it: the plain document gives nothing a caption', (await under()) === '1|:After the figure.', await under());
   await app.screenshot('figures-4-figure');
 
   // ---- what else can be said of it ----
@@ -254,7 +242,20 @@ try {
   await sleep(200);
   const alt = await app.exec(`return document.querySelector('.box .text figure img').alt`);
   check('and what it shows is said in words', alt === 'A round shield with rings', alt);
-  check('the panel is left for the caption', await app.exec(`const s = getSelection(); return !!s.anchorNode && !!s.anchorNode.parentElement.closest('figcaption')`));
+
+  // ---- its caption ----
+  await app.click('.box .text figure .picture');
+  await app.waitFor('.figure-panel [data-caption-switch]', 3000);
+  await sleep(250);
+  await app.click('.figure-panel [data-caption-switch]');
+  await app.waitGone('.figure-panel');
+  await sleep(200);
+  check('given a caption, the panel is left for that', await app.exec(`const s = getSelection(); return !!s.anchorNode && !!(s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).closest('p[data-kind="caption"]')`));
+  await app.keys('The shield of Achilles, as the poem has it');
+  check('what is typed then is the caption', (await under()) === '1|caption:The shield of Achilles, as the poem has it|:After the figure.', await under());
+  await app.press('Enter');
+  await app.keys('Under it. ');
+  check('Enter goes on after it, and does not make two of it', (await under()) === '1|caption:The shield of Achilles, as the poem has it|:Under it. |:After the figure.', await under());
 
   // ---- what is no picture ----
   const before = files().length;
@@ -309,14 +310,8 @@ try {
   await until('the figures in the text of the map', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 3, 10000);
   check('in the text of the map the figures are shown', true);
   check('and the mathematics', (await app.count('.text-view .math math')) === 2, String(await app.count('.text-view .math math')));
-  // What is typeset of the element in view, the document, numbers no pictures:
-  // none of the three has a word and a number. The label of a figure may be
-  // set a moment after it is drawn.
-  await sleep(800);
-  const counted = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view figure figcaption')).map((f) => (f.dataset.label || '').replace(/\u00a0/g, ' ').trim()).join('|')`,
-  );
-  check('the images have no number, since none has a label', counted === '||', counted);
+  const captioned = await app.exec(`return [...document.querySelectorAll('.text-view p[data-kind="caption"]')].map((p) => p.textContent).join('|')`);
+  check('and the caption of the one that has one', captioned === 'The shield of Achilles, as the poem has it', captioned);
   await sleep(400);
   await app.screenshot('figures-6-text');
 
@@ -325,16 +320,14 @@ try {
   check('the document is made a PDF with its figures, none said to be lacking', !warnings.some((w) => /picture/i.test(w)), warnings.join(' | '));
   const things = await shownOnPages(app);
   const pictures = things.filter((thing) => thing.kind === 'picture');
-  const captions = things.filter((thing) => thing.kind === 'caption').map((thing) => thing.words);
+  const captions = things.filter((thing) => thing.style === 'caption').map((thing) => thing.words);
   const column = Math.max(...things.filter((thing) => thing.style === 'text').map((thing) => thing.width));
   check(
     'the three stand on the pages, the first three quarters as wide as the text',
     pictures.length === 3 && Math.abs(pictures[0].width / column - 0.75) < 0.01,
     pictures.map((thing) => `${Math.round(thing.width)} x ${Math.round(thing.height)}`).join(' | ') + ` of ${Math.round(column)}`,
   );
-  check('with what is said of them', captions[0] === 'The shield of Achilles, as the poem has it' && captions[1] === 'Rings', captions.join('|'));
-  const printed = await app.printed();
-  check('and no number there either', !/Figure \d/.test(printed), printed);
+  check('with what is said of them', captions.join('|') === 'The shield of Achilles, as the poem has it', captions.join('|'));
   check('and the mathematics', things.some((thing) => thing.kind === 'formula'), JSON.stringify(things.map((t) => [t.kind, t.style, t.words])));
 
   // ---- the documents that are made ----
@@ -347,9 +340,9 @@ try {
        title: [t('Wrath')], authors: [], keywords: [], references: [],
        sections: [{ level: 1, heading: [t('Forms')], element: null, blocks: [
          { kind: 'paragraph', content: [t('Where '), { kind: 'math', tex: 'x_i \\\\leq \\\\alpha' }, t(' holds.')] },
-         { kind: 'equation', tex: 'a^2 + b^2 = c^2', label: 'equation' },
-         { kind: 'figure', file: arguments[1].split('.')[0], extension: 'png', name: 'shield.png',
-           caption: [t('The shield')], alt: '', width: 50, label: 'figure' },
+         { kind: 'equation', tex: 'a^2 + b^2 = c^2' },
+         { kind: 'figure', file: arguments[1].split('.')[0], extension: 'png', name: 'shield.png', alt: '', width: 50 },
+         { kind: 'paragraph', name: 'caption', indent: 0, content: [t('The shield')] },
        ] }],
      };
      const request = { document, style: 'chicago-author-date', design, key: arguments[0] };

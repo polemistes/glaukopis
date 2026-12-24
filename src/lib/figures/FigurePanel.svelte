@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** What can be said of an image besides what is said under it: how wide it is, what it shows, its label. */
+  /** What can be said of an image: how wide it is, where it stands, what it shows, and whether it has a caption. */
   import ImageUp from '@lucide/svelte/icons/image-up';
   import Layers from '@lucide/svelte/icons/layers';
   import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -10,7 +10,7 @@
   import { versionsOf } from '$lib/files/versions';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { t } from '$lib/i18n';
-  import LabelChoice from './LabelChoice.svelte';
+  import CaptionSwitch from './CaptionSwitch.svelte';
   import Placing from './Placing.svelte';
   import type { Usual } from './placing';
   import { keyOf } from '$lib/shell/keys.svelte';
@@ -21,12 +21,8 @@
     name: string;
     alt: string;
     width: number;
-    /** Its label: null as for all images, empty for none (`labels.ts`). */
-    label: string | null;
-    /** The label of all images that say none; empty for none. */
-    usually: string;
-    /** The labels of the writer's own that the document has. */
-    own: readonly string[];
+    /** Whether it has a caption. */
+    captioned: boolean;
     /** Where it stands, and whether the text flows around it, where that is said of it. */
     align: Stand;
     flow: Flow;
@@ -37,13 +33,9 @@
     onalone: () => void;
     /** While the width is being set: shown, and not yet kept. */
     ontry: (width: number) => void;
-    onchange: (change: {
-      alt?: string;
-      width?: number;
-      label?: string | null;
-      align?: Stand;
-      flow?: Flow;
-    }) => void;
+    onchange: (change: { alt?: string; width?: number; align?: Stand; flow?: Flow }) => void;
+    /** It is given a caption, or let go of it. */
+    oncaption: (on: boolean) => void;
     onreplace: () => void;
     /** Another version of the image chosen: the figure shows it, in this document alone. */
     onversion: (file: FileView) => void;
@@ -56,9 +48,7 @@
     name,
     alt,
     width,
-    label,
-    usually,
-    own,
+    captioned,
     align,
     flow,
     usual,
@@ -67,6 +57,7 @@
     onalone,
     ontry,
     onchange,
+    oncaption,
     onreplace,
     onversion,
     onremove,
@@ -178,7 +169,7 @@
     />
   </div>
 
-  <LabelChoice kind="figure" {label} {usually} {own} onchange={(to) => onchange({ label: to })} />
+  <CaptionSwitch on={captioned} onchange={oncaption} />
 
   <div class="actions">
     <button type="button" onclick={onreplace}>

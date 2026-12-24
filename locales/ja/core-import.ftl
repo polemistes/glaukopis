@@ -127,9 +127,6 @@ core-import-document-comments = この文書には余白のコメントがあり
 core-import-document-heading-notes = { $count ->
    *[other] 見出しに付いた注{ $count }件は、その下のテキストの冒頭に置かれます。見出しには注を付けられません。
 }
-core-import-document-caption-notes = { $count ->
-   *[other] 図や表の説明の中にある注{ $count }件は、その場に括弧書きで置かれます。
-}
 core-import-document-headings = { $count ->
    *[other] 引用文・リスト・表の中にある見出し{ $count }件は、太字の段落として取り込まれます。
 }

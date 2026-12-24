@@ -178,9 +178,26 @@ export async function shownOnPages(app, read = thingsOn) {
 }
 
 /**
+ * Has the document in view say what captions begin with, which the plain document does not: what is added then gets
+ * one. The view that was shown is shown again.
+ */
+export async function captionsBegin(app, said = { figure: '@figure {count}.', table: '@table {count}.', equation: '({count})' }) {
+  const was = await app.viewShown();
+  await app.view('pages');
+  await drawn(app);
+  await app.exec(
+    `window.__glaukopisPages.design(arguments[0])`,
+    Object.fromEntries(Object.entries(said).map(([of, words]) => [`captions/${of}`, { text: words }])),
+  );
+  await sleep(500);
+  await app.view(was);
+  await sleep(300);
+}
+
+/**
  * Makes a project of a file that is dropped on its diagram, and shows its pages. With `numbersOut`, Leave out the
- * numbers is checked as it is brought in, which it is not until it is: the numbers written into names and before
- * captions, *Table 1:*, are left out, and the captions given their labels.
+ * numbers is checked as it is brought in, which it is not until it is: the numbers written into names are left out,
+ * and those that captions begin with, *Table 1:*, are counts.
  */
 export async function broughtIn(app, name, file, { numbersOut = false } = {}) {
   await app.beginProject();

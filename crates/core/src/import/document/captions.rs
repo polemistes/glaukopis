@@ -1,46 +1,35 @@
-//! What is said of figures and tables, where a file has it as a paragraph
+//! The captions of figures and tables, where a file has them as paragraphs
 //! beside them.
 //!
 //! A word processor writes what is said of a figure or a table as a
 //! paragraph of its own, over it or under it, beginning with a word and a
-//! number: "Table 1: Forms of the word". In a map it belongs to the figure
-//! or the table itself, and without the word and the number, which the map
-//! gives: it numbers what stands in it.
+//! number: "Table 1: Forms of the word". Here it is a paragraph too, of the
+//! kind *Caption* after a figure and *Table caption* before a table.
 //!
-//! The word and the number stay in what is said, as they were written, and
-//! the label is then none, so that nothing is printed before them: the
-//! writer leaves them out where they choose to, with the numbers written into
-//! names (*Leave out the numbers* as the document is brought in), and the
-//! label that the word gives is given then. Here it is told what they are.
+//! The word and the number stay in it as they were written. Where the writer
+//! chooses to leave out the numbers written into names (*Leave out the
+//! numbers* as the document is brought in), a count takes the place of the
+//! number, which is then the document's own. Here it is told what the word and
+//! the number are.
 //!
 //! Such a paragraph is known by its style, where the file was one that says
 //! so (see `lifting.rs`, which marks them), and otherwise by its shape: a
 //! word, a number, a sign that ends them, and the words. It must stand
 //! directly beside what it speaks of.
-//!
-//! The word gives the label of what it speaks of: Figure, Fig., Figur,
-//! Abbildung are the label `figure`, Table, Tabell, Tableau the label
-//! `table`, and any other word, Map, Plate, a label of the writer's own by
-//! that word. A field of Word or a sequence of Writer that counts the
-//! caption says the label by its name. Where no word and number stand, and
-//! where nothing is said, nothing is said of a label either: what has none
-//! of its own is as the document says of all.
 
 use super::convert::{join, trim};
 use super::lifting::{MARK, SEQUENCE};
-use super::plain::text_of;
+use crate::document::kinds::{CAPTION, TABLE_CAPTION};
 use crate::document::{Block, Inline};
 use crate::import::document::CaptionFound;
 
 /// What was done, for saying so.
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct Taken {
-    /// Paragraphs that became what is said of a figure or a table.
+    /// Paragraphs that became captions.
     pub captions: usize,
-    /// What all that is said of figures and tables begins with that is a word and a number, in the order found.
+    /// What captions begin with that is a word and a number, in the order found.
     pub found: Vec<CaptionFound>,
-    /// Notes that stand in brackets now, since what is said of a figure has none.
-    pub bracketed: usize,
 }
 
 fn is_number(number: &[char]) -> bool {
@@ -63,70 +52,6 @@ fn is_number(number: &[char]) -> bool {
             _ => false,
         }
     })
-}
-
-/// The words a figure is called by before its number, in some languages, without what ends them; in small letters.
-const FIGURES: &[&str] = &[
-    "figure",
-    "fig",
-    "figur",
-    "figura",
-    "figuur",
-    "abbildung",
-    "abb",
-    "afbeelding",
-    "afb",
-    "bild",
-    "bilde",
-    "kuva",
-    "rysunek",
-    "rys",
-    "obrázek",
-    "obr",
-    "σχήμα",
-    "σχ",
-    "εικόνα",
-    "εικ",
-    "рисунок",
-    "рис",
-    "图",
-    "圖",
-    "図",
-];
-
-/// And a table.
-const TABLES: &[&str] = &[
-    "table",
-    "tab",
-    "tabell",
-    "tabel",
-    "tabelle",
-    "tableau",
-    "tabla",
-    "tabella",
-    "tabela",
-    "taulukko",
-    "tabulka",
-    "πίνακας",
-    "πίν",
-    "таблица",
-    "табл",
-    "表",
-];
-
-/// The label that a word before a number gives: `figure` or `table` where it
-/// is one of the words those are called by, else the word as it is written,
-/// a label of the writer's own.
-pub(super) fn label_of(word: &str) -> String {
-    let word = word.trim();
-    let bare = word.trim_end_matches('.').to_lowercase();
-    if FIGURES.contains(&bare.as_str()) {
-        "figure".into()
-    } else if TABLES.contains(&bare.as_str()) {
-        "table".into()
-    } else {
-        word.to_owned()
-    }
 }
 
 /// How many signs at the beginning of a line are a word and a number
@@ -227,63 +152,50 @@ fn sequence(line: &mut [Inline]) -> Option<String> {
     Some(name)
 }
 
-/// What is said of a figure or a table, as the map has it: without the
-/// mark, and without notes, which stand in brackets; with the word and the
-/// number before it as they were written, which are told of (`taken.found`)
-/// with the label that the word gives, or the field that counts it. The label
-/// is none where they stand, the field's where only that says it.
-pub(super) fn said(mut line: Vec<Inline>, taken: &mut Taken) -> (Vec<Inline>, Option<String>) {
+/// A caption without its mark, with the word and the number that it begins
+/// with as they were written, which are told of (`taken.found`).
+pub(super) fn said(mut line: Vec<Inline>, taken: &mut Taken) -> Vec<Inline> {
     let by_style = marked(&line);
     if by_style {
         without(&mut line, MARK.chars().count());
     }
     let counted = sequence(&mut line);
     let begins = beginning(&line);
-    let mut named = None;
     // A name of several words that counts it stands before its number as a word does.
     let several = counted.as_deref().filter(|name| name.contains(' ') && begins.starts_with(name));
     let found = match several {
         Some(name) => label(&format!("Word{}", &begins[name.len()..]), true)
-            .map(|signs| (signs - "Word".len() + name.chars().count(), name.to_owned())),
-        None => label(&begins, by_style || counted.is_some())
-            .map(|signs| (signs, begins.split_whitespace().next().unwrap_or_default().to_owned())),
+            .map(|signs| signs - "Word".len() + name.chars().count()),
+        None => label(&begins, by_style || counted.is_some()),
     };
     // Pandoc keeps nothing of a field of Word, so its number is not there: the word before it and the sign after.
     let found = found.or_else(|| counted.as_deref().and_then(|name| without_number(&begins, name)));
-    let written = found.as_ref().map(|(signs, _)| begins.chars().take(*signs).collect::<String>());
-    if let Some((_, word)) = &found {
-        named = Some(label_of(word));
+    if let Some(signs) = found {
+        let written: String = begins.chars().take(signs).collect();
+        taken.found.push(CaptionFound { written: written.trim().to_owned() });
     }
-    // What counts it says what it is; a name that is no word of the program's is shown as the caption has it.
-    if let Some(name) = counted {
-        let of_field = label_of(&name);
-        named = Some(if matches!(of_field.as_str(), "figure" | "table") { of_field } else { named.unwrap_or(name) });
-    }
-    // The word and the number stay, and print what they say as a label would: so it has none.
-    if let Some((written, label)) = written.zip(named.clone()) {
-        taken.found.push(CaptionFound { written: written.trim().to_owned(), label });
-        named = Some(String::new());
-    }
-    let mut out = Vec::with_capacity(line.len());
-    for i in line {
-        match i {
-            Inline::Footnote { content, .. } => {
-                taken.bracketed += 1;
-                out.push(text_of(" ("));
-                out.extend(content.into_iter().filter(|i| !matches!(i, Inline::Footnote { .. })));
-                out.push(text_of(")"));
-            }
-            other => out.push(other),
-        }
-    }
-    let mut out = join(out);
+    let mut out = join(line);
     trim(&mut out);
-    (out, named)
+    out
+}
+
+/// A paragraph of the kind that a caption of a thing is.
+pub(super) fn caption_of(thing: &Block, content: Vec<Inline>) -> Block {
+    Block::of_kind(if matches!(thing, Block::Table(_)) { TABLE_CAPTION } else { CAPTION }, content)
+}
+
+/// A figure or a table with its caption, where that says anything: after a figure, and before a table.
+pub(super) fn with_caption(thing: Block, content: Vec<Inline>) -> Vec<Block> {
+    if content.is_empty() {
+        return vec![thing];
+    }
+    let caption = caption_of(&thing, content);
+    if matches!(thing, Block::Table(_)) { vec![caption, thing] } else { vec![thing, caption] }
 }
 
 /// How many signs at the beginning of a line are the word of a caption whose number was a field that is lost, with
-/// the sign that ends it, `Figur :`; and that word. The word is the name of the field, or one word before the sign.
-fn without_number(begins: &str, name: &str) -> Option<(usize, String)> {
+/// the sign that ends it, `Figur :`. The word is the name of the field, or one word before the sign.
+fn without_number(begins: &str, name: &str) -> Option<usize> {
     let rest = begins.trim_start();
     let first = rest.split_whitespace().next().unwrap_or_default();
     let word = if rest.starts_with(name) { name } else { first };
@@ -291,7 +203,7 @@ fn without_number(begins: &str, name: &str) -> Option<(usize, String)> {
     let after = rest.strip_prefix(word).filter(|_| is_word)?.trim_start();
     let ends = after.chars().next().filter(|c| matches!(c, ':' | '.' | '–' | '—' | '-'))?;
     let words = after[ends.len_utf8()..].trim_start();
-    Some((begins[..begins.len() - words.len()].chars().count(), word.to_owned()))
+    Some(begins[..begins.len() - words.len()].chars().count())
 }
 
 /// How a paragraph is known to say something of what stands beside it.
@@ -302,9 +214,12 @@ enum Known {
 }
 
 fn known(block: Option<&Block>) -> Option<Known> {
-    let Some(Block::Paragraph { content, .. }) = block else { return None };
+    let Some(Block::Paragraph { name, content, .. }) = block else { return None };
     if marked(content) {
         Some(Known::ByStyle)
+    } else if name == CAPTION || name == TABLE_CAPTION {
+        // One that is a caption already is of what it stands with.
+        None
     } else if label(&beginning(content), false).is_some() {
         Some(Known::ByShape)
     } else {
@@ -312,7 +227,16 @@ fn known(block: Option<&Block>) -> Option<Known> {
     }
 }
 
-/// Gives the figures and tables of a text what is said of them, where that
+/// Whether a figure or a table stands with a caption already, at the side where that belongs, that was not only marked.
+fn has_caption(blocks: &[Block], at: usize) -> bool {
+    let (beside, kind) = match &blocks[at] {
+        Block::Table(_) => (at.checked_sub(1).and_then(|over| blocks.get(over)), TABLE_CAPTION),
+        _ => (blocks.get(at + 1), CAPTION),
+    };
+    matches!(beside, Some(Block::Paragraph { name, content, .. }) if name == kind && !marked(content))
+}
+
+/// Gives the figures and tables of a text their captions, where such a one
 /// stands as a paragraph directly beside them. Of a table it is looked for
 /// over it first, of a figure under it; one that is known by its style
 /// before one that is known by its shape.
@@ -320,8 +244,8 @@ pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
     let mut at = 0;
     while at < blocks.len() {
         let over_first = match &blocks[at] {
-            Block::Table(table) if table.caption.is_empty() => true,
-            Block::Figure { caption, .. } if caption.is_empty() => false,
+            Block::Table(_) if !has_caption(blocks, at) => true,
+            Block::Figure { .. } if !has_caption(blocks, at) => false,
             _ => {
                 at += 1;
                 continue;
@@ -338,19 +262,10 @@ pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
             if place < at {
                 at -= 1;
             }
-            let (line, named) = said(content, taken);
             taken.captions += 1;
-            match &mut blocks[at] {
-                Block::Table(table) => {
-                    table.caption = line;
-                    table.label = named;
-                }
-                Block::Figure { caption, label, .. } => {
-                    *caption = line;
-                    *label = named;
-                }
-                _ => {}
-            }
+            let caption = caption_of(&blocks[at], said(content, taken));
+            blocks.insert(if over_first { at } else { at + 1 }, caption);
+            at += 1;
         }
         at += 1;
     }
@@ -383,11 +298,14 @@ fn unmark_line(line: &mut Vec<Inline>) {
 pub(super) fn unmark(blocks: &mut Vec<Block>) {
     for block in blocks.iter_mut() {
         match block {
-            Block::Paragraph { content, .. } => unmark_line(content),
-
-            Block::Figure { caption, .. } => unmark_line(caption),
+            Block::Paragraph { name, content, .. } => {
+                // One of the style of captions with nothing beside it is a caption all the same, as it was in the file.
+                if marked(content) && name == "text" {
+                    *name = CAPTION.to_owned();
+                }
+                unmark_line(content);
+            }
             Block::Table(table) => {
-                unmark_line(&mut table.caption);
                 for cell in table.rows.iter_mut().flatten() {
                     unmark(&mut cell.content);
                     if cell.content.is_empty() {
@@ -400,11 +318,13 @@ pub(super) fn unmark(blocks: &mut Vec<Block>) {
                 unmark(left);
                 unmark(right);
             }
-            Block::Equation { .. } | Block::Break { .. } => {}
+            Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
         }
     }
-    // A paragraph of text that held nothing but the mark holds nothing.
-    blocks.retain(|b| !matches!(b, Block::Paragraph { name, content, .. } if name == "text" && content.is_empty()));
+    // A paragraph that held nothing but the mark holds nothing.
+    blocks.retain(|b| {
+        !matches!(b, Block::Paragraph { name, content, .. } if (name == "text" || name == CAPTION) && content.is_empty())
+    });
 }
 
 /// Whether what a picture shows is said in the same words as what is said
@@ -426,10 +346,10 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
-    use crate::document::{Cell, Table};
+    use crate::document::{self, Cell, Table};
 
     fn text(s: &str) -> Inline {
-        text_of(s)
+        super::super::plain::text_of(s)
     }
 
     fn em(s: &str) -> Inline {
@@ -442,45 +362,28 @@ mod tests {
         Block::paragraph(vec![text(s)])
     }
 
-    fn table(caption: &str) -> Block {
+    fn table() -> Block {
         Block::Table(Table {
-            caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             rows: vec![vec![Cell { content: vec![paragraph("In it.")], ..Default::default() }]],
-            label: (!caption.is_empty()).then(|| "table".into()),
             ..Default::default()
         })
     }
 
-    fn figure(caption: &str) -> Block {
+    fn figure() -> Block {
         Block::Figure {
             id: String::new(),
             file: "a".repeat(64),
             extension: "png".into(),
             name: "shield.png".into(),
-            caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             alt: String::new(),
             width: 50,
-            label: (!caption.is_empty()).then(|| "figure".into()),
             align: None,
             wrap: None,
         }
     }
 
-    /// The same with no label, as one whose word and number stand in what is said of it.
-    fn unlabelled(mut block: Block) -> Block {
-        match &mut block {
-            Block::Table(table) => table.label = Some(String::new()),
-            Block::Figure { label, .. } => *label = Some(String::new()),
-            _ => {}
-        }
-        block
-    }
-
-    fn as_table(block: Block) -> Table {
-        match block {
-            Block::Table(table) => table,
-            other => panic!("{other:?}"),
-        }
+    fn caption(kind: &str, words: &str) -> Block {
+        Block::of_kind(kind, vec![text(words)])
     }
 
     #[test]
@@ -534,86 +437,40 @@ mod tests {
     }
 
     #[test]
-    fn what_is_said_keeps_the_word_and_the_number_and_tells_them() {
+    fn a_caption_keeps_the_word_and_the_number_and_tells_them() {
         let mut taken = Taken::default();
-        let (line, named) = said(
-            vec![
-                text("Figure "),
-                em("1"),
-                text(": The shield, with its "),
-                em("rings"),
-                Inline::Footnote { content: vec![text("After Nagy.")], place: None },
-            ],
-            &mut taken,
-        );
-        assert_eq!(
-            line,
-            vec![text("Figure "), em("1"), text(": The shield, with its "), em("rings"), text(" (After Nagy.)")]
-        );
-        // They print what a label would: it has none.
-        assert_eq!(named.as_deref(), Some(""));
-        let found = vec![CaptionFound { written: "Figure 1:".into(), label: "figure".into() }];
-        assert_eq!(taken, Taken { captions: 0, found, bracketed: 1 });
-        // Marked, and without a label: all of it is what is said, and it has none.
-        let (line, named) = said(vec![text(&format!("{MARK}The shield of Achilles"))], &mut taken);
-        assert_eq!((line, named), (vec![text("The shield of Achilles")], None));
+        let whole = vec![
+            text("Figure "),
+            em("1"),
+            text(": The shield, with its "),
+            em("rings"),
+            Inline::Footnote { content: vec![text("After Nagy.")], place: None },
+        ];
+        assert_eq!(said(whole.clone(), &mut taken), whole);
+        let found = vec![CaptionFound { written: "Figure 1:".into() }];
+        assert_eq!(taken, Taken { captions: 0, found });
+        // Marked, and with no word and number.
+        let line = said(vec![text(&format!("{MARK}The shield of Achilles"))], &mut taken);
+        assert_eq!((line, taken.found.len()), (vec![text("The shield of Achilles")], 1));
+        // Something that is not text stands before the number is ended.
+        said(vec![text("Figure "), Inline::Math { tex: "1".into() }, text(": x")], &mut taken);
         assert_eq!(taken.found.len(), 1);
-        // Something that is not text before the number is ended: nothing is taken away.
-        let (line, named) = said(vec![text("Figure "), Inline::Math { tex: "1".into() }, text(": x")], &mut taken);
-        assert_eq!((line.len(), named), (3, None));
     }
 
     #[test]
-    fn the_word_before_the_number_is_the_label() {
-        let named = |line: &str| said(vec![text(line)], &mut Taken::default());
-        let found = |line: &str| {
+    fn what_counts_a_caption_tells_where_its_word_ends() {
+        let counted = |name: &str, line: &str| {
             let mut taken = Taken::default();
-            said(vec![text(line)], &mut taken);
-            taken.found.first().map(|found| found.label.clone())
+            let line = said(vec![text(&format!("{MARK}{SEQUENCE}{name}{SEQUENCE}{line}"))], &mut taken);
+            (document::plain(&line), taken.found.first().map(|found| found.written.clone()))
         };
-        for (line, label) in [
-            ("Figure 1: The shield", "figure"),
-            ("Fig. 2. The shield", "figure"),
-            ("Figur 3 – Skjoldet", "figure"),
-            ("Abb. 3: Der Schild", "figure"),
-            ("Table 1 – Forms", "table"),
-            ("Tabell 1. Former", "table"),
-            ("Tableau 1.2 : Les formes", "table"),
-            ("Πίνακας 1: Τύποι", "table"),
-            // A word of another kind is a label of the writer's own, as it is written.
-            ("Map 3: The coast", "Map"),
-            ("Plate IV. The river", "Plate"),
-            ("Kart 2: Kysten", "Kart"),
-        ] {
-            assert_eq!(found(line).as_deref(), Some(label), "{line}");
-        }
-        assert_eq!(named("The shield of Achilles"), (vec![text("The shield of Achilles")], None));
-    }
-
-    #[test]
-    fn what_counts_a_caption_says_its_label() {
-        // The label that a word and a number give, where they stand; else the one it has.
-        let named = |line: &str| {
-            let mut taken = Taken::default();
-            let (line, label) = said(vec![text(line)], &mut taken);
-            (line, taken.found.first().map(|found| found.label.clone()).or(label))
-        };
-        let counted = |name: &str, line: &str| named(&format!("{MARK}{SEQUENCE}{name}{SEQUENCE}{line}"));
-        // The fields of Word, which are called as the label is in the language of the writer.
-        assert_eq!(
-            counted("Figure", "Figure 1: The shield"),
-            (vec![text("Figure 1: The shield")], Some("figure".into()))
-        );
-        assert_eq!(counted("Figur", "Figur 1: Skjoldet").1.as_deref(), Some("figure"));
-        assert_eq!(counted("Tabell", "Tabell 2 Former").1.as_deref(), Some("table"));
-        assert_eq!(counted("Map", "Map 1: The coast").1.as_deref(), Some("Map"));
-        assert_eq!(counted("My_map", "My map 1: The coast").1.as_deref(), Some("My map"));
-        // Writer's sequence of figures is called so whatever the caption says; one of its others is as the caption has it.
-        assert_eq!(counted("Figure", "Figur 1: Skjoldet").1.as_deref(), Some("figure"));
-        assert_eq!(counted("Illustration", "Illustrasjon 1: Skjoldet").1.as_deref(), Some("Illustrasjon"));
-        // Where the caption has no word, the name of what counts it is the label.
-        assert_eq!(counted("Plate", "The river"), (vec![text("The river")], Some("Plate".into())));
-        assert_eq!(counted("My_plate", "The river").1.as_deref(), Some("My plate"));
+        let of = |line: &str, written: &str| (line.to_owned(), Some(written.to_owned()));
+        assert_eq!(counted("Figure", "Figure 1: The shield"), of("Figure 1: The shield", "Figure 1:"));
+        assert_eq!(counted("Tabell", "Tabell 2 Former"), of("Tabell 2 Former", "Tabell 2"));
+        // A name of several words, and a number that did not come with the file.
+        assert_eq!(counted("My_map", "My map 1: The coast"), of("My map 1: The coast", "My map 1:"));
+        assert_eq!(counted("Figur", "Figur : Skjoldet"), of("Figur : Skjoldet", "Figur :"));
+        assert_eq!(counted("Plate", "The river"), ("The river".to_owned(), None));
         // What is not beside a figure or a table loses the name with the mark.
         let mut blocks = vec![paragraph(&format!("{MARK}{SEQUENCE}Equation{SEQUENCE}Equation 1"))];
         unmark(&mut blocks);
@@ -621,23 +478,24 @@ mod tests {
     }
 
     #[test]
-    fn a_paragraph_beside_a_table_or_a_figure_is_what_is_said_of_it() {
+    fn a_paragraph_beside_a_table_or_a_figure_is_its_caption() {
         let mut taken = Taken::default();
         let mut blocks = vec![
             paragraph("Before."),
             // Under the table.
-            table(""),
+            table(),
             paragraph("Table 1: Forms of the word"),
             paragraph("Table 1 shows that they are few."),
             // Over the table.
             paragraph("Tabell 2. Former"),
-            table(""),
+            table(),
             // Between two: it is of the one over it, which has none.
-            figure(""),
+            figure(),
             paragraph("Figure 1: The shield"),
-            figure(""),
-            // One that has what is said of it keeps it.
-            table("Given"),
+            figure(),
+            // One that has a caption keeps it.
+            caption(TABLE_CAPTION, "Given"),
+            table(),
             paragraph("Table 9: Not of that one"),
         ];
         attach(&mut blocks, &mut taken);
@@ -645,18 +503,22 @@ mod tests {
             blocks,
             vec![
                 paragraph("Before."),
-                unlabelled(table("Table 1: Forms of the word")),
+                caption(TABLE_CAPTION, "Table 1: Forms of the word"),
+                table(),
                 paragraph("Table 1 shows that they are few."),
-                unlabelled(table("Tabell 2. Former")),
-                unlabelled(figure("Figure 1: The shield")),
-                figure(""),
-                table("Given"),
+                caption(TABLE_CAPTION, "Tabell 2. Former"),
+                table(),
+                figure(),
+                caption(CAPTION, "Figure 1: The shield"),
+                figure(),
+                caption(TABLE_CAPTION, "Given"),
+                table(),
                 paragraph("Table 9: Not of that one"),
             ]
         );
         assert_eq!(taken.captions, 3);
-        let found: Vec<(&str, &str)> = taken.found.iter().map(|f| (f.written.as_str(), f.label.as_str())).collect();
-        assert_eq!(found, [("Table 1:", "table"), ("Tabell 2.", "table"), ("Figure 1:", "figure")]);
+        let found: Vec<&str> = taken.found.iter().map(|f| f.written.as_str()).collect();
+        assert_eq!(found, ["Table 1:", "Tabell 2.", "Figure 1:"]);
     }
 
     #[test]
@@ -664,10 +526,11 @@ mod tests {
         let mut taken = Taken::default();
         let mut blocks = vec![
             paragraph("Homer 1: the first book"),
-            table(""),
+            table(),
             paragraph(&format!("{MARK}Forms of the word")),
-            figure(""),
-            paragraph(&format!("{MARK}Figur 1 Skjoldet")),
+            figure(),
+            // Of the kind already, by its style, and marked too.
+            caption(CAPTION, &format!("{MARK}Figur 1 Skjoldet")),
             paragraph(&format!("{MARK}Text 1: Of nothing that stands here")),
         ];
         attach(&mut blocks, &mut taken);
@@ -676,9 +539,10 @@ mod tests {
             blocks,
             vec![
                 paragraph("Homer 1: the first book"),
-                // Known as what is said of it, with no word and number: nothing is said of its label.
-                Block::Table(Table { label: None, ..as_table(table("Forms of the word")) }),
-                unlabelled(figure("Figur 1 Skjoldet")),
+                caption(TABLE_CAPTION, "Forms of the word"),
+                table(),
+                figure(),
+                caption(CAPTION, "Figur 1 Skjoldet"),
                 paragraph("Text 1: Of nothing that stands here"),
             ]
         );

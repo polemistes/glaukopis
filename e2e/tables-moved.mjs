@@ -106,24 +106,22 @@ const order = () =>
     `return [...document.querySelector('${text}').children].map((e) => e.matches('figure.tabular') ? '[table]' : e.textContent.trim().slice(0, 12)).filter(Boolean).join(' | ')`,
   );
 
-/** Selects the first table of the text whole, by two clicks with Ctrl on what is said of it, as the editor selects what holds the place clicked. */
+/** Selects the first table of the text whole, by a click with Ctrl beside it, where nothing but the table stands. */
 const selectTable = async () => {
   const at = await app.exec(
-    `const c = document.querySelector('${text} figure.tabular figcaption');
-     c.scrollIntoView({ block: 'center' });
-     const b = c.getBoundingClientRect(); return { x: Math.round(b.left + 6), y: Math.round(b.top + b.height / 2) };`,
+    `const f = document.querySelector('${text} figure.tabular');
+     f.scrollIntoView({ block: 'center' });
+     const b = f.getBoundingClientRect(); return { x: Math.round(b.left + 6), y: Math.round(b.top + b.height / 2) };`,
   );
   await sleep(300);
-  for (let i = 0; i < 2; i++) {
-    await app.cmd('POST', '/actions', {
-      actions: [
-        { type: 'key', id: 'keyboard', actions: [{ type: 'keyDown', value: Key.Control }, { type: 'pause', duration: 0 }, { type: 'pause', duration: 0 }, { type: 'pause', duration: 0 }, { type: 'keyUp', value: Key.Control }] },
-        { type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pause', duration: 0 }, { type: 'pointerMove', origin: 'viewport', x: at.x, y: at.y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 0 }] },
-      ],
-    });
-    await app.cmd('DELETE', '/actions');
-    await sleep(700);
-  }
+  await app.cmd('POST', '/actions', {
+    actions: [
+      { type: 'key', id: 'keyboard', actions: [{ type: 'keyDown', value: Key.Control }, { type: 'pause', duration: 0 }, { type: 'pause', duration: 0 }, { type: 'pause', duration: 0 }, { type: 'keyUp', value: Key.Control }] },
+      { type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pause', duration: 0 }, { type: 'pointerMove', origin: 'viewport', x: at.x, y: at.y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 0 }] },
+    ],
+  });
+  await app.cmd('DELETE', '/actions');
+  await sleep(700);
   return until('the table selected whole', () => app.exec(`return !!document.querySelector('${text} figure.tabular.selected')`), 4000);
 };
 

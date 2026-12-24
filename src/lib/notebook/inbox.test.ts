@@ -603,7 +603,17 @@ describe('a snippet written in a window of its own', () => {
         owl,
         words[1],
         words[2],
-        { type: 'row', content: [{ ...plate, content: [{ type: 'text', text: 'A plate' }] }] },
+        {
+          type: 'row',
+          content: [
+            plate,
+            {
+              type: 'paragraph',
+              attrs: { kind: 'caption' },
+              content: [{ type: 'text', text: 'A plate' }],
+            },
+          ],
+        },
       ],
     };
     const [id] = snippetsOfInbox(nb, [snippet({ doc, files: [picture, another] })]);

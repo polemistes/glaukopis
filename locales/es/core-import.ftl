@@ -142,11 +142,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } de notas de encabezados quedan al principio del texto que hay bajo cada uno: un encabezado no puede tener notas.
    *[other] { $count } notas de encabezados quedan al principio del texto que hay bajo cada uno: un encabezado no puede tener notas.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Una nota en lo que se dice de una figura o una tabla queda ahí entre corchetes.
-    [many] { $count } de notas en lo que se dice de figuras o tablas quedan ahí entre corchetes.
-   *[other] { $count } notas en lo que se dice de figuras o tablas quedan ahí entre corchetes.
-}
 core-import-document-headings = { $count ->
     [one] { $count } encabezado dentro de una cita textual, una lista o una tabla se trae como párrafo en negrita.
     [many] { $count } de encabezados dentro de una cita textual, una lista o una tabla se traen como párrafos en negrita.

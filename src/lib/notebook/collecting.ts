@@ -11,6 +11,7 @@ import { Fragment, type Node as PMNode } from 'prosemirror-model';
 import type { FileView } from '$lib/api/files';
 import { filesFolderCreate, filesMove } from '$lib/api/files';
 import { notebookToLibrary, type NotebookFile } from '$lib/api/notebook';
+import { withCaptions } from '$lib/project/model/captions';
 import { bodySchema } from '$lib/project/model/schema';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
@@ -95,14 +96,29 @@ export interface PicturePart {
 export type DocPart =
   { kind: 'text'; doc: PMNode } | PicturePart | { kind: 'file'; hash: string; name: string };
 
-function pictureOf(figure: PMNode): PicturePart {
+/** The captions that stand after a figure among the parts of a document. */
+function captionsOf(parent: PMNode, at: number): PMNode[] {
+  const kindOf = (n: number) => {
+    const node = parent.child(n);
+    return node.type.name === 'paragraph' ? String(node.attrs.kind) : null;
+  };
+  const { to } = withCaptions(parent.childCount, at, kindOf);
+  return Array.from({ length: to - at - 1 }, (_, n) => parent.child(at + 1 + n));
+}
+
+/** A figure among the parts of a document, with the words of the captions it has there. */
+function pictureOf(parent: PMNode, at: number): PicturePart {
+  const figure = parent.child(at);
   return {
     kind: 'picture',
     hash: String(figure.attrs.file ?? ''),
     extension: String(figure.attrs.extension ?? ''),
     name: String(figure.attrs.name ?? ''),
     alt: String(figure.attrs.alt ?? ''),
-    caption: figure.textContent.trim(),
+    caption: captionsOf(parent, at)
+      .map((node) => node.textContent.trim())
+      .filter(Boolean)
+      .join(' '),
   };
 }
 
@@ -120,30 +136,27 @@ export function partsOfDoc(doc: PMNode): DocPart[] {
     if (run.length && text.textContent.trim()) parts.push({ kind: 'text', doc: text });
     run = [];
   };
-  const other = (node: PMNode): boolean => {
+  /** Takes the pictures among some parts, and gives how far the captions of the last of them go. */
+  const picture = (parent: PMNode, at: number): number => {
+    if (parent.child(at).attrs.file) parts.push(pictureOf(parent, at));
+    return captionsOf(parent, at).length;
+  };
+  for (let at = 0; at < doc.childCount; at++) {
+    const node = doc.child(at);
     if (node.type.name === 'figure') {
       endRun();
-      if (node.attrs.file) parts.push(pictureOf(node));
-      return true;
-    }
-    if (node.type.name === 'row') {
+      at += picture(doc, at);
+    } else if (node.type.name === 'row') {
       endRun();
-      node.forEach((item) => {
-        if (item.type.name === 'figure' && item.attrs.file) parts.push(pictureOf(item));
+      node.forEach((item, _, n) => {
+        if (item.type.name === 'figure') picture(node, n);
       });
-      return true;
-    }
-    if (node.type.name === 'file') {
+    } else if (node.type.name === 'file') {
       endRun();
       if (node.attrs.hash)
         parts.push({ kind: 'file', hash: String(node.attrs.hash), name: String(node.attrs.name) });
-      return true;
-    }
-    return false;
-  };
-  doc.forEach((node) => {
-    if (!other(node)) run.push(node);
-  });
+    } else run.push(node);
+  }
   endRun();
   return parts;
 }

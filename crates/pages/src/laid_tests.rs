@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 
-use super::page_tests::{design, figure, gallery, in_box, made, made_of, nothing_is_lost, pieces};
+use super::page_tests::{design, figure, figure_with, gallery, in_box, made, made_of, nothing_is_lost, pieces};
 use crate::read::reading_tests::{read_with_pictures, section};
 use crate::read::shapes::Around;
 use crate::set::flow::{Flow, Of, Stands};
@@ -346,11 +346,10 @@ fn a_box_that_names_what_is_not_there_is_empty_until_it_is() {
 fn a_magazine_that_is_laid_page_by_page() {
     let (folder, all) = gallery();
     let shown = |which: usize, id: &str, caption: &str| {
-        let mut shown = figure(&all[which], caption);
-        if let Block::Figure { id: of, .. } = &mut shown {
+        figure_with(&all[which], caption, |figure| {
+            let Block::Figure { id: of, .. } = figure else { panic!() };
             *of = id.into();
-        }
-        shown
+        })
     };
     let long = |count: usize, from: usize| {
         (0..count).map(|n| crate::set::flow_tests::prose(50 + n * 17 % 50, from + n)).collect::<Vec<_>>()

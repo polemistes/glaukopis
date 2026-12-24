@@ -15,7 +15,7 @@ use crate::set::paging::{Holds, Page, PageBox, Piece, pages};
 use crate::set::running::{self, Running};
 use crate::tell::map_tests::{look_at_maps, looks_are_told, maps_are_right};
 use crate::tell::told::Trouble;
-use glaukopis_document::fixtures::{kind, para, text};
+use glaukopis_document::fixtures::{captioned, kind, para, text};
 use glaukopis_document::{Block, Document, Inline, Section, Stand};
 
 pub(super) const STYLE: &str = "chicago-author-date";
@@ -205,8 +205,9 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     let items = 0..flow.read.items.len();
     let notes = items.clone().flat_map(|item| (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth }));
     let captions = items.clone().flat_map(|item| {
+        let kept = flow.read.items[item].all_kept().count();
         let said = flow.shots(item).iter().enumerate().filter(|(_, shot)| shot.caption.is_some());
-        said.map(move |(nth, _)| Of::Caption { item, nth })
+        said.map(move |(nth, _)| Of::Caption { item, nth }).chain((0..kept).map(move |nth| Of::Kept { item, nth }))
     });
     let cells = items.clone().flat_map(|item| (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth }));
     for of in items.map(Of::Item).chain(notes).chain(captions).chain(cells).filter(|of| flow.text(*of).is_some()) {
@@ -1033,19 +1034,29 @@ pub(super) fn quoted(words: &str) -> Block {
     kind("quote", vec![text(words)])
 }
 
+/// A picture, with a caption where that says anything.
 pub(super) fn figure((file, extension): &(String, &str), caption: &str) -> Block {
-    Block::Figure {
+    let figure = Block::Figure {
         id: String::new(),
         file: file.clone(),
         extension: (*extension).into(),
         name: "a picture".into(),
-        caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
         alt: "what it shows".into(),
         width: 100,
-        label: Some(String::new()),
         align: None,
         wrap: None,
+    };
+    captioned(figure, if caption.is_empty() { vec![] } else { vec![text(caption)] })
+}
+
+/// The same with something else said of the picture itself.
+pub(super) fn figure_with(of: &(String, &str), caption: &str, say: impl FnOnce(&mut Block)) -> Block {
+    let mut figure = figure(of, caption);
+    match &mut figure {
+        Block::Row { items } => say(&mut items[0]),
+        block => say(block),
     }
+    figure
 }
 
 /// Whole documents with boxes, by the designs in `tried/`: `GLAUKOPIS_PAGES=<folder>` says where they are put.
@@ -1234,12 +1245,11 @@ pub(super) mod tried {
     #[test]
     fn a_textbook_with_a_wide_margin() {
         let (folder, all) = gallery();
-        let shown = |which: usize, width: u8, wrap: bool, caption: &str| {
-            let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
-                panic!()
-            };
-            let (align, wrap, label) = (wrap.then_some(Stand::Right), wrap.then_some(true), None);
-            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, label }
+        let shown = |which: usize, of: u8, around: bool, caption: &str| {
+            figure_with(&all[which], caption, |figure| {
+                let Block::Figure { width, align, wrap, .. } = figure else { panic!() };
+                (*width, *align, *wrap) = (of, around.then_some(Stand::Right), around.then_some(true));
+            })
         };
         let names = ["The Tides", "Waves", "Currents"];
         let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };

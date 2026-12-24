@@ -18,7 +18,7 @@ function el(
 
 const text = (s: string) => new Y.XmlText(s);
 
-/** A text with what is drawn and what is not: an equation without a formula, a list, a row of one figure, a table, a break, numbered verse. */
+/** A text with what is drawn and what is not: an equation without a formula, a list, a row of one figure with its caption, a table, a break, numbered verse. */
 function drawn() {
   const doc = new Y.Doc();
   const body = doc.getXmlFragment('body');
@@ -31,9 +31,11 @@ function drawn() {
     el('equation', [], { tex: '' }),
     el('paragraph', [text('One')], { kind: 'item' }),
     el('paragraph', [text('Two')], { kind: 'item', indent: 1 }),
-    el('row', [el('figure', [text('A shield.')], { id: 'f', file: '', extension: '' })]),
+    el('row', [
+      el('figure', [], { id: 'f', file: '', extension: '' }),
+      el('paragraph', [text('A shield.')], { kind: 'caption' }),
+    ]),
     el('tabular', [
-      el('table_caption', [text('A table.')]),
       el('table', [el('table_row', [el('table_cell', [el('paragraph', [text('Cell')])])])]),
     ]),
     el('paragraph', [text('Last'), el('footnote', [text('Note.')])]),
@@ -81,9 +83,10 @@ describe('drawn text', () => {
     // Items that stand together are drawn as one list, each paragraph in an item.
     expect(at([2])).toBe('One');
     expect(at([3])).toBe('Two');
-    expect(at([4, 0])).toBe('A shield.');
-    expect(at([5, 0])).toBe('A table.');
-    expect(at([5, 1, 0, 0, 0])).toBe('Cell');
+    // A row of one stands without the row.
+    expect(drawnHolder(root, body, 'body', [4, 0])?.matches('figure')).toBe(true);
+    expect(at([4, 1])).toBe('A shield.');
+    expect(at([5, 0, 0, 0, 0])).toBe('Cell');
     expect(drawnHolder(root, body, 'body', [6, 'note', 0])?.matches('span.footnote')).toBe(true);
     expect(drawnHolder(root, body, 'body', [7])?.matches('div.pagebreak')).toBe(true);
     expect(at([8])).toBe('Singgoddess');

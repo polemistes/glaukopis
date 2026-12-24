@@ -18,6 +18,7 @@
 
 import type { NotebookFile, NotesKind, ReadNote, ReadNotes } from '$lib/api/notebook';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
+import { captionsOf } from '$lib/project/model/captions';
 import { inlineText } from '$lib/project/model/text';
 import type { Block, FigureBlock } from '$lib/api/text';
 import { aboutOfFile, forFiles, putInFiles, type ForFiles } from './collecting';
@@ -83,7 +84,7 @@ const PROGRAMS: Record<NotesKind, string> = {
 /** A part of a note read, as a snippet of one kind is made of it: a run of its text, or a picture. */
 type NotePart =
   | { kind: 'text'; blocks: Block[] }
-  | { kind: 'picture'; figure: FigureBlock; taken: NotebookFile | null };
+  | { kind: 'picture'; figure: FigureBlock; caption: string; taken: NotebookFile | null };
 
 /**
  * A note read, parted into what snippets of one kind are made of, in its
@@ -104,20 +105,25 @@ function partsOfNote(note: ReadNote): { parts: NotePart[]; files: NotebookFile[]
     if (holdsText(run)) parts.push({ kind: 'text', blocks: run });
     run = [];
   };
-  const picture = (figure: FigureBlock) => {
-    endRun();
-    if (figure.file)
-      parts.push({ kind: 'picture', figure, taken: byHash.get(figure.file) ?? null });
-  };
-  for (const block of note.blocks) {
-    if (block.kind === 'figure') picture(block);
-    else if (block.kind === 'row')
-      for (const item of block.items) {
-        if (item.kind === 'figure') picture(item);
-        else run.push(item);
+  const visit = (blocks: Block[]) => {
+    for (let at = 0; at < blocks.length; at++) {
+      const block = blocks[at];
+      if (block.kind === 'row') visit(block.items);
+      else if (block.kind !== 'figure') run.push(block);
+      else {
+        endRun();
+        const captions = captionsOf(blocks, at);
+        const caption = captions
+          .map((one) => inlineText(one.content).trim())
+          .join(' ')
+          .trim();
+        const taken = byHash.get(block.file) ?? null;
+        if (block.file) parts.push({ kind: 'picture', figure: block, caption, taken });
+        at += captions.length;
       }
-    else run.push(block);
-  }
+    }
+  };
+  visit(note.blocks);
   endRun();
   const files: NotebookFile[] = [];
   for (const hash of note.attachments) {
@@ -133,10 +139,10 @@ function partsOfNote(note: ReadNote): { parts: NotePart[]; files: NotebookFile[]
           file: shown.hash,
           extension: shown.extension,
           name: shown.name,
-          caption: [],
           alt: shown.alt ?? '',
           width: 100,
         },
+        caption: '',
         taken,
       });
     } else files.push(taken);
@@ -201,8 +207,7 @@ function snippetOfPart(of: OfNote, part: NotePart, name: string): string {
     writeText(notebook, id, part.blocks);
     return id;
   }
-  const { figure, taken } = part;
-  const caption = inlineText(figure.caption).trim();
+  const { figure, caption, taken } = part;
   return notebook.addImageSnippet(
     {
       hash: figure.file,

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Block } from '$lib/api/text';
 import type {
   AllAsked,
   AllTold,
@@ -86,6 +87,9 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { cleanType } = await import('$lib/project/model/changing/held-types');
+const { writeBody } = await import('$lib/project/model/blocks');
+const { inlineText } = await import('$lib/project/model/text');
 const { has } = await import('$lib/i18n');
 const { keysFor, KEYS } = await import('$lib/shell/keys.svelte');
 const { Adjusting } = await import('../adjusting.svelte');
@@ -112,12 +116,40 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** An image, a table and an equation, as they stand in the second text after its first paragraph. */
+const FIGURE: Block = {
+  kind: 'figure',
+  id: 'f',
+  file: 'f',
+  extension: 'png',
+  name: '',
+  alt: '',
+  width: 100,
+};
+const TABLE: Block = {
+  kind: 'table',
+  id: 't',
+  rows: [[{ content: [], colspan: 1, rowspan: 1, header: false }]],
+  width: 0,
+};
+const EQUATION: Block = { kind: 'equation', id: 'e', tex: 'a = b' };
+const BEGINS = {
+  figure: { text: '@figure {count}.' },
+  table: { text: '@table {count}.' },
+  equation: { text: '({count})' },
+};
+
 /** A document of two texts, the second in a box of its own beside the first, and on its page the number of an element. */
 async function setUp() {
   const project = new Project(null);
   project.begin('The sea');
   const one = project.addChild(PROJECT, { title: 'One', body: 'Twice a day the sea rises.' })!;
   const two = project.addChild(PROJECT, { title: 'Two', body: 'It falls again after.' })!;
+  project.transact(() =>
+    writeBody(project.fragment(two, 'body')!, [...project.blocksOf(two), FIGURE, TABLE, EQUATION]),
+  );
+  const type = cleanType({ id: 'essay', name: 'Essay' })!;
+  project.holdType(PROJECT, { type, design: { captions: BEGINS } } as never);
   const text = (element: string, x: number): MapThing => ({
     kind: 'text',
     place: { element, steps: [{ block: 0 }] },
@@ -149,6 +181,20 @@ async function setUp() {
     width: 20,
     height: 12,
   };
+  const thing = (kind: MapThing['kind'], block: number, style: string): MapThing => ({
+    kind,
+    place: { element: two, steps: [{ block }] },
+    style,
+    x: 200,
+    y: 50 + 50 * block,
+    width: 100,
+    height: 30,
+  });
+  const [image, table, equation] = [
+    thing('picture', 1, 'figure'),
+    thing('table', 2, 'table'),
+    thing('formula', 3, 'equation'),
+  ];
   const box = (name: string, x: number, more: Partial<MapBox>): MapBox => ({
     name,
     carries: 'nothing',
@@ -166,7 +212,11 @@ async function setUp() {
     from: { element: one, steps: [{ block: 0 }], at: 0 },
     boxes: [
       box('text', 50, { carries: 'text', things: [text(one, 50)] }),
-      box('side', 200, { carries: 'element', said: two, things: [text(two, 200)] }),
+      box('side', 200, {
+        carries: 'element',
+        said: two,
+        things: [text(two, 200), image, table, equation],
+      }),
       box('number', 50, { carries: 'number', y: 400, height: 20, things: [number] }),
     ],
   });
@@ -237,6 +287,9 @@ async function setUp() {
       line: { ...paragraph, line },
       word: { ...paragraph, line, word: { from: 0, to: 5, nth: 0 } },
       box: { page: 1, box: { name: 'side', nth: 0 } },
+      image: { page: 1, box: { name: 'side', nth: 0 }, thing: image },
+      table: { page: 1, box: { name: 'side', nth: 0 }, table },
+      equation: { page: 1, box: { name: 'side', nth: 0 }, thing: equation },
       number: { page: 1, box: { name: 'number', nth: 0 } },
     } satisfies Record<string, Way>,
     /** Something said before anything is done, a step of undo by itself. */
@@ -245,9 +298,12 @@ async function setUp() {
       project.transact(change);
       project.checkpoint();
     },
-    /** All that is said of the pages, as the project holds it. */
+    /** All that is said of the pages, as the project holds it, and what stands in the second text. */
     said: () => ({
       design: project.designSaid(PROJECT),
+      text: project
+        .blocksOf(two)
+        .map((b) => (b.kind === 'paragraph' ? inlineText(b.content) : 'id' in b ? b.id : b.kind)),
       adjusted: [one, two].flatMap((id) =>
         project.adjustmentsOf(id).map(({ on, said }) => ({ on, said })),
       ),
@@ -284,6 +340,18 @@ const boxGone: Case = {
 const tied = ({ project, before, words }: There) =>
   before(() => void tie(project, words[0], words[1]));
 
+/** The switch *Caption*: what is taken stays taken, and pressed again the caption goes. */
+const captionOf = (thing: 'image' | 'table' | 'equation', text: string[]): Case => ({
+  given: ({ take, ways }) => take(ways[thing]),
+  changes: ({ said, doing, project }) => {
+    const is = () => doing.list().find((one) => one.id === 'caption')?.on;
+    expect([said().text.slice(1), is()]).toEqual([text, true]);
+    doing.run('caption');
+    expect([said().text.slice(1), is()]).toEqual([['f', 't', 'e'], false]);
+    project.undo();
+  },
+});
+
 const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   // Where nothing is taken it is the page in view.
   'document add': { given: () => {}, changes: laid('after', 2) },
@@ -292,6 +360,17 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   'page duplicate': ofPage('copy'),
   'page delete': ofPage('away'),
   'box delete': boxGone,
+  'document captions': {
+    given: () => {},
+    changes: ({ said, doing }) => {
+      expect(said().text.slice(1)).toEqual(['f', 'Figure . ', 'Table . ', 't', 'e', '()']);
+      // All have one now.
+      expect(doing.can('captions')).toBe(false);
+    },
+  },
+  'image caption': captionOf('image', ['f', 'Figure . ', 't', 'e']),
+  'table caption': captionOf('table', ['f', 'Table . ', 't', 'e']),
+  'equation caption': captionOf('equation', ['f', 't', 'e', '()']),
   'paragraph pageEnds': {
     given: ({ take, ways }) => take(ways.line),
     changes: ({ said, doing }) => {
@@ -349,9 +428,8 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
  * `docs/plans/working-with-the-pages.md`). It stands in the table already, and is grey. **This list
  * may only grow shorter**: what is taken out of it gets its case above.
  */
-const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 3 | 7 | 8 | 9 | 10>> = {
+const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 7 | 8 | 9 | 10>> = {
   'document paste': 8,
-  'document captions': 3,
   'page copy': 8,
   'page paste': 8,
   'page earlier': 10,
@@ -466,7 +544,7 @@ describe('a box put elsewhere in the pile of its page', () => {
     const before = JSON.stringify(said());
     expect(await putInPile(doing.lent, 1, 'side', 'text', true)).toBe(true);
     await settled();
-    expect(said()).toEqual({
+    expect(said()).toMatchObject({
       design: {},
       adjusted: [{ on: 'box', said: { away: 4, order: -1 } }],
     });
@@ -481,7 +559,7 @@ describe('a box put elsewhere in the pile of its page', () => {
     await doing.lent.pages.refresh(true);
     await settled();
     await putInPile(doing.lent, 1, 'text', 'number', false);
-    expect(said()).toEqual({ design: { 'pages/text/boxes/text/order': 1 }, adjusted: [] });
+    expect(said()).toMatchObject({ design: { 'pages/text/boxes/text/order': 1 }, adjusted: [] });
   });
 
   it('leaves the text as it goes through the boxes', async () => {

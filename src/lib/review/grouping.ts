@@ -13,8 +13,8 @@
  *   given a heading or not, is one; an element added with its text is one.
  * - A figure, an equation or a table as a whole is one, and so is a
  *   citation, a formula or a note put into a sentence or taken out of it,
- *   where nothing else of the sentence changed. What is said of a figure,
- *   the text of a note and of a cell are gone through sentence by sentence.
+ *   where nothing else of the sentence changed. The text of a note and of a
+ *   cell is gone through sentence by sentence.
  * - Formatting is part of its sentence.
  *
  * The review can also go by paragraph: each passage that changed is one.

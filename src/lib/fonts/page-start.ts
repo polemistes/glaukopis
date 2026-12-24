@@ -70,10 +70,7 @@ export function look(chosen: Settings) {
   void setEditorFont(chosen.editorFont);
   // Words the stylesheet shows where a figure has no element for them, as the application has them.
   root.style.setProperty('--words-picture-absent', JSON.stringify(t('figures-picture-absent')));
-  root.style.setProperty(
-    '--words-picture-caption',
-    JSON.stringify(t('figures-caption-placeholder')),
-  );
+  root.style.setProperty('--words-caption', JSON.stringify(t('figures-caption')));
   const size = chosen.interfaceSize;
   if (inTauri)
     void getCurrentWebview()

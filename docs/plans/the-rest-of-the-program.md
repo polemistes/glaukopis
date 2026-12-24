@@ -121,6 +121,8 @@ then lacks is left. When their turn comes:
 
 - Headers, page numbers and what they follow, which types show in boxes with elements since 2026-12-24. In
   `crates/core/src/export/`: `form/tests.rs`, 3; `tests/latex.rs`, 3; `tests/whole.rs`, 1; `tests/word.rs`, 3; `tests/writer.rs`, 2.
+- Captions, which are paragraphs since the same day, and the numbers and the lists that these files make of them. In the same
+  folder: `made_tests.rs`, 2; `pandoc.rs`, 1; `tests/web.rs`, 1; `tests/whole.rs`, 3; `tests/word.rs`, 1; `tests/writer.rs`, 2.
 
 ## What is only possible
 

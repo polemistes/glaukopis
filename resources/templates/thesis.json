@@ -68,6 +68,11 @@
       "dedication": {"page": "quiet", "then": ["quiet"]}
     },
     "notes": {"again": "chapter"},
+    "captions": {
+      "figure": {"text": "@figure {number-chapter}.{count}\u2002"},
+      "table": {"text": "@table {number-chapter}.{count}\u2002"},
+      "equation": {"text": "({number-chapter}.{count})"}
+    },
     "styles": {
       "text": {"size": 12, "lineSpacing": 18, "indentFirst": 24},
       "heading-chapter": {"size": 24, "lineSpacing": 30, "weight": 700, "sign": "@chapter 1", "before": 70, "after": 42},
@@ -91,9 +96,6 @@
         "after": 4
       },
       "heading-appendix": {"sign": "@appendix A"},
-      "caption-figure": {"sign": "@figure 1.1", "again": "chapter"},
-      "caption-table": {"sign": "@table 1.1", "again": "chapter"},
-      "equation": {"sign": "(1.1)", "again": "chapter"},
       "note": {"size": 10, "lineSpacing": 13},
       "caption": {"size": 10, "lineSpacing": 14},
       "cell": {"size": 10, "lineSpacing": 14},

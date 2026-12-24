@@ -97,7 +97,7 @@ describe('the text as HTML for another program, and back', () => {
     expect(notesPlain(blocks, cite, left)).toBe('As (Nagy 1979, 12) says [So the scholia].');
   });
 
-  it('gives a figure as its caption, and counts the picture', () => {
+  it('gives the caption of a figure, and counts the picture', () => {
     const left: LeftOut = {};
     const html = notesHtml(
       [
@@ -107,10 +107,9 @@ describe('the text as HTML for another program, and back', () => {
           file: 'a'.repeat(64),
           extension: 'png',
           alt: '',
-          caption: [t('A ship')],
           width: 100,
-          label: 'figure',
         } as Block,
+        { kind: 'paragraph', name: 'caption', indent: 0, content: [t('A ship')] },
         { kind: 'equation', id: 'e1', tex: 'a^2' } as Block,
       ],
       null,

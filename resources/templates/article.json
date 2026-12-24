@@ -47,6 +47,11 @@
       "opening": {"boxes": {"head": null, "number": {"top": null, "foot": -30, "style": {"align": "middle"}}}}
     },
     "uses": {"all": {"page": "opening", "then": ["text"]}},
+    "captions": {
+      "figure": {"text": "@figure {count}.\u2002"},
+      "table": {"text": "@table {count}.\u2002"},
+      "equation": {"text": "({count})"}
+    },
     "styles": {
       "text": {"size": 9.5, "lineSpacing": 12, "indentFirst": 10},
       "heading-section": {"weight": 700, "size": 11, "lineSpacing": 14, "sign": "1", "before": 15, "after": 5},

@@ -7,6 +7,7 @@
  * content is stored in the project document, so they must not be changed.
  */
 
+import { CAPTION } from './families';
 import { colourOf } from '$lib/util/colours';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
@@ -393,6 +394,8 @@ const bodyNodes: Record<string, NodeSpec> = {
           };
         },
       },
+      // What another program says of an image, beside it.
+      { tag: 'figcaption', attrs: { kind: CAPTION } },
     ],
     toDOM: (node) => {
       const every = everyAttr(node.attrs.every);
@@ -689,13 +692,11 @@ export function tableWidth(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? Math.min(100, Math.max(10, n)) : 0;
 }
 
-/** What is said of a figure or a table, in the line that is its caption. */
-const SAID = '(text | hard_break | citation | math | crossref | field)*';
-
 /**
  * Mathematics, in the notation of TeX, and figures. The picture of a figure
- * is a file of the project, named by what it holds; the text of the figure
- * is what is said of it under or over the picture.
+ * is a file of the project, named by what it holds. Neither a figure nor an
+ * equation nor a table has a text or a number of its own: a caption is a
+ * paragraph beside it (`captions.ts`), with a count in it where it is counted.
  */
 const figureNodes: Record<string, NodeSpec> = {
   math: {
@@ -720,10 +721,6 @@ const figureNodes: Record<string, NodeSpec> = {
     attrs: {
       id: { default: '' },
       tex: { default: '' },
-      /** Its label, `equation` for a number, as `labelOf` reads it: null as is said for all formulas, empty for none. */
-      label: { default: null },
-      /** Whether it was numbered, as an earlier version wrote it: read by `labelOf`, and never written. */
-      numbered: { default: null },
       align: { default: '' },
     },
     parseDOM: [
@@ -732,7 +729,6 @@ const figureNodes: Record<string, NodeSpec> = {
         getAttrs: (el) => ({
           id: (el as HTMLElement).getAttribute('data-id') ?? '',
           tex: (el as HTMLElement).getAttribute('data-equation') ?? '',
-          label: labelShown(el as HTMLElement, 'equation'),
           align: stand((el as HTMLElement).getAttribute('data-align')),
         }),
       },
@@ -742,7 +738,6 @@ const figureNodes: Record<string, NodeSpec> = {
       {
         'data-id': node.attrs.id || null,
         'data-equation': node.attrs.tex,
-        'data-label': labelOf(node.attrs, 'equation'),
         'data-align': node.attrs.align || null,
         class: 'equation',
       },
@@ -773,13 +768,10 @@ const figureNodes: Record<string, NodeSpec> = {
   },
   figure: {
     group: 'block',
+    atom: true,
+    selectable: true,
     // Dragged by its picture to another place in the text.
     draggable: true,
-    // What is said of a figure is a line of text. A note has no place in it:
-    // not every kind of document can set one there.
-    content: SAID,
-    isolating: true,
-    defining: true,
     attrs: {
       id: { default: '' },
       file: { default: '' },
@@ -787,17 +779,12 @@ const figureNodes: Record<string, NodeSpec> = {
       name: { default: '' },
       alt: { default: '' },
       width: { default: 100 },
-      /** Its label, as `labelOf` reads it: null as is said for all images, empty for none, else `figure`, `table` or a name of the writer's own. */
-      label: { default: null },
-      /** Whether it was numbered, as an earlier version wrote it: read by `labelOf`, and never written. */
-      numbered: { default: null },
       align: { default: '' },
       flow: { default: '' },
     },
     parseDOM: [
       {
         tag: 'figure[data-picture]',
-        contentElement: 'figcaption',
         getAttrs: (node) => {
           const el = node as HTMLElement;
           const [file, extension] = (el.getAttribute('data-picture') ?? '').split('.');
@@ -809,7 +796,6 @@ const figureNodes: Record<string, NodeSpec> = {
             name: el.getAttribute('data-name') ?? '',
             alt: el.getAttribute('data-alt') ?? '',
             width: figureWidth(el.getAttribute('data-width')),
-            label: labelShown(el, 'figure'),
             align: stand(el.getAttribute('data-align')),
             flow: flow(el.getAttribute('data-flow')),
           };
@@ -824,61 +810,17 @@ const figureNodes: Record<string, NodeSpec> = {
         'data-name': node.attrs.name || null,
         'data-alt': node.attrs.alt || null,
         'data-width': String(figureWidth(node.attrs.width)),
-        'data-label': labelOf(node.attrs, 'figure'),
         'data-align': node.attrs.align || null,
         'data-flow': node.attrs.flow || null,
         class: 'figure',
       },
-      ['figcaption', 0],
     ],
   },
 };
 
-/** What has a label: an image, a table, a formula on a line of its own. */
-export type Labelled = 'figure' | 'table' | 'equation';
-
-/** The labels that are the program's own, written in the language of the document: *Figure*, *Table*, a formula's number. */
-export const OWN_LABELS: readonly string[] = ['figure', 'table', 'equation'];
-
 /**
- * The label of an image, a table or a formula, from what it says: null where
- * it is as is said for all of them, empty for none, else the name of a label.
- * `numbered`, as an earlier version wrote it, is read where nothing else is:
- * yes is the label of its kind, no is none; of a formula, which had no number
- * from the design then, no is as for all.
- */
-export function labelOf(
-  attrs: { label?: unknown; numbered?: unknown },
-  kind: Labelled,
-): string | null {
-  if (typeof attrs.label === 'string') return attrs.label;
-  const was = attrs.numbered;
-  if (was === true || was === 'true') return kind;
-  if (was === false || was === 'false') return kind === 'equation' ? null : '';
-  return null;
-}
-
-/** What a node is given where its label is said: the label, and nothing of how an earlier version said it. */
-export const withLabel = (label: string | null) => ({ label, numbered: null });
-
-/** The label that an image, a table or a formula shown in HTML says it has, as `labelOf` reads it; as an earlier version wrote it too. */
-export function labelShown(el: HTMLElement, kind: Labelled): string | null {
-  if (el.hasAttribute('data-label')) return el.getAttribute('data-label') ?? '';
-  return labelOf(
-    {
-      numbered: el.hasAttribute('data-numbered')
-        ? true
-        : el.hasAttribute('data-unnumbered')
-          ? false
-          : null,
-    },
-    kind,
-  );
-}
-
-/**
- * Tables. A table stands in the text as a `tabular`: what is said of it, and
- * the table itself, whose rows and cells are those of prosemirror-tables. A
+ * Tables. A table stands in the text as a `tabular`: what is said of all of it, and
+ * in it the table itself, whose rows and cells are those of prosemirror-tables. A
  * cell holds paragraphs. A cell of the kind `table_header` is a heading of
  * its column or its row.
  */
@@ -903,23 +845,13 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
   ...cells,
   /** With a mark as a cell has. */
   table_row: { ...cells.table_row, attrs: { part: { default: null } } },
-  table_caption: {
-    content: SAID,
-    isolating: true,
-    parseDOM: [{ tag: 'figure[data-table] > figcaption' }],
-    toDOM: () => ['figcaption', 0],
-  },
   tabular: {
     group: 'block',
-    content: 'table_caption table',
+    content: 'table',
     isolating: true,
     defining: true,
     attrs: {
       id: { default: '' },
-      /** Its label, as a figure's is. */
-      label: { default: null },
-      /** Whether it was numbered, as an earlier version wrote it: read by `labelOf`, and never written. */
-      numbered: { default: null },
       align: { default: '' },
       flow: { default: '' },
       // In hundredths of the width of the text; nought for as wide as it needs to be.
@@ -932,7 +864,6 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
           const el = node as HTMLElement;
           return {
             id: el.getAttribute('data-id') ?? '',
-            label: labelShown(el, 'table'),
             align: stand(el.getAttribute('data-align')),
             flow: flow(el.getAttribute('data-flow')),
             width: tableWidth(el.getAttribute('data-width')),
@@ -945,7 +876,6 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
       {
         'data-table': '',
         'data-id': node.attrs.id || null,
-        'data-label': labelOf(node.attrs, 'table'),
         'data-align': node.attrs.align || null,
         'data-flow': node.attrs.flow || null,
         'data-width': tableWidth(node.attrs.width) ? String(tableWidth(node.attrs.width)) : null,
@@ -954,10 +884,10 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
       0,
     ],
   },
-  /** Figures, tables and equations that stand beside each other. */
+  /** Figures, tables and equations that stand beside each other, and among them their captions. */
   row: {
     group: 'block',
-    content: '(figure | equation | tabular)+',
+    content: '(figure | equation | tabular | paragraph)+',
     isolating: true,
     defining: true,
     parseDOM: [{ tag: 'div[data-row]' }],

@@ -25,14 +25,27 @@
 .figure[data-stand='right'] .picture {
   margin-right: 0;
 }
-/* What is said of it stands at its side. */
-.figure[data-stand='left']:not([data-around]) figcaption,
-.tabular[data-stand='left']:not([data-around]) figcaption {
+/* Its captions stand at its side, as paragraphs before it or after it. */
+.figure[data-stand='left']:not([data-around]) + p[data-kind='caption'] {
   text-align: left;
 }
-.figure[data-stand='right']:not([data-around]) figcaption,
-.tabular[data-stand='right']:not([data-around]) figcaption {
+.figure[data-stand='right']:not([data-around]) + p[data-kind='caption'] {
   text-align: right;
+}
+/* The number at the end of the line of an equation, as the pages have it. */
+.prose .equation + p[data-kind='caption'] {
+  width: fit-content;
+  margin-top: -2.4em;
+  margin-left: auto;
+  margin-right: 0.4em;
+  position: relative;
+}
+/* The caption has the room for the tools of the table, and stands close to it. */
+.prose:not(.static) p[data-kind='table-caption'] {
+  margin-top: 2.2em;
+}
+.prose p[data-kind='table-caption'] + .tabular {
+  margin-top: 0.5em;
 }
 
 /* The text flows around it. */
@@ -58,6 +71,20 @@
 /* Where it is written, a table keeps the room over it for its tools. */
 .prose:not(.static) .tabular[data-around] {
   margin-top: 2.2em;
+}
+/* The caption stands under what the text flows around. */
+.figure[data-around] + p[data-kind='caption'] {
+  max-width: 40%;
+}
+.figure[data-around][data-stand='left'] + p[data-kind='caption'] {
+  float: left;
+  clear: left;
+  margin-right: 1.4em;
+}
+.figure[data-around][data-stand='right'] + p[data-kind='caption'] {
+  float: right;
+  clear: right;
+  margin-left: 1.4em;
 }
 .figure[data-around] .picture {
   width: 100% !important;
@@ -137,6 +164,32 @@
   align-self: center;
   padding-left: 0.4em;
   padding-right: 2.6em;
+}
+/* With captions among them, each stands under its own, or over it before a table: in a column of the grid, whose
+   widths are those that the things have (`layRow` of lib/figures/row.ts). */
+.row-of:has(> p) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: var(--columns, none);
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+}
+.row-of:has(> p) > :is(.figure, .tabular, .equation) {
+  grid-row: 2;
+}
+.row-of > p {
+  grid-row: 3;
+  align-self: start;
+}
+.row-of > p + p {
+  grid-row: 4;
+}
+.row-of > p + p + p {
+  grid-row: 5;
+}
+.row-of > p[data-kind='table-caption'] {
+  grid-row: 1;
+  align-self: end;
 }
 .prose:not(.static) .row-of {
   border-radius: var(--radius-s);

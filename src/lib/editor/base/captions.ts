@@ -1,0 +1,287 @@
+/**
+ * Captions in an editor: paragraphs of a kind that stand after an image or an
+ * equation and before a table (`project/model/captions.ts`). One is given or
+ * taken away by the switch in the panel of what it is said of; what is added
+ * gets one that begins as the document says; and where a thing is copied,
+ * moved or deleted its captions go along.
+ */
+
+import { Fragment, Slice, type Node, type Schema } from 'prosemirror-model';
+import {
+  NodeSelection,
+  Plugin,
+  PluginKey,
+  Selection,
+  TextSelection,
+  type Command,
+  type EditorState,
+  type Transaction,
+} from 'prosemirror-state';
+import { Mapping } from 'prosemirror-transform';
+import { ySyncPluginKey } from 'y-prosemirror';
+import type { Inline } from '$lib/api/text';
+import { captionKind, withCaptions, type Captioned } from '$lib/project/model/captions';
+import { captionSide, type BasedKind } from '$lib/project/model/families';
+import { marksOf, marksSaid } from './field-marks';
+
+/** What an editor is told of captions: what one begins with, and the kinds of the writer's own. */
+export interface CaptionsSaid {
+  begins: (of: Captioned) => Inline[];
+  own: () => readonly BasedKind[];
+}
+
+const key = new PluginKey('captions');
+const saidIn = (state: EditorState): CaptionsSaid | undefined =>
+  key.get(state)?.spec.said as CaptionsSaid | undefined;
+const ownIn = (state: EditorState) => saidIn(state)?.own() ?? [];
+
+const THINGS: Readonly<Record<string, Captioned>> = {
+  figure: 'figure',
+  tabular: 'table',
+  equation: 'equation',
+};
+
+/** What a node is, where it can have a caption. */
+export const captionedNode = (node: Node | null | undefined): Captioned | null =>
+  (node && THINGS[node.type.name]) || null;
+
+const kindIn = (parent: Node) => (n: number) => {
+  const node = parent.child(n);
+  return node.type.name === 'paragraph' ? String(node.attrs.kind ?? '') : null;
+};
+const sideOf = (node: Node | null | undefined, own: readonly BasedKind[]) =>
+  node?.type.name === 'paragraph' ? captionSide(String(node.attrs.kind ?? ''), own) : null;
+
+/** Whether a paragraph is a caption. */
+export const isCaption = (state: EditorState, node: Node): boolean => !!sideOf(node, ownIn(state));
+
+/** What stands in a text with its captions: from where the first of these begins to where the last ends. */
+export interface Group {
+  from: number;
+  to: number;
+  /** All of it, in the order it stands in. */
+  nodes: Node[];
+  thing: Node;
+  /** Where the thing itself stands. */
+  pos: number;
+}
+
+/** What can have a caption and stands at a position, with those it has. */
+export function groupAt(state: EditorState, pos: number): Group | null {
+  const thing = state.doc.nodeAt(pos);
+  if (!thing || !(captionedNode(thing) || thing.type.name === 'row')) return null;
+  const $at = state.doc.resolve(pos);
+  const { parent } = $at;
+  const at = $at.index();
+  const { from, to } = withCaptions(parent.childCount, at, kindIn(parent), ownIn(state));
+  const nodes = Array.from({ length: to - from }, (_, n) => parent.child(from + n));
+  const before = nodes.slice(0, at - from).reduce((sum, node) => sum + node.nodeSize, 0);
+  const size = nodes.reduce((sum, node) => sum + node.nodeSize, 0);
+  return { from: pos - before, to: pos - before + size, nodes, thing, pos };
+}
+
+export const hasCaptionAt = (state: EditorState, pos: number | undefined): boolean =>
+  pos !== undefined && (groupAt(state, pos)?.nodes.length ?? 0) > 1;
+
+/** Where the cursor is to write on in a caption: at the end of the last. Nothing where there is none. */
+export function captionEnd(doc: Node, { from, nodes }: Pick<Group, 'from' | 'nodes'>) {
+  let at = from;
+  let end: number | null = null;
+  for (const node of nodes) {
+    if (node.type.name === 'paragraph') end = at + node.nodeSize - 1;
+    at += node.nodeSize;
+  }
+  return end === null ? null : TextSelection.create(doc, end);
+}
+
+/** A caption for something, as the document begins them. */
+export function captionNode(schema: Schema, of: Captioned, begins: readonly Inline[]): Node {
+  const content = begins.flatMap((i): Node[] => {
+    if (i.kind === 'text') return i.text ? [schema.text(i.text, marksOf(i.marks, schema))] : [];
+    if (i.kind !== 'field' || !schema.nodes.field) return [];
+    const { says, of: level, written } = i;
+    const marks = marksOf(i.marks, schema);
+    const said = { says, of: level ?? null, written: written ?? null, marks: marksSaid(marks) };
+    return [schema.nodes.field.create(said, undefined, marks)];
+  });
+  return schema.nodes.paragraph.create({ kind: captionKind(of) }, content);
+}
+
+/** Whether nothing is written in the captions at a position beside what the document begins one with. */
+export function captionsAsBegun(state: EditorState, pos: number): boolean {
+  const group = groupAt(state, pos);
+  const of = captionedNode(group?.thing);
+  if (!group || !of) return true;
+  const begun = captionNode(state.schema, of, saidIn(state)?.begins(of) ?? []);
+  return group.nodes.every(
+    (node) => node === group.thing || !node.content.size || node.content.eq(begun.content),
+  );
+}
+
+/** Something that is to be added, with a caption where the document says what one begins with. */
+export function withNewCaption(state: EditorState, thing: Node): Node[] {
+  const of = captionedNode(thing);
+  const begins = of ? (saidIn(state)?.begins(of) ?? []) : [];
+  if (!of || !begins.length) return [thing];
+  const caption = captionNode(state.schema, of, begins);
+  return of === 'table' ? [caption, thing] : [thing, caption];
+}
+
+/**
+ * Gives what stands at a position a caption, that begins as the document says,
+ * and puts the cursor in it; or takes away those it has.
+ */
+export function setCaption(pos: number, on: boolean): Command {
+  return (state, dispatch) => {
+    const group = groupAt(state, pos);
+    const of = captionedNode(group?.thing);
+    if (!group || !of || group.nodes.length > 1 === on) return false;
+    if (!dispatch) return true;
+    const { tr } = state;
+    if (on) {
+      const caption = captionNode(state.schema, of, saidIn(state)?.begins(of) ?? []);
+      const at = of === 'table' ? group.pos : group.to;
+      tr.insert(at, caption);
+      tr.setSelection(TextSelection.create(tr.doc, at + caption.nodeSize - 1));
+    } else {
+      // The thing stays the one that is selected.
+      tr.delete(group.pos + group.thing.nodeSize, group.to).delete(group.from, group.pos);
+      if (of === 'table') tr.setSelection(state.selection.map(tr.doc, tr.mapping));
+      else tr.setSelection(NodeSelection.create(tr.doc, group.from));
+    }
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+}
+
+/** Takes something out of the text with its captions. The cursor goes into the text beside where it stood. */
+export function removeGroup(state: EditorState, pos: number): Transaction | null {
+  const group = groupAt(state, pos);
+  if (!group) return null;
+  let { from, to } = group;
+  let $at = state.doc.resolve(from);
+  // The last thing in a row takes the row with it.
+  while ($at.depth > 0 && $at.parent.type.name === 'row' && to - from === $at.parent.content.size) {
+    from = $at.before();
+    to = $at.after();
+    $at = state.doc.resolve(from);
+  }
+  const { tr, schema } = state;
+  const last = state.doc.resolve(to).index();
+  if ($at.parent.canReplace($at.index(), last)) tr.delete(from, to);
+  else tr.replaceWith(from, to, schema.nodes.paragraph.create());
+  // Not onto what stands by itself there, which would open it.
+  const $there = tr.doc.resolve(Math.min(from, tr.doc.content.size));
+  return tr.setSelection(
+    Selection.findFrom($there, -1, true) ??
+      Selection.findFrom($there, 1, true) ??
+      Selection.near($there, -1),
+  );
+}
+
+/** Backspace and Delete, where a thing is selected: its captions go with it. */
+export const deleteWithCaptions: Command = (state, dispatch) => {
+  const { selection } = state;
+  if (!(selection instanceof NodeSelection)) return false;
+  const group = groupAt(state, selection.from);
+  if (!group || group.nodes.length < 2) return false;
+  const tr = removeGroup(state, selection.from);
+  if (!tr) return false;
+  dispatch?.(tr.scrollIntoView());
+  return true;
+};
+
+/** The place among the children of a node where something can go in without parting a thing from its captions: this one, or after them. */
+export function placeOutside(state: EditorState, parent: Node, index: number): number {
+  const own = ownIn(state);
+  let at = index;
+  // Between a caption and the table it is of: after the table.
+  if (at > 0 && sideOf(parent.child(at - 1), own) === 'before') {
+    while (at < parent.childCount && sideOf(parent.child(at), own) === 'before') at++;
+    if (at < parent.childCount && captionedNode(parent.child(at))) at++;
+    else at = index;
+  }
+  while (at < parent.childCount && at > 0 && sideOf(parent.child(at), own) === 'after') at++;
+  return at;
+}
+
+/**
+ * Enter at the end of a caption in which something is written: the writing goes
+ * on after what it is said of, out of the row where that stands in one.
+ */
+export const leaveCaption: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  const caption = $from.parent;
+  const side = sideOf(caption, ownIn(state));
+  if (!empty || !side || !caption.content.size || $from.parentOffset < caption.content.size)
+    return false;
+  const { paragraph } = state.schema.nodes;
+  let depth = $from.depth - 1;
+  let index = placeOutside(state, $from.node(depth), $from.index(depth) + 1);
+  while (depth > 0 && $from.node(depth).type.name === 'row') {
+    depth--;
+    index = placeOutside(state, $from.node(depth), $from.index(depth) + 1);
+  }
+  const parent = $from.node(depth);
+  let at = $from.start(depth);
+  for (let n = 0; n < index; n++) at += parent.child(n).nodeSize;
+  const next = parent.maybeChild(index);
+  const isFree = next?.type === paragraph && !next.content.size && next.attrs.kind === 'text';
+  if (!isFree && !parent.canReplaceWith(index, index, paragraph)) return false;
+  if (dispatch) {
+    const { tr } = state;
+    if (!isFree) tr.insert(at, paragraph.create());
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
+  }
+  return true;
+};
+
+/** What was selected and stands no more where it stood, with the captions it had: they went elsewhere, or onto the clipboard. */
+function leftBehind(
+  before: EditorState,
+  transactions: readonly Transaction[],
+): { from: number; to: number }[] {
+  const { selection } = before;
+  if (!(selection instanceof NodeSelection)) return [];
+  const group = groupAt(before, selection.from);
+  if (!group || group.nodes.length < 2) return [];
+  const mapping = new Mapping(transactions.flatMap((tr) => tr.mapping.maps));
+  if (!mapping.mapResult(group.pos + 1, -1).deleted) return [];
+  const parts = [
+    { from: group.from, to: group.pos },
+    { from: group.pos + group.thing.nodeSize, to: group.to },
+  ];
+  return parts
+    .map(({ from, to }) => ({ from: mapping.map(from, 1), to: mapping.map(to, -1) }))
+    .filter(({ from, to }) => from < to);
+}
+
+/** Has the captions of what is copied, cut and dragged go along with it, and tells the commands here what a caption begins with. */
+export function captions(said: CaptionsSaid): Plugin {
+  return new Plugin({
+    key,
+    said,
+    props: {
+      transformCopied(slice, { state }) {
+        const { selection } = state;
+        if (!(selection instanceof NodeSelection)) return slice;
+        const group = groupAt(state, selection.from);
+        return group && group.nodes.length > 1
+          ? new Slice(Fragment.from(group.nodes), 0, 0)
+          : slice;
+      },
+    },
+    appendTransaction(transactions, before, state) {
+      const moved = transactions.filter(
+        (tr) =>
+          tr.docChanged &&
+          !tr.getMeta(ySyncPluginKey) &&
+          ['cut', 'drop'].includes(String(tr.getMeta('uiEvent'))),
+      );
+      if (!moved.length) return null;
+      const { tr } = state;
+      for (const { from, to } of leftBehind(before, transactions).reverse()) tr.delete(from, to);
+      return tr.docChanged ? tr : null;
+    },
+  });
+}

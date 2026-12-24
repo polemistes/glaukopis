@@ -49,10 +49,9 @@ const RANK = {
   name: 0,
   made: 1,
   block: 2,
-  caption: 3,
-  cell: 4,
-  side: 5,
-  of: 6,
+  cell: 3,
+  side: 4,
+  of: 5,
 } as const;
 /** A letter, and the sign of a note, which stands among the letters right after the one it follows. */
 const AT = 9;
@@ -67,7 +66,6 @@ export function keyOf(order: Order, place: TextPlace, at: number): number[] {
   for (const step of place.steps as Step[]) {
     if (step === 'name') key.push(RANK.name);
     else if (step === 'number') key.push(RANK.number);
-    else if (step === 'caption') key.push(RANK.caption);
     else if ('made' in step) key.push(RANK.made, step.made);
     else if ('block' in step) key.push(RANK.block, step.block);
     else if ('cell' in step) key.push(RANK.cell, step.cell[0], step.cell[1]);

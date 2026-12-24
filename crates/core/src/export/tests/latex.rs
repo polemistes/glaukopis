@@ -229,7 +229,7 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
 fn the_lines_and_the_grounds_of_a_table_are_the_designs() {
     let Some(s) = setup() else { return };
     let mut r = request("chicago-author-date");
-    r.document.sections[1].blocks.push(Block::Table(poems("t", "Poems")));
+    r.document.sections[1].blocks.extend(loose(vec![poems_said("t", "Poems")]));
     let l = latex(&s, &r);
     assert!(l.contains("\\setlength{\\heavyrulewidth}{0.8bp}\n\\setlength{\\lightrulewidth}{0.4bp}"), "{l}");
     assert!(l.contains("\\setlength{\\tabcolsep}{6bp}"), "{l}");
@@ -293,9 +293,11 @@ fn latex_sets_what_it_is_given() {
             // A note in what is said of each picture, to be found in what is set. A drawing is a PDF beside the file,
             // which both engines show without Inkscape.
             for block in r.document.sections[3].blocks.iter_mut() {
-                if let Block::Figure { caption, .. } = block {
-                    let content = vec![crate::document::fixtures::text("Zzsaidzz of a picture.")];
-                    caption.push(Inline::Footnote { content, place: None });
+                if let Block::Paragraph { name, content, .. } = block
+                    && name == crate::document::kinds::CAPTION
+                {
+                    let note = vec![crate::document::fixtures::text("Zzsaidzz of a picture.")];
+                    content.push(Inline::Footnote { content: note, place: None });
                 }
             }
             let tex = s.work.join(format!("{of}.tex"));

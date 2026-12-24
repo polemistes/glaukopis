@@ -29,18 +29,16 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { levelsAt } from '$lib/document/levels';
 import { partOf } from '$lib/project/model/parts';
 import type { RefForm } from '$lib/api/text';
-import { PROJECT } from '$lib/project/model/types';
+import { captionFacts, type CaptionFacts } from '$lib/project/model/captions';
+import { PROJECT, type NodeRecord } from '$lib/project/model/types';
 import type { NotesBefore } from '$lib/project/model/note-numbers';
 import { pointerText as pointerWords, type PointedKind } from '$lib/project/model/labels';
-import { isOwnLabel } from './labels';
 import type { Pointed } from '$lib/project/model/labels';
 
 export type { PointedKind };
 
 export interface Within {
-  figure: (Written | null)[];
-  table: (Written | null)[];
-  equation: (Written | null)[];
+  /** The counts, in the order they stand in. */
   count: (Written | null)[];
   /** What the other fields in its text say, by what they ask for (`askOf`): not there where only the pages can say it. */
   fields: Record<string, string>;
@@ -52,14 +50,12 @@ export interface Numbers {
   /** What can be pointed to, in the order of the document. */
   all: Pointed[];
   byId: Map<string, Pointed>;
-  /** The numbers of the figures, the tables, the equations and the counts of each element, in the order they stand in, what its fields say, and the notes before it. */
+  /** Of each element the counts in its text, what its fields say, and the notes before it. */
   within: Map<string, Within>;
   /** What each element is that is of a level or an other part, by the id of that, as the core tells it. */
   is: Record<string, string>;
   /** The levels and other parts the design had when they were told: while the document has others, what its elements are is still to be told. */
   divided?: string[];
-  /** The labels of the writer's own that images and tables of the document have, in the order they first stand in. */
-  labels: string[];
 }
 
 /** The numbers of a document of which nothing has been told yet. */
@@ -75,6 +71,17 @@ const unbroken = (words: string) => words.replace(/ /g, '\u00a0');
  */
 export function topOf(project: Project, element: string): string {
   return project.pathTo(element)[1] ?? PROJECT;
+}
+
+const captions = new WeakMap<NodeRecord, { own: Project['passageKinds']; facts: CaptionFacts }>();
+
+/** What the captions in the text of an element say: read once for as long as the element is as it is. */
+function captionsIn(project: Project, node: NodeRecord): CaptionFacts {
+  const own = project.passageKinds;
+  let known = captions.get(node);
+  if (known?.own !== own)
+    captions.set(node, (known = { own, facts: captionFacts(project.blocksOf(node.id), own) }));
+  return known.facts;
 }
 
 /** What stands in the document of an element that can be pointed to, with the numbers it was told to have. */
@@ -99,7 +106,6 @@ export function numbersOf(
     equation: '',
   };
   const notes = { notes: 0, placed: 0 };
-  const labels = new Set<string>();
 
   walkDocument(project, at, (placed) => {
     const node = project.node(placed.id);
@@ -121,9 +127,6 @@ export function numbersOf(
     // in the place of an element: its numbers are those of the first.
     const first = !within.has(placed.id);
     const numbers: Within = {
-      figure: [],
-      table: [],
-      equation: [],
       count: [],
       fields: {},
       notes: { ...notes },
@@ -137,11 +140,10 @@ export function numbersOf(
       notes.notes += node.notes - node.placedNotes;
       notes.placed += node.placedNotes;
     }
+    const captions = node.set.length ? captionsIn(project, node) : null;
     node.set.forEach((s, nth) => {
-      if (isOwnLabel(s.label)) labels.add(s.label);
       const written = told.things[numberedId(placed.id, nth)];
-      // One that is only called by the count in its caption has no number of its own before it.
-      numbers[s.kind].push(written?.number && written.whole ? written : null);
+      if (s.kind === 'count') numbers.count.push(written?.number ? written : null);
       put({
         id: s.id,
         kind: s.kind,
@@ -149,22 +151,20 @@ export function numbersOf(
         called: unbroken(
           written?.called || (s.kind === 'count' ? (s.before ?? '') : usually[s.kind]),
         ),
-        words: s.words,
+        words: captions?.words.get(nth) || s.words,
         element: placed.id,
         ...(s.kind === 'count'
-          ? { nth: numbers.count.length - 1, label: written?.label ?? '' }
+          ? {
+              nth: numbers.count.length - 1,
+              label: written?.label ?? '',
+              ...(captions?.of.has(nth) ? { inCaption: true as const } : {}),
+            }
           : { file: s.file, extension: s.extension }),
       });
     });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, is: told.is, divided, labels: [...labels] };
-}
-
-/** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */
-export function captionLabel(written: Written | null, said: boolean): string {
-  if (!written) return '';
-  return said ? `${unbroken(written.whole.trimEnd())} ` : unbroken(written.called);
+  return { all, byId, within, is: told.is, divided };
 }
 
 /**
@@ -220,22 +220,18 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
     x.file === y.file &&
     x.extension === y.extension &&
     x.nth === y.nth &&
+    x.inCaption === y.inCaption &&
     x.label === y.label;
   if (!a.all.every((x, i) => same(x, b.all[i]))) return false;
-  const list = (x: (Written | null)[], y: (Written | null)[] | undefined) =>
-    !!y && x.length === y.length && x.every((n, i) => n?.whole === y[i]?.whole);
   for (const [element, x] of a.within) {
     const y = b.within.get(element);
-    if (!list(x.figure, y?.figure) || !list(x.table, y?.table) || !list(x.equation, y?.equation))
-      return false;
-    // How a count is written makes its number another, though it is called by the same words.
-    if (!list(x.count, y?.count) || !x.count.every((n, i) => n?.number === y?.count[i]?.number))
-      return false;
-    if (!sameWords(x.fields, y!.fields)) return false;
-    if (x.notes.notes !== y?.notes.notes || x.notes.placed !== y.notes.placed) return false;
+    if (!y || x.count.length !== y.count.length) return false;
+    const sameCount = (n: Written | null, i: number) =>
+      n?.whole === y.count[i]?.whole && n?.number === y.count[i]?.number;
+    if (!x.count.every(sameCount) || !sameWords(x.fields, y.fields)) return false;
+    if (x.notes.notes !== y.notes.notes || x.notes.placed !== y.notes.placed) return false;
   }
   if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
-  if (a.labels.join('\n') !== b.labels.join('\n')) return false;
   return sameWords(a.is, b.is);
 }
 

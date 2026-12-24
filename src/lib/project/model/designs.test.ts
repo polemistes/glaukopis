@@ -5,6 +5,7 @@ import { makePortable, portable, portableWhole } from '$lib/projects/portable';
 import { Project } from './project.svelte';
 import { writeBody } from './blocks';
 import type { Block } from '$lib/api/text';
+import { paragraph } from './text';
 import { PROJECT } from './types';
 
 const para = (text: string): Block => ({
@@ -198,7 +199,7 @@ describe('what a document says of its pages', () => {
     expect(a.adjust(PROJECT, { on: 'paragraph', from: at(9, 0), said: {} })).toBeNull();
   });
 
-  it('is kept at a picture or a formula itself, and not at what is said of it', () => {
+  it('is kept at a picture or a formula itself, and not at its caption', () => {
     const p = project('One');
     p.transact(() =>
       writeBody(p.fragment(PROJECT, 'body')!, [
@@ -209,23 +210,23 @@ describe('what a document says of its pages', () => {
           file: 'f',
           extension: 'png',
           name: '',
-          caption: [{ kind: 'text', text: 'The sea', marks: {} }],
           alt: '',
           width: 100,
         },
+        paragraph([{ kind: 'text', text: 'The sea', marks: {} }], 'caption'),
         { kind: 'equation', id: 'e', tex: 'a^2' },
       ]),
     );
-    const caption: Spot['steps'] = [{ block: 1 }, 'caption'];
+    const caption: Spot['steps'] = [{ block: 2 }];
     p.adjust(PROJECT, { on: 'picture', from: at(1, 0), said: { width: 90 } }, 'a');
     p.adjust(PROJECT, { on: 'page', from: at(1, 0), said: { width: 400 } }, 'b');
-    p.adjust(PROJECT, { on: 'paragraph', from: at(2, 0), said: { size: 9 } }, 'c');
+    p.adjust(PROJECT, { on: 'paragraph', from: at(3, 0), said: { size: 9 } }, 'c');
     const said = { steps: caption, at: 0 };
     p.adjust(PROJECT, { on: 'paragraph', from: said, said: { size: 8 } }, 'd');
     expect(p.adjustedIn(PROJECT).map((a) => a.from)).toEqual([
       at(1, 0),
       at(1, 0),
-      at(2, 0),
+      at(3, 0),
       { steps: caption, at: 0 },
     ]);
     expect(p.lengthOfText(PROJECT, caption)).toBe(7);
@@ -237,12 +238,12 @@ describe('what a document says of its pages', () => {
     expect(p.adjustedIn(PROJECT).map((a) => a.from!.steps[0])).toEqual([
       { block: 0 },
       { block: 0 },
+      { block: 2 },
       { block: 1 },
-      { block: 0 },
     ]);
   });
 
-  it('is kept at a table itself, whatever comes before it and is said of it', () => {
+  it('is kept at a table itself, whatever comes before it', () => {
     const p = project('One');
     const cell = (text: string) => ({
       content: [para(text)],
@@ -253,7 +254,6 @@ describe('what a document says of its pages', () => {
     const table = {
       kind: 'table',
       id: 't',
-      caption: [],
       rows: [[cell('a'), cell('b')]],
       width: 0,
     } as Block;
@@ -269,8 +269,6 @@ describe('what a document says of its pages', () => {
       const before = new Y.XmlElement('paragraph');
       before.insert(0, [new Y.XmlText('New')]);
       body.insert(0, [before]);
-      const caption = (body.get(2) as Y.XmlElement).get(0) as Y.XmlElement;
-      caption.insert(0, [new Y.XmlText('Said of it')]);
     });
     expect(now()?.from).toEqual(at(2, 0));
     const q = project('Other');

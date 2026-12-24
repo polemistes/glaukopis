@@ -8,7 +8,7 @@ import { bodySchema } from '$lib/project/model/schema';
 import { buildDocument } from '$lib/project/model/document';
 import { blocksHtml } from './html';
 import { Project } from '$lib/project/model/project.svelte';
-import { readBody } from '$lib/project/model/text';
+import { inlineText, readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import type { DesignNumbers, NumbersAsked, Written } from '$lib/api/design';
 import { outlineDocument } from '$lib/project/model/document';
@@ -22,7 +22,7 @@ vi.mock('$lib/api/design', () => ({
   },
 }));
 
-const { captionLabel, formsOf, numbering, numbersOf, pointerText, sameNumbers } =
+const { formsOf, numbering, numbersOf, pointerText, sameNumbers } =
   await import('./numbering.svelte');
 
 const written = (whole: string, number: string): Written => ({
@@ -31,25 +31,30 @@ const written = (whole: string, number: string): Written => ({
   number,
 });
 
-/** Figures 1, 2, 3 and formulas by themselves, where one says no other; and the first level of sections as chapters. */
+/** The counts by what stands before them, each image and formula called by the one in its caption; and the first level of sections as chapters. */
 function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
   const told: DesignNumbers = { elements: {}, things: {}, fields: {}, is: {} };
-  const counted = { figure: 0, table: 0, equation: 0, chapter: 0 };
+  const counted: Record<string, number> = { chapter: 0 };
   for (const section of [...sections, ...parts.flatMap((part) => part.sections)]) {
     if (section.heading && section.level === 1)
       told.elements[section.element!] ??= written(
         `Chapter ${++counted.chapter}`,
         `${counted.chapter}`,
       );
+    let last = '';
     for (const block of section.blocks) {
-      if (block.kind !== 'figure' && block.kind !== 'table' && block.kind !== 'equation') continue;
-      if (told.things[block.id]) continue;
-      const word = { figure: 'Figure', table: 'Table', equation: '' }[block.kind];
-      if (block.label === '') told.things[block.id] = written(word, '');
-      else {
-        const n = `${++counted[block.kind]}`;
-        told.things[block.id] = written(word ? `${word} ${n}.` : `(${n})`, n);
+      if (block.kind === 'figure' || block.kind === 'equation') {
+        last = block.id;
+        told.things[last] ??= written(block.kind === 'figure' ? 'Figure' : '', '');
       }
+      if (block.kind !== 'paragraph') continue;
+      const count = block.content.find((i) => i.kind === 'field' && i.says === 'count');
+      if (count?.kind !== 'field' || told.things[count.id!]) continue;
+      const before = inlineText(block.content.slice(0, block.content.indexOf(count)));
+      const n = `${(counted[before] = (counted[before] ?? 0) + 1)}`;
+      const called = `${before}${n}${before === '(' ? ')' : ''}`;
+      told.things[count.id!] = { whole: n, called, number: n, label: before.trim() };
+      told.things[last] = { whole: '', called, number: n, label: before.trim() };
     }
   }
   return told;
@@ -61,18 +66,42 @@ const count = (p: Project, at: string) => numbersOf(p, at, tell(outlineDocument(
 const { paragraph, figure, equation, crossref, footnote } = bodySchema.nodes;
 const HASH = (c: string) => c.repeat(64);
 
-const fig = (id: string, file: string, said = '', label: string | null = null) =>
-  figure.create(
-    { id, file: HASH(file), extension: 'png', name: `${id}.png`, label },
-    said ? bodySchema.text(said) : undefined,
-  );
-const eq = (id: string, tex: string, label: string | null = 'equation') =>
-  equation.create({ id, tex, label });
+const number = () => bodySchema.nodes.field.create({ says: 'count' });
+/** An image with a caption, *Figure 1. A map*, unless it is said to have none. */
+const fig = (id: string, file: string, said: string | null = '') => [
+  figure.create({ id, file: HASH(file), extension: 'png', name: `${id}.png` }),
+  ...(said === null
+    ? []
+    : [
+        paragraph.create({ kind: 'caption' }, [
+          bodySchema.text('Figure '),
+          number(),
+          bodySchema.text(`. ${said}`),
+        ]),
+      ]),
+];
+/** A formula with its number at the side, unless it is said to have none. */
+const eq = (id: string, tex: string, numbered = true) => [
+  equation.create({ id, tex }),
+  ...(numbered
+    ? [
+        paragraph.create({ kind: 'caption' }, [
+          bodySchema.text('('),
+          number(),
+          bodySchema.text(')'),
+        ]),
+      ]
+    : []),
+];
 const text = (words: string) => paragraph.create(null, bodySchema.text(words));
 
-function write(p: Project, element: string, ...blocks: ReturnType<typeof text>[]) {
+type Part = ReturnType<typeof text>;
+function write(p: Project, element: string, ...blocks: (Part | Part[])[]) {
   p.transact(() =>
-    prosemirrorToYXmlFragment(bodySchema.node('doc', null, blocks), p.fragment(element, 'body')!),
+    prosemirrorToYXmlFragment(
+      bodySchema.node('doc', null, blocks.flat()),
+      p.fragment(element, 'body')!,
+    ),
   );
 }
 
@@ -87,8 +116,8 @@ function sample() {
   const a1 = p.addChild(a, { title: 'In Homer' })!;
   const b = p.addChild(top, { title: 'The shield' })!;
   write(p, top, text('Before the first part.'), fig('f0', 'a', 'A map'));
-  write(p, a, text('Text.'), eq('q1', 'a = b'), fig('f1', 'b', 'A vase'), eq('q2', 'c = d', ''));
-  write(p, a1, fig('f2', 'c', '', ''), eq('q3', 'e = f'), eq('q4', '  '));
+  write(p, a, text('Text.'), eq('q1', 'a = b'), fig('f1', 'b', 'A vase'), eq('q2', 'c = d', false));
+  write(p, a1, fig('f2', 'c', null), eq('q3', 'e = f'), eq('q4', '  ', false));
   write(p, b, fig('f3', 'd', 'The shield'), text('After.'));
   return { p, top, a, a1, b };
 }
@@ -103,20 +132,18 @@ describe('the numbers of a document', () => {
       s.blocks.map((block) => block.kind),
     ]);
     expect(of).toEqual([
-      [top, 0, ['figure']],
-      [a, 1, ['equation', 'figure', 'equation']],
-      [a1, 2, ['figure', 'equation']],
-      [b, 1, ['figure']],
+      [top, 0, ['figure', 'paragraph']],
+      [a, 1, ['equation', 'paragraph', 'figure', 'paragraph', 'equation']],
+      [a1, 2, ['figure', 'equation', 'paragraph']],
+      [b, 1, ['figure', 'paragraph']],
     ]);
-    expect(
-      outline.sections[1].blocks.map((block) => [
-        'id' in block ? block.id : '',
-        'label' in block ? block.label : null,
-      ]),
-    ).toEqual([
-      [`${a}#0`, 'equation'],
-      [`${a}#1`, null],
-      [`${a}#2`, ''],
+    // By what each is asked: the things and the counts, in the order of the text.
+    expect(JSON.stringify(outline.sections[1].blocks).match(/(?<="id":"[^"]*#)\d/g)).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+      '4',
     ]);
     // Neither a word written nor another name makes it another.
     const before = JSON.stringify(outline);
@@ -125,13 +152,20 @@ describe('the numbers of a document', () => {
     expect(JSON.stringify(outlineDocument(p, top))).toBe(before);
   });
 
-  it('of an image that is called by the count in its caption stand where it is pointed to, and not before it', () => {
-    const { p, top } = sample();
-    const told = tell(outlineDocument(p, top));
-    told.things[`${top}#0`] = { whole: '', called: 'Plate 1', number: '1', label: 'Plate' };
-    const n = numbersOf(p, top, told);
-    expect(n.within.get(top)?.figure).toEqual([null]);
-    expect(pointerText(n.byId.get('f0'), 'full')).toBe('Plate\u00a01');
+  it('of an image are those of the count in its caption, which is told to be in one', () => {
+    const { p, top, a } = sample();
+    const own = (words: string) =>
+      paragraph.create({ kind: 'plate' }, [bodySchema.text(words), number()]);
+    write(p, a, own('Plate '), fig('f1', 'b', 'A vase'));
+    const n = count(p, top);
+    expect(n.within.get(a)?.count.map((w) => w?.whole)).toEqual(['1', '2']);
+    expect(pointerText(n.byId.get('f1'), 'full')).toBe('Figure\u00a02');
+    const counts = n.all.filter((one) => one.kind === 'count' && one.element === a);
+    // What is counted after an image and is no caption of it stands by itself.
+    expect(counts.map((one) => [one.called, one.inCaption])).toEqual([
+      ['Plate\u00a01', undefined],
+      ['Figure\u00a02', true],
+    ]);
   });
 
   it('are those of each element, and of what stands in it, in the order of the document', () => {
@@ -142,9 +176,8 @@ describe('the numbers of a document', () => {
     expect(['q1', 'q2', 'q3'].map(called)).toEqual(['1', null, '2']);
     // One in which nothing is written is nothing.
     expect(n.byId.has('q4')).toBe(false);
-    expect(n.within.get(a)?.figure.map((w) => w?.whole)).toEqual(['Figure 2.']);
-    expect(n.within.get(a)?.equation.map((w) => w?.whole ?? null)).toEqual(['(1)', null]);
-    expect(n.within.get(a1)?.figure).toEqual([null]);
+    expect(n.within.get(a)?.count.map((w) => w?.whole)).toEqual(['1', '2']);
+    expect(n.within.get(a1)?.count.map((w) => w?.whole)).toEqual(['2']);
     expect(n.byId.get('f1')).toMatchObject({ kind: 'figure', words: 'A vase', element: a });
     expect(n.byId.get('f1')?.file).toBe(HASH('b'));
     expect(n.byId.get('q1')).toMatchObject({ kind: 'equation', words: 'a = b' });
@@ -199,7 +232,7 @@ describe('the numbers of a document', () => {
     write(p, b, fig('f1', 'z', 'A copy'), fig('f3', 'd', 'The shield'));
     const n = count(p, top);
     expect(n.byId.get('f1')).toMatchObject({ number: '2', words: 'A vase' });
-    expect(n.within.get(b)?.figure.map((w) => w?.number)).toEqual(['3', '4']);
+    expect(n.within.get(b)?.count.map((w) => w?.number)).toEqual(['3', '4']);
   });
 });
 
@@ -290,14 +323,6 @@ describe('words that point', () => {
   });
 });
 
-describe('what stands before what is said of a figure', () => {
-  it('is its number as it is printed, and nothing where it has none', () => {
-    expect(captionLabel(written('Figure 2.1.', '2.1'), true)).toBe('Figure\u00a02.1. ');
-    expect(captionLabel(written('Figure 2.1.', '2.1'), false)).toBe('Figure\u00a02.1');
-    expect(captionLabel(null, true)).toBe('');
-  });
-});
-
 describe('what is pointed to by', () => {
   let view: EditorView | undefined;
   afterEach(() => {
@@ -348,21 +373,18 @@ describe('what is pointed to by', () => {
     expect(new Set(ids(v)).size).toBe(4);
   });
 
-  it('words point where the cursor is, and what is said of a figure may hold them', () => {
+  it('words point where the cursor is', () => {
     const v = editor();
     v.dispatch(v.state.tr.insertText('See '));
     expect(insertCrossRef('f1')(v.state, v.dispatch)).toBe(true);
     expect(v.state.doc.firstChild!.lastChild!.type.name).toBe('crossref');
     expect(v.state.doc.firstChild!.lastChild!.attrs).toEqual({ target: 'f1', form: 'full' });
     expect(insertCrossRef('')(v.state, v.dispatch)).toBe(false);
-    insertFigure({ hash: HASH('a'), extension: 'png', name: 'a.png' })(v.state, v.dispatch);
-    expect(insertCrossRef('q1', 'number')(v.state, v.dispatch)).toBe(true);
     expect(insertCrossRef('q1', 'page')(v.state, v.dispatch)).toBe(true);
     expect(v.state.selection.$from.nodeBefore?.attrs).toEqual({ target: 'q1', form: 'page' });
-    expect(v.state.selection.$from.parent.type.name).toBe('figure');
   });
 
-  it('a figure begins with what its image shows, and with nothing said of it: that is the document’s', () => {
+  it('a figure begins with what its image shows', () => {
     const v = editor();
     insertFigure({
       hash: HASH('a'),
@@ -372,10 +394,9 @@ describe('what is pointed to by', () => {
     })(v.state, v.dispatch);
     const made = v.state.doc.firstChild!;
     expect(made.type.name).toBe('figure');
-    expect(made.textContent).toBe('');
     expect(made.attrs.alt).toBe('A large vase');
-    // The cursor is at the end of it, where the writing goes on.
-    expect(v.state.selection.from).toBe(made.nodeSize - 1);
+    // The cursor is after it, where the writing goes on.
+    expect(v.state.selection.from).toBe(made.nodeSize + 1);
   });
 });
 

@@ -3,6 +3,7 @@
 use serde_json::{Value, json};
 
 use super::*;
+use crate::document::fixtures::{captioned, counted, loose};
 use crate::document::{Block, Document, Inline, Part, Placed, Section};
 use crate::templates::Templates;
 use glaukopis_pages::{Design, Nearer, laid_over};
@@ -146,40 +147,40 @@ fn a_plain_document_is_a_blank_page() {
     let mut doc = Document { sections: vec![section(1, "One")], ..Document::default() };
     let f = form_of(&mut doc, &of_type("plain"));
     assert!(f.header.is_empty() && f.footer.is_empty());
-    assert!(f.figures.labelled.is_empty() && f.tables.labelled.is_empty());
     assert_eq!(f.there(doc.sections[0].there).begins, None);
     assert_eq!(f.text.set.size, 10.5);
 }
 
 #[test]
 fn what_is_counted_is_known_by_its_id_also_where_it_had_none() {
-    let figure = |id: &str| Block::Figure {
-        id: id.into(),
-        file: String::new(),
-        extension: "png".into(),
-        name: String::new(),
-        caption: words("It"),
-        alt: String::new(),
-        width: 50,
-        label: None,
-        align: None,
-        wrap: None,
+    let figure = |id: &str| {
+        captioned(
+            Block::Figure {
+                id: id.into(),
+                file: String::new(),
+                extension: "png".into(),
+                name: String::new(),
+                alt: String::new(),
+                width: 50,
+                align: None,
+                wrap: None,
+            },
+            counted("Figure", "It"),
+        )
     };
     let mut doc = Document {
         // A chapter, which it would else not be in a textbook, whose first level is the part.
         sections: vec![Section {
             as_: Some("chapter".into()),
-            blocks: vec![figure("f"), figure("")],
+            blocks: loose(vec![figure("f"), figure("")]),
             ..section(1, "One")
         }],
         ..Document::default()
     };
-    let mut design = of_type("textbook");
-    design["labels"] = serde_json::json!({"figure": "figure"});
-    let f = form_of(&mut doc, &design);
-    let Block::Figure { id, .. } = &doc.sections[0].blocks[1] else { panic!() };
+    let f = form_of(&mut doc, &of_type("textbook"));
+    let Block::Figure { id, .. } = &doc.sections[0].blocks[2] else { panic!() };
     assert!(!id.is_empty());
-    assert_eq!((f.things["f"].whole.as_str(), f.things[id].called.as_str()), ("Figure 1.1.", "Figure 1.2"));
+    assert_eq!((f.things["f"].called.as_str(), f.things[id].called.as_str()), ("Figure 1", "Figure 2"));
 }
 
 #[test]

@@ -28,14 +28,16 @@ const nameOf = (project: Project, id: string) =>
 
 /**
  * Chooses a type for the document of `at`, with the options of its choices
- * that are taken, by the ids of the choices: what the writer is told first,
- * and asked, and the choice. Whether it was chosen.
+ * that are taken, by the ids of the choices, and with `captions` a caption to
+ * all that has none: what the writer is told first, and asked, and the choice.
+ * Whether it was chosen.
  */
 export async function chooseTypeTold(
   project: Project,
   at: string,
   id: string,
   options: Record<string, string> = {},
+  captions = false,
 ): Promise<boolean> {
   const goes = changesTold(project, goesWith(project, at, id));
   const { adjusted, setAs } = await idleWith(project, at, id, options);
@@ -65,7 +67,7 @@ export async function chooseTypeTold(
     if (!(await confirm({ title, message, confirm: t('pages-type-choose') }))) return false;
   }
   try {
-    await chooseType(project, at, id, options);
+    await chooseType(project, at, id, options, captions);
   } catch (error) {
     notifyError(t('template-save-failed'), error);
     return false;

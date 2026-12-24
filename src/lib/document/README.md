@@ -13,6 +13,7 @@ there are, and what a document reads of the one it holds.
 | `held-types.svelte.ts` | *Typeset from here* turned on and off (`typesetFrom`), and when a document takes a type, and holds it |
 | `boxes.ts` | *Boxes*, in which what the boxes on the pages show stands: what a type brings, made there and let go again, and new texts |
 | `designs.ts`, `design-paths.ts` | The design with all that the writer says otherwise, and where that is said (`designSaidIn`, `sayDesignIn`); paths in it |
+| `captions.ts` | What captions begin with, as the design says it (`captions/figure`, `captions/table`, `captions/equation`), words with fields and the kind of words they are of: for what is put in, for *Add captions*, and where another type is chosen |
 | `levels.ts`, `stands.ts`, `adding-parts.ts` | Levels and parts, where they stand, and one added |
 | `own-types.ts`, `type-file.ts`, `type-carries.ts` | Types of the writer's own, also as a file |
 | `carrying-fonts.ts`, `fonts.ts`, `profiles.ts` | The fonts and the profiles of presses that a document carries |

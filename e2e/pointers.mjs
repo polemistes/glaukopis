@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
+import { captionsBegin } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -63,18 +64,6 @@ try {
       scope,
     );
 
-  /** Gives an image the label Figure in its panel: an image has none unless it is given one. */
-  const labelled = async (figure) => {
-    await sleep(300);
-    await app.click(`${figure} .picture`);
-    await app.waitFor('.figure-panel #figure-label', 3000);
-    await app.exec(`const s = document.querySelector('.figure-panel #figure-label'); s.value = 'figure'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
-    await sleep(250);
-    await app.press('Escape');
-    await app.waitGone('.figure-panel');
-    await sleep(200);
-  };
-
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
@@ -101,7 +90,9 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
   await mark();
-  // No type gives an image a label: each is given the label Figure below, and the plain document counts it through the document.
+  // What is added gets a caption with a count, by which it is called.
+  await captionsBegin(app);
+  await mark();
 
   // ---- something to point to ----
   await app.click(`${section('The word')} .body`);
@@ -112,20 +103,16 @@ try {
   await until('the figure', () => app.exists(`${section('The word')} figure img[src^="blob:"]`), 10000);
   await sleep(200);
   await app.keys('The shield of Achilles');
-  await labelled(`${section('The word')} figure`);
-  await app.click(`${section('The word')} figure figcaption`);
-  await app.press('End');
   await app.press('Enter');
   await app.keys(['Control', 'Alt', 'e']);
   await app.waitFor('.formula-panel textarea', 3000);
   await sleep(200);
   await app.keys('a^2 + b^2 = c^2');
-  await app.exec(`const s = document.querySelector('.formula-panel select.counted'); s.value = 'equation'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
   await app.exec(`document.querySelector('.formula-panel textarea').focus()`);
   await app.press('Enter');
   await app.waitGone('.formula-panel');
   await until('the number of the equation', () =>
-    app.exec(`const e = document.querySelector('.text-view .equation'); return e && e.dataset.number === '(1)'`),
+    app.exec(`return document.querySelector('.text-view .equation + p[data-kind="caption"]')?.textContent.endsWith('(1)')`),
   );
 
   // ---- pointing ----
@@ -184,13 +171,12 @@ try {
   where = await at('.text-view .section .ProseMirror.body');
   await drop([join(desk, 'A vase.svg')], where.x, where.y);
   await until('the second figure', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 2, 10000);
-  await labelled('.text-view figure');
   await until('the words to follow', async () => (await pointers())[0] === 'Figure 2');
   check('a figure put before it, and the words say its new number', true);
-  const labels = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view figure figcaption')).map((f) => (f.dataset.label || '').replace(/\\u00a0/g, ' ').trim()).join('|')`,
+  const captions = await app.exec(
+    `return Array.from(document.querySelectorAll('.text-view figure + p[data-kind="caption"]')).map((p) => { const c = p.cloneNode(true); c.querySelectorAll('.run-line').forEach((e) => e.remove()); return c; }).map((p) => p.textContent.replace(/[\\u00a0\\s]+/g, ' ').trim()).join('|')`,
   );
-  check('which is the number under the figure', labels === 'Figure 1|Figure 2.', labels);
+  check('which is the number in the caption', captions === 'Figure 1.|Figure 2. The shield of Achilles', captions);
 
   // How they point can be changed.
   await app.exec(`document.querySelector('.text-view .crossref').click()`);

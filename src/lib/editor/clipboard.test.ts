@@ -76,8 +76,8 @@ describe('what is copied', () => {
       p({ kind: 'item' }, 'Two'),
       p({ kind: 'quote' }, 'Sing, goddess.'),
       p({ kind: 'quote' }, 'Of the wrath.'),
+      p({ kind: 'table-caption' }, 'Ships'),
       nodes.tabular.create(null, [
-        nodes.table_caption.create(null, bodySchema.text('Ships')),
         nodes.table.create(null, [
           nodes.table_row.create(null, [cell('Achaeans'), cell('1186')]),
           nodes.table_row.create(null, [cell('Trojans'), cell('0')]),

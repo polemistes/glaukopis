@@ -1,19 +1,24 @@
+import type { Node } from 'prosemirror-model';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import projectfile from '/crates/core/src/projectfile.rs?raw';
+import { writeBody } from './blocks';
 import {
+  EarlierForm,
   FORM,
   formInUpdate,
   formOf,
   formOfMark,
   formOfText,
   formOfStored,
+  holdsOldShape,
   raiseForm,
   saysForm,
 } from './form';
+import { Project } from './project.svelte';
 import { bodySchema } from './schema';
 
 /** A text of two paragraphs, and between them a block no schema of ours has. */
@@ -116,10 +121,10 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the fourth in this version, in which a text can hold fields', () => {
+  it('is the fifth in this version, in which captions are paragraphs', () => {
     // Raised with what is added to `project/model/schema.ts` that an earlier version does not know, and with
     // the snippets of the new shape, which no block or mark needs.
-    expect(FORM).toBe(4);
+    expect(FORM).toBe(5);
   });
 
   it('is said by the document before the first ground of words is put into one of its texts', () => {
@@ -178,6 +183,20 @@ describe('the form of the texts', () => {
     expect(formOfText(bodySchema.node('doc', null, [line]))).toBe(4);
   });
 
+  it('is that of captions as paragraphs where a text has a table, or things beside each other', () => {
+    const { paragraph, figure, row, tabular, table, table_row, table_cell } = bodySchema.nodes;
+    const image = figure.create({ file: 'f', extension: 'png' });
+    const cell = table_cell.create(null, paragraph.create());
+    const wide = tabular.create(null, table.create(null, table_row.create(null, cell)));
+    const form = (...blocks: Node[]) => formOfText(bodySchema.node('doc', null, blocks));
+    expect([form(image), form(wide), form(row.create(null, [image, image]))]).toEqual([1, 5, 5]);
+    // Written without an editor too.
+    const doc = new Y.Doc();
+    const cells = [[{ content: [], colspan: 1, rowspan: 1, header: false }]];
+    writeBody(doc.getXmlFragment('text'), [{ kind: 'table', id: 't', rows: cells, width: 0 }]);
+    expect(formOf(doc)).toBe(5);
+  });
+
   it('is asked of the marks of the words of a text too', () => {
     const { paragraph } = bodySchema.nodes;
     const ground = bodySchema.marks.ground.create({ value: '#ffe066' });
@@ -192,6 +211,47 @@ describe('the form of the texts', () => {
   it('is the latest form of a project file that the core reads', () => {
     // A project file is written in the form of its texts (`projectfile.rs`).
     expect(Number(/pub const FORMAT: u32 = (\d+);/.exec(projectfile)?.[1])).toBe(FORM);
+  });
+});
+
+describe('captions as an earlier version wrote them', () => {
+  /** A document with one text, in which these things stand. */
+  const withText = (...things: Y.XmlElement[]) => {
+    const doc = new Y.Doc();
+    const node = new Y.Map<unknown>();
+    doc.getMap('nodes').set('project', node);
+    const body = new Y.XmlFragment();
+    node.set('body', body);
+    body.insert(0, things);
+    return doc;
+  };
+  const element = (name: string, ...children: (Y.XmlElement | Y.XmlText)[]) => {
+    const made = new Y.XmlElement(name);
+    made.insert(0, children);
+    return made;
+  };
+
+  it('are known by the words in an image, and by the part of a table that held them', () => {
+    expect(holdsOldShape(withText(element('paragraph', new Y.XmlText('Words'))))).toBe(false);
+    expect(holdsOldShape(withText(element('figure')))).toBe(false);
+    expect(holdsOldShape(withText(element('tabular', element('table'))))).toBe(false);
+    const said = () => element('figure', new Y.XmlText('The sea'));
+    expect(holdsOldShape(withText(said()))).toBe(true);
+    expect(holdsOldShape(withText(element('row', element('equation'), said())))).toBe(true);
+    const old = element('tabular', element('table_caption'), element('table'));
+    expect(holdsOldShape(withText(element('paragraph'), old))).toBe(true);
+  });
+
+  it('are not opened, and nothing is written of them', () => {
+    const state = Y.encodeStateAsUpdate(withText(element('figure', new Y.XmlText('The sea'))));
+    const written: unknown[] = [];
+    const project = new Project({
+      append: async (update) => void written.push(update),
+      saveState: async (saved) => void written.push(saved),
+    });
+    expect(() => project.load(state, [])).toThrow(EarlierForm);
+    expect(project.doc.getMap('nodes').toJSON()).toMatchObject({ project: {} });
+    expect(written).toEqual([]);
   });
 });
 

@@ -54,44 +54,26 @@ function setUp() {
     view.destroy();
     place.remove();
   };
-  /** The labels of the menu on a cell, each with whether it is checked. */
-  const labels = () => {
+  /** *Caption* in the menu on a cell. */
+  const caption = () => {
     tools.now = tableNow(view.state);
-    const all = tools.all();
-    const from = all.findIndex((one) => one.kind === 'heading' && one.label === 'Label');
-    // The items of the menu up to the next line, each a choice.
-    const items = all.slice(from + 1) as {
-      kind?: string;
-      label: string;
-      checked?: boolean;
-      action?: () => void;
-    }[];
-    return items.slice(
-      0,
-      items.findIndex((one) => one.kind === 'separator'),
-    );
+    return (tools.all() as { label?: string; checked?: boolean; action?: () => void }[]).find(
+      (one) => one.label === 'Caption',
+    )!;
   };
-  /** The label the table has. */
-  const label = () => {
-    let found: unknown;
-    view.state.doc.descendants((node) => {
-      if (node.type.name === 'tabular') found = node.attrs.label;
-      return found === undefined;
-    });
-    return found;
-  };
-  return { labels, label };
+  /** The kinds of what stands in the text. */
+  const parts = () =>
+    view.state.doc.content.content.map((node) => String(node.attrs.kind ?? node.type.name));
+  return { caption, parts };
 }
 
-describe('the label of a table in the menu of its cells', () => {
-  it('is chosen there as in its panel, and a new one is written in the panel', () => {
-    const { labels, label } = setUp();
-    const shown = () => labels().map((one) => `${one.label}${one.checked ? ' ✓' : ''}`);
-    expect(shown()).toEqual(['No label ✓', 'Figure', 'Table', 'New label…']);
-    labels().find((one) => one.label === 'Table')!.action!();
-    expect(label()).toBe('table');
-    expect(shown()).toEqual(['No label', 'Figure', 'Table ✓', 'New label…']);
-    labels().find((one) => one.label === 'No label')!.action!();
-    expect(label()).toBe('');
+describe('the caption of a table in the menu of its cells', () => {
+  it('is there or not, and is given and taken away', () => {
+    const { caption, parts } = setUp();
+    expect([caption().checked, parts()]).toEqual([true, ['table-caption', 'tabular']]);
+    caption().action!();
+    expect([caption().checked, parts()]).toEqual([false, ['tabular']]);
+    caption().action!();
+    expect(parts()).toEqual(['table-caption', 'tabular']);
   });
 });

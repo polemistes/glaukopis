@@ -14,6 +14,7 @@
   import Pin from '@lucide/svelte/icons/pin';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import type { CaptionSaid } from '$lib/document/captions';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines } from '../fields/sides';
   import { signTold } from '../fields/signs';
@@ -38,6 +39,7 @@
   import WidthsField from '../fields/WidthsField.svelte';
   import { newStyle } from '../boxes/contained';
   import AroundField from '../moving/AroundField.svelte';
+  import BeginsField from '../fields/BeginsField.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
   import Written from '../fields/Written.svelte';
   import { t } from '$lib/i18n';
@@ -50,7 +52,7 @@
   import { spacesTold } from '../told';
   import { stepOf } from '../ways';
   import { designsOf, divisionsOf, namesIn, shareTold } from './groups';
-  import { entryFields, shareRead, UNDER } from './rows';
+  import { fieldsOf, shareRead, UNDER } from './rows';
 
   interface Props {
     adjusting: Adjusting;
@@ -345,7 +347,20 @@
         wide
       />
     {:else if dial.of === 'fields'}
-      <FieldsText {label} value={String(dial.value ?? '')} fields={entryFields()} onchange={fix} />
+      <FieldsText
+        {label}
+        value={String(dial.value ?? '')}
+        fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
+        onchange={fix}
+      />
+    {:else if dial.of === 'begins'}
+      <BeginsField
+        {label}
+        value={dial.value as CaptionSaid}
+        fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
+        kinds={dial.choices ?? []}
+        onchange={fix}
+      />
     {:else if dial.of === 'sides'}
       <SidesField
         {label}

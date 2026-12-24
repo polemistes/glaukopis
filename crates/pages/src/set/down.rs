@@ -457,7 +457,7 @@ impl Flow {
             base = Base { y: y + up, up, down, deep: down, on_grid: None };
         }
         // What goes along with a formula stands over it and under it.
-        if !block.kept.is_empty() {
+        if block.kept_about > 0 {
             let [above, below] = self.about_formula(of, width);
             let (up, down) = (base.up + above, base.down + below);
             base = Base { y: base.y + above, up, down, deep: base.deep + below, on_grid: base.on_grid };

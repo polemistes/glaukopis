@@ -26,8 +26,8 @@ export function marksSaid(marks: readonly Mark[]): InlineText['marks'] | null {
   );
 }
 
-/** The marks that a field says, of those there are. */
-function marksOf(said: unknown, schema: Schema): readonly Mark[] {
+/** Marks as a field says them, or words outside an editor, of those there are. */
+export function marksOf(said: unknown, schema: Schema): readonly Mark[] {
   let out: readonly Mark[] = Mark.none;
   if (!said || typeof said !== 'object') return out;
   for (const [name, held] of Object.entries(said)) {

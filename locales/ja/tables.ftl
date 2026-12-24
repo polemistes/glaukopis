@@ -73,4 +73,3 @@ tables-drop-on-text = 表は、それが属するテキストの上にドロッ�
 
 ## ページにその語のための要素がないとき、スタイルシートが出す。
 
-tables-caption-empty = 表の説明

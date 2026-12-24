@@ -101,7 +101,7 @@ impl Hung {
     }
 }
 
-/// What stands with something that is hung: what is said of it, and the paragraphs that go along with it.
+/// What stands with something that is hung: the paragraphs that go along with it.
 #[derive(Debug, Default)]
 struct With {
     /// Over it, one after another, and under it.
@@ -131,50 +131,52 @@ impl Flow {
         }
     }
 
+    /// What goes along with one of the things that are hung where a thing is, before it in the text and after it. What
+    /// goes along with several goes with all of them (`about_all`).
+    fn kept_with(&self, item: usize, nth: usize) -> (Vec<Of>, Vec<Of>) {
+        let (block, shots) = (self.block(Of::Item(item)), self.shots(item));
+        let (from, thing, to) = shots.get(nth).map_or((0, 0, 0), |shot| shot.kept);
+        // One that stands alone has what is about all of it too.
+        let (about_before, about) = if shots.len() == 1 { (block.kept_before, block.kept_about) } else { (0, 0) };
+        let kept = |of: std::ops::Range<usize>, more: std::ops::Range<usize>| {
+            of.chain(more).map(|nth| Of::Kept { item, nth }).collect()
+        };
+        (kept(0..about_before, from..thing), kept(thing..to, about_before..about))
+    }
+
     /// What stands with one of the things that are hung where a thing is. Its caption stands where that is said to,
     /// which is what comes after an image or a formula, and what comes before a table; what stands at the other side of
     /// it in the text does so here too.
-    fn standing_with(&self, item: usize, nth: usize, own: bool, stands: &Standing) -> With {
-        let (own, kept) = (own.then_some(Of::Caption { item, nth }), self.block(Of::Item(item)));
-        let kept_of = |n: usize| Of::Kept { item, nth: n };
-        // What goes along with several goes with all of them.
-        let alone = self.shots(item).len() == 1;
-        let (before, all) = if alone { (kept.kept_before, kept.kept.len()) } else { (0, 0) };
-        let (before, after) = ((0..before).map(kept_of), (before..all).map(kept_of));
+    fn standing_with(&self, item: usize, nth: usize, stands: &Standing) -> With {
+        let (before, after) = self.kept_with(item, nth);
         if self.grid_of(Of::Picture { item, nth }).is_some() {
-            let caption = before.chain(own);
             return match stands.caption_at {
-                CaptionAt::Under => With { under: caption.chain(after).collect(), ..With::default() },
-                _ => With { over: caption.collect(), under: after.collect(), ..With::default() },
+                CaptionAt::Under => With { under: [before, after].concat(), ..With::default() },
+                _ => With { over: before, under: after, ..With::default() },
             };
         }
-        let (over, caption) = (before.collect(), own.into_iter().chain(after));
         match stands.caption_at {
-            CaptionAt::Over => With { over: [over, caption.collect()].concat(), ..With::default() },
+            CaptionAt::Over => With { over: [before, after].concat(), ..With::default() },
             // There is no room for it between those that stand beside each other.
-            CaptionAt::Beside if self.shots(item).len() == 1 => {
-                With { over, aside: caption.collect(), ..With::default() }
-            }
-            CaptionAt::On => With { over, aside: caption.collect(), on: true, ..With::default() },
-            _ => With { over, under: caption.collect(), ..With::default() },
+            CaptionAt::Beside if self.shots(item).len() == 1 => With { over: before, aside: after, ..With::default() },
+            CaptionAt::On => With { over: before, aside: after, on: true, ..With::default() },
+            _ => With { over: before, under: after, ..With::default() },
         }
     }
 
-    /// Whether what a text says of a table, or goes along with it, stands under it.
+    /// Whether what goes along with a table stands under it.
     pub(super) fn is_said_under(&self, of: Of) -> bool {
-        let (Of::Caption { item, nth } | Of::Kept { item, nth }) = of else { return false };
-        let nth = if matches!(of, Of::Kept { .. }) { 0 } else { nth };
-        self.standing(item).is_some_and(|stands| self.standing_with(item, nth, true, stands).under.contains(&of))
+        let Of::Kept { item, nth } = of else { return false };
+        let of_shot = self.shot_of_kept(item, nth).unwrap_or(0);
+        self.standing(item).is_some_and(|stands| self.standing_with(item, of_shot, stands).under.contains(&of))
     }
 
-    /// What stands beside a formula at its height, where its number would: the first of what goes along with it after it,
-    /// where that is said to stand so and it has no number of its own.
+    /// What stands beside a formula at its height, as its number: the first of what goes along with it after it, where
+    /// that is said to stand so.
     pub(super) fn kept_beside(&self, of: Of) -> Option<Of> {
         let (Of::Item(item), block) = (of, self.block(of)) else { return None };
         match &block.kind {
-            Kind::Whole { number: None, caption: (CaptionAt::Beside, _), .. }
-                if block.kept_before < block.kept.len() =>
-            {
+            Kind::Whole { caption: (CaptionAt::Beside, _), .. } if block.kept_before < block.kept.len() => {
                 Some(Of::Kept { item, nth: block.kept_before })
             }
             _ => None,
@@ -211,7 +213,7 @@ impl Flow {
 
     /// Puts what goes along with a formula where it stands: beside it, over its `top` and under its `foot`.
     pub(super) fn put_with_formula(&self, row: &Row, (top, foot): (f64, f64), space: &Space, out: &mut Vec<Put>) {
-        if self.block(row.of).kept.is_empty() {
+        if self.block(row.of).kept_about == 0 {
             return;
         }
         let put = |rows: Vec<Row>, x: f64, y: f64, out: &mut Vec<Put>| {
@@ -272,7 +274,15 @@ impl Flow {
             only: None,
         };
         let mut pictures = Hung::default();
-        let shares = shares(all, stands, within.width);
+        // A formula keeps as much room for its caption beside it at either side.
+        let beside = |nth: usize| match all[nth].what {
+            Hanging::Formula { caption: (CaptionAt::Beside, _), .. } => {
+                let caption = self.kept_with(item, nth).1.first().copied();
+                caption.map_or(0.0, |of| 2.0 * (self.width_of(of) + stands.apart))
+            }
+            _ => 0.0,
+        };
+        let shares = shares(all, stands, within.width, &beside);
         let only = |nth: usize| wall.only.is_none_or(|only| only == nth);
         for (nth, (shot, share)) in all.iter().zip(shares).enumerate().filter(|(nth, _)| only(*nth)) {
             // One of several that is set by itself is as it would be alone.
@@ -296,24 +306,10 @@ impl Flow {
                     let part = within.part.filter(|_| alone);
                     // Made smaller to fit only where it is said to be, and stands whole and by itself.
                     let fits = (alone && part.is_none() && self.look(Of::Item(item)).fits).then_some(within.most);
-                    self.one_table((item, nth), shot, grid, stands, &width, (part, fits))
+                    self.one_table((item, nth), grid, stands, &width, (part, fits))
                 }
-                Hanging::Formula { frame, number, first } => {
-                    let of = Of::Picture { item, nth };
-                    // The block is that of all of them: its sides are no part of this.
-                    let number_wide = number.as_ref().map_or(0.0, |n| n.width + look.sign_room);
-                    let scale = ((share - number_wide) / frame.width().to_pt().max(0.01)).clamp(0.2, 1.0);
-                    let (wide, up) = (frame.width().to_pt() * scale, frame.ascent().to_pt() * scale);
-                    let before = if *first { number_wide } else { 0.0 };
-                    let mut things = vec![Put { of, x: before, y: up, what: Stands::Whole { scale, broken: None } }];
-                    let mut width = before + wide;
-                    if let Some(number) = number {
-                        // Its number stands at the side of its share, or after it where that is no wider; or before it.
-                        let end = (share - number.width).max(wide + look.sign_room);
-                        things.push(Put { of, x: if *first { 0.0 } else { end }, y: up, what: Stands::Sign });
-                        width = width.max(if *first { 0.0 } else { end + number.width });
-                    }
-                    Hung { things, width, height: frame.height().to_pt() * scale }
+                Hanging::Formula { frame, caption, first } => {
+                    self.one_formula((item, nth), frame, *caption, *first, share)
                 }
                 Hanging::Words => {
                     let mut things = Vec::new();
@@ -322,14 +318,15 @@ impl Flow {
                         .as_ref()
                         .map_or_else(Default::default, |_| self.said(Of::Caption { item, nth }, share));
                     self.put_all(&rows, &Space { width: share, height: high, ..Space::default() }, &mut things);
-                    Hung { things, width: share, height: high }
+                    let words = Hung { things, width: share, height: high };
+                    self.with_about(words, self.kept_with(item, nth), stands.caption_room, share)
                 }
             };
             pictures.add(one, x, 0.0);
         }
         // What goes along with several stands over all of them, or under them: with the first of them where that begins, and
         // with the last where that ends, where each is set by itself.
-        if all.len() > 1 && !block.kept.is_empty() {
+        if all.len() > 1 && block.kept_about > 0 {
             let begins = within.part.is_none_or(|(from, _)| from == Cut::default());
             let ends = |shot: &Shot| match (&shot.what, within.part) {
                 (Hanging::Table(grid), Some((_, to))) => {
@@ -368,13 +365,67 @@ impl Flow {
         out
     }
 
+    /// A formula that stands beside others, in a share of the room so wide, with what goes along with it: its caption
+    /// beside it, as its number, at the side of its share, or before it; or over it, or under it.
+    fn one_formula(
+        &self,
+        (item, nth): (usize, usize),
+        frame: &typst::layout::Frame,
+        (at, room): (CaptionAt, f64),
+        first: bool,
+        share: f64,
+    ) -> Hung {
+        let (before, mut after) = self.kept_with(item, nth);
+        let beside = (at == CaptionAt::Beside && !after.is_empty()).then(|| after.remove(0));
+        let own = beside.map(|of| (of, self.width_of(of)));
+        let takes = own.map_or(0.0, |(_, wide)| wide + room);
+        let scale = ((share - takes) / frame.width().to_pt().max(0.01)).clamp(0.2, 1.0);
+        let (wide, up) = (frame.width().to_pt() * scale, frame.ascent().to_pt() * scale);
+        let x = if first { takes } else { 0.0 };
+        let of = Of::Picture { item, nth };
+        let mut things = vec![Put { of, x, y: up, what: Stands::Whole { scale, broken: None } }];
+        let (mut width, height) = (x + wide, frame.height().to_pt() * scale);
+        if let Some((of, own)) = own {
+            let end = (share - own).max(wide + room);
+            let (rows, _) = self.said(of, own);
+            // Its letters stand where those of the formula do.
+            let (x, y) = (if first { 0.0 } else { end }, up - rows.first().map_or(0.0, |first| first.y));
+            let rows: Vec<Row> = rows.into_iter().map(|row| Row { x: row.x + x, y: row.y + y, ..row }).collect();
+            self.put_all(&rows, &Space { width: share, height, ..Space::default() }, &mut things);
+            width = width.max(x + own);
+        }
+        let about = if at == CaptionAt::Over { ([before, after].concat(), Vec::new()) } else { (before, after) };
+        self.with_about(Hung { things, width, height }, about, room, share)
+    }
+
+    /// Something that is hung with paragraphs over it and under it, in lines so wide.
+    fn with_about(&self, hung: Hung, (over, under): (Vec<Of>, Vec<Of>), room: f64, width: f64) -> Hung {
+        let mut out = Hung::default();
+        let stacked = |all: &[Of]| {
+            let (rows, height) = self.stack(all, width);
+            let mut things = Vec::new();
+            self.put_all(&rows, &Space { width, height, ..Space::default() }, &mut things);
+            Hung { things, width, height }
+        };
+        if !over.is_empty() {
+            out.add(stacked(&over), 0.0, 0.0);
+            out.height += room;
+        }
+        let from = out.height;
+        out.add(hung, 0.0, from);
+        if !under.is_empty() {
+            let from = out.height + room;
+            out.add(stacked(&under), 0.0, from);
+        }
+        out
+    }
+
     /// A table in a width with what is said of it, or as much as stands in a part of it. Where it is to be made smaller
     /// to fit a room so high (`fits`), one that is too wide for its words, or too high, is made smaller with its letters,
     /// as a picture is; else its columns give way, and one that is too high is divided.
     fn one_table(
         &self,
         (item, nth): (usize, usize),
-        shot: &Shot,
         grid: &Grid,
         stands: &Standing,
         width: &Width,
@@ -395,7 +446,7 @@ impl Flow {
         let mut things = Vec::new();
         let high = self.put_table(Of::Picture { item, nth }, grid, &set, (from, to), &mut things);
         let room = width.room * scale;
-        let said_of = |scale: f64| self.said_of_table((item, nth), shot, stands, set.width * scale, room);
+        let said_of = |scale: f64| self.said_of_table((item, nth), stands, set.width * scale, room);
         let takes = |here: bool, (rows, high): &(Vec<Row>, f64)| {
             if here && !rows.is_empty() { high + stands.caption_room } else { 0.0 }
         };
@@ -440,12 +491,11 @@ impl Flow {
     fn said_of_table(
         &self,
         (item, nth): (usize, usize),
-        shot: &Shot,
         stands: &Standing,
         table: f64,
         room: f64,
     ) -> (Said, Said, f64) {
-        let with = self.standing_with(item, nth, shot.caption.is_some(), stands);
+        let with = self.standing_with(item, nth, stands);
         if with.is_none() {
             return (Default::default(), Default::default(), table);
         }
@@ -469,7 +519,7 @@ impl Flow {
         let pad = Pad::of(look);
         let room = (room - look.indent_start - look.indent_end - pad.start - pad.end).max(1.0);
         let set = self.set_table(item, grid, &table_width(&all[nth], stands, room));
-        let (over, under, wide) = self.said_of_table((item, nth), &all[nth], stands, set.width, room);
+        let (over, under, wide) = self.said_of_table((item, nth), stands, set.width, room);
         let takes = |(rows, high): Said| if rows.is_empty() { 0.0 } else { high + stands.caption_room };
         let (mut over, mut under) = (takes(over), takes(under));
         // What goes along with all that it stands beside stands over the first of them, and under the last.
@@ -486,7 +536,7 @@ impl Flow {
     fn about_all(&self, item: usize, stands: &Standing) -> [Vec<Of>; 2] {
         let block = self.block(Of::Item(item));
         let kept = |of: std::ops::Range<usize>| of.map(|nth| Of::Kept { item, nth }).collect::<Vec<_>>();
-        let (before, after) = (kept(0..block.kept_before), kept(block.kept_before..block.kept.len()));
+        let (before, after) = (kept(0..block.kept_before), kept(block.kept_before..block.kept_about));
         match stands.caption_at {
             CaptionAt::Over => [[before, after].concat(), Vec::new()],
             _ => [before, after],
@@ -504,7 +554,7 @@ impl Flow {
         let its = shot.stands.as_deref().unwrap_or(stands);
         let high = wall.boxed.flatten();
         let turn = if wall.boxed.is_some() { 0.0 } else { its.turn };
-        let with = self.standing_with(item, nth, shot.caption.is_some(), stands);
+        let with = self.standing_with(item, nth, stands);
         let gap = if with.is_none() { 0.0 } else { stands.caption_room };
         let is_beside = !with.on && !with.aside.is_empty();
         let room = wall.width;
@@ -676,7 +726,7 @@ fn table_width(shot: &Shot, stands: &Standing, room: f64) -> Width {
 /// each other, and all of them no wider than there is room for. A table or a
 /// formula among them has what it needs, up to an even share. One that was
 /// asked on the pages to be so wide is that, and the others share what is left.
-fn shares(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
+fn shares(all: &[Shot], stands: &Standing, width: f64, beside: &dyn Fn(usize) -> f64) -> Vec<f64> {
     if let [one] = all {
         let usual = stands.width.unwrap_or(width * one.wide.unwrap_or(stands.wide));
         let more = stands.more.get("width").unwrap_or(&0.0);
@@ -684,24 +734,23 @@ fn shares(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
     }
     let text = width;
     let width = (width - stands.apart * (all.len() as f64 - 1.0)).max(1.0);
-    as_asked(all, as_written(all, stands, width), width, text)
+    as_asked(all, as_written(all, width, beside), width, text)
 }
 
 /// How wide each of several beside each other is by what the text says, in a room so wide.
-fn as_written(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
-    let needs = |shot: &Shot| match &shot.what {
+fn as_written(all: &[Shot], width: f64, beside: &dyn Fn(usize) -> f64) -> Vec<f64> {
+    let needs = |(nth, shot): (usize, &Shot)| match &shot.what {
         Hanging::Picture(_) | Hanging::Words => None,
         Hanging::Table(grid) => Some(grid.most()),
-        Hanging::Formula { frame, number, .. } => {
-            Some(frame.width().to_pt() + number.as_ref().map_or(0.0, |n| 2.0 * (n.width + stands.apart)))
-        }
+        Hanging::Formula { frame, .. } => Some(frame.width().to_pt() + beside(nth)),
     };
-    if all.iter().any(|shot| needs(shot).is_some()) && !all.iter().any(|shot| shot.wide.is_some()) {
+    let needs: Vec<Option<f64>> = all.iter().enumerate().map(needs).collect();
+    if needs.iter().any(Option::is_some) && !all.iter().any(|shot| shot.wide.is_some()) {
         let even = width / all.len() as f64;
-        let own: Vec<Option<f64>> = all.iter().map(|shot| needs(shot).map(|needs| needs.min(even))).collect();
+        let own: Vec<Option<f64>> = needs.iter().map(|needs| needs.map(|needs| needs.min(even))).collect();
         let left = (width - own.iter().flatten().sum::<f64>()).max(1.0);
         let weight = |shot: &Shot| 1.0 / tall(shot).max(0.01);
-        let rest: f64 = all.iter().filter(|shot| needs(shot).is_none()).map(weight).sum();
+        let rest: f64 = all.iter().zip(&needs).filter(|(_, needs)| needs.is_none()).map(|(shot, _)| weight(shot)).sum();
         let share = |(shot, own): (&Shot, Option<f64>)| own.unwrap_or_else(|| left * weight(shot) / rest);
         return all.iter().zip(own).map(share).collect();
     }

@@ -144,11 +144,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } note su titoli stanno all'inizio del testo sotto di essi: un titolo non può avere una nota.
    *[other] { $count } note su titoli stanno all'inizio del testo sotto di essi: un titolo non può avere una nota.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Una nota in ciò che si dice di una figura o di una tabella vi sta tra parentesi.
-    [many] { $count } note in ciò che si dice di figure o tabelle vi stanno tra parentesi.
-   *[other] { $count } note in ciò che si dice di figure o tabelle vi stanno tra parentesi.
-}
 core-import-document-headings = { $count ->
     [one] { $count } titolo in una citazione, un elenco o una tabella è portato dentro come paragrafo in grassetto.
     [many] { $count } titoli in una citazione, un elenco o una tabella sono portati dentro come paragrafi in grassetto.

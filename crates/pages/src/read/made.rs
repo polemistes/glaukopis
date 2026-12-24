@@ -42,7 +42,7 @@ use super::settings::{Look, Said, key_of};
 use super::sheet::Carries;
 use glaukopis_document::kinds::{OwnKind, facts};
 use glaukopis_document::{
-    Block, Contributor, Document, Inline, Role, affiliation_lines, joined, plain, role_lines, term, walk,
+    Block, Contributor, Document, Inline, Role, affiliation_lines, joined, plain, role_lines, term,
 };
 
 use glaukopis_document::parts::GeneratedPart;
@@ -422,33 +422,10 @@ impl<'a> Reader<'a> {
         named.map_or_else(|| (self.design.at_depth(CONTENTS, depth), 0), |named| (named.to_owned(), depth))
     }
 
-    /// What has the label `figure`, or `table`, whatever it is: a list of figures has a table that is called one. So
-    /// has it what is called by a count with that word before it, or with the label that the list says.
+    /// What is counted with the word for a figure, or for a table, before the count, or with what the list says that it
+    /// lists: a list of figures has a table that is called one.
     fn list_of(&mut self, n: usize, style: &'static str, place: &Place, items: &mut Vec<Item>) {
         let (label, kind) = (if style == "list-of-figures" { "figure" } else { "table" }, style);
-        for m in self.about(n) {
-            let mut found: Vec<(&'a Block, &'a str, &'a [Inline])> = Vec::new();
-            walk(
-                self.row[m].blocks,
-                &mut |block| {
-                    let labelled = self.numbers.get(&std::ptr::from_ref(block)).is_some_and(|w| w.label == label);
-                    match block {
-                        Block::Figure { id, caption, .. } if labelled => found.push((block, id, caption)),
-                        Block::Table(table) if labelled => found.push((block, &table.id, &table.caption)),
-                        _ => {}
-                    }
-                },
-                &mut |_| {},
-            );
-            for (block, id, name) in found {
-                let number = self.numbers.get(&std::ptr::from_ref(block)).map(|written| written.called.clone());
-                // One that nothing can point to is found by the element it stands in.
-                let to = if id.is_empty() { To::Element(m) } else { To::Thing(id.into()) };
-                let (number, name) = (number.unwrap_or_default(), Cow::Borrowed(name));
-                let (count, first, style) = (None, None, style.to_owned());
-                self.entry(Entry { style, depth: 0, kind, number, count, first, name, to }, place, items);
-            }
-        }
         for n in self.counts_listed(self.about(n), &format!("@{label}")) {
             let count = &self.out.counts[n];
             let number = format!("{}{}", count.before, count.number);

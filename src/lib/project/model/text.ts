@@ -16,7 +16,7 @@
  */
 
 import * as Y from 'yjs';
-import { figureWidth, labelOf, flow, saysOf, stand, tableWidth, type Labelled } from './schema';
+import { figureWidth, flow, saysOf, stand, tableWidth } from './schema';
 import type { CiteItem, Numbering, Side } from '$lib/api/text';
 import { factsOf, NUMBERINGS, renamed, type BasedKind } from './families';
 import { asksOf, joinedOutline, outlineOf } from './outline';
@@ -44,9 +44,7 @@ export function refForm(value: unknown): RefForm {
 export interface SetOff {
   kind: 'figure' | 'equation' | 'table' | 'count';
   id: string;
-  /** Its label: null where it is as is said for all of its kind, empty for none. Of a count, nothing: that is what stands before it. */
-  label: string | null;
-  /** What tells it from the others, in words: what is said of a figure, the formula of an equation, what comes after a count. */
+  /** What tells it from the others, in words: the formula of an equation, what comes after a count. Of a figure and a table nothing: that is their captions (`captions.ts`). */
   words: string;
   /** Of a count: the words before it in its paragraph. */
   before?: string;
@@ -284,18 +282,6 @@ function paragraphOf(el: Y.XmlElement): ParagraphBlock {
   });
 }
 
-/** The label of an image, a table or a formula kept, where it says one, as an earlier version wrote it too (`labelOf`). */
-function labelled(child: Y.XmlElement, kind: Labelled): { label?: string } {
-  const label = labelOf(
-    {
-      label: child.getAttribute('label') as unknown,
-      numbered: child.getAttribute('numbered') as unknown,
-    },
-    kind,
-  );
-  return label === null ? {} : { label };
-}
-
 /** The blocks an element of a text stands for. */
 export function blocksOfElement(child: Y.XmlElement): Block[] {
   switch (child.nodeName) {
@@ -331,14 +317,12 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           kind: 'equation',
           id: text(child.getAttribute('id') as unknown),
           tex,
-          ...labelled(child, 'equation'),
           ...(to ? { align: to } : {}),
         },
       ];
     }
     case 'tabular': {
       const parts = elementsOf(child);
-      const said = parts.find((c) => c.nodeName === 'table_caption');
       const table = parts.find((c) => c.nodeName === 'table');
       const rows = (table ? elementsOf(table) : [])
         .map((row) =>
@@ -362,9 +346,7 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
         {
           kind: 'table',
           id: text(child.getAttribute('id') as unknown),
-          caption: said ? inlinesOf(said).filter((i) => i.kind !== 'footnote') : [],
           rows,
-          ...labelled(child, 'table'),
           width: tableWidth(child.getAttribute('width') as unknown),
           ...(to ? { align: to } : {}),
           ...(around ? { wrap: around === 'around' } : {}),
@@ -373,9 +355,9 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
     }
     case 'row': {
       const items = blocksOf(child);
-      // One alone stands as it would without the row.
-      if (items.length === 1) return items;
-      return items.length ? [{ kind: 'row', items }] : [];
+      // One alone stands as it would without the row, with its captions.
+      if (items.filter((b) => b.kind !== 'paragraph').length < 2) return items;
+      return [{ kind: 'row', items }];
     }
     case 'figure': {
       const to = stand(child.getAttribute('align') as unknown);
@@ -389,11 +371,8 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           file: text(child.getAttribute('file') as unknown),
           extension: text(child.getAttribute('extension') as unknown),
           name: text(child.getAttribute('name') as unknown),
-          // A note cannot stand in what is said of a figure.
-          caption: inlinesOf(child).filter((i) => i.kind !== 'footnote'),
           alt: text(child.getAttribute('alt') as unknown),
           width: figureWidth(child.getAttribute('width') as unknown),
-          ...labelled(child, 'figure'),
         },
       ];
     }
@@ -531,13 +510,10 @@ export function blocksText(blocks: Block[], withNotes = false, field?: FieldWord
   for (const b of blocks) {
     if (b.kind === 'paragraph') parts.push(line(b.content));
     else if (b.kind === 'parallel') parts.push(within(b.left), within(b.right));
-    else if (b.kind === 'figure') parts.push(line(b.caption));
     else if (b.kind === 'equation') parts.push(b.tex);
     else if (b.kind === 'row') parts.push(within(b.items));
-    else if (b.kind === 'table') {
-      parts.push(line(b.caption));
+    else if (b.kind === 'table')
       for (const row of b.rows) parts.push(row.map((cell) => within(cell.content)).join('\t'));
-    }
   }
   return parts.join('\n');
 }
@@ -647,7 +623,7 @@ export function joinedFacts(parts: BodyFacts[]): BodyFacts {
 }
 
 /** What comes after a count in its line, without the stop and the space between the two: what tells it from the others. */
-const afterCount = (line: Inline[], at: number): string =>
+export const afterCount = (line: readonly Inline[], at: number): string =>
   inlineText(line.slice(at + 1))
     .replace(/^[\s.:)\]–—]+/, '')
     .replace(/\s+/g, ' ')
@@ -689,7 +665,6 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
           setOff.push({
             kind: 'count',
             id: i.id ?? '',
-            label: null,
             words: afterCount(inlines, at),
             before: inlineText(inlines.slice(0, at)).replace(/\s+/g, ' ').trimStart(),
           });
@@ -721,25 +696,17 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         setOff.push({
           kind: 'figure',
           id: b.id,
-          label: b.label ?? null,
-          words: inlineText(b.caption).trim(),
+          words: '',
           file: b.file,
           extension: b.extension,
           name: b.name,
         });
-        visitInlines(b.caption);
       } else if (b.kind === 'equation') {
         set++;
-        setOff.push({ kind: 'equation', id: b.id, label: b.label ?? null, words: b.tex });
+        setOff.push({ kind: 'equation', id: b.id, words: b.tex });
       } else if (b.kind === 'table') {
         set++;
-        setOff.push({
-          kind: 'table',
-          id: b.id,
-          label: b.label ?? null,
-          words: inlineText(b.caption).trim(),
-        });
-        visitInlines(b.caption);
+        setOff.push({ kind: 'table', id: b.id, words: '' });
         text += '\n';
         for (const row of b.rows) for (const cell of row) visit(cell.content);
       } else if (b.kind === 'row') visit(b.items);

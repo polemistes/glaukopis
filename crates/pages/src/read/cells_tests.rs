@@ -19,7 +19,7 @@ use crate::set::table_tests::table;
 use crate::tell::map::{self, Asked, LookTold, MapCell, MapThing};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::told;
-use glaukopis_document::fixtures::text;
+use glaukopis_document::fixtures::{captioned, count, text};
 use glaukopis_document::{Block, Document, Stand, Table};
 
 fn design(of_table: Value) -> Design {
@@ -291,7 +291,7 @@ fn a_table_that_is_kept_together_is_never_divided_where_a_page_has_room_for_it()
     for (put_off, before) in [(true, 60), (false, 60), (false, 250), (true, 250)] {
         for (together, parts) in [(true, 1), (false, 2)] {
             let d = design(json!({"together": together, "putOff": put_off}));
-            let doc = of(vec![prose(before, 1), high(18), prose(120, 2)]);
+            let doc = of(vec![prose(before, 1), high(19), prose(120, 2)]);
             let book = book(&doc, &d, json!({}));
             // One that may wait is whole all the same.
             let usual = if put_off { 1 } else { parts };
@@ -321,11 +321,9 @@ fn a_table_that_is_kept_together_waits_for_the_pages_that_are_higher() {
 
 #[test]
 fn the_number_of_a_formula_stands_where_the_line_begins_where_that_is_said() {
-    let formula = |tex: &str| Block::Equation {
-        id: format!("f{}", tex.len()),
-        tex: tex.into(),
-        label: Some("equation".into()),
-        align: None,
+    let formula = |tex: &str| {
+        let equation = Block::Equation { id: format!("f{}", tex.len()), tex: tex.into(), align: None };
+        captioned(equation, vec![text("("), count("", "1"), text(")")])
     };
     let long = (0..14).map(|n| format!("x_{{{n}}}^2")).collect::<Vec<_>>().join(" + ");
     let beside = Block::Row { items: vec![formula("a^2"), formula("b^2 + c")] };
@@ -339,8 +337,12 @@ fn the_number_of_a_formula_stands_where_the_line_begins_where_that_is_said() {
         let mut seen = Vec::new();
         for put in &puts {
             let Stands::Whole { scale, .. } = put.what else { continue };
-            let number = puts.iter().find(|of| of.of == put.of && of.what == Stands::Sign).unwrap();
-            let wide = book.flow.sign(put.of).unwrap().width;
+            // Each has one caption, those beside each other in their order.
+            let nth = if let Of::Picture { nth, .. } = put.of { nth } else { 0 };
+            let caption = Of::Kept { item: put.of.item(), nth };
+            let number = puts.iter().find(|of| of.of == caption).unwrap();
+            let Stands::Line(line) = number.what else { panic!() };
+            let wide = book.flow.text(caption).unwrap().set(&line).width;
             assert!(number.x + wide < put.x, "{align}: {} {wide} {}", number.x, put.x);
             let right = put.x + book.flow.whole(put.of).unwrap().width().to_pt() * scale;
             assert!(right < 300.1, "{align}: {right}");

@@ -7,9 +7,10 @@
 
 import * as Y from 'yjs';
 import { newId } from '$lib/util/id';
+import { blockElements, sayFormOf } from '../blocks';
 import { RECORD } from '../origins';
 import type { Project } from '../project.svelte';
-import type { Inline } from '$lib/api/text';
+import type { Inline, ParagraphBlock } from '$lib/api/text';
 import type { RefRecord } from '../types';
 
 export const referenceChanges = {
@@ -77,6 +78,7 @@ export const referenceChanges = {
     id: string,
     picture: { hash: string; extension: string; name: string; alt?: string },
     width = 100,
+    caption: ParagraphBlock | null = null,
   ) {
     const body = this.fragment(id, 'body');
     if (!body) return;
@@ -94,8 +96,9 @@ export const referenceChanges = {
       figure.setAttribute('name', picture.name);
       figure.setAttribute('alt', picture.alt ?? '');
       figure.setAttribute('width', width as unknown as string);
-      // What is said of the figure is the document's own, and begins empty.
-      body.insert(at, [figure]);
+      const said = caption ? blockElements([caption]) : [];
+      sayFormOf(body, said);
+      body.insert(at, [figure, ...said]);
     });
   },
 

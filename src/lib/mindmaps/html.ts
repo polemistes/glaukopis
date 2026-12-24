@@ -72,11 +72,10 @@ export function spoken(blocks: Block[], cite: Cite, left: LeftOut): Block[] {
         return { ...b, left: list(b.left), right: list(b.right) };
       case 'figure':
         if (b.file) leave(left, 'pictures');
-        return { ...b, caption: line(b.caption) };
+        return b;
       case 'table':
         return {
           ...b,
-          caption: line(b.caption),
           rows: b.rows.map((row) => row.map((cell) => ({ ...cell, content: list(cell.content) }))),
         };
       case 'row':
@@ -134,8 +133,8 @@ function unwrap(el: Element) {
 
 /**
  * The text as HTML for another program: paragraphs, lists, tables and the
- * marks of words, nothing of the page's own. A figure is its caption, in
- * italics, the picture counted as left out; an equation its source.
+ * marks of words, nothing of the page's own. A picture is counted as left out,
+ * and its captions are in italics; an equation is its source.
  */
 export function notesHtml(
   blocks: Block[],
@@ -148,28 +147,16 @@ export function notesHtml(
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
   const body = doc.body;
   for (const el of [...body.querySelectorAll('figure.figure')]) {
-    const caption = el.querySelector('figcaption');
-    if (!caption?.textContent?.trim()) {
-      el.remove();
-      continue;
+    for (let one = el.nextElementSibling; one?.matches('p[data-kind="caption"]');) {
+      const em = doc.createElement('em');
+      em.append(...one.childNodes);
+      one.append(em);
+      one = one.nextElementSibling;
     }
-    const p = doc.createElement('p');
-    const em = p.appendChild(doc.createElement('em'));
-    em.append(...caption.childNodes);
-    el.replaceWith(p);
+    el.remove();
   }
-  for (const el of [...body.querySelectorAll('figure.tabular')]) {
-    const caption = el.querySelector('figcaption');
-    const table = el.querySelector('table');
-    const out: Node[] = [];
-    if (caption?.textContent?.trim()) {
-      const p = doc.createElement('p');
-      p.append(...caption.childNodes);
-      out.push(p);
-    }
-    if (table) out.push(table);
-    el.replaceWith(...out);
-  }
+  for (const el of [...body.querySelectorAll('figure.tabular')])
+    el.replaceWith(...el.querySelectorAll(':scope > table'));
   for (const el of [...body.querySelectorAll('div.equation')]) {
     const p = doc.createElement('p');
     p.textContent = el.textContent ?? '';
@@ -230,14 +217,10 @@ export function notesPlain(blocks: Block[], cite: Cite, left: LeftOut): string {
         case 'row':
           walk(b.items);
           break;
-        case 'figure':
-          if (words(b.caption).trim()) parts.push(words(b.caption).trim());
-          break;
         case 'equation':
           parts.push(b.tex);
           break;
         case 'table':
-          if (words(b.caption).trim()) parts.push(words(b.caption).trim());
           parts.push(
             b.rows
               .map((row) =>

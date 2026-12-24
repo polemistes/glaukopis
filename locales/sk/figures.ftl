@@ -114,4 +114,3 @@ figures-targets-none = Zatiaľ nie je na čo odkázať: žiadne vyobrazenie, tab
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Obrázok nie je v tomto počítači
-figures-caption-placeholder = Čo sa hovorí o obrázku

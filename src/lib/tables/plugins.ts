@@ -20,7 +20,7 @@ import {
   tablesOfHtml,
 } from './commands';
 import { sameCells } from './same-cells';
-import { CaptionView, TableTools, TabularView } from './views.svelte';
+import { TableTools, TabularView } from './views.svelte';
 
 const toolsKey = new PluginKey('table-tools');
 
@@ -58,8 +58,7 @@ export function tablePlugins(): Plugin[] {
     },
     props: {
       nodeViews: {
-        tabular: (node, view, getPos) => new TabularView(node, view, getPos),
-        table_caption: (node) => new CaptionView(node),
+        tabular: (node, view) => new TabularView(node, view),
       },
       // A table that is pasted among cells fills the cells; elsewhere it is a table of its own.
       transformPastedHTML: (html, view) => (isInTable(view.state) ? html : tablesOfHtml(html)),

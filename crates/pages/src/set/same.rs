@@ -147,13 +147,11 @@ fn each_text<'a>(item: &'a Item, show: &mut dyn FnMut(&'a Text)) {
     item.kept.iter().for_each(|item| each_text(item, show));
     match &item.what {
         What::Text(text) => show(text),
-        What::Picture(picture) => picture.caption.iter().for_each(show),
         What::Table(table) => {
-            table.caption.iter().for_each(&mut *show);
             table.rows.iter().flatten().flat_map(|cell| &cell.items).for_each(|item| each_text(item, show));
         }
         What::Row(all) => all.iter().for_each(|item| each_text(item, show)),
-        What::Formula(_) | What::Break(_) | What::Opening(_) | What::Empty => {}
+        What::Picture(_) | What::Formula(_) | What::Break(_) | What::Opening(_) | What::Empty => {}
     }
 }
 
@@ -202,13 +200,8 @@ impl Filled<'_> {
     fn item(&mut self, item: &Item) -> Option<Item> {
         let what = match &item.what {
             What::Text(text) => What::Text(self.text(text)?),
-            What::Picture(picture) => {
-                let caption = picture.caption.as_ref().and_then(|text| self.text(text));
-                What::Picture(crate::read::reading::Picture { caption, ..picture.clone() })
-            }
             What::Table(table) => {
                 let mut table = table.clone();
-                table.caption = table.caption.as_ref().and_then(|text| self.text(text));
                 for cell in table.rows.iter_mut().flatten() {
                     cell.items = cell.items.iter().filter_map(|item| self.item(item)).collect();
                 }

@@ -11,7 +11,7 @@ use crate::read::reading::What;
 use crate::read::reading_tests::{book, of, read_in, section};
 use crate::read::settings::Begins;
 use crate::tell::drawing;
-use glaukopis_document::fixtures::{cite, kind, lines, mark, marked, para, sample, text};
+use glaukopis_document::fixtures::{captioned, cite, count, kind, lines, mark, marked, para, sample, text};
 use glaukopis_document::{Block, BreakKind, Document, Inline, Numbering};
 
 /// The plain design with more said over it.
@@ -553,15 +553,17 @@ fn pages_that_face_each_other_end_at_one_height() {
 
 #[test]
 fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
-    let equation =
-        Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i".into(), label: Some("equation".into()), align: None };
+    let equation = Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i".into(), align: None };
+    let equation = captioned(equation, vec![text("("), count("", "1"), text(")")]);
     let (flow, pages) = set(&of(vec![prose(20, 1), equation, prose(20, 2)]), &small(240.0, 300.0, json!({})));
-    let of = |what: Stands| put(&pages[0]).iter().find(|p| p.what == what).unwrap();
-    let (whole, number) = (of(Stands::Whole { scale: 1.0, broken: None }), of(Stands::Sign));
+    let of = |is: &dyn Fn(&&Put) -> bool| put(&pages[0]).iter().find(is).unwrap();
+    let whole = of(&|put| put.what == Stands::Whole { scale: 1.0, broken: None });
+    let number = of(&|put| matches!(put.of, Of::Kept { .. }));
     let width = flow.whole(whole.of).unwrap().width().to_pt();
     assert!((whole.x + width / 2.0 - 120.0).abs() < 0.01);
-    assert_eq!(whole.y, number.y);
-    assert!((number.x + flow.sign(number.of).unwrap().width - 240.0).abs() < 0.01);
+    assert!((whole.y - number.y).abs() < 0.001, "{} {}", whole.y, number.y);
+    let Stands::Line(line) = number.what else { panic!() };
+    assert!((number.x + flow.text(number.of).unwrap().set(&line).width - 240.0).abs() < 0.5);
 }
 
 /// A paragraph with a formula in it that may break, and one on a line of its own that may, with its number.
@@ -574,7 +576,10 @@ fn formulas_that_may_break() -> Document {
             Inline::Math { tex: inline.into() },
             text(", and flew."),
         ]),
-        Block::Equation { id: "q".into(), tex: display.into(), label: Some("equation".into()), align: None },
+        captioned(
+            Block::Equation { id: "q".into(), tex: display.into(), align: None },
+            vec![text("("), count("", "1"), text(")")],
+        ),
         prose(30, 2),
     ])
 }
@@ -607,12 +612,12 @@ fn formulas_break_where_the_writer_said_they_may_and_only_where_they_have_no_roo
         // On a line of its own: whole where it has room with its number, else broken, and smaller only where a part is too wide.
         let whole = put(&pages[0]).iter().find(|p| matches!(p.what, Stands::Whole { .. })).unwrap();
         let Stands::Whole { scale, broken: at } = whole.what else { unreachable!() };
-        let takes = flow.sign(whole.of).unwrap().width + flow.look(whole.of).sign_room;
+        let takes = flow.beside_formula(whole.of);
         let broken = display > room - takes;
         assert_eq!(at.is_some(), broken, "{room}");
         seen[usize::from(broken)] = true;
         let frame = flow.whole_as(whole.of, at).unwrap();
-        let number = put(&pages[0]).iter().find(|p| p.what == Stands::Sign && p.of == whole.of).unwrap();
+        let number = put(&pages[0]).iter().find(|p| matches!(p.of, Of::Kept { .. })).unwrap();
         assert!(whole.x + frame.width().to_pt() * scale <= number.x + 0.01, "{room}");
         if broken {
             assert_eq!(scale, 1.0, "{room}");
@@ -701,7 +706,8 @@ fn a_document_to_look_at() {
     let mut doc = sample();
     doc.sections[1].blocks.extend([
         para(vec![text("A thing of "), marked("weight", &["strong"]), text(" is "), Inline::Math { tex: "\\frac{a}{b}".into() }, text(", said "), cite("r1", None), text(".")]),
-        Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i = \\frac{n(n+1)}{2}".into(), label: Some("equation".into()), align: None },
+        Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i = \\frac{n(n+1)}{2}".into(), align: None },
+        kind("caption", vec![text("("), count("", "1"), text(")")]),
         kind("numbered", vec![text("The first thing that is said of it, which is long enough to fill more lines than one when it is set as narrow as this.")]),
         kind("numbered", vec![text("The second.")]),
         kind("item", vec![text("Under it.")]).indented(1),

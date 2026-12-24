@@ -13,6 +13,7 @@ reads it.
 | `schema.ts`, `form.ts` | What a text may hold, and the number of that form |
 | `text.ts`, `blocks.ts`, `families.ts`, `lines.ts`, `table-parts.ts` | A text read and written without an editor, what kinds are, how lines are numbered, and the parts of a table |
 | `document.ts`, `composition.ts`, `parts.ts` | An element as a document for the core, what it requires, and the parts there are |
+| `captions.ts` | Which paragraphs are the captions of what: those based on *Caption* right after an image or an equation, and those based on *Table caption* right before a table |
 | `outline.ts` | As much of a text as its numbers go by, for asking the core for them |
 | `labels.ts`, `note-numbers.ts`, `kinds.ts`, `names.ts`, `picture-width.ts` | How what stands in a text is named, numbered and coloured |
 | `time.ts`, `solve.ts`, `said-words.ts` | When an element is |
@@ -28,6 +29,8 @@ reads it.
 - **A new block, mark or attribute raises `FORM`.** Else an earlier version takes it out of the
   document for everyone. The number stands in the core and in the server as well, and tests hold
   them alike. What came with a form is named in `form.ts` (`SINCE_MARKS`, `SINCE_NODES`).
+- **A document that holds something of an earlier form that this schema has not** is not opened, and nothing is written in it
+  (`holdsOldShape`): the editor would take it out for everyone.
 - The shared document keeps marks of words alone. A field, which has marks too, says them itself (`marks`).
 - Every change is made in `Project.transact` with an origin (`origins.ts`), which says how it is
   saved and undone. One action is one step of undo.

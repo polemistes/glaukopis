@@ -1167,7 +1167,7 @@ export function blockJSON(
 }
 
 /** Blocks whose content is text, and not other blocks. */
-const TEXTBLOCKS = new Set(['paragraph', 'title', 'figure', 'table_caption']);
+const TEXTBLOCKS = new Set(['paragraph', 'title']);
 
 /** A name or a text as it was at a moment, as ProseMirror's JSON of a document. */
 export function fragmentJSON(fragment: Y.XmlFragment, at: At): NodeJSON {

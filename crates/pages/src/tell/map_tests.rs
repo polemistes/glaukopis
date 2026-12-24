@@ -349,12 +349,14 @@ fn pictures_stand_where_they_are_drawn_each_with_what_is_said_of_it() {
     let book = book(&doc, &design);
     maps_are_right(&doc, &book);
     let places = |kind: Kind| things(&book, 1, kind).into_iter().map(|of| of.place).collect::<Vec<_>>();
-    let pictures = [&[Step::Block(1), Step::Of(0)][..], &[Step::Block(1), Step::Of(1)], &[Step::Block(2)]];
+    let pictures = [&[Step::Block(1), Step::Of(0)][..], &[Step::Block(1), Step::Of(2)], &[Step::Block(2)]];
     assert_eq!(places(Kind::Picture), pictures.map(|steps| at("e1", steps)));
-    let said = pictures[..2].iter().map(|steps| at("e1", steps).to(Step::Caption));
-    assert_eq!(places(Kind::Caption), said.collect::<Vec<_>>());
+    // The caption of each stands after it in the row.
+    let captions = || things(&book, 1, Kind::Text).into_iter().filter(|of| of.style == "caption");
+    let said = [1, 3].map(|n| at("e1", &[Step::Block(1), Step::Of(n)]));
+    assert_eq!(captions().map(|of| of.place).collect::<Vec<_>>(), said);
     assert!(things(&book, 1, Kind::Picture).iter().all(|of| of.turn == 10.0 && of.style == "figure"));
-    assert!(things(&book, 1, Kind::Caption).iter().all(|of| of.style == "caption-figure" && of.turn == 0.0));
+    assert!(captions().all(|of| of.turn == 0.0));
     let boxes = map(&book, 0).boxes;
     let carries: Vec<(&str, &str, f64)> = boxes.iter().map(|b| (&*b.name, &*b.carries, b.turn)).collect();
     assert_eq!(carries, [("nothing", "nothing", 30.0), ("text", "text", 0.0), ("words", "words", 0.0)]);
@@ -460,7 +462,7 @@ fn a_letter_is_found_where_it_stands() {
     // A picture, what is said of it, and the note that is not there.
     let picture = found("e2", &[Step::Block(0)], 0).unwrap();
     assert!((picture.width - 132.0).abs() < 0.1, "{picture:?}");
-    assert!(found("e2", &[Step::Block(0), Step::Caption], 0).unwrap().y > picture.y);
+    assert!(found("e2", &[Step::Block(1)], 0).unwrap().y > picture.y);
     assert_eq!(found("e1", &[Step::Block(20), Step::Note(3)], 5), Some(paragraph(20, 3)));
     // An element with nothing of its own begins with what is under it, and one that is not there is nowhere.
     let [over, under] = ["e3", "e4"].map(|id| found(id, &[Step::Name], 0).unwrap());

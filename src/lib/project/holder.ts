@@ -6,6 +6,7 @@
  */
 
 import type { TextHolder } from '$lib/editor/holder';
+import { captionBegins } from '$lib/document/captions';
 import { kindKeysOf } from '$lib/editor/base/kinds';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/files/pictures.svelte';
@@ -52,6 +53,7 @@ function made(project: Project): TextHolder {
     languageOf: (element) =>
       element && has(element) ? (project.documentOf(element).settings.language ?? null) : null,
     shownOf: (element) => documents.shownAt(project, element),
+    captionBegins: (element, of) => captionBegins(project, element, of),
     kindKeysOf: (element) =>
       kindKeysOf(element && has(element) ? templateUsedCached(project, element) : null),
     topOf: (element) => topOf(project, element),

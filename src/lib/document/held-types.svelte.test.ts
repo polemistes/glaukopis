@@ -4,7 +4,9 @@ import { designAt } from './designs';
 import { makePortable, portable } from '$lib/projects/portable';
 import { leanDocument } from '$lib/project/model/document';
 import { Project } from '$lib/project/model/project.svelte';
-import { fillBody } from '$lib/project/model/text';
+import { writeBody } from '$lib/project/model/blocks';
+import { field, fillBody, paragraph } from '$lib/project/model/text';
+import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 
 /** A type as this computer has it, which a test may change, save or delete. */
@@ -24,10 +26,16 @@ const type = (id: string, more: Partial<Template> = {}): Template => ({
 /** The types of this computer, and how large the text is in the design of each. */
 let types: Record<string, Template> = {};
 let sizes: Record<string, number> = {};
+/** What the captions of each begin with. */
+let begins: Record<string, { figure?: string; equation?: string }> = {};
+
+const mapped = <T, U>(of: Record<string, T>, to: (one: T) => U) =>
+  Object.fromEntries(Object.entries(of).map(([id, one]) => [id, to(one)]));
 
 function fresh() {
   types = { plain: type('plain'), journal: type('journal'), mine: type('mine') };
   sizes = { plain: 12, journal: 11, mine: 13 };
+  begins = {};
 }
 fresh();
 
@@ -50,7 +58,10 @@ vi.mock('$lib/api/templates', async (original) => ({
   templatesList: async (): Promise<Partial<TemplateSummary>[]> =>
     Object.values(types).map((t) => ({ id: t.id, name: t.name, group: t.group })),
   // A design that says the size of the text, as the type has it now.
-  templatesDesign: async (id: string) => ({ styles: { text: { size: sizes[id] } } }),
+  templatesDesign: async (id: string) => ({
+    styles: { text: { size: sizes[id] } },
+    ...(begins[id] ? { captions: mapped(begins[id], (text) => ({ text })) } : {}),
+  }),
   templatesGet: async (id: string) => {
     if (!types[id]) throw new Error(`the document type “${id}” is not there`);
     return structuredClone(types[id]);
@@ -91,6 +102,101 @@ async function aDocument(id: string) {
   await chooseType(p, PROJECT, id);
   return p;
 }
+
+describe('the captions where another type is chosen', () => {
+  const figure: Block = {
+    kind: 'figure',
+    id: 'f',
+    file: 'f',
+    extension: 'png',
+    name: '',
+    alt: '',
+    width: 100,
+  };
+  const equation: Block = { kind: 'equation', id: 'e', tex: 'a = b' };
+  /** What stands in the text: a thing by its id, a caption by what it says, a count by its id or as `#`. */
+  const told = (p: Project, at = PROJECT) =>
+    p
+      .blocksOf(at)
+      .map((b) =>
+        b.kind === 'paragraph'
+          ? b.content
+              .map((i) => (i.kind === 'field' ? (i.id ?? '#') : i.kind === 'text' ? i.text : ''))
+              .join('')
+          : 'id' in b
+            ? b.id
+            : b.kind,
+      );
+  const said = (...content: (string | { id: string })[]) =>
+    paragraph(
+      content.map((one) =>
+        typeof one === 'string'
+          ? { kind: 'text' as const, text: one, marks: {} }
+          : field({ says: 'count', ...one })!,
+      ),
+      'caption',
+    );
+
+  it('are begun anew where they are still as the type began them, go where the new says nothing, and are else the writer’s', async () => {
+    fresh();
+    begins = {
+      journal: { figure: '@figure {count}.', equation: '({count})' },
+      mine: { figure: 'Plate {count}:' },
+    };
+    await changedOnTheComputer();
+    const p = await aDocument('journal');
+    const text = [
+      figure,
+      said('Figure ', { id: '' }, '. '),
+      figure,
+      said('Figure ', { id: '' }, '. The sea'),
+      figure,
+      // Words refer to this one, and to the last.
+      said('Figure ', { id: 'own' }, '.'),
+      equation,
+      said('(', { id: '' }, ')'),
+      equation,
+      said('(', { id: 'too' }, ')'),
+      figure,
+    ];
+    p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, text));
+    const before = told(p);
+    await chooseType(p, PROJECT, 'mine');
+    expect(told(p)).toEqual([
+      'f',
+      'Plate #: ',
+      'f',
+      'Figure #. The sea',
+      'f',
+      'Plate own: ',
+      'e',
+      'e',
+      '(too)',
+      'f',
+    ]);
+    p.undo();
+    expect([told(p), p.node(PROJECT)!.heldType?.type.id]).toEqual([before, 'journal']);
+    // With *Add captions* what has none gets one, in the same step.
+    await chooseType(p, PROJECT, 'mine', {}, true);
+    expect(told(p).slice(-2)).toEqual(['f', 'Plate #: ']);
+    p.undo();
+    expect(told(p)).toEqual(before);
+  });
+
+  it('are as they are in what is typeset by itself, and in what is typeset only now', async () => {
+    fresh();
+    begins = { journal: { figure: '@figure {count}.' }, mine: { figure: 'Plate {count}:' } };
+    await changedOnTheComputer();
+    const p = await aDocument('journal');
+    const chapter = p.addChild(PROJECT, { title: 'A chapter' })!;
+    const text = [figure, said('Figure ', { id: '' }, '. ')];
+    p.transact(() => writeBody(p.fragment(chapter, 'body')!, text));
+    await chooseType(p, chapter, 'plain');
+    expect(told(p, chapter)).toEqual(['f', 'Figure #. ']);
+    await chooseType(p, PROJECT, 'mine');
+    expect(told(p, chapter)).toEqual(['f', 'Figure #. ']);
+  });
+});
 
 describe('a document holds its type as it was when it was chosen', () => {
   it('is given the design of its pages where it was held before types had any, and is else as it was', async () => {

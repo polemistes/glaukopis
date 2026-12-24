@@ -13,6 +13,8 @@ figures-shows = Alt text
 figures-shows-placeholder = Describe the image
 figures-another-picture = Another image…
 figures-remove = Remove the image
+# The switch that gives an image, a table or an equation a caption, and what an empty caption says.
+figures-caption = Caption
 # The title of the window in which a picture is chosen among the files of the computer.
 figures-choose-picture = Choose an image
 # What the files that can be chosen there are called.
@@ -171,7 +173,6 @@ figures-field-shows = Shows
 figures-picture-absent = The image is not on this device
 # A picture that is on this computer and could not be read: the reason is what the reading said.
 figures-picture-unread = The image could not be read: { $reason }
-figures-caption-placeholder = Caption
 
 # One place for files (ADR 0070): the kind of an image that is a drawing.
 figures-kind-svg = SVG
@@ -180,23 +181,3 @@ figures-kind-svg = SVG
 figures-versions = Versions
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
-
-## The label of an image or a table, which is printed before what is said of it with its number: “Figure 1”, “Map 2”.
-
-figures-label = Label
-figures-label-none = No label
-figures-label-figure = Figure
-figures-label-table = Table
-# A label of one's own is written, and is then among the labels of the document.
-figures-label-new = New label…
-figures-label-new-placeholder = A label of your own, as “Map”
-# The first choice, where all of a kind are said to have a label: $kind is figure (images), table or equation (formulas); $label is that label.
-figures-label-as-for-all = As for all { $kind ->
-        [figure] images
-        [table] tables
-       *[equation] formulas
-    }: { $label }
-# The number of an equation, which is its label.
-figures-number = Number
-figures-number-it = Numbered
-figures-number-none = Not numbered

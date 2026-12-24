@@ -132,10 +132,6 @@ core-import-document-heading-notes = { $count ->
     [one] Een noot bij een kop staat aan het begin van de tekst eronder: een kop kan geen noot hebben.
    *[other] { $count } noten bij koppen staan aan het begin van de tekst eronder: een kop kan geen noot hebben.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Een noot in wat over een figuur of tabel wordt gezegd, staat daar tussen haakjes.
-   *[other] { $count } noten in wat over figuren of tabellen wordt gezegd, staan daar tussen haakjes.
-}
 core-import-document-headings = { $count ->
     [one] { $count } kop in een citaat, een lijst of een tabel wordt binnengehaald als een vette alinea.
    *[other] { $count } koppen in een citaat, een lijst of een tabel worden binnengehaald als een vette alinea.

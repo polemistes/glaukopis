@@ -62,20 +62,18 @@ const rich: Block[] = [
     file: HASH,
     extension: 'png',
     name: 'shield.png',
-    caption: [t('The wrath shown')],
     alt: '',
     width: 100,
-    label: 'figure',
   },
+  paragraph([t('The wrath shown')], 'caption'),
+  paragraph([t('Wrath in numbers')], 'table-caption'),
   {
     kind: 'table',
     id: 't1',
-    caption: [t('Wrath in numbers')],
     rows: [[cell(t('wrath')), cell(t('nine'))]],
-    label: 'table',
     width: 0,
   },
-  { kind: 'equation', id: 'e1', tex: 'E = mc^2', label: 'equation' },
+  { kind: 'equation', id: 'e1', tex: 'E = mc^2' },
   p(
     t('Before '),
     cite('r1', '73'),
@@ -506,9 +504,9 @@ describe('replacing', () => {
     expect(JSON.stringify(after)).toContain('The anger is ');
     expect(JSON.stringify(after)).toContain('anger in numbers');
     // What is not text is where it was.
-    expect(after[7]).toEqual({
-      ...(rich[7] as object),
-      content: (rich[7] as { content: Inline[] }).content.map((i) =>
+    expect(after[9]).toEqual({
+      ...(rich[9] as object),
+      content: (rich[9] as { content: Inline[] }).content.map((i) =>
         i.kind === 'text' ? { ...i, text: i.text.replace('wrath', 'anger') } : i,
       ),
     });

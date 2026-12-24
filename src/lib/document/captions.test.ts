@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import type { Block } from '$lib/api/text';
+import { cleanType } from '$lib/project/model/changing/held-types';
+import { Project } from '$lib/project/model/project.svelte';
+import { inlineText, paragraph, readBody } from '$lib/project/model/text';
+import { writeBody } from '$lib/project/model/blocks';
+import { PROJECT } from '$lib/project/model/types';
+import {
+  addCaptions,
+  beginCaptionsAnew,
+  canAddCaptions,
+  captionBegins,
+  captionsAsNow,
+  newCaption,
+  wordsWithFields,
+} from './captions';
+import { sayDesignIn } from './designs';
+
+/** What a caption begins with, and captions given to a whole document (`captions.ts`). */
+
+const BEGINS = {
+  figure: { text: '@figure {count}.' },
+  table: { text: '@table {number-chapter}.{count}:', kind: '' },
+  equation: { kind: 'term' },
+};
+
+function document(captions: object = BEGINS): Project {
+  const p = new Project(null);
+  p.begin('The sea');
+  const type = cleanType({ id: 'essay', name: 'Essay' })!;
+  p.holdType(PROJECT, { type, design: { captions } } as never);
+  return p;
+}
+const figure = (id: string): Block => ({
+  kind: 'figure',
+  id,
+  file: 'f',
+  extension: 'png',
+  name: '',
+  alt: '',
+  width: 100,
+});
+const table = (id: string, content: Block[] = []): Block => ({
+  kind: 'table',
+  id,
+  rows: [[{ content, colspan: 1, rowspan: 1, header: false }]],
+  width: 0,
+});
+const equation = (id: string): Block => ({ kind: 'equation', id, tex: 'a = b' });
+const said = (text: string, kind: string) =>
+  paragraph(text ? [{ kind: 'text', text, marks: {} }] : [], kind);
+
+const write = (p: Project, element: string, ...blocks: Block[]) =>
+  p.transact(() => writeBody(p.fragment(element, 'body')!, blocks));
+/** What stands in a text: a thing by its id, a paragraph by its kind and what it says, each field as `#`. */
+const told = (blocks: Block[]): string[] =>
+  blocks.flatMap((b): string[] =>
+    b.kind === 'paragraph'
+      ? [
+          `${b.name}: ${b.content.map((i) => (i.kind === 'field' ? '#' : inlineText([i]))).join('')}`,
+        ]
+      : b.kind === 'row'
+        ? ['row', ...told(b.items)]
+        : b.kind === 'parallel'
+          ? [...told(b.left), ...told(b.right)]
+          : 'id' in b
+            ? [b.id]
+            : [],
+  );
+const textOf = (p: Project, element: string) => told(readBody(p.fragment(element, 'body')!));
+
+describe('what a caption begins with', () => {
+  it('is words with fields, its words in the language of the document', () => {
+    const p = document();
+    const text = (text: string) => ({ kind: 'text', text, marks: {} });
+    expect(captionBegins(p, PROJECT, 'figure')).toEqual([
+      text('Figure '),
+      { kind: 'field', says: 'count' },
+      text('. '),
+    ]);
+    p.setDocument(PROJECT, { language: 'nb' });
+    expect(captionBegins(p, PROJECT, 'table')).toEqual([
+      text('Tabell '),
+      { kind: 'field', says: 'number', of: 'chapter' },
+      text('.'),
+      { kind: 'field', says: 'count' },
+      text(': '),
+    ]);
+    // Of which the design says no words.
+    expect(captionBegins(p, PROJECT, 'equation')).toEqual([]);
+  });
+
+  it('is what the document says otherwise, where it does', () => {
+    const p = document();
+    sayDesignIn(p, PROJECT, { 'captions/figure': { text: 'Plate {count-i}' } });
+    expect(captionBegins(p, PROJECT, 'figure')).toEqual([
+      { kind: 'text', text: 'Plate ', marks: {} },
+      { kind: 'field', says: 'count', written: 'i' },
+      { kind: 'text', text: ' ', marks: {} },
+    ]);
+    sayDesignIn(p, PROJECT, { 'captions/figure': { text: '' } });
+    expect(captionBegins(p, PROJECT, 'figure')).toEqual([]);
+  });
+
+  it('is of the kind of words that the design says, with a space after it that is of none', () => {
+    const p = document();
+    const marks = { kind: { name: 'caption-number', lang: '' } };
+    sayDesignIn(p, PROJECT, { 'captions/figure': { kind: 'caption-number' } });
+    expect(captionBegins(p, PROJECT, 'figure')).toEqual([
+      { kind: 'text', text: 'Figure ', marks },
+      { kind: 'field', says: 'count', marks },
+      { kind: 'text', text: '.', marks },
+      { kind: 'text', text: ' ', marks: {} },
+    ]);
+    // It is written so, and known again as what the document began it with.
+    write(p, PROJECT, figure('a'));
+    addCaptions(p, PROJECT);
+    const was = captionsAsNow(p, PROJECT);
+    sayDesignIn(p, PROJECT, { 'captions/figure': { text: 'Plate {count}', kind: '' } });
+    beginCaptionsAnew(p, PROJECT, was);
+    expect(textOf(p, PROJECT)).toEqual(['a', 'caption: Plate # ']);
+  });
+
+  it('has what is no field as it is written', () => {
+    expect(wordsWithFields('{author}, {nothing} and { x', 'en')).toEqual([
+      { kind: 'field', says: 'author' },
+      { kind: 'text', text: ', {nothing} and { x', marks: {} },
+    ]);
+  });
+});
+
+describe('Add captions', () => {
+  it('gives one to each image, table and equation that has none, where the design says how it begins', () => {
+    const p = document();
+    const part = p.addChild(PROJECT, { title: 'The tides' })!;
+    const left = p.addChild(PROJECT, { title: 'Left out' })!;
+    write(p, PROJECT, figure('a'), said('Mine', 'caption'), figure('b'), equation('e'));
+    write(
+      p,
+      part,
+      { kind: 'row', items: [figure('c'), table('t', [])] },
+      { kind: 'parallel', left: [figure('d')], right: [said('x', 'text')] },
+      said('Mine too', 'table-caption'),
+      table('u', []),
+    );
+    write(p, left, figure('f'));
+    p.setExcluded(left, true);
+    p.checkpoint();
+    expect(canAddCaptions(p, PROJECT)).toBe(true);
+    addCaptions(p, PROJECT);
+    expect(textOf(p, PROJECT)).toEqual(['a', 'caption: Mine', 'b', 'caption: Figure #. ', 'e']);
+    expect(textOf(p, part)).toEqual([
+      'row',
+      'c',
+      'caption: Figure #. ',
+      'table-caption: Table #.#: ',
+      't',
+      'd',
+      'caption: Figure #. ',
+      'text: x',
+      'table-caption: Mine too',
+      'u',
+    ]);
+    // What is no part of the document is left.
+    expect(textOf(p, left)).toEqual(['f']);
+    // What the document says nothing of is not waited for.
+    expect(canAddCaptions(p, PROJECT)).toBe(false);
+    p.undo();
+    expect(textOf(p, PROJECT)).toEqual(['a', 'caption: Mine', 'b', 'e']);
+    expect(textOf(p, part)[1]).toBe('c');
+    expect(canAddCaptions(p, PROJECT)).toBe(true);
+  });
+
+  it('cannot be done where the document says nothing of captions', () => {
+    const p = document({});
+    write(p, PROJECT, figure('a'));
+    expect(canAddCaptions(p, PROJECT)).toBe(false);
+  });
+});
+
+describe('the captions of a thing in the project', () => {
+  it('are found by the way to it, given and taken away', () => {
+    const p = document();
+    write(
+      p,
+      PROJECT,
+      said('One', 'text'),
+      { kind: 'row', items: [figure('a'), said('A', 'caption'), figure('b')] },
+      said('T', 'table-caption'),
+      table('t', []),
+    );
+    const [a, b, t] = [[{ block: 1 }, { of: 0 }], [{ block: 1 }, { of: 2 }], [{ block: 3 }]];
+    expect([a, b, t].map((way) => p.hasCaption(PROJECT, way))).toEqual([true, false, true]);
+    expect(p.hasCaption(PROJECT, [{ block: 0 }])).toBeNull();
+    expect([a, b, t].map((way) => p.captionsAt(PROJECT, way))).toEqual([
+      [[{ block: 1 }, { of: 1 }]],
+      [],
+      [[{ block: 2 }]],
+    ]);
+    p.setCaption(PROJECT, b, said('B', 'caption'));
+    p.setCaption(PROJECT, a, null);
+    p.setCaption(PROJECT, t, null);
+    expect(textOf(p, PROJECT)).toEqual(['text: One', 'row', 'a', 'b', 'caption: B', 't']);
+  });
+});
+
+describe('the space after what a caption begins with', () => {
+  it('is an ordinary one, or that which the design says', () => {
+    const begins = (text: string) => {
+      const p = document({ figure: { text }, equation: { text: '({count}) ' } });
+      return told([newCaption(p, PROJECT, 'figure'), newCaption(p, PROJECT, 'equation')]);
+    };
+    expect(begins('Plate {count}.')).toEqual(['caption: Plate #. ', 'caption: (#)']);
+    expect(begins('Plate {count}.\u2002')).toEqual(['caption: Plate #.\u2002', 'caption: (#)']);
+  });
+});

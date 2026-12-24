@@ -5,7 +5,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import { paragraph } from '$lib/project/model/text';
 import type { Block } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
-import { areaWithCaption, AWAY, isPlacedSaid, placeableOf, placedSaid, standsAt } from './placing';
+import { areaWithCaptions, AWAY, isPlacedSaid, placeableOf, placedSaid, standsAt } from './placing';
 
 const figure = (id: string): Block => ({
   kind: 'figure',
@@ -13,10 +13,8 @@ const figure = (id: string): Block => ({
   file: 'a'.repeat(64),
   extension: 'png',
   name: '',
-  caption: [],
   alt: '',
   width: 100,
-  label: 'figure',
 });
 
 /** An element with a paragraph and a picture, which is given an id where it has none. */
@@ -72,15 +70,40 @@ describe('a thing placed', () => {
       height: 20,
     }) as MapThing;
 
-  it('takes what is said of it along', () => {
+  it('takes its captions along, and no other text beside it', () => {
+    const project = new Project(null);
+    project.begin('Tides');
+    const picture: Block = {
+      kind: 'figure',
+      id: 'a',
+      file: 'f'.repeat(64),
+      extension: 'png',
+      name: '',
+      alt: '',
+      width: 100,
+    };
+    const said = (words: string, kind: string) =>
+      paragraph([{ kind: 'text', text: words, marks: {} }], kind);
+    const element = project.addChild(PROJECT, { title: 'The sea' })!;
+    writeBody(project.fragment(element, 'body')!, [
+      said('Over it', 'caption'),
+      picture,
+      said('The tides', 'caption'),
+      said('The text', 'text'),
+    ]);
+    const at = (kind: MapThing['kind'], block: number, y: number) => ({
+      ...thing(kind, [{ block }], y),
+      place: { element, steps: [{ block }] },
+    });
     const box = {
-      things: [
-        thing('picture', [{ block: 1 }], 100),
-        thing('caption', [{ block: 1 }, 'caption'], 122),
-        thing('caption', [{ block: 3 }, 'caption'], 400),
-      ],
+      things: [at('text', 0, 60), at('picture', 1, 100), at('text', 2, 122), at('text', 3, 144)],
     } as MapBox;
-    expect(areaWithCaption(box, box.things[0])).toEqual({ x: 60, y: 100, width: 200, height: 42 });
+    expect(areaWithCaptions(project, box, box.things[1])).toEqual({
+      x: 60,
+      y: 100,
+      width: 200,
+      height: 42,
+    });
   });
 
   it('is a box that names it, as wide as it was and as high as what is in it, which texts give room', () => {

@@ -333,18 +333,15 @@ pub struct Look {
     pub sign_apart: bool,
     /// The sign stands on a line of its own over the text, *Part I* over its name.
     pub sign_over: bool,
-    /// Of a formula: its number stands where the line begins, and not where it ends.
+    /// Of a formula: the caption that stands beside it is where the line begins, and not where it ends.
     pub sign_first: bool,
     /// Its lines stand as close as is said also where that is closer than the letters are high, as in what is the same on
     /// every page. It is no setting.
     #[serde(skip)]
     pub closer: bool,
     /// The sign has a number in it, which counts. Where it has none, or is
-    /// not to be shown, a heading, a figure and a table have no sign.
+    /// not to be shown, a heading has no sign.
     pub numbered: bool,
-    /// Of an image, a table or a formula: the level in each element of which it
-    /// is counted from 1 again, by its id; through the whole where it is empty.
-    pub again: String,
     /// Of an image, a table or a formula: it is made smaller to the room where
     /// it stands, where it is larger (*Make smaller to fit*).
     pub fits: bool,
@@ -456,7 +453,6 @@ impl Default for Look {
             sign_first: false,
             closer: false,
             numbered: false,
-            again: String::new(),
             fits: false,
             entry: "{number} {name}\t{page}".into(),
             ground: None,

@@ -54,6 +54,9 @@ doing-back = Send to back
 # The text of the box goes on in another box.
 doing-go-on = Go on in another box
     .also = continue, link, thread, next, full, room
+# A switch: gives the image, the table or the equation a caption, or takes it away.
+doing-caption = Caption
+    .also = label, number, count, text
 # Gives a caption to every image, table and formula that has none.
 doing-captions = Add captions
     .also = figure, table, label, number, count

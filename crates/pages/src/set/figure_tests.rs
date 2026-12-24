@@ -1,30 +1,27 @@
 use serde_json::{Value, json};
 
 use super::book::Book;
-use super::feet_tests::{note, noted};
+use super::feet_tests::noted;
 use super::flow::*;
 use super::flow_tests::{chapter, prose, small};
 use super::paging::{Page, Piece};
-use super::running;
-use crate::page_tests::{STYLE, design, figure, gallery, in_box, made, made_of, part, pieces, quoted};
+use crate::page_tests::{STYLE, design, figure, figure_with, gallery, in_box, made, made_of, part, pieces, quoted};
 use crate::read::adjusting::Nearer;
 use crate::read::adjusting_tests::{adjusted, made as made_with};
 use crate::read::design::Design;
 use crate::read::reading_tests::{of, read_in, read_whole, read_with_pictures, section};
 use crate::read::shapes::{Around, Outline};
 use crate::read::sheet::Rect;
-use crate::tell::drawing::svg;
 use crate::tell::map_tests::maps_are_right;
-use glaukopis_document::fixtures::{count, kind, para, text};
+use glaukopis_document::fixtures::{captioned, count, kind, para, text};
 use glaukopis_document::{Block, Document, Inline, Stand};
 
 /// A picture that is not there, so wide, at a side or in the middle, with or without text beside it.
-pub(crate) fn shot(width: u8, align: Option<Stand>, wrap: Option<bool>, caption: &str) -> Block {
-    let Block::Figure { file, extension, name, caption, alt, label, .. } = figure(&("none".into(), "png"), caption)
-    else {
-        panic!()
-    };
-    Block::Figure { id: String::new(), file, extension, name, caption, alt, label, width, align, wrap }
+pub(crate) fn shot(wide: u8, side: Option<Stand>, around: Option<bool>, caption: &str) -> Block {
+    figure_with(&("none".into(), "png"), caption, |figure| {
+        let Block::Figure { width, align, wrap, .. } = figure else { panic!() };
+        (*width, *align, *wrap) = (wide, side, around);
+    })
 }
 
 /// A page of 260 by 400 within its margins.
@@ -78,7 +75,7 @@ pub(super) fn nothing_stands_on_a_picture(flow: &Flow, pages: &[Page]) {
 fn stands_clear(flow: &Flow, piece: &Piece, about: &[Outline], number: usize, but: Option<usize>) {
     for line in &piece.filled.things {
         let Stands::Line(chosen) = &line.what else { continue };
-        if matches!(line.of, Of::Caption { item, .. } | Of::Kept { item, .. } if Some(item) == but) {
+        if matches!(line.of, Of::Kept { item, .. } if Some(item) == but) {
             continue;
         }
         let up = flow.text(line.of).unwrap().reach(chosen).0;
@@ -104,7 +101,7 @@ fn a_picture_stands_where_it_was_written_with_what_is_said_of_it() {
     assert!((room.height - 130.0 * 0.66).abs() < 0.01);
     let things = &pages[0].text().next().unwrap().filled.things;
     let lines: Vec<&Put> = things.iter().filter(|p| matches!(p.what, Stands::Line(_))).collect();
-    let caption = lines.iter().position(|p| matches!(p.of, Of::Caption { .. })).unwrap();
+    let caption = lines.iter().position(|p| matches!(p.of, Of::Kept { .. })).unwrap();
     // The words under it begin at its side; the text over and under it keeps its distance.
     assert!((lines[caption].x - 65.0).abs() < 0.01 && lines[caption].y > room.foot() - 20.0 + 6.0);
     assert!(lines[caption - 1].y + 12.0 < room.y - 20.0 + 3.0);
@@ -122,7 +119,7 @@ fn what_is_said_of_a_picture_stands_at_any_side_of_it() {
         let (_, pages) = made(&of(vec![shot(100, None, None, "Some words that are said of it.")]), &d);
         let [(_, room)] = pictures(&pages[0])[..] else { panic!() };
         let things = &pages[0].text().next().unwrap().filled.things;
-        let line = things.iter().find(|p| matches!(p.of, Of::Caption { .. })).unwrap();
+        let line = things.iter().find(|p| matches!(p.of, Of::Kept { .. })).unwrap();
         (room, line.x + 20.0, line.y + 20.0)
     };
     let (room, x, y) = at("under");
@@ -265,11 +262,10 @@ fn text_goes_along_the_shape_of_what_is_in_its_way() {
     let (folder, all) = gallery();
     let of_shape = |figure: Value, which: usize| {
         let d = plain(json!({"styles": {"figure": figure}}));
-        let Block::Figure { id, file, extension, name, caption, alt, label, .. } = figure_of(&all[which]) else {
-            panic!()
-        };
-        let (align, wrap) = (Some(Stand::Right), Some(true));
-        let round = Block::Figure { id, file, extension, name, caption, alt, label, width: 50, align, wrap };
+        let round = figure_with(&all[which], "", |figure| {
+            let Block::Figure { width, align, wrap, .. } = figure else { panic!() };
+            (*width, *align, *wrap) = (50, Some(Stand::Right), Some(true));
+        });
         let doc = of(vec![prose(10, 1), round, prose(120, 2), prose(120, 5)]);
         let (flow, pages) = made_of(read_with_pictures(&doc, &d, STYLE, Some(folder.path().into())), &d);
         nothing_stands_on_a_picture(&flow, &pages);
@@ -296,10 +292,6 @@ fn text_goes_along_the_shape_of_what_is_in_its_way() {
         let widths = of_shape(said, which);
         assert!(widths.len() > 5 && widths.iter().all(|w| (w - widths[0]).abs() < 0.01), "{widths:?}");
     }
-}
-
-fn figure_of(which: &(String, &'static str)) -> Block {
-    figure(which, "")
 }
 
 #[test]
@@ -399,13 +391,8 @@ fn the_width_asked_of_one_beside_others_holds_when_the_pages_follow_a_change() {
 #[test]
 fn notes_in_what_is_said_of_a_picture_stand_with_those_of_its_page() {
     let said = |n: usize| {
-        let Block::Figure { id, file, extension, name, alt, label, width, align, wrap, .. } =
-            shot(60, None, (n % 2 == 1).then_some(true), "")
-        else {
-            panic!()
-        };
-        let Block::Paragraph { content: caption, .. } = noted(8, n, &[(5, 9)]) else { panic!() };
-        Block::Figure { id, file, extension, name, caption, alt, label, width, align, wrap }
+        let Block::Paragraph { content, .. } = noted(8, n, &[(5, 9)]) else { panic!() };
+        captioned(shot(60, None, (n % 2 == 1).then_some(true), ""), content)
     };
     for before in (20..300).step_by(37) {
         let doc = of(vec![noted(before, 1, &[(9, 12)]), said(0), noted(60, 2, &[(7, 20)]), said(1), prose(70, 3)]);
@@ -421,7 +408,9 @@ fn notes_in_what_is_said_of_a_picture_stand_with_those_of_its_page() {
     }
     // In a box of its own a picture has them right under it.
     let mut one = said(0);
-    if let Block::Figure { id, .. } = &mut one {
+    if let Block::Row { items } = &mut one
+        && let Block::Figure { id, .. } = &mut items[0]
+    {
         *id = "shot".into();
     }
     let boxed = json!({"picture": {"carries": {"figure": "shot"}, "outer": -90, "width": 80, "top": 0}});
@@ -704,12 +693,11 @@ fn what_is_turned_and_cut_is_drawn_so() {
 #[test]
 fn pictures_to_look_at() {
     let (folder, all) = gallery();
-    let shown = |which: usize, width: u8, side: Option<Stand>, wrap: bool, caption: &str| {
-        let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
-            panic!()
-        };
-        let (align, wrap, label) = (side, wrap.then_some(true), None);
-        Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, label }
+    let shown = |which: usize, wide: u8, side: Option<Stand>, around: bool, caption: &str| {
+        figure_with(&all[which], caption, |figure| {
+            let Block::Figure { width, align, wrap, .. } = figure else { panic!() };
+            (*width, *align, *wrap) = (wide, side, around.then_some(true));
+        })
     };
     let items = [
         "A short one.",
@@ -718,8 +706,8 @@ fn pictures_to_look_at() {
     ];
     let item = |n: usize| kind("item", vec![text(items[n])]);
     let quote = || quoted("Words of another, on a ground of their own, that stand beside a picture as all else does.");
-    let formula =
-        Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), label: Some("equation".into()), align: None };
+    let formula = Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), align: None };
+    let formula = captioned(formula, vec![text("("), count("", "1"), text(")")]);
     let (left, right) = (Some(Stand::Left), Some(Stand::Right));
     let blocks = vec![
         prose(50, 1),
@@ -773,95 +761,6 @@ fn pictures_to_look_at() {
     }
 }
 
-/// The same with the captions of its images and tables as paragraphs that keep with them.
-fn with_kept(doc: &Document) -> Document {
-    let mut doc = doc.clone();
-    for section in &mut doc.sections {
-        let blocks = std::mem::take(&mut section.blocks);
-        for mut block in blocks {
-            match &mut block {
-                Block::Figure { caption, .. } => {
-                    let caption = std::mem::take(caption);
-                    section.blocks.push(block);
-                    if !caption.is_empty() {
-                        section.blocks.push(kind("caption", caption));
-                    }
-                }
-                Block::Table(table) => {
-                    let caption = std::mem::take(&mut table.caption);
-                    section.blocks.extend([kind("table-caption", caption), block]);
-                }
-                _ => section.blocks.push(block),
-            }
-        }
-    }
-    doc
-}
-
-#[test]
-fn a_caption_that_is_kept_with_an_image_or_a_table_stands_as_one_of_its_own_does() {
-    let words = "What was seen of it on the shore, in the evening, when the lantern was lit and the tide came in.";
-    let mut large = crate::set::table_tests::table(60, 3, |r, c| vec![text(&format!("{r} and {c}"))]);
-    large.caption = vec![text(words), note(9, 3)];
-    let mut small = crate::set::table_tests::table(5, 3, |r, c| vec![text(&format!("{r} and {c}"))]);
-    small.caption = vec![text("Few of them.")];
-    let named = |mut block: Block| {
-        if let Block::Figure { id, .. } = &mut block {
-            *id = "boxed".into();
-        }
-        block
-    };
-    let doc = of(vec![
-        prose(60, 1),
-        shot(70, None, None, words),
-        prose(200, 2),
-        shot(40, Some(Stand::Left), Some(true), words),
-        prose(220, 3),
-        shot(100, None, None, ""),
-        Block::Table(small),
-        prose(120, 4),
-        shot(50, Some(Stand::Right), None, "One."),
-        prose(300, 5),
-        named(shot(100, None, None, words)),
-        Block::Table(large),
-        prose(60, 6),
-    ]);
-    let kept = with_kept(&doc);
-    let (mut all, mut notes) = (0, 0);
-    for (figure, table) in [
-        (json!({}), json!({})),
-        (json!({"captionAt": "over", "captionRoom": 11}), json!({"captionAt": "under"})),
-        (json!({"captionAt": "beside", "align": "end"}), json!({"fits": true, "align": "start"})),
-        (
-            json!({"captionAt": "on", "ground": "#eeeeee", "inset": 5}),
-            json!({"captionAt": "under", "around": "square"}),
-        ),
-        (json!({"captionAt": "beside", "turn": 20, "around": "shape"}), json!({"sideways": true})),
-        (json!({"height": 150, "fits": false}), json!({"captionRoom": 0, "width": 120})),
-    ] {
-        let boxed = json!({"carries": {"figure": "boxed"}, "top": 0, "outer": -90, "width": 80, "away": 6});
-        let mut d = plain(json!({
-            "styles": {"figure": figure, "table": table},
-            "pages": {"text": {"outer": 100, "width": 380, "boxes": {"boxed": boxed}}}
-        }));
-        // What is said of a caption is said of either.
-        d.styles.entry("caption".into()).or_default().extend(json!({"italic": true}).as_object().unwrap().clone());
-        let (one, other) = (made(&doc, &d), made(&kept, &d));
-        let drawn = |(flow, pages): &(Flow, Vec<Page>)| {
-            let running = running::of(flow, pages, &d);
-            pages.iter().zip(&running).map(|(page, running)| svg(flow, page, running)).collect::<Vec<_>>()
-        };
-        assert_eq!(one.1.len(), other.1.len(), "{figure} {table}");
-        for (n, (a, b)) in drawn(&one).iter().zip(drawn(&other)).enumerate() {
-            assert!(*a == b, "page {} of {figure} {table}", n + 1);
-        }
-        all += one.1.len();
-        notes += other.1.iter().flat_map(put_on).filter(|put| matches!(put.of, Of::Note { .. })).count();
-        maps_are_right(&kept, &Book::new(read_in(&kept, &d, STYLE), d.clone()));
-    }
-    assert!(all > 40 && notes >= 6, "{all} {notes}");
-}
-
 fn put_on(page: &Page) -> impl Iterator<Item = &Put> {
     page.boxes.iter().flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things)
 }
@@ -883,8 +782,7 @@ fn words_at(flow: &Flow, page: &Page, words: &str) -> Vec<(f64, f64, f64)> {
 fn a_line_with_the_source_stands_under_a_table_whose_caption_is_over_it_and_where_that_ends() {
     let source = || kind("source", vec![text("By one who counted.")]);
     let doc = |rows: usize| {
-        let mut table = crate::set::table_tests::table(rows, 2, |r, c| vec![text(&format!("{r} and {c}"))]);
-        table.caption.clear();
+        let table = crate::set::table_tests::table(rows, 2, |r, c| vec![text(&format!("{r} and {c}"))]);
         of(vec![
             prose(30, 1),
             kind("table-caption", vec![text("How many")]),
@@ -921,7 +819,7 @@ fn what_goes_along_with_several_beside_each_other_stands_under_them_all() {
 
 #[test]
 fn the_number_beside_an_equation_is_a_caption_that_stands_at_the_end_of_its_line() {
-    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), label: None, align: None };
+    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), align: None };
     let number = || kind("caption", vec![text("("), count("", "1"), text(")")]);
     let refers = Inline::CrossRef { target: "q".into(), form: Default::default() };
     let doc = of(vec![para(vec![text("As in "), refers]), equation("a^2 + b^2 = c^2"), number(), prose(30, 1)]);
@@ -945,4 +843,32 @@ fn the_number_beside_an_equation_is_a_caption_that_stands_at_the_end_of_its_line
     assert!(said.0 < 0.5 && (said.1 - whole.1).abs() < 0.01);
     let (whole, said, lower) = of_equation(json!({"captionAt": "under", "captionRoom": 9}));
     assert!(said.1 > whole.1 + 9.0 && lower > after + 9.0, "{whole:?} {said:?} {lower} {after}");
+}
+
+#[test]
+fn the_number_of_an_equation_is_as_large_as_the_text_and_that_of_an_image_is_bold_in_its_caption() {
+    let number = |s: &str| Inline::Text {
+        text: s.into(),
+        marks: [("kind".to_owned(), json!({"name": "caption-number"}))].into(),
+    };
+    let equation = Block::Equation { id: "q".into(), tex: "a = b".into(), align: None };
+    let doc = of(vec![
+        equation,
+        kind("caption", vec![text("(1)")]),
+        shot(50, None, None, ""),
+        kind("caption", vec![number("Figure 1."), text(" An owl.")]),
+    ]);
+    // The caption of a type is as large as that says, the number of an equation as the text all the same.
+    let d = plain(
+        json!({"styles": {"text": {"size": 10}, "caption": {"size": 7}, "caption-number": {"colour": "#aa0000"}}}),
+    );
+    let (flow, _) = made(&doc, &d);
+    let [of_equation, of_image] = [1, 2].map(|item| flow.text(Of::Kept { item, nth: 0 }).unwrap().ready.clone());
+    let look = |of: &crate::read::ready::Ready, at: usize| {
+        let look = of.look_at(at);
+        (look.size, look.weight, look.colour.clone())
+    };
+    assert_eq!(look(&of_equation, 1).0, 10.0);
+    assert_eq!(look(&of_image, 3), (7.0, 600, "#aa0000".to_owned()));
+    assert_eq!((look(&of_image, 12).0, look(&of_image, 12).1), (7.0, 400));
 }

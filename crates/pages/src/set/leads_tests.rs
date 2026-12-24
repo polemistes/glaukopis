@@ -16,7 +16,7 @@ use crate::tell::drawing::pressed;
 use crate::tell::map::{self, Found, Leads, MapLine};
 use crate::tell::map_tests::maps_are_right;
 use crate::tell::told::{Trouble, told};
-use glaukopis_document::fixtures::{cite, count, field, field_of, para, reference, text};
+use glaukopis_document::fixtures::{cite, count, field, field_of, loose, para, reference, text};
 use glaukopis_document::{Block, Document, Inline, RefForm, Says, Section};
 
 fn page_of(target: &str) -> Inline {
@@ -27,9 +27,12 @@ fn refers(target: &str) -> Inline {
     Inline::CrossRef { target: target.into(), form: RefForm::Full }
 }
 
+/// An image that is known by an id, with its caption where it has one.
 fn called(id: &str, mut of: Block) -> Block {
-    if let Block::Figure { id: own, .. } = &mut of {
-        *own = id.into();
+    match &mut of {
+        Block::Figure { id: own, .. } => *own = id.into(),
+        Block::Row { items } => *items = items.drain(..).map(|item| called(id, item)).collect(),
+        _ => {}
     }
     of
 }
@@ -82,7 +85,8 @@ fn pointing() -> Document {
         prose(220, 1),
     ]);
     let row = Block::Row { items: vec![shot(40, None, None, ""), called("other", shot(40, None, None, "Two."))] };
-    doc.sections[0].blocks.extend([called("owl", shot(90, None, None, "An owl.")), prose(160, 2), row]);
+    let more = vec![called("owl", shot(90, None, None, "An owl.")), prose(160, 2), row];
+    doc.sections[0].blocks.extend(loose(more));
     doc.sections.push(section("e2", 1, "Between", vec![prose(300, 3)]));
     doc.sections.push(section("e3", 1, "How it flies", vec![prose(100, 4)]));
     doc
@@ -107,7 +111,7 @@ fn a_number_of_a_page_is_that_of_the_page_where_it_stands() {
             book.running[found.page - 1].page.clone()
         };
         let [owl, other, flies] =
-            [label("e1", &[Step::Block(2)]), label("e1", &[Step::Block(4), Step::Of(1)]), label("e3", &[Step::Name])];
+            [label("e1", &[Step::Block(2)]), label("e1", &[Step::Block(5), Step::Of(1)]), label("e3", &[Step::Name])];
         assert!(form == "1" || flies.contains(['i', 'v', 'x']), "{flies}");
         let said = whole(&book, &at("e1", &[Step::Block(0)]));
         let all = format!("on page {owl}, beside it another on {other}, and how it flies is told from page {flies} on");
@@ -265,7 +269,7 @@ fn a_letter_says_where_it_leads() {
     );
     assert_eq!(leads(&book, &first, Kind::Text, 4, None), None);
     // A picture by its name, an address, and the sign of a note.
-    let last = at("e1", &[Step::Block(5)]);
+    let last = at("e1", &[Step::Block(6)]);
     assert_eq!(there(leads(&book, &last, Kind::Text, 4, None)).0.place, at("e1", &[Step::Block(2)]));
     let address = Leads::Address { address: "https://example.org/owl".into() };
     assert_eq!(leads(&book, &last, Kind::Text, 12, Some(14)), Some(address));

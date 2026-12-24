@@ -32,6 +32,7 @@
   import Bold from '@lucide/svelte/icons/bold';
   import BookType from '@lucide/svelte/icons/book-type';
   import Brackets from '@lucide/svelte/icons/brackets';
+  import Captions from '@lucide/svelte/icons/captions';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Clapperboard from '@lucide/svelte/icons/clapperboard';
   import Code from '@lucide/svelte/icons/code';
@@ -310,6 +311,7 @@
     title: BookType,
     term: Tag,
     mention: Quote,
+    'caption-number': Captions,
     highlight: Highlighter,
   };
   const GROUP_ICONS: Record<KindGroup, typeof Pilcrow> = {

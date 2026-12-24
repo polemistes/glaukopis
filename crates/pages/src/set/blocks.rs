@@ -17,7 +17,7 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::table::Grid;
 use crate::read::picture::Shown;
-use crate::read::reading::{self, Formula, Item, Text, What};
+use crate::read::reading::{self, Item, Text, What};
 use crate::read::ready::{Ready, THING, Thing};
 use crate::read::settings::{Align, Begins, Look, Pad, key_of};
 use crate::read::standing::{CaptionAt, OwnWidth, Standing};
@@ -38,9 +38,11 @@ pub struct Block {
     pub band: (f64, f64),
     /// The room within its ground and border: at its top and foot, its start and end.
     pub pad: Pad,
-    /// The paragraphs that go along with it (`read/kept.rs`), so many of them before it in the text.
+    /// The paragraphs that go along with it (`read/kept.rs`), so many of them before it in the text and so many in all;
+    /// and after those the ones of each of several that stand beside each other ([`Shot::kept`]).
     pub kept: Vec<Arc<Block>>,
     pub kept_before: usize,
+    pub kept_about: usize,
 }
 
 #[derive(Debug)]
@@ -49,7 +51,6 @@ pub enum Kind {
     Whole {
         frame: Frame,
         align: Align,
-        number: Option<Box<Single>>,
         /// Of a formula that the writer said may break, its parts; none else.
         parts: Vec<Thing>,
         /// Where what goes along with it stands, and how far from it.
@@ -70,12 +71,15 @@ pub enum Kind {
     Nothing,
 }
 
-/// One of the things that are hung, with what is said of it.
+/// One of the things that are hung.
 #[derive(Debug)]
 pub struct Shot {
     pub what: Hanging,
-    /// What is said of it; of a formula that could not be read, how it was written.
+    /// Of a formula that could not be read, how it was written.
     pub caption: Option<Arc<Block>>,
+    /// Of one of several beside each other, the paragraphs that go along with it, by their numbers in [`Block::kept`]: from
+    /// the first of them, over the place up to which they stand before it in the text, up to that after the last.
+    pub kept: (usize, usize, usize),
     /// How much of the width of the text it is to take, where the writer said.
     pub wide: Option<f64>,
     /// How it stands by itself: what is said of a picture alone that stands beside others.
@@ -91,11 +95,11 @@ pub enum Hanging {
     Table(Box<Grid>),
     Formula {
         frame: Frame,
-        number: Option<Box<Single>>,
-        /// Its number stands before it.
+        /// Where its caption stands, and how far from it; and whether what stands beside it is before it.
+        caption: (CaptionAt, f64),
         first: bool,
     },
-    /// Nothing but what is said of it.
+    /// A formula that could not be read, as it was written.
     Words,
 }
 
@@ -209,7 +213,7 @@ impl Job<'_> {
         match what {
             What::Text(of) => text(of, &mut h),
             What::Formula(f) => {
-                (1u8, key_of(&f.look), f.formula.key, f.number.as_ref().map(|n| n.key)).hash(&mut h);
+                (1u8, key_of(&f.look), f.formula.key).hash(&mut h);
                 f.parts.iter().for_each(|part| part.key.hash(&mut h));
                 std::mem::discriminant(&formula_stands(f.align, &f.look)).hash(&mut h);
                 (f.caption.0 as u8, f.caption.1.to_bits()).hash(&mut h);
@@ -220,18 +224,11 @@ impl Job<'_> {
                 (5u8, &of.file, &of.alt, of.seen.is_some(), key_of(&of.look), of.wide.map(f64::to_bits)).hash(&mut h);
                 of.own.map(OwnWidth::key).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
-                if let Some(of) = &of.caption {
-                    text(of, &mut h);
-                }
             }
             What::Table(of) => {
                 (7u8, key_of(&of.look), of.wide.map(f64::to_bits), of.ruled.told(), of.empty.to_bits()).hash(&mut h);
                 of.own.map(OwnWidth::key).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
-                of.caption.is_some().hash(&mut h);
-                if let Some(of) = &of.caption {
-                    text(of, &mut h);
-                }
                 for row in &of.rows {
                     row.len().hash(&mut h);
                     for cell in row {
@@ -245,7 +242,7 @@ impl Job<'_> {
             }
             What::Row(of) => {
                 6u8.hash(&mut h);
-                of.iter().filter(|of| is_hung(&of.what)).for_each(|of| Job::alone(&of.what).key().hash(&mut h));
+                of.iter().filter(|of| is_hung(&of.what)).for_each(|of| Job::of(of).key().hash(&mut h));
             }
             What::Empty => 3u8.hash(&mut h),
         }
@@ -256,8 +253,20 @@ impl Job<'_> {
         match self {
             Job::Note(text) => Block::text(text, kept),
             Job::What(what, with, kept_before) => {
-                let with = with.iter().map(|item| Arc::new(Block::of(&item.what, kept))).collect();
-                Block { kept: with, kept_before: *kept_before, ..Block::of(what, kept) }
+                let set = |item: &Item| Arc::new(Block::of(&item.what, kept));
+                let row: &[Item] = if let What::Row(row) = what { row } else { &[] };
+                let own = row.iter().filter(|one| is_hung(&one.what)).flat_map(|one| &one.kept);
+                let mut block = Block::of(what, kept);
+                block.kept = with.iter().chain(own).map(set).collect();
+                (block.kept_before, block.kept_about) = (*kept_before, with.len());
+                if let (Kind::Hung { all, .. }, false) = (&mut block.kind, row.is_empty()) {
+                    let mut from = with.len();
+                    for (shot, one) in all.iter_mut().zip(row.iter().filter(|one| is_hung(&one.what))) {
+                        shot.kept = (from, from + one.kept_before, from + one.kept.len());
+                        from += one.kept.len();
+                    }
+                }
+                block
             }
         }
     }
@@ -355,10 +364,10 @@ impl Block {
         match what {
             What::Text(text) => Block::text(text, kept),
             What::Formula(formula) => {
-                let (frame, number) = Block::formula(formula);
+                let frame = formula.formula.frame.clone();
                 let align = formula_stands(formula.align, &formula.look);
                 let (parts, caption) = (formula.parts.clone(), formula.caption);
-                Block::with(formula.look.clone(), Kind::Whole { frame, align, number, parts, caption })
+                Block::with(formula.look.clone(), Kind::Whole { frame, align, parts, caption })
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
             What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),
@@ -369,7 +378,7 @@ impl Block {
         }
     }
 
-    /// Every text that is set in it: its own, the sign before it, what is said of it, and those in its cells.
+    /// Every text that is set in it: its own, the sign before it, what goes along with it, and those in its cells.
     pub fn texts<'a>(&'a self, each: &mut dyn FnMut(&'a Measured)) {
         self.kept.iter().for_each(|kept| kept.texts(each));
         match &self.kind {
@@ -378,32 +387,22 @@ impl Block {
                 each(text);
                 sign.iter().chain(initial.as_ref().map(|initial| &initial.letters)).for_each(|of| each(&of.set));
             }
-            Kind::Whole { number, .. } => number.iter().for_each(|of| each(&of.set)),
             Kind::Hung { all, cells, stands: _ } => {
-                for shot in all {
-                    if let Hanging::Formula { number, .. } = &shot.what {
-                        number.iter().for_each(|of| each(&of.set));
-                    }
-                    shot.caption.iter().for_each(|caption| caption.texts(each));
-                }
+                all.iter().filter_map(|shot| shot.caption.as_ref()).for_each(|caption| caption.texts(each));
                 cells.iter().for_each(|cell| cell.block.texts(each));
             }
-            Kind::Break(_) | Kind::Opening(_) | Kind::Nothing => {}
+            Kind::Whole { .. } | Kind::Break(_) | Kind::Opening(_) | Kind::Nothing => {}
         }
-    }
-
-    fn formula(of: &Formula) -> (Frame, Option<Box<Single>>) {
-        (of.formula.frame.clone(), of.number.clone().map(|number| Box::new(Single::of(number))))
     }
 
     /// What is hung, with the look and the standing of the first that has one.
     fn hung(of: &[&What], kept: &Kept) -> Block {
         let mut cells: Vec<Inner> = Vec::new();
-        let said = |text: &Option<Text>| text.as_ref().map(|text| Arc::new(Block::text(text, kept)));
+        let bare = |what: Hanging| Shot { what, caption: None, kept: (0, 0, 0), wide: None, stands: None, own: None };
         let shot = |what: &&What| match what {
             What::Picture(of) => {
-                let (what, stands) = (Hanging::Picture(of.seen.clone()), Some(of.stands.clone()));
-                Shot { what, caption: said(&of.caption), wide: of.wide, stands, own: of.own }
+                let stands = Some(of.stands.clone());
+                Shot { wide: of.wide, stands, own: of.own, ..bare(Hanging::Picture(of.seen.clone())) }
             }
             What::Table(of) => {
                 let from = cells.len();
@@ -411,19 +410,14 @@ impl Block {
                     cells.extend(Inner::of_cell(cell, kept));
                 }
                 let grid = Grid::of(of, &cells, from);
-                let caption = said(&of.caption);
-                Shot { what: Hanging::Table(Box::new(grid)), caption, wide: of.wide, stands: None, own: of.own }
+                Shot { wide: of.wide, own: of.own, ..bare(Hanging::Table(Box::new(grid))) }
             }
             What::Formula(of) => {
-                let (frame, number) = Block::formula(of);
-                let what = Hanging::Formula { frame, number, first: of.look.sign_first };
-                Shot { what, caption: None, wide: None, stands: None, own: None }
+                let frame = of.formula.frame.clone();
+                bare(Hanging::Formula { frame, caption: of.caption, first: of.look.sign_first })
             }
-            What::Text(of) => {
-                let caption = Some(Arc::new(Block::text(of, kept)));
-                Shot { what: Hanging::Words, caption, wide: None, stands: None, own: None }
-            }
-            _ => Shot { what: Hanging::Words, caption: None, wide: None, stands: None, own: None },
+            What::Text(of) => Shot { caption: Some(Arc::new(Block::text(of, kept))), ..bare(Hanging::Words) },
+            _ => bare(Hanging::Words),
         };
         let all = of.iter().map(shot).collect();
         let stands = of.iter().find_map(|what| match what {
@@ -442,8 +436,9 @@ impl Block {
         let reach = letters::reach(&look);
         // The room between lines is half over the letters and half under.
         let up = reach.0 + (look.line_spacing - reach.0 - reach.1) / 2.0;
-        let (kept, kept_before) = (Vec::new(), 0);
-        Block { key: 0, kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look, kept, kept_before }
+        let band = (up, look.line_spacing - up);
+        let (kept, kept_before, kept_about) = (Vec::new(), 0, 0);
+        Block { key: 0, kind, reach, band, pad: Pad::of(&look), look, kept, kept_before, kept_about }
     }
 
     /// How high over where it stands a line reaches that is the first of a box, where no room is to be over it.

@@ -40,6 +40,7 @@
   import { truncate } from '$lib/references/format';
   import { t } from '$lib/i18n';
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
+  import { captionFor } from '$lib/document/captions';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
@@ -1328,10 +1329,9 @@
     // Within text that is selected, the menu is about the text: left to the system.
     const id = section.dataset.section!;
     current = id;
-    // A paragraph of the text itself: not a caption, a cell of a table or a note.
+    // A paragraph of the text itself: not a cell of a table or a note.
     const target = event.target as HTMLElement;
-    const inParagraph =
-      !!target.closest('.body p') && !target.closest('figure, figcaption, table, .footnote');
+    const inParagraph = !!target.closest('.body p') && !target.closest('table, .footnote');
     // The cursor goes where the text was pressed, unless it was pressed within
     // what is selected, so that the menu speaks of that line and that
     // paragraph: a right-click moves no cursor by itself, the editor leaving
@@ -1437,7 +1437,8 @@
         }
         if (!chosen.length) return;
         project.checkpoint();
-        for (const picture of chosen) project.addFigure(into, picture, widthFor(picture));
+        for (const picture of chosen)
+          project.addFigure(into, picture, widthFor(picture), captionFor(project, into, 'figure'));
         project.checkpoint();
       })();
       // What was put into a text that is folded away is shown.

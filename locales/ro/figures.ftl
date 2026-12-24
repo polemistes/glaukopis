@@ -114,4 +114,3 @@ figures-targets-none = Nu este încă nimic la care să se facă trimitere: nici
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Imaginea nu este pe acest calculator
-figures-caption-placeholder = Ce se spune despre imagine

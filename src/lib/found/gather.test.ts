@@ -1,3 +1,4 @@
+import { paragraph } from '$lib/project/model/text';
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { writeBody } from '$lib/project/model/blocks';
@@ -51,7 +52,7 @@ describe('the passages of an element in view', () => {
     });
   });
 
-  it('are found in quotations, lists, cells, and what is said of figures and tables', () => {
+  it('are found in quotations, lists, cells and captions', () => {
     const { pr, at } = project([
       quote(t('Quoted.')),
       ...list([t('one')], [t('nested')], [t('two')]),
@@ -61,18 +62,16 @@ describe('the passages of an element in view', () => {
         file: HASH,
         extension: 'png',
         name: 'shield.png',
-        caption: [t('The shield')],
         alt: '',
         width: 100,
-        label: 'figure',
       },
+      paragraph([t('The shield')], 'caption'),
       { kind: 'equation', id: 'e1', tex: 'x' },
+      paragraph([t('Forms')], 'table-caption'),
       {
         kind: 'table',
         id: 't1',
-        caption: [t('Forms')],
         rows: [[cell(t('a')), cell(t('b'), note(t('In a cell.')))]],
-        label: 'table',
         width: 0,
       },
       {
@@ -84,11 +83,10 @@ describe('the passages of an element in view', () => {
             file: HASH,
             extension: 'png',
             name: '',
-            caption: [t('Beside')],
             alt: '',
             width: 40,
-            label: 'figure',
           },
+          paragraph([t('Beside')], 'caption'),
           { kind: 'equation', id: 'e2', tex: 'y' },
         ],
       },

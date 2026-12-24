@@ -150,11 +150,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } fusnote uz naslove stoje na početku teksta pod njima: naslov ne može imati fusnotu.
    *[other] { $count } fusnota uz naslove stoji na početku teksta pod njima: naslov ne može imati fusnotu.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Fusnota u onome što se kaže o ilustraciji ili tabeli stoji ondje u zagradama.
-    [few] { $count } fusnote u onome što se kaže o ilustracijama ili tabelama stoje ondje u zagradama.
-   *[other] { $count } fusnota u onome što se kaže o ilustracijama ili tabelama stoji ondje u zagradama.
-}
 core-import-document-headings = { $count ->
     [one] { $count } naslov u navodu, listi ili tabeli učitan je kao podebljani pasus.
     [few] { $count } naslova u navodu, listi ili tabeli učitana su kao podebljani pasusi.

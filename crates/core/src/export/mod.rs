@@ -1725,11 +1725,9 @@ pub fn count_words(document: &Document, with_notes: bool) -> usize {
                         inlines(content, with_notes, out);
                     }
                 }
-                Block::Figure { caption, .. } => inlines(caption, with_notes, out),
-                Block::Equation { .. } | Block::Break { .. } => {}
+                Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
                 Block::Row { items } => blocks(items, with_notes, out),
                 Block::Table(table) => {
-                    inlines(&table.caption, with_notes, out);
                     for row in &table.rows {
                         for cell in row {
                             out.push('\n');

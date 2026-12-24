@@ -74,13 +74,11 @@ pub enum Step {
     Number,
     /// A paragraph or another thing, by its number in the text it stands in.
     Block(u32),
-    /// What is said of a figure or a table.
-    Caption,
     /// A cell of a table, by its row and its number there.
     Cell(u32, u32),
     /// One of two texts that stand beside each other: 0 the left, 1 the right.
     Side(u32),
-    /// One of several things in a row.
+    /// One of what stands in a row: the things beside each other, with the captions among them.
     Of(u32),
     /// The note that stands at a place in a paragraph.
     Note(u32),
@@ -294,9 +292,17 @@ pub struct Item {
     pub note: Option<usize>,
     pub what: What,
     /// The paragraphs that go along with it, as its caption (`kept.rs`): those before it in the text, so many, and then
-    /// those after it.
+    /// those after it. Those of one thing in a row are its own.
     pub kept: Vec<Item>,
     pub kept_before: usize,
+}
+
+impl Item {
+    /// All that goes along with it, and then with each of the things that stand beside each other where it is a row of such.
+    pub fn all_kept(&self) -> impl Iterator<Item = &Item> {
+        let row: &[Item] = if let What::Row(row) = &self.what { row } else { &[] };
+        self.kept.iter().chain(row.iter().flat_map(|one| &one.kept))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -322,7 +328,6 @@ pub struct Formula {
     pub formula: Thing,
     /// Its parts, each set by itself, where the writer said it may break; none else.
     pub parts: Vec<Thing>,
-    pub number: Option<Arc<Ready>>,
     pub align: Option<Stand>,
     /// Where the paragraphs that go along with it stand, and how far from it.
     pub caption: (CaptionAt, f64),
@@ -343,7 +348,6 @@ pub struct Picture {
     /// What is about it, and between which sides it stands.
     pub look: Arc<Look>,
     pub stands: Arc<Standing>,
-    pub caption: Option<Text>,
     /// The picture itself, where it is there.
     pub seen: Option<Seen>,
 }
@@ -351,7 +355,6 @@ pub struct Picture {
 #[derive(Debug, Clone)]
 pub struct Table {
     pub id: String,
-    pub caption: Option<Text>,
     pub rows: Vec<Vec<Cell>>,
     /// How much of the width of the text it takes, where the writer said; in parts of one.
     pub wide: Option<f64>,
@@ -496,23 +499,14 @@ impl Read {
     /// stands: in the row, in tables and beside each other, in captions and
     /// in notes.
     pub fn each_text<'a>(&'a self, show: &mut dyn FnMut(&Place, &'a Text)) {
-        fn caption<'a>(place: &Place, text: &'a Option<Text>, show: &mut dyn FnMut(&Place, &'a Text)) {
-            if let Some(text) = text {
-                show(&place.to(Step::Caption), text);
-            }
-        }
         fn go<'a>(items: &'a [Item], show: &mut dyn FnMut(&Place, &'a Text)) {
             for item in items {
                 go(&item.kept, show);
                 match &item.what {
                     What::Text(text) => show(&item.place, text),
-                    What::Picture(p) => caption(&item.place, &p.caption, show),
-                    What::Table(t) => {
-                        caption(&item.place, &t.caption, show);
-                        t.rows.iter().flatten().for_each(|cell| go(&cell.items, show));
-                    }
+                    What::Table(t) => t.rows.iter().flatten().for_each(|cell| go(&cell.items, show)),
                     What::Row(items) => go(items, show),
-                    What::Formula(_) | What::Break(_) | What::Opening(_) | What::Empty => {}
+                    What::Picture(_) | What::Formula(_) | What::Break(_) | What::Opening(_) | What::Empty => {}
                 }
             }
         }
@@ -589,7 +583,6 @@ pub(crate) fn read_counted(
         adjusted: HashMap::new(),
         looks: HashMap::new(),
         headings: Vec::new(),
-        numbers: HashMap::new(),
         targets: HashMap::new(),
         counts: Counts::default(),
         astray: 0,
@@ -830,8 +823,6 @@ pub(super) struct Reader<'a> {
     looks: HashMap<(usize, String), Arc<Look>>,
     /// The number of each heading, by its stretch.
     pub(super) headings: Vec<Option<Written>>,
-    /// The numbers of figures, tables and formulas, by where they stand in memory.
-    pub(super) numbers: HashMap<*const Block, Written>,
     pub(super) targets: HashMap<&'a str, Target<'a>>,
     /// What the fields count.
     pub(super) counts: Counts<'a>,
@@ -1192,7 +1183,6 @@ impl<'a> Reader<'a> {
     /// Gives everything that is counted its number, and so makes known what
     /// words may point to, wherever in the document they stand.
     fn count(&mut self, row: &'a [Stretch<'a>]) {
-        let design = self.design;
         // Each text of its own is counted by itself.
         let mut all: HashMap<Option<usize>, Counted> = HashMap::new();
         // Of a sign that asks for more numbers than there are, only those that there are.
@@ -1294,59 +1284,17 @@ impl<'a> Reader<'a> {
             walk(
                 stretch.blocks,
                 &mut |block| {
-                    let labels = &design.labels;
-                    let (id, usual, label) = match block {
-                        Block::Figure { id, label, .. } => {
-                            (id, "caption-figure", label.as_ref().unwrap_or(&labels.figure))
-                        }
-                        Block::Table(table) => {
-                            (&table.id, "caption-table", table.label.as_ref().unwrap_or(&labels.table))
-                        }
-                        Block::Equation { tex, .. } if tex.trim().is_empty() => return,
-                        Block::Equation { id, label, .. } => {
-                            (id, "equation", label.as_ref().unwrap_or(&labels.equation))
-                        }
+                    // What words may point to, called as such things are until a count calls it (`fields.rs`).
+                    let (id, word) = match block {
+                        Block::Figure { id, .. } => (id, "@figure"),
+                        Block::Table(table) => (&table.id, "@table"),
+                        Block::Equation { id, tex, .. } if !tex.trim().is_empty() => (id, ""),
                         _ => return,
                     };
-                    // A label of the program's own is written as its style says; one of the writer's own as the
-                    // style of what it is on, with its word.
-                    let (style, own) = match label.as_str() {
-                        "figure" => ("caption-figure", None),
-                        "table" => ("caption-table", None),
-                        "equation" => ("equation", None),
-                        "" => (usual, None),
-                        own => (usual, Some(own)),
-                    };
-                    let look = self.under(Stands::of(style)).look.clone();
-                    let sign = Sign::read_as(&look.sign, self.language, own);
-                    let written = if label.is_empty() {
-                        // One without a label is called by what such things are called, where that is a word, and
-                        // has nothing before it.
-                        let bare = sign.write(&[]);
-                        let called = bare.called.chars().any(char::is_alphabetic);
-                        Written { called: if called { bare.called } else { String::new() }, ..Written::default() }
-                    } else {
-                        // Counted from 1 again in each element of the level its style says, where it stands in one,
-                        // with the numbers of that element and what it stands in before its own.
-                        let again = look.again.trim();
-                        let within = (!again.is_empty()).then(|| self.this_or_over(row, n, again)).flatten();
-                        let mut before = Vec::new();
-                        let mut at = within;
-                        while let Some(m) = at.filter(|_| before.len() + 1 < sign.numbers()) {
-                            match counted.written(m) {
-                                Some(written) => before.insert(0, written.to_owned()),
-                                None => break,
-                            }
-                            at = self.over_in_text(m);
-                        }
-                        let own = counted.next(&format!("@{label}"), within, true);
-                        let before: Vec<&str> = before.iter().map(String::as_str).collect();
-                        let written = Written { label: label.clone(), ..sign.write_with(&before, own) };
-                        self.numbers.insert(std::ptr::from_ref(block), written.clone());
-                        written
-                    };
                     if !id.is_empty() {
-                        self.targets.entry(id).or_insert(Target::Thing(written));
+                        let called = Sign::words(word, self.language);
+                        let bare = Written { called, ..Written::default() };
+                        self.targets.entry(id).or_insert(Target::Thing(bare));
                     }
                 },
                 &mut |_| {},
@@ -1371,11 +1319,6 @@ impl<'a> Reader<'a> {
     /// The element right over one, where the two are counted in the same text.
     fn over_in_text(&self, n: usize) -> Option<usize> {
         self.settled[n].over.filter(|&over| self.counted_in(over) == self.counted_in(n))
-    }
-
-    /// The same, of the element itself or one over it.
-    fn this_or_over(&self, row: &[Stretch], n: usize, id: &str) -> Option<usize> {
-        if self.is_like(&row[n], id) { Some(n) } else { self.over_of(row, n, id) }
     }
 
     /// Whether an element is of the level with this id, or an other part that is like it.
@@ -1640,10 +1583,11 @@ impl<'a> Reader<'a> {
                 counted.clear();
                 let (before, after) = kept.of(n);
                 let with = |reader: &mut Self| {
-                    let mut all = reader.read_kept(list, before, within, &shown);
+                    let of = (within, Step::Block as fn(u32) -> Step);
+                    let mut all = reader.read_kept(list, before, of, &shown);
                     let kept_before = all.len();
                     let thing = reader.thing(block, &place);
-                    all.extend(reader.read_kept(list, after, within, &shown));
+                    all.extend(reader.read_kept(list, after, of, &shown));
                     match thing {
                         Some((style, what)) => {
                             vec![Item { kept: all, kept_before, ..reader.item(place.clone(), style, what) }]
@@ -1696,7 +1640,7 @@ impl<'a> Reader<'a> {
                 before => before.filter(|i| !matches!(i.what, What::Opening(_))),
             };
             let after = self.after(&style, before);
-            let Some(mut item) = self.one_paragraph(block, place, &shown[n], number, after) else { continue };
+            let Some(mut item) = self.one_paragraph(block, place, &shown[n], number, (None, after)) else { continue };
             if let What::Text(text) = &mut item.what {
                 text.broken = self.broken(&style, &text.ready.look.clone(), out);
             }
@@ -1717,14 +1661,14 @@ impl<'a> Reader<'a> {
     }
 
     /// One paragraph of a text, with its number where it is of a list, and the style that is said of it for what it
-    /// stands after; nothing of one with nothing in it.
+    /// stands after; nothing of one with nothing in it. It is set in the style that is given, or else in that of its kind.
     pub(super) fn one_paragraph(
         &mut self,
         block: &Block,
         place: Place,
         (shown, side): &(Vec<Option<Shown>>, Side),
         number: Option<u32>,
-        after: String,
+        (style, after): (Option<String>, String),
     ) -> Option<Item> {
         let Block::Paragraph { name, indent, done, content, .. } = block else { return None };
         let facts = kinds::facts(name, self.own);
@@ -1732,7 +1676,7 @@ impl<'a> Reader<'a> {
             return None;
         }
         let listed = facts.group == "list";
-        let style = self.style_of_kind(kinds::renamed(name), *done);
+        let style = style.unwrap_or_else(|| self.style_of_kind(kinds::renamed(name), *done));
         let depth = *indent + 1;
         let stands = Stands { style: &style, depth, steps: *indent, after: &after };
         let look = self.under(stands).look.clone();
@@ -1796,19 +1740,26 @@ impl<'a> Reader<'a> {
 
     /// What is no paragraph, with its style.
     fn thing(&mut self, block: &Block, place: &Place) -> Option<(String, What)> {
-        let written = self.numbers.get(&std::ptr::from_ref(block)).cloned();
         Some(match block {
             Block::Paragraph { .. } => return None,
             Block::Break { what } => ("break".into(), What::Break(*what)),
             // Read where it stands in the row; it is in no row of things beside each other.
             Block::Parallel { .. } => return None,
             Block::Row { items } => {
-                let of = items.iter().enumerate().filter_map(|(n, item)| {
+                let shown = self.line_numbers(items);
+                let within = (place, Step::Of as fn(u32) -> Step);
+                let mut all = Vec::new();
+                for (n, from, to) in self.beside_in_row(items, place) {
+                    let mut kept = self.read_kept(items, from..n, within, &shown);
+                    let kept_before = kept.len();
                     let place = place.to(Step::Of(n as u32));
-                    let (style, what) = self.thing(item, &place)?;
-                    Some(self.item(place, style, what))
-                });
-                ("text".into(), What::Row(of.collect()))
+                    let thing = self.thing(&items[n], &place);
+                    kept.extend(self.read_kept(items, n + 1..to, within, &shown));
+                    if let Some((style, what)) = thing {
+                        all.push(Item { kept, kept_before, ..self.item(place, style, what) });
+                    }
+                }
+                ("text".into(), What::Row(all))
             }
             Block::Equation { id, tex, align, .. } => {
                 let under = self.under(Stands::of("equation"));
@@ -1823,17 +1774,14 @@ impl<'a> Reader<'a> {
                     let text = Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None };
                     return Some(("equation".into(), What::Text(text)));
                 };
-                let number = written.map(|w| self.apart(&under, "equation", &w.whole));
                 let parts = self.asked.parts(true, tex).and_then(|parts| formula::parts(&parts, &under.look, true));
                 let (id, look, align) = (id.clone(), under.look.clone(), *align);
                 let parts = parts.unwrap_or_default();
                 let stands = self.design.standing(&under.said);
                 let caption = (stands.caption_at, stands.caption_room);
-                ("equation".into(), What::Formula(Formula { id, look, formula, parts, number, align, caption }))
+                ("equation".into(), What::Formula(Formula { id, look, formula, parts, align, caption }))
             }
-            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
-                let of = place.to(Step::Caption);
-                let caption = self.paragraph(&of, Stands::of("caption-figure"), caption, written.as_ref(), None, false);
+            Block::Figure { id, file, extension, name, alt, width, align, wrap } => {
                 let extension = extension.trim_start_matches('.').to_ascii_lowercase();
                 // The whole width is what a picture has of which nothing was said.
                 let mut wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
@@ -1851,14 +1799,10 @@ impl<'a> Reader<'a> {
                     own,
                     look,
                     stands,
-                    caption,
                 };
                 (FIGURE.into(), What::Picture(picture))
             }
             Block::Table(table) => {
-                let of = place.to(Step::Caption);
-                let caption =
-                    self.paragraph(&of, Stands::of("caption-table"), &table.caption, written.as_ref(), None, false);
                 let mut wide = (1..=100).contains(&table.width).then(|| f64::from(table.width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Table, place);
                 let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, &mut wide), &by_hand);
@@ -1870,10 +1814,7 @@ impl<'a> Reader<'a> {
                 let rows = self.cells(table, place, &parts, &by_hand);
                 let empty = self.under(Stands::of("cell")).look.line_spacing;
                 let id = table.id.clone();
-                (
-                    TABLE.into(),
-                    What::Table(Table { id, caption, rows, wide, own, look, stands, ruled: Arc::new(ruled), empty }),
-                )
+                (TABLE.into(), What::Table(Table { id, rows, wide, own, look, stands, ruled: Arc::new(ruled), empty }))
             }
         })
     }
@@ -2452,7 +2393,7 @@ impl<'a> Reader<'a> {
         let is_there = |item: &Item| item.place.steps == from.steps;
         let own = items.find(|&item| {
             let item = &self.out.items[item];
-            is_there(item) || item.kept.iter().any(is_there)
+            is_there(item) || item.all_kept().any(is_there)
         });
         // A note of the element may stand at the end of what that is in.
         let is = |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(element);

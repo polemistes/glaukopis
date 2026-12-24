@@ -142,11 +142,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } bilješke uz naslove stoje na početku teksta pod njima: naslov ne može imati bilješku.
    *[other] { $count } bilježaka uz naslove stoji na početku teksta pod njima: naslov ne može imati bilješku.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Bilješka u opisu ilustracije ili tablice stoji ondje u zagradama.
-    [few] { $count } bilješke u opisima ilustracija ili tablica stoje ondje u zagradama.
-   *[other] { $count } bilježaka u opisima ilustracija ili tablica stoji ondje u zagradama.
-}
 core-import-document-headings = { $count ->
     [one] { $count } naslov u navodu, popisu ili tablici učitan je kao podebljani odlomak.
     [few] { $count } naslova u navodu, popisu ili tablici učitana su kao podebljani odlomci.

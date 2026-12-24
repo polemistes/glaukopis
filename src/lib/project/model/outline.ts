@@ -115,12 +115,10 @@ export function outlineOf(blocks: readonly Block[]): Block[] {
         return {
           kind: 'figure',
           id: '',
-          ...(typeof b.label === 'string' ? { label: b.label } : {}),
           file: '',
           extension: '',
           name: '',
           alt: '',
-          caption: counted(b.caption),
           width: 0,
         };
       case 'table': {
@@ -132,19 +130,12 @@ export function outlineOf(blocks: readonly Block[]): Block[] {
         return {
           kind: 'table',
           id: '',
-          ...(typeof b.label === 'string' ? { label: b.label } : {}),
-          caption: counted(b.caption),
           rows: content.length ? [[cell]] : [],
           width: 0,
         };
       }
       case 'equation':
-        return {
-          kind: 'equation',
-          id: '',
-          ...(typeof b.label === 'string' ? { label: b.label } : {}),
-          tex: 'x',
-        };
+        return { kind: 'equation', id: '', tex: 'x' };
       case 'row':
         return { kind: 'row', items: outlineOf(b.items) };
       case 'break':
@@ -218,16 +209,14 @@ export function outlineAsked(
         return { ...b, left, right: b.right.map(block) };
       }
       case 'figure': {
-        const id = thing(nth++);
-        return { ...b, id, caption: line(b.caption) };
+        return { ...b, id: thing(nth++) };
       }
       case 'table': {
         const id = thing(nth++);
-        const caption = line(b.caption);
         const rows = b.rows.map((row) =>
           row.map((cell) => ({ ...cell, content: cell.content.map(block) })),
         );
-        return { ...b, id, caption, rows };
+        return { ...b, id, rows };
       }
       case 'equation':
         return { ...b, id: thing(nth++) };

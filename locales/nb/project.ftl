@@ -9,6 +9,8 @@ project-open-failed = Dokumentet kunne ikke åpnes
 project-open-failed-detail = Dokumentet kunne ikke åpnes.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette dokumentet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
+# Sagt der et dokument har bilder eller tabeller med bildetekster slik en tidligere versjon skrev dem.
+project-earlier = Dette dokumentet har bildetekster fra en tidligere versjon av Glaukopis, og kan ikke åpnes. Ingenting i det er endret.
 # Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
 project-shaping-title = Dokumenter fra en tidligere versjon
 project-shaping-message = { $count ->

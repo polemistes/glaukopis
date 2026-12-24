@@ -12,7 +12,7 @@ const doc = bodySchema.nodeFromJSON({
       content: [t('A note')],
     }),
     { type: 'equation', attrs: { tex: ' ' } },
-    { type: 'figure', attrs: { file: 'f' }, content: [t('Said of it')] },
+    { type: 'figure', attrs: { file: 'f' } },
     p(t('The last')),
   ],
 });
@@ -36,7 +36,6 @@ const table = bodySchema.nodeFromJSON({
     {
       type: 'tabular',
       content: [
-        { type: 'table_caption', content: [t('A table')] },
         {
           type: 'table',
           content: [
@@ -70,9 +69,8 @@ describe('places of the pages in a table in an editor', () => {
       : table.textBetween(found.from, found.to);
   };
 
-  it('finds the words of a cell, what is said of the table, and a note that is called in it', () => {
+  it('finds the words of a cell, and a note that is called in it', () => {
     expect(words(of(2, 1), 4, 9)).toBe('words');
-    expect(words([{ block: 1 }, 'caption'], 2, 7)).toBe('table');
     expect(words([...of(0), { note: 3 }], 2, 6)).toBe('note: note');
   });
 
@@ -93,7 +91,6 @@ describe('places of the pages in an editor', () => {
     expect(words([{ block: 0 }, { note: 9 }], 2, 6)).toBe('note: note');
     // An equation with nothing in it is not on the pages, and not counted.
     expect(words([{ block: 1 }], 0, 0)).toBe('figure');
-    expect(words([{ block: 1 }, 'caption'], 0, 4)).toBe('Said');
     expect(words([{ block: 2 }], 4, 8)).toBe('last');
   });
 
@@ -107,7 +104,6 @@ describe('places of the pages in an editor', () => {
       [[{ block: 0 }], 2],
       [[{ block: 0 }], 4],
       [[{ block: 0 }], 7],
-      [[{ block: 1 }, 'caption'], 5],
       [[{ block: 2 }], 0],
       [[{ block: 2 }], 8],
     ] as const) {

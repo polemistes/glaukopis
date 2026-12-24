@@ -14,13 +14,11 @@ export function say(el: HTMLElement, name: string, value: string | null) {
 }
 
 /**
- * Where what is said of the table stands, over it unless the design has it
- * under; the lines of the table, over and under it and under its headings
+ * The lines of the table, over and under it and under its headings
  * unless the design has others or none; and whether the headings are bold,
  * which they are not unless the design has them so.
  */
 export function dress(figure: HTMLElement, shown: DesignShown | undefined) {
-  say(figure, 'data-caption', shown && !shown.tables.captionOver ? 'below' : null);
   say(figure, 'data-rules', shown ? rulesOf(shown.lines) : null);
   say(figure, 'data-bold-headings', shown?.lines.bold ? '' : null);
 }

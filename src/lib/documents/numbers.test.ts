@@ -3,7 +3,7 @@ import type { Imported } from '$lib/api/imported';
 import { makeImported } from '$lib/project/model/import';
 import { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
-import type { Inline } from '$lib/api/text';
+import type { Block, Inline } from '$lib/api/text';
 import { PROJECT } from '$lib/project/model/types';
 import { mayBeNameless, numbersIn, withoutNumbers } from './numbers';
 
@@ -102,16 +102,12 @@ describe('the numbers written into names', () => {
 });
 
 describe('the word and the number that a caption begins with', () => {
-  const figure = (caption: Inline[]) => ({
-    kind: 'figure',
-    id: '',
-    file: 'a',
-    extension: 'png',
-    name: '',
-    caption,
-    alt: '',
-    width: 50,
-    label: '',
+  const figure = { kind: 'figure', id: '', file: 'a', extension: 'png', name: '', width: 50 };
+  const said = (content: Inline[], name = 'caption') => ({
+    kind: 'paragraph',
+    name,
+    indent: 0,
+    content,
   });
   const read = {
     sections: [
@@ -119,29 +115,66 @@ describe('the word and the number that a caption begins with', () => {
         level: 1,
         heading: [text('The sea')],
         blocks: [
-          figure([text('Figure '), text('1', { em: true }), text(': The shield')]),
-          { kind: 'row', items: [figure([text('Map 2. The coast')])] },
-          figure([text('Figure one: not found')]),
+          figure,
+          said([text('Figure '), text('1', { em: true }), text(': The shield')]),
+          { kind: 'row', items: [figure, said([text('Map 2.iv. The coast')])] },
+          said([text('Table 3')], 'table-caption'),
+          said([text('Plate S12: Rings')]),
+          said([text('Figur : Skjoldet')]),
+          figure,
+          said([text('Figure one: not found')]),
+          // No caption, whatever it begins with.
+          said([text('Figure 1: in the text')], 'text'),
         ],
       },
     ],
     captions: [
-      { written: 'Figure 1:', label: 'figure' },
-      { written: 'Map 2.', label: 'Map' },
+      { written: 'Figure 1:' },
+      { written: 'Map 2.iv.' },
+      { written: 'Table 3' },
+      { written: 'Plate S12:' },
+      { written: 'Figur :' },
     ],
   } as unknown as Imported;
-  type Shown = { caption: Inline[]; label?: string };
 
-  it('are left out where the numbers are, with the label they give, however deep the caption stands', () => {
-    const [shield, row, other] = withoutNumbers(read, false).sections[0].blocks as unknown as [
-      Shown,
-      { items: Shown[] },
-      Shown,
-    ];
-    expect([inlineText(shield.caption), shield.label]).toEqual(['The shield', 'figure']);
-    expect([inlineText(row.items[0].caption), row.items[0].label]).toEqual(['The coast', 'Map']);
-    // What the core did not find stays as it is written, with no label.
-    expect([inlineText(other.caption), other.label]).toEqual(['Figure one: not found', '']);
-    expect(numbersIn(read, false).count).toBe(2);
+  it('become the words and a count where the numbers are left out, however deep the caption stands', () => {
+    const blocks = withoutNumbers(read, false).sections[0].blocks;
+    /** What each caption says, a count by how it is written. */
+    const told = (list: Block[]): string[] =>
+      list.flatMap((b) =>
+        b.kind === 'row'
+          ? told(b.items)
+          : b.kind === 'paragraph'
+            ? [
+                b.content
+                  .map((i) =>
+                    i.kind === 'text' ? i.text : i.kind === 'field' ? `[${i.written ?? 1}]` : '',
+                  )
+                  .join(''),
+              ]
+            : [],
+      );
+    expect(told(blocks)).toEqual([
+      'Figure [1]: The shield',
+      // Of a number in parts the last is the count, written as it was.
+      'Map 2.[i]. The coast',
+      'Table [1]',
+      'Plate S[1]: Rings',
+      // A program counted this one, and the number did not come with the file.
+      'Figur [1]: Skjoldet',
+      // What the core did not find stays as it is written.
+      'Figure one: not found',
+      'Figure 1: in the text',
+    ]);
+    expect(numbersIn(read, false).count).toBe(5);
+    // What it begins with is of the kind of words for that, with the marks that it had.
+    const [, first] = blocks as Extract<Block, { kind: 'paragraph' }>[];
+    const number = { kind: { name: 'caption-number', lang: '' } };
+    expect(first.content).toEqual([
+      text('Figure ', number as never),
+      { kind: 'field', says: 'count', marks: number },
+      text(':', number as never),
+      text(' The shield'),
+    ]);
   });
 });

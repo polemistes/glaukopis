@@ -40,7 +40,6 @@ import {
   isAtEnd,
   isAtStart,
   kindOf,
-  leaveCaption,
   setKind,
   toggle,
   toggleDone,
@@ -53,6 +52,7 @@ import { kindKeyOf } from '$lib/shell/keys.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { continuesPlugin } from './continues';
 import { movesDragged } from './base/dragged';
+import { captions, deleteWithCaptions, leaveCaption } from './base/captions';
 import { fieldMarks, FIELD, fieldsIn } from './base/field-marks';
 import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin } from './numbers';
@@ -190,8 +190,7 @@ export function placeholder(text: () => string): Plugin {
       decorations(state: EditorState) {
         const { doc } = state;
         const first = doc.firstChild;
-        // A figure of which nothing is said yet is not an empty text.
-        if (doc.childCount !== 1 || first?.type.name === 'figure') return null;
+        if (doc.childCount !== 1) return null;
         if (!first?.isTextblock || first.content.size > 0) return null;
         const words = text();
         if (!words) return null;
@@ -320,6 +319,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     ArrowDown: act(hooks, 'down-out', (_s, view) => onEdgeLine(view, 'bottom')),
     Backspace: chainCommands(
       undoInputRule,
+      deleteWithCaptions,
       deleteSelection,
       act(
         hooks,
@@ -332,6 +332,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
       selectNodeBackward,
     ),
     Delete: chainCommands(
+      deleteWithCaptions,
       deleteSelection,
       act(hooks, 'delete-at-end', (state) => isAtEnd(state) && state.selection.$from.depth === 1),
     ),
@@ -398,6 +399,8 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
     // What a field says of its marks: see `base/field-marks.ts`.
     fieldMarks(),
     rows(),
+    // What goes along with an image, a table or an equation: see `base/captions.ts`.
+    captions({ begins: (of) => hooks.captionBegins?.(of) ?? [], own }),
     // The rings of the hard spaces: see `hard-space.ts`.
     hardSpaces(),
     // The marks of lines kept at the start of their lines: see `base/keys.ts`.

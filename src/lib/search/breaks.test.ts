@@ -145,39 +145,30 @@ const text: Block[] = [
     file: HASH,
     extension: 'png',
     name: 'shield.png',
-    caption: [t('Said of it.')],
     alt: '',
     width: 100,
-    label: 'figure',
   },
+  paragraph([t('Said of it.')], 'caption'),
   p(t('Third.')),
+  paragraph([t('Said of the table.')], 'table-caption'),
   {
     kind: 'table',
     id: 't1',
-    caption: [t('Said of the table.')],
     rows: [[cell(t('Cell one.')), cell(t('Cell two.'))]],
-    label: 'table',
     width: 0,
   },
-  { kind: 'equation', id: 'e1', tex: 'E = mc^2', label: 'equation' },
+  { kind: 'equation', id: 'e1', tex: 'E = mc^2' },
   p(t('Last.')),
 ];
 
 describe('paragraphs read as one', () => {
-  it('are the lines that follow one another, without the note, the captions, the cells or an equation', () => {
+  it('are the lines that follow one another, parted by an image, without the note, the cells or an equation', () => {
     const passages = bodyPassages(text);
-    expect(passages.filter((x) => x.apart).map((x) => x.text)).toEqual([
-      'Said of it.',
-      'Said of the table.',
-      'Cell one.',
-      'Cell two.',
-    ]);
+    expect(passages.filter((x) => x.apart).map((x) => x.text)).toEqual(['Cell one.', 'Cell two.']);
     expect(joined(passages).map((j) => j.text)).toEqual([
       `The first￼ ends.${PARAGRAPH}Second begins.`,
       'A note ends.',
-      'Said of it.',
-      'Third.',
-      'Said of the table.',
+      `Said of it.${PARAGRAPH}Third.${PARAGRAPH}Said of the table.`,
       'Cell one.',
       'Cell two.',
       '',
@@ -218,10 +209,13 @@ describe('paragraphs read as one', () => {
     const all = search(texts, elements, matcher('\\.\\p\\w+'));
     expect(all.map((m) => [m.passage, m.start, m.last, m.end, m.text])).toEqual([
       [0, 15, 2, 6, `.${PARAGRAPH}Second`],
+      [3, 10, 4, 5, `.${PARAGRAPH}Third`],
+      [4, 5, 5, 4, `.${PARAGRAPH}Said`],
     ]);
-    // Nothing is joined to a caption, a cell, a note, the name or an equation.
-    expect(search(texts, elements, matcher('\\p')).length).toBe(1);
-    expect(search(texts, elements, matcher('Third\\.\\p'))).toEqual([]);
+    // Nothing is joined over an image, or to a cell, a note, the name or an equation.
+    expect(search(texts, elements, matcher('\\p')).length).toBe(3);
+    expect(search(texts, elements, matcher('begins\\.\\p'))).toEqual([]);
+    expect(search(texts, elements, matcher('table\\.\\p'))).toEqual([]);
     expect(search(texts, elements, matcher('one\\.\\pCell'))).toEqual([]);
   });
 
@@ -338,17 +332,13 @@ describe('replacing with breaks', () => {
     expect(readBody(pr.fragment(elements[0], 'body')!)).toEqual(before);
   });
 
-  it('replaces in a note and in a caption, where a paragraph break is a break within the line', () => {
+  it('replaces in a note, where a paragraph break is a break within the line', () => {
     const { pr, elements } = project(text);
-    expect(replaceIn(pr, elements, 'A note ends\\.|Said of it\\.', '$&\\pMore.')).toBe(2);
+    expect(replaceIn(pr, elements, 'A note ends\\.', '$&\\pMore.')).toBe(1);
     const after = readBody(pr.fragment(elements[0], 'body')!);
     expect(after[0]).toEqual(
       p(t('The first'), note(t('A note ends.'), { kind: 'break' }, t('More.')), t(' ends.')),
     );
-    expect(after[2]).toMatchObject({
-      kind: 'figure',
-      caption: [t('Said of it.'), { kind: 'break' }, t('More.')],
-    });
     expect(after.length).toBe(text.length);
   });
 

@@ -40,3 +40,31 @@ export function givingWay(shares: readonly number[], at: number, wanted: number)
   // Whole hundredths, the others down, so that together they are never more than the whole.
   return out.map((share, n) => Math.max(1, n === at ? Math.round(share) : Math.floor(share)));
 }
+
+/**
+ * How wide the columns of a row are that has captions among what stands in it,
+ * by the shares its images have of the width of the text (`--share`): so much
+ * each where they have room, and as they are to each other where they have not.
+ * Without captions the style sheet sees to it by itself.
+ */
+export function layRow(row: Element | null) {
+  if (!(row instanceof HTMLElement) || !row.classList.contains('row-of')) return;
+  const items = [...row.children].filter((el) => el.matches('.figure, .tabular, .equation'));
+  if (items.length === row.childElementCount) return row.style.removeProperty('--columns');
+  const shares = items.map((el) =>
+    el.matches('.figure')
+      ? parseFloat((el as HTMLElement).style.getPropertyValue('--share')) || 100
+      : null,
+  );
+  const known = shares.filter((share) => share !== null);
+  const whole = known.reduce((sum, share) => sum + share, 0) + BETWEEN * (items.length - 1);
+  const fits = known.length === shares.length && whole <= 100;
+  const usual = known.length ? whole / known.length : 1;
+  const columns = shares.map((share) =>
+    fits ? `${share}%` : `minmax(0, ${Math.round(share ?? usual)}fr)`,
+  );
+  row.style.setProperty('--columns', columns.join(' '));
+}
+
+/** The room between two in a row, in hundredths of its width, as the style sheet has it. */
+const BETWEEN = 4;

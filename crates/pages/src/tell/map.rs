@@ -1012,7 +1012,7 @@ impl<'a> Standing<'a> {
     pub(super) fn told(self) -> Option<MapThing> {
         let Standing { kind, place, style, room, turn, scale, lines, cells, .. } = self;
         let Rect { x, y, width, height } = room?;
-        let lines = matches!(kind, Kind::Text | Kind::Note | Kind::Caption).then_some(lines);
+        let lines = matches!(kind, Kind::Text | Kind::Note).then_some(lines);
         let (x, y, width, height) = (near(x), near(y), near(width), near(height));
         Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, scale, lines, cells })
     }

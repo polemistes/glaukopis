@@ -2,13 +2,13 @@ import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
-import { insertEquation, insertFigure, insertMath, leaveCaption } from '$lib/editor/base/commands';
+import { insertEquation, insertFigure, insertMath } from '$lib/editor/base/commands';
 import { widthFor } from '$lib/project/model/picture-width';
 import { bodySchema } from '$lib/project/model/schema';
 import { buildDocument } from '$lib/project/model/document';
 import { blocksHtml } from './html';
 import { Project } from '$lib/project/model/project.svelte';
-import { bodyFacts, readBody } from '$lib/project/model/text';
+import { bodyFacts, paragraph, readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { sanitise } from './math.svelte';
 
@@ -66,23 +66,11 @@ describe('figures and formulas in the text', () => {
     w.destroy();
   });
 
-  it('a figure is put in with the cursor in what is said of it, and left by Enter', () => {
+  it('a figure is put in without a caption where the document says nothing of them, and the writing goes on after it', () => {
     const v = editor('Before');
     insertFigure(picture)(v.state, v.dispatch);
-    expect(shape(v)).toBe('p:Before figure');
-    expect(v.state.selection.$from.parent.type.name).toBe('figure');
-    v.dispatch(v.state.tr.insertText('A vase'));
-    expect(leaveCaption(v.state, v.dispatch)).toBe(true);
     expect(shape(v)).toBe('p:Before figure p:');
-    expect(v.state.selection.$from.parent.type.name).toBe('paragraph');
-    // A second figure, from within what is said of the first, stands after it.
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 10)));
-    expect(v.state.selection.$from.parent.type.name).toBe('figure');
-    insertFigure({ ...picture, hash: 'b'.repeat(64) })(v.state, v.dispatch);
-    expect(shape(v)).toBe('p:Before figure figure p:');
-    // What is said of a figure holds no note.
-    expect(bodySchema.nodes.figure.contentMatch.matchType(bodySchema.nodes.footnote)).toBeNull();
-    expect(bodySchema.nodes.figure.contentMatch.matchType(bodySchema.nodes.math)).not.toBeNull();
+    expect(v.state.selection.$from.index(0)).toBe(2);
   });
 
   it('a picture is set as wide as suits what it holds', () => {
@@ -100,18 +88,19 @@ describe('figures and formulas in the text', () => {
     const { paragraph, math, equation, figure, citation } = bodySchema.nodes;
     const doc = bodySchema.node('doc', null, [
       paragraph.create(null, [bodySchema.text('Where '), math.create({ tex: 'x_i' })]),
-      equation.create({ tex: 'a = b', label: 'equation' }),
+      equation.create({ tex: 'a = b' }),
       equation.create({ tex: '  ' }),
-      figure.create(
-        { file: HASH, extension: 'png', name: 'vase.png', width: 50, alt: 'A "vase"' },
-        [bodySchema.text('A vase, after '), citation.create({ items: [{ id: 'r1' }] })],
-      ),
+      figure.create({ file: HASH, extension: 'png', name: 'vase.png', width: 50, alt: 'A "vase"' }),
+      paragraph.create({ kind: 'caption' }, [
+        bodySchema.text('A vase, after '),
+        citation.create({ items: [{ id: 'r1' }] }),
+      ]),
     ]);
     p.transact(() => prosemirrorToYXmlFragment(doc, p.fragment(a, 'body')!));
 
     const blocks = readBody(p.fragment(a, 'body')!);
-    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'equation', 'figure']);
-    expect(blocks[1]).toEqual({ kind: 'equation', id: '', tex: 'a = b', label: 'equation' });
+    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'equation', 'figure', 'paragraph']);
+    expect(blocks[1]).toEqual({ kind: 'equation', id: '', tex: 'a = b' });
     expect(blocks[2]).toMatchObject({
       kind: 'figure',
       file: HASH,
@@ -124,20 +113,25 @@ describe('figures and formulas in the text', () => {
     const facts = bodyFacts(blocks);
     expect(facts.cited).toEqual(['r1']);
     expect(facts.empty).toBe(false);
-    // "Where", the formula, and what is said of the figure.
+    // "Where", the formula, and the caption.
     expect(facts.words).toBe(2 + 3);
     expect(bodyFacts(readBody(undefined)).empty).toBe(true);
     expect(p.node(a)?.cited).toEqual(['r1']);
 
     const html = blocksHtml(blocks);
     expect(html).toContain('<span class="math" data-math="x_i">x_i</span>');
-    expect(html).toContain('<div class="equation" data-label="equation">');
+    expect(html).toContain('<div class="equation"');
     expect(html).toContain(`<img data-picture="${HASH}.png" alt="A &quot;vase&quot;"`);
     expect(html).toContain('style="width: 50%"');
-    expect(html).toContain('<figcaption>A vase, after ');
+    expect(html).toMatch(/<\/figure><p[^>]* data-kind="caption"[^>]*>A vase, after /);
 
     const sections = buildDocument(p, PROJECT).sections;
-    expect(sections[0].blocks.map((b) => b.kind)).toEqual(['paragraph', 'equation', 'figure']);
+    expect(sections[0].blocks.map((b) => b.kind)).toEqual([
+      'paragraph',
+      'equation',
+      'figure',
+      'paragraph',
+    ]);
   });
 
   it('a picture that is not named as pictures are is not asked for', () => {
@@ -148,14 +142,11 @@ describe('figures and formulas in the text', () => {
         file: '../../etc/passwd',
         extension: 'png',
         name: '',
-        caption: [],
         alt: '',
         width: 400,
-        label: '',
       },
     ]);
     expect(html).not.toContain('<img');
-    expect(html).toContain('data-label=""');
     expect(html).toContain('width: 100%');
   });
 
@@ -171,16 +162,20 @@ describe('figures and formulas in the text', () => {
         alt: 'A vase',
       },
       50,
+      paragraph([{ kind: 'text', text: 'Figure', marks: {} }], 'caption'),
     );
     p.checkpoint();
     const blocks = readBody(p.fragment(a, 'body')!);
-    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'figure']);
-    // It begins with what its image shows, and nothing said of it; it can be pointed to.
+    expect(blocks.map((b) => (b.kind === 'paragraph' ? b.name : b.kind))).toEqual([
+      'text',
+      'figure',
+      'caption',
+    ]);
+    // It begins with what its image shows; it can be pointed to.
     expect(blocks[1]).toMatchObject({
       file: HASH,
       width: 50,
       alt: 'A vase',
-      caption: [],
     });
     expect(blocks[1].kind === 'figure' && blocks[1].id).toMatch(/^[0-9A-Za-z]{12}$/);
     p.undo();

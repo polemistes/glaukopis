@@ -6,8 +6,9 @@
 
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
+import type { Captioned } from '$lib/project/model/captions';
 import type { Pointed } from '$lib/project/model/labels';
-import type { RefForm, CiteItem, CiteMode } from '$lib/api/text';
+import type { RefForm, CiteItem, CiteMode, Inline } from '$lib/api/text';
 import type { Cited } from '$lib/api/documents';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { Side } from '$lib/api/text';
@@ -244,6 +245,8 @@ export interface EditorHooks {
   picture?: (view: EditorView) => void;
   /** Whether the text holds tables and formulas: where it does not, they are not offered. */
   tablesAndFormulas?: boolean;
+  /** What a caption of something in the text begins with, as the document says it; nothing where it says nothing. */
+  captionBegins?: (of: Captioned) => Inline[];
   /** Takes in an image chosen among the files of this computer, as what holds the text takes its images in. */
   takePicture?: (path: string) => Promise<FigureOf | null>;
   /**

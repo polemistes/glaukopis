@@ -686,15 +686,7 @@ impl Making<'_, '_> {
                         .filter(|row: &Vec<Cell>| !row.is_empty())
                         .collect();
                     if !rows.is_empty() {
-                        out.push(Block::Table(Table {
-                            id: String::new(),
-                            caption: Vec::new(),
-                            rows,
-                            label: None,
-                            align: None,
-                            wrap: None,
-                            width: 0,
-                        }));
+                        out.push(Block::Table(Table { id: String::new(), rows, align: None, wrap: None, width: 0 }));
                     }
                 }
                 Part::Ink => {}

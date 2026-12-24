@@ -114,4 +114,3 @@ figures-targets-none = 还没有可引用的对象：没有插图、表格、带
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = 图片不在这台计算机上
-figures-caption-placeholder = 对图片的说明

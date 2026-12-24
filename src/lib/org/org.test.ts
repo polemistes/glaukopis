@@ -19,10 +19,8 @@ function normal(blocks: readonly Block[]): Block[] {
     } else if (b.kind === 'table')
       out.push({
         ...b,
-        caption: normalInlines(b.caption),
         rows: b.rows.map((r) => r.map((c) => ({ ...c, content: normal(c.content) }))),
       });
-    else if (b.kind === 'figure') out.push({ ...b, caption: normalInlines(b.caption) });
     else if (b.kind === 'row') out.push({ ...b, items: normal(b.items) });
     else if (b.kind === 'parallel')
       out.push({ ...b, left: normal(b.left), right: normal(b.right) });
@@ -629,20 +627,20 @@ describe('the Org form of a text', () => {
       file: '3f9ac2',
       extension: 'png',
       name: 'hull.png',
-      caption: [t('The hull of the Argo')],
       alt: 'A drawing of a hull',
       width: 60,
-      label: '',
     };
     expect(
       written([
         figure,
-        { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', label: 'equation' },
+        p([t('The hull of the Argo')], 'caption'),
+        { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0' },
+        p([t('('), { kind: 'field', says: 'count' }, t(')')], 'caption'),
         { kind: 'equation', id: '', tex: 'x = 1', align: 'left' },
+        p([t('The crew by rank')], 'table-caption'),
         {
           kind: 'table',
           id: 'crew',
-          caption: [t('The crew by rank')],
           rows: [
             [
               { content: [p([t('Rank')])], colspan: 1, rowspan: 1, header: true },
@@ -658,8 +656,9 @@ describe('the Org form of a text', () => {
         {
           kind: 'row',
           items: [
-            { ...figure, id: 'a', caption: [] },
-            { kind: 'equation', id: 'b', tex: 'y', label: 'equation' },
+            { ...figure, id: 'a' },
+            p([t('Source')], 'caption'),
+            { kind: 'equation', id: 'b', tex: 'y' },
           ],
         },
         { kind: 'break', what: 'page' },
@@ -674,11 +673,12 @@ describe('the Org form of a text', () => {
       lines(
         '#+CAPTION: The hull of the Argo',
         '#+NAME: fig:hull',
-        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png :label ""',
+        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png',
         '[[file:pictures/3f9ac2.png]]',
         '',
+        '#+CAPTION: ({{{count}}})',
         '#+NAME: eq:euler',
-        '\\begin{equation} e^{i\\pi} + 1 = 0 \\end{equation}',
+        '\\[ e^{i\\pi} + 1 = 0 \\]',
         '',
         '#+ATTR_GLAUKOPIS: :align left',
         '\\[ x = 1 \\]',
@@ -690,12 +690,13 @@ describe('the Org form of a text', () => {
         '| Helmsman | Tiphys |',
         '',
         '#+BEGIN_row',
+        '#+CAPTION: Source',
         '#+NAME: fig:a',
-        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png :label ""',
+        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png',
         '[[file:pictures/3f9ac2.png]]',
         '',
         '#+NAME: eq:b',
-        '\\begin{equation} y \\end{equation}',
+        '\\[ y \\]',
         '#+END_row',
         '',
         '#+BREAK: page',
@@ -729,7 +730,6 @@ describe('the Org form of a text', () => {
     const table: Block = {
       kind: 'table',
       id: '',
-      caption: [],
       rows: [
         [c([p([t('Heading')])], { header: true }), c([p([t('Heading')])], { header: true })],
         [
@@ -1039,49 +1039,82 @@ describe('reading an Org file written by hand', () => {
   });
 });
 
-describe('the labels of images, tables and formulas in Org', () => {
-  const image = (id: string, label?: string): Block => ({
+describe('captions in Org', () => {
+  const image: Block = {
     kind: 'figure',
-    id,
+    id: 'a',
     file: '3f9ac2',
     extension: 'png',
     name: '',
-    caption: [t('Said of it')],
     alt: '',
     width: 100,
-    ...(label === undefined ? {} : { label }),
-  });
+  };
+  const table: Block = {
+    kind: 'table',
+    id: 'b',
+    rows: [[{ content: [p([t('Tiphys')])], colspan: 1, rowspan: 1, header: false }]],
+    width: 0,
+  };
 
-  it('are written as they are said, and read back: as for all, none, the program’s, the writer’s own', () => {
-    const text = written([
-      image('a'),
-      image('b', ''),
-      image('c', 'figure'),
-      image('d', 'Map'),
-      image('e', 'Plate of the sea'),
-      { kind: 'equation', id: 'f', tex: 'x = 1' },
-      { kind: 'equation', id: 'g', tex: 'x = 2', label: '' },
-      { kind: 'equation', id: 'h', tex: 'x = 3', label: 'equation' },
-    ]);
-    expect(text).toContain(':label ""');
-    expect(text).toContain(':label figure');
-    expect(text).toContain(':label Map');
-    expect(text).toContain(':label "Plate of the sea"');
-    expect(text).toContain('\\[ x = 1 \\]');
-    expect(text).toContain('\\begin{equation*} x = 2 \\end{equation*}');
-    expect(text).toContain('\\begin{equation} x = 3 \\end{equation}');
-  });
-
-  it('are read from numbered, as an earlier version wrote it', () => {
-    const read = readBlocks(
-      [
-        '#+ATTR_GLAUKOPIS: :numbered t',
+  it('stand before the thing as Org has them, and any more of them as blocks', () => {
+    expect(
+      written([
+        image,
+        p([t('The hull')], 'caption'),
+        p([t('Drawn by hand')], 'caption'),
+        p([t('The first')], 'table-caption'),
+        p([t('The crew')], 'table-caption'),
+        table,
+      ]),
+    ).toBe(
+      lines(
+        '#+CAPTION: The hull',
+        '#+NAME: fig:a',
+        '#+ATTR_GLAUKOPIS: :width 100',
         '[[file:pictures/3f9ac2.png]]',
         '',
-        '#+ATTR_GLAUKOPIS: :numbered nil',
-        '[[file:pictures/3f9ac2.png]]',
-      ].join('\n'),
+        '#+BEGIN_caption',
+        'Drawn by hand',
+        '#+END_caption',
+        '',
+        '#+BEGIN_table-caption',
+        'The first',
+        '#+END_table-caption',
+        '',
+        '#+CAPTION: The crew',
+        '#+NAME: tab:b',
+        '| Tiphys |',
+      ),
     );
-    expect(read.map((b) => ('label' in b ? b.label : null))).toEqual(['figure', '']);
+  });
+
+  it('are blocks where something is said of them, where they stand at the other side, and of a kind of the writer’s own', () => {
+    const kinds: PassageKindRecord[] = [
+      { id: 'k1', name: 'Plate', family: 'paragraph', basedOn: 'caption', order: 'a' },
+    ];
+    const text = written(
+      [
+        p([t('Over it')], 'caption'),
+        image,
+        p([t('Set in')], 'caption', { indent: 1 }),
+        table,
+        p([t('Under it')], 'table-caption'),
+        image,
+        p([t('Plate two')], 'k1'),
+      ],
+      { paragraphKinds: kinds },
+    );
+    expect(text).not.toContain('#+CAPTION');
+    expect(text).toContain('#+BEGIN_plate');
+  });
+
+  it('are read with a formula of LaTeX, numbered or not', () => {
+    const read = readBlocks(
+      ['#+CAPTION: Said of it', '\\begin{equation}', 'x = 1', '\\end{equation}'].join('\n'),
+    );
+    expect(read).toEqual([
+      { kind: 'equation', id: '', tex: 'x = 1' },
+      p([t('Said of it')], 'caption'),
+    ]);
   });
 });

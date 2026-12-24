@@ -659,7 +659,7 @@ fn what_is_said_on_the_page_holds_over_what_the_text_says_of_a_picture_and_a_tab
     assert!(picture.0.abs() < 0.1 && (picture.1 - 84.0).abs() < 0.1 && picture.2 == json!(0.3), "{picture:?}");
     assert!(table.0.abs() < 0.1 && (table.1 - 140.0).abs() < 0.1 && table.2 == json!(0.5), "{table:?}");
     let said = json!({"wide": 0.6, "align": "end"});
-    let [picture, table] = of(json!([on("picture", 0, said.clone()), on("table", 1, said)]));
+    let [picture, table] = of(json!([on("picture", 0, said.clone()), on("table", 2, said)]));
     for (x, width, wide) in [picture, table] {
         assert!((x - 112.0).abs() < 0.1 && (width - 168.0).abs() < 0.1 && wide == json!(0.6), "{x} {width} {wide}");
     }

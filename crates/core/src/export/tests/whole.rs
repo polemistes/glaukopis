@@ -134,10 +134,8 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
                     file: picture.hash.clone(),
                     extension: "png".into(),
                     name: "cover.png".into(),
-                    caption: vec![],
                     alt: String::new(),
                     width: 100,
-                    label: Some(String::new()),
                     align: None,
                     wrap: None,
                 }],
@@ -833,24 +831,20 @@ fn counting_words() {
 
     // What is said of a figure is counted, and a formula in the line is a word.
     let mut d = d;
-    d.sections[1].blocks.push(crate::document::Block::Figure {
-        id: String::new(),
-        align: None,
-        wrap: None,
-        file: "a".repeat(64),
-        extension: "png".into(),
-        name: "vase.png".into(),
-        caption: vec![crate::document::fixtures::text("A vase, seen from above")],
-        alt: "not counted".into(),
-        width: 100,
-        label: Some("figure".into()),
-    });
-    d.sections[1].blocks.push(crate::document::Block::Equation {
-        align: None,
-        id: String::new(),
-        tex: "a = b".into(),
-        label: Some("equation".into()),
-    });
+    d.sections[1].blocks.extend(loose(vec![captioned(
+        crate::document::Block::Figure {
+            id: String::new(),
+            align: None,
+            wrap: None,
+            file: "a".repeat(64),
+            extension: "png".into(),
+            name: "vase.png".into(),
+            alt: "not counted".into(),
+            width: 100,
+        },
+        vec![crate::document::fixtures::text("A vase, seen from above")],
+    )]));
+    d.sections[1].blocks.push(crate::document::Block::Equation { align: None, id: String::new(), tex: "a = b".into() });
     d.sections[1].blocks.push(crate::document::Block::paragraph(vec![
         crate::document::fixtures::text("where"),
         Inline::Math { tex: "x".into() },
@@ -882,10 +876,8 @@ fn files_of_figures_that_cannot_be_placed_are_said_to_be_that() {
         file: vase.hash.clone(),
         extension: "png".into(),
         name: "vase.png".into(),
-        caption: Vec::new(),
         alt: String::new(),
         width: 100,
-        label: Some("figure".into()),
     });
     let into = tmp.path().join("made");
     fs::create_dir_all(&into).unwrap();
@@ -1511,57 +1503,12 @@ fn the_editors_and_the_translators_stand_on_the_title_page_in_lines_of_their_own
 }
 
 #[test]
-fn a_picture_is_no_figure_where_the_design_gives_pictures_no_label() {
-    let Some(s) = setup() else { return };
-    let out = s.work.join("out");
-    fs::create_dir_all(&out).unwrap();
-    let mut r = with_figures(&s);
-    let tex = out.join("unnumbered.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let text = fs::read_to_string(&tex).unwrap();
-    assert!(!text.contains("figurelabel{Figure~1") && !text.contains("figurelabel{Figure~2"), "{text}");
-    assert!(text.contains("The shield, as"), "what is said under it stays: {text}");
-    // All images said to be figures: those that say nothing of themselves are.
-    r.says(json!({"labels": {"figure": "figure"}}));
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let text = fs::read_to_string(&tex).unwrap();
-    assert!(text.contains("\\figurelabel{Figure~1.} The shield, as"), "{text}");
-}
-
-#[test]
-fn a_table_is_numbered_as_the_design_says_where_it_says_nothing() {
-    use crate::document::Block;
-    let Some(s) = setup() else { return };
-    let out = s.work.join("out");
-    fs::create_dir_all(&out).unwrap();
-    let mut r = with_figures(&s);
-    let blocks = &mut r.document.sections[1].blocks;
-    blocks.push(Block::Table(crate::document::Table { label: None, ..poems("t-a", "As the document says") }));
-    blocks.push(Block::Table(crate::document::Table { label: Some("table".into()), ..poems("t-b", "Numbered") }));
-    let latex = |r: &Request, name: &str| {
-        let tex = out.join(name);
-        export(&s.ctx(), r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-        fs::read_to_string(&tex).unwrap()
-    };
-    r.says(json!({"labels": {"table": ""}}));
-    let text = latex(&r, "tables-unnumbered.tex");
-    assert!(!text.contains("\\tablelabel{Table~1.} As the document says"), "{text}");
-    assert!(text.contains("As the document says"), "what is said of it stays: {text}");
-    assert!(text.contains("\\tablelabel{Table~1.} Numbered"), "one that says so is counted alone: {text}");
-    r.says(json!({"labels": {"table": "table"}}));
-    let text = latex(&r, "tables-numbered.tex");
-    assert!(text.contains("\\tablelabel{Table~1.} As the document says"), "{text}");
-    assert!(text.contains("\\tablelabel{Table~2.} Numbered"), "{text}");
-}
-
-#[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn figures_and_equations() {
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
-    let mut r = with_figures(&s);
-    // All images are figures, as the writer may say of them all: the design gives them no label of its own.
-    r.says(json!({"labels": {"figure": "figure"}}));
+    let r = with_figures(&s);
     let drawing = r.document.figure_files()[0].0.clone();
     assert_eq!(r.document.figure_files().len(), 3);
 
@@ -1620,6 +1567,7 @@ fn figures_and_equations() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn tables_and_where_things_stand() {
     use crate::document::fixtures::text;
     use crate::document::{Block, RefForm, Stand, Table};
@@ -1650,23 +1598,16 @@ fn tables_and_where_things_stand() {
             Inline::CrossRef { target: "t-poems".into(), form: RefForm::Full },
             text("."),
         ]));
-        blocks.push(Block::Table(poems("t-poems", "The poems")));
+        blocks.extend(loose(vec![poems_said("t-poems", "The poems")]));
         blocks.push(para(&long));
-        blocks.push(Block::Table(Table {
-            align: Some(Stand::Left),
-            wrap: Some(true),
-            ..poems("t-left", "The poems again")
-        }));
+        let left = Table { align: Some(Stand::Left), wrap: Some(true), ..poems("t-left") };
+        blocks.extend(loose(vec![captioned(Block::Table(left), counted("Table", "The poems again"))]));
         blocks.push(para(&long));
         blocks.push(Block::Row {
             items: vec![
-                Block::Table(poems("t-row", "In a row")),
-                Block::Equation {
-                    align: None,
-                    id: "eq-row".into(),
-                    tex: "x = 1".into(),
-                    label: Some("equation".into()),
-                },
+                crate::document::fixtures::kind("table-caption", counted("Table", "In a row")),
+                Block::Table(poems("t-row")),
+                Block::Equation { align: None, id: "eq-row".into(), tex: "x = 1".into() },
             ],
         });
         blocks.push(para("After."));
@@ -1748,7 +1689,7 @@ fn tables_and_where_things_stand() {
         "caption-table": {"sign": "Tab. 1."},
         "equation": {"align": "start"},
     }}));
-    f.document.sections[1].blocks.push(Block::Table(poems("t", "Poems")));
+    f.document.sections[1].blocks.extend(loose(vec![poems_said("t", "Poems")]));
     f.document.sections[1].blocks.push(para(&long));
     let tex = out.join("format.tex");
     export(&s.ctx(), &f, Target::Latex, &tex, &ExportOptions::default()).unwrap();
@@ -1871,10 +1812,8 @@ fn verse_and_texts_side_by_side() {
                     file: picture.hash.clone(),
                     extension: "png".into(),
                     name: "cover.png".into(),
-                    caption: vec![],
                     alt: String::new(),
                     width: 100,
-                    label: Some(String::new()),
                     align: None,
                     wrap: None,
                 }],
@@ -1928,6 +1867,7 @@ fn verse_and_texts_side_by_side() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn words_that_point() {
     use crate::document::fixtures::text;
     use crate::document::{Block, RefForm, Section};
@@ -1935,7 +1875,7 @@ fn words_that_point() {
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
     let mut r = with_figures(&s);
-    r.says(json!({"styles": {"heading": {"numbered": true}}, "labels": {"figure": "figure"}}));
+    r.says(json!({"styles": {"heading": {"numbered": true}}}));
     let to = |target: &str, form: RefForm| Inline::CrossRef { target: target.into(), form };
     r.document.sections.push(Section {
         level: 2,

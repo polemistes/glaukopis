@@ -71,13 +71,14 @@ adjust-group-columns = Columns
 adjust-group-places = Place
 adjust-group-shapes = Shape
 adjust-group-grid = Grid
-# Of images, tables and formulas: how they are counted.
+# Of a level: how its elements are counted.
 adjust-group-counted = Numbers
 adjust-group-pages = Pages
 adjust-group-fonts = Fonts
 adjust-group-folds = Folds
 adjust-group-spine = Spine
-adjust-group-labels = Labels
+# Of the whole document: what the caption of an image, a table and an equation begins with, "Figure 1.".
+adjust-group-captions = Captions
 
 ## Letters.
 
@@ -257,17 +258,13 @@ adjust-heading-number = Number
     .also = numbering, counter
 adjust-element-number = Number
     .also = numbering, counter
-adjust-formula-number = Form of the number
-    .also = equation number
-# The label of an image or a table: Figure, Table, one of the writer's own, or none; of a formula, its number or none.
-adjust-label = Label
-    .also = caption, figure, table
-adjust-formula-label = Number
-    .also = equation number
-# Of the whole document: the label of all images, all tables and all formulas that say none of their own.
-adjust-label-figure = Images
-adjust-label-table = Tables
-adjust-label-equation = Formulas
+# What a caption begins with, under Captions: of images, of tables and of equations.
+adjust-caption-figure = Images
+    .also = figure, label, number, count
+adjust-caption-table = Tables
+    .also = label, number, count
+adjust-caption-equation = Equations
+    .also = formula, number, count
 adjust-sign-room = Room after it
     .also = bullet
 adjust-sign-apart = Outside the text
@@ -277,7 +274,8 @@ adjust-sign-over = On a line of its own
 # Of the name of a level or an other part: how its number stands to it, chosen in the words of the panel Levels (levels-together-…).
 adjust-set-together = Set together
     .also = number beside the name, alongside, above, on the same line
-adjust-sign-first = Number at the left
+# Of a formula whose caption stands beside it.
+adjust-sign-first = Caption at the left
     .also = equation number
 adjust-tabs = Tabs
     .also = leader, dots
@@ -302,8 +300,15 @@ adjust-run-room = Room before that text
 adjust-entry = Entry text
     .also = leader, dots, table of contents
 adjust-field-number = Number
+# How many there have been by now with the same words before it.
+adjust-field-count = Count
 adjust-field-name = Name
 adjust-field-page = Page number
+adjust-field-title = Title
+adjust-field-author = Author
+# Of what captions begin with: the name and the number of what stands over it in the document, as the writer calls that: Chapter.
+adjust-field-name-of = { $name }: name
+adjust-field-number-of = { $name }: number
 
 ## A word.
 
@@ -535,9 +540,6 @@ adjust-continued-from = Continued from page
 adjust-shrink = Shrink to fit, down to
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
 adjust-fits = Make smaller to fit
-# Of images, tables and formulas: in each of which level they are counted from 1 again, "Never" or a level by its name.
-adjust-again = Restart numbering in
-    .also = copyfitting, autofit, scale text
 adjust-box-away = Distance from text
     .also = wrap, runaround, offset
 adjust-away-none = Over the text

@@ -24,7 +24,11 @@
  *
  * Texts side by side are `#+BEGIN_parallel` with `#+BEGIN_left` and
  * `#+BEGIN_right` in it; figures, formulas and tables side by side
- * `#+BEGIN_row`; a page or column break `#+BREAK: page`.
+ * `#+BEGIN_row`; a page or column break `#+BREAK: page`. A caption, which is
+ * a paragraph after an image or a formula and before a table, is written as
+ * Org has it, `#+CAPTION:` before the thing; one of which something is said, a
+ * second one, and one that stands by itself are blocks as other paragraphs
+ * are.
  */
 
 import type {
@@ -38,7 +42,7 @@ import type {
   TableBlock,
   TableCell,
 } from '$lib/api/text';
-import { labelOf, type Labelled } from '$lib/project/model/schema';
+import { captioned, captionedOf, captionKind, type Captioned } from '$lib/project/model/captions';
 import { groupingOf, KIND_FACTS, type BasedKind } from '$lib/project/model/families';
 import type { Numbering } from '$lib/api/text';
 import { escapeCodeLine, isConstruct, isEscapedLine, slug, unescapeCodeLine } from './escape';
@@ -439,25 +443,23 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
 
 const STAND: readonly string[] = ['left', 'center', 'right'];
 
-/** A label as it is written on the line of settings: none is an empty string, so that a label of one's own may be called anything. */
-const labelValue = (label: string | null | undefined): Value | undefined =>
-  label === '' ? { json: '' } : (label ?? undefined);
+/** Whether a paragraph is a caption of the kind that what it stands beside has from the start, of which nothing more is said. */
+const isPlainCaption = (b: Block | undefined, of: Captioned): b is ParagraphBlock =>
+  b?.kind === 'paragraph' &&
+  b.name === captionKind(of) &&
+  holds(b) &&
+  !settingsKey(b) &&
+  !b.indent &&
+  !b.new &&
+  !b.done;
 
-/** A label read from the line of settings, or from `numbered` as an earlier version wrote it (`labelOf`). */
-function labelRead(said: Map<string, unknown>, kind: Labelled): { label?: string } {
-  const named = said.get('label');
-  const label =
-    named !== undefined
-      ? (str(named) ?? null)
-      : labelOf({ numbered: bool(said.get('numbered')) }, kind);
-  return label === null ? {} : { label };
-}
+/** A caption as Org has it, on lines before what it is said of. */
+const captionLines = (caption: ParagraphBlock | null, ctx: TextContext): string[] =>
+  caption ? prose(caption.content, ctx).map((l) => `#+CAPTION: ${l}`.trimEnd()) : [];
 
-function figureLines(f: FigureBlock, ctx: TextContext): string[] {
-  const caption = f.caption.length ? prose(f.caption, ctx) : [];
+function figureLines(f: FigureBlock): string[] {
   const file = `pictures/${f.file}${f.extension ? `.${f.extension}` : ''}`;
   return [
-    ...caption.map((l) => `#+CAPTION: ${l}`.trimEnd()),
     ...(f.id ? [`#+NAME: fig:${f.id}`] : []),
     ...attrLine([
       ['width', f.width],
@@ -465,7 +467,6 @@ function figureLines(f: FigureBlock, ctx: TextContext): string[] {
       ['wrap', f.wrap],
       ['alt', f.alt],
       ['file-name', f.name],
-      ['label', labelValue(f.label)],
     ]),
     `[[file:${file.replace(/[\\[\]]/g, (c) => `\\${c}`)}]]`,
   ];
@@ -473,16 +474,7 @@ function figureLines(f: FigureBlock, ctx: TextContext): string[] {
 
 function equationLines(e: EquationBlock): string[] {
   const tex = e.tex.trim();
-  const multi = tex.includes('\n');
-  // With a number it is an equation of LaTeX, and with none one without; as for all formulas it is a display.
-  const env = e.label === 'equation' ? 'equation' : e.label === '' ? 'equation*' : null;
-  const body = env
-    ? multi
-      ? [`\\begin{${env}}`, ...tex.split('\n'), `\\end{${env}}`]
-      : [`\\begin{${env}} ${tex} \\end{${env}}`]
-    : multi
-      ? ['\\[', ...tex.split('\n'), '\\]']
-      : [`\\[ ${tex} \\]`];
+  const body = tex.includes('\n') ? ['\\[', ...tex.split('\n'), '\\]'] : [`\\[ ${tex} \\]`];
   return [...(e.id ? [`#+NAME: eq:${e.id}`] : []), ...attrLine([['align', e.align]]), ...body];
 }
 
@@ -521,18 +513,15 @@ function headerModel(rows: TableCell[][]): {
 }
 
 function tableLines(t: TableBlock, ctx: TextContext): string[] {
-  const caption = t.caption.length ? prose(t.caption, ctx) : [];
   const model = headerModel(t.rows);
   const aligns: [number, number, string][] = [];
   t.rows.forEach((r, ri) => r.forEach((c, ci) => c.align && aligns.push([ri, ci, c.align])));
   const head = [
-    ...caption.map((l) => `#+CAPTION: ${l}`.trimEnd()),
     ...(t.id ? [`#+NAME: tab:${t.id}`] : []),
     ...attrLine([
       ['width', t.width || undefined],
       ['align', t.align],
       ['wrap', t.wrap],
-      ['label', labelValue(t.label)],
       ['header-columns', model.column ? 1 : undefined],
       ['headers', model.cells ? { json: model.cells } : undefined],
       ['aligns', aligns.length ? { json: aligns } : undefined],
@@ -757,13 +746,17 @@ export function bodyLines(blocks: readonly Block[], ctx: TextContext): string[] 
   const items: string[][] = [];
   let before: Before | null = null;
   let k = 0;
+  /** The caption of a table that stands at a place, written with the table after it. */
+  const ofTable = (at: number) =>
+    blocks[at + 1]?.kind === 'table' && isPlainCaption(blocks[at], 'table');
   while (k < blocks.length) {
     const b = blocks[k];
-    if (b.kind === 'paragraph') {
+    if (b.kind === 'paragraph' && !ofTable(k)) {
       let end = k + 1;
       while (end < blocks.length) {
         const next = blocks[end];
-        if (next.kind !== 'paragraph' || settingsKey(next) !== settingsKey(b)) break;
+        if (next.kind !== 'paragraph' || settingsKey(next) !== settingsKey(b) || ofTable(end))
+          break;
         end++;
       }
       const got = stretchLines(blocks.slice(k, end) as ParagraphBlock[], ctx, before);
@@ -774,9 +767,18 @@ export function bodyLines(blocks: readonly Block[], ctx: TextContext): string[] 
     }
     before = null;
     k++;
+    if (b.kind === 'paragraph') {
+      items.push([...captionLines(b, ctx), ...tableLines(blocks[k++] as TableBlock, ctx)]);
+      continue;
+    }
+    const after = blocks[k];
+    const caption =
+      b.kind !== 'table' && captionedOf(b) && isPlainCaption(after, 'figure') ? after : null;
+    if (caption) k++;
     if (b.kind === 'break') items.push([`#+BREAK: ${b.what}`]);
-    else if (b.kind === 'figure') items.push(figureLines(b, ctx));
-    else if (b.kind === 'equation') items.push(equationLines(b));
+    else if (b.kind === 'figure') items.push([...captionLines(caption, ctx), ...figureLines(b)]);
+    else if (b.kind === 'equation')
+      items.push([...captionLines(caption, ctx), ...equationLines(b)]);
     else if (b.kind === 'table') items.push(tableLines(b, ctx));
     else if (b.kind === 'row') items.push(['#+BEGIN_row', ...bodyLines(b.items, ctx), '#+END_row']);
     else if (b.kind === 'parallel')
@@ -904,7 +906,7 @@ function standOf(v: unknown): Stand | undefined {
 }
 
 /** A figure from its line and what stands before it. */
-function figureOf(path: string, p: Pending, ctx: TextContext): FigureBlock {
+function figureOf(path: string, p: Pending): FigureBlock {
   const file = path.replace(/\\(.)/g, '$1').replace(/^pictures\//, '');
   const base = file.slice(file.lastIndexOf('/') + 1);
   const dot = base.lastIndexOf('.');
@@ -920,16 +922,17 @@ function figureOf(path: string, p: Pending, ctx: TextContext): FigureBlock {
     file: dot > 0 ? file.slice(0, file.length - (base.length - dot)) : file,
     extension: dot > 0 ? base.slice(dot + 1) : '',
     name: str(said.get('file-name')) ?? '',
-    caption: captionOf(p, ctx),
     alt: str(said.get('alt')) ?? '',
     width: width !== undefined && width > 0 ? Math.min(100, Math.max(10, Math.round(width))) : 100,
-    ...labelRead(said, 'figure'),
   };
 }
 
-function captionOf(p: Pending, ctx: TextContext): Inline[] {
-  if (!p.captions.length) return [];
-  return readContentLines(p.captions, 'prose', ctx.reading).filter((i) => i.kind !== 'footnote');
+/** Something with the caption that stood before it as Org has them, `#+CAPTION:`: a paragraph of its own, after it, and before a table. */
+function withCaption(thing: Block & { kind: Captioned }, p: Pending, ctx: TextContext): Block[] {
+  const content = p.captions.length ? readContentLines(p.captions, 'prose', ctx.reading) : [];
+  return content.length
+    ? captioned(thing, makeParagraph(content, captionKind(thing.kind)))
+    : [thing];
 }
 
 /** A cell's content from its lines. */
@@ -1001,7 +1004,6 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
   return {
     kind: 'table',
     id: p.name?.startsWith('tab:') ? p.name.slice(4) : '',
-    caption: captionOf(p, ctx),
     rows: rows.map((r) =>
       r.map((c) => ({
         content: c.content,
@@ -1011,7 +1013,6 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
         ...(c.align ? { align: c.align } : {}),
       })),
     ),
-    ...labelRead(said, 'table'),
     ...(align ? { align } : {}),
     ...(wrap !== undefined ? { wrap } : {}),
     width: width !== undefined && width > 0 ? Math.min(100, Math.max(10, Math.round(width))) : 0,
@@ -1414,7 +1415,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       const rows: string[] = [];
       while (i < all.length && all[i].trim().startsWith('|')) rows.push(all[i++]);
       const table = tableOf(rows, false, pending, ctx);
-      push(table ? [table] : []);
+      push(table ? withCaption(table, pending, ctx) : []);
       continue;
     }
 
@@ -1423,7 +1424,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       while (j < all.length && /^[+|]/.test(all[j].trim())) j++;
       const table = tableOf(all.slice(i, j), true, pending, ctx);
       if (table) {
-        push([table]);
+        push(withCaption(table, pending, ctx));
         i = j;
         continue;
       }
@@ -1450,8 +1451,6 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     }
 
     if (construct && /^\\begin\{equation\*?\}/.test(t)) {
-      // An equation of LaTeX has a number, and one with a star none.
-      const label = /^\\begin\{equation\*\}/.test(t) ? '' : 'equation';
       let j = i;
       while (j < all.length && !/\\end\{equation\*?\}/.test(all[j])) j++;
       const text = all
@@ -1465,15 +1464,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       const tex = text.trim();
       push(
         tex
-          ? [
-              {
-                kind: 'equation',
-                id,
-                tex,
-                label,
-                ...(align ? { align } : {}),
-              } satisfies EquationBlock,
-            ]
+          ? withCaption({ kind: 'equation', id, tex, ...(align ? { align } : {}) }, pending, ctx)
           : [],
       );
       i = j + 1;
@@ -1494,14 +1485,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
       const tex = text.trim();
       push(
         tex
-          ? [
-              {
-                kind: 'equation',
-                id,
-                tex,
-                ...(align ? { align } : {}),
-              } satisfies EquationBlock,
-            ]
+          ? withCaption({ kind: 'equation', id, tex, ...(align ? { align } : {}) }, pending, ctx)
           : [],
       );
       i = j + 1;
@@ -1519,7 +1503,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
         pending.said.has('width') ||
         IMAGE.test(pic[1]))
     ) {
-      push([figureOf(pic[1], pending, ctx)]);
+      push(withCaption(figureOf(pic[1], pending), pending, ctx));
       i++;
       continue;
     }
@@ -1586,10 +1570,8 @@ export function targetsOf(blocks: readonly Block[], into = new Map<string, Point
     if (b.kind === 'paragraph') line(b.content);
     else if (b.kind === 'figure') {
       if (b.id) into.set(b.id, 'fig');
-      line(b.caption);
     } else if (b.kind === 'table') {
       if (b.id) into.set(b.id, 'tab');
-      line(b.caption);
       for (const row of b.rows) for (const cell of row) targetsOf(cell.content, into);
     } else if (b.kind === 'equation' && b.id) into.set(b.id, 'eq');
     else if (b.kind === 'row') targetsOf(b.items, into);

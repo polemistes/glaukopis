@@ -10,7 +10,6 @@ const figure: FigureBlock = {
   file: HASH,
   extension: 'png',
   name: 'A picture',
-  caption: [{ kind: 'text', text: 'said', marks: { taken: { passage: 'p3' } } }],
   alt: '',
   width: 100,
 };
@@ -31,13 +30,19 @@ const blocks: Block[] = [
   },
   { kind: 'paragraph', name: 'text', indent: 0, content: [] },
   figure,
+  {
+    kind: 'paragraph',
+    name: 'caption',
+    indent: 0,
+    content: [{ kind: 'text', text: 'said', marks: { taken: { passage: 'p3' } } }],
+  },
 ];
 
-/** The marks of every run of words, those of a note and of a caption with them. */
+/** The marks of every run of words, those of a note with them. */
 function marksOf(list: Block[]): string[] {
   const out: string[] = [];
   for (const b of list) {
-    const lines = b.kind === 'paragraph' ? b.content : b.kind === 'figure' ? b.caption : [];
+    const lines = b.kind === 'paragraph' ? b.content : [];
     for (const i of lines) {
       if (i.kind === 'text') out.push(...Object.keys(i.marks));
       if (i.kind === 'footnote')
@@ -54,6 +59,7 @@ describe('a text as plain text', () => {
       'quote',
       'text',
       'figure',
+      'caption',
     ]);
     expect(marksOf(plain)).toEqual(['em', 'strong']);
     const first = plain[0];

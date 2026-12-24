@@ -10,7 +10,7 @@ use super::types_tests::{filled, of_style, of_type, of_type_with, tried};
 use super::whole_tests;
 use crate::read::design::Design;
 use crate::read::reading_tests::section;
-use glaukopis_document::fixtures::{para, text};
+use glaukopis_document::fixtures::{captioned, para, text};
 use glaukopis_document::{Block, Contributor, Document, Placed};
 
 /// The language a document is written in.
@@ -83,18 +83,17 @@ fn painted(folder: &Path, n: usize, width: u32, height: u32) -> (String, &'stati
 
 /// A picture of a text, as the writer puts it in.
 fn picture((file, extension): &(String, &str), id: &str, caption: &str, width: u8) -> Block {
-    Block::Figure {
+    let figure = Block::Figure {
         id: id.into(),
         file: file.clone(),
         extension: (*extension).into(),
         name: "a picture".into(),
-        caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
         alt: "what it shows".into(),
         width,
-        label: None,
         align: None,
         wrap: None,
-    }
+    };
+    captioned(figure, if caption.is_empty() { vec![] } else { vec![text(caption)] })
 }
 
 /// The parts, the first so many before the text and the rest after it.

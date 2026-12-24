@@ -19,6 +19,7 @@
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import type { RectLike } from '$lib/ui/floating';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { captionFor } from '$lib/document/captions';
   import { isTypeset } from '$lib/document/documents.svelte';
   import { whatTheyAre } from '$lib/document/window/what-they-are.svelte';
   import { associationMenu, linkHolderOf } from '$lib/project/associations';
@@ -584,7 +585,13 @@
         }
         if (!chosen.length) return;
         project.checkpoint();
-        for (const picture of chosen) project.addFigure(target, picture, widthFor(picture));
+        for (const picture of chosen)
+          project.addFigure(
+            target,
+            picture,
+            widthFor(picture),
+            captionFor(project, target, 'figure'),
+          );
         project.checkpoint();
       })();
       select([target]);

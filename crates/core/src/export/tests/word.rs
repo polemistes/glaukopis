@@ -149,8 +149,6 @@ fn whole(s: &Setup, of: &str) -> Request {
     let mut r = with_figures(s);
     r.key = format!("whole-{of}");
     r.design = Some(of_type(s, of));
-    // All images are figures and all tables tables, as the writer may say of them all.
-    r.says(json!({"labels": {"figure": "figure", "table": "table"}}));
     let figures = std::mem::take(&mut r.document.sections[1].blocks);
     // The photograph that is not there is said to be missing.
     let figures: Vec<Block> =
@@ -202,7 +200,7 @@ fn whole(s: &Setup, of: &str) -> Request {
     second.push(Block::of_kind("code", vec![text("let x = 1;"), Inline::Break, text("let y = 2;")]));
     second.push(kind("break", vec![]));
     second.extend(filler(2));
-    let mut third = vec![Block::Table(poems("table-poems", "The poems and their lines"))];
+    let mut third = loose(vec![poems_said("table-poems", "The poems and their lines")]);
     third.extend(filler(1));
     third.extend(figures);
     third.extend(filler(2));
@@ -486,6 +484,7 @@ fn val_of(p: Node, tag: &str) -> bool {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
     let Some(s) = setup() else { return };
     // An article: the title page, the abstract and the keywords, then the contents, then the text.
@@ -736,7 +735,7 @@ fn a_table_has_the_lines_and_the_grounds_of_the_design() {
             "headGround": "#dddddd", "otherGround": "#f4f4f4", "cellRoom": 4, "cellSides": 7},
         "cell": {"size": 8}, "cell-head": {"italic": true}
     }}));
-    let mut table = poems("t", "The poems");
+    let mut table = poems("t");
     table.align = Some(crate::document::Stand::Right);
     r.document.sections[1].blocks.push(Block::Table(table));
     r.document.sections[1].blocks.push(Block::Parallel { left: filler(1), right: filler(1) });

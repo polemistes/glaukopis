@@ -144,7 +144,7 @@ fn what_cannot_stand_on_the_line_of_the_heading_begins_under_it_as_if_nothing_we
         let Block::Paragraph { content, .. } = prose(60, n) else { panic!() };
         kind("quote", content)
     };
-    let formula = Block::Equation { id: "q".into(), tex: "a".into(), label: None, align: None };
+    let formula = Block::Equation { id: "q".into(), tex: "a".into(), align: None };
     let styles: Vec<(&str, Value, Vec<Block>)> = vec![
         ("a picture", json!({}), vec![shot(40, None, None, "It is said."), long()]),
         ("a picture beside the text", json!({}), vec![shot(30, None, Some(true), ""), long()]),

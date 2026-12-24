@@ -42,11 +42,9 @@ function normal(blocks: readonly Block[]): Block[] {
     } else if (b.kind === 'table')
       out.push({
         ...b,
-        caption: marks(b.caption),
         rows: b.rows.map((r) => r.map((c) => ({ ...c, content: normal(c.content) }))),
       });
-    else if (b.kind === 'figure') out.push({ ...b, caption: marks(b.caption) });
-    else if (b.kind === 'equation' && b.label !== 'equation') out.push({ ...b, id: '' });
+    else if (b.kind === 'equation') out.push({ ...b, id: '' });
     else if (b.kind === 'row') out.push({ ...b, items: normal(b.items) });
     else if (b.kind === 'parallel')
       out.push({ ...b, left: normal(b.left), right: normal(b.right) });

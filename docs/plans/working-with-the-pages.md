@@ -616,7 +616,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - The levels are listed by what the document calls them (`src/lib/document/levels.ts`), and none is known by its name.
 - It is in all that a text goes through: copying, search, comparing, and the readable copy of the project.
 
-### 3. Captions
+### 3. Captions (done 2026-12-24)
 
 - *Caption* and *Table caption* are kinds of paragraph as the others (`src/lib/editor/base/kinds.ts`), and an image and a
   table have no text of their own (`figure` and `table_caption` in the schema), nor an equation a number, nor any of them a
@@ -895,6 +895,16 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **What is the same on each page** has no *Box 2 of 3*, and is never kept with a place in the text.
 - **An element that is saved into a type of the writer's own** is the writer's in that document, and is not taken away with the type.
 - **A map tells of a box that is the same on each page**, so that drawing round boxes leaves the header and the page number out.
+- **What a caption begins with is words of a kind of their own, *Caption number***, by which the types say how it looks, semibold or in a
+  colour, as before. In a caption it stands as anything written by hand, and can be changed there. The kind is chosen under *Captions*, beside the
+  words. After it comes an ordinary space, or that which the words end with: the types of the program have a wide one.
+- **Images and tables are counted** as *Figure 1* in articles, papers and reports, and with the number of the chapter in a thesis, a textbook and a book.
+- **The switch *Caption* turned off** takes away all captions of the image, the table or the equation.
+- ***Add captions*** passes over what stands in the cells of a table.
+- **Where another type is chosen**, a caption that is still as the old type began it is begun as the new one says, or goes. One that words refer to
+  stays.
+- **A list of figures** has what is counted with the word for a figure before the count.
+- **A table from a file** gets a caption that begins as the document says, and then has the name of the file. One that is pasted gets none.
 
 ## To tell the owner
 
@@ -912,4 +922,8 @@ When all is finished: what could be lost of the owner's own files, and what was 
   document type is chosen again. An image that a design held itself, as a mark on a cover, is no longer in the project.
 - **The leaflet**: its front, back and flap can show new texts, or what is *Not printed*, but not what stands in the text, since its
   inside has that.
-- **In files for Word, Writer and LaTeX** the headers and the page numbers of a type are not written for now.
+- **In files for Word, Writer and LaTeX** the headers and the page numbers of a type are not written for now, and captions are written as
+  ordinary paragraphs with their numbers as they are.
+- **Documents with tables, or with images that have captions, written before this cannot be opened.** The program says so, and leaves them as they
+  are on the disk.
+- **In a preface**, which has no number, a caption in a thesis, a textbook or a book reads *Figure .1*.

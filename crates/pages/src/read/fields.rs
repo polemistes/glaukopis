@@ -317,28 +317,37 @@ impl<'a> Reader<'a> {
         for (i, block) in list.iter().enumerate() {
             self.count_block(n, block, &within.to(Step::Block(i as u32)));
         }
-        // What has no label of its own is called by the count in what is kept with it, where there is one.
         for i in 0..list.len() {
-            let id = match &list[i] {
-                Block::Figure { id, .. } | Block::Equation { id, .. } => id,
-                Block::Table(table) => &table.id,
-                _ => continue,
-            };
-            let is_called = matches!(self.targets.get(id.as_str()), Some(Target::Thing(w)) if !w.number.is_empty());
-            if id.is_empty() || is_called {
-                continue;
+            if self.to_be_called(&list[i]).is_some() {
+                let (from, to) = self.keeping_with(list, i, within);
+                self.called_by_count(list, (i, from, to));
             }
-            let (from, to) = self.keeping_with(list, i, within);
-            let kept = (i + 1..to).chain(from..i);
-            let count = kept.filter_map(|k| match &list[k] {
-                Block::Paragraph { content, .. } => {
-                    content.iter().find_map(|inline| self.counts.of.get(&std::ptr::from_ref(inline)).copied())
-                }
-                _ => None,
-            });
-            if let Some(count) = count.min() {
-                self.targets.insert(id, Target::Count(count));
+        }
+    }
+
+    /// The id of an image, a table or a formula that no count calls yet.
+    fn to_be_called(&self, block: &'a Block) -> Option<&'a str> {
+        let id = match block {
+            Block::Figure { id, .. } | Block::Equation { id, .. } => id,
+            Block::Table(table) => &table.id,
+            _ => return None,
+        };
+        let is_called = matches!(self.targets.get(id.as_str()), Some(Target::Count(_)));
+        (!id.is_empty() && !is_called).then_some(id)
+    }
+
+    /// An image, a table or a formula is called by the first count in what is kept with it, where there is one.
+    fn called_by_count(&mut self, list: &'a [Block], (i, from, to): (usize, usize, usize)) {
+        let Some(id) = self.to_be_called(&list[i]) else { return };
+        let kept = (i + 1..to).chain(from..i);
+        let count = kept.filter_map(|k| match &list[k] {
+            Block::Paragraph { content, .. } => {
+                content.iter().find_map(|inline| self.counts.of.get(&std::ptr::from_ref(inline)).copied())
             }
+            _ => None,
+        });
+        if let Some(count) = count.min() {
+            self.targets.insert(id, Target::Count(count));
         }
     }
 
@@ -349,9 +358,7 @@ impl<'a> Reader<'a> {
                     self.count_line(n, content, &|| place.clone());
                 }
             }
-            Block::Figure { caption, .. } => self.count_line(n, caption, &|| place.to(Step::Caption)),
             Block::Table(table) => {
-                self.count_line(n, &table.caption, &|| place.to(Step::Caption));
                 for (r, row) in table.rows.iter().enumerate() {
                     for (c, cell) in row.iter().enumerate() {
                         self.count_blocks(n, &cell.content, &place.to(Step::Cell(r as u32, c as u32)));
@@ -366,8 +373,11 @@ impl<'a> Reader<'a> {
                 for (k, item) in items.iter().enumerate() {
                     self.count_block(n, item, &place.to(Step::Of(k as u32)));
                 }
+                for of in self.beside_in_row(items, place) {
+                    self.called_by_count(items, of);
+                }
             }
-            Block::Equation { .. } | Block::Break { .. } => {}
+            Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
         }
     }
 

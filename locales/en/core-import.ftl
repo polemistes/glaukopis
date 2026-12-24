@@ -135,10 +135,6 @@ core-import-document-heading-notes = { $count ->
     [one] A note on a heading stands at the beginning of the text under it: a heading cannot have a note.
    *[other] { $count } notes on headings stand at the beginning of the text under it: a heading cannot have a note.
 }
-core-import-document-caption-notes = { $count ->
-    [one] A note in a caption stands there in brackets.
-   *[other] { $count } notes in captions stand there in brackets.
-}
 core-import-document-headings = { $count ->
     [one] { $count } heading in a quotation, a list or a table is brought in as a paragraph in bold.
    *[other] { $count } headings in a quotation, a list or a table are brought in as a paragraph in bold.

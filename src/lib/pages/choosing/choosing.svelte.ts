@@ -26,6 +26,7 @@ import {
   templatesDesignWith,
   type Choice,
 } from '$lib/api/templates';
+import { captionRead } from '$lib/document/captions';
 import { carriedLooked } from '$lib/document/carrying-fonts';
 import { documents, heldAt, typeIdAt } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -83,6 +84,10 @@ export class Choosing {
   options = new SvelteMap<string, Record<string, string>>();
   /** The pages made, by the type and its options (`#madeKey`); null where it could not be made. */
   made = new SvelteMap<string, Made | null>();
+  /** The types whose design says what a caption begins with, once their pages have been made. */
+  begins = new SvelteSet<string>();
+  /** Whether all that has no caption is to get one as the type is chosen: not until the writer says so. */
+  captions = $state(false);
   /** The types whose places are in view. */
   inView = new SvelteSet<string>();
   /** Whether a type is being chosen: nothing else is chosen meanwhile. */
@@ -130,6 +135,7 @@ export class Choosing {
     // What was made is of the text of another.
     if (at !== this.at) this.made.clear();
     this.at = at;
+    this.captions = false;
     this.shown = true;
     await documents.load();
     if (turn !== this.#turn) return;
@@ -219,7 +225,8 @@ export class Choosing {
     this.using = true;
     try {
       const options = takenOf(this.options.get(id) ?? {});
-      const chosen = await chooseTypeTold(this.project, this.at, id, options);
+      const captions = this.captions && this.begins.has(id);
+      const chosen = await chooseTypeTold(this.project, this.at, id, options, captions);
       if (chosen) this.close();
       return chosen;
     } finally {
@@ -267,6 +274,8 @@ export class Choosing {
     const design = offered.held
       ? (offered.held.design ?? {})
       : await templatesDesignWith(id, options);
+    if (Object.values(design.captions ?? {}).some((of) => captionRead(of).text))
+      this.begins.add(id);
     const type = offered.held?.type ?? (await documents.templateOf(id));
     const { style } = await documents.choiceRead(project, at);
     await carriedLooked(project);

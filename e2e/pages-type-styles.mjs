@@ -86,7 +86,7 @@ try {
   const ofType = rows.slice(head + 1);
   check('the styles of the type stand after the kinds at hand, under their own head', head > 0 && rows[head - 1] !== undefined, rows.slice(0, 8).join(' '));
   check('Standfirst is one of them, by that name', ofType.includes('standfirst=Standfirst'), ofType.slice(0, 12).join(' '));
-  const words = ['em', 'strong', 'foreign', 'refmark', 'note-call', 'caption-sign', 'smallcaps'];
+  const words = ['em', 'strong', 'foreign', 'refmark', 'note-call', 'smallcaps'];
   check('no style of words or of a sign is offered', !rows.some((row) => words.includes(row.split('=')[0])), rows.filter((row) => words.includes(row.split('=')[0])).join(' '));
   check('nor the text itself among them', !ofType.some((row) => row.startsWith('text=')));
   await app.screenshot('type-styles-list.png');

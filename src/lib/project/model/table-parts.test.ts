@@ -48,7 +48,6 @@ function project(rows: string[][]): Project {
   const table: TableBlock = {
     kind: 'table',
     id: 't',
-    caption: [],
     rows: rows.map((row, r) =>
       row.map((text) => ({ content: [para(text)], colspan: 1, rowspan: 1, header: r === 0 })),
     ),
@@ -288,7 +287,7 @@ describe('what is said of a part of a table', () => {
       'column-3:width': 40,
       'row-2:ground': '#eeeeee',
     });
-    const table = (q.fragment(whole, 'body')!.get(1) as Y.XmlElement).get(1) as Y.XmlElement;
+    const table = (q.fragment(whole, 'body')!.get(1) as Y.XmlElement).get(0) as Y.XmlElement;
     q.transact(() => table.delete(0, 1));
     expect(there()).toMatchObject({ 'column-3:width': 40, 'row-1:ground': '#eeeeee' });
     // What was said of a part that is not there is not taken.
@@ -313,7 +312,7 @@ describe('what is said of a part of a table', () => {
     says(long, { 'column-2:width': 90 });
     const text = long.fragment(PROJECT, 'body')!.toString();
     expect(text.match(/ part="/g)).toHaveLength(64);
-    const table = (long.fragment(PROJECT, 'body')!.get(1) as Y.XmlElement).get(1) as Y.XmlElement;
+    const table = (long.fragment(PROJECT, 'body')!.get(1) as Y.XmlElement).get(0) as Y.XmlElement;
     long.transact(() => table.delete(0, 490));
     expect(said(long)).toEqual({ 'column-2:width': 90 });
   });

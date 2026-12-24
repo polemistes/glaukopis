@@ -80,10 +80,8 @@ const figure = (file: string, name: string): Block => ({
   file,
   extension: 'png',
   name,
-  caption: [],
   alt: '',
   width: 100,
-  label: 'figure',
 });
 
 /** A library of three images, of which a figure of the project shows one, unless it has none. */

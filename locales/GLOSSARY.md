@@ -172,7 +172,7 @@ language would use, not a transliteration of the English.
 - **marks** — italics, bold, small capitals, underline, superscript,
   subscript, struck through, code: how letters look, as against kinds.
 
-## Pictures, labels, tables and formulas
+## Pictures, captions, tables and formulas
 
 - **image** — a picture kept as a file of the library, like every other
   file of it, at the top of the files unless it is moved to a folder: no
@@ -183,23 +183,18 @@ language would use, not a transliteration of the English.
 - **image in a text** — an image as it stands in a text, with what is said of
   it there, a width and a place of its own. It is called an *image* there too,
   never a *figure* (2026-12-15): the message names still say `figure` for it.
-- **label** — what an image or a table may be given, printed with its number
-  before its caption: *Figure*, *Table*, or one of the writer's own, *Map*,
-  *Plate*. Each label is counted by itself. A numbered equation has its number
-  as its label. Nothing has a label unless the writer gives it one, of it alone
-  or of all images, all tables or all formulas of a document. In Bokmål
-  *etikett*: the word the Norwegian Word has for the same thing in its dialog
-  of captions (*Etikett: Figur*, *Ny etikett…*), and so the one most writers
-  know; *figurtekst* and *bildetekst* are the caption, not the label.
 - **field** — a name or a number in a text that follows when what it says is
   another: the number of the page, the title, the name of the chapter. In Bokmål
   *felt*. The fields are called by what they say, *Page number*, *Chapter name*.
 - **count** — the field that says how many there have been by now with the same
   words before it: *Figure 3*, *Plate 3*. In Bokmål *løpenummer*, since *telling* is
   the act of counting and *nummer* is that of a chapter.
-- **figure** — said only of an image that has the label *Figure*, as in the
-  list of figures. In Bokmål *figur*.
-- **caption** — the text under an image or over a table.
+- **figure** — said only of an image that is called one in its caption, *Figure 1*, as
+  in the list of figures. In Bokmål *figur*.
+- **caption** — a paragraph that belongs to an image, a table or an equation: after an
+  image, before a table, beside an equation, where it is its number. It is a kind of
+  paragraph, *Caption* and *Table caption*. In Bokmål *bildetekst* and *tabelltekst*;
+  of all three together, as in the switch, *bildetekst*, as the Norwegian Word has it.
 - **pointer** — a reference from one place in a text to another: to an
   image, a table, an element, a page.
 - **table** — a table in the text.

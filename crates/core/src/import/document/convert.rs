@@ -296,6 +296,7 @@ fn line_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Inline> {
         };
         for b in blocks {
             match b {
+                b if is_caption_of(&b, aside) => aside.push(b),
                 Block::Paragraph { content, .. } => {
                     if !content.is_empty() {
                         apart(out);
@@ -312,10 +313,6 @@ fn line_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Inline> {
                     out.push(Inline::Math { tex });
                 }
                 Block::Table(table) => {
-                    if !table.caption.is_empty() {
-                        apart(out);
-                        out.extend(table.caption);
-                    }
                     for row in table.rows {
                         for cell in row {
                             walk(cell.content, out, aside);
@@ -332,11 +329,18 @@ fn line_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Inline> {
     join(out)
 }
 
+/// Whether a block is the caption of the figure that was put aside just before it, and goes with that.
+fn is_caption_of(block: &Block, aside: &[Block]) -> bool {
+    matches!(block, Block::Paragraph { name, .. } if name == kinds::CAPTION)
+        && matches!(aside.last(), Some(Block::Figure { .. }))
+}
+
 /// What a cell of a table can hold: paragraphs of text.
 fn paragraphs_of(blocks: Vec<Block>, aside: &mut Vec<Block>) -> Vec<Block> {
     let mut out = Vec::new();
     for b in blocks {
         match b {
+            b if is_caption_of(&b, aside) => aside.push(b),
             Block::Paragraph { content, .. } => out.push(Block::paragraph(content)),
             Block::Break { .. } => {}
             Block::Parallel { left, right } => {
@@ -503,7 +507,7 @@ impl Reading<'_, '_> {
                         continue;
                     }
                     if tag(&c[0]) == "DisplayMath" {
-                        out.push(Piece::Block(Block::Equation { id: String::new(), tex, label: None, align: None }));
+                        out.push(Piece::Block(Block::Equation { id: String::new(), tex, align: None }));
                     } else {
                         out.push(Piece::Inline(Inline::Math { tex }));
                     }
@@ -554,13 +558,9 @@ impl Reading<'_, '_> {
                                 Piece::Block(_) => None,
                             })
                             .collect();
-                        let (line, labelled) = captions::said(line, &mut self.tally.said);
-                        if let Some(mut figure) = self.figure(&c[0], title.trim(), named) {
-                            if let Block::Figure { caption, label, .. } = &mut figure {
-                                *label = labelled;
-                                *caption = line;
-                            }
-                            out.push(Piece::Block(figure));
+                        let line = captions::said(line, &mut self.tally.said);
+                        if let Some(figure) = self.figure(&c[0], title.trim(), named) {
+                            out.extend(captions::with_caption(figure, line).into_iter().map(Piece::Block));
                         } else if !line.is_empty() {
                             out.push(Piece::Block(Block::paragraph(line)));
                         }
@@ -681,10 +681,7 @@ impl Reading<'_, '_> {
                 file: picture.hash,
                 extension: picture.extension,
                 name: picture.name,
-                caption: Vec::new(),
                 alt: shows.to_owned(),
-                // One of which nothing is said has no label of its own either: it is as is said of all.
-                label: None,
                 align: None,
                 wrap: None,
             }),
@@ -944,10 +941,8 @@ impl Reading<'_, '_> {
         }
     }
 
-    /// What is said of a figure or a table: a line, in which no note
-    /// stands, and without a word and a number before it; and the label that
-    /// those give, where they stand.
-    fn said(&mut self, blocks: &[Value]) -> (Vec<Inline>, Option<String>) {
+    /// The caption of a figure or a table, as one line.
+    fn said(&mut self, blocks: &[Value]) -> Vec<Inline> {
         let converted = self.blocks(blocks);
         let line = line_of(converted, &mut self.hoisted);
         captions::said(line, &mut self.tally.said)
@@ -955,28 +950,28 @@ impl Reading<'_, '_> {
 
     /// What Pandoc calls a figure: something with a caption, most often a picture.
     fn pandoc_figure(&mut self, c: &Value, out: &mut Vec<Block>) {
-        let (caption, labelled) = self.said(list(&c[1][1]));
-        let mut within = self.blocks(list(&c[2]));
-        let figures = within.iter().filter(|b| matches!(b, Block::Figure { .. })).count();
-        if figures == 1 {
-            for b in &mut within {
-                if let Block::Figure { caption: said, alt, label, .. } = b {
-                    // What is said of it twice is said once.
-                    if captions::said_twice(alt, &document::plain(&caption)) {
-                        alt.clear();
-                    }
-                    label.clone_from(&labelled);
-                    *said = caption.clone();
+        let caption = self.said(list(&c[1][1]));
+        let within = self.blocks(list(&c[2]));
+        let one = within.iter().filter(|b| matches!(b, Block::Figure { .. })).count() == 1;
+        let several = Some(caption.clone()).filter(|caption| !one && !caption.is_empty());
+        for mut block in within {
+            if let Block::Figure { alt, .. } = &mut block
+                && one
+            {
+                // What is said of it twice is said once.
+                if captions::said_twice(alt, &document::plain(&caption)) {
+                    alt.clear();
                 }
+                out.extend(captions::with_caption(block, caption.clone()));
+            } else {
+                out.push(block);
             }
-        } else if !caption.is_empty() {
-            within.push(Block::paragraph(caption));
         }
-        out.extend(within);
+        out.extend(several.map(Block::paragraph));
     }
 
     fn table(&mut self, c: &Value, out: &mut Vec<Block>) {
-        let (caption, labelled) = self.said(list(&c[1][1]));
+        let caption = self.said(list(&c[1][1]));
         let columns: Vec<Option<Stand>> = list(&c[2]).iter().map(|spec| stand_of(&spec[0])).collect();
         let shares: f64 = list(&c[2]).iter().filter_map(|spec| inner(&spec[1]).as_f64()).sum();
         let mut rows: Vec<Vec<Cell>> = Vec::new();
@@ -993,15 +988,14 @@ impl Reading<'_, '_> {
             }
             return;
         }
-        out.push(Block::Table(Table {
+        let table = Table {
             id: String::new(),
-            label: labelled,
-            caption,
             rows,
             align: None,
             wrap: None,
             width: if shares > 0.0 { (shares * 100.0).round().clamp(10.0, 100.0) as u8 } else { 0 },
-        }));
+        };
+        out.extend(captions::with_caption(Block::Table(table), caption));
     }
 
     /// Rows of one part of a table. `heads` are the columns at the left
@@ -1082,6 +1076,7 @@ impl Reading<'_, '_> {
                     notes.push(note);
                 }
                 Piece::Block(figure @ Block::Figure { .. }) => self.hoisted.push(figure),
+                Piece::Block(caption) if is_caption_of(&caption, &self.hoisted) => self.hoisted.push(caption),
                 _ => {}
             }
         }
@@ -1547,9 +1542,6 @@ pub(super) fn convert_with(
     }
     if tally.moved > 0 {
         remarks.push(tr!("core-import-document-heading-notes", count = tally.moved));
-    }
-    if tally.said.bracketed > 0 {
-        remarks.push(tr!("core-import-document-caption-notes", count = tally.said.bracketed));
     }
     if tally.headings > 0 {
         remarks.push(tr!("core-import-document-headings", count = tally.headings));

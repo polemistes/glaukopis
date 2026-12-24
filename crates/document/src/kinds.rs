@@ -109,6 +109,9 @@ pub const CATALOGUE: &[Entry] = {
         entry("numbered", Paragraph, "list", None, "", true),
         // A point to tick, ticked or not.
         entry("todo", Paragraph, "list", None, "", true),
+        // What is said of an image, a table or an equation: after it, and before a table.
+        entry(CAPTION, Paragraph, "none", None, "Caption", false),
+        entry(TABLE_CAPTION, Paragraph, "none", Some(CAPTION), "Table Caption", false),
         entry("code", Paragraph, "code", None, "Source Code", true),
         entry("break", Paragraph, "none", None, "Section Break", false),
         entry("draft", Paragraph, "none", None, "", false),
@@ -117,9 +120,15 @@ pub const CATALOGUE: &[Entry] = {
         entry("title", Words, "words", None, "Title of a Work", false),
         entry("term", Words, "words", None, "Term", false),
         entry("mention", Words, "words", None, "Mention", false),
+        // What a caption begins with, *Figure 1.*
+        entry("caption-number", Words, "words", None, "Caption Number", false),
         entry("highlight", Words, "words", None, "", false),
     ]
 };
+
+/// The kinds of what is said of something beside it: after an image or an equation, and before a table.
+pub const CAPTION: &str = "caption";
+pub const TABLE_CAPTION: &str = "table-caption";
 
 /// The ids that some kinds had once, and what they are now.
 pub fn renamed(id: &str) -> &str {
@@ -283,6 +292,8 @@ mod tests {
                 "item",
                 "numbered",
                 "todo",
+                "caption",
+                "table-caption",
                 "code",
                 "break",
                 "draft",
@@ -290,6 +301,7 @@ mod tests {
                 "title",
                 "term",
                 "mention",
+                "caption-number",
                 "highlight"
             ]
         );

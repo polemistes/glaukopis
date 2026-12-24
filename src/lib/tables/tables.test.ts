@@ -15,12 +15,8 @@ import {
 } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import {
-  insertCitation,
-  insertEquation,
-  insertMath,
-  leaveCaption,
-} from '$lib/editor/base/commands';
+import { leaveCaption } from '$lib/editor/base/captions';
+import { insertCitation, insertEquation, insertMath } from '$lib/editor/base/commands';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { languages, t } from '$lib/i18n';
@@ -29,7 +25,7 @@ import { blocksHtml } from '$lib/figures/html';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { bodyFacts, readBody } from '$lib/project/model/text';
-import type { TableBlock } from '$lib/api/text';
+import type { Inline, TableBlock } from '$lib/api/text';
 import { addTable } from './ask';
 import {
   alignCells,
@@ -55,10 +51,10 @@ import {
 
 let views: EditorView[] = [];
 
-function editor(text = '', fragment?: Y.XmlFragment): EditorView {
+function editor(text = '', fragment?: Y.XmlFragment, captionBegins?: () => Inline[]): EditorView {
   const place = document.body.appendChild(document.createElement('div'));
   const { paragraph } = bodySchema.nodes;
-  const plugins = bodyPlugins(bodySchema, { undo: () => {}, redo: () => {} });
+  const plugins = bodyPlugins(bodySchema, { undo: () => {}, redo: () => {}, captionBegins });
   const state = fragment
     ? EditorState.create({ schema: bodySchema, plugins: [ySyncPlugin(fragment), ...plugins] })
     : EditorState.create({
@@ -73,13 +69,25 @@ function editor(text = '', fragment?: Y.XmlFragment): EditorView {
   return view;
 }
 
-/** The blocks of the text, and of a table its rows: `h` for a heading, `c` for a cell, with what they hold. */
+/** The first table of a text. */
+function tableIn(v: EditorView): Node {
+  let found: Node | undefined;
+  v.state.doc.descendants((node) => {
+    if (!found && node.type.name === 'tabular') found = node;
+    return !found;
+  });
+  return found!;
+}
+
+/** The blocks of the text, and of a table its caption and its rows: `h` for a heading, `c` for a cell, with what they hold. */
 function shape(doc: Node): string {
   const out: string[] = [];
+  let said = '';
   doc.forEach((n) => {
-    if (n.type.name === 'paragraph') out.push(`p:${n.textContent}`);
-    else if (n.type.name === 'tabular') out.push(`table(${n.firstChild!.textContent})[${rows(n)}]`);
-    else out.push(n.type.name);
+    if (n.type.name === 'tabular') out.push(`table(${said})[${rows(n)}]`);
+    else if (n.type.name !== 'paragraph') out.push(n.type.name);
+    else if (n.attrs.kind !== 'table-caption') out.push(`p:${n.textContent}`);
+    said = n.attrs.kind === 'table-caption' ? n.textContent : '';
   });
   return out.join(' ');
 }
@@ -143,8 +151,6 @@ describe('a table is put into the text', () => {
     expect($from.pos).toBe(cell(v, 0) + 2);
     // It can be pointed to.
     expect(v.state.doc.child(1).attrs.id).toMatch(/^[0-9A-Za-z]{12}$/);
-    // It is numbered as the document says.
-    expect(v.state.doc.child(1).attrs.numbered).toBeNull();
   });
 
   it('in the place of a paragraph that is empty, and of the size that was asked for', () => {
@@ -162,10 +168,19 @@ describe('a table is put into the text', () => {
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 10)));
     insertTable(POEMS, 3)(v.state, v.dispatch);
     expect(shape(v.state.doc)).toMatch(/^p:First table\(The poems\)\[.*\] p:Second$/);
-    // What is said of it is selected, to be changed.
+    // Its caption is selected, to be changed.
     const { $from, $to } = v.state.selection;
-    expect($from.parent.type.name).toBe('table_caption');
+    expect($from.parent.attrs.kind).toBe('table-caption');
     expect(v.state.doc.textBetween($from.pos, $to.pos)).toBe('The poems');
+  });
+
+  it('with a caption that begins as the document has them, and then what is said', () => {
+    const begins: Inline[] = [{ kind: 'text', text: 'Table. ', marks: {} }];
+    const v = editor('First', undefined, () => begins);
+    insertTable(POEMS)(v.state, v.dispatch);
+    expect(shape(v.state.doc)).toMatch(/^p:First table\(Table\. The poems\)/);
+    const { from, to } = v.state.selection;
+    expect(v.state.doc.textBetween(from, to)).toBe('The poems');
   });
 
   it('a table holds no table: one asked for within it stands after it', () => {
@@ -173,9 +188,8 @@ describe('a table is put into the text', () => {
     insertTable(emptyTable(1, 1, false))(v.state, v.dispatch);
     insertTable(emptyTable(1, 2, false))(v.state, v.dispatch);
     expect(shape(v.state.doc)).toBe('p:Before table()[c:] table()[c:,c:]');
-    // And so does an equation, from what is said of the table.
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 10)));
-    expect(v.state.selection.$from.parent.type.name).toBe('table_caption');
+    // And so does an equation, from a cell of the table.
+    cursorIn(v, 0);
     insertEquation(v.state, v.dispatch);
     expect(shape(v.state.doc)).toBe('p:Before table()[c:] equation table()[c:,c:]');
   });
@@ -221,15 +235,15 @@ describe('the keys in a table', () => {
     expect(v.state.selection.$from.node(-1).textContent).toBe('d');
   });
 
-  it('Tab in what is said of the table goes to its first cell, and Shift-Tab back', () => {
+  it('Tab in the caption of the table goes to its first cell, and Shift-Tab back', () => {
     const v = editor();
     insertTable(POEMS)(v.state, v.dispatch);
-    expect(v.state.selection.$from.parent.type.name).toBe('table_caption');
+    expect(v.state.selection.$from.parent.attrs.kind).toBe('table-caption');
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 4)));
     expect(tabForward(v.state, v.dispatch, v)).toBe(true);
     expect(v.state.selection.$from.node(-1).textContent).toBe('Work');
     expect(tabBack(v.state, v.dispatch, v)).toBe(true);
-    expect(v.state.selection.$from.parent.type.name).toBe('table_caption');
+    expect(v.state.selection.$from.parent.attrs.kind).toBe('table-caption');
     expect(v.state.selection.$from.parentOffset).toBe('The poems'.length);
     // In the text, the keys are not those of a table.
     const w = editor('Text');
@@ -237,11 +251,13 @@ describe('the keys in a table', () => {
     expect(tabBack(w.state, w.dispatch, w)).toBe(false);
   });
 
-  it('Enter in what is said of the table leaves the table for the text after it', () => {
+  it('Enter at the end of the caption leaves the table for the text after it', () => {
     const v = editor('Before');
     insertTable(POEMS)(v.state, v.dispatch);
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 12)));
-    expect(v.state.selection.$from.parent.type.name).toBe('table_caption');
+    expect(leaveCaption(v.state, v.dispatch)).toBe(false);
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 18)));
+    expect(v.state.selection.$from.parent.attrs.kind).toBe('table-caption');
     expect(leaveCaption(v.state, v.dispatch)).toBe(true);
     expect(shape(v.state.doc)).toMatch(/^p:Before table\(The poems\)\[.*\] p:$/);
     expect(v.state.selection.$from.parent.type.name).toBe('paragraph');
@@ -258,11 +274,13 @@ describe('the keys in a table', () => {
 
   it('a table that stands in a row beside others is left with the row', () => {
     const { row, paragraph } = bodySchema.nodes;
-    const a = tableNode(bodySchema, { ...POEMS, caption: 'One' })!;
-    const b = tableNode(bodySchema, { ...POEMS, caption: 'Two' })!;
+    const said = (words: string) =>
+      paragraph.create({ kind: 'table-caption' }, bodySchema.text(words));
+    const a = tableNode(bodySchema, POEMS)!;
+    const b = tableNode(bodySchema, POEMS)!;
     const doc = bodySchema.node('doc', null, [
       paragraph.create(null, bodySchema.text('Before')),
-      row.create(null, [a, b]),
+      row.create(null, [said('One'), a, said('Two'), b]),
     ]);
     expect(() => doc.check()).not.toThrow();
     const place = document.body.appendChild(document.createElement('div'));
@@ -274,29 +292,28 @@ describe('the keys in a table', () => {
       }),
     });
     views.push(v);
-    // In what is said of the first of the two.
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 8 + 1 + 1 + 1 + 2)));
-    expect(v.state.selection.$from.parent.type.name).toBe('table_caption');
+    // At the end of the caption of the first of the two.
+    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 8 + 1 + 1 + 3)));
+    expect(v.state.selection.$from.parent.attrs.kind).toBe('table-caption');
     expect(v.state.selection.$from.parent.textContent).toBe('One');
-    expect(tableNow(v.state)?.rows).toBe(3);
     expect(leaveCaption(v.state, v.dispatch)).toBe(true);
     expect(v.state.doc.childCount).toBe(3);
     expect(v.state.doc.child(1).type.name).toBe('row');
-    expect(v.state.doc.child(1).childCount).toBe(2);
+    expect(v.state.doc.child(1).childCount).toBe(4);
     expect(v.state.selection.$from.parent).toBe(v.state.doc.child(2));
     // Tab and the tools are those of the table the cursor is in.
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 8 + 1 + a.nodeSize + 3)));
+    v.dispatch(
+      v.state.tr.setSelection(TextSelection.create(v.state.doc, 8 + 1 + 5 + a.nodeSize + 2)),
+    );
     expect(v.state.selection.$from.parent.textContent).toBe('Two');
     expect(tabForward(v.state, v.dispatch, v)).toBe(true);
     expect(v.state.selection.$from.node(-1).textContent).toBe('Work');
     expect(tableNow(v.state)?.id).toBe(b.attrs.id);
     // Removed, the other stands by itself: a row of one is no row.
     expect(removeTable(v.state, v.dispatch)).toBe(true);
-    expect(v.state.doc.child(1).type.name).toBe('tabular');
-    expect(v.state.doc.child(1).firstChild!.textContent).toBe('One');
+    expect(shape(v.state.doc)).toMatch(/^p:Before table\(One\)\[/);
     // And that one can be removed as any other.
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 8 + 1 + 1 + 2)));
-    expect(v.state.selection.$from.parent.type.name).toBe('table_caption');
+    cursorIn(v, 0);
     expect(removeTable(v.state, v.dispatch)).toBe(true);
     expect(shape(v.state.doc)).toBe('p:Before p:');
   });
@@ -314,7 +331,7 @@ describe('the keys in a table', () => {
     expect(removeBlankTable(w.state, w.dispatch)).toBe(true);
     expect(shape(w.state.doc)).toBe('p:');
 
-    // Not from another cell than the first; not when something is written, or said of it.
+    // Not from another cell than the first; not when something is written, or its caption says something.
     const x = editor();
     insertTable(emptyTable(2, 2))(x.state, x.dispatch);
     cursorIn(x, 1);
@@ -326,7 +343,7 @@ describe('the keys in a table', () => {
     insertTable({ ...emptyTable(2, 2), caption: 'Said' })(y.state, y.dispatch);
     cursorIn(y, 0);
     expect(removeBlankTable(y.state, y.dispatch)).toBe(false);
-    expect(y.state.doc.firstChild!.type.name).toBe('tabular');
+    expect(shape(y.state.doc)).toBe('table(Said)[h:,h: / c:,c:]');
   });
 });
 
@@ -335,26 +352,27 @@ describe('the tools of a table', () => {
     const v = editor('Before');
     expect(tableNow(v.state)).toBeNull();
     insertTable(POEMS)(v.state, v.dispatch);
+    // Its caption is a paragraph beside it.
+    expect(tableNow(v.state)).toBeNull();
+    cursorIn(v, 0);
     const said = tableNow(v.state)!;
     expect(said).toMatchObject({
-      cells: false,
+      cells: true,
       rows: 3,
       columns: 3,
       headerRow: true,
       headerColumn: false,
       canJoin: false,
       canSplit: false,
-      label: null,
+      captioned: true,
       width: 0,
-      align: null,
+      align: 'left',
     });
-    cursorIn(v, 0);
-    expect(tableNow(v.state)).toMatchObject({ cells: true, align: 'left', pos: said.pos });
     cursorIn(v, 4);
     expect(tableNow(v.state)).toMatchObject({ cells: true, align: 'right' });
     // Selected as a whole, as after Backspace behind it.
     v.dispatch(v.state.tr.setSelection(NodeSelection.create(v.state.doc, said.pos)));
-    expect(tableNow(v.state)).toMatchObject({ cells: false, rows: 3, pos: said.pos });
+    expect(tableNow(v.state)).toMatchObject({ cells: false, rows: 3, align: null, pos: said.pos });
   });
 
   it('rows and columns are added and removed', () => {
@@ -362,12 +380,12 @@ describe('the tools of a table', () => {
     insertTable(POEMS)(v.state, v.dispatch);
     cursorIn(v, 4);
     addColumnAfter(v.state, v.dispatch);
-    expect(rows(v.state.doc.firstChild!)).toBe(
+    expect(rows(tableIn(v))).toBe(
       'h:Work,h>right:Lines,h:,h>right:Share / c:Iliad,c>right:15 693,c:,c>right:56,5 % / c:Odyssey,c>right:12 109,c:,c>right:43,5 %',
     );
     deleteRow(v.state, v.dispatch);
     expect(tableNow(v.state)).toMatchObject({ rows: 2, columns: 4 });
-    expect(v.state.doc.firstChild!.textContent).not.toContain('Iliad');
+    expect(tableIn(v).textContent).not.toContain('Iliad');
   });
 
   it('cells are joined and split', () => {
@@ -378,7 +396,7 @@ describe('the tools of a table', () => {
     v.dispatch(v.state.tr.setSelection(new CellSelection($a, $b)));
     expect(tableNow(v.state)).toMatchObject({ canJoin: true, canSplit: false, align: null });
     expect(mergeCells(v.state, v.dispatch)).toBe(true);
-    expect(rows(v.state.doc.firstChild!)).toBe(
+    expect(rows(tableIn(v))).toBe(
       'h:Work,h>right:Lines,h>right:Share / c×2↓2:Iliad15 693Odyssey12 109,c>right:56,5 % / c>right:43,5 %',
     );
     expect(tableNow(v.state)).toMatchObject({
@@ -389,32 +407,27 @@ describe('the tools of a table', () => {
     });
     expect(splitCell(v.state, v.dispatch)).toBe(true);
     expect(tableNow(v.state)).toMatchObject({ rows: 3, columns: 3 });
-    expect(rows(v.state.doc.firstChild!)).toMatch(
-      / \/ c:Iliad15 693Odyssey12 109,c:,c>right:56,5 % \/ c:,c:,/,
-    );
+    expect(rows(tableIn(v))).toMatch(/ \/ c:Iliad15 693Odyssey12 109,c:,c>right:56,5 % \/ c:,c:,/);
   });
 
-  it('the first row and the first column are headings or not, also from what is said of the table', () => {
+  it('the first row and the first column are headings or not', () => {
     const v = editor();
     insertTable(POEMS)(v.state, v.dispatch);
+    cursorIn(v, 1);
     const before = v.state.selection;
     expect(headingColumn(v.state, v.dispatch, v)).toBe(true);
-    expect(rows(v.state.doc.firstChild!)).toMatch(
+    expect(rows(tableIn(v))).toMatch(
       /^h:Work,h>right:Lines,.* \/ h:Iliad,c>right:15 693,.* \/ h:Odyssey,/,
     );
     expect(tableNow(v.state)).toMatchObject({ headerRow: true, headerColumn: true });
     // The cursor stays where it was.
     expect(v.state.selection.eq(before)).toBe(true);
     expect(headingRow(v.state, v.dispatch, v)).toBe(true);
-    expect(rows(v.state.doc.firstChild!)).toMatch(
-      /^h:Work,c>right:Lines,c>right:Share \/ h:Iliad,/,
-    );
+    expect(rows(tableIn(v))).toMatch(/^h:Work,c>right:Lines,c>right:Share \/ h:Iliad,/);
     expect(tableNow(v.state)).toMatchObject({ headerRow: false, headerColumn: true });
     cursorIn(v, 4);
     headingColumn(v.state, v.dispatch, v);
-    expect(rows(v.state.doc.firstChild!)).toMatch(
-      /^c:Work,c>right:Lines,c>right:Share \/ c:Iliad,/,
-    );
+    expect(rows(tableIn(v))).toMatch(/^c:Work,c>right:Lines,c>right:Share \/ c:Iliad,/);
     // Not where there is no table.
     const w = editor('Text');
     expect(headingRow(w.state, w.dispatch, w)).toBe(false);
@@ -425,11 +438,11 @@ describe('the tools of a table', () => {
     insertTable(POEMS)(v.state, v.dispatch);
     cursorIn(v, 3);
     alignCells('center')(v.state, v.dispatch);
-    expect(rows(v.state.doc.firstChild!)).toContain('c>center:Iliad');
+    expect(rows(tableIn(v))).toContain('c>center:Iliad');
     expect(tableNow(v.state)?.align).toBe('center');
     cursorIn(v, 4);
     alignCells('left')(v.state, v.dispatch);
-    expect(rows(v.state.doc.firstChild!)).toContain('c:15 693');
+    expect(rows(tableIn(v))).toContain('c:15 693');
     // Of all that are selected.
     v.dispatch(
       v.state.tr.setSelection(
@@ -437,21 +450,19 @@ describe('the tools of a table', () => {
       ),
     );
     alignCells('right')(v.state, v.dispatch);
-    expect(rows(v.state.doc.firstChild!)).toMatch(/^h>right:Work,h>right:Lines,h>right:Share \//);
+    expect(rows(tableIn(v))).toMatch(/^h>right:Work,h>right:Lines,h>right:Share \//);
   });
 
-  it('it has a label or none, as wide as it needs to be or a share of the text', () => {
+  it('it is as wide as it needs to be or a share of the text', () => {
     const v = editor();
     insertTable(POEMS)(v.state, v.dispatch);
-    expect(setTable({ label: '', width: 75 })(v.state, v.dispatch)).toBe(true);
-    expect(v.state.doc.firstChild!.attrs).toMatchObject({ label: '', width: 75 });
-    expect(tableNow(v.state)).toMatchObject({ label: '', width: 75 });
+    cursorIn(v, 0);
+    expect(setTable({ width: 75 })(v.state, v.dispatch)).toBe(true);
+    expect(tableIn(v).attrs).toMatchObject({ width: 75 });
+    expect(tableNow(v.state)).toMatchObject({ width: 75 });
     const dom = v.dom.querySelector<HTMLElement>('figure.tabular')!;
     expect(dom.dataset.width).toBe('75');
     expect(dom.style.getPropertyValue('--table-width')).toBe('75%');
-    expect(dom.dataset.label).toBeUndefined();
-    expect(dom.classList.contains('uncaptioned')).toBe(false);
-    expect(dom.querySelector('figcaption')?.textContent).toBe('The poems');
     expect(dom.querySelectorAll('th').length).toBe(3);
     expect(dom.querySelectorAll('td')[1].style.textAlign).toBe('right');
     setTable({ width: 0 })(v.state, v.dispatch);
@@ -464,6 +475,7 @@ describe('the tools of a table', () => {
   it('it stands where it is put, with the text around it or apart', () => {
     const v = editor('Before');
     insertTable(POEMS)(v.state, v.dispatch);
+    cursorIn(v, 0);
     expect(tableNow(v.state)).toMatchObject({ stands: '', flow: '', beside: 'no' });
     const dom = v.dom.querySelector<HTMLElement>('figure.tabular')!;
     // Nothing is said of it: as tables stand unless a format has them otherwise.
@@ -492,6 +504,7 @@ describe('the tools of a table', () => {
     expect(v.state.selection.$from.parent.textContent).toBe('Before');
     const w = editor();
     insertTable(POEMS)(w.state, w.dispatch);
+    cursorIn(w, 0);
     removeTable(w.state, w.dispatch);
     expect(shape(w.state.doc)).toBe('p:');
   });
@@ -517,9 +530,9 @@ describe('the tools of a table', () => {
   it('a table that was copied is given an id of its own', () => {
     const v = editor('Before');
     insertTable(POEMS)(v.state, v.dispatch);
-    const first = v.state.doc.child(1);
+    const first = tableIn(v);
     v.dispatch(v.state.tr.insert(v.state.doc.content.size, first));
-    const ids = [v.state.doc.child(1).attrs.id, v.state.doc.child(2).attrs.id];
+    const ids = [v.state.doc.child(2).attrs.id, v.state.doc.child(3).attrs.id];
     expect(ids[0]).toBe(first.attrs.id);
     expect(ids[1]).toMatch(/^[0-9A-Za-z]{12}$/);
     expect(ids[1]).not.toBe(ids[0]);
@@ -557,15 +570,15 @@ describe('what is pasted', () => {
         '<tbody><tr><td><p>Iliad</p></td><td colspan="1">15693</td></tr></tbody></table><p>After</p>',
     );
     expect(shape(doc)).toBe('p:Before table(The poems)[h:Work,h:Lines / c:Iliad,c:15693] p:After');
-    expect(doc.child(1).firstChild!.lastChild!.marks.map((m) => m.type.name)).toEqual(['em']);
+    expect(doc.child(1).lastChild!.marks.map((m) => m.type.name)).toEqual(['em']);
   });
 
   it('what has no table, and what was copied from a text of ours, is left as it is', () => {
     expect(tablesOfHtml('<p>Only text</p>')).toBe('<p>Only text</p>');
     const ours =
-      '<figure data-table="" data-id="abc" class="tabular" data-pm-slice="0 0 []"><figcaption>Said</figcaption><table><tbody><tr><td><p>a</p></td></tr></tbody></table></figure>';
+      '<figure data-table="" data-id="abc" class="tabular" data-pm-slice="0 0 []"><table><tbody><tr><td><p>a</p></td></tr></tbody></table></figure>';
     expect(tablesOfHtml(ours)).toBe(ours);
-    expect(shape(parse(ours))).toBe('table(Said)[c:a]');
+    expect(shape(parse(ours))).toBe('table()[c:a]');
     const words = '<p data-pm-slice="1 1 [&quot;tabular&quot;,{}]">in a cell</p>';
     expect(tablesOfHtml(words)).toBe(words);
   });
@@ -607,7 +620,7 @@ describe('what is pasted', () => {
     cursorIn(v, 1);
     expect(pasteText('a\tb\r\nc\td\te\n')(v.state, v.dispatch)).toBe(true);
     // The table grows by what does not fit.
-    expect(rows(v.state.doc.firstChild!)).toBe('c:,c:a,c:b,c: / c:,c:c,c:d,c:e');
+    expect(rows(tableIn(v))).toBe('c:,c:a,c:b,c: / c:,c:c,c:d,c:e');
     expect(pasteText('no tabs here')(v.state, v.dispatch)).toBe(false);
     const w = editor('Text');
     expect(pasteText('a\tb')(w.state, w.dispatch)).toBe(false);
@@ -630,7 +643,7 @@ describe('what is pasted', () => {
     // As many as a table takes are pasted.
     const most = Array.from({ length: PASTED_ROWS }, (_, i) => `${i}\tx`).join('\n');
     expect(pasteText(most)(v.state, v.dispatch)).toBe(true);
-    expect(v.state.doc.firstChild!.textContent).toContain('1999');
+    expect(tableIn(v).textContent).toContain('1999');
   });
 });
 
@@ -640,6 +653,7 @@ describe('a table in the project', () => {
     const table = tableNode(bodySchema, { ...POEMS, headerColumn: true })!;
     const doc = bodySchema.node('doc', null, [
       paragraph.create(null, bodySchema.text('Before')),
+      paragraph.create({ kind: 'table-caption' }, bodySchema.text('The poems')),
       table,
       paragraph.create(null, [
         bodySchema.text('After '),
@@ -697,12 +711,14 @@ describe('a table in the project', () => {
     p.transact(() => prosemirrorToYXmlFragment(written(), p.fragment(a, 'body')!));
 
     const blocks = readBody(p.fragment(a, 'body')!);
-    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'table', 'paragraph']);
-    const table = blocks[1] as TableBlock;
+    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'paragraph', 'table', 'paragraph']);
+    const table = blocks[2] as TableBlock;
     expect(table).toMatchObject({ kind: 'table', width: 60 });
-    expect('label' in table).toBe(false);
     expect(table.id).toMatch(/^[0-9A-Za-z]{12}$/);
-    expect(table.caption).toEqual([{ kind: 'text', text: 'The poems', marks: {} }]);
+    expect(blocks[1]).toMatchObject({
+      name: 'table-caption',
+      content: [{ kind: 'text', text: 'The poems', marks: {} }],
+    });
     expect(
       table.rows.map((r) =>
         r.map(
@@ -722,21 +738,19 @@ describe('a table in the project', () => {
       ['h11:Odyssey', 'c11right:12 109', 'c11right:43,5 %'],
     ]);
 
-    expect(p.node(a)?.set).toMatchObject([
-      { kind: 'table', id: table.id, label: null, words: 'The poems' },
-    ]);
+    expect(p.node(a)?.set).toMatchObject([{ kind: 'table', id: table.id }]);
     expect(p.node(a)?.cited).toEqual(['r1']);
 
     const html = blocksHtml(blocks);
     expect(html).toContain(
-      `<figure class="tabular" data-table data-id="${table.id}" data-width="60" style="--table-width: 60%"><figcaption>The poems</figcaption><table><tbody><tr><th><p>Work</p></th>`,
+      `<p data-kind="table-caption">The poems</p><figure class="tabular" data-table data-id="${table.id}" data-width="60" style="--table-width: 60%"><table><tbody><tr><th><p>Work</p></th>`,
     );
     expect(html).toContain(
       '<td colspan="2" style="text-align: right"><p>15 693</p><p>56,5 %</p></td>',
     );
 
     const sections = buildDocument(p, PROJECT).sections;
-    expect(sections[0].blocks.map((b) => b.kind)).toEqual(['paragraph', 'table', 'paragraph']);
+    expect(sections[0].blocks.map((b) => b.kind)).toEqual(blocks.map((b) => b.kind));
   });
 
   it('a table is put at the end of an element its file is dropped on', () => {
@@ -746,9 +760,13 @@ describe('a table in the project', () => {
     p.checkpoint();
     expect(addTable(p, a, POEMS)).toBe(true);
     const blocks = readBody(p.fragment(a, 'body')!);
-    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'table']);
-    const table = blocks[1] as TableBlock;
-    expect(table.caption).toEqual([{ kind: 'text', text: 'The poems', marks: {} }]);
+    expect(blocks.map((b) => (b.kind === 'paragraph' ? b.name : b.kind))).toEqual([
+      'text',
+      'table-caption',
+      'table',
+    ]);
+    const table = blocks[2] as TableBlock;
+    expect(blocks[1]).toMatchObject({ content: [{ kind: 'text', text: 'The poems' }] });
     expect(table.rows.length).toBe(3);
     expect(table.rows[1].map((c) => c.align ?? '')).toEqual(['', 'right', 'right']);
     expect(table.rows[0].every((c) => c.header)).toBe(true);

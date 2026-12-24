@@ -322,7 +322,7 @@ struct of settings has `#[serde(default)]`, and a new setting is such that a des
 that says nothing of it looks as before.
 
 **Levels and other parts are known by their id.** An id is never shown, and never
-read as a word. Nothing is worked out from a name, a label or a language: what
+read as a word. Nothing is worked out from a name or a language: what
 *Chapter* means is not known here.
 
 **The same document gives the same pages**, on every computer that has the same
@@ -370,10 +370,11 @@ for a `/` within a name.
 | `pages`, `uses` | The designs of pages; which of them an element has |
 | `single`, `firstLeft`, `boundRight` | Whether pages face each other, and which side the first page and the spine are at. All ask `at_left`, `opens` and `faced_by` (`sheet.rs`) |
 | `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |
-| `notes`, `contents`, `lines`, `labels`, `spine` | Notes, contents, the numbers of lines, the label of pictures, tables and formulas, the spine of a cover |
+| `notes`, `contents`, `lines`, `spine` | Notes, contents, the numbers of lines, the spine of a cover |
+| `captions` | What the caption of a picture, a table and a formula begins with (`figure`, `table`, `equation`): its `text`, and the `kind` of words that is of, by which it has its look. The window puts it in as something is added; nothing here reads it |
 
 **A style** is based on the one it names (`based`), or else on what follows from its
-name (`Design::base`): `caption-figure` on `caption`, in the end `text`. Some names
+name (`Design::base`): `heading-chapter` on `heading`, in the end `text`. Some names
 have a meaning:
 
 | Name | Is said of |
@@ -381,6 +382,7 @@ have a meaning:
 | `item-2` | the same at the second depth |
 | `note-sign` | the sign or the number before it |
 | `text-after-quote` | a paragraph that stands right after another |
+| `caption-after-equation` | a caption that goes along with a formula, which is set in this style instead of its own: as large as the text |
 | `heading-<id>`, `heading-<id>-sign`, `text-after-heading-<id>` | the name, the number and the first paragraph of a level or another part |
 | `contents-<id>` | its entry in a contents |
 | `lead` | the first words of a paragraph, where that says how many |
@@ -432,13 +434,13 @@ goes on in it is told as in any box that is full where it never comes again (`Ma
 
 **A field** stands in any text (`Inline::Field`), and is one letter of it. In a text it
 says the name and the number of what that stands in, by the id of a level; where that
-stands in none, of what the page is of. **What has a label is counted by a field, *Count***:
-how many there have been with the same before it in its paragraph, as that is printed. So the label is what the
-writer wrote, and what words that point to it say: the words up to the count, with it. All
+stands in none, of what the page is of. **Whatever is counted is counted by a field, *Count***:
+how many there have been with the same before it in its paragraph, as that is printed. Words that point to it say
+what the writer wrote before it, with the count. All
 texts are counted together, but one in a box that is counted `anew`. What a list of
-figures lists is what has the word for a figure before its count, or the label that it
-says (`contents/label`). The labels of images, tables and formulas (`labels`), which are
-counted by themselves, stand beside this until the window has taken them out.
+figures lists is what has the word for a figure before its count, or the word that it
+says (`contents/label`). A picture, a table and a formula have no number of their own: what points to
+one says the first count in what is kept with it.
 
 **A box** (`BoxDesign`, `sheet.rs`):
 
@@ -493,8 +495,8 @@ source. They are no things of the row, but stand with it (`Item::kept`, `Of::Kep
 as it is, where its caption is said to (`captionAt`), in the text, beside the text and in
 a box of its own. In line with the text only a caption goes along from before it; any other
 paragraph there stands as it would. The number at the end of the line of a formula is such a
-caption, which stands *beside*. The caption that is a picture's or a table's own, and
-the number that is a formula's own, stand in the same places until the window has taken them out.
+caption, which stands *beside*. Of what stands beside others in a row each has its own, as they stand
+among them there.
 
 **A table** has the style `table`, with all that a picture has, and besides
 (`Ruled`, `cells.rs`) its lines, the room in its cells, its grounds, and whether its

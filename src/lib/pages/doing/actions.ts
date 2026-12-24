@@ -35,10 +35,11 @@ import Trash2 from '@lucide/svelte/icons/trash-2';
 import Undo2 from '@lucide/svelte/icons/undo-2';
 import Unlink from '@lucide/svelte/icons/unlink';
 import type { Laying, MapBox } from '$lib/api/pages';
+import { addCaptions, canAddCaptions, newCaption } from '$lib/document/captions';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { KeyId } from '$lib/shell/keys.svelte';
 import type { Added } from '../adding/adding';
-import { targetOf } from '../adjusting';
+import { captionedOf, targetOf } from '../adjusting';
 import type { Adjusting } from '../adjusting.svelte';
 import { boxToLetGo } from '../boxes/letting-go';
 import { endPage, letPageEndGo, pageEndsAt } from '../ending/ending';
@@ -128,6 +129,10 @@ function endOf(lent: Lent, on: On) {
   return target?.on === 'line' ? { target, said: pageEndsAt(project, target, now?.map) } : null;
 }
 
+// ---- of what can have a caption ----
+
+const captionedIn = ({ way }: On) => (way ? captionedOf({ way }) : null);
+
 export const ACTIONS = {
   add: { name: 'doing-add', icon: FilePlus, ...lays('after') },
   addBefore: { name: 'doing-add-before', icon: FilePlusCorner, ...lays('before') },
@@ -162,7 +167,33 @@ export const ACTIONS = {
   goOn: { name: 'doing-go-on', icon: CornerDownRight, can: never, run: nothing },
   earlier: { name: 'doing-earlier', icon: ArrowLeft, can: never, run: nothing },
   later: { name: 'doing-later', icon: ArrowRight, can: never, run: nothing },
-  captions: { name: 'doing-captions', icon: Captions, can: never, run: nothing },
+  // A switch: the caption is a paragraph beside the thing, which stands there or not.
+  caption: {
+    name: 'doing-caption',
+    icon: Captions,
+    can: (_, on) => !!captionedIn(on),
+    run: (lent, on) => {
+      const { project, adjusting, taking } = lent;
+      const it = captionedIn(on);
+      if (!it) return;
+      const { element, steps, of } = it;
+      const caption = project.hasCaption(element, steps) ? null : newCaption(project, element, of);
+      const was = isTaken(lent, on);
+      let now = steps;
+      adjusting.change(() => (now = project.setCaption(element, steps, caption)));
+      if (was) taking.standsAt(now);
+    },
+    on: ({ project }, on) => {
+      const it = captionedIn(on);
+      return !!it && !!project.hasCaption(it.element, it.steps);
+    },
+  },
+  captions: {
+    name: 'doing-captions',
+    icon: Captions,
+    can: ({ project, at }) => canAddCaptions(project, at),
+    run: ({ project, at, adjusting }) => adjusting.change(() => addCaptions(project, at)),
+  },
   field: { name: 'doing-field', icon: Brackets, can: never, run: nothing },
   tie: {
     name: 'pages-tie',
@@ -213,9 +244,9 @@ export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   document: ['add', 'paste', 'captions'],
   page: ['add', 'addBefore', 'duplicate', 'copy', 'paste', 'delete', 'earlier', 'later'],
   box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn'],
-  image: ['cut', 'copy', 'paste', 'delete'],
-  table: ['cut', 'copy', 'paste', 'delete'],
-  equation: ['cut', 'copy', 'paste', 'delete'],
+  image: ['caption', 'cut', 'copy', 'paste', 'delete'],
+  table: ['caption', 'cut', 'copy', 'paste', 'delete'],
+  equation: ['caption', 'cut', 'copy', 'paste', 'delete'],
   cell: [],
   paragraph: ['field', 'tie', 'untie', 'pageEnds'],
   word: ['field', 'copy', 'tie', 'untie'],

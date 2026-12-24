@@ -30,11 +30,11 @@
     return piece.kind === 'file' ? '' : blocksHtml(piece.blocks, newTextLanguage());
   }
 
-  /** What is said of a picture. */
+  /** What a picture shows, in words. */
   function saidOf(piece: Piece): string {
     if (piece.kind !== 'figure') return '';
     const figure = piece.blocks[0];
-    return figure?.kind === 'figure' ? inlineText(figure.caption).trim() || figure.alt : '';
+    return figure?.kind === 'figure' ? figure.alt : '';
   }
 
   /** Formulas and pictures in what was drawn as HTML are given what they are shown as. */

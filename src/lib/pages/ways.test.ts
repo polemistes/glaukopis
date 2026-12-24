@@ -280,10 +280,7 @@ describe('where it stands', () => {
 });
 
 describe('a table', () => {
-  const caption = text(2, 150, [line(50, 150, 0, 3)], {
-    kind: 'caption',
-    place: { element: 'a', steps: [{ block: 2 }, 'caption'] },
-  });
+  const caption = text(1, 150, [line(50, 150, 0, 3)]);
   const map = page(1, box([first, ...tableAt(170), caption, second]));
   const cell = (row: number, n: number) => ({ cell: [row, n] as [number, number] });
 

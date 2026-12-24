@@ -379,8 +379,7 @@
     const root = document.documentElement.style;
     const say = (name: string, id: string) => root.setProperty(name, JSON.stringify(t(id)));
     say('--words-picture-absent', 'figures-picture-absent');
-    say('--words-picture-caption', 'figures-caption-placeholder');
-    say('--words-table-caption', 'tables-caption-empty');
+    say('--words-caption', 'figures-caption');
   });
 
   // The language new texts are given.

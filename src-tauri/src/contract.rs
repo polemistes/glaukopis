@@ -566,7 +566,6 @@ fn what_is_sent_is_what_the_interface_declares() {
         let steps = vec![
             Step::Name,
             Step::Block(2),
-            Step::Caption,
             Step::Cell(0, 1),
             Step::Side(1),
             Step::Of(0),
@@ -866,8 +865,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         };
         let things = vec![
             thing(MapKind::Text, 0.0, Some(vec![line.clone()])),
-            thing(MapKind::Note, 0.0, Some(vec![line.clone()])),
-            thing(MapKind::Caption, 0.0, Some(vec![line])),
+            thing(MapKind::Note, 0.0, Some(vec![line])),
             thing(MapKind::Picture, 10.0, None),
             thing(MapKind::Formula, 0.0, None),
             thing(MapKind::Table, 0.0, None),
@@ -1448,10 +1446,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                         file: picture.hash.clone(),
                         extension: "png".into(),
                         name: picture.name.clone(),
-                        caption: Vec::new(),
                         alt: String::new(),
                         width: 40,
-                        label: Some(String::new()),
                         align: None,
                         wrap: None,
                     },

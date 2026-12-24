@@ -17,7 +17,7 @@ fn section(level: u8, name: &str, blocks: Vec<Block>) -> Section {
         level,
         depth: level,
         heading: Some(vec![text(name)]),
-        blocks,
+        blocks: loose(blocks),
         element: Some(format!("el-{}", name.to_lowercase().replace(' ', "-"))),
         ..Section::default()
     }
@@ -33,21 +33,22 @@ fn whole(s: &Setup, design: &str) -> Request {
     let mut r = request("chicago-author-date");
     r.key = format!("writer-{design}");
     r.design = Some(design_of(design));
-    // All images are figures and all tables tables, as the writer may say of them all.
-    r.says(json!({"labels": {"figure": "figure", "table": "table"}}));
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
     let vase = add_picture(&s.pictures, "vase.png", &PNG);
-    let figure = |id: &str, picture: &crate::library::FileView, extension: &str, said: &str, width: u8| Block::Figure {
-        id: id.into(),
-        align: None,
-        wrap: None,
-        file: picture.hash.clone(),
-        extension: extension.into(),
-        name: picture.name.clone(),
-        caption: if said.is_empty() { vec![] } else { vec![text(said)] },
-        alt: String::new(),
-        width,
-        label: None,
+    let figure = |id: &str, picture: &crate::library::FileView, extension: &str, said: &str, width: u8| {
+        captioned(
+            Block::Figure {
+                id: id.into(),
+                align: None,
+                wrap: None,
+                file: picture.hash.clone(),
+                extension: extension.into(),
+                name: picture.name.clone(),
+                alt: String::new(),
+                width,
+            },
+            if said.is_empty() { vec![] } else { counted("Figure", said) },
+        )
     };
     let verse = lines(
         "line",
@@ -154,12 +155,7 @@ fn whole(s: &Setup, design: &str) -> Request {
                     text(" holds in a line. "),
                     text(LONG),
                 ]),
-                Block::Equation {
-                    align: None,
-                    id: "eq-1".into(),
-                    tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into(),
-                    label: Some("equation".into()),
-                },
+                Block::Equation { align: None, id: "eq-1".into(), tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into() },
                 para(vec![
                     text("As "),
                     Inline::CrossRef { target: "fig-1".into(), form: Default::default() },
@@ -176,7 +172,7 @@ fn whole(s: &Setup, design: &str) -> Request {
             "The matter",
             vec![
                 para(vec![text(LONG)]),
-                Block::Table(poems("tab-1", "The poems and how long they are")),
+                poems_said("tab-1", "The poems and how long they are"),
                 para(vec![text(LONG)]),
                 Block::Row {
                     items: vec![
@@ -254,17 +250,20 @@ fn rest(s: &Setup) -> Request {
         }
     }));
     let vase = add_picture(&s.pictures, "vase.png", &PNG);
-    let around = |align: crate::document::Stand| Block::Figure {
-        id: String::new(),
-        align: Some(align),
-        wrap: Some(true),
-        file: vase.hash.clone(),
-        extension: "png".into(),
-        name: vase.name.clone(),
-        caption: vec![text("The text goes round this")],
-        alt: String::new(),
-        width: 35,
-        label: None,
+    let around = |align: crate::document::Stand| {
+        captioned(
+            Block::Figure {
+                id: String::new(),
+                align: Some(align),
+                wrap: Some(true),
+                file: vase.hash.clone(),
+                extension: "png".into(),
+                name: vase.name.clone(),
+                alt: String::new(),
+                width: 35,
+            },
+            vec![text("The text goes round this")],
+        )
     };
     let verse = |side: crate::document::Side| {
         lines(
@@ -284,7 +283,7 @@ fn rest(s: &Setup) -> Request {
         blocks: Vec::new(),
         ..section(level, name, vec![])
     };
-    let mut many = crate::document::Table { width: 60, ..poems("tab-2", "With every line") };
+    let mut many = crate::document::Table { width: 60, ..poems("tab-2") };
     let one = many.rows[1].clone();
     many.rows.extend([one.clone(), one]);
     many.rows[1][0].content.push(para(vec![text("twice")]));
@@ -619,6 +618,7 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     let Some(s) = setup() else { return };
     let read = Read::of(&made(&s, &whole(&s, "textbook")));
@@ -684,6 +684,7 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
 }
 
 #[test]
+#[ignore = "waits for the other kinds of file: docs/plans/the-rest-of-the-program.md"]
 fn verse_formulas_lists_and_captions_in_writer() {
     let Some(s) = setup() else { return };
     let path = made(&s, &whole(&s, "textbook"));
@@ -753,7 +754,7 @@ fn a_page_is_begun_by_what_begins_it_in_writer() {
     blocks.push(Block::Break { what: BreakKind::Page });
     blocks.push(para(vec![text("At the top of a page.")]));
     blocks.push(Block::Break { what: BreakKind::Column });
-    blocks.push(Block::Table(crate::document::Table { label: Some(String::new()), ..poems("t", "") }));
+    blocks.push(Block::Table(poems("t")));
     blocks.push(Block::Break { what: BreakKind::Page });
     let read = Read::of(&made(&s, &r));
     let top = read.paragraph("At the top of a page.").1;

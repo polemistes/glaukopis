@@ -118,7 +118,6 @@ figures-targets-none = Det finns inget att hänvisa till än: ingen figur, ingen
 figures-picture-absent = Bilden finns inte på den här enheten
 # A picture that is on this computer and could not be read: the reason is what the reading said.
 figures-picture-unread = Bilden kunde inte läsas: { $reason }
-figures-caption-placeholder = Vad som sägs om bilden
 
 # One place for files (ADR 0070): the kind of an image that is a drawing.
 figures-kind-svg = SVG, en ritning
@@ -128,5 +127,3 @@ figures-versions = Versioner
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
 
-# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
-figures-number = Nummer

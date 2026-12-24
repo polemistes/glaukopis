@@ -77,17 +77,15 @@ describe('where the contributors are named in a document', () => {
           file: 'x',
           extension: 'png',
           name: 'x.png',
-          caption: [said('Photo: '), name],
           alt: '',
           width: 50,
-          label: 'figure',
         } as Block,
+        { ...paragraph(said('Photo: '), name), name: 'caption' } as Block,
       ],
       Table: [
         {
           kind: 'table',
           id: 't',
-          caption: [],
           rows: [[{ content: [paragraph(name)], colspan: 1, rowspan: 1 }]],
           width: 0,
         } as unknown as Block,

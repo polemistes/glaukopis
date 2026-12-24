@@ -44,6 +44,38 @@ pub fn kind(name: &str, content: Vec<Inline>) -> Block {
     Block::of_kind(name, content)
 }
 
+/// What a caption begins with that counts, and the words after it: *Figure 1. An owl.*
+pub fn counted(word: &str, words: &str) -> Vec<Inline> {
+    vec![text(&format!("{word} ")), count("", "1"), text(&format!(". {words}"))]
+}
+
+/// A thing with its caption, after it, or before a table: in a row of the one, for where a test puts it in a text as one
+/// block. What the text of a section is made of has the two one after the other ([`loose`]).
+pub fn captioned(thing: Block, caption: Vec<Inline>) -> Block {
+    if caption.is_empty() {
+        return thing;
+    }
+    let is_table = matches!(thing, Block::Table(_));
+    let said = kind(if is_table { kinds::TABLE_CAPTION } else { kinds::CAPTION }, caption);
+    Block::Row { items: if is_table { vec![said, thing] } else { vec![thing, said] } }
+}
+
+/// Blocks as the window hands them over: a row of one thing alone is no row.
+pub fn loose(blocks: Vec<Block>) -> Vec<Block> {
+    let mut out = Vec::new();
+    for block in blocks {
+        match block {
+            Block::Row { items } if items.iter().filter(|b| !matches!(b, Block::Paragraph { .. })).count() < 2 => {
+                out.extend(items);
+            }
+            // What stands beside others has its own beside them.
+            Block::Row { items } => out.push(Block::Row { items: loose(items) }),
+            block => out.push(block),
+        }
+    }
+    out
+}
+
 /// A line mark that says nothing; what it says is filled in after.
 pub fn mark() -> LineMarkSaid {
     LineMarkSaid::default()

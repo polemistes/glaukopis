@@ -1,0 +1,163 @@
+/**
+ * What a caption begins with. The design of a document says it, for images,
+ * for tables and for equations (`captions/figure` and the others): words with
+ * fields in them, as `@figure {count}.`, where a word after `@` is one in the
+ * language of the document; and the kind of words they are of, which says how
+ * they look. What is added gets it as a caption where the design says any, and
+ * from then on it is the writer's own.
+ */
+
+import type { Inline, ParagraphBlock, Says } from '$lib/api/text';
+import { term } from '$lib/i18n';
+import { CAPTIONED, captionKind, type Captioned } from '$lib/project/model/captions';
+import type { Begins } from '$lib/project/model/changing/captions';
+import { walkDocument } from '$lib/project/model/document';
+import type { Project } from '$lib/project/model/project.svelte';
+import { saysOf } from '$lib/project/model/schema';
+import { field, paragraph } from '$lib/project/model/text';
+import { subtree } from '$lib/project/model/tree';
+import type { NodeRecord } from '$lib/project/model/types';
+import { holderOf } from './documents.svelte';
+import { designReader } from './levels';
+
+/** What the design says that the caption of a sort of thing begins with: words, and the kind they are of; either is empty where it says none. */
+export interface CaptionSaid {
+  text: string;
+  kind: string;
+}
+/** That of what a design has there. */
+export function captionRead(said: unknown): CaptionSaid {
+  const { text, kind } = (said ?? {}) as Record<string, unknown>;
+  const word = (of: unknown) => (typeof of === 'string' ? of : '');
+  return { text: word(text), kind: word(kind) };
+}
+export const captionSaid = (project: Project, element: string, of: Captioned): CaptionSaid =>
+  captionRead(designReader(project, holderOf(project, element).holder)(`captions/${of}`));
+
+/** Words of a design in the language of a document: `@figure` is *Figur* there. */
+const inLanguage = (words: string, language: string | null | undefined): string =>
+  words.replace(
+    /@([\p{Alphabetic}-]+)/gu,
+    (_, name: string) =>
+      term(language, `document-${name}`) ?? term('en', `document-${name}`) ?? name,
+  );
+
+/** The field that stands so in the words of a design: `page`, `count`, `count-i`, `number-chapter`. */
+function fieldNamed(name: string): Inline | null {
+  const [, first, rest] = /^([a-z]+)(?:-(.+))?$/.exec(name) ?? [];
+  const says: Says | null = saysOf(first);
+  if (!says || (rest && !['count', 'name', 'number'].includes(says))) return null;
+  return field(says === 'count' ? { says, written: rest } : { says, of: rest });
+}
+
+/** Words of a design with fields in them, as a text has them. What stands in braces and is no field is words. */
+export function wordsWithFields(said: string, language: string | null | undefined): Inline[] {
+  const out: Inline[] = [];
+  const words = (text: string) => {
+    if (text) out.push({ kind: 'text', text: inLanguage(text, language), marks: {} });
+  };
+  let from = 0;
+  for (const found of said.matchAll(/\{([^{}]+)\}/g)) {
+    const one = fieldNamed(found[1].trim());
+    if (!one) continue;
+    words(said.slice(from, found.index));
+    out.push(one);
+    from = found.index + found[0].length;
+  }
+  words(said.slice(from));
+  return out;
+}
+
+/**
+ * What a caption of something in an element begins with, with a space after it to write on from: that
+ * which the design says at the end of it, as a wider one, or else an ordinary one. Nothing where the
+ * design says nothing.
+ */
+export function captionBegins(project: Project, element: string, of: Captioned): Inline[] {
+  const { text, kind } = captionSaid(project, element, of);
+  if (!text.trim()) return [];
+  const { language } = project.documentOf(element).settings;
+  const begins = text.trim();
+  // The number of an equation stands alone.
+  const room = of === 'equation' ? '' : /\s+$/u.exec(text)?.[0] || ' ';
+  if (!kind) return wordsWithFields(begins + room, language);
+  // The space to write on from is of no kind, and nor is what is written after it.
+  const marks = { kind: { name: kind, lang: '' } };
+  const words = wordsWithFields(begins, language).map((i) =>
+    i.kind === 'text' || i.kind === 'field' ? { ...i, marks } : i,
+  );
+  return room ? [...words, { kind: 'text', text: room, marks: {} }] : words;
+}
+
+/** A caption for something in an element, as its document begins them. */
+export const newCaption = (project: Project, element: string, of: Captioned): ParagraphBlock =>
+  paragraph(captionBegins(project, element, of), captionKind(of));
+
+/** The same where the design says what one begins with, and else nothing: what is added gets a caption only then. */
+export function captionFor(
+  project: Project,
+  element: string,
+  of: Captioned,
+): ParagraphBlock | null {
+  const caption = newCaption(project, element, of);
+  return caption.content.length ? caption : null;
+}
+
+// ---- of a whole document ----
+
+/** What the captions in the document of an element begin with now: read once, and so also after another type is chosen. */
+export function captionsAsNow(project: Project, at: string): Begins {
+  const now = new Map(CAPTIONED.map((of) => [of, captionFor(project, at, of)]));
+  return (of) => now.get(of) ?? null;
+}
+
+/** What has no caption in the texts of elements, by what is known of each, which is another when its text is. */
+const lacking = new WeakMap<NodeRecord, Captioned[]>();
+function lackingIn(project: Project, element: string): Captioned[] {
+  const node = project.node(element);
+  if (!node) return [];
+  const known = lacking.get(node);
+  if (known) return known;
+  const found = project.lackingCaptions(element);
+  lacking.set(node, found);
+  return found;
+}
+
+/** The elements of a document in which something has no caption that its design says how begins, each with what is to stand there. */
+function lackCaptions(project: Project, at: string): [element: string, Begins][] {
+  const begins = new Map<string, Begins>();
+  const out: [string, Begins][] = [];
+  walkDocument(project, at, ({ id }) => {
+    const found = lackingIn(project, id);
+    if (!found.length) return;
+    const { holder } = holderOf(project, id);
+    const said = begins.get(holder) ?? captionsAsNow(project, holder);
+    begins.set(holder, said);
+    if (found.some((of) => said(of))) out.push([id, said]);
+  });
+  return out;
+}
+
+/** Whether something in a document can be given a caption (`addCaptions`). */
+export const canAddCaptions = (project: Project, at: string): boolean =>
+  lackCaptions(project, at).length > 0;
+
+/** *Add captions*: a caption to each image, table and equation in a document that has none, as its design begins them. One step of undo with what is done around it. */
+export function addCaptions(project: Project, at: string) {
+  project.transact(() => {
+    for (const [element, begins] of lackCaptions(project, at)) project.addCaptions(element, begins);
+  });
+}
+
+/**
+ * The captions of a document that are still just as its design began them
+ * (`was`) begun as it begins them now, and gone where it says nothing of them
+ * any longer. What stands in an element that is typeset by itself is of that.
+ */
+export function beginCaptionsAnew(project: Project, at: string, was: Begins) {
+  const now = captionsAsNow(project, at);
+  project.transact(() => {
+    for (const element of subtree(project.tree(), at))
+      if (holderOf(project, element).holder === at) project.beginCaptionsAnew(element, was, now);
+  });
+}

@@ -121,9 +121,6 @@ core-import-document-comments = 文档的页边有批注，已略去。
 core-import-document-heading-notes = { $count ->
    *[other] 有 { $count } 条标题上的注释放在了该标题下文本的开头：标题不能带注释。
 }
-core-import-document-caption-notes = { $count ->
-   *[other] 插图或表格说明中的 { $count } 条注释以方括号的形式留在原处。
-}
 core-import-document-headings = { $count ->
    *[other] 引文、列表或表格中的 { $count } 个标题作为粗体段落引入。
 }

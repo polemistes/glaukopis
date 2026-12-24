@@ -79,4 +79,3 @@ tables-drop-on-text = Trageți un tabel pe textul căruia îi aparține
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Ce se spune despre tabel

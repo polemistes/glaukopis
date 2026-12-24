@@ -53,10 +53,8 @@ fn place_blocks(list: &mut [Block], notes: bool) {
                 place_blocks(left, notes);
                 place_blocks(right, notes);
             }
-            Block::Figure { caption, .. } => place_line(caption, notes),
-            Block::Equation { .. } | Block::Break { .. } => {}
+            Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
             Block::Table(table) => {
-                place_line(&mut table.caption, notes);
                 for row in &mut table.rows {
                     for cell in row {
                         place_blocks(&mut cell.content, notes);

@@ -35,8 +35,10 @@ import * as Y from 'yjs';
  * earlier version must not do is write notes of the old shape into such a
  * document, or read its snippets as notes. A project never says it. The
  * fourth came with the fields in a text: the number of the page, the title, a count.
+ * The fifth came with captions that are paragraphs: a table without what was said
+ * of it in it, and a row that has them among its things.
  */
-export const FORM = 4;
+export const FORM = 5;
 
 /** The marks of words that an earlier form does not know, by their names in the schema, each with the form it came with. */
 const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2 };
@@ -45,7 +47,7 @@ const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2 };
 export const formOfMark = (name: string): number => SINCE_MARKS[name] ?? 1;
 
 /** So with what stands in a text and is not words. */
-const SINCE_NODES: Readonly<Record<string, number>> = { field: 4 };
+const SINCE_NODES: Readonly<Record<string, number>> = { field: 4, tabular: 5, row: 5 };
 
 export const formOfNode = (name: string): number => SINCE_NODES[name] ?? 1;
 
@@ -173,6 +175,37 @@ export function formOfStored(state: Uint8Array | null, updates: Uint8Array[]): n
   let form = state ? formInUpdate(state) : 0;
   for (const update of updates) form = Math.max(form, formInUpdate(update));
   return Math.max(form, 1);
+}
+
+/** Whether something in a text holds a caption of the shape before the fifth form: an image with words in it, a table with a part for them. */
+function isOfOldShape(node: Y.XmlElement): boolean {
+  if (node.nodeName === 'paragraph') return false;
+  if (node.nodeName === 'figure') return node.length > 0;
+  const parts = node.toArray().filter((part) => part instanceof Y.XmlElement);
+  return parts.some((part) => part.nodeName === 'table_caption' || isOfOldShape(part));
+}
+
+/**
+ * Whether a document holds images or tables with captions of the shape before
+ * the fifth form. No editor of this version is given such a text: it would
+ * take the image or the table out of the document.
+ */
+export function holdsOldShape(doc: Y.Doc): boolean {
+  for (const node of doc.getMap('nodes').values()) {
+    const body = node instanceof Y.Map ? node.get('body') : null;
+    if (!(body instanceof Y.XmlFragment)) continue;
+    if (body.toArray().some((part) => part instanceof Y.XmlElement && isOfOldShape(part)))
+      return true;
+  }
+  return false;
+}
+
+/** That a document holds what this version no longer reads. */
+export class EarlierForm extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EarlierForm';
+  }
 }
 
 /** That a document is of a later form than this version knows, in the words of where it was met. */

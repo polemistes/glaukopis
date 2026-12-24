@@ -81,7 +81,7 @@ export function positionOf(node: Node, offset: number, end = false): number {
     const child = node.child(i);
     const length = child.isText
       ? child.text!.length
-      : signIn(node.type.name, child.type.name, (key) => child.attrs[key]).length;
+      : signIn(child.type.name, (key) => child.attrs[key]).length;
     if (!length && end && offset === at) return pos;
     if (offset < at + length) return pos + (child.isText ? offset - at : 0);
     at += length;

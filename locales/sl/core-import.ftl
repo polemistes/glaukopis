@@ -152,12 +152,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } opombe k naslovom stojijo na začetku besedila pod njimi: naslov ne more imeti opombe.
    *[other] { $count } opomb k naslovom stoji na začetku besedila pod njimi: naslov ne more imeti opombe.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Opomba v napisu ilustracije ali tabele stoji tam v oklepaju.
-    [two] { $count } opombi v napisih ilustracij ali tabel stojita tam v oklepaju.
-    [few] { $count } opombe v napisih ilustracij ali tabel stojijo tam v oklepaju.
-   *[other] { $count } opomb v napisih ilustracij ali tabel stoji tam v oklepaju.
-}
 core-import-document-headings = { $count ->
     [one] { $count } naslov v citatu, seznamu ali tabeli je uvožen kot krepek odstavek.
     [two] { $count } naslova v citatu, seznamu ali tabeli sta uvožena kot krepka odstavka.

@@ -1095,11 +1095,12 @@ export const designShown: design.DesignShown = {
   "equations": "center",
   "figures": {
     "around": false,
-    "captionOver": false,
-    "labelled": "",
     "stand": "center"
   },
   "kinds": {
+    "caption-number": {
+      "bold": true
+    },
     "character": {
       "caps": "upper"
     },
@@ -1157,8 +1158,7 @@ export const designShown: design.DesignShown = {
     "break",
     "byline",
     "caption",
-    "caption-figure",
-    "caption-table",
+    "caption-after-equation",
     "cell",
     "cell-head",
     "character",
@@ -1225,8 +1225,6 @@ export const designShown: design.DesignShown = {
   ],
   "tables": {
     "around": false,
-    "captionOver": true,
-    "labelled": "",
     "stand": "center"
   },
   "verse": {
@@ -1754,6 +1752,24 @@ export const kinds: documents.KindEntry[] = [
   },
   {
     "basedOn": null,
+    "counted": false,
+    "family": "paragraph",
+    "group": "none",
+    "id": "caption",
+    "style": "Caption",
+    "words": false
+  },
+  {
+    "basedOn": "caption",
+    "counted": false,
+    "family": "paragraph",
+    "group": "none",
+    "id": "table-caption",
+    "style": "Table Caption",
+    "words": false
+  },
+  {
+    "basedOn": null,
     "counted": true,
     "family": "paragraph",
     "group": "code",
@@ -1820,6 +1836,15 @@ export const kinds: documents.KindEntry[] = [
     "counted": false,
     "family": "words",
     "group": "words",
+    "id": "caption-number",
+    "style": "Caption Number",
+    "words": false
+  },
+  {
+    "basedOn": null,
+    "counted": false,
+    "family": "words",
+    "group": "words",
     "id": "highlight",
     "style": "",
     "words": false
@@ -1837,6 +1862,14 @@ export const template: templates.Template = {
   ],
   "description": "",
   "design": {
+    "captions": {
+      "figure": {
+        "kind": "caption-number"
+      },
+      "table": {
+        "kind": "caption-number"
+      }
+    },
     "pages": {
       "text": {
         "boxes": {
@@ -5009,6 +5042,20 @@ export const templateSummaries: templates.TemplateSummary[] = [
 export const designForType: templates.DesignForType = {
   "design": {
     "boundRight": false,
+    "captions": {
+      "equation": {
+        "kind": "",
+        "text": ""
+      },
+      "figure": {
+        "kind": "",
+        "text": ""
+      },
+      "table": {
+        "kind": "",
+        "text": ""
+      }
+    },
     "colours": {},
     "contents": {
       "label": "",
@@ -5018,11 +5065,6 @@ export const designForType: templates.DesignForType = {
     },
     "firstLeft": false,
     "fonts": {},
-    "labels": {
-      "equation": "",
-      "figure": "",
-      "table": ""
-    },
     "levels": [],
     "lines": {
       "every": 5,
@@ -5924,12 +5966,10 @@ export const readNotes: notebook.ReadNotes = {
         },
         {
           "alt": "",
-          "caption": [],
           "extension": "png",
           "file": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
           "id": "",
           "kind": "figure",
-          "label": "",
           "name": "plate.png",
           "width": 40
         }
@@ -6924,7 +6964,6 @@ export const pagesMade: pages.PagesMade = {
           {
             "block": 2
           },
-          "caption",
           {
             "cell": [
               0,
@@ -6959,7 +6998,6 @@ export const pagesMade: pages.PagesMade = {
               {
                 "block": 2
               },
-              "caption",
               {
                 "cell": [
                   0,
@@ -6992,7 +7030,6 @@ export const pagesMade: pages.PagesMade = {
               {
                 "block": 2
               },
-              "caption",
               {
                 "cell": [
                   0,
@@ -7020,10 +7057,13 @@ export const pagesMade: pages.PagesMade = {
       "height": 663.5,
       "label": "xii",
       "laid": {
+        "added": true,
         "based": "design-d1",
         "design": "page-a1",
         "once": true,
-        "own": true
+        "own": true,
+        "repeats": "two",
+        "runs": true
       },
       "moved": true,
       "numbers": {
@@ -7054,7 +7094,6 @@ export const pagesMade: pages.PagesMade = {
           {
             "block": 2
           },
-          "caption",
           {
             "cell": [
               0,
@@ -7089,7 +7128,6 @@ export const pagesMade: pages.PagesMade = {
               {
                 "block": 2
               },
-              "caption",
               {
                 "cell": [
                   0,
@@ -7122,7 +7160,6 @@ export const pagesMade: pages.PagesMade = {
               {
                 "block": 2
               },
-              "caption",
               {
                 "cell": [
                   0,
@@ -7150,12 +7187,15 @@ export const pagesMade: pages.PagesMade = {
       "height": 663.5,
       "label": "xii",
       "laid": {
+        "added": true,
         "based": "design-d1",
         "called": "Two texts and a song",
         "design": "page-a1",
         "every": "chapter",
         "once": true,
-        "own": true
+        "own": true,
+        "repeats": "two",
+        "runs": true
       },
       "moved": true,
       "numbers": {
@@ -7189,7 +7229,6 @@ export const pagesMade: pages.PagesMade = {
           {
             "block": 2
           },
-          "caption",
           {
             "cell": [
               0,
@@ -7243,7 +7282,6 @@ export const pagesMade: pages.PagesMade = {
           {
             "block": 2
           },
-          "caption",
           {
             "cell": [
               0,
@@ -7277,7 +7315,6 @@ export const pagesMade: pages.PagesMade = {
           {
             "block": 2
           },
-          "caption",
           {
             "cell": [
               0,
@@ -7403,6 +7440,19 @@ export const pagesLayings: pages.Laying[] = [
     "count": 2,
     "do": "move",
     "to": 5
+  },
+  {
+    "do": "afterRun",
+    "id": "b6"
+  },
+  {
+    "do": "repeat",
+    "repeats": "two"
+  },
+  {
+    "do": "pagesOf",
+    "element": "Hx3",
+    "id": "b7"
   },
   {
     "do": "design",
@@ -7630,7 +7680,6 @@ export const pageMaps: pages.PageMap[] = [
                 {
                   "block": 2
                 },
-                "caption",
                 {
                   "cell": [
                     0,
@@ -7692,7 +7741,6 @@ export const pageMaps: pages.PageMap[] = [
                 {
                   "block": 2
                 },
-                "caption",
                 {
                   "cell": [
                     0,
@@ -7721,68 +7769,6 @@ export const pageMaps: pages.PageMap[] = [
           },
           {
             "height": 12.0,
-            "kind": "caption",
-            "lines": [
-              {
-                "base": 90.0,
-                "height": 12.0,
-                "over": 3.0,
-                "room": 300.0,
-                "spaces": -0.5,
-                "width": 35.0,
-                "words": [
-                  [
-                    72.0,
-                    20.5,
-                    0,
-                    4
-                  ],
-                  [
-                    95.0,
-                    12.0,
-                    5,
-                    6
-                  ]
-                ],
-                "x": 72.0,
-                "y": 80.5
-              }
-            ],
-            "place": {
-              "element": "e1",
-              "steps": [
-                "name",
-                {
-                  "block": 2
-                },
-                "caption",
-                {
-                  "cell": [
-                    0,
-                    1
-                  ]
-                },
-                {
-                  "side": 1
-                },
-                {
-                  "of": 0
-                },
-                {
-                  "note": 7
-                },
-                {
-                  "made": 3
-                }
-              ]
-            },
-            "style": "text",
-            "width": 300.0,
-            "x": 72.0,
-            "y": 80.5
-          },
-          {
-            "height": 12.0,
             "kind": "picture",
             "place": {
               "element": "e1",
@@ -7791,7 +7777,6 @@ export const pageMaps: pages.PageMap[] = [
                 {
                   "block": 2
                 },
-                "caption",
                 {
                   "cell": [
                     0,
@@ -7828,7 +7813,6 @@ export const pageMaps: pages.PageMap[] = [
                 {
                   "block": 2
                 },
-                "caption",
                 {
                   "cell": [
                     0,
@@ -7889,7 +7873,6 @@ export const pageMaps: pages.PageMap[] = [
                 {
                   "block": 2
                 },
-                "caption",
                 {
                   "cell": [
                     0,
@@ -8015,7 +7998,6 @@ export const pageMaps: pages.PageMap[] = [
         {
           "block": 2
         },
-        "caption",
         {
           "cell": [
             0,
@@ -8190,7 +8172,6 @@ export const pagesNearest: pages.Nearest = {
     {
       "block": 2
     },
-    "caption",
     {
       "cell": [
         0,
@@ -8215,7 +8196,6 @@ export const pagesNearest: pages.Nearest = {
 export const textLook: pages.TextLook = {
   "across": false,
   "after": 0.0,
-  "again": "",
   "align": "justified",
   "before": 0.0,
   "begins": "text",
@@ -8330,7 +8310,6 @@ export const lookTold: pages.LookTold = {
         {
           "block": 2
         },
-        "caption",
         {
           "cell": [
             0,
@@ -8355,7 +8334,6 @@ export const lookTold: pages.LookTold = {
   "look": {
     "across": false,
     "after": 0.0,
-    "again": "",
     "align": "justified",
     "before": 0.0,
     "begins": "text",
@@ -8470,7 +8448,6 @@ export const lookLeading: pages.LookTold = {
   "look": {
     "across": false,
     "after": 0.0,
-    "again": "",
     "align": "justified",
     "before": 0.0,
     "begins": "text",
@@ -9538,6 +9515,23 @@ export const pagesKnown: pages.SettingsKnown = {
       "widths": []
     }
   },
+  "captions": {
+    "options": {},
+    "usual": {
+      "equation": {
+        "kind": "",
+        "text": ""
+      },
+      "figure": {
+        "kind": "",
+        "text": ""
+      },
+      "table": {
+        "kind": "",
+        "text": ""
+      }
+    }
+  },
   "cell": {
     "options": {
       "stands": [
@@ -9571,14 +9565,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "lists": "names",
       "of": "",
       "order": "document"
-    }
-  },
-  "labels": {
-    "options": {},
-    "usual": {
-      "equation": "",
-      "figure": "",
-      "table": ""
     }
   },
   "lines": {
@@ -9770,7 +9756,6 @@ export const pagesKnown: pages.SettingsKnown = {
     "usual": {
       "across": false,
       "after": 0.0,
-      "again": "",
       "align": "justified",
       "before": 0.0,
       "begins": "text",

@@ -129,10 +129,6 @@ core-import-document-heading-notes = { $count ->
     [one] Bir başlıktaki not, altındaki metnin başında duruyor: bir başlığın notu olamaz.
    *[other] Başlıklardaki { $count } not, altlarındaki metnin başında duruyor: bir başlığın notu olamaz.
 }
-core-import-document-caption-notes = { $count ->
-    [one] Bir şekil ya da tablo hakkında söylenenler içindeki bir not, orada köşeli parantez içinde duruyor.
-   *[other] Şekiller ya da tablolar hakkında söylenenler içindeki { $count } not, orada köşeli parantez içinde duruyor.
-}
 core-import-document-headings = { $count ->
     [one] Bir alıntı, liste ya da tablo içindeki { $count } başlık, kalın bir paragraf olarak içeri alındı.
    *[other] Bir alıntı, liste ya da tablo içindeki { $count } başlık, kalın paragraflar olarak içeri alındı.

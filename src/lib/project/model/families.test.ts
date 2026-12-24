@@ -38,6 +38,7 @@ describe('the facts of kinds', () => {
       'title',
       'term',
       'mention',
+      'caption-number',
       'highlight',
       'speaker',
       'direction',

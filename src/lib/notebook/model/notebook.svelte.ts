@@ -211,7 +211,6 @@ function imagePiece(id: string, image: SnippetImage): Piece {
         file: image.hash,
         extension: image.extension,
         name: image.name,
-        caption: [],
         alt: image.alt ?? '',
         width: widthFor(image),
       },

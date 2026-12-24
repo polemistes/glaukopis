@@ -106,6 +106,11 @@
       "about-the-author": {"page": "opening", "then": ["text"], "begins": "page"}
     },
     "notes": {"again": "chapter"},
+    "captions": {
+      "figure": {"text": "@figure {number-chapter}.{count}\u2002"},
+      "table": {"text": "@table {number-chapter}.{count}\u2002"},
+      "equation": {"text": "({number-chapter}.{count})"}
+    },
     "styles": {
       "text": {"size": 10.5, "lineSpacing": 13.5, "indentFirst": 12, "grid": true},
       "heading-part": {
@@ -155,9 +160,6 @@
       "figure": {"before": 13.5, "after": 13.5, "grid": false},
       "table": {"before": 13.5, "after": 13.5, "grid": false},
       "caption": {"size": 9.5, "lineSpacing": 12, "grid": false},
-      "caption-figure": {"sign": "@figure 1.1", "again": "chapter"},
-      "caption-table": {"sign": "@table 1.1", "again": "chapter"},
-      "equation": {"sign": "(1.1)", "again": "chapter"},
       "note": {"size": 9, "lineSpacing": 11, "grid": false},
       "reference": {"grid": false},
       "title-page-title": {"weight": 400, "before": 110},

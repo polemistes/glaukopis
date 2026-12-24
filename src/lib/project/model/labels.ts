@@ -192,4 +192,6 @@ export interface Pointed {
   /** Of a count: the how manieth in its element it is, by which it is found where it has no id yet, and what it counts. */
   nth?: number;
   label?: string;
+  /** Of a count that stands in the caption of something: it is that which is pointed to. */
+  inCaption?: true;
 }

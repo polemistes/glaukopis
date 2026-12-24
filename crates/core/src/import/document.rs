@@ -314,14 +314,12 @@ pub struct Imported {
     pub pictures: Vec<String>,
 }
 
-/// What a caption begins with that is a word and a number, `Figure 1:`, as it is written, and the label that gives,
-/// `figure`. The caption keeps them, and has no label; whoever makes the map leaves them out of it and gives it the
-/// label, where the writer lets the numbers be left out.
+/// What a caption begins with that is a word and a number, `Figure 1:`, as it is written. The caption keeps them;
+/// whoever makes the document puts a count in the place of the number, where the writer lets the numbers be left out.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct CaptionFound {
     pub written: String,
-    pub label: String,
 }
 
 /// What a file says of itself besides its text, where Pandoc does not tell.
@@ -558,9 +556,7 @@ pub(crate) fn figure_of(picture: &Image) -> Block {
         file: picture.hash.clone(),
         extension: picture.extension.clone(),
         name: picture.name.clone(),
-        caption: Vec::new(),
         alt: picture.alt.clone(),
-        label: None,
         align: None,
         wrap: None,
     }

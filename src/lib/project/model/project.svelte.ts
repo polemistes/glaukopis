@@ -13,6 +13,7 @@
  */
 
 import { newTextLanguage, t, term } from '$lib/i18n';
+import { EarlierForm, holdsOldShape } from './form';
 import type { Bound, When } from './solve';
 import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
@@ -26,6 +27,7 @@ import { kindChanges } from './changing/kinds';
 import { elementChanges, elementOf } from './changing/elements';
 import { linkChanges, readLink } from './changing/links';
 import { family, passageKindChanges } from './changing/passage-kinds';
+import { captionChanges } from './changing/captions';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
 import { fileChanges } from './changing/files';
@@ -205,6 +207,7 @@ function printOf(text: string): string {
 }
 
 type ElementChanges = typeof elementChanges;
+type CaptionChanges = typeof captionChanges;
 type ReferenceChanges = typeof referenceChanges;
 type SourceChanges = typeof sourceChanges;
 type FileChanges = typeof fileChanges;
@@ -248,6 +251,7 @@ function expandedOf(value: unknown): NodeRecord['expanded'] {
 export interface Project
   extends
     ElementChanges,
+    CaptionChanges,
     ReferenceChanges,
     SourceChanges,
     FileChanges,
@@ -660,7 +664,7 @@ export class Project {
   // Loading and saving
   // =====================================================================
 
-  /** Applies what was read from disk. */
+  /** Applies what was read from disk. A document that this version cannot read is refused, and nothing is written of it. */
   load(state: Uint8Array | null, updates: Uint8Array[]) {
     this.doc.transact(() => {
       if (state) Y.applyUpdate(this.doc, state, LOAD);
@@ -672,6 +676,7 @@ export class Project {
         }
       }
     }, LOAD);
+    if (holdsOldShape(this.doc)) throw new EarlierForm(t('project-earlier'));
     this.#sweep();
     this.#readAll();
     this.#loaded = true;
@@ -1746,6 +1751,7 @@ export class Project {
 Object.assign(
   Project.prototype,
   elementChanges,
+  captionChanges,
   referenceChanges,
   sourceChanges,
   fileChanges,

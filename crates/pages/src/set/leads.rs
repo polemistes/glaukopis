@@ -167,7 +167,7 @@ impl<'a> Where<'a> {
         let is_there = |item: &usize| {
             let item = &read.items[*item];
             let steps = |item: &Item| !item.place.steps.is_empty() && place.steps.starts_with(&item.place.steps);
-            steps(item) || item.kept.iter().any(steps)
+            steps(item) || item.all_kept().any(steps)
         };
         let all = read.elements.get(count.element)?.items.clone();
         self.item(all.into_iter().find(is_there)?, None)

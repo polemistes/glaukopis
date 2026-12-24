@@ -178,19 +178,18 @@ try {
   await sleep(500);
   await app.drag(await row('The shield.png'), '.box .text .prose p');
   await until('the figure', () => app.exists('.box .text figure.figure img[src^="blob:"]'), 10000);
-  const said = await app.exec(`return document.querySelector('.box .text figure figcaption').textContent`);
-  check('an image dragged into a text is a figure there, with nothing said of it yet', said === '', said);
+  check('an image dragged into a text is a figure there, without a caption', (await app.count('.box .text p[data-kind="caption"]')) === 0);
   const shows = await app.exec(`return document.querySelector('.box .text figure img').alt`);
   check('and with what the image shows', shows === 'A round shield with rings', shows);
-  await app.exec(
-    `const c = document.querySelector('.box .text figure figcaption'); c.focus(); const s = getSelection(); s.selectAllChildren(c); s.collapseToEnd();`,
-  );
-  await app.click('.box .text figure figcaption');
-  await sleep(150);
+  await app.click('.box .text figure .picture');
+  await app.waitFor('.figure-panel [data-caption-switch]', 3000);
+  await sleep(250);
+  await app.click('.figure-panel [data-caption-switch]');
+  await app.waitGone('.figure-panel');
   await app.keys('The shield, in book 18');
   await sleep(900);
-  const here = await app.text('.box .text figure figcaption');
-  check('what is said of the figure is written there', /in book 18$/.test(here), here);
+  const here = await app.text('.box .text figure + p[data-kind="caption"]');
+  check('what is said of the figure is written in its caption', /in book 18$/.test(here), here);
   check('and is the document’s: nothing of it is with the image', !JSON.stringify(record()).includes('book 18'));
   await app.screenshot('picture-panel-2-figure');
 

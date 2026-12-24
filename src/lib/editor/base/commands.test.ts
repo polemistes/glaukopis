@@ -148,21 +148,6 @@ describe('the kind of a paragraph', () => {
     expect(v.state.doc.firstChild!.attrs.indent).toBe(0);
   });
 
-  it('leaves what holds text and is no paragraph as it is', () => {
-    const v = editor();
-    const { figure } = bodySchema.nodes;
-    v.dispatch(
-      v.state.tr.replaceWith(
-        0,
-        v.state.doc.content.size,
-        figure.create({ file: 'a'.repeat(64), extension: 'png' }, bodySchema.text('Said')),
-      ),
-    );
-    v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 2)));
-    expect(setKind('epigraph')(v.state, v.dispatch, v)).toBe(false);
-    expect(kinds(v)).toBe('figure');
-  });
-
   it('is drawn as a paragraph with its kind and its settings, and read back', () => {
     const v = at(['speaker>1 #given/2 right new: {n=5,-,m=ia.,i=2}Nurse']);
     const p = v.dom.querySelector('p')!;

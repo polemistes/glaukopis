@@ -13,7 +13,7 @@ use crate::set::flow::{Flow, Of, Stands};
 use crate::set::flow_tests::{chapter, prose};
 use crate::set::paging::Page;
 use crate::set::table_tests::table;
-use glaukopis_document::fixtures::{cite, kind, marked, para, reference, text};
+use glaukopis_document::fixtures::{captioned, cite, count, counted, kind, loose, marked, para, reference, text};
 use glaukopis_document::{
     Block, CarriedReference, Contributor, Document, Inline, Part, Placed, RefForm, Section, Stand, Table,
 };
@@ -42,12 +42,14 @@ fn saying(words: usize, seed: usize, more: Vec<Inline>) -> Block {
     para(content)
 }
 
+/// An equation with its number beside it.
 fn equation(id: &str, tex: &str) -> Block {
-    Block::Equation { id: id.into(), tex: tex.into(), label: Some("equation".into()), align: None }
+    let equation = Block::Equation { id: id.into(), tex: tex.into(), align: None };
+    captioned(equation, vec![text("("), count("", "1"), text(")")])
 }
 
 /// A table of what was seen, its numbers at the right of their columns.
-fn seen(id: &str, rows: usize, caption: &str) -> Table {
+fn seen(id: &str, rows: usize, caption: &str) -> Block {
     const HEADS: [&str; 6] = ["Night", "Where it sat", "Light", "Prey taken", "Missed", "Share"];
     const PLACES: [&str; 5] =
         ["the barn", "an elm by the river", "the old wall", "a post in the middle of the field", "the church"];
@@ -62,23 +64,24 @@ fn seen(id: &str, rows: usize, caption: &str) -> Table {
         };
         vec![text(&said)]
     };
-    let mut out = Table { id: id.into(), caption: vec![text(caption)], ..table(rows, 6, of) };
+    let mut out = Table { id: id.into(), ..table(rows, 6, of) };
     out.rows.iter_mut().flat_map(|row| row.iter_mut().skip(2)).for_each(|cell| cell.align = Some(Stand::Right));
-    out
+    captioned(Block::Table(out), counted("Table", caption))
 }
 
 pub(super) fn part(kind: &str, name: &str, blocks: Vec<Block>) -> Part {
-    let sections = if blocks.is_empty() { vec![] } else { vec![Section { blocks, ..Default::default() }] };
+    let sections =
+        if blocks.is_empty() { vec![] } else { vec![Section { blocks: loose(blocks), ..Default::default() }] };
     Part { as_: kind.into(), element: Some(kind.into()), title: vec![text(name)], sections, ..Default::default() }
 }
 
-fn identified(block: Block, with: &str) -> Block {
-    match block {
-        Block::Figure { file, extension, name, caption, alt, width, align, wrap, .. } => {
-            Block::Figure { id: with.into(), file, extension, name, caption, alt, width, label: None, align, wrap }
-        }
-        block => block,
+/// A picture that words can point to, with a caption that counts.
+fn identified(of: &(String, &str), caption: &str, with: &str) -> Block {
+    let mut figure = figure(of, "");
+    if let Block::Figure { id, .. } = &mut figure {
+        *id = with.into();
     }
+    captioned(figure, counted("Figure", caption))
 }
 
 fn tables_on(page: &Page) -> usize {
@@ -127,21 +130,21 @@ pub(super) fn article(all: &[(String, &'static str); 4]) -> [(&'static str, Vec<
         prose(60, 6),
         equation("light", "E = \\int_0^T L(t)\\, \\mathrm{d}t"),
         saying(30, 7, vec![text("By "), to("light", RefForm::Full), text(" the light is known.")]),
-        Block::Table(seen("narrow", 5, "The five first nights.")),
+        seen("narrow", 5, "The five first nights."),
         prose(90, 8),
         equation(
             "long",
             "P(x \\mid \\theta) = \\sum_{i=1}^{n} w_i \\frac{1}{\\sigma_i\\sqrt{2\\pi}} \\exp\\left(-\\frac{(x-\\mu_i)^2}{2\\sigma_i^2}\\right) + \\lambda \\int_0^\\infty e^{-s} f(s, x)\\, \\mathrm{d}s",
         ),
         prose(60, 9),
-        identified(figure(&all[1], "One that sits still."), "still"),
+        identified(&all[1], "One that sits still.", "still"),
         prose(60, 10),
     ];
     let found = vec![
         prose(80, 11),
-        Block::Table(seen("wide", 18, "All that was seen in eighteen nights, with the light by which it was.")),
+        seen("wide", 18, "All that was seen in eighteen nights, with the light by which it was."),
         prose(120, 12),
-        identified(figure(&all[0], "The sky over the field, from the first night to the last."), "sky"),
+        identified(&all[0], "The sky over the field, from the first night to the last.", "sky"),
         saying(
             90,
             13,
@@ -193,7 +196,7 @@ fn an_article_in_two_columns() {
         asked: None,
     };
     let nearer = Nearer {
-        adjusted: vec![across("1", "s2", 1, On::Table), across("2", "s2", 3, On::Picture)],
+        adjusted: vec![across("1", "s2", 2, On::Table), across("2", "s2", 4, On::Picture)],
         ..Default::default()
     };
     let design: Design = read("article.json");
@@ -246,7 +249,7 @@ pub(super) fn thesis(all: &[(String, &'static str); 4]) -> Document {
         let second = (c + 1) % 5;
         let blocks = vec![
             prose(100, c + 7),
-            identified(figure(&all[c % 2], &format!("What was seen of {}.", name.to_lowercase())), &id(10)),
+            identified(&all[c % 2], &format!("What was seen of {}.", name.to_lowercase()), &id(10)),
             saying(
                 60,
                 c + 8,
@@ -260,11 +263,7 @@ pub(super) fn thesis(all: &[(String, &'static str); 4]) -> Document {
                     text("."),
                 ],
             ),
-            Block::Table(seen(
-                &id(11),
-                if c == 3 { 60 } else { 6 + c },
-                &format!("The nights of {}.", name.to_lowercase()),
-            )),
+            seen(&id(11), if c == 3 { 60 } else { 6 + c }, &format!("The nights of {}.", name.to_lowercase())),
             prose(110, c + 9),
         ];
         doc.sections.push(section(&id(1), 2, "What is known", blocks));

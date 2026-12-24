@@ -7,7 +7,6 @@
   import TextWrap from '@lucide/svelte/icons/text-wrap';
   import type { Stand } from '$lib/project/model/schema';
   import { t } from '$lib/i18n';
-  import { labelChoices, labelChosen } from './labels';
   import { mathematics } from './math.svelte';
   import Placing from './Placing.svelte';
   import { markBreak } from './breaking';
@@ -18,10 +17,8 @@
     tex: string;
     /** On a line of its own, and not in the line. */
     display: boolean;
-    /** Of an equation, its label: `equation` for a number, empty for none, null as for all formulas. */
-    label?: string | null;
-    /** The label of all formulas that say none; empty for none. */
-    usually?: string;
+    /** Of an equation, whether it has a caption, as its number is. */
+    captioned?: boolean;
     /** Of an equation: where it stands, where that is said of it; what the format says; the row. */
     align?: Stand;
     usual?: Usual;
@@ -29,30 +26,29 @@
     onplace?: (change: { align?: Stand }) => void;
     onbeside?: () => void;
     onalone?: () => void;
+    /** It is given a caption, or let go of it. */
+    oncaption?: (on: boolean) => void;
     /** With what was written, when it is to be kept. */
-    ondone: (tex: string, label: string | null) => void;
+    ondone: (tex: string) => void;
     oncancel: () => void;
   }
 
   let {
     tex,
     display,
-    label = null,
-    usually = '',
+    captioned = false,
     align = '',
     usual = { align: 'center', wrap: false },
     beside = 'no',
     onplace,
     onbeside,
     onalone,
+    oncaption,
     ondone,
     oncancel,
   }: Props = $props();
 
   let draft = $state(untrack(() => tex));
-  /** Its label as it is chosen here; as it was until another is chosen. */
-  let labelled = $state(untrack(() => label));
-  const choices = $derived(labelChoices('equation', labelled, usually, []));
   /** What is shown follows what is written, a moment behind. */
   let settled = $state(untrack(() => tex));
   let field = $state<HTMLTextAreaElement>();
@@ -133,7 +129,7 @@
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       event.stopPropagation();
-      ondone(draft.trim(), labelled);
+      ondone(draft.trim());
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -150,25 +146,23 @@
   }
 
   /** What has been written, for when the panel is left without a key. */
-  export function written(): { tex: string; label: string | null } {
-    return { tex: draft.trim(), label: labelled };
+  export function written(): string {
+    return draft.trim();
   }
 </script>
 
 <div class="head">
   <div class="note-number">{display ? t('figures-equation') : t('figures-formula')}</div>
-  {#if display}
-    <select
-      class="counted"
-      data-label-choice
-      aria-label={t('figures-number')}
-      value={choices.chosen}
-      onchange={(event) => (labelled = labelChosen(event.currentTarget.value))}
-    >
-      {#each choices.options as option (option.value)}
-        <option value={option.value}>{option.label}</option>
-      {/each}
-    </select>
+  {#if display && oncaption}
+    <label class="captioned">
+      {t('figures-caption')}
+      <input
+        type="checkbox"
+        data-caption-switch
+        checked={captioned}
+        onchange={(event) => oncaption(event.currentTarget.checked)}
+      />
+    </label>
   {/if}
 </div>
 
@@ -246,15 +240,17 @@
     flex: 1;
     margin-bottom: 0;
   }
-  .counted {
-    height: 22px;
-    padding: 0 4px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--paper);
-    color: var(--ink-2);
+  .captioned {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-3);
     font-family: var(--font-ui);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .captioned input {
+    accent-color: var(--accent);
   }
   textarea {
     display: block;

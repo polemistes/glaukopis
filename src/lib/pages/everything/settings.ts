@@ -280,9 +280,8 @@ const HUNG = [
   length('apart'),
   on('putOff'),
   on('sideways'),
-  // Made smaller to the room where it stands, of an image and a formula; and in each of which level it is counted from 1 again.
+  // Made smaller to the room where it stands, of an image and a formula.
   on('fits'),
-  choice('again', []),
 ] as const;
 
 const TABLE = [
@@ -452,11 +451,11 @@ const DESIGN = [
   on('linesPages', { names: ['lines/pages'] }),
 ] as const;
 
-/** The label of all images, all tables and all formulas that say none of their own; chosen among what the document has (`groups.ts`). */
-const LABELS = [
-  choice('labelFigure', [], { names: ['labels/figure'] }),
-  choice('labelTable', [], { names: ['labels/table'] }),
-  choice('labelEquation', [], { names: ['labels/equation'] }),
+/** What a caption of an image, a table and an equation begins with, which what is added gets (`document/captions.ts`). */
+const CAPTIONS = [
+  of('begins', 'captionFigure', { names: ['captions/figure'] }),
+  of('begins', 'captionTable', { names: ['captions/table'] }),
+  of('begins', 'captionEquation', { names: ['captions/equation'] }),
 ] as const;
 
 /** Which pages an element has, or the document. */
@@ -501,10 +500,8 @@ const ALL: readonly Setting[] = [
   ...COLUMNS,
   ...WHOLE.map((one): Setting => ({ ...one, only: 'whole' })),
   ...DESIGN,
-  ...LABELS.map((one): Setting => ({ ...one, only: 'whole' })),
+  ...CAPTIONS.map((one): Setting => ({ ...one, only: 'whole' })),
   ...USES,
-  // The label of an image, a table or a formula: said of it alone in its text, or of all of them (`labelDial`).
-  { id: 'label', of: 'choice' },
   // How it is numbered or which sign it has.
   { id: 'number', of: 'number', names: ['numbered', 'sign'] },
   // The size of a page by its name, and which way it stands.

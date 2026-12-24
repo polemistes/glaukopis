@@ -28,10 +28,6 @@ const BREAK = '<span class="hard-break"><br></span>';
 /** A hard space, ringed as the editor rings it. */
 const HARD_SPACE_HTML = '<span class="hard-space">\u00a0</span>';
 
-/** The label of an image, a table or a formula, said where it says one: empty for none (`labelShown`). */
-const labelled = (label: string | null | undefined) =>
-  typeof label === 'string' ? ` data-label="${escape(label)}"` : '';
-
 function escape(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -302,11 +298,10 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string 
         out += `<div class="row-of" data-row>${blocks(b.items, notes, own)}</div>`;
         break;
       case 'table': {
-        const said = inlines(b.caption, notes);
         const width = tableWidth(b.width);
         out +=
-          `<figure class="tabular${said ? '' : ' uncaptioned'}" data-table${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${labelled(b.label)}${width ? ` data-width="${width}" style="--table-width: ${width}%"` : ''}>` +
-          `<figcaption>${said}</figcaption><table><tbody>` +
+          `<figure class="tabular" data-table${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${width ? ` data-width="${width}" style="--table-width: ${width}%"` : ''}>` +
+          `<table><tbody>` +
           b.rows
             .map(
               (row) =>
@@ -325,18 +320,17 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string 
         break;
       }
       case 'equation':
-        out += `<div class="equation"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${labelled(b.label)}><span class="equation-body math" data-math="${escape(b.tex)}" data-display>${escape(b.tex)}</span></div>`;
+        out += `<div class="equation"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}><span class="equation-body math" data-math="${escape(b.tex)}" data-display>${escape(b.tex)}</span></div>`;
         break;
       case 'figure': {
-        const said = inlines(b.caption, notes);
         const named = isPictureName(b.file, b.extension);
         out +=
-          `<figure class="figure${said ? '' : ' uncaptioned'}"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${labelled(b.label)}>` +
+          `<figure class="figure"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}>` +
           `<div class="picture" style="width: ${figureWidth(b.width)}%" data-width="${figureWidth(b.width)}">` +
           (named
             ? `<img data-picture="${b.file}.${b.extension}" alt="${escape(b.alt)}" draggable="false">`
             : '') +
-          `</div><figcaption>${said}</figcaption></figure>`;
+          `</div></figure>`;
         break;
       }
     }
@@ -380,13 +374,13 @@ export function excerpt(list: Block[], characters = 600): { blocks: Block[]; cut
           ? [...b.left, ...b.right].reduce((n, c) => n + size(c), 0)
           : b.kind === 'figure'
             ? // A picture takes the room of some lines.
-              plain(b.caption).length + 240
+              240
             : b.kind === 'equation'
               ? 80
               : b.kind === 'row'
                 ? b.items.reduce((n, c) => n + size(c), 0)
                 : // A row takes the room of a line.
-                  plain(b.caption).length + b.rows.length * 70;
+                  b.rows.length * 70;
   for (const b of list) {
     if (count >= characters) return { blocks: out, cut: true };
     const s = size(b);

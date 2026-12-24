@@ -35,9 +35,6 @@ export interface ShownThings {
   stand: Stands;
   /** The text goes round one that stands at a side. */
   around: boolean;
-  /** The label of one that says none of its own: `figure`, a label of the writer's own; empty for none. */
-  labelled: string;
-  captionOver: boolean;
 }
 
 /** The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise. */

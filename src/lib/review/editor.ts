@@ -20,7 +20,6 @@ export function blockIn(
   doc: Node,
   part: Mark['part'],
   path: Mark['path'],
-  whole = false,
 ): { pos: number; node: Node } | null {
   if (part === 'title') {
     const line = doc.firstChild;
@@ -55,9 +54,6 @@ export function blockIn(
     start = pos + 1;
   }
   if (pos < 0) return null;
-  // A table's text is what is said of it.
-  if (!whole && node.type.name === 'tabular' && node.firstChild?.type.name === 'table_caption')
-    return { pos: pos + 1, node: node.firstChild };
   return { pos, node };
 }
 
@@ -127,7 +123,7 @@ function decorate(state: EditorState, marks: Mark[], part: Mark['part']): Decora
       continue;
     }
     if (m.kind === 'object') {
-      const object = blockIn(state.doc, part, m.path, true);
+      const object = blockIn(state.doc, part, m.path);
       if (object)
         list.push(
           Decoration.node(object.pos, object.pos + object.node.nodeSize, {

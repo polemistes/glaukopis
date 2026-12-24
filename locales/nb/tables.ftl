@@ -79,4 +79,3 @@ tables-drop-on-text = Slipp tabellen på teksten den hører til
 
 ## Vist av stilarket, der siden ikke har noe element for ordene.
 
-tables-caption-empty = Tabelltekst

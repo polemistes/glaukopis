@@ -17,6 +17,7 @@ import { contrast, mix } from '$lib/theme/own';
 import { has, t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import {
+  baseOf,
   KIND_FACTS,
   WORD_KINDS,
   factsOf,
@@ -65,6 +66,8 @@ const WORDS: Record<string, string> = {
   item: 'editor-list',
   numbered: 'editor-numbered-list',
   todo: 'editor-todo',
+  caption: 'editor-caption',
+  'table-caption': 'editor-table-caption',
   code: 'editor-code',
   break: 'editor-break',
   draft: 'editor-draft',
@@ -72,10 +75,15 @@ const WORDS: Record<string, string> = {
   title: 'editor-title-of-work',
   term: 'editor-term',
   mention: 'editor-mention',
+  'caption-number': 'editor-caption-number',
   highlight: 'editor-highlight',
 };
 
-const BASED_ON: Record<string, string> = { epigraph: 'quote', attribution: 'quote' };
+const BASED_ON: Record<string, string> = {
+  epigraph: 'quote',
+  attribution: 'quote',
+  'table-caption': 'caption',
+};
 
 const SHORTCUTS: Record<string, string> = {
   quote: keysFor('writing-quotation'),
@@ -115,12 +123,12 @@ export const GROUPS: { id: KindGroup; kinds: readonly string[]; label(): string 
   { id: 'list', kinds: ['item', 'numbered', 'todo'], label: () => t('editor-kinds-list') },
   {
     id: 'more',
-    kinds: ['headword', 'gloss', 'code', 'break', 'draft'],
+    kinds: ['caption', 'table-caption', 'headword', 'gloss', 'code', 'break', 'draft'],
     label: () => t('editor-kinds-more'),
   },
   {
     id: 'words',
-    kinds: ['foreign', 'title', 'term', 'mention', 'highlight'],
+    kinds: ['foreign', 'title', 'term', 'mention', 'caption-number', 'highlight'],
     label: () => t('editor-kinds-words'),
   },
 ];
@@ -143,21 +151,11 @@ const FELLOWS: readonly (readonly string[])[] = [
   ['headword', 'gloss'],
   ['quote', 'epigraph', 'attribution'],
   ['item', 'numbered', 'todo'],
+  ['caption', 'table-caption'],
 ];
 
-/** The kind of the catalogue a kind is, or is based on through the writer's own; text for one based on nothing known. */
-export function catalogueKindOf(id: string, own: readonly BasedKind[] = []): string {
-  const seen = new Set<string>();
-  let at = renamed(id);
-  for (let depth = 0; depth < 8 && !seen.has(at); depth++) {
-    seen.add(at);
-    if (KIND_FACTS[at]) return at;
-    const kind = own.find((k) => k.id === at);
-    if (!kind?.basedOn) break;
-    at = renamed(kind.basedOn);
-  }
-  return 'text';
-}
+/** The kind of the catalogue a kind is, or is based on (`baseOf`). */
+export const catalogueKindOf = baseOf;
 
 /**
  * The kinds written together with a kind, of the catalogue and the
@@ -308,6 +306,8 @@ const CUES: Record<string, Cue> = {
   item: { indentLeft: '18.9pt' },
   numbered: { indentLeft: '18.9pt' },
   todo: { indentLeft: '18.9pt' },
+  caption: { size: 10.8, align: 'center', spaceBefore: '2pt', spaceAfter: '9pt', firstLine: '0pt' },
+  'table-caption': { spaceBefore: '9pt', spaceAfter: '2pt' },
   code: { monospace: true, lineSpacing: 1, align: 'left', size: 10.3, indentLeft: '16.5pt' },
   break: { align: 'center', spaceBefore: '12pt', spaceAfter: '12pt', text: '* * *' },
 };
@@ -315,6 +315,7 @@ const CUES: Record<string, Cue> = {
 /** What some kinds have on screen beyond the measures, which a kind based on them has too. */
 const CUES_MORE: Record<string, string> = {
   quote: 'color: var(--ink-2);',
+  caption: 'color: var(--ink-2);',
   code: 'font-variant-numeric: lining-nums; hanging-punctuation: none;',
   draft: 'color: var(--ink-3); border-left: 2px dashed var(--line-strong); padding-left: 0.8em;',
   highlight:

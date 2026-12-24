@@ -10,7 +10,7 @@ const count = (more: { written?: string; id?: string } = {}): Inline => ({
   ...more,
 });
 const chapter: Inline = { kind: 'field', says: 'number', of: 'chapter' };
-const image = (caption: Inline[] = []): Block => ({
+const image = (): Block => ({
   kind: 'figure',
   id: 'an-image',
   file: 'f',
@@ -18,7 +18,6 @@ const image = (caption: Inline[] = []): Block => ({
   name: '',
   alt: '',
   width: 100,
-  caption,
 });
 
 /** The facts of a text read part by part, as a project reads one. */
@@ -50,12 +49,9 @@ const told = (blocks: Block[]): string[] => {
     b.kind === 'paragraph'
       ? [`${b.name}: ${line(b.content)}`]
       : b.kind === 'figure'
-        ? [`image ${b.id}: ${line(b.caption)}`]
+        ? [`image ${b.id}`]
         : b.kind === 'table'
-          ? [
-              `table ${b.id}: ${line(b.caption)}`,
-              ...b.rows.flat().map((c) => c.content.length + ''),
-            ]
+          ? [`table ${b.id}`, ...b.rows.flat().map((c) => c.content.length + '')]
           : [b.kind],
   );
 };
@@ -98,14 +94,16 @@ describe('the outline of a text', () => {
       paragraph([t('One.')]),
       paragraph([t('Two.')]),
       paragraph([t('Three.')], 'quote'),
-      image([t('Plate '), count(), t(' of many')]),
+      image(),
+      paragraph([t('Plate '), count(), t(' of many')], 'plate'),
     ];
     expect(told(blocks)).toEqual([
-      'image #0: ',
+      'image #0',
       'caption: Figure [#1]',
       'text: ',
       'quote: ',
-      'image #2: Plate [#3]',
+      'image #2',
+      'plate: Plate [#3]',
     ]);
     // Many of them part the two, whichever they are, and what stands before all or after all is nothing to them.
     const many = Array.from({ length: 20 }, (_, i) =>
@@ -114,19 +112,19 @@ describe('the outline of a text', () => {
     expect(told([...many, caption, ...many, image(), ...many])).toEqual([
       'caption: Figure [#0]',
       'break',
-      'image #1: ',
+      'image #1',
     ]);
     // Where nothing is counted by a field, an image is all there is.
-    expect(told([image(), paragraph([t('One.')])])).toEqual(['image #0: ']);
+    expect(told([image(), paragraph([t('One.')])])).toEqual(['image #0']);
   });
 
   it('gives each thing its place among those that the facts of the text have', () => {
     const cell = (content: Block[]) => ({ content, colspan: 1, rowspan: 1, header: false });
     const blocks: Block[] = [
+      paragraph([t('Table '), count()], 'table-caption'),
       {
         kind: 'table',
         id: 't',
-        caption: [t('Table '), count()],
         rows: [[cell([paragraph([t('A')])]), cell([paragraph([t('('), count()])])]],
         width: 0,
       },
@@ -134,8 +132,8 @@ describe('the outline of a text', () => {
       { kind: 'equation', id: 'e', tex: 'x' },
     ];
     expect(factsOf(blocks).set.map((s) => s.kind)).toEqual([
-      'table',
       'count',
+      'table',
       'count',
       'count',
       'equation',
@@ -160,8 +158,6 @@ describe('a field among the facts of a text', () => {
 
   it('is told apart by the words after it, and by those before it', () => {
     const { set } = bodyFacts([paragraph([t('Figure '), count({ id: 'a' }), t('. An  owl.')])]);
-    expect(set).toEqual([
-      { kind: 'count', id: 'a', label: null, words: 'An owl.', before: 'Figure ' },
-    ]);
+    expect(set).toEqual([{ kind: 'count', id: 'a', words: 'An owl.', before: 'Figure ' }]);
   });
 });

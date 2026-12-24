@@ -198,7 +198,7 @@ What is said is kept in the project, with the element it belongs to
 | Of a page laid by hand | A change of the design that this page has alone (`laying.ts`). Such a page may have no letters to tie anything to |
 | Of a box drawn on one page | One adjustment that says all of the box (`drawn-boxes.ts`) |
 | Of any box, taken or not, for its page alone | Where such a box is kept, one of the three before this (`sayOfBoxHere` in `boxes/here.ts`) |
-| Of a label, or whether a name is printed | In the document itself, as its menu there says it |
+| Whether something has a caption, or whether a name is printed | In the document itself, as its menu there says it |
 
 In a design `undefined` takes away what was said, so that the type's own holds again, and
 `null` says that there is to be none.
@@ -307,7 +307,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `ties/`, `in-step/` | Two words kept on the same or facing pages; two texts kept beside each other all through |
 | `ending/`, `keeping/` | A page ended by hand; pages kept as they are |
 | `borders/` | The borders of all boxes, on the screen alone |
-| `choosing/` | A document type chosen, each seen as a page of the document |
+| `choosing/` | A document type chosen, each seen as a page of the document; with *Add captions*, off each time |
 | `window/` | The pages in a window of their own, and what the two windows say to each other |
 
 ## Rules that must be kept

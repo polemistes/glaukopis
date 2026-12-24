@@ -71,7 +71,6 @@ describe('what stands under a point of a page', () => {
     };
     const { lines: _, ...shown } = picture;
     const caption = text(1, 144, [line(220, 144, 0, 2)], {
-      kind: 'caption',
       x: 220,
       width: 150,
       height: 14,
@@ -82,7 +81,7 @@ describe('what stands under a point of a page', () => {
     ]) {
       const map = page(box(things));
       expect(under(map, 300, 120)?.thing?.kind).toBe('picture');
-      expect(under(map, 240, 150)?.thing?.kind).toBe('caption');
+      expect(under(map, 240, 150)?.thing).toBe(caption);
       expect(under(map, 110, 120)?.thing?.kind).toBe('text');
       expect(under(map, 250, 176)?.thing?.kind).toBe('text');
     }
@@ -287,17 +286,14 @@ describe('an image in a box of its own', () => {
 
 describe('a table', () => {
   const things = tableAt(200);
-  const caption = text(2, 180, [line(50, 180, 0, 2)], {
-    kind: 'caption',
-    place: { element: 'a', steps: [{ block: 2 }, 'caption'] },
-  });
+  const caption = text(1, 180, [line(50, 180, 0, 2)]);
   const map = page(box([caption, ...things], { x: 50 }));
 
   it('has its text and its cells under the pointer, each with the cell it is in', () => {
     const way = under(map, 160, 212);
     expect([way?.table, way?.cell?.at, way?.thing]).toEqual([things[0], [0, 1], things[2]]);
     expect(way?.word).toEqual([155, 40, 0, 5]);
-    expect(under(map, 60, 186)).toMatchObject({ thing: { kind: 'caption' } });
+    expect(under(map, 60, 186)?.thing).toBe(caption);
     expect(under(map, 60, 186)?.table).toBeUndefined();
     const empty = under(map, 200, 236);
     expect([empty?.thing, empty?.cell?.at]).toEqual([undefined, [1, 1]]);

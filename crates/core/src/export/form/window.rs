@@ -127,9 +127,6 @@ pub struct ShownVerse {
 pub struct ShownThings {
     pub stand: Stand,
     pub around: bool,
-    /// The label of one that says none of its own; empty for none.
-    pub labelled: String,
-    pub caption_over: bool,
 }
 
 /// Which lines a table has, and whether its headings are bold.
@@ -147,7 +144,7 @@ pub struct ShownLines {
 
 impl From<&Hung> for ShownThings {
     fn from(of: &Hung) -> Self {
-        ShownThings { stand: of.stand, around: of.around, labelled: of.labelled.clone(), caption_over: of.caption_over }
+        ShownThings { stand: of.stand, around: of.around }
     }
 }
 
@@ -249,17 +246,26 @@ mod tests {
     }
 
     /// The example of the numbers: two chapters, the second with a figure
-    /// in a section of it, a table that is to have none and a formula, and an appendix.
+    /// in a section of it, a table whose caption has none and a formula, and an appendix.
     fn document() -> Value {
         let named = |element: &str, level: u8, blocks: Value| json!({"element": element, "level": level, "heading": [{"kind": "text", "text": "x"}], "blocks": blocks});
+        let text = |text: &str| json!({"kind": "text", "text": text});
+        let caption = |name: &str, content: Value| json!({"kind": "paragraph", "name": name, "content": content});
+        let count = || json!({"kind": "field", "says": "count"});
         let picture = |id: &str| json!({"kind": "figure", "id": id, "file": ""});
-        let table = json!({"kind": "table", "id": "t", "label": ""});
+        let said = || caption("caption", json!([text("Figur "), count(), text(". Skjoldet")]));
+        let table = json!({"kind": "table", "id": "t"});
+        let equation = |id: &str| json!({"kind": "equation", "id": id, "tex": "x"});
         json!({
             "language": "nb",
             "sections": [
-                named("one", 1, json!([picture("f1")])),
+                named("one", 1, json!([picture("f1"), said()])),
                 named("two", 1, json!([])),
-                named("deep", 2, json!([picture("f2"), table, {"kind": "equation", "id": "e", "tex": "x", "label": "equation"}, {"kind": "equation", "id": "e0", "tex": "x"}])),
+                named("deep", 2, json!([
+                    picture("f2"), said(),
+                    caption("table-caption", json!([text("Diktene")])), table,
+                    equation("e"), caption("caption", json!([text("("), count(), text(")")])), equation("e0"),
+                ])),
             ],
             "parts": [{"as": "appendix", "element": "last", "title": [{"kind": "text", "text": "x"}], "sections": []}],
             "order": [{"sections": [0, 3]}, {"part": 0}],
@@ -268,11 +274,7 @@ mod tests {
 
     #[test]
     fn the_numbers_are_those_of_the_pages() {
-        let changes = json!([{
-            "styles/heading/numbered": true,
-            "styles/caption-figure/sign": "@figure 1.1.",
-            "labels/figure": "figure",
-        }]);
+        let changes = json!([{"styles/heading/numbered": true}]);
         let now = numbers(asked(json!({"document": document(), "changes": changes})));
         assert_eq!(
             called(&now.elements),
@@ -282,7 +284,8 @@ mod tests {
             called(&now.things),
             [("e", "(1)", "1"), ("e0", "", ""), ("f1", "Figur 1", "1"), ("f2", "Figur 2", "2"), ("t", "Tabell", "")]
         );
-        assert_eq!(now.things["f2"].whole, "Figur 2.");
+        // The words stand in the caption, and not before the image.
+        assert_eq!(now.things["f2"].whole, "");
     }
 
     /// As the pages have it, where one name alone was said to have no number: the next has the number that it would have had.
@@ -383,30 +386,9 @@ mod tests {
     }
 
     #[test]
-    fn a_design_of_no_labels_has_no_numbers() {
+    fn the_plain_design_numbers_no_names() {
         let now = numbers(asked(json!({"document": document()})));
-        assert_eq!(called(&now.things)[2], ("f1", "Figur", ""));
-        assert_eq!(now.things.get("f1").map(|w| w.label.as_str()), Some(""));
         assert!(!now.elements.contains_key("one"), "the names of the plain design have no numbers");
-    }
-
-    /// Neither an image nor a table has a label in a plain document, but one that says itself that it has.
-    #[test]
-    fn a_plain_document_numbers_what_says_itself_that_it_has_a_label() {
-        let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-        let design = crate::templates::Templates::new(&resources).design_of("plain");
-        let things = json!([
-            {"kind": "figure", "id": "f1", "file": ""},
-            {"kind": "figure", "id": "f2", "file": "", "label": "figure"},
-            {"kind": "table", "id": "t1"},
-            {"kind": "table", "id": "t2", "label": "table"},
-        ]);
-        let document = json!({"sections": [{"element": "e", "level": 0, "blocks": things}]});
-        let now = numbers(asked(json!({"document": document, "design": design})));
-        assert_eq!(
-            called(&now.things),
-            [("f1", "Figure", ""), ("f2", "Figure 1", "1"), ("t1", "Table", ""), ("t2", "Table 1", "1")]
-        );
     }
 
     #[test]
@@ -434,15 +416,14 @@ mod tests {
         let plain = shown(DesignSaid::default());
         assert!((40.0..120.0).contains(&plain.letters), "{}", plain.letters);
         assert_eq!(plain.equations, Stand::Center);
-        assert!(plain.tables.caption_over && !plain.figures.caption_over);
         let said = json!([
             {"lines/every": 10, "lines/side": "right", "styles/table/lines": "rows columns"},
-            {"styles/figure/align": "end", "styles/figure/around": "square", "styles/figure/captionAt": "over"},
+            {"styles/figure/align": "end", "styles/figure/around": "square"},
         ]);
         let now = shown(serde_json::from_value(json!({"changes": said})).unwrap());
         assert_eq!((now.verse.every, now.verse.side), (10, Side::Right));
         assert!(now.verse.beside_gap > now.verse.across_gap && now.verse.across_gap == now.verse.numbers_gap);
         assert!(now.lines.rows && now.lines.columns && !now.lines.top);
-        assert!(now.figures.caption_over && now.figures.stand == Stand::Right && now.figures.around);
+        assert!(now.figures.stand == Stand::Right && now.figures.around);
     }
 }

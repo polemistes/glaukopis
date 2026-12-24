@@ -34,11 +34,8 @@ const { flushSync } = await import('svelte');
 const { numbering } = await import('./numbering.svelte');
 
 const { paragraph, figure } = bodySchema.nodes;
-const fig = (id: string, said: string) =>
-  figure.create(
-    { id, file: 'a'.repeat(64), extension: 'png', name: `${id}.png`, label: 'figure' },
-    bodySchema.text(said),
-  );
+const fig = (id: string) =>
+  figure.create({ id, file: 'a'.repeat(64), extension: 'png', name: `${id}.png` });
 const text = (words: string) => paragraph.create(null, bodySchema.text(words));
 
 function write(p: Project, element: string, ...blocks: ReturnType<typeof text>[]) {
@@ -60,8 +57,8 @@ describe('what shows the numbers of a document', () => {
     const top = p.addChild(PROJECT, { title: 'Wrath' })!;
     const a = p.addChild(top, { title: 'The word' })!;
     const b = p.addChild(top, { title: 'The shield' })!;
-    write(p, a, text('Text.'), fig('f1', 'A vase'));
-    write(p, b, fig('f2', 'The shield'), text('After.'));
+    write(p, a, text('Text.'), fig('f1'));
+    write(p, b, fig('f2'), text('After.'));
 
     // Ten figures on the screen, each showing its number.
     const shown: (string | null | undefined)[] = [];
@@ -82,12 +79,12 @@ describe('what shows the numbers of a document', () => {
     runs = 0;
 
     for (const words of ['After', 'After,', 'After, and', 'After, and more.']) {
-      write(p, b, fig('f2', 'The shield'), text(words));
+      write(p, b, fig('f2'), text(words));
       await told();
     }
     expect(runs).toBe(0);
 
-    write(p, a, text('Text.'), fig('f0', 'A map'), fig('f1', 'A vase'));
+    write(p, a, text('Text.'), fig('f0'), fig('f1'));
     await told();
     expect(shown.every((n) => n === '3')).toBe(true);
     stop();

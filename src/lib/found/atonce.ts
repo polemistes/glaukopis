@@ -95,12 +95,9 @@ function lines(blocks: Block[], change: (line: Inline[]) => Inline[]): Block[] {
         return { ...b, content: line(b.content) };
       case 'parallel':
         return { ...b, left: lines(b.left, change), right: lines(b.right, change) };
-      case 'figure':
-        return { ...b, caption: line(b.caption) };
       case 'table':
         return {
           ...b,
-          caption: line(b.caption),
           rows: b.rows.map((row) =>
             row.map((cell) => ({ ...cell, content: lines(cell.content, change) })),
           ),

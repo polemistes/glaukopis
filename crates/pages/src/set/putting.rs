@@ -209,12 +209,12 @@ impl Flow {
                     self.put_asides(row, &line, space, beneath, out);
                 }
             }
-            Kind::Whole { align, number, .. } => {
+            Kind::Whole { align, .. } => {
                 let Some((frame, broken, scale)) = self.formula_in(row.of, row.width) else { return };
                 let under = row.y + frame.descent().to_pt() * scale;
                 self.put_with_formula(row, (row.y - frame.ascent().to_pt() * scale, under), space, out);
                 let left = row.width - x - look.indent_end - block.pad.end - frame.width().to_pt() * scale;
-                // It keeps clear of its number, at the one side or the other.
+                // It keeps clear of what stands beside it, at the one side or the other.
                 let takes = self.beside_formula(row.of);
                 let (least, most) = if look.sign_first { (takes, left) } else { (0.0, left - takes) };
                 let by = match align {
@@ -223,10 +223,6 @@ impl Flow {
                     Align::Start | Align::Justified => least,
                 };
                 out.push(put(x + by, row.y, Stands::Whole { scale, broken }));
-                if let Some(number) = number {
-                    let end = row.width - look.indent_end - block.pad.end - number.width;
-                    out.push(put(if look.sign_first { x } else { end }, row.y, Stands::Sign));
-                }
             }
             Kind::Hung { .. } => {
                 let part = row.part.map(|part| (part.from, part.to));

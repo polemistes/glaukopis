@@ -13,6 +13,8 @@ figures-shows = Alternativ tekst
 figures-shows-placeholder = Beskriv bildet
 figures-another-picture = Et annet bilde …
 figures-remove = Fjern bildet
+# Bryteren som gir et bilde, en tabell eller en ligning en bildetekst, og det en tom bildetekst sier.
+figures-caption = Bildetekst
 # Tittelen på vinduet der et bilde velges blant filene på datamaskinen.
 figures-choose-picture = Velg et bilde
 # Hva filene som kan velges der, kalles.
@@ -168,7 +170,6 @@ figures-field-shows = Viser
 
 figures-picture-absent = Bildet finnes ikke på denne enheten
 figures-picture-unread = Bildet kunne ikke leses: { $reason }
-figures-caption-placeholder = Bildetekst
 
 # Ett sted for filer (ADR 0070).
 figures-kind-svg = SVG
@@ -177,21 +178,3 @@ figures-kind-svg = SVG
 figures-versions = Versjoner
 # Størrelsen på en versjon, etter navnet i menyen.
 figures-version-size = { $width } × { $height }
-
-## Etiketten til et bilde eller en tabell, som skrives ut foran bildeteksten med nummeret: «Figur 1», «Kart 2».
-
-figures-label = Etikett
-figures-label-none = Ingen etikett
-figures-label-figure = Figur
-figures-label-table = Tabell
-figures-label-new = Ny etikett …
-figures-label-new-placeholder = En egen etikett, som «Kart»
-figures-label-as-for-all = Som for alle { $kind ->
-        [figure] bilder
-        [table] tabeller
-       *[equation] formler
-    }: { $label }
-# Nummeret på en ligning, som er etiketten dens.
-figures-number = Nummer
-figures-number-it = Nummerert
-figures-number-none = Ikke nummerert

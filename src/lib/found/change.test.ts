@@ -6,7 +6,7 @@ import * as Y from 'yjs';
 import { bodyPlugins } from '$lib/editor/plugins';
 import { bodySchema } from '$lib/project/model/schema';
 import { Project } from '$lib/project/model/project.svelte';
-import { readBody } from '$lib/project/model/text';
+import { paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import {
   around,
@@ -174,14 +174,13 @@ describe('a citation is made of what was found', () => {
     expect(text(pr, elements[0])).toEqual(wrath);
   });
 
-  it('in a cell, and in what is said of a figure', () => {
+  it('in a cell, and in captions', () => {
     const { pr, at, elements } = project([
+      paragraph([t('Forms '), t('(Nagy 1979)', { found: A })], 'table-caption'),
       {
         kind: 'table',
         id: 't1',
-        caption: [t('Forms '), t('(Nagy 1979)', { found: A })],
         rows: [[cell(t('a')), cell(t('See '), t('(Lord 1960)', { found: B }))]],
-        label: 'table',
         width: 0,
       },
       {
@@ -190,11 +189,13 @@ describe('a citation is made of what was found', () => {
         file: HASH,
         extension: 'png',
         name: 'shield.png',
-        caption: [t('The shield '), t('(Parry 1971)', { found: zotero('c1b2c3d4e5f6') })],
         alt: '',
         width: 100,
-        label: 'figure',
       },
+      paragraph(
+        [t('The shield '), t('(Parry 1971)', { found: zotero('c1b2c3d4e5f6') })],
+        'caption',
+      ),
     ]);
     const all = gather(pr, at).marked;
     expect(all.map((m) => m.text)).toEqual(['(Nagy 1979)', '(Lord 1960)', '(Parry 1971)']);
@@ -203,12 +204,12 @@ describe('a citation is made of what was found', () => {
       all.map((m, i) => ({ target: target(m), items: [{ id: `r${i + 1}` }], mode: 'normal' })),
     );
     expect(done).toEqual([{ done: true }, { done: true }, { done: true }]);
-    const [table, figure] = text(pr, elements[0]);
-    expect(table).toMatchObject({
-      caption: [t('Forms '), cited('r1')],
-      rows: [[{ content: [p(t('a'))] }, { content: [p(t('See '), cited('r2'))] }]],
-    });
-    expect(figure).toMatchObject({ caption: [t('The shield '), cited('r3')] });
+    expect(text(pr, elements[0])).toMatchObject([
+      { content: [t('Forms '), cited('r1')] },
+      { rows: [[{ content: [p(t('a'))] }, { content: [p(t('See '), cited('r2'))] }]] },
+      { kind: 'figure' },
+      { content: [t('The shield '), cited('r3')] },
+    ]);
   });
 });
 

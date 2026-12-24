@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use super::page_tests::{figure, gallery};
+use super::page_tests::{figure_with, gallery};
 use super::types_tests::{filled, of_style, of_type_with, tried};
 use crate::read::design::Design;
 use crate::set::flow::Flow;
@@ -171,12 +171,11 @@ pub(super) fn a_leaflet(t: Tongue, all: &[(String, &'static str); 4]) -> Documen
                      av henger garn og dupper, og redskapene de ble bøtt med.",
                 ),
                 {
-                    let mut sun =
-                        figure(&all[2], t.says("The lamp of the old lighthouse.", "Lykta fra det gamle fyret."));
-                    if let Block::Figure { width, .. } = &mut sun {
+                    let caption = t.says("The lamp of the old lighthouse.", "Lykta fra det gamle fyret.");
+                    figure_with(&all[2], caption, |sun| {
+                        let Block::Figure { width, .. } = sun else { panic!() };
                         *width = 60;
-                    }
-                    sun
+                    })
                 },
                 words(
                     "The second hall has the charts and the instruments by which the sea was found and kept: compasses, \

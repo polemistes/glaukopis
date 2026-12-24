@@ -97,8 +97,9 @@ export interface Naming {
 
 /** The kind of a picture, a table or a formula that a box contains, by what stands in it. */
 function figureKind(box: MapBox | undefined): 'table' | 'formula' | 'picture' {
-  const kind = box?.things.find((thing) => thing.kind !== 'caption')?.kind;
-  return kind === 'table' || kind === 'formula' ? kind : 'picture';
+  // Its captions stand there too, as texts, and what is in the cells of a table.
+  const kinds = box?.things.map((thing) => thing.kind) ?? [];
+  return kinds.includes('table') ? 'table' : kinds.includes('formula') ? 'formula' : 'picture';
 }
 
 /** The element in which a thing that a box contains is written, where it is one of the project. */

@@ -117,8 +117,8 @@ try {
          title: [t('The harbour')], anonymous: arguments[1], authors: [], keywords: [], references: [],
          sections: [{ level: 1, heading: [t('Seen')], element: null, blocks: [
            { kind: 'paragraph', content: [t('The quay at dawn.')] },
-           { kind: 'figure', file: arguments[0], extension: 'jpg', name: 'Harbour.jpg',
-             caption: [t('The harbour')], alt: '', width: 50, label: 'figure' },
+           { kind: 'figure', file: arguments[0], extension: 'jpg', name: 'Harbour.jpg', alt: '', width: 50 },
+           { kind: 'paragraph', name: 'caption', content: [t('The harbour')] },
          ] }],
        };
        const request = { document, style: 'chicago-author-date', design, key: 'without-details' };

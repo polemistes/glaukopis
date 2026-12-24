@@ -10,7 +10,7 @@ use crate::read::design::Design;
 use crate::read::reading::Step;
 use crate::read::reading_tests::of as of_blocks;
 use crate::read::reading_tests::of;
-use glaukopis_document::fixtures::{para, text};
+use glaukopis_document::fixtures::{captioned, count, para, text};
 use glaukopis_document::{Block, Cell, Inline, Stand, Table};
 
 /// A table of so many rows under one of headings, each cell with what is said of it by its row and column.
@@ -20,8 +20,12 @@ pub(crate) fn table(rows: usize, columns: usize, cell: impl Fn(usize, usize) -> 
             .map(|c| Cell { content: vec![para(cell(r, c))], header: r == 0, ..Cell::default() })
             .collect::<Vec<_>>()
     };
-    let caption = vec![text("What was found on the shore, by the day.")];
-    Table { id: "t".into(), caption, rows: (0..=rows).map(row).collect(), ..Table::default() }
+    Table { id: "t".into(), rows: (0..=rows).map(row).collect(), ..Table::default() }
+}
+
+/// A table in a text, with a caption.
+fn shown(table: Table) -> Block {
+    captioned(Block::Table(table), vec![text("What was found on the shore, by the day.")])
 }
 
 fn words(count: usize, seed: usize) -> String {
@@ -56,7 +60,7 @@ fn a_table_stands_whole_where_it_has_room_and_waits_for_the_next_page_where_it_h
     let mut waited = 0;
     for before in (20..320).step_by(12) {
         let small = table(6, 3, |r, c| vec![text(&words(1 + (r + c) % 3, r + c))]);
-        let doc = of(vec![prose(before, 1), Block::Table(small), prose(300, 2)]);
+        let doc = of(vec![prose(before, 1), shown(small), prose(300, 2)]);
         let (flow, pages) = made(&doc, &d);
         let on: Vec<usize> = (0..pages.len()).filter(|&n| !tables(&pages[n]).is_empty()).collect();
         assert_eq!(on.len(), 1, "it is not divided");
@@ -81,7 +85,7 @@ fn a_table_stands_whole_where_it_has_room_and_waits_for_the_next_page_where_it_h
 fn a_table_that_is_higher_than_a_page_is_divided_between_its_rows_with_its_head_again() {
     let d = design(json!({}));
     let long = table(60, 3, |r, c| vec![text(&format!("{r}.{c} {}", words(1 + (r * c) % 9, r + c)))]);
-    let doc = of(vec![prose(60, 1), Block::Table(long), prose(80, 2)]);
+    let doc = of(vec![prose(60, 1), shown(long), prose(80, 2)]);
     let (flow, pages) = made(&doc, &d);
     let on: Vec<&Page> = pages.iter().filter(|page| !tables(page).is_empty()).collect();
     assert!(on.len() > 3, "{}", on.len());
@@ -114,7 +118,7 @@ fn say_page(flow: &Flow, page: &Page) -> Vec<String> {
 fn a_column_is_as_wide_as_it_is_said_to_be_and_the_table_with_it() {
     let columns = |said: Value| {
         let of = table(3, 3, |r, c| vec![text(&words(2 + (r + c) % 3, r + c))]);
-        let (flow, pages) = made(&of_blocks(vec![Block::Table(of)]), &design(said));
+        let (flow, pages) = made(&of_blocks(vec![shown(of)]), &design(said));
         let things = pieces(&pages[0]).flat_map(|(_, piece)| &piece.filled.things).collect::<Vec<_>>();
         let cells = things.iter().find_map(|put| match &put.what {
             Stands::Table { cells, width, .. } => Some((cells.clone(), *width)),
@@ -148,11 +152,11 @@ fn a_row_is_divided_only_where_it_is_high() {
     let d = design(json!({}));
     // One row higher than a page: nothing of it is lost, and both its cells go on.
     let high = table(2, 2, |r, c| vec![text(&words(if r == 1 { 260 + 60 * c } else { 3 }, r + c))]);
-    let (_, pages) = made(&of(vec![prose(20, 1), Block::Table(high)]), &d);
+    let (_, pages) = made(&of(vec![prose(20, 1), shown(high)]), &d);
     assert!(pages.len() > 1);
     // Rows of some lines: each stands whole on its page.
     let some = table(40, 2, |r, c| vec![text(&words(16 + (r * 3 + c) % 9, r + c))]);
-    let (_, pages) = made(&of(vec![Block::Table(some)]), &d);
+    let (_, pages) = made(&of(vec![shown(some)]), &d);
     for page in &pages {
         for put in pieces(page).flat_map(|(_, piece)| &piece.filled.things) {
             if let (Of::Cell { .. }, Stands::Line(line)) = (put.of, &put.what)
@@ -178,7 +182,7 @@ fn a_row_divided_where_the_next_column_is_narrower_begins_again_there_whole() {
     d.uses.insert("all".into(), serde_json::from_value(json!({"page": "first", "then": ["text"]})).unwrap());
     let high = table(2, 2, |r, c| vec![text(&words(if r == 1 { 400 + 60 * c } else { 3 }, r + c))]);
     // Nothing stands past its column, nor is lost, which every making of pages in a test is held to.
-    let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(high)]), &d);
+    let (flow, pages) = made(&of(vec![prose(40, 1), shown(high)]), &d);
     let first_line = |page: &Page| {
         pieces(page).flat_map(|(_, piece)| &piece.filled.things).any(|put| {
             matches!((put.of, &put.what), (Of::Cell { nth: 2, .. }, Stands::Line(line)) if line.start == 0)
@@ -202,7 +206,7 @@ fn no_line_of_a_cell_over_two_rows_is_lost_where_the_table_is_divided_beside_it(
         high.rows[1][0].rowspan = 2;
         high.rows[2].remove(0);
         // Nothing is lost, which every making of pages in a test is held to.
-        made(&of(vec![Block::Table(high)]), &d);
+        made(&of(vec![shown(high)]), &d);
     }
 }
 
@@ -211,7 +215,7 @@ fn a_head_that_takes_most_of_the_room_does_not_stand_again() {
     let d = design(json!({}));
     for (head, again) in [(3, true), (150, false)] {
         let long = table(60, 2, |r, c| vec![text(&words(if r == 0 { head } else { 4 }, r + c))]);
-        let (flow, pages) = made(&of(vec![Block::Table(long)]), &d);
+        let (flow, pages) = made(&of(vec![shown(long)]), &d);
         let first = |put: &&Put| matches!(put.of, Of::Cell { nth: 0, .. }) && flow.text(put.of).is_some();
         let is_there = |page: &Page| pieces(page).flat_map(|(_, piece)| &piece.filled.things).any(|put| first(&put));
         let begins = pages.iter().position(is_there).unwrap();
@@ -238,7 +242,7 @@ fn cells_go_over_rows_and_columns_and_notes_in_them_stand_at_the_foot() {
         of_all.rows[r + 3].truncate(2);
         of_all.rows[r + 3][1].align = Some(Stand::Right);
     }
-    let (flow, pages) = made(&of(vec![prose(30, 1), Block::Table(of_all), prose(60, 2)]), &d);
+    let (flow, pages) = made(&of(vec![prose(30, 1), shown(of_all), prose(60, 2)]), &d);
     // Each note stands on the page of the line that calls it.
     for page in &pages {
         let things: Vec<&Put> = pieces(page).flat_map(|(_, piece)| &piece.filled.things).collect();
@@ -261,12 +265,17 @@ fn cells_go_over_rows_and_columns_and_notes_in_them_stand_at_the_foot() {
     }
 }
 
+/// The caption that is the number of a formula.
+fn number() -> Vec<Inline> {
+    vec![text("("), count("", "1"), text(")")]
+}
+
 #[test]
 fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_number() {
     let d = design(json!({}));
     let formula = |count: usize| {
         let tex = (0..count).map(|n| format!("x_{{{n}}}^2")).collect::<Vec<_>>().join(" + ");
-        Block::Equation { id: format!("f{count}"), tex, label: Some("equation".into()), align: None }
+        captioned(Block::Equation { id: format!("f{count}"), tex, align: None }, number())
     };
     let doc = of(vec![prose(30, 1), formula(3), prose(30, 2), formula(14), prose(30, 4), formula(30), prose(30, 3)]);
     let (flow, pages) = made(&doc, &d);
@@ -274,7 +283,7 @@ fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_n
     let mut scales = Vec::new();
     for put in &things {
         let Stands::Whole { scale, .. } = put.what else { continue };
-        let number = things.iter().find(|of| of.of == put.of && of.what == Stands::Sign).unwrap();
+        let number = things.iter().find(|of| of.of == Of::Kept { item: put.of.item(), nth: 0 }).unwrap();
         let wide = flow.whole(put.of).unwrap().width().to_pt() * scale;
         assert!(put.x > -0.01 && put.x + wide < number.x, "{} {wide} {}", put.x, number.x);
         scales.push(scale);
@@ -285,8 +294,7 @@ fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_n
 #[test]
 fn what_stands_beside_each_other_has_each_its_room() {
     let d = design(json!({}));
-    let equation =
-        Block::Equation { id: "f".into(), tex: "a^2 + b^2 = c^2".into(), label: Some("equation".into()), align: None };
+    let equation = captioned(Block::Equation { id: "f".into(), tex: "a^2 + b^2 = c^2".into(), align: None }, number());
     let of_numbers = table(3, 3, |r, c| vec![text(&format!("{}", r * 7 + c))]);
     let picture = shot(100, None, None, "Beside them.");
     let row = Block::Row { items: vec![Block::Table(of_numbers), equation, picture] };
@@ -296,7 +304,8 @@ fn what_stands_beside_each_other_has_each_its_room() {
         match &put.what {
             Stands::Table { width, .. } | Stands::Picture { width, .. } => rooms.push((put.x, put.x + width)),
             Stands::Whole { .. } => rooms.push((put.x, put.x + 10.0)),
-            Stands::Sign if matches!(put.of, Of::Picture { .. }) => rooms.last_mut().unwrap().1 = put.x + 8.0,
+            // The number of the formula, the first of the two captions.
+            Stands::Line(_) if matches!(put.of, Of::Kept { nth: 0, .. }) => rooms.last_mut().unwrap().1 = put.x + 8.0,
             _ => {}
         }
     }
@@ -311,7 +320,7 @@ fn a_table_beside_a_picture_higher_than_a_page_is_set_under_it_and_divided() {
     let d = design(json!({}));
     let long = table(40, 2, |r, c| vec![text(&words(1 + (r + c) % 3, r + c))]);
     let picture = shot(40, None, None, "Beside it.");
-    let doc = of(vec![prose(40, 1), Block::Row { items: vec![Block::Table(long), picture] }, prose(60, 2)]);
+    let doc = of(vec![prose(40, 1), Block::Row { items: vec![shown(long), picture] }, prose(60, 2)]);
     let (flow, pages) = made(&doc, &d);
     look_at(&flow, &pages, &d, "row-higher-than-a-page");
     let mut on = Vec::new();
@@ -342,7 +351,7 @@ fn a_table_beside_a_picture_higher_than_a_page_is_set_under_it_and_divided() {
     assert!(picture.is_some_and(|page| page >= *tables.last().unwrap()), "{on:?}");
     // One that has room stands beside it, as before.
     let short = table(6, 2, |r, c| vec![text(&words(1 + (r + c) % 3, r + c))]);
-    let row = Block::Row { items: vec![Block::Table(short), shot(40, None, None, "Beside it.")] };
+    let row = Block::Row { items: vec![shown(short), shot(40, None, None, "Beside it.")] };
     let (_, pages) = made(&of(vec![prose(40, 1), row, prose(60, 2)]), &d);
     let things: Vec<(f64, f64)> = pieces(&pages[0])
         .flat_map(|(_, piece)| &piece.filled.things)
@@ -362,12 +371,12 @@ fn a_turned_table_too_high_for_its_page_is_told() {
     use crate::tell::told::Trouble;
     let d = design(json!({"sideways": true}));
     let high = table(2, 2, |r, c| vec![text(&words(if (r, c) == (0, 1) { 900 } else { 2 }, r + c))]);
-    let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(high), prose(30, 2)]), &d);
+    let (flow, pages) = made(&of(vec![prose(40, 1), shown(high), prose(30, 2)]), &d);
     let told = past(&flow, &pages);
     let is = |one: &Trouble| matches!(one, Trouble::Past { turned: true, thing: Thing::Table, place, .. } if !place.steps.is_empty());
     assert!(told.len() == 1 && is(&told[0]), "{told:?}");
     let low = table(4, 2, |r, c| vec![text(&words(2 + (r + c) % 3, r + c))]);
-    let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(low), prose(30, 2)]), &d);
+    let (flow, pages) = made(&of(vec![prose(40, 1), shown(low), prose(30, 2)]), &d);
     assert!(past(&flow, &pages).is_empty());
 }
 
@@ -404,13 +413,13 @@ fn tables_to_look_at() {
         let high = table(3, 2, |r, c| vec![text(&words(if r == 2 { 300 + 90 * c } else { 9 }, r + c))]);
         let doc = of(vec![
             prose(120, 1),
-            Block::Table(short.clone()),
+            shown(short.clone()),
             prose(60, 4),
-            Block::Table(beside),
+            shown(beside),
             prose(160, 5),
-            Block::Table(long.clone()),
+            shown(long.clone()),
             prose(100, 2),
-            Block::Table(high),
+            shown(high),
             prose(60, 3),
         ]);
         let (flow, pages) = made(&doc, &d);
@@ -426,7 +435,7 @@ fn long_words_stay_inside_a_narrow_cell_and_a_narrow_box() {
     let said = |n: usize| format!("It was called {} by some.", LONG[n % LONG.len()]);
     let narrow = table(3, 4, |r, c| vec![text(&if (r + c) % 2 == 0 { said(r + c) } else { words(2, r + c) })]);
     let d = design(json!({}));
-    let doc = of(vec![prose(30, 1), Block::Table(narrow), prose(20, 2)]);
+    let doc = of(vec![prose(30, 1), shown(narrow), prose(20, 2)]);
     let (flow, pages) = made(&doc, &d);
     letters_are_within(&flow, &pages);
     look_at(&flow, &pages, &d, "long-words-cell");
@@ -456,7 +465,7 @@ fn table_scale(page: &Page) -> Option<(f64, f64)> {
 #[test]
 fn a_table_made_smaller_to_fit_stands_whole_with_its_letters_and_else_is_divided_or_gives_way() {
     let long = table(40, 3, |r, c| vec![text(&format!("{r}.{c} {}", words(1 + (r * c) % 5, r + c)))]);
-    let doc = of(vec![prose(20, 1), Block::Table(long), prose(40, 2)]);
+    let doc = of(vec![prose(20, 1), shown(long), prose(40, 2)]);
     let (_, off) = made(&doc, &design(json!({})));
     assert!(off.iter().filter(|page| !tables(page).is_empty()).count() > 1, "it is divided");
     let (_, on) = made(&doc, &design(json!({"fits": true})));
@@ -466,7 +475,7 @@ fn a_table_made_smaller_to_fit_stands_whole_with_its_letters_and_else_is_divided
     assert!((0.25..1.0).contains(&scale), "{scale}");
     // One too wide for the longest words of its columns is made smaller to the room of its column.
     let wide = table(3, 6, |_, c| vec![text(&format!("lighthousekeeper{c}"))]);
-    let doc = of(vec![Block::Table(wide)]);
+    let doc = of(vec![shown(wide)]);
     let (_, on) = made(&doc, &design(json!({"fits": true})));
     let page = on.iter().find(|page| !tables(page).is_empty()).unwrap();
     let (scale, width) = table_scale(page).unwrap();

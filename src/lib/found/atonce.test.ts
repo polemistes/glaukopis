@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Found, FoundItem, Suggestion } from '$lib/api/found';
 import type { Imported } from '$lib/api/imported';
 import { writeBody } from '$lib/project/model/blocks';
-import { readBody } from '$lib/project/model/text';
+import { paragraph, readBody } from '$lib/project/model/text';
 import type { Block, Inline } from '$lib/api/text';
 import * as Y from 'yjs';
 import { citeAtOnce, citeAtOnceIn } from './atonce';
@@ -218,7 +218,7 @@ describe('citations are made at once of what was read', () => {
     expect(asked).toEqual([]);
   });
 
-  it('in notes, quotations, lists, cells and what is said of figures and tables', async () => {
+  it('in notes, quotations, lists, cells and captions', async () => {
     const { suggest } = library({ NAGY1979: sure('r-nagy') });
     const found = (n: number) => ({ ...NAGY, id: `a${n}b2c3d4e5f6` });
     const c: Inline = {
@@ -230,12 +230,11 @@ describe('citations are made at once of what was read', () => {
       p(t('Said'), note(t('See '), t('Nagy 1979, 73', { found: found(1) }), t('.'))),
       quote(t('(Nagy 1979, 73)', { found: found(2) })),
       ...list([t('(Nagy 1979, 73)', { found: found(3) })]),
+      paragraph([t('Forms '), t('(Nagy 1979, 73)', { found: found(4) })], 'table-caption'),
       {
         kind: 'table',
         id: 't1',
-        caption: [t('Forms '), t('(Nagy 1979, 73)', { found: found(4) })],
         rows: [[cell(t('(Nagy 1979, 73)', { found: found(5) }))]],
-        label: 'table',
         width: 0,
       },
       {
@@ -247,11 +246,10 @@ describe('citations are made at once of what was read', () => {
             file: HASH,
             extension: 'png',
             name: '',
-            caption: [t('(Nagy 1979, 73)', { found: found(6) })],
             alt: '',
             width: 100,
-            label: 'figure',
           },
+          paragraph([t('(Nagy 1979, 73)', { found: found(6) })], 'caption'),
           { kind: 'equation', id: 'e1', tex: 'x' },
         ],
       },
@@ -266,8 +264,9 @@ describe('citations are made at once of what was read', () => {
       { content: [t('Said'), { kind: 'footnote', content: [t('See '), c, t('.')] }] },
       { content: [c] },
       { content: [c] },
-      { caption: [t('Forms '), c], rows: [[{ content: [{ content: [c] }] }]] },
-      { items: [{ caption: [c] }, { kind: 'equation' }] },
+      { content: [t('Forms '), c] },
+      { rows: [[{ content: [{ content: [c] }] }]] },
+      { items: [{ kind: 'figure' }, { content: [c] }, { kind: 'equation' }] },
     ]);
     expect(texts[1]).toEqual([p(c)]);
     expect(roundTrip(texts[0])).toEqual(texts[0]);

@@ -260,18 +260,16 @@ pub enum Block {
         #[serde(default)]
         id: String,
         tex: String,
-        /// Its label (`equation`, written as its number), none (empty), or nothing where it is as is said for all.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        label: Option<String>,
         /// Where it stands, when not where the design has equations.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
     },
-    /// A table, with what is said of it.
+    /// A table. Its caption is a paragraph before it (`kinds::caption_side`).
     Table(Table),
-    /// Figures, tables and equations that stand beside each other.
+    /// Figures, tables and equations that stand beside each other, each with
+    /// its captions among them.
     Row { items: Vec<Block> },
-    /// A picture, with what is said of it.
+    /// A picture. Its caption is a paragraph after it, as that of an equation is.
     Figure {
         /// By which words in the text point to it.
         #[serde(default)]
@@ -284,19 +282,12 @@ pub enum Block {
         /// What the file was called, for saying which is meant.
         #[serde(default)]
         name: String,
-        #[serde(default)]
-        caption: Vec<Inline>,
         /// What the picture shows, in words, for those who do not see it.
         #[serde(default)]
         alt: String,
         /// In hundredths of the width of the text.
         #[serde(default = "full_width")]
         width: u8,
-        /// Its label: `figure`, `table` or a name of the writer's own; none
-        /// where it is empty, and nothing where it is as is said for all
-        /// images (`labels/figure` of the design).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        label: Option<String>,
         /// Where it stands, when not where the design has figures.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
@@ -311,11 +302,7 @@ pub enum Block {
 pub struct Table {
     /// By which words in the text point to it.
     pub id: String,
-    pub caption: Vec<Inline>,
     pub rows: Vec<Vec<Cell>>,
-    /// Its label, as a figure's is (`labels/table` of the design for all).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub align: Option<Stand>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -883,10 +870,8 @@ pub fn walk<'a>(list: &'a [Block], block: &mut dyn FnMut(&'a Block), line: &mut 
                 walk(left, block, line);
                 walk(right, block, line);
             }
-            Block::Figure { caption, .. } => line(caption),
-            Block::Equation { .. } | Block::Break { .. } => {}
+            Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
             Block::Table(table) => {
-                line(&table.caption);
                 for row in &table.rows {
                     for cell in row {
                         walk(&cell.content, block, line);

@@ -79,4 +79,3 @@ tables-drop-on-text = Slepp tabellen på teksten den høyrer til
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Tabelltekst

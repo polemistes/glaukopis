@@ -126,10 +126,8 @@ function state(): Uint8Array {
         file: 'b'.repeat(64),
         extension: 'png',
         name: 'shield.png',
-        caption: [],
         alt: '',
         width: 50,
-        label: 'figure',
       },
     ]),
   );

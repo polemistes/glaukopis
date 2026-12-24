@@ -3,7 +3,7 @@
  * where it is moved: dragged elsewhere in its text, put beside another or by
  * itself, cut and pasted in the same text, into another element or into another
  * document; and comes back with it by undo (`model/things-said.ts` says why it
- * must be moved at all).
+ * must be moved at all). Its captions go with it, and what was said of them.
  *
  * A thing is known by its id, which goes with it through a drag and through the
  * clipboard, and which no two things of a text share (`ids` of
@@ -21,7 +21,7 @@
  *
  * A copy is a thing of its own, and takes nothing of what was said on the pages of
  * the first, as a copy of an image never has: what it says in the text itself,
- * how wide it is, where it stands and its label, it has as its first had it.
+ * how wide it is and where it stands, it has as its first had it.
  *
  * Nothing is done for a change that moves no thing, as a letter typed: the
  * steps of the change are looked at where they are, and the text is not read.
@@ -33,7 +33,6 @@ import { ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import type { Node } from 'prosemirror-model';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type * as Y from 'yjs';
-import type { Adjustment } from './model/changing/designs';
 import type { Project } from './model/project.svelte';
 import {
   THINGS,
@@ -56,7 +55,7 @@ interface Left {
   project: WeakRef<Project>;
   element: string;
   ids: string[];
-  said: Adjustment[];
+  said: SaidWithin['said'];
 }
 
 /** The things that left their texts last, by their ids: so many at most. */

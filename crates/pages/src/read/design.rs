@@ -4,7 +4,7 @@
 //! A style is what is said of one kind ([`Said`]), laid over the style it is
 //! based on and so down to `text`. Which that is can be said (`based`); else
 //! a name of parts is based on what stands before its last part, where that
-//! is a style: `heading-2` on `heading`, `caption-figure` on `caption`. Over
+//! is a style: `heading-2` on `heading`, `contents-2` on `contents`. Over
 //! the style of a thing some steps in is laid that of its depth, where there
 //! is one: `item-2`. A paragraph that stands right after another may have
 //! more said of it for that: `text-after-heading-1`, whose first letter may
@@ -80,8 +80,8 @@ pub struct Design {
     pub lines: LineNumbers,
     pub notes: Notes,
     pub contents: Contents,
-    /// The labels of what has none said of its own.
-    pub labels: Labels,
+    /// What captions begin with.
+    pub captions: Captions,
     /// The spine of the book that a cover is for, which a panel of its pages can be.
     pub spine: Spine,
 }
@@ -330,15 +330,26 @@ impl From<&str> for DownTo {
     }
 }
 
-/// The label that every image, table and formula has of which nothing else is
-/// said: `figure`, `table`, `equation`, a label of the writer's own by its name,
-/// or none where it is empty, as it is in every type.
+/// What the caption of an image, of a table and of an equation begins with.
+/// What is added to the text gets that as a caption from the window, and from
+/// then on it is the writer's own: so no page is made by this.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-pub struct Labels {
-    pub figure: String,
-    pub table: String,
-    pub equation: String,
+pub struct Captions {
+    pub figure: Begins,
+    pub table: Begins,
+    pub equation: Begins,
+}
+
+/// What a caption begins with.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Begins {
+    /// Words with fields in them, `@figure {count}.`, where a word after `@` is
+    /// one in the language of the document. Nothing is added where it is empty.
+    pub text: String,
+    /// The kind of words that they are of, which says how they look; none where it is empty.
+    pub kind: String,
 }
 
 /// What is told of in a contents. Said within the element of one contents, it
@@ -1212,7 +1223,7 @@ mod tests {
         for can in ["text", "standfirst", "abstract", "quote", "code", "title-page", "title-page-title", "kicker"] {
             assert!(styles.iter().any(|s| s == can), "{can}: {styles:?}");
         }
-        for cannot in ["em", "strong", "foreign", "term", "caption-sign", "note-call", "refmark", "pull", "k1", "lead"]
+        for cannot in ["em", "strong", "foreign", "term", "heading-sign", "note-call", "refmark", "pull", "k1", "lead"]
         {
             assert!(!styles.iter().any(|s| s == cannot), "{cannot}: {styles:?}");
         }

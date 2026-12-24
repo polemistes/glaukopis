@@ -600,16 +600,17 @@ describe('a paragraph made an element, within what stands as one block', () => {
     expect(left(d, h.cutFrom)).toEqual(['Before.', 'Left.Right.']);
   });
 
-  it('leaves a figure whole, and does not take its caption for the name', () => {
+  it('takes the caption of a figure as any paragraph, and leaves the figure', () => {
     const d = doc(
       p('Before.'),
-      s.nodes.figure.create({ file: 'a'.repeat(64), extension: 'png' }, s.text('A caption')),
+      s.nodes.figure.create({ file: 'a'.repeat(64), extension: 'png' }),
+      s.nodes.paragraph.create({ kind: 'caption' }, s.text('A caption')),
       p('Below.'),
     );
     const h = headingAt(d, at(d, 'caption'));
-    expect(h.name.size).toBe(0);
+    expect(nameOf(h)).toBe('A caption');
     expect(words(h.body)).toEqual(['Below.']);
-    expect(left(d, h.cutFrom)).toEqual(['Before.', 'A caption']);
+    expect(left(d, h.cutFrom)).toEqual(['Before.', '']);
   });
 });
 

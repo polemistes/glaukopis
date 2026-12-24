@@ -17,7 +17,9 @@ import type { Awareness } from 'y-protocols/awareness';
 import type * as Y from 'yjs';
 import type { DesignShown } from '$lib/api/design';
 import type { Cited } from '$lib/api/documents';
+import type { Inline } from '$lib/api/text';
 import type { DragPayload } from '$lib/ui/drag.svelte';
+import type { Captioned } from '$lib/project/model/captions';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import type { Written } from '$lib/references/written';
 import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/types';
@@ -84,6 +86,9 @@ export interface TextHolder {
   readonly cites?: boolean;
   /** Whether its texts hold tables and formulas: they do, where it does not say they do not. */
   readonly tablesAndFormulas?: boolean;
+
+  /** What a caption of something in the text of an element begins with, as its document says it; not there where a holder has no documents. */
+  captionBegins?(element: string, of: Captioned): Inline[];
 
   // ---- what comes into a text ----
 

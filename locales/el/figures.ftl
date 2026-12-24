@@ -114,4 +114,3 @@ figures-targets-none = Δεν υπάρχει ακόμη τίποτα να παρ
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Η εικόνα δεν είναι σε αυτόν τον υπολογιστή
-figures-caption-placeholder = Όσα λέγονται για την εικόνα

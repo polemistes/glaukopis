@@ -60,6 +60,16 @@ try {
     await sleep(250);
   };
 
+  /** Gives an image a caption in its panel, and leaves the cursor in it. */
+  const captioned = async (figure, words) => {
+    await app.exec(`Array.from(document.querySelectorAll('.text-view figure .picture')).at(arguments[0]).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`, figure);
+    await app.waitFor('.figure-panel [data-caption-switch]', 3000);
+    await sleep(300);
+    await app.click('.figure-panel [data-caption-switch]');
+    await app.waitGone('.figure-panel');
+    await app.keys(words);
+  };
+
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
@@ -78,7 +88,7 @@ try {
   await drop([join(desk, 'The shield.svg')], at.x, at.bottom - 4);
   await until('the figure', () => app.exists('.text-view figure img[src^="blob:"]'), 10000);
   await sleep(200);
-  await app.keys('The shield');
+  await captioned(0, 'The shield');
   await app.press('Enter');
   await app.keys(long + long);
   check('a figure stands in the middle where the format has figures there', (await figures()).join('|') === 'center', (await figures()).join('|'));
@@ -153,13 +163,13 @@ try {
   await drop([join(desk, 'A vase.svg')], at.x, at.y);
   await until('the second figure', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 2, 10000);
   await sleep(200);
-  await app.keys('A vase');
+  await captioned(-1, 'A vase');
   await app.press('Enter');
   at = await rect('.text-view .ProseMirror.body > p:last-of-type');
   await drop([join(desk, 'The shield.svg')], at.x, at.y);
   await until('the third figure', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 3, 10000);
   await sleep(200);
-  await app.keys('The shield again');
+  await captioned(-1, 'The shield again');
   await app.exec(`Array.from(document.querySelectorAll('.text-view figure .picture')).pop().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))`);
   await app.waitFor('.figure-panel', 3000);
   await sleep(300);
@@ -170,9 +180,12 @@ try {
     `return Array.from(document.querySelectorAll('.text-view .row-of > figure')).map((f) => { const r = f.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top) } })`,
   );
   check('two figures stand beside each other', beside.length === 2 && beside[0].right <= beside[1].left && Math.abs(beside[0].top - beside[1].top) < 40, JSON.stringify(beside));
-  // The plain document numbers no pictures.
-  const labels = await app.exec(`return Array.from(document.querySelectorAll('.text-view .row-of figcaption')).map((f) => (f.dataset.label || '').replace(/\\u00a0/g, ' ').trim()).join('|')`);
-  check('neither with a number, as the plain document numbers no pictures', labels === '|', labels);
+  const under = await app.exec(
+    `const at = (e) => e.getBoundingClientRect();
+     const figures = [...document.querySelectorAll('.text-view .row-of > figure')], captions = [...document.querySelectorAll('.text-view .row-of > p[data-kind="caption"]')];
+     return captions.map((c, i) => { const w = c.cloneNode(true); w.querySelectorAll('.run-line').forEach((e) => e.remove()); return w.textContent + ':' + (at(c).top >= at(figures[i]).bottom - 1 && Math.abs(at(c).left - at(figures[i]).left) < 3); }).join('|')`,
+  );
+  check('each with its caption under it', under === 'A vase:true|The shield again:true', under);
   await app.waitFor('.figure-panel', 3000);
   check('the panel says so', /beside others, in a row/.test(await app.text('.figure-panel')));
   await app.screenshot('placing-3-beside');
@@ -206,10 +219,8 @@ try {
     row.length === 2 && row[0].page === row[1].page && row[0].x + row[0].width < row[1].x && Math.abs(row[0].y + row[0].height - row[1].y - row[1].height) < 1,
     JSON.stringify(row.map(({ page, x, y, width, height }) => ({ page, x, y, width, height }))),
   );
-  const captions = things.filter((thing) => thing.kind === 'caption').map((thing) => thing.words);
+  const captions = things.filter((thing) => thing.style === 'caption').map((thing) => thing.words);
   check('with what is said of them', captions.join('|') === 'The shield|A vase|The shield again', captions.join('|'));
-  const printed = await app.printed();
-  check('and no number there either', !/Figure \d/.test(printed), printed.match(/Figure \d\S*/g)?.join(' '));
   const { warnings } = await app.exportAs('pdf');
   check('there is nothing to remark on it', warnings.length === 0, warnings.join(' | '));
 

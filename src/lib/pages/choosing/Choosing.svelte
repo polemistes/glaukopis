@@ -206,6 +206,15 @@
           />
         </div>
       {/each}
+      <label class="captions" class:off={!choosing.begins.has(taken.id)}>
+        <input
+          type="checkbox"
+          data-choosing-captions
+          disabled={!choosing.begins.has(taken.id)}
+          bind:checked={choosing.captions}
+        />
+        <span>{t('doing-captions')}</span>
+      </label>
       <div class="use">
         <Button
           variant="primary"
@@ -324,6 +333,17 @@
     margin: 2px 0 0;
     font-size: var(--text-lg, 17px);
     font-weight: 600;
+  }
+  .captions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .captions.off {
+    color: var(--ink-4);
+  }
+  .captions input {
+    accent-color: var(--accent);
   }
   .use {
     margin-top: 4px;

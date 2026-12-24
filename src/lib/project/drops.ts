@@ -9,6 +9,7 @@
 
 import { isDocumentPath, isPlainTextPath } from '$lib/api/imported';
 import { isReadPath } from '$lib/api/ocr';
+import { captionFor } from '$lib/document/captions';
 import { insertFigure } from '$lib/editor/base/commands';
 import { widthFor } from './model/picture-width';
 import { viewsByDom } from '$lib/editor/base/ui.svelte';
@@ -62,7 +63,7 @@ export async function filesDropped(event: DropEvent, into: Dropping) {
           where = undefined;
         } else if (element) {
           p.checkpoint();
-          p.addFigure(element, picture, widthFor(picture));
+          p.addFigure(element, picture, widthFor(picture), captionFor(p, element, 'figure'));
           p.checkpoint();
         }
       }

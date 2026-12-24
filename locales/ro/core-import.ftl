@@ -142,11 +142,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } note la titluri stau la începutul textului de sub ele: un titlu nu poate avea notă.
    *[other] { $count } de note la titluri stau la începutul textului de sub ele: un titlu nu poate avea notă.
 }
-core-import-document-caption-notes = { $count ->
-    [one] O notă din ce se spune despre o figură sau un tabel stă acolo între paranteze.
-    [few] { $count } note din ce se spune despre figuri sau tabele stau acolo între paranteze.
-   *[other] { $count } de note din ce se spune despre figuri sau tabele stau acolo între paranteze.
-}
 core-import-document-headings = { $count ->
     [one] { $count } titlu dintr-un citat, o listă sau un tabel este adus ca paragraf aldin.
     [few] { $count } titluri dintr-un citat, o listă sau un tabel sunt aduse ca paragrafe aldine.

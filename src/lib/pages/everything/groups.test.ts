@@ -44,7 +44,7 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   lines: { kinds: ['document'], as: (name) => `lines/${name}` },
   uses: { kinds: ['element', 'document'], as: (name) => `uses/${name}` },
   spine: { kinds: ['document'], as: (name) => `spine/${name}` },
-  labels: { kinds: ['document'], as: (name) => `labels/${name}` },
+  captions: { kinds: ['document'], as: (name) => `captions/${name}` },
 };
 const settingsOf = (kind: Kind) => GROUPS[kind].flatMap(([, ...settings]) => settings);
 
@@ -494,6 +494,35 @@ describe('everything about one thing', () => {
       ['spineThickness', null, 0.2835],
       ['spineWidth', null, 34.016],
     ]);
+  });
+
+  it('of the document says what captions begin with, read in its language, and of which kind of words that is', () => {
+    const look = {
+      ...whole.look,
+      'captions/figure': { text: '@figure {number-chapter}.{count}', kind: 'caption-number' },
+      'captions/table': { text: '', kind: '' },
+      'captions/equation': { text: '({count})', kind: '' },
+    };
+    const paths = Object.fromEntries(Object.keys(look).map((name) => [name, name]));
+    const all = { ...whole, look, paths };
+    const of = { way: { over: 'document', page: 1 }, told: all, whole } as Taken;
+    const captions = groupsOf(of, about).find((group) => group.id === 'captions')!;
+    expect(captions.told).toBe('Figure 1.1');
+    const [figure] = captions.dials;
+    const now = { text: 'Figure {number-chapter}.{count}', kind: 'caption-number' };
+    expect(figure.value).toEqual(now);
+    expect(figure.choices!.slice(0, 2).map((one) => one.label)).toEqual([
+      'Plain words',
+      'Foreign words',
+    ]);
+    // The word stays that of whatever language the document is in, until something else is written.
+    const path = 'captions/figure';
+    expect(saidAt(of, 'captionFigure', { ...now, kind: '' })[1]).toEqual({
+      [path]: { text: '@figure {number-chapter}.{count}', kind: '' },
+    });
+    expect(saidAt(of, 'captionFigure', { ...now, text: 'Plate {count}' })[1]).toEqual({
+      [path]: { text: 'Plate {count}', kind: 'caption-number' },
+    });
   });
 
   it('holds of the pages made as this one, or of all, where those are not the same', () => {

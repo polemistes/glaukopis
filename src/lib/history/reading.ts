@@ -18,6 +18,7 @@
  */
 
 import * as Y from 'yjs';
+import { captionSide } from '$lib/project/model/families';
 import { buildTree, viewOf, type Tree } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
 import { attributesAt, children, entryAt, idWord, valueAt, type At } from './moments';
@@ -729,14 +730,8 @@ function readBlocks(
                 : changer(element, before, after, who),
         });
       }
-      if (name === 'figure')
-        readText(element, here, place, 'caption', a, b, before, after, who, options, reading);
-      else if (name === 'tabular')
+      if (name === 'tabular')
         readBlocks(element, here, where, before, after, who, options, reading, 'table');
-      continue;
-    }
-    if (name === 'table_caption') {
-      readText(element, here, place, 'caption', a, b, before, after, who, options, reading);
       continue;
     }
     if (CONTAINERS.has(name) && (name !== 'passage' || holdsBlocks(element))) {
@@ -744,7 +739,15 @@ function readBlocks(
       readBlocks(element, here, where, before, after, who, options, reading, inside);
       continue;
     }
-    const kind = where.part === 'title' ? 'name' : within === 'cell' ? 'cell' : 'paragraph';
+    const isCaption = () => captionSide(String(attributesAt(element, a ? after : before).kind));
+    const kind =
+      where.part === 'title'
+        ? 'name'
+        : within === 'cell'
+          ? 'cell'
+          : isCaption()
+            ? 'caption'
+            : 'paragraph';
     readText(element, here, place, kind, a, b, before, after, who, options, reading);
   }
 }

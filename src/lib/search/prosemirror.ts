@@ -35,9 +35,9 @@ class Reader {
   }
 
   /** A line of inline content that begins at `start`, and the notes in it after it. */
-  line(node: Node, start: number, kind: 'line' | 'note', within?: Passage['within'], said = false) {
+  line(node: Node, start: number, kind: 'line' | 'note', within?: Passage['within']) {
     const { maker } = this;
-    const passage = maker.begin(kind, within, said);
+    const passage = maker.begin(kind, within);
     this.starts[passage.index] = start;
     const notes: { node: Node; pos: number; at: number }[] = [];
     node.forEach((child, offset) => {
@@ -47,7 +47,7 @@ class Reader {
         maker.put(passage, 'text', child.text ?? '', at);
         return;
       }
-      const sign = maker.sign(passage, child.type.name, (key) => child.attrs[key], at, said);
+      const sign = maker.sign(passage, child.type.name, (key) => child.attrs[key], at);
       if (sign?.kind === 'note' && kind === 'line')
         notes.push({ node: child, pos, at: passage.text.length - 1 });
     });
@@ -64,7 +64,7 @@ class Reader {
           this.line(child, pos + 1, 'line');
           break;
         case 'figure':
-          this.line(child, pos + 1, 'line', undefined, true);
+          this.maker.part();
           break;
         case 'tabular':
           this.table(child, pos);
@@ -88,28 +88,15 @@ class Reader {
     });
   }
 
-  /** A table: what is said of it, and its cells. One without cells is not read, as it is not shown. */
+  /** A table: its cells. */
   table(tabular: Node, pos: number) {
-    let caption: { node: Node; pos: number } | null = null;
-    let table: { node: Node; pos: number } | null = null;
-    tabular.forEach((part, offset) => {
-      if (part.type.name === 'table_caption') caption = { node: part, pos: pos + 1 + offset };
-      else if (part.type.name === 'table') table = { node: part, pos: pos + 1 + offset };
-    });
-    const found = table as { node: Node; pos: number } | null;
-    let cells = false;
-    found?.node.forEach((row) => {
-      if (row.childCount) cells = true;
-    });
-    if (!found || !cells) return;
-    const said = caption as { node: Node; pos: number } | null;
-    if (said) this.line(said.node, said.pos + 1, 'line', undefined, true);
-    else this.starts[this.maker.begin('line', undefined, true).index] = pos + 1;
     this.maker.inCells++;
-    found.node.forEach((row, rowOffset) => {
-      const rowStart = found.pos + 1 + rowOffset + 1;
-      row.forEach((cell, cellOffset) => this.blocks(cell, rowStart + cellOffset + 1));
-    });
+    tabular.forEach((table, offset) =>
+      table.forEach((row, rowOffset) => {
+        const rowStart = pos + 1 + offset + 1 + rowOffset + 1;
+        row.forEach((cell, cellOffset) => this.blocks(cell, rowStart + cellOffset + 1));
+      }),
+    );
     this.maker.inCells--;
   }
 }

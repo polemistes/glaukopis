@@ -31,9 +31,6 @@
     "heading": { "numbered": true },
     "heading-1": { "size": 20, "lineSpacing": 25, "before": 0, "after": 26 },
     "heading-plain": { "based": "heading-1", "numbered": false },
-    "caption-figure": { "sign": "@figure 1.1." },
-    "caption-table": { "sign": "@table 1.1." },
-    "equation": { "sign": "(1.1)" },
     "code": { "ground": "#f3f1ec", "inset": 6 }
   },
   "parts": {

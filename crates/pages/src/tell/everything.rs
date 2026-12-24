@@ -19,7 +19,7 @@ use crate::read::carried::Pages;
 use crate::read::cells::{Celled, Ruled};
 use crate::read::colour;
 use crate::read::design::{
-    AuthorsAt, Contents, Design, Labels, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together,
+    AuthorsAt, Captions, Contents, Design, LineNumbers, Notes, PageNumbers, PartSaid, Shown, Spine, TEXT, Together,
     step_of,
 };
 use crate::read::reading::Element;
@@ -149,15 +149,15 @@ impl Part<'_> {
     }
 }
 
-/// What the design says of notes, of a contents, of the numbers of lines and of the labels of all images, tables
-/// and formulas, which is of no one of them alone.
+/// What the design says of notes, of a contents, of the numbers of lines and of what captions begin with, which is of
+/// no one of them alone.
 pub(super) fn of_design(told: &mut LookTold, design: &Design) {
     let all = [
         ("notes", said_of(&design.notes)),
         ("contents", said_of(&design.contents)),
         ("lines", said_of(&design.lines)),
         ("spine", said_of(&design.spine)),
-        ("labels", said_of(&design.labels)),
+        ("captions", said_of(&design.captions)),
     ];
     for (name, said) in all {
         Part { told, name, path: name.to_owned() }.tell_all(said);
@@ -437,7 +437,7 @@ pub fn known() -> Value {
         "lines": of!(LineNumbers),
         "uses": of!(Use),
         "spine": of!(Spine),
-        "labels": of!(Labels),
+        "captions": of!(Captions),
         "parts": parts,
         "numbering": of!(PageNumbers),
     })

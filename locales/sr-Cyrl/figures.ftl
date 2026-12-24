@@ -114,4 +114,3 @@ figures-targets-none = Још нема на шта да се упути: нем�
 ## Shown by the stylesheet, where the page has no element for the words.
 
 figures-picture-absent = Слике нема на овом рачунару
-figures-caption-placeholder = Шта се каже о слици

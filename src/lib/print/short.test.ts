@@ -107,7 +107,7 @@ describe('a box that does not show all that is in it, in words', () => {
       box: 'f',
       contains: 'figure-1',
       lines: false,
-      shown: box('f', 'figure', [thing(kind, element), thing('caption', element)]),
+      shown: box('f', 'figure', [thing('text', element), thing(kind, element)]),
     });
     expect(shortWords(naming, figure('table', tides))).toBe(
       'Page iii: a table in “The tides” does not fit in its box.',

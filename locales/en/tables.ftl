@@ -79,4 +79,3 @@ tables-drop-on-text = Drop a table on the text it belongs to
 
 ## Shown by the stylesheet, where the page has no element for the words.
 
-tables-caption-empty = Caption

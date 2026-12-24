@@ -511,7 +511,7 @@ fn comes_again(list: &mut [InRow], there: std::ops::Range<usize>, how: Repeats, 
     let last = list.len() - 1;
     if !pages.marked && !there.contains(&last) {
         let has_text = these.iter().any(|&nth| pages.has_on(nth, |of| of.carries == Carries::Text));
-        list[last].repeats = Some(Repeats::One).filter(|_| !has_text);
+        list[last].repeats = (!has_text).then_some(Repeats::One);
     }
     for one in &mut list[there.clone()] {
         one.repeats = None;

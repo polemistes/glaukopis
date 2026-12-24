@@ -11,7 +11,7 @@ fields.
 | `fields.ts`, `field-view.svelte.ts` | What a field is called and what it says; how one stands in an editor, and its menu |
 | `math.svelte.ts`, `FormulaPanel.svelte`, `breaking.ts` | Formulas |
 | `FigurePanel.svelte`, `images.svelte.ts`, `row.ts` | Images, and several beside each other |
-| `placing.ts`, `Placing.svelte`, `labels.ts`, `LabelChoice.svelte` | Where one stands, and its label |
+| `placing.ts`, `Placing.svelte`, `CaptionSwitch.svelte` | Where one stands, and whether it has a caption |
 | `TargetPicker.svelte` | What the words are to point to |
 | `file-view.ts`, `HeldFile.svelte`, `held-files.ts` | A file in a text |
 | `table-look.ts` | How a table looks |
@@ -23,6 +23,8 @@ fields.
   was told last is shown meanwhile. What only the pages know is shown by what it is called.
 - A *Count* is known by how many stand before it in the text of its element, its notes among them, in the order of
   that. What any other field says is the same in all of the text of an element.
+- An image, a table and an equation have no text and no number: these are in the caption beside it, which
+  is a paragraph (`project/model/captions.ts`). What refers to one is told by the count in that.
 - An editor and the drawn text must look the same: what is changed in `views.svelte.ts` is changed
   in `html.ts`.
 - A formula is HTML that the core made. It is cleaned before it is shown (`sanitise`), since a
@@ -30,5 +32,5 @@ fields.
 - The core breaks a formula, and shares the width of a row, by the same rules
   (`crates/document/src/breaks.rs`).
 
-Tests beside the files. Scripts: `figures`, `numbers`, `pointers`, `placing`, `labels`,
+Tests beside the files. Scripts: `figures`, `numbers`, `pointers`, `placing`, `captions`,
 `formula-breaks`.

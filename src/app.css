@@ -933,17 +933,6 @@ span.math.selected {
   cursor: pointer;
   transition: background var(--fast) var(--ease);
 }
-/* The number is that of the document, and is put in where the equation is
-   shown: see figures/numbering.svelte.ts. */
-.equation[data-number]::after {
-  content: attr(data-number);
-  position: absolute;
-  right: 0.4em;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--ink-2);
-  font-variant-numeric: lining-nums;
-}
 .prose:not(.static) .equation:hover,
 .equation.selected,
 .equation.ProseMirror-selectednode {
@@ -1013,35 +1002,20 @@ span.math.selected {
 .figure.ProseMirror-selectednode {
   outline: none;
 }
-.figure figcaption {
-  display: block;
-  min-height: 1.5em;
-  margin-top: 0.55em;
-  color: var(--ink-2);
-  font-size: 0.9em;
-  line-height: 1.5;
-  text-align: center;
-  white-space: pre-wrap;
-}
-.figure figcaption[data-label]::before {
-  content: attr(data-label);
-  color: var(--ink-3);
-}
-.prose:not(.static) .figure.uncaptioned figcaption::after {
-  content: var(--words-picture-caption, 'What is said of the picture');
-  margin-left: 0.5em;
+/* A caption in which nothing is written yet says what it is. */
+.prose:not(.static)
+  :is(p[data-kind='caption'], p[data-kind='table-caption']):has(
+    > .ProseMirror-trailingBreak:only-child
+  )::before {
+  content: var(--words-caption, 'Caption');
   color: var(--ink-4);
   font-style: italic;
   pointer-events: none;
 }
-.prose:not(.static) .figure.uncaptioned figcaption:not([data-label])::after {
-  margin-left: 0;
-}
 
 /* Tables, as they will be in a book: lines over and under the table and
-   under its headings, unless the format of the document has others. The
-   word and the number, where what is said of the table stands, and the
-   lines are those of the document: see figures/table-look.ts. */
+   under its headings, unless the format of the document has others: see
+   figures/table-look.ts. */
 /* Over a table there is room for its tools, which are shown over it while
    the cursor is in it: see tables/views.svelte.ts. */
 .tabular {
@@ -1051,38 +1025,6 @@ span.math.selected {
   margin: 2.2em 0 1.4em;
   padding: 0;
   white-space: normal;
-}
-.tabular > figcaption {
-  display: block;
-  align-self: stretch;
-  min-height: 1.5em;
-  margin: 0 0 0.5em;
-  color: var(--ink-2);
-  font-size: 0.9em;
-  line-height: 1.5;
-  text-align: center;
-  white-space: pre-wrap;
-}
-.tabular[data-caption='below'] > figcaption {
-  order: 2;
-  margin: 0.55em 0 0;
-}
-.tabular > figcaption[data-label]::before {
-  content: attr(data-label);
-  color: var(--ink-3);
-}
-.prose:not(.static) .tabular.uncaptioned > figcaption::after {
-  content: var(--words-table-caption, 'What is said of the table');
-  margin-left: 0.5em;
-  color: var(--ink-4);
-  font-style: italic;
-  pointer-events: none;
-}
-.prose:not(.static) .tabular.uncaptioned > figcaption:not([data-label])::after {
-  margin-left: 0;
-}
-.prose.static .tabular.uncaptioned > figcaption:not([data-label]) {
-  display: none;
 }
 .tabular table {
   max-width: 100%;
