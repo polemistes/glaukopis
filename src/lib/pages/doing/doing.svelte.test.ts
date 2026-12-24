@@ -43,6 +43,10 @@ const core = {
   from: undefined as PageMap['from'],
   /** What was asked to be done to a page. */
   laid: [] as [page: number, what: Laying][],
+  /** What acts on the first page of what is said of a page alone, by its ids. */
+  adjusted: [] as string[],
+  /** What is said of a box besides how large it is, by its name. */
+  looks: {} as Record<string, object>,
   /** A text goes on from page to page on them. */
   runs: false,
   /** How often something was put on the clipboard of the system. */
@@ -77,7 +81,8 @@ vi.mock('$lib/api/pages', () => ({
   pagesMake: async (): Promise<PagesMade> => {
     await core.making;
     const laid = { ...page.laid!, ...(core.runs ? { runs: true } : {}) };
-    return { pages: [{ ...page, laid }, page], single: false, trouble: [] };
+    const first = { ...page, laid, adjusted: core.adjusted };
+    return { pages: [first, page], single: false, trouble: [] };
   },
   pagesDrawn: async () => [],
   pagesMaps: async (_: string, numbers: number[]) => numbers.map(map),
@@ -90,7 +95,10 @@ vi.mock('$lib/api/pages', () => ({
   }),
   pagesAll: async (_: string, asked: AllAsked): Promise<AllTold> =>
     'page' in asked && asked.box
-      ? { look: { width: 100, height: 50 }, path: `pages/text/boxes/${asked.box}` }
+      ? {
+          look: { width: 100, height: 50, ...core.looks[asked.box] },
+          path: `pages/text/boxes/${asked.box}`,
+        }
       : { look: { colours: { text: '#000000' } } },
   // Each thing that is done is told as another change of the design, as the core tells it.
   pagesLay: async (_: string, number: number, what: Laying): Promise<Laid> => {
@@ -254,6 +262,8 @@ async function setUp() {
   Object.assign(core, {
     laid: [],
     runs: false,
+    adjusted: [],
+    looks: {},
     written: 0,
     making: null,
     own: false,
@@ -1052,6 +1062,32 @@ describe('the box of the main text', () => {
     project.undo();
     expect(JSON.stringify(said())).toBe(was);
   });
+
+  it('leaves a box that begins there, and one that ends there, as they were', async () => {
+    const { doing, project, one, two, said, settled, takeAll, before } = await setUp();
+    const from = { steps: [{ block: 0 }], at: 0 };
+    before(() => {
+      const say = (box: string, here: string) =>
+        project.adjust(one, { on: 'box', box, from, said: { here } })!;
+      core.adjusted = [say('side', 'begins'), say('number', 'ends')];
+    });
+    // As the design has it.
+    before(() =>
+      project.sayDesign(PROJECT, { 'pages/text/boxes/side': { carries: { element: two } } }),
+    );
+    await doing.lent.pages.refresh(true);
+    await settled();
+    await takeAll('text');
+    doing.run('delete');
+    await settled();
+    // The letter goes on to the next page, where it begins for those after: this page has it by itself.
+    const own = Object.entries(said().design).filter(([path]) =>
+      /^pages\/page-.*\/boxes\/b/.test(path),
+    );
+    expect(own.map(([, box]) => box)).toEqual([{ carries: { element: two } }]);
+    const marks = said().adjusted.map(({ box, said: of }) => [box, of.here]);
+    expect(Object.fromEntries(marks)).toEqual({ side: 'begins', number: 'stops' });
+  });
 });
 
 describe('what is held', () => {
@@ -1074,6 +1110,27 @@ describe('what is held', () => {
     expect(elements()).toHaveLength(2);
     expect(new Set(elements()).size).toBe(2);
     expect(made(there)).toEqual([wordsOf(project, two)]);
+  });
+
+  it('has a text that goes through more boxes come last in the copy, where they say their order', async () => {
+    const there = await setUp();
+    const { take, ways, doing, settled, two } = there;
+    core.boxes.push({ ...core.boxes[1], name: 'more', x: 320, order: 9 });
+    core.looks = { side: { textOrder: 2 }, more: { textOrder: 1 } };
+    await doing.lent.pages.refresh(true);
+    await take(ways.box);
+    doing.run('copy');
+    await settled();
+    await again(there);
+    expect(drawn(there)).toMatchObject([{ carries: { element: two }, textOrder: 3 }]);
+    // Where they say none it is by the pile, in which it lies in front.
+    core.looks = {};
+    await again(there);
+    expect(
+      drawn(there)
+        .map((box) => box.textOrder)
+        .sort(),
+    ).toEqual([3, undefined]);
   });
 
   it('comes on the pages of another document with its text', async () => {

@@ -15,6 +15,7 @@ import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
+import { newId } from '$lib/util/id';
 import { keepersOf, madeOf, targetOf } from '../adjusting';
 import { drawnOf, goneFrom, holdElsewhere, letBoxGo, letDrawnGo } from '../drawn-boxes';
 import { designPath, writeLaid } from '../laying';
@@ -22,6 +23,7 @@ import { textOf } from '../through/text-of';
 import { isPictureBox } from '../ways';
 import { laidByHand } from './following';
 import { adjustedHere } from './here';
+import { boxSaidIn } from './in-design';
 import { canTakeOut, takeOut } from './on-pages';
 
 /** Whether a box has a text that goes on from page to page, as the design of its page has it. */
@@ -58,17 +60,18 @@ function adjustedOfPage(project: Project, at: string, map: PageMap): Adjusted[] 
   return madeOf(target, all, map);
 }
 
-/** The boxes that were taken out of a page, as that is said. */
-const outOfPage = (project: Project, page: PageOf | undefined): Adjusted[] =>
+/** What is said with a letter of a page of where a box begins, ends, or is not (`on-pages.ts`). */
+const marksOn = (project: Project, page: PageOf | undefined): Adjusted[] =>
   project
     .elementsOfPages()
     .flatMap((id) => project.adjustmentsOf(id))
-    .filter((one) => one.said.here === 'out' && !!page?.adjusted?.includes(one.id));
+    .filter((one) => !!one.box && !!one.said.here && !!page?.adjusted?.includes(one.id));
 
 /**
  * What was said of a page alone, and of its boxes that stay, goes into its own design, where `path` says that: it went
- * with letters of the text, which goes on elsewhere. What goes with an image that was placed goes on with that; and on
- * which of its pages a box begins and ends goes on being said with a letter.
+ * with letters of the text, which goes on elsewhere. What goes with an image that was placed goes on with that. Where a
+ * box begins or ends there, that is said with a letter that is on the page after this one from then on: so the page has
+ * the one that begins as a box of its own, and the one that ends stops before the next.
  */
 function staysHere(
   project: Project,
@@ -78,28 +81,40 @@ function staysHere(
   stay: readonly MapBox[],
   path: string,
 ) {
+  const boxPath = (name: string) => `${path}/boxes/${asStep(name)}`;
   for (const { id, element, said } of adjustedOfPage(project, at, map)) {
     const each = Object.entries(said).map(([name, value]) => [`${path}/${name}`, value]);
     project.letAdjustmentGo(element, id);
     sayDesignIn(project, at, Object.fromEntries(each));
   }
-  for (const { id, element, box } of outOfPage(project, page)) {
-    project.letAdjustmentGo(element, id);
-    sayDesignIn(project, at, { [`${path}/boxes/${asStep(box!)}`]: null });
+  const marks = marksOn(project, page);
+  const begun = new Map<string, string>();
+  for (const { box: name = '', from, said } of marks) {
+    // What is said of the page by its number holds there still.
+    const box = from && said.here === 'begins' && stay.find((one) => one.name === name);
+    const own = box && map.design && boxSaidIn(project, at, map.design, name, map.left);
+    if (!own) continue;
+    // On the pages before the letter there is none of its name.
+    begun.set(name, `b${newId().slice(0, 8)}`);
+    sayDesignIn(project, at, { [boxPath(begun.get(name)!)]: own });
   }
   for (const box of stay) {
     const drawn = drawnOf(project, box);
     for (const one of drawn ? [drawn] : (adjustedHere(project, at, map, box) ?? [])) {
       const { here, onPage, ...said } = one.said;
       if (!(one.from || onPage) || !Object.keys(said).length) continue;
-      const there = `${path}/boxes/${asStep(box.name)}`;
+      const there = boxPath(begun.get(box.name) ?? box.name);
       holdElsewhere(project, at, { drawn: { ...one, said } }, at, there);
-      if (here)
-        project.adjust(one.element, {
-          ...{ on: 'box', box: box.name },
-          ...(one.from ? { from: one.from, said: { here } } : { said: { here, onPage } }),
-        });
+      const goes = one.from ? { from: one.from, said: { here } } : { said: { here, onPage } };
+      if (here) project.adjust(one.element, { on: 'box', box: box.name, ...goes }, one.id);
     }
+  }
+  for (const { box: name = '', id, element, from, said } of marks) {
+    if (said.here === 'out') project.letAdjustmentGo(element, id);
+    if (said.here === 'out' || said.here === 'stops')
+      sayDesignIn(project, at, { [boxPath(name)]: null });
+    if (from && said.here === 'ends')
+      project.adjust(element, { on: 'box', box: name, from, said: { here: 'stops' } }, id);
   }
 }
 

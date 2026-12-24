@@ -418,6 +418,28 @@ try {
   await undo();
   check('undone, it is as it was', (await whole()) === was);
 
+  // ---- one that begins on a page whose main text then goes ----
+  await letGo(app);
+  const second_ = (await maps(app))[1].boxes.find((one) => one.name === 'stamp');
+  await click(app, await at(2, second_.x + 20, second_.y + 6));
+  await remade(app, () => app.click(app.panel.within('[data-row="begins"] input')));
+  const withStamp = async () =>
+    (await thingsOn(app)).filter((one) => one.words.includes('Stampwords')).map((one) => one.page);
+  check('a box begins on the second page', (await withStamp())[0] === 2, String(await withStamp()));
+  await letGo(app);
+  await click(app, await at(2, text.x + text.width / 2, text.y + 6));
+  await app.panel.applies('This page');
+  await remade(app, () => app.panel.do('delete'));
+  await app.screenshot('alike-begins.png');
+  check(
+    'the main text deleted from that page, the box begins there still, and is on those after it',
+    String(await withStamp()) === '2,3,4',
+    String(await withStamp()),
+  );
+  await undo();
+  await undo();
+  check('undone, it is on all pages', (await whole()) === was);
+
   // ==== in front, and behind ====
   const words = await draw(1, {
     carries: { element: note },
