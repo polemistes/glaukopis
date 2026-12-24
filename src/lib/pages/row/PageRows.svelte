@@ -11,6 +11,7 @@
   import type { Doing } from '../doing/doing.svelte';
   import { laying } from '../laying';
   import Field from '../panel/Field.svelte';
+  import PageField from '../panel/PageField.svelte';
   import { elementName } from '../told';
   import { elementOnPage, hasOwnPages, letOwnPagesGo } from './own-pages';
 
@@ -37,11 +38,6 @@
       disabled: !laid?.faces && laid?.repeats !== 'two',
     },
   ]);
-  const stands = [
-    { value: 'text' as const, label: t('pages-page-follows') },
-    { value: 'page' as const, label: t('pages-page-stays') },
-  ];
-
   /** The element that can have pages of its own. */
   const element = $derived(of ? elementOnPage(of, taking.maps.get(page), at) : null);
   const own = $derived(!!element && hasOwnPages(project, at, element));
@@ -70,21 +66,14 @@
       />
     </Field>
   </div>
-  <div data-page-follows>
-    <Field name={t('pages-page-is')}>
-      <Select
-        ariaLabel={t('pages-page-is')}
-        size="sm"
-        value={laid.follows ? 'text' : 'page'}
-        options={stands}
-        disabled={!laid.follows && !laid.canFollow}
-        onchange={(value) => {
-          lay(page, value === 'text' ? laying('follow') : { do: 'stay' });
-          onkeys();
-        }}
-      />
-    </Field>
-  </div>
+  <PageField
+    follows={!!laid.follows}
+    can={!!laid.follows || !!laid.canFollow}
+    onchoose={(text) => {
+      lay(page, text ? laying('follow') : { do: 'stay' });
+      onkeys();
+    }}
+  />
   {#if element}
     <div data-own-pages={element}>
       <Field name={t('pages-own-pages')}>

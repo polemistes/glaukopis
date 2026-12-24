@@ -5,9 +5,9 @@ import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { lineOf } from '../fixtures';
 import { adjustedArea, troubleArea } from './areas';
-import { carriesOf, linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
+import { linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
 import { lettersAt, shortened, told } from './said';
-import { keyOf, mendsOf, pictureMend, toldOf, wordsOf, type Told } from './troubles';
+import { keyOf, leftOver, mendsOf, pictureMend, toldOf, wordsOf, type Told } from './troubles';
 
 /** A document of two elements, the first with a paragraph of words. */
 function document() {
@@ -94,6 +94,18 @@ describe('what was adjusted by hand, in words', () => {
       words: 'Chapter one',
       said: 'Drawn on this page',
     });
+    // Of one of a design, on which of its pages it is, and what it has here alone.
+    const here = (said: Record<string, unknown>) =>
+      told(about, adjusted({ element: a, on: 'box', box: 'head', from: at(0), said })).said;
+    expect(['begins', 'ends', 'stops', 'out'].map((here_) => here({ here: here_ }))).toEqual([
+      'Begins here',
+      'Ends here',
+      'Not from here on',
+      'Not on this page',
+    ]);
+    expect(here({ here: 'begins', carries: 'nothing', textOrder: 2 })).toBe(
+      'Begins here, Contains, Order of the text',
+    );
     // A picture placed on a page is told as that, whatever letter keeps its box.
     const placed = {
       ...box,
@@ -322,7 +334,7 @@ describe('what is told beside a place, and the ways that mend it', () => {
 
   it('offers the ways that would mend it, and leaving it last', () => {
     const map = page();
-    expect(mendsOf(full, map, SIZE)).toEqual(['another-box', 'larger', 'smaller-text', 'leave']);
+    expect(mendsOf(full, map, SIZE)).toEqual(['larger', 'smaller-text', 'leave']);
     // The picture at the foot has no room under it to go lower, and is high enough to be smaller.
     expect(mendsOf(heading, map, SIZE)).toEqual(['heading-too', 'picture-smaller', 'leave']);
     // A heading that begins its page already would not be mended by beginning the next.
@@ -341,11 +353,18 @@ describe('what is told beside a place, and the ways that mend it', () => {
     expect(mendsOf({ ...heading, rule: 'end', room: undefined }, map, SIZE)).toEqual(['leave']);
   });
 
+  it('says of a box how much of its text is left over, which can go on in another', () => {
+    const other: Trouble = { ...full, lines: undefined, others: 1 };
+    expect(leftOver([heading, full], full.page, full.box!)).toBe(`${full.lines} lines left over`);
+    expect(leftOver([other], full.page, full.box!)).toBe('1 image or table left over');
+    expect(leftOver([full], full.page + 1, full.box!)).toBeNull();
+    // A word that is too wide goes on nowhere.
+    expect(leftOver([{ ...full, wide: true }], full.page, full.box!)).toBeNull();
+  });
+
   it('says what each way does', () => {
     const map = page();
     const small = map.boxes[2];
-    expect(carriesOf(small)).toEqual({ element: 'c' });
-    expect(carriesOf({ ...small, carries: 'name', said: undefined })).toBeNull();
     // Two of its six lines stand within it.
     expect(linesIn(small)).toBe(2);
     expect(shrinkFor(2, 10)).toBe(0.35);

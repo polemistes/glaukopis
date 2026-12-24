@@ -1,6 +1,6 @@
 /**
  * What holds for all the boxes that a text runs through: one place more where
- * what is said of a box that is taken can hold, beside *Only this page* and the
+ * what is said of a box that is taken can hold, beside *This page* and the
  * others, *All boxes of “The aurora”*. What is said there is said of each box
  * that contains that element, where each is kept: of one that was drawn on its
  * page, in the adjustment that it is; of one of the design, by its path, for
@@ -27,6 +27,8 @@ export interface Kept {
   path?: string;
   /** The design of its page, by its name. */
   design?: string;
+  /** Nothing of the text has room there: it ends before. */
+  empty?: boolean;
 }
 
 /** The boxes of the text of the box that is taken, as `through.svelte.ts` holds them, which the panel and `Adjusting` read. */
@@ -37,6 +39,8 @@ export interface BoxesOfText {
   readonly of: { number: number; count: number } | null;
   /** Asks for the boxes in the order the text is to run through them. */
   order(): void;
+  /** Takes the box before the one that is taken, or the one after it, and shows its page. */
+  go(way: -1 | 1): void;
 }
 
 /** A box on a page, as it is kept. */

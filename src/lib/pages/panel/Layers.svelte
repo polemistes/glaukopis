@@ -6,13 +6,17 @@
    * it. A line takes its thing, however well hidden that is, and shows where it is while it is
    * pointed at.
    *
+   * What a design has on the page and was taken out of it alone is there last, grey, to be put back
+   * (`boxes/on-pages.ts`).
+   *
    * A line is dragged up or down to bring its thing in front of another or behind it, on that page
    * alone (`doing/pile.ts`).
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { t } from '$lib/i18n';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
-  import { layersOf, type Layer } from '../doing/layers';
+  import { takenOut } from '../boxes/on-pages';
+  import { layersOf, outOf, type Layer, type OutLayer } from '../doing/layers';
   import type { Lent } from '../doing/actions';
   import { putInPile } from '../doing/pile';
   import { nameOf } from '../told';
@@ -35,6 +39,7 @@
 
   /** What lies there; what was shown stays until the map of the page has come, so that nothing blinks. */
   let layers = $state.raw<readonly Layer[]>([]);
+  let out = $state.raw<readonly OutLayer[]>([]);
   let of = $state(0);
   $effect(() => {
     const [n, all, about] = [page, pages.pages, adjusting.about];
@@ -44,6 +49,7 @@
       const map = await pages.map(n);
       if (gone || !map) return;
       layers = layersOf(map, about);
+      out = outOf(takenOut(lent.project, lent.at, all[n - 1], map), about);
       of = n;
     };
     // While a book is scrolled through, nothing is asked of the pages that are only passed.
@@ -149,6 +155,22 @@
           {#if layer.words}<span class="words">{layer.words}</span>{/if}
         </button>
       {/each}
+      {#each out as { of: box, name, words } (box.name)}
+        <button
+          type="button"
+          class="layer out"
+          data-taken-out={box.name}
+          onmousedown={(event) => event.preventDefault()}
+          onclick={() => {
+            adjusting.change(box.back);
+            onkeys();
+          }}
+        >
+          <span class="name">{name}</span>
+          {#if words}<span class="words">{words}</span>{/if}
+          <span class="back">{t('pages-put-back')}</span>
+        </button>
+      {/each}
     </div>
   {/if}
 </section>
@@ -224,6 +246,15 @@
     background: var(--accent-soft);
     color: var(--accent-strong);
     font-weight: 500;
+  }
+  .layer.out {
+    color: var(--ink-4);
+  }
+  .back {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--accent-strong);
+    font-size: var(--text-xs);
   }
   .name {
     flex: none;

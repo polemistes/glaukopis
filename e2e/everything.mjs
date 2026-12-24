@@ -140,6 +140,7 @@ try {
   await app.screenshot('everything-5-page.png');
 
   // ---- the page ----
+  await hold('All pages');
   await say('columns', '2');
   const columns = new Set((await maps(app, [2]))[0].boxes.find((box) => box.name === 'text').things.map((t) => Math.round(t.x)));
   check('all pages have two columns', columns.size > 1, [...columns].join(', '));

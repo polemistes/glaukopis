@@ -430,12 +430,12 @@ describe('everything about one thing', () => {
     const of = taken({}, { look, paths });
     expect([dial(of, 'paper').value, dial(of, 'lying').value]).toEqual(['A5', false]);
     const [here, , , all] = places(of);
-    expect(here.name).toBe('Only this page');
+    expect(here.name).toBe('This page');
     const { width, height } = saidAt(of, 'paper', 'A4', here)[1] as Record<string, number>;
     expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
     const lies = saidAt(of, 'lying', true, all)[1] as Record<string, number>;
     expect(lies).toEqual({ 'pages/text/width': 595.28, 'pages/text/height': 419.53 });
-    expect(saidAt(of, 'columns', 2, here)).toEqual(['Only this page', { 'boxes/text/columns': 2 }]);
+    expect(saidAt(of, 'columns', 2, here)).toEqual(['This page', { 'boxes/text/columns': 2 }]);
     expect(saidAt(of, 'columns', 2, all)[1]).toEqual({ 'pages/text/boxes/text/columns': 2 });
   });
 
@@ -482,6 +482,48 @@ describe('everything about one thing', () => {
     expect(dials(of({}, [])).some((one) => one.id === 'panel')).toBe(false);
     expect(dial(of({}, [100, 200]), 'panel').most).toBe(3);
     expect(dial(of({ panel: 4 }, []), 'panel').most).toBe(4);
+  });
+
+  it('of a box says what is of its text first, and of what comes on more pages than one what is of all of them', () => {
+    const path = 'pages/text/boxes/head';
+    const of = (more: Partial<MapBox>, taking: Partial<Taken> = {}): Taken => {
+      const map = page({ boxes: [box([thing()], { name: 'head', path, ...more })] });
+      const look = usual(['box']);
+      const paths = Object.fromEntries(Object.keys(look).map((name) => [name, `${path}/${name}`]));
+      return { ...taken({ box: { name: 'head', nth: 0 } }, { look, paths }, map), ...taking };
+    };
+    const ofText = ['same', 'continuedOn', 'continuedFrom', 'heading', 'anew'];
+    const has = (taken: Taken) =>
+      dials(taken).flatMap(({ id }) => ([...ofText, 'mirror'].includes(id) ? [id] : []));
+    const element = { carries: 'element', said: 'e1' } as const;
+    expect(has(of(element))).toEqual([...ofText, 'mirror']);
+    // What is the same on every page goes on on none, and a box with nothing in it has no text.
+    expect(has(of({ ...element, same: true }))).toEqual(['same', 'heading', 'anew', 'mirror']);
+    expect(has(of({ carries: 'nothing' }))).toEqual(['mirror']);
+    // One that its page alone has comes on no next one.
+    expect(has(of(element, { alone: true }))).toEqual(ofText.slice(1));
+
+    // It is said of all its pages, whatever place is shown: never of one, nor within an element.
+    const all = of(element);
+    const [here, within] = places(all);
+    expect([here.name, within.name]).toEqual(['This page', 'All boxes of “Untitled”']);
+    for (const place of [here, within])
+      expect(saidAt(all, 'same', 'same', place)).toEqual(['All pages', { [`${path}/same`]: true }]);
+    expect(dial(all, 'same').value).toBe('on');
+    // Of one that was drawn on its page it is said there with all else.
+    expect(saidAt(of(element, { alone: true }), 'heading', true, here)[1]).toEqual({
+      heading: true,
+    });
+
+    // At the left it is as far from the spine as brings it to where it stands at the right.
+    const mirror = dial(all, 'mirror');
+    expect([mirror.value, mirror.off]).toEqual([true, false]);
+    expect(saidAt(all, 'mirror', false, here)[1]).toEqual({
+      'pages/text/left/boxes/head/inner': 400 - 2 * 50 - 300,
+    });
+    expect(saidAt(all, 'mirror', true, here)[1]).toEqual({});
+    const alone = groupsOf(all, { ...about, single: true }).flatMap((group) => group.dials);
+    expect(alone.find((one) => one.id === 'mirror')).toMatchObject({ value: false, off: true });
   });
 
   it('of the document says the spine of the book, from what it comes to', () => {

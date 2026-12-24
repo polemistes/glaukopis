@@ -202,7 +202,7 @@ pages-repeat = Repeat
 pages-repeat-off = Off
 pages-repeat-one = This page
 pages-repeat-two = Both pages
-# Where a page of the writer's own stands: with a place in the text, so that it moves on as more is written before it, or always as that page of the document.
+# Where a page of the writer's own stands, or a box that one page alone has: with a place in the text, so that it moves on as more is written before it, or always as that page of the document.
 pages-page-is = Page
     .also = follow, fixed, move, stay, text
 pages-page-follows = Follows the text
@@ -291,7 +291,9 @@ pages-text-under = Is hidden by it
 
 # At this paragraph, line, word, space, image, table or column and no other.
 pages-only-here = Only here
-pages-only-this-page = Only this page
+pages-only-this-page = This page
+# Of a box: on this page and on all like it that come after.
+pages-from-here-on = From here on
 # In an element and all that stands in it, $name: In “The tides”.
 pages-in = In “{ $name }”
 # Of a paragraph, a heading, a line, a word, an image or a table: for all of the same kind in the document.
@@ -359,6 +361,24 @@ pages-add-no-text = There is no text on this page to put the image into.
 pages-box-of = Box { $number } of { $count }
 # On the button beside that: the boxes are pressed in the order the text is to run through them.
 pages-order = Order
+# Beside "Box 2 of 3": takes the box before it in the order the text runs, or the one after.
+pages-box-previous = Previous
+pages-box-next = Next
+# A switch: a line is shown over the pages from each of these boxes to the next.
+pages-between = Line between boxes
+
+## On which of its pages a box is that comes on many.
+
+# Switches: no page before this one has the box; and no page after it.
+pages-begins-here = Begins here
+    .also = first, start, from this page
+pages-ends-here = Ends here
+    .also = last, stop, until this page
+# How each is told of among what was adjusted on a page by hand. The box is not on that page and those after it, or not on that page alone.
+pages-told-stops-here = Not from here on
+pages-told-out-here = Not on this page
+# Of a box that was taken out of a page, in the list of what lies on it: has it there again.
+pages-put-back = Put back
 # Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = All boxes of “{ $name }”
 # While the order of the boxes is said anew: what to do, pressing them one after another.
@@ -509,8 +529,16 @@ pages-told-full-wide = This box is full: a word in it is wider than its line.
 pages-told-full = This box is full.
 # Beside where the running text would go on, where no page from here has a box for it.
 pages-told-no-box = The text has no box from here on. The rest is not printed.
-# The ways to mend a box that is full. "Go on in another box" lets the next box be drawn there and then, on this page or another.
-pages-told-another-box = Go on in another box
+# Of the box that is chosen, how much of its text has no room and is not printed.
+pages-left-over = { $count ->
+    [one] 1 line left over
+   *[other] { $count } lines left over
+}
+pages-left-over-others = { $count ->
+    [one] 1 image or table left over
+   *[other] { $count } images or tables left over
+}
+# The ways to mend a box that is full, where what is in it cannot go on in another.
 pages-told-larger = Make the box larger
 pages-told-smaller-text = Make the text smaller
 # Leaves what is told as it is: the words go, and the mark stays.
@@ -578,7 +606,7 @@ pages-numbers-first-page = Its first page is
 pages-numbers-written = Format
 pages-numbers-own = Your own…
 pages-numbers-holds = Applies to
-pages-numbers-hold-page = Only this page
+pages-numbers-hold-page = This page
 pages-numbers-hold-on = From here on
 pages-numbers-hold-in = In “{ $name }”
 # Every element of a level or an other part, by what the writer calls it.

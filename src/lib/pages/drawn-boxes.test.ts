@@ -259,7 +259,7 @@ describe('a box that is drawn', () => {
     const map = page([text(a, 0, 60)]);
     const name = drawBox(project, PROJECT, map, { ...said, style: { size: 8, 'a/b': 1 } })!;
     const path = `pages/opening/boxes/${name}`;
-    holdElsewhere(project, PROJECT, drawnBy(project, name)!, PROJECT, path);
+    holdElsewhere(project, PROJECT, { drawn: drawnBy(project, name)! }, PROJECT, path);
     expect(drawnIn(project)).toHaveLength(0);
     expect(project.designSaid(PROJECT)).toEqual({
       [`${path}/carries`]: 'nothing',
@@ -284,6 +284,34 @@ describe('a box that is drawn', () => {
     expect(project.designSaid(PROJECT)).toEqual({
       'pages/text/boxes/number': null,
       'pages/text/boxes/head': null,
+    });
+  });
+
+  it('is said there too where a page laid by hand has it alone, whose own design then says nothing of it', () => {
+    const { project } = document();
+    const box = { name: 'b1', carries: 'nothing' as const, path: 'pages/own/boxes/b1' };
+    const map = page([], { own: true, design: 'own' });
+    const move = () =>
+      holdElsewhere(
+        project,
+        PROJECT,
+        carriedOf(project, PROJECT, map, box)!,
+        PROJECT,
+        'pages/text/boxes/b1',
+      );
+    const there = { 'pages/text/boxes/b1/carries': 'nothing', 'pages/text/boxes/b1/top': 4 };
+    project.sayDesign(PROJECT, { 'pages/own/boxes/b1': { carries: 'nothing' } });
+    project.sayDesign(PROJECT, { 'pages/own/boxes/b1/top': 4 });
+    move();
+    expect(project.designSaid(PROJECT)).toEqual(there);
+    // Said with all of that page, as one whose boxes were copied, it has there what the others have.
+    const own = { based: 'text', boxes: { b1: { carries: 'nothing', top: 4 } } };
+    project.sayDesign(PROJECT, { 'pages/own': own });
+    move();
+    expect(project.designSaid(PROJECT)).toEqual({
+      ...there,
+      'pages/own': own,
+      'pages/own/boxes/b1': {},
     });
   });
 

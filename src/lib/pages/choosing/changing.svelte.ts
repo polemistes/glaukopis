@@ -24,8 +24,8 @@ import {
 import type { Said } from '$lib/document/laid';
 import type { Project } from '$lib/project/model/project.svelte';
 
-/** The documents of which an option is being changed. */
-const changed = new WeakMap<Project, Set<string>>();
+/** The documents of which an option is being changed: followed by what reads it, where a view of the pages is there. */
+const changed = new WeakMap<Project, SvelteSet<string>>();
 /** Whether an option of the document is being changed, in any view of its pages. */
 export const optionChanged = (project: Project, at: string): boolean =>
   !!changed.get(project)?.has(at);
@@ -47,6 +47,7 @@ export class Changing {
   constructor(project: Project, at: string) {
     this.project = project;
     this.at = at;
+    if (!changed.has(project)) changed.set(project, new SvelteSet());
   }
 
   /** What is said of the pages, in few signs: what is worked out of the design is so only where that is another. */
@@ -157,8 +158,7 @@ export class Changing {
     if (!of?.options.some(({ id }) => id === option)) return;
     if (this.optionOf(of)?.id !== option) this.choose(choice, option);
     this.#underway = { choice, option, was: designNow(this.project, this.at) };
-    const documents = changed.get(this.project) ?? new Set();
-    changed.set(this.project, documents.add(this.at));
+    changed.get(this.project)!.add(this.at);
   }
 
   /** *Done*: the option says what was changed, and the others what was there before. One step of undo. */

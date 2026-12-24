@@ -354,13 +354,13 @@ describe('asking, fixing and letting go', () => {
     const { adjusting, take, to, settled, all, row } = await setUp();
     await take({});
     row.turn('inner');
-    to('Only this page');
+    to('This page');
     row.ask(1);
     await settled();
     expect(row.dial?.value).toBeCloseTo(50 + PT_PER.mm);
     row.turn('pageWidth');
     // Its margin was said for this page alone, and so this is where it is shown.
-    expect([row.dial?.value, adjusting.place?.name]).toEqual([400, 'Only this page']);
+    expect([row.dial?.value, adjusting.place?.name]).toEqual([400, 'This page']);
     row.fix(420);
     await settled();
     const by = Math.round(PT_PER.mm * 1e4) / 1e4;
@@ -370,7 +370,7 @@ describe('asking, fixing and letting go', () => {
     // It is said here, and so this is where it is shown next.
     await take({});
     row.turn('inner');
-    expect([adjusting.place?.name, row.said]).toEqual(['Only this page', true]);
+    expect([adjusting.place?.name, row.said]).toEqual(['This page', true]);
     row.letGo();
     await settled();
     expect(all().here).toEqual([{ on: 'page', from: at(0), said: { width: 420 } }]);

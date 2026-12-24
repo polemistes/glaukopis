@@ -66,16 +66,17 @@
   const stands = $derived(adjusting.stands(dial));
   /** Where it holds, where that is another place than the one that is shown. */
   const elsewhere = $derived(
-    stands.place && adjusting.place && keyOf(stands.place) !== keyOf(adjusting.place)
+    !dial.ofAll && stands.place && adjusting.place && keyOf(stands.place) !== keyOf(adjusting.place)
       ? dial.whole
         ? t('pages-whole-document')
         : stands.place.name
       : null,
   );
   const look = $derived(adjusting.now ? lookOf(adjusting.now) : undefined);
-  /** It does nothing where what is taken stands, as the core tells: it is grey, and can be said all the same. */
+  /** It does nothing where what is taken stands: it is grey, and where the core tells so it can be said all the same. */
   const idle = $derived.by(() => {
     const told = adjusting.now?.told;
+    if (dial.off) return true;
     return !!told && 'idle' in told && !!told.idle?.includes(dial.id);
   });
   const whole = $derived(adjusting.now?.whole?.look);
@@ -246,6 +247,7 @@
         type="checkbox"
         aria-label={label}
         checked={dial.value === true}
+        disabled={dial.off}
         onchange={(event) => fix(event.currentTarget.checked)}
       />
     {:else if aligned}
@@ -258,6 +260,17 @@
       />
     {:else if dial.id === 'around' && adjusting.now && stepOf(adjusting.now.way) === 'box'}
       <AroundField {adjusting} {label} />
+    {:else if dial.id === 'same'}
+      <Segmented
+        {label}
+        value={String(dial.value)}
+        options={(dial.choices ?? []).map((one) => ({
+          ...one,
+          disabled: one.value === 'same' && !adjusting.canBeSame,
+        }))}
+        size="sm"
+        onchange={(value) => fix(value)}
+      />
     {:else if dial.of === 'choice' || dial.of === 'language'}
       <Select
         ariaLabel={label}

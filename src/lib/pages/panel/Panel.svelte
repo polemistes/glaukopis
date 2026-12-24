@@ -32,6 +32,7 @@
   import Choices from '../choosing/Choices.svelte';
   import { isNumberBox, offersContains } from '../boxes/contained';
   import NewTextsIn from '../boxes/NewTextsIn.svelte';
+  import OnPages from '../boxes/OnPages.svelte';
   import PageDesign from '../designs/PageDesign.svelte';
   import type { Doing } from '../doing/doing.svelte';
   import { found, ROWS, type Hit } from '../doing/finding';
@@ -50,6 +51,7 @@
   import AdjustedHere from '../told/AdjustedHere.svelte';
   import StylesRows from '../styles/StylesRows.svelte';
   import { tellingOf } from '../told/telling.svelte';
+  import { leftOver } from '../told/troubles';
   import { ALWAYS_TOLD, factsOf, kindOfStyle, nameOf } from '../told';
   import { pathOf, stepOf } from '../ways';
   import Actions from './Actions.svelte';
@@ -71,7 +73,7 @@
 
   let { doing, state: panel, changing, onclose, onfollow, onkeys }: Props = $props();
 
-  const { taking, adjusting, tying, add } = $derived(doing.lent);
+  const { pages, taking, adjusting, tying, add } = $derived(doing.lent);
   /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
   const telling = tellingOf();
 
@@ -137,11 +139,13 @@
         (kind.said.key && keyLabel(kindKeys(kind.said.key)))),
   );
 
-  /** What is told of it and cannot be turned: how sharp an image is, how small a text was made. */
+  /** What is told of it and cannot be turned: how sharp an image is, how small a text was made, how much of it has no room. */
   const facts = $derived.by(() => {
-    return factsOf(now.way, about, now.there).filter(
+    const all = factsOf(now.way, about, now.there).filter(
       ({ id }) => (!groups.length || ALWAYS_TOLD.includes(id)) && (id !== 'carries' || !contains),
     );
+    const left = leftOver(pages.trouble, now.way.page, box?.name);
+    return left ? [...all, { id: 'left-over', name: '', value: left }] : all;
   });
   const dots = $derived(now.told?.dots ?? null);
   const leads = $derived(taking.taken ? leadsOf(taking.taken, taking.look) : null);
@@ -418,6 +422,7 @@
           {/if}
           <PlacedRows {adjusting} {taking} {onkeys} />
           {#if box && adjusting.through}<BoxOf through={adjusting.through} />{/if}
+          {#if box}<OnPages {adjusting} {onkeys} />{/if}
           {#if isNumberBox(about.project, box)}
             <PageNumbersRows {adjusting} page={now.way.page} {onkeys} />
           {/if}

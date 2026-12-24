@@ -57,7 +57,7 @@ describe('the place where something holds for all boxes of a text', () => {
     const about = { project, at: PROJECT, pages: [size], single: false, called: {} };
     const places = placesOf(taken, about);
     expect(places.slice(0, 2).map((place) => [place.at, place.name])).toEqual([
-      ['here', 'Only this page'],
+      ['here', 'This page'],
       ['through', 'All boxes of “The aurora”'],
     ]);
     expect(places[1].element).toBe(aurora);

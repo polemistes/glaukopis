@@ -76,7 +76,7 @@ pub struct PageOf {
     /// then, or that page had another number.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub moved: bool,
-    /// The boxes on it that wait for an image or an element, which the window shows as frames to drag one into.
+    /// The boxes on it of which nothing is seen on paper, which the window shows as frames.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub waits: Vec<Waiting>,
     /// How it is numbered (`numbered.rs`).
@@ -121,11 +121,13 @@ pub struct NumbersTold {
     pub shows: String,
 }
 
-/// A box that waits for an image or an element: by its name, for which, where it stands, and how far it is turned.
+/// A box that is there and of which nothing is seen on paper: by its name, where it stands, and how far it is turned.
+/// It waits for an image or an element, or there is nothing in it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Waiting {
     pub name: String,
-    pub waits: Waits,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waits: Option<Waits>,
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -264,9 +266,14 @@ fn is_nought(length: &f64) -> bool {
     *length == 0.0
 }
 
-fn waiting(of: &PageBox) -> Option<Waiting> {
+/// A box as it waits; or one that is to be seen though nothing is in it, or that a page laid by hand (`own`) has for a
+/// text that does not come so far, and that has neither a ground nor a line about it.
+fn waiting(of: &PageBox, own: bool) -> Option<Waiting> {
     let Rect { x, y, width, height } = of.room;
-    Some(Waiting { name: of.name.to_string(), waits: of.waits?, x, y, width, height, turn: of.turn })
+    let bare = of.holds.pieces().is_empty() && !matches!(of.holds, Holds::Same(_));
+    let bare = bare && of.look.ground.is_none() && of.look.border.is_none() && width > 0.0 && height > 0.0;
+    let is_there = of.waits.is_some() || bare && (of.stays || own && of.named.is_some());
+    is_there.then(|| Waiting { name: of.name.to_string(), waits: of.waits, x, y, width, height, turn: of.turn })
 }
 
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
@@ -285,7 +292,10 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         begins: begins(book, page),
         given: given(book, page),
         moved: moved(book, page),
-        waits: page.boxes.iter().filter_map(waiting).collect(),
+        waits: {
+            let own = page.design.as_deref().is_some_and(|name| book.design_of(page).is_own(name));
+            page.boxes.iter().filter_map(|of| waiting(of, own)).collect()
+        },
         numbers: numbers_of(book, page, running),
     };
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();

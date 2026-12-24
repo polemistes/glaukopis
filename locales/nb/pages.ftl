@@ -276,7 +276,9 @@ pages-text-under = Skjules av den
 
 # Ved dette avsnittet, denne linjen, dette ordet, mellomrommet, bildet, tabellen eller kolonnen, og ikke noe annet sted.
 pages-only-here = Bare her
-pages-only-this-page = Bare denne siden
+pages-only-this-page = Denne siden
+# Om en boks: på denne siden og på alle som er som den etter den.
+pages-from-here-on = Herfra og videre
 # I et element og alt som står i det, $name: «I Tidevannet».
 pages-in = I «{ $name }»
 # Om et avsnitt, en overskrift, en linje, et ord, et bilde eller en tabell: for alle av samme slag i dokumentet.
@@ -341,6 +343,24 @@ pages-add-no-text = Det er ingen tekst på denne siden å sette bildet inn i.
 pages-box-of = Boks { $number } av { $count }
 # På knappen ved siden av: boksene trykkes på i den rekkefølgen teksten skal gå gjennom dem.
 pages-order = Rekkefølge
+# Ved siden av «Boks 2 av 3»: velger boksen før den i den rekkefølgen teksten går, eller den etter.
+pages-box-previous = Forrige
+pages-box-next = Neste
+# En bryter: en linje vises over sidene fra hver av disse boksene til den neste.
+pages-between = Linje mellom boksene
+
+## On which of its pages a box is that comes on many.
+
+# Brytere: ingen side før denne har boksen; og ingen side etter den.
+pages-begins-here = Begynner her
+    .also = første, start, fra denne siden
+pages-ends-here = Slutter her
+    .also = siste, stopp, til denne siden
+# Hvordan hver av dem står blant det som er justert for hånd på en side. Boksen er ikke på den siden og de etter den, eller ikke på den siden alene.
+pages-told-stops-here = Ikke herfra og videre
+pages-told-out-here = Ikke på denne siden
+# Om en boks som er tatt ut av en side, i listen over det som ligger på den: har den der igjen.
+pages-put-back = Sett tilbake
 # Hvor en justering av en boks gjelder: i alle bokser som inneholder elementet $name.
 pages-all-boxes-of = Alle bokser med «{ $name }»
 # Mens rekkefølgen til boksene sies på nytt: hva en gjør, ved å trykke på dem etter hverandre.
@@ -503,8 +523,16 @@ pages-told-full-others = Denne boksen er full: { $count ->
 pages-told-full-wide = Denne boksen er full: et ord i den er bredere enn linjen sin.
 pages-told-full = Denne boksen er full.
 pages-told-no-box = Teksten har ingen boks herfra. Resten skrives ikke ut.
-# Måtene å bøte på en boks som er full. «Fortsett i en annen boks» lar den neste boksen tegnes der og da, på denne siden eller en annen.
-pages-told-another-box = Fortsett i en annen boks
+# Om boksen som er valgt, hvor mye av teksten i den som ikke har plass og ikke skrives ut.
+pages-left-over = { $count ->
+    [one] 1 linje til overs
+   *[other] { $count } linjer til overs
+}
+pages-left-over-others = { $count ->
+    [one] 1 bilde eller tabell til overs
+   *[other] { $count } bilder eller tabeller til overs
+}
+# Måtene å bøte på en boks som er full, der det som er i den, ikke kan fortsette i en annen.
 pages-told-larger = Gjør boksen større
 pages-told-smaller-text = Gjør teksten mindre
 # Lar det som er sagt være som det er: ordene går, og merket blir.
@@ -572,7 +600,7 @@ pages-numbers-first-page = Første side er
 pages-numbers-written = Format
 pages-numbers-own = Eget …
 pages-numbers-holds = Gjelder for
-pages-numbers-hold-page = Bare denne siden
+pages-numbers-hold-page = Denne siden
 pages-numbers-hold-on = Herfra og videre
 pages-numbers-hold-in = I «{ $name }»
 # Hvert element på et nivå eller en annen del, ved det skribenten kaller det, slik det skrives der: «Hvert Kapittel». «Hvert» for et intetkjønnsord.

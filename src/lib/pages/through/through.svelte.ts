@@ -13,7 +13,9 @@
  * - **The boxes of a text**, while a box is taken that contains an element,
  *   or the running text where that has more boxes than one on a page: the
  *   others are outlined and numbered in the order the text runs, and the panel
- *   says which of them this is (`order.ts`). What is said of all of them is
+ *   says which of them this is (`order.ts`), and goes to the one before and the
+ *   one after. A line from each to the next is shown where this computer is set
+ *   to have it (`pagesBetween`). What is said of all of them is
  *   said by `Adjusting`, which reads them here (`all-boxes.ts`).
  * - **Another order, said by hand**: what is taken is let go of, and the
  *   boxes are pressed in the order the text is to run, until it is done; the
@@ -97,9 +99,11 @@ export class Through implements BoxesOfText {
   readonly #pages: Pages;
   readonly #taking: Taking;
   readonly #adjusting: Adjusting;
+  readonly #show: (page: number, area: Rect) => void;
   /** Rises with each time the boxes are sought: only the last is kept. */
   #turn = 0;
 
+  /** `show` brings a part of a page into view. */
   constructor(
     project: Project,
     projectId: string,
@@ -108,6 +112,7 @@ export class Through implements BoxesOfText {
     pages: Pages,
     taking: Taking,
     adjusting: Adjusting,
+    show: (page: number, area: Rect) => void,
   ) {
     this.#project = project;
     this.#projectId = projectId;
@@ -116,6 +121,7 @@ export class Through implements BoxesOfText {
     this.#pages = pages;
     this.#taking = taking;
     this.#adjusting = adjusting;
+    this.#show = show;
   }
 
   /** Follows what is taken and the pages, while the view is shown: called as a component is made. */
@@ -190,7 +196,8 @@ export class Through implements BoxesOfText {
           ? keptOf(map, there)
           : { page: box.page, name: box.name, ...(box.drawn ? { drawn: true } : {}) };
       const { x, y, width, height } = box;
-      return { ...kept, x, y, width, height, number: i + 1 };
+      const empty = box.empty ? { empty: true } : {};
+      return { ...kept, ...empty, x, y, width, height, number: i + 1 };
     });
   }
 
@@ -212,6 +219,18 @@ export class Through implements BoxesOfText {
       );
     }
     return out;
+  }
+
+  /** The box before the one that is taken, or the one after it, is taken, and its page shown. */
+  go(way: -1 | 1) {
+    const taken = this.#taking.taken;
+    const at = this.numbered.findIndex(
+      (box) => box.page === taken?.page && box.name === taken.box?.name,
+    );
+    const to = at < 0 ? undefined : this.numbered[at + way];
+    if (!to) return;
+    void this.#taking.take({ page: to.page, box: { name: to.name, nth: 0 } });
+    this.#show(to.page, to);
   }
 
   // ---- another order ----

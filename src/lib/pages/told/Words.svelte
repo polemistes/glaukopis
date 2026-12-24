@@ -8,7 +8,6 @@
    */
   import Expand from '@lucide/svelte/icons/expand';
   import MoveDown from '@lucide/svelte/icons/move-down';
-  import Plus from '@lucide/svelte/icons/plus';
   import Shrink from '@lucide/svelte/icons/shrink';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import Type from '@lucide/svelte/icons/type';
@@ -65,8 +64,7 @@
     shown && map ? mendsOf(shown, map, pages.pages[shown.page - 1] ?? { height: 0 }) : [],
   );
 
-  const ICONS: Partial<Record<Mend, typeof Plus>> = {
-    'another-box': Plus,
+  const ICONS: Partial<Record<Mend, typeof Expand>> = {
     larger: Expand,
     'smaller-text': Type,
     'heading-too': MoveDown,

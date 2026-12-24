@@ -170,7 +170,8 @@ try {
   await app.exec(`${scroller}.scrollTop = 0`);
   await drawn(app);
   b = await takeBox(1, first[0]);
-  check('it is taken, and what is said of it holds on all pages', b.is === 'box' && b.holds === 'All pages', `${b.path} | ${b.holds}`);
+  check('it is taken, and what is said of it holds on this page until more is chosen', b.is === 'box' && b.holds === 'This page', `${b.path} | ${b.holds}`);
+  await app.panel.applies('All pages');
   at = await middleOf('[data-box-inside]');
   await drag(at, [Math.round(-40 * k), Math.round(-10 * k)], 'moving-design-moved');
   let moved = await stamps();

@@ -1,8 +1,9 @@
 // What is told of a page (typesetting anew, step 20; sketches 9, 11 and 22).
-// A box drawn too small for the element it contains is marked as full, says
-// how many lines of it are left over, and is mended by each of its four ways:
-// the text made smaller, the box made larger by its corner, another box drawn
-// that it goes on in, and left as it is, the mark staying. A picture placed
+// A box drawn too small for the element it contains has a red sign, the panel
+// says how many lines of it are left over, and pressed another box is drawn that
+// it goes on in. One that cannot go on is marked as full, says so in words, and is
+// mended by each of its ways: the text made smaller, the box made larger by its
+// corner, and left as it is, the mark staying. A picture placed
 // under a heading that begins its page leaves the heading alone: that is said
 // at once beside it, and mended by making the picture smaller. Lines, words
 // and a space adjusted by hand on a page are listed from the page's own three
@@ -102,7 +103,7 @@ try {
   check('each is an element of its own', Object.values(ids).every((id) => id), JSON.stringify(ids));
   check('nothing is told where nothing is adjusted', (await toldNow()).length === 0 && !(await app.exists('[data-told-mark]')));
 
-  // ==== a box that is full, and its four ways ====
+  // ==== a box whose text goes on in another ====
   await remade(app, () =>
     pages('draw(1, arguments[0])', {
       carries: { element: ids.bear },
@@ -118,14 +119,59 @@ try {
   );
   let over = await until('the box to be told full', overNow);
   check('a box too small for its element is told full, with what it contains and how many lines are left over', over.page === 1 && over.contains === ids.bear && over.lines > 10, JSON.stringify(over));
+  await toPage(1);
+  check('it has the red sign of a text that is left over, and no words of a warning', (await app.exists('[data-go-on]')) && !(await app.exists('[data-told-mark]')) && !(await wordsShown()));
+  await app.screenshot('told-full-sign');
+
+  // Going on in another box, drawn on the next page.
+  await app.click('[data-go-on]');
+  await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
+  check('pressed, the box is taken, and the panel says how many lines are left over', (await takenNow(app)).facts.some((fact) => /^\d+ lines left over$/.test(fact)), JSON.stringify((await takenNow(app)).facts.slice(0, 4)));
+  await toPage(2);
+  const [a, b] = [await at(2, 80, 120), await at(2, 400, 600)];
+  await pointer(app, [
+    { type: 'pointerMove', origin: 'viewport', x: a.x, y: a.y },
+    { type: 'pointerDown', button: 0 },
+    { type: 'pause', duration: 60 },
+    ...[1, 2, 3, 4, 5, 6].map((i) => ({ type: 'pointerMove', origin: 'viewport', x: Math.round(a.x + ((b.x - a.x) * i) / 6), y: Math.round(a.y + ((b.y - a.y) * i) / 6), duration: 40 })),
+  ]);
+  await sleep(200);
+  await remade(app, () => pointer(app, [{ type: 'pointerUp', button: 0 }]));
+  await app.cmd('DELETE', '/actions');
+  const boxes = (await pages('drawn()')).filter((one) => one.said.carries?.element === ids.bear);
+  over = await overNow();
+  check('a box drawn then contains the same, and the text goes on in it', boxes.length === 2 && !over, `${boxes.length} ${JSON.stringify(over)}`);
+  const bearBoxes = await pages('boxes(arguments[0])', ids.bear);
+  check('both boxes stand on the pages', bearBoxes.length === 2, JSON.stringify(bearBoxes));
+  await app.screenshot('told-full-another');
+  await undo();
+  await undo();
+  check('undone, nothing is told', !(await overNow()));
+
+  // ==== one that cannot go on, being the same on every page, and its three ways ====
+  await remade(app, () =>
+    pages('draw(1, arguments[0])', {
+      carries: { element: ids.bear },
+      same: true,
+      outer: 0,
+      top: 0,
+      width: 170,
+      height: 150,
+      away: 8,
+      inset: 6,
+      ground: '#e3ecf0',
+      style: { size: 9, lineSpacing: 12 },
+    }),
+  );
+  over = await until('the box to be told full', overNow);
   const fullLines = over.lines;
   await toPage(1);
-  check('a mark stands beside it', await app.exists('[data-told-mark="over"]'));
+  check('a mark stands beside it', (await app.exists('[data-told-mark="over"]')) && !(await app.exists('[data-go-on]')));
   check('and its words wait until it is pressed', !(await wordsShown()));
   await app.screenshot('told-full-mark');
   let words = await openMark('over');
   check('pressed, the mark says so in words', /^This box is full\. \d+ lines of “The bear” are left over and not printed\.$/.test(words), words);
-  check('with the four ways to mend it', JSON.stringify(await telling('mends()')) === JSON.stringify(['another-box', 'larger', 'smaller-text', 'leave']));
+  check('with the ways to mend it', JSON.stringify(await telling('mends()')) === JSON.stringify(['larger', 'smaller-text', 'leave']));
   await app.screenshot('told-full');
 
   // Made smaller.
@@ -160,33 +206,6 @@ try {
   await app.screenshot('told-full-larger');
   await app.press('Escape');
   await undo();
-  check('undone, it is full again', (await overNow())?.lines > 10);
-
-  // Going on in another box, drawn on the next page.
-  await openMark('over');
-  await app.click('[data-mend="another-box"]');
-  await toPage(2);
-  const [a, b] = [await at(2, 80, 120), await at(2, 400, 600)];
-  await pointer(app, [
-    { type: 'pointerMove', origin: 'viewport', x: a.x, y: a.y },
-    { type: 'pointerDown', button: 0 },
-    { type: 'pause', duration: 60 },
-    ...[1, 2, 3, 4, 5, 6].map((i) => ({ type: 'pointerMove', origin: 'viewport', x: Math.round(a.x + ((b.x - a.x) * i) / 6), y: Math.round(a.y + ((b.y - a.y) * i) / 6), duration: 40 })),
-  ]);
-  await sleep(200);
-  await remade(app, () => pointer(app, [{ type: 'pointerUp', button: 0 }]));
-  await app.cmd('DELETE', '/actions');
-  const boxes = (await pages('drawn()')).filter((one) => one.said.carries?.element === ids.bear);
-  over = await overNow();
-  check('Go on in another box draws one that contains the same, and the text goes on in it', boxes.length === 2 && !over, `${boxes.length} ${JSON.stringify(over)}`);
-  const bearBoxes = await pages('boxes(arguments[0])', ids.bear);
-  // A box drawn by hand goes with the first letter of the page it was drawn on, which may come back to the page before; and
-  // on one page a text goes through its boxes in the order of their names, which are made by chance. So which of the two
-  // has the text is not known: that both stand, and that nothing is left over, is.
-  check('both boxes stand on the pages', bearBoxes.length === 2, JSON.stringify(bearBoxes));
-  await app.screenshot('told-full-another');
-  await undo();
-  await toPage(1);
   check('undone, it is full again', (await overNow())?.lines > 10);
 
   // Left as it is.

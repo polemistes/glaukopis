@@ -1153,12 +1153,26 @@ describe('the panel beside the pages', () => {
     expect(read(target)!.path.at(-1)).toBe('Attribution');
   });
 
+  /** Chooses where what is said applies, by its name; gives what was chosen before. */
+  const appliesTo = (target: HTMLElement, name: string) => {
+    const holds = target.querySelector<HTMLElement>('[data-holds]')!;
+    const before = holds.textContent!.trim();
+    press(holds);
+    const items = menuState.current!.items as { label: string; action(): void }[];
+    items.find((item) => item.label === name)!.action();
+    closeMenu();
+    flushSync();
+    return before;
+  };
+
   it('what is typed is fixed, and what is no length is refused', async () => {
     core.designed = true;
     const { target, project, page, settled } = await setUp();
     click(page(1), 5, 300);
     await settled();
     expect(read(target)!.is).toBe('page');
+    // It is of this page alone until more is chosen.
+    expect(appliesTo(target, 'All pages')).toBe('This page');
     const at = () => field(target, 'inner');
     write(at(), 'wide');
     key_(at(), 'Enter');
@@ -1459,6 +1473,7 @@ describe('the panel beside the pages', () => {
       const { target, project, page, settled } = await setUp();
       click(page(1), 5, 300);
       await settled();
+      appliesTo(target, 'All pages');
       pull(target, 'right', 'pointerdown', 50);
       pull(target, 'right', 'pointermove', 52);
       expect(target.querySelector('[data-dragged]')).toBeNull();

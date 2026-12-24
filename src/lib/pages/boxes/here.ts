@@ -8,10 +8,38 @@
 import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
 import { asStep } from '$lib/document/design-paths';
 import { sayDesignIn } from '$lib/document/designs';
+import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { keepersOf, madeOf, targetOf } from '../adjusting';
+import { keepersOf, madeOf, targetOf, type Target } from '../adjusting';
+import { optionChanged } from '../choosing/changing.svelte';
 import { drawnOf, pathFor, sayOfDrawn } from '../drawn-boxes';
 import { wayOf } from '../ways';
+
+const NONE: ReadonlySet<string> = new Set();
+
+/** What an adjustment of a box on its page is made at; nothing where the page is laid by hand, or has no letter. */
+export function hereOf(map: PageMap, box: MapBox): Target | null {
+  if (map.own) return null;
+  const { x, y, width, height } = box;
+  return targetOf({ way: wayOf(map, box), map, there: { area: { x, y, width, height }, box } });
+}
+
+/**
+ * What is said of a box of a design on this page alone, the surest last; nothing where it cannot be. It is
+ * as it is now, also within a change that goes on.
+ */
+export function adjustedHere(
+  project: Project,
+  map: PageMap,
+  box: MapBox,
+  asleep = NONE,
+): Adjusted[] | null {
+  const target = hereOf(map, box);
+  if (!target) return null;
+  const all = keepersOf(target, map).flatMap((id) => project.adjustmentsOf(id));
+  const awake = all.filter((one) => !one.drawn && !asleep.has(one.id));
+  return madeOf(target, awake, map);
+}
 
 /** `asleep` are the adjustments that do nothing on the pages as they are, by their ids. Whoever calls it makes the step of undo. */
 export function sayOfBoxHere(
@@ -20,20 +48,21 @@ export function sayOfBoxHere(
   map: PageMap,
   box: MapBox,
   said: BoxSaid,
-  asleep: ReadonlySet<string> = new Set(),
+  asleep = NONE,
 ) {
   const drawn = drawnOf(project, box);
   if (drawn) return sayOfDrawn(project, at, drawn, said, map);
-  const { x, y, width, height } = box;
-  const there = { area: { x, y, width, height }, box };
-  const target = map.own ? null : targetOf({ way: wayOf(map, box), map, there });
+  // What is said of an option of a choice that is changed is of all pages that it is of.
+  const target = optionChanged(project, at) ? null : hereOf(map, box);
   if (target) {
-    const all = keepersOf(target, map).flatMap((id) => [...project.adjustedIn(id)]);
-    const awake = all.filter((one) => !asleep.has(one.id));
-    const last = madeOf(target, awake, map).at(-1);
+    const last = adjustedHere(project, map, box, asleep)?.at(-1);
     const { element, from } = last ?? target;
-    const now = { ...last?.said, ...said };
-    project.adjust(element, { on: 'box', box: box.name, from, said: now }, last?.id);
+    const now = Object.fromEntries(
+      Object.entries({ ...last?.said, ...said }).filter(([, value]) => value !== undefined),
+    );
+    if (Object.keys(now).length)
+      project.adjust(element, { on: 'box', box: box.name, from, said: now }, last?.id);
+    else if (last) project.letAdjustmentGo(element, last.id);
   } else if (box.path) {
     const path = pathFor(box.path, map.design);
     const each = Object.entries(said).map(([name, value]) => [`${path}/${asStep(name)}`, value]);

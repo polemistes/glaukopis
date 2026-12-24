@@ -368,7 +368,8 @@ async function atWork() {
     else if (dial.id === 'letterSpacing') {
       const [least, most] = names.map((name) => Number(valueAt(design, name) ?? 0));
       adjusting.fix([-least, most], dial);
-    } else adjusting.fix(value, dial);
+    } else if (dial.id === 'same') adjusting.fix(value ? 'same' : 'on', dial);
+    else adjusting.fix(value, dial);
     flushSync();
     return true;
   };
@@ -604,7 +605,7 @@ async function make(
               ]
             : [],
         );
-        if (one) step(() => holdElsewhere(project, PROJECT, one, PROJECT, path));
+        if (one) step(() => holdElsewhere(project, PROJECT, { drawn: one }, PROJECT, path));
         else step(() => project.sayDesign(PROJECT, Object.fromEntries(already)));
         await settled();
       }

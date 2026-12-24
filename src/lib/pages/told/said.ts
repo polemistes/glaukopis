@@ -173,12 +173,27 @@ function settingOf(kind: Kind, name: string) {
   return all.find((one) => of.has(one.id)) ?? all[0];
 }
 
+/** What something that is said is called: a setting by its name, and what a box contains, which is chosen in a row of its own. */
+function calledOf(kind: Kind, name: string): string {
+  if (kind === 'box' && name === 'carries') return t('pages-carries');
+  const setting = settingOf(kind, name);
+  return setting ? settingName(setting.id, kind) : name;
+}
+
 /** A value of a setting in words, where it is said as a number or a word. */
 function valueOf(value: unknown, unit: 'mm' | 'pt' | undefined): string | null {
   if (typeof value === 'number') return unit ? lengthTold(value, unit) : String(value);
   if (typeof value === 'string' && value.trim()) return value;
   return null;
 }
+
+/** On which of its pages a box is, as it is said on one (`boxes/on-pages.ts`). */
+const HERE: Readonly<Record<string, string>> = {
+  begins: 'pages-begins-here',
+  ends: 'pages-ends-here',
+  stops: 'pages-told-stops-here',
+  out: 'pages-told-out-here',
+};
 
 /** What was said: of a line its spaces, looser or tighter; of one setting, what it was fixed at or asked to be; of more, their names. */
 function saidOf(one: Adjusted): string {
@@ -188,6 +203,11 @@ function saidOf(one: Adjusted): string {
   if (endsThePage(one) && Object.keys(said).length === 1) return t('pages-page-ends');
   if (one.on === 'box' && one.drawn) return t('pages-told-drawn');
   if (one.on === 'numbers') return numbersSaid(one.said);
+  if (one.on === 'box' && typeof one.said.here === 'string') {
+    const { here, ...rest } = one.said;
+    const more = Object.keys(rest).length ? `, ${saidOf({ ...one, said: rest })}` : '';
+    return (HERE[here as string] ? t(HERE[here as string]) : '') + more;
+  }
   const spaces = said.spaces as { over?: number; under?: number } | undefined;
   if (one.on === 'line' && spaces && Object.keys(said).length === 1)
     return t(spaces.under !== undefined ? 'pages-tighter' : 'pages-looser');
@@ -197,7 +217,7 @@ function saidOf(one: Adjusted): string {
     const [name] = names;
     const setting = settingOf(kind, name);
     const value = said[name];
-    const called = setting ? settingName(setting.id, kind) : name;
+    const called = calledOf(kind, name);
     if (value && typeof value === 'object' && 'by' in value) {
       const by = Number((value as { by: unknown }).by);
       return t(by < 0 ? 'pages-told-less' : 'pages-told-more', { setting: called });
@@ -209,10 +229,7 @@ function saidOf(one: Adjusted): string {
     if (told) return t('pages-told-set', { setting: called, value: told });
     return called;
   }
-  const settings = names.map((name) => {
-    const setting = settingOf(kind, name);
-    return setting ? settingName(setting.id, kind) : name;
-  });
+  const settings = names.map((name) => calledOf(kind, name));
   return [...new Set(settings)].join(', ');
 }
 

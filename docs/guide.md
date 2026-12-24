@@ -1377,7 +1377,7 @@ is asked for most first.
   else you change. The pin beside the name of what you have said, **Fix**, fixes it as it
   is now. Lengths are written with or without *mm*, *cm*, *pt* or *in*.
 - The arrow back beside the name, **Reset**, takes away what you said there.
-- **Applies to** is where it holds: **Only here**, or **Only this page**; in
+- **Applies to** is where it holds: **Only here**, or **This page**; in
   each element it stands in, by its own name, such as *In The tides*, and then it
   holds in that and in all under it; or **Everywhere like this**, which is
   **All images**, **All tables** or **All formulas** of those, and for a
@@ -1566,7 +1566,7 @@ There is no one place where page numbers are said: they are said where they are.
 - **This page is**: its number, from which those after it go on;
 - **Format**: how the numbers are written, *1*, *i*, *I*, *a* or *A*, or **Your
   own…**, an example such as *A-1*;
-- **Applies to**: **Only this page**; **From here on**, until something later says
+- **Applies to**: **This page**; **From here on**, until something later says
   otherwise; **In “The tides”**, the element the page is in, from its first page to its
   last, after which the numbers go on as they would have; **Every Chapter**, in every
   element of a level or an other part; **From where the levels begin**, from the first
@@ -1635,8 +1635,8 @@ that edge, and a thin line shows which. Let go, and it is there, on that page al
 and taken. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
 
-- A **box** contains nothing until you say what it contains, in the panel. It is seen
-  though it is empty, and the text goes round it.
+- A **box** contains nothing until you say what it contains, in the panel. A dashed frame shows where
+  it is while it is empty, on the screen alone, and the text goes round it.
 - A **line** lies or stands upright, as you drag it across or down.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
   its ground, are chosen in the panel, under *Shape* and *Background and border*.
@@ -1655,7 +1655,10 @@ what was drawn, and an image with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
 that comes to another: where most of that text stands after something was
-written or taken out before it, there it stands too. Choose another place in **Applies to**, **Every page
+written or taken out before it, there it stands too. **Page**, in the panel of the box, says so:
+**Follows the text**. Choose **Always this page**, and it stays where it is among the pages, whatever is written
+before it; the page is then one laid by hand (see *Pages laid one by one*). On a page with no text
+beside the box there is none to follow. Choose another place in **Applies to**, **Every page
 like this**, **All pages** or an element, and it is a box of the document's design
 from then on, on all those pages.
 
@@ -1741,9 +1744,18 @@ Beside an element that has a box stands the page it is on, **p. 4**, or **p. 4�
 goes on through boxes on several pages. The list of documents says the same beside its
 name while the pages of the document are shown, so that you see what is left to place.
 
-**Heading** prints the name of the element over its text in the box, as the heading it is
-where it stands in the tree. It is off from the start: the name is then a title, by which you
-know the element, and is not printed.
+Under it stands what is said of the text in the box:
+
+- **On the next page**, of a box that comes on many pages: the text **Goes on** there, or is **The
+  same** on each, as a header is. It can be the same where all of it has room in the first of its boxes;
+- **Continued on page** prints a line at the foot of the box where its text goes on on another page, with the
+  number of that, and **Continued from page** one at the top where it comes from another. Where it does
+  neither there is no line, and its room is the text's;
+- **Heading** prints the name of the element over its text in the box, as the heading it is
+  where it stands in the tree. It is off from the start: the name is then a title, by which you
+  know the element, and is not printed;
+- **Count from 1**: what is counted in the text, as its figures, begins at 1 there. Off, it is
+  counted with the rest of the document.
 
 **Text style** chooses the style of the text in the box: **As in the
 document**, one of the kinds of paragraph, or one of your own; and under
@@ -1754,14 +1766,13 @@ which the box is then of. What you adjust of that text for everything like
 it is said of the style, and so of every box that has it.
 
 **Delete** takes the box away, as **Delete** or **Backspace** on the keyboard does while the
-box is taken: from this page alone where **Applies to** has **Only this page**, or from all
+box is taken: from this page alone where **Applies to** has **This page**, or from all
 pages like it. Every box can be deleted so, an empty one, one that the document type
 gave, and the box of the text that runs from page to page. What the box contained stays where
-it is in the document, and is on no page until a box contains it again. A box of
-the document type deleted from one page alone makes that page one laid by hand,
-with a design of its own (see *Pages laid one by one*). Where a page cannot be
-laid by hand, it goes with the first letter of the page, as what is said of one
-page does; the box of the text is then deleted only from all pages like it.
+it is in the document, and is on no page until a box contains it again. A box that comes on
+many pages and was deleted from one alone stands last in **Layers** on that page, grey: press
+it, and it is put back. The box of the text that runs from page to page, deleted from one page,
+makes that page one laid by hand, with a design of its own (see *Pages laid one by one*).
 **Ctrl+Z** undoes each of these.
 
 **The box of the text deleted.** Deleted from one page, the text goes on in the
@@ -1771,6 +1782,30 @@ of the pages comes again until the text has ended. Deleted from all pages, what
 stands in no box is not printed, and no page is made for it. The pages say so where
 the text would go on, **The text has no box from here on. The rest is not printed.**,
 and the list of what you should know says it before the pages are printed.
+
+#### A box on many pages
+
+A header, the number of the page and any other box of the design come on every page that is made by
+it. What you say of such a box holds for **This page** alone, until you choose more in **Applies
+to**:
+
+- **From here on**: from this page on it is another box, which begins as this one is, while the
+  pages before stay as they were. A new header from the second part on is made so;
+- **Every page like this**, the pages of the same design, or **All pages**. Chosen for a box that
+  was made from a page on, the pages before have it too, in the place of the one they had.
+
+Where a document has only one page of a design yet, what you say is of all that come to be.
+
+A box that you have drawn is on its page alone. Choose **From here on**, **Every page like this** or
+**All pages**, and it comes on those too.
+
+A box stands as far from the spine on a left page as on a right one, and so the two are each other's
+mirror image. Turn off **Mirror on facing pages**, under *Place*, and it stands at the same place on every
+page, however you move it. In a document where no page faces another it is grey.
+
+**Begins here** says that no page before this one has the box, and **Ends here** that no page after it
+has. They go along with the text beside the box, where that comes to another page, as what is said of
+one page does.
 
 #### An element in a box
 
@@ -1800,14 +1835,21 @@ frame you do not need as any box.
 
 #### A text through several boxes
 
-Give the same element to more boxes, and its text goes on from one to the
-next: through the pages in their order, and on a page through its boxes as
-they stand. While one of them is taken, the others are outlined and numbered
-in the order the text runs, and the panel says which of them it is, **Box 2 of
-3**. The same holds for the text of the document where a page has several boxes
-for it.
+A text goes on from one box to another: through the pages in their order, and on a
+page through its boxes as they stand. **Go on in another box**, among what can be done with
+a box, says where. The boxes that the text can go on in are outlined: press one, or draw a
+new one, and the text goes on there right after the box you had. It can be an empty box, or
+the first box of another text, whose boxes then all have this one; what stood in them stays
+in the document. A text never goes back, so the pages before are out of reach. **Escape**
+gives it up.
 
-To have the text run another way, press **Order** beside that, and then press the
+While one of the boxes of a text is taken, the others are outlined and numbered
+in the order the text runs, and the panel says which of them it is, **Box 2 of
+3**, with **Previous** and **Next** to go to the one before it and the one after. **Line between boxes**
+shows a line from each to the next, on your screen alone. The same holds for the text of the
+document where a page has several boxes for it.
+
+To have the text run another way, press **Order**, and then press the
 boxes in the order you want; each is numbered as you press it, and pressing one
 again takes it out with those after it. A text cannot run backwards through
 the pages, so a box on a later page is where the next page begins. Press
@@ -1821,21 +1863,25 @@ hold for all its boxes: choose **All boxes of “The aurora”** under **Applies
 #### A box that is full
 
 A box that has more to contain than it has room for, where no other box takes
-the rest, has the same sign in its corner. Press it, or take the box, and it
-says how much is left over: **This box is full. 78 lines of “The bear” are
-left over and not printed.** Nothing is printed past the foot of a box: a line,
+the rest, has a red sign with a plus at its corner, and while the box is taken the panel
+says how much has no room, **78 lines left over**. Press the sign, and then the box where the
+text is to go on, or draw one (see *A text through several boxes*). Or drag the box larger,
+or have **Shrink to fit, down to** in the panel make its text smaller. Nothing is printed past
+the foot of a box: a line,
 an image or a row of a table that has no room is left out whole, and what
 comes after it on the pages goes on as if all of it had been there. Nothing is
 lost from the document: it is all in the text, and in every kind of file that
-is not made of the pages. The ways to mend it:
+is not made of the pages.
 
-- **Go on in another box**: draw a box, on this page or another, as with
-  **Add** › **Box**, and the text goes on in it;
+Where what has no room cannot go on in another box, as a word that is wider than its line,
+or what is the same on every page, the box has the sign of a warning instead. Press it, or take
+the box, and it says what is wrong, with the ways to mend it:
+
 - **Make the box larger**: the box is taken, so that its sides and corners
   can be dragged;
 - **Make the text smaller**: the text in the box is made smaller until it has
   room, as **Shrink to fit, down to** in the panel of the box says it;
-- **Leave it**.
+- **Dismiss**: its words go, and the sign stays.
 
 #### What stands past the page
 
@@ -1873,7 +1919,7 @@ pages that the text fills, however many they become.
 A page that you add is laid by hand. It is empty, and the text goes on after it.
 It stays where you put it among the pages, whatever is written before it, and it
 is there even when nothing stands on it yet. What you draw on such a page, and
-what you say there of **Only this page**, belongs to that page alone. It stays
+what you say there of **This page**, belongs to that page alone. It stays
 with the page and not with the text on it, so a page that holds nothing but boxes
 keeps them where they are. Its head names the first element that begins in its
 boxes.
@@ -1888,7 +1934,7 @@ translation at the right. Any page can repeat, and others can stand after it: an
 article, a page of images, and then another article. The page that repeats has the
 sign for it under it, and a line joins it with those that came of it.
 
-What is on a page that repeats is on all of them. What you say for **Only this page**
+What is on a page that repeats is on all of them. What you say for **This page**
 is of the one you said it on.
 
 A page that the program added cannot be moved or deleted by itself: move or delete
@@ -1924,7 +1970,7 @@ pages, each with its name. Point at one, and your page is shown made by it, in
 its place, until the pointer leaves it: the text flows into it by itself.
 Click one, and the page has it. Over the small pages you choose what it applies to:
 
-- **Only this page**;
+- **This page**;
 - **Every page like this**, the pages that come in the same place as this one;
   or, where the page is the first of an element of a level or an other part,
   **The first page of every chapter**, by what your document calls it.
@@ -1945,7 +1991,7 @@ Choose it for another page, and its boxes there wait to be told what they
 contain: each is a dashed frame with **Choose an element** in it. Press that to
 choose the element in the list of the box, or drag an element onto the box
 from the list at the left. A box that you change for **Every page like this**
-is changed on every page of the design; one changed for **Only this page** is
+is changed on every page of the design; one changed for **This page** is
 changed on that page, and stays so.
 
 ### Folds and a spine

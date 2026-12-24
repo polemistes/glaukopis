@@ -31,6 +31,8 @@ vi.mock(
 /** The core, as far as what is done asks it: two pages laid by hand, with what stands on them. */
 const core = {
   boxes: [] as MapBox[],
+  /** The same of the second page, with its first letter. */
+  second: {} as Partial<PageMap>,
   /** Whether the first page has a design of its own. */
   own: false,
   /** The first letter of the first page. */
@@ -54,7 +56,7 @@ const map = (number: number): PageMap => ({
   design: 'text',
   margins: { inner: 50, outer: 50, top: 50, foot: 50 },
   boxes: number === 1 ? core.boxes : [],
-  ...(number === 1 ? { from: core.from, own: core.own } : {}),
+  ...(number === 1 ? { from: core.from, own: core.own } : core.second),
 });
 vi.mock('$lib/api/pages', () => ({
   LACKING: 'lacking',
@@ -65,6 +67,8 @@ vi.mock('$lib/api/pages', () => ({
   pagesDrawn: async () => [],
   pagesMaps: async (_: string, numbers: number[]) => numbers.map(map),
   pagesFind: async () => null,
+  pagesBoxes: async (_: string, id: string) =>
+    core.boxes.filter((box) => box.said === id).map((box) => ({ ...box, page: 1 })),
   pagesLook: async (_: string, { style }: LookAsked): Promise<LookTold> => ({
     look: { font: 'Alpha', size: 10, lineSpacing: 14, align: 'justified' },
     path: `styles/${style}`,
@@ -102,6 +106,7 @@ const { layPage } = await import('../laying');
 const { sayTogether, togetherSaid } = await import('../moving/apart');
 const { Pages } = await import('../pages.svelte');
 const { Taking } = await import('../taking.svelte');
+const { GoingOn } = await import('../through/going-on.svelte');
 const { Tying } = await import('../ties/tying.svelte');
 const { tie } = await import('../ties/ties');
 const { ACTIONS, actionOf, ADDS, HAS } = await import('./actions');
@@ -215,6 +220,7 @@ async function setUp() {
     laid: [],
     runs: false,
     own: false,
+    second: {},
     from: { element: one, steps: [{ block: 0 }], at: 0 },
     boxes: [
       box('text', 50, { carries: 'text', things: [text(one, 50)] }),
@@ -231,6 +237,7 @@ async function setUp() {
   const adjusting = new Adjusting(taking, pages, project, PROJECT);
   /** The words that are marked by dragging, and whether they were copied. */
   const selecting = { has: false, copied: 0, copy: () => void selecting.copied++ };
+  const goingOn = new GoingOn('left', pages, taking, adjusting, project, PROJECT, () => [1]);
   let tying!: InstanceType<typeof Tying>;
   let doing!: InstanceType<typeof Doing>;
   close = $effect.root(() => {
@@ -243,6 +250,7 @@ async function setUp() {
       adjusting,
       selecting: selecting as unknown as Selecting,
       tying,
+      goingOn,
       pageNow: () => 2,
       lay: (n, what) => void layPage(project, PROJECT, 'left', n, what, pages.pages[n - 1]?.laid),
       add: () => {},
@@ -251,6 +259,7 @@ async function setUp() {
     pages.follow();
     taking.follow();
     tying.follow();
+    goingOn.follow();
   });
   const settled = async () => {
     for (let i = 0; i < 6; i++) {
@@ -341,7 +350,8 @@ const ofPage = (what: Laying['do']): Case => ({
 });
 const boxGone: Case = {
   given: ({ take, ways }) => take(ways.box),
-  changes: ({ said }) => expect(said().design).toEqual({ 'pages/text/boxes/side': null }),
+  // Of this page alone, where it can be put back.
+  changes: ({ said }) => expect(said().adjusted).toEqual([{ on: 'box', said: { here: 'out' } }]),
 };
 const tied = ({ project, before, words }: There) =>
   before(() => void tie(project, words[0], words[1]));
@@ -368,6 +378,31 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   'page earlier': { given: ({ take }) => take({ page: 2 }), changes: laid('move', 2, { to: 1 }) },
   'page later': { given: ({ take }) => take({ page: 1 }), changes: laid('move', 1, { to: 3 }) },
   'box delete': boxGone,
+  // Another box is then asked for, and one that is empty is pressed: it comes after the first there.
+  'box goOn': {
+    given: async ({ doing, take, ways }) => {
+      const bare = { ...core.boxes[1], name: 'bare', x: 320, carries: 'nothing' as const };
+      core.boxes.push({ ...bare, said: undefined, things: [] });
+      await doing.lent.pages.refresh(true);
+      await take(ways.box);
+    },
+    then: async ({ doing, settled }) => {
+      const { goingOn } = doing.lent;
+      expect(doing.list().find((one) => one.id === 'goOn')?.on).toBe(true);
+      expect(goingOn.open.map((one) => one.name)).toEqual(['bare']);
+      goingOn.begin(1, { x: 330, y: 60 });
+      await goingOn.end();
+      await settled();
+    },
+    changes: ({ project, one, two, doing, taking }) => {
+      const said = project.adjustmentsOf(one).map((of): [string, unknown] => [of.box!, of.said]);
+      expect(Object.fromEntries(said)).toEqual({
+        side: { textOrder: 1 },
+        bare: { carries: { element: two }, textOrder: 2 },
+      });
+      expect([doing.lent.goingOn.from, taking.taken?.box?.name]).toEqual([null, 'bare']);
+    },
+  },
   'document captions': {
     given: () => {},
     changes: ({ said, doing }) => {
@@ -427,7 +462,7 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   },
   'number delete': {
     given: ({ take, ways }) => take(ways.number),
-    changes: ({ said }) => expect(said().design).toEqual({ 'pages/text/boxes/number': null }),
+    changes: ({ said }) => expect(said().adjusted).toEqual([{ on: 'box', said: { here: 'out' } }]),
   },
 };
 
@@ -445,7 +480,6 @@ const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 7 | 8 | 9 | 10>> = {
   'box paste': 8,
   'box front': 8,
   'box back': 8,
-  'box goOn': 9,
   'image cut': 8,
   'image copy': 8,
   'image paste': 8,
@@ -620,7 +654,83 @@ describe('what is done with what', () => {
     expect([key.when!(), cut.when!()]).toEqual([true, false]);
     key.run(new KeyboardEvent('keydown'));
     await settled();
-    expect(said().design).toEqual({ 'pages/text/boxes/side': null });
+    expect(said().adjusted).toEqual([{ on: 'box', said: { here: 'out' } }]);
+  });
+});
+
+describe('where what is said of a box applies', () => {
+  it('is from its page on, where another box comes in its place; and on every page again', async () => {
+    const { doing, project, one, two, adjusting, taking, take, settled } = await setUp();
+    const { pages } = doing.lent;
+    const aside = { ...core.boxes[1], name: 'aside', carries: 'nothing' as const, things: [] };
+    core.second = {
+      boxes: [aside],
+      from: { element: two, steps: [{ block: 0 }], at: 0 },
+    };
+    project.sayDesign(PROJECT, { 'pages/text/boxes/aside': { carries: 'nothing', width: 100 } });
+    await pages.refresh(true);
+    await take({ page: 2, box: { name: 'aside', nth: 0 } });
+    const names = () => adjusting.places.map((place) => place.name);
+    expect(names()).toEqual(['This page', 'From here on', 'All pages']);
+    expect(adjusting.place?.name).toBe('This page');
+    adjusting.sayOfBox({ width: 80 });
+    const before = project.designSaid(PROJECT);
+
+    adjusting.choose(adjusting.places[1]);
+    const said = project.adjustmentsOf(two).map((of) => [of.box, of.said.here]);
+    const name = String(said.find(([, here]) => here === 'begins')?.[0]);
+    expect(said).toContainEqual(['aside', 'stops']);
+    expect(project.designSaid(PROJECT)).toMatchObject({
+      [`pages/text/boxes/${name}/width`]: 80,
+      [`pages/text/boxes/${name}`]: { carries: 'nothing', width: 100 },
+    });
+    // Once the pages have it, it is taken in the place of the other.
+    core.second = { ...core.second, boxes: [{ ...aside, name }] };
+    await settled();
+    expect(taking.taken?.box?.name).toBe(name);
+    project.undo();
+    expect(project.designSaid(PROJECT)).toEqual(before);
+    expect(project.adjustmentsOf(one)).toEqual([]);
+  });
+});
+
+describe('where a box stands', () => {
+  it('is said at the other side of the spine too, where it is at the same place on every page', async () => {
+    const { project, adjusting, take, ways, said } = await setUp();
+    const path = 'pages/text/left/boxes/side';
+    project.sayDesign(PROJECT, { [`${path}/inner`]: 0 });
+    await take(ways.box);
+    adjusting.choose(adjusting.places.find((place) => place.name === 'All pages')!);
+    adjusting.sayOfBox({ inner: 30, width: 120 });
+    expect(said().design).toEqual({
+      'pages/text/boxes/side/inner': 30,
+      'pages/text/boxes/side/width': 120,
+      // So far from the spine as brings its left edge to where it is on a page at the right.
+      [`${path}/inner`]: 400 - 2 * 50 - 30 - 120,
+    });
+  });
+
+  it('follows the text of its page, or is always on that, where the page alone has it', async () => {
+    const { doing, project, adjusting, taking, take, settled } = await setUp();
+    const { pages } = doing.lent;
+    const drawn = { ...core.boxes[1], name: 'b1', carries: 'nothing' as const, drawn: true };
+    core.boxes = [...core.boxes, { ...drawn, said: undefined, things: [] }];
+    const [{ place }] = core.boxes[0].things;
+    const from = { steps: place.steps, at: 0 };
+    const kept = { carries: 'nothing', inner: 4, width: 90 };
+    project.adjust(place.element!, { on: 'box', box: 'b1', drawn: true, from, said: kept });
+    await pages.refresh(true);
+    await take({ page: 1, box: { name: 'b1', nth: 0 } });
+    expect(adjusting.follows).toEqual({ is: true, can: true });
+    await adjusting.follow(false);
+    await settled();
+    // The page is laid by hand, and its own design says all of the box.
+    const [[page, what]] = core.laid;
+    expect([page, what.do]).toEqual([1, 'design']);
+    const id = (what as { id: string }).id;
+    expect(project.adjustmentsOf(place.element!)).toEqual([]);
+    expect(project.designSaid(PROJECT)).toMatchObject({ [`pages/${id}/boxes/b1`]: kept });
+    expect(taking.taken?.box?.name).toBe('b1');
   });
 });
 
@@ -649,15 +759,14 @@ describe('what a box contains', () => {
     await take(ways.box);
     const made = adjusting.containNew({ name: 'An owl' }, { same: true })!;
     await settled();
-    expect(said().design).toEqual({
-      'pages/text/boxes/side/carries': { element: made },
-      'pages/text/boxes/side/same': true,
-    });
+    expect(said().adjusted).toEqual([
+      { on: 'box', said: { carries: { element: made }, same: true } },
+    ]);
     const boxes = project.boxesOf(PROJECT)!;
     expect(project.node(made)?.title).toBe('An owl');
     expect(project.pathTo(made)).toEqual([PROJECT, boxes, made]);
     project.undo();
-    expect(said().design).toEqual({});
+    expect(said().adjusted).toEqual([]);
     expect([project.node(made), project.boxesOf(PROJECT)]).toEqual([undefined, null]);
   });
 });

@@ -70,8 +70,6 @@ adjust-group-columns = Spalter
 adjust-group-places = Plassering
 adjust-group-shapes = Form
 adjust-group-grid = Rutenett
-# For et nivå: hvordan elementene dets telles.
-adjust-group-counted = Nummerering
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
 adjust-group-folds = Falser
@@ -528,9 +526,14 @@ adjust-stands-in-box = Loddrett justering
     .also = loddrett justering
 adjust-empty = Behold når tom
 adjust-anew = Tell fra 1
-# Om en boks med et element, på hver side som har boksen: det fortsetter ikke der, men er det samme på hver av dem. En bryter.
-adjust-same = Det samme på hver side
-    .also = topptekst, bunntekst, gjenta
+# Om en boks med et element, på hver side som har boksen: teksten fortsetter der, eller er den samme på hver av dem.
+adjust-same = På neste side
+    .also = fortsetter, den samme, topptekst, bunntekst, gjenta
+adjust-same-goes-on = Fortsetter
+adjust-same-same = Den samme
+# En boks står speilvendt på to sider som vender mot hverandre; ellers på samme sted på begge. En bryter.
+adjust-mirror = Speilvend på motstående sider
+    .also = venstre, høyre, rygg, samme sted
 # Om navnet på elementet som er i en boks, trykkes over det. En bryter.
 adjust-heading = Overskrift
     .also = navn, tittel

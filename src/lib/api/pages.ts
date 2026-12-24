@@ -264,7 +264,7 @@ export interface PageOf {
   given?: Given[];
   /** The pages are kept, and this one does not begin where a page began then, or that page had another number. */
   moved?: true;
-  /** The boxes on it that wait for an image or an element: frames to drag one into, of which nothing is printed. */
+  /** The boxes on it of which nothing is printed: those that wait for an image or an element, and those that have nothing in them. */
   waits?: Waiting[];
   /** How it is numbered (`crates/pages/src/set/numbered.rs`). */
   numbers?: NumbersOf;
@@ -317,10 +317,13 @@ export interface NumbersTold {
   shows: string;
 }
 
-/** A box that waits for an image or an element, by its name, where it stands in points, and by how many degrees it is turned. */
+/**
+ * A box of which nothing is seen on paper, by its name, where it stands in points, and by how many degrees it is
+ * turned: one that waits for an image or an element, or one with nothing in it, no ground and no line about it.
+ */
 export interface Waiting {
   name: string;
-  waits: 'image' | 'element';
+  waits?: 'image' | 'element';
   x: number;
   y: number;
   width: number;

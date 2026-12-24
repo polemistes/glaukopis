@@ -3,7 +3,8 @@
    * What is shown on the pages of an element dragged onto them, and of the
    * boxes a text runs through (`through.svelte.ts`): where what is dragged
    * would go, marked and named; the other boxes of the text of the box that
-   * is taken, outlined and numbered in the order it runs; and while that
+   * is taken, outlined and numbered in the order it runs, with a line between
+   * them where that is chosen; and while that
    * order is said anew, the boxes as they are pressed and a bar to end it.
    * It stands in what is scrolled, over the pages, and takes no pointer:
    * what is dragged is taken by the scroller, and while the order is said a
@@ -12,6 +13,7 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
+  import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { dropTarget } from '$lib/ui/drag.svelte';
   import type { Adjusting } from '../adjusting.svelte';
@@ -39,6 +41,8 @@
     drawnPages: readonly number[];
     /** What the pages are scrolled in, which takes what is dragged onto them. */
     scroller: HTMLElement | undefined;
+    /** Brings a part of a page into view. */
+    onshow: (page: number, area: Rect) => void;
   }
 
   let {
@@ -53,13 +57,17 @@
     scale,
     drawnPages,
     scroller,
+    onshow,
   }: Props = $props();
 
   // What it is of holds as long as the view lasts, as the view's own does.
   // svelte-ignore state_referenced_locally
-  const through = new Through(project, projectId, at, key, pages, taking, adjusting);
+  const through = new Through(project, projectId, at, key, pages, taking, adjusting, (page, area) =>
+    onshow(page, area),
+  );
   through.follow();
 
+  const uid = $props.id();
   const shown = $derived(new Set(drawnPages));
 
   /** Where a part of a page is in what is scrolled. */
@@ -70,6 +78,22 @@
       ` width: ${area.width * scale}px; height: ${area.height * scale}px;`
     );
   }
+
+  /** The lines from the foot of each box to the top of the next, where they are shown, of which an end is on a page that is. */
+  const lines = $derived.by(() => {
+    if (!settings.value.pagesBetween || !taking.taken) return [];
+    const all = through.numbered;
+    const at = (page: number, x: number, y: number) =>
+      `${laid.lefts[page - 1] + x * scale} ${laid.tops[page - 1] + y * scale}`;
+    return all.slice(1).flatMap((next, i) => {
+      const last = all[i];
+      // The running text goes from page to page by itself.
+      if (next.number !== last.number + 1) return [];
+      if (!shown.has(last.page) && !shown.has(next.page)) return [];
+      const from = at(last.page, last.x + last.width, last.y + last.height);
+      return [{ key: last.number + ' ' + last.page, from, to: at(next.page, next.x, next.y) }];
+    });
+  });
 
   /** Where the pointer is on a page, in points; nothing beside the pages. */
   function pointOf(event: MouseEvent): Point | null {
@@ -202,6 +226,24 @@
     </div>
   {/if}
 {:else if taking.taken}
+  {#if lines.length}
+    <svg class="between" width={laid.width} height={laid.height} aria-hidden="true">
+      <defs>
+        <marker
+          id="{uid}-arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" /></marker
+        >
+      </defs>
+      {#each lines as { key, from, to } (key)}
+        <path class="line" d="M{from} L{to}" marker-end="url(#{uid}-arrow)" data-between={key} />
+      {/each}
+    </svg>
+  {/if}
   {#each through.numbered as box (`${box.page} ${box.name}`)}
     {#if shown.has(box.page)}
       <div
@@ -250,6 +292,20 @@
   }
   .of-text {
     border: 1px dashed var(--mark);
+  }
+  .between {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+    fill: #3f7174;
+  }
+  .line {
+    fill: none;
+    stroke: #3f7174;
+    stroke-width: 1.5;
   }
   .of-text.taken,
   .of-text.pressed {

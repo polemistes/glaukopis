@@ -13,6 +13,7 @@ import { isMade } from '$lib/project/model/spots';
 import { lettersAt, shortened } from '../told/said';
 import { boxName, elementName, nameOf, type About } from '../told';
 import { isNumberBox } from '../boxes/contained';
+import type { TakenOut } from '../boxes/on-pages';
 import { thereOn, wayOf, type PageSize, type Way } from '../ways';
 
 export interface Layer {
@@ -64,6 +65,19 @@ export function layersOf(map: PageMap, about: Pick<About, 'project' | 'called'>)
   // A map has what is in front last.
   return listed.map(({ layer }) => layer).reverse();
 }
+
+/** A box that was taken out of a page, as it is listed there. */
+export interface OutLayer extends Omit<Layer, 'way'> {
+  of: TakenOut;
+}
+export const outOf = (
+  out: readonly TakenOut[],
+  about: Pick<About, 'project' | 'called'>,
+): OutLayer[] =>
+  out.map((of) => {
+    const words = wordsOf(of.box, about);
+    return { of, name: layerName(of.box, about.project), words: words && shortened(words) };
+  });
 
 /**
  * What lies at a point of a page, by the ways to it: in the box in front the cell, the table or the

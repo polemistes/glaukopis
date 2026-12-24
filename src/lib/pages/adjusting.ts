@@ -10,8 +10,9 @@
  * length is asked to be so much more than it would be, `{ by: 2 }`, or fixed
  * as a plain number; which of the two is told by the value alone.
  *
- * Where it holds is a place: here alone; each of the elements that it stands
- * in, the nearest first; and everywhere like it in the document that is shown.
+ * Where it holds is a place: here alone; of a box from this page on; each of
+ * the elements that it stands in, the nearest first; and everywhere like it in
+ * the document that is shown.
  * Here alone is an adjustment, kept at its place in the text; the others are
  * changes of the design by their paths, kept by the element they hold in. The
  * paths are told by the core, and never worked out here.
@@ -29,6 +30,7 @@ import type {
   Step,
 } from '$lib/api/pages';
 import type { Captioned } from '$lib/project/model/captions';
+import { asStep, fromStep } from '$lib/document/design-paths';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
@@ -129,6 +131,10 @@ export interface Dial {
   at?: readonly PartOfTable[];
   /** It is of the whole document or of nothing: where notes stand, and how they are counted. */
   whole?: boolean;
+  /** Of a box: it is of that on all pages that have it, as whether its text goes on on the next, and not of one of them or within an element. */
+  ofAll?: boolean;
+  /** It is nothing to what is taken as that stands now: it is seen, and cannot be changed. */
+  off?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
 }
@@ -138,6 +144,16 @@ const isNameOf = ({ place }: ThingOf) => place.steps.length === 1 && place.steps
 /** Whether a thing is the number of an element that stands by itself, apart from its name. */
 const isNumberOf = ({ place }: ThingOf) => place.steps.length === 1 && place.steps[0] === 'number';
 
+/** Which of the pages of its design a box is on, as far as it is said on one of them (`boxes/on-pages.ts`). */
+export interface OnPages {
+  /** It begins here: none of the pages before has it, though their design does. */
+  begins: boolean;
+  /** This is the last that has it. */
+  ends: boolean;
+  /** This is the first whose design has it: it can begin on none before. */
+  first: boolean;
+}
+
 /** What is taken, with what is known of it: the page it stands on and its map, what stands there, and how its text is set. */
 export interface Taken {
   way: Way;
@@ -146,6 +162,12 @@ export interface Taken {
   there?: There;
   /** Of a box that was drawn on this page alone, the adjustment that it is (`drawn-boxes.ts`). */
   drawn?: Adjusted;
+  /** Of a box of a design, on which of its pages it is. */
+  on?: OnPages | null;
+  /** Of a box: its page alone has it, and it can be one of more pages, as one that was drawn there can. */
+  alone?: boolean;
+  /** Of a page or a box on it: pages before this one are of its design; or this is the only one that is. */
+  among?: { after: boolean; only: boolean };
   /** All that can be said of it, as it is now. */
   told?: LookTold | AllTold | null;
   /** The same of the document, with its colours and its fonts, once that is asked for. */
@@ -291,8 +313,13 @@ export function captionedOf({
 // ---- where it can hold ----
 
 export interface Place {
-  /** `through`: all boxes that the text of an element runs through, each where it is kept (`through/all-boxes.ts`). */
-  at: 'here' | 'through' | 'within' | 'everywhere';
+  /**
+   * `on`: of a box, from this page on, on the pages of its design (`boxes/on-pages.ts`). `through`: all boxes that the
+   * text of an element runs through, each where it is kept (`through/all-boxes.ts`).
+   */
+  at: 'here' | 'on' | 'through' | 'within' | 'everywhere';
+  /** Of `on`: the box that is taken begins on this page, and is that which is there from here on; else another is made. */
+  begun?: boolean;
   /**
    * A part of the table that is taken, `row-2`, by what stands before the
    * names of what is said of it; or the design of these pages alone, where
@@ -304,13 +331,16 @@ export interface Place {
   name: string;
   /** Of a page: only its margins can be said there, in an element that its text begins in and that begins no page. */
   margins?: boolean;
+  /** The design is that of a page laid by hand, and so of this page alone. */
+  alone?: boolean;
 }
 
 /** The margins of a page, as the dials they are. */
 export const MARGINS: ReadonlySet<DialId> = new Set(['inner', 'outer', 'top', 'foot'] as const);
 
 /** A place told from the others. */
-export const keyOf = ({ at, element, of }: Place) => (at === 'within' ? element : (of ?? at));
+export const keyOf = ({ at, element, of }: Place) =>
+  at === 'within' ? element : at === 'on' ? at : (of ?? at);
 
 /** What an adjustment of what is taken is made at. */
 export type Target = Pick<Adjustment, 'on' | 'from' | 'to' | 'box' | 'drawn'> & { element: string };
@@ -387,6 +417,9 @@ function standsIn({ project, at }: About, element: string): string[] {
 const TEXT = 'text';
 const OF_TEXT = `pages/${TEXT}/`;
 
+/** The design of pages that a path is in, by its name. */
+const designIn = (path: string) => fromStep(path.split('/')[1]);
+
 /** What everywhere is called of an image, a table and a formula: all of them in the document. */
 const EVERYWHERE: Record<string, string> = {
   picture: 'pages-all-images',
@@ -433,8 +466,21 @@ export function placesOf(taken: Taken, about: About): Place[] {
   }
   // A page laid by hand has a design of its own, where what is said of it alone is said (`laying.ts`).
   const own = ofPage && map?.own && map.design ? map.design : null;
-  if (own) out.push(everywhere('pages-only-this-page', own));
+  if (own) out.push({ ...everywhere('pages-only-this-page', own), alone: true });
   else if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
+  const { on, among } = taken;
+  // From the first of its pages on is the same as on every one of them.
+  const from = on ? on.begins || !on.first : !!taken.alone && !!among?.after && !!map?.from;
+  const boxPath = there?.box?.path;
+  // An image of a text stands in it once.
+  if (step === 'box' && from && boxPath && there?.box?.carries !== 'figure')
+    out.push({
+      at: 'on',
+      element: about.at,
+      of: on ? designIn(boxPath) : ((own ? taken.page?.laid?.based : map?.design) ?? TEXT),
+      name: t('pages-from-here-on'),
+      ...(on?.begins ? { begun: true } : {}),
+    });
   // What is the same on every page runs through no boxes.
   const same = (told?.look as { same?: unknown } | undefined)?.same === true;
   const text = step === 'box' && !same ? textOf(there?.box) : null;
@@ -481,7 +527,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
     // The pages that are made as this one, where not all are; and all, where something is said of those.
     const design = own
       ? (taken.page?.laid?.based ?? TEXT)
-      : (map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : path.split('/')[1]));
+      : (map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : designIn(path)));
     const said = [path, ...Object.values(map?.paths ?? {})];
     if (design !== TEXT) out.push(everywhere('pages-every-page', design));
     if (said.some((one) => one.startsWith(OF_TEXT))) out.push(everywhere('pages-all-pages'));
@@ -500,18 +546,30 @@ export function placeFor(
   chosen: Place | undefined,
 ): Place | undefined {
   const can = (place: Place) => namesAt(dial, place).length > 0;
+  // The box that is to be there from here on is not on the pages yet.
+  if (chosen?.at === 'on' && !chosen.begun) return undefined;
   if (!chosen || can(chosen)) return chosen;
   const at = places.findIndex((place) => keyOf(place) === keyOf(chosen));
   return places.slice(at + 1).find(can) ?? places.slice(0, Math.max(0, at)).findLast(can);
 }
 
-/** The place that is shown at first: the nearest where something is said; else here alone for what is one of many, and everywhere for the rest. */
+/**
+ * The place that is shown at first. Of a page and a box on it that is this page alone, until more is
+ * chosen; but where it is the only one of its design yet, what is said is of all that come to be, and a
+ * box that begins here is what is there from here on. Of all else it is the nearest where something is
+ * said; or here alone for what is one of many, and everywhere for the rest.
+ */
 export function firstPlace(
-  { way }: Taken,
+  { way, among, drawn, on }: Taken,
   places: readonly Place[],
   isSaid: (place: Place) => boolean,
 ): Place | undefined {
   const step = stepOf(way);
+  const here = places.find((place) => place.at === 'here' || place.alone);
+  if ((step === 'page' || step === 'box') && here) {
+    if (on?.begins) return places.find((place) => place.at === 'on') ?? here;
+    return among?.only && !drawn && here.at === 'here' && !isSaid(here) ? places.at(-1) : here;
+  }
   const one = ['line', 'word', 'space', 'table', 'cell'].includes(step);
   const first = one || way.thing?.kind === 'picture';
   return places.find(isSaid) ?? (first ? places[0] : places.at(-1));
@@ -548,6 +606,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
   const { here, own, at, paths } = dial;
   const { of } = place;
   if (place.margins && !MARGINS.has(dial.id)) return [];
+  if (place.at === 'on' && !place.begun) return [];
   // Of all boxes of a text it is said of each as of one alone.
   if (place.at === 'through') return at ? [] : here;
   if (place.at === 'here') {
@@ -555,10 +614,10 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     const part = of.slice(0, of.indexOf('-')) as PartOfTable;
     return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
   }
-  if (!paths || (dial.whole && place.at === 'within')) return [];
+  if (!paths || ((dial.whole || dial.ofAll) && place.at === 'within')) return [];
   if (place.at === 'within' || !paths.every((path) => path.startsWith('pages/'))) return paths;
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
-  if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${of}/`));
+  if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${asStep(of)}/`));
   return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];
 }
 

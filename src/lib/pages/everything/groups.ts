@@ -9,7 +9,7 @@
 import type { AllTold, MapBox } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { captionRead, type CaptionSaid } from '$lib/document/captions';
-import { asStep } from '$lib/document/design-paths';
+import { asStep, fromStep } from '$lib/document/design-paths';
 import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
@@ -28,6 +28,7 @@ import {
 } from '../adjusting';
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { styleName, textStylesOf } from '../boxes/contained';
+import { isElsewhereAtLeft, mirrorSaid, sheetOf } from '../boxes/mirrored';
 import { panelsOf } from '../fields/panels';
 import { levelsAt } from '$lib/document/levels';
 import { isPictureBox, stepOf, type Step, type Way } from '../ways';
@@ -176,27 +177,28 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('place', 'across grid'),
   ],
   'text-box': [
+    group('', 'continuedOn continuedFrom'),
     group('', 'boxWidth boxHeight around boxAway columns standsInBox textOrder shrink textStyle'),
-    group('places', 'from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
+    group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
     set('columns'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
     set('ground'),
   ],
   'picture-box': [
     group('', 'boxWidth boxHeight around boxAway fit shrink'),
-    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn empty'),
+    group('', 'same'),
+    group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot order turn empty'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   box: [
+    group('', 'same continuedOn continuedFrom heading anew'),
     group('', 'boxWidth boxHeight around boxAway asContent standsInBox shrink textStyle'),
-    group('', 'same heading continuedOn continuedFrom'),
     group(
       'places',
-      'from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
+      'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
     ),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
-    group('counted', 'anew'),
     set('columns'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
@@ -571,6 +573,11 @@ function special(
       const side = id === 'boxWidth' ? 'width' : 'height';
       return { value: look[side] ?? taken.there?.box?.[side] ?? null };
     }
+    // Said the other way about: the same on every page, or not.
+    case 'same':
+      return { value: look.same === true ? 'same' : 'on', spread: (is) => [is === 'same'] };
+    case 'mirror':
+      return mirrored(taken, about);
     case 'columnWidth':
       return { value: look.width ?? widthSaid(taken, taken.there?.cell) };
     case 'notesTitle': {
@@ -603,6 +610,23 @@ function special(
   }
 }
 
+/** Whether a box stands mirrored on the two sides of the spine, which is said at the left alone. */
+function mirrored({ there, map, page }: Taken, { project, at, single }: About): Partial<Dial> {
+  const box = there?.box;
+  const path = box?.path?.replace('/left/boxes/', '/boxes/');
+  if (!box || !path || !map || !page) return {};
+  const design = fromStep(path.split('/')[1]);
+  return {
+    value: !single && !isElsewhereAtLeft(project, at, design, box.name),
+    off: single,
+    spread: (is) =>
+      mirrorSaid(project, at, design, box.name, is === true, sheetOf(map, page), box.width),
+    here: [],
+    paths: ['inner', 'outer'].map((side) => `${path.replace('/boxes/', '/left/boxes/')}/${side}`),
+  };
+}
+
+const isSaid = (value: unknown) => value !== undefined && value !== null;
 const all = (value: unknown) => value as readonly unknown[];
 const numberIn = (value: unknown): Partial<Dial> =>
   typeof value === 'number' ? { from: rounded(value) } : {};
@@ -636,9 +660,34 @@ function applies(id: string, taken: Taken): boolean {
   if (['firstLeft', 'boundRight'].includes(id)) return !told?.look.single;
   // What says the width of a page says nothing where it is folded.
   if (['pageWidth', 'paper', 'lying'].includes(id)) return !folded(told?.look);
+  if (taken.there?.box && OF_TEXTS.has(id)) return hasIt(id, taken);
   // A box is in a panel only on a page that has more than one, or where it is said to be.
   if (id === 'panel') return panelsOn(taken) > 1 || !!told?.look.panel;
   return true;
+}
+
+/** What is said of the text in a box, and of a box that comes on more pages than one. */
+const OF_TEXTS = new Set(['same', 'continuedOn', 'continuedFrom', 'heading', 'anew', 'mirror']);
+function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
+  const box = there!.box!;
+  // One that a page alone has comes on no other, nor stands at another side there.
+  const comes = !alone && !map?.own && !box.byLine;
+  // Also of one that waits for an element, which is to have it so then.
+  const ofElement = box.carries === 'element' && box.waits !== 'image';
+  const image = isPictureBox(box);
+  switch (id) {
+    case 'mirror':
+      // That of the running text is as wide as the margins are apart, where nothing is said of where it stands.
+      return comes && (box.carries !== 'text' || [told?.look.inner, told?.look.outer].some(isSaid));
+    case 'same':
+      return comes && ofElement;
+    case 'heading':
+      return ofElement && !image;
+    case 'anew':
+      return ofElement;
+    default:
+      return !box.same && !image && (ofElement || box.carries === 'text');
+  }
 }
 
 /** A setting as a dial of what is taken; nothing where what is told of it has none such. */
@@ -677,7 +726,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     step: 1,
     less: t('adjust-less'),
     more: t('adjust-more'),
-    here: (ofDesign && !own) || only === 'design' ? [] : names,
+    here: (ofDesign && !own) || only === 'design' || (rest.ofAll && !taken.alone) ? [] : names,
     ...(own ? { own } : {}),
     paths: only === 'here' ? null : pathsOf(from, names),
     ...(only === 'whole' || ofWhole ? { whole: true } : {}),

@@ -1,0 +1,323 @@
+/**
+ * On which of its pages a box of a design is: it begins on one, that is the last it is on, and it is taken
+ * out of one alone. Each is said with a letter of the text on that page, as all that is said of one page,
+ * so that it goes along where that text comes to another (`here` of an adjustment, `Here` in
+ * `crates/pages/src/read/adjusting.rs`).
+ *
+ * **From a page on** another box comes in the place of one: a copy of it, that begins there, while the one
+ * it was made of stops. What is said of it then holds from there on, and the pages before are as they
+ * were. The copy is called as that with a name of its own after a full stop, by which the two are known to
+ * belong together: where it is to begin with the first again, it takes the place of it.
+ *
+ * Plain functions over the project, the map of a page and the pages, tested on their own; whoever calls one
+ * that changes something makes the step of undo.
+ */
+
+import type { MapBox, PageMap, PageOf } from '$lib/api/pages';
+import { asStep, fromStep } from '$lib/document/design-paths';
+import { designSaidIn, sayDesignIn } from '$lib/document/designs';
+import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
+import { isMade } from '$lib/project/model/spots';
+import { newId } from '$lib/util/id';
+import { holdElsewhere, letterBeside, type Carried } from '../drawn-boxes';
+import { designPath } from '../laying';
+import { textOf } from '../through/text-of';
+import type { OnPages } from '../adjusting';
+import { adjustedHere } from './here';
+import { boxSaidIn, copyBox, letBoxGoAll, pagesSaid } from './in-design';
+
+export type Here = 'begins' | 'ends' | 'stops' | 'out';
+
+type Mark = Pick<Adjusted, 'element'> & { from: NonNullable<Adjustment['from']> };
+
+/** All that is said of a box of a design at single places, by its name. As it is now, also within a change that goes on. */
+const saidOf = (project: Project, name: string): Adjusted[] =>
+  project
+    .elementsOfPages()
+    .flatMap((id) => project.adjustmentsOf(id))
+    .filter((one) => one.on === 'box' && !one.drawn && one.box === name);
+
+/** What says so of a box, wherever it is; read as the pages are made, and not within a change. */
+export const marksOf = (project: Project, name: string, here: Here): Adjusted[] =>
+  project
+    .elementsOfPages()
+    .flatMap((id) => [...project.adjustedIn(id)])
+    .filter((one) => one.on === 'box' && one.box === name && one.said.here === here);
+
+/** The letter that something said of a box on a page goes with: one of what is not in the box, where there is any; nothing where the page has none. */
+function letterOn(project: Project, at: string, map: PageMap, box: MapBox): Mark | null {
+  const beside = letterBeside(project, at, map, textOf(box));
+  if (beside && !isMade(beside.from.steps)) return beside;
+  const { from } = map;
+  if (!from?.element || isMade(from.steps)) return null;
+  return { element: from.element, from: { steps: from.steps, at: from.at } };
+}
+/** The same, but of a page that is laid by hand, whose own design says all of its boxes. */
+const markOn = (project: Project, at: string, map: PageMap, box: MapBox) =>
+  map.own ? null : letterOn(project, at, map, box);
+
+const without = (said: Adjusted['said'], name: string) =>
+  Object.fromEntries(Object.entries(said).filter(([of]) => of !== name));
+
+/** Says something else in the place of an adjustment, or lets it go where that is nothing. */
+function sayAgain(project: Project, one: Adjusted, now: Partial<Adjustment>) {
+  const { id, element, ...was } = one;
+  const next = { ...was, ...now };
+  if (Object.keys(next.said).length) project.adjust(element, next, id);
+  else project.letAdjustmentGo(element, id);
+}
+
+/** Takes away what is said of on which pages a box is, and nothing else that is said with it. */
+function letHere(project: Project, name: string, of: readonly Here[]) {
+  for (const one of saidOf(project, name))
+    if (of.some((here) => one.said.here === here))
+      sayAgain(project, one, { said: without(one.said, 'here') });
+}
+
+const say = (project: Project, name: string, { element, from }: Mark, here: Here) =>
+  project.adjust(element, { on: 'box', box: name, from, said: { here } });
+
+// ---- the pages that it is on ----
+
+/** The pages, counted from 1, whose design has a box, whatever is said of it on single ones. */
+export function pagesWith(
+  project: Project,
+  at: string,
+  pages: readonly PageOf[],
+  name: string,
+): number[] {
+  const has = new Map<string, boolean>();
+  const said = pagesSaid(project, at);
+  return pages.flatMap(({ laid }, i) => {
+    if (!laid) return [];
+    const { design } = laid;
+    if (!has.has(design)) has.set(design, !!boxSaidIn(project, at, design, name, false, said));
+    return has.get(design) ? [i + 1] : [];
+  });
+}
+
+/** Whether something that is said of a box acts on a page. */
+const acts = (pages: readonly PageOf[], n: number, one: Adjusted) =>
+  !!pages[n - 1]?.adjusted?.includes(one.id);
+
+/**
+ * Which of the pages of its design a box is on, as far as it is said on one of them; nothing of one that its page alone has, of that of the
+ * running text, or where the page has no letter to say it with.
+ */
+export function onPages(
+  project: Project,
+  at: string,
+  pages: readonly PageOf[],
+  map: PageMap,
+  box: MapBox,
+): OnPages | null {
+  // That of the running text goes with the letters of it, which would leave the page with it.
+  if (box.drawn || box.byLine || box.carries === 'text' || !box.path) return null;
+  if (!markOn(project, at, map, box)) return null;
+  const n = map.number;
+  const having = pagesWith(project, at, pages, box.name);
+  const stops = marksOf(project, box.name, 'stops');
+  const next = having.find((one) => one > n);
+  return {
+    begins: marksOf(project, box.name, 'begins').some((one) => acts(pages, n, one)),
+    ends:
+      marksOf(project, box.name, 'ends').some((one) => acts(pages, n, one)) ||
+      (next !== undefined && stops.some((one) => acts(pages, next, one))),
+    first: having[0] === n,
+  };
+}
+
+/** Has a box begin on a page, and be on none before; or, where that was said, begin where it did without it. */
+export function beginHere(project: Project, at: string, map: PageMap, box: MapBox, on: boolean) {
+  if (!on) return fromTheStart(project, at, box.name);
+  const mark = markOn(project, at, map, box);
+  if (!mark) return;
+  letHere(project, box.name, ['begins']);
+  say(project, box.name, mark, 'begins');
+}
+
+/** Has a page be the last that a box is on; or no longer. */
+export function endHere(project: Project, at: string, map: PageMap, box: MapBox, on: boolean) {
+  const mark = markOn(project, at, map, box);
+  letHere(project, box.name, ['ends', 'stops']);
+  if (on && mark) say(project, box.name, mark, 'ends');
+}
+
+// ---- another box from a page on ----
+
+/** What stands between the name of a box and that by which a copy of it is told from it. */
+const APART = '.';
+/** The name that a box and all copies of it have in common. */
+const familyOf = (name: string) => name.split(APART)[0];
+const copyOf = (name: string) => `${familyOf(name)}${APART}${newId().slice(0, 8)}`;
+
+/**
+ * From a page on another box comes in the place of one of its design, as that is on this page: gives its
+ * name; nothing where the page has no letter to say it with. `later` are the ids of what is said on pages
+ * after this one, which is then of the other box.
+ */
+export function fromHereOn(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+  later: ReadonlySet<string>,
+): string | null {
+  const mark = markOn(project, at, map, box);
+  if (!mark || !box.path) return null;
+  const name = copyOf(box.name);
+  const path = box.path.split('/').slice(0, -1).join('/').replace('/left/', '/');
+  project.transact(() => {
+    copyBox(project, at, box.name, name);
+    // What was said of this page alone holds from here on.
+    const here = adjustedHere(project, map, box) ?? [];
+    const own = Object.assign({}, ...here.map((one) => without(one.said, 'here'))) as object;
+    const changes = Object.entries(own).map(([of, value]): [string, unknown] => [
+      `${path}/${asStep(name)}/${asStep(of)}`,
+      value,
+    ]);
+    if (changes.length) sayDesignIn(project, at, Object.fromEntries(changes));
+    for (const one of saidOf(project, box.name)) {
+      if (here.some(({ id }) => id === one.id)) {
+        // Where it ends on this page, or stops before the next, that is said of what is here now.
+        const { here: is } = one.said;
+        sayAgain(project, one, is === 'ends' ? { box: name, said: { here: is } } : { said: {} });
+      } else if (later.has(one.id)) sayAgain(project, one, { box: name });
+    }
+    say(project, name, mark, 'begins');
+    say(project, box.name, mark, 'stops');
+  });
+  return name;
+}
+
+/** Has a box that one page alone has be of a design of pages, by the path of it there, from that page on. */
+export function aloneFromHereOn(
+  project: Project,
+  at: string,
+  map: PageMap,
+  box: MapBox,
+  carried: Carried,
+  path: string,
+) {
+  const mark = letterOn(project, at, map, box);
+  if (!mark) return;
+  project.transact(() => {
+    holdElsewhere(project, at, carried, at, path);
+    say(project, box.name, mark, 'begins');
+  });
+}
+
+/** A box begins where the one that it came in the place of did, which goes; or, where there is none, on the first of its pages. */
+export function fromTheStart(project: Project, at: string, name: string) {
+  const begun = saidOf(project, name).find((one) => one.said.here === 'begins');
+  // The two are said with one letter.
+  const place = ({ element, from }: Adjusted) => JSON.stringify([element, from]);
+  const was =
+    begun &&
+    project
+      .elementsOfPages()
+      .flatMap((id) => project.adjustmentsOf(id))
+      .find(
+        (one) =>
+          one.said.here === 'stops' &&
+          !!one.box &&
+          one.box !== name &&
+          familyOf(one.box) === familyOf(name) &&
+          place(one) === place(begun),
+      )?.box;
+  project.transact(() => {
+    letHere(project, name, ['begins']);
+    if (!was) return;
+    for (const one of saidOf(project, was)) {
+      const said = one.said.here === 'stops' ? without(one.said, 'here') : one.said;
+      sayAgain(project, one, { box: name, said });
+    }
+    letBoxGoAll(project, at, was);
+  });
+}
+
+/** Takes away a box that is there from a page on, with what was said of it on single pages: the pages before have theirs still. */
+export function letCopyGo(project: Project, at: string, name: string) {
+  project.transact(() => {
+    for (const one of saidOf(project, name)) project.letAdjustmentGo(one.element, one.id);
+    letBoxGoAll(project, at, name);
+  });
+}
+
+// ---- taken out of one page ----
+
+/** Takes a box of a design out of one page alone. Whether it could be said. */
+export function takeOut(project: Project, at: string, map: PageMap, box: MapBox): boolean {
+  const mark = markOn(project, at, map, box);
+  return !!mark && say(project, box.name, mark, 'out') !== null;
+}
+
+/** A box that was taken out of a page that has it by its design, as it can be put back. */
+export interface TakenOut {
+  name: string;
+  /** What it carries, as a map tells of a box; it has no place on the page. */
+  box: MapBox;
+  back: () => void;
+}
+
+/** The boxes that were taken out of a page alone, whichever way that was said. */
+export function takenOut(
+  project: Project,
+  at: string,
+  page: PageOf | undefined,
+  map: PageMap,
+): TakenOut[] {
+  const out: TakenOut[] = [];
+  const design = map.design;
+  if (!design) return out;
+  const add = (name: string, back: () => void, from = design) => {
+    const said = boxSaidIn(project, at, from, name, map.left);
+    if (said && !out.some((one) => one.name === name))
+      out.push({ name, box: asBox(project, name, said), back });
+  };
+  const ids = new Set(page?.adjusted);
+  for (const one of project.elementsOfPages().flatMap((id) => [...project.adjustedIn(id)])) {
+    if (!ids.has(one.id)) continue;
+    if (one.on === 'box' && one.box && one.said.here === 'out')
+      add(one.box, () => sayAgain(project, one, { said: without(one.said, 'here') }));
+    if (one.on === 'page')
+      for (const [path, value] of Object.entries(one.said))
+        if (value === null && path.startsWith('boxes/') && path.split('/').length === 2)
+          add(path.slice('boxes/'.length), () =>
+            sayAgain(project, one, { said: without(one.said, path) }),
+          );
+  }
+  if (!map.own) return out;
+  // Of a page laid by hand its own design says it; what it is without that is in the design it is based on.
+  const own = `${designPath(design)}/boxes/`;
+  for (const [path, value] of Object.entries(designSaidIn(project, at))) {
+    if (value !== null || !path.startsWith(own) || path.slice(own.length).includes('/')) continue;
+    add(
+      fromStep(path.slice(own.length)),
+      () => sayDesignIn(project, at, { [path]: undefined }),
+      page?.laid?.based ?? 'text',
+    );
+  }
+  return out;
+}
+
+/** What a design says of a box, as a map tells of one, as far as it is named by that. */
+function asBox(project: Project, name: string, said: Record<string, unknown>): MapBox {
+  const carries = said.carries as { element?: string; figure?: string } | string | undefined;
+  const of = typeof carries === 'object' ? (carries.element ?? carries.figure) : undefined;
+  const kind =
+    typeof carries === 'object'
+      ? 'figure' in carries
+        ? 'figure'
+        : 'element'
+      : (carries ?? 'nothing');
+  // A design names what its type brought by the id that has there.
+  const element = [...project.nodes].find(([id, node]) => id === of || node.given === of)?.[0];
+  return {
+    name,
+    carries: kind as MapBox['carries'],
+    ...(of ? { said: element ?? of } : {}),
+    ...{ x: 0, y: 0, width: 0, height: 0, things: [] },
+  };
+}

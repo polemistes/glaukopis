@@ -1,10 +1,9 @@
 <script lang="ts">
   /**
-   * The boxes of a page that wait for an image or an element: a dashed frame
-   * each, with what is to be dragged into it. In the window alone: nothing of
-   * it is printed, and no text goes round it. What is dragged onto it, or
-   * chosen in its bar where it is pressed, fills it; the frame takes no press
-   * of its own, which goes to the page under it.
+   * The boxes of a page of which nothing is seen on paper: a dashed frame each, so
+   * that they are found again. One that waits for an image or an element has in it
+   * what is to be dragged there. In the window alone: nothing of it is printed. The
+   * frame takes no press of its own, which goes to the page under it.
    */
   import FileText from '@lucide/svelte/icons/file-text';
   import Image from '@lucide/svelte/icons/image';
@@ -23,16 +22,20 @@
 {#each waits as box (box.name)}
   <div
     class="waiting"
+    class:bare={!box.waits}
     data-waits={box.waits}
-    data-waiting={box.name}
+    data-waiting={box.waits ? box.name : undefined}
+    data-bare={box.waits ? undefined : box.name}
     style:left="{box.x * scale}px"
     style:top="{box.y * scale}px"
     style:width="{box.width * scale}px"
     style:height="{box.height * scale}px"
     style:transform={box.turn ? `rotate(${box.turn}deg)` : null}
   >
-    {#if box.waits === 'image'}<Image size={16} />{:else}<FileText size={16} />{/if}
-    <span>{t(box.waits === 'image' ? 'pages-waits-image' : 'pages-waits-element')}</span>
+    {#if box.waits}
+      {#if box.waits === 'image'}<Image size={16} />{:else}<FileText size={16} />{/if}
+      <span>{t(box.waits === 'image' ? 'pages-waits-image' : 'pages-waits-element')}</span>
+    {/if}
   </div>
 {/each}
 
@@ -55,5 +58,9 @@
     line-height: 1.3;
     text-align: center;
     pointer-events: none;
+  }
+  .bare {
+    border-color: rgba(63, 113, 116, 0.45);
+    background: none;
   }
 </style>

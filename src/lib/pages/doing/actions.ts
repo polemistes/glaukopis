@@ -49,6 +49,8 @@ import type { Pages } from '../pages.svelte';
 import { canGo, moveBy, runName } from '../row/row';
 import type { Selecting } from '../selecting/selecting.svelte';
 import type { Taking } from '../taking.svelte';
+import { goesOn } from '../through/going-on';
+import type { GoingOn } from '../through/going-on.svelte';
 import { isWhole, tiesAt, wordOf, type Tie } from '../ties/ties';
 import type { Tying } from '../ties/tying.svelte';
 import { same } from '../ways';
@@ -64,6 +66,7 @@ export interface Lent {
   adjusting: Adjusting;
   selecting: Selecting;
   tying: Tying;
+  goingOn: GoingOn;
   /** The page in view, counted from 1. */
   pageNow: () => number;
   /** Does something to a page by hand, and goes to where it is then to be seen. */
@@ -193,7 +196,18 @@ export const ACTIONS = {
   },
   front: { name: 'doing-front', icon: BringToFront, can: never, run: nothing },
   back: { name: 'doing-back', icon: SendToBack, can: never, run: nothing },
-  goOn: { name: 'doing-go-on', icon: CornerDownRight, can: never, run: nothing },
+  goOn: {
+    name: 'doing-go-on',
+    icon: CornerDownRight,
+    can: (lent, on) => isTaken(lent, on) && !!goesOn(lent.adjusting.there?.box),
+    // Pressed again while the other box is waited for, it goes on nowhere.
+    run: ({ goingOn, adjusting }, { way }) => {
+      const box = adjusting.there?.box;
+      if (goingOn.from) goingOn.giveUp();
+      else if (way && box) goingOn.start(way.page, box);
+    },
+    on: ({ goingOn }) => !!goingOn.from,
+  },
   earlier: { name: 'doing-earlier', icon: ArrowLeft, ...moves(-1) },
   later: { name: 'doing-later', icon: ArrowRight, ...moves(1) },
   // A switch: the caption is a paragraph beside the thing, which stands there or not.

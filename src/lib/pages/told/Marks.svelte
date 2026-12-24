@@ -1,18 +1,23 @@
 <script lang="ts">
   /**
-   * The marks on one page: a small sign in the colour of a warning beside a box
-   * that is full and beside what no longer fits, pressed for its words; what is
+   * The marks on one page: a red sign at the corner of a box whose text has no more
+   * room, pressed for another box that it goes on in (`through/going-on.ts`); a small
+   * sign in the colour of a warning beside what else is full and beside what no longer
+   * fits, pressed for its words; what is
    * told whose words are shown, outlined; and what was adjusted by hand that is
    * pointed at in the list, outlined as what is taken is. Nothing of it is
    * printed. Drawn in the page, and only for a page that is in view.
    */
+  import Plus from '@lucide/svelte/icons/plus';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import type { PageMap, PageOf } from '$lib/api/pages';
+  import { t } from '$lib/i18n';
   import type { Pages } from '../pages.svelte';
+  import { goesOn } from '../through/going-on';
   import type { Area } from '../ways';
   import { adjustedArea, troubleArea } from './areas';
   import type { Telling } from './telling.svelte';
-  import { keyOf, wordsOf } from './troubles';
+  import { goesOnFrom, keyOf, wordsOf, type Told } from './troubles';
   import type { About } from '../told';
 
   interface Props {
@@ -47,11 +52,17 @@
     return () => (gone = true);
   });
 
+  /** It is a text that is left over, and can go on in another box. */
+  const isOnward = (map: PageMap, one: Told) =>
+    one.kind === 'over' &&
+    goesOnFrom(one) &&
+    !!goesOn(map.boxes.find((box) => box.name === one.box));
+
   const marks = $derived(
     map && map.number === n
       ? here.flatMap((one) => {
           const area = troubleArea(map!, one);
-          return area ? [{ one, area, key: keyOf(one) }] : [];
+          return area ? [{ one, area, key: keyOf(one), onward: isOnward(map!, one) }] : [];
         })
       : [],
   );
@@ -66,34 +77,51 @@
   }
 </script>
 
-{#each marks as { one, area, key } (key)}
+{#each marks as { one, area, key, onward } (key)}
   {@const at = markAt(one.kind, area)}
-  {#if key === shownKey}
-    <div
-      class="outline"
-      style:left="{area.x * scale - 2}px"
-      style:top="{area.y * scale - 2}px"
-      style:width="{area.width * scale + 4}px"
-      style:height="{area.height * scale + 4}px"
-      aria-hidden="true"
-    ></div>
+  {#if onward && one.kind === 'over'}
+    <button
+      type="button"
+      class="onward"
+      style:left="{(area.x + area.width) * scale - 10}px"
+      style:top="{(area.y + area.height) * scale - 10}px"
+      aria-label="{t('doing-go-on')}. {wordsOf(about, one)}"
+      data-go-on={one.box}
+      onclick={(event) => {
+        event.stopPropagation();
+        void telling.goOn(one);
+      }}
+    >
+      <Plus size={13} strokeWidth={2.5} />
+    </button>
+  {:else}
+    {#if key === shownKey}
+      <div
+        class="outline"
+        style:left="{area.x * scale - 2}px"
+        style:top="{area.y * scale - 2}px"
+        style:width="{area.width * scale + 4}px"
+        style:height="{area.height * scale + 4}px"
+        aria-hidden="true"
+      ></div>
+    {/if}
+    <button
+      type="button"
+      class="mark"
+      class:on={key === shownKey}
+      style:left="{at.left}px"
+      style:top="{at.top}px"
+      aria-label={wordsOf(about, one)}
+      aria-expanded={key === shownKey}
+      data-told-mark={one.kind === 'broken' ? one.rule : one.kind}
+      onclick={(event) => {
+        event.stopPropagation();
+        telling.press(one);
+      }}
+    >
+      <TriangleAlert size={12} />
+    </button>
   {/if}
-  <button
-    type="button"
-    class="mark"
-    class:on={key === shownKey}
-    style:left="{at.left}px"
-    style:top="{at.top}px"
-    aria-label={wordsOf(about, one)}
-    aria-expanded={key === shownKey}
-    data-told-mark={one.kind === 'broken' ? one.rule : one.kind}
-    onclick={(event) => {
-      event.stopPropagation();
-      telling.press(one);
-    }}
-  >
-    <TriangleAlert size={12} />
-  </button>
 {/each}
 {#if outlined}
   <div
@@ -126,6 +154,25 @@
   .mark:hover,
   .mark.on {
     background: color-mix(in srgb, var(--warn) 26%, #fff);
+  }
+  /* Half within the box and half without, as the corner that it stands on. */
+  .onward {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    background: #b0412f;
+    color: #fff;
+    cursor: pointer;
+  }
+  .onward:hover {
+    background: #96301f;
   }
   .outline {
     position: absolute;

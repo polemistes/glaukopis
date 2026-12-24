@@ -3,6 +3,7 @@
 use serde_json::{Value, json};
 
 use super::laying::{Laid, Laying, laid_of, lay};
+use super::map::map;
 use crate::laid_tests::{doc, element, stands_in, told};
 use crate::page_tests::{STYLE, design, in_box, nothing_is_lost};
 use crate::read::adjusting::Nearer;
@@ -19,6 +20,29 @@ fn book(doc: &Document, design: &Design) -> Book {
     let book = Book::new(read_whole(doc, design, &Nearer::default(), STYLE, None), design.clone());
     nothing_is_lost(&book.flow, &book.pages);
     book
+}
+
+#[test]
+fn a_box_of_which_nothing_is_seen_is_told_with_its_page() {
+    let boxes = json!({
+        "bare": {"carries": "nothing", "empty": true, "width": 50, "top": 0, "height": 20},
+        "lined": {"carries": "nothing", "empty": true, "width": 50, "top": 0, "height": 20, "border": "#000000"},
+        "frame": {"carries": {"element": ""}, "width": 50, "top": 0, "height": 20},
+        "gone": {"carries": "nothing", "width": 50, "top": 0, "height": 20}
+    });
+    let d = design(json!({"pages": {"text": {"boxes": boxes}}}));
+    let told = |book: &Book, n: usize| -> Vec<(String, bool)> {
+        let waits = &super::told::told(book, &[]).pages[n].waits;
+        waits.iter().map(|of| (of.name.clone(), of.waits.is_some())).collect()
+    };
+    assert_eq!(told(&book(&three(), &d), 0), [("bare".to_owned(), false), ("frame".to_owned(), true)]);
+    // On a page laid by hand also one of a text that does not come so far.
+    let (all, d) = with_two(5, 5);
+    let again = Laid {
+        say: [(format!("pages/{}/boxes/more", own("y")), element("a", json!({"height": 40})))].into(),
+        ..Laid::default()
+    };
+    assert_eq!(told(&book(&all, &written(&d, &again)), 1), [("more".to_owned(), false)]);
 }
 
 /// The design with what was laid written into it, as the window writes it: all

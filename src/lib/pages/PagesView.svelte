@@ -96,6 +96,8 @@
   import { elementWith, type PictureOf } from './adding/picture';
   import { drawBox, drawnIn } from './drawn-boxes';
   import { layPage } from './laying';
+  import GoingOnShown from './through/GoingOn.svelte';
+  import { GoingOn } from './through/going-on.svelte';
   import Through from './through/Through.svelte';
   import { boxUnder } from './through/dropping';
   import { lettersAt, wordsOn, written } from './testing';
@@ -651,15 +653,17 @@
   // ---- words selected (`selecting/`) ----
 
   let sheet = $state<HTMLDivElement>();
+  /** Where a point of the window is on the page that is there, or nearest to it, in points. */
+  const onPages = (clientX: number, clientY: number) => {
+    const box = sheet?.getBoundingClientRect();
+    if (!box || !count) return null;
+    const place = placeAt(laid, clientX - box.left, clientY - box.top);
+    const size = pages.pages[place.page - 1];
+    return size && { page: place.page, x: place.x * size.width, y: place.y * size.height };
+  };
   // svelte-ignore state_referenced_locally
   const selecting = new Selecting(pages, project, at, {
-    pointAt: (clientX, clientY) => {
-      const box = sheet?.getBoundingClientRect();
-      if (!box || !count) return null;
-      const place = placeAt(laid, clientX - box.left, clientY - box.top);
-      const size = pages.pages[place.page - 1];
-      return size && { page: place.page, x: place.x * size.width, y: place.y * size.height };
-    },
+    pointAt: onPages,
     scroller: () => scroller,
     begins: () => taking.letGo(),
   });
@@ -697,13 +701,7 @@
   /** What is dragged onto another page, shown there until the pages it was made with are made anew. */
   let acrossShown = $state.raw<(Shown & { made: typeof pages.pages }) | null>(null);
   const across: Across = {
-    at: (clientX, clientY) => {
-      const box = sheet?.getBoundingClientRect();
-      if (!box || !count) return null;
-      const place = placeAt(laid, clientX - box.left, clientY - box.top);
-      const size = pages.pages[place.page - 1];
-      return size && { page: place.page, x: place.x * size.width, y: place.y * size.height };
-    },
+    at: onPages,
     map: (n) => {
       const map = pages.mapNow(n);
       if (!map) void pages.maps([n]);
@@ -1016,10 +1014,16 @@
   const drawing = new Drawing(pages, taking, adjusting, project, at);
   drawing.follow();
 
+  // ---- a box asked for that a text goes on in (`through/`), pressed or drawn ----
+
+  // svelte-ignore state_referenced_locally
+  const goingOn = new GoingOn(key, pages, taking, adjusting, project, at, () => near.near);
+  goingOn.follow();
+
   // ---- what is told beside the pages, and what was adjusted on one (`told/`) ----
 
   // svelte-ignore state_referenced_locally
-  const telling = new Telling(pages, taking, adjusting, drawing, project, (n) => toPage(n));
+  const telling = new Telling(pages, taking, adjusting, goingOn, project, (n) => toPage(n));
   telling.follow();
 
   // ---- texts tied by hand (`ties/`) ----
@@ -1030,8 +1034,11 @@
   /** What is being drawn; nothing where nothing is. */
   export const adding = () => drawing.added;
   /** Something is to be drawn, or nothing. */
-  export const add = (added: Added | null) =>
-    added ? void drawing.choose(added) : drawing.giveUp();
+  export const add = (added: Added | null) => {
+    goingOn.giveUp();
+    if (added) void drawing.choose(added);
+    else drawing.giveUp();
+  };
 
   // ---- all pages, small (`all/`), over the pages as they are read, which stay as they were under them ----
 
@@ -1044,6 +1051,7 @@
     letGo: () => {
       taking.letGo();
       drawing.giveUp();
+      goingOn.giveUp();
     },
     toPage,
     showAt: (found) => void showAt(found, ++asking),
@@ -1066,7 +1074,8 @@
     tying,
     pageNow: () => page,
     lay: (n, what) => allPages.lay(n, what),
-    add: (added) => void drawing.choose(added),
+    goingOn,
+    add,
     write: (element) => ontext({ element, steps: [{ block: 0 }], at: 0 }, 0),
   });
   onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));
@@ -1108,6 +1117,7 @@
     taking.letGo();
     levelsShown = false;
     drawing.giveUp();
+    goingOn.giveUp();
     allPages.show(false);
     void choosing.open(element);
   }
@@ -1342,7 +1352,9 @@
               onclose={() => (numbersUi.asked = null)}
             />
           {/if}
-          <Coming {drawing} {laid} sizes={pages.pages} />
+          <GoingOnShown {goingOn} {laid} {scale} drawnPages={near.near} pointAt={onPages} />
+          <!-- What is drawn is added, or is what a text goes on in. -->
+          <Coming drawing={goingOn.from ? goingOn : drawing} {laid} sizes={pages.pages} />
           <Through
             {project}
             {projectId}
@@ -1355,6 +1367,7 @@
             {scale}
             drawnPages={near.near}
             {scroller}
+            onshow={bringIntoView}
           />
           <Words {telling} {pages} about={adjusting.about} {laid} {scale} />
           <Ties

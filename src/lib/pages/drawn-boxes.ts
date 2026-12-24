@@ -179,7 +179,16 @@ export function keptBy(
   const inText = !!element && isInText(project, element, at);
   if (inText && things(map).some((thing) => begins(thing, element))) return { element };
   if (named && !element && home) return { element: home.element };
-  // A letter of the page that is not in what the box names, which stands wherever the box does.
+  return letterBeside(project, at, map, element) ?? { element: inText ? element : at };
+}
+
+/** The letter of a page that something said of a box on it goes with: not in the element that the box names, which stands wherever the box does; nothing where there is none. */
+export function letterBeside(
+  project: Project,
+  at: string,
+  map: PageMap,
+  element: string | null,
+): { element: string; from: NonNullable<Adjustment['from']> } | null {
   const outside = (id: string | null) => !element || !isIn(project, id, element);
   const isSame = (box: MapBox) => isTheSame(project, at, box);
   const middle = letterOf(map, outside, isSame);
@@ -195,7 +204,7 @@ export function keptBy(
       element: other.place.element,
       from: { steps: other.place.steps, at: firstLetter(other) },
     };
-  return { element: inText ? element : at };
+  return null;
 }
 
 /** A box as the adjustment that keeps it. */
@@ -278,15 +287,16 @@ export const letDrawnGo = (project: Project, box: Adjusted) =>
   project.letAdjustmentGo(box.element, box.id);
 
 /**
- * Has a box that was drawn hold elsewhere: in an element, or everywhere, on
- * all pages that are made as this one. `path` is where the design says such a
- * box (`MapBox.path`), and `element` what keeps what is said there
+ * Has a box that one page alone has hold elsewhere: in an element, or
+ * everywhere, on all pages that are made as this one; one that was drawn, or
+ * one that a page laid by hand says whole. `path` is where the design is to say
+ * it (`MapBox.path`), and `element` what keeps what is said there
  * (`Place.element`).
  */
 export function holdElsewhere(
   project: Project,
   at: string,
-  box: Adjusted,
+  carried: Carried,
   element: string,
   path: string,
 ) {
@@ -295,9 +305,16 @@ export function holdElsewhere(
     name === 'style' && value && typeof value === 'object'
       ? Object.entries(value).map(([of, said]) => [`${path}/style/${asStep(of)}`, said])
       : [[`${path}/${asStep(name)}`, value]];
-  const changes = Object.fromEntries(Object.entries(box.said).flatMap(each));
+  const said = 'drawn' in carried ? carried.drawn.said : carried.said;
+  const changes = Object.fromEntries(Object.entries(said).flatMap(each));
   project.transact(() => {
-    project.letAdjustmentGo(box.element, box.id);
+    if ('drawn' in carried) project.letAdjustmentGo(carried.drawn.element, carried.drawn.id);
+    else {
+      const gone = goneFrom(project, at, carried.design, carried.name);
+      // The page has it as all others like it do: where its own design said it as a whole, it says nothing of it now.
+      const has = Object.entries(gone).map(([one, value]) => [one, value === null ? {} : value]);
+      sayDesignIn(project, at, Object.fromEntries(has) as Record<string, unknown>);
+    }
     sayDesignIn(project, at, changes, element);
   });
 }
@@ -368,8 +385,19 @@ export function carriedOf(
   return { design: map.design, name: box.name, said: said as BoxSaid };
 }
 
+/** What a box is that one page alone has, of which more pages can come to have it: also one with the running text, where it was drawn. */
+export function aloneOf(
+  project: Project,
+  at: string,
+  map: Pick<PageMap, 'own' | 'design'>,
+  box: MapBox,
+): Carried | null {
+  const drawn = drawnOf(project, box);
+  return drawn ? { drawn } : carriedOf(project, at, map, box);
+}
+
 /** The changes that take a box away from the design of a page laid by hand. */
-function goneFrom(project: Project, at: string, design: string, name: string) {
+export function goneFrom(project: Project, at: string, design: string, name: string) {
   const path = boxPath(design, name);
   const said = designSaidIn(project, at);
   const changes: Record<string, unknown> = {};

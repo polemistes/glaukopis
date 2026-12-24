@@ -70,8 +70,6 @@ adjust-group-columns = Columns
 adjust-group-places = Place
 adjust-group-shapes = Shape
 adjust-group-grid = Grid
-# Of a level: how its elements are counted.
-adjust-group-counted = Numbers
 adjust-group-pages = Pages
 adjust-group-fonts = Fonts
 adjust-group-folds = Folds
@@ -538,9 +536,14 @@ adjust-stands-in-box = Vertical alignment
     .also = vertical alignment
 adjust-empty = Keep when empty
 adjust-anew = Count from 1
-# Of a box with an element, on every page that has the box: it does not go on there, but is the same on each. A switch.
-adjust-same = The same on each page
-    .also = header, footer, repeat
+# Of a box with an element, on every page that has the box: the text goes on there, or is the same on each.
+adjust-same = On the next page
+    .also = goes on, the same, header, footer, repeat
+adjust-same-goes-on = Goes on
+adjust-same-same = The same
+# A box stands mirrored on two pages that face each other; else at the same place on both. A switch.
+adjust-mirror = Mirror on facing pages
+    .also = left, right, spine, same place
 # Whether the name of the element that is in a box is printed over it. A switch.
 adjust-heading = Heading
     .also = name, title

@@ -22,7 +22,9 @@ import {
   type AskedIn,
   type BoxSaid,
   type Laid,
+  type MapBox,
   type MapThing,
+  type PageMap,
 } from '$lib/api/pages';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { designSaidIn, sayDesignIn } from '$lib/document/designs';
@@ -63,6 +65,7 @@ import {
   type Target,
 } from './adjusting';
 import {
+  aloneOf,
   carriedOf,
   carryBox,
   drawnOf,
@@ -97,6 +100,18 @@ import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
 import type { About } from './told';
+import { optionChanged } from './choosing/changing.svelte';
+import { canFollow, followText, laidByHand, stayOnPage } from './boxes/following';
+import { settingPath } from './boxes/in-design';
+import { keepInPlace, sheetOf } from './boxes/mirrored';
+import {
+  aloneFromHereOn,
+  fromHereOn,
+  fromTheStart,
+  letCopyGo,
+  onPages,
+  takeOut,
+} from './boxes/on-pages';
 import { stepOf as fromWay, thereOn, type There, type Way } from './ways';
 
 /** What a line was when something was first asked of it, of which a wish for it alone is made. */
@@ -180,9 +195,30 @@ export class Adjusting {
     const page = this.#pages.pages[way.page - 1];
     const map = this.#taking.maps.get(way.page);
     const there = map && page ? thereOn(way, map, page)[0] : undefined;
-    const drawn = fromWay(way) === 'box' ? drawnOf(this.#project, there?.box) : undefined;
-    return { way, page, map, there, ...(drawn ? { drawn } : {}), told: this.#taking.look, whole };
+    const box = fromWay(way) === 'box' ? there?.box : undefined;
+    const drawn = drawnOf(this.#project, box);
+    return {
+      ...{ way, page, map, there, told: this.#taking.look, whole },
+      ...(drawn ? { drawn } : {}),
+      ...(map && (box || fromWay(way) === 'page') ? { among: this.#among(map) } : {}),
+      ...(map && box ? this.#ofPages(map, box) : {}),
+    };
   });
+  /** Whether pages before one are made of the design that it is, or of that which its own is made on; and whether it is the only one. */
+  #among({ number, design, own }: PageMap): Taken['among'] {
+    const pages = this.#pages.pages;
+    const of = own ? (pages[number - 1]?.laid?.based ?? 'text') : design;
+    const all = pages.flatMap(({ laid }, i) => (laid?.design === of ? [i + 1] : []));
+    // What is said while an option of a choice is changed is of that, and so of all pages that it is of.
+    const only = !own && (all.length === 1 || optionChanged(this.#project, this.#at));
+    return { after: all.some((n) => n < number), only };
+  }
+  /** On which of its pages a box is that a design has, or that its page alone has it. */
+  #ofPages(map: PageMap, box: MapBox): Pick<Taken, 'on' | 'alone'> {
+    const [project, at] = [this.#project, this.#at];
+    if (aloneOf(project, at, map, box)) return { alone: true };
+    return { on: onPages(project, at, this.#pages.pages, map, box) };
+  }
   /** What is adjusted: what is taken, or the document where everything is shown and nothing is. */
   get now(): Taken | null {
     return this.#now;
@@ -398,15 +434,7 @@ export class Adjusting {
   choose(to: Place) {
     const from = this.place;
     if (!from || keyOf(from) === keyOf(to)) return;
-    // A box that was drawn goes whole: it is a box of the design from then on.
-    const [drawn, path] = [this.#now?.drawn, this.#now?.there?.box?.path];
-    if (drawn && path && to.at !== 'here' && to.at !== 'through') {
-      const design = to.at === 'within' ? this.#now?.map?.design : to.of;
-      const there = pathFor(path, design);
-      this.change(() => holdElsewhere(this.#project, this.#at, drawn, to.element, there));
-      this.#choose(keyOf(to));
-      return;
-    }
+    if (this.#chooseOfBox(from, to)) return this.#choose(keyOf(to));
     const goes = this.dials.flatMap((dial) => {
       const since = this.#sinceNow().get(dial.id);
       if (since?.place !== keyOf(from)) return [];
@@ -433,6 +461,40 @@ export class Adjusting {
         before,
         states: new Map([[sign(this.#saying(to, dial)), said]]),
       });
+  }
+
+  /**
+   * Of a box, what comes of its holding elsewhere as a whole: one that its page alone has is a box of the
+   * design from then on; from this page on another comes in the place of one of the design; and that is there
+   * from the first of the pages again. Whether it was such.
+   */
+  #chooseOfBox(from: Place, to: Place): boolean {
+    const [now, project, at] = [this.#now, this.#project, this.#at];
+    const [map, box] = [now?.map, now?.there?.box];
+    if (!now || !map || !box?.path || fromWay(now.way) !== 'box') return false;
+    const { path } = box;
+    const alone = aloneOf(project, at, map, box);
+    if (alone && !to.alone && to.at !== 'here' && to.at !== 'through') {
+      const there = pathFor(path, to.at === 'within' ? map.design : to.of);
+      this.change(() =>
+        to.at === 'on'
+          ? aloneFromHereOn(project, at, map, box, alone, there)
+          : holdElsewhere(project, at, alone, to.element, there),
+      );
+      return true;
+    }
+    if (to.at === 'on' && !to.begun) {
+      const after = this.#pages.pages.slice(map.number);
+      const later = new Set(after.flatMap((page) => page.adjusted ?? []));
+      let name: string | null = null;
+      this.change(() => (name = fromHereOn(project, at, map, box, later)));
+      if (name) this.#taking.becomes(name);
+      this.#since = { takes: -1, dials: new Map() };
+      return true;
+    }
+    if (from.at !== 'on' || to.at !== 'everywhere') return false;
+    this.change(() => fromTheStart(project, at, box.name));
+    return true;
   }
 
   /** What was said of a dial, as it is said at another place; nothing where it cannot be said there. */
@@ -593,10 +655,21 @@ export class Adjusting {
       return;
     }
     const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
+    const said = (name: string) => settingPath(this.#project, this.#at, path, name);
     const changes = Object.fromEntries(
-      Object.entries(more).map(([name, value]) => [`${path}/${asStep(name)}`, value]),
+      Object.entries(more).map(([name, value]) => [said(name), value]),
     );
-    this.change(() => sayDesignIn(this.#project, this.#at, changes, place.element));
+    this.change(() => {
+      sayDesignIn(this.#project, this.#at, changes, place.element);
+      this.#keepInPlace(changes, place);
+    });
+  }
+
+  /** What was said of the place of a box in the design is said anew of the other side of the spine, where it stands at the same place on every page. */
+  #keepInPlace(changes: Record<string, unknown>, place: Place) {
+    const { map, page, there } = this.#now ?? {};
+    if (!map || !page || !there?.box || place.element !== this.#at) return;
+    keepInPlace(this.#project, this.#at, changes, sheetOf(map, page), there.box.width);
   }
 
   /**
@@ -646,16 +719,13 @@ export class Adjusting {
   /**
    * Takes the box that is taken away (*Delete the box*): one that was drawn on
    * this page, from it; one of the design, from all pages that have it by what
-   * is said at the place that is shown, or from this page alone, which is then
-   * laid by hand with a design of its own made of the one it had (`laying.ts`),
-   * and so stays where it was. A page that cannot be laid by hand, as one of
-   * an element that the text comes back to after the pages of another, or one
-   * of a design that holds within an element, says it of itself, as what else
-   * is said of it alone: not of the box of the running text, since what is
-   * said of a page alone goes with the first letter of the text on it, which
-   * goes with that box. What it named stands in the text again, where
-   * no other box names it; the running text goes on where a page has a box for
-   * it. One step of undo.
+   * is said at the place that is shown, or from this page alone
+   * (`takeOut`), where *Layers* has it to be put back. That of the running text
+   * makes of this page one that is laid by hand, with a design of its own made of
+   * the one it had (`laying.ts`), which stays where it was: what is said of a page
+   * alone goes with a letter of the text on it, and that goes with that box.
+   * What it named stands in the text again, where no other box names it; the
+   * running text goes on where a page has a box for it. One step of undo.
    */
   async letBoxGo() {
     const [now, place] = [this.#now, this.place];
@@ -664,6 +734,12 @@ export class Adjusting {
     if (now.drawn) {
       const drawn = now.drawn;
       this.change(() => letDrawnGo(this.#project, drawn));
+    } else if (place?.at === 'here' && box.carries !== 'text' && now.map) {
+      // Of this page alone: it is taken out of it, and can be put back (`boxes/on-pages.ts`).
+      const { map } = now;
+      this.change(() => takeOut(this.#project, this.#at, map, box));
+    } else if (place?.at === 'on') {
+      this.change(() => letCopyGo(this.#project, this.#at, box.name));
     } else if (place?.at === 'here') {
       // Of this page alone: it becomes one laid by hand, whose own design has all that it had but the box.
       const what = laying('design', { name: now.map?.design ?? '', every: false });
@@ -679,13 +755,6 @@ export class Adjusting {
         });
         return;
       }
-      // A page that cannot be laid by hand, as one of an element's that the text comes back to, says it of itself,
-      // with the first letter of its text: all but the box of the running text, which that letter would leave.
-      const target = this.#target;
-      if (box.carries === 'text' || !target?.from) return;
-      const { element, from } = target;
-      const said = { [`boxes/${box.name}`]: null };
-      this.change(() => this.#project.adjust(element, { on: 'page', from, said }));
     } else if (box.path && place) {
       // Of all boxes of a text, this one, as the document says it.
       const [design, element] =
@@ -693,6 +762,41 @@ export class Adjusting {
       const path = pathFor(box.path, place.at === 'within' ? now.map?.design : design);
       this.change(() => letBoxGo(this.#project, this.#at, path, element));
     }
+  }
+
+  /** Of a box that its page alone has, whether it follows the text there, and whether it can; or is always on that page, and whether it can be. */
+  get follows(): { is: boolean; can: boolean } | null {
+    const [now, box] = [this.#now, this.#now?.there?.box];
+    // Where an image of a text stands is said by its Position (`moving/PlacedRows.svelte`).
+    if (!now?.alone || !now.map || !box || box.carries === 'figure') return null;
+    const { map, page, drawn } = now;
+    const carried = aloneOf(this.#project, this.#at, map, box);
+    if (!carried) return null;
+    return drawn
+      ? { is: true, can: !!page?.laid }
+      : { is: false, can: canFollow(this.#project, this.#at, map, carried) };
+  }
+
+  /** Has the box that is taken, which its page alone has, follow the text there, or always be on that page. One step of undo. */
+  async follow(text: boolean) {
+    const [map, box] = [this.#now?.map, this.#now?.there?.box];
+    const [project, at] = [this.#project, this.#at];
+    const carried = map && box && aloneOf(project, at, map, box);
+    if (!map || !carried || 'drawn' in carried === text) return;
+    if (!('drawn' in carried)) return this.change(() => followText(project, at, map, carried));
+    const page = await laidByHand(this.#pages.key, map);
+    if (page) this.change(() => stayOnPage(project, at, carried, page));
+  }
+
+  /** Whether the text of the box that is taken can be the same on each of its pages: where it is whole in the first of its boxes. */
+  get canBeSame(): boolean {
+    const [way, box] = [this.#now?.way, this.#now?.there?.box];
+    if (!way || !box || box.same) return true;
+    const boxes = this.through?.boxes ?? [];
+    const full = this.#pages.trouble.some(
+      (one) => one.kind === 'over' && one.page === way.page && one.box === box.name,
+    );
+    return !full && boxes.filter((one) => !one.empty).length < 2;
   }
 
   // ---- the number and the name each by itself ----
@@ -896,6 +1000,8 @@ export class Adjusting {
       for (const say of ofDesign)
         for (const name of namesOf(say)) changes[name] = say.saying.said[name];
       sayDesignIn(project, this.#at, changes, place.element);
+      // Whether it is mirrored is said there itself.
+      if (!says.some(({ dial }) => dial.id === 'mirror')) this.#keepInPlace(changes, place);
     }
     const target = this.#target;
     if (!target || !all.length) return;

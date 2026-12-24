@@ -60,6 +60,8 @@ export class Taking {
   #were: readonly PageOf[] = [];
   /** What the text was that what is taken came from, by its stamp. */
   #text: string | null = null;
+  /** What the box that is taken is to be called on the pages that come. */
+  #becomes: string | null = null;
   /** Rises with everything taken: what was asked for before is then no longer waited for. */
   #turn = 0;
   /** What the document says is wanted too. */
@@ -201,7 +203,7 @@ export class Taking {
   take(way: Way): Promise<void> {
     const turn = ++this.#turn;
     const pages = this.#pages.pages;
-    this.next = null;
+    this.next = this.#becomes = null;
     if (this.several.length) this.several = [];
     if (!heldBy(way) || !same(way, this.taken)) this.look = null;
     const takes = ++this.takes;
@@ -246,8 +248,14 @@ export class Taking {
     this.#text = this.#project.stampOf(held.place.element);
   }
 
+  /** The box that is taken comes to be another, by its name: once the pages are made with that, it is taken. */
+  becomes(name: string) {
+    this.#becomes = name;
+  }
+
   letGo() {
     this.#turn++;
+    this.#becomes = null;
     this.taken = this.next = this.point = this.look = null;
     if (this.several.length) this.several = [];
     if (this.maps.size) this.maps = new Map();
@@ -319,7 +327,11 @@ export class Taking {
     if (this.several.length) return this.#renewAll(were, now);
     if (!before) return;
     const turn = ++this.#turn;
-    const found = await this.#again(before, were, now);
+    const name = this.#becomes;
+    this.#becomes = null;
+    const other = name && before.box ? { page: before.page, box: { name, nth: 0 } } : null;
+    const found =
+      (other && (await this.#again(other, were, now))) ?? (await this.#again(before, were, now));
     if (turn !== this.#turn) return;
     if (!found) return this.letGo();
     const [maps, look] = await Promise.all([this.#mapsFor([found]), this.#told(found)]);

@@ -17,7 +17,6 @@ export type Told = Extract<Trouble, { kind: 'over' } | { kind: 'broken' } | { ki
 
 /** A way to mend what is told. */
 export type Mend =
-  | 'another-box'
   | 'larger'
   | 'smaller-text'
   | 'heading-too'
@@ -111,6 +110,25 @@ export function pictureMend(
   return null;
 }
 
+/** Whether what is told of is a text that is left over, which can go on in another box, and no word that is too wide. */
+export const goesOnFrom = (one: Told): boolean =>
+  one.kind === 'over' && !!one.box && !one.wide && !!(one.lines || one.others);
+
+/** How much of the text of a box has no room, in words; nothing where all of it has, or what lacks room cannot go on. */
+export function leftOver(
+  trouble: readonly Trouble[],
+  page: number,
+  box: string | undefined,
+): string | null {
+  const one = toldOf(trouble).find(
+    (of) => of.kind === 'over' && of.page === page && of.box === box && goesOnFrom(of),
+  );
+  if (one?.kind !== 'over') return null;
+  return one.lines
+    ? t('pages-left-over', { count: one.lines })
+    : t('pages-left-over-others', { count: one.others ?? 0 });
+}
+
 /** Whether what is told of stands first in the running text of its page. */
 function firstOnPage(map: PageMap, one: Told): boolean {
   if (one.kind !== 'broken') return false;
@@ -130,7 +148,6 @@ export function mendsOf(one: Told, map: PageMap | undefined, page: { height: num
   const out: Mend[] = [];
   if (one.kind === 'over') {
     const box = map?.boxes.find((of) => of.name === one.box);
-    if (box) out.push('another-box');
     if (canGrow(box)) out.push('larger');
     if (hasText(box)) out.push('smaller-text');
   } else if (one.kind === 'broken') {
@@ -147,7 +164,6 @@ export function mendsOf(one: Told, map: PageMap | undefined, page: { height: num
 
 /** What each way is called. */
 export const MEND_WORDS: Readonly<Record<Mend, string>> = {
-  'another-box': 'pages-told-another-box',
   larger: 'pages-told-larger',
   'smaller-text': 'pages-told-smaller-text',
   'heading-too': 'pages-told-heading-too',

@@ -36,6 +36,8 @@ export interface Setting {
   at?: readonly PartOfTable[];
   /** It can be said at one place alone, and nowhere else; or nowhere at one place alone; or only of the whole document. */
   only?: 'here' | 'design' | 'whole';
+  /** Of a box: it is of that on all its pages, and of no one of them ({@link Dial.ofAll}). */
+  ofAll?: boolean;
 }
 
 const MM = PT_PER.mm;
@@ -364,15 +366,25 @@ const BOX = [
   ]),
   choice('standsInBox', STANDS, { names: ['stands'] }),
   on('empty'),
-  on('anew'),
-  on('same'),
-  on('heading'),
+  on('anew', { ofAll: true }),
+  // Its text goes on on the next page that has it, or is the same there.
+  choice(
+    'same',
+    [
+      ['on', 'adjust-same-goes-on'],
+      ['same', 'adjust-same-same'],
+    ],
+    { ofAll: true },
+  ),
+  on('heading', { ofAll: true }),
   on('asContent'),
   on('continuedOn'),
   on('continuedFrom'),
   share('shrink', { least: 0.05, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('words', 'textStyle', { none: 'adjust-text-style-as-document' }),
+  // What is said of its place at the left of the spine (`boxes/mirrored.ts`): after what says its place.
+  on('mirror', { names: ['inner', 'outer'], ofAll: true }),
 ] as const;
 
 /** The columns of a box, and of the text of a page, which is in a box too. */

@@ -565,7 +565,7 @@ try {
     await app.click(`${P} [data-numbers-holds]`);
     await app.waitFor('.menu');
     const holds = await menuWords();
-    check('it holds on this page alone, from here on, in an element, in every one of a level, or on all pages', ['Only this page', 'From here on', 'All pages'].every((w) => holds.includes(w)) && holds.some((w) => /^Every /.test(w)), holds.join(' | '));
+    check('it holds on this page alone, from here on, in an element, in every one of a level, or on all pages', ['This page', 'From here on', 'All pages'].every((w) => holds.includes(w)) && holds.some((w) => /^Every /.test(w)), holds.join(' | '));
     await menuItem('From here on');
     await follows(() =>
       app.exec(`const s = document.querySelector('${P} [data-numbers-written] select'); s.value = 'i'; s.dispatchEvent(new Event('change', { bubbles: true }));`),

@@ -97,7 +97,7 @@ describe('the designs of pages', () => {
 
   it('hold for this page, or for every page like it, or for the first page of every element of a division', () => {
     expect(holdsOf({ design: 'text' }).map((h) => [h.every, h.label])).toEqual([
-      [false, 'Only this page'],
+      [false, 'This page'],
       [true, 'Every page like this'],
     ]);
     expect(holdsOf({ design: 'opening', first: true, every: 'Chapter' })[1].label).toBe(

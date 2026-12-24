@@ -75,6 +75,7 @@ const takePage = async () => {
   await app.panel.step('page');
   await until('the page to be taken', async () => (await panel())?.name === 'Page 1');
   await sleep(300);
+  if ((await panel()).holds !== 'All pages') await app.panel.applies('All pages');
 };
 
 try {

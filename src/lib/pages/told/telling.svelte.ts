@@ -18,17 +18,18 @@ import { SvelteSet } from 'svelte/reactivity';
 import type { LookAsked, MapThing, PageMap } from '$lib/api/pages';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import type { Drawing } from '../adding/drawing.svelte';
 import { isInStep, letInStepGo } from '../in-step/in-step';
 import { isKept } from '../keeping/kept';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
+import { goesOn } from '../through/going-on';
+import type { GoingOn } from '../through/going-on.svelte';
 import { isHalf, tieOf, tieWith, untie } from '../ties/ties';
 import { samePlace } from '../under';
 import { stepOf, type Way } from '../ways';
-import { carriesOf, linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
-import { keyOf, toldOf, type Mend, type Told } from './troubles';
+import { linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
+import { goesOnFrom, keyOf, toldOf, type Mend, type Told } from './troubles';
 
 const KEY = Symbol('telling');
 
@@ -42,7 +43,7 @@ export class Telling {
   readonly #pages: Pages;
   readonly #taking: Taking;
   readonly #adjusting: Adjusting;
-  readonly #drawing: Drawing;
+  readonly #goingOn: GoingOn;
   readonly #project: Project;
   readonly #go: (page: number) => void;
 
@@ -68,7 +69,7 @@ export class Telling {
     pages: Pages,
     taking: Taking,
     adjusting: Adjusting,
-    drawing: Drawing,
+    goingOn: GoingOn,
     project: Project,
     go: (page: number) => void,
   ) {
@@ -76,7 +77,7 @@ export class Telling {
     this.#pages = pages;
     this.#taking = taking;
     this.#adjusting = adjusting;
-    this.#drawing = drawing;
+    this.#goingOn = goingOn;
     this.#project = project;
     setContext(KEY, this);
   }
@@ -124,8 +125,18 @@ export class Telling {
     const full = this.byPage
       .get(taken.page)
       ?.find((one) => one.kind === 'over' && one.box === taken.box!.name);
-    return full && !this.left.has(keyOf(full)) ? full : null;
+    // What can go on in another box has its sign alone, and the panel says how much is left over.
+    const says = full && !(goesOnFrom(full) && goesOn(this.#adjusting.there?.box));
+    return says && !this.left.has(keyOf(full)) ? full : null;
   });
+
+  /** The sign of a box that is full is pressed: another box is asked for that its text goes on in. */
+  async goOn(one: Told) {
+    if (one.kind !== 'over') return;
+    const map = await this.#pages.map(one.page);
+    const box = map?.boxes.find((of) => of.name === one.box);
+    if (box) this.#goingOn.start(one.page, box);
+  }
 
   /** The mark of something is pressed: its words are shown, or taken away where they were. */
   press(one: Told) {
@@ -268,12 +279,7 @@ export class Telling {
       const box = map.boxes.find((of) => of.name === one.box);
       if (!box) return;
       const taken: Way = { page: one.page, box: { name: box.name, nth: 0 } };
-      if (way === 'another-box') {
-        const carries = carriesOf(box);
-        this.#taking.letGo();
-        await this.#drawing.choose('box');
-        this.#drawing.carries = carries;
-      } else if (way === 'larger') this.#taking.take(taken);
+      if (way === 'larger') this.#taking.take(taken);
       else if (way === 'smaller-text')
         await this.#sayOfBox(taken, { shrink: shrinkFor(linesIn(box), one.lines ?? 0) });
       return;

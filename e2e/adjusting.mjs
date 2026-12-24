@@ -158,7 +158,8 @@ try {
   const before = await inners();
   let b = await takeMargin(2);
   await app.screenshot('adjusting-margin');
-  check('a margin has its name, how wide it is, and where that holds', /^Inner margin [\d.]+ mm$/.test(b?.row ?? '') && b.holds === 'All pages' && !b.fixed && !b.said, says(b));
+  check('a margin has its name, how wide it is, and where that holds', /^Inner margin [\d.]+ mm$/.test(b?.row ?? '') && b.holds === 'This page' && !b.fixed && !b.said, says(b));
+  await hold('All pages');
   await more();
   await more();
   b = await takenNow(app);
@@ -166,13 +167,13 @@ try {
   check('asked to be wider it is, on all pages', now.every((inner, i) => near(inner - (before[i] ?? before[0]), 2 * MM)), `${now[0]} of ${before[0]}`);
   check('it can be let go of, and is not fixed', b?.said && !b.fixed);
   const places1 = await places();
-  check('it can hold on this page, within what begins a page, and on all', JSON.stringify(places1) === JSON.stringify(['Only this page', 'In “The tides”', 'All pages']) || JSON.stringify(places1) === JSON.stringify(['Only this page', 'In “The tides”', 'In “The Sea”', 'All pages']), places1.join(' | '));
-  await remade(app, () => hold('Only this page'));
+  check('it can hold on this page, within what begins a page, and on all', JSON.stringify(places1) === JSON.stringify(['This page', 'In “The tides”', 'All pages']) || JSON.stringify(places1) === JSON.stringify(['This page', 'In “The tides”', 'In “The Sea”', 'All pages']), places1.join(' | '));
+  await remade(app, () => hold('This page'));
   now = await inners();
   b = await takenNow(app);
   await app.screenshot('adjusting-margin-one-page');
   check('what was asked goes along to this page alone', near(now[1] - before[1], 2 * MM) && now.every((inner, i) => i === 1 || near(inner, before[0])), now.map((n) => n.toFixed(1)).join(' '));
-  check('and it says so', b?.holds === 'Only this page' && b.said);
+  check('and it says so', b?.holds === 'This page' && b.said);
   await remade(app, () => hold('In “The tides”'));
   now = await inners();
   const tides = now.filter((inner) => near(inner - before[0], 2 * MM)).length;

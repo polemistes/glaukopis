@@ -119,6 +119,12 @@ export interface MoreSettings {
    */
   pagesBorders: boolean;
   /**
+   * Whether a line is shown from each of the boxes that a text goes through to the
+   * next, while one of them is chosen on the pages (`pages/through/Through.svelte`):
+   * on the screen alone, on this computer. Off, unless turned on.
+   */
+  pagesBetween: boolean;
+  /**
    * Whether Glaukopis asks at its start, on Windows and macOS, whether a
    * newer version is out. On, unless turned off.
    */
@@ -264,6 +270,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   headingNumbersDiagram: diagramNumbersOf(kept.headingNumbersDiagram, kept),
   filesView: filesViewOf(kept.filesView),
   pagesBorders: kept.pagesBorders === true,
+  pagesBetween: kept.pagesBetween === true,
   newVersions: typeof kept.newVersions === 'boolean' ? kept.newVersions : true,
   versionTold: typeof kept.versionTold === 'string' ? kept.versionTold : '',
   projectsShaped: typeof kept.projectsShaped === 'number' ? kept.projectsShaped : 0,

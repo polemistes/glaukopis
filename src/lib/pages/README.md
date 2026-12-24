@@ -139,7 +139,7 @@ The settings are those of `everything/`, and nowhere else is there a list of the
 taken and is said otherwise than in the design has rows of its own before them: the design of a page
 (`designs/PageDesign.svelte`), what it is in the row (`row/PageRows.svelte`), what was adjusted on it (`told/AdjustedHere.svelte`), what a box
 contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), which box of a
-text it is (`through/BoxOf.svelte`), where an image, a table or an equation of a text
+text it is (`through/BoxOf.svelte`), which of its pages it is on (`boxes/OnPages.svelte`), where an image, a table or an equation of a text
 stands (`moving/PlacedRows.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`);
 and the document has where new texts go (`boxes/NewTextsIn.svelte`), and *Choices* first among its
 groups (`choosing/Choices.svelte`), and *Styles* last (`styles/StylesRows.svelte`). Such a row is a `panel/Field.svelte`.
@@ -170,8 +170,11 @@ in them.
 - **Something new for a box** is made by `Adjusting.containNew`, in the step of undo that has the box
   contain it. An image that is dropped on a box makes an element with that; on one that has an image it
   takes the place of that in the element.
-- **What is the same on every page** (`same`) runs through no boxes: it has no *Box 2 of 3*, and its
-  letters say of no page which it is (`isTheSame` in `drawn-boxes.ts`).
+- **On the next page** the text of a box that comes on many goes on, or is the same (`same`). It can be
+  the same where it is whole in the first of its boxes (`Adjusting.canBeSame`). What is the same runs through
+  no boxes: it has no *Box 2 of 3*, and its letters say of no page which it is (`isTheSame` in `drawn-boxes.ts`).
+- **A text goes on in another box** by *Go on in another box*, or the red sign at a box that is full
+  (`told/Marks.svelte`): `through/going-on.ts` says in which it can, never back, and what is said for it.
 - Whoever deletes a box leaves its element where it is.
 
 ## What can be said of it, and where it holds
@@ -184,11 +187,37 @@ it is turned or chosen, and by which names it is said. They are in groups (`ever
 `settings.ts` has every setting once, `groups.ts` which kind of thing has which, what is asked for
 most in the first group, which has no name.
 
-**A place** (`Place`) is where what is said holds: here alone, all boxes that a text runs
-through, within one element, or everywhere (`placesOf`). One is shown as chosen; where a dial
+**A place** (`Place`) is where what is said holds: here alone, from this page on, all boxes that a text runs
+through, within one element, or everywhere (`placesOf`). Of a page and a box on it that is this page
+alone, until more is chosen, unless no other page is of its design yet (`firstPlace`). One is shown as chosen; where a dial
 cannot be said there, the nearest where it can is used (`placeFor`).
 
 A length is asked to be so much more than it would be, `{ by: 2 }`, or fixed as a number.
+
+**A box is on all pages of its design, or on some of them** (`boxes/on-pages.ts`): it *begins* on
+one, that is the last it is on (*ends*), it is on none from there on (*stops*), or it is not on one alone
+(*out*). Each is an adjustment with a letter of the text beside the box, `said: { here: … }`, so that it
+goes along with that. *From here on* makes another box of it, by the same name with a full stop and an id
+after it, which begins there while the first stops; chosen to hold for all pages again, it takes the
+place of that. A box that one page alone has, drawn there or in the design of a page laid by hand, becomes one
+of the design (`holdElsewhere`). What was taken out of one page stands last in *Layers*, to be put
+back (`takenOut`). `boxes/in-design.ts` says what a design has of a box, and makes and takes away all of it.
+
+**A box that one page alone has** follows the text there, or is always on that page
+(`boxes/following.ts`): it is an adjustment with a letter of the text, or is said in the design that the page
+has alone, being laid by hand. The one is made the other by *Follows the text* and *Always this page*
+(`panel/PageField.svelte`), as a page itself is (`row/PageRows.svelte`).
+
+**A box stands from the spine**, and so mirrored on two pages that face each other. One that is not to be
+(*Mirror on facing pages*) is said to stand elsewhere at the left, and is said so anew whenever its place is
+(`boxes/mirrored.ts`, `Adjusting`).
+
+**What is of a box on all its pages, or of none**, as whether its text goes on, is marked `ofAll` in
+`everything/settings.ts`: it is said in the design whatever place is shown.
+
+**At the left of the spine** a design can say something of a box otherwise, under
+`pages/<design>/left/boxes/<name>`, and the path of a box that it does so of leads there on a left page. What is said of the
+box is said there only where that very thing is (`settingPath`), and else for both sides.
 
 ## How a change is written, and undone
 
@@ -237,6 +266,7 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 | `PanelState` | What of the panel is open |
 | `Selecting` | Words selected by dragging |
 | `Drawing` | What is being added, from the menu *Add* |
+| `GoingOn` | The box that a text goes on from, while another is asked for. It draws one as `Drawing` does, which it is made of |
 | `Through` | What is dragged onto the pages, and the boxes a text runs through |
 | `Telling` | What is marked beside the pages, and what was adjusted on one |
 | `Tying` | Words tied to each other |
@@ -304,7 +334,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `fields/` | The fields that a setting is changed in |
 | `boxes/` | What a box contains, and which elements are free for it; where new texts go; the style of its text, whether it can be taken away; what is said of one for its page alone; on which page an element has its box |
 | `moving/` | Dragging: a box to another place or size, or to another page; a picture of a text to a place on its page; the number of a heading off its name; how near text comes |
-| `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, and their order |
+| `through/` | An element or an image dragged onto the pages from beside them; the boxes a text runs through, their order, and another box that it goes on in |
 | `adding/` | Drawing a box, a picture, a line or a shape |
 | `selecting/` | Words selected and copied |
 | `designs/` | The design of a page, chosen or made |

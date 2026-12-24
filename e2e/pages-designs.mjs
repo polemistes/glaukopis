@@ -162,7 +162,7 @@ try {
     JSON.stringify(shown),
   );
   const holds = await app.exec(`return [...document.querySelectorAll('${D} [role=radio]')].map((e) => e.getAttribute('aria-label') + ':' + e.getAttribute('aria-checked'))`);
-  check('it holds for this page, or every page like it', holds.join() === 'Only this page:true,Every page like this:false', holds.join());
+  check('it holds for this page, or every page like it', holds.join() === 'This page:true,Every page like this:false', holds.join());
   await app.screenshot('designs-15-shown.png');
 
   await move(app, await middle(app, `${D} [data-design="two-columns"]`));
@@ -262,7 +262,7 @@ try {
   await app.click(`[data-waits-page="${other}"][data-waits="first"] [data-choose-element]`);
   await until('the list of what it can contain', () => app.exec(`return !!document.querySelector('[role=dialog] [data-contains-find]')`), 10000);
   const taken = await takenNow(app);
-  check('pressed, the box is taken for this page alone and its list is open', taken?.is === 'box' && taken.holds === 'Only this page', says(taken));
+  check('pressed, the box is taken for this page alone and its list is open', taken?.is === 'box' && taken.holds === 'This page', says(taken));
   await app.keys('long night');
   await sleep(300);
   await remade(app, () => app.click(`[role=dialog] [data-contains-element="${ids.night}"]`));

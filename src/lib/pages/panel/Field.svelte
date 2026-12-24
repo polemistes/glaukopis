@@ -7,15 +7,19 @@
 
   interface Props {
     name?: string;
+    /** By which the search finds it (`ROWS` in `doing/finding.ts`). */
+    row?: string;
     /** What it is chosen in stands under its name, with all the room there is. */
     under?: boolean;
+    /** It is nothing to what is taken as that stands now: it is grey. */
+    off?: boolean;
     children: Snippet;
   }
 
-  let { name = '', under = false, children }: Props = $props();
+  let { name = '', row, under = false, off = false, children }: Props = $props();
 </script>
 
-<div class="row" class:under>
+<div class="row" class:under class:off data-row={row}>
   {#if name}<span class="name">{name}</span>{/if}
   <span class="field">{@render children()}</span>
 </div>
@@ -43,6 +47,15 @@
     gap: 6px;
     min-width: 0;
     max-width: 210px;
+  }
+  .off .name {
+    color: var(--ink-3);
+  }
+  .field :global(input[type='checkbox']) {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
   }
   .under .field {
     flex: 1 0 100%;

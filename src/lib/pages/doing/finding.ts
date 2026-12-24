@@ -18,7 +18,8 @@ import {
 import type { Taken } from '../adjusting';
 import { nameOf, type About } from '../told';
 import { offersContains } from '../boxes/contained';
-import { pathOf, same, type There, type Way } from '../ways';
+import { goesOn } from '../through/going-on';
+import { pathOf, same, stepOf, type There, type Way } from '../ways';
 import { actionOf, ACTIONS, ADDS, HAS, type ActionId } from './actions';
 import { THINGS, thingOf, type On, type Thing } from './things';
 import type { Added } from '../adding/adding';
@@ -58,16 +59,23 @@ const OF: Readonly<Record<Exclude<Kind, 'document'>, string>> = {
   element: 'doing-element',
 };
 
-/** What has a row of its own in the panel, and is no setting of the core's: where that is found, and what has it. */
+/**
+ * What has a row of its own in the panel, and is no setting of the core's: where that is found, and what
+ * has it; and of what is taken, whether that has it.
+ */
 interface RowOf {
   name: string;
   of: readonly Thing[];
   css: string;
   /** The group that it stands in, which is opened. */
   group?: string;
+  has?: (now: Taken) => boolean;
 }
 export type RowId =
   | 'contains'
+  | 'begins'
+  | 'ends'
+  | 'between'
   | 'newTextsIn'
   | 'repeats'
   | 'follows'
@@ -78,10 +86,33 @@ export type RowId =
   | 'kindBegins'
   | 'kindKey';
 export const ROWS: Readonly<Record<RowId, RowOf>> = {
-  contains: { name: 'pages-carries', of: ['box'], css: '[data-contains]' },
+  contains: {
+    name: 'pages-carries',
+    of: ['box'],
+    css: '[data-contains]',
+    has: ({ there }) => offersContains(there?.box),
+  },
+  begins: {
+    name: 'pages-begins-here',
+    of: ['box'],
+    css: '[data-row="begins"]',
+    has: ({ on }) => !!on,
+  },
+  ends: { name: 'pages-ends-here', of: ['box'], css: '[data-row="ends"]', has: ({ on }) => !!on },
+  between: {
+    name: 'pages-between',
+    of: ['box'],
+    css: '[data-row="between"]',
+    has: ({ there }) => !!goesOn(there?.box),
+  },
   newTextsIn: { name: 'pages-new-texts-in', of: ['document'], css: '[data-new-texts-in]' },
   repeats: { name: 'pages-repeat', of: ['page'], css: '[data-page-repeats]' },
-  follows: { name: 'pages-page-is', of: ['page'], css: '[data-page-follows]' },
+  follows: {
+    name: 'pages-page-is',
+    of: ['box', 'page'],
+    css: '[data-page-follows]',
+    has: ({ way, alone, page }) => (stepOf(way) === 'box' ? !!alone : !!page?.laid),
+  },
   ownPages: { name: 'pages-own-pages', of: ['page'], css: '[data-own-pages]' },
   position: {
     name: 'pages-position',
@@ -219,7 +250,7 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
 
   // ---- rows of their own ----
   for (const id of Object.keys(ROWS) as RowId[]) {
-    const { name, of } = ROWS[id];
+    const { name, of, has: hasIt } = ROWS[id];
     if (!matches(name, sought)) continue;
     const what: What = { is: 'row', id };
     const boxOf = (i: number) => on(ways[i])?.box ?? (i ? undefined : now.there?.box);
@@ -231,8 +262,9 @@ export function found(written: string, asked: Asked, kindOf: (taken: Taken) => K
         ? Number(!!asked.ofKind) - 1
         : each.findIndex(({ thing }, i) => !!thing && (of.includes(thing) || isPlaced(i)));
     const [way, there] = at < 0 ? [] : [each[at].way, on(ways[at])];
-    // A box may be of the design, and only be told what it contains.
-    if ((at < 0 && !of.includes('document')) || (id === 'contains' && !offersContains(boxOf(at)))) {
+    // Of a box that something stands in, only what it contains is known before it is taken.
+    const isTold = id === 'contains' && at > 0 && !offersContains(boxOf(at));
+    if ((at < 0 && !of.includes('document')) || isTold || (at === 0 && hasIt && !hasIt(now))) {
       const called = of.map((one) => CALLED[one as Exclude<Thing, 'document'>]);
       others.push({ what, name: t(name), of: listed(called), way: null, can: false });
     } else

@@ -192,7 +192,8 @@ pub struct PageMap {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub design: Option<String>,
     /// Its design is its own alone, laid by hand: what is said of this page alone, a box drawn on it among it, is said
-    /// there, `pages/<design>/…`, and not as an adjustment that goes with a letter (`laying.rs`).
+    /// there, `pages/<design>/…`, and not as an adjustment that goes with a letter (`laying.rs`). Not so of one that
+    /// comes again: its design is that of all that come of it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub own: bool,
     /// None of a page that is left empty, which has no design.

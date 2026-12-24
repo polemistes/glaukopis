@@ -9,6 +9,7 @@ import {
   firstPlace,
   fixed,
   isFixed,
+  keyOf,
   lengthRead,
   madeOf,
   namesAt,
@@ -16,6 +17,7 @@ import {
   placesOf,
   targetOf,
   type Dial,
+  type Place,
   type Saying,
   type Taken,
   type Target,
@@ -334,7 +336,7 @@ describe('where it can hold', () => {
 
   it('of a page and its boxes is among the elements whose pages these are', () => {
     expect(names(onPage({}))).toEqual([
-      'Only this page',
+      'This page',
       'In “The tides”',
       'In “Part One”',
       'All pages',
@@ -348,7 +350,7 @@ describe('where it can hold', () => {
     const taken = onPage({}, begins, look);
     const places = placesOf(taken, about());
     expect(places.map(({ name }) => name)).toEqual([
-      'Only this page',
+      'This page',
       'In “The tides”',
       'In “Part One”',
       'All pages',
@@ -356,9 +358,9 @@ describe('where it can hold', () => {
     const at = (id: string) =>
       places.filter((place) => namesAt(dialOf(taken, id)!, place).length).map(({ name }) => name);
     expect(at('top')).toEqual(places.map(({ name }) => name));
-    expect(at('pageWidth')).toEqual(['Only this page', 'In “Part One”', 'All pages']);
+    expect(at('pageWidth')).toEqual(['This page', 'In “Part One”', 'All pages']);
     const opening = page({ paths: paths('opening'), within: undefined });
-    expect(names(onPage({}, opening))).toEqual(['Only this page', 'Every page like this']);
+    expect(names(onPage({}, opening))).toEqual(['This page', 'Every page like this']);
     // Many of one name stand beside their lines, and none of them alone.
     const beside = box([], {
       name: 'side',
@@ -380,7 +382,7 @@ describe('where it can hold', () => {
     };
     const places = placesOf(taken, about());
     expect(places.map((x) => [x.name, x.at, x.of])).toEqual([
-      ['Only this page', 'everywhere', 'page-x'],
+      ['This page', 'everywhere', 'page-x'],
       ['Every page like this', 'everywhere', 'two-texts'],
       ['All pages', 'everywhere', undefined],
     ]);
@@ -405,14 +407,45 @@ describe('where it can hold', () => {
     p.setDocument(own, { template: undefined });
   });
 
-  it('is first where something is said, else here for one of many and everywhere for the rest', () => {
+  it('is first this page for what is of one, else where something is said, here for one of many, or everywhere', () => {
     const first = (taken: Taken, said?: string) =>
       firstPlace(taken, placesOf(taken, about()), (x) => x.name === said)?.name;
     expect(first(onPage(textOf()))).toBe('Everywhere like this');
     expect(first(onPage(textOf()), 'In “Part One”')).toBe('In “Part One”');
     expect(first(onPage(inLine))).toBe('Only here');
     expect(first(onPage(inLine), 'Everywhere like this')).toBe('Everywhere like this');
-    expect(first(onPage({}))).toBe('All pages');
+    expect(first(onPage({}))).toBe('This page');
+    expect(first(onPage({}), 'All pages')).toBe('This page');
+    // Where no other page is of its design yet, what is said is of all that come to be.
+    const only = { ...onPage({}), among: { after: false, only: true } };
+    expect(first(only)).toBe('All pages');
+    expect(first(only, 'This page')).toBe('This page');
+  });
+
+  it('of a box is from this page on where pages before have it, and another box is there then', () => {
+    const box = { box: { name: 'text', nth: 0 } };
+    const at = (on?: Taken['on'], more: Partial<Taken> = {}) =>
+      placesOf({ ...onPage(box), on, ...more }, about());
+    const names = (places: Place[]) => places.map((place) => place.name);
+    const usual = names(at());
+    expect(names(at({ begins: false, ends: false, first: true }))).toEqual(usual);
+    const later = at({ begins: false, ends: false, first: false });
+    expect(names(later)).toEqual([usual[0], 'From here on', ...usual.slice(1)]);
+    expect([later[1].of, later[1].begun, keyOf(later[1])]).toEqual(['text', undefined, 'on']);
+    // Until that box is on the pages nothing is said of it; and then it is said by where it is in the design.
+    const paths = ['pages/text/boxes/text/top'];
+    const dial = { id: 'fromTop', here: ['top'], paths } as unknown as Dial;
+    expect([namesAt(dial, later[1]), placeFor(dial, later, later[1])]).toEqual([[], undefined]);
+    const begun = at({ begins: true, ends: false, first: false });
+    expect(namesAt(dial, begun[1])).toEqual(paths);
+    const taken = { ...onPage(box), on: { begins: true, ends: false, first: false } };
+    expect(firstPlace(taken, begun, () => false)?.name).toBe('From here on');
+    // One that this page alone has comes to be of the design of those after it.
+    const alone = at(undefined, { alone: true, among: { after: true, only: false } });
+    expect(names(alone)).toContain('From here on');
+    expect(names(at(undefined, { alone: true, among: { after: false, only: false } }))).toEqual(
+      usual,
+    );
   });
 });
 
