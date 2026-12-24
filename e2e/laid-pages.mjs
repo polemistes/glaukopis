@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -33,7 +33,7 @@ writeFileSync(
 );
 const design = (app, changes) => remade(app, () => app.exec(`window.__glaukopisPages.design(arguments[0])`, changes));
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'Winter', join(desk, 'winter.md'));
@@ -77,15 +77,13 @@ try {
 
   // ---- taken where it stands ----
   await click(app, await wordAt(app, 'Between'));
-  let taken = await bar(app);
-  check('a word in a box is taken with the paragraph it is of', taken?.path.includes('Small') || taken?.path.includes('Box'), says(taken));
+  let taken = await takenNow(app);
+  check('a word in a box is taken with the paragraph it is of', taken?.path.includes('Text box'), says(taken));
   await app.screenshot('laid-taken.png');
-  // Out by the path to the box, which says what it contains.
-  const step = await app.exec(
-    `const s = [...document.querySelectorAll('[data-taken-bar] [data-path] button, [data-taken-bar] .path button')].find((b) => b.textContent.trim() === 'Box'); if (s) s.click(); return !!s;`);
-  await sleep(300);
-  taken = await bar(app);
-  check('its box says which element it contains', step && says(taken).includes('Contains') && says(taken).includes('Small'), says(taken));
+  // Out by the way in to the box, which says what it contains.
+  await app.panel.step('box');
+  taken = await takenNow(app);
+  check('its box says which element it contains', says(taken).includes('Contains') && says(taken).includes('Small'), says(taken));
   await letGo(app);
 
   // ---- written in beside it ----

@@ -29,7 +29,7 @@ export interface Kept {
   design?: string;
 }
 
-/** The boxes of the text of the box that is taken, as `through.svelte.ts` holds them, which the bar and `Adjusting` read. */
+/** The boxes of the text of the box that is taken, as `through.svelte.ts` holds them, which the panel and `Adjusting` read. */
 export interface BoxesOfText {
   /** Of an element, all boxes that contain it, in the order its text runs through them; empty before they are known. */
   readonly boxes: readonly Kept[];

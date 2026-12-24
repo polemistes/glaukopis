@@ -15,7 +15,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
-import { elementName, type About } from '../told';
+import type { About } from '../told';
 
 /** The ways in which two texts are kept in step, in the order they are offered and said. */
 export const WAYS = ['numbers', 'paragraphs', 'evenly'] as const;
@@ -187,13 +187,6 @@ export function foundTold(way: Way, found: InStepFound): string {
 
 /** The ways that two elements are in step by, in a few words. */
 export const waysTold = (ways: readonly Way[]) => ways.map((way) => t(NAMES[way][1])).join(', ');
-
-/** What the button in the bar says: the first that the element is in step with, or only that it can be. */
-export function inStepButton(about: Pick<About, 'project' | 'called'>, now: readonly InStep[]) {
-  return now.length
-    ? t('pages-in-step-with', { name: elementName(about, now[0].with) })
-    : t('pages-in-step');
-}
 
 // ---- on a page ----
 

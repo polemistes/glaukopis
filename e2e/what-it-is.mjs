@@ -18,7 +18,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, remade, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, remade, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -41,7 +41,7 @@ for (const [part, chapters] of [
 }
 writeFileSync(join(desk, 'sea.md'), book);
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 
 /** Each row with what it says it is, fainter where it is so by its place: `Tides: (section)`; its number before it, where it has one. */
 const told = (rows, name) =>
@@ -134,6 +134,7 @@ try {
   // The book is an element of it, entered: the top of its document, and no part of that.
   await app.click(await app.exec(`return arguments[0].querySelector('.name')`, await rowOf('The Sea')));
   await until('the book in view', async () => (await app.inView()) === 'The Sea');
+  await app.typesetHere();
   await sleep(500);
   let list = await inList();
   check('with no pages open a row is its name alone', list.length === 8 && !list.some((row) => row.includes(':')), list.join(' | '));
@@ -157,8 +158,8 @@ try {
   await drawn(app);
   let at = await wordAt(app, 'Winds');
   await click(app, at);
-  let taken = await bar(app);
-  check('and it is on its page, where the bar has it as said there', taken?.facts.some((f) => /^Number 1\.1/.test(f)), taken?.facts.join(', '));
+  let taken = await takenNow(app);
+  check('and it is on its page, where the panel has it as said there', taken?.facts.some((f) => /^Number 1\.1/.test(f)), taken?.facts.join(', '));
   await app.screenshot('what-it-is-plain-number');
   await letGo(app);
   await app.keys(['Control', 'z']);
@@ -257,16 +258,14 @@ try {
   await toSide('.pages-view');
   at = await wordAt(app, 'Tides');
   await click(app, at);
-  taken = await bar(app);
+  taken = await takenNow(app);
   const numberOf = (b) => b?.facts.find((f) => f.startsWith('Number')) ?? null;
   check('it is gone on its page', /^Number (None)?$/.test(numberOf(taken) ?? ''), `${numberOf(taken)} | ${taken?.holds}`);
-  await app.click('[data-taken-bar] [data-dial="number"]');
-  await sleep(250);
-  taken = await bar(app);
+  taken = await takenNow(app, 'number');
   check('and is said there, only here', taken.said && taken.holds === 'Only here', JSON.stringify([taken.said, taken.holds]));
   await app.screenshot('what-it-is-5-without-a-number');
   // Given back on the page, found in the menu.
-  await remade(app, () => app.click('[data-taken-bar] [data-let-go]'));
+  await remade(app, () => app.panel.reset('number'));
   await letGo(app);
   await toSide('.text-view');
   await app.elementMenu('Tides');

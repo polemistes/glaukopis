@@ -3,7 +3,7 @@
  * on it, a paragraph or another thing in that, a line of it, a word or the
  * space between two. What stands in a table has the table and the cell before
  * it on its way. The first click takes the thing, the next goes a step further
- * in, and the path over the bar leads out again. Plain functions over the map
+ * in, and the way in at the head of the panel leads out again. Plain functions over the map
  * of a page (`under.ts`), tested on their own; what is taken now is in
  * `taking.svelte.ts`.
  *

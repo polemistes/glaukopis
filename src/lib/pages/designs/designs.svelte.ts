@@ -9,7 +9,7 @@
  * choice would write (`withLaid`). Only the page is asked for of them; they are
  * let go of as soon as no design is chosen among any more.
  *
- * The view holds one (`holdDesigns`, while it is made), which the bar at a
+ * The view holds one (`holdDesigns`, while it is made), which the panel of a
  * page and what is drawn over the pages reach by `designsHere`.
  */
 
@@ -55,6 +55,8 @@ interface Of {
   pages: Pages;
   taking: Taking;
   adjusting: Adjusting;
+  /** Shows the panel beside the pages, where it is not shown, and gives it, once it is there. */
+  panel: () => HTMLElement | null;
 }
 
 export class Designs {
@@ -64,6 +66,7 @@ export class Designs {
   readonly pages: Pages;
   readonly taking: Taking;
   readonly adjusting: Adjusting;
+  readonly panel: Of['panel'];
 
   /** The designs of pages that the document has, as its pages were made last. */
   list = $state.raw<readonly DesignShown[]>([]);
@@ -84,13 +87,14 @@ export class Designs {
   #kept = false;
   #gone = false;
 
-  constructor({ key, project, at, pages, taking, adjusting }: Of) {
+  constructor({ key, project, at, pages, taking, adjusting, panel }: Of) {
     this.key = key;
     this.project = project;
     this.at = at;
     this.pages = pages;
     this.taking = taking;
     this.adjusting = adjusting;
+    this.panel = panel;
   }
 
   /** The key under which the pages are made that a design would make. */

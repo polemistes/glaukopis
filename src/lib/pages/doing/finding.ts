@@ -1,0 +1,219 @@
+/**
+ * The search of the panel beside the pages: actions and settings together, by their names, by other
+ * words for them (`.also` of their messages), and by the group a setting stands in; each with what
+ * it is of. What is of what is taken stands first, then what is of that which it stands in, the
+ * nearest first, and at last what is of the document: pressed, one is where it is, or it is done.
+ * After them stands what is of other things than these, which is grey: so it is seen that it can be
+ * done, and with what.
+ */
+
+import { has, t } from '$lib/i18n';
+import {
+  found as settingsFound,
+  GROUPS,
+  settingName,
+  wordsOf,
+  type Kind,
+} from '../everything/groups';
+import type { Taken } from '../adjusting';
+import { nameOf, type About } from '../told';
+import { pathOf, same, type There, type Way } from '../ways';
+import { actionOf, ACTIONS, ADDS, HAS, type ActionId } from './actions';
+import { THINGS, thingOf, type On, type Thing } from './things';
+import type { Added } from '../adding/adding';
+
+/** What a kind of thing is called, as what a setting or an action is of. */
+const CALLED: Readonly<Record<Exclude<Thing, 'document'>, string>> = {
+  page: 'pages-told-page',
+  box: 'pages-box',
+  image: 'pages-thing-picture',
+  table: 'pages-thing-table',
+  equation: 'pages-thing-formula',
+  cell: 'pages-cell',
+  paragraph: 'pages-thing-paragraph',
+  word: 'pages-word',
+  number: 'pages-number',
+  tie: 'pages-tie',
+  several: 'doing-several',
+};
+/** The same of the kinds that settings are told by, of which there are more. */
+const OF: Readonly<Record<Exclude<Kind, 'document'>, string>> = {
+  paragraph: 'pages-thing-paragraph',
+  heading: 'pages-thing-heading',
+  entry: 'pages-made-contents',
+  note: 'pages-thing-note',
+  word: 'pages-word',
+  line: 'pages-line',
+  space: 'pages-space',
+  picture: 'pages-thing-picture',
+  'boxed-picture': 'pages-thing-picture',
+  table: 'pages-thing-table',
+  cell: 'pages-cell',
+  formula: 'pages-thing-formula',
+  'text-box': 'pages-box',
+  'words-box': 'pages-box',
+  'picture-box': 'pages-box',
+  'image-box': 'pages-box',
+  box: 'pages-box',
+  page: 'pages-told-page',
+  element: 'doing-element',
+};
+
+/** Something that was found, by what it is. */
+export type What =
+  | { is: 'action'; id: ActionId }
+  | { is: 'add'; id: Added }
+  | { is: 'setting'; id: string; group: string };
+
+export interface Hit {
+  what: What;
+  name: string;
+  /** What it is of, by its name where it is at hand, else by the kinds that have it. */
+  of: string;
+  /** The way to what it is of; nothing of the document. */
+  way: Way | null;
+  /** What an action is done with at once; one of what is taken stands in is gone to first. */
+  on?: On;
+  /** Whether it can be gone to, or done, from where one is. */
+  can: boolean;
+}
+
+/** What is asked of the panel to find in what is taken. */
+export interface Asked {
+  /** What is taken, or the document. */
+  now: Taken;
+  about: About;
+  on: (way: Way) => There | undefined;
+  /** What the actions are done with now, and whether one can be done with something. */
+  with: On;
+  can: (id: ActionId, on: On) => boolean;
+  /** The settings that what is taken has, by its groups. */
+  groups: readonly { id: string; dials: readonly { id: string }[] }[];
+}
+
+/** So many of other things are shown at most. */
+const OTHERS = 8;
+
+const matches = (message: string, sought: readonly string[]) => {
+  const also = has(`${message}.also`) ? t(`${message}.also`) : '';
+  const words = wordsOf(`${t(message)} ${also}`);
+  return sought.every((one) => words.some((word) => word.startsWith(one)));
+};
+
+/** What is taken stands in, the nearest first, and at last the document. */
+export function outwards({ now, about }: Pick<Asked, 'now' | 'about'>): Way[] {
+  const { way } = now;
+  const on = about.pages[way.page - 1]?.on;
+  const path = pathOf(way, on);
+  // A kind stands in no page, only in the document.
+  if (way.over === 'kind' || way.over === 'level') return path.slice(0, -1);
+  const all = [...path.slice(0, -1).reverse(), ...pathOf({ page: way.page }, on).reverse()];
+  const once = all.filter((one, i) => all.findIndex((other) => same(other, one)) === i);
+  // Where nothing is taken what is shown is the document, and there is nothing over that.
+  return way.over === 'document' ? [] : once.filter((one) => !same(one, way));
+}
+
+export function found(written: string, asked: Asked, kindOf: (taken: Taken) => Kind): Hit[] {
+  const sought = wordsOf(written);
+  if (!sought.length) return [];
+  const { now, about, on, can, groups } = asked;
+  const hits: Hit[] = [];
+  const others: Hit[] = [];
+  const ways = [now.way, ...outwards(asked)];
+  const each = ways.map((way, i): On => {
+    const thing = thingOf(way, on(way));
+    return i ? { thing, way: thing === 'document' ? null : way } : asked.with;
+  });
+
+  // ---- actions ----
+  for (const id of Object.keys(ACTIONS) as ActionId[]) {
+    const { name } = actionOf(id);
+    if (!matches(name, sought)) continue;
+    const what: What = { is: 'action', id };
+    const at = each.findIndex(({ thing }) => thing && HAS[thing].includes(id));
+    if (at >= 0) {
+      const it = each[at];
+      // Of a box and what stands in it, what can be done is told only once that is taken.
+      const known = !at || it.thing === 'document' || it.thing === 'page';
+      hits.push({
+        what,
+        name: t(name),
+        of: nameOf(ways[at], about, on(ways[at])),
+        way: it.way,
+        ...(!at || it.thing === 'document' ? { on: it } : {}),
+        can: !known || can(id, it),
+      });
+      continue;
+    }
+    const of = THINGS.filter((one) => HAS[one].includes(id) && one !== 'document');
+    others.push({
+      what,
+      name: t(name),
+      of: listed(of.map((one) => CALLED[one as Exclude<Thing, 'document'>])),
+      way: null,
+      can: false,
+    });
+  }
+  for (const { what, found: name } of ADDS)
+    if (matches(name, sought))
+      hits.push({
+        what: { is: 'add', id: what },
+        name: t(name),
+        of: t('pages-told-page'),
+        way: null,
+        can: about.pages.length > 0,
+      });
+
+  // ---- settings ----
+  const atHand = new Set<string>();
+  ways.forEach((way, i) => {
+    const there = i ? on(way) : now.there;
+    for (const { group, setting, kind } of settingsFound(kindOf({ way, there }), written)) {
+      // What is taken has only those that it is told of.
+      if (
+        !i &&
+        !groups.some(({ id, dials }) => id === group && dials.some((d) => isOf(d.id, setting)))
+      )
+        continue;
+      if (atHand.has(setting)) continue;
+      atHand.add(setting);
+      hits.push({
+        what: { is: 'setting', id: setting, group },
+        name: settingName(setting, kind),
+        of: nameOf(way, about, there),
+        way: way.over === 'document' ? null : way,
+        can: true,
+      });
+    }
+  });
+  const elsewhere = new Map<string, { name: string; group: string; of: string[] }>();
+  for (const kind of Object.keys(GROUPS) as Kind[]) {
+    if (kind === 'document') continue;
+    for (const { group, setting } of settingsFound(kind, written)) {
+      if (atHand.has(setting)) continue;
+      const one = elsewhere.get(setting) ?? { name: settingName(setting, kind), group, of: [] };
+      one.of.push(OF[kind]);
+      elsewhere.set(setting, one);
+    }
+  }
+  for (const [id, { name, group, of }] of elsewhere)
+    others.push({
+      what: { is: 'setting', id, group },
+      name,
+      of: listed(of),
+      way: null,
+      can: false,
+    });
+
+  // Those whose name begins with what was written stand before those that are found by other words.
+  const first = (hit: Hit) =>
+    wordsOf(hit.name).some((word) => word.startsWith(sought[0])) ? 0 : 1;
+  const sorted = (list: Hit[]) => list.sort((a, b) => first(a) - first(b));
+  return [...sorted(hits), ...sorted(others).slice(0, OTHERS)];
+}
+
+/** Whether a dial is of a setting: what a contents has is one setting with a dial for each level. */
+const isOf = (dial: string, setting: string) => dial === setting || dial.startsWith(`${setting}/`);
+
+/** The names of some messages, each once, one after another. */
+const listed = (ids: readonly string[]) => [...new Set(ids.map((id) => t(id)))].join(', ');

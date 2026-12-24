@@ -6,10 +6,10 @@
    * line goes to the edge of the view it is beyond (`drawing.ts`). While a word
    * waits to be tied, a press on a page is a press of a word there, and takes
    * nothing, and a dashed line goes from the word to the pointer; Escape gives
-   * it up. A tie that is taken has its bar (`TieBar.svelte`).
+   * it up.
    *
-   * It stands in what is scrolled, over the pages; nothing but the marks and
-   * the bar takes the pointer.
+   * It stands in what is scrolled, over the pages; nothing but the marks takes
+   * the pointer.
    */
   import Link from '@lucide/svelte/icons/link';
   import Link2Off from '@lucide/svelte/icons/link-2-off';
@@ -17,14 +17,12 @@
   import type { Adjusted } from '$lib/project/model/changing/designs';
   import { testHook } from '$lib/shell/testing';
   import { t } from '$lib/i18n';
-  import type { Frame } from '../bar-place';
   import type { Laid } from '../laid';
   import type { Pages } from '../pages.svelte';
   import type { Point } from '../taking.svelte';
   import { adjustedArea } from '../told/areas';
   import { lineOf, type Rect } from './drawing';
   import { isAt, unheldOf } from './ties';
-  import TieBar from './TieBar.svelte';
   import type { Tying } from './tying.svelte';
 
   interface Props {
@@ -38,7 +36,7 @@
     /** What the pages are scrolled in. */
     scroller: HTMLElement | undefined;
     /** What is seen of what is scrolled, in pixels. */
-    view: Frame;
+    view: { left: number; top: number; width: number; height: number };
     /** Gives the pages the keys. */
     onkeys: () => void;
   }
@@ -111,7 +109,11 @@
       return [{ id, words: [ra, rb], line, taken: tying.taken === id, unheld }];
     }),
   );
-  const taken = $derived(drawnTies.find((one) => one.taken) ?? null);
+  // Where the words of the tie that is taken stand is told in the panel beside the pages.
+  $effect(() => {
+    const id = tying.taken;
+    tying.standsOn = placed.find((one) => one.id === id)?.at.map((at) => at?.page ?? 0) ?? [];
+  });
 
   // ---- a word that waits to be tied ----
 
@@ -162,7 +164,7 @@
     // While a word waits, a press on a page is a press of a word there, and takes nothing.
     const onclick = (event: MouseEvent) => {
       const target = event.target as Element;
-      if (target.closest('[data-tie], [data-taken-bar]')) return;
+      if (target.closest('[data-tie]')) return;
       if (tying.waiting) {
         event.stopPropagation();
         event.preventDefault();
@@ -289,18 +291,6 @@
     </button>
   {/if}
 {/each}
-{#if taken?.line && tying.tie}
-  <TieBar
-    {tying}
-    tie={tying.tie}
-    unheld={unheldOf(tying.tie, pages.untied)}
-    pages={placed.find((one) => one.id === taken.id)?.at.map((at) => at?.page ?? 0) ?? []}
-    labels={pages.pages}
-    mark={taken.line.mark}
-    {view}
-    {onkeys}
-  />
-{/if}
 
 <style>
   /* The page is white in every colour of the window, and what is marked on it is seen against that. */

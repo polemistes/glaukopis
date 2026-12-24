@@ -1,13 +1,10 @@
-# Everything that can be said of what is taken on the pages: the panel that the three dots at the
-# small bar open, with a setting in each row, in groups. A name is as short as it can be, two or
+# Everything that can be said of what is taken on the pages, in the panel beside them, with a setting
+# in each row, in groups. A name is as short as it can be, two or
 # three words, and beside it stands what it is now. What stands after ".also" is never shown:
 # other names that a setting is found by, those of the trade above all, with a comma between.
 
 ## The panel itself.
 
-# The button with three dots at the small bar, and the only name it has.
-adjust-everything = All settings
-adjust-find = Find a setting
 adjust-find-clear = Clear
 adjust-find-none = No matches
 # A dot at the name of a group in which the writer has said something.
@@ -379,7 +376,7 @@ adjust-stands = Alignment
     .also = align, left, right, centre
 adjust-around = Text wrap
     .also = wrap, runaround
-adjust-around-none = None
+adjust-around-none = Above and below
 adjust-around-square = Along a square
 adjust-around-shape = Along its shape
 adjust-away = Distance

@@ -1,8 +1,8 @@
 /**
  * What a document says otherwise than its design, in words: so that the
  * writer is told what of it goes when another document type is chosen. Each
- * line is a thing and what was changed of it, by the names that the bar over
- * a page has for them: "Paragraph: Size, Line spacing".
+ * line is a thing and what was changed of it, by the names that the panel beside
+ * the pages has for them: "Paragraph: Size, Line spacing".
  */
 
 import type { DesignChanges } from '$lib/api/pages';

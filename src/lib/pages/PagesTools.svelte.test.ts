@@ -47,6 +47,7 @@ function setUp(
     types?: boolean;
     kept?: boolean;
     levels?: boolean;
+    panel?: boolean;
   } = {},
   props: {
     narrow?: boolean;
@@ -68,6 +69,8 @@ function setUp(
     showChoosing: vi.fn(),
     levelsOpen: () => said.levels ?? false,
     showLevels: vi.fn(),
+    panelShown: () => said.panel ?? false,
+    showPanel: vi.fn(),
     remarks: () =>
       remarksOf(
         labels.map((label) => ({ stamp: 1, width: 1, height: 1, label })),
@@ -386,5 +389,18 @@ describe('the bar while the pages are shown', () => {
     expect(buttonOf(on).getAttribute('aria-pressed')).toBe('true');
     buttonOf(on).click();
     expect(on.view.showLevels).toHaveBeenCalledWith(false);
+  });
+
+  it('shows the panel beside the pages, or closes it', () => {
+    const buttonOf = ({ target }: { target: HTMLElement }) =>
+      target.querySelector<HTMLElement>('[data-pages-panel]')!;
+    const off = setUp();
+    expect(buttonOf(off).dataset.pagesPanel).toBe('off');
+    buttonOf(off).click();
+    expect(off.view.showPanel).toHaveBeenCalledWith(true);
+    done();
+    const on = setUp({ panel: true });
+    buttonOf(on).click();
+    expect(on.view.showPanel).toHaveBeenCalledWith(false);
   });
 });

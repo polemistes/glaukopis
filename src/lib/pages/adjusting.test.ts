@@ -6,7 +6,6 @@ import { PROJECT } from '$lib/project/model/types';
 import {
   asked,
   canLess,
-  dialsOf,
   firstPlace,
   fixed,
   isFixed,
@@ -21,6 +20,7 @@ import {
   type Taken,
   type Target,
 } from './adjusting';
+import { groupsOf } from './everything/groups';
 import { tableAt } from './fixtures';
 import { factsOf, nameOf, type About } from './told';
 import { thereOn, type Way } from './ways';
@@ -115,7 +115,12 @@ const textOf = (more: Partial<MapThing> = {}) => {
 };
 const inLine = { ...textOf(), line: { from: 12, to: 23, nth: 0 } };
 const names = (taken: Taken, at = PROJECT) => placesOf(taken, about(at)).map((x) => x.name);
-const dials = (taken: Taken) => dialsOf(taken, about());
+/** All that can be said of something, each once, as the panel beside the pages has it. */
+const dials = (taken: Taken): Dial[] => {
+  const all = groupsOf(taken, about()).flatMap((group) => group.dials);
+  return all.filter((dial, i) => all.findIndex((other) => other.id === dial.id) === i);
+};
+const dialOf = (taken: Taken, id: string) => dials(taken).find((dial) => dial.id === id);
 
 describe('a length that is written', () => {
   it('is read with its unit or that which is usual there, with a comma or a point', () => {
@@ -133,47 +138,37 @@ describe('a length that is written', () => {
 });
 
 describe('what can be adjusted', () => {
-  it('of a text is its font, size and line spacing, each by its path in the design', () => {
-    const all = dials(onPage(textOf()));
-    expect(all.map((d) => [d.name, d.value, d.less, d.more, d.paths])).toEqual([
-      ['Font', 'Alpha', 'Smaller', 'Larger', ['styles/text/font']],
-      ['Size', 10.5, 'Smaller', 'Larger', ['styles/text/size']],
-      ['Line spacing', 14, 'Tighter', 'Looser', ['styles/text/lineSpacing']],
-    ]);
-    // Said nearer, by the box that the text stands in.
+  it('of a text is each by its path in the design, or nearer, by the box that it stands in', () => {
+    const [size, spacing] = ['size', 'lineSpacing'].map((id) => dialOf(onPage(textOf()), id)!);
+    expect([size.value, size.paths]).toEqual([10.5, ['styles/text/size']]);
+    expect([spacing.value, spacing.paths]).toEqual([14, ['styles/text/lineSpacing']]);
     const nearer = { ...told, paths: { size: 'pages/text/boxes/side/style/size' } };
-    expect(dials(onPage(textOf(), page(), nearer))[1].paths).toEqual([
+    expect(dialOf(onPage(textOf(), page(), nearer), 'size')!.paths).toEqual([
       'pages/text/boxes/side/style/size',
     ]);
   });
 
-  it('of a formula its size, of a word its letters, and of an image its width', () => {
-    const formula = thing({ kind: 'formula', style: 'equation', lines: undefined });
-    const of = (one: MapThing, more: Partial<MapBox> = {}, look: LookTold | null = told) =>
-      onPage({ ...textOf(one) }, page({ boxes: [box([one], more)] }), look);
-    // And whether it is made smaller to fit, as an image is.
-    expect(dials(of(formula)).map((d) => d.id)).toEqual(['size', 'fits']);
-    expect(
-      dials(onPage({ ...inLine, word: { from: 12, to: 17, nth: 0 } })).map((d) => d.id),
-    ).toEqual(['font', 'size']);
+  it('of an image is how wide it stands, where nobody has said how wide it is to be', () => {
     const picture = thing({ kind: 'picture', style: 'figure', width: 144, lines: undefined });
-    const [width, ...none] = dials(of(picture, {}, null));
-    expect([width.id, width.value, width.less, width.unit, none]).toEqual([
-      'width',
-      144,
-      'Smaller',
-      'mm',
-      [],
-    ]);
-    const figure = { ...told, path: 'styles/figure' };
-    expect(dials(of(picture, {}, figure))[0].paths).toEqual(['styles/figure/width']);
-    expect(names(of(picture, {}, figure))).toHaveLength(4);
+    const figure: LookTold = {
+      ...told,
+      path: 'styles/figure',
+      look: { ...told.look, width: null } as unknown as LookTold['look'],
+    };
+    const of = (more: Partial<MapBox> = {}) =>
+      onPage({ ...textOf(picture) }, page({ boxes: [box([picture], more)] }), figure);
+    expect(dialOf(of(), 'hungWidth')).toMatchObject({
+      value: 144,
+      unit: 'mm',
+      paths: ['styles/figure/width'],
+    });
+    expect(names(of())).toHaveLength(4);
     // One in a box of its own is as large as that.
-    expect(dials(of(picture, { carries: 'figure' }, figure))).toEqual([]);
+    expect(dialOf(of({ carries: 'figure' }), 'hungWidth')).toBeUndefined();
   });
 
   it('of a line its spaces, and of a space its width', () => {
-    const [spaces] = dials(onPage(inLine));
+    const spaces = dialOf(onPage(inLine), 'spaces')!;
     expect([spaces.name, spaces.value, spaces.less, spaces.more]).toEqual([
       'Spaces',
       -0.8,
@@ -185,16 +180,15 @@ describe('what can be adjusted', () => {
       'styles/text/spaceBest',
       'styles/text/spaceMax',
     ]);
-    const [space] = dials(onPage({ ...inLine, space: { from: 17, to: 18, nth: 0 } }));
+    const space = dialOf(onPage({ ...inLine, space: { from: 17, to: 18, nth: 0 } }), 'space')!;
     expect([space.name, space.value, space.unit, space.paths]).toEqual(['Space', 10, 'pt', null]);
   });
 
   it('of a text that was made smaller to have room is as it is said, and how small it is is told', () => {
     const small = page({ boxes: [box([thing({ scale: 0.625 })])] });
-    const [, size] = dials(onPage(textOf(), small));
-    expect(size.value).toBe(10.5);
+    expect(dialOf(onPage(textOf(), small), 'size')!.value).toBe(10.5);
     const way = onPage({ ...inLine, space: { from: 17, to: 18, nth: 0 } }, small);
-    expect(dials(way)[0].value).toBe(16);
+    expect(dialOf(way, 'space')!.value).toBe(16);
     const shrunk = (taken: Taken) =>
       factsOf(taken.way, about(), taken.there, told.look).find((one) => one.id === 'shrunk')?.value;
     expect([shrunk(onPage(textOf(), small)), shrunk(onPage(textOf()))]).toEqual([
@@ -204,47 +198,24 @@ describe('what can be adjusted', () => {
     expect(shrunk(onPage({ box: { name: 'text', nth: 0 } }, small))).toBe('63 %');
   });
 
-  it('of a page and a box how wide and high they are, and of a margin how wide', () => {
-    const both = (all: Dial[]) => all.map((d) => [d.name, d.value, d.less, d.more, d.paths![0]]);
-    expect(both(dials(onPage({})))).toEqual([
-      ['Width', 400, 'Narrower', 'Wider', 'pages/text/width'],
-      ['Height', 600, 'Lower', 'Higher', 'pages/text/height'],
-    ]);
-    expect(both(dials(onPage({ margin: 'inner' })))).toEqual([
-      ['Inner margin', 50, 'Narrower', 'Wider', 'pages/text/inner'],
-    ]);
-    const notes = box([], { name: 'notes', carries: 'notes', path: 'pages/text/boxes/notes' });
-    const map = page({ boxes: [box([thing()]), notes] });
-    expect(both(dials(onPage({ box: { name: 'notes', nth: 0 } }, map)))[1]).toEqual([
-      'Height',
-      450,
-      'Lower',
-      'Higher',
-      'pages/text/boxes/notes/height',
-    ]);
-    // That of the running text is as large as the margins let it be.
-    // The running text is as large as the margins let it be, and is made smaller to fit as any box is.
-    expect(dials(onPage({ box: { name: 'text', nth: 0 } })).map((d) => d.id)).toEqual(['shrink']);
-    expect(dials(onPage({ over: 'document' }))).toEqual([]);
+  it('of the box of the running text is not how large it is, but where it was drawn', () => {
+    const look = { ...told, look: { width: 300, height: 450, shrink: 1 } } as unknown as LookTold;
+    const of = (drawn: boolean) =>
+      dials(
+        onPage(
+          { box: { name: 'text', nth: 0 } },
+          page({ boxes: [box([thing()], { drawn })] }),
+          look,
+        ),
+      ).map((d) => d.id);
+    expect(of(false)).toEqual(['shrink']);
+    expect(of(true)).toEqual(['boxWidth', 'boxHeight', 'shrink']);
   });
 
-  it('of the number of an element, by itself or with its name, its font, how large it is and its colour', () => {
-    const number = textOf({
-      place: { element: tides, steps: ['number'] },
-      style: 'heading-act-sign',
-    });
-    const of: LookTold = {
-      ...told,
-      path: 'styles/heading-act-sign',
-      look: { ...told.look, colour: '#1f4e6b' },
-    };
-    const all = dials(onPage(number, page(), of));
-    expect(all.map((d) => d.id)).toEqual(['font', 'size', 'colour']);
-    expect(all[2]).toMatchObject({
-      of: 'colour',
-      value: '#1f4e6b',
-      paths: ['styles/heading-act-sign/colour'],
-    });
+  it('is nothing of what nothing can be said of', () => {
+    const bare = page({ paths: undefined, from: undefined });
+    expect(names(onPage({ margin: 'inner' }, bare))).toEqual([]);
+    expect(dials(onPage({ margin: 'inner' }, bare))).toEqual([]);
   });
 
   it('of a heading, and of an element taken by the path, how it is numbered', () => {
@@ -267,7 +238,7 @@ describe('what can be adjusted', () => {
     });
     expect(number(textOf(), told)).toBeUndefined();
     const element = onPage({ over: 'element', element: tides }, page(), look(true, '1'));
-    expect(dials(element).map((d) => d.id)).toEqual(['number']);
+    expect(dialOf(element, 'number')?.value).toBe('1');
     expect(names(element)).toEqual(['Only here', 'In “Part One”', 'Everywhere like this']);
     expect(targetOf(element)).toEqual({
       on: 'paragraph',
@@ -290,23 +261,16 @@ describe('of a table', () => {
   const things = tableAt(60).map((one) => ({ ...one, place: { ...one.place, element: tides } }));
   const map = page({ boxes: [box(things)] });
   const table = { box: { name: 'text', nth: 0 }, table: { kind: 'table', place, style: 'table' } };
-  const look = { ...told, path: 'styles/table' };
+  const wide = { ...told.look, width: null, fits: false } as unknown as LookTold['look'];
+  const look: LookTold = { ...told, path: 'styles/table', look: wide };
   const whole = onPage(table as Partial<Way>, map, look);
   const cell = (row: number, n: number) =>
-    onPage({ ...table, cell: [row, n] } as Partial<Way>, map, null);
+    onPage({ ...table, cell: [row, n] } as Partial<Way>, map, look);
 
   it('is adjusted how wide it is, and whether it is made smaller to fit, where anything can hold', () => {
-    const [width, ...more] = dials(whole);
-    expect([width.name, width.value, width.less, width.more, width.paths]).toEqual([
-      'Width',
-      300,
-      'Narrower',
-      'Wider',
-      ['styles/table/width'],
-    ]);
-    expect(more.map((dial) => [dial.id, dial.of, dial.paths])).toEqual([
-      ['fits', 'switch', ['styles/table/fits']],
-    ]);
+    const width = dialOf(whole, 'hungWidth')!;
+    expect([width.name, width.value, width.paths]).toEqual(['Width', 300, ['styles/table/width']]);
+    expect(dialOf(whole, 'fits')).toMatchObject({ of: 'switch', paths: ['styles/table/fits'] });
     expect(names(whole)).toEqual(['Only here', 'In “The tides”', 'In “Part One”', 'All tables']);
     const places = placesOf(whole, about());
     expect(firstPlace(whole, places, () => false)?.name).toBe('Only here');
@@ -316,14 +280,8 @@ describe('of a table', () => {
   });
 
   it('is adjusted at a cell how wide its column is, which is said of the table and only here', () => {
-    const [width, ...none] = dials(cell(1, 2));
-    expect([width.name, width.value, width.here, width.paths, none]).toEqual([
-      'Column width',
-      100,
-      ['width'],
-      null,
-      [],
-    ]);
+    const width = dialOf(cell(1, 2), 'columnWidth')!;
+    expect([width.name, width.value, width.here]).toEqual(['Column width', 100, ['width']]);
     // What can be said of one is said of it, of its row or of its column; how wide it is of the last alone.
     const all = placesOf(cell(1, 2), about());
     expect(all.map((place) => place.name)).toEqual(['Only here', 'The row', 'The column']);
@@ -334,14 +292,14 @@ describe('of a table', () => {
     // The second cell of the last row stands in the third column, since the first goes over two.
     expect(placesOf(cell(2, 1), about()).at(-1)?.of).toBe('column-3');
     const over = cell(2, 0);
-    expect(dials(over)).toEqual([]);
+    expect(placesOf(over, about()).map((place) => place.name)).toEqual(['Only here', 'The row']);
     expect(factsOf(over.way, about(), over.there)).toMatchObject([{ id: 'width' }]);
   });
 
   it('has the look of a paragraph in a cell adjusted as that of any', () => {
     const { kind, place, style } = things[4];
     const text = onPage({ ...table, cell: [1, 0], thing: { kind, place, style } } as Way, map);
-    expect(dials(text).map((d) => d.id)).toEqual(['font', 'size', 'spacing']);
+    expect(dials(text).map((d) => d.id)).toContain('lineSpacing');
     expect(names(text)).toHaveLength(4);
     expect(targetOf(text)).toMatchObject({
       on: 'paragraph',
@@ -509,7 +467,8 @@ describe('what is said', () => {
   it('always leaves something: no letters under one point, and nothing down to nought', () => {
     const less = (value: number, of = dial) => canLess({ ...of, value }, here);
     expect([less(1.5), less(1.4)]).toEqual([true, false]);
-    const [margin] = dials(onPage({ margin: 'top' }));
+    const look = { look: { top: 60 }, paths: { top: 'pages/text/top' } } as unknown as LookTold;
+    const margin = dialOf(onPage({ margin: 'top' }, page(), look), 'top')!;
     expect([less(3, margin), less(2.8, margin)]).toEqual([true, false]);
   });
 });
@@ -555,11 +514,7 @@ describe('what an adjustment is made at', () => {
     const taken = onPage(textOf(entry), map, { ...told, path: 'styles/contents-2' });
     expect(targetOf(taken)).toBeNull();
     expect(names(taken)).toEqual(['In “The tides”', 'In “Part One”', 'Everywhere like this']);
-    expect(dials(taken).map((d) => d.paths)).toEqual([
-      ['styles/contents-2/font'],
-      ['styles/contents-2/size'],
-      ['styles/contents-2/lineSpacing'],
-    ]);
+    expect(dialOf(taken, 'size')!.paths).toEqual(['styles/contents-2/size']);
     expect(nameOf(taken.way, about(), taken.there)).toBe('Entry in the contents');
     const line = { ...textOf(entry), line: { from: 12, to: 23, nth: 0 } };
     expect(names(onPage(line, map))).not.toContain('Only here');

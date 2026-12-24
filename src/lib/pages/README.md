@@ -11,6 +11,8 @@ its head what it does; that is not repeated here.
 - [What comes from the engine](#what-comes-from-the-engine)
 - [The doors](#the-doors)
 - [From a click to what is taken](#from-a-click-to-what-is-taken)
+- [What can be done with it](#what-can-be-done-with-it)
+- [The panel beside the pages](#the-panel-beside-the-pages)
 - [What can be said of it, and where it holds](#what-can-be-said-of-it-and-where-it-holds)
 - [How a change is written, and undone](#how-a-change-is-written-and-undone)
 - [What a view is made of](#what-a-view-is-made-of)
@@ -75,28 +77,73 @@ design), `editor/base/places.ts` (a place in the text, in an editor), `ui/FontFi
 6. `Taking.take` holds the way as `taken`, asks for the maps of the pages in view, and for
    how the thing is set (`look`).
 
-The path over the bar (`pathOf`) leads outwards again: that is how a box with words in it,
-a page, an element or the whole document is taken.
+The way in at the head of the panel (`pathOf`) leads outwards again: that is how a box with words
+in it, a page, an element or the whole document is taken; and *Layers* takes any box of a page.
 
 `thereOn` goes the other way, from a way to where it stands on a page. What is marked
-(`Marked.svelte`), where the bar stands and what can be dragged is all worked out by it.
+(`Marked.svelte`) and what can be dragged is worked out by it.
 
 Other things done with the pointer, all begun in `PagesView.svelte`: a double click goes to
 the text (`going.svelte.ts`); Ctrl and a click follows what the words lead to
 (`leading.ts`); a drag selects words (`selecting/`), but on what is taken it moves that
-(`moving/`, `Edges.svelte`); a right click gives the menu of the page, whatever is under the
-pointer (`all/menu.ts`). The keys for what is taken are Escape, and Delete and Backspace for a
-box (`boxes/back.ts`).
+(`moving/`, `Edges.svelte`); a right click takes what is under the pointer and gives the menu of
+that (`doing/right-click.ts`). Escape lets go of what is taken.
+
+## What can be done with it
+
+What can be done is data, in `doing/`: the panel, the menu of a right click, the keys and the
+search all read the same table, so that they never say different things.
+
+- **The kinds of things** (`things.ts`): document, page, box, image, table, equation, cell,
+  paragraph, word, several together, and besides these the number of an element that stands by
+  itself, and a tie. `thingOf` tells what is taken as one of them: a margin is of its page, a line
+  of its paragraph.
+- **The actions** (`actions.ts`): `ACTIONS` has each once, with its name (a message, whose `.also`
+  has other words it is found by), its icon, its keys (an entry in the table of keys,
+  `shell/keys.svelte.ts`), whether it can be done now, and what does it, which is a call into the
+  part it is of. What they need of the view is what it lends them (`Lent`). `HAS` says which kind
+  of thing has which, in their order. What is drawn on a page from the menu *Add* is in `ADDS`.
+- **`Doing`** (`doing.svelte.ts`) is the table as it is now: what something is done with (`on`), what
+  that has and what of it can be done (`list`), the same as entries of a menu (`items`), and the
+  doing of it (`run`).
+- **What cannot be done now is grey, and is never left out.** What the program cannot do yet
+  has a `can` that says no, and stands by the piece of the plan that brings it in `NOT_YET` in
+  `doing.svelte.test.ts`. That list may only grow shorter: whoever makes one of them takes it
+  out there and gives it a case, which does it in a project, says what it changes, and takes it back
+  by one undo.
+
+`layers.ts` tells all that lies on a page, from front to back, by its map; `finding.ts` is the
+search, over the actions and the settings of `everything/`.
+
+## The panel beside the pages
+
+`panel/Panel.svelte` is of what is taken, or of the document where nothing is (`Adjusting.now`), of
+words that are marked, or of a tie. From the top: the search; the way in, the name and what is told
+of it; its actions; *Applies to*, where what is said holds (`Place`); its settings; and *Layers*.
+
+The settings are those of `everything/`, and nowhere else is there a list of them. What is
+taken and is said otherwise than in the design has rows of its own before them: the design of a page
+(`designs/PageDesign.svelte`), what was adjusted on it (`told/AdjustedHere.svelte`), what a box
+contains (`boxes/Contains.svelte`), what its text is in step with (`in-step/`), which box of a
+text it is (`through/BoxOf.svelte`), and the numbers of pages (`numbers/PageNumbersRows.svelte`).
+Such a row is a `panel/Field.svelte`.
+
+It stands beside the pages as the document pane stands beside a side: with the same width where
+nothing was dragged, and the same line to drag. Whether it is shown and how wide it is are the
+window's (`panes.pagesPanel` in `sides/panes.svelte.ts`), so that nothing on the pages moves when
+something is taken; what of it is open is kept with the view (`panel/state.svelte.ts`). In a view
+that has no room for both it lies over the pages, and is closed there until it is asked for.
+*Levels* stands in its place, and what is taken stands over that.
 
 ## What can be said of it, and where it holds
 
-`Adjusting` (`adjusting.svelte.ts`) reads what is taken, and gives everything the bar and
-the panel show. The plain functions under it are in `adjusting.ts`.
+`Adjusting` (`adjusting.svelte.ts`) reads what is taken, and gives all that the panel shows of
+its settings. The plain functions under it are in `adjusting.ts`.
 
 **A dial** (`Dial`) is one setting of what is taken: its name, its value as it is now, how
-it is turned or chosen, and by which names it is said. The bar has a few (`dialsOf`). The
-panel behind the three dots has all there are, in groups (`everything/`): `settings.ts` has
-every setting once, `groups.ts` which kind of thing has which.
+it is turned or chosen, and by which names it is said. They are in groups (`everything/`):
+`settings.ts` has every setting once, `groups.ts` which kind of thing has which, what is asked for
+most in the first group, which has no name.
 
 **A place** (`Place`) is where what is said holds: here alone, all boxes that a text runs
 through, within one element, or everywhere (`placesOf`). One is shown as chosen; where a dial
@@ -126,7 +173,8 @@ of levels, the numbers of pages and what is added make their own. After a change
 in the text it waits until the writing pauses. When they come:
 
 - `Taking` finds what is taken again in the new pages, and has all that is told of it
-  before any of it is shown, so that the bar does not blink;
+  before any of it is shown, so that the panel does not blink, and a field that is written in is
+  left as it is;
 - the view keeps what was in the middle of it in the middle (`followed` in `laid.ts`);
 - a dial shows the value it was asked for until the pages with it are there.
 
@@ -143,6 +191,8 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 | `Pages` | The pages, their drawings and maps |
 | `Taking` | What is taken, and what a click would take |
 | `Adjusting` | What can be said of it, what is said, and the changes |
+| `Doing` | What can be done with it |
+| `PanelState` | What of the panel is open |
 | `Selecting` | Words selected by dragging |
 | `Drawing` | What is being added, from the menu *Add* |
 | `Through` | What is dragged onto the pages, and the boxes a text runs through |
@@ -155,8 +205,9 @@ reads; what it must keep up with it does from its `follow()`, called as the view
 `designsHere`, which give nothing outside one.
 
 Over each page lie the marks that belong to it, inside the page's own element. What must not
-be cut off at the edge of a page, as the bar, lies over all of them in the same sheet and goes
-with it when it is scrolled.
+be cut off at the edge of a page, as the line of a tie, lies over all of them in the same sheet and
+goes with it when it is scrolled. What does not go with them, as the panel, stands beside the
+scroller.
 
 ## The words of the code
 
@@ -191,8 +242,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 | `drawn.ts`, `painted.ts`, `outlined.ts` | The drawing of a page put on its canvas |
 | `laid.ts` | Where the pages stand in the view, and how large |
 | `under.ts`, `ways.ts`, `taking.svelte.ts` | From a click to what is taken |
-| `adjusting.ts`, `adjusting.svelte.ts` | What can be said of it, and the changes |
-| `TakenBar.svelte`, `bar-place.ts`, `LengthField.svelte` | The bar at what is taken |
+| `adjusting.ts`, `adjusting.svelte.ts` | Where what is said of it can hold, how it is said, and the changes |
 | `Marked.svelte`, `Folds.svelte` | What is marked on a page; where it is folded |
 | `Edges.svelte`, `dragging.ts`, `snapping.ts` | A length changed by dragging an edge; what is dragged takes hold of the edges near it |
 | `drawn-boxes.ts` | A box drawn on a page: how it is kept, carried to another page, and taken away |
@@ -202,15 +252,17 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 
 | Folder | |
 | --- | --- |
-| `everything/` | All that can be said of what is taken, in the panel at the right |
+| `doing/` | What can be done with what is taken: the table of it, a right click, the search, and what lies on a page |
+| `panel/` | The panel beside the pages |
+| `everything/` | All that can be said of what is taken: every setting, which thing has which, and the row of one |
 | `fields/` | The fields that a setting is changed in |
-| `boxes/` | What a box contains, the style of its text, taking it away; on which page an element has its box |
+| `boxes/` | What a box contains, the style of its text, whether it can be taken away; on which page an element has its box |
 | `moving/` | Dragging: a box to another place or size, or to another page; a picture out of its text; the number of a heading off its name; how near text comes |
 | `through/` | An element or an image dragged onto the pages; the boxes a text runs through, and their order |
 | `adding/` | Drawing a box, a picture, a line or a shape |
 | `selecting/` | Words selected and copied |
 | `designs/` | The design of a page, chosen or made |
-| `all/` | All pages, small; the menu of a page; pages moved by hand |
+| `all/` | All pages, small; pages moved by hand |
 | `levels/` | The panel of levels and other parts |
 | `numbers/` | The numbers of pages |
 | `told/` | Marks beside what is wrong, with ways to mend it; what was adjusted by hand on a page |
@@ -224,7 +276,7 @@ Lengths are in points from the top left corner of the page, pages are counted fr
 
 **What is taken is told by its place in the text**, never by its number on the page. The
 pages are made again all the time, and what is taken must be found in the new ones
-(`renewed`). Where its text has been changed it is let go of. *Else* the bar comes to speak of
+(`renewed`). Where its text has been changed it is let go of. *Else* the panel comes to speak of
 another paragraph.
 
 **What was asked for may come too late.** Every answer of the engine takes a moment, and
@@ -249,8 +301,8 @@ path written here: what is said of a level or of the numbers of pages (`levels/l
 in. What is said of such a page alone is tied to the first letter of its text, and the box of
 the running text cannot be taken from it, since that letter would go with it.
 
-**A press on the bar leaves the keys with the pages**, and what is dragged a few pixels is
-still a click: each has a `STILL` for it. A drag that moved something swallows the click that
+**A press on an action, on the way in or on a layer leaves the keys with the pages**, and what is
+dragged a few pixels is still a click: each has a `STILL` for it. A drag that moved something swallows the click that
 the browser makes of it.
 
 **Only the pages near the view stand in the document**, and nothing is worked out for all pages
@@ -263,11 +315,12 @@ wait for something are elements over the canvas. What is to be printed is said i
 and drawn by the engine.
 
 **The attributes `data-…` are what the scripts of `e2e/` find things by**, and some of the code
-too (`[data-page]`, `[data-taken-bar]`, `[data-edge]`). One that is given another name is given
-it there as well.
+too (`[data-page]`, `[data-panel-of]`, `[data-edge]`). One that is given another name is given
+it there as well. How the panel, an action and a setting are found is written once, in
+`e2e/harness.mjs` (`app.panel`).
 
 **The small numbers were tuned by hand**: how near an edge takes hold, how long the pointer
-rests, how far the bar stands from what is taken. They are not changed in passing.
+rests. They are not changed in passing.
 
 ## Where a change is made
 
@@ -275,14 +328,19 @@ rests, how far the bar stands from what is taken. They are not changed in passin
   `everything/settings.ts` and `groups.ts`, with its words in `locales/en/` and `locales/nb/`.
 - **A new way of changing a setting**: a kind in `DialOf` (`adjusting.ts`), a field in `fields/`,
   and its row in `everything/Row.svelte`.
-- **Another dial in the bar**: `dialsOf` in `adjusting.ts`.
+- **A setting that is asked for more, or less**: the first group of its kind in `everything/groups.ts`
+  stands open.
+- **Something that can be done**: `ACTIONS` and `HAS` in `doing/actions.ts`, its words in
+  `locales/en/doing.ftl` and `nb`, its keys in `shell/keys.svelte.ts`, and its case in
+  `doing/doing.svelte.test.ts`.
+- **A new kind of thing**: `doing/things.ts`, `HAS`, and what it is called in `doing/finding.ts`.
 - **What a click takes**: `rightUnder` and `inBox` in `under.ts` for which thing, `inwards` in
   `ways.ts` for how far in.
 - **What can be dragged**: `edgesOf` in `dragging.ts` for one length by an edge;
   `moving/Dragged.svelte` for all else.
-- **Something new that is added**: `Added` and `saidOf` in `adding/adding.ts`, and
-  `adding/AddButton.svelte`.
-- **An action on a page**: `all/menu.ts`, and `laying.ts` for what it asks of the engine.
+- **Something new that is added**: `Added` and `saidOf` in `adding/adding.ts`, and `ADDS` in
+  `doing/actions.ts`.
+- **What is done to a page by hand**: `laying.ts` for what it asks of the engine.
 - **Something that another part of the window needs**: a line in `index.ts`, or in `before.ts` where
   a window that shows no pages needs it.
 - **Something new asked of the engine**: `crates/pages/README.md`, *Where a change is made*.
@@ -297,8 +355,9 @@ The tests of a file stand beside it. All of them take some nine seconds:
 | `door.test.ts` | The doors, what is loaded with them, and that there is no circle |
 | `under.test.ts`, `ways.test.ts` | What a click takes. The second goes through whole pages that the engine made (`tests/page-maps/`), and takes everything on them |
 | `everything/groups.test.ts` | That every setting the engine knows can be found and changed |
+| `doing/doing.svelte.test.ts` | The table: each action with each thing that has it, done and undone in a project; and what comes later |
 | `adjusting.svelte.test.ts` | What each change writes in the project, and that it is undone |
-| `PagesView.svelte.test.ts` | The view, the bar and the panel in a browser made for tests, with an engine that answers from a list |
+| `PagesView.svelte.test.ts` | The view and the panel in a browser made for tests, with an engine that answers from a list |
 
 What several tests use is in `fixtures.ts` (a table and its lines, as a map tells of them) and
 `fields/testing.ts` (a field mounted as the panel has it).

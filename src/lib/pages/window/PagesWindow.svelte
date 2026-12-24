@@ -26,6 +26,7 @@
   import { asItCloses, beforeClose } from '$lib/ui/closing';
   import { projects } from '$lib/projects/projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
+  import { panes } from '$lib/sides/panes.svelte';
   import { windowPlace } from '$lib/state/window-place';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -45,6 +46,9 @@
 
   /** What the pages are in, as a side has a key. */
   const HERE = 'pages-window';
+
+  // The panel beside the pages is here as it is in the main window, which keeps it.
+  panes.take(untrack(() => settings.value.arrangement));
 
   // ---- what is shown ----
 

@@ -16,7 +16,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, pointer, remade, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, pointer, remade, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -33,7 +33,7 @@ writeFileSync(
 );
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Bay.jpg'));
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 const pages = (call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
 const telling = (call, ...args) => app.execAsync(`return await window.__glaukopisTold.${call}`, ...args);
 const undo = () => remade(app, () => app.keys(['Control', 'z']));
@@ -141,7 +141,7 @@ try {
   // Made larger, by its corner.
   await openMark('over');
   await app.click('[data-mend="larger"]');
-  await until('the box to be taken', async () => (await bar(app))?.is === 'box');
+  await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   check('Make the box larger takes it, with its corners to drag', await app.exists('[data-box-handle="foot-right"]'));
   check('and its words are not said again while it is taken', !(await wordsShown()));
   const corner = await middleOf('[data-box-handle="foot-right"]');
@@ -245,15 +245,15 @@ try {
 
   // ==== what was adjusted by hand on a page ====
   const log = (await thingsOn(app)).find((thing) => thing.words.startsWith('Log2'));
-  // A line, as the bar asks it: the paragraph is taken, then its line, and Looser is pressed.
+  // A line, as the panel asks it: the paragraph is taken, then its line, and Looser is pressed.
   const there = await wordAt(app, 'Log2');
   await click(app, there);
-  await until('the paragraph to be taken', async () => (await bar(app))?.is === 'thing');
+  await until('the paragraph to be taken', async () => (await takenNow(app))?.is === 'thing');
   await click(app, there);
-  await until('the line to be taken', async () => (await bar(app))?.is === 'line');
-  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  await until('the line to be taken', async () => (await takenNow(app))?.is === 'line');
+  await remade(app, () => app.panel.more('spaces'));
   await app.press('Escape');
-  // A space after its first word fixed, and some of its words made larger, as the bar would.
+  // A space after its first word fixed, and some of its words made larger, as the panel would.
   const first = log.lines[0].words[0];
   const steps = log.place.steps;
   await remade(app, () => telling('adjust(arguments[0], arguments[1])', ids.log, { on: 'space', from: { steps, at: first[3] }, said: { width: 1.9 } }));
@@ -261,18 +261,17 @@ try {
   const logPage = (await thingsOn(app)).find((thing) => thing.words.startsWith('Log2')).page;
   const ids_ = await telling(`adjusted(${logPage})`);
   check('the core tells the three that act on the page', ids_.length === 3, JSON.stringify(ids_));
-  // The page is taken by the path, from its margin, and everything about it opened by its three dots.
+  // The page is taken by the way in, from its margin, and the panel is of it.
   await toPage(logPage);
   await click(app, await at(logPage, 20, 300));
-  await until('the margin to be taken', async () => (await bar(app))?.is === 'margin');
-  await app.click('[data-taken-bar] button[data-step="page"]');
-  await until('the page to be taken', async () => (await bar(app))?.is === 'page');
-  await app.click('[data-taken-bar] [data-everything-open]');
+  await until('the margin to be taken', async () => (await takenNow(app))?.is === 'margin');
+  await app.panel.step('page');
+  await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
   await app.waitFor('[data-told-list="page"]', 5000);
   const listed = () =>
     app.exec(`return [...document.querySelectorAll('[data-told-list] li')].map((li) => ({ id: li.dataset.adjusted, sleeping: li.classList.contains('sleeping'), words: li.querySelector('.what').textContent.replace(/\\s+/g, ' ').trim() }))`);
   let list = await listed();
-  check('everything about the page begins with what was adjusted on it by hand', list.length === 3, JSON.stringify(list));
+  check('the panel of the page has what was adjusted on it by hand', list.length === 3, JSON.stringify(list));
   check('a line, by its words and Looser', list.some((one) => /^Line: “Log2 begins, and the ice.*” Looser$/.test(one.words)), JSON.stringify(list.map((one) => one.words)));
   check('a space, by the words about it and what it is fixed at', list.some((one) => /^Space: “.*” Fixed at 1[.,]9 pt$/.test(one.words)));
   check('some words, by what they are and what was said', list.some((one) => /^Word: “Log2” Size: 12 pt$/.test(one.words)));
@@ -307,7 +306,7 @@ try {
   check('the whole document lists them page by page', pagesListed.length === 2, JSON.stringify(pagesListed));
   await app.screenshot('told-whole');
   await app.click(`[data-told-page="${page}"]`);
-  await until('that page to be taken', async () => (await bar(app).catch(() => null))?.is === 'page' || (await app.exists('[data-told-list="page"]')));
+  await until('that page to be taken', async () => (await takenNow(app).catch(() => null))?.is === 'page' || (await app.exists('[data-told-list="page"]')));
   check('a page of it is gone to, and the list is of that page again', await app.exists('[data-told-list="page"]'));
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));

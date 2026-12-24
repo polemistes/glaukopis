@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The bar of the number of a page that is taken, the box that prints it:
+   * The numbers of the pages, in the panel of the box that prints them on the page that is taken:
    * whether it is shown, whether the page is counted, what this page is, how
    * the numbers are written, and where that holds. What is shown is what the
    * page comes to; what is changed is said at the place chosen, which is where
@@ -13,9 +13,10 @@
   import { t } from '$lib/i18n';
   import { levelsAt } from '$lib/document/levels';
   import { openMenu } from '$lib/ui/menu.svelte';
+  import IconButton from '$lib/ui/IconButton.svelte';
   import Select from '$lib/ui/Select.svelte';
-  import { tooltip } from '$lib/ui/tooltip';
   import type { Adjusting } from '../adjusting.svelte';
+  import Field from '../panel/Field.svelte';
   import { elementName } from '../told';
   import {
     adjustmentAt,
@@ -138,163 +139,142 @@
 </script>
 
 <div class="numbers" data-page-numbers={place.hold}>
-  <span class="switched">
-    <span class="name">{t('pages-numbers-shown')}</span>
+  <h3>{t('pages-numbers')}</h3>
+  <Field name={t('pages-numbers-holds')}>
     <button
       type="button"
-      class="switch"
-      role="switch"
-      aria-checked={numbers.shown}
+      class="where"
+      aria-haspopup="menu"
+      aria-label={t('pages-numbers-holds')}
+      data-numbers-holds={place.hold}
+      onclick={holdsMenu}
+    >
+      <span>{named}</span>
+      <ChevronDown size={12} />
+    </button>
+    {#if has}
+      <IconButton
+        label={t('pages-let-go')}
+        size="sm"
+        data-numbers-let-go
+        onclick={() => {
+          sayAt(project, at, place, {});
+          onkeys();
+        }}><RotateCcw size={12} /></IconButton
+      >
+    {/if}
+  </Field>
+  <Field name={t('pages-numbers-shown')}>
+    <input
+      type="checkbox"
       aria-label={t('pages-numbers-shown')}
+      checked={numbers.shown}
       data-numbers-shown
-      onclick={() => say({ shown: !numbers.shown })}
-    >
-      <span class="knob"></span>
-    </button>
-  </span>
-  <span class="switched">
-    <span class="name">{t('pages-numbers-counted')}</span>
-    <button
-      type="button"
-      class="switch"
-      role="switch"
-      aria-checked={numbers.counted}
+      onchange={() => say({ shown: !numbers.shown })}
+    />
+  </Field>
+  <Field name={t('pages-numbers-counted')}>
+    <input
+      type="checkbox"
       aria-label={t('pages-numbers-counted')}
+      checked={numbers.counted}
       data-numbers-counted
-      onclick={() => say({ counted: !numbers.counted })}
-    >
-      <span class="knob"></span>
-    </button>
-  </span>
-  <span class="rule" role="separator"></span>
-  <label class="field">
-    <span class="name">{t('pages-numbers-this-page')}</span>
+      onchange={() => say({ counted: !numbers.counted })}
+    />
+  </Field>
+  <Field name={t('pages-numbers-this-page')}>
     {#key `${page} ${numbers.number}`}
       <input
         type="number"
         min="1"
         value={numbers.number}
         disabled={!numbers.counted}
+        aria-label={t('pages-numbers-this-page')}
         data-numbers-from
         onchange={(event) => say({ from: numberOf(event) })}
       />
     {/key}
-  </label>
-  <span class="chosen" data-numbers-written>
-    <Select
-      value={written}
-      options={forms}
-      size="sm"
-      ariaLabel={t('pages-numbers-written')}
-      onchange={(value) => {
-        own = value === OWN;
-        if (!own) say({ written: value });
-      }}
-    />
-  </span>
-  {#if written === OWN}
-    {#key numbers.written}
-      <input
-        class="own"
-        value={isUsual(numbers.written) ? '' : numbers.written}
-        placeholder="A-1"
-        aria-label={t('pages-numbers-written')}
-        data-numbers-own
-        onchange={(event) => {
-          const value = (event.currentTarget as HTMLInputElement).value.trim();
-          say({ written: value || undefined });
+  </Field>
+  <Field name={t('pages-numbers-written')}>
+    <span class="chosen" data-numbers-written>
+      <Select
+        value={written}
+        options={forms}
+        size="sm"
+        ariaLabel={t('pages-numbers-written')}
+        onchange={(value) => {
+          own = value === OWN;
+          if (!own) say({ written: value });
         }}
       />
-    {/key}
-  {/if}
-  <button
-    type="button"
-    class="tool where"
-    aria-haspopup="menu"
-    aria-label={t('pages-numbers-holds')}
-    data-numbers-holds={place.hold}
-    onclick={holdsMenu}
-  >
-    <span class="place">{named}</span>
-    <ChevronDown size={12} />
-  </button>
-  <button
-    type="button"
-    class="tool"
-    class:unseen={!has}
-    disabled={!has}
-    aria-label={t('pages-let-go')}
-    data-numbers-let-go
-    use:tooltip={{ text: t('pages-let-go'), side: 'bottom' }}
-    onclick={() => {
-      sayAt(project, at, place, {});
-      onkeys();
-    }}
-  >
-    <RotateCcw size={13} />
-  </button>
+    </span>
+    {#if written === OWN}
+      {#key numbers.written}
+        <input
+          class="own"
+          value={isUsual(numbers.written) ? '' : numbers.written}
+          placeholder="A-1"
+          aria-label={t('pages-numbers-written')}
+          data-numbers-own
+          onchange={(event) => {
+            const value = (event.currentTarget as HTMLInputElement).value.trim();
+            say({ written: value || undefined });
+          }}
+        />
+      {/key}
+    {/if}
+  </Field>
 </div>
 
 <style>
   .numbers {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    margin: 6px 0 14px;
   }
-  .switched,
-  .field {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .name {
-    color: var(--ink-soft);
-  }
-  .rule {
-    width: 1px;
-    align-self: stretch;
-    background: var(--line);
+  h3 {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
   input {
     width: 4.5em;
-    font: inherit;
     padding: 2px 6px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-s);
     background: var(--paper);
     color: var(--ink);
+    font: inherit;
   }
-  input.own {
-    width: 6em;
-  }
-  .switch {
-    position: relative;
-    width: 28px;
+  input[type='checkbox'] {
+    width: 16px;
     height: 16px;
-    border: none;
-    border-radius: 8px;
+    margin: 0;
     padding: 0;
-    background: var(--line-strong);
+    accent-color: var(--accent);
+  }
+  .chosen {
+    display: inline-flex;
+    min-width: 0;
+  }
+  .where {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: inherit;
     cursor: pointer;
   }
-  .switch[aria-checked='true'] {
-    background: var(--accent-strong);
+  .where:hover {
+    border-color: var(--line-strong);
   }
-  .switch .knob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: white;
-    transition: left 0.1s;
-  }
-  .switch[aria-checked='true'] .knob {
-    left: 14px;
-  }
-  .unseen {
-    visibility: hidden;
+  .where span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 </style>

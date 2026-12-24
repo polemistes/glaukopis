@@ -2,14 +2,14 @@
   /**
    * The pages of a document in a side, or in a window of their own
    * (`window/PagesWindow.svelte`), read and scrolled as a book: one under
-   * another, or two that face each other beside each other. Nothing stands here
-   * but the pages, until something on them is clicked: then that is marked out
-   * (`Marked.svelte`), with a small bar at it, by which it is adjusted
-   * (`TakenBar.svelte`; what can be taken, and what a click takes, is in
-   * `ways.ts`, what can be adjusted in `adjusting.ts`), and by which one goes
-   * where words lead (`leading.ts`), as Ctrl and a click does at once. How the
-   * pages are shown is chosen in the bar of the side (`PagesTools.svelte`),
-   * which reads this view by the functions it exports.
+   * another, or two that face each other beside each other. What is clicked on
+   * them is marked out (`Marked.svelte`; what can be taken, and what a click takes,
+   * is in `ways.ts`), and beside them stands the panel (`panel/Panel.svelte`), with
+   * what can be done with it (`doing/`) and all that can be said of it
+   * (`adjusting.ts`), or of all that is typeset where nothing is taken: so nothing
+   * on the pages moves when something is taken. How the pages are shown is chosen
+   * in the bar of the side (`PagesTools.svelte`), which reads this view by the
+   * functions it exports.
    *
    * Each page has its place from its size, and only those in view and near it
    * stand in the document, so that a book of a thousand pages is scrolled as
@@ -18,6 +18,7 @@
    * one writes in the text beside.
    */
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
+  import LayoutTemplate from '@lucide/svelte/icons/layout-template';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
   import {
@@ -39,22 +40,28 @@
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/api/pages';
   import { isMade } from '$lib/project/model/spots';
+  import { sideWidth } from '$lib/sides/layout';
+  import { panes } from '$lib/sides/panes.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { testHook } from '$lib/shell/testing';
   import Button from '$lib/ui/Button.svelte';
+  import Divider from '$lib/ui/Divider.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
+  import type { MenuItem } from '$lib/ui/menu.svelte';
   import { notify, notifyError } from '$lib/ui/toast.svelte';
   import { levelsAt } from '$lib/document/levels';
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';
-  import { letGoByKeys } from './boxes/back';
+  import { Doing } from './doing/doing.svelte';
+  import { rightClick } from './doing/right-click';
+  import Panel from './panel/Panel.svelte';
+  import { PanelState } from './panel/state.svelte';
   import { tellTheList } from './boxes/in-the-list.svelte';
   import { drawn } from './drawn';
   import Edges from './Edges.svelte';
-  import Everything from './everything/Everything.svelte';
   import { taken, wantedOnPages } from './going.svelte';
   import {
     AROUND,
@@ -78,7 +85,6 @@
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
   import { chooseFont, fontsTold } from '$lib/document/carrying-fonts';
-  import TakenBar from './TakenBar.svelte';
   import { numbersUi, tellNumbers } from './numbers/asked.svelte';
   import PageNumbersPopover from './numbers/PageNumbersPopover.svelte';
   import { Taking, type Point } from './taking.svelte';
@@ -92,7 +98,6 @@
   import { thereOn, type LevelOf } from './ways';
   import Levels from './levels/Levels.svelte';
   import { levelsAsked, levelsTaken } from './levels/asked.svelte';
-  import { keyOf } from '$lib/shell/keys.svelte';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
   import Designing from './designs/Designing.svelte';
@@ -104,6 +109,7 @@
   import Marks from './told/Marks.svelte';
   import { Telling } from './told/telling.svelte';
   import Words from './told/Words.svelte';
+  import TieAsked from './ties/TieAsked.svelte';
   import Ties from './ties/Ties.svelte';
   import { Tying } from './ties/tying.svelte';
   import ChoosingTypes from './choosing/Choosing.svelte';
@@ -202,20 +208,43 @@
 
   // The designs of the pages, another chosen for a page and one made of it (`designs/`).
   // svelte-ignore state_referenced_locally
-  holdDesigns({ key, project, at, pages, taking, adjusting });
+  holdDesigns({
+    key,
+    project,
+    at,
+    pages,
+    taking,
+    adjusting,
+    panel: () => {
+      if (!panelOpen) showPanel(true);
+      return panelEl ?? null;
+    },
+  });
 
-  // ---- everything about what is taken ----
+  // ---- the panel beside the pages ----
 
-  /** So wide is what is shown of it, beside the pages where there is room for both, and else over them. */
+  /** As wide as what stands beside a side is where nothing was dragged. */
   const PANEL = 340;
+  /** So wide must the view be for the panel to stand beside the pages: else it lies over them. */
   const BOTH = 700;
   let wide = $state(0);
-  /** Whether what each level does is shown (`levels/`), in the same place: everything about what is taken stands over it. */
+  /** Whether what each level does is shown (`levels/`), in the same place: what is taken stands over it. */
   let levelsShown = $state(false);
-  const beside_ = $derived((adjusting.whole || levelsShown) && wide >= BOTH);
-  function everything(shown: boolean) {
-    adjusting.whole = shown;
-    void taking.whole(shown);
+  const panelState = new PanelState();
+  let panelEl = $state<HTMLElement>();
+  /** There is room for it beside the pages: it is then shown or not in every view alike, as the window keeps it. */
+  const roomy = $derived(wide >= BOTH);
+  /** Where it lies over the pages it is shown only once it was asked for there. */
+  let over = $state(false);
+  const panelOpen = $derived(roomy ? panes.pagesPanel : over);
+  /** Something stands in its place. */
+  const beside_ = $derived(roomy && (panelOpen || levelsShown));
+  const panelWidth = $derived(sideWidth(panes.pagesPanelWidth || PANEL, 0, wide || 2 * PANEL));
+
+  /** The panel is shown, or closed; opened again it is as it was. */
+  function showPanel(shown: boolean) {
+    if (roomy) panes.pagesPanel = shown;
+    else over = shown;
     // A kind and a level are taken only to show everything about them.
     if (!shown && (taking.taken?.over === 'kind' || taking.taken?.over === 'level')) taking.letGo();
     // What it is about stays in view, though the pages are now narrower.
@@ -224,19 +253,29 @@
       if (shown && at) bringIntoView(taking.taken!.page, at);
     });
   }
+  $effect.pre(() => {
+    const shown = panelOpen;
+    untrack(() => {
+      adjusting.whole = shown;
+      void taking.whole(shown);
+    });
+  });
+  function movePanel(dx: number) {
+    panes.pagesPanelWidth = sideWidth(panelWidth, dx, wide);
+  }
 
   /** Shows everything about a kind, which is taken where the pages are; nothing is marked of it on them. */
   async function lookOf(kind: KindOf) {
     allPages.show(false);
     if (choosing.shown) showChoosing(false);
     taking.take({ over: 'kind', kind, page: Math.max(1, asked) });
-    everything(true);
+    showPanel(true);
   }
 
   /** Shows everything about the number, the name or the first paragraph of a level, over the panel of levels. */
   function lookOfLevel(level: LevelOf) {
     taking.take({ over: 'level', level, page: Math.max(1, asked) });
-    everything(true);
+    showPanel(true);
   }
 
   /** Shows everything about what every name has, the style `heading`, over the panel of levels. */
@@ -246,7 +285,7 @@
       kind: { id: 'heading', family: 'paragraph' },
       page: Math.max(1, asked),
     });
-    everything(true);
+    showPanel(true);
   }
 
   /**
@@ -262,8 +301,8 @@
   /** Shows what each level does beside the pages, or not. */
   function showLevels(shown: boolean) {
     if (shown) {
-      if (adjusting.whole) everything(false);
       taking.letGo();
+      tying.letGo();
       allPages.show(false);
       showChoosing(false);
     }
@@ -490,7 +529,7 @@
   // Where the panel takes of the room or gives it back, the pages are laid out anew at once, before
   // the browser finds that they have another.
   $effect(() => {
-    void beside_;
+    void [beside_, panelWidth];
     untrack(measure);
   });
 
@@ -638,7 +677,7 @@
   function onpointerdown(event: PointerEvent, n: number) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
-    if ((event.target as Element).closest('[data-taken-bar], [data-edge], button, input')) return;
+    if ((event.target as Element).closest('[data-edge], button, input')) return;
     const point = pointAt(event, n);
     const way = taking.taken;
     const map = pages.mapNow(n);
@@ -664,20 +703,6 @@
     };
     window.addEventListener('click', onclick, true);
     return () => window.removeEventListener('click', onclick, true);
-  });
-
-  // Ctrl+C copies the words selected, where the pages have the keys and no field in them has.
-  onMount(() => {
-    const onkeydown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
-      if (keyOf(event) !== 'c' || !selecting.has || event.defaultPrevented || !here()) return;
-      const on = document.activeElement as HTMLElement | null;
-      if (on?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      event.preventDefault();
-      selecting.copy();
-    };
-    window.addEventListener('keydown', onkeydown);
-    return () => window.removeEventListener('keydown', onkeydown);
   });
 
   function onclick(event: MouseEvent, n: number) {
@@ -723,7 +748,7 @@
 
   /** A click beside the pages lets go of what is taken. */
   function outside(event: MouseEvent) {
-    if ((event.target as Element).closest('[data-page], [data-taken-bar]')) return;
+    if ((event.target as Element).closest('[data-page]')) return;
     taking.letGo();
     selecting.clear();
   }
@@ -744,19 +769,17 @@
         showChoosing(false);
         return;
       }
-      if (!taking.taken && !adjusting.whole && !levelsShown) return;
+      // First what is taken, and then the levels, and then the panel where it lies over the pages.
+      if (!taking.taken && !levelsShown && !(over && !roomy)) return;
       event.preventDefault();
-      // First what is taken, and then what is shown about it, and then the levels.
       if (taking.taken) taking.letGo();
-      else if (adjusting.whole) everything(false);
-      else showLevels(false);
+      else if (levelsShown) showLevels(false);
+      else showPanel(false);
       scroller?.focus({ preventScroll: true });
     };
     window.addEventListener('keydown', onkeydown);
     return () => window.removeEventListener('keydown', onkeydown);
   });
-  // Delete and Backspace take away a box that is taken, and what it contained is in the text again.
-  onMount(() => letGoByKeys(adjusting, here));
 
   /** Where a letter that was asked for stands, lit for a moment. */
   let lit = $state.raw<Found | null>(null);
@@ -951,15 +974,46 @@
     pages: () => pages.pages,
     letGo: () => {
       taking.letGo();
-      if (adjusting.whole) everything(false);
       drawing.giveUp();
     },
     toPage,
     showAt: (found) => void showAt(found, ++asking),
-    take: (n) => taking.take({ page: n }),
+    take: (n) => {
+      void taking.take({ page: n });
+      showPanel(true);
+    },
     focus: () => scroller?.focus({ preventScroll: true }),
   });
   allPages.follow();
+
+  // ---- what can be done with what is taken (`doing/`): the panel, a right click and the keys read it ----
+
+  // svelte-ignore state_referenced_locally
+  const doing = new Doing({
+    project,
+    at,
+    pages,
+    taking,
+    adjusting,
+    selecting,
+    tying,
+    pageNow: () => page,
+    lay: (n, what) => allPages.lay(n, what),
+    add: (added) => void drawing.choose(added),
+  });
+  onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));
+
+  /** The menu of a page where all of them are shown: what can be done with it, and its design, which is gone to. */
+  const itemsOfPage = (n: number): MenuItem[] => [
+    ...doing.items({ thing: 'page', way: { page: n } }),
+    { kind: 'separator' },
+    {
+      label: t('pages-all-design'),
+      icon: LayoutTemplate,
+      disabled: !pages.pages[n - 1]?.laid,
+      action: () => allPages.designOf(n),
+    },
+  ];
 
   // ---- a document type chosen, each as a page of this document (`choosing/`), over the pages too ----
 
@@ -975,7 +1029,6 @@
       return;
     }
     taking.letGo();
-    if (adjusting.whole) everything(false);
     levelsShown = false;
     drawing.giveUp();
     allPages.show(false);
@@ -1012,7 +1065,7 @@
     else if (line.kind === 'moved') toPage(line.page);
   }
 
-  // ---- for the bar ----
+  // ---- for the bar over the pages ----
 
   /** The page in view, counted from one; nought before there are any. */
   export const pageNow = () => page;
@@ -1050,175 +1103,219 @@
   /** Whether what each level does is shown beside the pages; and it is, or not. */
   export const levelsOpen = () => levelsShown;
   export { showLevels };
+  /** Whether the panel beside the pages is shown; and it is, or not. */
+  export const panelShown = () => panelOpen;
+  export { showPanel };
   export { toPage, zoomTo, zoomBy, setTwo };
 </script>
 
-<div
-  class="pages-view"
-  class:beside={beside_}
-  style:--panel="{PANEL}px"
-  data-pages={count}
-  bind:clientWidth={wide}
->
-  {#if !count && pages.failure !== null}
-    <EmptyState icon={TriangleAlert} title={t('pages-not-made')} text={pages.failure}>
-      <Button onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
-    </EmptyState>
-  {/if}
-  <!-- What is taken is reached by the pointer; Escape lets go of it, and the bar at it has the keys of buttons. -->
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
-  <div
-    class="scroller"
-    class:empty={!count}
-    style:visibility={allPages.shown || choosing.shown ? 'hidden' : null}
-    bind:this={scroller}
-    {onscroll}
-    onclick={outside}
-    tabindex="0"
-    role="document"
-    aria-label={t('pages-title')}
-    data-pages-scroller
-  >
-    {#if count}
-      <div
-        class="sheet"
-        style:width="{laid.width}px"
-        style:height="{laid.height}px"
-        bind:this={sheet}
-      >
-        {#each drawnPages as n (n)}
-          {@const i = n - 1}
-          {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
-          <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
-          <div
-            class="page"
-            class:left={facing && n % 2 === 0}
-            class:right={facing && n % 2 === 1}
-            role="img"
-            aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
-            data-page={n}
-            style:left="{laid.lefts[i]}px"
-            style:top="{laid.tops[i]}px"
-            style:width="{laid.widths[i]}px"
-            style:height="{laid.heights[i]}px"
-            onpointerdown={(event) => onpointerdown(event, n)}
-            onpointermove={(event) => onpointermove(event, n)}
-            onpointerleave={() => taking.out()}
-            onclick={(event) => onclick(event, n)}
-            ondblclick={(event) => void ondblclick(event, n)}
-            oncontextmenu={(event) => allPages.menu(event, n)}
-          >
-            <canvas
-              aria-hidden="true"
-              use:drawn={{
-                svg: pages.picture(n),
-                width: laid.widths[i],
-                height: laid.heights[i],
-              }}
-            ></canvas>
-            <Folds folds={pages.pages[i].folds} {scale} />
-            {#if pages.pages[i].waits?.length}
-              <Waiting waits={pages.pages[i].waits!} {scale} />
-            {/if}
-            {#if bordered.shown && bordered.maps.get(n)}
-              <Borders map={bordered.maps.get(n)!} {scale} />
-            {/if}
-            {#if selecting.has}
-              {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
-              {#if map}<Selected lit={selecting.litOn(map)} size={pages.pages[i]} />{/if}
-            {/if}
-            {#if taking.taken || taking.next}
-              {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
-              {#if map}
-                <Marked
-                  {map}
-                  size={pages.pages[i]}
-                  {scale}
-                  taken={taking.taken}
-                  next={taking.next?.page === n ? taking.next : null}
-                />
-                {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
-                {#if taking.taken?.page === n}<Dragged {adjusting} {taking} {scale} {across} />{/if}
+<div class="pages-view" data-pages={count} bind:clientWidth={wide}>
+  <div class="stage">
+    {#if !count && pages.failure !== null}
+      <EmptyState icon={TriangleAlert} title={t('pages-not-made')} text={pages.failure}>
+        <Button onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
+      </EmptyState>
+    {/if}
+    <!-- What is taken is reached by the pointer; Escape lets go of it, and the panel beside the pages has the keys of buttons. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+    <div
+      class="scroller"
+      class:empty={!count}
+      style:visibility={allPages.shown || choosing.shown ? 'hidden' : null}
+      bind:this={scroller}
+      {onscroll}
+      onclick={outside}
+      tabindex="0"
+      role="document"
+      aria-label={t('pages-title')}
+      data-pages-scroller
+    >
+      {#if count}
+        <div
+          class="sheet"
+          style:width="{laid.width}px"
+          style:height="{laid.height}px"
+          bind:this={sheet}
+        >
+          {#each drawnPages as n (n)}
+            {@const i = n - 1}
+            {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+            <div
+              class="page"
+              class:left={facing && n % 2 === 0}
+              class:right={facing && n % 2 === 1}
+              role="img"
+              aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
+              data-page={n}
+              style:left="{laid.lefts[i]}px"
+              style:top="{laid.tops[i]}px"
+              style:width="{laid.widths[i]}px"
+              style:height="{laid.heights[i]}px"
+              onpointerdown={(event) => onpointerdown(event, n)}
+              onpointermove={(event) => onpointermove(event, n)}
+              onpointerleave={() => taking.out()}
+              onclick={(event) => onclick(event, n)}
+              ondblclick={(event) => void ondblclick(event, n)}
+              oncontextmenu={(event) => void rightClick(doing, event, pointAt(event, n))}
+            >
+              <canvas
+                aria-hidden="true"
+                use:drawn={{
+                  svg: pages.picture(n),
+                  width: laid.widths[i],
+                  height: laid.heights[i],
+                }}
+              ></canvas>
+              <Folds folds={pages.pages[i].folds} {scale} />
+              {#if pages.pages[i].waits?.length}
+                <Waiting waits={pages.pages[i].waits!} {scale} />
               {/if}
-            {/if}
-            {#if lit?.page === n}
-              <div
-                class="lit"
-                data-lit
-                style:left="{lit.x * scale - 3}px"
-                style:top="{lit.y * scale - 2}px"
-                style:width="{lit.width * scale + 6}px"
-                style:height="{lit.height * scale + 4}px"
-              ></div>
-            {/if}
-            <Marks {telling} {pages} about={adjusting.about} {n} size={pages.pages[i]} {scale} />
-            {#if kept && pages.pages[i].given?.length}
-              <KeptMarks
-                {pages}
-                {n}
-                given={pages.pages[i].given!}
-                pointed={keptPointed?.kind === 'given' && keptPointed.page === n
-                  ? keptPointed.at
-                  : null}
-                {scale}
-              />
-            {/if}
-          </div>
-        {/each}
-        {#if acrossShown && (holding !== null || acrossShown.made === pages.pages)}
-          <ShownAcross shown={acrossShown} {laid} {scale} />
-        {/if}
-        <Designing {laid} {scale} drawnPages={near.near} />
-        {#if numbersUi.asked?.shown === numbersShown}
-          <PageNumbersPopover
-            shown={numbersShown}
-            element={numbersUi.asked.element}
-            anchor={numbersUi.asked.anchor}
-            onclose={() => (numbersUi.asked = null)}
-          />
-        {/if}
-        {#if taking.taken && !adjusting.whole}
-          <TakenBar
+              {#if bordered.shown && bordered.maps.get(n)}
+                <Borders map={bordered.maps.get(n)!} {scale} />
+              {/if}
+              {#if selecting.has}
+                {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
+                {#if map}<Selected lit={selecting.litOn(map)} size={pages.pages[i]} />{/if}
+              {/if}
+              {#if taking.taken || taking.next}
+                {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
+                {#if map}
+                  <Marked
+                    {map}
+                    size={pages.pages[i]}
+                    {scale}
+                    taken={taking.taken}
+                    next={taking.next?.page === n ? taking.next : null}
+                  />
+                  {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
+                  {#if taking.taken?.page === n}<Dragged
+                      {adjusting}
+                      {taking}
+                      {scale}
+                      {across}
+                    />{/if}
+                {/if}
+              {/if}
+              {#if lit?.page === n}
+                <div
+                  class="lit"
+                  data-lit
+                  style:left="{lit.x * scale - 3}px"
+                  style:top="{lit.y * scale - 2}px"
+                  style:width="{lit.width * scale + 6}px"
+                  style:height="{lit.height * scale + 4}px"
+                ></div>
+              {/if}
+              <Marks {telling} {pages} about={adjusting.about} {n} size={pages.pages[i]} {scale} />
+              {#if kept && pages.pages[i].given?.length}
+                <KeptMarks
+                  {pages}
+                  {n}
+                  given={pages.pages[i].given!}
+                  pointed={keptPointed?.kind === 'given' && keptPointed.page === n
+                    ? keptPointed.at
+                    : null}
+                  {scale}
+                />
+              {/if}
+            </div>
+          {/each}
+          {#if acrossShown && (holding !== null || acrossShown.made === pages.pages)}
+            <ShownAcross shown={acrossShown} {laid} {scale} />
+          {/if}
+          <Designing {laid} {scale} drawnPages={near.near} />
+          {#if numbersUi.asked?.shown === numbersShown}
+            <PageNumbersPopover
+              shown={numbersShown}
+              element={numbersUi.asked.element}
+              anchor={numbersUi.asked.anchor}
+              onclose={() => (numbersUi.asked = null)}
+            />
+          {/if}
+          <Coming {drawing} {laid} sizes={pages.pages} />
+          <Through
+            {project}
+            {projectId}
+            {at}
+            {key}
+            {pages}
             {taking}
             {adjusting}
             {laid}
             {scale}
+            drawnPages={near.near}
+            {scroller}
+          />
+          <Words {telling} {pages} about={adjusting.about} {laid} {scale} />
+          <Ties
+            {tying}
+            {pages}
+            {laid}
+            {scale}
+            drawnPages={near.near}
+            {scroller}
             view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
             onkeys={() => scroller?.focus({ preventScroll: true })}
-            onfollow={follow}
-            oneverything={() => everything(true)}
           />
-        {/if}
-        <Coming {drawing} {laid} sizes={pages.pages} />
-        <Through
-          {project}
-          {projectId}
-          {at}
-          {key}
-          {pages}
-          {taking}
-          {adjusting}
-          {laid}
-          {scale}
-          drawnPages={near.near}
-          {scroller}
-        />
-        <Words {telling} {pages} about={adjusting.about} {laid} {scale} />
-        <Ties
-          {tying}
-          {pages}
-          {laid}
-          {scale}
-          drawnPages={near.near}
-          {scroller}
-          view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
-          onkeys={() => scroller?.focus({ preventScroll: true })}
-        />
+        </div>
+      {:else if pages.failure === null}
+        <div class="coming" data-pages-coming><Spinner size={22} /></div>
+      {/if}
+    </div>
+    <TieAsked {tying} onkeys={focus} />
+    {#if count && kept && (beside_ || !(panelOpen || levelsShown))}
+      <div class="kept">
+        <Kept lines={keptLines} onpress={toKept} onpoint={(line) => (keptPointed = line)} />
       </div>
-    {:else if pages.failure === null}
-      <div class="coming" data-pages-coming><Spinner size={22} /></div>
+    {/if}
+    {#if count && pages.failure !== null}
+      <!-- The pages that were there stay, and what hinders the new is said under them. -->
+      <div class="failed" role="alert">
+        <TriangleAlert size={14} />
+        <span class="why">{t('pages-not-made')}{pages.failure ? `: ${pages.failure}` : ''}</span>
+        <Button size="sm" onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
+      </div>
     {/if}
   </div>
+  {#if panelOpen || levelsShown}
+    {#if beside_}
+      <Divider
+        label={t('doing-between')}
+        onmove={movePanel}
+        onreset={() => (panes.pagesPanelWidth = 0)}
+      />
+    {/if}
+    <div
+      class="beside"
+      class:over={!beside_}
+      style:width="{panelWidth}px"
+      style:visibility={allPages.shown || choosing.shown ? 'hidden' : null}
+      bind:this={panelEl}
+    >
+      <!-- What is taken is shown over the levels, and they are there again when it is let go of. -->
+      {#if panelOpen && (taking.taken || tying.tie || !levelsShown)}
+        {#if count && adjusting.now}
+          <Panel
+            {doing}
+            state={panelState}
+            onclose={() => showPanel(false)}
+            onfollow={follow}
+            onkeys={() => scroller?.focus({ preventScroll: true })}
+          />
+        {/if}
+      {:else if count}
+        <Levels
+          {project}
+          {at}
+          onclose={() => showLevels(false)}
+          onlook={lookOfLevel}
+          ontogether={togetherOfLevel}
+          onlookall={lookOfAllNames}
+        />
+      {/if}
+    </div>
+  {/if}
   {#if allPages.shown && count}
     <AllPages
       bind:this={allPages.view}
@@ -1227,42 +1324,13 @@
       {key}
       {pages}
       current={page}
+      items={itemsOfPage}
       onopen={(n, found) => allPages.openAt(n, found)}
-      ondesign={(n) => allPages.designOf(n)}
       onclose={() => allPages.show(false)}
     />
   {/if}
   {#if choosing.shown}
     <ChoosingTypes {choosing} />
-  {/if}
-  {#if count && kept && !(adjusting.now && adjusting.whole) && !levelsShown && !allPages.shown && !choosing.shown}
-    <div class="kept">
-      <Kept lines={keptLines} onpress={toKept} onpoint={(line) => (keptPointed = line)} />
-    </div>
-  {/if}
-  {#if count && adjusting.now && adjusting.whole}
-    <div class="panel">
-      <Everything {taking} {adjusting} onclose={() => everything(false)} onfollow={follow} />
-    </div>
-  {:else if count && levelsShown}
-    <div class="panel">
-      <Levels
-        {project}
-        {at}
-        onclose={() => showLevels(false)}
-        onlook={lookOfLevel}
-        ontogether={togetherOfLevel}
-        onlookall={lookOfAllNames}
-      />
-    </div>
-  {/if}
-  {#if count && pages.failure !== null}
-    <!-- The pages that were there stay, and what hinders the new is said under them. -->
-    <div class="failed" role="alert">
-      <TriangleAlert size={14} />
-      <span class="why">{t('pages-not-made')}{pages.failure ? `: ${pages.failure}` : ''}</span>
-      <Button size="sm" onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
-    </div>
   {/if}
 </div>
 
@@ -1270,10 +1338,17 @@
   .pages-view {
     position: relative;
     display: flex;
-    flex-direction: column;
     height: 100%;
     min-width: 0;
     background: var(--paper-sunken);
+  }
+  /* The pages, and what stands over them, beside the panel. */
+  .stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
   }
   /* A region of its own: what is written in the text beside it changes nothing in it, and it is
      not laid out and painted again for that. */
@@ -1286,15 +1361,20 @@
     overflow-anchor: none;
     outline: none;
   }
-  /* Everything about what is taken stands at the right: beside the pages, or over them where there is
-     no room for both. */
-  .panel {
+  .beside {
+    flex: none;
+    min-width: 0;
+    background: var(--paper);
+  }
+  /* Where there is no room for both it lies over the pages. */
+  .beside.over {
     position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
     z-index: 3;
-    width: min(var(--panel), 100%);
+    max-width: 100%;
+    box-shadow: var(--shadow-3);
   }
   /* What was done since the pages were kept stands over them at the right, clear of the scroll bar. */
   .kept {
@@ -1304,13 +1384,6 @@
     z-index: 2;
     display: flex;
     max-height: calc(100% - 24px);
-  }
-  .pages-view:not(.beside) .panel {
-    box-shadow: var(--shadow-3);
-  }
-  .beside .scroller,
-  .beside .failed {
-    margin-right: var(--panel);
   }
   .scroller.empty {
     position: absolute;

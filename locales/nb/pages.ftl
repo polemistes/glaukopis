@@ -69,12 +69,10 @@ pages-works-gone = { $count ->
    *[other] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
 }
 
-## Det som er valgt på en side ved å klikke på det. Over det står en liten linje
-## med veien dit utenfra og inn, «Side 3 > Tekst > Avsnitt > Linje», og under
-## den hvordan det er: «Størrelse 10,5 pt». Ett ord på hver, eller to.
+## Det som er valgt på en side ved å klikke på det. Panelet ved siden av sidene har veien
+## inn til det, «Side 3 > Tekstboks > Avsnitt > Linje», og navnet, og under det hvordan det
+## er: «Størrelse 10,5 pt». Ett ord hver, eller to.
 
-# Selve linjen, sagt til dem som ikke kan se den.
-pages-taken = Utvalg
 # De tomme kantene på en side. Den indre er ved ryggen, der to sider står mot hverandre.
 pages-margin-inner = Indre marg
 pages-margin-outer = Ytre marg
@@ -83,27 +81,29 @@ pages-margin-right = Høyre marg
 pages-margin-top = Toppmarg
 pages-margin-foot = Bunnmarg
 # Den delen av en side som den løpende teksten står i.
-pages-box-text = Tekst
+pages-box-text = Tekstboks
 # En annen del av en side med noe i: sidetallet, notene, et bilde.
 pages-box = Boks
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Knytning
-# I linjen for et ord, etter at Knytning er trykket: det neste ordet som trykkes i en annen tekst, knyttes til det.
+    .also = knytt, sammen, samme høyde, oversettelse, lenke
+# Over sidene, etter at Knytning er trykket for et ord: det neste ordet som trykkes i en annen tekst, knyttes til det.
 pages-tie-press = Trykk på et ord i en annen tekst
 # Gir opp å knytte ordet, etter at Knytning ble trykket.
 pages-tie-give-up = Ikke knytt
-# I linjen for en knytning: hvor de to ordene skal stå.
+# I panelet for en knytning: hvor de to ordene skal stå.
 pages-tie-holds = Gjelder
 pages-tie-same = På samme side
 pages-tie-facing = På motstående sider
-# Sagt om en knytning der de to ordene ikke står der den sier, i linjen dens og i listen over det som er justert: den andre teksten har ingen boks på sidene der det ene ordet står, eller en annen knytning ber om noe som ikke kan gjelde samtidig.
+# Sagt om en knytning der de to ordene ikke står der den sier, i panelet for den og i listen over det som er justert: den andre teksten har ingen boks på sidene der det ene ordet står, eller en annen knytning ber om noe som ikke kan gjelde samtidig.
 pages-tie-unheld = Gjelder ikke
 pages-tie-unheld-box = Den andre teksten har ingen boks på disse sidene.
 pages-tie-unheld-ties = En annen knytning ber om noe som ikke kan gjelde samtidig.
-# De to sidene ordene i en knytning står på, i stien i linjen for den.
+# De to sidene ordene i en knytning står på, i panelet for den.
 pages-pages-two = Sidene { $first } og { $second }
-# I linjen for en linje: siden slutter etter denne linjen, og teksten fortsetter på neste.
+# Det som kan gjøres med en linje: siden slutter etter denne linjen, og teksten fortsetter på neste.
 pages-page-ends = Siden slutter her
+    .also = sideskift, ny side, neste side
 pages-thing-paragraph = Avsnitt
 pages-thing-heading = Overskrift
 pages-thing-note = Note
@@ -151,7 +151,6 @@ pages-space = Mellomrom
 pages-font = Skrift
 # Hvor store bokstavene, en side, en boks eller et bilde er.
 pages-size = Størrelse
-pages-fits = Gjør mindre så det får plass
 pages-line-spacing = Linjeavstand
 # Ved størrelsen på en tekst som er gjort mindre for å få plass i boksen sin: «Krympet til 62 %».
 pages-shrunk = Krympet til
@@ -161,14 +160,11 @@ pages-number = Nummer
 pages-number-none = Uten
 # Over nummeret til et navn på sidene, som kan dras løs fra det for å stå i en boks for seg.
 pages-number-off = Dra nummeret løs fra navnet
-# I linjen ved nummeret til et element som står i en boks for seg: det står sammen med navnet igjen.
+# Det som kan gjøres med nummeret til et element som står i en boks for seg: det står sammen med navnet igjen.
 pages-back-to-name = Tilbake til navnet
+    .also = nummer, sammen
 # Om en side, en boks, et bilde, en tabell, og om mellomrommet mellom to ord.
 pages-width = Bredde
-# Om kolonnen i en tabell som en celle står i.
-pages-column-width = Kolonnebredde
-# Om en side og en boks.
-pages-height = Høyde
 # Mellomrommene mellom ordene på en linje, mot det som er best: ett av de tre etter.
 pages-spaces = Mellomrom
 pages-tight = Trange
@@ -185,7 +181,7 @@ pages-carries-number = Sidetall
 pages-carries-words = Egendefinert tekst
 pages-carries-nothing = Ingenting
 
-## Hva en boks inneholder, valgt i linjen dens: «Inneholder [Nordlyset]»,
+## Hva en boks inneholder, valgt i panelet for den: «Inneholder [Nordlyset]»,
 ## fra en liste over elementene i dokumentet; om navnet skrives ut som
 ## overskrift; stilen på teksten.
 
@@ -197,11 +193,9 @@ pages-contains-none-found = Ikke noe slikt element
 pages-contains-on = s. { $page }
 # Det samme der det fortsetter gjennom bokser på flere sider.
 pages-contains-from-to = s. { $first }–{ $last }
-# En bryter: om navnet på elementet i boksen skrives ut som overskrift.
-pages-contains-heading = Overskrift
 # Sist i menyen over hvor noe gjelder: boksen tas bort, og det den inneholdt, står i teksten igjen.
 pages-back-into-text = Tilbake i teksten
-pages-delete-box = Slett boksen
+    .also = nullstill, fjern
 pages-waits-image = Dra et bilde hit
 pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
@@ -220,12 +214,6 @@ pages-mm-both = { $width } × { $height } mm
 # Om bokstaver, om et bilde, og om mellomrommet mellom to ord.
 pages-smaller-it = Mindre
 pages-larger-it = Større
-# Om en marg, en side, en boks, en tabell og en kolonne i den, på tvers.
-pages-narrower = Smalere
-pages-wider = Bredere
-# Om en side og en boks, fra topp til bunn.
-pages-lower = Lavere
-pages-higher = Høyere
 # Om mellomrommene mellom ordene på en linje, og om hvor langt det er mellom linjene.
 pages-tighter = Trangere
 pages-looser = Løsere
@@ -259,19 +247,11 @@ pages-place = Plass
 pages-placed-top = Øverst på siden
 pages-placed-middle = Midt på siden
 pages-placed-foot = Nederst på siden
-# Om et bilde eller en boks: hvordan teksten rundt går, valgt blant dem etter.
-pages-text = Tekst
 # Teksten går rundt det; der det har en egen form, rundt den eller rundt et rektangel.
-pages-text-round = Går rundt det
-pages-text-round-shape = Sin egen form
-pages-text-round-square = Et rektangel
-pages-text-above-below = Bare over og under
+pages-text-round = Rundt den
 # Om en boks: teksten i en annen boks trykkes over den, eller den skjuler den teksten.
 pages-text-over = Trykkes over den
 pages-text-under = Skjules av den
-# Be om at teksten kommer litt nærmere, eller holder seg litt lenger unna.
-pages-nearer = Nærmere
-pages-farther = Lenger unna
 
 ## Hvor en justering gjelder: en meny etter en strek, vist med navnet på det som er valgt.
 
@@ -336,6 +316,8 @@ pages-add-no-text = Det er ingen tekst på denne siden å sette bildet inn i.
 
 # Av boksene som teksten til et element går gjennom, den som er valgt: «Boks 2 av 3». Trykket sies rekkefølgen til boksene på nytt.
 pages-box-of = Boks { $number } av { $count }
+# På knappen ved siden av: boksene trykkes på i den rekkefølgen teksten skal gå gjennom dem.
+pages-order = Rekkefølge
 # Hvor en justering av en boks gjelder: i alle bokser som inneholder elementet $name.
 pages-all-boxes-of = Alle bokser med «{ $name }»
 # Mens rekkefølgen til boksene sies på nytt: hva en gjør, ved å trykke på dem etter hverandre.
@@ -411,15 +393,8 @@ pages-all-none-adjusted = Ingen side er justert for hånd.
 pages-all-none-look = Det er ingenting å se på.
 # De tre prikkene ved en side, som åpner menyen dens.
 pages-all-menu = Mer
-# Menyen til en side.
-pages-all-add-after = Legg til en side etter den
-pages-all-add-before = Legg til en side før den
-# En ny side etter den med de samme boksene, tomme.
-pages-all-copy = Kopier boksene til en ny side
 # Siden vises med det som er sagt om utformingen dens, og andre utforminger for den.
 pages-all-design = Utforming …
-# Siden går, med boksene sine; aldri en tekst, som da står blant det som ikke er plassert ennå.
-pages-all-away = Ta bort siden
 
 ## Utformingen av en side som er tatt, i linjen ved den: trykket vises utformingene i dokumentet som små sider å velge blant.
 

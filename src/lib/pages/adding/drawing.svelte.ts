@@ -4,7 +4,7 @@
  * let go. A picture is chosen first, and then drawn. One thing is drawn, and
  * then the pointer is as it was; Escape gives it up. What is drawn is one step
  * of undo, and is taken as soon as the pages have been made with it, so that
- * its bar stands at it. What each thing says is in `adding.ts`, and how a
+ * the panel is of it. What each thing says is in `adding.ts`, and how a
  * picture goes into the text in `picture.ts`; the overlay that shows it is
  * `Coming.svelte`.
  */

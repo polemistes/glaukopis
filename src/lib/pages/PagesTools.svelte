@@ -4,8 +4,9 @@
    * the writing tools: the page in view, which can be written in to go to
    * another; how large the pages are; one page or two beside each other; the
    * pages taken out into a window of their own;
-   * what there is to know of the pages, where there is anything; and whether
-   * the pages are kept as they are (`keeping/`). It reads the
+   * what there is to know of the pages, where there is anything; whether
+   * the pages are kept as they are (`keeping/`); and whether the panel stands
+   * beside them (`panel/`). It reads the
    * view of the pages and acts on it. What the bar has no room for goes into
    * its menu More (`tuckedItems`, `frame/bar-fit.ts`). The window of the pages
    * has the same in its row (`window/PagesWindow.svelte`).
@@ -19,6 +20,7 @@
   import PictureInPicture2 from '@lucide/svelte/icons/picture-in-picture-2';
   import Plus from '@lucide/svelte/icons/plus';
   import RectangleVertical from '@lucide/svelte/icons/rectangle-vertical';
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import SquareDashed from '@lucide/svelte/icons/square-dashed';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { t } from '$lib/i18n';
@@ -66,6 +68,8 @@
   const types = $derived(view?.choosingShown() ?? false);
   /** Whether what each level does is shown beside the pages. */
   const levels = $derived(view?.levelsOpen() ?? false);
+  /** Whether the panel stands beside the pages, with what can be done with what is taken. */
+  const panel = $derived(view?.panelShown() ?? false);
 
   // ---- the page ----
 
@@ -384,6 +388,18 @@
     {#if !narrow}<span>{t('pages-keep')}</span>{/if}
     <span class="track" class:on={kept} aria-hidden="true"><span class="knob"></span></span>
   </button>
+
+  <span class="rule" role="separator"></span>
+  <IconButton
+    label={t('doing-panel')}
+    size="sm"
+    active={panel}
+    disabled={!count || all || types}
+    data-pages-panel={panel ? 'on' : 'off'}
+    onclick={() => view?.showPanel(!panel)}
+  >
+    <SlidersHorizontal size={15} />
+  </IconButton>
 </div>
 
 <Popover

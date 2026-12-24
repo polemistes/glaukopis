@@ -6,7 +6,7 @@ be shown without knowing the frame that shows it.
 | File | What it does |
 | --- | --- |
 | `sides.svelte.ts` | **The sides**: which there are, what each shows, which has the focus |
-| `panes.svelte.ts`, `list.svelte.ts` | The document pane, and the list at the left |
+| `panes.svelte.ts`, `list.svelte.ts` | The document pane, the panel beside the pages, and the list at the left |
 | `sources.svelte.ts`, `sources.ts` | The files in tabs beside each project |
 | `show.ts`, `ShowFileButton.svelte` | A file shown in a side |
 | `layout.ts` | What a project keeps of how it was looked at, read and written |

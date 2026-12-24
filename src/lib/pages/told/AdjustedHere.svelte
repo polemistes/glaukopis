@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * What was adjusted by hand on a page, at the head of everything about the
-   * page, which its own three dots open: each that acts on the page, in plain
+   * What was adjusted by hand on a page, in the panel of the page, before its
+   * settings: each that acts on the page, in plain
    * words, by what it was made at and what was said; pointed at, it is shown on
    * the page, and its arrow lets it go, one step of undo. Under them what does
    * nothing now, of the elements on the page, with why where that is known; and

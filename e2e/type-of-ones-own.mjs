@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, remade, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, remade, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -35,51 +35,24 @@ for (const [n, name] of ['The spring move', 'The summer land'].entries()) {
 writeFileSync(join(desk, 'reindeer.md'), text);
 writeFileSync(join(desk, 'again.md'), text);
 
-const app = await App.launch({ width: 1440, height: 900 });
-const P = '[data-everything]';
+const app = await App.launch({ width: 1440, height: 900, panel: true });
+const P = app.panel.at;
 const hook = (call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
 const panelName = () => app.exec(`return document.querySelector('${P} [data-taken-name]')?.textContent ?? null`);
-const row = (id) =>
-  app.exec(
-    `const row = document.querySelector('${P} [data-setting="${id}"]'); if (!row) return null;
-     const f = row.querySelector('input, select');
-     return f ? (f.type === 'checkbox' ? f.checked : f.value) : row.querySelector('.field').textContent.trim();`,
-  );
-const open = async (group) => {
-  if (!(await app.exec(`return document.querySelector('${P} [data-group-head="${group}"]')?.ariaExpanded === 'true'`)))
-    await app.click(`${P} [data-group-head="${group}"]`);
-  await sleep(150);
+const row = async (id) => {
+  await app.panel.to(id);
+  return (await app.panel.whole()).rows.find((one) => one.id === id)?.raw ?? null;
 };
+const open = (group) => app.panel.group(group);
 const menuWords = () => app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((e) => e.textContent.trim())`);
 /** Where what the panel says holds, chosen in its menu by the first of some words that it has. */
 const hold = async (...names) => {
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu [role^="menuitem"]');
-  const there = await menuWords();
+  const there = await app.panel.places();
   const name = names.find((one) => there.includes(one));
   if (!name) throw new Error(`none of ${names.join(', ')} in ${there.join(', ')}`);
-  await app.clickText('.menu [role^="menuitem"]', name);
-  await sleep(250);
+  await app.panel.applies(name);
 };
-const say = (id, value) =>
-  remade(app, () =>
-    app.exec(
-      `const f = document.querySelector('${P} [data-setting="${id}"]').querySelector('input, select');
-       if (f.type === 'checkbox') { f.click(); return; }
-       f.focus(); f.value = arguments[0];
-       f.dispatchEvent(new Event('input', { bubbles: true }));
-       f.dispatchEvent(new Event('change', { bubbles: true }));
-       f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));`,
-      value,
-    ),
-  );
-const find = async (what) => {
-  await app.click(`${P} [data-find-setting]`);
-  await app.keys(['Control', 'a']);
-  await app.keys(what);
-  await sleep(300);
-};
-
+const say = (id, value) => remade(app, () => app.panel.say(id, value));
 /** What the pages are, made comparable between two documents: every box with where it stands, and every text with its words, its place and its look. */
 const pagesAre = async () => {
   const things = await thingsOn(app);
@@ -131,12 +104,9 @@ try {
 
   // ---- the text: its font, its size and its line spacing, everywhere ----
   await click(app, await wordAt(app, 'Paragraph0x2'));
-  await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor(P);
   await sleep(500);
   await hold('Everywhere like this');
-  await app.click(`${P} [data-setting="font"] [aria-haspopup="dialog"]`);
-  await app.waitFor('[data-font-find]');
+  await app.panel.fonts();
   await app.keys('Liberation Sans');
   await sleep(300);
   await remade(app, () => app.click('[data-font="Liberation Sans"]'));
@@ -148,8 +118,8 @@ try {
   check('and its lines are 22 points apart', (await row('lineSpacing'))?.startsWith('22'), await row('lineSpacing'));
 
   // ---- the margins of every page ----
-  await find('Top margin');
-  await app.click(`${P} [data-beyond]`);
+  await app.panel.find('Top margin');
+  await app.panel.found('setting top');
   await until('the page to be taken', async () => /^Page/.test((await panelName()) ?? ''));
   await sleep(400);
   await hold('All pages', 'Everywhere like this');
@@ -160,12 +130,10 @@ try {
 
   // ---- its lines numbered ----
   await app.press('Escape');
-  await until('the document', async () => (await app.exec(`return document.querySelector('${P}')?.dataset.everything`)) === 'document');
+  await until('nothing to be taken', () => app.panel.nothing());
   await open('lines');
   await say('linesPages', null);
   check('the lines of every page are numbered', (await row('linesPages')) === true);
-  await app.press('Escape');
-  await until('the panel to be closed', async () => !(await app.exec(`return !!document.querySelector('${P}')`)));
 
   // ---- the name of the journal at the top of every page ----
   let head;
@@ -184,12 +152,10 @@ try {
   );
   await drawn(app);
   await click(app, headAt);
-  await until('the bar', () => bar(app));
-  if ((await bar(app)).is !== 'box') await app.click('[data-taken-bar] button[data-step="box"]');
-  await until('the box to be taken', async () => (await bar(app))?.is === 'box');
-  await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor(`${P} [data-setting="says"]`);
-  await app.click(`${P} [data-setting="says"] .ProseMirror`);
+  await until('something to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') await app.panel.step('box');
+  await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
+  await app.click(`${await app.panel.to('says')} .ProseMirror`);
   await app.keys(['Control', 'a']);
   await app.keys(NAME);
   await remade(app, () => app.press('Enter'));

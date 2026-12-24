@@ -36,32 +36,17 @@ let text = '---\ntitle: The Leaflet\n---\n\n# Inside\n\n';
 for (let p = 1; p <= 4; p++) text += `Leafword${p} begins ${prose(40, p)}\n\n`;
 writeFileSync(join(desk, 'leaflet.md'), text);
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
-const P = '[data-everything]';
-const panel = () =>
-  app.exec(`
-    const at = document.querySelector('${P}'); if (!at) return null;
-    return {
-      is: at.dataset.everything, name: at.querySelector('[data-taken-name]').textContent,
-      rows: [...at.querySelectorAll('[data-setting]')].map((row) => row.dataset.setting),
-      groups: [...at.querySelectorAll('[data-group-head]')].map((g) => [g.dataset.groupHead, g.querySelector('.now')?.textContent.trim() ?? '']),
-    };`);
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
+const P = app.panel.at;
+const panel = () => app.panel.whole();
+const has = ({ rows }, id) => rows.some((one) => one.id === id);
 /** What a group says it is set to, which it says while it is closed. */
 const toldOf = async (group) => {
-  const head = `${P} [data-group-head="${group}"]`;
-  const was = await app.exec(`return document.querySelector('${head}').ariaExpanded === 'true'`);
-  if (was) await app.click(head);
-  await sleep(150);
-  const told = await app.exec(`return document.querySelector('${head} .now')?.textContent.trim() ?? ''`);
-  if (was) await app.click(head);
-  await sleep(150);
+  const was = await app.exists(`${P} [data-group="${group}"]`);
+  await app.panel.fold(group);
+  const told = await app.exec(`return document.querySelector('${P} [data-group-head="${group}"] .now')?.textContent.trim() ?? ''`);
+  if (was) await app.panel.group(group);
   return told;
-};
-const open = async (group) => {
-  await app.waitFor(`${P} [data-group-head="${group}"]`);
-  if (!(await app.exec(`return document.querySelector('${P} [data-group-head="${group}"]').ariaExpanded === 'true'`)))
-    await app.click(`${P} [data-group-head="${group}"]`);
-  await sleep(150);
 };
 /** Writes in a field of the panel as someone does, and says it with Enter. */
 const write = (selector, value) =>
@@ -73,7 +58,7 @@ const write = (selector, value) =>
     selector,
     value,
   );
-const say = (id, value) => remade(app, () => write(`${P} [data-setting="${id}"] input`, value));
+const say = (id, value) => remade(app, () => app.panel.say(id, value));
 const pressed = (selector) => remade(app, () => app.click(selector));
 const sizes = () => app.exec(`return window.__glaukopisPages.sizes()`);
 /** The folds drawn on a page, in points from its left edge, and where they stand in the window. */
@@ -82,17 +67,12 @@ const foldsOn = (n) =>
     `const page = document.querySelector('[data-page="${n}"]'); const b = page.getBoundingClientRect();
      return [...page.querySelectorAll('[data-fold]')].map((f) => ({ at: Number(f.dataset.fold), x: f.getBoundingClientRect().left - b.left, width: b.width, high: f.getBoundingClientRect().height / b.height }));`,
   );
-/** Takes the first page, by a word on it and the path of the panel. */
+/** Takes the first page, by a word on it and the way in to that. */
 const takePage = async () => {
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
   await click(app, await wordAt(app, 'Leafword1'));
   await sleep(300);
-  if (!(await app.exists(P))) {
-    await app.click('[data-taken-bar] [data-everything-open]');
-    await app.waitFor(P);
-  }
-  await sleep(400);
-  await app.click(`${P} [data-step="page"]`);
+  await app.panel.step('page');
   await until('the page to be taken', async () => (await panel())?.name === 'Page 1');
   await sleep(300);
 };
@@ -105,12 +85,12 @@ try {
   const plain = await panel();
   check(
     'a page that is not folded has its paper and lying, and no folds are drawn',
-    plain.rows.includes('paper') && plain.rows.includes('lying') && (await foldsOn(1)).length === 0,
+    has(plain, 'paper') && has(plain, 'lying') && (await foldsOn(1)).length === 0,
     `${round(width0 / MM)} mm`,
   );
   const none = await toldOf('folds');
   check('the page has a group Folds that says it has none', none === 'None', none);
-  await open('folds');
+  await app.panel.group('folds');
 
   // ---- three panels ----
   await pressed(`${P} [data-setting="panels"] [data-add]`);
@@ -123,8 +103,8 @@ try {
   const now = await panel();
   check(
     'its paper and lying are not offered where its panels say how wide it is',
-    now.rows.includes('panels') && !now.rows.some((id) => ['paper', 'lying'].includes(id)),
-    now.rows.join(' '),
+    has(now, 'panels') && !has(now, 'paper') && !has(now, 'lying'),
+    now.rows.map((one) => one.id).join(' '),
   );
   const width = await app.exec(`return document.querySelector('${P} [data-panels-width]')?.textContent.trim() ?? ''`);
   check('the field says the width the panels make', width === 'Page width 297 mm', width);
@@ -160,12 +140,10 @@ try {
   );
   await click(app, at);
   await sleep(300);
-  if (!(await app.exists(P))) await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor(P);
   // Its words are taken, or the box itself where they are words of its own.
-  if (await app.exists(`${P} [data-step="box"]`)) await app.click(`${P} [data-step="box"]`);
+  if (await app.exists(`${P} [data-step="box"]`)) await app.panel.step('box');
   await sleep(400);
-  await open('places');
+  await app.panel.group('places');
   await say('panel', '2');
   const after = await box();
   check(
@@ -179,14 +157,14 @@ try {
   await app.press('Escape');
   await sleep(300);
   await takePage();
-  await open('folds');
+  await app.panel.group('folds');
   await pressed(`${P} [data-panel="2"] [data-make-spine]`);
   const spineless = (await sizes())[0][0];
   check('the second panel made the spine of a book of no pages, the page is its two others', near(spineless, 198 * MM), `${round(spineless / MM)} mm`);
   await app.press('Escape');
   await until('the document', async () => (await panel())?.is === 'document');
-  await open('spine');
-  const thickness = await app.exec(`return document.querySelector('${P} [data-setting="spineThickness"] input').value`);
+  await app.panel.group('spine');
+  const thickness = await app.panel.value('spineThickness');
   check('the thickness of a leaf is by the paper weight where nothing is said of it', thickness === 'By the paper weight', thickness);
   const widths = [];
   for (const [id, value, spine] of [
@@ -206,7 +184,7 @@ try {
   folds = await foldsOn(1);
   check('the folds stand at each side of the spine', folds.length === 2 && near(folds[0].at, 99 * MM) && near(folds[1].at, 119 * MM), JSON.stringify(folds.map((f) => round(f.at / MM))));
   await takePage();
-  await open('folds');
+  await app.panel.group('folds');
   const told2 = await app.exec(`return document.querySelector('${P} [data-panel="2"] [data-spine]')?.textContent.replace(/\\s+/g, ' ').trim()`);
   check('the spine panel says the width it comes to, and is not written in', told2 === 'Spine 20 mm', told2);
   await app.screenshot('pages-folds-4-spine-panel.png');

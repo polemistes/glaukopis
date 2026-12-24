@@ -6,16 +6,11 @@
    * Pressed while something is chosen, it is given up.
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import FileText from '@lucide/svelte/icons/file-text';
-  import Image from '@lucide/svelte/icons/image';
-  import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
-  import Shapes from '@lucide/svelte/icons/shapes';
-  import Square from '@lucide/svelte/icons/square';
-  import SquareDashed from '@lucide/svelte/icons/square-dashed';
   import { t } from '$lib/i18n';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
+  import { ADDS } from '../doing/actions';
   import type { Added } from './adding';
 
   interface Props {
@@ -31,22 +26,16 @@
 
   function menu(event: MouseEvent) {
     if (adding) return onadd(null);
-    const item = (added: Added, label: string, icon: typeof Square) => ({
-      label,
+    const all = ADDS.map(({ what, name, icon }) => ({
+      label: t(name),
       icon,
-      action: () => onadd(added),
-    });
+      action: () => onadd(what),
+    }));
+    // What waits for something stands by itself.
+    const waits = ADDS.findIndex(({ what }) => what === 'image-frame');
     openMenu(
       event.currentTarget as HTMLElement,
-      [
-        item('box', t('pages-add-box'), Square),
-        item('picture', t('pages-add-picture'), Image),
-        item('line', t('pages-add-line'), Minus),
-        item('shape', t('pages-add-shape'), Shapes),
-        { kind: 'separator' as const },
-        item('image-frame', t('pages-add-image-frame'), SquareDashed),
-        item('element-frame', t('pages-add-element-frame'), FileText),
-      ],
+      [...all.slice(0, waits), { kind: 'separator' as const }, ...all.slice(waits)],
       { align: 'end' },
     );
   }

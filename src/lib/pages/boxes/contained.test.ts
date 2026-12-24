@@ -8,12 +8,10 @@ import {
   containsNow,
   elementsOf,
   found,
-  headingShown,
   newStyle,
   offersContains,
   pagesTold,
   partsOf,
-  showHeading,
   textStylesOf,
 } from './contained';
 
@@ -124,21 +122,6 @@ describe('the pages an element has its box on', () => {
 
   it('are counted where a page has no number', () => {
     expect(pagesTold({ e1: [2, 2] }, pages('', ''), 'e1')).toBe('p. 2');
-  });
-});
-
-describe('the heading of an element in a box', () => {
-  it('is as the document has it until something is said, and off is said of that element alone', () => {
-    const { project, b, under } = document();
-    expect(headingShown(project, b)).toBe(true);
-    showHeading(project, b, false);
-    expect(project.node(b)?.printed).toBe(false);
-    expect(headingShown(project, b)).toBe(false);
-    expect(project.node(under)?.printed).toBeNull();
-    // On again, it is as the document has it, which prints a name.
-    showHeading(project, b, true);
-    expect(project.node(b)?.printed).toBeNull();
-    expect(headingShown(project, b)).toBe(true);
   });
 });
 

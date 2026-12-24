@@ -34,6 +34,7 @@ const DATA = [
   '.page',
   'code',
   'kbd',
+  '.menu .shortcut',
   '.row .title',
   '.row .container',
   '.work .title',
@@ -111,7 +112,7 @@ async function closeSettings() {
   await sleep(150);
 }
 
-const app = await App.launch({ width: 1360, height: 900, env: { GLAUKOPIS_LANGUAGE: 'nb-NO' } });
+const app = await App.launch({ width: 1360, height: 900, env: { GLAUKOPIS_LANGUAGE: 'nb-NO' }, panel: true });
 try {
   await app.installErrorHook();
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
@@ -203,13 +204,12 @@ try {
     `const b = document.querySelector('[data-page="1"]').getBoundingClientRect(); return { x: Math.round(b.left + 8), y: Math.round(b.top + 200) };`,
   );
   await click(app, paper);
-  await english('the bar at what is taken of a page');
-  await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor('[data-everything]');
+  await app.waitFor(app.panel.within('[data-setting]'));
+  await english('the panel beside the pages');
   const everything = async (what) => {
     await sleep(500);
     await app.exec(
-      `for (const one of document.querySelectorAll('[data-everything] [data-group-head][aria-expanded="false"]')) one.click();`,
+      `for (const one of document.querySelectorAll('${app.panel.within('[data-group-head][aria-expanded="false"]')}')) one.click();`,
     );
     await sleep(300);
     await english(`everything about ${what}`);

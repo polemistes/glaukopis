@@ -53,8 +53,6 @@
 
   const now = $derived(adjusting.now);
   const look = $derived((now?.told?.look ?? {}) as Readonly<Record<string, unknown>>);
-  const dialOf = (id: string): Dial | undefined =>
-    adjusting.groups.flatMap((group) => group.dials).find((dial) => dial.id === id);
 
   /** The box that is taken, where it can be moved and made larger: not that of the running text, nor one of many beside their lines, nor one that is turned. */
   const box = $derived.by(() => {
@@ -78,7 +76,7 @@
     if (!now?.page || !now.map || !there?.box || !now.told) return null;
     if (box) {
       const going = goingOfBox(look, now.map, box.name);
-      const dial = dialOf('boxAway');
+      const dial = adjusting.dialOf('boxAway');
       if (typeof look.away !== 'number' || !dial) return null;
       // Round a picture that has no ground of its own the text goes along the picture and what is said of it.
       const area =
@@ -92,7 +90,7 @@
     if (stepOf(now.way) !== 'thing' || thing?.kind !== 'picture' || isPictureBox(there.box))
       return null;
     const going = goingOfPicture(look);
-    const dial = dialOf('away');
+    const dial = adjusting.dialOf('away');
     if (going === 'none' || !dial || typeof look.away !== 'number' || !there.thing) return null;
     const line = awayLine(areaWithCaption(there.box, there.thing), look.away, going, look);
     return line && { line, going, dial, value: look.away };
@@ -422,7 +420,7 @@
     {/each}
   </svg>
   {#each awayEdgesNow as edge (edge.side)}
-    <!-- The same is done in the bar, by Nearer and Farther. -->
+    <!-- The same is done in the panel beside the pages, by its distance. -->
     <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
     <div
       class="away-grip"
@@ -441,7 +439,7 @@
 
 {#if box && now?.there}
   {@const rect = now.there.area}
-  <!-- The same is done in the bar, by its sizes and where it holds. -->
+  <!-- The same is done in the panel beside the pages, by its sizes and where it applies. -->
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <div
     class="inside"
@@ -585,7 +583,7 @@
     border: 0;
     background: none;
   }
-  /* Under it: the bar stands over what is taken. */
+  /* Under it, where the pointer does not hide it. */
   .told {
     position: absolute;
     top: calc(100% + 4px);

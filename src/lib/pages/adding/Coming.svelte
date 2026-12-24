@@ -156,7 +156,7 @@
 </script>
 
 {#if drawing.added || drawing.underway}
-  <!-- Drawn by the pointer alone; Escape gives it up, and what is drawn is done in the bar too once it is there. -->
+  <!-- Drawn by the pointer alone; Escape gives it up, and what is drawn is done in the panel too once it is there. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     class="layer"

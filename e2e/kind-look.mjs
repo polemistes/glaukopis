@@ -19,37 +19,14 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-const app = await App.launch({ width: 1440, height: 900 });
-const P = '[data-everything]';
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 /** The panel as it is read: what it is of, its path, and where what is said holds. */
-const panel = () =>
-  app.exec(`
-    const at = document.querySelector('${P}'); if (!at) return null;
-    return {
-      is: at.dataset.everything, name: at.querySelector('[data-taken-name]')?.textContent.trim(),
-      path: [...at.querySelectorAll('[data-step]')].map((e) => e.textContent.trim()),
-      holds: at.querySelector('[data-holds] span')?.textContent ?? at.querySelector('[data-holds]')?.textContent.trim() ?? null,
-      rows: [...at.querySelectorAll('[data-setting]')].map((row) => row.dataset.setting),
-      marked: document.querySelectorAll('.pages-view [data-marked]').length,
-    };`);
+const panel = () => app.panel.whole();
 /** Says a setting of the panel: a box is pressed, a field is given the value. Where something is of what it is said of, the pages are made anew. */
 const say = (id, value, anew = true) =>
   (anew ? (does) => remade(app, does) : async (does) => (await does(), await sleep(600)))(() =>
-    app.exec(
-      `const f = document.querySelector('${P} [data-setting="${id}"]').querySelector('input, select');
-       if (f.type === 'checkbox') { f.click(); return; }
-       f.focus(); f.value = arguments[0];
-       f.dispatchEvent(new Event('input', { bubbles: true }));
-       f.dispatchEvent(new Event('change', { bubbles: true }));
-       f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));`,
-      value,
-    ),
+    app.panel.say(id, value),
   );
-const openGroup = async (group) => {
-  if (!(await app.exec(`return document.querySelector('${P} [data-group-head="${group}"]')?.ariaExpanded === 'true'`)))
-    await app.click(`${P} [data-group-head="${group}"]`);
-  await sleep(150);
-};
 /** The paragraphs of the text, without the widgets of the bracket and the numbers. */
 const paragraphsJs = `Array.from(document.querySelectorAll('.text-view .body .prose > p')).map((p) => {
      const c = p.cloneNode(true);
@@ -145,25 +122,27 @@ try {
   await drawn(app);
   await sleep(500);
   const ofKind = await panel();
+  const marked = await app.exec(`return document.querySelectorAll('.pages-view [data-marked]').length`);
   await app.screenshot('kind-look-1-panel.png');
-  check('Look opens everything about the kind, by its name', ofKind?.name === 'Letter', JSON.stringify(ofKind));
+  check('Look shows the kind in the panel, by its name', ofKind?.name === 'Letter', JSON.stringify(ofKind));
   check('its path is the document, and then the kind, named at the head', ofKind?.path.length === 1 && ofKind.is === 'kind', ofKind?.path.join(' › '));
-  check('nothing is marked on the pages', ofKind?.marked === 0, String(ofKind?.marked));
-  check('its settings are those of a paragraph', ['font', 'size', 'align'].every((id) => ofKind?.rows.includes(id)), ofKind?.rows.join(' '));
-  await openGroup('letters');
+  check('nothing is marked on the pages', marked === 0, String(marked));
+  check('its settings are those of a paragraph', ['font', 'size', 'align'].every((id) => ofKind?.rows.some((one) => one.id === id)), ofKind?.rows.map((one) => one.id).join(' '));
+  await app.panel.group('letters');
   await say('italic', true, false);
   await say('weight', '700', false);
   await app.screenshot('kind-look-2-said.png');
+  const said = await panel();
   check(
     'what is said is said in the panel, though nothing on the pages is of the kind',
-    await app.exec(`return ['italic', 'weight'].every((id) => !!document.querySelector('${P} [data-setting="' + id + '"]')?.dataset.said)`),
+    ['italic', 'weight'].every((id) => said.rows.find((one) => one.id === id)?.said),
   );
   check(
     'what is said is said of the whole document, everywhere like this',
     /everywhere/i.test((await panel())?.holds ?? ''),
     String((await panel())?.holds),
   );
-  await app.click(`${P} [data-everything-close]`);
+  await app.press('Escape');
   await sleep(300);
 
   // ---- a paragraph given the kind has it in the text, on the pages and in Word ----
@@ -197,10 +176,10 @@ try {
   await until('the panel of the quotation', async () => (await panel())?.name === 'Quotation', 30000);
   await drawn(app);
   await sleep(400);
-  check('Look of the kinds opens everything about a quotation, though nothing is one', (await panel())?.name === 'Quotation');
-  await openGroup('letters');
+  check('Look of the kinds shows a quotation in the panel, though nothing is one', (await panel())?.name === 'Quotation');
+  await app.panel.group('letters');
   await say('weight', '700', false);
-  await app.click(`${P} [data-everything-close]`);
+  await app.press('Escape');
   await sleep(300);
   await app.view('text');
   await app.waitFor('.text-view .section .body .prose[contenteditable="true"]', 8000);

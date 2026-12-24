@@ -16,6 +16,7 @@
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import type { Shape } from '../fields/shapes';
   import { borderSides, tableLines } from '../fields/sides';
+  import { signTold } from '../fields/signs';
   import type { Tab } from '../fields/tabs';
   import ColourField from '../fields/ColourField.svelte';
   import ColoursList from '../fields/ColoursList.svelte';
@@ -36,6 +37,7 @@
   import WeightField from '../fields/WeightField.svelte';
   import WidthsField from '../fields/WidthsField.svelte';
   import { newStyle } from '../boxes/contained';
+  import AroundField from '../moving/AroundField.svelte';
   import TextStyleField from '../boxes/TextStyleField.svelte';
   import Written from '../fields/Written.svelte';
   import { t } from '$lib/i18n';
@@ -45,7 +47,8 @@
   import Select from '$lib/ui/Select.svelte';
   import { keyOf, lookOf, type Dial } from '../adjusting';
   import type { Adjusting } from '../adjusting.svelte';
-  import { hundredths, spacesTold } from '../told';
+  import { spacesTold } from '../told';
+  import { stepOf } from '../ways';
   import { designsOf, divisionsOf, namesIn, shareTold } from './groups';
   import { fieldsOf, shareRead, UNDER } from './rows';
 
@@ -113,6 +116,11 @@
       ...(one ? { [one.value]: one.label } : {}),
     };
   });
+  /** The forms that a number is chosen from, each once as it is read. */
+  const offered = $derived.by(() => {
+    const read = (dial.options ?? []).map((sign) => signTold(sign, words));
+    return dial.options?.filter((_, i) => read.indexOf(read[i]) === i);
+  });
   /** The heads of the three lengths that a space may be. */
   const limits = $derived(
     dial.id === 'wordSpacing' ? ['least', 'best', 'most'] : ['least', 'most'],
@@ -125,19 +133,22 @@
   }
 </script>
 
+{#snippet pin(quiet = false)}
+  <IconButton
+    label={t(stands.fixed ? 'pages-fixed' : 'pages-fix')}
+    size="sm"
+    tabindex={quiet ? -1 : undefined}
+    active={stands.fixed}
+    data-pin
+    onclick={() => adjusting.pin(dial)}><Pin size={12} /></IconButton
+  >
+{/snippet}
+
 <!-- By the name, and not at the field: what is pressed there again and again does not move. -->
 {#snippet done()}
   {#if stands.said}
     <span class="done">
-      {#if stands.canFix}
-        <IconButton
-          label={t(stands.fixed ? 'pages-fixed' : 'pages-fix')}
-          size="sm"
-          active={stands.fixed}
-          data-pin
-          onclick={() => adjusting.pin(dial)}><Pin size={12} /></IconButton
-        >
-      {/if}
+      {#if stands.canFix}{@render pin()}{/if}
       <IconButton
         label={t('pages-let-go')}
         size="sm"
@@ -145,6 +156,11 @@
         onclick={() => adjusting.letGo(dial)}><RotateCcw size={12} /></IconButton
       >
     </span>
+  {:else if stands.canFix}
+    <!-- It can be fixed as it is: there for a line, whose words are then kept on it, and of a length while the pointer is
+         on its row or the keys in it, over what stands there, so that nothing moves. -->
+    {@const quiet = dial.of !== 'spaces'}
+    <span class="done" class:quiet>{@render pin(quiet)}</span>
   {/if}
 {/snippet}
 
@@ -158,7 +174,7 @@
   data-idle={idle || undefined}
   title={idle ? t('adjust-idle') : undefined}
 >
-  {#if !alone || elsewhere || stands.said}
+  {#if !alone || elsewhere || stands.said || stands.canFix}
     <span class="name">
       {#if !alone}{label}{/if}
       {@render done()}
@@ -213,10 +229,14 @@
           type="button"
           aria-label={dial.less}
           disabled={!stands.canLess}
+          data-less
           onclick={() => adjusting.ask(-1, dial)}><Minus size={12} /></button
         >
-        <button type="button" aria-label={dial.more} onclick={() => adjusting.ask(1, dial)}
-          ><Plus size={12} /></button
+        <button
+          type="button"
+          aria-label={dial.more}
+          data-more
+          onclick={() => adjusting.ask(1, dial)}><Plus size={12} /></button
         >
       </span>
     {:else if dial.of === 'switch'}
@@ -234,6 +254,8 @@
         size="sm"
         onchange={(value) => fix(value)}
       />
+    {:else if dial.id === 'around' && adjusting.now && stepOf(adjusting.now.way) === 'box'}
+      <AroundField {adjusting} {label} />
     {:else if dial.of === 'choice' || dial.of === 'language'}
       <Select
         ariaLabel={label}
@@ -284,6 +306,7 @@
         {label}
         value={String(dial.value ?? '')}
         {words}
+        {offered}
         none={t('pages-number-none')}
         onchange={fix}
       />
@@ -402,6 +425,7 @@
     scroll-margin: 48px;
   }
   .name {
+    position: relative;
     flex: 1 1 0;
     min-width: 96px;
     overflow-wrap: anywhere;
@@ -446,6 +470,18 @@
     display: inline-flex;
     margin: -3px 0;
     vertical-align: middle;
+  }
+  .done.quiet {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    background: var(--paper);
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+  .row:hover .done.quiet,
+  .row:focus-within .done.quiet {
+    opacity: 1;
   }
   .done :global(.icon-button) {
     width: 20px;

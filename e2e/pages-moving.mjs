@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, pointer, remade, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -33,7 +33,7 @@ writeFileSync(
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Harbour.jpg'));
 
 const hook = (app, call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 const undo = () => remade(app, () => app.keys(['Control', 'z']));
 const onScreen = (page, x, y) =>
   app.exec(
@@ -63,26 +63,25 @@ const drag = async (from, [dx, dy], shot) => {
 };
 const takeAt = async (page, x, y) => {
   await click(app, await onScreen(page, x, y));
-  return until('something to be taken', () => bar(app));
+  return until('something to be taken', () => takenNow(app));
 };
-/** Takes a box by what stands in it, and then by the path, out to the box itself. */
+/** Takes a box by what stands in it, and then by the way in, out to the box itself. */
 const takeBox = async (page, box) => {
   const thing = box.things[0] ?? box;
   const b = await takeAt(page, thing.x + Math.min(20, thing.width / 2), thing.y + Math.min(5, thing.height / 2));
   if (b.is === 'box') return b;
-  await app.click('[data-taken-bar] button[data-step="box"]');
-  return until('the box to be taken', async () => ((await bar(app))?.is === 'box' ? bar(app) : null));
+  await app.panel.step('box');
+  return until('the box to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null));
 };
 const boxOn = async (page, test) => (await maps(app, [page]))[0].boxes.find(test);
 const choose = (value) =>
-  remade(app, () =>
-    app.exec(
-      `const s = document.querySelector('[data-taken-bar] [data-text-around] select'); s.value = arguments[0]; s.dispatchEvent(new Event('change', { bubbles: true }));`,
-      value,
-    ),
-  );
-const aroundNow = () =>
-  app.exec(`const r = document.querySelector('[data-taken-bar] [data-text-around]'); return r && { going: r.dataset.textAround, away: r.querySelector('[data-text-away]')?.dataset.textAway ?? null }`);
+  remade(app, () => app.panel.choose('around', value));
+/** How the text goes about what is taken, a box or an image, and how far it keeps from it. */
+const aroundNow = async () => {
+  const { rows } = await app.panel.whole();
+  const of = (...ids) => rows.find(({ id }) => ids.includes(id));
+  return { going: of('around')?.raw ?? null, away: of('boxAway', 'away')?.value ?? null };
+};
 const mmOf = (words) => Number(String(words).replace(',', '.').replace(/[^\d.]/g, ''));
 
 try {
@@ -109,7 +108,7 @@ try {
   check('and where it stands was shown while it was dragged', / from the left, .* from the top/.test(shown), shown);
   box = await boxOn(1, (b) => b.drawn);
   check('it stands there on the page', near(box.y, 300 + 40 + (await maps(app, [1]))[0].margins.top, 7), String(box.y));
-  check('and is still taken', (await bar(app))?.is === 'box');
+  check('and is still taken', (await takenNow(app))?.is === 'box');
   at = await middleOf('[data-box-handle="foot-right"]');
   shown = await drag(at, [Math.round(30 * k), Math.round(50 * k)], 'moving-box-larger');
   const larger = (await hook(app, 'drawn()'))[0].said;
@@ -130,18 +129,18 @@ try {
   await app.press('Escape');
   await pointer(app, [{ type: 'pointerUp', button: 0 }]);
   await sleep(600);
-  check('Escape while it is dragged leaves it where it was, and taken', (await hook(app, 'drawn()'))[0].said.inner === was.inner && (await bar(app))?.is === 'box' && !(await app.exists('[data-dragged-to]')));
+  check('Escape while it is dragged leaves it where it was, and taken', (await hook(app, 'drawn()'))[0].said.inner === was.inner && (await takenNow(app))?.is === 'box' && !(await app.exists('[data-dragged-to]')));
 
   // ---- how near the text may come to it, and what is in front ----
   await letGo(app);
   box = await boxOn(1, (b) => b.drawn);
   b = await takeBox(1, box);
   let around = await aroundNow();
-  check('the bar of the box says that text goes round it, and how far it keeps', around?.going === 'shape' && around.away === '2.8 mm', JSON.stringify(around));
+  check('the panel of the box says that text goes round it, and how far it keeps', around?.going === 'shape' && around.away === '2.8 mm', JSON.stringify(around));
   check('and the dashed line is drawn about it', await app.exists('[data-away-edge="right"]'));
   await app.screenshot('moving-box-text');
-  await remade(app, () => app.click('[data-taken-bar] [data-text-farther]'));
-  check('Farther keeps the text farther', mmOf((await aroundNow()).away) > 2.8, JSON.stringify(await aroundNow()));
+  await remade(app, () => app.panel.more('boxAway'));
+  check('More keeps the text farther', mmOf((await aroundNow()).away) > 2.8, JSON.stringify(await aroundNow()));
   await undo();
   check('undone, it is as it was', (await aroundNow())?.away === '2.8 mm', JSON.stringify(await aroundNow()));
   at = await middleOf('[data-away-edge="right"]');
@@ -212,25 +211,24 @@ try {
   check('let go, it has a box of its own that names it, as wide as it was', !!placed && near(placed.said.width, picture.thing.width, 0.5) && placed.element === picture.thing.place.element && !placed.from, JSON.stringify(placed));
   picture = await pictureNow();
   check('and it stands in that box, at the foot of its page', picture?.box.carries === 'figure' && picture.box.drawn && picture.box.y > map.margins.top + 400, JSON.stringify(picture && { page: picture.page, y: picture.box.y }));
-  b = await until('the box of the picture to be taken', async () => ((await bar(app))?.is === 'box' ? bar(app) : null));
-  const where = await app.exec(`return document.querySelector('[data-taken-bar] [data-placed]')?.textContent ?? ''`);
-  const pinned = await app.exec(`return document.querySelector('[data-taken-bar] [data-placed-pin]')?.getAttribute('aria-pressed')`);
-  check('its bar says where it stands, and that it is fixed', where === 'Foot of the page' && pinned === 'true', `${where} ${pinned}`);
+  b = await until('the box of the picture to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null));
+  const canGoBack = await app.panel.can('toText');
+  check('the panel says where it stands, and that it can go back into the text', b.facts.includes('Place Foot of the page') && canGoBack === true, `${says(b)} ${canGoBack}`);
   await app.screenshot('moving-picture-placed');
   await undo();
   picture = await pictureNow();
   check('undone, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
-  // Again, and let go by its arrow.
+  // Again, and back by its action.
   await letGo(app);
   await wordAt(app, 'Harbourwords');
   picture = await pictureNow();
   await takeAt(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2);
   at = await middleOf('[data-placing]');
   await drag(at, [0, Math.round(down * k)]);
-  await until('the box of the picture to be taken', async () => (await bar(app))?.is === 'box');
-  await remade(app, () => app.click('[data-taken-bar] [data-placed-let-go]'));
+  await until('the box of the picture to be taken', async () => (await takenNow(app))?.is === 'box');
+  await remade(app, () => app.panel.do('toText'));
   picture = await pictureNow();
-  check('let go by the arrow, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
+  check('put back into the text, it stands in its text again', picture?.box.carries === 'text' && (await hook(app, 'drawn()')).length === 0);
   await letGo(app).catch(() => {});
 
   // ==== how near the text may come to a picture in the text ====
@@ -238,7 +236,7 @@ try {
   picture = await pictureNow();
   b = await takeAt(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2);
   around = await aroundNow();
-  check('the bar of a picture says how the text goes about it', around?.going === 'none' && around.away === null, JSON.stringify(around));
+  check('the panel of a picture says how the text goes about it', around?.going === 'none', JSON.stringify(around));
   await choose('shape');
   around = await aroundNow();
   check('chosen to go round it, it says how far the text keeps', around?.going === 'shape' && !!around.away, JSON.stringify(around));
@@ -246,11 +244,11 @@ try {
   const awayWas = mmOf(around.away);
   await app.exec(`${scroller}.scrollTop += 0`);
   await app.screenshot('moving-picture-round');
-  await remade(app, () => app.click('[data-taken-bar] [data-text-nearer]'));
-  check('Nearer brings the text nearer', mmOf((await aroundNow()).away) < awayWas, JSON.stringify(await aroundNow()));
+  await remade(app, () => app.panel.less('away'));
+  check('Less brings the text nearer', mmOf((await aroundNow()).away) < awayWas, JSON.stringify(await aroundNow()));
   await undo();
-  await remade(app, () => app.click('[data-taken-bar] [data-text-farther]'));
-  check('Farther keeps it farther', mmOf((await aroundNow()).away) > awayWas, JSON.stringify(await aroundNow()));
+  await remade(app, () => app.panel.more('away'));
+  check('More keeps it farther', mmOf((await aroundNow()).away) > awayWas, JSON.stringify(await aroundNow()));
   await undo();
   check('undone, it is as it was', mmOf((await aroundNow()).away) === awayWas, JSON.stringify(await aroundNow()));
   const edge = (await middleOf('[data-away-edge="left"]')) ?? (await middleOf('[data-away-edge="right"]'));

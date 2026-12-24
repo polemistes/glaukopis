@@ -11,13 +11,13 @@ import { asStep } from '$lib/document/design-paths';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
   asSaid,
-  dialsOf,
   LEAST,
   labelDial,
   lookOf,
   numberForms,
   numberingOf,
   pathsOf,
+  placesOf,
   PT_PER,
   rounded,
   type Choice,
@@ -138,12 +138,11 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   line: [group('', 'spaces over')],
   space: [group('', 'space')],
   picture: [
-    group('', 'hungWidth stands around captionAt label fits'),
+    group('', 'hungWidth stands around away captionAt label fits'),
     group('counted', 'again'),
     group('sizes', 'hungWidth wide hungHeight'),
     group('shown', 'showX showY enlarged shape corners turn'),
     group('tones', 'tone ink'),
-    set('round'),
     set('caption'),
     group('room', 'before after apart'),
     group('place', 'across putOff sideways'),
@@ -179,38 +178,35 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('place', 'across grid'),
   ],
   'text-box': [
-    group('', 'columns standsInBox textOrder shrink'),
+    group('', 'boxWidth boxHeight columns standsInBox textOrder shrink textStyle'),
     set('columns'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     set('ground'),
   ],
   'words-box': [
-    group('', 'says boxWidth boxHeight shrink'),
+    group('', 'says boxWidth boxHeight around boxAway shrink'),
     group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
-    group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   'picture-box': [
-    group('', 'boxWidth boxHeight fit shrink'),
+    group('', 'boxWidth boxHeight around boxAway fit shrink'),
     group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
-    group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   'image-box': [
-    group('', 'boxWidth boxHeight fit shrink'),
+    group('', 'boxWidth boxHeight around boxAway fit shrink'),
     group('shown', 'showX showY enlarged'),
     group('tones', 'tone ink'),
     group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
-    group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   box: [
-    group('', 'boxWidth boxHeight asContent standsInBox shrink textStyle'),
+    group('', 'boxWidth boxHeight around boxAway asContent standsInBox shrink textStyle'),
     group('', 'same heading continuedOn continuedFrom'),
     group(
       'places',
@@ -219,12 +215,11 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
     group('counted', 'anew'),
     set('columns'),
-    group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   page: [
-    group('', 'paper lying inner outer top foot single'),
+    group('', 'paper lying pageWidth pageHeight inner outer top foot single'),
     group('sizes', 'pageWidth pageHeight past'),
     set('columns'),
     group('folds', 'panels fold'),
@@ -495,14 +490,22 @@ function special(
       const sign = typeof look.sign === 'string' ? look.sign : '';
       const told = taken.told as { division?: string } | undefined;
       return {
+        // Of what is numbered the forms of a number are offered, and of an item the usual signs.
         ...(numbersIt(taken)
-          ? numberingOf(taken, about)
+          ? { ...numberingOf(taken, about), options: numberForms(told?.division, sign) }
           : { value: sign, spread: (form: unknown) => [undefined, form] }),
-        options: numberForms(told?.division, sign),
       };
     }
     case 'setTogether':
       return { here: [id] };
+    // As the page has it: it can be said within an element too, which the design does not tell of.
+    case 'inner':
+    case 'outer':
+    case 'top':
+    case 'foot': {
+      const value = taken.map?.margins?.[id];
+      return value === undefined ? {} : { value };
+    }
     case 'paper': {
       const { width, height } = look as Record<string, number>;
       const sides = (name: unknown) => {
@@ -615,6 +618,9 @@ function applies(id: string, taken: Taken): boolean {
   if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);
   // What says the width of a page says nothing where it is folded.
   if (['pageWidth', 'paper', 'lying'].includes(id)) return !folded(told?.look);
+  // The box of the running text is as large as the margins let it be; one that was drawn for it, as it was drawn.
+  if (['boxWidth', 'boxHeight'].includes(id) && taken.there?.box?.carries === 'text')
+    return !!taken.there.box.drawn;
   // A box is in a panel only on a page that has more than one, or where it is said to be.
   if (id === 'panel') return panelsOn(taken) > 1 || !!told?.look.panel;
   return true;
@@ -821,12 +827,11 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
 /** Everything that can be said of what is taken; nothing before it is known. */
 export function groupsOf(taken: Taken, about: About): Group[] {
   const { told } = taken;
-  if (!told) return [];
-  const bar = dialsOf(taken, about);
+  // What can be said nowhere has nothing that is said of it.
+  if (!told || !placesOf(taken, about).length) return [];
   const of = (id: string): Dial | null => {
-    // The spaces of a line and of two words are as the bar has them.
-    if (id === 'spaces') return bar.find((dial) => dial.id === 'spaces') ?? null;
-    if (id === 'space') return bar.find((dial) => dial.id === 'width') ?? null;
+    if (id === 'spaces') return lineSpaces(taken);
+    if (id === 'space') return spaceBetween(taken);
     if (id === 'over') return lineOver(taken);
     if (id === 'label') return labelDial(taken, about);
     return dialFrom(SETTINGS[id], taken, about);
@@ -839,6 +844,42 @@ export function groupsOf(taken: Taken, about: About): Group[] {
     const name = id && t(`adjust-group-${id}`);
     return [{ id, name, dials, told: id && groupTold(id, dials, taken) }];
   });
+}
+
+/** How open the spaces of a line are, against their best; everywhere it is said of the spaces of the text. */
+function lineSpaces({ there, told }: Taken): Dial | null {
+  if (!there?.line) return null;
+  return {
+    id: 'spaces',
+    name: t('pages-spaces'),
+    of: 'spaces',
+    unit: 'mm',
+    value: there.line.spaces ?? 0,
+    step: 1,
+    less: t('pages-tighter'),
+    more: t('pages-looser'),
+    here: ['spaces', 'whole'],
+    paths: pathsOf(told, ['spaceMin', 'spaceBest', 'spaceMax']),
+  };
+}
+
+/** How wide the space between two words is. */
+function spaceBetween({ way, there }: Taken): Dial | null {
+  if (!way.space || !there) return null;
+  const { of, names, unit, step } = SETTINGS.space;
+  return {
+    id: 'space',
+    name: t('pages-space'),
+    of,
+    unit: unit!,
+    step: step!,
+    least: LEAST,
+    value: asSaid(there, there.area.width),
+    less: t('pages-smaller-it'),
+    more: t('pages-larger-it'),
+    here: names!,
+    paths: null,
+  };
 }
 
 /** So much more room over a line than it has: nothing is said of it before. */
@@ -870,7 +911,8 @@ export interface Found {
 }
 
 const plain = (words: string) => words.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
-const wordsOf = (words: string) =>
+/** The words that something is found by, as they are compared: without accents, and in small letters. */
+export const wordsOf = (words: string) =>
   plain(words)
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);

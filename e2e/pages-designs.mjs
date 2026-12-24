@@ -1,5 +1,5 @@
 // Another design for a page, a new one, and a design made of a page (typesetting
-// anew, step 20; sketches 15, 25 and 25a). A page is taken and its bar says its
+// anew, step 20; sketches 15, 25 and 25a). A page is taken and the panel says its
 // design; pressed, the designs of the document are shown as small pages, and
 // pointing at one shows the page made by it in its place. Another design is
 // chosen for that page alone and taken back, then for every page like it. A
@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, move, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, move, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -44,26 +44,25 @@ writeFileSync(
 const hook = (app, call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
 const design = (app, changes) => remade(app, () => app.exec(`window.__glaukopisPages.design(arguments[0])`, changes));
 const undo = (app) => remade(app, () => app.keys(['Control', 'z']));
-const P = '[data-taken-bar]';
 const D = '[role=dialog] [data-designs]';
 
 /** The page is taken: a word on it, and then the page by the path. */
 async function takePage(app, start) {
   const word = await wordAt(app, start);
   await click(app, word);
-  await until('the bar', () => bar(app));
-  await app.click(`${P} button[data-step="page"]`);
-  await until('the page to be taken', async () => (await bar(app))?.is === 'page');
-  await until('its design in the bar', () => app.exec(`return !!document.querySelector('${P} [data-page-design]')`));
+  await until('the word to be taken', () => takenNow(app));
+  await app.panel.step('page');
+  await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
+  await until('its design in the panel', () => app.exec(`return !!document.querySelector('${app.panel.at} [data-page-design]')`));
   await sleep(300);
   return word.page;
 }
-/** The design the bar says the page is made by: its name and its word. */
+/** The design the panel says the page is made by: its name and its word. */
 const designNow = (app) =>
-  app.exec(`const e = document.querySelector('${P} [data-design-now]'); return e ? [e.dataset.designNow, e.textContent.trim()] : null;`);
+  app.exec(`const e = document.querySelector('${app.panel.at} [data-design-now]'); return e ? [e.dataset.designNow, e.textContent.trim()] : null;`);
 /** The designs shown as small pages, once they are open: name, word, and whether it is the page's. */
 async function openDesigns(app) {
-  await app.click(`${P} [data-page-design] button[aria-haspopup]`);
+  await app.click(`${app.panel.at} [data-page-design] button[aria-haspopup]`);
   await until('the designs shown', () => app.exec(`return document.querySelectorAll('${D} [data-design]').length > 0`));
   await sleep(400);
   return app.exec(
@@ -133,7 +132,7 @@ async function toPage(app, n) {
   await drawn(app);
 }
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
@@ -153,7 +152,7 @@ try {
   // ---- the design of a page, and the designs as small pages (sketch 15) ----
   const n = await takePage(app, 'Table3');
   check('a page of the running text is past the first', n > 1, `page ${n}`);
-  check('its bar says its design', JSON.stringify(await designNow(app)) === JSON.stringify(['text', 'Text']), JSON.stringify(await designNow(app)));
+  check('the panel says its design', JSON.stringify(await designNow(app)) === JSON.stringify(['text', 'Text']), JSON.stringify(await designNow(app)));
   const shown = await openDesigns(app);
   check(
     'the designs of the document are shown, its own marked, and New design last',
@@ -182,9 +181,9 @@ try {
   check('chosen for this page, it has two columns and those beside it not', now.map(columnsOf).join() === '1,2,1', now.map(columnsOf).join());
   const laid = (await hook(app, 'laid()'))[n - 1];
   check('it is laid by hand, by the design', laid?.own === true && laid?.based === 'two-columns', JSON.stringify(laid));
-  await until('the bar again', async () => (await bar(app))?.is === 'page');
+  await until('the page again', async () => (await takenNow(app))?.is === 'page');
   await until('the design said', async () => (await designNow(app))?.[0] === 'two-columns', 8000).catch(() => null);
-  check('its bar says the design it is made by', (await designNow(app))?.[1] === 'Two columns', JSON.stringify(await designNow(app)));
+  check('the panel says the design it is made by', (await designNow(app))?.[1] === 'Two columns', JSON.stringify(await designNow(app)));
   await app.screenshot('designs-15-chosen.png');
   await app.press('Escape');
   await undo(app);
@@ -220,7 +219,7 @@ try {
   now = (await maps(app, [2]))[0];
   check('its three boxes have their elements', ['first', 'second', 'third'].every((name) => now.boxes.find((box) => box.name === name)?.things.length), now.boxes.map((box) => `${box.name}:${box.things.length}`).join());
   await takePage(app, 'Bear0');
-  check('its bar says it has a design of its own', (await designNow(app))?.[1] === 'Custom', JSON.stringify(await designNow(app)));
+  check('the panel says it has a design of its own', (await designNow(app))?.[1] === 'Custom', JSON.stringify(await designNow(app)));
   await openDesigns(app);
   check('a design of this page stands under the small pages at once', await app.exec(`return !!document.querySelector('${D} [data-design-make] svg') && !!document.querySelector('${D} [data-design-name]')`));
   await app.click(`${D} [data-design-name]`);
@@ -233,9 +232,9 @@ try {
   await drawn(app);
   const made = (await hook(app, 'laid()'))[1];
   check('the page is made by the design made of it', made?.own === true && /^design-/.test(made?.based ?? ''), JSON.stringify(made));
-  await until('the bar again', async () => (await bar(app))?.is === 'page');
-  await until('the name in the bar', async () => (await designNow(app))?.[1] === 'Two texts and a song', 8000).catch(() => null);
-  check('and its bar says it by its name', (await designNow(app))?.[1] === 'Two texts and a song', JSON.stringify(await designNow(app)));
+  await until('the page again', async () => (await takenNow(app))?.is === 'page');
+  await until('the name in the panel', async () => (await designNow(app))?.[1] === 'Two texts and a song', 8000).catch(() => null);
+  check('and the panel says it by its name', (await designNow(app))?.[1] === 'Two texts and a song', JSON.stringify(await designNow(app)));
   now = (await maps(app, [2]))[0];
   check('its boxes keep what they contain', ['first', 'second', 'third'].every((name) => now.boxes.find((box) => box.name === name)?.things.length));
   await app.screenshot('designs-25-made.png');
@@ -259,7 +258,7 @@ try {
 
   await app.click(`[data-waits-page="${other}"][data-waits="first"] [data-choose-element]`);
   await until('the list of what it can contain', () => app.exec(`return !!document.querySelector('[role=dialog] [data-contains-find]')`), 10000);
-  const taken = await bar(app);
+  const taken = await takenNow(app);
   check('pressed, the box is taken for this page alone and its list is open', taken?.is === 'box' && taken.holds === 'Only this page', says(taken));
   await app.keys('long night');
   await sleep(300);
@@ -289,9 +288,9 @@ try {
   const word = (await thingsOn(app)).find((thing) => thing.page === firsts.at(-1) && /^Log\d/.test(thing.words))?.words.split(' ')[0];
   const at = await wordAt(app, word ?? 'Log0');
   await click(app, at);
-  await until('the bar', () => bar(app));
-  await app.click(`${P} button[data-step="page"]`);
-  await until('the page to be taken', async () => (await bar(app))?.is === 'page');
+  await until('the word to be taken', () => takenNow(app));
+  await app.panel.step('page');
+  await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
   await openDesigns(app);
   const every = await app.exec(`return document.querySelector('${D} [role=radio]:last-child')?.getAttribute('aria-label')`);
   check('of the first page of a chapter it holds for the first page of every chapter', every === 'The first page of every chapter', every);

@@ -2,7 +2,7 @@
   /**
    * The edges that what is taken of a page is dragged by (`dragging.ts`):
    * where the pointer is over one it says so, and while it is dragged a line
-   * follows the pointer, and the bar says what it comes to. Let go of, it is
+   * follows the pointer, and the panel says what it comes to. Let go of, it is
    * fixed at that; Escape leaves it as it was. A press that moves nothing is
    * a click on the page, as it is anywhere else on it.
    */
@@ -39,8 +39,10 @@
   const along = (edge: Edge, event: PointerEvent) => (across(edge) ? event.clientX : event.clientY);
 
   function begin(event: PointerEvent, edge: Edge) {
-    const dial = adjusting.dials.find((d) => d.id === edge.dial);
-    if (event.button !== 0 || !dial) return;
+    const found = adjusting.dialOf(edge.dial);
+    if (event.button !== 0 || !found) return;
+    // It is dragged from where it stands.
+    const dial = { ...found, value: edge.was ?? found.value };
     dragged = false;
     held = { edge, dial, from: along(edge, event), moves: false, value: dial.value as number };
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -90,7 +92,7 @@
 </script>
 
 {#each adjusting.edges as edge (edge.side)}
-  <!-- The same is done in the bar, with its field and its buttons. -->
+  <!-- The same is done in the panel beside the pages, with its field and its buttons. -->
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <div
     class="edge"

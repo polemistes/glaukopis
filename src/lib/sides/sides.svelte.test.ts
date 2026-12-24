@@ -39,6 +39,8 @@ const panes = {
   tab: 'references' as const,
   marks: true,
   documentWidth: 0,
+  pagesPanel: true,
+  pagesPanelWidth: 0,
 };
 
 describe('the sides of the window', () => {
@@ -124,6 +126,15 @@ describe('the sides of the window', () => {
     expect(paneParts({ tab: 'history', documentWidth: 300 })).toMatchObject({
       tab: 'history',
       documentWidth: 300,
+    });
+  });
+
+  it('keep the panel beside the pages, which is open where nothing was said of it', () => {
+    expect(paneParts(null)).toMatchObject({ pagesPanel: true, pagesPanelWidth: 0 });
+    const kept = { ...panes, pagesPanel: false, pagesPanelWidth: 410 };
+    expect(paneParts(new Sides(new FakeSources()).toKeep(kept))).toMatchObject({
+      pagesPanel: false,
+      pagesPanelWidth: 410,
     });
   });
 

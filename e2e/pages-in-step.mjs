@@ -2,12 +2,12 @@
 // A document of a speech and its translation, both with inline numbers, is
 // opened from Org; the two elements are given to boxes on the two pages that
 // face each other, by the hook, as `pages-through.mjs` lays pages. The box of
-// the translation taken, its bar has In step with; pressed, the texts it can
+// the translation taken, the panel has In step with; pressed, the texts it can
 // be in step with are listed, the speech among them; chosen, the three ways
 // are there, each with what the core found under it, which is read against
 // what the core tells by itself. Two ways checked write two halves, one in
-// each element, with the same tie and the ways in their order, and the bar
-// says In step with The speech, as does the bar of the speech's box. One way
+// each element, with the same tie and the ways in their order, and the panel
+// says In step with The speech, as does that of the speech's box. One way
 // taken off keeps the other; the page's list of what was adjusted tells the
 // two once, and its arrow lets both halves go, which one undo brings back.
 // What the ties do to the pages is the engine's, and not held here.
@@ -17,7 +17,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, click, drawn, letGo, maps, remade, says, scroller, until } from './on-pages.mjs';
+import { takenNow, click, drawn, letGo, maps, remade, says, scroller, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -65,25 +65,27 @@ async function onView(app, n, part) {
 }
 const boxOf = async (app, n, name) => (await maps(app, [n]))[0].boxes.find((box) => box.name === name);
 
-/** The box that is taken, by the path out to it in the bar. */
+/** The box that is taken, by the way in to what stands in it. */
 async function takeBox(app, n, name) {
   const at = await onView(app, n, await boxOf(app, n, name));
   await click(app, at);
-  await app.exec(`const s = [...document.querySelectorAll('[data-taken-bar] .path button')].find((b) => b.textContent.trim() === 'Box'); if (s) s.click();`);
+  await until('something to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') await app.panel.step('box');
   return until(`the box ${name} taken`, async () => {
-    const b = await bar(app);
+    const b = await takenNow(app);
     return b?.is === 'box' ? b : null;
   });
 }
 
 const inStep = (app, what, ...args) => app.execAsync(`return await window.__glaukopisInStep?.${what}`, ...args);
-const button = (app) => app.exec(`return document.querySelector('[data-taken-bar] [data-in-step] .told')?.textContent.trim() ?? null`);
+/** What the box is in step with, as the panel says it: None, or the other text. */
+const button = (app) => app.exec(`return document.querySelector('${app.panel.within('[data-in-step-now]')}')?.textContent.trim() ?? null`);
 const found = (app) =>
   app.exec(`return Object.fromEntries([...document.querySelectorAll('[data-in-step-found]')].map((e) => [e.dataset.inStepFound, e.textContent.trim()]))`);
 const checked = (app) =>
   app.exec(`return [...document.querySelectorAll('[data-in-step-way]')].filter((e) => e.querySelector('input').checked).map((e) => e.dataset.inStepWay)`);
 const openInStep = async (app) => {
-  await app.click('[data-taken-bar] [data-in-step] button');
+  await app.click(app.panel.within('[data-in-step] button'));
   await app.waitFor('[data-in-step-text], [data-in-step-way], .popover .none', 5000).catch(() => {});
   await sleep(300);
 };
@@ -92,7 +94,7 @@ const close = async (app) => {
   await sleep(200);
 };
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await until('the home', () => app.exec(`return !!window.__glaukopisOrg`), 30000);
@@ -125,9 +127,9 @@ try {
   );
   check('the two pages face each other', facing);
 
-  // ---- In step with, in the bar of the translation's box ----
+  // ---- In step with, in the panel of the translation's box ----
   let taken = await takeBox(app, 3, 'translation');
-  check('the bar of a box that contains an element has In step with', (await button(app)) === 'In step with', says(taken));
+  check('the panel of a box that contains an element has In step with', (await button(app)) === 'None', says(taken));
   await openInStep(app);
   const texts = await app.exec(`return [...document.querySelectorAll('[data-in-step-text]')].map((e) => e.dataset.inStepText)`);
   check('pressed, it lists the texts it can be in step with: the speech, not itself', texts.includes('speech') && !texts.includes('translation'), texts.join());
@@ -164,7 +166,7 @@ try {
   check('with the same tie, each naming the other', !!a?.said.tie && a.said.tie === b?.said.tie && a.said.with === 'speech' && b.said.with === 'translation', JSON.stringify(halves));
   check('and the ways in their order', JSON.stringify(a?.said.ways) === '["numbers","paragraphs"]' && JSON.stringify(b?.said.ways) === '["numbers","paragraphs"]', JSON.stringify(a?.said.ways));
   check('both are checked', (await checked(app)).join() === 'numbers,paragraphs');
-  check('the bar says In step with The speech', (await button(app)) === 'In step with The speech', await button(app));
+  check('the panel says In step with The speech', (await button(app)) === 'The speech', await button(app));
   await app.screenshot('in-step-checked.png');
 
   // ---- one taken off: the other stays, the tie the same ----
@@ -177,7 +179,7 @@ try {
 
   // ---- the speech's box says it too ----
   taken = await takeBox(app, 2, 'speech');
-  check('the bar of the box of the other text says In step with The translation', (await button(app)) === 'In step with The translation', says(taken));
+  check('the panel of the box of the other text says In step with The translation', (await button(app)) === 'The translation', says(taken));
   await openInStep(app);
   check('opened, it shows the ways of the one it is in step with at once', (await checked(app)).join() === 'numbers', (await checked(app)).join());
   await close(app);
@@ -186,10 +188,9 @@ try {
   // ---- listed among what was adjusted on the page, and let go ----
   await onView(app, 3, { x: 10, y: 300 });
   await click(app, await onView(app, 3, { x: 12, y: 300 }));
-  await until('a margin or the page taken', async () => ['margin', 'page'].includes((await bar(app))?.is));
-  if ((await bar(app))?.is !== 'page') await app.click('[data-taken-bar] button[data-step="page"]');
-  await until('the page to be taken', async () => (await bar(app))?.is === 'page');
-  await app.click('[data-taken-bar] [data-everything-open]');
+  await until('a margin or the page taken', async () => ['margin', 'page'].includes((await takenNow(app))?.is));
+  if ((await takenNow(app))?.is !== 'page') await app.panel.step('page');
+  await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
   await app.waitFor('[data-told-list="page"]', 5000);
   await sleep(400);
   const listed = await app.exec(
@@ -203,13 +204,13 @@ try {
   await app.press('Escape');
   await letGo(app).catch(() => {});
   await takeBox(app, 3, 'translation');
-  check('both halves are gone', (await inStep(app, 'halves()')).length === 0 && (await button(app)) === 'In step with', JSON.stringify(await inStep(app, 'halves()')));
+  check('both halves are gone', (await inStep(app, 'halves()')).length === 0 && (await button(app)) === 'None', JSON.stringify(await inStep(app, 'halves()')));
   await letGo(app);
   await app.keys(['Control', 'z']);
   await sleep(600);
   await takeBox(app, 3, 'translation');
   halves = await inStep(app, 'halves()');
-  check('one undo brings both back', halves.length === 2 && (await button(app)) === 'In step with The speech', JSON.stringify(halves));
+  check('one undo brings both back', halves.length === 2 && (await button(app)) === 'The speech', JSON.stringify(halves));
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));
   await app.screenshot('in-step-failed.png').catch(() => {});

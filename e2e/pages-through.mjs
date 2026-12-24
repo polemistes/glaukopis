@@ -7,7 +7,7 @@
 // it, and another onto the page where no box is, where a box is drawn for
 // it, as wide as the column; a heading taken on the pages is dragged out of
 // the text and has a box of its own. A box of "The aurora" taken, the others
-// of its text are outlined and numbered, and the bar says "Box 2 of 3";
+// of its text are outlined and numbered, and the panel says "Box 2 of 3";
 // pressed, the boxes are pressed in another order, which the text then runs
 // in, and which one undo takes back. A ground said for all boxes of "The
 // aurora" is said of each.
@@ -17,7 +17,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -99,20 +99,21 @@ async function dragTo(app, from, to, shot) {
   await app.cmd('DELETE', '/actions');
 }
 
-/** The box that is taken, by the path out to it in the bar. */
+/** The box that is taken, by the way in to what stands in it. */
 async function takeBox(app, n, name) {
   const at = await onView(app, n, await boxOf(app, n, name));
   await click(app, at);
-  await app.exec(`const s = [...document.querySelectorAll('[data-taken-bar] .path button')].find((b) => b.textContent.trim() === 'Box'); if (s) s.click();`);
+  await until('something to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') await app.panel.step('box');
   return until(`the box ${name} taken`, async () => {
-    const b = await bar(app);
+    const b = await takenNow(app);
     return b?.is === 'box' ? b : null;
   });
 }
 /** The first paragraph of a text that stands in a box of a page. */
 const firstIn = (things, n, box) => things.find((thing) => thing.page === n && thing.box === box && thing.lines)?.place.steps[0]?.block ?? null;
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
@@ -154,7 +155,7 @@ try {
   await dragTo(app, await rowOf(app, 'The dogs let loose'), aside, 'through-18-over-a-box.png');
   await until('the box to contain it', async () => (await thingsOn(app)).some((thing) => thing.page === 1 && thing.box === 'aside' && thing.place.element === ids.dogs), 20000);
   check('an element dragged from the list onto a box is in that box', true);
-  let taken = await until('the box taken', async () => ((await bar(app))?.is === 'box' ? bar(app) : null)).catch(() => null);
+  let taken = await until('the box taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null)).catch(() => null);
   check('and that box is taken', says(taken).includes('Dogs') || says(taken).includes('dogs'), says(taken));
   await drawn(app);
   await app.screenshot('through-18-in-the-box.png');
@@ -168,7 +169,7 @@ try {
     (await app.exec(`return window.__glaukopisPages.drawn()`)).find((one) => one.said?.carries?.element === ids.table) ?? null);
   check('dropped where no box is, a box is drawn that contains it', !!table, JSON.stringify(table?.said));
   check('with no height, and the text going round it', table && table.said.height === undefined && table.said.away > 0 && table.said.width > 50, JSON.stringify(table?.said));
-  taken = await until('the drawn box taken', async () => ((await bar(app))?.is === 'box' ? bar(app) : null)).catch(() => null);
+  taken = await until('the drawn box taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null)).catch(() => null);
   check('and it is taken', !!taken, says(taken));
   await drawn(app);
   await app.screenshot('through-18-drawn.png');
@@ -177,7 +178,7 @@ try {
   // ---- a text out of the text it stands in ----
   const heading = await wordAt(app, 'long');
   await click(app, heading);
-  taken = await bar(app);
+  taken = await takenNow(app);
   check('a heading on the pages is taken', taken?.is === 'thing', says(taken));
   const page = heading.page;
   const map = (await maps(app, [page]))[0];
@@ -200,8 +201,8 @@ try {
   await sleep(600);
   const numbered = await app.exec(`return [...document.querySelectorAll('[data-numbered]')].map((e) => e.dataset.boxName + ' ' + e.dataset.numbered)`);
   check('the boxes of the text of a box that is taken are numbered', numbered.length >= 2 && numbered.includes('one 2'), numbered.join(', '));
-  const boxOfText = await until('Box 2 of 3', () => app.exec(`return document.querySelector('[data-box-of]')?.textContent.trim() ?? null`)).catch(() => null);
-  check('the bar says which of them it is', /Box\s*2\s*of\s*3/.test(boxOfText ?? ''), String(boxOfText));
+  const boxOfText = await until('Box 2 of 3', () => app.exec(`return document.querySelector('[data-box-of]')?.getAttribute('aria-label') ?? null`)).catch(() => null);
+  check('the panel says which of them it is', /Box\s*2\s*of\s*3/.test(boxOfText ?? ''), String(boxOfText));
   await app.screenshot('through-21-numbered.png');
 
   // ---- another order, said by hand ----
@@ -221,7 +222,7 @@ try {
   things = await thingsOn(app);
   const now = [firstIn(things, 2, 'one'), firstIn(things, 2, 'two')];
   check('the text runs through them in the order they were pressed', now[1] !== null && now[0] !== null && now[1] < now[0], now.join());
-  taken = await bar(app);
+  taken = await takenNow(app);
   check('and the box is taken again', taken?.is === 'box', says(taken));
   await app.screenshot('through-21a-ordered.png');
   await remade(app, () => app.keys(['Control', 'z']));
@@ -232,18 +233,10 @@ try {
   // ---- a ground for all boxes of a text ----
   await letGo(app).catch(() => {});
   await takeBox(app, 2, 'two');
-  await app.click('[data-everything-open]');
-  await app.waitFor('[data-everything]', 4000);
-  await app.click('[data-everything] [data-holds]');
-  await app.waitFor('.menu [role^="menuitem"]');
-  const places = await app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((e) => e.textContent.trim())`);
+  const places = await app.panel.places();
   check('where it holds has all boxes of the text', places.some((p) => p.includes('All boxes of “The aurora”')), places.join(' | '));
-  await app.clickText('.menu [role^="menuitem"]', 'All boxes of “The aurora”');
-  await sleep(300);
-  if (!(await app.exec(`return document.querySelector('[data-everything] [data-group-head="ground"]')?.ariaExpanded === 'true'`)))
-    await app.click('[data-everything] [data-group-head="ground"]');
-  await sleep(200);
-  await app.click('[data-everything] [data-group="ground"] [data-setting="ground"] button');
+  await app.panel.applies('All boxes of “The aurora”');
+  await app.click(`${await app.panel.to('ground')} .field button`);
   await sleep(300);
   const were = await stamps(app);
   await app.exec(`[...document.querySelectorAll('[data-colour^="#"]')].at(2)?.click()`);
@@ -257,12 +250,8 @@ try {
   await sleep(200);
   await letGo(app).catch(() => {});
   await takeBox(app, 1, 'aurora');
-  await app.click('[data-everything-open]');
-  await app.waitFor('[data-everything] [data-setting="ground"]', 4000).catch(() => {});
-  if (!(await app.exec(`return document.querySelector('[data-everything] [data-group-head="ground"]')?.ariaExpanded === 'true'`)))
-    await app.click('[data-everything] [data-group-head="ground"]');
-  await sleep(300);
-  const ground = await app.exec(`const row = document.querySelector('[data-everything] [data-setting="ground"]'); return row ? { said: !!row.dataset.said, holds: document.querySelector('[data-everything] [data-holds] span')?.textContent ?? '' } : null`);
+  await app.panel.to('ground');
+  const ground = await takenNow(app, 'ground');
   check('a ground said for all boxes of a text is said of each', !!ground?.said && ground.holds.includes('All boxes'), JSON.stringify(ground));
   await app.screenshot('through-21b-another.png');
 } catch (err) {

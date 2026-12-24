@@ -4,7 +4,6 @@ import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import {
   foundTold,
-  inStepButton,
   inStepCandidates,
   inStepOf,
   inStepOn,
@@ -134,11 +133,6 @@ describe('two texts kept in step all through', () => {
       speech,
       commentary,
     ]);
-    const about = { project, called: {} };
-    expect(inStepButton(about, inStepOf(project, PROJECT, translation))).toBe(
-      'In step with The speech',
-    );
-    expect(inStepButton(about, [])).toBe('In step with');
   });
 });
 

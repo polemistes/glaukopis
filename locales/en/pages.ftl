@@ -76,12 +76,10 @@ pages-works-gone = { $count ->
    *[other] { $count } works cited were not found, neither in the library nor in the document.
 }
 
-## What is taken of a page by clicking it. Over it stands a small bar with the
-## path to it from outside in, "Page 3 > Text > Paragraph > Line", and under
-## that what it is like: "Size 10.5 pt". One word each, or two.
+## What is taken of a page by clicking it. The panel beside the pages has the way in
+## to it, "Page 3 > Text box > Paragraph > Line", and its name, and under that what it
+## is like: "Size 10.5 pt". One word each, or two.
 
-# The bar itself, told to those who cannot see it.
-pages-taken = Selection
 # The empty edges of a page. The inner one is at the spine, where two pages face each other.
 pages-margin-inner = Inner margin
 pages-margin-outer = Outer margin
@@ -90,27 +88,29 @@ pages-margin-right = Right margin
 pages-margin-top = Top margin
 pages-margin-foot = Bottom margin
 # The part of a page that the running text stands in.
-pages-box-text = Text
+pages-box-text = Text box
 # Another part of a page with something in it: the number of the page, the notes, a picture.
 pages-box = Box
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Tie
-# In the bar of a word, after Tie is pressed: the next word pressed in another text is tied to it.
+    .also = step, together, same height, translation, link
+# Over the pages, after Tie is pressed for a word: the next word pressed in another text is tied to it.
 pages-tie-press = Press a word in another text
 # Gives up tying the word, after Tie was pressed.
 pages-tie-give-up = Do not tie
-# In the bar of a tie: where its two words are to stand.
+# In the panel of a tie: where its two words are to stand.
 pages-tie-holds = Holds
 pages-tie-same = On the same page
 pages-tie-facing = On pages that face each other
-# Said of a tie whose two words do not stand where it says, in its bar and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
+# Said of a tie whose two words do not stand where it says, in its panel and in the list of what was adjusted: the other text has no box on the pages where one word stands, or another tie asks for what cannot be at the same time.
 pages-tie-unheld = Does not hold
 pages-tie-unheld-box = The other text has no box on these pages.
 pages-tie-unheld-ties = Another tie asks for what cannot be at the same time.
-# The two pages that a tie's words stand on, in the path of its bar.
+# The two pages that a tie's words stand on, in its panel.
 pages-pages-two = Pages { $first } and { $second }
-# In the bar of a line: the page ends after this line, and the text goes on on the next.
-pages-page-ends = The page ends here
+# What can be done with a line: the page ends after this line, and the text goes on on the next.
+pages-page-ends = Page ends here
+    .also = page break, new page, next page
 pages-thing-paragraph = Paragraph
 pages-thing-heading = Heading
 pages-thing-note = Note
@@ -159,8 +159,6 @@ pages-space = Space
 pages-font = Font
 # How large the letters, a page, a box or an image is.
 pages-size = Size
-# A switch in the bar of an image or a formula: it alone is made smaller to the room where it stands.
-pages-fits = Make smaller to fit
 pages-line-spacing = Line spacing
 # Beside the size of a text that was made smaller to have room in its box: "Shrunk to 62 %".
 pages-shrunk = Shrunk to
@@ -170,14 +168,11 @@ pages-number = Number
 pages-number-none = None
 # Over the number of a name on the pages, which can be dragged off it to stand in a box by itself.
 pages-number-off = Drag the number off the name
-# In the bar of the number of an element that stands in a box by itself: it stands with its name again.
+# What can be done with the number of an element that stands in a box by itself: it stands with its name again.
 pages-back-to-name = Back to the name
+    .also = number, together
 # Of a page, a box, an image, a table, and of the space between two words.
 pages-width = Width
-# Of the column of a table that a cell stands in.
-pages-column-width = Column width
-# Of a page and a box.
-pages-height = Height
 # The spaces between the words of a line, against what is best: one of the three after it.
 pages-spaces = Spaces
 pages-tight = Tight
@@ -194,7 +189,7 @@ pages-carries-number = Page number
 pages-carries-words = Custom text
 pages-carries-nothing = Nothing
 
-## What a box contains, chosen in its bar: "Contains [The aurora]", from a
+## What a box contains, chosen in its panel: "Contains [The aurora]", from a
 ## list of the elements of the document; whether its name is printed as a
 ## heading; the style of its text.
 
@@ -206,12 +201,9 @@ pages-contains-none-found = No such element
 pages-contains-on = p. { $page }
 # The same where it goes on through boxes on several pages.
 pages-contains-from-to = p. { $first }–{ $last }
-# A switch: whether the name of the element in the box is printed as its heading.
-pages-contains-heading = Heading
-# Last in the menu of where something holds: the box is taken away, and what it contained stands in the text again.
+# What can be done with a box: the box is taken away, and what it contained stands in the text again.
 pages-back-into-text = Back into the text
-# Last in the menu of where a box holds: the box is taken away, from this page alone or from all pages like it.
-pages-delete-box = Delete the box
+    .also = return, reset, remove
 # In a box on the pages that waits for something to be dragged into it, which is not printed.
 pages-waits-image = Drag an image here
 pages-waits-element = Drag an element here
@@ -231,12 +223,6 @@ pages-mm-both = { $width } × { $height } mm
 # Of letters, of an image, and of the space between two words.
 pages-smaller-it = Smaller
 pages-larger-it = Larger
-# Of a margin, a page, a box, a table and a column of it, across.
-pages-narrower = Narrower
-pages-wider = Wider
-# Of a page and a box, from top to foot.
-pages-lower = Lower
-pages-higher = Higher
 # Of the spaces between the words of a line, and of how far apart the lines are.
 pages-tighter = Tighter
 pages-looser = Looser
@@ -269,19 +255,11 @@ pages-place = Place
 pages-placed-top = Top of the page
 pages-placed-middle = Middle of the page
 pages-placed-foot = Foot of the page
-# Of a picture or a box: how the text about it goes, chosen from those after it.
-pages-text = Text
 # The text goes round it; where it has a shape of its own, round that or round a square.
-pages-text-round = Goes round it
-pages-text-round-shape = Its own shape
-pages-text-round-square = A square
-pages-text-above-below = Above and below only
+pages-text-round = Around it
 # Of a box: the text of another box is printed over it, or it hides that text.
 pages-text-over = Is printed over it
 pages-text-under = Is hidden by it
-# Ask that the text come a little nearer to it, or keep a little farther from it.
-pages-nearer = Nearer
-pages-farther = Farther
 
 ## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
 
@@ -347,8 +325,10 @@ pages-add-no-text = There is no text on this page to put the image into.
 
 ## The boxes that a text runs through.
 
-# Of the boxes that the text of an element runs through, the one that is chosen: "Box 2 of 3". Pressed, the order of the boxes is said anew.
+# Of the boxes that the text of an element runs through, the one that is chosen: "Box 2 of 3".
 pages-box-of = Box { $number } of { $count }
+# On the button beside that: the boxes are pressed in the order the text is to run through them.
+pages-order = Order
 # Where an adjustment of a box holds: in every box that contains the element $name.
 pages-all-boxes-of = All boxes of “{ $name }”
 # While the order of the boxes is said anew: what to do, pressing them one after another.
@@ -356,9 +336,9 @@ pages-order-press = Press the boxes in order
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Order of the pages
 
-## Two texts kept in step all through: chosen in the bar of a box of either, by three ways, each of which says first what it found.
+## Two texts kept in step all through: chosen in the panel of a box of either, by three ways, each of which says first what it found.
 
-# The button in the bar of a box, where its text is in step with no other; and over the list of the texts it can be in step with.
+# Before what the text of a box is in step with: "In step with [The speech]", or None; and over the list of the texts it can be in step with.
 pages-in-step = In step with
 # The same, where its text is in step with another: $name is that one. Also how this is told of a page among what was adjusted.
 pages-in-step-with = In step with { $name }
@@ -424,17 +404,10 @@ pages-all-none-adjusted = No page was adjusted by hand.
 pages-all-none-look = There is nothing to look at.
 # The three dots at a page, which open its menu.
 pages-all-menu = More
-# The menu of a page.
-pages-all-add-after = Add a page after it
-pages-all-add-before = Add a page before it
-# A new page after it with the same boxes, empty.
-pages-all-copy = Copy its boxes to a new page
 # The page is shown with what is said of its design, and other designs for it.
 pages-all-design = Design…
-# The page goes, with its boxes; never a text, which then stands among what is not placed yet.
-pages-all-away = Take the page away
 
-## The design of a page that is taken, in its bar: pressed, the designs of the document are shown as small pages to choose among.
+## The design of a page that is taken, in its panel: pressed, the designs of the document are shown as small pages to choose among.
 
 # What a page is made by: its boxes, their places and how they look.
 pages-design = Design

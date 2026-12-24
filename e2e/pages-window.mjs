@@ -16,7 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, remade, says, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, remade, says, scroller, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -49,7 +49,7 @@ const row = (app) =>
       count: Number(document.querySelector('.pages-view')?.dataset.pages ?? 0),
       name: document.querySelector('[data-pages-window-name]')?.textContent ?? null,
       title: document.title,
-      buttons: [...document.querySelectorAll('[data-pages-window-of] .row button')].map((b) => b.getAttribute('aria-label')),
+      buttons: [...(document.querySelector('[data-pages-window-of] .row')?.querySelectorAll('button') ?? [])].map((b) => b.getAttribute('aria-label')),
     };`);
 /** How the first side is shown, and how many there are. */
 const side = (app) =>
@@ -62,7 +62,7 @@ const settings = async (app) =>
 const size = (app) => app.exec(`return [innerWidth, innerHeight]`);
 /** The children of the core that keep pages. */
 const children = (app) => app.memory().filter((p) => p.name === 'pages-serve').length;
-const fieldOf = async (app) => Number(((await bar(app))?.facts.find((f) => /^Size /.test(f)) ?? '').replace(/[^\d.]/g, ''));
+const fieldOf = async (app) => Number(((await takenNow(app))?.facts.find((f) => /^Size /.test(f)) ?? '').replace(/[^\d.]/g, ''));
 /** Two presses at a place of the pages. */
 const doubleClickAt = (app, { x, y }) =>
   app.exec(
@@ -77,7 +77,7 @@ const doubleClickAt = (app, { x, y }) =>
 const shut = (app, label) =>
   app.exec(`window.__TAURI_INTERNALS__.invoke('plugin:window|close', { label: arguments[0] }).catch(() => {}); return null;`, label);
 
-let app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+let app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 let first, second;
 /** The window of the pages once it is there, its pages drawn. */
 const toSecond = async () => {
@@ -139,23 +139,23 @@ try {
   const word = await wordAt(app, 'Paragraph1x2');
   await click(app, word);
   const was = await fieldOf(app);
-  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  await remade(app, () => app.panel.more('size'));
   const more = await fieldOf(app);
   await app.screenshot('pages-window-4-adjusted');
-  check('a paragraph is taken and asked to be larger in the window', more > was, `${was}, ${more}: ${says(await bar(app))}`);
+  check('a paragraph is taken and asked to be larger in the window', more > was, `${was}, ${more}: ${says(await takenNow(app))}`);
   await app.switchTo(first);
   await app.view('pages');
   await drawn(app);
   await click(app, await wordAt(app, 'Paragraph1x2'));
-  check('and is so in the first window', (await fieldOf(app)) === more, says(await bar(app)));
+  check('and is so in the first window', (await fieldOf(app)) === more, says(await takenNow(app)));
   check('each has a child of its own', children(app) === 2, String(children(app)));
   await app.view('text');
   await app.waitFor('.text-view .section', 10000);
   await app.switchTo(second);
   await remade(app, () => app.keys(['Control', 'z']));
-  check('Ctrl+Z in the window takes it back', (await fieldOf(app)) === was, says(await bar(app)));
+  check('Ctrl+Z in the window takes it back', (await fieldOf(app)) === was, says(await takenNow(app)));
   await remade(app, () => app.keys(['Control', 'Shift', 'z']));
-  check('and Ctrl+Shift+Z does it again', (await fieldOf(app)) === more, says(await bar(app)));
+  check('and Ctrl+Shift+Z does it again', (await fieldOf(app)) === more, says(await takenNow(app)));
 
   // --- to the text and back ---
   const toWord = async (start) => {
@@ -285,20 +285,20 @@ try {
   await toSecond();
   await click(app, await wordAt(app, 'Paragraph2x5'));
   const small = await fieldOf(app);
-  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  await remade(app, () => app.panel.more('size'));
   const larger = await fieldOf(app);
   await gather('second');
   await app.switchTo(first);
   await gather('first');
   await app.quit();
   check('the window goes with the one it belongs to, and the application ends', true);
-  app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+  app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
   await app.installErrorHook();
   await app.openProject('The Sea');
   await app.view('pages');
   await drawn(app);
   await click(app, await wordAt(app, 'Paragraph2x5'));
-  check('what was adjusted in it just before is kept', larger > small && (await fieldOf(app)) === larger, `${small}, ${larger}: ${says(await bar(app))}`);
+  check('what was adjusted in it just before is kept', larger > small && (await fieldOf(app)) === larger, `${small}, ${larger}: ${says(await takenNow(app))}`);
   check('it does not open by itself', (await app.windows()).length === 1);
   await gather('first');
 

@@ -1,20 +1,20 @@
-// What a box contains, chosen in its bar (typesetting anew, step 19; sketches
+// What a box contains, chosen in its panel (typesetting anew, step 19; sketches
 // 18, 18a, 18b, 19, 20a, 8 and 14a). A box drawn on the first page, for an
 // element written later, is taken; the list of what it can contain has the elements of
 // the document in the order of the tree, found by a part of a name, and one is
 // chosen: it stands in the box, and the list of documents says on which page.
-// The switch Heading turns off the name of that element alone; the box is
+// The switch Heading prints the name of that element over its text; the box is
 // given a style for its text, and a new style made by its name; said to hold
 // for all pages, the box is given a part of the writer's own, which every
-// element of that part then has in it; and it goes back into the text, from
-// the menu of where it holds and by Delete. Each is undone, one step at a time.
+// element of that part then has in it; and it goes back into the text, by the
+// action of that name and by Delete. Each is undone, one step at a time.
 // Screenshots in e2e/output/contains-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -32,7 +32,6 @@ writeFileSync(
 
 const hook = (app, call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
 const undo = (app) => remade(app, () => app.keys(['Control', 'z']));
-const P = '[data-taken-bar]';
 
 /** Where the middle of a box stands in the window. */
 const middleOf = (app, page, name) =>
@@ -56,16 +55,16 @@ const boxNow = async (app, page, name) => (await maps(app, [page]))[0].boxes.fin
 /** Takes a box by a click in it, and the box itself where the click took something in it. */
 async function take(app, page, name) {
   await click(app, await middleOf(app, page, name));
-  await until('the bar', () => bar(app));
-  if ((await bar(app)).is !== 'box') {
-    await app.click(`${P} button[data-step="box"]`);
-    await until('the box to be taken', async () => (await bar(app))?.is === 'box');
+  await until('something to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') {
+    await app.panel.step('box');
+    await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   }
   await sleep(200);
-  return bar(app);
+  return takenNow(app);
 }
 
-const shown = (app) => app.exec(`return document.querySelector('${P} [data-contains-now]')?.textContent.trim() ?? null`);
+const shown = (app) => app.exec(`return document.querySelector('${app.panel.within('[data-contains-now]')}')?.textContent.trim() ?? null`);
 const opened = (app, what) =>
   app.exec(
     `return [...document.querySelectorAll('[role=dialog] ${what}')].map((e) => [e.dataset.containsElement ?? e.dataset.containsPart ?? e.dataset.containsBesides ?? e.dataset.styleChoice, e.querySelector('.what')?.textContent.trim(), e.querySelector('[data-contains-on]')?.textContent.trim() ?? '', e.getAttribute('aria-selected')])`,
@@ -75,7 +74,7 @@ const inMenu = (app, words) => app.clickText('.menu [role="menuitem"]', words);
 const styleOf = async (app, page, name) =>
   (await boxNow(app, page, name))?.things.find((thing) => thing.kind === 'text' && thing.place.steps[0] !== 'name')?.style;
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
@@ -116,7 +115,7 @@ try {
   check('a box that was drawn is taken, and says what it contains', b?.is === 'box' && (await shown(app)) === 'At table', says(b));
 
   // ---- the list of what it can contain ----
-  await app.click(`${P} [data-contains] button`);
+  await app.click(app.panel.within('[data-contains] button'));
   await app.waitFor('[data-contains-find]');
   await sleep(300);
   let rows = await opened(app, '[role=option]');
@@ -132,13 +131,13 @@ try {
   await remade(app, () => app.click(`[data-contains-element="${ids.song}"]`));
   let box = await boxNow(app, 1, name);
   check('chosen, the element stands in the box', box?.carries === 'element' && box.said === ids.song && box.things.length > 0, JSON.stringify({ carries: box?.carries, said: box?.said }));
-  check('and the bar says so', (await shown(app)) === 'The song of the bugs', String(await shown(app)));
+  check('and the panel says so', (await shown(app)) === 'The song of the bugs', String(await shown(app)));
   check('the element is out of the text', (await thingsOn(app)).filter((thing) => thing.words.startsWith('Put me')).every((thing) => thing.box === name));
   const listed = await until('the page beside it in the list', () =>
     app.exec(`return document.querySelector('[data-row-kind="element"][data-element="${ids.song}"] [data-boxed-on]')?.textContent.trim() ?? null`), 8000).catch(() => null);
   check('the list of documents says on which page it has its box', listed === 'p. 1', String(listed));
   await app.screenshot('contains-element.png');
-  await app.click(`${P} [data-contains] button`);
+  await app.click(app.panel.within('[data-contains] button'));
   await app.waitFor('[data-contains-find]');
   await sleep(300);
   rows = await opened(app, '[data-contains-element]');
@@ -150,27 +149,27 @@ try {
 
   // ---- its heading ----
   const named = async () => (await boxNow(app, 1, name))?.things.some((thing) => thing.place.element === ids.song && thing.place.steps[0] === 'name');
-  const heading = () => app.exec(`return document.querySelector('${P} [data-box-heading]')?.dataset.boxHeading ?? null`);
-  check('its heading is on, and printed', (await heading()) === 'on' && (await named()), String(await heading()));
-  await remade(app, () => app.click(`${P} [data-box-heading]`));
-  check('turned off, the name is printed no more', (await heading()) === 'off' && !(await named()));
-  await app.screenshot('contains-heading-off.png');
+  const heading = () => app.panel.value('heading');
+  check('its heading is off, and its name not printed', (await heading()) === 'Off' && !(await named()), String(await heading()));
+  await remade(app, () => app.panel.turn('heading'));
+  check('turned on, the name is printed', (await heading()) === 'On' && (await named()));
+  await app.screenshot('contains-heading-on.png');
   await undo(app);
-  check('undone, it is printed again', await named());
+  check('undone, it is printed no more', !(await named()));
 
   // ---- the style of its text ----
   await take(app, 1, name);
-  await app.click(`${P} [data-box-style] button`);
+  await app.click(`${await app.panel.to('textStyle')} .field button`);
   await app.waitFor('[data-style-choice="quote"]');
   await app.screenshot('contains-styles.png');
   await remade(app, () => app.click('[data-style-choice="quote"]'));
   check('given a style, the text in the box is of it', (await styleOf(app, 1, name)) === 'quote', String(await styleOf(app, 1, name)));
-  b = await bar(app);
-  check('and the bar says it', (await app.exec(`return document.querySelector('${P} [data-box-style] [data-text-style]')?.dataset.textStyle`)) === 'quote');
+  b = await takenNow(app);
+  check('and the panel says it', (await app.panel.value('textStyle')) === 'Quotation', await app.panel.value('textStyle'));
   await undo(app);
   check('undone, it is as in the document', (await styleOf(app, 1, name)) === 'text', String(await styleOf(app, 1, name)));
   await take(app, 1, name);
-  await app.click(`${P} [data-box-style] button`);
+  await app.click(`${await app.panel.to('textStyle')} .field button`);
   await app.waitFor('[data-style-new]');
   await app.click('[data-style-new]');
   await app.waitFor('[data-style-new-name]');
@@ -186,16 +185,14 @@ try {
 
   // ---- for all pages, a part ----
   await take(app, 1, name);
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu');
-  const places = await app.exec(`return [...document.querySelectorAll('.menu [role="menuitem"]')].map((e) => e.textContent.trim())`);
-  check('the menu of where it holds has the way back into the text', places.includes('Back into the text'), places.join('|'));
-  await remade(app, () => inMenu(app, places.includes('All pages') ? 'All pages' : 'Everywhere like this'));
+  check('it can go back into the text', (await app.panel.can('toText')) === true);
+  const places = await app.panel.places();
+  await remade(app, () => app.panel.applies(places.includes('All pages') ? 'All pages' : 'Everywhere like this'));
   b = await until('the box of the design to be taken', async () => {
-    const now = await bar(app);
+    const now = await takenNow(app);
     return now?.is === 'box' && now.holds && !/^Only/.test(now.holds) ? now : null;
   });
-  await app.click(`${P} [data-contains] button`);
+  await app.click(app.panel.within('[data-contains] button'));
   await app.waitFor('[data-contains-find]');
   await sleep(300);
   rows = await opened(app, '[data-contains-part]');
@@ -218,9 +215,7 @@ try {
 
   // ---- back into the text ----
   await take(app, 1, name);
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu');
-  await remade(app, () => inMenu(app, 'Back into the text'));
+  await remade(app, () => app.panel.do('toText'));
   let now = await thingsOn(app);
   check('back into the text, the box is gone', (await hook(app, 'drawn()')).length === 0);
   check('and what it contained stands in the text again', now.filter((thing) => thing.words.startsWith('Put me')).every((thing) => thing.box === 'text'));
@@ -235,15 +230,6 @@ try {
   await undo(app);
   check('and is undone as well', (await hook(app, 'drawn()')).length === 1);
 
-  // ---- among everything about the box ----
-  await take(app, 1, name);
-  await app.click(`${P} [data-everything-open]`);
-  await app.waitFor('[data-setting="textStyle"]');
-  const field = await app.exec(`return document.querySelector('[data-setting="textStyle"] [data-text-style]')?.textContent.trim() ?? null`);
-  check('the style of its text is chosen there from the same list', field === 'As in the document', String(field));
-  await app.click('[data-setting="textStyle"] button');
-  await app.waitFor('[data-style-choice="quote"]');
-  await app.screenshot('contains-everything.png');
 } catch (err) {
   check('the script ran to its end', false, String(err.stack ?? err).slice(0, 900));
   await app.screenshot('contains-failed.png').catch(() => {});

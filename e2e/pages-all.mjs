@@ -120,11 +120,11 @@ try {
   await allDrawn(app);
 
   // ---- pages laid by hand, from the menu of a page ----
-  await laidAnew(app, () => fromMenu(app, 1, 'Add a page after it'));
+  await laidAnew(app, () => fromMenu(app, 1, 'Add page'));
   let ofPages = await laid(app);
   check('a page is added after the first, empty, with a design of its own', (await count(app)) === pagesAtFirst + 1 && ofPages[1]?.own && ofPages[1]?.once, JSON.stringify(ofPages.slice(0, 3)));
   check('and is the page gone to', (await all(app)).marked === 2);
-  await laidAnew(app, () => fromMenu(app, 2, 'Add a page before it'));
+  await laidAnew(app, () => fromMenu(app, 2, 'Add page before'));
   ofPages = await laid(app);
   const [second, third] = [ofPages[1].design, ofPages[2].design];
   check('a page is added before another', (await count(app)) === pagesAtFirst + 2 && ofPages[1].own && ofPages[2].own && second !== third, `${second} ${third}`);
@@ -140,7 +140,7 @@ try {
   await laidAnew(app, async () => {
     await pageAt(app, 2);
     await app.rightClick(`[data-all-page="2"] button`);
-    await app.clickText('.menu [role="menuitem"]', 'Copy its boxes to a new page');
+    await app.clickText('.menu [role="menuitem"]', 'Duplicate');
   });
   ofPages = await laid(app);
   const copied = ofPages[2].design;
@@ -217,12 +217,12 @@ try {
   // ---- taken away ----
   const away = (await laid(app))[2].design;
   const boxedThere = await app.execAsync(`const map = await window.__glaukopisPages.map(3); return map.boxes.flatMap((b) => b.things.length ? [b.name] : [])`);
-  await laidAnew(app, () => fromMenu(app, 3, 'Take the page away'));
+  await laidAnew(app, () => fromMenu(app, 3, 'Delete'));
   const left = (await laid(app)).map((l) => l?.design);
   const restNow = (await all(app)).groups.find((g) => g.kind === 'rest')?.beside ?? '';
   check('a page is taken away with its boxes, and what they had stands among what is not placed yet', !left.includes(away) && boxedThere.length > 0 && restNow.includes('The dogs let loose'), `${away} ${boxedThere} | ${restNow}`);
   const offered = await app.exec(`return window.__glaukopisAllPages.menu(arguments[0])`, (await count(app)));
-  check('a page made as all the rest are cannot be taken away', offered.length && !offered.includes('Take the page away'), offered.join(', '));
+  check('a page made as all the rest are cannot be deleted', offered.length && !offered.includes('Delete'), offered.join(', '));
 
   // ---- found ----
   await app.type('[data-all-find]', '3');
@@ -262,7 +262,7 @@ try {
   await app.exec(`document.querySelector('[data-all-find]').blur()`);
   await fromMenu(app, 2, 'Design…');
   await app.waitGone('[data-all-pages]', 3000).catch(() => {});
-  const taken = await until('the page taken', () => app.exec(`return document.querySelector('[data-taken-bar]')?.dataset.takenBar ?? null`), 5000).catch(() => null);
+  const taken = await until('the page taken', () => app.exec(`return document.querySelector('${app.panel.at}')?.dataset.panelOf ?? null`), 5000).catch(() => null);
   check('Design… goes to the page and takes it', !(await app.exists('[data-all-pages]')) && taken === 'page', String(taken));
   await app.screenshot('all-design.png');
   await app.press('Escape');

@@ -654,7 +654,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - *Tried* by every type making the same pages as before, but for its captions, by the tests in
   `crates/pages/src/types_*tests.rs`.
 
-### 5. The table, and the panel beside the pages
+### 5. The table, and the panel beside the pages (done 2026-12-24)
 
 - **What can be done is data**: the kinds of things, the actions, and which kind has which. An action is made once, with its
   name, icon and keys, and whether it can be done now. The panel, the right click and the keys read this, so that they never
@@ -855,7 +855,6 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **The lines of an element with a type of its own, in a box, are numbered** where it says so itself.
 - **Pieces that do not depend on each other were built at the same time**, 5 beside 1 and 2, and each went into `main` when it was
   done.
-
 - ***Count* is *Løpenummer* in Bokmål**, and the fields are those that the words of a box have, with *Subtitle*, *Affiliation*, *Email*,
   *Date* and *Place*, which the types need. Where a document has no levels, they are called *Level 1 name* and so on.
 - **What a count counts is all that stands before it in its paragraph**: *Plate* and *Plate* are counted together, and
@@ -866,6 +865,14 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **A field is one sign when one searches**, and is found by what it says.
 - **A count is given an id by the first that points to it**, which is no step of undo by itself.
 - **An image is called by the count in its caption** where words refer to it.
+- **In a view narrower than 700 px the panel starts closed**, and lies over the pages when it is opened there. Elsewhere it is open or closed
+  as it was left, beside the pages, and as wide as it was dragged.
+- **The panel has two kinds of things besides those of the sketch**: the number of an element that stands by itself, and a tie.
+- **The switch *Heading* that stood in the bar is gone**, since the setting *Heading* of a box says it now.
+- **An action that is of something further out** is not done from the search at once: the search goes to that, and shows its button.
+- **A margin counts as its page**, but *Delete* does not delete the page by it.
+- ***Text wrap* of an image** has *Above and below* where it had *None*, which is what it does.
+- **A name in a box that the writer has taken off the pages** is not printed, and nothing waits for it.
 
 ## To tell the owner
 

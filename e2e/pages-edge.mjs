@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -69,7 +69,7 @@ const lacksShown = (app) =>
     30000,
   );
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'Nocturne', join(desk, 'nocturne.md'));
@@ -140,27 +140,21 @@ try {
     // On the page at the right, over the picture as it is seen there, under the text of that page, which is its own.
     const at = await onScreen(app, right.number, 160, 300, width);
     await click(app, at);
-    await until('the picture to be taken', () => bar(app));
-    let b = await bar(app);
+    await until('the picture to be taken', () => takenNow(app));
+    let b = await takenNow(app);
     const taken = await markedOn(app);
     check('clicked on the page at the right, the picture of the page at the left is taken', /picture|image/i.test(b?.path ?? '') || b?.is === 'thing' || b?.is === 'box', says(b));
     check('and it is marked on both pages', taken.includes(left.number) && taken.includes(right.number), taken.join());
     await app.screenshot('edge-across-taken.png');
-    console.log(`the bar: ${says(b)}`);
+    console.log(`what is taken: ${says(b)}`);
     // An adjustment made there is made of it: the box of the picture, taken on the page at the right, made lower.
     if (b?.is !== 'box') {
-      await app.click('[data-taken-bar] button[data-step="box"]');
-      await until('the box to be taken', async () => (await bar(app))?.is === 'box');
-      b = await bar(app);
+      await app.panel.step('box');
+      await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
+      b = await takenNow(app);
     }
     check('its box has its width and its height', b?.is === 'box' && b.facts.some((f) => /^Height/.test(f)), says(b));
-    if ((await bar(app)).on !== 'height') await app.click('[data-taken-bar] [data-dial="height"]');
-    await remade(app, async () => {
-      await app.click('[data-taken-bar] [data-dial][data-on] input[data-dial-value]');
-      await app.keys(['Control', 'a']);
-      await app.keys('80');
-      await app.press('Enter');
-    });
+    await remade(app, () => app.panel.write('80', 'boxHeight'));
     const [ownNow, rightNow] = await maps(app, [left.number, right.number]);
     const lower = ownNow.boxes.find((x) => x.name === 'picture');
     const seen = rightNow.facing?.boxes.find((x) => x.name === 'picture');
@@ -168,7 +162,7 @@ try {
     check(
       'what is adjusted there is adjusted of the picture of the page at the left, and seen on both',
       lower && Math.abs(lower.height - mm) < 1 && seen && Math.abs(seen.height - mm) < 1,
-      `${own?.height} → ${lower?.height}, on the right ${seen?.height}; ${says(await bar(app))}`,
+      `${own?.height} → ${lower?.height}, on the right ${seen?.height}; ${says(await takenNow(app))}`,
     );
     check('and it is still marked on both', (await markedOn(app)).filter((n) => n === left.number || n === right.number).length === 2);
     await app.screenshot('edge-across-adjusted.png');

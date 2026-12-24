@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, outputDir, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, pointer, remade, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, pointer, remade, scroller, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -33,7 +33,7 @@ writeFileSync(
 );
 
 const hook = (app, call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 const undo = () => remade(app, () => app.keys(['Control', 'z']));
 const pageRect = (n) =>
   app.exec(`const b = document.querySelector('[data-page="' + arguments[0] + '"]')?.getBoundingClientRect(); return b && { left: b.left, top: b.top, width: b.width, height: b.height, bottom: b.bottom };`, n);
@@ -82,11 +82,11 @@ async function dragToThird(id, shot) {
   const p1 = await pageRect(1);
   const pressed = { x: Math.round(p1.left + (thing.x + Math.min(20, thing.width / 2)) * k), y: Math.round(p1.top + (thing.y + Math.min(5, thing.height / 2)) * k) };
   await click(app, pressed);
-  let b = await until('something to be taken', () => bar(app));
+  let b = await until('something to be taken', () => takenNow(app));
   console.log(`      pressed at ${JSON.stringify(pressed)} on page 1 at ${JSON.stringify(p1)}, k ${k.toFixed(3)}, box ${JSON.stringify({ x: at.box.x, y: at.box.y, w: at.box.width, h: at.box.height })}: ${b.is} ${b.path}`);
   if (b.is !== 'box') {
-    await app.click('[data-taken-bar] button[data-step="box"]');
-    b = await until('the box to be taken', async () => ((await bar(app))?.is === 'box' ? bar(app) : null));
+    await app.panel.step('box');
+    b = await until('the box to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null));
   }
   const from = await until('the box to be held by its inside', () => middleOf('[data-box-inside]'), 5000);
   const v = await view();
@@ -184,7 +184,7 @@ try {
   check('where it was let go', at && Math.abs(at.box.x - x) < 10 && Math.abs(at.box.y - y) < 10, `at ${at?.box.x}, ${at?.box.y}; let go at ${x.toFixed(1)}, ${y.toFixed(1)}`);
   check('its size kept, and said from the margins of that page', kept[0].said.width === was.said.width && kept[0].said.height === was.said.height && Math.abs(kept[0].said.top - (at.box.y - at.map.margins.top)) < 1, JSON.stringify(kept[0].said));
   check('it goes with a letter of the text of that page', kept[0].element !== note && !!kept[0].from, JSON.stringify({ element: kept[0].element, from: kept[0].from }));
-  const taken = await bar(app);
+  const taken = await takenNow(app);
   check('it is still taken, on its new page', taken?.is === 'box', taken?.path);
   await drawn(app);
   await app.screenshot('borders-dropped.png');

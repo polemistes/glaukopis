@@ -1,6 +1,6 @@
 // What the scripts share that take and adjust what stands on the pages
 // (`taking.mjs`, `adjusting.mjs`): a text brought in as a document, its pages
-// looked at, a word of it found on them, clicks and drags, and the bar read.
+// looked at, a word of it found on them, clicks and drags, and what is taken read.
 import { sleep } from './harness.mjs';
 
 export const until = async (what, fn, ms = 15000) => {
@@ -38,7 +38,7 @@ export const wordAt = async (app, start) => {
          if (!page) { s.scrollTop += 500; return 'on'; }
          const b = page.getBoundingClientRect();
          const x = b.left + (at.x / at.page.width) * b.width, y = b.top + (at.y / at.page.height) * b.height;
-         if (y < box.top + 150 || y > box.bottom - 60) { s.scrollTop += y - box.top - box.height / 2; return 'on'; }
+         if (y < box.top + 30 || y > box.bottom - 60) { s.scrollTop += y - box.top - box.height / 2; return 'on'; }
          return { x: Math.round(x), y: Math.round(y), page: n };
        }
        return null;`,
@@ -76,39 +76,17 @@ export const click = async (app, { x, y }) => {
   await sleep(250);
 };
 
-/** The bar as it is read; nothing where none is. What is told and what can be turned are both among its facts. */
-export const bar = (app) =>
-  app.exec(`
-    const at = document.querySelector('[data-taken-bar]');
-    if (!at) return null;
-    const b = at.getBoundingClientRect();
-    const s = ${scroller}.getBoundingClientRect();
-    const value = (of) => {
-      const field = of.querySelector('[data-dial-value]');
-      if (field?.tagName === 'INPUT') return field.value;
-      const form = field?.querySelector('select');
-      return form ? form.value : of.dataset.told ?? field?.dataset.dialValue ?? '';
-    };
-    return {
-      is: at.dataset.takenBar,
-      path: [...at.querySelectorAll('[data-step]')].map((e) => e.textContent.trim()).join(' > '),
-      facts: [
-        ...[...at.querySelectorAll('[data-fact]')].map((e) => [...e.children].map((c) => c.textContent).join(' ')),
-        ...[...at.querySelectorAll('[data-dial]')].map((e) => e.querySelector('.name').textContent.trim() + ' ' + value(e).trim()),
-      ],
-      on: at.querySelector('[data-dial][data-on]')?.dataset.dial ?? null,
-      value: value(at.querySelector('[data-dial][data-on]') ?? at),
-      holds: at.querySelector('[data-holds] .place')?.textContent.trim() ?? null,
-      fixed: at.querySelector('[data-pin]')?.getAttribute('aria-pressed') === 'true',
-      said: !!at.querySelector('[data-let-go]:not([disabled])'),
-      inView: b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom,
-      box: { left: b.left, top: b.top, right: b.right, bottom: b.bottom },
-    };`);
+/** What is taken, as the panel beside the pages tells it (`Panel.read` in `harness.mjs`); nothing where nothing is. */
+export const takenNow = (app, setting) => app.panel.read(setting);
 export const says = (b) => (b ? `${b.path}: ${b.facts.join(', ')}${b.holds ? ` | ${b.holds}` : ''}` : 'nothing');
 
 export const letGo = async (app) => {
-  await app.press('Escape');
-  await until('nothing to be taken', async () => !(await bar(app)));
+  // What is open over the pages, as the colours, is closed by the first.
+  for (let i = 0; i < 3 && !(await app.panel.nothing()); i++) {
+    await app.press('Escape');
+    await sleep(200);
+  }
+  await until('nothing to be taken', () => app.panel.nothing());
 };
 
 /** The stamps of all pages: others when anything on them is. */

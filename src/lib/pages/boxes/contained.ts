@@ -1,8 +1,7 @@
 /**
- * What a box contains, as its bar says it and lets it be chosen: an element of
+ * What a box contains, as its panel says it and lets it be chosen: an element of
  * the document, an other part of it, the text that runs from page to page, or
- * the number of the page; the style of the text in it; and whether the name of
- * an element that it contains is printed as a heading. Plain functions over the
+ * the number of the page; and the style of the text in it. Plain functions over the
  * project and the map of a page, tested on their own. Nothing is said of a
  * chapter: only what the document itself says.
  */
@@ -19,7 +18,7 @@ import { partSpec } from '$lib/project/model/parts';
 import { calledOnPages, carried, elementName, pageName, type About } from '../told';
 
 /**
- * Whether what a box contains is chosen in its bar: of one that was drawn,
+ * Whether what a box contains is chosen in its panel: of one that was drawn,
  * where it has a text or the number of the page, and of one of the design
  * that has an element, a part or nothing. What else the design has, as the
  * running text, its notes, the number of the page and a picture of its own,
@@ -134,31 +133,6 @@ export function pagesTold(
   return first === last
     ? t('pages-contains-on', { page: first })
     : t('pages-contains-from-to', { first, last });
-}
-
-// ---- the heading ----
-
-/**
- * Whether the name of an element is printed as a heading: as the writer says
- * of it (*Name as a heading* in its menu), or else as the document has it,
- * which prints the name of every element that has one.
- */
-export function headingShown(project: Project, id: string): boolean {
-  const node = project.node(id);
-  if (!node) return false;
-  return node.printed ?? !!node.title.trim();
-}
-
-/**
- * Says whether the name of the element is printed as a heading, as its menu
- * does, so that it holds in every kind of file: off is said of it; on is as
- * the document has it, where that prints it, and said where it would not.
- */
-export function showHeading(project: Project, id: string, shown: boolean) {
-  const node = project.node(id);
-  if (!node) return;
-  const usual = !!node.title.trim();
-  project.setPrinted([id], shown ? (usual ? null : true) : false);
 }
 
 // ---- the style of the text ----

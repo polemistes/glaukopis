@@ -1,13 +1,10 @@
-# Alt som kan sies om det som er valgt på sidene: panelet som de tre prikkene på den lille linja
-# åpner, med en innstilling på hver rad, i grupper. Et navn er så kort som det kan bli, to eller
+# Alt som kan sies om det som er valgt på sidene, i panelet ved siden av dem, med en innstilling
+# på hver rad, i grupper. Et navn er så kort som det kan bli, to eller
 # tre ord, og ved siden av står hva det er nå. Det som står etter «.also», vises aldri: andre navn
 # en innstilling blir funnet med, først og fremst fagets egne, med komma mellom.
 
 ## Selve panelet.
 
-# Knappen med tre prikker på den lille linja, og det eneste navnet den har.
-adjust-everything = Alle innstillinger
-adjust-find = Finn en innstilling
 adjust-find-clear = Tøm
 adjust-find-none = Ingen treff
 # En prikk ved navnet på en gruppe der forfatteren har sagt noe.
@@ -373,7 +370,7 @@ adjust-stands = Justering
     .also = venstre, høyre, midtstilt
 adjust-around = Tekstbryting
     .also = tekstflyt, figursats
-adjust-around-none = Ingen
+adjust-around-none = Over og under
 adjust-around-square = Langs et rektangel
 adjust-around-shape = Langs formen
 adjust-away = Avstand

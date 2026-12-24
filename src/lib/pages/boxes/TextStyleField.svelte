@@ -3,7 +3,7 @@
    * The style that the text in a box is of: as in the document, one of the
    * styles that the document has for paragraphs, or a new one, which is made
    * in the design of the document as the text is, by the name that is written,
-   * and chosen. In the bar of a box, and among everything about it.
+   * and chosen, in the panel of a box.
    */
   import Check from '@lucide/svelte/icons/check';
   import Plus from '@lucide/svelte/icons/plus';

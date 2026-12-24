@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -61,7 +61,7 @@ writeFileSync(
   ].join('\n'),
 );
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 /** What stands before what is said of each image, and of each table, in the text. */
 const inText = (what) =>
   app.exec(
@@ -222,29 +222,19 @@ try {
   const takeLabel = async (start) => {
     const at = await pictureOver(start);
     await click(app, at);
-    await until('the image to be taken', async () => (await bar(app))?.facts.some((f) => f.startsWith('Label')));
-    if ((await bar(app)).on !== 'label') await app.click('[data-taken-bar] [data-dial="label"]');
-    await sleep(200);
-    return bar(app);
+    await until('the image to be taken', async () => (await takenNow(app))?.facts.some((f) => f.startsWith('Label')));
+    return takenNow(app, 'label');
   };
   const choose = (label) =>
-    remade(app, () =>
-      app.exec(
-        `const s = document.querySelector('[data-taken-bar] [data-dial="label"] select'); s.value = [...s.options].find((o) => o.textContent.trim() === arguments[0]).value; s.dispatchEvent(new Event('change', { bubbles: true }));`,
-        label,
-      ),
-    );
+    remade(app, () => app.panel.choose('label', label));
   const hold = async (name) => {
-    await app.click('[data-taken-bar] [data-holds]');
-    await app.waitFor('.menu [role^="menuitem"]');
-    const all = await app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((i) => i.textContent.trim())`);
-    await app.clickText('.menu [role^="menuitem"]', name);
-    await sleep(300);
+    const all = await app.panel.places();
+    await app.panel.applies(name);
     return all;
   };
 
   let b = await takeLabel('Harbourwords');
-  check('an image taken on the pages has its label in the bar', b?.on === 'label' && b.value === '', says(b));
+  check('an image taken on the pages has its label in the panel', b?.on === 'label' && b.value === 'No label', says(b));
   const where = await hold('All images');
   check('which can hold for all images of the document', where.at(-1) === 'All images', where.join(' | '));
   await choose('Figure');
@@ -259,7 +249,7 @@ try {
 
   // ---- one by itself without ----
   b = await takeLabel('Harbourwords');
-  check('taken again, it has the label of all images', b?.value === 'figure' && b.holds === 'All images', says(b));
+  check('taken again, it has the label of all images', b?.value === 'Figure' && b.holds === 'All images', says(b));
   await hold('Only here');
   await choose('No label');
   pages = await onPages();

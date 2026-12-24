@@ -1,11 +1,11 @@
 // The number of a chapter said at its name on the pages.
-// In an academic book the bar of a chapter's name says
+// In an academic book the panel of a chapter's name says
 // the number that is printed, and the number dragged off the name to stand at
 // its left has a box as high as itself: the text stands where it stood, and the
 // page keeps its number. A click on the number takes the number, whose size
 // is made larger there for every chapter. In a novel, whose chapters have a number only where
-// they have no name, the bar says that it has none, and one chosen there holds
-// for every chapter, over the name as the type has it; under the three dots
+// they have no name, the panel says that it has none, and one chosen there holds
+// for every chapter, over the name as the type has it;
 // Set together, in the words of the panel Levels, puts it before the name on
 // its line, for all and then over it for one alone, and the panel says the
 // same; a number of one's own written there is had when the field is left by a
@@ -16,7 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, pointer, remade, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -31,9 +31,8 @@ for (const [depth, name] of [['#', 'Northern waters'], ['##', 'The tides'], ['##
   sea += `${depth} ${name}\n\n${prose}\n\n${prose}\n\n`;
 writeFileSync(join(desk, 'sea.md'), sea);
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 const L = '[data-levels-panel]';
-const P = '[data-everything]';
 
 /** The names of the chapters where they stand: whether a number is on the line of the name, over it, or not there; and where each begins. */
 const chapters = async () => {
@@ -53,30 +52,12 @@ const chapters = async () => {
 const hows = async () => (await chapters()).map((one) => one.how).join(' ');
 const takeName = async (word) => {
   await click(app, await wordAt(app, word));
-  await until('the bar or everything about it', async () => (await bar(app)) || (await app.exists(P)));
+  await until('the name to be taken', () => takenNow(app));
   await sleep(400);
 };
-/** What the number of the name that is taken is said to be, in the bar. */
-const numberTold = () => app.exec(`return document.querySelector('[data-taken-bar] [data-dial="number"]')?.dataset.told ?? null`);
-const everything = async () => {
-  if (!(await app.exists(P))) await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor(P);
-  await sleep(500);
-};
-const letGo = async () => {
-  for (let n = 0; n < 4 && ((await app.exists(P)) || (await bar(app))); n++) {
-    await app.press('Escape');
-    await sleep(200);
-  }
-};
-const setTogether = (value) =>
-  remade(app, () =>
-    app.exec(
-      `const s = document.querySelector('${P} [data-setting="setTogether"] select');
-       s.value = arguments[0]; s.dispatchEvent(new Event('change', { bubbles: true }));`,
-      value,
-    ),
-  );
+/** What the number of the name that is taken is said to be, in the panel. */
+const numberTold = () => app.panel.value('number');
+const setTogether = (value) => remade(app, () => app.panel.choose('setTogether', value));
 const inThePanel = async (line) => {
   await app.click('[data-pages-levels="off"]');
   await app.waitFor(`${L} [data-level="chapter"]`, 8000);
@@ -101,9 +82,9 @@ try {
   check('the document is made an academic book', await app.chooseWhat('Academic book'));
   await until('the chapters with their numbers', async () => (await hows()) === 'over over over', 20000).catch(() => {});
   await takeName('tides');
-  check('the bar of a name says the number that is printed', (await numberTold()) === '1', await numberTold());
-  // A click on the number itself takes the number: its bar has its size, which is said of every chapter.
-  await letGo();
+  check('the panel of a name says the number that is printed', (await numberTold()) === '1', await numberTold());
+  // A click on the number itself takes the number: the panel has its size, which is said of every chapter.
+  await letGo(app);
   const sizeOf = async () => {
     const [chapter] = await chapters();
     const [map] = await maps(app, [chapter.page]);
@@ -116,17 +97,17 @@ try {
   const shown = await until('the number of the name', () =>
     app.exec(`const h = document.querySelector('.pages-view [data-number-off]'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`),
   );
-  await letGo();
+  await letGo(app);
   await click(app, shown);
-  await until('the number to be taken', async () => (await bar(app))?.path.endsWith('Number'), 5000).catch(() => {});
-  const ofNumber = await bar(app);
+  await until('the number to be taken', async () => (await takenNow(app))?.path.endsWith('Number'), 5000).catch(() => {});
+  const ofNumber = await takenNow(app);
   check('a click on the number takes the number, with its font, size and colour', ofNumber?.path.endsWith('Number') && ofNumber.facts.some((f) => f.startsWith('Size')) && ofNumber.facts.some((f) => f.startsWith('Font')), ofNumber && `${ofNumber.path}: ${ofNumber.facts.join(', ')}`);
   await app.screenshot('number-at-the-name-taken');
-  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
-  await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  await remade(app, () => app.panel.more('size'));
+  await remade(app, () => app.panel.more('size'));
   const after = await sizeOf();
   check('and More makes the number of every chapter larger, not its name', after > before && (await hows()) === 'over over over', `${before} ${after}`);
-  await letGo();
+  await letGo(app);
   await remade(app, () => app.keys(['Control', 'z']));
   await remade(app, () => app.keys(['Control', 'z']));
   await takeName('tides');
@@ -161,10 +142,10 @@ try {
   const [number, name] = [apart.number, apart.name];
   check('dragged to the left of the name, the number has a box as high as itself, beside that of the name', number && name && number.height < 40 && number.x < name.x && Math.abs(number.y - name.y) < 12, JSON.stringify([number, name].map((b) => b && [b.name, b.x, b.y, b.width, b.height].map((v) => (typeof v === 'number' ? Math.round(v) : v)))));
   check('the text stands where it stood from the side', Math.abs(apart.x - was.x) < 0.5, `${was.x} ${apart.x}`);
-  await until('what was dragged to be taken', () => app.exists('[data-taken-bar] [data-back-to-name]'), 8000).catch(() => {});
-  check('what is taken is the number that was dragged, with Back to the name', await app.exists('[data-taken-bar] [data-back-to-name]'));
+  await until('what was dragged to be taken', () => app.panel.can('toName'), 8000).catch(() => {});
+  check('what is taken is the number that was dragged, with Back to the name', await app.panel.can('toName'));
   check('and the page keeps its own number', !!apart.ofPage && apart.ofPage.name !== number?.name, JSON.stringify([apart.ofPage?.name, number?.name]));
-  await letGo();
+  await letGo(app);
   await remade(app, () => app.keys(['Control', 'z']));
   check('undone, the number is with the name again', (await hows()) === 'over over over' && !(await onPage()).number, await hows());
 
@@ -173,29 +154,21 @@ try {
   await until('the chapters without a number', async () => (await hows()) === 'none none none', 20000).catch(() => {});
   check('its chapters have names and no number', (await hows()) === 'none none none', await hows());
   await takeName('tides');
-  check('the bar of a name says that it has none', (await numberTold()) === 'None', await numberTold());
-  await app.click('[data-taken-bar] [data-dial="number"]');
-  await app.waitFor('[data-taken-bar] [data-dial="number"] select, [data-taken-bar] [data-dial-value] select', 5000);
-  await remade(app, () =>
-    app.exec(
-      `const s = document.querySelector('[data-taken-bar] [data-dial-value] select');
-       s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true }));`,
-    ),
-  );
+  check('the panel of a name says that it has none', (await numberTold()) === 'None', await numberTold());
+  await remade(app, () => app.panel.sign('1'));
   check('a number chosen there is had by every chapter, over its name as the type has it', (await hows()) === 'over over over', await hows());
-  check('and the panel of levels says that it is always shown', (await (letGo(), inThePanel('numbered'))) === 'always');
+  check('and the panel of levels says that it is always shown', (await (await letGo(app), inThePanel('numbered'))) === 'always');
   await app.screenshot('number-at-the-name-1');
 
   // ---- how it stands to the name ----
   await takeName('tides');
-  await everything();
-  const offered = await app.exec(`return [...document.querySelectorAll('${P} [data-setting="setTogether"] select option')].map((o) => o.textContent.trim()).slice(0, 4).join(' | ')`);
-  check('under the three dots stands Set together, in the words of the panel', offered === 'Number before the name | Number over the name | Number under the name | Separately', offered);
+  const offered = (await app.panel.options('setTogether')).slice(0, 4).join(' | ');
+  check('there stands Set together, in the words of the panel', offered === 'Number before the name | Number over the name | Number under the name | Separately', offered);
   await setTogether('before');
   check('before the name, the number stands on the line of the name', (await hows()) === 'before before before', await hows());
   await app.screenshot('number-at-the-name-2');
   // A number of one's own, written under Number and left by a click on the page, without Enter.
-  await app.click(`${P} [data-setting="number"] button[aria-haspopup]`);
+  await app.click(`${await app.panel.to('number')} [aria-haspopup="dialog"]`);
   await app.waitFor('[aria-label="Custom"]', 5000);
   await app.exec(`const f = document.querySelector('[aria-label="Custom"]'); f.focus(); f.value = '§ 1'; f.dispatchEvent(new Event('input', { bubbles: true }));`);
   const away = await app.exec(`const s = document.querySelector('.pages-view .scroller').getBoundingClientRect(); return { x: Math.round(s.left + 30), y: Math.round(s.top + s.height / 2) };`);
@@ -203,17 +176,13 @@ try {
   const written = await app.printed();
   check('a number of one\'s own is had when the field is left by a click elsewhere, with no Enter', /§ 1 The tides/.test(written.replace(/\s+/g, ' ')), written.replace(/\s+/g, ' ').slice(0, 200));
   await remade(app, () => app.keys(['Control', 'z'])).catch(() => {});
-  await letGo();
+  await letGo(app);
   check('and the panel of levels says the same', (await inThePanel('together')) === 'before');
   await takeName('shores');
-  await everything();
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu');
-  await app.clickText('.menu [role^="menuitem"]', 'Only here');
-  await sleep(300);
+  await app.panel.applies('Only here');
   await setTogether('over');
   check('said of one name alone it holds there alone', (await hows()) === 'before over before', await hows());
-  await letGo();
+  await letGo(app);
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

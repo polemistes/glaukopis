@@ -27,7 +27,7 @@ export function carriesOf(box: MapBox): CarriesSaid | null {
   }
 }
 
-/** The least a text is made, of what it is said to be (`shrink` of a box, as the bar has it). */
+/** The least a text is made, of what it is said to be (`shrink` of a box, as its setting has it). */
 const LEAST = 0.2;
 
 /**

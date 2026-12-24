@@ -33,6 +33,8 @@ export class Taking {
   taken = $state.raw<Way | null>(null);
   /** Rises with everything that is taken, and not where that is found again in pages made anew. */
   takes = $state(0);
+  /** The last of those of which all is known: until it is `takes`, what is told is of what was taken before. */
+  known = $state(0);
   /** What a click where the pointer is would take; nothing where that is taken already. */
   next = $state.raw<Way | null>(null);
   /** Where what is taken was clicked. */
@@ -126,7 +128,7 @@ export class Taking {
     this.next = null;
   }
 
-  /** A point of a page was clicked: what is there is taken, or what is a step further in. */
+  /** A point of a page was clicked: what is there is taken, or what is a step further in. Over when it is known. */
   async press(pressed: Point) {
     const turn = ++this.#turn;
     const point = await this.#own(pressed);
@@ -134,7 +136,7 @@ export class Taking {
     const to = this.#at(point);
     if (!to) return;
     this.point = point;
-    this.take(inwards(this.taken, to));
+    await this.take(inwards(this.taken, to));
   }
 
   /** The letters of the text that what is under a point came from; nothing where none are. */
@@ -159,19 +161,22 @@ export class Taking {
 
   // ---- what is taken ----
 
-  take(way: Way) {
+  /** Takes something: over when all that is told of it has come. */
+  take(way: Way): Promise<void> {
     const turn = ++this.#turn;
     const pages = this.#pages.pages;
     this.next = null;
     if (!heldBy(way) || !same(way, this.taken)) this.look = null;
-    this.takes++;
+    const takes = ++this.takes;
     this.#hold(way, pages);
     const [maps, told] = [this.#read(way), this.#told(way)];
     void told.then((look) => {
       if (turn === this.#turn) this.look = look;
     });
-    void Promise.all([maps, told]).then(() => {
-      if (turn === this.#turn) this.seen = pages;
+    return Promise.all([maps, told]).then(() => {
+      if (turn !== this.#turn) return;
+      this.seen = pages;
+      this.known = takes;
     });
   }
 
@@ -243,7 +248,7 @@ export class Taking {
   /**
    * The pages were made anew: what is taken is found again in them, or let
    * go of. All that is known of it is had before any of it is shown, so that
-   * the bar does not go and come again at every step of an adjustment.
+   * the panel does not go and come again at every step of an adjustment.
    */
   async #renew(now: readonly PageOf[]) {
     const were = this.#were;
@@ -262,6 +267,7 @@ export class Taking {
     this.maps = maps;
     this.look = look;
     this.seen = now;
+    this.known = this.takes;
     if (point && point.page !== found.page) this.point = { ...point, page: found.page };
   }
 

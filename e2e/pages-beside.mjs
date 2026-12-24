@@ -1,6 +1,6 @@
 // The width of one of several images beside each other, asked on the pages
 // (typesetting anew, step 27c): three images are put beside each other in the
-// text, the second is taken on the pages and made wider in the bar, and then
+// text, the second is taken on the pages and made wider in the panel, and then
 // narrower than it was. It is as wide as asked, and the other two share what
 // is left, the row as wide as before; the text's view of the row is as it was.
 // Then the first is said to be half the width in its panel in the text: the
@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, click, drawn, letGo, maps, remade, says, until } from './on-pages.mjs';
+import { takenNow, click, drawn, letGo, maps, remade, says, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -29,7 +29,7 @@ for (const [n, colour] of ['#7a2e2e', '#2e4a7a', '#2e7a4a'].entries()) writeFile
 const long =
   'The wrath of Achilles is the first word of the poem and its subject. It is a wrath that belongs to gods more than to men, and what it brings is told at once: pains without number, and the souls of heroes sent to Hades. ';
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   const drop = (paths, x, y) =>
@@ -135,17 +135,17 @@ try {
   const across = c.x + c.width - a.x;
   await app.screenshot('pages-beside-2-pages');
 
-  // The second is taken by clicking it: what the bar says is that image, and its width.
+  // The second is taken by clicking it: what the panel says is that image, and its width.
   const middle = await onScreen(b.page, b.x + b.width / 2, b.y + b.height / 2);
   let taken = null;
-  for (let i = 0; i < 3 && !(taken?.is === 'thing' && /^Width /.test(taken.facts[0] ?? '')); i++) {
+  for (let i = 0; i < 3 && !(taken?.is === 'thing' && taken.on === 'hungWidth'); i++) {
     await click(app, middle);
-    taken = await bar(app);
+    taken = await takenNow(app);
   }
-  check('the second is taken, and the bar says how wide it is', taken?.is === 'thing' && /^Width [\d.,]+ mm$/.test(taken.facts[0]), says(taken));
+  check('the second is taken, and the panel says how wide it is', taken?.is === 'thing' && /^Width [\d.,]+ mm$/.test(taken.row), says(taken));
 
-  // Wider, by three steps of the bar.
-  for (let i = 0; i < 3; i++) await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  // Wider, by three steps.
+  for (let i = 0; i < 3; i++) await remade(app, () => app.panel.more('hungWidth'));
   const wider = row(await onPages());
   await app.screenshot('pages-beside-3-wider');
   const by = 3 * 5 * MM;
@@ -164,16 +164,11 @@ try {
     wider[0].x + wider[0].width < wider[1].x && wider[1].x + wider[1].width < wider[2].x && wider.every((p) => p.page === a.page),
     JSON.stringify(wider.map(({ x, y, width, height }) => ({ x: Math.round(x), y: Math.round(y), height: Math.round(height), width: Math.round(width) }))),
   );
-  const now = await bar(app);
-  check('the bar says the width it has now', now?.is === 'thing' && now.facts[0] !== taken.facts[0], says(now));
+  const now = await takenNow(app);
+  check('the panel says the width it has now', now?.is === 'thing' && now.row !== taken.row, says(now));
 
   // Narrower than it was at first, by a width written.
-  await remade(app, async () => {
-    await app.click('[data-taken-bar] [data-dial][data-on] input[data-dial-value]');
-    await app.keys(['Control', 'a']);
-    await app.keys('20');
-    await app.press('Enter');
-  });
+  await remade(app, () => app.panel.write('20', 'hungWidth'));
   const narrower = row(await onPages());
   await app.screenshot('pages-beside-4-narrower');
   check(

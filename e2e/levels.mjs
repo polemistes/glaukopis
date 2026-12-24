@@ -25,7 +25,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -89,12 +89,12 @@ copyFileSync(join(import.meta.dirname, 'fixtures', 'photograph.jpg'), photograph
 
 const TYPE = 'Books of the sea';
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 
 // ---- what everything shares ----
 
 const hook = (call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
-const P = '[data-taken-bar]';
+const P = app.panel.at;
 const L = '[data-levels-panel]';
 
 /** Does something, and waits for the pages to follow where they change; where nothing seen changes they are drawn as they are. */
@@ -293,13 +293,13 @@ const boxWhere = async (test) => {
 /** Takes a box by a click in it, and the box itself where the click took something in it. */
 const takeBox = async (page, box) => {
   await click(app, await onScreen(page, box.x + box.width / 2, box.y + Math.min(box.height / 2, 30)));
-  await until('the bar', () => bar(app));
-  if ((await bar(app)).is !== 'box') {
-    await app.click(`${P} button[data-step="box"]`);
-    await until('the box to be taken', async () => (await bar(app))?.is === 'box');
+  await until('what is there to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') {
+    await app.panel.step('box');
+    await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   }
   await sleep(200);
-  return bar(app);
+  return takenNow(app);
 };
 /** What is brought in is an element with all of it under it: that is entered and typeset by itself, and its pages shown. */
 const asDocument = async (name) => {
@@ -311,7 +311,7 @@ const asDocument = async (name) => {
 };
 const letGo = async () => {
   await app.press('Escape');
-  await until('nothing to be taken', async () => !(await bar(app))).catch(() => {});
+  await until('nothing to be taken', async () => !(await takenNow(app))).catch(() => {});
   await sleep(200);
 };
 
@@ -506,25 +506,27 @@ try {
   check('No, each by itself gives the number of a chapter a box of its own on its page', !!apart, JSON.stringify(apart && { page: apart.page, name: apart.name }));
   if (apart) {
     const b = await takeBox(apart.page, apart);
-    check('taken, the number has Back to the name', await app.exists(`${P} [data-back-to-name]`), says(b));
-    await follows(() => app.click(`${P} [data-back-to-name]`));
+    check('taken, the number has Back to the name', await app.panel.can('toName'), says(b));
+    await follows(() => app.panel.do('toName'));
     await letGo();
     check('Back to the name sets them together again', !(await numberBox()) && (await choicesOf(chapter, 'together'))?.now !== 'Separately', (await choicesOf(chapter, 'together'))?.now);
   }
   // Dragged off the name on the pages.
   await click(app, await wordAt(app, 'tides'));
-  await until('the name to be taken', () => bar(app));
+  await until('the name to be taken', () => takenNow(app));
   const handle = await until('the number to be dragged off', () =>
     app.exec(`const h = document.querySelector('.pages-view [data-number-off]'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`),
   ).catch(() => null);
   check('the name of a chapter that is taken has its number to drag off', !!handle);
   if (handle) {
+    // Up from a name that stands low in the window, else down.
+    const way = handle.y > 500 ? -20 : 20;
     await follows(async () => {
       await pointer(app, [
         { type: 'pointerMove', origin: 'viewport', x: handle.x, y: handle.y },
         { type: 'pointerDown', button: 0 },
         { type: 'pause', duration: 80 },
-        ...Array.from({ length: 8 }, (_, n) => ({ type: 'pointerMove', origin: 'viewport', x: handle.x + 15 * (n + 1), y: handle.y + 20 * (n + 1), duration: 40 })),
+        ...Array.from({ length: 8 }, (_, n) => ({ type: 'pointerMove', origin: 'viewport', x: handle.x + 15 * (n + 1), y: handle.y + way * (n + 1), duration: 40 })),
         { type: 'pause', duration: 120 },
         { type: 'pointerUp', button: 0 },
       ]);
@@ -536,7 +538,7 @@ try {
     check('dragged off the name, the number stands in a box of its own', !!apart);
     if (apart) {
       await takeBox(apart.page, apart);
-      await follows(() => app.click(`${P} [data-back-to-name]`));
+      await follows(() => app.panel.do('toName'));
       await letGo();
       check('and goes back to the name', !(await numberBox()));
     }
@@ -556,7 +558,7 @@ try {
   check('the pages have numbers', !!pageNumber);
   if (pageNumber) {
     let b = await takeBox(pageNumber.page, pageNumber.box);
-    check('the number of a page clicked has its bar: shown, counted, this page is, how it is written, where it holds', (await app.exists(`${P} [data-page-numbers]`)) && (await app.exists(`${P} [data-numbers-shown][aria-checked="true"]`)), says(b));
+    check('the number of a page clicked has it in the panel: shown, counted, this page is, how it is written, where it holds', (await app.exists(`${P} [data-page-numbers]`)) && (await app.exec(`return document.querySelector('${P} [data-numbers-shown]').checked`)), says(b));
     await app.click(`${P} [data-numbers-holds]`);
     await app.waitFor('.menu');
     const holds = await menuWords();
@@ -604,18 +606,18 @@ try {
 
   // ==== 33: everything in a box made smaller to fit ====
   await click(app, await wordAt(app, 'Tide1'));
-  await until('the bar', () => bar(app));
-  await app.click(`${P} button[data-step="box"]`);
-  await until('the box to be taken', async () => (await bar(app))?.is === 'box');
-  check('a box has Shrink to fit', await app.exists(`${P} [data-dial="shrink"]`), says(await bar(app)));
-  if (await app.exists(`${P} [data-dial="shrink"]`)) {
-    if (!(await app.exists(`${P} [data-dial="shrink"][data-on]`))) await app.click(`${P} [data-dial="shrink"]`);
-    const was = (await bar(app)).value;
-    await follows(() => app.click(`${P} [data-less]`));
-    const b = await bar(app);
+  await until('what is there to be taken', () => takenNow(app));
+  await app.panel.step('box');
+  await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
+  const shrinks = await app.exists(app.panel.setting('shrink'));
+  check('a box has Shrink to fit', shrinks, says(await takenNow(app)));
+  if (shrinks) {
+    const was = await app.panel.value('shrink');
+    await follows(() => app.panel.less('shrink'));
+    const b = await takenNow(app, 'shrink');
     await app.screenshot('levels-33');
     check('made to shrink, it says how far', b?.value !== was && /%/.test(b?.value ?? ''), `${was} → ${says(b)}`);
-    if (await app.exists(`${P} [data-let-go]:not([disabled])`)) await follows(() => app.click(`${P} [data-let-go]`));
+    if (b?.said) await follows(() => app.panel.reset('shrink'));
   }
   await letGo();
 
@@ -627,21 +629,19 @@ try {
   check('a formula stands on its page', !!formula, JSON.stringify(formulas.map(({ page, box, y, height }) => ({ page, box, y, height }))));
   if (formula) {
     await click(app, await onScreen(formula.page, formula.x + formula.width / 2, formula.y + formula.height / 2));
-    await until('the formula to be taken', () => app.exists(`${P} [data-dial="fits"]`), 8000).catch(() => {});
-    check('a formula has Make smaller to fit', await app.exists(`${P} [data-dial="fits"]`), `${says(await bar(app))}; the formula ${JSON.stringify({ page: formula.page, box: formula.box, x: formula.x, y: formula.y, width: formula.width, height: formula.height })}`);
-    if (await app.exists(`${P} [data-dial="fits"]`)) {
-      if (!(await app.exists(`${P} [data-dial="fits"][data-on]`))) await app.click(`${P} [data-dial="fits"]`);
-      const on = () => app.exec(`return document.querySelector('${P} [data-dial="fits"] [role="switch"]')?.getAttribute('aria-checked') ?? null`);
-      check('it is on from the start', (await on()) === 'true', String(await on()));
-      await app.click(`${P} [data-holds]`);
-      await app.waitFor('.menu');
-      const holds = await menuWords();
+    await until('the formula to be taken', () => app.exists(app.panel.setting('fits')), 8000).catch(() => {});
+    const fits = await app.exists(app.panel.setting('fits'));
+    check('a formula has Make smaller to fit', fits, `${says(await takenNow(app))}; the formula ${JSON.stringify({ page: formula.page, box: formula.box, x: formula.x, y: formula.y, width: formula.width, height: formula.height })}`);
+    if (fits) {
+      const on = () => app.panel.value('fits');
+      check('it is on from the start', (await on()) === 'On', String(await on()));
+      const holds = await app.panel.places();
       check('it holds here alone, in its element, or for all formulas', holds.includes('All formulas') && holds.some((w) => /^In \S/.test(w)), holds.join(' | '));
-      await menuItem('All formulas');
-      await follows(() => app.click(`${P} [data-dial="fits"] [role="switch"]`));
+      await app.panel.applies('All formulas');
+      await follows(() => app.panel.turn('fits'));
       await app.screenshot('levels-34');
-      check('turned off, it is off', (await on()) === 'false', String(await on()));
-      await follows(() => app.click(`${P} [data-dial="fits"] [role="switch"]`));
+      check('turned off, it is off', (await on()) === 'Off', String(await on()));
+      await follows(() => app.panel.turn('fits'));
     }
   }
   await letGo();
@@ -747,17 +747,14 @@ try {
     check('an element dragged into a frame stands in it', filled?.carries === 'element' && filled.said === sunday, JSON.stringify(filled && { carries: filled.carries, said: filled.said }));
     check('and the frame waits no more', !(await frames()).some((f) => f.name === frame.name));
     await app.screenshot('levels-35-filled');
-    // An empty one deleted, by the menu of where it holds.
+    // An empty one deleted.
     const empty = (await frames()).find((f) => f.waits === 'element');
     const first = (await maps(app, [1]))[0];
     const box = empty && [...(first?.boxes ?? []), ...(first?.empty ?? [])].find((one) => one.name === empty.name);
     if (box) {
       await takeBox(1, box);
-      await app.click(`${P} [data-holds]`);
-      await app.waitFor('.menu');
-      const where = await menuWords();
-      check('the menu of where a box holds has Delete the box, last', where.at(-1) === 'Delete the box', where.join(' | '));
-      await follows(() => menuItem('Delete the box'));
+      check('a box can be deleted', (await app.panel.can('delete')) === true);
+      await follows(() => app.panel.do('delete'));
       check('deleted, the frame is gone', !(await frames()).some((f) => f.name === empty.name), JSON.stringify(await frames()));
     }
   }

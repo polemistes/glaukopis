@@ -423,6 +423,14 @@ describe('everything about one thing', () => {
     expect(saidAt(of, 'columns', 2, all)[1]).toEqual({ 'pages/text/boxes/text/columns': 2 });
   });
 
+  it('of a page has its margins as they are there, also where what stands on it says others than the design', () => {
+    const paths = Object.fromEntries(sides.map((name) => [name, `pages/text/${name}`]));
+    const of = taken({}, { look: { ...usual(['page']), inner: 113, outer: 113 }, paths });
+    expect(['inner', 'outer', 'top', 'foot'].map((id) => dial(of, id).value)).toEqual([
+      50, 120, 60, 90,
+    ]);
+  });
+
   it('of a folded page has its panels, and not what says its width, which follows from them', () => {
     const look = { ...usual(['page']), outer: 36, panels: [283.46, 'spine', 283.46] };
     const paths = Object.fromEntries(Object.keys(look).map((name) => [name, `pages/text/${name}`]));

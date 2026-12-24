@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * In the bar of a box that contains an element: *In step with*, or *In step
-   * with The speech* where its text is kept in step with another, the first
-   * where it is with several. Pressed, the texts it can be in step with, those
+   * Of a box that contains an element, in the panel beside the pages: *In step
+   * with*, and what its text is kept in step with, the first where it is with
+   * several. Pressed, the texts it can be in step with, those
    * it is in step with marked; one chosen, the three ways, each a check box
    * with what it found under it, told by the core for that pair. A way checked
    * writes both halves, one step of undo; the last taken off lets them go.
@@ -18,11 +18,11 @@
   import { testHook } from '$lib/shell/testing';
   import Opened from '$lib/ui/Opened.svelte';
   import type { Adjusting } from '../adjusting.svelte';
+  import Field from '../panel/Field.svelte';
   import { containsNow, pagesTold } from '../boxes/contained';
   import { elementName } from '../told';
   import {
     foundTold,
-    inStepButton,
     inStepCandidates,
     inStepOf,
     keepInStep,
@@ -112,82 +112,81 @@
 
 {#snippet face()}
   <Link size={13} aria-hidden="true" />
-  <span class="told" data-in-step-now={now[0]?.with ?? ''}>{inStepButton(about, now)}</span>
+  <span class="told" data-in-step-now={now[0]?.with ?? ''}
+    >{now.length ? name(now[0].with) : t('adjust-none')}</span
+  >
 {/snippet}
 
-{#if element}<span class="in-step" data-in-step>
-    <Opened {label} {face} width={340} bind:open>
-      {#if chosen}
-        <div class="head">
-          <button
-            type="button"
-            class="back"
-            aria-label={t('pages-in-step-back')}
-            data-in-step-back
-            onclick={() => (chosen = null)}
-          >
-            <ChevronLeft size={14} />
-          </button>
-          <span class="pair" data-in-step-pair={chosen}>
-            {t('pages-in-step-pair', { one: name(element!), other: name(chosen) })}
-          </span>
-        </div>
-        <div class="ways">
-          {#each WAYS as way (way)}
-            <label class="way" data-in-step-way={way}>
-              <input
-                type="checkbox"
-                checked={ways.includes(way)}
-                onchange={(event) => {
-                  turn(way, event.currentTarget.checked);
-                  onkeys();
-                }}
-              />
-              <span class="said">
-                <span class="name">{wayName(way)}</span>
-                <span class="counted" data-in-step-found={way}>
-                  {foundNow ? foundTold(way, foundNow) : ' '}
-                </span>
-              </span>
-            </label>
-          {/each}
-        </div>
-      {:else}
-        <div class="head"><span class="pair">{label}</span></div>
-        <div class="texts">
-          {#each candidates as id (id)}
-            {@const with_ = now.find((one) => one.with === id)}
-            {@const pages = pagesTold(about.boxed ?? {}, about.pages, id)}
+{#if element}
+  <div data-in-step>
+    <Field name={label}>
+      <Opened {label} {face} width={340} bind:open>
+        {#if chosen}
+          <div class="head">
             <button
               type="button"
-              class="text"
-              class:now={!!with_}
-              data-in-step-text={id}
-              onclick={() => (chosen = id)}
+              class="back"
+              aria-label={t('pages-in-step-back')}
+              data-in-step-back
+              onclick={() => (chosen = null)}
             >
-              <span class="what">
-                <span class="serif">{name(id)}</span>
-                {#if with_}<span class="by">{waysTold(with_.ways)}</span>{/if}
-              </span>
-              {#if with_}<Check size={14} aria-hidden="true" />{/if}
-              {#if pages}<span class="on">{pages}</span>{/if}
+              <ChevronLeft size={14} />
             </button>
-          {:else}
-            <p class="none">{t('pages-in-step-none')}</p>
-          {/each}
-        </div>
-      {/if}
-    </Opened>
-  </span>{/if}
+            <span class="pair" data-in-step-pair={chosen}>
+              {t('pages-in-step-pair', { one: name(element!), other: name(chosen) })}
+            </span>
+          </div>
+          <div class="ways">
+            {#each WAYS as way (way)}
+              <label class="way" data-in-step-way={way}>
+                <input
+                  type="checkbox"
+                  checked={ways.includes(way)}
+                  onchange={(event) => {
+                    turn(way, event.currentTarget.checked);
+                    onkeys();
+                  }}
+                />
+                <span class="said">
+                  <span class="name">{wayName(way)}</span>
+                  <span class="counted" data-in-step-found={way}>
+                    {foundNow ? foundTold(way, foundNow) : ' '}
+                  </span>
+                </span>
+              </label>
+            {/each}
+          </div>
+        {:else}
+          <div class="head"><span class="pair">{label}</span></div>
+          <div class="texts">
+            {#each candidates as id (id)}
+              {@const with_ = now.find((one) => one.with === id)}
+              {@const pages = pagesTold(about.boxed ?? {}, about.pages, id)}
+              <button
+                type="button"
+                class="text"
+                class:now={!!with_}
+                data-in-step-text={id}
+                onclick={() => (chosen = id)}
+              >
+                <span class="what">
+                  <span class="serif">{name(id)}</span>
+                  {#if with_}<span class="by">{waysTold(with_.ways)}</span>{/if}
+                </span>
+                {#if with_}<Check size={14} aria-hidden="true" />{/if}
+                {#if pages}<span class="on">{pages}</span>{/if}
+              </button>
+            {:else}
+              <p class="none">{t('pages-in-step-none')}</p>
+            {/each}
+          </div>
+        {/if}
+      </Opened>
+    </Field>
+  </div>
+{/if}
 
 <style>
-  .in-step {
-    display: inline-flex;
-    min-width: 0;
-  }
-  .in-step :global(.face) {
-    max-width: 30ch;
-  }
   .told {
     overflow: hidden;
     text-overflow: ellipsis;

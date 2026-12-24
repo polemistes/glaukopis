@@ -67,7 +67,7 @@ function bookmarks(pdf) {
 /** Everything there is in a folder, by its path in it. */
 const everything = (at) => readdirSync(at, { recursive: true }).map(String);
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, env: { LC_ALL: 'C' } });
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, env: { LC_ALL: 'C' }, panel: true });
 try {
   await broughtIn(app, 'The Sea', join(desk, 'sea.md'));
   await remade(app, () => app.chooseWhat('Novel'));
@@ -76,12 +76,8 @@ try {
   const before = (await maps(app)).length;
   await remade(app, () => app.exec(`window.__glaukopisPages.design(arguments[0])`, { 'pages/text/inner': { by: 14 } }));
   await click(app, await wordAt(app, 'Paragraph1x2'));
-  await app.click('[data-taken-bar] [data-dial="size"]').catch(() => {});
-  await app.click('[data-taken-bar] [data-holds]');
-  await app.waitFor('.menu [role^="menuitem"]');
-  await app.clickText('.menu [role^="menuitem"]', 'Only here');
-  await sleep(250);
-  for (let i = 0; i < 4; i++) await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  await app.panel.applies('Only here');
+  for (let i = 0; i < 4; i++) await remade(app, () => app.panel.more('size'));
   await app.screenshot('as-shown-adjusted');
   await letGo(app);
   const count = (await maps(app)).length;

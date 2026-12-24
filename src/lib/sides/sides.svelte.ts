@@ -134,6 +134,8 @@ export interface PaneParts {
   tab: DocumentTab;
   marks: boolean;
   documentWidth: number;
+  pagesPanel: boolean;
+  pagesPanelWidth: number;
 }
 
 export class Sides {
@@ -694,6 +696,8 @@ export class Sides {
       tab: panes.tab,
       marks: panes.marks,
       documentWidth: panes.documentWidth,
+      pagesPanel: panes.pagesPanel,
+      pagesPanelWidth: panes.pagesPanelWidth,
     };
   }
 }
@@ -708,6 +712,8 @@ export function paneParts(kept: Partial<Arrangement> | null | undefined): PanePa
       : (OLD_TABS[String(kept?.tab)] ?? 'references'),
     marks: kept?.marks !== false,
     documentWidth: width(kept?.documentWidth),
+    pagesPanel: kept?.pagesPanel !== false,
+    pagesPanelWidth: width(kept?.pagesPanelWidth),
   };
 }
 

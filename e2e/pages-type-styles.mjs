@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, remade, says, thingsOn, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, remade, says, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -28,7 +28,6 @@ writeFileSync(
 
 const hook = (app, call, ...args) => app.execAsync(`return await window.__glaukopisPages.${call}`, ...args);
 const undo = (app) => remade(app, () => app.keys(['Control', 'z']));
-const P = '[data-taken-bar]';
 
 /** Where the middle of a box stands in the window. */
 const middleOf = (app, page, name) =>
@@ -52,16 +51,16 @@ const styleOf = async (app, page, name) =>
 
 async function take(app, page, name) {
   await click(app, await middleOf(app, page, name));
-  await until('the bar', () => bar(app));
-  if ((await bar(app)).is !== 'box') {
-    await app.click(`${P} button[data-step="box"]`);
-    await until('the box to be taken', async () => (await bar(app))?.is === 'box');
+  await until('something to be taken', () => takenNow(app));
+  if ((await takenNow(app)).is !== 'box') {
+    await app.panel.step('box');
+    await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   }
   await sleep(200);
-  return bar(app);
+  return takenNow(app);
 }
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
@@ -77,7 +76,7 @@ try {
   const b = await take(app, 1, name);
   check('the box is taken', b?.is === 'box', says(b));
 
-  await app.click(`${P} [data-box-style] button`);
+  await app.click(`${await app.panel.to('textStyle')} .field button`);
   await app.waitFor('[data-style-choice="quote"]');
   await sleep(300);
   const rows = await app.exec(
@@ -94,7 +93,7 @@ try {
 
   await remade(app, () => app.click('[data-style-choice="standfirst"]'));
   check('chosen, the text in the box is set in it', (await styleOf(app, 1, name)) === 'standfirst', String(await styleOf(app, 1, name)));
-  check('and the bar says it', (await app.exec(`return document.querySelector('${P} [data-box-style] [data-text-style]')?.textContent.trim()`)) === 'Standfirst');
+  check('and the panel says it', (await app.panel.value('textStyle')) === 'Standfirst', await app.panel.value('textStyle'));
   await app.screenshot('type-styles-standfirst.png');
   await undo(app);
   check('undone, it is as in the document', (await styleOf(app, 1, name)) === 'text', String(await styleOf(app, 1, name)));

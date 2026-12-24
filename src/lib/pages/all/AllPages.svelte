@@ -11,8 +11,8 @@
    * show only those.
    *
    * A page pressed is gone to: the pages are read again as they were, at it.
-   * Its menu, from the three dots at it or its own, adds a page, copies its
-   * boxes, says its design or takes it away (`menu.ts`); a page laid by hand
+   * Its menu, from the three dots at it or its own, has what can be done with it
+   * (`doing/actions.ts`), and leads to its design; a page laid by hand
    * is dragged to another place among its pages (`moving.ts`), a line showing
    * where. Only what is in view is drawn, and its pictures asked for.
    */
@@ -25,7 +25,7 @@
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Match } from '$lib/search/searching';
   import { testHook } from '$lib/shell/testing';
-  import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
+  import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { drawn } from '../drawn';
   import { layPage } from '../laying';
   import type { Pages } from '../pages.svelte';
@@ -51,7 +51,6 @@
     topOf,
     type Slot,
   } from './layout';
-  import { pageItems } from './menu';
   import { movedOf, placesFor, type Moved } from './moving';
 
   interface Props {
@@ -65,13 +64,13 @@
     current: number;
     /** A page is gone to, with where words were found on it. */
     onopen: (page: number, found?: Found) => void;
-    /** A page is gone to and shown with what is said of its design. */
-    ondesign: (page: number) => void;
+    /** What can be done with a page, by its number. */
+    items: (page: number) => MenuItem[];
     /** The pages are read again as they were. */
     onclose: () => void;
   }
 
-  let { project, at, key, pages, current, onopen, ondesign, onclose }: Props = $props();
+  let { project, at, key, pages, current, items, onopen, onclose }: Props = $props();
 
   // ---- the groups ----
 
@@ -286,7 +285,8 @@
     });
   });
 
-  async function lay(n: number, what: Laying) {
+  /** Does something to a page by hand: one step of undo. */
+  export async function lay(n: number, what: Laying) {
     const were = pages.pages;
     const page = await layPage(project, at, key, n, what);
     if (page === null) return;
@@ -294,12 +294,6 @@
     foundAt = null;
     after = { were, page };
   }
-
-  const itemsOf = (n: number) =>
-    pageItems(pages.pages[n - 1], {
-      lay: (what) => void lay(n, what),
-      design: () => ondesign(n),
-    });
 
   // ---- a page moved ----
 
@@ -443,10 +437,11 @@
         (pages.pages = pages.pages.map((page, i) =>
           numbers.includes(i + 1) ? { ...page, adjusted: ['by-hand'] } : page,
         )) && null,
-      menu: (n: number) => itemsOf(n).flatMap((item) => ('label' in item ? [item.label] : [])),
+      menu: (n: number) =>
+        items(n).flatMap((item) => ('action' in item && !item.disabled ? [item.label] : [])),
       choose: (n: number, label: string) => {
-        const item = itemsOf(n).find((one) => 'label' in one && one.label === label);
-        if (item && 'action' in item) item.action();
+        const item = items(n).find((one) => 'label' in one && one.label === label);
+        if (item && 'action' in item && !item.disabled) item.action();
         return !!item;
       },
     });
@@ -571,9 +566,7 @@
               onclick={() => onclick(p.n)}
               onpointerdown={(event) => onpointerdown(event, p.n)}
               oncontextmenu={(event) => {
-                const items = itemsOf(p.n);
-                if (items.length) openContextMenu(event, items);
-                else event.preventDefault();
+                openContextMenu(event, items(p.n));
               }}
             >
               <canvas
@@ -593,7 +586,7 @@
                 aria-label={t('pages-all-menu')}
                 aria-haspopup="menu"
                 data-all-menu={p.n}
-                onclick={(event) => openMenu(event.currentTarget, itemsOf(p.n), { align: 'end' })}
+                onclick={(event) => openMenu(event.currentTarget, items(p.n), { align: 'end' })}
               >
                 <Ellipsis size={14} />
               </button>

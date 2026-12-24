@@ -1,6 +1,6 @@
 // Where the notes of a document stand: at the foot of the page in a plain
 // document; at the end of the text, under a word of their own, where that is
-// said of all notes on the pages, by the three dots at one of them; and at
+// said of all notes on the pages, in the panel of one of them; and at
 // the foot again, as the type has it, when that is let go of. The same in a
 // file brought in, whose notes stand as the notes written here do. They are
 // read in the file the document is exported as.
@@ -18,7 +18,7 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 
 /**
  * Where a note stands on the pages, by a word of it and one of the text that
@@ -46,23 +46,8 @@ async function sayWhere(note, at) {
   await app.view('pages');
   await drawn(app);
   await click(app, await wordAt(app, note));
-  if (!(await app.exists('[data-everything]'))) await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor('[data-everything] [data-group-head="notes"]', 5000);
   await sleep(400);
-  if (!(await app.exec(`return document.querySelector('[data-everything] [data-group-head="notes"]').ariaExpanded === 'true'`)))
-    await app.click('[data-everything] [data-group-head="notes"]');
-  await app.waitFor('[data-everything] [data-setting="notesAt"] select', 3000);
-  await remade(app, () =>
-    at
-      ? app.exec(
-          `const f = document.querySelector('[data-everything] [data-setting="notesAt"] select');
-           f.value = arguments[0];
-           f.dispatchEvent(new Event('input', { bubbles: true }));
-           f.dispatchEvent(new Event('change', { bubbles: true }));`,
-          at,
-        )
-      : app.click('[data-everything] [data-setting="notesAt"] [data-let-go]'),
-  );
+  await remade(app, () => (at ? app.panel.choose('notesAt', at) : app.panel.reset('notesAt')));
   await app.screenshot(`notes-placed-${at ?? 'as-the-type'}-${note.slice(0, 5).toLowerCase()}`);
   await app.view(was);
   await sleep(300);

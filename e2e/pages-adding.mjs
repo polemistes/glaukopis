@@ -3,8 +3,8 @@
 // pages, in a novel and on a page whose text stands in two columns. Each is
 // drawn by the pointer, its size shown beside it while it is drawn, takes
 // hold of an edge near it (the margin, a column, the room between two
-// columns), stands where it was drawn on that page alone, and is taken, its
-// bar at it; Escape gives a drawing up, and nothing is drawn of it. A picture
+// columns), stands where it was drawn on that page alone, and is taken,
+// the panel being of it; Escape gives a drawing up, and nothing is drawn of it. A picture
 // is put into the text nearest to where it is drawn, and placed in a box
 // that names it, on that page. Each is undone, one step for each.
 // Screenshots in e2e/output/adding-<what>.png.
@@ -15,7 +15,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { bar, broughtIn, drawn, maps, pointer, remade, says, scroller, until } from './on-pages.mjs';
+import { takenNow, broughtIn, drawn, maps, pointer, remade, says, scroller, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -36,7 +36,7 @@ for (const [n, name] of ['The tides', 'The winds', 'The shores'].entries()) {
 writeFileSync(join(desk, 'novel.md'), novel);
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Harbour.jpg'));
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 const undo = () => remade(app, () => app.keys(['Control', 'z']));
 const drawnNow = () => app.exec(`return window.__glaukopisPages.drawn()`);
 const mapOf = async (n) => (await maps(app, [n]))[0];
@@ -119,7 +119,7 @@ async function draw(item, n, from, to, shot) {
   });
   const made = await until('what was drawn', async () => (await drawnNow()).find((one) => !were.has(one.box)));
   const taken = await until('it to be taken', async () => {
-    const b = await bar(app);
+    const b = await takenNow(app);
     return b?.path.includes('Box') ? b : null;
   }, 10000).catch(() => null);
   const page = await until('its page', async () => {
@@ -152,13 +152,13 @@ try {
   check('while it is drawn its size is shown beside it, and the edge it holds on to', /^\d+ × \d+ mm$/.test(b.shown?.size ?? '') && b.shown.xs >= 1, JSON.stringify(b.shown));
   check('a box is drawn on that page alone, and contains nothing yet', b.made.drawn && b.made.said.carries === 'nothing' && b.made.said.empty === true && b.page === n, JSON.stringify(b.made.said));
   check('it stands where it was drawn, its side at the margin', b.box && near(b.box.x, text.x, 0.05) && near(b.box.y, text.y + 120) && near(b.box.width, 110) && near(b.box.height, 110), JSON.stringify(b.box && { x: b.box.x, y: b.box.y, w: b.box.width, h: b.box.height, margin: text.x }));
-  check('it is taken, and its bar stands at it', !!b.taken, says(b.taken));
+  check('it is taken, and the panel is of it', !!b.taken, says(b.taken));
   const round = (await mapOf(n)).boxes.find((box) => box.carries === 'text');
   const beside = round.things.filter((thing) => thing.lines?.some((line) => line.y > text.y + 125 && line.y < text.y + 225));
   check('the text goes round it', beside.length && beside.every((thing) => thing.lines.every((line) => line.y < text.y + 120 || line.y > text.y + 228 || line.x >= text.x + 110 + 7)), JSON.stringify(beside.flatMap((t) => t.lines.map((l) => [l.x, l.y])).slice(0, 4)));
   // Let go, and taken again by a click in it, though the room of the paragraph that goes round it covers it.
   await app.press('Escape');
-  await until('it to be let go', async () => !(await bar(app)), 5000).catch(() => {});
+  await until('it to be let go', async () => !(await takenNow(app)), 5000).catch(() => {});
   const middle = await at(n, b.box.x + b.box.width / 2, b.box.y + b.box.height / 2);
   await pointer(app, [
     { type: 'pointerMove', origin: 'viewport', x: middle.x, y: middle.y },
@@ -167,10 +167,10 @@ try {
   ]);
   await app.cmd('DELETE', '/actions');
   const again = await until('it to be taken again', async () => {
-    const taken = await bar(app);
+    const taken = await takenNow(app);
     return taken?.path.includes('Box') ? taken : null;
   }, 5000).catch(() => null);
-  check('let go, it is taken again by a click in it, and not the paragraph that goes round it', !!again, says(again ?? (await bar(app))));
+  check('let go, it is taken again by a click in it, and not the paragraph that goes round it', !!again, says(again ?? (await takenNow(app))));
   await undo();
   check('undone, the box is gone', (await drawnNow()).length === 0 && !(await mapOf(n)).boxes.some((box) => box.name === b.made.box));
 
@@ -181,7 +181,7 @@ try {
   await app.press('Escape');
   await letGo();
   await sleep(600);
-  check('Escape gives the drawing up: nothing is drawn, and the pointer is as it was', (await drawnNow()).length === 0 && !(await app.exists('[data-coming]')) && (await app.attr('[data-pages-add]', 'data-pages-add')) === '' && !(await bar(app)));
+  check('Escape gives the drawing up: nothing is drawn, and the pointer is as it was', (await drawnNow()).length === 0 && !(await app.exists('[data-coming]')) && (await app.attr('[data-pages-add]', 'data-pages-add')) === '' && !(await takenNow(app)));
 
   // ==== a line, lying, to the edge of the text ====
   b = await draw('Line', n, { x: text.x + 150, y: text.y + 300 }, { x: text.x + text.width - 3, y: text.y + 302 }, 'line');
@@ -229,7 +229,7 @@ try {
   check('it stands on the page where it was drawn', boxed[figure]?.[0] === n, JSON.stringify(boxed[figure]));
   const pictureBox = (await mapOf(n)).boxes.find((box) => box.name === made.box);
   check('where it was drawn, with the picture in it', pictureBox && near(pictureBox.x, text.x + 30, 2) && near(pictureBox.y, text.y + 160, 2) && pictureBox.things.some((thing) => thing.kind === 'picture'), JSON.stringify(pictureBox && { x: pictureBox.x, y: pictureBox.y, things: pictureBox.things.map((t) => t.kind) }));
-  const takenPicture = await until('it to be taken', async () => ((await bar(app))?.path.includes('Box') ? bar(app) : null), 10000).catch(() => null);
+  const takenPicture = await until('it to be taken', async () => ((await takenNow(app))?.path.includes('Box') ? takenNow(app) : null), 10000).catch(() => null);
   check('it is taken', !!takenPicture, says(takenPicture));
   await app.screenshot('adding-picture.png');
   await undo();

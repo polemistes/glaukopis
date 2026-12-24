@@ -175,7 +175,7 @@ try {
   };
   const lit = () =>
     app.exec(`return [...${scroller}.querySelectorAll('[data-page]')].filter((p) => p.querySelector('[data-selected]')).map((p) => Number(p.dataset.page))`);
-  const taken = () => app.exec(`return !!document.querySelector('[data-taken-bar]')`);
+  const taken = () => app.exec(`return !!document.querySelector('[data-taken]')`);
 
   await drag(from, to);
   const shown = await lit();

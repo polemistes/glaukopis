@@ -686,8 +686,8 @@ in the same way, and a numbered equation has its number as its label.
 
 No document type gives anything a label. Where all images, all tables or all
 formulas of a document are to have one, say so on the pages: take one of them,
-choose **Label** in the bar, and under **Applies to** **All images**, **All
-tables** or **All formulas**; or show everything about the document, and choose
+choose **Label** in the panel, and under **Applies to** **All images**, **All
+tables** or **All formulas**; or, with nothing taken on the pages, choose in the panel
 under **Labels**. One by itself can still have none, or another: its own label
 is said in its panel, or on the pages with **Only here**. Its panel then has
 **As for all images** first, with the label they have.
@@ -695,7 +695,7 @@ is said in its panel, or on the pages with **Only here**. Its panel then has
 How a label looks is said by the document type: *Figure 1.* under the image
 in one, **Fig. 1.1** over it in another. Each label is counted through the
 whole document, or from 1 again in each element of a level, as **From 1 again
-in** says under **Numbers** among everything about the image on the pages:
+in** says under **Numbers** in the panel of the image on the pages:
 **Never**, or a level by what your document calls it, as **Chapter** (see
 *Levels and other parts*). Counted so, its number
 is that of the chapter and its own, *Figure 3.2*. A label of your own looks as
@@ -1256,12 +1256,14 @@ While the pages are shown, the bar has
   font that is used instead, a font that is kept in the document only as you say,
   with your answer, or a work cited that was not found. Press it for the list, and a line of the list that
   names a page to go there;
-- **Levels**, which opens beside the pages what each level of the document does, and its
-  other parts (see *Levels and other parts*);
+- **Levels**, which opens beside the pages, in the place of the panel, what each level of the
+  document does, and its other parts (see *Levels and other parts*);
 - **Add**, to draw a box, an image, a line or a shape on a page (see *Things
   added, drawn and moved*);
-- **Keep page breaks**, last, for a text whose pages are as they are to be (see
-  *Keeping the pages*).
+- **Keep page breaks**, for a text whose pages are as they are to be (see
+  *Keeping the pages*);
+- **Actions and settings**, last, which closes the panel beside the pages and opens it
+  again (see *Taking and adjusting*).
 
 ### What stands on the pages
 
@@ -1272,7 +1274,7 @@ leads there when it is pressed, also in the PDF: an entry in the contents, a
 cross-reference, a citation to its work in the bibliography, the number of a note
 to the note and the number before the note back to the text, an address on the
 web. Hold **Ctrl** and click it, or click to take it and press **Go to page 12**
-in the bar.
+in the panel beside the pages.
 
 A table stands whole on its page, and waits for the next where it has no room,
 while the text goes on before it. One that is higher than a page goes on from
@@ -1282,7 +1284,7 @@ the width it was divided in; where the column on the next page is narrower, the
 row begins again there whole, and its first lines stand on both pages. Its
 columns are as wide as what is in them needs.
 
-**Make smaller to fit**, a switch in the bar of an image, a table or a formula,
+**Make smaller to fit**, a switch in the panel of an image, a table or a formula,
 makes it smaller where it is larger than the room where it stands, and no more
 than it must; said **Only here** it is of that one, and of **All images**, **All
 tables** or **All formulas** for all of them. It is on from the start for images
@@ -1307,31 +1309,35 @@ the line, and then to the word, or to the space between two words. A box that
 holds an image, a table or a formula by itself is taken first, and a click again
 takes what it holds. What a click
 would take is outlined under the pointer. In the empty edges of a page the
-margin is taken. A small bar stands at what is taken. At its top is the path to
-it, such as *Page 12 › Text › Paragraph › Line*: click a step to go out again,
-and from the page on to the document. In a table the cell and the table are on the
-way, *Table › Cell › Paragraph*; click beside the words in a cell to take the
-cell. **Escape**, or a click beside the pages,
-lets it go.
+margin is taken. **Escape**, or a click beside the pages, lets it go.
 
-Under the path is what can be adjusted of it: the font, the size and the line
-spacing of a paragraph, the spaces of a line, how wide a margin, an image, a
-table or the column of a cell is.
-Where there are several, press the one you want to change.
+Beside the pages stands the **panel**, which is of what you have taken, and of the
+whole of what is typeset where nothing is taken. Nothing on the pages moves when you
+take something. The last button in the bar over the pages, **Actions and
+settings**, closes the panel and opens it again, as it was; drag the line between it
+and the pages to make it wider, and double-click the line to have it as it was
+given. Where there is little room, as in a narrow side, it lies over the pages and is
+closed until you open it.
 
-- **−** and **+** ask for a little less or a little more, such as **Smaller** and
-  **Larger**, or **Looser** for a line that is too tight. Glaukopis finds out
-  how: for a line the paragraph is divided otherwise. What you have asked for is
+At its top is the way in to what is taken, such as *Page 12 › Text box › Paragraph ›
+Line*: click a step to go out again, and from the page on to the document. In a table
+the cell and the table are on the way, *Table › Cell › Paragraph*; click beside the
+words in a cell to take the cell. Then come its name; what can be done with it (see
+*What can be done with it*); where what you say of it applies; and its settings, what
+is asked for most first.
+
+- **−** and **+** at a setting ask for a little less or a little more. Glaukopis finds
+  out how: for a line that is to be tighter or looser the paragraph is divided
+  otherwise. What you have asked for is
   so much more than it would be without, and follows what it stands in: a
   quotation you asked to be larger stays larger than the text when you change
   the size of the text.
 - **Write** a size in the field and press **Enter**, or **drag** the edge of a
   margin, an image, a table, a column or a space, and it is **fixed**: it stays so, whatever
-  else you change. **Fix** fixes it as it is now. Of a line, **Fix** keeps its
-  words together on one line. Lengths are written with or without *mm*, *cm*,
-  *pt* or *in*.
-- The arrow back, **Reset**, takes away what you said there.
-- Last in the bar is **Applies to**: **Only here**, or **Only this page**; in
+  else you change. The pin beside the name of what you have said, **Fix**, fixes it as it
+  is now. Lengths are written with or without *mm*, *cm*, *pt* or *in*.
+- The arrow back beside the name, **Reset**, takes away what you said there.
+- **Applies to** is where it holds: **Only here**, or **Only this page**; in
   each element it stands in, by its own name, such as *In The tides*, and then it
   holds in that and in all under it; or **Everywhere like this**, which is
   **All images**, **All tables** or **All formulas** of those, and for a
@@ -1364,24 +1370,39 @@ of a page only in one that begins it.
 What you say of one page goes with the first letter on it, also when that comes
 to another page.
 
+### What can be done with it
+
+Under the name in the panel stands what can be done with what you have taken: a page can
+be added after it, duplicated or deleted, a box deleted, a word tied to another. All
+that such a thing has is there, and what cannot be done now is grey. The same is in the
+menu of a **right click**, in the same order: it takes what is under the pointer, as a
+click does, and under what can be done lists all that lies there, from front to back, and the
+page itself. Choose one to take it, however well hidden it is. **Delete** or
+**Backspace** deletes what is taken, and **Ctrl+C** copies the words you have dragged over.
+
+**Layers**, at the foot of the panel, lists all that lies on the page, from front to
+back, each by what it is and its first words. The list is the same whatever you have
+taken, which is marked in it. Point at a line and its box is outlined on the page; press it
+and it is taken. Press **Layers** to fold the list away.
+
+**Find an action or a setting** by writing a word of its name in the field at the top of
+the panel, **Actions and settings**. Other words for it find it too, and those of the
+trade: *trash* finds **Delete**, *leading* the line spacing, *widow* the least lines
+at the top of a page, *bleed* what is printed past the edge of the page. Beside each is
+what it is of. What is of what you have taken stands first, then what is of the box, the page
+and the document it stands in: press one, or go through them with the arrows and press
+**Enter**, and it is done, or you are at it. What is of other things than these is grey, and
+says of which.
+
 ### Everything that can be said of it
 
-**The three dots**, last in the bar, open **everything** that can be said of what
-you have taken, at the right of the pages, in place of the bar. What is asked for
-most stands first. The rest is in groups, such as *Letters*, *Hyphenation* and
-*Keep together*, which say what they are set to, and open when you press them. At
-the top is the path, as in the bar, and beside the name is where what you say
-holds. Some things hold only in one way: that all notes stand in the margin is
+Under the settings that stand first in the panel, the rest are in groups, such as
+*Letters*, *Hyphenation* and *Keep together*, which say what they are set to, and open
+when you press them. A group that is open stays so when you take something else. Some things
+hold only in one way: that all notes stand in the margin is
 said of the document or of an element, and how wide a column of a table is of that
-column; then the row says where. What you have said there is marked, with **Let
-go** beside its name, and **Fix** where it was asked for. Take another thing on the
-page, and it is of that.
-
-**Find a setting** by writing a word of its name in the field at the top. The words
-of the trade find it too: *leading* finds the line spacing, *widow* the least lines
-at the top of a page, *bleed* what is printed past the edge of the page. What is
-of the page or the document, and not of what you have taken, is listed after it:
-press it to go there.
+column; then the row says where. What you have said there is marked, with **Reset**
+beside its name, and **Fix** where it was asked for.
 
 - **A word** can be kept from being divided, be divided only where you say, with a
   hyphen at each place, and be kept on one line with the next.
@@ -1405,8 +1426,8 @@ press it to go there.
   it has at its size: for print some three hundred are wanted.
 - **A table, or an image that is too wide**, can be turned on its side on a page of its
   own.
-- **In a table**, take a cell by the path, and what you say holds for it, or for its
-  row or its column, as you choose beside its name. It stays with that cell, row or
+- **In a table**, take a cell by the way in, and what you say holds for it, or for its
+  row or its column, as you choose under **Applies to**. It stays with that cell, row or
   column when you put others in before it, and goes when you take it out. Figures in a
   column can be lined up by the point or the comma.
 - **What you say of a table, an image or a formula goes with it** where you move it:
@@ -1426,18 +1447,18 @@ press it to go there.
   how small it may become, such as *60 %*, and at *100 %* it stays as it is. Everything
   in it is made smaller alike, and no more than it must; what has no room even at that
   size is not printed. What goes on in another box is not made smaller. A text keeps the
-  size you gave it, and the bar says beside it how it is seen: **Shrunk to** *72 %*.
+  size you gave it, and under its name stands how it is seen: **Shrunk to** *72 %*.
   **Room inside** is how far its words keep from its edges: nothing else keeps them in
   from the edge of the page.
 - **An image, a table or a formula** has **Make smaller to fit** (see *What stands on
   the pages*), and under **Numbers**, **Restart numbering in** (see *Labels*).
-- **An element**, taken by the path from its page and out, has its number, whether its
+- **An element**, taken by the way in from its page and out, has its number, whether its
   name is printed, and the pages it begins with and those after, and the side it begins
   on: said of it alone, where the level it is of says otherwise (see *Levels and other
   parts*).
 - **The document** has its colours and its fonts, by names that everything on the pages
-  can be said by: change one, and all that is said by it follows. With the panel open
-  and nothing taken, it is of the document.
+  can be said by: change one, and all that is said by it follows. They are in the panel
+  while nothing is taken.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to
@@ -1450,23 +1471,21 @@ from a spot colour to white, or between amounts of one, is printed with that ink
 what is under it, so that both are seen where they meet; **Knockout**, so that what is under
 it is not printed where it stands; or **As usual**, which prints black over and cuts out all
 else. On a press, black and greys are printed with black ink alone.
-**Escape** lets go of what is taken, and pressed again it closes the panel.
-
 ### Numbers
 
 How the elements of a level are numbered is said in **Levels** (see *Levels and
 other parts*): the number as it is to be printed, whether it is shown, and where it
 begins at 1 again. It can also be said at a heading on the page: click it, and
-**Number** in its bar says what number it has. Choose **None**, or another, written
+**Number** in the panel says what number it has. Choose **None**, or another, written
 as it is to be printed: *1.1*, *I*, *Act 1*. It holds where you say, like everything
-else in the bar: here alone, in an element, or everywhere, which is then what
+else in the panel: here alone, in an element, or everywhere, which is then what
 **Levels** says of every element of that level. How the number stands to the name,
-before it on its line, over it or under it, is **Set together**, under the three dots
-in the same bar and in **Levels**. Click the number itself, and its bar is of the number
+before it on its line, over it or under it, is **Set together**, there and in
+**Levels**. Click the number itself, and the panel is of the number
 alone: its font, its size and its colour, said for that one, in an element, or for every
 one of its level, as **Look** › **Number** in **Levels** says it. An element without a
 number is not counted among the others. Where nothing is printed of the name of an element that has pages of its
-own, take the element by the path, from its page and out.
+own, take the element by the way in, from its page and out.
 
 Whether an element has a number is also in its menu, under **Number**: **As the
 document has it**, **With a number** or **Without a number**, for all the elements
@@ -1490,15 +1509,15 @@ first one begins.
 
 On the pages the same is done by dragging: point at the number of a heading, and
 drag it by **Drag the number off the name** to where it is to stand. It holds as
-**Applies to** in the bar says, in every element of the level or in that one alone.
-**Back to the name**, in the bar of a number that stands by itself, sets it with its
+**Applies to** says, in every element of the level or in that one alone.
+**Back to the name**, among what can be done with a number that stands by itself, sets it with its
 name again. In Word, Writer, LaTeX and on the web the number stands before or over
 the name.
 
 ### Page numbers
 
 There is no one place where page numbers are said: they are said where they are.
-**Click the number of a page**, and its bar says, of that page:
+**Click the number of a page**, and the panel says under **Page numbers**, of that page:
 
 - **Shown**: whether the number is printed;
 - **Counted**: whether the page is counted;
@@ -1571,14 +1590,14 @@ is to end. While you drag, its size is shown beside the pointer, such as *36 × 
 and of a line its length. Near the edge of something that is there already, a
 margin, a column, the room between two columns, a box or an image, it takes hold of
 that edge, and a thin line shows which. Let go, and it is there, on that page alone,
-and taken, with its bar at it. **Escape** while you drag gives it up. One thing is
+and taken. **Escape** while you drag gives it up. One thing is
 drawn each time: choose again in **Add** for the next.
 
-- A **box** contains nothing until you say what it contains, in its bar. It is seen
+- A **box** contains nothing until you say what it contains, in the panel. It is seen
   though it is empty, and the text goes round it.
 - A **line** lies or stands upright, as you drag it across or down.
 - A **shape** is a box with a grey ground, square at first. What shape it has, and
-  its ground, are chosen among everything about it, by the three dots of its bar.
+  its ground, are chosen in the panel, under *Shape* and *Background and border*.
 - A **image** is chosen first among the files of your computer, and then drawn.
   It is put into the text that stands nearest to where you drew it, after the
   paragraph there, and placed where you drew it. It goes with that text if the
@@ -1587,8 +1606,8 @@ drawn each time: choose again in **Add** for the next.
 
 The text goes round all of them. What you draw lies in front of everything that is on
 the page already, an image of the document type's or a box drawn before it, so that
-you can take it by a click wherever it is; **In front of others**, among everything
-about it by the three dots of its bar, puts it further back. **Ctrl+Z** takes back
+you can take it by a click wherever it is; **In front of others**, under *Place* in the
+panel, puts it further back. **Ctrl+Z** takes back
 what was drawn, and an image with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
@@ -1614,31 +1633,31 @@ there. **Escape** while you drag leaves it where it was.
 **An image** in the text can be dragged out of it: take it, and drag it where it is to stand.
 There it has a box of its own, as wide as it was, and the text closes up where it stood. It
 keeps that place on the page, and if the text it was in comes to another page, it goes along.
-The bar of its box says where it stands, such as **Foot of the page**, with **Fixed**: press
-**Fixed**, or the arrow back, and the image stands in its text again. A table and an equation
+Under the name of its box stands where that is, such as **Place** *Foot of the page*.
+**Back into the text** sets the image in its text again. A table and an equation
 are dragged out in the same way. One in a table, or beside another image, is not.
 
-**Text** in the bar of an image, and of a box, says how the text goes about it:
+**Text wrap**, of an image and of a box, says how the text goes about it:
 
-- **Goes round it**: along **Its own shape**, or round **A square** about it; where
+- **Along its shape** or **Along a square** about it, and of a box that is a square
+  itself **Around it**; where
   there is room for the text at both sides, it goes on at both, from the one side to the
   other on each line;
-- **Above and below only**;
+- **Above and below** only;
 - of a box, **Is printed over it**, or **Is hidden by it**: the text of another box that it
   reaches is printed over the box, or the box over the text.
 
-Beside it is how far the text keeps from it, with **Nearer** and **Farther**, and the field
-to write a distance in. On the page a dashed line is how near the text may come: drag it
-out or in.
+Under it is how far the text keeps from it, **Distance**. On the page a dashed line is how
+near the text may come: drag it out or in.
 
 Words stand where their box puts them, also in a box that reaches to the edge of the page
-or past it: give it **Room inside**, among everything about it, to keep them from where the
+or past it: give it **Room inside** to keep them from where the
 page is cut. A PDF exported for a printing press says where words stand past that edge, or
 near it.
 
 #### What a box contains
 
-Take a box on a page, and its bar says what it contains, after **Contains**.
+Take a box on a page, and the panel says what it contains, after **Contains**.
 Press that to choose. The list has a field to find an element by its name,
 and under it the elements of the document in the order of the tree. Beside
 an element that has a box stands the page it is on, **p. 4**, or **p. 4–5**
@@ -1665,25 +1684,23 @@ element whose pages those are: every chapter's *Key terms*. The pages of an elem
 that has none are without it. On a single page a box contains one element, so
 parts are not offered there. A label of your own puts nothing in a box.
 
-**Heading** turns off the name of the element in the box, and of that
-element alone: those under it keep theirs. It is the same as **Name as a
-heading** in the menu of the element, so it holds in every kind of file.
+**Heading** prints the name of the element over its text in the box, as the heading it is
+where it stands in the tree. It is off from the start: the name is then a title, by which you
+know the element, and is not printed.
 
-The button beside it chooses the style of the text in the box: **As in the
+**Text style** chooses the style of the text in the box: **As in the
 document**, one of the kinds of paragraph, or one of your own; and under
 **Document type styles**, the styles the document type has for paragraphs, as a
 standfirst or an abstract. **New style…**
 asks for a name, and makes a style of that name, at first as the text is,
 which the box is then of. What you adjust of that text for everything like
-it is said of the style, and so of every box that has it. The same list is
-**Text style** among everything about the box.
+it is said of the style, and so of every box that has it.
 
-**Delete the box**, last in the menu of **Applies to**, takes the box away:
-from this page alone where **Only this page** is chosen there, or from all pages
-like it. Every box can be deleted so, an empty one, one that the document type
-gave, and the box of the text that runs from page to page. **Delete** or
-**Backspace**, while the box is taken, do the same. Over it, **Back into the
-text**, for a box that contains an element, an image or a part, says what
+**Delete** takes the box away, as **Delete** or **Backspace** on the keyboard does while the
+box is taken: from this page alone where **Applies to** has **Only this page**, or from all
+pages like it. Every box can be deleted so, an empty one, one that the document type
+gave, and the box of the text that runs from page to page. **Back into the
+text** does the same for a box that contains an element, an image or a part, and says what
 becomes of that: it stands in the text again where the tree has it. A box of
 the document type deleted from one page alone makes that page one laid by hand,
 with a design of its own (see *Pages laid one by one*). Where a page cannot be
@@ -1733,11 +1750,11 @@ a box that shows an image already is given another. Delete a frame you do not ne
 Give the same element to more boxes, and its text goes on from one to the
 next: through the pages in their order, and on a page through its boxes as
 they stand. While one of them is taken, the others are outlined and numbered
-in the order the text runs, and the bar says which of them it is, **Box 2 of
+in the order the text runs, and the panel says which of them it is, **Box 2 of
 3**. The same holds for the text of the document where a page has several boxes
 for it.
 
-To have the text run another way, press **Box 2 of 3**, and then press the
+To have the text run another way, press **Order** beside that, and then press the
 boxes in the order you want; each is numbered as you press it, and pressing one
 again takes it out with those after it. A text cannot run backwards through
 the pages, so a box on a later page is where the next page begins. Press
@@ -1764,7 +1781,7 @@ is not made of the pages. The ways to mend it:
 - **Make the box larger**: the box is taken, so that its sides and corners
   can be dragged;
 - **Make the text smaller**: the text in the box is made smaller until it has
-  room, as **Shrink to fit, down to** among everything about the box says it;
+  room, as **Shrink to fit, down to** in the panel of the box says it;
 - **Leave it**.
 
 #### What stands past the page
@@ -1802,8 +1819,8 @@ boxes.
 #### The design of a page
 
 A page is made by a **design**: its boxes, where they stand and how they look.
-Take the page, by **Page 12** in the path of the bar at anything on it, and the
-bar says which design the page has, after **Design**. A page that has
+Take the page, by **Page 12** in the way in to anything on it, and the
+panel says which design the page has, after **Design**. A page that has
 been laid out by hand, and differs from every design of the document, says **Of
 its own**.
 
@@ -1822,7 +1839,7 @@ Click one, and the page has it. Over the small pages you choose what it applies 
 #### A design made of a page
 
 A page that came out well can be used again. Its design is its boxes and how
-they look, without what they contain. Press the design in its bar, and under
+they look, without what they contain. Press the design in the panel, and under
 the small pages of a page that you have laid out by hand is **A design of this
 page**: give it a name and press **Make the design**. For any other page,
 press **New design**, the last of the small pages, to get the same. The page is
@@ -1838,8 +1855,8 @@ changed on that page, and stays so.
 
 ### Folds and a spine
 
-A page can be folded, as a leaflet is. Take the page, open everything about it,
-and under **Folds** add panels: the parts of the page between its edges and its
+A page can be folded, as a leaflet is. Take the page,
+and under **Folds** in the panel add panels: the parts of the page between its edges and its
 folds, each with its width, counted from the inner edge. The page is as wide as its
 panels together, and the field says how wide that is. The folds show on the pages as
 thin dashed lines, which are never printed.
@@ -1870,7 +1887,8 @@ face each other.
 
 #### Kept in step
 
-Take a box that contains one of them, and press **In step with** in its bar.
+Take a box that contains one of them, and press what stands after **In step with** in
+the panel.
 The list has the texts it can be kept in step with: the elements that other
 boxes contain, and the text that runs on the page. Choose one, and there are
 three ways, each chosen by itself. None is on until you check it, and each
@@ -1885,26 +1903,27 @@ says first what it found in the two texts, so that you can judge:
   how many places you have tied yourself.
 
 Where one text is ahead of the other, it ends early on its page and waits. The
-bar then says **In step with The speech**, in the boxes of both texts. A text
-can be in step with several; the bar names the first, and the list marks them
+panel then says **In step with** *The speech*, in the boxes of both texts. A text
+can be in step with several; the panel names the first, and the list marks them
 all. Uncheck the last way and the two are no longer in step. **Ctrl+Z** takes
 back each check.
 
 #### Tied at a word
 
 Take a word in one of the texts, press
-**Tie** in its bar, and press the word that belongs with it in the other text.
-Until you do, the bar says **Press a word in another text**; a word of the
-same text does nothing, and **×** or **Escape** gives it up.
+**Tie**, and press the word that belongs with it in the other text.
+Until you do, **Press a word in another text** stands over the pages; a word of the
+same text does nothing, and **×** or **Escape** gives it up. **Untie** takes away the
+tie that a word has.
 
 The two words now stand on the same page, or on two pages that face each
 other. The tie is of the texts, and not of a page: it holds when the letters,
 the margins or the words before it change. While a box of either text is
 taken, or a tied word, its words are outlined and joined by a line with the
 mark of the tie on it; where one word is on a page out of view, the line goes
-to the edge of the view. Press the mark to take the tie: its bar says where
+to the edge of the view. Press the mark to take the tie: the panel says where
 the two words are to stand, **On the same page** or **On pages that face each
-other**, and **Let go** takes the tie away.
+other**, and **Untie** takes the tie away.
 
 A tie is listed with what was adjusted on the pages its words stand on, by its
 two words: **Tie: “δικαστήριον – court”**. Point at it and it is shown; its
@@ -1913,7 +1932,7 @@ arrow lets it go.
 A tie whose two words cannot stand where it says is let be, and says so: where
 the other text has no box on the pages of one word, or where another tie asks
 for what cannot be at the same time. Its mark and its line are then in the
-colour of a warning, and its bar and the list of what was adjusted say **Does
+colour of a warning, and the panel and the list of what was adjusted say **Does
 not hold**, and why.
 
 ### Where the pages end
@@ -1924,9 +1943,9 @@ they are right; and you are told where something you did leaves a page worse.
 
 #### Where a page ends
 
-Take a line, and press **The page ends here** in its bar: the text goes on on
+Take a line, and press **Page ends here**: the text goes on on
 the next page after that line, wherever the line comes to stand, and what is
-tied to it follows. Press it again, or the arrow beside it, and the page ends
+tied to it follows. Press it again, and the page ends
 where it would. It is listed with what was adjusted on the page.
 
 #### What no longer fits
@@ -1962,7 +1981,7 @@ it.
 
 #### A line more or fewer
 
-Take a paragraph, open everything about it, and under **Keep together** set
+Take a paragraph, and under **Keep together** in the panel set
 **Lines more or fewer**: at **-1** its words are set a little closer, so that
 it takes one line less; at **1** a little wider, one line more. It is done only
 as far as the paragraph does not look worse for it, and otherwise it stays as
@@ -1997,12 +2016,12 @@ copied into another document does not take it along.
 
 ### What was adjusted on a page
 
-Take a page, by **Page** at the start of the path over what is taken, and
-press its three dots. Everything about the page begins with what was
+Take a page, by **Page** at the start of the way in to what is taken. Before its
+settings the panel lists what was
 adjusted on it by hand, each by what it is and the words that stand there,
 and what was said of it: **Line: “likely that he may fall in love…” Looser**,
 **Space: “so! But” Fixed at 1.9 pt**. Point at one and it is shown on the
-page; the arrow beside it lets it go, as the arrow in the bar of what is taken
+page; the arrow beside it lets it go, as **Reset** at the setting
 does, and **Ctrl+Z** brings it back.
 
 Two texts kept in step that have a box on the page are there too, **In step
@@ -2048,18 +2067,18 @@ over the pages, show only those; **All** shows all again.
 #### Pages added and taken away
 
 Each page has a menu, from the three dots at its corner when the pointer is on
-it, or by a right click; a right click on a page as you read the pages opens
-the same menu.
+it, or by a right click. It has what can be done with the page, as the panel has it for a
+page that is taken as you read the pages; what cannot be done with it is grey.
 
-- **Add a page after it** and **Add a page before it** add an empty page. It
+- **Add page** adds an empty page after it, and **Add page before** one before it. It
   is laid by hand: draw boxes on it and give them elements (see *Things added,
   drawn and moved*), and the rest of the text goes on after it.
-- **Copy its boxes to a new page** adds a page after it with the same boxes,
+- **Duplicate** adds a page after it with the same boxes,
   empty, waiting for the elements you give them.
-- **Design…** goes to the page, taken, where its bar says what its design is.
-- **Take the page away** takes the page away with its boxes, never a text:
-  what the boxes contained stands among what is not placed yet. It is there
-  only for a page that has a place of its own, as one added or laid by hand.
+- **Delete** deletes the page with its boxes, never a text:
+  what the boxes contained stands among what is not placed yet. It can be done
+  only with a page that has a place of its own, as one added or laid by hand.
+- **Design…** goes to the page, taken, where the panel says what its design is.
 
 The page that something was done to is then marked, and **Ctrl+Z** takes it back.
 
@@ -2355,8 +2374,8 @@ type of your own that is saved from it.
 - **After the heading**: **Continue**, or **New page**, which ends the page of
   the heading, whatever comes after it.
 - **In the contents**: whether a contents lists its elements.
-- **Look**: **Number**, **Name** and **First paragraph**, each opening everything
-  about it at the right of the pages, as for anything taken on them (see
+- **Look**: **Number**, **Name** and **First paragraph**, each opening the panel
+  with all that can be said of it, as for anything taken on the pages (see
   *Everything that can be said of it*).
 
 What you say of one element alone, on its page or in its menu, holds there over what
@@ -2576,7 +2595,7 @@ in every kind of file (see *The pages*):
   edges: the title, subtitle and author of *Document properties* and a frame for an image
   on the front, the title and the author along the spine, and on the back frames for the
   elements of the blurb and about the author. The spine is as wide as the book: say its pages and
-  its paper under **Spine**, in everything about the document (see *Folds and a spine*). The
+  its paper under **Spine**, in the panel while nothing is taken (see *Folds and a spine*). The
   spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
   or the publisher's mark is a box or an image you add to the page with **Add**.
 
@@ -2592,7 +2611,7 @@ text can be written in the chapter or in elements under it. Only the names writt
 the chapter itself count: those shown in grey there, which are the book's, are not
 printed. An editor of the book who wrote a chapter is written as its author. Where the
 names stand, under the name, over it or nowhere, is said of the chapters, or of any
-level or other part, in everything about its name on the pages (**Authors**), and can be said
+level or other part, in the panel of its name on the pages (**Authors**), and can be said
 otherwise for one document as any setting. Where you put a title block about the chapter
 first under it, as before, the names are printed there alone. Word, Writer, LaTeX and the
 web have them where the pages have them.

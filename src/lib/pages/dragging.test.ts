@@ -52,7 +52,8 @@ const taken = (way: Partial<Way>, map = page()): Taken => {
   const whole: Way = { page: 1, ...way };
   return { way: whole, page: size, map, there: thereOn(whole, map, size)[0] };
 };
-const edges = (way: Partial<Way>, map = page(), dials = [dial('width', 50), dial('height', 50)]) =>
+const ALL = ['inner', 'outer', 'top', 'foot', 'hungWidth', 'columnWidth', 'space', 'boxWidth'];
+const edges = (way: Partial<Way>, map = page(), dials = ALL.map((id) => dial(id, 50))) =>
   edgesOf(taken(way, map), dials).map(({ side, at, by }) => [side, at, by]);
 
 describe('the edges that something is dragged by', () => {
@@ -137,8 +138,9 @@ describe('the edges that something is dragged by', () => {
     const picture = thing({ kind: 'picture', style: 'figure', width: 100, scale: 0.5 });
     const { kind, place, style } = picture;
     const way = { box: { name: 'text', nth: 0 }, thing: { kind, place, style } };
-    const [edge] = edgesOf(taken(way, page({ boxes: [box([picture])] })), [dial('width', 200)]);
-    expect([edge.at, edge.by]).toEqual([150, 2]);
+    const [edge] = edgesOf(taken(way, page({ boxes: [box([picture])] })), [dial('hungWidth', 200)]);
+    // It is dragged from what it is as it stands, in the measure in which it is said.
+    expect([edge.at, edge.by, edge.was]).toEqual([150, 2, 200]);
     const to = draggedTo(edge, dial('width', 200, 'pt'), 10);
     // Twenty points more of it are ten on the page, where its edge is then.
     expect([to, edgeAt(edge, 200, to)]).toEqual([220, 160]);
@@ -146,7 +148,7 @@ describe('the edges that something is dragged by', () => {
 });
 
 describe('a length that is dragged', () => {
-  const [inner] = edgesOf(taken({ margin: 'inner' }), [dial('width', 50)]);
+  const [inner] = edgesOf(taken({ margin: 'inner' }), [dial('inner', 50)]);
   const mm = (points: number) => Math.round((points / PT_PER.mm) * 1000) / 1000;
 
   it('goes by half millimetres, and that of a space by tenths of a point', () => {

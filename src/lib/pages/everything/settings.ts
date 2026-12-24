@@ -506,7 +506,7 @@ const ALL: readonly Setting[] = [
   ...USES,
   // The label of an image, a table or a formula: said of it alone in its text, or of all of them (`labelDial`).
   { id: 'label', of: 'choice' },
-  // How it is numbered or which sign it has, as the bar has it of a name.
+  // How it is numbered or which sign it has.
   { id: 'number', of: 'number', names: ['numbered', 'sign'] },
   // The size of a page by its name, and which way it stands.
   { id: 'paper', of: 'choice', names: ['width', 'height'] },

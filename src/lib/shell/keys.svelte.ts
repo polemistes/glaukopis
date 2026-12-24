@@ -270,6 +270,12 @@ const ENTRIES = [
   { id: 'pages-first', keys: 'Home', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-last', keys: 'End', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-all', keys: 'Ctrl+Shift+A', place: 'pages', bound: true },
+  // What is done with what is taken of the pages (`pages/doing/actions.ts`).
+  { id: 'pages-cut', keys: 'Ctrl+X', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-copy', keys: 'Ctrl+C', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-paste', keys: 'Ctrl+V', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-delete', keys: 'Delete', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-delete-back', keys: 'Backspace', place: 'pages', bound: true, notInFields: true },
 
   // A file shown in a side: how large it is, and its pages.
   { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },

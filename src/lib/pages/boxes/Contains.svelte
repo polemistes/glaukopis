@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * What a box that is taken contains, in its bar, and the list it is chosen from: a
+   * What a box that is taken contains, in the panel beside the pages, and the list it is chosen from: a
    * field to find an element by its name, the elements of the document in the order
    * of the tree, each with the page where it has a box; where the box holds for more
    * pages than this, the other parts of the document by what the writer calls them;
@@ -18,6 +18,7 @@
   import FixedRows from '$lib/ui/FixedRows.svelte';
   import Opened from '$lib/ui/Opened.svelte';
   import type { Adjusting } from '../adjusting.svelte';
+  import Field from '../panel/Field.svelte';
   import {
     containsNow,
     containsTold,
@@ -139,128 +140,116 @@
 {/snippet}
 
 <!-- Told as what it contains is, where it is only told (`data-fact`). -->
-<div class="contains" data-contains data-fact="carries">
-  <span class="name">{label}</span>
-  <Opened {label} {face} width={330} bind:open>
-    <div class="find">
-      <Search size={14} aria-hidden="true" />
-      <input
-        type="text"
-        role="combobox"
-        autocomplete="off"
-        spellcheck="false"
-        data-first
-        data-contains-find
-        aria-label={t('pages-contains-find')}
-        placeholder={t('pages-contains-find')}
-        aria-expanded="true"
-        aria-controls="{uid}-list"
-        aria-activedescendant="{uid}-{active}"
-        value={sought}
-        oninput={(event) => {
-          sought = event.currentTarget.value;
-          go(0);
-        }}
-        {onkeydown}
-      />
-    </div>
-    <div class="list" id="{uid}-list" role="listbox" aria-label={label}>
-      <div class="elements" style:height="{Math.min(8, Math.max(1, shown.length)) * ROW}px">
-        <FixedRows
-          bind:this={rows}
-          items={shown}
-          rowHeight={ROW}
-          key={(row) => row.id}
-          role="presentation"
-        >
-          {#snippet row(of: ElementRow, i: number)}
-            {@const pages = pagesTold(about.boxed ?? {}, about.pages, of.id)}
+<div data-contains data-fact="carries">
+  <Field name={label}>
+    <Opened {label} {face} width={330} bind:open>
+      <div class="find">
+        <Search size={14} aria-hidden="true" />
+        <input
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          spellcheck="false"
+          data-first
+          data-contains-find
+          aria-label={t('pages-contains-find')}
+          placeholder={t('pages-contains-find')}
+          aria-expanded="true"
+          aria-controls="{uid}-list"
+          aria-activedescendant="{uid}-{active}"
+          value={sought}
+          oninput={(event) => {
+            sought = event.currentTarget.value;
+            go(0);
+          }}
+          {onkeydown}
+        />
+      </div>
+      <div class="list" id="{uid}-list" role="listbox" aria-label={label}>
+        <div class="elements" style:height="{Math.min(8, Math.max(1, shown.length)) * ROW}px">
+          <FixedRows
+            bind:this={rows}
+            items={shown}
+            rowHeight={ROW}
+            key={(row) => row.id}
+            role="presentation"
+          >
+            {#snippet row(of: ElementRow, i: number)}
+              {@const pages = pagesTold(about.boxed ?? {}, about.pages, of.id)}
+              <!-- svelte-ignore a11y_click_events_have_key_events: the keys are those of the field over it -->
+              <!-- svelte-ignore a11y_interactive_supports_focus -->
+              <div
+                class="row"
+                class:active={i === active}
+                class:now={isElement(of)}
+                role="option"
+                id="{uid}-{i}"
+                aria-selected={isElement(of)}
+                data-contains-element={of.id}
+                style:padding-left="{8 + of.depth * 12}px"
+                onpointermove={() => (active = i)}
+                onclick={() => choose(ELEMENT(of.id))}
+              >
+                <span class="what serif">{of.name}</span>
+                {#if isElement(of)}<Check size={14} aria-hidden="true" />{/if}
+                {#if pages}<span class="on" data-contains-on>{pages}</span>{/if}
+              </div>
+            {/snippet}
+          </FixedRows>
+          {#if !shown.length}<p>{t('pages-contains-none-found')}</p>{/if}
+        </div>
+        {#if parts.length}
+          <div class="rule" role="separator"></div>
+          {#each parts as part, n (part.id)}
+            {@const i = shown.length + n}
             <!-- svelte-ignore a11y_click_events_have_key_events: the keys are those of the field over it -->
             <!-- svelte-ignore a11y_interactive_supports_focus -->
             <div
               class="row"
               class:active={i === active}
-              class:now={isElement(of)}
+              class:now={isPart(part)}
               role="option"
               id="{uid}-{i}"
-              aria-selected={isElement(of)}
-              data-contains-element={of.id}
-              style:padding-left="{8 + of.depth * 12}px"
+              aria-selected={isPart(part)}
+              data-contains-part={part.id}
               onpointermove={() => (active = i)}
-              onclick={() => choose(ELEMENT(of.id))}
+              onclick={() => choose(PART(part.id))}
             >
-              <span class="what serif">{of.name}</span>
-              {#if isElement(of)}<Check size={14} aria-hidden="true" />{/if}
-              {#if pages}<span class="on" data-contains-on>{pages}</span>{/if}
+              <span class="what">{part.name}</span>
+              {#if isPart(part)}<Check size={14} aria-hidden="true" />{/if}
             </div>
-          {/snippet}
-        </FixedRows>
-        {#if !shown.length}<p>{t('pages-contains-none-found')}</p>{/if}
-      </div>
-      {#if parts.length}
+          {/each}
+        {/if}
         <div class="rule" role="separator"></div>
-        {#each parts as part, n (part.id)}
-          {@const i = shown.length + n}
+        {#each besides as other, n (other.is)}
+          {@const i = shown.length + parts.length + n}
           <!-- svelte-ignore a11y_click_events_have_key_events: the keys are those of the field over it -->
           <!-- svelte-ignore a11y_interactive_supports_focus -->
           <div
             class="row"
             class:active={i === active}
-            class:now={isPart(part)}
+            class:now={now === other.is}
             role="option"
             id="{uid}-{i}"
-            aria-selected={isPart(part)}
-            data-contains-part={part.id}
+            aria-selected={now === other.is}
+            data-contains-besides={other.is}
             onpointermove={() => (active = i)}
-            onclick={() => choose(PART(part.id))}
+            onclick={() => choose(other.said)}
           >
-            <span class="what">{part.name}</span>
-            {#if isPart(part)}<Check size={14} aria-hidden="true" />{/if}
+            {#if other.is === 'text'}<FileText size={14} aria-hidden="true" />{:else}<Hash
+                size={14}
+                aria-hidden="true"
+              />{/if}
+            <span class="what">{other.name}</span>
+            {#if now === other.is}<Check size={14} aria-hidden="true" />{/if}
           </div>
         {/each}
-      {/if}
-      <div class="rule" role="separator"></div>
-      {#each besides as other, n (other.is)}
-        {@const i = shown.length + parts.length + n}
-        <!-- svelte-ignore a11y_click_events_have_key_events: the keys are those of the field over it -->
-        <!-- svelte-ignore a11y_interactive_supports_focus -->
-        <div
-          class="row"
-          class:active={i === active}
-          class:now={now === other.is}
-          role="option"
-          id="{uid}-{i}"
-          aria-selected={now === other.is}
-          data-contains-besides={other.is}
-          onpointermove={() => (active = i)}
-          onclick={() => choose(other.said)}
-        >
-          {#if other.is === 'text'}<FileText size={14} aria-hidden="true" />{:else}<Hash
-              size={14}
-              aria-hidden="true"
-            />{/if}
-          <span class="what">{other.name}</span>
-          {#if now === other.is}<Check size={14} aria-hidden="true" />{/if}
-        </div>
-      {/each}
-    </div>
-  </Opened>
+      </div>
+    </Opened>
+  </Field>
 </div>
 
 <style>
-  .contains {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .name {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .contains :global(.face) {
-    max-width: 24ch;
-  }
   .told {
     overflow: hidden;
     text-overflow: ellipsis;

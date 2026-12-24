@@ -1,14 +1,14 @@
 <script lang="ts">
   /**
-   * The design of a page that is taken, in its bar: what it is made by, which,
+   * The design of a page that is taken, in the panel beside the pages: what it is made by, which,
    * pressed, shows the designs of the document as small pages. Pointing at one
    * shows the page made by it in its place (`Designing.svelte`); choosing one
    * writes it, for this page alone or for every page like it. The last is a new
    * design, made of the page as it is, by a name the writer gives it; of a page
    * laid by hand that stands under the small pages at once.
    *
-   * Nothing of it where the page cannot be laid by hand, or the bar is not
-   * in a view of pages (`designsHere`).
+   * Nothing of it where the page cannot be laid by hand, or it is not in a view of
+   * pages (`designsHere`).
    */
   import Plus from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
@@ -20,6 +20,7 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import type { Adjusting } from '../adjusting.svelte';
+  import Field from '../panel/Field.svelte';
   import type { Taking } from '../taking.svelte';
   import { stepOf } from '../ways';
   import { designWord, holdsOf, laidWord, smallOf } from './designs';
@@ -110,96 +111,89 @@
 {/snippet}
 
 {#if designs && laid && now && holds && page}
-  <div class="design" data-page-design>
-    <span class="name">{t('pages-design')}</span>
-    <Opened label={t('pages-design')} {face} width={436} bind:open>
-      <div class="inside" data-designs>
-        <Segmented
-          size="sm"
-          label={t('pages-design-holds')}
-          value={every ? 'every' : 'here'}
-          options={[
-            { value: 'here', label: holds[0].label },
-            { value: 'every', label: holds[1].label },
-          ]}
-          onchange={(value) => (every = value === 'every')}
-        />
-        <div class="grid" role="listbox" aria-label={t('pages-design-all')}>
-          {#each designs.list as design (design.name)}
-            {@const chosen = design.name === now.name}
+  <div data-page-design>
+    <Field name={t('pages-design')}>
+      <Opened label={t('pages-design')} {face} width={436} bind:open>
+        <div class="inside" data-designs>
+          <Segmented
+            size="sm"
+            label={t('pages-design-holds')}
+            value={every ? 'every' : 'here'}
+            options={[
+              { value: 'here', label: holds[0].label },
+              { value: 'every', label: holds[1].label },
+            ]}
+            onchange={(value) => (every = value === 'every')}
+          />
+          <div class="grid" role="listbox" aria-label={t('pages-design-all')}>
+            {#each designs.list as design (design.name)}
+              {@const chosen = design.name === now.name}
+              <button
+                type="button"
+                class="one"
+                class:chosen
+                role="option"
+                aria-selected={chosen}
+                data-design={design.name}
+                onpointerenter={() => point(design.name)}
+                onpointerleave={() => point(null)}
+                onfocus={() => point(design.name)}
+                onblur={() => point(null)}
+                onclick={() => void choose(design.name)}
+              >
+                <SmallPage {design} />
+                <span class="word">{designWord(design.name, design.called)}</span>
+              </button>
+            {/each}
             <button
               type="button"
-              class="one"
-              class:chosen
-              role="option"
-              aria-selected={chosen}
-              data-design={design.name}
-              onpointerenter={() => point(design.name)}
-              onpointerleave={() => point(null)}
-              onfocus={() => point(design.name)}
-              onblur={() => point(null)}
-              onclick={() => void choose(design.name)}
+              class="one new"
+              data-design-new
+              aria-pressed={making}
+              onclick={() => (making = true)}
             >
-              <SmallPage {design} />
-              <span class="word">{designWord(design.name, design.called)}</span>
-            </button>
-          {/each}
-          <button
-            type="button"
-            class="one new"
-            data-design-new
-            aria-pressed={making}
-            onclick={() => (making = true)}
-          >
-            <span class="plus" style:height="{of ? Math.round((92 * of.height) / of.width) : 120}px"
-              ><Plus size={18} /></span
-            >
-            <span class="word">{t('pages-design-new')}</span>
-          </button>
-        </div>
-        {#if laid.own || making}
-          <div class="make" data-design-make>
-            {#if small}<SmallPage design={small} width={84} />{/if}
-            <form
-              onsubmit={(event) => {
-                event.preventDefault();
-                void make();
-              }}
-            >
-              <TextField
-                size="sm"
-                label={t('pages-design-of-page')}
-                bind:value={name}
-                data-design-name
-              />
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                disabled={!name.trim()}
-                data-design-make-it
+              <span
+                class="plus"
+                style:height="{of ? Math.round((92 * of.height) / of.width) : 120}px"
+                ><Plus size={18} /></span
               >
-                {t('pages-design-make')}
-              </Button>
-            </form>
+              <span class="word">{t('pages-design-new')}</span>
+            </button>
           </div>
-        {/if}
-      </div>
-    </Opened>
+          {#if laid.own || making}
+            <div class="make" data-design-make>
+              {#if small}<SmallPage design={small} width={84} />{/if}
+              <form
+                onsubmit={(event) => {
+                  event.preventDefault();
+                  void make();
+                }}
+              >
+                <TextField
+                  size="sm"
+                  label={t('pages-design-of-page')}
+                  bind:value={name}
+                  data-design-name
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={!name.trim()}
+                  data-design-make-it
+                >
+                  {t('pages-design-make')}
+                </Button>
+              </form>
+            </div>
+          {/if}
+        </div>
+      </Opened>
+    </Field>
   </div>
 {/if}
 
 <style>
-  .design {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .name {
-    font-weight: 600;
-    white-space: nowrap;
-  }
   .now {
     max-width: 24ch;
     overflow: hidden;

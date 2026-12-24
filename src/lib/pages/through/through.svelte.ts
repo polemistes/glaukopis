@@ -13,7 +13,7 @@
  *   design's own. Nowhere else on the pages is it taken.
  * - **The boxes of a text**, while a box is taken that contains an element,
  *   or the running text where that has more boxes than one on a page: the
- *   others are outlined and numbered in the order the text runs, and the bar
+ *   others are outlined and numbered in the order the text runs, and the panel
  *   says which of them this is (`order.ts`). What is said of all of them is
  *   said by `Adjusting`, which reads them here (`all-boxes.ts`).
  * - **Another order, said by hand**: what is taken is let go of, and the

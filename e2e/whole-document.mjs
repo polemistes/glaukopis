@@ -15,7 +15,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -54,19 +54,18 @@ for (const [n, name] of ['The night', 'The eye', 'The field'].entries()) {
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Harbour.jpg'));
 writeFileSync(join(desk, 'book.md'), book);
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
-const press = (what) => app.click(`[data-taken-bar] ${what}`);
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 const undo = () => remade(app, () => app.keys(['Control', 'z']));
 const take = async (start, further = 0) => {
   const at = await wordAt(app, start);
   for (let i = 0; i <= further; i++) await click(app, at);
   await sleep(150);
-  return bar(app);
+  return takenNow(app);
 };
 const step = async (name) => {
-  await app.clickText('[data-taken-bar] [data-step]', name);
+  await app.clickText(app.panel.within('[data-step]'), name);
   await sleep(250);
-  return bar(app);
+  return takenNow(app);
 };
 /** The tables on the pages, or the parts of them: on which page each is, how wide, and the rows that stand there. */
 const tables = async () =>
@@ -115,18 +114,18 @@ try {
     long.map((t) => `${t.page}: ${t.rows.length}`).join(', '),
   );
   let b = await take('Sitting3');
-  check('a word in a cell is taken with its cell and its table on the path', /Text > Table > Cell > Paragraph$/.test(b?.path), says(b));
+  check('a word in a cell is taken with its cell and its table on the path', /Text box > Table > Cell > Paragraph$/.test(b?.path), says(b));
   await app.screenshot('whole-document-1-a-cell');
   b = await step('Cell');
   check('the cell has the width of its column', b?.is === 'cell' && b.facts.some((f) => f.startsWith('Column width')), says(b));
-  await remade(app, () => press('[data-more]'));
+  await remade(app, () => app.panel.more('columnWidth'));
   const wider = (await tables())[0];
   check('a column is made wider, and the table with it', wider.widths[1] > small.widths[1] + 1 && near(wider.widths[0], small.widths[0]) && wider.width > small.width + 1, `${small.widths} ${wider.widths}`);
   await undo();
   check('and that is undone', near((await tables())[0].widths[1], small.widths[1]));
   b = await step('Table');
   check('the table has its width', b?.is === 'table' && b.facts.some((f) => f.startsWith('Width')), says(b));
-  await remade(app, () => press('[data-less]'));
+  await remade(app, () => app.panel.less('hungWidth'));
   check('the table is made narrower', (await tables())[0].width < small.width - 1, `${small.width} ${(await tables())[0].width}`);
   await app.screenshot('whole-document-2-a-table');
   await undo();
@@ -194,7 +193,7 @@ try {
   await app.screenshot('whole-document-4-the-contents');
   check('a word of an entry says where it leads', /Go to page/.test(await app.exec(`return document.querySelector('[data-leads]')?.textContent ?? ''`)), says(b));
   const from = await pageInView();
-  await press('[data-leads]');
+  await app.click(app.panel.within('[data-leads]'));
   await until('another page', async () => (await pageInView()) !== from);
   check('and the bar goes there', (await pageInView()) > from, `${from} to ${await pageInView()}`);
   await app.exec(`${scroller}.scrollTop = 0`);

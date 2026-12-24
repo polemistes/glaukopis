@@ -81,14 +81,14 @@
   );
 
   /**
-   * The box is taken, and what it contains is chosen in its bar, for this
+   * The box is taken, and what it contains is chosen in the panel, for this
    * page alone: a design is chosen for pages that each contain their own.
    */
   async function choose(page: number, box: MapBox, nth: number, design: string | undefined) {
     if (!designs) return;
     const { taking, adjusting } = designs;
-    taking.take({ page, box: { name: box.name, nth } });
-    // The bar comes once what is taken is read, and with it where it can hold and what the box contains.
+    void taking.take({ page, box: { name: box.name, nth } });
+    // The panel has it once what is taken is read, and with it where it can hold and what the box contains.
     let alone = false;
     for (let i = 0; i < 90; i++) {
       await tick();
@@ -99,10 +99,10 @@
           alone = true;
         }
       }
-      const face = document.querySelector<HTMLButtonElement>(
-        '[data-taken-bar] [data-contains] button[aria-haspopup]',
-      );
-      if (face && alone) {
+      const face = designs
+        .panel()
+        ?.querySelector<HTMLButtonElement>('[data-contains] button[aria-haspopup]');
+      if (face && alone && taking.known === taking.takes) {
         if (face.getAttribute('aria-expanded') !== 'true') face.click();
         return;
       }

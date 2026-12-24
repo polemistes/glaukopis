@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, remade, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { broughtIn, click, drawn, letGo, remade, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -29,46 +29,22 @@ writeFileSync(
     'And after it another.\n\nThe last line of the text.\n',
 );
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
-const P = '[data-everything]';
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 // The text of the element, and not its name, which is an editor of its own.
 const text = '.text-view .ProseMirror.body';
 const closed = async () => {
-  for (let i = 0; i < 3 && (await app.exists(`${P}, [data-taken-bar]`)); i++) {
-    await app.press('Escape');
-    await sleep(300);
-  }
+  await letGo(app);
+  if (await app.exists('.beside.over')) await app.panel.close();
 };
 const take = async (word) => {
   await closed();
   await click(app, await wordAt(app, word));
-  await app.click(`[data-step="cell"]`);
-  await sleep(400);
+  await app.panel.step('cell');
+  await sleep(150);
 };
-const everything = async () => {
-  if (!(await app.exists(P))) await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor(P);
-  await sleep(300);
-};
-const hold = async (name) => {
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu [role^="menuitem"]');
-  await app.clickText('.menu [role^="menuitem"]', name);
-  await sleep(250);
-};
-const say = (id, value) =>
-  remade(app, () =>
-    app.exec(
-      `const f = document.querySelector('${P} [data-setting="${id}"] input');
-       f.focus(); f.value = arguments[0];
-       f.dispatchEvent(new Event('input', { bubbles: true }));
-       f.dispatchEvent(new Event('change', { bubbles: true }));
-       f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));`,
-      value,
-    ),
-  );
-const isSaid = (id) =>
-  app.exec(`return !!document.querySelector('${P} [data-setting="${id}"]')?.dataset.said`);
+const hold = (name) => app.panel.applies(name);
+const say = (id, value) => remade(app, () => app.panel.say(id, value));
+const isSaid = async (id) => !!(await takenNow(app, id))?.said;
 
 /** The colour of the page at a point of it, in points, as it is drawn in the window; nothing where it cannot be read. */
 const colourAt = (page, x, y) =>
@@ -208,12 +184,10 @@ try {
   await broughtIn(app, 'The Sea', join(desk, 'sea.md'));
   // ---- a wide column and a coloured cell ----
   await take('12.5');
-  await everything();
   await say('columnWidth', '140 pt');
   await take('Shoreline');
-  await everything();
   await hold('Only here');
-  await app.click(`${P} [data-setting="ground"] button`);
+  await app.click(`${await app.panel.to('ground')} .field button`);
   await sleep(300);
   colour = await app.exec(`return [...document.querySelectorAll('[data-colour^="#"]')].at(2)?.dataset.colour ?? ''`);
   await remade(app, () => app.exec(`[...document.querySelectorAll('[data-colour^="#"]')].at(2)?.click()`));

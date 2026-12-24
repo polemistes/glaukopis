@@ -1,8 +1,8 @@
 /**
  * What is told of the pages beside them: the marks beside a box that is full
  * and beside what no longer fits, whose words are shown one at a time with the
- * ways that mend them; and what was adjusted by hand on a page, listed from the
- * page's own three dots, one of which is shown on the page while it is pointed
+ * ways that mend them; and what was adjusted by hand on a page, listed in the
+ * panel of the page, one of which is shown on the page while it is pointed
  * at. One for each view of pages, made with it (`PagesView.svelte`), and had by
  * what is in that view through `tellingOf`.
  *
@@ -203,14 +203,14 @@ export class Telling {
     this.#taking.take({ page });
   }
 
-  /** Adjusts something by hand, one step of undo, as the bar does: for the scripts, which cannot point at a space. */
+  /** Adjusts something by hand, one step of undo, as the panel does: for the scripts, which cannot point at a space. */
   adjust(element: string, adjustment: Adjustment): string | null {
     let id: string | null = null;
     this.#adjusting.change(() => (id = this.#project.adjust(element, adjustment)));
     return id;
   }
 
-  /** Lets an adjustment go: one step of undo, as the bar's arrow does. Of a tie, both halves. */
+  /** Lets an adjustment go: one step of undo, as the arrow at it does. Of a tie, both halves. */
   letGo(one: Adjusted) {
     if (this.pointed?.one.id === one.id) this.pointed = null;
     // Of a tie, by hand or of two texts in step, both halves go together.
@@ -286,7 +286,7 @@ export class Telling {
     if (next) this.#adjusting.change(() => this.#project.adjust(next.element, next.adjustment));
   }
 
-  /** Takes a box and says something of it, as its bar would. */
+  /** Takes a box and says something of it, as its panel would. */
   async #sayOfBox(way: Way, said: Record<string, unknown>) {
     this.#taking.take(way);
     for (let turn = 0; turn < 80; turn++) {

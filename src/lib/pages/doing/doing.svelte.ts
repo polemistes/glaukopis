@@ -1,0 +1,92 @@
+/**
+ * What can be done with what is taken of the pages in a view, as it is now: read from the table
+ * (`actions.ts`) by the panel beside the pages, by the menu of a right click and by the keys. One for
+ * each view of pages, made with it (`PagesView.svelte`).
+ */
+
+import { t } from '$lib/i18n';
+import { keysFor, type Binding } from '$lib/shell/keys.svelte';
+import type { MenuItem } from '$lib/ui/menu.svelte';
+import { actionOf, HAS, type ActionId, type Lent } from './actions';
+import { thingOf, type On } from './things';
+
+/** An action as it is shown: whether it can be done now, and of one that is turned on and off, whether it is on. */
+export interface Listed {
+  id: ActionId;
+  name: string;
+  can: boolean;
+  on?: boolean;
+}
+
+export class Doing {
+  readonly lent: Lent;
+
+  constructor(lent: Lent) {
+    this.lent = lent;
+  }
+
+  /** What something is done with now: the words that are marked, a tie, what is taken, or the document. */
+  readonly on = $derived.by((): On => {
+    const { selecting, tying, taking, adjusting } = this.lent;
+    if (selecting.has) return { thing: 'word', way: null, marked: true };
+    if (tying.tie) return { thing: 'tie', way: null };
+    const way = taking.taken;
+    return { thing: thingOf(way, adjusting.there), way };
+  });
+
+  /** Everything that a thing has, in its order, whether it can be done now or not. */
+  list(on: On = this.on): Listed[] {
+    if (!on.thing) return [];
+    return HAS[on.thing].map((id) => {
+      const action = actionOf(id);
+      return {
+        id,
+        name: t(action.name),
+        can: action.can(this.lent, on),
+        ...(action.on ? { on: action.on(this.lent, on) } : {}),
+      };
+    });
+  }
+
+  /** Whether something has an action, and it can be done now. */
+  can(id: ActionId, on: On = this.on): boolean {
+    return !!on.thing && HAS[on.thing].includes(id) && actionOf(id).can(this.lent, on);
+  }
+
+  /** Does it, where it can be done; says whether it was. */
+  run(id: ActionId, on: On = this.on): boolean {
+    if (!this.can(id, on)) return false;
+    actionOf(id).run(this.lent, on);
+    return true;
+  }
+
+  /** The same as entries of a menu. */
+  items(on: On = this.on): MenuItem[] {
+    return this.list(on).map(({ id, name, can, on: is }) => {
+      const { icon, keys } = actionOf(id);
+      return {
+        label: name,
+        icon,
+        disabled: !can,
+        ...(is === undefined ? {} : { checked: is }),
+        ...(keys ? { shortcut: keysFor(keys) } : {}),
+        action: () => void this.run(id, on),
+      };
+    });
+  }
+
+  /** What the keys of the pages do, while they are those of the pages (`here`): for `shortcuts.bind`. */
+  keys(here: () => boolean): Record<string, Binding> {
+    const of = (id: ActionId): Binding => ({
+      run: () => void this.run(id),
+      when: () => here() && this.can(id),
+    });
+    return {
+      'pages-cut': of('cut'),
+      'pages-copy': of('copy'),
+      'pages-paste': of('paste'),
+      'pages-delete': of('delete'),
+      'pages-delete-back': of('delete'),
+    };
+  }
+}

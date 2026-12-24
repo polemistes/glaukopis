@@ -102,14 +102,400 @@ function alive(pid) {
   }
 }
 
-export class App {
+/**
+ * The panel beside the pages (`src/lib/pages/panel/`): how it is found, what
+ * is taken of the pages, what can be done with that, and its settings. It is
+ * written here and nowhere else, so that a script says what it wants of the
+ * panel, and not where that stands in it.
+ *
+ *     await app.panel.read()              what is taken, as the panel tells it
+ *     await app.panel.do('delete')        an action (`doing/actions.ts`)
+ *     await app.panel.more('size')        a setting (`everything/settings.ts`)
+ *     await app.panel.choose('tone', 'grey')
+ *     await app.panel.applies('Only here')
+ *
+ * Every setting is said by its id. Where none is said it is the one that
+ * `to(id)` went to last, for what is taken now; or else the one asked for
+ * first of such a thing: the size of a text, how wide an image is.
+ */
+class Panel {
+  constructor(app) {
+    this.app = app;
+  }
+  /** Where it is, and what is in it. */
+  at = '[data-panel-of]';
+  within = (what) => `${this.at} ${what}`;
+  setting = (id) => this.within(`[data-setting="${id}"]`);
+  action = (id) => this.within(`[data-action="${id}"]`);
+  /** What `to` went to, and of which thing. */
+  #to = null;
+
+  shown() {
+    return this.app.exists(this.at);
+  }
+  /** Shows it, where it is not shown. */
+  async open() {
+    if (await this.shown()) return;
+    await this.app.click('[data-pages-panel="off"]');
+    await this.app.waitFor(this.at);
+    await sleep(400);
+  }
+  async close() {
+    if (await this.shown()) await this.app.click(this.within('[data-panel-close]'));
+    await this.app.waitGone(this.at);
+    await sleep(300);
+  }
+
+  // ---- what is taken ----
+
+  /** Whether nothing is taken, asked of the pages and the panel as they are: the panel is not shown for it. */
+  nothing() {
+    return this.app.exec(
+      `const at = document.querySelector('${this.at}');
+       return !document.querySelector('[data-taken]') && (!at || at.dataset.panelOf === 'document');`,
+    );
+  }
   /**
-   * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[], sessionBus?: boolean, onDisplay?: (display: string) => unknown, place?: boolean }} options
+   * What is taken, as the panel tells it; nothing where nothing is, and the
+   * panel is of the document. `facts` are what is told of it, and then the
+   * settings that are open, each by its name and its value; `row`, `value`,
+   * `fixed` and `said` are of the one setting that is looked at.
+   */
+  async read(id = null) {
+    await this.open();
+    // Where another thing is taken than that a setting of which was gone to, it is looked at anew.
+    if (this.#to && this.#to.path !== (await this.#path())) this.#to = null;
+    const to = id ?? this.#to?.id ?? null;
+    return this.app.exec(
+      `const at = document.querySelector('${this.at}');
+       if (!at) return null;
+       const name = at.querySelector('[data-taken-name]').textContent.trim();
+       const steps = [...at.querySelectorAll('[data-step]')].map((e) => e.textContent.trim());
+       const taken = at.dataset.panelOf !== 'document' || !!document.querySelector('[data-taken]');
+       if (!taken) return null;
+       const rows = [...at.querySelectorAll('[data-setting]')];
+       const nameOf = (row) => {
+         const own = row.querySelector(':scope > .name')?.cloneNode(true);
+         own?.querySelectorAll('.done, small').forEach((e) => e.remove());
+         return own?.textContent.trim() ?? '';
+       };
+       ${Panel.VALUE}
+       const has = (id) => rows.find((row) => row.dataset.setting === id);
+       const first = { line: 'spaces', space: 'space', cell: 'columnWidth', table: 'hungWidth', page: 'pageWidth', element: 'number' }[at.dataset.panelOf];
+       const row = (arguments[0] && has(arguments[0]))
+         || (at.dataset.panelOf === 'margin' && rows.find((one) => nameOf(one) === name))
+         || has(first) || has('size') || has('hungWidth') || has('boxWidth') || has('shrink') || null;
+       return {
+         is: at.dataset.panelOf, name,
+         path: [...steps, name].join(' > '),
+         facts: [
+           ...[...at.querySelectorAll('[data-fact]')].map((e) => e.querySelector('[data-contains-now]') ? 'Contains ' + e.querySelector('[data-contains-now]').textContent.trim() : e.textContent.trim()),
+           ...rows.map((one) => nameOf(one) + ' ' + valueOf(one)),
+         ],
+         settings: rows.map((one) => one.dataset.setting),
+         holds: at.querySelector('[data-holds] span')?.textContent.trim() ?? null,
+         on: row?.dataset.setting ?? null,
+         row: row ? nameOf(row) + ' ' + valueOf(row) : '',
+         value: row ? valueOf(row) : '',
+         fixed: row?.querySelector('[data-pin]')?.getAttribute('aria-label') === 'Fixed',
+         said: !!row?.dataset.said,
+       };`,
+      to,
+    );
+  }
+  /**
+   * All that it has: what it is of, also where that is the document, the way
+   * in, where what is said applies, the settings that are open, with the value
+   * that is said by each (`raw`), and the groups, each with what it says that
+   * it is set to where it is closed.
+   */
+  async whole() {
+    if (!(await this.shown())) return null;
+    return this.app.exec(
+      `const at = document.querySelector('${this.at}');
+       ${Panel.VALUE}
+       const words = (of) => of?.textContent.trim() ?? null;
+       return {
+         is: at.dataset.panelOf, name: words(at.querySelector('[data-taken-name]')),
+         path: [...at.querySelectorAll('[data-step]')].map(words),
+         holds: words(at.querySelector('[data-holds] span')),
+         rows: [...at.querySelectorAll('[data-setting]')].map((row) => {
+           const field = row.querySelector('.field input, .field select');
+           return {
+             id: row.dataset.setting, said: !!row.dataset.said,
+             name: row.querySelector('.name')?.firstChild?.textContent.trim() ?? '',
+             holds: words(row.querySelector('.name small')),
+             value: valueOf(row),
+             raw: field ? (field.type === 'checkbox' ? field.checked : field.value) : words(row.querySelector('.field')),
+           };
+         }),
+         groups: [...at.querySelectorAll('[data-group-head]')].map((g) => [words(g.querySelector('.what')), words(g.querySelector('.now')) ?? '']),
+       };`,
+    );
+  }
+  /** The way in to what is taken, and its name, by which it is known again. */
+  #path() {
+    return this.app.exec(
+      `return [...document.querySelectorAll('${this.at} :is([data-step], [data-taken-name])')].map((e) => e.textContent.trim()).join(' > ')`,
+    );
+  }
+  /** Written into the page: what the field of a row says. */
+  static VALUE = `const valueOf = (row) => {
+    const field = row.querySelector(':scope > .field') ?? row;
+    const check = field.querySelector('input[type=checkbox]');
+    if (check) return check.checked ? 'On' : 'Off';
+    const radio = field.querySelector('[role=radio][aria-checked=true]');
+    if (radio) return radio.getAttribute('aria-label') ?? radio.textContent.trim();
+    const select = field.querySelector('select');
+    if (select) return select.selectedOptions[0]?.textContent.trim() ?? '';
+    const input = field.querySelector('input');
+    if (input) return input.value;
+    return (field.querySelector('.told, .shown') ?? field).textContent.trim();
+  };`;
+
+  /** Takes a step of the way in: 'page', 'box', 'table', by what it is. */
+  async step(is) {
+    await this.open();
+    await this.app.click(this.within(`button[data-step="${is}"]`));
+    await sleep(250);
+  }
+
+  // ---- the search ----
+
+  /**
+   * Writes in the search, and gives what was found: each by what it is
+   * ("setting widows", "action delete"), its name, what it is of, and whether
+   * it can be gone to. Nothing written ends it.
+   */
+  async find(what) {
+    await this.open();
+    await this.app.click(this.within('[data-find]'));
+    await this.app.keys(['Control', 'a']);
+    if (what) await this.app.keys(what);
+    else await this.app.press('Delete');
+    await sleep(250);
+    return this.app.exec(
+      `return [...document.querySelectorAll('${this.within('[data-found]')}')].map((b) => ({ is: b.dataset.found, name: b.querySelector('.name').textContent.trim(), of: b.querySelector('.of').textContent.trim(), can: !b.disabled }));`,
+    );
+  }
+  /** Goes to one that was found, by what it is. */
+  async found(is) {
+    await this.app.click(this.within(`[data-found="${is}"]`));
+    await sleep(400);
+  }
+
+  // ---- all that lies on the page ----
+
+  /** The layers, from front to back, each by its box, its name and its first words. */
+  async layers() {
+    await this.open();
+    return this.app.exec(
+      `return [...document.querySelectorAll('${this.within('[data-layer]')}')].map((b) => ({ box: b.dataset.layer, name: b.querySelector('.name').textContent.trim(), words: b.querySelector('.words')?.textContent.trim() ?? '', taken: b.getAttribute('aria-current') === 'true' }));`,
+    );
+  }
+  /** Takes a box of the page by its line there. */
+  async layer(box) {
+    await this.open();
+    await this.app.click(this.within(`[data-layer="${box}"]`));
+    await sleep(250);
+  }
+
+  // ---- what can be done with it ----
+
+  /** Whether an action can be done now; null where what is taken has none such. */
+  async can(id) {
+    await this.open();
+    return this.app.exec(
+      `const b = document.querySelector(arguments[0]); return b ? !b.disabled : null;`,
+      this.action(id),
+    );
+  }
+  async do(id) {
+    await this.open();
+    await this.app.waitFor(`${this.action(id)}:not(:disabled)`);
+    await this.app.click(this.action(id));
+  }
+
+  // ---- where what is said applies ----
+
+  /** The places that it can be, by their names; where it can be one alone there is nothing to choose. */
+  async places() {
+    await this.open();
+    const alone = await this.app.exec(
+      `const at = document.querySelector(arguments[0]); return at?.disabled ? at.textContent.trim() : null;`,
+      this.within('[data-holds]'),
+    );
+    if (alone) return [alone];
+    const menu = '.menu [role^="menuitem"]';
+    await this.app.click(this.within('[data-holds]'));
+    await this.app.waitFor(menu);
+    const all = await this.app.exec(
+      `return [...document.querySelectorAll('${menu}')].map((i) => i.textContent.trim())`,
+    );
+    await this.app.press('Escape');
+    await sleep(150);
+    return all;
+  }
+  /** Chooses one of them, by its name. */
+  async applies(name) {
+    await this.open();
+    const menu = '.menu [role^="menuitem"]';
+    await this.app.click(this.within('[data-holds]'));
+    await this.app.waitFor(menu);
+    await this.app.clickText(menu, name);
+    await sleep(250);
+  }
+
+  // ---- its settings ----
+
+  /** Opens a group of settings, where it is closed. */
+  async group(id) {
+    await this.open();
+    const head = this.within(`[data-group-head="${id}"]`);
+    if ((await this.app.attr(head, 'aria-expanded')) !== 'true') await this.app.click(head);
+    await this.app.waitFor(this.within(`[data-group="${id}"]`));
+  }
+  /** Closes a group again. */
+  async fold(id) {
+    const head = this.within(`[data-group-head="${id}"]`);
+    if ((await this.app.attr(head, 'aria-expanded')) === 'true') await this.app.click(head);
+    await sleep(120);
+  }
+  /** Goes to a setting: the group it stands in is opened, and what is said after this is of it. Gives where it is. */
+  async to(id) {
+    await this.open();
+    this.#to = { id, path: await this.#path() };
+    const at = this.setting(id);
+    if (!(await this.app.exists(at)))
+      for (const head of await this.app.exec(
+        `return [...document.querySelectorAll('${this.within('[data-group-head][aria-expanded="false"]')}')].map((h) => h.dataset.groupHead)`,
+      )) {
+        await this.app.click(this.within(`[data-group-head="${head}"]`));
+        await sleep(60);
+        if (await this.app.exists(at)) break;
+        await this.app.click(this.within(`[data-group-head="${head}"]`));
+      }
+    await this.app.waitFor(at);
+    return at;
+  }
+  /** Where the setting is that was said, or that is looked at. */
+  async #row(id) {
+    if (id) return this.to(id);
+    const { on } = (await this.read()) ?? {};
+    if (!on) throw new Error('Nothing in the panel is looked at');
+    return this.setting(on);
+  }
+  async value(id) {
+    const row = await this.#row(id);
+    return this.app.exec(
+      `${Panel.VALUE} return valueOf(document.querySelector(arguments[0]));`,
+      row,
+    );
+  }
+  /** Asks for less, or for more. */
+  async less(id) {
+    await this.app.click(`${await this.#row(id)} .field [data-less]`);
+  }
+  async more(id) {
+    await this.app.click(`${await this.#row(id)} .field [data-more]`);
+  }
+  /** Fixes it as it is, or lets go of that. */
+  async pin(id) {
+    await this.app.click(`${await this.#row(id)} [data-pin]`);
+  }
+  /** Takes away what is said of it. */
+  async reset(id) {
+    await this.app.click(`${await this.#row(id)} [data-let-go]`);
+  }
+  /** Writes in its field, and Enter. */
+  async write(text, id) {
+    await this.app.click(`${await this.#row(id)} .field input`);
+    await this.app.keys(['Control', 'a']);
+    await this.app.keys(text);
+    await this.app.press('Enter');
+  }
+  /** Says a setting, whatever its field is: what is written, the value of what is chosen, or a switch that is turned. */
+  async say(id, value) {
+    const row = await this.to(id);
+    await this.app.exec(
+      `const f = document.querySelector(arguments[0]).querySelector('.field input, .field select');
+       if (f.type === 'checkbox') return void f.click();
+       f.focus(); f.value = arguments[1];
+       f.dispatchEvent(new Event('input', { bubbles: true }));
+       f.dispatchEvent(new Event('change', { bubbles: true }));
+       f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));`,
+      row,
+      value,
+    );
+  }
+  /** Chooses in its list, or among its icons, by the value or by the name of it. */
+  async choose(id, wanted) {
+    const row = await this.to(id);
+    await this.app.exec(
+      `const row = document.querySelector(arguments[0]);
+       const s = row.querySelector('select');
+       if (!s) {
+         const one = [...row.querySelectorAll('[role=radio]')].find((r) => r.getAttribute('aria-label') === arguments[1]);
+         return void one.click();
+       }
+       const one = [...s.options].find((o) => o.value === arguments[1]) ?? [...s.options].find((o) => o.textContent.trim() === arguments[1]);
+       s.value = one.value;
+       s.dispatchEvent(new Event('change', { bubbles: true }));`,
+      row,
+      wanted,
+    );
+  }
+  /** What can be chosen in its list, by the names. */
+  async options(id) {
+    const row = await this.to(id);
+    return this.app.exec(
+      `return [...document.querySelector(arguments[0]).querySelectorAll('option')].map((o) => o.textContent.trim())`,
+      row,
+    );
+  }
+  /** The forms that a number, or a sign, is chosen from. */
+  async signs(id = 'number') {
+    await this.app.click(`${await this.to(id)} [aria-haspopup="dialog"]`);
+    await this.app.waitFor('.popover [data-sign]');
+    const all = await this.app.exec(
+      `return [...document.querySelectorAll('.popover [data-sign]')].map((b) => b.textContent.trim())`,
+    );
+    await this.app.press('Escape');
+    await sleep(150);
+    return all;
+  }
+  /** Chooses one of them, by what is read there: "I", "None". */
+  async sign(told, id = 'number') {
+    await this.app.click(`${await this.to(id)} [aria-haspopup="dialog"]`);
+    await this.app.waitFor('.popover [data-sign]');
+    await this.app.exec(
+      `[...document.querySelectorAll('.popover [data-sign]')].find((b) => b.textContent.trim() === arguments[0]).click()`,
+      told,
+    );
+  }
+  /** Opens the list of fonts of a setting. */
+  async fonts(id = 'font') {
+    await this.app.click(`${await this.to(id)} [aria-haspopup="dialog"]`);
+    await this.app.waitFor('[data-font-find]');
+  }
+  /** Turns its switch. */
+  async turn(id) {
+    await this.app.click(`${await this.to(id)} input[type=checkbox]`);
+  }
+}
+
+export class App {
+  /** The panel beside the pages. */
+  panel = new Panel(this);
+
+  /**
+   * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[], sessionBus?: boolean, onDisplay?: (display: string) => unknown, place?: boolean, panel?: boolean }} options
    *
    * `args` are given to the program, as `--snippet` for the window of a snippet.
    * `sessionBus: true` starts a session bus of the run's own at the address the program is given.
    * `onDisplay(display)` is awaited once the X display is there, before the program starts.
    * `place: false` leaves the first window where the program put it, at the size it gave it.
+   * `panel: true` has the panel beside the pages open from the start, in a window that is so much wider than `width`.
    */
   static async launch(options = {}) {
     const app = new App();
@@ -135,13 +521,18 @@ export class App {
     // application starts with them.
     const settingsFile = join(app.dataDir, 'settings.json');
     const view = options.newProjectView === undefined ? 'text' : options.newProjectView;
+    // The panel stands beside the pages where a script says that it uses it
+    // (`panel: true`, see `App.panel`); for the others the pages have all of
+    // the room, as when they were written.
     const first = {
       ...(view ? { newProjectView: view } : {}),
       ...(options.unfolded === false ? {} : { favouritesUnfolded: true }),
+      arrangement: { pagesPanel: options.panel === true },
     };
     if (Object.keys(first).length && !existsSync(settingsFile))
       writeFileSync(settingsFile, JSON.stringify(first));
-    const width = options.width ?? 1360;
+    // With the panel beside the pages the window is as much wider: the pages have the room that they would have without it.
+    const width = (options.width ?? 1360) + (options.panel ? 341 : 0);
     const height = options.height ?? 880;
     app.log = [];
 

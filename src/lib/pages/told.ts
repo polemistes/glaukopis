@@ -1,5 +1,5 @@
 /**
- * What the bar over a page says of what is taken: what it is called on the
+ * What the panel beside the pages says of what is taken: what it is called on the
  * path, and the few things most asked of it, as they are. An element is
  * called by its own name, and nothing is called a chapter: what a document is
  * divided into is the document's (`levels` in its design,
@@ -12,7 +12,7 @@ import { kindName, specOf } from '$lib/editor/base/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { stepOf, type There, type Way } from './ways';
 
-/** What the bar reads to say what something is. */
+/** What is read to say what something is. */
 export interface About {
   project: Project;
   /** The element whose document the pages are of. */
@@ -102,6 +102,14 @@ export function marginName(margin: Margin, single = false): string {
   return t(margin === 'top' ? 'pages-margin-top' : 'pages-margin-foot');
 }
 
+/** What a box is called: any with a text in it is a text box, whoever that text is of. */
+export const boxName = (box: MapBox | undefined): string => {
+  if (box?.carries === 'image') return t('pages-thing-picture');
+  if (box?.carries === 'number') return t('pages-number');
+  const text = ['text', 'element', 'part', 'name', 'words'].includes(box?.carries ?? '');
+  return t(text ? 'pages-box-text' : 'pages-box');
+};
+
 /** What a step of the path is called. */
 export function nameOf(way: Way, about: About, there?: There): string {
   const { project, at, pages, single } = about;
@@ -122,10 +130,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'margin':
       return marginName(way.margin!, single);
     case 'box':
-      // A picture of the design's own is all that its box has.
-      if (there?.box?.carries === 'image') return t('pages-thing-picture');
-      if (there?.box?.carries === 'number') return t('pages-number');
-      return t(there?.box?.carries === 'text' ? 'pages-box-text' : 'pages-box');
+      return boxName(there?.box);
     case 'table':
       return t('pages-thing-table');
     case 'cell':
@@ -166,7 +171,7 @@ export const hundredths = (n: number) => written(n, 2);
 /** Lengths of pages, boxes and pictures are told in millimetres, and those of letters in points. */
 const mm = (points: number) => t('pages-mm', { length: number(points * MM_PER_PT) });
 const pt = (points: number) => t('pages-pt', { length: number(points) });
-/** A length as the bar tells it, in its unit. */
+/** A length as it is told, in its unit. */
 export const lengthTold = (points: number, unit: 'mm' | 'pt') =>
   unit === 'mm' ? mm(points) : pt(points);
 export const mmBoth = (width: number, height: number) =>

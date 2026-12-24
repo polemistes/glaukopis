@@ -29,7 +29,7 @@ describe('where a page ends, said by hand', () => {
     expect(endsThePage(one)).toBe(true);
     expect(pageEndsAt(project, line, undefined)).toHaveLength(1);
     expect(pageEndsAt(project, other, undefined)).toHaveLength(0);
-    expect(told({ project, called: {} }, one).said).toBe('The page ends here');
+    expect(told({ project, called: {} }, one).said).toBe('Page ends here');
     letPageEndGo(project, pageEndsAt(project, line, undefined));
     expect(project.adjustmentsOf(a)).toEqual([]);
   });
@@ -40,7 +40,7 @@ describe('where a page ends, said by hand', () => {
     project.transact(() => endPage(project, line));
     project.adjust(a, { on: 'line', from: at(0), to: at(40), said: { spaces: { over: 0.2 } } });
     const all = project.adjustmentsOf(a);
-    // What the bar says of the spaces of the line is kept apart from it.
+    // What is said of the spaces of the line is kept apart from it.
     expect(
       madeOf(
         line,

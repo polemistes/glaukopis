@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, remade, thingsOn, until, wordAt } from './on-pages.mjs';
+import { broughtIn, click, drawn, letGo, remade, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -29,52 +29,24 @@ writeFileSync(
     'And after it another.\n',
 );
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
-const P = '[data-everything]';
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 const text = '.text-view .ProseMirror';
 /** Nothing is taken, and the panel is closed, which stands over the pages where they are narrow. */
 const closed = async () => {
-  for (let i = 0; i < 3 && (await app.exists(`${P}, [data-taken-bar]`)); i++) {
-    await app.press('Escape');
-    await sleep(300);
-  }
+  await letGo(app);
+  if (await app.exists('.beside.over')) await app.panel.close();
 };
 const take = async (word) => {
   await closed();
   await click(app, await wordAt(app, word));
-  await app.click(`[data-step="cell"]`);
-  await sleep(400);
-};
-const everything = async () => {
-  if (!(await app.exists(P))) await app.click('[data-taken-bar] [data-everything-open]');
-  await app.waitFor(P);
-  await sleep(300);
-};
-const hold = async (name) => {
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu [role^="menuitem"]');
-  await app.clickText('.menu [role^="menuitem"]', name);
-  await sleep(250);
-};
-const open = async (group) => {
-  if (!(await app.exec(`return document.querySelector('${P} [data-group-head="${group}"]').ariaExpanded === 'true'`)))
-    await app.click(`${P} [data-group-head="${group}"]`);
+  await app.panel.step('cell');
   await sleep(150);
 };
-const say = (id, value) =>
-  remade(app, () =>
-    app.exec(
-      `const f = document.querySelector('${P} [data-setting="${id}"] input');
-       f.focus(); f.value = arguments[0];
-       f.dispatchEvent(new Event('input', { bubbles: true }));
-       f.dispatchEvent(new Event('change', { bubbles: true }));
-       f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));`,
-      value,
-    ),
-  );
+const hold = (name) => app.panel.applies(name);
+const open = (group) => app.panel.group(group);
+const say = (id, value) => remade(app, () => app.panel.say(id, value));
 /** Whether something is marked as said in the panel. */
-const isSaid = (id) =>
-  app.exec(`return !!document.querySelector('${P} [data-setting="${id}"]')?.dataset.said`);
+const isSaid = async (id) => !!(await takenNow(app, id))?.said;
 
 /** The table on the pages: how wide its columns are and how high its rows, in whole points, and how large what is in each cell is. */
 const table = async () => {
@@ -117,11 +89,9 @@ const cell = async (row, n) => {
 try {
   await broughtIn(app, 'The Sea', join(desk, 'sea.md'));
   await take('Shoreline');
-  await everything();
   await hold('The row');
   await say('rowHeight', '60 pt');
   await take('3.25');
-  await everything();
   await say('columnWidth', '140 pt');
   await hold('Only here');
   await open('letters');
@@ -163,7 +133,6 @@ try {
 
   // ---- the panel says it of the same, and changes it ----
   await take('3.25');
-  await everything();
   check('the column is told to be wide where it is now', await isSaid('columnWidth'));
   await open('letters');
   check('and the letters of the cell to be large', await isSaid('size'));
@@ -172,7 +141,6 @@ try {
   now = await table();
   check('and is changed there', which(now.columns, 120) === '4' && which(now.columns, 140) === '', told(now));
   await take('12.5');
-  await everything();
   await open('letters');
   check('nothing is told of the letters of the cell that stands where it did', !(await isSaid('size')));
   await closed();

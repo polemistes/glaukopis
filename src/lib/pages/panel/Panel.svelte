@@ -1,0 +1,638 @@
+<script lang="ts">
+  /**
+   * The panel beside the pages: what is taken of them and what can be done with it, or, where nothing
+   * is taken, of all that is typeset. First the way in to it and its name; then its actions
+   * (`doing/`); where what is said of it applies; its settings in groups (`everything/`), of which
+   * those that are asked for most stand open; and at the foot *Layers*, all that lies on the page.
+   *
+   * One field finds actions and settings, of what is taken and of all else (`doing/finding.ts`).
+   *
+   * While the pages are made anew the panel stays as it is, and what is being written in one of its
+   * fields is left alone: the rows are told from each other by the names of their settings, and
+   * `Taking` has all that is told of a thing before any of it is shown. Where another thing is
+   * taken, the settings of the one before stand, and cannot be pressed, until those of it have come.
+   */
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import ExternalLink from '@lucide/svelte/icons/external-link';
+  import Search from '@lucide/svelte/icons/search';
+  import X from '@lucide/svelte/icons/x';
+  import { onMount, tick } from 'svelte';
+  import type { Leads } from '$lib/api/pages';
+  import { t } from '$lib/i18n';
+  import IconButton from '$lib/ui/IconButton.svelte';
+  import { openMenu } from '$lib/ui/menu.svelte';
+  import { keyOf } from '../adjusting';
+  import Contains from '../boxes/Contains.svelte';
+  import { offersContains } from '../boxes/contained';
+  import PageDesign from '../designs/PageDesign.svelte';
+  import type { Doing } from '../doing/doing.svelte';
+  import { found, type Hit } from '../doing/finding';
+  import type { Group } from '../everything/groups';
+  import { kindOf } from '../everything/groups';
+  import Row from '../everything/Row.svelte';
+  import { UNDER } from '../everything/rows';
+  import InStep from '../in-step/InStep.svelte';
+  import { leadsOf, leadTold } from '../leading';
+  import { isPlacedSaid, standsAt } from '../moving/placing';
+  import PageNumbersRows from '../numbers/PageNumbersRows.svelte';
+  import BoxOf from '../through/BoxOf.svelte';
+  import TieRows from '../ties/TieRows.svelte';
+  import AdjustedHere from '../told/AdjustedHere.svelte';
+  import { tellingOf } from '../told/telling.svelte';
+  import { ALWAYS_TOLD, factsOf, nameOf } from '../told';
+  import { isNumberBox, pathOf, stepOf } from '../ways';
+  import Actions from './Actions.svelte';
+  import FoundList from './Found.svelte';
+  import Layers from './Layers.svelte';
+  import type { PanelState } from './state.svelte';
+
+  interface Props {
+    doing: Doing;
+    state: PanelState;
+    onclose: () => void;
+    /** Goes where words lead. */
+    onfollow: (leads: Leads) => void;
+    /** Gives the pages the keys, when something in the panel is done with them. */
+    onkeys: () => void;
+  }
+
+  let { doing, state: panel, onclose, onfollow, onkeys }: Props = $props();
+
+  const { taking, adjusting, tying, add } = $derived(doing.lent);
+  /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
+  const telling = tellingOf();
+
+  /** What is shown is of words that were marked, or of a tie, which have no way to them; or of what is taken. */
+  const is = $derived(doing.on.marked ? 'words' : doing.on.thing === 'tie' ? 'tie' : 'taken');
+  const now = $derived(adjusting.now!);
+  const about = $derived(adjusting.about);
+  const path = $derived(
+    is === 'taken' ? pathOf(now.way, about.pages[now.way.page - 1]?.on).slice(0, -1) : [],
+  );
+  const name = $derived(
+    is === 'words'
+      ? t('doing-words')
+      : is === 'tie'
+        ? t('pages-tie')
+        : nameOf(now.way, about, now.there),
+  );
+
+  // ---- its settings ----
+
+  /** What is told of what is taken has not come yet. */
+  const waits = $derived(!!taking.taken && taking.known !== taking.takes);
+  let held: Group[] = [];
+  const groups = $derived.by(() => {
+    const all = adjusting.groups;
+    return waits && !all.length ? held : (held = all);
+  });
+  const first = $derived(groups.filter((group) => !group.id));
+  const rest = $derived(groups.filter((group) => group.id));
+
+  /** What is told of it and cannot be turned: how sharp an image is, how small a text was made, where what was placed stands. */
+  const facts = $derived.by(() => {
+    const all = factsOf(now.way, about, now.there).filter(
+      ({ id }) => (!groups.length || ALWAYS_TOLD.includes(id)) && (id !== 'carries' || !contains),
+    );
+    const { drawn, there, map, page } = now;
+    if (drawn && isPlacedSaid(drawn.said) && there && map && page)
+      all.push({
+        id: 'placed',
+        name: t('pages-place'),
+        value: t(`pages-placed-${standsAt(map, page, there.area)}`),
+      });
+    return all;
+  });
+  const dots = $derived(now.told?.dots ?? null);
+  const leads = $derived(taking.taken ? leadsOf(taking.taken, taking.look) : null);
+
+  const box = $derived(stepOf(now.way) === 'box' ? now.there?.box : undefined);
+  /** The box that is taken, where what it contains is chosen. */
+  const contains = $derived(offersContains(box) ? box : null);
+
+  function whereMenu(event: MouseEvent) {
+    const place = adjusting.place;
+    openMenu(
+      event.currentTarget as HTMLElement,
+      adjusting.places.map((one) => ({
+        label: one.name,
+        checked: !!place && keyOf(one) === keyOf(place),
+        action: () => adjusting.choose(one),
+      })),
+    );
+  }
+
+  // ---- finding one ----
+
+  let sought = $state('');
+  let active = $state(0);
+  let field = $state<HTMLInputElement>();
+  let body = $state<HTMLDivElement>();
+  const uid = $props.id();
+  const hits = $derived(
+    sought.trim()
+      ? found(
+          sought,
+          {
+            now,
+            about,
+            on: (way) => adjusting.on(way),
+            with: doing.on,
+            can: (id, on) => doing.can(id, on),
+            groups: adjusting.groups,
+          },
+          kindOf,
+        )
+      : [],
+  );
+
+  /** Shows something that stands in the panel once it is there: a setting, or an action. */
+  async function show(css: string) {
+    for (let turn = 0; turn < 40; turn++) {
+      await tick();
+      const at = body?.querySelector<HTMLElement>(css);
+      if (at && !waits) {
+        at.scrollIntoView?.({ block: 'nearest' });
+        at.classList.add('sought');
+        setTimeout(() => at.classList.remove('sought'), 1400);
+        const inner = at.matches('button')
+          ? at
+          : at.querySelector<HTMLElement>('.field :is(input, button, select, [tabindex="0"])');
+        inner?.focus({ preventScroll: true });
+        return;
+      }
+      await new Promise((done) => setTimeout(done, 25));
+    }
+  }
+
+  /** Goes to what was found, or does it. */
+  function choose(hit: Hit) {
+    if (!hit.can) return;
+    const { what, way } = hit;
+    sought = '';
+    if (what.is === 'add') return add(what.id);
+    if (what.is === 'action') {
+      if (hit.on) {
+        doing.run(what.id, hit.on);
+        return onkeys();
+      }
+      if (way) void taking.take(way);
+      return void show(`[data-action="${what.id}"]`);
+    }
+    if (what.group) panel.opened.add(what.group);
+    if (way) {
+      if (way !== taking.taken) void taking.take(way);
+    } else taking.letGo();
+    // What a contents has is one setting, with a row for each level.
+    const row = `[data-setting="${what.id}"], [data-setting^="${what.id}/"]`;
+    void show(`[data-group="${what.group}"] :is(${row})`);
+  }
+
+  function onfind(event: KeyboardEvent) {
+    if (event.isComposing) return;
+    const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (by && hits.length) active = (active + by + hits.length) % hits.length;
+    else if (event.key === 'Enter' && hits[active]) choose(hits[active]);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (by)
+      document.getElementById(`${uid}-found-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  /** Gives the field of the search the keys. */
+  export const find = () => field?.focus();
+
+  // ---- the panel as it was, and its keys ----
+
+  onMount(() => {
+    if (body) body.scrollTop = panel.top;
+  });
+
+  /**
+   * Undo and redo are those of the pages also where a field has the cursor, as it keeps it when
+   * what was written in it is said; but while something is written there they are of that.
+   */
+  function undoes(event: KeyboardEvent): boolean {
+    const { key, ctrlKey, metaKey, altKey, shiftKey, target } = event;
+    const letter = key.toLowerCase();
+    if (!(ctrlKey || metaKey) || altKey || !['z', 'y'].includes(letter)) return false;
+    if (event.defaultPrevented) return false;
+    if (!(target as Element).matches('input, select, [contenteditable]')) return false;
+    if ((target as HTMLElement).matches('[data-being-written], [data-find]')) return false;
+    const { project } = about;
+    if (letter === 'y' || shiftKey) project.redo();
+    else project.undo();
+    return true;
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (undoes(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (event.key !== 'Escape' || event.defaultPrevented || !sought) return;
+    event.preventDefault();
+    event.stopPropagation();
+    sought = '';
+  }
+</script>
+
+<!-- What is written here is no key of the pages. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<section
+  class="panel"
+  aria-label={name}
+  data-panel-of={is === 'taken' ? stepOf(now.way) : is}
+  {onkeydown}
+>
+  <header>
+    <div class="top">
+      <label class="find">
+        <Search size={14} aria-hidden="true" />
+        <input
+          bind:this={field}
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={t('doing-panel')}
+          aria-label={t('doing-panel')}
+          aria-expanded={!!sought.trim()}
+          aria-controls="{uid}-found"
+          aria-activedescendant={hits.length ? `${uid}-found-${active}` : undefined}
+          bind:value={sought}
+          oninput={() => (active = 0)}
+          onkeydown={onfind}
+          data-find
+        />
+        {#if sought}
+          <button type="button" aria-label={t('adjust-find-clear')} onclick={() => (sought = '')}
+            ><X size={13} /></button
+          >
+        {/if}
+      </label>
+      <IconButton label={t('common-close')} size="sm" data-panel-close onclick={onclose}>
+        <X size={15} />
+      </IconButton>
+    </div>
+    <div class="path">
+      {#each path as way, i (i)}
+        <button
+          type="button"
+          class="step"
+          data-step={stepOf(way)}
+          onmousedown={(event) => event.preventDefault()}
+          onclick={() => void taking.take(way)}
+        >
+          {nameOf(way, about, adjusting.on(way))}
+        </button>
+        <ChevronRight size={11} aria-hidden="true" />
+      {/each}
+    </div>
+    <h2 data-taken-name>{name}</h2>
+    {#if is === 'taken' && (facts.length || dots !== null)}
+      <p class="facts">
+        {#each facts as fact (fact.id)}<span data-fact={fact.id}>{fact.name} {fact.value}</span
+          >{/each}
+        {#if dots !== null}<span data-fact="dots"
+            >{t('adjust-dots', { count: Math.round(dots) })}</span
+          >{/if}
+      </p>
+    {/if}
+    {#if is === 'taken' && leads}
+      <button type="button" class="leads" data-leads onclick={() => onfollow(leads)}>
+        {#if 'address' in leads}<ExternalLink size={13} />{:else}<ArrowRight size={13} />{/if}
+        <span>{leadTold(leads, about.pages, now.way.page)}</span>
+      </button>
+    {/if}
+  </header>
+
+  <div class="body" bind:this={body} onscroll={() => (panel.top = body?.scrollTop ?? 0)}>
+    {#if sought.trim()}
+      <FoundList {hits} {active} id="{uid}-found" onchoose={choose} />
+    {:else}
+      <Actions {doing} {onkeys} />
+      {#if is === 'tie' && tying.tie}
+        <TieRows {tying} tie={tying.tie} labels={about.pages} />
+      {:else if is === 'taken'}
+        {#if adjusting.place && (taking.taken || adjusting.places.length > 1)}
+          <div class="applies">
+            <span class="of">{t('doing-applies-to')}</span>
+            <button
+              type="button"
+              class="where"
+              aria-haspopup="menu"
+              aria-label={t('pages-holds', { place: adjusting.place.name })}
+              disabled={adjusting.places.length < 2}
+              data-holds={keyOf(adjusting.place)}
+              onclick={whereMenu}
+            >
+              <span>{adjusting.place.name}</span>
+              <ChevronDown size={12} />
+            </button>
+          </div>
+        {/if}
+        <div inert={waits}>
+          {#if stepOf(now.way) === 'page'}
+            <PageDesign {taking} {adjusting} {onkeys} />
+            {#if telling}<AdjustedHere page={now.way.page} {about} />{/if}
+          {/if}
+          {#if contains}
+            <Contains {adjusting} box={contains} {onkeys} />
+            <InStep {adjusting} box={contains} {onkeys} />
+          {/if}
+          {#if box && adjusting.through}<BoxOf through={adjusting.through} />{/if}
+          {#if isNumberBox(box)}
+            <PageNumbersRows {adjusting} page={now.way.page} {onkeys} />
+          {/if}
+          {#each first as group, i (i)}
+            <div data-group="">
+              {#each group.dials as dial (dial.id)}<Row {adjusting} {dial} />{/each}
+            </div>
+          {/each}
+          <div class="groups">
+            {#each rest as group (group.id)}
+              {@const open = panel.opened.has(group.id)}
+              <button
+                type="button"
+                class="group"
+                class:open
+                aria-expanded={open}
+                data-group-head={group.id}
+                onclick={() => panel.toggle(group.id)}
+              >
+                <ChevronRight size={14} aria-hidden="true" />
+                <span class="what">
+                  {group.name}
+                  {#if group.dials.some((dial) => adjusting.stands(dial).said)}
+                    <span class="mark" title={t('adjust-said-here')}></span>
+                  {/if}
+                </span>
+                {#if !open}<span class="now">{group.told}</span>{/if}
+              </button>
+              {#if open}
+                <div class="in" data-group={group.id}>
+                  {#each group.dials as dial (dial.id)}
+                    <Row
+                      {adjusting}
+                      {dial}
+                      alone={group.dials.length === 1 && UNDER.has(dial.of)}
+                    />
+                  {/each}
+                </div>
+              {/if}
+            {/each}
+          </div>
+        </div>
+      {/if}
+    {/if}
+  </div>
+
+  <Layers lent={doing.lent} state={panel} {onkeys} />
+</section>
+
+<style>
+  .panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--text-sm);
+  }
+  header {
+    flex: none;
+    padding: 8px 16px 8px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: -6px;
+  }
+  .find {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    background: var(--paper-raised);
+    color: var(--ink-3);
+  }
+  .find:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .find input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+  }
+  .find button {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  /* As high where there is no way in, so that the name stands at the same place whatever is taken. */
+  .path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1px 3px;
+    min-height: 19px;
+    margin: 9px 0 1px -3px;
+    color: var(--ink-4);
+    font-size: var(--text-xs);
+  }
+  .path :global(svg) {
+    flex: none;
+  }
+  .step {
+    max-width: 22ch;
+    padding: 1px 3px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .step:hover {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  h2 {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--text-lg);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .applies {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+  }
+  .applies .of {
+    flex: none;
+    color: var(--ink-3);
+  }
+  .where {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  .where:hover:not(:disabled) {
+    border-color: var(--line-strong);
+  }
+  .where:disabled {
+    cursor: default;
+  }
+  .where:disabled :global(svg) {
+    display: none;
+  }
+  .where span,
+  .leads span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .where :global(svg),
+  .leads :global(svg) {
+    flex: none;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 4px 0 0;
+    color: var(--ink-3);
+  }
+  .leads {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    margin: 4px 0 0 -6px;
+    padding: 3px 6px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  .leads:hover {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 16px 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .groups {
+    margin-top: 10px;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 34px;
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .group:hover {
+    color: var(--accent-strong);
+  }
+  .group > :global(svg) {
+    flex: none;
+    color: var(--ink-3);
+    transition: transform var(--fast) var(--ease);
+  }
+  .group.open > :global(svg) {
+    transform: rotate(90deg);
+  }
+  .group.open {
+    border-bottom-color: transparent;
+    color: var(--accent-strong);
+  }
+  .what {
+    flex: none;
+    font-weight: 600;
+  }
+  .mark {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: middle;
+  }
+  .now {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-3);
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .in {
+    margin: 0 0 8px 20px;
+  }
+  /* What was found and gone to is lit for a moment. */
+  .body :global([data-setting].sought) {
+    border-radius: var(--radius-s);
+    animation: sought 1.4s ease-out;
+  }
+  @keyframes sought {
+    0%,
+    40% {
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+  }
+</style>

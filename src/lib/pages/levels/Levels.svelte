@@ -207,7 +207,6 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    border-left: 1px solid var(--line);
     background: var(--paper);
     color: var(--ink);
     font-size: var(--text-sm);

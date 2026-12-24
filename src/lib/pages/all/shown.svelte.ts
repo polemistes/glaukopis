@@ -1,22 +1,20 @@
 /**
  * All pages shown, small, over the pages as they are read, and the pages read
- * again from there (`AllPages.svelte`); and the menu of a page as it is read,
- * which is the same as there (`menu.ts`). What the view of the pages lends it
- * is given to it: what it lets go of while all pages are shown, and how it
- * goes to a page and takes one.
+ * again from there (`AllPages.svelte`); and something done to a page by hand,
+ * here or there. What the view of the pages lends it is given to it: what it lets
+ * go of while all pages are shown, and how it goes to a page and takes one.
  */
 
 import { flushSync, tick, untrack } from 'svelte';
-import type { Found, PageOf } from '$lib/api/pages';
+import type { Found, Laying, PageOf } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import { openContextMenu } from '$lib/ui/menu.svelte';
 import { layPage } from '../laying';
-import { pageItems } from './menu';
 
 /** What the view of all pages is asked by the view of the pages. */
 export interface AllView {
   toPage(n: number): void;
   zoomBy(steps: number): void;
+  lay(n: number, what: Laying): void;
   focus(): void;
 }
 
@@ -31,7 +29,7 @@ export interface Reading {
   /** Goes to a page as it is read, or to a place on one, which is lit. */
   toPage: (n: number) => void;
   showAt: (found: Found) => void;
-  /** Takes a page, so that its bar says what it is. */
+  /** Takes a page, with the panel that says what it is. */
   take: (n: number) => void;
   /** Gives the pages as they are read the keys. */
   focus: () => void;
@@ -85,18 +83,13 @@ export class AllShown {
     this.#reading.take(n);
   }
 
-  /** The menu of a page as it is read: the same as in all pages. */
-  menu(event: MouseEvent, n: number) {
+  /** Does something to a page by hand, one step of undo, and goes to where it is then to be seen. */
+  lay(n: number, what: Laying) {
+    if (this.shown && this.view) return this.view.lay(n, what);
     const { project, at, key, pages } = this.#reading;
-    const items = pageItems(pages()[n - 1], {
-      lay: (what) => {
-        const were = pages();
-        void layPage(project, at, key, n, what).then((to) => {
-          if (to !== null) this.#laidTo = { page: to, were };
-        });
-      },
-      design: () => this.designOf(n),
+    const were = pages();
+    void layPage(project, at, key, n, what).then((to) => {
+      if (to !== null) this.#laidTo = { page: to, were };
     });
-    if (items.length) openContextMenu(event, items);
   }
 }

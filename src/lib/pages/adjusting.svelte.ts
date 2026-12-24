@@ -11,11 +11,9 @@
  * the project and not by what was pressed: where it was undone meanwhile, or
  * another has said otherwise, nothing goes along.
  *
- * The bar has a few dials, of which one is turned at a time; everything about
- * what is taken has all there are, in groups (`everything/`). Both are said in
- * the same way, and what is told here of a dial is told of either: `the` one of
- * the bar where none is given. With everything shown and nothing taken it is of
- * the document.
+ * All that can be said of what is taken is in groups (`everything/`), of which the
+ * panel beside the pages has a row for each dial. While that is shown and nothing
+ * is taken, it is of the document.
  */
 
 import {
@@ -38,7 +36,6 @@ import {
   asked,
   canFix,
   canLess,
-  dialsOf,
   firstPlace,
   fixed,
   isChosen,
@@ -145,15 +142,13 @@ export class Adjusting {
   readonly #at: string;
 
   /** What was chosen since something was taken, which holds as long as that is. */
-  #chosen = $state.raw<{ takes: number; dial?: DialId; place?: string; said?: number }>({
-    takes: -1,
-  });
+  #chosen = $state.raw<{ takes: number; place?: string; said?: number }>({ takes: -1 });
   /** What a dial comes to that was just turned, until the pages have been made with it: pressed again and again, it goes on from there. */
   #ahead = $state.raw<{ dial: DialId; value: unknown; said: number } | null>(null);
   /** What a dial is dragged to. */
   #dragged = $state.raw<{ dial: DialId; value: number } | null>(null);
   #since: { takes: number; dials: Map<DialId, Since> } = { takes: -1, dials: new Map() };
-  /** Whether everything about what is taken is shown. */
+  /** Whether the panel beside the pages is shown: with nothing taken it is of the document. */
   whole = $state(false);
   /** The boxes that the text of the box that is taken runs through, as `through/` has them. */
   through = $state.raw<BoxesOfText | null>(null);
@@ -220,10 +215,8 @@ export class Adjusting {
   readonly #mine = $derived.by(() =>
     this.#chosen.takes === this.#taking.takes ? this.#chosen : null,
   );
-  #choose(what: { dial?: DialId; place?: string }) {
-    const { dial, place, said } = this.#mine ?? {};
-    const now = what.place === undefined ? said : this.#project.pagesChanged;
-    this.#chosen = { dial, place, ...what, said: now, takes: this.#taking.takes };
+  #choose(place: string) {
+    this.#chosen = { place, said: this.#project.pagesChanged, takes: this.#taking.takes };
   }
 
   /** A dial with its value as it is, or as it was just asked to be. */
@@ -241,10 +234,6 @@ export class Adjusting {
         : dial;
     };
   });
-  /** What can be adjusted of it in the bar. */
-  readonly dials = $derived.by((): Dial[] =>
-    this.#now ? dialsOf(this.#now, this.about).map(this.#shown) : [],
-  );
   /** All that can be adjusted of it, in groups, what is asked for most first. */
   readonly groups = $derived.by((): Group[] =>
     this.#now
@@ -254,11 +243,15 @@ export class Adjusting {
         }))
       : [],
   );
-  /** The one that less and more are of: of a text at first its size. */
-  readonly dial = $derived.by((): Dial | undefined => {
-    const id = this.#mine?.dial ?? 'size';
-    return this.dials.find((dial) => dial.id === id) ?? this.dials[0];
+  /** The same without the groups, each once. */
+  readonly dials = $derived.by((): Dial[] => {
+    const all = this.groups.flatMap((group) => group.dials);
+    return all.filter((dial, i) => all.findIndex((other) => other.id === dial.id) === i);
   });
+  /** One of them by its name; nothing where what is taken has none such. */
+  dialOf(id: DialId): Dial | undefined {
+    return this.dials.find((dial) => dial.id === id);
+  }
   readonly places = $derived.by((): Place[] => (this.#now ? placesOf(this.#now, this.about) : []));
   /** The place that what is said holds at. */
   readonly place = $derived.by((): Place | undefined => {
@@ -266,9 +259,7 @@ export class Adjusting {
     const found = chosen && this.places.find((place) => keyOf(place) === chosen);
     if (!this.#now) return found || undefined;
     // What is said of the design of the whole, as of all notes, is not said of this.
-    const own = [...this.dials, ...this.groups.flatMap((group) => group.dials)].filter(
-      (dial) => !dial.here.some((name) => name.includes('/')),
-    );
+    const own = this.dials.filter((dial) => !dial.here.some((name) => name.includes('/')));
     const says = (place: Place) => own.some((dial) => isSaid(this.#saying(place, dial)));
     // Where something was chosen and nothing is said of it there after something was undone, it is
     // shown where something is said, if anywhere.
@@ -276,10 +267,6 @@ export class Adjusting {
       return found;
     return firstPlace(this.#now, this.places, says);
   });
-
-  chooseDial(id: DialId) {
-    this.#choose({ dial: id });
-  }
 
   // ---- what is said ----
 
@@ -326,25 +313,19 @@ export class Adjusting {
       canLess: !!place && canLess(dial, place, this.#now?.told),
     };
   }
-  /** The same of the dial of the bar. */
-  readonly #stands = $derived(this.dial && this.stands(this.dial));
-  readonly said = $derived(!!this.#stands?.said);
-  readonly fixed = $derived(!!this.#stands?.fixed);
-  readonly canFix = $derived(!!this.#stands?.canFix);
-  readonly canLess = $derived(!!this.#stands?.canLess);
 
   // ---- changing it ----
 
-  /** A dial of the bar or of all, where it is said, and what is said of it there. */
-  #where(dial: Dial | undefined) {
-    const place = dial && placeFor(dial, this.places, this.place);
-    return { dial, place, before: dial && place ? this.#saying(place, dial) : NOTHING };
+  /** Where a dial is said, and what is said of it there. */
+  #where(dial: Dial) {
+    const place = placeFor(dial, this.places, this.place);
+    return { dial, place, before: place ? this.#saying(place, dial) : NOTHING };
   }
 
   /** Asks for less, or for more; of what is fixed, for another number. */
-  ask(way: -1 | 1, of: Dial | undefined = this.dial) {
+  ask(way: -1 | 1, of: Dial) {
     const { dial, place, before } = this.#where(of);
-    if (!dial || !place || isChosen(dial)) return;
+    if (!place || isChosen(dial)) return;
     if (way < 0 && !canLess(dial, place, this.#now?.told)) return;
     const around = this.#askedIn();
     const line = this.#lineNow(around);
@@ -367,9 +348,9 @@ export class Adjusting {
   }
 
   /** Fixes it, at a value or as it is now, or chooses it; whether it could be. */
-  fix(value?: unknown, of: Dial | undefined = this.dial): boolean {
+  fix(value: unknown, of: Dial): boolean {
     const { dial, place } = this.#where(of);
-    if (!dial || !place) return false;
+    if (!place) return false;
     const to = value === undefined ? dial.value : value;
     if (dial.id === 'setTogether' && to === 'apart' && this.#setApart(dial, place)) return true;
     // Where it may be nothing, that is said as any other.
@@ -391,9 +372,9 @@ export class Adjusting {
    * there, `1.2` for 120 %: so it follows what it is laid over, as the text
    * is made larger (`scale` and `lineScale`). The length itself is let go of.
    */
-  part(share: number, of: Dial | undefined = this.dial): boolean {
+  part(share: number, of: Dial): boolean {
     const { dial, place } = this.#where(of);
-    if (!dial || !place || !(share > 0) || dial.of !== 'length') return false;
+    if (!place || !(share > 0) || dial.of !== 'length') return false;
     const parts = namesAt(dial, place).flatMap((name) => partOf(name) ?? []);
     if (!parts.length) return false;
     const said = Object.fromEntries(parts.map((name) => [name, rounded(share)]));
@@ -402,15 +383,15 @@ export class Adjusting {
   }
 
   /** The pin: fixes it as it is, or lets go of it where it is fixed. */
-  pin(of: Dial | undefined = this.dial) {
-    if (of && this.stands(of).fixed) this.letGo(of);
+  pin(of: Dial) {
+    if (this.stands(of).fixed) this.letGo(of);
     else this.fix(undefined, of);
   }
 
   /** Takes away what is said of it at the place shown: it is then as it would be without. */
-  letGo(of: Dial | undefined = this.dial) {
+  letGo(of: Dial) {
     const { dial, place, before } = this.#where(of);
-    if (!dial || !place || !isSaid(before)) return;
+    if (!place || !isSaid(before)) return;
     this.#say(dial, place, NOTHING, null);
   }
 
@@ -428,12 +409,10 @@ export class Adjusting {
       const design = to.at === 'within' ? this.#now?.map?.design : to.of;
       const there = pathFor(path, design);
       this.change(() => holdElsewhere(this.#project, this.#at, drawn, to.element, there));
-      this.#choose({ dial: this.dial?.id, place: keyOf(to) });
+      this.#choose(keyOf(to));
       return;
     }
-    const all = [...this.dials, ...this.groups.flatMap((group) => group.dials)];
-    const once = all.filter((dial, i) => all.findIndex((other) => other.id === dial.id) === i);
-    const goes = once.flatMap((dial) => {
+    const goes = this.dials.flatMap((dial) => {
       const since = this.#sinceNow().get(dial.id);
       if (since?.place !== keyOf(from)) return [];
       const said = since.states.get(sign(this.#saying(from, dial)));
@@ -452,7 +431,7 @@ export class Adjusting {
           goes.map(({ dial, next }) => ({ dial, saying: next })),
         );
       });
-    this.#choose({ dial: this.dial?.id, place: keyOf(to) });
+    this.#choose(keyOf(to));
     for (const { dial, said, before } of goes)
       this.#sinceNow().set(dial.id, {
         place: keyOf(to),
@@ -477,8 +456,7 @@ export class Adjusting {
 
   /** How many columns there are in what is taken. */
   get columns(): number {
-    const all = this.groups.flatMap((group) => group.dials);
-    return (all.find((dial) => dial.id === 'columns')?.value as number | undefined) ?? 1;
+    return (this.dialOf('columns')?.value as number | undefined) ?? 1;
   }
 
   /** The files of fonts that the document carries. */
@@ -519,7 +497,6 @@ export class Adjusting {
 
   /** A dial is dragged to a value, which is shown and not yet said. */
   drag(id: DialId, value: number) {
-    if (this.dial?.id !== id) this.chooseDial(id);
     this.#dragged = { dial: id, value };
   }
 
@@ -527,7 +504,8 @@ export class Adjusting {
   drop(given = true) {
     const dragged = this.#dragged;
     this.#dragged = null;
-    if (dragged && given) this.fix(dragged.value);
+    const dial = dragged && this.dialOf(dragged.dial);
+    if (dial && given) this.fix(dragged.value, dial);
   }
 
   // ---- writing it ----
@@ -558,8 +536,7 @@ export class Adjusting {
       if (back) backFrom(this.#project, this.#at, back.design, back.element);
     });
     // The place stays, also where what is said makes another the nearest with something in it.
-    const bar = this.dials.some((one) => one.id === dial.id) ? { dial: dial.id } : {};
-    this.#choose({ ...bar, place: keyOf(shown ?? place) });
+    this.#choose(keyOf(shown ?? place));
     if (since) of.states.set(sign(this.#saying(place, dial)), since);
     else this.#sinceNow().delete(dial.id);
     const said = this.#project.pagesChanged;

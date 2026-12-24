@@ -1,11 +1,12 @@
 <script lang="ts">
   /**
-   * In the bar of a box that is taken, where the text it has runs through
-   * several: which of them it is, *Box 2 of 3*. Pressed, the boxes are
+   * Of a box that is taken, where the text it has runs through several, which of
+   * them it is, *Box 2 of 3*, in the panel beside the pages. Pressed, the boxes are
    * pressed in the order the text is to run (`through.svelte.ts`).
    */
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import { t } from '$lib/i18n';
+  import Field from '../panel/Field.svelte';
   import type { BoxesOfText } from './all-boxes';
 
   interface Props {
@@ -16,35 +17,37 @@
 </script>
 
 {#if through.of}
-  <button
-    type="button"
-    class="tool"
-    data-box-of={through.of.number}
-    onclick={() => through.order()}
-  >
-    <ListOrdered size={13} />
-    {t('pages-box-of', { number: through.of.number, count: through.of.count })}
-  </button>
+  {@const told = t('pages-box-of', { number: through.of.number, count: through.of.count })}
+  <Field name={told}>
+    <button
+      type="button"
+      class="tool"
+      aria-label="{told}: {t('pages-order')}"
+      data-box-of={through.of.number}
+      onclick={() => through.order()}
+    >
+      <ListOrdered size={13} />{t('pages-order')}
+    </button>
+  </Field>
 {/if}
 
 <style>
   .tool {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 24px;
-    margin: 0 -6px;
-    padding: 0 6px;
-    border: none;
+    gap: 5px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
     border-radius: var(--radius-s);
-    background: transparent;
+    background: var(--paper-raised);
     color: var(--ink-2);
     font: inherit;
     white-space: nowrap;
     cursor: pointer;
   }
   .tool:hover {
-    background: var(--paper-hover);
+    border-color: var(--line-strong);
     color: var(--ink);
   }
 </style>

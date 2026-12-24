@@ -1,8 +1,8 @@
 // What is taken of a page by clicking it (typesetting anew, step 9): nothing
 // stands on the pages at first; what a click would take is marked under the
 // pointer; the first click takes the paragraph, the next the line, then the
-// word or the space between two; the bar says the path to it, which leads out
-// again to the page and the document, and the few things most asked of it. A
+// word or the space between two; the panel beside the pages has the way in to it, which leads out
+// again to the page and the document, and what is asked for most of it. A
 // heading, a note, an image and what is said of it, a margin and a box with
 // the number of the page are taken too; in a design with notes in a wide
 // margin and pages of its own for what stands first in the document, an
@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -37,11 +37,11 @@ for (const [n, name] of ['The tides', 'The winds', 'The shores'].entries()) {
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Harbour.jpg'));
 writeFileSync(join(desk, 'book.md'), book);
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The Sea', join(desk, 'book.md'));
-  check('nothing stands on the pages at first', !(await bar(app)) && !(await app.exec(`return !!document.querySelector('[data-taken], [data-next]')`)));
+  check('nothing stands on the pages at first', !(await takenNow(app)) && !(await app.exec(`return !!document.querySelector('[data-taken], [data-next]')`)));
 
   // --- inwards ---
   const word = await wordAt(app, 'Paragraph0x2');
@@ -49,39 +49,37 @@ try {
   await until('what a click would take', () => app.exec(`return !!document.querySelector('[data-next]')`));
   await app.screenshot('taking-over');
   await click(app, word);
-  let b = await bar(app);
+  let b = await takenNow(app);
   await app.screenshot('taking-paragraph');
-  check('the first click takes the paragraph', b?.is === 'thing' && /^Page .+ > Text > Paragraph$/.test(b.path), says(b));
-  check('the bar says how it is set', b?.facts.length === 3 && /^Size .*pt$/.test(b.facts[1]), b?.facts.join(', '));
-  check('and stands in the view, not on the pointer', b?.inView && !(word.y >= b.box.top && word.y <= b.box.bottom && word.x >= b.box.left && word.x <= b.box.right));
+  check('the first click takes the paragraph', b?.is === 'thing' && /^Page .+ > Text box > Paragraph$/.test(b.path), says(b));
+  check('the panel says how it is set', ['Font', 'Size', 'Line spacing'].every((name, i) => b?.facts[i]?.startsWith(name)) && /^Size .*pt$/.test(b.facts[1]), b?.facts.join(', '));
   await click(app, word);
-  b = await bar(app);
+  b = await takenNow(app);
   await app.screenshot('taking-line');
-  check('the next takes the line', b?.is === 'line' && /^Spaces /.test(b.facts[0] ?? ''), says(b));
+  check('the next takes the line', b?.is === 'line' && /^Spaces /.test(b.row), says(b));
   await click(app, word);
-  b = await bar(app);
+  b = await takenNow(app);
   await app.screenshot('taking-word');
   check('and then the word', b?.is === 'word' && b.path.endsWith('Paragraph > Line > Word'), says(b));
   const end = await app.exec(
     `const r = document.querySelector('[data-taken]').getBoundingClientRect(); return { x: r.right + 1, y: Math.round(r.top + r.height / 2) };`,
   );
   await click(app, { x: Math.round(end.x), y: end.y });
-  b = await bar(app);
+  b = await takenNow(app);
   await app.screenshot('taking-space');
-  check('beside it the space is taken', b?.is === 'space' && /^Space [\d.]+ pt$/.test(b.facts[0] ?? ''), says(b));
+  check('beside it the space is taken', b?.is === 'space' && /^Space [\d.]+ pt$/.test(b.row), says(b));
 
   // --- outwards ---
   for (const [step, path] of [
     ['line', /Line$/],
     ['thing', /Paragraph$/],
-    ['box', /^Page .+ > Text$/],
+    ['box', /^Page .+ > Text box$/],
     ['page', /^The Sea > Page /],
     ['document', /^The Sea$/],
   ]) {
-    await app.click(`[data-taken-bar] button[data-step="${step}"]`);
-    await sleep(250);
-    b = await bar(app);
-    check(`the path leads out to the ${step === 'thing' ? 'paragraph' : step}`, b?.is === step && path.test(b.path), says(b));
+    await app.panel.step(step);
+    b = await takenNow(app);
+    check(`the way in leads out to the ${step === 'thing' ? 'paragraph' : step}`, b?.is === step && path.test(b.path), says(b));
     if (step === 'page') await app.screenshot('taking-page');
   }
   await letGo(app);
@@ -95,16 +93,15 @@ try {
     ['Harbourwords', /> Caption$/],
   ]) {
     await click(app, await wordAt(app, start));
-    b = await bar(app);
+    b = await takenNow(app);
     check(`“${start}” is a ${String(name).replace(/[^A-Za-z]/g, '')}`, !!b && name.test(b.path), says(b));
     if (start === 'Harbourwords') {
       const caption = await app.exec(`const r = document.querySelector('[data-taken]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top - 30) };`);
-      // The bar stands over the caption, on the image.
       await letGo(app);
       await click(app, caption);
-      b = await bar(app);
+      b = await takenNow(app);
       await app.screenshot('taking-picture');
-      check('the image over it is one', !!b && /> Image$/.test(b.path) && /mm$/.test(b.facts[0]), says(b));
+      check('the image over it is one', !!b && /> Image$/.test(b.path) && /mm$/.test(b.row), says(b));
     }
     await letGo(app);
   }
@@ -113,12 +110,12 @@ try {
       const p = [...document.querySelectorAll('[data-page]')].map((p) => ({ n: Number(p.dataset.page), b: p.getBoundingClientRect() })).find(({ b }) => b.top < s.bottom - 300 && b.bottom > s.top + 300);
       return { x: Math.round(p.b.left + 12), y: Math.round(s.top + s.height / 2), n: p.n };`);
   await click(app, await edge());
-  b = await bar(app);
+  b = await takenNow(app);
   await app.screenshot('taking-margin');
-  check('a margin is taken at the edge of a page', b?.is === 'margin' && /margin$/.test(b.path) && /margin [\d.]+ mm$/.test(b.facts[0]), says(b));
+  check('a margin is taken at the edge of a page', b?.is === 'margin' && /margin$/.test(b.path) && /margin [\d.]+ mm$/.test(b.row), says(b));
   const beside = await app.exec(`const s = ${scroller}.getBoundingClientRect(); return { x: Math.round(s.left + 6), y: Math.round(s.top + s.height / 2) };`);
   await click(app, beside);
-  check('a click beside the pages lets go', !(await bar(app)));
+  check('a click beside the pages lets go', !(await takenNow(app)));
 
   // --- in a design with more on its pages ---
   const tried = JSON.parse(readFileSync(join(root, 'crates/pages/src/tried/margin.json'), 'utf8'));
@@ -140,20 +137,17 @@ try {
   await drawn(app);
   await sleep(500);
   await click(app, await wordAt(app, 'Notewords1'));
-  b = await bar(app);
+  b = await takenNow(app);
   await app.screenshot('taking-note-in-margin');
   check('a note in the margin is a note in a box', !!b && /^Page .+ > Box > Note$/.test(b.path), says(b));
-  await app.click(`[data-taken-bar] button[data-step="box"]`);
-  await sleep(250);
-  b = await bar(app);
+  await app.panel.step('box');
+  b = await takenNow(app);
   check('and the box says that it has notes', b?.facts[0] === 'Contains Notes', says(b));
-  await app.click(`[data-taken-bar] button[data-step="page"]`);
-  await sleep(250);
-  b = await bar(app);
+  await app.panel.step('page');
+  b = await takenNow(app);
   check('an element with pages of its own is on the path by its name', /^The Sea > The winds > Page /.test(b?.path ?? ''), says(b));
-  await app.click(`[data-taken-bar] button[data-step="element"]`);
-  await sleep(250);
-  b = await bar(app);
+  await app.panel.step('element');
+  b = await takenNow(app);
   await app.screenshot('taking-element');
   check('and taken it says its pages', b?.path === 'The Sea > The winds' && /^Pages \S+/.test(b.facts[0]), says(b));
   await letGo(app);
@@ -176,7 +170,7 @@ try {
   ).catch(() => null);
   if (number) {
     await click(app, number);
-    b = await bar(app);
+    b = await takenNow(app);
     await app.screenshot('taking-number');
     check('the number of a page is a box of its own', b?.is === 'box' && b.facts[0] === 'Contains Page number', says(b));
     await letGo(app);
@@ -193,18 +187,18 @@ try {
   );
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('.text-view .ProseMirror')`), 10000);
   await sleep(600);
-  check('a double click goes to the text and leaves nothing taken', !(await bar(app)));
+  check('a double click goes to the text and leaves nothing taken', !(await takenNow(app)));
   await click(app, await wordAt(app, 'Paragraph2x1'));
-  b = await bar(app);
+  b = await takenNow(app);
   await app.screenshot('taking-narrow');
-  check('in a narrow side the bar stands within it', !!b?.inView, says(b));
+  check('in a narrower side the panel is of what is taken there', b?.is === 'thing', says(b));
   const paragraph = await app.exec(`return [...document.querySelectorAll('.text-view p')].find((p) => p.textContent.startsWith('Paragraph1x3'))`);
   await app.click(paragraph);
   const before = await stamps();
   await app.keys('Written ');
   await until('what is written on the pages', async () => (await stamps()) !== before, 20000);
   await sleep(600);
-  b = await bar(app);
+  b = await takenNow(app);
   check('what is taken stays while one writes in another element', b?.is === 'thing', says(b));
   await app.screenshot('taking-written');
 

@@ -13,7 +13,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, remade, says, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -47,7 +47,7 @@ const paper = '---\ntitle: On Tides\n---\n\n' + chapter(5, 'Introduction', '#') 
 writeFileSync(join(desk, 'paper.md'), paper);
 writeFileSync(join(desk, 'book.md'), book);
 
-const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true, panel: true });
 const page = () => app.exec(`const p = document.querySelector('.pages-view'); return Number(p.dataset.pages)`);
 const size = async () => {
   const b = await app.exec(`const b = document.querySelector('[data-page="1"]').getBoundingClientRect(); return b.width / b.height`);
@@ -138,9 +138,8 @@ try {
   // A larger text has its quotations with it, whose size is a part of its own. The names of the chapters have theirs in points.
   const before = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
   await click(app, await wordAt(app, 'Paragraph1x1'));
-  if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
-  for (let i = 0; i < 2; i++) await remade(app, () => app.click('[data-taken-bar] [data-more]'));
-  const larger = await bar(app);
+  for (let i = 0; i < 2; i++) await remade(app, () => app.panel.more('size'));
+  const larger = await takenNow(app, 'size');
   await letGo(app);
   const after = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
   check('the text asked to be larger is so, with its quotations, and not with the names of its chapters', /11\.5/.test(larger.value) && after.quote > before.quote + 0.5 && after.chapter === before.chapter, `${says(larger)}: ${JSON.stringify({ before, after })}`);
@@ -148,12 +147,8 @@ try {
 
   // The names of the chapters made smaller in one of the parts, which an article has nothing of.
   await click(app, await wordAt(app, 'tides'));
-  if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
-  await app.click('[data-taken-bar] [data-holds]');
-  await app.waitFor('.menu [role^="menuitem"]');
-  await app.clickText('.menu [role^="menuitem"]', 'In “The North”');
-  await sleep(250);
-  await remade(app, () => app.click('[data-taken-bar] [data-less]'));
+  await app.panel.applies('In “The North”');
+  await remade(app, () => app.panel.less('size'));
   await letGo(app);
   chapters = named(await texts('heading-chapter'));
   check('the names of the chapters in one part are smaller than in the other', chapters[0].size < chapters[2].size && chapters[0].size === chapters[1].size, JSON.stringify(chapters));

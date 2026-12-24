@@ -8,7 +8,7 @@
  */
 
 import type { MapBox, MapLine, MapThing } from '$lib/api/pages';
-import { PT_PER, rounded, type Dial, type DialId, type Taken } from './adjusting';
+import { asSaid, PT_PER, rounded, type Dial, type DialId, type Taken } from './adjusting';
 import { stepOf, type There } from './ways';
 import { inTable } from './under';
 
@@ -25,6 +25,8 @@ export interface Edge {
   by: number;
   /** A length is dragged no further than this. */
   most: number;
+  /** What the length is as it stands on the page, where that may be another than what is said of it. */
+  was?: number;
 }
 
 /** Of what stands between two margins, so much is left, however they are dragged. */
@@ -61,7 +63,11 @@ const inItsMeasure = (edge: Edge, { thing }: There): Edge => {
 
 /** The edges that what is taken can be dragged by, where its dials can be turned. */
 export function edgesOf(taken: Taken, dials: readonly Dial[]): Edge[] {
-  return edgesOnPage(taken, dials).map((edge) => inItsMeasure(edge, taken.there!));
+  const { way, map, there } = taken;
+  return edgesOnPage(taken, dials).map((edge) => ({
+    ...inItsMeasure(edge, there!),
+    was: way.margin ? map?.margins?.[way.margin] : asSaid(there!, there!.area.width),
+  }));
 }
 
 function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): Edge[] {
@@ -73,32 +79,32 @@ function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): 
 
   switch (stepOf(way)) {
     case 'margin': {
-      if (!has('width')) return [];
       const margin = way.margin!;
+      if (!has(margin)) return [];
       const { inner = 0, outer = 0, top = 0, foot = 0 } = map.margins ?? {};
       const beside = margin === 'inner' ? outer : margin === 'outer' ? inner : 0;
       const over = margin === 'top' ? foot : top;
       if (margin === 'top' || margin === 'foot') {
         const most = page.height - over - LEFT_BETWEEN;
         return margin === 'top'
-          ? [{ dial: 'width', side: 'foot', at: y + height, ...lying, by: 1, most }]
-          : [{ dial: 'width', side: 'top', at: y, ...lying, by: -1, most }];
+          ? [{ dial: margin, side: 'foot', at: y + height, ...lying, by: 1, most }]
+          : [{ dial: margin, side: 'top', at: y, ...lying, by: -1, most }];
       }
       const most = page.width - beside - LEFT_BETWEEN;
       // The inner is at the spine, and so at the right of a page that stands at the left.
       return (margin === 'inner') !== map.left
-        ? [{ dial: 'width', side: 'right', at: x + width, ...upright, by: 1, most }]
-        : [{ dial: 'width', side: 'left', at: x, ...upright, by: -1, most }];
+        ? [{ dial: margin, side: 'right', at: x + width, ...upright, by: 1, most }]
+        : [{ dial: margin, side: 'left', at: x, ...upright, by: -1, most }];
     }
     case 'box':
       // A box is moved and made larger by its sides, its corners and its inside (`moving/`).
       return [];
     case 'cell':
       // However many rows it goes over, the column is as wide.
-      return has('width')
+      return has('columnWidth')
         ? [
             {
-              dial: 'width',
+              dial: 'columnWidth',
               side: 'right',
               at: x + width,
               ...upright,
@@ -110,11 +116,11 @@ function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): 
     case 'table':
     case 'thing': {
       if (way.thing && way.thing.kind !== 'picture') return [];
-      if (!has('width')) return [];
+      if (!has('hungWidth')) return [];
       const column = columnOf(there.box!, there.thing!);
       const before = x - column.x;
       const after = column.x + column.width - (x + width);
-      const one = { dial: 'width', ...upright, most: column.width } as const;
+      const one = { dial: 'hungWidth', ...upright, most: column.width } as const;
       // In the middle, or as wide as its column, it grows to both sides.
       const both = Math.abs(before - after) < NEAR;
       const left = { ...one, side: 'left', at: x, by: both ? -2 : -1 } as const;
@@ -122,8 +128,8 @@ function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): 
       return both ? [left, right] : before < after ? [right] : [left];
     }
     case 'space': {
-      if (!has('width') || !there.line) return [];
-      const one = { dial: 'width', ...upright, most: there.line.width } as const;
+      if (!has('space') || !there.line) return [];
+      const one = { dial: 'space', ...upright, most: there.line.width } as const;
       return backwards(there.line)
         ? [{ ...one, side: 'left', at: x, by: -1 }]
         : [{ ...one, side: 'right', at: x + width, by: 1 }];

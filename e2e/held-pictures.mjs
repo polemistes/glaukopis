@@ -12,7 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, freePort, root, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -49,7 +49,7 @@ const address = `127.0.0.1:${await freePort()}`;
 const server = spawn(binary, ['--listen', address, '--data', serverData], { stdio: 'ignore' });
 await until('the server to answer', () => fetch(`http://${address}/api/info`).then((r) => r.ok, () => false), 8000);
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 let other;
 try {
   await app.installErrorHook();
@@ -76,38 +76,25 @@ try {
   const of = (await maps(app, [1]))[0].boxes.find((box) => box.name === 'mark');
   check('it is as high as it is at its width', of.height === of.width && of.width === 44, `${of.width} ${of.height}`);
   await click(app, await spotOn(app, 1, of.x + 20, of.y + 20));
-  let now = await bar(app);
+  let now = await takenNow(app);
   check('a click takes the mark', now?.is === 'box' && now.path.endsWith('Image') && !says(now).includes('Contains'), says(now));
   await app.screenshot('held-taken.png');
-  await app.click('[data-taken-bar] [data-everything-open]');
-  const P = '[data-everything]';
-  await app.waitFor(P);
-  await sleep(500);
-  const groups = await app.exec(`return [...document.querySelectorAll('${P} [data-group-head]')].map((g) => g.querySelector('.what').textContent.trim())`);
-  check('everything about it has what is shown and its colours', groups.includes('Crop') && groups.includes('Colours'), groups.join(', '));
-  await app.click(`${P} [data-group-head="tones"]`);
-  await sleep(200);
-  const tone = (value) => app.exec(
-    `const f = document.querySelector('${P} [data-setting="tone"] select'); f.value = arguments[0]; f.dispatchEvent(new Event('change', { bubbles: true }));`, value);
-  await app.click(`${P} [data-holds]`);
-  await app.waitFor('.menu [role^="menuitem"]');
-  const places = await app.exec(`return [...document.querySelectorAll('.menu [role^="menuitem"]')].map((e) => e.textContent.trim())`);
-  await app.clickText('.menu [role^="menuitem"]', places.at(-1));
-  await sleep(250);
-  await remade(app, () => tone('grey'));
+  const groups = (await app.panel.whole()).groups.map(([name]) => name);
+  check('the panel has what is shown and its colours', groups.includes('Crop') && groups.includes('Colours'), groups.join(', '));
+  const places = await app.panel.places();
+  await app.panel.applies(places.at(-1));
+  await remade(app, () => app.panel.choose('tone', 'grey'));
   const grey = (await stamps(app)).split(',');
   check('printed in grey it is so on every page', grey.every((stamp, n) => stamp !== all[n]), places.join(', '));
   await app.screenshot('held-everything.png');
   await remade(app, () => app.keys(['Control', 'z']));
   check('which is undone', (await stamps(app)) === all.join());
-  await app.press('Escape');
-  await letGo(app).catch(() => {});
-  if (await app.exec(`return !!document.querySelector('${P}')`)) await app.press('Escape');
+  await letGo(app);
   await drawn(app);
   // In the margin under the text there is nothing but what lies behind.
   const behind = (await maps(app, [1]))[0].boxes[0];
   await click(app, await spotOn(app, 1, 12, 300));
-  now = await bar(app);
+  now = await takenNow(app);
   check('a click in the margin takes what lies behind', now?.is === 'box' && now.path.endsWith('Image') && behind.x === 0, says(now));
   await letGo(app);
 

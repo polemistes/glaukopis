@@ -13,7 +13,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { bar, broughtIn, click, drawn, maps, pointer, says, stamps, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, maps, pointer, says, stamps, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -29,7 +29,7 @@ writeFileSync(
 const photograph = join(desk, 'Harbour.jpg');
 copyFileSync(join(import.meta.dirname, 'fixtures', 'photograph.jpg'), photograph);
 
-const app = await App.launch({ width: 1440, height: 900 });
+const app = await App.launch({ width: 1440, height: 900, panel: true });
 const P = '.pages-view';
 
 /** Does something, and waits for the pages to follow where they change. */
@@ -137,7 +137,7 @@ try {
   );
   const made = await until('the box drawn', async () => (await drawnNow()).find((one) => !were.has(one.box)), 8000).catch(() => null);
   const drawnBox = made && (await boxNamed(made.box));
-  check('a box is drawn over the picture, and taken', drawnBox && (await bar(app))?.path.endsWith('Box'), says(await bar(app)));
+  check('a box is drawn over the picture, and taken', drawnBox && (await takenNow(app))?.path.endsWith('Box'), says(await takenNow(app)));
   check('it lies in front of the picture', inFrontOf(await page1(), made?.box, forImage.name), await order());
   await app.screenshot('poster-boxes-2-box-drawn');
   await app.press('Escape');
@@ -147,9 +147,9 @@ try {
   const inBox = drawnBox && (await at(drawnBox.x + drawnBox.width / 2, drawnBox.y + drawnBox.height / 2));
   if (inBox) {
     await click(app, inBox);
-    const taken = await until('the bar', () => bar(app), 4000).catch(() => null);
+    const taken = await until('something to be taken', () => takenNow(app), 4000).catch(() => null);
     check('a click in the box drawn over the picture takes the box', taken?.path.endsWith('Box'), says(taken));
-    check('which says what it contains, to be chosen', await app.exec(`return !!document.querySelector('[data-taken-bar] [data-contains]')`), says(taken));
+    check('which says what it contains, to be chosen', await app.exec(`return !!document.querySelector('${app.panel.within('[data-contains]')}')`), says(taken));
     await app.screenshot('poster-boxes-3-clicked');
     await app.press('Escape');
     await sleep(400);
@@ -158,7 +158,7 @@ try {
   // ---- the image taken and moved ----
   const imageAt = { x: filled.x + 60, y: filled.y + filled.height / 2 };
   await click(app, await at(imageAt.x, imageAt.y));
-  const image = await until('the bar', () => bar(app), 4000).catch(() => null);
+  const image = await until('something to be taken', () => takenNow(app), 4000).catch(() => null);
   check('a click on the picture beside the box takes the picture', image?.path.endsWith('Image'), says(image));
   {
     const [a, b] = [await at(imageAt.x, imageAt.y), await at(imageAt.x + 200, imageAt.y + 60)];
@@ -181,7 +181,7 @@ try {
   await sleep(400);
   if (inBox) {
     await click(app, inBox);
-    const now = await until('the bar', () => bar(app), 4000).catch(() => null);
+    const now = await until('something to be taken', () => takenNow(app), 4000).catch(() => null);
     check('the box is still taken by a click in it', now?.path.endsWith('Box'), says(now));
     await app.press('Escape');
     await sleep(400);
@@ -189,7 +189,7 @@ try {
 
   // ---- the image deleted, and another given ----
   await click(app, await at(moved.x + 30, moved.y + 100));
-  check('the picture is taken again', (await until('the bar', () => bar(app), 4000).catch(() => null))?.path.endsWith('Image'), says(await bar(app)));
+  check('the picture is taken again', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image'), says(await takenNow(app)));
   await follows(() => app.press('Delete'));
   const back = (await frames()).find((f) => f.name === forImage.name);
   const emptied = await boxNamed(forImage.name);
@@ -204,10 +204,10 @@ try {
 
   // ---- the frame deleted: what was given first, then the frame itself ----
   await click(app, await at(beside.x, beside.y));
-  check('the frame is taken', (await until('the bar', () => bar(app), 4000).catch(() => null))?.path.endsWith('Image'), says(await bar(app)));
+  check('the frame is taken', (await until('something to be taken', () => takenNow(app), 4000).catch(() => null))?.path.endsWith('Image'), says(await takenNow(app)));
   await follows(() => app.press('Delete'));
   check('the first Delete takes its image away', (await frames()).some((f) => f.name === forImage.name));
-  if (!(await bar(app))) await click(app, await at(beside.x, beside.y));
+  if (!(await takenNow(app))) await click(app, await at(beside.x, beside.y));
   await follows(() => app.press('Delete'));
   check('and the next the frame', !(await boxNamed(forImage.name)), JSON.stringify(await frames()));
   await app.press('Escape');

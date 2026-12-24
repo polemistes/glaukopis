@@ -7,8 +7,8 @@
  * (`PagesView.svelte`), and had by what is in that view through `tyingOf`.
  *
  * A tie is taken by the mark on its line, and is then what is taken of the
- * pages, with a bar of its own (`TieBar.svelte`); nothing else is taken
- * meanwhile. What a tie is, and how it is kept, is `ties.ts`.
+ * pages, which the panel beside them is then of (`TieRows.svelte`); nothing else
+ * is taken meanwhile. What a tie is, and how it is kept, is `ties.ts`.
  */
 
 import { getContext, setContext, untrack } from 'svelte';
@@ -29,6 +29,7 @@ import {
   tiesIn,
   tiesOf,
   tieOf,
+  unheldOf,
   untie,
   wordOf,
   type Holds,
@@ -52,6 +53,8 @@ export class Tying {
   waiting = $state.raw<Word | null>(null);
   /** The tie that is taken, by its id. */
   taken = $state.raw<string | null>(null);
+  /** The pages that its two words stand on, counted from 1; nought where one is not found. As `Ties.svelte` finds them. */
+  standsOn = $state.raw<readonly number[]>([]);
 
   constructor(
     pages: Pages,
@@ -97,7 +100,7 @@ export class Tying {
     return tiesOf(all.sort((a, b) => (a.id < b.id ? -1 : 1)));
   });
 
-  /** Where pages are said to end, in the whole document: for the scripts, which read what the bar wrote. */
+  /** Where pages are said to end, in the whole document: for the scripts, which read what was written. */
   pageEnds(): Adjusted[] {
     return this.#project
       .elementsOfPages()
@@ -106,6 +109,8 @@ export class Tying {
 
   /** The tie that is taken. */
   readonly tie = $derived.by(() => this.ties.find((one) => one.id === this.taken) ?? null);
+  /** Why it does not hold, where it does not. */
+  readonly unheld = $derived.by(() => (this.tie ? unheldOf(this.tie, this.#pages.untied) : null));
 
   /**
    * The ties that are shown on the pages: the one that is taken; or that

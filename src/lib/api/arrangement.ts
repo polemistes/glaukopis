@@ -94,4 +94,7 @@ export interface Arrangement {
   marks: boolean;
   /** The width of the document pane, in pixels; nought for what is given. */
   documentWidth: number;
+  /** Whether the panel beside the pages is open, and its width in the same way. */
+  pagesPanel: boolean;
+  pagesPanelWidth: number;
 }
