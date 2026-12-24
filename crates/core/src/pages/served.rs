@@ -33,8 +33,8 @@ use crate::tools::{STOPPED, Tools};
 use crate::tr;
 use glaukopis_pages::{
     About, AskedOf, Book, Booklet, BookletTold, BoxOn, Design, DesignShown, Found, InStep, Lack, Laid, Laying,
-    LookTold, Made, Nearer, PageMap, PagesMade, Read, Said, Spot, Trouble, let_go_of_letters, questions,
-    read as read_with,
+    LettersLine, LookTold, Made, Nearer, Nearest, PageMap, PagesMade, Place, Read, Said, Spot, Trouble,
+    let_go_of_letters, questions, read as read_with,
 };
 
 /// The name of the task of the child, as `tasks.rs` knows it.
@@ -103,6 +103,12 @@ enum Ask {
     Maps(Vec<usize>),
     /// Where a letter stands, at a page or after it.
     Find(Spot, usize),
+    /// Where the letters of a text stand; of one that is the same on every page, at a page or after it.
+    Letters(Place, usize),
+    /// The letter that is nearest a point of a page.
+    Nearest(usize, (f64, f64)),
+    /// Where the first letter would stand in a box of a page.
+    FirstIn(usize, String),
     /// How a text or a word of it is set, or anything else that is taken is.
     Look(AskedOf),
     /// The boxes that name an element or a picture, by its id.
@@ -134,6 +140,8 @@ enum Answer {
     },
     Map(PageMap),
     Found(Option<Found>),
+    Letters(Vec<LettersLine>),
+    Nearest(Option<Nearest>),
     Look(Option<Box<LookTold>>),
     Boxes(Vec<BoxOn>),
     Laid(Option<Laid>),
@@ -247,6 +255,9 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
             numbers.iter().filter_map(|&number| book.map(number)).for_each(|map| tell(&Answer::Map(map)));
         }
         Ask::Find(spot, from) => return Answer::Found(book.find(&spot, from)),
+        Ask::Letters(place, page) => return Answer::Letters(book.letters(&place, page)),
+        Ask::Nearest(page, point) => return Answer::Nearest(book.nearest(page, point)),
+        Ask::FirstIn(page, name) => return Answer::Letters(book.first_in(page, &name).into_iter().collect()),
         Ask::Look(asked) => return Answer::Look(book.look(&asked).map(Box::new)),
         Ask::Boxes(id) => return Answer::Boxes(book.boxes_of(&id)),
         Ask::Lay(page, laying) => return Answer::Laid(book.lay(page, &laying)),
@@ -458,6 +469,42 @@ pub fn find(work: &Path, key: &str, spot: &Spot, from: usize) -> Result<Option<F
     })
 }
 
+/// Where the letters of a text stand, line after line, for the cursor to stand among them; of one that is the same on
+/// every page, on the page asked for or the first after it that has it.
+pub fn letters(work: &Path, key: &str, place: &Place, page: usize) -> Result<Vec<LettersLine>> {
+    lines(work, key, &Ask::Letters(place.clone(), page))
+}
+
+/// Where the first letter would stand in a box of a page that has no text yet; none where there is no such box.
+pub fn first_in(work: &Path, key: &str, page: usize, name: &str) -> Result<Option<LettersLine>> {
+    Ok(lines(work, key, &Ask::FirstIn(page, name.to_owned()))?.pop())
+}
+
+fn lines(work: &Path, key: &str, asked: &Ask) -> Result<Vec<LettersLine>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Vec::new();
+        ask(child, asked, ASKING_TIME, &mut |answer| {
+            if let Answer::Letters(lines) = answer {
+                out = lines;
+            }
+        })?;
+        Ok(out)
+    })
+}
+
+/// The letter of the writer's text that is nearest a point of a page; none where nothing written stands on it.
+pub fn nearest(work: &Path, key: &str, page: usize, point: (f64, f64)) -> Result<Option<Nearest>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = None;
+        ask(child, &Ask::Nearest(page, point), ASKING_TIME, &mut |answer| {
+            if let Answer::Nearest(nearest) = answer {
+                out = nearest;
+            }
+        })?;
+        Ok(out)
+    })
+}
+
 /// How a text that stands on the pages is set, or a word of it, or how anything else is that can be taken.
 pub fn look(work: &Path, key: &str, asked: &AskedOf) -> Result<Option<LookTold>> {
     of_pages(&folder(work, key), |child| {
@@ -644,11 +691,17 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             failed = Some(failure);
             true
         }
-        Answer::Made(..) | Answer::Found(_) | Answer::Look(_) | Answer::Boxes(_) | Answer::Laid(_) | Answer::Pdf(_) => {
+        Answer::Made(..)
+        | Answer::Found(_)
+        | Answer::Nearest(_)
+        | Answer::Look(_)
+        | Answer::Boxes(_)
+        | Answer::Laid(_)
+        | Answer::Pdf(_) => {
             told(answer);
             true
         }
-        Answer::Designs(_) | Answer::InStep(_) | Answer::Lacks(_) | Answer::Booklet(_) => {
+        Answer::Designs(_) | Answer::InStep(_) | Answer::Lacks(_) | Answer::Booklet(_) | Answer::Letters(_) => {
             told(answer);
             true
         }

@@ -8086,6 +8086,118 @@ export const foundOnPage: pages.Found = {
   "y": 80.5
 };
 
+export const pagesLetters: pages.LettersLine[] = [
+  {
+    "base": 91.2,
+    "box": "text",
+    "height": 14.0,
+    "page": 2,
+    "space": 2.6,
+    "stops": [
+      [
+        0,
+        72.0
+      ],
+      [
+        1,
+        78.4
+      ],
+      [
+        2,
+        83.1
+      ]
+    ],
+    "width": 320.0,
+    "x": 72.0,
+    "y": 80.5
+  },
+  {
+    "base": 91.2,
+    "box": "text",
+    "height": 14.0,
+    "page": 2,
+    "space": 2.6,
+    "stops": [
+      [
+        0,
+        72.0
+      ],
+      [
+        1,
+        78.4
+      ],
+      [
+        2,
+        83.1
+      ]
+    ],
+    "turns": [
+      [
+        100.0,
+        120.0,
+        90.0
+      ]
+    ],
+    "width": 320.0,
+    "x": 72.0,
+    "y": 80.5
+  }
+];
+
+export const pagesNearest: pages.Nearest = {
+  "at": 1,
+  "element": "e1",
+  "line": {
+    "base": 91.2,
+    "box": "text",
+    "height": 14.0,
+    "page": 2,
+    "space": 2.6,
+    "stops": [
+      [
+        0,
+        72.0
+      ],
+      [
+        1,
+        78.4
+      ],
+      [
+        2,
+        83.1
+      ]
+    ],
+    "width": 320.0,
+    "x": 72.0,
+    "y": 80.5
+  },
+  "steps": [
+    "name",
+    {
+      "block": 2
+    },
+    "caption",
+    {
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "side": 1
+    },
+    {
+      "of": 0
+    },
+    {
+      "note": 7
+    },
+    {
+      "made": 3
+    }
+  ]
+};
+
 export const textLook: pages.TextLook = {
   "across": false,
   "after": 0.0,

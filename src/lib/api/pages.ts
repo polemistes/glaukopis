@@ -240,6 +240,8 @@ export interface PagesRequest {
    */
   types?: Record<string, { design?: Design; changes?: DesignChanges[] }>;
   adjusted?: AdjustedAt[];
+  /** The paragraph that the writer is in, who writes on the pages: it has its line there though nothing is written in it. */
+  writes?: TextPlace;
   /** The files of the fonts that the document carries, by their hashes. */
   fonts?: string[];
 }
@@ -851,6 +853,51 @@ export const pagesMaps = (key: string, numbers: number[]) =>
  */
 export const pagesFind = (key: string, spot: Spot, from?: number) =>
   call<Found | null>('pages_find', { key, spot, from });
+
+/**
+ * A line of a text, with the places in it where the cursor can stand
+ * (`crates/pages/src/tell/letters.rs`). It is told of upright, in points
+ * from the top left corner of the page.
+ */
+export interface LettersLine {
+  /** Counted from 1. */
+  page: number;
+  /** The box of the page that it stands in, by its name. */
+  box: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Where its letters stand. */
+  base: number;
+  /** By how many degrees it is turned to the right about which points, one after another. */
+  turns?: [x: number, y: number, by: number][];
+  /** How wide a space is, for those at the end of a line that are not printed. */
+  space: number;
+  /** Each place in the text where the cursor can stand on this line, and how far from the left of the page. */
+  stops: [at: number, x: number][];
+}
+
+/** The letter of the writer's text that is nearest a point: before it the cursor is to stand. */
+export interface Nearest extends Spot {
+  line: LettersLine;
+}
+
+/**
+ * Where the letters of a text stand, line after line, for the cursor to
+ * stand among them; of one that is the same on every page, on the page asked
+ * for or the first after it that has it.
+ */
+export const pagesLetters = (key: string, place: TextPlace, page: number) =>
+  call<LettersLine[]>('pages_letters', { key, place, page });
+
+/** The letter that is nearest a point of a page; nothing where nothing written stands on it. */
+export const pagesNearest = (key: string, page: number, x: number, y: number) =>
+  call<Nearest | null>('pages_nearest', { key, page, x, y });
+
+/** Where the first letter would stand in a box of a page that has no text yet. */
+export const pagesFirstIn = (key: string, page: number, name: string) =>
+  call<LettersLine | null>('pages_first_in', { key, page, name });
 
 /** How a text that stands on the pages is set, or a word of it, or a thing in it. */
 export const pagesLook = (key: string, asked: LookAsked) =>

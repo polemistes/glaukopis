@@ -922,6 +922,23 @@ fn what_is_sent_is_what_the_interface_declares() {
             },
         ]
     };
+    let letters_line = |turns: Vec<(f64, f64, f64)>| glaukopis_core::pages::LettersLine {
+        page: 2,
+        of: "text".into(),
+        x: 72.0,
+        y: 80.5,
+        width: 320.0,
+        height: 14.0,
+        base: 91.2,
+        turns,
+        space: 2.6,
+        stops: vec![(0, 72.0), (1, 78.4), (2, 83.1)],
+    };
+    let pages_letters = vec![letters_line(vec![]), letters_line(vec![(100.0, 120.0, 90.0)])];
+    let pages_nearest = glaukopis_core::pages::Nearest {
+        spot: glaukopis_core::pages::Spot { place: text_place.clone(), at: 1 },
+        line: letters_line(vec![]),
+    };
     let found_on_page = glaukopis_core::pages::Found { page: 1, x: 72.0, y: 80.5, width: 20.5, height: 12.0 };
     let text_look = glaukopis_core::pages::Look::default();
     let look_told = glaukopis_core::pages::LookTold {
@@ -1614,6 +1631,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("bookletTold", "pages.BookletTold", &booklet_told);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
+    put("pagesLetters", "pages.LettersLine[]", &pages_letters);
+    put("pagesNearest", "pages.Nearest", &pages_nearest);
     put("textLook", "pages.TextLook", &text_look);
     put("lookTold", "pages.LookTold", &look_told);
     put("lookLeading", "pages.LookTold", &look_leading);

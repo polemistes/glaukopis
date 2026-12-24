@@ -37,6 +37,9 @@ pub use served::maps;
 /// Finds where a letter of the text stands.
 pub use served::find;
 
+/// Where the letters of a text stand, which letter is nearest a point, and where the first of a box would stand.
+pub use served::{first_in, letters, nearest};
+
 /// How something on the pages is set, and where the design says it.
 pub use served::look;
 
@@ -91,8 +94,9 @@ pub use served::serving;
 // What is let through of the engine, for the window's side.
 pub use glaukopis_pages::{
     Adjusted, Asked, AskedOf, Booklet, BookletTold, BoxOn, BoxShown, By, Design, DesignShown, EmptyBox, FacingMap,
-    FontFamily, FontHas, FontUsed, ForType, Found, Given, InStep, Lack, Lacking, Laid, Laying, Leads, Look, LookTold,
-    Made, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, Nearer, NumbersHold, NumbersOf, NumbersTold, On,
-    PageEdge, PageLaid, PageMap, PageNumbers, PageOf, PagesMade, Place, Rule, Spot, Step, There, Thing, Trouble,
-    Unheld, Untied, Whose, Why, font_families, font_file, font_has, known, said_of, settle_fonts,
+    FontFamily, FontHas, FontUsed, ForType, Found, Given, InStep, Lack, Lacking, Laid, Laying, Leads, LettersLine,
+    Look, LookTold, Made, MapBox, MapCell, MapKind, MapLine, MapThing, Margins, Nearer, Nearest, NumbersHold,
+    NumbersOf, NumbersTold, On, PageEdge, PageLaid, PageMap, PageNumbers, PageOf, PagesMade, Place, Rule, Spot, Step,
+    There, Thing, Trouble, Unheld, Untied, Whose, Why, font_families, font_file, font_has, known, said_of,
+    settle_fonts,
 };

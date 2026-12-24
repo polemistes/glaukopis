@@ -18,8 +18,8 @@ use glaukopis_core::export::form::NearerSaid;
 use glaukopis_core::library::fonts::{FontFile, of_library, take_in};
 use glaukopis_core::library::profiles::{self, ProfileFile};
 use glaukopis_core::pages::{
-    self, AskedOf, Booklet, BookletTold, BoxOn, DesignShown, FontHas, Found, InStep, Lack, Laid, Laying, LookTold,
-    Made, PageDrawn, PageMap, PagesMade, Spot, Wanted,
+    self, AskedOf, Booklet, BookletTold, BoxOn, DesignShown, FontHas, Found, InStep, Lack, Laid, Laying, LettersLine,
+    LookTold, Made, Nearest, PageDrawn, PageMap, PagesMade, Place, Spot, Wanted,
 };
 
 use super::lean::{LeanDocument, Sent};
@@ -106,6 +106,30 @@ pub async fn pages_maps(app: AppHandle, key: String, numbers: Vec<usize>) -> Com
 #[tauri::command]
 pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<usize>) -> CommandResult<Option<Found>> {
     blocking(move || Ok(pages::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
+}
+
+/// Where the letters of a text stand, line after line, for the cursor to stand among them; of one that is the same on
+/// every page, on the page asked for or the first after it that has it.
+#[tauri::command]
+pub async fn pages_letters(app: AppHandle, key: String, place: Place, page: usize) -> CommandResult<Vec<LettersLine>> {
+    blocking(move || Ok(pages::letters(&app.state::<AppState>().data.work(), &key, &place, page)?)).await
+}
+
+/// The letter of the writer's text that is nearest a point of a page, in points from its top left corner.
+#[tauri::command]
+pub async fn pages_nearest(app: AppHandle, key: String, page: usize, x: f64, y: f64) -> CommandResult<Option<Nearest>> {
+    blocking(move || Ok(pages::nearest(&app.state::<AppState>().data.work(), &key, page, (x, y))?)).await
+}
+
+/// Where the first letter would stand in a box of a page that has no text yet.
+#[tauri::command]
+pub async fn pages_first_in(
+    app: AppHandle,
+    key: String,
+    page: usize,
+    name: String,
+) -> CommandResult<Option<LettersLine>> {
+    blocking(move || Ok(pages::first_in(&app.state::<AppState>().data.work(), &key, page, &name)?)).await
 }
 
 /// How a text that stands on the pages is set, or a word of it, or how anything else is that can be taken, and where the design says it.
