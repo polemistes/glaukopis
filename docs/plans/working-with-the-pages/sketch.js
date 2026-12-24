@@ -369,6 +369,9 @@ function paint() {
     $('#sheet').innerHTML = rowsOf(doc).map((r) => `<div class="row">${r.map(cell).join('')}</div>`).join('');
   }
   S.sel = S.sel.map(whereNow).filter((r) => standsAt(r).length);
+  // What one was asked to press for is no more, as where one went to another document.
+  for (const key of ['telling', 'goingOn']) if (S[key] && !boxNow(S[key])) S[key] = S.into = null;
+  if (S.tying && !placeOf(S.tying)) S.tying = null;
   drawPages();
   drawOver();
   drawTree();
