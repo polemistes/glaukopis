@@ -572,14 +572,14 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
 11. (*Done 2026-12-24.*) **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
     contain something else there. The place follows the text as that of an adjustment does. Where a text ends in such a box
     and there is more of it, that is told as of any box that is full.
-12. **The first page at the left or the right, and the spine at the left or the right.** Today a page with an even number is
+12. (*Done 2026-12-24.*) **The first page at the left or the right, and the spine at the left or the right.** Today a page with an even number is
     at the left (`paging.rs`, `book.rs`, `running.rs`, `ties.rs`), or the pages are single. First the question is
     gathered in one function, which changes nothing, and then the function is changed.
-13. **An image that is not in line can go with the text after it.** Today it goes with the place it is written at.
+13. (*Done 2026-12-24.*) **An image that is not in line can go with the text after it.** Today it goes with the place it is written at.
 
 ### What writing on the pages needs
 
-14. **Where each letter of a paragraph stands, and which letter is nearest a point.** The map has only words (`MapWord`),
+14. (*Done 2026-12-24.*) **Where each letter of a paragraph stands, and which letter is nearest a point.** The map has only words (`MapWord`),
     and one letter at a time can be asked for (`pages_find`). It is asked of the paragraph that the cursor is in, and never
     of whole pages. An empty paragraph has a place, and so has a box with no text yet.
 
@@ -838,6 +838,12 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **Which pages a box is on is kept in the text** where it follows the text: that it begins there, that it is the last page
   with it, that it is taken out from there on, or out of that page alone. A box that is to begin at a certain page of the
   row, whatever the text does, is said by the row, whose pages before it have a design without the box.
+- **A book that is bound at the right** has its PDF say that it is read from there, and is laid so as a booklet. Where the
+  first page stands beside the second, a booklet has an empty front.
+- **An empty paragraph has a line on the page while the writer is in it**, and the text after it moves down; when the writer
+  leaves it, it is not printed, as today. Else the cursor would stand on top of the next paragraph.
+- **Where the cursor can stand** is told line by line, with every place in it, and not letter by letter. Letters that the font
+  draws as one have each their part of that, and a field is one letter.
 - **The leaflet, the poster and the magazine of the program have *Heading* on** for the elements in their boxes, so that they
   come out as before.
 

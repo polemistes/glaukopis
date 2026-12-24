@@ -40,6 +40,8 @@ pub struct Nearer {
     /// text of its own in a box (`own.rs`).
     pub types: BTreeMap<String, Design>,
     pub adjusted: Vec<Adjusted>,
+    /// The paragraph that the writer is in, who writes on the pages: it has its line there though nothing is written in it.
+    pub writes: Option<Place>,
 }
 
 /// What an adjustment is made at.
@@ -232,6 +234,10 @@ pub enum Here {
 /// What says that of a box, among what is said of it.
 const HERE: &str = "here";
 
+/// What says that an image or a table that was taken out of its line goes with the text after it, and not with that
+/// before it: `"after"`.
+const WITH: &str = "with";
+
 /// What something that is said of one page goes with, and so which page that is.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Goes {
@@ -268,12 +274,18 @@ impl Pin {
             (On::Box, Some(name)) => {
                 let mut of = one.said.clone();
                 of.remove(HERE);
+                of.remove(WITH);
                 let boxes = Said::from_iter([(name.clone(), Value::from(of))]);
                 let of = if one.drawn { DRAWN } else { "boxes" };
                 Some(Said::from_iter([(of.to_owned(), boxes.into())]))
             }
             _ => None,
         }
+    }
+
+    /// Whether a box that was drawn goes with the text after what it names.
+    pub(super) fn is_after(one: &Adjusted) -> bool {
+        one.drawn && one.said.get(WITH).and_then(Value::as_str) == Some("after")
     }
 
     /// Which pages it says that a box of their design is on.

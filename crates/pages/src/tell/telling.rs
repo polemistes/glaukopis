@@ -8,12 +8,14 @@ use super::drawing;
 use super::everything::{AskedOf, everything};
 use super::lacks::{self, Lack};
 use super::laying::{self, Laid, Laying};
+use super::letters::{self, LettersLine, Nearest};
 use super::map::{self, BoxOn, Found, LookTold, PageMap};
 use super::on_pages;
 use super::pdf::{self, About, Made};
 use super::told::{self, PagesMade, Trouble};
 use crate::read::adjusting::Adjusted;
 use crate::read::design::Design;
+use crate::read::reading::Place;
 use crate::set::book::Book;
 use crate::set::source::Spot;
 use crate::set::ties::Found as InStep;
@@ -61,6 +63,22 @@ impl Book {
     /// Where a letter of the text stands, at a page or after it where it is printed more than once.
     pub fn find(&self, spot: &Spot, from: usize) -> Option<Found> {
         map::find(self, spot, from)
+    }
+
+    /// Where the letters of a text stand, line after line: of one that is the same on every page, on this one or the
+    /// first after it.
+    pub fn letters(&self, place: &Place, page: usize) -> Vec<LettersLine> {
+        letters::letters(self, place, page)
+    }
+
+    /// The letter that is nearest a point of a page.
+    pub fn nearest(&self, page: usize, at: (f64, f64)) -> Option<Nearest> {
+        letters::nearest(self, page, at)
+    }
+
+    /// Where the first letter would stand in a box with no text yet, by the name of that on a page.
+    pub fn first_in(&self, page: usize, name: &str) -> Option<LettersLine> {
+        letters::first_in(self, page, name)
     }
 
     /// How a text that stands on the pages is set, or a word of it, or how anything else is that can be taken.

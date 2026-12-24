@@ -619,6 +619,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                 })
                 .into(),
             single: false,
+            first_left: true,
+            bound_right: true,
             trouble: vec![
                 Trouble::Picture { page: 1, name: "plate.png".into(), place: Some(text_place.clone()) },
                 Trouble::Picture { page: 1, name: "The owl".into(), place: None },

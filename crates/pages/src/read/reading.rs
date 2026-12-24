@@ -566,6 +566,7 @@ pub(crate) fn read_counted(
         design,
         by: 0,
         adjusting: Adjusting::new(&nearer.adjusted),
+        writes: nearer.writes.as_ref(),
         marks: 0,
         pictures,
         settled,
@@ -792,6 +793,8 @@ pub(super) struct Reader<'a> {
     by: usize,
     /// What is said of single places.
     pub(super) adjusting: Adjusting<'a>,
+    /// The paragraph that the writer is in.
+    writes: Option<&'a Place>,
     /// How many looks of whole paragraphs there are, by which they are told apart.
     marks: usize,
     own: &'a [OwnKind],
@@ -2037,9 +2040,13 @@ impl<'a> Reader<'a> {
         if same && ready.says == Some(false) && ready.fields.is_empty() {
             return None;
         }
-        // A list keeps an item that nothing is written in, as the writer sees it stand there.
+        // A list keeps an item that nothing is written in, as the writer sees it stand there; and so is the paragraph there
+        // that is being written in.
         if ready.text.trim().is_empty() && apart.is_none() {
-            return None;
+            if self.writes != Some(place) {
+                return None;
+            }
+            ready.given("\u{200b}", &under.look, 0);
         }
         self.adjust(&mut ready, place);
         Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: here.beside, broken: None })
@@ -2345,7 +2352,12 @@ impl<'a> Reader<'a> {
                 goes: Goes::Named(id.clone()),
                 here: None,
             };
+            let after = named.as_ref().filter(|_| Pin::is_after(one)).and_then(|(_, first, _)| self.text_after(*first));
             let pin = match (lettered, &named) {
+                // It goes with the first letter of the text after it, where there is any in the same element.
+                _ if after.is_some() => {
+                    Pin { item: after.unwrap_or_default(), at: 0, said, goes: Goes::Letter, here: None }
+                }
                 (Some((item, _)), Some((id, first, lane))) if self.out.items[item].lane == *lane => with(*first, id),
                 (Some((item, at)), _) => {
                     let goes = if one.on == On::After { Goes::After } else { Goes::Letter };
@@ -2465,6 +2477,14 @@ impl<'a> Reader<'a> {
         let of = self.out.carried.iter().position(|carried| carried.cargo.is_named_by(carries))?;
         let first = self.out.items.iter().position(|item| item.lane == Lane::Box(of))?;
         Some((carries.given()?.into(), first, Lane::Box(of)))
+    }
+
+    /// The first paragraph after a thing of the same element, in the text that it was written in.
+    fn text_after(&self, item: usize) -> Option<usize> {
+        let (of, lane) = (&self.out.items[item], self.out.items[item].lane);
+        let there = self.out.items.iter().enumerate().skip(item + 1);
+        let mut there = there.take_while(|(_, one)| one.element == of.element).filter(|(_, one)| one.lane != lane);
+        there.find(|(_, one)| matches!(one.what, What::Text(_)) && one.place.steps.len() == 1).map(|(n, _)| n)
     }
 
     /// Puts words in as they are to be printed: where several spaces stand

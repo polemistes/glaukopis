@@ -327,17 +327,20 @@ impl Flow {
             };
             pictures.add(one, x, 0.0);
         }
-        // What goes along with several stands over all of them, or under them.
+        // What goes along with several stands over all of them, or under them: with the first of them where that begins, and
+        // with the last where that ends, where each is set by itself.
         if all.len() > 1 && !block.kept.is_empty() {
-            let kept = |of: std::ops::Range<usize>| of.map(|nth| Of::Kept { item, nth }).collect::<Vec<_>>();
-            let (before, after) = (kept(0..block.kept_before), kept(block.kept_before..block.kept.len()));
-            let (over, under) = match stands.caption_at {
-                CaptionAt::Over => ([before, after].concat(), Vec::new()),
-                _ => (before, after),
+            let begins = within.part.is_none_or(|(from, _)| from == Cut::default());
+            let ends = |shot: &Shot| match (&shot.what, within.part) {
+                (Hanging::Table(grid), Some((_, to))) => {
+                    to == self.set_table(item, grid, &table_width(shot, stands, within.width)).end()
+                }
+                _ => true,
             };
-            let first = wall.only.is_none_or(|only| only == 0);
-            let last = wall.only.is_none_or(|only| only + 1 == all.len());
-            let wide = pictures.width.max(self.look(Of::Item(item)).size * CAPTION).min(within.width);
+            let first = wall.only.is_none_or(|only| only == 0 && begins);
+            let last = wall.only.is_none_or(|only| only + 1 == all.len() && ends(&all[only]));
+            let wide = self.wide_about_all(item, pictures.width, within.width);
+            let [over, under] = self.about_all(item, stands);
             for (of, there, is_over) in [(over, first, true), (under, last, false)] {
                 if of.is_empty() || !there {
                     continue;
@@ -466,9 +469,33 @@ impl Flow {
         let pad = Pad::of(look);
         let room = (room - look.indent_start - look.indent_end - pad.start - pad.end).max(1.0);
         let set = self.set_table(item, grid, &table_width(&all[nth], stands, room));
-        let (over, under, _) = self.said_of_table((item, nth), &all[nth], stands, set.width, room);
-        let takes = |(rows, high): (Vec<Row>, f64)| if rows.is_empty() { 0.0 } else { high + stands.caption_room };
-        Some((grid, set, [takes(over), takes(under), pad.top, pad.foot]))
+        let (over, under, wide) = self.said_of_table((item, nth), &all[nth], stands, set.width, room);
+        let takes = |(rows, high): Said| if rows.is_empty() { 0.0 } else { high + stands.caption_room };
+        let (mut over, mut under) = (takes(over), takes(under));
+        // What goes along with all that it stands beside stands over the first of them, and under the last.
+        if all.len() > 1 {
+            let wide = self.wide_about_all(item, wide, room);
+            let [before, after] = self.about_all(item, stands);
+            over += if nth == 0 { takes(self.stack(&before, wide)) } else { 0.0 };
+            under += if nth + 1 == all.len() { takes(self.stack(&after, wide)) } else { 0.0 };
+        }
+        Some((grid, set, [over, under, pad.top, pad.foot]))
+    }
+
+    /// What goes along with several that stand beside each other, over all of them and under them.
+    fn about_all(&self, item: usize, stands: &Standing) -> [Vec<Of>; 2] {
+        let block = self.block(Of::Item(item));
+        let kept = |of: std::ops::Range<usize>| of.map(|nth| Of::Kept { item, nth }).collect::<Vec<_>>();
+        let (before, after) = (kept(0..block.kept_before), kept(block.kept_before..block.kept.len()));
+        match stands.caption_at {
+            CaptionAt::Over => [[before, after].concat(), Vec::new()],
+            _ => [before, after],
+        }
+    }
+
+    /// How wide that is, where they are so wide in a room.
+    fn wide_about_all(&self, item: usize, wide: f64, room: f64) -> f64 {
+        wide.max(self.look(Of::Item(item)).size * CAPTION).min(room)
     }
 
     /// One picture with what is said of it: `share` is how wide it is to be, in a room that may be wider.
@@ -481,18 +508,25 @@ impl Flow {
         let gap = if with.is_none() { 0.0 } else { stands.caption_room };
         let is_beside = !with.on && !with.aside.is_empty();
         let room = wall.width;
-        let least = self.least_beside(&with, room);
+        // The column of the picture with what stands over it and under it leaves room for what stands beside it.
+        let most = if is_beside { room * WITH_CAPTION } else { room };
+        let least = self.least_beside(&with, room).min(most);
         let look = self.look(Of::Item(item));
         // Made smaller to the room where it stands only where it is said to be (*Make smaller to fit*): else it has its
         // own size, and what is past its box is not printed.
         let (right, fits) = (look.align == Align::End, look.fits);
-        let share = if is_beside { share.min(room * WITH_CAPTION) } else { share };
+        let share = if is_beside { share.min(most) } else { share };
         let tall = tall(shot);
         let (mut width, tall) = if high.is_some() { (share, tall) } else { its.size(tall, share, turn, (room, fits)) };
         // What one that is a point wide takes of the page when it is turned.
         let (bw, bh) = turned_size(1.0, tall, turn);
         let whole = width;
-        let beside = |width: f64| (room - width * bw - gap).max(1.0);
+        // How wide it is with what stands over it and under it.
+        let all_of = |width: f64| match with.over.is_empty() && with.under.is_empty() {
+            true => width * bw,
+            false => (width * bw).max(least),
+        };
+        let beside = |width: f64| (room - all_of(width) - gap).max(1.0);
         // What stands over it, at its side or on it, and under it, where it is so wide.
         let said = |width: f64| {
             let wide = (width * bw).max(least);
@@ -518,8 +552,7 @@ impl Flow {
         };
         let own = if turn == 0.0 { (wide, down) } else { (width, width * tall) };
         let [over, aside, under] = rows;
-        // How wide it is with what stands over it and under it, and where it stands in that.
-        let all = if with.over.is_empty() && with.under.is_empty() { wide } else { wide.max((width * bw).max(least)) };
+        let all = wide.max(all_of(width));
         let x = match self.look(Of::Item(item)).align {
             Align::Middle => (all - wide) / 2.0,
             Align::End => all - wide,

@@ -251,3 +251,27 @@ fn a_box_that_comes_on_many_pages_begins_and_ends_at_places_in_the_text_and_is_l
     assert_eq!(stands_in(&book.flow, &book.pages, "c0"), [format!("{there}.side")]);
     assert!(there > 1 && stands_in(&book.flow, &book.pages, "b").contains(&format!("{}.side", there + 1)));
 }
+
+#[test]
+fn the_first_page_and_the_spine_stand_at_the_side_that_is_said() {
+    let whole = |id: &str| json!({"box": element(id, json!({"top": 0, "foot": 0}))});
+    let pages = json!({"own-first": {}, "one": whole("a"), "other": whole("b")});
+    let texts = doc(vec![told("a", 1, 400), told("b", 1, 400)]);
+    let sides = |first_left: bool, bound_right: bool, first: bool| {
+        let row: Vec<Value> = if first { vec![json!("own-first")] } else { vec![] };
+        let mut d = design_of(&pages, &row.into_iter().chain([two("one"), json!("other")]).collect::<Vec<_>>());
+        (d.first_left, d.bound_right) = (first_left, bound_right);
+        let book = book(&texts, &d);
+        let left: String = book.pages.iter().map(|page| if book.at_left(page) { 'l' } else { 'r' }).collect();
+        let faced: Vec<usize> = (1..=book.pages.len()).filter_map(|n| d.faced_by(n)).collect();
+        (designs(&book), left, faced)
+    };
+    let of = |designs: &str, left: &str, faced: &[usize]| (designs.to_owned(), left.to_owned(), faced.to_vec());
+    // Bound at the left, two that face each other begin at the left; where the first page stands there it faces the next.
+    assert_eq!(sides(false, false, true), of("own-first one other one other", "rlrlr", &[3, 2, 5, 4]));
+    assert_eq!(sides(true, false, false), of("one other one other", "lrlr", &[2, 1, 4, 3]));
+    assert_eq!(sides(true, false, true), of("own-first - one other one other", "lrlrlr", &[2, 1, 4, 3, 6, 5]));
+    // Bound at the right they begin at the right, and the first page faces none where it stands at the left.
+    assert_eq!(sides(true, true, true), of("own-first one other one other", "lrlrl", &[3, 2, 5, 4]));
+    assert_eq!(sides(false, true, false), of("one other one other", "rlrl", &[2, 1, 4, 3]));
+}

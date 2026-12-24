@@ -232,6 +232,11 @@ pub struct PagesMade {
     pub pages: Vec<PageOf>,
     /// No page faces another.
     pub single: bool,
+    /// The first page stands at the left, and the book is bound at the right (`Design`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub first_left: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bound_right: bool,
     pub trouble: Vec<Trouble>,
     /// The fonts they are set in, by name, and those of the computer or the
     /// document that letters which a font has not are set in; not what
@@ -296,6 +301,8 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
     PagesMade {
         pages,
         single: book.design.single,
+        first_left: book.design.first_left,
+        bound_right: book.design.bound_right,
         trouble: trouble(book, of_fonts, said),
         fonts,
         asleep: asleep(book),

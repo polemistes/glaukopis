@@ -119,8 +119,10 @@ pub(super) struct Placed {
     pub seen: [f64; 4],
 }
 
-/// The pages of the sizes given laid on sheets as a booklet is asked.
-pub(super) fn impose(sizes: &[(f64, f64)], asked: &Booklet) -> Imposed {
+/// The pages of the sizes given laid on sheets as a booklet is asked. Where the first of them stands beside another as the
+/// first of two that face each other (`opens`), an empty page comes before it, as the front of the booklet; and one that
+/// is bound at the right has all of them at the other side of the fold.
+pub(super) fn impose(sizes: &[(f64, f64)], asked: &Booklet, (opens, bound_right): (bool, bool)) -> Imposed {
     let (long, short) = {
         let Paper { width, height } = asked.paper;
         (width.max(height), width.min(height))
@@ -135,11 +137,14 @@ pub(super) fn impose(sizes: &[(f64, f64)], asked: &Booklet) -> Imposed {
     if highest > 0.0 {
         scale = scale.min(short / highest);
     }
-    let count = sizes.len();
+    let before = usize::from(opens && !sizes.is_empty());
+    let count = sizes.len() + before;
     let all = count.div_ceil(4) * 4;
     let sheets = all / 4;
     let thickness = asked.moved.map_or(0.0, Thickness::points);
     let place = |page: usize, left: bool, moved: f64| -> Option<Placed> {
+        let page = page.checked_sub(before)?;
+        let left = left != bound_right;
         let &(width, height) = sizes.get(page)?;
         let (wide, high) = (width * scale, height * scale);
         let x = if left { half - wide + moved } else { half - moved };
@@ -154,8 +159,12 @@ pub(super) fn impose(sizes: &[(f64, f64)], asked: &Booklet) -> Imposed {
     for sheet in 0..sheets {
         let moved = sheet as f64 * thickness;
         let (first, last) = (2 * sheet, all - 1 - 2 * sheet);
-        sides.push([place(last, true, moved), place(first, false, moved)]);
-        sides.push([place(first + 1, true, moved), place(last - 1, false, moved)]);
+        let mut push = |at_left: usize, at_right: usize| {
+            let [a, b] = [place(at_left, true, moved), place(at_right, false, moved)];
+            sides.push(if bound_right { [b, a] } else { [a, b] });
+        };
+        push(last, first);
+        push(first + 1, last - 1);
     }
     let told = Told {
         sheets,
@@ -172,7 +181,7 @@ impl Book {
     /// Its pages laid as a booklet is asked.
     pub(super) fn imposed(&self, asked: &Booklet) -> Imposed {
         let sizes: Vec<(f64, f64)> = self.pages.iter().map(|page| (page.width, page.height)).collect();
-        impose(&sizes, asked)
+        impose(&sizes, asked, (self.design.opens(1), self.design.bound_right))
     }
 }
 

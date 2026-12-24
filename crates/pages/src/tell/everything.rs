@@ -228,6 +228,8 @@ fn of_document(book: &Book) -> LookTold {
     designs.insert(0, TEXT);
     let more = [
         ("single", json!(design.single)),
+        ("firstLeft", json!(design.first_left)),
+        ("boundRight", json!(design.bound_right)),
         ("levels", json!(design.levels)),
         ("others", json!(design.others)),
         ("colours", json!(design.colours)),

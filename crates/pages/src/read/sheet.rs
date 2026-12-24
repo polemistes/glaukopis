@@ -960,12 +960,13 @@ impl Design {
 
     /// Whether the page of a number, counted from 1, stands at the left of two that face each other.
     pub fn at_left(&self, number: usize) -> bool {
-        !self.single && number.is_multiple_of(2)
+        !self.single && number.is_multiple_of(2) != self.first_left
     }
 
-    /// Whether it is the first of two that face each other, as they are read; the first page has none before it.
+    /// Whether it is the first of two that face each other, as they are read: the one at the left, or that at the right
+    /// where the book is bound there.
     pub fn opens(&self, number: usize) -> bool {
-        self.at_left(number)
+        !self.single && self.at_left(number) != self.bound_right
     }
 
     /// The page that faces it, by its number, whether or not there is one; none before the first.

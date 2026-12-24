@@ -15,6 +15,9 @@ mod lacks_tests;
 pub(crate) mod laying;
 #[cfg(test)]
 mod laying_tests;
+pub(crate) mod letters;
+#[cfg(test)]
+mod letters_tests;
 pub(crate) mod map;
 #[cfg(test)]
 pub(crate) mod map_tests;

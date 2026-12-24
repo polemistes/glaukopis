@@ -34,7 +34,7 @@ fn near(a: f64, b: f64) -> bool {
 
 #[test]
 fn the_last_page_stands_beside_the_first_and_the_second_behind_the_first() {
-    let imposed = impose(&[A5; 8], &plain(A4));
+    let imposed = impose(&[A5; 8], &plain(A4), (false, false));
     assert_eq!(imposed.told.sheets, 2);
     assert_eq!(imposed.told.empty, 0);
     // The front of the outer sheet, its back, the front of the inner, its back.
@@ -53,22 +53,22 @@ fn the_last_page_stands_beside_the_first_and_the_second_behind_the_first() {
 
 #[test]
 fn where_four_does_not_go_into_the_number_of_pages_the_last_are_left_empty() {
-    let imposed = impose(&[A5; 6], &plain(A4));
+    let imposed = impose(&[A5; 6], &plain(A4), (false, false));
     assert_eq!(imposed.told.empty, 2);
     assert_eq!(order(&imposed.sides), [[0, 1], [2, 0], [6, 3], [4, 5]]);
-    let one = impose(&[A5; 1], &plain(A4));
+    let one = impose(&[A5; 1], &plain(A4), (false, false));
     assert_eq!(order(&one.sides), [[0, 1], [0, 0]]);
     assert_eq!(one.told.empty, 3);
-    let none = impose(&[], &plain(A4));
+    let none = impose(&[], &plain(A4), (false, false));
     assert_eq!((none.told.sheets, none.sides.len()), (0, 0));
-    let sixteen = impose(&[A5; 13], &plain(A4));
+    let sixteen = impose(&[A5; 13], &plain(A4), (false, false));
     assert_eq!((sixteen.told.sheets, sixteen.told.empty), (4, 3));
 }
 
 #[test]
 fn pages_stand_against_the_fold_halfway_down_and_what_is_larger_than_half_the_sheet_is_made_smaller_alike() {
     let (width, height) = A5;
-    let imposed = impose(&[A5; 4], &plain(A4));
+    let imposed = impose(&[A5; 4], &plain(A4), (false, false));
     let half = A4.height / 2.0;
     let [left, right] = &imposed.sides[0];
     let (left, right) = (left.as_ref().unwrap(), right.as_ref().unwrap());
@@ -78,7 +78,7 @@ fn pages_stand_against_the_fold_halfway_down_and_what_is_larger_than_half_the_sh
 
     // A4 pages on A4: as much smaller as the largest needs to fit half the sheet, all of them alike.
     let sizes = [(595.28, 841.89), (400.0, 500.0), (595.28, 841.89), (300.0, 300.0)];
-    let imposed = impose(&sizes, &plain(A4));
+    let imposed = impose(&sizes, &plain(A4), (false, false));
     let smaller = (half / 595.28).min(A4.width / 841.89);
     assert!(near(imposed.told.smaller, smaller), "{}", imposed.told.smaller);
     let [left, right] = &imposed.sides[1];
@@ -88,7 +88,7 @@ fn pages_stand_against_the_fold_halfway_down_and_what_is_larger_than_half_the_sh
     assert!(near(left.y, (A4.width - 500.0 * smaller) / 2.0));
 
     // A page that is higher than the sheet is made smaller by its height.
-    let tall = impose(&[(100.0, 1000.0)], &plain(A4));
+    let tall = impose(&[(100.0, 1000.0)], &plain(A4), (false, false));
     assert!(near(tall.told.smaller, A4.width / 1000.0));
 }
 
@@ -107,7 +107,7 @@ fn the_pages_of_a_sheet_with_sheets_round_it_are_moved_towards_the_fold_so_many_
     let half = A4.height / 2.0;
     let thick = 0.1 * MM;
     let asked = Booklet { paper: A4, moved: Some(Thickness::Weight { grams: 80.0 }) };
-    let imposed = impose(&[A5; 12], &asked);
+    let imposed = impose(&[A5; 12], &asked, (false, false));
     assert_eq!(imposed.told.sheets, 3);
     assert!(near(imposed.told.moved, 2.0 * thick));
     for (nth, side) in imposed.sides.iter().enumerate() {
@@ -121,7 +121,7 @@ fn the_pages_of_a_sheet_with_sheets_round_it_are_moved_towards_the_fold_so_many_
         assert!(near(right.seen[0], round * thick) && near(right.seen[0] + right.seen[2], width));
     }
     // Nothing is moved unless it is asked.
-    let plain = impose(&[A5; 12], &plain(A4));
+    let plain = impose(&[A5; 12], &plain(A4), (false, false));
     assert!(plain.sides.iter().flatten().flatten().all(|placed| placed.seen[2] == width));
 }
 
@@ -201,5 +201,21 @@ fn a_booklet_to_be_looked_at() {
             let pages = side.iter().map(|of| of.as_ref().map_or("-".into(), |of| (of.page + 1).to_string()));
             println!("side {}: {}", n + 1, pages.collect::<Vec<_>>().join(" "));
         }
+    }
+}
+
+#[test]
+fn a_booklet_whose_first_page_faces_another_or_that_is_bound_at_the_right_is_laid_as_it_is_read() {
+    // The first page is the first of two that face each other: the front is empty, and the two stand beside each other.
+    let opens = impose(&[A5; 7], &plain(A4), (true, false));
+    assert_eq!((order(&opens.sides), opens.told.empty), (vec![[7, 0], [1, 6], [5, 2], [3, 4]], 0));
+    // Bound at the right each side is the other way round, and every page against the fold as before.
+    let plainly = impose(&[A5; 8], &plain(A4), (false, false));
+    let right = impose(&[A5; 8], &plain(A4), (false, true));
+    let turned: Vec<[usize; 2]> = order(&plainly.sides).into_iter().map(|[a, b]| [b, a]).collect();
+    assert_eq!(order(&right.sides), turned);
+    for [at_left, at_right] in &right.sides {
+        assert!(at_left.iter().all(|page| near(page.x + A5.0, right.told.width / 2.0)));
+        assert!(at_right.iter().all(|page| near(page.x, right.told.width / 2.0)));
     }
 }

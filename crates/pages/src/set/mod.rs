@@ -13,7 +13,7 @@ pub(crate) mod feet_tests;
 mod figure;
 #[cfg(test)]
 pub(crate) mod figure_tests;
-mod filling;
+pub(crate) mod filling;
 mod fitted;
 #[cfg(test)]
 mod fitted_tests;

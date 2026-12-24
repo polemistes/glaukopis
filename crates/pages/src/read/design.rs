@@ -65,6 +65,10 @@ pub struct Design {
     pub uses: BTreeMap<String, Use>,
     /// Every page stands alone, and none faces another.
     pub single: bool,
+    /// The first page stands at the left, where pages face each other, and not at the right.
+    pub first_left: bool,
+    /// The book is bound at the right, as seen from its front: its pages run from right to left.
+    pub bound_right: bool,
     /// What holds for every element of a level or of an other part, by its id.
     pub parts: BTreeMap<String, PartSaid>,
     /// How pages are numbered (`numbered.rs`): `all` from the first page on, `levels` from the first element that is a

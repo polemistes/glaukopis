@@ -48,6 +48,7 @@ use std::sync::Arc;
 use krilla::SerializeSettings;
 use krilla::destination::XyzDestination;
 use krilla::geom::{Point, Rect};
+use krilla::metadata::TextDirection;
 use krilla::metadata::{DateTime, Metadata};
 use krilla::page::{NumberingStyle, PageLabel, PageSettings};
 use serde::{Deserialize, Serialize};
@@ -125,6 +126,8 @@ pub struct About {
     pub language: Option<String>,
     /// The document names nobody, and no picture in it says anything of itself.
     pub anonymous: bool,
+    /// Its pages run from right to left, as those of a book that is bound at the right.
+    pub from_right: bool,
 }
 
 impl About {
@@ -138,6 +141,7 @@ impl About {
             keywords: document.keywords.iter().cloned().filter_map(named).collect(),
             language: document.language.clone().and_then(named),
             anonymous: document.anonymous,
+            from_right: false,
         }
     }
 
@@ -160,6 +164,7 @@ impl About {
             .creator(MADE_BY.into())
             .producer(MADE_BY.into())
             .creation_date(when);
+        let told = if self.from_right { told.text_direction(TextDirection::RightToLeft) } else { told };
         match &self.language {
             Some(language) => told.language(language.replace('_', "-")),
             None => told,
@@ -182,6 +187,7 @@ pub fn for_press(book: &Book, about: &About, press: &Arc<Press>) -> Result<Vec<u
 
 /// The pages of a book as a PDF made for what is asked.
 pub fn asked(book: &Book, about: &About, asked: &Made) -> Result<Vec<u8>> {
+    let about = &About { from_right: book.design.bound_right, ..about.clone() };
     let press;
     let kind = match asked {
         Made::Screen => Kind::Screen,

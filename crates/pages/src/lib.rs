@@ -183,6 +183,12 @@ pub use set::source::Kind as MapKind;
 /// A line of it.
 pub use tell::map::MapLine;
 
+/// A line of a text with the places in it where the cursor can stand.
+pub use tell::letters::LettersLine;
+
+/// The letter that is nearest a point.
+pub use tell::letters::Nearest;
+
 /// A cell of it, where it is a table.
 pub use tell::map::MapCell;
 
@@ -210,6 +216,9 @@ pub use read::design::Design;
 
 /// The design of a document as a type of the writer's own holds it.
 pub use read::design::ForType;
+
+/// A page in the row of pages of a document or an element, and whether it comes again.
+pub use read::sheet::{InRow, Repeats};
 
 /// One design laid over another, both as they are written.
 pub use read::design::laid_over;

@@ -555,8 +555,10 @@ impl Form {
         let language = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty());
         let r = Reading { design, own: &doc.kinds, language, told, pictures };
         let mut page = r.page();
-        let first =
-            told.first().and_then(|t| t.pages.first().cloned()).or_else(|| design.pages_of(None).into_iter().next());
+        let first = told
+            .first()
+            .and_then(|t| t.pages.first().cloned())
+            .or_else(|| design.pages_of(None).into_iter().next().map(|one| one.design));
         // The chapters and their like, or where there are none whatever else has a page of another design to begin on.
         let opens = |t: &&Told| t.pages.first().is_some_and(|page| page != TEXT && speaks(design, page, pictures));
         let opener = told.iter().filter(opens).find(|t| !t.other).or_else(|| told.iter().find(opens));

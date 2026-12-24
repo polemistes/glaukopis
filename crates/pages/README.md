@@ -205,6 +205,7 @@ begins to ask for something. What the rest of the engine asks for is `pub(crate)
 | `pdf.rs`, `pdf/` | The PDF, written with krilla (`crates/krilla/`, a copy with changes of ours): what is drawn, colours, pictures, inks of a press, marks for cutting, bookmarks, and what the standards ask |
 | `told.rs`, `on_pages.rs` | The list of pages with their stamps; what acts on a page and what is wrong with it |
 | `map.rs`, `everything.rs` | What stands where; all that is said of one thing |
+| `letters.rs` | Where each letter of one text stands, and which is nearest a point, for writing on the pages |
 | `laying.rs`, `designs.rs` | Pages laid by hand; the designs of pages to choose from |
 | `lacks.rs`, `booklet.rs` | What the pages lack for a press; pages laid as a booklet |
 | `in_files.rs` | What the kinds of file that have no pages of ours are told of a document |
@@ -366,7 +367,8 @@ for a `/` within a name.
 | `colours`, `fonts` | By name |
 | `styles` | A set (`Look`) for each kind of paragraph and of words |
 | `levels`, `others`, `parts` | The levels and the other parts by their ids, and what holds for each (`PartSaid`): its name, whether that and its number are printed, where it is counted anew, which level it is `like` |
-| `pages`, `uses`, `single` | The designs of pages; which of them an element has; whether pages face each other |
+| `pages`, `uses` | The designs of pages; which of them an element has |
+| `single`, `firstLeft`, `boundRight` | Whether pages face each other, and which side the first page and the spine are at. All ask `at_left`, `opens` and `faced_by` (`sheet.rs`) |
 | `numbering` | How pages are numbered: of `all`, from where the `levels` begin, in each element of an id |
 | `notes`, `contents`, `lines`, `labels`, `spine` | Notes, contents, the numbers of lines, the label of pictures, tables and formulas, the spine of a cover |
 
@@ -411,6 +413,10 @@ its `Unit` (`carried.rs`):
   them: a stretch of its own (`Rows::pages_in`), with nothing of the row of things in it.
 
 Where no page of a row comes again, what has no room is left out, and told.
+
+**A picture or a table that was taken out of its line** stands in a box drawn on the page (`Goes::Named`):
+on that where the text comes to where it was written, or, where it says `"with": "after"`, on that
+which has the first letter of the text after it.
 
 **A page of the writer's own can follow the text** instead (`On::After`): it stands right after
 the page that has its letter, and is no part of a row (`State::between`, `Page::follows`).

@@ -64,6 +64,8 @@ pub(super) fn design_for(design: &Design) -> Design {
         styles: design.styles.get(TEXT).map(|said| (TEXT.to_owned(), said.clone())).into_iter().collect(),
         notes: design.notes.clone(),
         single: design.single,
+        first_left: design.first_left,
+        bound_right: design.bound_right,
         ..Design::default()
     }
 }

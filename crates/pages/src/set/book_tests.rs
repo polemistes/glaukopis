@@ -800,6 +800,8 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("between".into(), own(json!({"text": null})));
             design.pages.insert("cast".into(), page(json!({"boxes": {"text": null, "e2": given("e2")}})));
             design.pages.insert("closing".into(), own(json!({"text": null})));
+            // It is bound at the right, and its first page faces none.
+            (design.first_left, design.bound_right) = (true, true);
             let again = |name: &str| json!({"design": name, "repeats": "one"});
             let used = json!({"page": "title", "then": [again("text"), "between", again("cast")]});
             design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
@@ -812,6 +814,7 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("facing".into(), page(json!({"boxes": {"text": null, "e3": e3, "aside": aside}})));
             design.pages.insert("among".into(), own(json!({"text": null})));
             design.pages.insert("after".into(), own(json!({"text": null})));
+            design.first_left = true;
             let two = json!({"design": "text", "repeats": "two"});
             let used = json!({"page": "text", "then": ["facing", "text", "among", two, "facing", "after"]});
             design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
@@ -1802,7 +1805,7 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                     0 => {
                         let ids: Vec<&str> = book.flow.read.elements.iter().filter_map(|e| e.id.as_deref()).collect();
                         let shown = json!({"carries": {"element": ids[n % ids.len()]}, "top": 0, "height": 120});
-                        let drawn = if n % 2 == 0 { json!({format!("after-{n}"): shown}) } else { json!({}) };
+                        let drawn = if n.is_multiple_of(2) { json!({format!("after-{n}"): shown}) } else { json!({}) };
                         say(json!({"on": "after", "said": {"top": top, "drawn": drawn}}));
                     }
                     _ => say(json!({"on": "page", "said": {"top": top, "outer": outer}})),

@@ -4988,6 +4988,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
 
 export const designForType: templates.DesignForType = {
   "design": {
+    "boundRight": false,
     "colours": {},
     "contents": {
       "label": "",
@@ -4995,6 +4996,7 @@ export const designForType: templates.DesignForType = {
       "of": "",
       "order": "document"
     },
+    "firstLeft": false,
     "fonts": {},
     "labels": {
       "equation": "",
@@ -6842,6 +6844,7 @@ export const pagesMade: pages.PagesMade = {
   "asleep": [
     "a1"
   ],
+  "boundRight": true,
   "boxed": {
     "e3": [
       4,
@@ -6851,6 +6854,7 @@ export const pagesMade: pages.PagesMade = {
   "called": {
     "e2": "Scene"
   },
+  "firstLeft": true,
   "fonts": [
     {
       "family": "Literata",

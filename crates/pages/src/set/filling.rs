@@ -575,6 +575,8 @@ impl Maker<'_> {
             let run = self.flow.rows.run(first);
             let ends = |n: &usize| self.flow.rows.run(*n) != run || self.flow.opens(&At::start(*n));
             let to = std::iter::successors(Some(first), |&n| self.flow.next(n)).skip(1).find(ends);
+            // Where that ends has a part in how this page does.
+            self.look(first, to.unwrap_or(self.flow.read.items.len() - 1));
             page.next.at = to.map_or_else(|| self.flow.end(), At::start);
             page.next.begins = Begins::Page;
             page.boxless = Some(first);
@@ -2167,7 +2169,7 @@ impl Maker<'_> {
 }
 
 /// How much of the room that is over stands before what is in it.
-pub(super) fn part_of(stands: Align) -> f64 {
+pub(crate) fn part_of(stands: Align) -> f64 {
     match stands {
         Align::Middle => 0.5,
         Align::End => 1.0,

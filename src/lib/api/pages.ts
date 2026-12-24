@@ -493,6 +493,9 @@ export interface PagesMade {
   pages: PageOf[];
   /** No page faces another. Else the first is at the right, and the second and the third face each other. */
   single: boolean;
+  /** The first page stands at the left, where pages face each other; and the book is bound at the right. */
+  firstLeft?: boolean;
+  boundRight?: boolean;
   trouble: Trouble[];
   /**
    * The fonts they are set in, by name, and those of the computer or the
