@@ -8,7 +8,7 @@ import type { Says } from '$lib/api/text';
 import { insertField } from '$lib/editor/base/commands';
 import { eachField, FIELD, fieldsIn } from '$lib/editor/base/field-marks';
 import { currentProject } from '$lib/editor/base/references.svelte';
-import { OPEN } from '$lib/editor/base/ui.svelte';
+import { anchorOf, OPEN } from '$lib/editor/base/ui.svelte';
 import { t } from '$lib/i18n';
 import { askOf } from '$lib/project/model/outline';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -228,7 +228,7 @@ export class FieldView implements NodeView {
           ]
         : [{ kind: 'heading', label: t('figures-field-shows') }, ...all];
     openMenu(
-      this.dom,
+      anchorOf(view, this.dom, pos),
       [
         ...items,
         { kind: 'separator' },

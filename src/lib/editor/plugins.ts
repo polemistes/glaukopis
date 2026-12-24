@@ -85,7 +85,7 @@ function idsIn(doc: ProseNode): Map<string, number[]> {
 
 /**
  * A figure, a table or an equation is pointed to by its id, and what was said of
- * it on the pages goes with it by that (`project/things-moved.ts`). One that has
+ * it on the pages goes with it by that (`editor/things-moved.ts`). One that has
  * none, or has that of another in the same text, as when it was copied, is given
  * one of its own: of two, the one that was not there before, wherever it was put.
  * So is a count that has that of another; one that nothing points to has none.

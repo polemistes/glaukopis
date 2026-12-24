@@ -132,18 +132,6 @@ function wordAt(line: MapLine, x: number): MapWord | undefined {
   return found;
 }
 
-/** So much of the height of its line the space between two words is at the least: what is less is between two that stand together. */
-const SPACE = 0.07;
-
-/** Of the words of a line, the one after which the space under a point stands; nothing where a word is, or no space. */
-export function spaceAt(line: MapLine, x: number): number | null {
-  for (let i = 0; i + 1 < line.words.length; i++) {
-    const [left, right] = [line.words[i][0] + line.words[i][1], line.words[i + 1][0]];
-    if (x > left && x < right) return right - left > SPACE * line.height ? i : null;
-  }
-  return null;
-}
-
 export const samePlace = (a: TextPlace, b: TextPlace) =>
   a.element === b.element && sameWay(a.steps, b.steps);
 

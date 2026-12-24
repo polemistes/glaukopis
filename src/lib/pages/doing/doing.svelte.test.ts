@@ -12,7 +12,10 @@ import type {
   PageMap,
   PageOf,
   PagesMade,
+  Step,
 } from '$lib/api/pages';
+import { EditorState, type Transaction } from 'prosemirror-state';
+import type { EditorView } from 'prosemirror-view';
 
 // What is done is followed, so with the browser's Svelte: the tests otherwise run with the
 // server's, in which nothing is followed. What ties words is had by a view through its context,
@@ -103,6 +106,8 @@ const { cleanType } = await import('$lib/project/model/changing/held-types');
 const { writeBody } = await import('$lib/project/model/blocks');
 const { inlineText } = await import('$lib/project/model/text');
 const { has } = await import('$lib/i18n');
+const { bodySchema } = await import('$lib/project/model/schema');
+const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { keysFor, KEYS } = await import('$lib/shell/keys.svelte');
 const { Adjusting } = await import('../adjusting.svelte');
 const { layPage } = await import('../laying');
@@ -117,7 +122,8 @@ const { Doing } = await import('./doing.svelte');
 const { putInPile } = await import('./pile');
 const { THINGS } = await import('./things');
 type ActionId = import('./actions').ActionId;
-type Selecting = import('../selecting/selecting.svelte').Selecting;
+type Writes = import('./actions').Writes;
+type Mark = import('../writing/marked').Mark;
 type Telling = import('../told/telling.svelte').Telling;
 type Thing = import('./things').Thing;
 type Way = import('../ways').Way;
@@ -238,9 +244,57 @@ async function setUp() {
   const pages = new Pages('left', project, PROJECT);
   const taking = new Taking(pages, project);
   const adjusting = new Adjusting(taking, pages, project, PROJECT);
-  /** The words that are marked by dragging, and whether they were copied. */
-  const selecting = { has: false, copied: 0, copy: () => void selecting.copied++ };
   const goingOn = new GoingOn('left', pages, taking, adjusting, project, PROJECT, () => [1]);
+  /** What is written in, as far as something is done with it: a text with the cursor in its first word, and what is marked there. */
+  const steps = [{ block: 0 }];
+  let state = EditorState.create({
+    schema: bodySchema,
+    doc: bodySchema.node('doc', null, [
+      bodySchema.node('paragraph', null, [bodySchema.text('Twice a day the sea rises.')]),
+    ]),
+  });
+  const written = {
+    mark: null as Mark | null,
+    across: false,
+    head: { element: one, steps, at: 2 },
+    copied: 0,
+    text: () => state.doc,
+  };
+  const view = {
+    get state() {
+      return state;
+    },
+    dispatch: (tr: Transaction) => void (state = state.apply(tr)),
+    focus: () => {},
+    isDestroyed: false,
+  } as unknown as EditorView;
+  const writing: Writes = {
+    get mark() {
+      return written.mark;
+    },
+    get across() {
+      return written.across;
+    },
+    head: written.head,
+    copy: () => void written.copied++,
+    word: () => ({ element: one, steps, from: 0, to: 5 }),
+    line: () => ({ way: { ...paragraph, line }, map: map(1) }),
+    with: (what) => {
+      what(view);
+      return true;
+    },
+    seen: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }),
+    isOnMark: () => false,
+    takeLine: () => {},
+  };
+  /** What was shown in the text. */
+  const shown: unknown[] = [];
+  const paragraph: Way = {
+    page: 1,
+    box: { name: 'text', nth: 0 },
+    thing: { kind: 'text', place: { element: one, steps }, style: 'text' },
+  };
+  const line = { from: 0, to: 11, nth: 0 };
   let tying!: InstanceType<typeof Tying>;
   let doing!: InstanceType<typeof Doing>;
   close = $effect.root(() => {
@@ -251,13 +305,15 @@ async function setUp() {
       pages,
       taking,
       adjusting,
-      selecting: selecting as unknown as Selecting,
+      writing,
       tying,
       goingOn,
       pageNow: () => 2,
       lay: (n, what) => void layPage(project, PROJECT, 'left', n, what, pages.pages[n - 1]?.laid),
       add: () => {},
       write: () => {},
+      press: async () => {},
+      toText: (...what) => void shown.push(what),
     });
     pages.follow();
     taking.follow();
@@ -272,12 +328,6 @@ async function setUp() {
     flushSync();
   };
   await settled();
-  const paragraph: Way = {
-    page: 1,
-    box: { name: 'text', nth: 0 },
-    thing: { kind: 'text', place: { element: one, steps: [{ block: 0 }] }, style: 'text' },
-  };
-  const line = { from: 0, to: 11, nth: 0 };
   /** The word of the first text that is taken, and a word of the other, as they are tied. */
   const at = (n: number) => ({ steps: [{ block: 0 }], at: n });
   const words = [
@@ -290,7 +340,8 @@ async function setUp() {
     two,
     taking,
     adjusting,
-    selecting,
+    written,
+    shown,
     tying,
     doing,
     settled,
@@ -303,10 +354,11 @@ async function setUp() {
       page: { page: 1 },
       paragraph,
       line: { ...paragraph, line },
-      word: { ...paragraph, line, word: { from: 0, to: 5, nth: 0 } },
+      word: { ...paragraph, word: { from: 0, to: 5 } },
       box: { page: 1, box: { name: 'side', nth: 0 } },
       image: { page: 1, box: { name: 'side', nth: 0 }, thing: image },
       table: { page: 1, box: { name: 'side', nth: 0 }, table },
+      cell: { page: 1, box: { name: 'side', nth: 0 }, table, cell: [0, 0] },
       equation: { page: 1, box: { name: 'side', nth: 0 }, thing: equation },
       number: { page: 1, box: { name: 'number', nth: 0 } },
     } satisfies Record<string, Way>,
@@ -332,7 +384,7 @@ type There = Awaited<ReturnType<typeof setUp>>;
 
 /** How something is come to that an action is done with, and what it changes in the project. */
 interface Case {
-  /** What there is before it: what is taken, words that are marked, a tie. */
+  /** What there is before it: what is taken, a tie. */
   given: (there: There) => Promise<void> | void;
   /** What is done after it, where another press completes it. */
   then?: (there: There) => Promise<void> | void;
@@ -369,6 +421,29 @@ const captionOf = (thing: 'image' | 'table' | 'equation', text: string[]): Case 
     expect([said().text.slice(1), is()]).toEqual([['f', 't', 'e'], false]);
     project.undo();
   },
+});
+/** Shown in the text: a word where the cursor is, and what stands in the second text at its beginning. */
+const inText = (
+  thing: 'paragraph' | 'word' | 'image' | 'table' | 'equation' | 'cell',
+  steps: Step[],
+): Case => ({
+  given: ({ take, ways }) => take(ways[thing]),
+  changes: ({ shown, one, two }) => {
+    const inFirst = thing === 'paragraph' || thing === 'word';
+    const at = inFirst ? 2 : 0;
+    expect(shown).toEqual([[{ element: inFirst ? one : two, steps }, at, at]]);
+  },
+  nothing: true,
+});
+const fieldIn = (thing: 'paragraph' | 'word'): Case => ({
+  given: ({ take, ways }) => take(ways[thing]),
+  then: () => {
+    const items = menuState.current!.items.filter((item) => 'action' in item);
+    (items[0] as { action(): void }).action();
+    closeMenu();
+  },
+  changes: ({ written: now }) => expect(now.text().firstChild!.firstChild!.type.name).toBe('field'),
+  nothing: true,
 });
 
 const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
@@ -417,18 +492,45 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
   'image caption': captionOf('image', ['f', 'Figure . ', 't', 'e']),
   'table caption': captionOf('table', ['f', 'Table . ', 't', 'e']),
   'equation caption': captionOf('equation', ['f', 't', 'e', '()']),
+  // It is the line that the cursor is on.
   'paragraph pageEnds': {
-    given: ({ take, ways }) => take(ways.line),
+    given: ({ take, ways }) => take(ways.paragraph),
     changes: ({ said, doing }) => {
       expect(said().adjusted).toEqual([{ on: 'line', said: { pageEnds: true } }]);
       expect(doing.list().find((one) => one.id === 'pageEnds')?.on).toBe(true);
     },
   },
   'word copy': {
-    given: ({ selecting }) => void (selecting.has = true),
-    changes: ({ selecting }) => expect(selecting.copied).toBe(1),
+    given: async ({ take, ways, written: now }) => {
+      const at = now.head;
+      now.mark = { from: { ...at, at: 0 }, to: { ...at, at: 5 } };
+      await take(ways.word);
+    },
+    changes: ({ written: now }) => expect(now.copied).toBe(1),
     nothing: true,
   },
+  // What a field is to be is asked in a menu, and it comes where the cursor is.
+  'paragraph field': fieldIn('paragraph'),
+  'word field': fieldIn('word'),
+  // Of a paragraph it is the word that the cursor is in.
+  'paragraph tie': {
+    given: ({ take, ways }) => take(ways.paragraph),
+    then: ({ tying }) => tying.pressAt({ page: 1, x: 210, y: 55 }),
+    changes: ({ said }) => expect(said().adjusted.map((one) => one.on)).toEqual(['tie', 'tie']),
+  },
+  'paragraph untie': {
+    given: async (there) => {
+      tied(there);
+      await there.take(there.ways.paragraph);
+    },
+    changes: ({ said }) => expect(said().adjusted).toEqual([]),
+  },
+  'paragraph goToText': inText('paragraph', [{ block: 0 }]),
+  'word goToText': inText('word', [{ block: 0 }]),
+  'image goToText': inText('image', [{ block: 1 }]),
+  'table goToText': inText('table', [{ block: 2 }]),
+  'equation goToText': inText('equation', [{ block: 3 }]),
+  'cell goToText': inText('cell', [{ block: 2 }, { cell: [0, 0] }, { block: 0 }]),
   'word tie': {
     given: ({ take, ways }) => take(ways.word),
     // It waits for a word in another text, which is then pressed.
@@ -474,7 +576,7 @@ const CASES: Partial<Record<`${Thing} ${ActionId}`, Case>> = {
  * `docs/plans/working-with-the-pages.md`). It stands in the table already, and is grey. **This list
  * may only grow shorter**: what is taken out of it gets its case above.
  */
-const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 7 | 8 | 9 | 10>> = {
+const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 8 | 9 | 10>> = {
   'document paste': 8,
   'page copy': 8,
   'page paste': 8,
@@ -495,11 +597,6 @@ const NOT_YET: Partial<Record<`${Thing} ${ActionId}`, 7 | 8 | 9 | 10>> = {
   'equation copy': 8,
   'equation paste': 8,
   'equation delete': 8,
-  // A paragraph is what the cursor is in, and a word of it is then at hand.
-  'paragraph field': 7,
-  'paragraph tie': 7,
-  'paragraph untie': 7,
-  'word field': 7,
   'number cut': 8,
   'number copy': 8,
   'number paste': 8,

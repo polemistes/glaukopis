@@ -2,8 +2,8 @@
 // the bar over the pages, opens it at the page that is read, and the side turns
 // to its text. The window has the name of the document and the tools of the pages
 // and nothing else. What is written in the first window comes to its pages; what
-// is adjusted on them is seen in the first, and undone with Ctrl+Z there. A
-// double click on a word selects it in the text of the first window, also from
+// is adjusted on them is seen in the first, and undone with Ctrl+Z there. Go to
+// the text at a word selects it in the text of the first window, also from
 // the library; Show on the page goes to the pages in the second; the side moved
 // to an element that is typeset by itself, and to another document, is followed. Put back into the
 // window closes it, and the side has its pages where they stood; its size is
@@ -16,7 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, clickInto, drawn, remade, says, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, remade, says, scroller, toText, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -63,16 +63,6 @@ const size = (app) => app.exec(`return [innerWidth, innerHeight]`);
 /** The children of the core that keep pages. */
 const children = (app) => app.memory().filter((p) => p.name === 'pages-serve').length;
 const fieldOf = async (app) => Number(((await takenNow(app))?.facts.find((f) => /^Size /.test(f)) ?? '').replace(/[^\d.]/g, ''));
-/** Two presses at a place of the pages. */
-const doubleClickAt = (app, { x, y }) =>
-  app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const name of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'])
-       el.dispatchEvent(name.startsWith('pointer') ? new PointerEvent(name, at) : new MouseEvent(name, at));`,
-    x,
-    y,
-  );
 /** Closes a window as its × does. */
 const shut = (app, label) =>
   app.exec(`window.__TAURI_INTERNALS__.invoke('plugin:window|close', { label: arguments[0] }).catch(() => {}); return null;`, label);
@@ -159,7 +149,7 @@ try {
 
   // --- to the text and back ---
   const toWord = async (start) => {
-    await doubleClickAt(app, await wordAt(app, start));
+    await toText(app, await wordAt(app, start));
     await app.switchTo(first);
     return until(`“${start}” in the text`, async () => {
       const is = await selected(app).catch(() => null);
@@ -168,7 +158,7 @@ try {
   };
   const chosen = await toWord('Paragraph2x3');
   await app.screenshot('pages-window-5-word-in-the-text');
-  check('a double click selects the word in the text of the first window', chosen.words.startsWith('Paragraph2x3') && chosen.writing, JSON.stringify(chosen));
+  check('Go to the text selects the word in the text of the first window', chosen.words.startsWith('Paragraph2x3') && chosen.writing, JSON.stringify(chosen));
   check('which stays one side', (await side(app)).sides === 1);
   const inText = (start) => app.exec(`const p = [...document.querySelectorAll('.text-view p')].find((p) => p.textContent.includes(arguments[0])); p?.scrollIntoView({ block: 'center' }); return p;`, start);
   await inText('Paragraph0x3');
@@ -186,7 +176,7 @@ try {
   await app.waitGone('.text-view', 8000);
   await app.switchTo(second);
   const fromLibrary = await toWord('Paragraph1x4');
-  check('from the library a double click goes to the text too', fromLibrary.words.startsWith('Paragraph1x4'), JSON.stringify(fromLibrary));
+  check('from the library it goes to the text too', fromLibrary.words.startsWith('Paragraph1x4'), JSON.stringify(fromLibrary));
 
   // --- the side is followed ---
   await app.switchTo(first);

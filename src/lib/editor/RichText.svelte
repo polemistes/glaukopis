@@ -5,6 +5,7 @@
     TextSelection,
     AllSelection,
     type Command,
+    type Transaction,
   } from 'prosemirror-state';
   import { CellSelection } from 'prosemirror-tables';
   import { insertPoint } from 'prosemirror-transform';
@@ -16,6 +17,7 @@
   import type * as Y from 'yjs';
   import type { Came, TextHolder } from './holder';
   import type { Captioned } from '$lib/project/model/captions';
+  import type { RectLike } from '$lib/ui/floating';
   import type { RefRecord } from '$lib/project/model/types';
   import { library } from '$lib/references/library.svelte';
   import type { ResolvedPos, Slice } from 'prosemirror-model';
@@ -23,6 +25,7 @@
   import { insertCitation } from './base/commands';
   import { bodyPlugins, placeholder as placeholderPlugin, titlePlugins } from './plugins';
   import {
+    anchorOf,
     type KeyAction,
     editorUi,
     rectAt,
@@ -117,8 +120,13 @@
     onblur?: (view: EditorView) => void;
     /** Called once `autofocus` has put the cursor in the editor. */
     onready?: (view: EditorView) => void;
-    /** Called when the selection or the text changes, for toolbars. */
-    onstate?: (view: EditorView) => void;
+    /** Called when the selection or the text changes, with what changed it: for toolbars, and for what follows the text. */
+    onstate?: (view: EditorView, transactions: readonly Transaction[]) => void;
+    /**
+     * Where a place in the text is seen, where that is not in the editor itself: it is then written
+     * in and not seen, as on the pages. Nothing is scrolled for it, and nothing is dropped on it.
+     */
+    seenAt?: (pos: number) => RectLike | null;
     class?: string;
   }
 
@@ -138,6 +146,7 @@
     onblur,
     onready,
     onstate,
+    seenAt,
     class: className = '',
   }: Props = $props();
 
@@ -414,7 +423,7 @@
         if (node?.type.name === 'citation') {
           const dom = v.nodeDOM(pos) as HTMLElement | null;
           editorUi.editCitation({
-            anchor: dom?.getBoundingClientRect() ?? rectAt(v, pos),
+            anchor: dom ? anchorOf(v, dom, pos) : rectAt(v, pos),
             items: node.attrs.items,
             mode: node.attrs.mode,
             focus: 0,
@@ -508,8 +517,8 @@
     const { from, to, empty } = state.selection;
     let rect = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
     try {
-      const a = v.coordsAtPos(from);
-      const b = v.coordsAtPos(to);
+      const a = rectAt(v, from);
+      const b = rectAt(v, to);
       const left = Math.min(a.left, b.left);
       const right = Math.max(a.right, b.right);
       rect = {
@@ -562,7 +571,10 @@
     const target = host;
     const f = fragment;
     const schema = kind === 'body' ? bodySchema : titleSchema;
+    const seen = untrack(() => seenAt);
     const hooks = {
+      // Of this editor alone: what is written in a note is seen in its own panel.
+      ...(seen ? { seenAt: (v: EditorView, pos: number) => (v === view ? seen(pos) : null) } : {}),
       undo: () => holder.undo(),
       redo: () => holder.redo(),
       action: (action: KeyAction, v: EditorView) => untrack(() => onaction?.(action, v) ?? false),
@@ -628,6 +640,7 @@
       return new EditorView(target, {
         state: EditorState.create({ schema, plugins }),
         editable: () => editable,
+        ...(seen ? { handleScrollToSelection: () => true } : {}),
         nodeViews:
           kind === 'body'
             ? {
@@ -726,8 +739,9 @@
           // What tells of the cursors of others is dispatched a moment after
           // it was asked for, when the editor may have been closed.
           if (v.isDestroyed) return;
-          v.updateState(v.state.apply(tr));
-          onstate?.(v);
+          const { state, transactions } = v.state.applyTransaction(tr);
+          v.updateState(state);
+          onstate?.(v, transactions);
           if (v.hasFocus()) report(v);
         },
       });
@@ -808,7 +822,7 @@
   style:--annotations-gap-beside={gaps.beside}
   use:dropTarget={{
     accepts: ['references', PICTURES_DRAGGED, ...(holder.drops?.accepts ?? [])],
-    disabled: kind !== 'body',
+    disabled: kind !== 'body' || !!seenAt,
     ondrop: (event) => {
       if (!view) return;
       const at = view.posAtCoords({ left: event.x, top: event.y });

@@ -1,6 +1,5 @@
-// Words selected on the pages by dragging over them (typesetting anew, step
-// 27a): a drag from a line of one paragraph over the end of a page into the
-// next paragraph on the next page selects the words it goes over, drawn on
+// Words marked on the pages by dragging over them, over more than one text: a drag from a line of one paragraph over the end of a page into the
+// next paragraph on the next page marks the words it goes over, drawn on
 // both pages; Ctrl+C puts them on the clipboard as they are in the text and
 // nothing more, a word divided by a hyphen at the end of a line whole and a
 // word divided between the two pages whole, the paragraphs apart and no line
@@ -174,7 +173,7 @@ try {
     await sleep(400);
   };
   const lit = () =>
-    app.exec(`return [...${scroller}.querySelectorAll('[data-page]')].filter((p) => p.querySelector('[data-selected]')).map((p) => Number(p.dataset.page))`);
+    app.exec(`return [...${scroller}.querySelectorAll('[data-page]')].filter((p) => p.querySelector('[data-marked]')).map((p) => Number(p.dataset.page))`);
   const taken = () => app.exec(`return !!document.querySelector('[data-taken]')`);
 
   await drag(from, to);

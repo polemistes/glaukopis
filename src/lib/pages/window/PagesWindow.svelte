@@ -6,7 +6,7 @@
    * them (`PagesTools.svelte`), and *Put back into the window*.
    *
    * It shows the document of a side of the window it belongs to, which tells
-   * it of another (`between.ts`). A double click on a word shows that in the
+   * it of another (`between.ts`). *Go to the text* shows a place in the
    * text there. The project is opened here as in any window, so that what is
    * adjusted on the pages goes to all of them, and is undone here.
    */

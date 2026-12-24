@@ -381,7 +381,10 @@ const BOX = [
   on('heading', { ofAll: true, ofText: true }),
   on('asContent'),
   on('continuedOn'),
+  // What that line says, where there is one.
+  of('fields', 'continuedOnSays'),
   on('continuedFrom'),
+  of('fields', 'continuedFromSays'),
   share('shrink', { least: 0.05, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('words', 'textStyle', { none: 'adjust-text-style-as-document' }),

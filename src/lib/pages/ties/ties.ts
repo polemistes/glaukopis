@@ -17,6 +17,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, sameWay } from '$lib/project/model/spots';
 import { newId } from '$lib/util/id';
 import { targetOf } from '../adjusting';
+import { given, type Under } from '../under';
 import type { Way } from '../ways';
 
 /** A word of the writer's text: its element, and from its first letter to the place after its last. */
@@ -88,6 +89,16 @@ export function wordOf(way: Way | null): Word | null {
   if (isMade(target.from.steps)) return null;
   return { element: target.element, from: target.from, to: target.to };
 }
+
+/** The word that lies under a point of a page, where it is one that can be tied. */
+export const wordUnder = (way: Under | null): Word | null =>
+  way?.word && way.thing && !given(way.word) && way.thing.kind !== 'note'
+    ? wordOf({
+        page: 0,
+        thing: way.thing,
+        word: { from: way.word[2], to: way.word[3] },
+      })
+    : null;
 
 /** Whether a half of a tie is at some of the letters of a word. */
 export function isAt(half: Adjusted, word: Word): boolean {

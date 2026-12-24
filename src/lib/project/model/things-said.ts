@@ -5,7 +5,7 @@
  * follows the thing only while it is the same thing there; and the binding of
  * the editor makes a new one wherever a thing is moved, so that what was kept
  * at the old no longer finds it. It is therefore taken, with its places counted
- * from the thing, and put at the thing it is now (`project/things-moved.ts`).
+ * from the thing, and put at the thing it is now (`editor/things-moved.ts`).
  * So is what is said of its captions, which are paragraphs beside it and go
  * along with it: with them it is told how far from the thing they stand.
  *

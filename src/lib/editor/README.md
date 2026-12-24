@@ -10,6 +10,7 @@ caption, a note and the text of a snippet are all written in it.
 | `WritingTools.svelte` | The row of tools over the text |
 | `EditorHost.svelte` | The windows that an editor opens, once in the window: a work to cite, a citation, something to point to, a language, a line |
 | `holder.ts` | What an editor asks of whatever holds its text. It knows nothing else of where the text is kept |
+| `project-holder.ts`, `things-moved.ts` | A project as what holds the texts of its elements; what was said on the pages of a thing that moves in them |
 | `clipboard.ts` | What is copied and pasted |
 | `brackets.ts`, `numbers.ts`, `given-numbers.ts`, `continues.ts`, `parallel.ts`, `ticking.ts`, `refmarks.ts`, `ground.ts`, `hard-space.ts` | One thing each that a text can have |
 | `undo.ts` | Undo by the project's own history |
@@ -23,9 +24,12 @@ Commands, kinds and keys are under it, in `editor/base/`. What a text may hold i
   text maps what it drew, and looks only at the paragraph that was changed
   (`editor/base/changes.ts`). `large` measures it.
 - The holder answers for what is outside the text. Two hold texts now: a project
-  (`project/holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
+  (`project-holder.ts`) and the window *Quick document* (`notebook/window/holder.ts`).
 - What the cursor passes on its way is selected and not opened (`passing` in
   `editor/base/ui.svelte.ts`).
+- An editor may stand where its text is not seen, as when one writes on the pages. What is opened at
+  a place in the text asks where that is by `anchorOf` and `standing` (`editor/base/ui.svelte.ts`), and never the DOM itself: they ask
+  `seenAt` of the editor where it was given one.
 - A paste on Linux comes from the core and not from WebKit (`shell/paste.ts`).
 - A new block or mark in the schema raises `FORM` in `project/model/form.ts`.
 

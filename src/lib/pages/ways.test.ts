@@ -4,13 +4,17 @@ import { tableAt } from './fixtures';
 import {
   holderOf,
   inwards,
+  isText,
   pathOf,
   renewed,
   same,
   stepOf,
   thereOn,
   wayAt,
+  wayInto,
   waysAt,
+  wayToLine,
+  wayToSpace,
   type Step,
   type Way,
 } from './ways';
@@ -78,29 +82,17 @@ function into(map: PageMap, at: [number, number], until?: Step): Way {
 const steps = (way: Way, element?: string) => pathOf(way, element).map(stepOf);
 
 describe('what a click takes', () => {
-  it('the box first, then a step further in for each, and the innermost stays', () => {
+  it('the box first, then the paragraph, which stays: in that the cursor is put', () => {
     const at: [number, number] = [110, 66];
     expect(clicks(one, at)).toEqual({ page: 1, box: { name: 'text', nth: 0 } });
-    expect(stepOf(clicks(one, at, at))).toBe('thing');
-    const lined = clicks(one, at, at, at);
-    expect([stepOf(lined), lined.line]).toEqual(['line', { from: 0, to: 35, nth: 0 }]);
-    const word = clicks(one, at, at, at, at);
-    expect([stepOf(word), word.word]).toEqual(['word', { from: 6, to: 11, nth: 0 }]);
-    expect(same(clicks(one, at, at, at, at, at), word)).toBe(true);
+    const paragraph = clicks(one, at, at);
+    expect([stepOf(paragraph), isText(paragraph)]).toEqual(['thing', true]);
+    expect(same(clicks(one, at, at, at), paragraph)).toBe(true);
+    expect(isText(clicks(one, at))).toBe(false);
   });
 
-  it('the space, between two words', () => {
-    const space = into(one, [95, 66]);
-    expect([stepOf(space), space.space]).toEqual(['space', { from: 5, to: 6, nth: 0 }]);
-    expect(thereOn(space, one, size)[0].area).toMatchObject({ x: 90, y: 60, width: 10 });
-    // And from it to a word of the same line, one step and not two.
-    expect(stepOf(inwards(space, wayAt(one, 110, 66)))).toBe('word');
-  });
-
-  it('what stands beside what is taken, as far in as both are of the same', () => {
-    const other = inwards(into(one, [110, 66]), wayAt(one, 110, 80));
-    expect([stepOf(other), other.line?.from]).toEqual(['line', 36]);
-    const another = inwards(into(one, [110, 66], 'line'), wayAt(one, 110, 136));
+  it('another paragraph of the same box at once', () => {
+    const another = inwards(into(one, [110, 66]), wayAt(one, 110, 136));
     expect([stepOf(another), another.thing?.place.steps]).toEqual(['thing', [{ block: 1 }]]);
   });
 
@@ -135,12 +127,6 @@ describe('what a click takes', () => {
       expect(stepOf(inwards(taken, wayAt(one, 110, 66)))).toBe('box');
   });
 
-  it('a line of a paragraph that goes on from the page before, where that is taken', () => {
-    const next = page(2, box([text(1, 60, [line(50, 60, 36, 6)])]));
-    const on = inwards(into(one, [110, 136], 'thing'), wayAt(next, 110, 66));
-    expect([stepOf(on), on.page]).toEqual(['line', 2]);
-  });
-
   it('a box by its edge, from outside it and just within, and not from within the box that is taken', () => {
     const drawn = box([text(4, 200, [line(50, 200, 0, 6)])], {
       ...{ name: 'drawn', carries: 'element', x: 50, y: 200, width: 300, height: 60 },
@@ -155,9 +141,9 @@ describe('what a click takes', () => {
       [undefined, 'page'],
     ]);
     expect(at(110, 203)[0]).toEqual(['drawn', 'box']);
-    expect(at(110, 203, 'drawn')[0]).toEqual(['drawn', 'word']);
+    expect(at(110, 203, 'drawn')[0]).toEqual(['drawn', 'thing']);
     expect(at(110, 197, 'drawn')[0]).toEqual(['drawn', 'box']);
-    expect(at(110, 206)[0]).toEqual(['drawn', 'word']);
+    expect(at(110, 206)[0]).toEqual(['drawn', 'thing']);
   });
 });
 
@@ -174,7 +160,13 @@ describe('what is left taken where a text is let go of', () => {
 
 describe('the path', () => {
   it('leads from the page to what is taken, and from the page to the document', () => {
-    expect(steps(into(one, [110, 66]))).toEqual(['page', 'box', 'thing', 'line', 'word']);
+    const paragraph = into(one, [110, 66]);
+    expect(steps(paragraph)).toEqual(['page', 'box', 'thing']);
+    expect(steps({ ...paragraph, word: { from: 6, to: 11 } })).toEqual([
+      ...steps(paragraph),
+      'word',
+    ]);
+    expect(steps(wayToLine(one, paragraph, 60)!)).toEqual([...steps(paragraph), 'line']);
     expect(steps({ page: 1 }, 'a')).toEqual(['document', 'element', 'page']);
     expect(steps({ page: 1 })).toEqual(['document', 'page']);
     expect(steps({ over: 'element', element: 'a', page: 1 }, 'a')).toEqual(['document', 'element']);
@@ -190,8 +182,8 @@ describe('the path', () => {
 
   it('gives back what it led through', () => {
     const at: [number, number] = [110, 66];
-    const back = pathOf(into(one, at));
-    expect(same(back[3], into(one, at, 'line'))).toBe(true);
+    const back = pathOf({ ...into(one, at), word: { from: 6, to: 11 } });
+    expect(same(back[2], into(one, at))).toBe(true);
     expect(same(back[1], clicks(one, at))).toBe(true);
   });
 });
@@ -270,12 +262,44 @@ describe('where it stands', () => {
     const map = page(1, box([first, made(7, 400), made(20, 420)]));
     const note = into(map, [60, 426], 'thing');
     expect(note.thing?.cited).toBe(20);
+    // It is no text to write in.
+    expect(isText(note)).toBe(false);
     expect(thereOn(note, map, size).map((there) => there.area.y)).toEqual([420]);
-    // All its words came from the one citation, and are still one and another.
-    const word = into(map, [110, 426]);
-    expect(thereOn(word, map, size)[0].area).toMatchObject({ x: 100, width: 40 });
-    const space = into(map, [145, 426]);
-    expect(thereOn(space, map, size)[0].area).toMatchObject({ x: 140, width: 10 });
+  });
+
+  it('words that are marked on every line that they go over, as far into a word as their letters', () => {
+    const marked: Way = { ...into(one, [110, 66]), word: { from: 33, to: 47 } };
+    const areas = thereOn(marked, one, size).map(({ area }) => [area.y, area.x, area.width]);
+    // From three letters into the last word of the first line, 40 points for five letters, to the end of the second of the next.
+    expect(areas).toEqual([
+      [60, 324, 16],
+      [74, 50, 90],
+    ]);
+    expect(thereOn({ ...marked, word: { from: 900, to: 910 } }, one, size)).toEqual([]);
+  });
+});
+
+describe('where the writer is', () => {
+  const paragraph = into(one, [110, 66]);
+  it('is told by the place of the text, and by the box where it stands in several', () => {
+    const { element, steps } = paragraph.thing!.place;
+    expect(same(wayInto(one, { element, steps }), paragraph)).toBe(true);
+    expect(wayInto(one, { element: 'b', steps })).toBeNull();
+    const two = page(1, box([first]), box([first], { name: 'then' }));
+    expect(wayInto(two, { element, steps }, 'text')?.box?.name).toBe('text');
+    expect(wayInto(two, { element, steps }, 'then')?.box?.name).toBe('then');
+    const map = page(1, box(tableAt(170)));
+    const cell = into(map, [60, 200]);
+    expect(wayInto(map, cell.thing!.place)).toEqual(cell);
+  });
+
+  it('is on a line, and between two words where that alone is marked', () => {
+    expect(wayToLine(one, paragraph, 74)?.line).toEqual({ from: 36, to: 71, nth: 0 });
+    expect(wayToLine(one, paragraph, 500)).toBeNull();
+    const space = wayToSpace(one, paragraph, { from: 5, to: 6 })!;
+    expect([stepOf(space), space.space]).toEqual(['space', { from: 5, to: 6, nth: 0 }]);
+    expect(thereOn(space, one, size)[0].area).toMatchObject({ x: 90, y: 60, width: 10 });
+    expect(wayToSpace(one, paragraph, { from: 4, to: 6 })).toBeNull();
   });
 });
 
@@ -291,7 +315,7 @@ describe('a table', () => {
     const taken = clicks(map, at, at, at, at);
     expect(steps(taken)).toEqual(['page', 'box', 'table', 'cell', 'thing']);
     expect([taken.table?.kind, taken.cell]).toEqual(['table', [1, 0]]);
-    expect(steps(into(map, at))).toEqual(['page', 'box', 'table', 'cell', 'thing', 'line', 'word']);
+    expect(same(into(map, at), taken)).toBe(true);
     // The words stand at the left of their cell: beside them it is their paragraph all the same.
     expect(into(map, [130, 204]).thing?.place.steps.at(-1)).toEqual({ block: 0 });
     expect(steps(into(map, [60, 155], 'thing'))).toEqual(['page', 'box', 'thing']);
@@ -338,11 +362,11 @@ describe('a table', () => {
     );
     const next = page(2, box(tableAt(60, [0, 2])));
     const at: [number, number] = [60, 410];
-    const word = into(both, at);
-    const its = pathOf(word)[3];
+    const paragraph = into(both, at);
+    const its = pathOf(paragraph)[3];
     expect(stepOf(its)).toBe('cell');
     expect(thereOn(its, both, size).map((there) => there.area.y)).toEqual([400, 60]);
-    expect(thereOn(word, next, size)).toHaveLength(1);
+    expect(thereOn(paragraph, next, size)).toHaveLength(1);
     expect(same(its, pathOf(into(next, [60, 70]))[3])).toBe(true);
     expect(same(its, pathOf(into(next, [260, 70]))[3])).toBe(false);
     // Of two pieces of it in one box, what is in one is of the cell there.
@@ -376,28 +400,27 @@ describe('a table', () => {
 });
 
 describe('when the pages are made anew', () => {
-  const word = into(one, [110, 80]);
+  const paragraph = into(one, [110, 80]);
+  const word: Way = { ...paragraph, word: { from: 42, to: 47 } };
   /** The same paragraph with its lines ended elsewhere. */
   const anew = page(
     3,
     box([text(0, 60, [line(50, 60, 0, 5), line(50, 74, 30, 5), line(50, 88, 60, 4)])]),
   );
 
-  it('a word is the same on the line it has come to, and that line is its line', () => {
+  it('words are the same wherever they have come to', () => {
     const now = renewed(word, anew, size)!;
     expect([now.page, stepOf(now), now.word]).toEqual([3, 'word', word.word]);
-    expect(now.line).toEqual({ from: 30, to: 59, nth: 0 });
+    expect(thereOn(now, anew, size)[0].area.y).toBe(74);
   });
 
   it('a line is the one its first letter has come to', () => {
-    const { word: _, ...taken } = word;
-    expect(renewed(taken, anew, size)!.line).toEqual({ from: 30, to: 59, nth: 0 });
+    const lined = wayToLine(one, paragraph, 74)!;
+    expect(renewed(lined, anew, size)!.line).toEqual({ from: 30, to: 59, nth: 0 });
   });
 
   it('of a space that a line now ends at, the line is left', () => {
-    const at: [number, number] = [245, 66];
-    const space = into(one, at);
-    expect(space.space).toEqual({ from: 23, to: 24, nth: 0 });
+    const space = wayToSpace(one, into(one, [245, 66]), { from: 23, to: 24 })!;
     expect(stepOf(renewed(space, anew, size)!)).toBe('space');
     const ended = page(1, box([text(0, 60, [line(50, 60, 0, 4), line(50, 74, 24, 10)])]));
     expect(stepOf(renewed(space, ended, size)!)).toBe('line');
@@ -469,7 +492,7 @@ describe('on the pages the typesetting is tried on', () => {
             line.words.forEach(([x, width], i) => {
               const y = line.y + line.height / 2;
               const at = seen(x + width / 2, y);
-              const word = into(map, at);
+              const taken = into(map, at);
               const inTable = thing.place.steps.some((s) => typeof s === 'object' && 'cell' in s);
               // The number of a name is taken by itself, and goes no further in: where it stands with its name, there.
               const name = thing.place.steps.length === 1 && thing.place.steps[0] === 'name';
@@ -479,12 +502,12 @@ describe('on the pages the typesetting is tried on', () => {
                   .lines!.slice(0, thing.lines!.indexOf(line))
                   .some((l) => l.words.some(own));
                 if (!before && !line.words.slice(0, i + 1).some(own)) {
-                  expect(steps(word)).toEqual(['page', 'box', 'thing']);
-                  expect(word.thing).toMatchObject({
+                  expect(steps(taken)).toEqual(['page', 'box', 'thing']);
+                  expect(taken.thing).toMatchObject({
                     place: { element: thing.place.element, steps: ['number'] },
                     style: `${thing.style}-sign`,
                   });
-                  const there = thereOn(word, map, size);
+                  const there = thereOn(taken, map, size);
                   expect(
                     there.some((t) => t.area.x <= x && t.area.x + t.area.width >= x + width),
                   ).toBe(true);
@@ -492,25 +515,29 @@ describe('on the pages the typesetting is tried on', () => {
                   return;
                 }
               }
-              expect(steps(word)).toEqual([
+              expect(steps(taken)).toEqual([
                 'page',
                 'box',
                 ...(inTable ? ['table', 'cell'] : []),
                 'thing',
-                'line',
-                'word',
               ]);
-              expect(word.box?.name).toBe(box.name);
-              expect(word.thing).toMatchObject({ kind: thing.kind, style: thing.style });
+              expect(taken.box?.name).toBe(box.name);
+              expect(taken.thing).toMatchObject({ kind: thing.kind, style: thing.style });
+              // The word itself, as it is where it is marked.
+              if (line.words[i][3] <= line.words[i][2]) return;
+              const word = { ...taken, word: { from: line.words[i][2], to: line.words[i][3] } };
               const there = thereOn(word, map, size);
-              expect(there.some((t) => t.area.x === x && t.area.width === width)).toBe(true);
+              expect(
+                there.some(
+                  (t) => t.area.x <= x + 0.01 && t.area.x + t.area.width >= x + width - 0.01,
+                ),
+              ).toBe(true);
               words++;
 
               const next = line.words[i + 1];
               const gap = next ? next[0] - x - width : 0;
-              if (gap <= 0.07 * line.height) return;
-              const between = seen(x + width + gap / 2, y);
-              const space = into(map, between);
+              if (gap <= 0.07 * line.height || next[2] <= line.words[i][3]) return;
+              const space = wayToSpace(map, taken, { from: line.words[i][3], to: next[2] })!;
               expect(stepOf(space)).toBe('space');
               const stands = thereOn(space, map, size).map((t) => t.area);
               expect(stands.some((a) => Math.abs(a.x - x - width) < 0.01)).toBe(true);

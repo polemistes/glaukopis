@@ -121,10 +121,18 @@ function* standing<N>(r: Reading<N>, steps: Step[], node: N): Generator<Standing
   }
 }
 
-/** Every text and every thing that a part of a text holds, in their order, each with the way to it. */
-export function* texts<N>(r: Reading<N>, parent: N, steps: Step[] = []): Generator<Standing<N>> {
+/**
+ * Every text and every thing that a part of a text holds, in their order, each with the way to it.
+ * With `within`, only of the blocks that it takes: the others are counted, and not gone into.
+ */
+export function* texts<N>(
+  r: Reading<N>,
+  parent: N,
+  steps: Step[] = [],
+  within: (block: N, n: number) => boolean = () => true,
+): Generator<Standing<N>> {
   for (const [n, node] of blocks(r, parent).entries())
-    yield* standing(r, [...steps, { block: n }], node);
+    if (within(node, n)) yield* standing(r, [...steps, { block: n }], node);
 }
 
 /** The name of an element, which is a text of one line. */
@@ -147,7 +155,10 @@ export const isMade = (steps: readonly Step[]): boolean =>
 
 /** What stands at the end of a way; nothing where there is none. */
 export function at<N>(r: Reading<N>, parent: N, steps: readonly Step[]): Standing<N> | null {
-  const all = steps[0] === 'name' ? name(r, parent) : texts(r, parent);
+  const [step] = steps;
+  const inBlock = (_: N, n: number) =>
+    typeof step === 'object' && 'block' in step && step.block === n;
+  const all = step === 'name' ? name(r, parent) : texts(r, parent, [], inBlock);
   for (const one of all) if (sameWay(one.steps, steps)) return one;
   return null;
 }

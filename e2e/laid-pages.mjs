@@ -3,8 +3,8 @@
 // boxes are not drawn in the window before step 19. A text goes on from box
 // to box and from page to page, round a picture over the edges of two; the
 // small text between has no name; what has no box stands on the pages after
-// them. A word in a box is taken by a click and told of with its box, a double
-// click goes to it in the text, what is written in the text is seen in the box
+// them. A word in a box is taken by a click and told of with its box, Go to
+// the text selects it there, what is written in the text is seen in the box
 // and on no other page.
 // Screenshots in e2e/output/laid-<what>.png.
 
@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, clickInto, drawn, letGo, maps, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, letGo, maps, remade, says, scroller, stamps, thingsOn, toText, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -85,20 +85,14 @@ try {
 
   // ---- written in beside it ----
   const were = (await stamps(app)).split(',');
-  // Two presses on a word select it in the text beside, where it is written over.
+  // Go to the text at a word selects it in the text beside, where it is written over.
   const word = await wordAt(app, 'Between');
-  await app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const name of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'])
-       el.dispatchEvent(name.startsWith('pointer') ? new PointerEvent(name, at) : new MouseEvent(name, at));`,
-    word.x, word.y,
-  );
+  await toText(app, word);
   const there = await until('the word selected in the text', async () => {
     const said = await app.exec(`return document.activeElement?.closest?.('.ProseMirror') ? String(getSelection()) : ''`);
     return said.startsWith('Between') ? said : null;
   }, 10000).catch(() => null);
-  check('a double click on it selects it in the text', !!there, String(there));
+  check('Go to the text selects it there', !!there, String(there));
   await remade(app, () => app.keys('Among '));
   const are = (await stamps(app)).split(',');
   const changed = are.flatMap((stamp, n) => (stamp === were[n] ? [] : [n + 1]));

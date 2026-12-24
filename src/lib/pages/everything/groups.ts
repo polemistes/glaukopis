@@ -8,7 +8,13 @@
 
 import type { AllTold, MapBox } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
-import { captionRead, type CaptionSaid } from '$lib/document/captions';
+import {
+  captionRead,
+  wordsOfFields,
+  wordsWithFields,
+  type CaptionSaid,
+} from '$lib/document/captions';
+import type { Inline } from '$lib/api/text';
 import { asStep, fromStep } from '$lib/document/design-paths';
 import { GROUPS as KINDS, kindName } from '$lib/editor/base/kinds';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
@@ -178,7 +184,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('place', 'across grid'),
   ],
   'text-box': [
-    group('', 'continuedOn continuedFrom'),
+    group('', 'continuedOn continuedOnSays continuedFrom continuedFromSays'),
     group('', 'boxWidth boxHeight around boxAway columns standsInBox textOrder shrink textStyle'),
     group('places', 'mirror from panel fromInner fromOuter fromTop fromFoot boxMost order turn'),
     set('columns'),
@@ -193,7 +199,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   box: [
-    group('', 'same continuedOn continuedFrom heading anew'),
+    group('', 'same continuedOn continuedOnSays continuedFrom continuedFromSays heading anew'),
     group('', 'boxWidth boxHeight around boxAway asContent standsInBox shrink textStyle'),
     group(
       'places',
@@ -625,6 +631,9 @@ function special(
       const { value, said } = beginsRead(captionRead(look[SETTINGS[id].names![0]]), about);
       return { value, spread: (now) => [said(now as CaptionSaid)] };
     }
+    case 'continuedOnSays':
+    case 'continuedFromSays':
+      return lineSaid(id, look[id], about);
     case 'panels':
       return { value: panelsOf(look.panels) };
     // A box stands in no more panels than its page has, or in the one it is said to.
@@ -640,6 +649,31 @@ function special(
     default:
       return {};
   }
+}
+
+/**
+ * What the line says that a box prints where its text goes on on another page, or comes from one: the words of the
+ * language of the document, with the number of that page, until others are written.
+ */
+function lineSaid(
+  id: 'continuedOnSays' | 'continuedFromSays',
+  said: unknown,
+  { project, at }: About,
+): Partial<Dial> {
+  const { language } = project.documentOf(at).settings;
+  const [word, page] =
+    id === 'continuedOnSays'
+      ? ['document-continued-on', '{next}']
+      : ['document-continued-from', '{previous}'];
+  const usual = `${term(language, word) ?? ''} ${page}`;
+  const value = Array.isArray(said) && said.length ? wordsOfFields(said as Inline[]) : usual;
+  return {
+    value,
+    spread: (now) => {
+      const words = String(now);
+      return [words.trim() && words !== usual ? wordsWithFields(words, language) : undefined];
+    },
+  };
 }
 
 /** Whether a box stands mirrored on the two sides of the spine, which is said at the left alone. */
@@ -699,7 +733,16 @@ function applies(id: string, taken: Taken): boolean {
 }
 
 /** What is said of the text in a box, and of a box that comes on more pages than one. */
-const OF_TEXTS = new Set(['same', 'continuedOn', 'continuedFrom', 'heading', 'anew', 'mirror']);
+const OF_TEXTS = new Set([
+  'same',
+  'continuedOn',
+  'continuedOnSays',
+  'continuedFrom',
+  'continuedFromSays',
+  'heading',
+  'anew',
+  'mirror',
+]);
 function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
   const box = there!.box!;
   // One that a page alone has comes on no other, nor stands at another side there.
@@ -717,6 +760,10 @@ function hasIt(id: string, { there, alone, map, told }: Taken): boolean {
       return ofElement && !image;
     case 'anew':
       return ofElement;
+    // What a line says is said where there is one.
+    case 'continuedOnSays':
+    case 'continuedFromSays':
+      return told?.look[id.replace(/Says$/, '')] === true && !box.same && !image;
     default:
       return !box.same && !image && (ofElement || box.carries === 'text');
   }

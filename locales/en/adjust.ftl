@@ -311,6 +311,8 @@ adjust-field-number = Number
 adjust-field-count = Count
 adjust-field-name = Name
 adjust-field-page = Page number
+adjust-field-next = Page of the next box
+adjust-field-previous = Page of the previous box
 adjust-field-title = Title
 adjust-field-author = Author
 # Of what captions begin with: the name and the number of what stands over it in the document, as the writer calls that: Chapter.
@@ -551,7 +553,12 @@ adjust-heading = Heading
 adjust-as-content = As high as its text
 # The line that a box prints at its foot where its text goes on on another page, and the one at its top where it comes from one. Switches.
 adjust-continued-on = Continued on page
+# What that line says, in a field under the switch: words with the number of the page in them.
+adjust-continued-on-says = Words
+    .also = continued on page
 adjust-continued-from = Continued from page
+adjust-continued-from-says = Words
+    .also = continued from page
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Shrink to fit, down to
 # Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.

@@ -18,7 +18,7 @@ import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount } from 'svelte';
 import { currentProject } from '$lib/editor/base/references.svelte';
 import { tableWidth, type Stand } from '$lib/project/model/schema';
-import { hooksOf } from '$lib/editor/base/ui.svelte';
+import { anchorOf, hooksOf, standing } from '$lib/editor/base/ui.svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
 import { groupAt, setCaption } from '$lib/editor/base/captions';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
@@ -136,6 +136,8 @@ function seenIn(el: HTMLElement): RectLike {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const flow = getComputedStyle(p).overflowY;
     if (flow !== 'auto' && flow !== 'scroll' && flow !== 'hidden') continue;
+    // An editor that is not seen, as that of the pages, is cut to a line: its table is seen elsewhere.
+    if (getComputedStyle(p).opacity === '0') continue;
     const r = p.getBoundingClientRect();
     top = Math.max(top, r.top);
     bottom = Math.min(bottom, r.bottom);
@@ -299,7 +301,10 @@ export class TableTools {
     if (this.#panel || !this.now) return;
     // Beside the table where there is room, and under it otherwise; the
     // table is found anew each time, since it is drawn anew as it changes.
-    const drawn = () => this.#drawn();
+    const drawn = () => {
+      const dom = this.#drawn();
+      return dom && standing(this.view, dom, () => this.now?.pos);
+    };
     const panel = new Panel(drawn, t('tables-table'), 'table-panel', drawn);
     this.#panel = panel;
     this.#panelMounted = mount(TablePanel, {

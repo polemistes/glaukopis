@@ -30,11 +30,12 @@ import SendToBack from '@lucide/svelte/icons/send-to-back';
 import SeparatorHorizontal from '@lucide/svelte/icons/separator-horizontal';
 import Shapes from '@lucide/svelte/icons/shapes';
 import Square from '@lucide/svelte/icons/square';
+import Text from '@lucide/svelte/icons/text';
 import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Undo2 from '@lucide/svelte/icons/undo-2';
 import Unlink from '@lucide/svelte/icons/unlink';
-import type { Laying, MapBox } from '$lib/api/pages';
+import type { Laying, MapBox, TextPlace } from '$lib/api/pages';
 import { addCaptions, canAddCaptions, newCaption } from '$lib/document/captions';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -43,18 +44,22 @@ import type { Added } from '../adding/adding';
 import { captionedOf, targetOf } from '../adjusting';
 import type { Adjusting } from '../adjusting.svelte';
 import { boxToLetGo } from '../boxes/letting-go';
+import { samePlace } from '../under';
 import { endPage, letPageEndGo, pageEndsAt } from '../ending/ending';
 import { laying } from '../laying';
 import type { Pages } from '../pages.svelte';
 import { canGo, moveBy, runName } from '../row/row';
-import type { Selecting } from '../selecting/selecting.svelte';
-import type { Taking } from '../taking.svelte';
+import type { Point, Taking } from '../taking.svelte';
 import { goesOn } from '../through/going-on';
 import type { GoingOn } from '../through/going-on.svelte';
-import { isWhole, tiesAt, wordOf, type Tie } from '../ties/ties';
+import { isWhole, tiesAt, wordOf, type Tie, type Word } from '../ties/ties';
 import type { Tying } from '../ties/tying.svelte';
-import { same } from '../ways';
+import { heldBy, same, thereOn } from '../ways';
+import type { Writing } from '../writing/writing.svelte';
 import type { On, Thing } from './things';
+import { fieldItems } from '$lib/figures/field-view.svelte';
+import { insertField } from '$lib/editor/base/commands';
+import { openMenu } from '$lib/ui/menu.svelte';
 
 /** What a view of pages lends to what is done on them. */
 export interface Lent {
@@ -64,7 +69,8 @@ export interface Lent {
   pages: Pages;
   taking: Taking;
   adjusting: Adjusting;
-  selecting: Selecting;
+  /** What is written in, as far as something is done with it. */
+  writing: Writes;
   tying: Tying;
   goingOn: GoingOn;
   /** The page in view, counted from 1. */
@@ -73,9 +79,19 @@ export interface Lent {
   lay: (page: number, what: Laying) => void;
   /** Something is to be drawn on a page. */
   add: (what: Added) => void;
-  /** Goes to the text of an element, where it is written. */
+  /** Puts the cursor in the text of an element that the box which is taken was just given. */
   write: (element: string) => void;
+  /** A point of a page is pressed, as by a click there. */
+  press: (point: Point) => Promise<void>;
+  /** Shows in the text what stands at a place there, up to another. */
+  toText: (place: TextPlace, from: number, to: number) => void;
 }
+
+/** What is written in on the pages, as far as what is done with it goes (`writing/writing.svelte.ts`). */
+export type Writes = Pick<
+  Writing,
+  'mark' | 'across' | 'head' | 'copy' | 'word' | 'line' | 'with' | 'seen' | 'isOnMark' | 'takeLine'
+>;
 
 export interface Action {
   /** The message with its name; what stands after `.also` there is what it is found by besides. */
@@ -146,19 +162,60 @@ const boxOf = (lent: Lent, on: On): MapBox | null =>
 
 // ---- of words ----
 
-/** The tie that is taken, or that the word which is taken has a half of. */
-function tieOf({ tying }: Lent, { thing, way }: On): Tie | null {
-  if (thing === 'tie') return tying.tie;
-  const word = wordOf(way);
+/** The word that is marked, or that the cursor is in, where it is one that can be tied. */
+function wordAt(lent: Lent, on: On): Word | null {
+  if (!isTaken(lent, on)) return wordOf(on.way);
+  const at = on.thing === 'paragraph' ? lent.writing.word() : null;
+  const { page, thing } = on.way ?? {};
+  if (!at || !page || !thing) return wordOf(on.way);
+  return wordOf({ page, thing: { ...thing, place: at }, word: { from: at.from, to: at.to } });
+}
+
+/** The tie that is taken, or that the word which is marked, or that the cursor is in, has a half of. */
+function tieOf(lent: Lent, on: On): Tie | null {
+  const { tying } = lent;
+  if (on.thing === 'tie') return tying.tie;
+  const word = wordAt(lent, on);
   return (word && tiesAt(tying.ties.filter(isWhole), word)[0]) ?? null;
 }
 
-/** What says that the page ends after the line that is taken, and where that is said. */
+/** What says that the page ends after the line that is taken, or that the cursor is on, and where that is said. */
 function endOf(lent: Lent, on: On) {
-  const { adjusting, project } = lent;
+  const { adjusting, project, pages, writing } = lent;
   const now = adjusting.now;
-  const target = now && isTaken(lent, on) ? targetOf(now) : null;
-  return target?.on === 'line' ? { target, said: pageEndsAt(project, target, now?.map) } : null;
+  if (!now || !isTaken(lent, on)) return null;
+  let [target, map] = [targetOf(now), now.map];
+  const line = target?.on === 'paragraph' ? writing.line() : null;
+  const page = line && pages.pages[line.way.page - 1];
+  if (line && page) {
+    map = line.map;
+    target = targetOf({ way: line.way, map, there: thereOn(line.way, map, page)[0] });
+  }
+  return target?.on === 'line' ? { target, said: pageEndsAt(project, target, map) } : null;
+}
+
+// ---- of a text ----
+
+/** Whether a field can be put in where the cursor is. */
+const takesField = ({ writing }: Lent): boolean => {
+  let can = false;
+  writing.with((view) => (can = insertField({ says: 'page' })(view.state)));
+  return can;
+};
+
+/** Where in the text something that is taken stands: at the cursor, where that is in it. */
+function placeOf(
+  { writing }: Lent,
+  { way }: On,
+): { place: TextPlace; from: number; to: number } | null {
+  const { mark, head } = writing;
+  const place = way ? heldBy(way)?.place : null;
+  if (!way || !place?.element) return null;
+  if (mark && samePlace(mark.from, place)) return { place, from: mark.from.at, to: mark.to.at };
+  const at = head && samePlace(head, place) ? head.at : 0;
+  // A cell that is taken is opened at its beginning.
+  const steps = way.cell && !way.thing ? [{ cell: way.cell }, { block: 0 }] : [];
+  return { place: { ...place, steps: [...place.steps, ...steps] }, from: at, to: at };
 }
 
 // ---- of what can have a caption ----
@@ -174,8 +231,8 @@ export const ACTIONS = {
     name: 'doing-copy',
     icon: Copy,
     keys: 'pages-copy',
-    can: ({ selecting }, { marked }) => !!marked && selecting.has,
-    run: ({ selecting }) => selecting.copy(),
+    can: ({ writing }, { thing }) => thing === 'word' && !!writing.mark,
+    run: ({ writing }) => writing.copy(),
   },
   paste: {
     name: 'doing-paste',
@@ -237,13 +294,27 @@ export const ACTIONS = {
     can: ({ project, at }) => canAddCaptions(project, at),
     run: ({ project, at, adjusting }) => adjusting.change(() => addCaptions(project, at)),
   },
-  field: { name: 'doing-field', icon: Brackets, can: never, run: nothing },
+  // What it can be is asked beside the cursor, where it comes.
+  field: {
+    name: 'doing-field',
+    icon: Brackets,
+    can: (lent) => takesField(lent),
+    run: ({ writing }) =>
+      void writing.with((view) => {
+        const at = writing.seen();
+        if (at) openMenu(at, fieldItems(view));
+      }),
+  },
   tie: {
     name: 'pages-tie',
     icon: Link,
-    can: (_, { way }) => !!wordOf(way),
+    can: (lent, on) => !!wordAt(lent, on),
     // Pressed again while the other word is waited for, nothing is tied.
-    run: ({ tying }) => (tying.waiting ? tying.giveUp() : tying.begin()),
+    run: (lent, on) => {
+      const word = wordAt(lent, on);
+      if (lent.tying.waiting) lent.tying.giveUp();
+      else if (word) lent.tying.begin(word);
+    },
     on: ({ tying }) => !!tying.waiting,
   },
   untie: {
@@ -270,6 +341,15 @@ export const ACTIONS = {
     },
     on: (lent, on) => !!endOf(lent, on)?.said.length,
   },
+  goToText: {
+    name: 'doing-go-to-text',
+    icon: Text,
+    can: (lent, on) => !!placeOf(lent, on),
+    run: (lent, on) => {
+      const at = placeOf(lent, on);
+      if (at) lent.toText(at.place, at.from, at.to);
+    },
+  },
   // The number of an element stands with its name again.
   toName: {
     name: 'pages-back-to-name',
@@ -287,12 +367,12 @@ export const HAS: Readonly<Record<Thing, readonly ActionId[]>> = {
   document: ['add', 'paste', 'captions'],
   page: ['add', 'addBefore', 'duplicate', 'copy', 'paste', 'delete', 'earlier', 'later'],
   box: ['cut', 'copy', 'paste', 'delete', 'front', 'back', 'goOn'],
-  image: ['caption', 'cut', 'copy', 'paste', 'delete'],
-  table: ['caption', 'cut', 'copy', 'paste', 'delete'],
-  equation: ['caption', 'cut', 'copy', 'paste', 'delete'],
-  cell: [],
-  paragraph: ['field', 'tie', 'untie', 'pageEnds'],
-  word: ['field', 'copy', 'tie', 'untie'],
+  image: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
+  table: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
+  equation: ['caption', 'cut', 'copy', 'paste', 'delete', 'goToText'],
+  cell: ['goToText'],
+  paragraph: ['field', 'tie', 'untie', 'pageEnds', 'goToText'],
+  word: ['field', 'copy', 'tie', 'untie', 'goToText'],
   number: ['toName', 'cut', 'copy', 'paste', 'delete', 'front', 'back'],
   tie: ['untie'],
   several: ['cut', 'copy', 'paste', 'delete', 'front', 'back'],

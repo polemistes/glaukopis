@@ -37,7 +37,7 @@
   import type { Says } from '$lib/document/window/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
-  import { holderOf } from '$lib/project/holder';
+  import { holderOf } from '$lib/editor/project-holder';
   import { editorUi } from '$lib/editor/base/ui.svelte';
   import { blocksHtml } from '$lib/figures/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';

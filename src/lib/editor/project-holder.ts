@@ -5,15 +5,15 @@
  * the same whenever it is asked for, so that an editor is not made anew.
  */
 
-import type { TextHolder } from '$lib/editor/holder';
+import type { TextHolder } from './holder';
 import { captionBegins } from '$lib/document/captions';
 import { kindBegins, kindKeysAt } from '$lib/document/kinds-said';
-import { kindKeysOf } from '$lib/editor/base/kinds';
+import { kindKeysOf } from './base/kinds';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/files/pictures.svelte';
 import { citationWrittenIn } from '$lib/references/copying';
 import { documents } from '$lib/document/documents.svelte';
-import type { Project } from './model/project.svelte';
+import type { Project } from '$lib/project/model/project.svelte';
 import { thingsMoved } from './things-moved';
 
 const holders = new WeakMap<Project, TextHolder>();

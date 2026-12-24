@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, outputDir, sleep } from './harness.mjs';
-import { takenNow, boxWords, broughtIn, click, drawn, maps, pointer, remade, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, drawn, maps, pointer, remade, scroller, toText, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -200,17 +200,10 @@ try {
   check('dragged again, it is on the third page', at?.page === 3, String(at?.page));
   const letter = (await hook(app, 'drawn()'))[0].from;
   const word = await wordAt(app, 'Source0');
-  await app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const name of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'])
-       el.dispatchEvent(name.startsWith('pointer') ? new PointerEvent(name, at) : new MouseEvent(name, at));`,
-    word.x,
-    word.y,
-  );
+  await toText(app, word);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && document.activeElement?.closest?.('.ProseMirror')`), 10000);
   await sleep(500);
-  // The word that was pressed twice is chosen: the words are written after it, and not in its place.
+  // The word that was gone from is chosen: the words are written after it, and not in its place.
   await app.keys([Key.ArrowRight]);
   await remade(app, () => app.keys(' and the geese went over, crying, toward the south where the sun still was'));
   const after = await drawnBoxOf(note);

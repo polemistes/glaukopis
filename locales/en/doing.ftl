@@ -13,7 +13,7 @@ doing-between = Between the pages and the panel
 doing-applies-to = Applies to
 # At the foot of the panel: a list of all that lies on the page, what is in front first.
 doing-layers = Layers
-# The name of what is taken where words were marked by dragging over them.
+# The name of what is taken where words are marked.
 doing-words = Words
 # In the menu of a right click, over a list of all that lies where the pointer is, of which one can be chosen.
 doing-select = Select
@@ -69,6 +69,9 @@ doing-captions = Add captions
 # Puts in something that the program fills in, as the number of the page.
 doing-field = Field
     .also = page number, title, insert, continued
+# Shows in the text, beside the pages, what stands here.
+doing-go-to-text = Go to the text
+    .also = show, open, edit, text view
 # Takes away the tie that a word has with a word in another text.
 doing-untie = Untie
     .also = loose, tie

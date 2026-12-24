@@ -20,7 +20,8 @@ import { endsThePage } from '../ending/ending';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
 import type { Telling } from '../told/telling.svelte';
-import { stepOf, wayAt } from '../ways';
+import { samePlace, under } from '../under';
+import { stepOf } from '../ways';
 import {
   isWhole,
   sayHolds,
@@ -32,6 +33,7 @@ import {
   unheldOf,
   untie,
   wordOf,
+  wordUnder,
   type Holds,
   type Tie,
   type Word,
@@ -71,7 +73,7 @@ export class Tying {
     setContext(KEY, this);
   }
 
-  /** Lets go of the tie that is taken where anything else is, and of the word that waits where that is no longer taken: called as the view is made. */
+  /** Lets go of the tie that is taken where anything else is, and of the word that waits where its paragraph is no longer: called as the view is made. */
   follow() {
     $effect(() => {
       void this.#taking.takes;
@@ -81,8 +83,11 @@ export class Tying {
       const way = this.#taking.taken;
       untrack(() => {
         const word = this.waiting;
-        const now = wordOf(way);
-        if (word && (!now || !sameWord(now, word))) this.waiting = null;
+        const place = way?.thing?.place;
+        const still =
+          !!place &&
+          samePlace(place, { element: word?.element ?? null, steps: word?.from.steps ?? [] });
+        if (word && !still) this.waiting = null;
       });
     });
     $effect(() => {
@@ -127,6 +132,14 @@ export class Tying {
     if (!way) return [];
     const word = wordOf(way);
     if (word) return tiesAt(whole, word);
+    // Of a paragraph that is written in, those of all its words.
+    const { element, steps } = way.thing?.place ?? {};
+    if (element && steps && stepOf(way) !== 'box')
+      return whole.filter((tie) =>
+        tie.halves.some(
+          (half) => half.element === element && !!half.from && sameWay(half.from.steps, steps),
+        ),
+      );
     if (stepOf(way) !== 'box') return [];
     const box = this.#adjusting.there?.box;
     const elements = new Set(box?.things.flatMap((thing) => thing.place.element ?? []) ?? []);
@@ -135,10 +148,9 @@ export class Tying {
 
   // ---- making one ----
 
-  /** The word that is taken waits for the word it is to be tied to. */
-  begin() {
-    const word = wordOf(this.#taking.taken);
-    if (word) this.waiting = word;
+  /** A word waits for the word it is to be tied to. */
+  begin(word: Word) {
+    this.waiting = word;
   }
 
   /** Nothing is tied. */
@@ -149,7 +161,7 @@ export class Tying {
   /** The word at a point of a page, where one is there that can be tied. */
   async wordAt({ page, x, y }: Point): Promise<Word | null> {
     const map = await this.#pages.map(page);
-    return map ? wordOf(wayAt(map, x, y)) : null;
+    return map ? wordUnder(under(map, x, y)) : null;
   }
 
   /**
@@ -195,9 +207,3 @@ export class Tying {
     this.#adjusting.change(() => untie(this.#project, of));
   }
 }
-
-const sameWord = (a: Word, b: Word) =>
-  a.element === b.element &&
-  sameWay(a.from.steps, b.from.steps) &&
-  a.from.at === b.from.at &&
-  a.to.at === b.to.at;

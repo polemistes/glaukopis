@@ -116,8 +116,10 @@ export function spotAt(doc: Node, pos: number, part: 'title' | 'body'): Omit<Spo
   const root = whole(doc);
   const holds = ({ node: { node, pos: begin } }: Standing<Here>) =>
     begin < pos && pos < begin + node.nodeSize;
+  // Only the block that has the place is gone into, however long the text is.
+  const near = (block: Here) => block.pos <= pos && pos <= block.pos + block.node.nodeSize;
   let found: Standing<Here> | null = null;
-  for (const one of part === 'title' ? name(edited, root) : texts(edited, root)) {
+  for (const one of part === 'title' ? name(edited, root) : texts(edited, root, [], near)) {
     // What stands within another comes after it.
     if (holds(one)) found = one;
     else if (found && one.node.pos >= pos) break;

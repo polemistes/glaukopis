@@ -308,6 +308,18 @@ try {
     ) || (await app.panel.value('continuedOn')) === 'On',
   );
   await app.screenshot('boxes-continued');
+  await app.click(app.panel.within('[data-setting="continuedOnSays"] [role="textbox"]'));
+  await app.press('Home');
+  await app.keys('Look: ');
+  await remade(app, () => app.press('Enter'));
+  const ownWords = (await pages('drawn()')).find((one) => one.box === first)?.said.continuedOnSays;
+  check(
+    'and the writer’s own words in it, with the number of the page',
+    ownWords?.[0]?.text === 'Look: Continued on page ' && ownWords[1]?.says === 'next',
+    JSON.stringify(ownWords),
+  );
+  await app.screenshot('boxes-continued-words');
+  await app.press('Escape');
   await remade(app, () => app.panel.say('heading', true));
   check(
     'Heading prints the name of the element',

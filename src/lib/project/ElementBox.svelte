@@ -14,7 +14,7 @@
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { citationLabel } from '$lib/editor/base/references.svelte';
   import RichText from '$lib/editor/RichText.svelte';
-  import { holderOf } from '$lib/project/holder';
+  import { holderOf } from '$lib/editor/project-holder';
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { editorUi } from '$lib/editor/base/ui.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';

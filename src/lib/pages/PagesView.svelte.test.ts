@@ -152,6 +152,11 @@ vi.mock('$lib/api/pages', () => ({
             ['width', 'height', 'inner', 'outer'].map((name) => [name, `pages/text/${name}`]),
           ),
         },
+  // The texts here are of no element that there is: nothing is written in them (`writing/writing.svelte.test.ts`).
+  pagesNearest: async () => null,
+  pagesLetters: async () => [],
+  pagesFirstIn: async () => null,
+  pagesBoxes: async () => [],
   pagesFont: async () => null,
   pagesDesigns: async () => [],
   pagesLay: async (_: string, page: number, what: Laying) => {
@@ -523,19 +528,6 @@ describe('the pages in a side', () => {
 });
 
 describe('from the pages to the text, and back', () => {
-  const press = (page: HTMLElement, x: number, y: number) =>
-    page.dispatchEvent(new MouseEvent('dblclick', { clientX: x, clientY: y, bubbles: true }));
-
-  it('a word pressed twice is shown in the text, and nothing is where no word is', async () => {
-    const { page, settled } = await setUp();
-    press(page(2), 60, 70);
-    await settled();
-    expect(going.shown).toEqual([[{ element: 'a', steps: [{ block: 2 }], at: 6 }, 11]]);
-    press(page(2), 60, 400);
-    await settled();
-    expect(going.shown).toHaveLength(1);
-  });
-
   it('a letter asked for in the text is gone to, lit for a moment, and taken', async () => {
     const spot = { element: 'a', steps: [{ block: 0 }], at: 3 };
     going.wanted = { project: 'p', side: 'left', spot };
@@ -602,8 +594,6 @@ async function into(
     await all.settled();
   }
 }
-const twice = (page: HTMLElement, x: number, y: number) =>
-  page.dispatchEvent(new MouseEvent('dblclick', { clientX: x, clientY: y, bubbles: true }));
 const over = (page: HTMLElement, x: number, y: number) =>
   page.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
 const press = (of: HTMLElement | null | undefined) => {
@@ -641,7 +631,7 @@ const actions = (target: HTMLElement) =>
   ]);
 
 describe('what is taken of a page', () => {
-  it('is nothing at first, and the panel is of the document; then the box, the paragraph, the line and the word, each with the way in', async () => {
+  it('is nothing at first, and the panel is of the document; then the box, and the paragraph, each with the way in', async () => {
     const { target, page, settled } = await setUp();
     expect(read(target)).toMatchObject({ is: 'document', path: ['Wrath'] });
     const at = [60, 70] as const;
@@ -662,16 +652,6 @@ describe('what is taken of a page', () => {
     ]);
     const marked = () => target.querySelector<HTMLElement>('[data-taken]')!.style;
     expect([marked().left, marked().top, marked().width]).toEqual(['46px', '46px', '308px']);
-
-    click(page(2), ...at);
-    await settled();
-    expect(read(target)!.is).toBe('line');
-    expect(row(target, 'spaces').textContent).toContain('Normal');
-    click(page(2), ...at);
-    await settled();
-    expect(read(target)!.path).toEqual(['Page 2', 'Text box', 'Paragraph', 'Line', 'Word']);
-    expect(settings(target)).toEqual(['font', 'size']);
-    expect(core.asked.at(-1)).toMatchObject({ at: 6, letter: true });
   });
 
   it('is what the way in is clicked at, out to the document, and Escape lets it go', async () => {
@@ -744,20 +724,23 @@ describe('what is taken of a page', () => {
     expect(next()).toBeNull();
     over(page(1), 61, 70);
     await settled();
-    expect(next()!.style.height).toBe('38px');
+    // In a text the cursor goes, which the pointer says.
+    expect([next(), page(1).classList.contains('text')]).toEqual([null, true]);
+    over(page(1), 5, 300);
+    await settled();
+    expect(next()!.style.height).toBe('600px');
     page(1).dispatchEvent(new MouseEvent('pointerleave'));
     flushSync();
-    expect(next()).toBeNull();
+    expect([next(), page(1).classList.contains('text')]).toEqual([null, false]);
   });
 
-  it('a double click goes to the text, and nothing is left taken', async () => {
-    const { target, page, settled } = await setUp();
-    click(page(2), 60, 70);
-    click(page(2), 60, 70, 2);
-    twice(page(2), 60, 70);
-    await settled();
-    expect(going.shown).toHaveLength(1);
-    expect(read(target)!.is).toBe('document');
+  it('is shown in the text by an action, and nothing is left taken', async () => {
+    const all = await setUp();
+    await into(all, 60, 70, 2, 2);
+    press(all.target.querySelector<HTMLElement>('[data-action="goToText"]'));
+    await all.settled();
+    expect(going.shown).toEqual([[{ element: 'a', steps: [{ block: 2 }], at: 0 }, 0]]);
+    expect(read(all.target)!.is).toBe('document');
   });
 
   it('a click beside the pages lets go, and one in the panel does not', async () => {
@@ -927,17 +910,14 @@ describe('a table on a page', () => {
     expect(read(target)!.is).toBe('cell');
   });
 
-  it('opens the text in a cell by a double click, also where that is empty', async () => {
+  it('has the text of a cell opened from that, also where it is empty', async () => {
     core.things = tableAt(50);
-    const { page, settled } = await setUp();
-    twice(page(1), 60, 85);
-    twice(page(1), 200, 85);
-    await settled();
-    const cell = (n: number) => [{ block: 2 }, { cell: [1, n] }, { block: 0 }];
-    expect(going.shown).toEqual([
-      [{ element: 'a', steps: cell(0), at: 0 }, 5],
-      [{ element: 'a', steps: cell(1), at: 0 }, 0],
-    ]);
+    const all = await setUp();
+    await into(all, 200, 85, 3);
+    press(all.target.querySelector<HTMLElement>('[data-action="goToText"]'));
+    await all.settled();
+    const steps = [{ block: 2 }, { cell: [1, 1] }, { block: 0 }];
+    expect(going.shown).toEqual([[{ element: 'a', steps, at: 0 }, 0]]);
   });
 });
 
@@ -956,40 +936,6 @@ describe('what leads somewhere', () => {
   });
   const button = (target: HTMLElement) => target.querySelector<HTMLElement>('[data-leads]');
 
-  it('has a button in the panel at a word, which goes there, lights it and lets go', async () => {
-    core.leads = { spot, at };
-    core.labels = (n) => String(n - 2);
-    const all = await setUp();
-    const { target, view, settled } = all;
-    await into(all, 60, 70);
-    expect(button(target)).toBeNull();
-    await into(all, 60, 70);
-    expect(button(target)!.textContent!.trim()).toBe('Go to page 10');
-    button(target)!.click();
-    await settled();
-    expect(view.pageNow()).toBe(12);
-    expect(target.querySelector('[data-page="12"] [data-lit]')).not.toBeNull();
-    expect(read(target)!.is).toBe('document');
-    // It was told where that stands, and is not sought again.
-    expect(core.sought).toEqual([]);
-  });
-
-  it('an address is shown as it is, and opened by the system; one that could run something is not', async () => {
-    core.leads = { address: 'https://example.org/sea' };
-    const all = await setUp();
-    const { target, page, settled } = all;
-    await into(all, 60, 70, 4);
-    expect(button(target)!.textContent!.trim()).toBe('https://example.org/sea');
-    button(target)!.click();
-    await settled();
-    expect(core.opened).toEqual(['https://example.org/sea']);
-    expect(read(target)!.is).toBe('word');
-    core.leads = { address: 'javascript:alert(1)' };
-    click(page(1), 60, 70, 1, true);
-    await settled();
-    expect([core.opened.length, button(target)]).toEqual([1, null]);
-  });
-
   it('is gone to at once by Ctrl and a click, which is a click as any where nothing leads', async () => {
     const { target, view, page, settled } = await setUp();
     click(page(1), 60, 70, 1, true);
@@ -1002,41 +948,68 @@ describe('what leads somewhere', () => {
     expect(core.asked.at(-1)).toMatchObject({ at: 6, letter: true });
   });
 
-  it('what the program made is opened by a double click where it leads, or else at its element', async () => {
+  it('of what the program made has a button in the panel, and is opened in the text where it leads, or else at its element', async () => {
     core.things = [entry()];
     const all = await setUp();
-    const { target, page, settled } = all;
+    const { target, view, settled } = all;
+    const open = async () => {
+      await into(all, 60, 56);
+      press(target.querySelector<HTMLElement>('[data-action="goToText"]'));
+      await settled();
+    };
     await into(all, 60, 56);
     expect(read(target)!.path).toEqual(['Page 1', 'Text box', 'Entry in the contents']);
     expect(target.querySelector<HTMLElement>('[data-holds]')!.dataset.holds).toBe('everywhere');
     expect(button(target)).toBeNull();
-    twice(page(1), 60, 56);
+    press(target.querySelector<HTMLElement>('[data-action="goToText"]'));
     await settled();
     const made = { element: 'a', steps: [{ block: 0 }, { made: 2 }], at: 0 };
     core.leads = { spot, at };
-    twice(page(1), 60, 56);
-    await settled();
+    await open();
     // What was made is opened at the name of its element (`inWriting`).
     expect(going.shown).toEqual([
-      [made, 5],
+      [made, 0],
       [spot, 4],
     ]);
-    // Taken whole it leads as its words do, and looks as it does.
+    // Taken whole it leads as its words do; gone to, that is lit, and nothing is left taken.
     await into(all, 60, 56);
-    expect(read(target)!.is).toBe('thing');
     expect(button(target)!.textContent!.trim()).toBe('Go to page 12');
+    button(target)!.click();
+    await settled();
+    expect(view.pageNow()).toBe(12);
+    expect(target.querySelector('[data-page="12"] [data-lit]')).not.toBeNull();
+    expect(read(target)!.is).toBe('document');
+    // It was told where that stands, and is not sought again.
+    expect(core.sought).toEqual([]);
+  });
+
+  it('an address is shown as it is, and opened by the system; one that could run something is not', async () => {
+    core.things = [entry()];
+    core.leads = { address: 'https://example.org/sea' };
+    const all = await setUp();
+    const { target, page, settled } = all;
+    await into(all, 60, 56);
+    expect(button(target)!.textContent!.trim()).toBe('https://example.org/sea');
+    button(target)!.click();
+    await settled();
+    expect(core.opened).toEqual(['https://example.org/sea']);
+    expect(read(target)!.is).toBe('thing');
+    core.leads = { address: 'javascript:alert(1)' };
+    click(page(1), 60, 56, 1, true);
+    await settled();
+    expect(core.opened).toHaveLength(1);
   });
 
   it('a note that stands at the end is opened as one at the foot', async () => {
     const steps = [{ block: 0 }, { note: 9 }];
     core.things = [{ ...entry(), kind: 'note', style: 'endnote', place: { element: 'a', steps } }];
     const all = await setUp();
-    const { target, page, settled } = all;
+    const { target, settled } = all;
     await into(all, 60, 56);
     expect(read(target)!.path.at(-1)).toBe('Note');
-    twice(page(1), 110, 56);
+    press(target.querySelector<HTMLElement>('[data-action="goToText"]'));
     await settled();
-    expect(going.shown).toEqual([[{ element: 'a', steps, at: 6 }, 11]]);
+    expect(going.shown).toEqual([[{ element: 'a', steps, at: 0 }, 0]]);
   });
 });
 
@@ -1413,6 +1386,7 @@ describe('the panel beside the pages', () => {
         ['tie', false],
         ['untie', false],
         ['pageEnds', false],
+        ['goToText', true],
       ]);
     });
 

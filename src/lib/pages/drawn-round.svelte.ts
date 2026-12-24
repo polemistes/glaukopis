@@ -50,8 +50,6 @@ export interface Seen {
   onPage(n: number, area: Rect): Rect;
   /** The pages that are in view. */
   view(): readonly number[];
-  /** A frame is begun: what is marked in the text is let go of. */
-  begins(): void;
 }
 
 /** How far the pointer is moved before it draws, in pixels: a hand that clicks is never quite still. */
@@ -94,7 +92,6 @@ export class DrawnRound {
     if (!this.frame) {
       if (Math.hypot(width, height) < STILL) return;
       this.#taking.letGo();
-      this.#seen.begins();
     }
     event.preventDefault();
     this.frame = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), width, height };

@@ -43,6 +43,8 @@ const remade = async (app, does) => {
 /** Takes a page by the tab under it. */
 const take = async (app, n) => {
   await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
+  // The tabs that were drawn before go a moment after.
+  await sleep(300);
   await app.execAsync(`const s = document.querySelector('.pages-view .scroller'); for (let i = 0; i < 80 && !document.querySelector('[data-page-tab="' + arguments[0] + '"]'); i++) { s.scrollTop += 500; await new Promise((r) => setTimeout(r, 60)); }`, n);
   await app.exec(`document.querySelector('[data-page-tab="' + arguments[0] + '"]').scrollIntoView({ block: 'center' })`, n);
   await sleep(200);

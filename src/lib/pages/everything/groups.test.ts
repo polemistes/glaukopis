@@ -23,9 +23,6 @@ const ELSEWHERE: Record<string, string> = {
   'page boxes': 'a box is taken',
   'box style': 'the text in it is taken',
   'box carries': 'chosen in a row of its own (`boxes/Contains.svelte`)',
-  // They are written where the line stands on the page.
-  'box continuedOnSays': 'what the line says',
-  'box continuedFromSays': 'the same of the other',
 };
 /** What has the settings of each set that the core knows, and how they are called there. */
 const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = {
@@ -500,6 +497,22 @@ describe('everything about one thing', () => {
     // What is the same on every page goes on on none, and a box with nothing in it has no text.
     expect(has(of({ ...element, same: true }))).toEqual(['same', 'heading', 'anew', 'mirror']);
     expect(has(of({ carries: 'nothing' }))).toEqual(['mirror']);
+    // The line of one that goes on says what the language has for it, until other words are written.
+    const on = of(element, { alone: true });
+    on.told = told({ ...usual(['box']), continuedOn: true });
+    const says = dial(on, 'continuedOnSays');
+    expect(says.value).toBe('Continued on page {next}');
+    expect(dials(on).some((one) => one.id === 'continuedFromSays')).toBe(false);
+    const [words] = says.spread!('More on {next}, in {title}');
+    expect(words).toEqual([
+      { kind: 'text', text: 'More on ', marks: {} },
+      expect.objectContaining({ kind: 'field', says: 'next' }),
+      { kind: 'text', text: ', in ', marks: {} },
+      expect.objectContaining({ kind: 'field', says: 'title' }),
+    ]);
+    expect(says.spread!('Continued on page {next}')).toEqual([undefined]);
+    on.told = told({ ...usual(['box']), continuedOn: true, continuedOnSays: words });
+    expect(dial(on, 'continuedOnSays').value).toBe('More on {next}, in {title}');
     // One that its page alone has comes on no next one.
     expect(has(of(element, { alone: true }))).toEqual(ofText.slice(1));
 

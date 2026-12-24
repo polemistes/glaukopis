@@ -329,7 +329,7 @@ describe('where it can hold', () => {
     expect(names(onPage({ ...inLine, space: { from: 17, to: 18, nth: 0 } }))).toEqual([
       'Only here',
     ]);
-    const word = { ...inLine, word: { from: 12, to: 17, nth: 0 } };
+    const word = { ...inLine, word: { from: 12, to: 17 } };
     expect(names(onPage(word, page(), { look: told.look }))).toEqual(['Only here']);
     expect(names(onPage(word, page(), { ...told, path: 'styles/emphasis' }))).toHaveLength(4);
   });
@@ -524,7 +524,7 @@ describe('what an adjustment is made at', () => {
       from: { steps, at: 12 },
       to: { steps, at: 23 },
     });
-    expect(targetOf(onPage({ ...inLine, word: { from: 18, to: 23, nth: 0 } }))).toMatchObject({
+    expect(targetOf(onPage({ ...inLine, word: { from: 18, to: 23 } }))).toMatchObject({
       on: 'words',
       from: { at: 18 },
       to: { at: 23 },
@@ -588,7 +588,7 @@ describe('what an adjustment is made at', () => {
     const its = one({ id: 'its', from: at(12), to: at(30) });
     const other = one({ id: 'other', from: { steps: [{ block: 1 }], at: 12 }, to: at(23) });
     expect(ids(l, before, its, other)).toEqual(['its']);
-    const word = targetOf(onPage({ ...inLine, word: { from: 18, to: 23, nth: 0 } }))!;
+    const word = targetOf(onPage({ ...inLine, word: { from: 18, to: 23 } }))!;
     const whole = one({ on: 'words', id: 'whole', from: at(18), to: at(30) });
     const beside = one({ on: 'words', id: 'beside', from: at(12), to: at(18) });
     expect(ids(word, whole, beside, { ...whole, on: 'space' })).toEqual(['whole']);

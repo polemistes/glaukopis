@@ -7,6 +7,7 @@
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
 import type { Captioned } from '$lib/project/model/captions';
+import type { Stands } from '$lib/ui/panel';
 import type { Pointed } from '$lib/project/model/labels';
 import type { RefForm, CiteItem, CiteMode, Inline } from '$lib/api/text';
 import type { Cited } from '$lib/api/documents';
@@ -222,7 +223,21 @@ export const hooksOf = new Hooks();
 /** The editor that a part of the page belongs to, for what is dropped on it. */
 export const viewsByDom = new WeakMap<Element, EditorView>();
 
+/** Where a thing in the text of an editor is seen, that something is to be opened beside: where it stands, or where the hooks have it. */
+export const anchorOf = (view: EditorView, thing: Element, pos: number | undefined): RectLike =>
+  (pos === undefined ? null : hooksOf.get(view)?.seenAt?.(view, pos)) ??
+  thing.getBoundingClientRect();
+
+/** The same for a panel, which asks where it is as long as it is open. */
+export const standing = (
+  view: EditorView,
+  thing: Element,
+  pos: () => number | undefined,
+): Stands => ({ getBoundingClientRect: () => anchorOf(view, thing, pos()) });
+
 export function rectAt(view: EditorView, pos: number): RectLike {
+  const seen = hooksOf.get(view)?.seenAt?.(view, pos);
+  if (seen) return seen;
   const c = view.coordsAtPos(pos);
   return {
     left: c.left,
@@ -235,6 +250,11 @@ export function rectAt(view: EditorView, pos: number): RectLike {
 }
 
 export interface EditorHooks {
+  /**
+   * Where a place in the text is seen, in the window, where that is not in the editor itself: on
+   * the pages, for the editor that is written in there and not seen. What is opened stands there.
+   */
+  seenAt?: (view: EditorView, pos: number) => RectLike | null;
   undo: () => void;
   redo: () => void;
   /** Keys that may mean something outside the text. Returns whether it took the key. */

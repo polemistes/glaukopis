@@ -7,12 +7,11 @@ of references and images.
 | File | What it does |
 | --- | --- |
 | `elements.ts` | The menu of an element, and what it does. The largest file here, and where a new action goes |
-| `clipboard.svelte.ts`, `drops.ts`, `things-moved.ts` | Elements copied and pasted, what is dropped, and what was said on the pages of a thing that moves |
+| `clipboard.svelte.ts`, `drops.ts` | Elements copied and pasted, and what is dropped |
 | `ElementPicker.svelte`, `picker.svelte.ts` | Another element chosen |
 | `ElementBox.svelte`, `ElementTooltip.svelte`, `PartWord.svelte` | A text in a box over the diagram, the tooltip, and what the element is |
 | `KindDialog.svelte`, `PassageKindDialog.svelte`, `OwnPartDialog.svelte` | Labels, kinds of paragraph, and parts of the writer's own |
 | `ReferencePanel.svelte`, `PicturePanel.svelte`, `pane-adding.svelte.ts` | The lists of the pane |
-| `holder.ts` | A project as what holds the texts an editor writes in (`editor/holder.ts`) |
 | `compare.ts`, `copies.svelte.ts`, `CopyDialog.svelte` | A copy beside its original |
 | `shared-pictures.ts` | Pictures and fonts sent to the server of a shared document |
 

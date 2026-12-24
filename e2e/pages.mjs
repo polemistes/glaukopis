@@ -1,8 +1,8 @@
 // The pages of a document in the window (typesetting anew, step 8): Pages as a
 // third view of a side; the pages made, drawn and scrolled, only those near the
 // view in the page; two beside each other, one under another, larger and
-// smaller; a double click on a word opens the text beside the pages with that
-// word selected, and one on the sign of a note its note; what is written there
+// smaller; Go to the text at a word that is marked opens the text beside the pages with that
+// word selected, and with the cursor in a note its note; what is written there
 // is on the pages a moment after, and the page that is read stays where it is;
 // a paragraph of the text shown on its page; the side turned to its text and
 // back at the place that was read; a picture whose file is gone told of; and
@@ -14,6 +14,7 @@ import { copyFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, root, sleep } from './harness.mjs';
+import { letGo, toText } from './on-pages.mjs';
 
 const long = process.argv[2] === 'long';
 
@@ -103,22 +104,11 @@ const wordAt = (app, start) =>
        const found = await window.__glaukopisPages.word(Number(page.dataset.page), arguments[0]);
        for (const at of found) {
          const x = b.left + (at.x / at.page.width) * b.width, y = b.top + (at.y / at.page.height) * b.height;
-         if (y > box.top + 10 && y < box.bottom - 10) return { x: Math.round(x), y: Math.round(y), page: Number(page.dataset.page) };
+         if (y > box.top + 70 && y < box.bottom - 70) return { x: Math.round(x), y: Math.round(y), page: Number(page.dataset.page) };
        }
      }
      return null;`,
     start,
-  );
-/** Two presses at a place of the window. */
-const doubleClickAt = (app, { x, y }) =>
-  app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const name of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'])
-       el.dispatchEvent(name.startsWith('pointer') ? new PointerEvent(name, at) : new MouseEvent(name, at));
-     return el.className;`,
-    x,
-    y,
   );
 const selected = (app) =>
   app.exec(
@@ -180,7 +170,7 @@ try {
   // --- to the text ---
   const word = 'Paragraph';
   const place = await until('a word on the pages', () => wordAt(app, word), 8000);
-  await doubleClickAt(app, place);
+  await toText(app, place);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('.text-view .ProseMirror')`), 10000);
   const there = await until('the word selected', async () => {
     const now = await selected(app);
@@ -188,7 +178,7 @@ try {
   }, 10000).catch(() => selected(app));
   await sleep(500);
   await app.screenshot('pages-beside-text');
-  check('a double click selects the word in the text beside', /^Paragraph\d+x\d+$/.test(there.words) && there.writing, JSON.stringify(there));
+  check('Go to the text selects the word that is marked in the text beside', /^Paragraph\d+x\d+$/.test(there.words) && there.writing, JSON.stringify(there));
   s = await drawn(app);
   check('the page that was read is still in view', s.seen.includes(place.page), `${place.page} in ${s.seen}`);
 
@@ -215,13 +205,16 @@ try {
   // --- a note ---
   const sign = await wordAt(app, 'Notewords');
   if (sign) {
-    await doubleClickAt(app, sign);
+    await letGo(app);
+    await toText(app, sign, { marked: false });
+    const inNote = () =>
+      app.exec(`const a = document.activeElement; return { note: !!a?.closest?.('.note-panel, .popover'), words: getSelection().anchorNode?.textContent ?? '' };`);
     const note = await until('the note', async () => {
-      const now = await selected(app);
-      return now.words.startsWith('Notewords') ? now : null;
-    }, 8000).catch(() => selected(app));
+      const now = await inNote();
+      return now.note && now.words.startsWith('Notewords') ? now : null;
+    }, 8000).catch(inNote);
     await app.screenshot('pages-note');
-    check('a word of a note is selected in the note', note.words.startsWith('Notewords'), JSON.stringify(note));
+    check('at a word of a note the cursor is in the note', note.note && note.words.startsWith('Notewords'), JSON.stringify(note));
     await app.press('Escape');
   } else check('a note is on the pages in view', false);
 

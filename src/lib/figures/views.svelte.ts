@@ -16,7 +16,7 @@ import {
 } from '$lib/editor/base/captions';
 import { textAfter } from '$lib/editor/base/commands';
 import { figureWidth, flow, stand, tableWidth } from '$lib/project/model/schema';
-import { hooksOf, OPEN, passing } from '$lib/editor/base/ui.svelte';
+import { hooksOf, OPEN, passing, standing } from '$lib/editor/base/ui.svelte';
 import type { FigureOf } from '$lib/project/model/picture-width';
 import { t } from '$lib/i18n';
 import { refForm } from '$lib/project/model/text';
@@ -196,7 +196,7 @@ export class FormulaView implements NodeView {
 
   #open() {
     const panel = new Panel(
-      this.dom,
+      standing(this.#view, this.dom, this.#getPos),
       this.#display ? t('figures-equation') : t('figures-formula'),
       'formula-panel',
     );
@@ -559,7 +559,13 @@ export class FigureView implements NodeView {
   }
 
   #open() {
-    const panel = new Panel(this.#picture, t('figures-image'), 'figure-panel', this.dom);
+    const stands = (of: Element) => standing(this.#view, of, this.#getPos);
+    const panel = new Panel(
+      stands(this.#picture),
+      t('figures-image'),
+      'figure-panel',
+      stands(this.dom),
+    );
     this.#panel = panel;
     const a = this.#node.attrs;
     this.#mounted = mount(FigurePanel, {

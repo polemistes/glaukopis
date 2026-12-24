@@ -1,10 +1,11 @@
 /**
  * What is taken of a page, and the way to it from outside in: the page, a box
- * on it, a paragraph or another thing in that, a line of it, a word or the
- * space between two. What stands in a table has the table and the cell before
+ * on it, a paragraph or another thing in that; and of a paragraph that is written
+ * in, the words that are marked, the space between two, or the line that the
+ * cursor is on. What stands in a table has the table and the cell before
  * it on its way. The first click takes the box that is in front, whatever it
- * is, the next goes a step further in (`inwards`), and the way in at the head
- * of the panel leads out again. Plain functions over the map of a page
+ * is, the next goes a step further in (`inwards`), and in a text puts the cursor
+ * there (`writing/`). The way in at the head of the panel leads out again. Plain functions over the map of a page
  * (`under.ts`), tested on their own; what is taken now is in
  * `taking.svelte.ts`.
  *
@@ -24,21 +25,25 @@ import type {
   LevelLook,
   KindOf,
 } from '$lib/api/pages';
+import { isMade } from '$lib/project/model/spots';
 import {
   given,
   inside,
+  inTable,
   numberOf,
   pileAt,
   samePlace,
-  spaceAt,
   type Near,
   type Under,
 } from './under';
 
-/** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */
-export interface Letters {
+/** Some letters of a text, from one place in it to another. */
+export interface Stretch {
   from: number;
   to: number;
+}
+/** The letters of a text that a line or a space came from; of several that came from the same, as those of a citation, the `nth`. */
+export interface Letters extends Stretch {
   nth: number;
 }
 
@@ -90,7 +95,8 @@ export interface Way {
   cell?: MapCell['at'];
   thing?: ThingOf;
   line?: Letters;
-  word?: Letters;
+  /** The words that are marked, however many, of one text. */
+  word?: Stretch;
   space?: Letters;
 }
 
@@ -134,8 +140,8 @@ function through(way: Way): Way[] {
   if (table) further({ table });
   if (table && cell) further({ cell });
   if (thing) further({ thing });
+  if (thing && word) further({ word });
   if (thing && line) further({ line });
-  if (thing && line && word) further({ word });
   if (thing && line && space) further({ space });
   return out;
 }
@@ -164,7 +170,7 @@ const sameThing = (a: ThingOf, b: ThingOf) =>
   a.kind === b.kind && a.style === b.style && a.cited === b.cited && samePlace(a.place, b.place);
 const sameCell = (a?: MapCell['at'], b?: MapCell['at']) =>
   a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
-const sameLetters = (a?: Letters, b?: Letters) =>
+const sameLetters = (a?: Stretch & { nth?: number }, b?: Stretch & { nth?: number }) =>
   a === b || (!!a && !!b && a.from === b.from && a.to === b.to && a.nth === b.nth);
 
 /** Whether two ways lead to the same. A thing is the same on every page it stands on, with its lines and its words, and a table with its cells. */
@@ -194,7 +200,7 @@ export function same(a: Way | null, b: Way | null): boolean {
  * whatever it holds, or the page where no box is; and where something of that
  * way is taken already, what stands a step further in. So with a box taken a
  * click goes on to what is in it, and from one paragraph to another of the same
- * box at once. The innermost stays taken.
+ * box at once. The innermost stays taken; no click takes less than a paragraph.
  */
 export function inwards(taken: Way | null, to: Way): Way {
   const ways = through(to);
@@ -202,6 +208,18 @@ export function inwards(taken: Way | null, to: Way): Way {
   const shared = ways.findLastIndex((way) => before.some((one) => same(one, way)));
   return ways[Math.min(ways.length - 1, Math.max(1, shared + 1))];
 }
+
+/** Whether a way leads to a text that the writer writes in, and no further. */
+export const isText = (way: Way | null): boolean =>
+  !!way?.thing &&
+  stepOf(way) === 'thing' &&
+  ['text', 'note'].includes(way.thing.kind) &&
+  way.thing.cited === undefined &&
+  // Words beside a line are said of the line, and are no text by themselves.
+  way.thing.style !== 'line-margin' &&
+  !!way.thing.place.element &&
+  !isMade(way.thing.place.steps) &&
+  !isNumber(way.thing.place);
 
 /** What is left taken where what is within is let go of: of a text the cell or the box that it stands in; nothing of what is no text. */
 export function holderOf(way: Way): Way | null {
@@ -220,14 +238,6 @@ function nthOf<T>(all: readonly T[], one: T, alike: (a: T, b: T) => boolean): nu
   }
   return nth;
 }
-
-const alikeWords = (a: MapWord, b: MapWord) => a[2] === b[2] && a[3] === b[3];
-
-const wordOf = (line: MapLine, word: MapWord): Letters => ({
-  from: word[2],
-  to: word[3],
-  nth: nthOf(line.words, word, alikeWords),
-});
 
 /** The letters that a line came from, from the first to the last. */
 const reach = (line: MapLine): [number, number] => [
@@ -303,7 +313,7 @@ export const wayOf = (map: PageMap, box: MapBox): Way => ({
 });
 
 /** The way to a box of a page, and to what lies at a point in it, as far in as there is anything. */
-function wayTo(map: PageMap, { box, table, cell, thing, line, word, x = 0, y = 0 }: Under): Way {
+function wayTo(map: PageMap, { box, table, cell, thing, word, x = 0, y = 0 }: Under): Way {
   const way = wayOf(map, box);
   if (table) way.table = thingOf(table);
   if (cell) way.cell = cell.at;
@@ -313,14 +323,52 @@ function wayTo(map: PageMap, { box, table, cell, thing, line, word, x = 0, y = 0
   const number = word && given(word) && isName(thing.place) ? numberOf(thing) : null;
   if (number && inside([x, y], number)) {
     way.thing = numberThing(thing);
-    return way;
   }
-  if (!line || !word) return way;
-  way.line = lineOf(thing, line);
-  const after = spaceAt(line, x);
-  if (after === null) way.word = wordOf(line, word);
-  else way.space = spaceOf(line, after);
   return way;
+}
+
+/** The way to a text on a page by its place; of one that stands there in several boxes, in that of a name. Nothing where it is not there. */
+export function wayInto(map: PageMap, place: TextPlace, name?: string): Way | null {
+  let found: Way | null = null;
+  for (const box of map.boxes) {
+    const thing = box.things.find((one) => one.lines && samePlace(one.place, place));
+    if (!thing) continue;
+    found = wayTo(map, { box, ...inTable(box, thing), thing });
+    if (!name || box.name === name) break;
+  }
+  return found;
+}
+
+/** The way to the line of a text that stands at a height of its page; `way` leads to the text. */
+export function wayToLine(map: PageMap, way: Way, y: number): Way | null {
+  for (const box of map.boxes)
+    for (const thing of box.things) {
+      if (box.name !== way.box?.name || !way.thing || !sameThing(thingOf(thing), way.thing))
+        continue;
+      const line = thing.lines?.find((one) => Math.abs(one.y - y) < 0.5);
+      if (line) return { ...way, word: undefined, space: undefined, line: lineOf(thing, line) };
+    }
+  return null;
+}
+
+/**
+ * The way to the space between two words, where that and nothing else is from
+ * one place in a text to another; `way` leads to the text.
+ */
+export function wayToSpace(map: PageMap, way: Way, { from, to }: Stretch): Way | null {
+  for (const box of map.boxes)
+    for (const thing of box.things) {
+      if (box.name !== way.box?.name || !way.thing || !sameThing(thingOf(thing), way.thing))
+        continue;
+      for (const line of thing.lines ?? [])
+        for (let i = 0; i + 1 < line.words.length; i++) {
+          const [a, b] = betweenOf(line.words[i], line.words[i + 1]);
+          if (a !== from || b !== to || a === b) continue;
+          const { word: _, ...rest } = way;
+          return { ...rest, line: lineOf(thing, line), space: spaceOf(line, i) };
+        }
+    }
+  return null;
 }
 
 /**
@@ -409,6 +457,13 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
         if (cell) out.push({ area: { ...plain(cell), ...turns }, box, thing, cell });
         continue;
       }
+      if (way.word) {
+        for (const line of thing.lines ?? []) {
+          const area = stretchOn(line, way.word);
+          if (area) out.push({ box, thing, line, area: { ...area, ...turns } });
+        }
+        continue;
+      }
       if (!way.line) {
         out.push({ area: { ...plain(thing), ...turns }, box, thing });
         continue;
@@ -417,12 +472,7 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
       if (!line) continue;
       const { x, y, width, height } = line;
       const there = { box, thing, line };
-      if (way.word) {
-        const word = line.words.filter((w) => w[2] === way.word!.from && w[3] === way.word!.to)[
-          way.word.nth
-        ];
-        if (word) out.push({ ...there, area: { x: word[0], y, width: word[1], height, ...turns } });
-      } else if (way.space) {
+      if (way.space) {
         const { from, to, nth } = way.space;
         const pairs = line.words.flatMap((_, i) => (i + 1 < line.words.length ? [i] : []));
         const after = pairs.filter((i) => {
@@ -439,13 +489,25 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
   return out;
 }
 
+/** Where some letters of a text stand on a line of it, from the first of them there to the last; nothing where none do. */
+function stretchOn(line: MapLine, { from, to }: Stretch): Area | null {
+  const words = line.words.filter((word) => !given(word) && word[2] < to && word[3] > from);
+  if (!words.length) return null;
+  // As far into a word as the letter is among those of it.
+  const far = ([x, width, a, b]: MapWord, at: number) =>
+    x + width * Math.max(0, Math.min(1, (at - a) / Math.max(1, b - a)));
+  const ends = words.flatMap((word) => [far(word, from), far(word, to)]);
+  const [left, right] = [Math.min(...ends), Math.max(...ends)];
+  return { x: left, y: line.y, width: right - left, height: line.height };
+}
+
 /**
  * The line that is meant: the one of those letters, or, where the paragraph
- * has been set again and no line has the same, the one on which the word or
+ * has been set again and no line has the same, the one on which
  * the space that is taken, or else the first letter of the line, has come to
  * stand.
  */
-function lineFrom(thing: MapThing, { line: of, word, space }: Way): MapLine | undefined {
+function lineFrom(thing: MapThing, { line: of, space }: Way): MapLine | undefined {
   if (!of) return undefined;
   const lines = thing.lines ?? [];
   const alike = lines.filter((line) => {
@@ -457,7 +519,7 @@ function lineFrom(thing: MapThing, { line: of, word, space }: Way): MapLine | un
   const has = (at: number) => (line: MapLine) =>
     line.words.some((w) => w[2] <= at && at < Math.max(w[3], w[2] + 1));
   // Before a space stands the word that ends where it begins.
-  return lines.find(has(word ? word.from : space ? space.from - 1 : of.from));
+  return lines.find(has(space ? space.from - 1 : of.from));
 }
 
 /**
@@ -465,7 +527,7 @@ function lineFrom(thing: MapThing, { line: of, word, space }: Way): MapLine | un
  * are; nothing where it leads nowhere on this page.
  */
 export function renewed(way: Way, map: PageMap, page: PageSize): Way | null {
-  // Of a word that is now divided, or a space that a line now ends at, the line; and so on outwards.
+  // Of a space that a line now ends at, the line; and so on outwards.
   const least = way.thing ? 'thing' : stepOf(way);
   for (const one of way.over ? [way] : through(way).reverse()) {
     const at: Way = { ...one, page: map.number };
@@ -473,7 +535,7 @@ export function renewed(way: Way, map: PageMap, page: PageSize): Way | null {
     const there = thereOnOwn(at, map, page)[0];
     if (there) {
       if (there.box) at.box = boxOf(map, there.box);
-      if (there.thing && there.line) at.line = lineOf(there.thing, there.line);
+      if (at.line && there.thing && there.line) at.line = lineOf(there.thing, there.line);
       return at;
     }
     if (stepOf(one) === least) break;

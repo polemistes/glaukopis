@@ -60,6 +60,17 @@ export function wordsWithFields(said: string, language: string | null | undefine
   return out;
 }
 
+/** The same the other way: words with fields in them as they are written in one line, `Continued on page {next}`. */
+export const wordsOfFields = (content: readonly Inline[]): string =>
+  content
+    .map((one) => {
+      if (one.kind === 'text') return one.text;
+      if (one.kind !== 'field') return '';
+      const more = one.says === 'count' ? one.written : one.of;
+      return `{${one.says}${more ? `-${more}` : ''}}`;
+    })
+    .join('');
+
 /**
  * What something in an element begins with, by what a design says of that, with a space after it to write
  * on from: that which the design says at the end of it, as a wider one, or else an ordinary one, or none

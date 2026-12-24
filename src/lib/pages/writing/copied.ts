@@ -1,5 +1,5 @@
 /**
- * What is copied of the words selected on the pages: a slice of text as the
+ * What is copied of what is marked on the pages: a slice of text as the
  * editor's schema has it, taken from the document by the places the words
  * came from and never from what is drawn. So the hyphen of a word divided at
  * the end of a line is no letter of it, the end of a line no break, and what
@@ -17,7 +17,7 @@ import { Fragment, Slice, type Node, type Schema } from 'prosemirror-model';
 import type { Step } from '$lib/api/pages';
 import { selectedAt } from '$lib/editor/base/places';
 import { isMade } from '$lib/project/model/spots';
-import type { Stretch } from './selecting';
+import type { Stretch } from './marked';
 
 /** The texts that what is copied is taken from. */
 export interface Texts {

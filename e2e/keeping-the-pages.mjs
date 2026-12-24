@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, sleep } from './harness.mjs';
-import { broughtIn, drawn, remade, stamps, until, wordAt } from './on-pages.mjs';
+import { broughtIn, drawn, remade, stamps, toText, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -88,14 +88,7 @@ try {
   const word = (words ?? '').trim().split(/\s+/)[0]?.replace(/[^\w]/g, '');
   check('a paragraph in the middle of the second page is found', /^(Aurora|Bear)\d$/.test(word ?? ''), String(word));
   const place = await wordAt(app, word);
-  await app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const name of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'])
-       el.dispatchEvent(name.startsWith('pointer') ? new PointerEvent(name, at) : new MouseEvent(name, at));`,
-    place.x,
-    place.y,
-  );
+  await toText(app, place);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && document.activeElement?.closest?.('.ProseMirror')`), 10000);
   await sleep(500);
   await app.keys([Key.ArrowRight]);

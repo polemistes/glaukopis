@@ -3,7 +3,9 @@
  * large, and the pictures and the maps of those that are looked at. They are
  * made and kept by the core (`api/pages.ts`); here the document is sent when
  * something in it has changed, a moment after the writing pauses, or at once
- * where it is of the pages themselves; and what is in view is asked for.
+ * where it is of the pages themselves or written on them; and what is in view is
+ * asked for. Two makings never go on at once: what changes meanwhile is sent when
+ * the pages of the last have come.
  *
  * A picture is kept by the stamp of its page, so that a page that only has
  * another number than it had is not drawn again. A map is kept only until the
@@ -18,6 +20,9 @@ import {
   LACKING,
   pagesDrawn,
   pagesFind,
+  pagesFirstIn,
+  pagesLetters,
+  pagesNearest,
   pagesAll,
   pagesInStep,
   pagesLook,
@@ -26,6 +31,8 @@ import {
   pagesStop,
   type Found,
   type InStepFound,
+  type LettersLine,
+  type Nearest,
   type LookAsked,
   type AllAsked,
   type AllTold,
@@ -36,6 +43,7 @@ import {
   type Spot,
   type FontUsed,
   type NumbersTold,
+  type TextPlace,
   type Trouble,
   type Untied,
 } from '$lib/api/pages';
@@ -66,7 +74,33 @@ export interface Read {
   text: string;
 }
 
+/** What writes on the pages themselves (`writing/`), as far as the making of them goes with it. */
+export interface Writer {
+  /**
+   * The document is read now: what is written after this is on no page that comes of it. Gives the
+   * paragraph that is written in where nothing is in it yet, so that it has a line all the same.
+   */
+  read(): TextPlace | undefined;
+  /** The pages of what was read last are there. */
+  came(): void;
+  /** The page that the cursor is on, which is drawn before the others. */
+  page(): number | null;
+}
+
+/** How long each part took of the last making of what was written on the pages, in milliseconds: for measuring. */
+export interface Took {
+  /** When it was asked for, as the window counts time. */
+  at: number;
+  /** From when it was asked for: the document read here; the pages back from the core; the page with the cursor back, as it is to be drawn. */
+  read: number;
+  made: number;
+  drawn: number;
+}
+
 export class Pages {
+  /** Who writes on them; nothing where nobody does. */
+  writer: Writer | null = null;
+  took: Took | null = null;
   /** The pages there are, in their order, as they were made last. */
   pages = $state.raw<readonly PageOf[]>([]);
   /** At which side of the spine they stand, or that no page faces another. */
@@ -113,6 +147,8 @@ export class Pages {
   #running: Promise<void> | null = null;
   #again = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
+  /** What was changed last was written here, and is sent already. */
+  #written = false;
   /** How long the window itself was at work to read the document the last time, in milliseconds. */
   #reading = 0;
   #lost = -LOST_AGAIN;
@@ -173,9 +209,21 @@ export class Pages {
   /** The document may have changed: the pages are made anew when the writing pauses; the first at once. */
   later() {
     if (this.#gone) return;
+    if (this.#written) {
+      this.#written = false;
+      return;
+    }
     clearTimeout(this.#timer);
     const wait = Math.min(AFTER.most, Math.max(AFTER.least, this.#reading * PAUSES));
     this.#timer = setTimeout(() => void this.refresh(), this.#made ? wait : 0);
+  }
+
+  /** Something was written on the pages themselves, and is to be seen there: it waits for nothing but the pages that are being made. */
+  written() {
+    // What changed is told of in a moment (`Project.onChange`), and is then not asked for once more.
+    this.#written = true;
+    setTimeout(() => (this.#written = false));
+    void this.refresh();
   }
 
   /**
@@ -206,7 +254,8 @@ export class Pages {
       if (this.#gone) return;
       const began = performance.now();
       const madeWith = project.pagesChanged;
-      const ask = () => pagesAsked(this.#key, project, at, style, this.#sent);
+      const writes = this.writer?.read();
+      const ask = () => pagesAsked(this.#key, project, at, style, this.#sent, writes);
       let asked = ask();
       const { document, ...said } = asked;
       const from = `${JSON.stringify(said)}\n${untrack(() => carriedHere(project))}\n${documentMark(document)}`;
@@ -214,9 +263,11 @@ export class Pages {
       // Much that changes in a project changes nothing in the document.
       if (from === this.#from) {
         this.madeWith = madeWith;
+        this.writer?.came();
         return;
       }
       this.working = true;
+      const took = { at: began, read: performance.now() - began, made: 0, drawn: 0 };
       let made;
       try {
         made = await pagesMake(asked);
@@ -258,7 +309,11 @@ export class Pages {
       this.readOn = readOn;
       this.pages = made.pages;
       this.failure = null;
-      void this.#draw();
+      took.made = performance.now() - began;
+      this.took = took;
+      void this.#draw().then(() => (took.drawn ||= performance.now() - began));
+      // After the page that the cursor is on has been asked for, where its letters stand.
+      this.writer?.came();
       void carryFonts(project, made.fonts);
     } catch (error) {
       if (this.#gone) return;
@@ -317,13 +372,15 @@ export class Pages {
     return before === undefined ? undefined : this.#pictures.get(before);
   }
 
-  /** The pages whose pictures are to be asked for now: of those in view first, and not more than come at once. */
+  /** The pages whose pictures are to be asked for now: that with the cursor by itself, then those in view, and not more than come at once. */
   #lacking(): number[] {
     const lacks = (n: number) => {
       const stamp = this.pages[n - 1]?.stamp;
       return stamp !== undefined && !this.#pictures.has(stamp) && !this.#tried.has(stamp);
     };
     const view = this.#view.filter(lacks);
+    const cursor = this.writer?.page();
+    if (cursor && view.includes(cursor)) return [cursor];
     return (view.length ? view : this.#near.filter(lacks)).slice(0, AT_ONCE);
   }
 
@@ -439,6 +496,33 @@ export class Pages {
       return await pagesAll(this.#key, asked);
     } catch (error) {
       if (!this.#gone && !this.#lack(error)) console.warn('what is said of it was not told', error);
+      return null;
+    }
+  }
+
+  // ---- the letters, for one who writes on the pages ----
+
+  /** Where the letters of a text stand, line after line; of one that is the same on every page at a page or after it. Nothing where that cannot be had. */
+  letters(place: TextPlace, page: number): Promise<LettersLine[] | null> {
+    return this.#asked(() => pagesLetters(this.#key, place, page));
+  }
+
+  /** The place in the texts of the writer that is nearest a point of a page. */
+  nearest(page: number, x: number, y: number): Promise<Nearest | null> {
+    return this.#asked(() => pagesNearest(this.#key, page, x, y));
+  }
+
+  /** Where the first letter would stand in a box of a page that has no text. */
+  firstIn(page: number, box: string): Promise<LettersLine | null> {
+    return this.#asked(() => pagesFirstIn(this.#key, page, box));
+  }
+
+  async #asked<T>(ask: () => Promise<T>): Promise<T | null> {
+    if (this.#gone || !this.pages.length) return null;
+    try {
+      return await ask();
+    } catch (error) {
+      if (!this.#gone && !this.#lack(error)) console.warn('the letters were not told', error);
       return null;
     }
   }

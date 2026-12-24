@@ -18,7 +18,7 @@ import { followed } from './laid';
 import { followable } from './leading';
 import type { Pages } from './pages.svelte';
 import { cameFrom, facingAt, under } from './under';
-import { heldBy, inwards, renewed, same, stepOf, waysAt, type Way } from './ways';
+import { heldBy, inwards, isText, renewed, same, stepOf, waysAt, type Way } from './ways';
 
 /** A point of a page, in points from its top left corner. */
 export interface Point {
@@ -29,11 +29,24 @@ export interface Point {
   near?: number;
 }
 
+/** What keeps what is taken to where the writer is, who writes on the pages: a text that changes all the time. */
+export interface Follows {
+  /** The way to where the writer is now, in the pages as they are; nothing where that is on none. */
+  now(): Promise<Way | null>;
+}
+
+/** So long the writing rests, in milliseconds, before all that is told of what is written in is asked for again. */
+const RESTS = 250;
+
 /** The place after the last letter of any text. */
 const LAST = 2 ** 32 - 1;
 
 export class Taking {
   taken = $state.raw<Way | null>(null);
+  /** Who writes in what is taken, where somebody does. */
+  follows = $state.raw<Follows | null>(null);
+  /** Whether a click where the pointer is would put the cursor there, or it is there already. */
+  inText = $state(false);
   /** The boxes that are taken together, where they are more than one: `taken` is then nothing. */
   several = $state.raw<readonly Way[]>([]);
   /** Rises with everything that is taken, and not where that is found again in pages made anew. */
@@ -67,6 +80,9 @@ export class Taking {
   /** What the document says is wanted too. */
   #whole = false;
   #asked = 0;
+  #resting: ReturnType<typeof setTimeout> | undefined;
+  /** What was said of the pages that were read last, as `Pages.madeWith` counts it. */
+  #said = 0;
 
   constructor(pages: Pages, project: Project) {
     this.#pages = pages;
@@ -79,7 +95,10 @@ export class Taking {
       const now = this.#pages.pages;
       untrack(() => void this.#renew(now));
     });
-    $effect(() => () => this.#turn++);
+    $effect(() => () => {
+      this.#turn++;
+      clearTimeout(this.#resting);
+    });
   }
 
   /** Whether all that is said of the document is wanted, of which nothing is taken, or beside what is. */
@@ -141,25 +160,47 @@ export class Taking {
     const point = await this.#own(over);
     if (!point || turn !== this.#turn) return;
     const [to] = this.#at(point);
-    const next = to ? inwards(this.taken, to) : null;
+    const goes = to ? inwards(this.taken, to) : null;
+    // Into a text one goes with the cursor, which says so itself.
+    this.inText = isText(goes) || (!!to && this.goesOn(to));
+    const next = this.inText ? null : goes;
     if (same(next, this.next) && next?.page === this.next?.page) return;
     this.next = this.all.some((one) => same(one, next)) ? null : next;
   }
 
+  /**
+   * Whether the cursor, which is in a text, goes to what is at a point: to another text of the same box, on any
+   * page and in any cell, or, beside the texts there, to the nearest of them.
+   */
+  goesOn = (to: Way): boolean =>
+    !!this.follows &&
+    !!to.box &&
+    to.box.name === this.taken?.box?.name &&
+    (isText(to) || stepOf(to) === 'box');
+
   /** The pointer is over no page. */
   out() {
     this.next = null;
+    this.inText = false;
   }
 
-  /** A point of a page was clicked: what is in front there is taken, or what is a step further in. Over when it is known. */
-  async press(pressed: Point) {
+  /**
+   * A point of a page was clicked: what is in front there is taken, or what is a step further in. Over
+   * when it is known. Where that is a text to write in, or the cursor goes on to it from another, nothing
+   * is taken by it: it gives the way to it, with the point on the page that it is of.
+   */
+  async press(pressed: Point): Promise<{ way: Way; point: Point } | null> {
     const turn = ++this.#turn;
     const point = await this.#own(pressed);
-    if (!point || turn !== this.#turn) return;
+    if (!point || turn !== this.#turn) return null;
     const [to] = this.#at(point);
-    if (!to) return;
+    if (!to) return null;
     this.point = point;
-    await this.take(inwards(this.taken, to));
+    if (this.goesOn(to)) return { way: to, point };
+    const way = inwards(this.taken, to);
+    if (isText(way)) return { way, point };
+    await this.take(way);
+    return null;
   }
 
   /**
@@ -177,13 +218,6 @@ export class Taking {
     this.takeAll(others.length < boxes.length ? others : [...boxes, one]);
   }
 
-  /** The letters of the text that what is under a point came from; nothing where none are. */
-  async letters(point: Point): Promise<{ spot: Spot; to: number } | null> {
-    const { page, x, y } = (await this.#own(point)) ?? point;
-    const map = await this.#pages.map(page);
-    return map && cameFrom(under(map, x, y));
-  }
-
   /** Where the words under a point lead when they are followed. */
   async leads(point: Point): Promise<Leads | null> {
     const { page, x, y } = (await this.#own(point)) ?? point;
@@ -199,9 +233,10 @@ export class Taking {
 
   // ---- what is taken ----
 
-  /** Takes something: over when all that is told of it has come. */
-  take(way: Way): Promise<void> {
+  /** Takes something: over when all that is told of it has come. `follows` is who writes in it. */
+  take(way: Way, follows: Follows | null = null): Promise<void> {
     const turn = ++this.#turn;
+    this.follows = follows;
     const pages = this.#pages.pages;
     this.next = this.#becomes = null;
     if (this.several.length) this.several = [];
@@ -256,7 +291,7 @@ export class Taking {
   letGo() {
     this.#turn++;
     this.#becomes = null;
-    this.taken = this.next = this.point = this.look = null;
+    this.taken = this.next = this.point = this.look = this.follows = null;
     if (this.several.length) this.several = [];
     if (this.maps.size) this.maps = new Map();
   }
@@ -322,18 +357,31 @@ export class Taking {
     const were = this.#were;
     this.next = null;
     const before = this.taken;
-    if (this.#whole) void this.whole(true);
+    // What is written changes the pages at every letter: what is told of them waits then. What was said in the panel does not.
+    const waits = !!this.follows && this.#pages.madeWith === this.#said;
+    this.#said = this.#pages.madeWith;
+    if (this.#whole && !waits) void this.whole(true);
     if (were === now) return;
     if (this.several.length) return this.#renewAll(were, now);
     if (!before) return;
     const turn = ++this.#turn;
+    if (waits) {
+      clearTimeout(this.#resting);
+      await new Promise((rested) => (this.#resting = setTimeout(rested, RESTS)));
+      if (turn !== this.#turn) return;
+      if (this.#whole) void this.whole(true);
+    }
     const name = this.#becomes;
     this.#becomes = null;
     const other = name && before.box ? { page: before.page, box: { name, nth: 0 } } : null;
     const found =
       (other && (await this.#again(other, were, now))) ?? (await this.#again(before, were, now));
     if (turn !== this.#turn) return;
-    if (!found) return this.letGo();
+    if (!found) {
+      // What is just written may be on no page yet, and the writer is in it all the same.
+      if (this.follows) return;
+      return this.letGo();
+    }
     const [maps, look] = await Promise.all([this.#mapsFor([found]), this.#told(found)]);
     if (turn !== this.#turn) return;
     const point = this.point;
@@ -359,6 +407,7 @@ export class Taking {
   }
 
   async #again(way: Way, were: readonly PageOf[], now: readonly PageOf[]): Promise<Way | null> {
+    if (this.follows) return this.follows.now();
     const on = async (n: number) => {
       const [map, size] = [await this.#pages.map(n), now[n - 1]];
       return map && size ? renewed(way, map, size) : null;

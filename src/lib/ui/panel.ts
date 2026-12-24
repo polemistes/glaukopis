@@ -6,12 +6,16 @@
  * the same numbers and the same list of what lies over the page.
  */
 
-import { place } from './floating';
+import { place, type RectLike } from './floating';
 
-/** An element, or how to find it where it may be drawn anew while the panel is open. */
-export type Found = HTMLElement | (() => HTMLElement | null);
+/** What a panel stands beside: an element, or anything that says where it is in the window. */
+export interface Stands {
+  getBoundingClientRect(): RectLike;
+}
+/** The same, or how to find it where it may be drawn anew while the panel is open. */
+export type Found = Stands | (() => Stands | null);
 
-const found = (at: Found | null): HTMLElement | null => (typeof at === 'function' ? at() : at);
+const found = (at: Found | null): Stands | null => (typeof at === 'function' ? at() : at);
 
 /** The room between the panel and what it stands beside, and what is kept clear of the window's edge. */
 const BESIDE_GAP = 12;

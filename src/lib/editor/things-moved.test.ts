@@ -3,15 +3,15 @@ import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Spot } from '$lib/api/pages';
-import { groupAt } from '$lib/editor/base/captions';
-import { bodyPlugins } from '$lib/editor/plugins';
-import { bodySchema } from './model/schema';
+import { groupAt } from './base/captions';
+import { bodyPlugins } from './plugins';
+import { bodySchema } from '$lib/project/model/schema';
 import { standBeside } from '$lib/figures/placing';
-import { writeBody } from './model/blocks';
-import type { Adjustment } from './model/changing/designs';
-import { Project } from './model/project.svelte';
+import { writeBody } from '$lib/project/model/blocks';
+import type { Adjustment } from '$lib/project/model/changing/designs';
+import { Project } from '$lib/project/model/project.svelte';
 import type { Block, TableBlock } from '$lib/api/text';
-import { PROJECT } from './model/types';
+import { PROJECT } from '$lib/project/model/types';
 import { forgetLeft, thingsMoved } from './things-moved';
 
 /** What was said on the pages of a table, an image and a formula, where the thing is moved (`things-moved.ts`). */

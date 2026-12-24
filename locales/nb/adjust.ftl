@@ -306,6 +306,8 @@ adjust-field-number = Nummer
 adjust-field-count = Løpenummer
 adjust-field-name = Navn
 adjust-field-page = Sidetall
+adjust-field-next = Siden til neste boks
+adjust-field-previous = Siden til forrige boks
 adjust-field-title = Tittel
 adjust-field-author = Forfatter
 # Of what captions begin with: the name and the number of what stands over it in the document, as the writer calls that: Chapter.
@@ -541,7 +543,11 @@ adjust-heading = Overskrift
 adjust-as-content = Så høy som teksten
 # Linjen som en boks trykker nederst der teksten i den fortsetter på en annen side, og den øverst der den kommer fra en. Brytere.
 adjust-continued-on = Fortsetter på side
+adjust-continued-on-says = Ord
+    .also = fortsetter på side
 adjust-continued-from = Fortsatt fra side
+adjust-continued-from-says = Ord
+    .also = fortsatt fra side
 # En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
 adjust-shrink = Krymp ved behov, ned til
 adjust-fits = Gjør mindre så det får plass

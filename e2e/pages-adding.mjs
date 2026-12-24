@@ -156,7 +156,10 @@ try {
   const round = (await mapOf(n)).boxes.find((box) => box.carries === 'text');
   const beside = round.things.filter((thing) => thing.lines?.some((line) => line.y > text.y + 125 && line.y < text.y + 225));
   check('the text goes round it', beside.length && beside.every((thing) => thing.lines.every((line) => line.y < text.y + 120 || line.y > text.y + 228 || line.x >= text.x + 110 + 7)), JSON.stringify(beside.flatMap((t) => t.lines.map((l) => [l.x, l.y])).slice(0, 4)));
-  // Let go, and taken again by a click in it, though the room of the paragraph that goes round it covers it.
+  // Let go, and taken again by a click in it, though the room of the paragraph that goes round it covers it. The
+  // first Escape is of the text that could be written in it.
+  await app.press('Escape');
+  await sleep(200);
   await app.press('Escape');
   await until('it to be let go', async () => !(await takenNow(app)), 5000).catch(() => {});
   const middle = await at(n, b.box.x + b.box.width / 2, b.box.y + b.box.height / 2);

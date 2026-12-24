@@ -115,7 +115,6 @@
       "drops.ts",
       "elements.ts",
       "from.svelte.ts",
-      "holder.ts",
       "kinds.svelte.ts",
       "own-part.svelte.ts",
       "pane-adding.svelte.ts",
@@ -204,7 +203,8 @@
       "clipboard.ts",
       "holder.ts",
       "numbers.ts",
-      "own-kinds.svelte.ts"
+      "own-kinds.svelte.ts",
+      "project-holder.ts"
     ],
     "review": [
       "ReviewPanel.svelte",

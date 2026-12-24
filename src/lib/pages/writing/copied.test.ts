@@ -3,7 +3,7 @@ import type { Node } from 'prosemirror-model';
 import { bodySchema, titleSchema } from '$lib/project/model/schema';
 import { seenText } from '$lib/editor/clipboard';
 import { sliceOf, type Texts } from './copied';
-import type { Stretch } from './selecting';
+import type { Stretch } from './marked';
 
 const t = (text: string, marks?: string[]) => ({
   type: 'text',
@@ -53,7 +53,7 @@ const copied = async (...stretches: Stretch[]) => {
   return slice && { words: seenText(slice, { language: 'en' }), slice };
 };
 
-describe('what is copied of words selected on the pages', () => {
+describe('what is copied of what is marked on the pages', () => {
   it('is half a word where half a word is selected', async () => {
     const got = await copied(at('a', [{ block: 0 }], 5, 11));
     expect(got?.words).toBe('wo thr');

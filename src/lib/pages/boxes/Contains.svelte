@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * What a box that is taken contains, in the panel beside the pages, and the
-   * list it is chosen from (`ElementChosen.svelte`): a new text first, which is
-   * then gone to, a new image, and the number of the page; the elements that are
+   * list it is chosen from (`ElementChosen.svelte`): a new text first, which the
+   * cursor is then in, a new image, and the number of the page; the elements that are
    * in no other text on the pages, the others grey; and last the text that runs
    * from page to page, and nothing.
    */
@@ -28,7 +28,7 @@
     box: MapBox;
     /** Gives the pages the keys, when something has been chosen. */
     onkeys: () => void;
-    /** Goes to the text of an element, where it is written. */
+    /** Puts the cursor in the text of an element that the box was just given. */
     onwrite: (element: string) => void;
   }
 
@@ -46,7 +46,8 @@
   }
 
   function newText() {
-    const made = adjusting.containNew();
+    // The box is there before anything is written in it, as one that is drawn is.
+    const made = adjusting.containNew({}, { empty: true });
     if (made) onwrite(made);
   }
 

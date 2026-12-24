@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { holderOf } from './holder';
-import { Project } from './model/project.svelte';
-import { PROJECT } from './model/types';
+import { holderOf } from './project-holder';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 
 /** A project begun, with one element under its own. */
 function project() {

@@ -2,20 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { MapBox, MapLine, MapThing, PageMap, TextPlace } from '$lib/api/pages';
 import {
   compareKeys,
-  endAt,
+  compareSpots,
   keyOf,
   letterAt,
   litOf,
-  ordered,
+  markedOf,
   piecesOf,
-  selectedOn,
   stretchesOf,
   xOf,
-  type End,
-  type Ends,
+  type Mark,
   type Order,
   type Piece,
-} from './selecting';
+} from './marked';
 
 const order: Order = (element) => (element === null ? Infinity : ['a', 'b'].indexOf(element));
 
@@ -122,51 +120,23 @@ describe('the order of the document', () => {
   });
 });
 
-describe('the ends of a selection', () => {
-  const pieces = piecesOf(
-    page(1, [
-      box('text', 'text', [
-        thing(p('a', 0), [
-          line(60, [
-            [0, 5],
-            [6, 10],
-          ]),
-          line(80, [[11, 14]]),
-        ]),
-      ]),
-    ]),
-    'text',
-    order,
-  );
-
-  it('are at the letter nearest the point: half a word is half a word', () => {
-    // The first word stands from 50 to 100, a letter every 10 points.
-    expect(letterAt(pieces[0].word, 71)).toBe(2);
-    expect(endAt(pieces, 1, 71, 64)).toEqual({ page: 1, index: 0, at: 2 });
-    expect(xOf(pieces[0].word, 2)).toBe(70);
+describe('a letter of a word', () => {
+  it('is the nearest to so far across, as far into the word as it is among its letters', () => {
+    // It stands from 50 to 100, a letter every 10 points.
+    const [word] = line(60, [[0, 5]]).words;
+    expect([letterAt(word, 71), letterAt(word, 0), letterAt(word, 999)]).toEqual([2, 0, 5]);
+    expect([xOf(word, 2), xOf(word, 9)]).toEqual([70, 100]);
   });
 
-  it('are at the first letter over the words and past the last under them', () => {
-    expect(endAt(pieces, 1, 300, 5)).toEqual({ page: 1, index: 0, at: 0 });
-    expect(endAt(pieces, 1, 0, 900)).toEqual({ page: 1, index: 2, at: 14 });
-  });
-
-  it('are in the nearest line, at its last letter beyond it', () => {
-    expect(endAt(pieces, 1, 999, 70)).toEqual({ page: 1, index: 1, at: 10 });
-  });
-
-  it('are none on a page whose stream has no words', () => {
-    expect(endAt([], 1, 10, 10)).toBeNull();
+  it('comes before another where the document has it so', () => {
+    expect(compareSpots(order, { ...p('a', 0), at: 4 }, { ...p('a', 0), at: 5 })).toBeLessThan(0);
+    expect(compareSpots(order, { ...p('b', 0), at: 0 }, { ...p('a', 3), at: 9 })).toBeGreaterThan(
+      0,
+    );
   });
 });
 
-/** The ends of a selection from one piece to another, by their letters. */
-function ends(on: Record<number, Piece[]>, a: End, b: End): Ends {
-  const [first, last] = ordered(a, b);
-  return { first, last, begins: on[first.page][first.index], ends: on[last.page][last.index] };
-}
-
-describe('what is selected', () => {
+describe('what is marked', () => {
   // A paragraph whose word "together" (letters 6 to 14) is divided at the end of a line,
   // and whose word "pages" (20 to 25) is divided at the end of the page.
   const one = piecesOf(
@@ -203,11 +173,15 @@ describe('what is selected', () => {
     'text',
     order,
   );
-  const on = { 1: one, 2: two };
+  const mark = (from: [number, number], to: [number, number]): Mark => ({
+    from: { ...p('a', from[0]), at: from[1] },
+    to: { ...p('a', to[0]), at: to[1] },
+  });
+  const of = (pieces: Piece[], what: Mark) => markedOf(pieces, what, order);
 
   it('is the letters from one end to the other, a word divided at a line or a page one stretch', () => {
-    const selected = ends(on, { page: 2, index: 1, at: 28 }, { page: 1, index: 0, at: 2 });
-    const portions = [...selectedOn(1, one, selected), ...selectedOn(2, two, selected)];
+    const what = mark([0, 2], [0, 28]);
+    const portions = [...of(one, what), ...of(two, what)];
     expect(portions.map(({ from, to }) => [from, to])).toEqual([
       [2, 5],
       [6, 10],
@@ -223,22 +197,35 @@ describe('what is selected', () => {
   });
 
   it('goes over paragraphs and pages', () => {
-    const selected = ends(on, { page: 1, index: 4, at: 21 }, { page: 2, index: 2, at: 2 });
-    expect(selectedOn(1, one, selected).map(({ from, to }) => [from, to])).toEqual([[21, 22]]);
-    expect(stretchesOf([...selectedOn(1, one, selected), ...selectedOn(2, two, selected)])).toEqual(
-      [
-        { place: p('a', 0), kind: 'text', style: 'text', from: 21, to: 30 },
-        { place: p('a', 1), kind: 'text', style: 'text', from: 0, to: 2 },
-      ],
-    );
+    const what = mark([0, 21], [1, 2]);
+    expect(of(one, what).map(({ from, to }) => [from, to])).toEqual([[21, 22]]);
+    expect(stretchesOf([...of(one, what), ...of(two, what)])).toEqual([
+      { place: p('a', 0), kind: 'text', style: 'text', from: 21, to: 30 },
+      { place: p('a', 1), kind: 'text', style: 'text', from: 0, to: 2 },
+    ]);
   });
 
   it('is drawn a line at a time, from the first letter to the last with the spaces between', () => {
-    const selected = ends(on, { page: 1, index: 0, at: 2 }, { page: 1, index: 3, at: 17 });
-    const lit = litOf(selectedOn(1, one, selected));
+    const lit = litOf(of(one, mark([0, 2], [0, 17])), 1);
     expect(lit.map(({ x, y, width }) => [x, y, width])).toEqual([
       [70, 60, 75],
       [50, 80, 65],
     ]);
+  });
+
+  it('is drawn by the letters where they are known', () => {
+    // The letters of the first line are narrower at first than at last.
+    const stops: [number, number][] = [
+      [0, 50],
+      [2, 55],
+      [6, 105],
+      [10, 145],
+    ];
+    const known = {
+      ...{ page: 1, box: 'text', x: 50, y: 60, width: 95, height: 12, base: 69, space: 3 },
+      stops,
+    };
+    const lit = litOf(of(one, mark([0, 2], [0, 8])), 1, () => [known]);
+    expect(lit.map(({ x, width }) => [x, width])).toEqual([[55, 50]]);
   });
 });

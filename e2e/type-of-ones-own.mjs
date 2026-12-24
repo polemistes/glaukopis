@@ -162,6 +162,13 @@ try {
   await app.click(`${C} [data-option="${wide}"] [data-option-change]`);
   await app.waitForText('.pages-view [data-option-changed]', 'Top of the page: Wide', 5000);
   await clickInto(app, await wordAt(app, 'Paragraph0x2'));
+  const written = (await thingsOn(app)).map((thing) => thing.words).join(' ');
+  await remade(app, () => app.keys('Meanwhile '));
+  check('one writes on the pages while an option is changed', (await thingsOn(app)).some((thing) => thing.words.includes('Meanwhile ')) && (await app.exists('.pages-view [data-option-changed]')));
+  // Taken back, since the text is to be that of the other document.
+  const words = async () => (await thingsOn(app)).map((thing) => thing.words).join(' ');
+  for (let i = 0; i < 20 && (await words()) !== written; i++) await remade(app, () => app.keys(['Control', 'z']));
+  check('and it is undone there', (await words()) === written);
   await app.panel.find('Top margin');
   await app.panel.found('setting top');
   await until('the page to be taken', async () => /^Page/.test((await panelName()) ?? ''));

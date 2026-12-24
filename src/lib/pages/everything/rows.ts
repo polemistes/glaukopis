@@ -28,10 +28,17 @@ export function shareRead(written: string): number | null {
   return Math.round((found[1] ? -share : share) * 1e6) / 1e6;
 }
 
-/** What can be put into words that have fields: those of an entry of a contents, or what captions begin with. */
+/** What can be put into words that have fields: those of an entry of a contents, of the line of a text that goes on on another page, or what captions begin with. */
 export function fieldsOf(id: string, taken: Taken, about: About): FieldOf[] {
   if (id === 'entry')
     return [field('number', 'number'), field('name', 'name'), field('page', 'page'), tabField()];
+  if (id === 'continuedOnSays' || id === 'continuedFromSays')
+    return [
+      field('next', 'next'),
+      field('previous', 'previous'),
+      field('page', 'page'),
+      field('title', 'title'),
+    ];
   return beginsFields(divisionsOf(about, taken.whole as AllTold | null | undefined));
 }
 

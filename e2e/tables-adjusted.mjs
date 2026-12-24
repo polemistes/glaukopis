@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { broughtIn, clickInto, drawn, letGo, remade, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
+import { broughtIn, clickInto, drawn, letGo, remade, takenNow, thingsOn, toText, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -107,13 +107,7 @@ try {
   // ---- the text beside, and a column and a row put in ----
   await closed();
   const at = await wordAt(app, 'Before');
-  await app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const [name, detail] of [['click', 1], ['click', 2], ['dblclick', 2]]) el.dispatchEvent(new MouseEvent(name, { ...at, detail }));`,
-    at.x,
-    at.y,
-  );
+  await toText(app, at);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('${text}')`), 10000);
   await sleep(600);
   await cell(2, 3);

@@ -13,6 +13,7 @@ import { place } from '$lib/ui/floating';
 import { insertMath, splitCitation, toggle, updateCitation } from './base/commands';
 import { openSelected, passes, placeholder } from './plugins';
 import {
+  anchorOf,
   type EditorHooks,
   editorUi,
   hooksOf,
@@ -94,7 +95,7 @@ export class CitationView implements NodeView {
     if (pos === undefined || !this.#view.editable) return;
     const view = this.#view;
     editorUi.editCitation({
-      anchor: this.dom.getBoundingClientRect(),
+      anchor: anchorOf(view, this.dom, pos),
       items: this.#node.attrs.items,
       mode: this.#node.attrs.mode,
       onchange: (items, mode) => {
@@ -460,7 +461,11 @@ export class FootnoteView implements NodeView {
     viewsByDom.set(this.#inner.dom, this.#inner);
 
     this.#number();
-    place(panel, this.dom.getBoundingClientRect(), { side: 'bottom', align: 'start', gap: 8 });
+    place(panel, anchorOf(outer, this.dom, this.#getPos()), {
+      side: 'bottom',
+      align: 'start',
+      gap: 8,
+    });
     const inner = this.#inner;
     inner.dispatch(
       inner.state.tr

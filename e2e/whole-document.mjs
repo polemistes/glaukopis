@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt, FURTHER } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, letGo, maps, remade, says, scroller, until, wordAt, FURTHER, toText } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -130,16 +130,12 @@ try {
   await undo();
   await letGo(app);
 
-  // ---- a double click in a cell ----
-  const at = await wordAt(app, 'Sitting4');
-  await pointer(app, [
-    { type: 'pointerMove', origin: 'viewport', x: at.x, y: at.y },
-    ...[0, 1].flatMap(() => [{ type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }]),
-  ]);
+  // ---- from a word in a cell to the text ----
+  await toText(app, await wordAt(app, 'Sitting4'));
   const opened = await until('the text of the cell', () =>
-    app.exec(`const a = document.activeElement; return a?.closest('.ProseMirror')?.textContent.includes('Sitting4') ? a.closest('.ProseMirror').textContent.slice(0, 40) : null`),
+    app.exec(`const a = document.activeElement; return a?.closest('.text-view .ProseMirror')?.textContent.includes('Sitting4') ? a.closest('.ProseMirror').textContent.slice(0, 40) : null`),
   ).catch(() => null);
-  check('a double click in a cell opens its text', opened !== null, opened ?? '');
+  check('from a cell one goes to its text', opened !== null, opened ?? '');
   await app.screenshot('whole-document-3-the-text-of-the-cell');
 
   // ---- what the program makes ----

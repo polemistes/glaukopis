@@ -12,7 +12,7 @@ doing-between = Mellom sidene og panelet
 doing-applies-to = Gjelder for
 # Nederst i panelet: alt som ligger på siden, det som er foran, først.
 doing-layers = Lag
-# Navnet på det som er valgt, der ord er merket ved å dra over dem.
+# Navnet på det som er valgt, der ord er merket.
 doing-words = Ord
 # I menyen til et høyreklikk, over en liste med alt som ligger der pekeren er.
 doing-select = Velg
@@ -67,6 +67,9 @@ doing-captions = Legg til bildetekster
 # Setter inn noe som programmet fyller ut, som sidetallet.
 doing-field = Felt
     .also = sidetall, tittel, sett inn, fortsetter
+# Viser i teksten, ved siden av sidene, det som står her.
+doing-go-to-text = Gå til teksten
+    .also = vis, åpne, rediger, tekstvisning
 # Tar bort knytningen som et ord har til et ord i en annen tekst.
 doing-untie = Løsne
     .also = løs, knytning, knytt

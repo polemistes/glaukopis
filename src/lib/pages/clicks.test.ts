@@ -62,7 +62,7 @@ describe('a click takes', () => {
     const drawn = box('drawn', { drawn: true, x: 260, y: 105, width: 100, height: 40 });
     for (const map of [page(round, drawn), page(drawn, round)]) {
       expect(clicks(map, 300, 120)).toEqual([{ page: 1, box: { name: 'drawn', nth: 0 } }]);
-      expect(last(map, 120, 118).word).toMatchObject({ from: 18 });
+      expect(last(map, 120, 118)).toMatchObject({ box: { name: 'text' }, thing: { kind: 'text' } });
     }
   });
 
@@ -121,16 +121,14 @@ describe('a click takes', () => {
     expect(last(map, 110, 105)).toMatchObject({
       thing: { place: { element: 'a', steps: ['number'] }, style: 'heading-sign' },
     });
-    expect(last(map, 110, 105).line).toBeUndefined();
     expect(last(map, 160, 105)).toMatchObject({
       thing: { place: { element: 'a', steps: ['name'] } },
-      word: { from: 0, to: 5 },
     });
   });
 
   it('the words behind an empty box, which are seen through it', () => {
     const map = page(running(text([lineOf(100, 100, 0, 6)])), box('ground', { height: 400 }));
-    expect(last(map, 160, 105)).toMatchObject({ box: { name: 'text' }, word: { from: 6 } });
+    expect(last(map, 160, 105)).toMatchObject({ box: { name: 'text' }, thing: { kind: 'text' } });
     // Where no word is, the box that is in front.
     expect(first(map, 160, 400).box?.name).toBe('ground');
   });
@@ -147,7 +145,13 @@ describe('a click takes', () => {
       things: [heading],
     });
     const map = page(drawn, running(text([lineOf(100, 100, 0, 4), lineOf(100, 114, 24, 4)])));
-    expect(last(map, 320, 105)).toMatchObject({ box: { name: 'drawn' }, word: { from: 0 } });
-    expect(last(map, 120, 105)).toMatchObject({ box: { name: 'text' }, word: { from: 0 } });
+    expect(last(map, 320, 105)).toMatchObject({
+      box: { name: 'drawn' },
+      thing: { place: { element: 'b' } },
+    });
+    expect(last(map, 120, 105)).toMatchObject({
+      box: { name: 'text' },
+      thing: { place: { element: 'a' } },
+    });
   });
 });

@@ -4,7 +4,7 @@
  * let go. A picture is chosen first, and then drawn. One thing is drawn, and
  * then the pointer is as it was; Escape gives it up. What is drawn is one step
  * of undo, and is taken as soon as the pages have been made with it, so that
- * the panel is of it. What each thing says is in `adding.ts`, and how a
+ * the panel is of it; a box is then written in at once. What each thing says is in `adding.ts`, and how a
  * picture goes into the text in `picture.ts`; the overlay that shows it is
  * `Coming.svelte`.
  */
@@ -37,6 +37,16 @@ export interface Underway {
   edges: Edges;
 }
 
+/** What was drawn: its name, the page it was drawn on, with which change of the project, and of which kind it is. */
+interface Made {
+  name: string;
+  page: number;
+  said: number;
+  figure?: string;
+  /** Whether it is a box for text, with nothing in it. */
+  bare?: boolean;
+}
+
 const NONE: Edges = { xs: [], ys: [] };
 
 export class Drawing {
@@ -49,7 +59,9 @@ export class Drawing {
   /** What a box that is drawn contains, where that was said before (`told/`): it goes on with what another had no room for. */
   carries = $state.raw<CarriesSaid | null>(null);
   /** What was drawn, until the pages have been made with it and it is taken. */
-  #drawn = $state.raw<{ name: string; page: number; said: number; figure?: string } | null>(null);
+  #drawn = $state.raw<Made | null>(null);
+  /** A box that nothing was put into was drawn and is there: it can be written in. */
+  writes: (page: number, box: string) => void = () => {};
 
   readonly #pages: Pages;
   readonly #taking: Taking;
@@ -159,8 +171,9 @@ export class Drawing {
       const said = saidOf(added, now.drawn, map, size);
       made.name = drawBox(this.#project, this.#at, map, carries ? { ...said, carries } : said);
     });
-    if (made.name)
-      this.#drawn = { name: made.name, page: now.page, said: this.#project.pagesChanged };
+    const { name } = made;
+    const bare = added === 'box' && !carries;
+    if (name) this.#drawn = { name, page: now.page, said: this.#project.pagesChanged, bare };
   }
 
   /** A picture is put into the text nearest to where it was drawn, and placed there; where there is no text, it is said. */
@@ -186,7 +199,7 @@ export class Drawing {
   }
 
   /** Takes what was drawn, on its page or one near it, where the pages have been made with it. */
-  async #take(drawn: { name: string; page: number; figure?: string }) {
+  async #take(drawn: Made) {
     this.#drawn = null;
     const count = this.#pages.pages.length;
     const boxed = drawn.figure ? this.#pages.boxed[drawn.figure]?.[0] : undefined;
@@ -194,7 +207,8 @@ export class Drawing {
     for (const n of [...new Set(near)].filter((n) => n >= 1 && n <= count)) {
       const map = await this.#pages.map(n);
       if (!map?.boxes.some((box) => box.name === drawn.name)) continue;
-      this.#taking.take({ page: n, box: { name: drawn.name, nth: 0 } });
+      void this.#taking.take({ page: n, box: { name: drawn.name, nth: 0 } });
+      if (drawn.bare) this.writes(n, drawn.name);
       return;
     }
   }

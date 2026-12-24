@@ -15,22 +15,25 @@
     scale: number;
     taken: readonly Way[];
     next: readonly Way[];
+    /** The box that is written in: the cursor and the marked words are drawn by themselves (`writing/Written.svelte`). */
+    written?: Way | null;
   }
 
-  let { map, size, scale, taken, next }: Props = $props();
+  let { map, size, scale, taken, next, written = null }: Props = $props();
 
   /** Where some ways lead to on this page, each place with its way. */
   const areas = (ways: readonly Way[]) =>
     ways.flatMap((way) => thereOn(way, map, size).map(({ area }) => ({ way, area })));
-  const within = $derived(
-    taken.flatMap((way): Way[] =>
+  const within = $derived([
+    ...(written ? [written] : []),
+    ...taken.flatMap((way): Way[] =>
       way.line
         ? [{ ...way, line: undefined, word: undefined, space: undefined }]
         : way.cell && !way.thing
           ? [{ ...way, cell: undefined }]
           : [],
     ),
-  );
+  ]);
 
   /** A little room about words and what else stands free; what is as large as the page, or a cell between its lines, has none. */
   const ROOM: Partial<Record<Step, number>> = { word: 1, space: 1, line: 2, thing: 4, table: 4 };

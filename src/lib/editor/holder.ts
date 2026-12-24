@@ -1,6 +1,6 @@
 /**
  * What an editor asks of whatever holds its text. A project answers as
- * `project/holder.ts` says; the notebook, whose texts belong to no element
+ * `editor/project-holder.ts` says; the notebook, whose texts belong to no element
  * and to no document, answers in its own small way. The editor knows
  * nothing else of where its text is kept.
  *

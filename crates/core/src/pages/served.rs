@@ -705,6 +705,10 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             told(answer);
             true
         }
+        Answer::Letters(_) | Answer::Nearest(_) => {
+            told(answer);
+            true
+        }
         Answer::Page { .. } | Answer::Map(_) => {
             told(answer);
             false

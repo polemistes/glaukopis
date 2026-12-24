@@ -53,7 +53,7 @@
   import { tellingOf } from '../told/telling.svelte';
   import { leftOver } from '../told/troubles';
   import { ALWAYS_TOLD, factsOf, kindOfStyle, nameOf } from '../told';
-  import { pathOf, stepOf } from '../ways';
+  import { pathOf, stepOf, type Way } from '../ways';
   import Actions from './Actions.svelte';
   import FoundList from './Found.svelte';
   import Layers from './Layers.svelte';
@@ -73,7 +73,7 @@
 
   let { doing, state: panel, changing, onclose, onfollow, onkeys }: Props = $props();
 
-  const { pages, taking, adjusting, tying, add } = $derived(doing.lent);
+  const { pages, taking, adjusting, tying, writing, add } = $derived(doing.lent);
   /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
   const telling = tellingOf();
 
@@ -97,6 +97,16 @@
           ? t('doing-together', { count: taking.several.length })
           : nameOf(now.way, about, now.there),
   );
+
+  /** The cursor is in what is taken: the line that it is on is a step further in, and is come to from here. */
+  const line = $derived(
+    is === 'taken' && !!taking.follows && stepOf(now.way) === 'thing' && !!writing.line(),
+  );
+  /** Takes a step of the way in. In a text that is written in the cursor stays where it is. */
+  function take(way: Way) {
+    if (taking.follows && way.thing) writing.takeLine(stepOf(way) === 'line');
+    else void taking.take(way);
+  }
 
   // ---- its settings ----
 
@@ -360,14 +370,26 @@
           class="step"
           data-step={stepOf(way)}
           onmousedown={(event) => event.preventDefault()}
-          onclick={() => void taking.take(way)}
+          onclick={() => take(way)}
         >
           {nameOf(way, about, adjusting.on(way))}
         </button>
         <ChevronRight size={11} aria-hidden="true" />
       {/each}
     </div>
-    <h2 data-taken-name>{name}</h2>
+    <h2>
+      <span data-taken-name>{name}</span>
+      {#if line}
+        <ChevronRight size={11} aria-hidden="true" />
+        <button
+          type="button"
+          class="step"
+          data-step-in="line"
+          onmousedown={(event) => event.preventDefault()}
+          onclick={() => writing.takeLine(true)}>{t('pages-line')}</button
+        >
+      {/if}
+    </h2>
     {#if is === 'taken' && (facts.length || dots !== null)}
       <p class="facts">
         {#each facts as fact (fact.id)}<span data-fact={fact.id}>{fact.name} {fact.value}</span
@@ -572,13 +594,29 @@
     color: var(--ink);
   }
   h2 {
+    display: flex;
+    align-items: center;
+    gap: 1px 3px;
     min-width: 0;
     margin: 0;
+  }
+  h2 > span {
+    min-width: 0;
     overflow: hidden;
     font-size: var(--text-lg);
     font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* The line that the cursor is on, a step further in than the paragraph. */
+  h2 > .step {
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+  h2 > :global(svg) {
+    flex: none;
+    margin-inline-start: 4px;
+    color: var(--ink-4);
   }
   .applies {
     display: flex;

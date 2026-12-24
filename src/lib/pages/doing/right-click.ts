@@ -27,27 +27,23 @@ async function under(doing: Doing, point: Point): Promise<MenuItem[]> {
 }
 
 /** Whether a point is on the words that are marked. */
-function onMarked({ lent: { pages, selecting } }: Doing, { page, x, y }: Point): boolean {
-  const map = selecting.has ? pages.mapNow(page) : undefined;
-  return (
-    !!map &&
-    selecting
-      .litOn(map)
-      .some((lit) => x >= lit.x && x <= lit.x + lit.width && y >= lit.y && y <= lit.y + lit.height)
-  );
+function onMarked({ lent: { pages, writing } }: Doing, { page, x, y }: Point): boolean {
+  const map = writing.mark ? pages.mapNow(page) : undefined;
+  return !!map && writing.isOnMark(map, x, y);
 }
 
 export async function rightClick(doing: Doing, event: MouseEvent, point: Point) {
   event.preventDefault();
-  const { pages, taking, selecting } = doing.lent;
+  const { pages, taking, press } = doing.lent;
   const [map, size] = [await pages.map(point.page), pages.pages[point.page - 1]];
   if (!map || !size) return;
   if (!onMarked(doing, point)) {
-    selecting.clear();
     const { x, y } = point;
     const isThing = (way: Way) => stepOf(way) !== 'page' && !way.over;
-    const keeps = taking.all.some((way) => isThing(way) && isOn(way, map, size, x, y));
-    if (!keeps) await taking.press(point);
+    // In the text that is written in the cursor goes where one presses.
+    const keeps =
+      !taking.follows && taking.all.some((way) => isThing(way) && isOn(way, map, size, x, y));
+    if (!keeps) await press(point);
   }
   const lies = await under(doing, point);
   openContextMenu(event, [

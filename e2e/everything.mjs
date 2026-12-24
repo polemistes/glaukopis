@@ -179,16 +179,14 @@ try {
     const map = (await maps(app)).find((one) => one.boxes.some((box) => box.things.some((t) => t.style.startsWith('heading') && t.place.steps[0] === 'name')) && one.number > 1) ?? (await maps(app, [1]))[0];
     const things = map.boxes.flatMap((box) => box.things);
     const at = things.findLastIndex((t) => t.place.steps[0] === 'name');
-    return [things[at].lines.at(-1).base, things[at + 1]?.lines?.[0].base];
+    return [things[at].lines.at(-1).base, things[at + 1]?.lines?.[0].base, things[at].width, things[at + 1]?.width];
   };
   const apart = await under();
   await say('runIn', null);
   const together = await under();
   check('its text begins on the same line', apart[0] !== apart[1] && Math.abs(together[0] - together[1]) < 0.1, `${apart} ${together}`);
   await app.screenshot('everything-8b-run-in.png');
-  const [name, text] = await app.exec(
-    `const b = document.querySelector('[data-taken]').getBoundingClientRect(); return [b.right - b.left, document.querySelector('[data-page]').getBoundingClientRect().width * 0.6];`,
-  );
+  const [, , name, text] = together;
   check('and it has no more of that line than its own words', name < text / 2, `${Math.round(name)} of ${Math.round(text)}`);
   check('a click on the text of that line takes the paragraph', (await take('Paragraph1x1')).name === 'Paragraph');
   check('and one on the heading the heading', (await take('winds')).name === 'Heading');
@@ -214,7 +212,7 @@ try {
 
   // ---- a word ----
   now = await take('Paragraph1x1', 2);
-  check('a word has its letters, and whether it is divided', now.name === 'Word' && now.groups.some(([name]) => name === 'Dividing'), now.name);
+  check('a word has its letters, and whether it is divided', now.name === 'Words' && now.groups.some(([name]) => name === 'Dividing'), now.name);
 
   // ---- an image ----
   const picture = await until('the image', async () => {

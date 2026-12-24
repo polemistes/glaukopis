@@ -1,6 +1,6 @@
 /**
  * What the window of the pages asks of the window it belongs to: to show in
- * the text a word that was double-clicked on them, and to have the pages in
+ * the text what was gone to from them, and to have the pages in
  * its side again. Either may have to wait until the document is open here,
  * as where the writer has gone to the library, or closed it, meanwhile.
  */

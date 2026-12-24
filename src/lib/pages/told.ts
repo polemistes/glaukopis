@@ -203,7 +203,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'line':
       return t('pages-line');
     case 'word':
-      return t('pages-word');
+      return t('doing-words');
     case 'space':
       return t('pages-space');
   }

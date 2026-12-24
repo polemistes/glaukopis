@@ -31,7 +31,7 @@ export interface On {
   thing: Thing | null;
   /** Nothing where nothing is taken, or words are marked, or a tie or several boxes are taken. */
   way: Way | null;
-  /** Words that were marked by dragging, and no word that was taken. */
+  /** What is marked goes over more than one text: it can be copied, and nothing is said of it. */
   marked?: boolean;
 }
 

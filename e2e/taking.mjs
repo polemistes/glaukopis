@@ -1,7 +1,8 @@
 // What is taken of a page by clicking it (typesetting anew, step 9): nothing
 // stands on the pages at first; what a click would take is marked under the
-// pointer; the first click takes the paragraph, the next the line, then the
-// word or the space between two; the panel beside the pages has the way in to it, which leads out
+// pointer; the first click takes the box, the next puts the cursor in a paragraph,
+// of which the panel then is; the line that the cursor is on is taken from the panel, and
+// what is marked is words, or the space between two; the panel has the way in to it, which leads out
 // again to the page and the document, and what is asked for most of it. A
 // heading, a note, an image and what is said of it, a margin and a box with
 // the number of the page are taken too; in a design with notes in a wide
@@ -14,7 +15,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, boxWords, broughtIn, click, clickInto, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
+import { takenNow, boxWords, broughtIn, click, clickInto, drawn, letGo, move, says, scroller, stamps as stampsOf, toText, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -57,21 +58,18 @@ try {
   await app.screenshot('taking-paragraph');
   check('the next takes the paragraph', b?.is === 'thing' && /^Page .+ > Text box > Paragraph$/.test(b.path), says(b));
   check('the panel says how it is set', ['Font', 'Size', 'Line spacing'].every((name, i) => b?.facts[i]?.startsWith(name)) && /^Size .*pt$/.test(b.facts[1]), b?.facts.join(', '));
-  await click(app, word);
-  b = await takenNow(app);
+  b = await clickInto(app, word, 'line');
   await app.screenshot('taking-line');
-  check('then comes the line', b?.is === 'line' && /^Spaces /.test(b.row), says(b));
-  await click(app, word);
-  b = await takenNow(app);
+  check('its line is taken from the panel', b?.is === 'line' && /^Spaces /.test(b.row), says(b));
+  b = await clickInto(app, word, 'word');
   await app.screenshot('taking-word');
-  check('and then the word', b?.is === 'word' && b.path.endsWith('Paragraph > Line > Word'), says(b));
+  check('a double click marks the word', b?.is === 'word' && b.path.endsWith('Paragraph > Words'), says(b));
   const end = await app.exec(
-    `const r = document.querySelector('[data-taken]').getBoundingClientRect(); return { x: r.right + 1, y: Math.round(r.top + r.height / 2) };`,
+    `const r = document.querySelector('.pages-view .lit').getBoundingClientRect(); return { x: r.right + 2, y: Math.round(r.top + r.height / 2) };`,
   );
-  await click(app, { x: Math.round(end.x), y: end.y });
-  b = await takenNow(app);
+  b = await clickInto(app, { x: Math.round(end.x), y: end.y }, 'space');
   await app.screenshot('taking-space');
-  check('beside it the space is taken', b?.is === 'space' && /^Space [\d.]+ pt$/.test(b.row), says(b));
+  check('and the space beside it is taken where that alone is marked', b?.is === 'space' && /^Space [\d.]+ pt$/.test(b.row), says(b));
 
   // --- outwards ---
   for (const [step, path] of [
@@ -100,7 +98,7 @@ try {
     b = await takenNow(app);
     check(`“${start}” is a ${String(name).replace(/[^A-Za-z]/g, '')}`, !!b && name.test(b.path), says(b));
     if (start === 'Harbourwords') {
-      const caption = await app.exec(`const r = document.querySelector('[data-taken]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top - 30) };`);
+const caption = await app.exec(`const r = document.querySelector('[data-cursor]').getBoundingClientRect(); return { x: Math.round(r.left + 12), y: Math.round(r.top - 30) };`);
       await letGo(app);
       await clickInto(app, caption);
       b = await takenNow(app);
@@ -185,16 +183,10 @@ try {
 
   // --- while one writes, and in a narrow side ---
   const there = await wordAt(app, 'Paragraph1x3');
-  await app.exec(
-    `const el = document.elementFromPoint(arguments[0], arguments[1]);
-     const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1] };
-     for (const [name, detail] of [['click', 1], ['click', 2], ['dblclick', 2]]) el.dispatchEvent(new MouseEvent(name, { ...at, detail }));`,
-    there.x,
-    there.y,
-  );
+  await toText(app, there);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('.text-view .ProseMirror')`), 10000);
   await sleep(600);
-  check('a double click goes to the text and leaves nothing taken', !(await takenNow(app)));
+  check('Go to the text leaves nothing taken', !(await takenNow(app)));
   await clickInto(app, await wordAt(app, 'Paragraph2x1'));
   b = await takenNow(app);
   await app.screenshot('taking-narrow');

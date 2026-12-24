@@ -1,23 +1,34 @@
 /**
- * Words selected on the pages by dragging over them: which words a drag goes
- * over, and what of each, by the maps of the pages alone. Nothing here looks
- * at the text or the window.
+ * What is marked on the pages, from one place in the text to another: which
+ * words of a page that is, and what of each, by the maps of the pages. Nothing
+ * here looks at the text or the window.
  *
  * What is read on a page goes in streams: the running text, with all that
  * stands in it and in boxes of its own; the notes; and each box of what a
- * page says of itself, a running head or a number of a page, alone. A
- * selection stays in the stream it began in, so that a word divided between
+ * page says of itself, a running head or a number of a page, alone. What is
+ * marked stays in the stream it began in, so that a word divided between
  * two pages is not parted by the number of the page under it.
  *
  * Within a stream the words of a page are in the order of the document: by
  * the element they are of, and then by the way to their text and the letter
- * they begin with. So a selection goes through the columns of a page and
+ * they begin with. So it goes through the columns of a page and
  * the boxes a text runs through as it is read, and a word divided at the end
  * of a line or a page is two pieces of the same text that follow each other.
  */
 
-import type { MapBox, MapLine, MapThing, MapWord, PageMap, Step, TextPlace } from '$lib/api/pages';
+import type {
+  LettersLine,
+  MapBox,
+  MapLine,
+  MapThing,
+  MapWord,
+  PageMap,
+  Spot,
+  Step,
+  TextPlace,
+} from '$lib/api/pages';
 import { samePlace } from '../under';
+import { between } from './lines';
 
 /** The stream a box is read in; none where it holds no words. */
 export function streamOf(box: MapBox, page: number): string | null {
@@ -36,9 +47,6 @@ export function streamOf(box: MapBox, page: number): string | null {
       return 'text';
   }
 }
-
-/** A stream that is a box of a page alone, which a selection never leaves. */
-export const isAlone = (stream: string) => stream.includes('/');
 
 /** Where elements stand in the document, by their ids. */
 export type Order = (element: string | null) => number;
@@ -83,6 +91,10 @@ export function compareKeys(a: readonly number[], b: readonly number[]): number 
   return a.length - b.length;
 }
 
+/** Which of two places in the texts comes first. */
+export const compareSpots = (order: Order, a: Spot, b: Spot): number =>
+  compareKeys(keyOf(order, a, a.at), keyOf(order, b, b.at));
+
 /** A word of a page, or a piece of one, with what it stands in. */
 export interface Piece {
   box: MapBox;
@@ -110,16 +122,6 @@ export function piecesOf(map: PageMap, stream: string, order: Order): Piece[] {
   return all.map(({ piece }) => piece);
 }
 
-/** One end of a selection: on a page, the word there by its number among the pieces of the stream, and the letter. */
-export interface End {
-  page: number;
-  index: number;
-  at: number;
-}
-
-/** Which of two ends comes first. */
-export const compareEnds = (a: End, b: End) => a.page - b.page || a.index - b.index || a.at - b.at;
-
 /** How many letters a word has, as the text counts them. */
 const lettersIn = (word: MapWord) => Math.max(0, word[3] - word[2]);
 
@@ -139,92 +141,35 @@ export function xOf(word: MapWord, at: number): number {
   return left + (width * Math.min(n, Math.max(0, at - from))) / n;
 }
 
-/** How far a number is from a stretch; nought within it. */
-const off = (n: number, from: number, length: number) => Math.max(0, from - n, n - (from + length));
-
-/**
- * The end of a selection at a point of a page, in points: over all the words
- * of the stream its first letter, under all of them past its last, and else
- * the letter nearest the point in the nearest line. Nothing where the stream
- * has no words on the page.
- */
-export function endAt(pieces: readonly Piece[], page: number, x: number, y: number): End | null {
-  if (!pieces.length) return null;
-  let [top, foot] = [Infinity, -Infinity];
-  for (const { line } of pieces) {
-    top = Math.min(top, line.y);
-    foot = Math.max(foot, line.y + line.height);
-  }
-  if (y < top) return { page, index: 0, at: pieces[0].word[2] };
-  if (y > foot) {
-    const index = pieces.length - 1;
-    return { page, index, at: pieces[index].word[3] };
-  }
-  // The nearest line, by its height and then across.
-  let line: MapLine | null = null;
-  let least = [Infinity, Infinity];
-  for (const piece of pieces) {
-    const l = piece.line;
-    const away = [off(y, l.y, l.height), off(x, l.x, l.width)];
-    if (away[0] < least[0] || (away[0] === least[0] && away[1] < least[1])) {
-      line = l;
-      least = away;
-    }
-  }
-  // In that line, the word that is nearest, and the letter in it.
-  let index = -1;
-  let nearest = Infinity;
-  pieces.forEach((piece, i) => {
-    if (piece.line !== line) return;
-    const away = off(x, piece.word[0], piece.word[1]);
-    if (away < nearest) {
-      nearest = away;
-      index = i;
-    }
-  });
-  const word = pieces[index].word;
-  return { page, index, at: letterAt(word, x) };
-}
-
-/** The first and the last end of a selection, whichever way it was dragged. */
-export function ordered(a: End, b: End): [End, End] {
-  return compareEnds(a, b) <= 0 ? [a, b] : [b, a];
-}
-
-/** A piece of a page and the letters of it that are selected. */
+/** A piece of a page and the letters of it that are marked. */
 export interface Portion {
   piece: Piece;
   from: number;
   to: number;
 }
 
-/** The pieces at the two ends of a selection. */
-export interface Ends {
-  first: End;
-  last: End;
-  /** The pieces that they are at. */
-  begins: Piece;
-  ends: Piece;
+/** From which place in the texts to which something is marked, the first of them first. */
+export interface Mark {
+  from: Spot;
+  to: Spot;
 }
 
 /**
- * What of the words of a page is selected. What is of the text that a
- * selection begins or ends in is cut at the letter it begins or ends with:
- * so half a word is half a word, wherever its other pieces stand.
+ * What of the words of a page is marked. What is of the text that the mark
+ * begins or ends in is cut at the letter it begins or ends with: so half a word
+ * is half a word, wherever its other pieces stand.
  */
-export function selectedOn(page: number, pieces: readonly Piece[], ends: Ends): Portion[] {
-  const { first, last, begins, ends: ending } = ends;
-  if (page < first.page || page > last.page) return [];
-  const out: Portion[] = [];
-  pieces.forEach((piece, i) => {
-    if (page === first.page && i < first.index) return;
-    if (page === last.page && i > last.index) return;
-    let [from, to] = [piece.word[2], piece.word[3]];
-    if (samePlace(piece.thing.place, begins.thing.place)) from = Math.max(from, first.at);
-    if (samePlace(piece.thing.place, ending.thing.place)) to = Math.min(to, last.at);
-    if (from < to) out.push({ piece, from, to });
+export function markedOf(pieces: readonly Piece[], { from, to }: Mark, order: Order): Portion[] {
+  const [begins, ends] = [keyOf(order, from, from.at), keyOf(order, to, to.at)];
+  return pieces.flatMap((piece) => {
+    const { place } = piece.thing;
+    const [, , first, last] = piece.word;
+    if (compareKeys(keyOf(order, place, last), begins) <= 0) return [];
+    if (compareKeys(keyOf(order, place, first), ends) >= 0) return [];
+    const a = samePlace(place, from) ? Math.max(first, from.at) : first;
+    const b = samePlace(place, to) ? Math.min(last, to.at) : last;
+    return a < b ? [{ piece, from: a, to: b }] : [];
   });
-  return out;
 }
 
 /** A turn about a point of the page, by so many degrees. */
@@ -234,7 +179,7 @@ export interface Turn {
   y: number;
 }
 
-/** A part of a line that is selected, as it is drawn: in points of its page, with the turns of what it is in. */
+/** A part of a line that is marked, as it is drawn: in points of its page, with the turns of what it is in. */
 export interface Lit {
   x: number;
   y: number;
@@ -251,37 +196,50 @@ function turnsOf(box: MapBox, thing: MapThing): Turn[] {
   return out;
 }
 
+/** The letters of a text as the engine told where they stand, by its place; nothing where they were not asked for. */
+export type LettersOf = (place: TextPlace) => readonly LettersLine[] | undefined;
+
 /**
- * What is drawn of a selection on a page: for each line, from the first
- * letter selected in it to the last, the spaces between the words with them.
+ * What is drawn of what is marked on a page: for each line, from the first
+ * letter marked in it to the last, the spaces between the words with them. Of a
+ * line whose letters are known it is exactly those; else as far into a word as
+ * the letter is among those of the word.
  */
-export function litOf(portions: readonly Portion[]): Lit[] {
+export function litOf(
+  portions: readonly Portion[],
+  page: number,
+  letters: LettersOf = () => undefined,
+): Lit[] {
   const out: Lit[] = [];
-  let was = null as { line: MapLine; lit: Lit } | null;
-  for (const { piece, from, to } of portions) {
-    const { line, word } = piece;
-    const [left, right] = [xOf(word, from), xOf(word, to)];
-    if (was?.line === line) {
-      const lit = was.lit;
-      const end = Math.max(lit.x + lit.width, right);
-      lit.x = Math.min(lit.x, left);
-      lit.width = end - lit.x;
-      continue;
-    }
-    const lit: Lit = {
-      x: left,
-      y: line.y,
-      width: right - left,
-      height: line.height,
-      turns: turnsOf(piece.box, piece.thing),
-    };
-    out.push(lit);
-    was = { line, lit };
+  const lines = new Map<MapLine, Portion[]>();
+  for (const one of portions)
+    lines.set(one.piece.line, [...(lines.get(one.piece.line) ?? []), one]);
+  for (const [line, all] of lines) {
+    const { box, thing } = all[0].piece;
+    const from = Math.min(...all.map((one) => one.from));
+    const to = Math.max(...all.map((one) => one.to));
+    const known = letters(thing.place)?.find(
+      (one) => one.page === page && one.box === box.name && near(one, line),
+    );
+    const parts = known
+      ? between(known, from, to)
+      : [across(all.map((one) => [xOf(one.piece.word, one.from), xOf(one.piece.word, one.to)]))];
+    for (const [x, width] of parts)
+      out.push({ x, y: line.y, width, height: line.height, turns: turnsOf(box, thing) });
   }
   return out;
 }
 
-/** Some letters of a text that are selected, with what the pages say that text is. */
+/** The same line, as it is told of in two ways. */
+const near = (a: { x: number; y: number }, b: MapLine) =>
+  Math.abs(a.y - b.y) < 0.5 && Math.abs(a.x - b.x) < 0.5;
+
+function across(ends: readonly [number, number][]): [x: number, width: number] {
+  const [left, right] = [Math.min(...ends.flat()), Math.max(...ends.flat())];
+  return [left, right - left];
+}
+
+/** Some letters of a text that are marked, with what the pages say that text is. */
 export interface Stretch {
   place: TextPlace;
   kind: MapThing['kind'];
@@ -291,7 +249,7 @@ export interface Stretch {
 }
 
 /**
- * The letters selected, text by text in the order they were read: the pieces
+ * The letters marked, text by text in the order they were read: the pieces
  * of one text that follow each other, as a word divided at the end of a line
  * or of a page, are one stretch of it.
  */

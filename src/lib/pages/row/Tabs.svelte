@@ -28,9 +28,21 @@
     ontake: (page: number) => void;
     onmenu: (event: MouseEvent, page: number) => void;
     lay: (page: number, what: Laying) => void;
+    /** Whether a page is being dragged: what the pointer passes over meanwhile is not outlined. */
+    dragging: boolean;
   }
 
-  let { pages, laid, drawnPages, scroller, taken, ontake, onmenu, lay }: Props = $props();
+  let {
+    pages,
+    laid,
+    drawnPages,
+    scroller,
+    taken,
+    ontake,
+    onmenu,
+    lay,
+    dragging = $bindable(),
+  }: Props = $props();
 
   /** So far must the pointer go, in pixels, for a press to be a drag. */
   const STILL = 5;
@@ -82,6 +94,7 @@
       if (Math.hypot(at.x - held.from.x, at.y - held.from.y) < STILL) return;
       const slots = slotsIn(laid, placesFor(pages.pages, held.moved), pages.sides);
       held = { ...held, moves: true, slots };
+      dragging = true;
     }
     held = { ...held, at };
     follow();
@@ -113,6 +126,7 @@
     window.removeEventListener('pointercancel', giveUp);
     window.removeEventListener('keydown', onkeydown, true);
     if (!was?.moves) return;
+    dragging = false;
     dragged = true;
     const { page, count } = was.moved;
     if (given && was.to) lay(page, { do: 'move', count, to: was.to.to });

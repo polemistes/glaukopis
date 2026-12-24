@@ -2,7 +2,7 @@
  * What was said on the pages of a table, an image or a formula stays with it
  * where it is moved: dragged elsewhere in its text, put beside another or by
  * itself, cut and pasted in the same text, into another element or into another
- * document; and comes back with it by undo (`model/things-said.ts` says why it
+ * document; and comes back with it by undo (`project/model/things-said.ts` says why it
  * must be moved at all). Its captions go with it, and what was said of them.
  *
  * A thing is known by its id, which goes with it through a drag and through the
@@ -33,7 +33,8 @@ import { ReplaceAroundStep, ReplaceStep } from 'prosemirror-transform';
 import type { Node } from 'prosemirror-model';
 import { ySyncPluginKey } from 'y-prosemirror';
 import type * as Y from 'yjs';
-import type { Project } from './model/project.svelte';
+import type { Adjustment } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
 import {
   THINGS,
   letGo,
@@ -42,7 +43,7 @@ import {
   standsIn,
   thingsOf,
   type SaidWithin,
-} from './model/things-said';
+} from '$lib/project/model/things-said';
 
 /** Of the binding of the editor to the document, what is asked here. */
 interface Binding {

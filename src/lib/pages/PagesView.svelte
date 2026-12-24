@@ -5,7 +5,7 @@
    * another, or two that face each other beside each other. What is clicked on
    * them is marked out (`Marked.svelte`; what can be taken, and what a click takes,
    * is in `ways.ts`; several boxes are taken with Shift, or by drawing round them,
-   * `drawn-round.svelte.ts`), and beside them stands the panel (`panel/Panel.svelte`), with
+   * `drawn-round.svelte.ts`; and in a text it puts the cursor, `writing/`), and beside them stands the panel (`panel/Panel.svelte`), with
    * what can be done with it (`doing/`) and all that can be said of it
    * (`adjusting.ts`), or of all that is typeset where nothing is taken: so nothing
    * on the pages moves when something is taken. How the pages are shown is chosen
@@ -100,16 +100,18 @@
   import GoingOnShown from './through/GoingOn.svelte';
   import { GoingOn } from './through/going-on.svelte';
   import Through from './through/Through.svelte';
-  import { boxUnder } from './through/dropping';
   import { lettersAt, wordsOn, written } from './testing';
-  import Selected from './selecting/Selected.svelte';
-  import { Selecting } from './selecting/selecting.svelte';
-  import { holderOf, stepOf, thereOn, type LevelOf } from './ways';
+  import { holderOf, inwards, isText, same, stepOf, thereOn, type LevelOf, type Way } from './ways';
+  import { followable } from './leading';
+  import { nameByWords, writtenInBox } from './writing/made';
+  import Pen from './writing/Pen.svelte';
+  import { Writing } from './writing/writing.svelte';
+  import Written from './writing/Written.svelte';
   import Levels from './levels/Levels.svelte';
   import { levelsAsked, levelsTaken } from './levels/asked.svelte';
   import Tabs from './row/Tabs.svelte';
   import { atLeft, facedBy } from './sides';
-  import { firstUnder } from './under';
+  import { firstUnder, under } from './under';
   import Coming from './adding/Coming.svelte';
   import Designing from './designs/Designing.svelte';
   import { holdDesigns } from './designs/designs.svelte';
@@ -347,7 +349,8 @@
     untrack(() => {
       const there = within();
       const at = taking.taken;
-      if (!there && follows && adjusting.whole && at && taking.seen !== read) {
+      // A page is not followed: it was gone out to from what was adjusted.
+      if (!there && follows && adjusting.whole && at?.box && taking.seen !== read) {
         const area = adjusting.there?.area;
         if (area) void tick().then(() => bringIntoView(at.page, area));
       }
@@ -486,8 +489,6 @@
     untrack(() => {
       if (standing) place = { ...place, page: followed(were, now, place.page, pages.readOn) };
       were = now;
-      // What was selected was of the pages as they were.
-      selecting.clear();
       stand();
       pages.read = null;
       void hold();
@@ -628,6 +629,8 @@
 
   // ---- to the text, and from it ----
 
+  /** The place after the last letter of any text. */
+  const LAST = 2 ** 32 - 1;
   /** So near the edge of a box, in pixels, it is that edge which is pointed at. */
   const EDGE = 5;
 
@@ -642,15 +645,18 @@
     };
   }
 
+  /** Whether a page is dragged by the tab under it. */
+  let movesPage = $state(false);
+
   function onpointermove(event: PointerEvent, n: number) {
     // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
-    // While words are selected, or boxes are drawn round, nothing that a click would take is outlined.
-    if (selecting.dragging || round.frame) taking.out();
+    // While words are marked, boxes drawn round or a page is moved, nothing that a click would take is outlined.
+    if (writing.dragging || round.frame || movesPage) taking.out();
     else void taking.over(pointAt(event, n));
   }
 
-  // ---- words selected (`selecting/`) ----
+  // ---- writing on the pages (`writing/`) ----
 
   let sheet = $state<HTMLDivElement>();
   /** Where a point of the window is on the page that is there, or nearest to it, in points. */
@@ -662,12 +668,72 @@
     return size && { page: place.page, x: place.x * size.width, y: place.y * size.height };
   };
   // svelte-ignore state_referenced_locally
-  const selecting = new Selecting(pages, project, at, {
+  const writing = new Writing(pages, taking, project, at, {
+    inWindow: (n, x, y) => {
+      const box = sheet?.getBoundingClientRect();
+      return {
+        x: (box?.left ?? 0) + laid.lefts[n - 1] + x * scale,
+        y: (box?.top ?? 0) + laid.tops[n - 1] + y * scale,
+      };
+    },
     pointAt: onPages,
+    scale: () => scale,
     scroller: () => scroller,
-    begins: () => taking.letGo(),
+    show: keepSeen,
+    focus: () => scroller?.focus({ preventScroll: true }),
   });
-  onDestroy(() => selecting.destroy());
+  writing.follow();
+  writing.makes = ({ page, box: name }, text) => {
+    const map = pages.mapNow(page);
+    const box = map?.boxes.find((one) => one.name === name);
+    let made: string | null = null;
+    if (map && box) adjusting.change(() => (made = writtenInBox(project, at, map, box, text)));
+    return made;
+  };
+  writing.leaves = (element) => project.transact(() => nameByWords(project, element));
+
+  /** Whether a way leads to a text, or to the words that are marked in one. */
+  const isWord = (way: Way) => isText(way) || !!way.word;
+  /** So near the top or the foot of the view, in pixels, the cursor is not left; and so far from it the line is then brought. */
+  const CLOSE = 20;
+  const CLEAR = 60;
+  /** Scrolls no more than it must for the cursor to be seen. */
+  function keepSeen(
+    n: number,
+    { x, y, width, height }: { x: number; y: number; width: number; height: number },
+  ) {
+    const el = scroller;
+    if (!el || !standing || laid.tops[n - 1] === undefined) return;
+    const top = laid.tops[n - 1] + y * scale;
+    const left = laid.lefts[n - 1] + x * scale;
+    if (top < el.scrollTop + CLOSE) el.scrollTop = top - CLEAR;
+    else if (top + height * scale > el.scrollTop + room.height - CLOSE)
+      el.scrollTop = top + height * scale - room.height + CLEAR;
+    if (left < el.scrollLeft) el.scrollLeft = left - CLEAR;
+    else if (left + width * scale > el.scrollLeft + room.width)
+      el.scrollLeft = left + width * scale - room.width + CLEAR;
+  }
+
+  /** The box that is written in; and of what is taken there nothing but what the cursor does not show: a line, the space between two words, and a note. */
+  const writtenIn = $derived(
+    writing.stand && { page: writing.stand.page, box: { name: writing.stand.box, nth: 0 } },
+  );
+  const shownTaken = $derived(
+    taking.follows && !writing.inNote
+      ? taking.all.filter((way) => way.line || !isWord(way))
+      : taking.all,
+  );
+
+  /** Where the cursor is in what holds the pages, for the editor that is not seen to stand there. */
+  const pen = $derived.by(() => {
+    const { stand } = writing;
+    if (!stand || laid.tops[stand.page - 1] === undefined) return null;
+    return {
+      x: laid.lefts[stand.page - 1] + stand.x * scale,
+      y: laid.tops[stand.page - 1] + stand.y * scale,
+      height: stand.height * scale,
+    };
+  });
 
   // ---- several boxes taken by drawing round them ----
 
@@ -683,7 +749,6 @@
       height: height / scale,
     }),
     view: () => near.view,
-    begins: () => selecting.clear(),
   });
   onDestroy(() => round.destroy());
 
@@ -714,7 +779,7 @@
   };
 
   /**
-   * A press on a page selects words where it is dragged, and draws round boxes where nothing is there
+   * A press on a page marks words where it is dragged, and draws round boxes where nothing is there
    * that it could be for.
    */
   function onpointerdown(event: PointerEvent, n: number) {
@@ -724,13 +789,13 @@
     const point = pointAt(event, n);
     const map = pages.mapNow(n);
     if (map && isBare(map, point.x, point.y)) round.press(event);
-    else selecting.press(event, point);
+    else if (map && under(map, point.x, point.y)?.thing?.lines) writing.drag(event, point);
   }
 
-  // The click that ends a drag that selected is none, wherever the pointer was let go of.
+  // The click that ends a drag that marked is none, wherever the pointer was let go of.
   onMount(() => {
     const onclick = (event: MouseEvent) => {
-      const [words, boxes] = [selecting.swallowed(), round.swallowed()];
+      const [words, boxes] = [writing.swallowed(), round.swallowed()];
       if (!words && !boxes) return;
       event.stopPropagation();
       event.preventDefault();
@@ -740,37 +805,79 @@
   });
 
   function onclick(event: MouseEvent, n: number) {
-    // A click lets go of the words selected, and does what it does besides.
-    selecting.clear();
     const point = pointAt(event, n);
-    if (event.shiftKey) return void taking.pressMore(point);
-    // The second of two that follow at once is of a double click, which goes to the text.
-    if (event.detail >= 2) return;
-    if (event.ctrlKey || event.metaKey) void followAt(point);
-    else void taking.press(point);
+    if (event.shiftKey) void pressMore(point);
+    else if (event.ctrlKey || event.metaKey) void followAt(point);
+    else void press(point, event.detail);
   }
 
-  async function ondblclick(event: MouseEvent, n: number) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const point = pointAt(event, n);
-    const from = await taking.letters(point);
-    if (gone) return;
-    if (!from) {
-      // A box whose text has nothing in it yet has no letter to go to.
-      const map = pages.mapNow(n);
-      const box = map && boxUnder(map, point.x, point.y);
-      if (box?.carries === 'element' && box.said && !box.things.length) {
-        taking.letGo();
-        doing.lent.write(box.said);
-      }
+  /** Whether a box that is taken has nothing in it that a further click could be for but letters that are to be written. What is as thin as a line is one. */
+  function isEmptyBox(way: Way): boolean {
+    const box = pages.mapNow(way.page)?.boxes.filter((one) => one.name === way.box?.name)[
+      way.box?.nth ?? 0
+    ];
+    if (!box || box.things.length || Math.min(box.width, box.height) < 4) return false;
+    return ['nothing', 'element', 'text'].includes(box.carries);
+  }
+
+  /**
+   * A point of a page is pressed: what is there is taken, and in a text the cursor put; `count` is the
+   * how many-eth click it is of those that follow each other at once. In a box that is taken a press where
+   * none of its text is puts the cursor at the nearest, or, where it has none, before the first letter.
+   */
+  async function press(point: Point, count = 1) {
+    const was = taking.taken;
+    const into = await taking.press(point);
+    if (into) {
+      if (!(await writing.press(into.point, { count }))) await taking.take(into.way);
       return;
     }
-    // What the program made is no text to write in: that of what it leads to is.
-    const leads = isMade(from.spot.steps) ? await taking.leads(point) : null;
+    const now = taking.taken;
+    if (!now || stepOf(now) !== 'box' || !same(now, was)) return;
+    if (isEmptyBox(now)) await writing.into(now.page, now.box!.name);
+    else if (
+      pages
+        .mapNow(now.page)
+        ?.boxes.some((box) => box.name === now.box?.name && box.things.some((one) => one.lines))
+    )
+      await writing.press({ ...point, page: now.page }, { count });
+  }
+
+  /** Puts the cursor in the text of an element that the box which is taken was just given, once the pages have it. */
+  async function writeIn(element: string) {
+    const way = taking.taken;
+    await pages.refresh();
+    if (gone || !way?.box || !same(way, taking.taken)) return;
+    const box = (await pages.map(way.page))?.boxes.find((one) => one.said === element);
+    if (box) await writing.into(way.page, box.name);
+  }
+
+  /** With Shift: in the text that is written in, what is from the cursor to there is marked; else the box is taken together with those that are. */
+  async function pressMore(point: Point) {
+    const [to] = writing.part ? await taking.at(point) : [];
+    if (to && (taking.goesOn(to) || isText(inwards(taking.taken, to))))
+      await writing.press(point, { more: true });
+    else await taking.pressMore(point);
+  }
+
+  /** Shows in the text what stands at a place there; of what the program made that which it leads to, since it is no text to write in. */
+  async function toText(place: TextPlace, from: number, to: number) {
+    let leads: Leads | null = null;
+    if (isMade(place.steps)) {
+      const told = await pages.setting({
+        ...place,
+        kind: 'text',
+        style: '',
+        at: 0,
+        to: LAST,
+        letter: true,
+      });
+      leads = followable(told?.leads);
+    }
     if (gone) return;
     taking.letGo();
     if (leads && 'spot' in leads) ontext(leads.spot, leads.spot.at);
-    else ontext(from.spot, from.to);
+    else ontext({ ...place, at: from }, to);
   }
 
   /** Goes where words lead: to the place on the pages, where what was taken is let go of; or an address is opened by the system. */
@@ -788,14 +895,13 @@
     const leads = await taking.leads(point);
     if (gone) return;
     if (leads) follow(leads);
-    else void taking.press(point);
+    else void press(point);
   }
 
   /** A click beside the pages lets go of what is taken. */
   function outside(event: MouseEvent) {
     if ((event.target as Element).closest('[data-page]')) return;
     taking.letGo();
-    selecting.clear();
   }
 
   // Escape lets go of what is taken, and of a text first to the box or the cell it stands in: heard by
@@ -803,12 +909,6 @@
   onMount(() => {
     const onkeydown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !here()) return;
-      // First the words selected.
-      if (selecting.has) {
-        event.preventDefault();
-        selecting.clear();
-        return;
-      }
       if (choosing.shown) {
         event.preventDefault();
         showChoosing(false);
@@ -939,7 +1039,16 @@
       carried: () => ({ fonts: project.fonts.map((font) => font.name), undo: project.canUndo }),
       // The letters of a text of the writer's, a sign for each thing that is no letter; and the words selected, as they are copied.
       letters: (place: TextPlace) => lettersAt(project, place),
-      selected: () => selecting.copied(),
+      selected: () => writing.copied(),
+      // Where the cursor is, in the text and on the pages; what is written in; and how long the last making took.
+      cursor: () =>
+        writing.on && {
+          at: writing.head,
+          stand: writing.stand,
+          mark: writing.mark,
+          part: writing.part,
+        },
+      took: () => pages.took,
       // A box drawn on a page, as the pointer draws one; those that there are; and where what one names stands.
       draw: async (n: number, said: BoxSaid) => {
         const map = await pages.map(n);
@@ -1012,6 +1121,7 @@
 
   // svelte-ignore state_referenced_locally
   const drawing = new Drawing(pages, taking, adjusting, project, at);
+  drawing.writes = (n, name) => void writing.begin(n, name);
   drawing.follow();
 
   // ---- a box asked for that a text goes on in (`through/`), pressed or drawn ----
@@ -1070,13 +1180,15 @@
     pages,
     taking,
     adjusting,
-    selecting,
+    writing,
     tying,
     pageNow: () => page,
     lay: (n, what) => allPages.lay(n, what),
     goingOn,
     add,
-    write: (element) => ontext({ element, steps: [{ block: 0 }], at: 0 }, 0),
+    write: (element) => void writeIn(element),
+    press: (point) => press(point),
+    toText: (place, from, to) => void toText(place, from, to),
   });
   onMount(() => shortcuts.bind(doing.keys(() => here() && !allPages.shown && !choosing.shown)));
 
@@ -1181,8 +1293,12 @@
       chooseFont(project, family, carried),
     );
   /** Gives the pages the keys. */
-  export const focus = () =>
-    allPages.shown ? allPages.view?.focus() : scroller?.focus({ preventScroll: true });
+  export const focus = () => {
+    if (allPages.shown) allPages.view?.focus();
+    else toPages();
+  };
+  /** The keys go back to the pages: to the text there, where one writes. */
+  const toPages = () => writing.focus() || scroller?.focus({ preventScroll: true });
   /** Whether all pages are shown, small; and they are shown, or not. */
   export const allShown = () => allPages.shown;
   export function showAll(shown: boolean) {
@@ -1239,6 +1355,7 @@
               class="page"
               class:left={facing && atLeft(n, pages.sides)}
               class:right={facing && !atLeft(n, pages.sides)}
+              class:text={taking.inText}
               role="img"
               aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
               data-page={n}
@@ -1250,7 +1367,6 @@
               onpointermove={(event) => onpointermove(event, n)}
               onpointerleave={() => taking.out()}
               onclick={(event) => onclick(event, n)}
-              ondblclick={(event) => void ondblclick(event, n)}
               oncontextmenu={(event) => void rightClick(doing, event, pointAt(event, n))}
             >
               <canvas
@@ -1268,9 +1384,9 @@
               {#if bordered.shown && bordered.maps.get(n)}
                 <Borders map={bordered.maps.get(n)!} {scale} />
               {/if}
-              {#if selecting.has}
-                {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
-                {#if map}<Selected lit={selecting.litOn(map)} size={pages.pages[i]} />{/if}
+              {#if writing.on}
+                {@const map = pages.mapNow(n) ?? taking.maps.get(n)}
+                {#if map}<Written {writing} {map} size={pages.pages[i]} {scale} />{/if}
               {/if}
               {#if taking.all.length || taking.next || round.boxes.length}
                 {@const next = taking.next ? [taking.next] : round.boxes}
@@ -1280,7 +1396,8 @@
                     {map}
                     size={pages.pages[i]}
                     {scale}
-                    taken={taking.all}
+                    taken={shownTaken}
+                    written={writtenIn}
                     next={next.filter((way) => way.page === n)}
                   />
                   {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
@@ -1331,6 +1448,7 @@
               openContextMenu(event, doing.items({ thing: 'page', way: { page: n } }));
             }}
             lay={(n, what) => allPages.lay(n, what)}
+            bind:dragging={movesPage}
           />
           {#if round.frame}
             {@const { x, y, width, height } = round.frame}
@@ -1353,6 +1471,7 @@
             />
           {/if}
           <GoingOnShown {goingOn} {laid} {scale} drawnPages={near.near} pointAt={onPages} />
+          <Pen {writing} {project} {at} stands={pen} />
           <!-- What is drawn is added, or is what a text goes on in. -->
           <Coming drawing={goingOn.from ? goingOn : drawing} {laid} sizes={pages.pages} />
           <Through
@@ -1378,7 +1497,7 @@
             drawnPages={near.near}
             {scroller}
             view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
-            onkeys={() => scroller?.focus({ preventScroll: true })}
+            onkeys={toPages}
           />
         </div>
       {:else if pages.failure === null}
@@ -1445,7 +1564,7 @@
             {changing}
             onclose={() => showPanel(false)}
             onfollow={follow}
-            onkeys={() => scroller?.focus({ preventScroll: true })}
+            onkeys={toPages}
           />
         {/if}
       {:else if count}
@@ -1539,6 +1658,9 @@
   }
   /* White in every colour of the window: it is paper. A line and a light shadow, since a wide soft
      one is painted anew at every step of the scrolling. */
+  .page.text {
+    cursor: text;
+  }
   .page {
     contain: layout paint style;
     position: absolute;

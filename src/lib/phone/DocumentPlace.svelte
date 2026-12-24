@@ -30,7 +30,7 @@
   import { deleteThings, renameProject } from '$lib/projects/changes/changes';
   import { t } from '$lib/i18n';
   import { closedHere, closesHere, openHere } from '$lib/projects/elsewhere';
-  import { holderOf } from '$lib/project/holder';
+  import { holderOf } from '$lib/editor/project-holder';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { openProject, projects } from '$lib/projects/projects.svelte';

@@ -1253,9 +1253,9 @@ and the last. **Ctrl+T** once more shows the text again.
 The pages are those of the document, wherever you are in it. An element chosen
 with **Typeset from here** has pages of its own besides, and they are shown
 while it, or anything under it, is in view. They can also stand beside the text in a split view
-(see *One tree, entered anywhere*). They follow what you write a moment after you
-pause, and the page you are reading stays where it is meanwhile. Nothing is
-written in the pages.
+(see *One tree, entered anywhere*). They follow what you write in the text a moment after
+you pause, and the page you are reading stays where it is meanwhile. You can also write
+on the pages themselves (see *Writing on the pages*).
 
 What you print, and the PDF you export, are these pages (see *Printing and
 exporting*).
@@ -1338,9 +1338,9 @@ text is as small as it may be and the word still has no room.
 
 **Click** something on a page to take it. The first click takes the box that is
 there: the box of the text, one you have drawn, an image, a header. Click again to go
-further in, to the paragraph, the image or the table, then to the line, and then to the
-word, or to the space between two words. From one paragraph a click goes on to another in
-the same box at once. Where several things lie over each other, what is in front is taken, and words
+further in: to the image or the table there, and in a table to the cell; and in a text the
+cursor is put where you click, and you write (see *Writing on the pages*). Where several things
+lie over each other, what is in front is taken, and words
 are reached through a box that has nothing in it; at the edge of a box it is that box. What a
 click would take is outlined under the pointer. Beside the boxes the page itself is taken.
 **Escape** lets go of it: of a text first to the box or the cell it stands in. A click beside the
@@ -1359,12 +1359,15 @@ and the pages to make it wider, and double-click the line to have it as it was
 given. Where there is little room, as in a narrow side, it lies over the pages and is
 closed until you open it.
 
-At its top is the way in to what is taken, such as *Page 12 › Text box › Paragraph ›
-Line*: click a step to go out again, and from the page on to the document. In a table
-the table and the cell are on the way, *Table › Cell › Paragraph*, and each click goes one of
-them further in. Then come its name; what can be done with it (see
-*What can be done with it*); where what you say of it applies; and its settings, what
+At its top is the way in to what is taken, such as *Page 12 › Text box › Paragraph*:
+click a step to go out again, and from the page on to the document. In a table
+the table and the cell are on the way, *Table › Cell › Paragraph*. Then come its name; what can be
+done with it (see *What can be done with it*); where what you say of it applies; and its settings, what
 is asked for most first.
+
+While you write, the panel is of the paragraph the cursor is in. Press **Line** after its name, and it is
+of the line the cursor is on, until you move it. While words are marked it is of those, and where nothing
+is marked but the space between two words, of that space.
 
 - **−** and **+** at a setting ask for a little less or a little more. Glaukopis finds
   out how: for a line that is to be tighter or looser the paragraph is divided
@@ -1410,6 +1413,35 @@ of a page only in one that begins it.
 What you say of one page goes with the first letter on it, also when that comes
 to another page.
 
+### Writing on the pages
+
+Click in a box, and once more where you want to write: the cursor is there. While it is in a text one click
+puts it anywhere else in the same box, also on another page and in another cell of a table. You
+write as you do in the text, with the same keys, and what you write is on the page at once. The
+main text is written in so, a heading, a table, a caption, the text of a box, and
+a header: what you write in one that is the same on every page is changed on all of them.
+A note is written in its own panel, which opens beside it. What Glaukopis makes itself, as a
+contents, is not written in.
+
+The arrows, **Home** and **End** go by the lines as they stand on the pages: from the last line of a
+page **Down** goes to the first of the next, and past the end of one text the cursor goes on in the
+next. **PageUp** and **PageDown** go as far as you see. **Escape** leaves the text.
+
+**Mark words** by dragging over them, through lines, columns and pages, or with **Shift** and the
+keys, or **Shift** and a click. Two quick clicks mark a word, and three a paragraph. What you write
+comes in the place of what is marked. **Ctrl+C** copies it as it is in the text: a word divided at
+the end of a line or a page is copied whole, without its hyphen, and the lines of a paragraph are one
+paragraph. What is marked over several elements can be copied, and nothing else is done to it: what you
+then write goes in where the cursor is.
+
+What opens as you write, to choose a work or a field, or to write a note or a formula, opens on the page
+beside what it is of.
+
+**A box with nothing in it** is written in too: one you have just drawn at once, another as any text,
+by a click more. With the first letter it gets an element of its own in *Boxes* (see *What a box
+contains*), which is named by its first words when you leave it. Where the text of a box ends before
+it, the cursor goes to the end of that text.
+
 ### What can be done with it
 
 Under the name in the panel stands what can be done with what you have taken: a page can
@@ -1418,7 +1450,7 @@ that such a thing has is there, and what cannot be done now is grey. The same is
 menu of a **right click**, in the same order: it takes what is under the pointer, as a
 click does, unless that is taken already, and under what can be done lists all that lies there, from
 front to back, and the page itself. Choose one to take it, however well hidden it is. **Delete** or
-**Backspace** deletes what is taken, and **Ctrl+C** copies the words you have dragged over.
+**Backspace** deletes what is taken.
 
 **Layers**, at the foot of the panel, lists all that lies on the page, from front to
 back, each by what it is and its first words. The list is the same whatever you have
@@ -1592,23 +1624,15 @@ the export says so.
 
 ### Between the pages and the text
 
-**Double-click** a word on a page to go to it in the text, where it is
-selected, so that you can go on writing there: the text opens beside the
+**Go to the text**, in the menu of a right click and in the panel, goes from what you write on the
+pages to the same place in the text, with the cursor there and what is marked, or to the image or
+the table that is taken: the text opens beside the
 pages, or the side of the pages turns to it where there are two sides already.
-Double-click an image to go to it. The other way, **Show on the
+The other way, **Show on the
 page** in the menu of a paragraph in the text goes to the page it stands on,
 where the place is lit for a moment. **Ctrl+T** opens the pages where you were
 reading in the text, and the text where you were reading in the pages. Their
 size, and whether one page or two, are remembered with the document.
-
-**Drag over words** on the pages to select them, through lines, columns and
-pages, and **Ctrl+C** copies them as they are in the text: a word divided at the
-end of a line or a page is copied whole, without its hyphen, and the lines of a
-paragraph are one paragraph. Pasted into a text they are what they were, with
-their paragraphs and their italics. What Glaukopis prints by itself, a contents
-or the number of a page, is copied as the words it shows. A drag that begins at
-something you have taken moves that instead. **Escape** or a click lets go of
-the words.
 
 ### In a window of its own
 
@@ -1618,7 +1642,7 @@ have the whole of one screen and the pages another. That window has the pages
 and nothing else: what you write in the first is on them a moment after, and
 you adjust them there as in a side, also with **Ctrl+Z**. It shows the document
 of the side it came from, and follows when you go to another element or open
-another document there. Double-click a word to go to it in the text in the first
+another document there. **Go to the text** goes to the text in the first
 window, and **Show on the page** goes to the pages in the second, unless they
 stand beside the text. **Return to main window**, last in its row, closes it
 and shows the pages in the side again, where you were reading. It also closes
@@ -1729,7 +1753,7 @@ file but a PDF.
 Take a box on a page, and the panel says what it contains, after **Contains**. Press that
 to choose:
 
-- **New text** makes an element for the box, and takes you to its text, to write.
+- **New text** makes an element for the box, and puts the cursor in it, to write.
 - **New image…** asks for an image, and makes an element with that.
 - **Page number** makes an element with the number of the page, which is then the same in the
   box on every page that has it.
@@ -1750,7 +1774,8 @@ Under it stands what is said of the text in the box:
   same** on each, as a header is. It can be the same where all of it has room in the first of its boxes;
 - **Continued on page** prints a line at the foot of the box where its text goes on on another page, with the
   number of that, and **Continued from page** one at the top where it comes from another. Where it does
-  neither there is no line, and its room is the text's;
+  neither there is no line, and its room is the text's. **Words**, under each, is what the line says: write
+  others, with the number of the page among them;
 - **Heading** prints the name of the element over its text in the box, as the heading it is
   where it stands in the tree. It is off from the start: the name is then a title, by which you
   know the element, and is not printed;
@@ -1809,7 +1834,8 @@ one page does.
 
 #### An element in a box
 
-An element that is in no other text on the pages can be dragged onto them, by its row in the
+Write in an empty box, and it gets an element for that (see *Writing on the pages*). An element
+that is in no other text on the pages can also be dragged onto them, by its row in the
 list at the left, or by its grip in the text or the outline beside the pages. Over a box,
 the box is marked with the element's name: let go, and the box contains it. Let go where
 no box is, and a box is drawn there for it, as wide as the column under the
@@ -2057,7 +2083,7 @@ back each check.
 
 #### Tied at a word
 
-Take a word in one of the texts, press
+Put the cursor in a word of one of the texts, or mark some, press
 **Tie**, and press the word that belongs with it in the other text.
 Until you do, **Press a word in another text** stands over the pages; a word of the
 same text does nothing, and **×** or **Escape** gives it up. **Untie** takes away the
@@ -2090,7 +2116,7 @@ they are right; and you are told where something you did leaves a page worse.
 
 #### Where a page ends
 
-Take a line, and press **Page ends here**: the text goes on on
+Put the cursor in a line, and press **Page ends here**: the text goes on on
 the next page after that line, wherever the line comes to stand, and what is
 tied to it follows. Press it again, and the page ends
 where it would. It is listed with what was adjusted on the page.
@@ -6635,7 +6661,7 @@ finds a command by its name, and does it.
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
 | **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane |
-| **Home**, **End** | In the pages of a document: the first page, the last |
+| **Home**, **End** | In the pages of a document: the first page, the last; where you write there, the ends of the line |
 | **Ctrl+Shift+A** | In the pages of a document: all pages, small, and back again |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |

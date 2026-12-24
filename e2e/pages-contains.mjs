@@ -6,7 +6,7 @@
 // and the list of documents says on which page. The switch Heading prints the name
 // of that element over its text; the box is given a style for its text, and a new
 // style made by its name. Given the number of the page, an element with that is
-// made in Boxes; given a new text, one goes to it and writes, and it is on the
+// made in Boxes; given a new text, the cursor is in it, and what one writes is on the
 // page. New texts can be said to go elsewhere. Deleted, the box is gone, and its
 // element is on no page and still in the document. Each is undone, one step at a
 // time. Screenshots in e2e/output/contains-<what>.png.
@@ -15,7 +15,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -188,22 +188,20 @@ try {
   await undo(app);
   check('undone in one step, the element is gone too', !(await kept(app)).length && (await boxNow(app, 1, name))?.said === ids.song);
 
-  // ---- a new text, which one goes to ----
+  // ---- a new text, which one writes in at once ----
   await take(app, 1, name);
   await choose('new-text');
-  await until('the new text to be written in', () => app.exec(`return !!document.activeElement?.closest?.('.ProseMirror')`), 15000);
+  await until('the new text to be written in', () => app.exec(`return !!document.activeElement?.closest?.('[data-pen]') && !!document.querySelector('[data-cursor]')`), 15000);
   await app.keys('Snow fell on the deck');
   made = await kept(app);
   check('a new text is an element in Boxes, and one writes in it at once', made.length === 1, JSON.stringify(made));
-  await app.view('pages').catch(() => {});
   await until('what was written in the box', async () => (await thingsOn(app)).some((thing) => thing.box === name && thing.words.startsWith('Snow fell')), 20000).catch(() => null);
   const written = (await thingsOn(app)).filter((thing) => thing.words.startsWith('Snow fell'));
   check('what is written is in the box, and nowhere else', written.length === 1 && written[0].box === name, JSON.stringify(written.map((thing) => [thing.page, thing.box])));
   await app.screenshot('contains-new-text.png');
 
   // ---- where new texts go ----
-  await app.press('Escape');
-  await until('nothing to be taken', () => app.panel.nothing());
+  await letGo(app);
   const goes = () => app.exec(`return document.querySelector('${app.panel.within('[data-new-texts-in] [data-contains-now]')}')?.textContent.trim() ?? null`);
   check('new texts go in Boxes', (await goes()) === 'Boxes', String(await goes()));
   await app.click(app.panel.within('[data-new-texts-in] button'));

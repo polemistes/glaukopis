@@ -1,7 +1,7 @@
 // What the scripts share that take and adjust what stands on the pages
 // (`taking.mjs`, `adjusting.mjs`): a text brought in as a document, its pages
 // looked at, a word of it found on them, clicks and drags, and what is taken read.
-import { sleep } from './harness.mjs';
+import { Key, sleep } from './harness.mjs';
 
 export const until = async (what, fn, ms = 15000) => {
   const began = Date.now();
@@ -76,21 +76,62 @@ export const click = async (app, { x, y }) => {
   await sleep(250);
 };
 
+/** Two clicks at once, or three: they mark the word they are at, or its paragraph, where the cursor was in a text before. */
+export const clicks = async (app, { x, y }, count = 2) => {
+  await sleep(700);
+  const one = [
+    { type: 'pointerDown', button: 0 },
+    { type: 'pointerUp', button: 0 },
+    { type: 'pause', duration: 40 },
+  ];
+  await pointer(app, [
+    { type: 'pointerMove', origin: 'viewport', x: Math.round(x), y: Math.round(y) },
+    ...Array.from({ length: count }, () => one).flat(),
+  ]);
+  await sleep(300);
+};
+
+/** Whether the cursor is in a text of the pages. */
+export const isWriting = (app) => app.exec(`return !!document.querySelector('.pages-view [data-pen]')`);
+
+/** Puts the cursor in the text at a point, by as many clicks as that takes: the box is taken first, and in a table that and the cell. */
+export const writeAt = async (app, at) => {
+  for (let i = 0; i < 5; i++) {
+    await click(app, at);
+    if (await isWriting(app)) return;
+  }
+  throw new Error('the cursor came into no text');
+};
+
 /** So many clicks take such a step of the way in where nothing is taken yet; what stands in a table takes two more. */
-const CLICKS = { box: 1, thing: 2, table: 2, line: 3, cell: 3, word: 4, space: 4 };
+const CLICKS = { box: 1, thing: 2, table: 2, cell: 3 };
 /**
- * Clicks at a point until such a step of the way in is taken: `box` by the first click, and by the next
- * `thing`, a paragraph, a heading or an image, in a table after `table` and `cell`; then `line`, and
- * `word` or `space`. Gives what is then taken, as `takenNow` tells it. Where the panel is closed it is
- * looked at only at last: it may come to lie over the point.
+ * Goes in at a point until such a step of the way in is taken: `box` by the first click, and by the next
+ * `thing`, a paragraph or a heading, which the cursor is then in, or an image; in a table after `table` and
+ * `cell`. Of a paragraph then `line` by the panel, `word` by a double click, and `space`, for a point between two
+ * words, by marking it with the keys. Gives what is then taken, as `takenNow` tells it. Where the panel is closed
+ * it is looked at only at last: it may come to lie over the point.
  */
 export const clickInto = async (app, at, is = 'thing') => {
+  if (is === 'line' || is === 'word' || is === 'space') {
+    await clickInto(app, is === 'space' ? { ...at, x: at.x - 1 } : at);
+    if (is === 'line') await app.click(app.panel.within('[data-step-in="line"]'));
+    else if (is === 'word') await clicks(app, at);
+    else {
+      await click(app, { ...at, x: at.x - 1 });
+      await app.keys(['Shift', Key.ArrowRight]);
+    }
+    return until(`a ${is} to be taken`, async () => {
+      const now = await takenNow(app);
+      return now?.is === is ? now : null;
+    }, 3000).catch(() => takenNow(app));
+  }
   if (!(await app.panel.shown())) {
     for (let i = 0; i < CLICKS[is]; i++) await click(app, at);
     return takenNow(app);
   }
   let now = null;
-  for (let i = 0; i < 7 && now?.is !== is; i++) {
+  for (let i = 0; i < 5 && now?.is !== is; i++) {
     await click(app, at);
     now = await takenNow(app);
   }
@@ -98,6 +139,20 @@ export const clickInto = async (app, at, is = 'thing') => {
 };
 /** The step that so many further in than a paragraph is. */
 export const FURTHER = ['thing', 'line', 'word'];
+
+/** Goes from a word on the pages to the text: it is marked, or the cursor is put in it, and the menu of a right click has *Go to the text*. */
+export const toText = async (app, at, { marked = true } = {}) => {
+  await writeAt(app, at);
+  if (marked) await clicks(app, at);
+  await app.exec(
+    `const at = { bubbles: true, cancelable: true, view: window, clientX: arguments[0], clientY: arguments[1], button: 2 };
+     document.elementFromPoint(arguments[0], arguments[1]).dispatchEvent(new MouseEvent('contextmenu', at));`,
+    // Within the word, and not at its very edge.
+    at.x + 2,
+    at.y,
+  );
+  await app.clickText('.menu [role="menuitem"]', 'Go to the text');
+};
 
 /** What is taken, as the panel beside the pages tells it (`Panel.read` in `harness.mjs`); nothing where nothing is. */
 export const takenNow = (app, setting) => app.panel.read(setting);

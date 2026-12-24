@@ -12,7 +12,7 @@
   import type { Says } from '$lib/document/window/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText from '$lib/editor/RichText.svelte';
-  import { holderOf } from '$lib/project/holder';
+  import { holderOf } from '$lib/editor/project-holder';
   import type { KeyAction } from '$lib/editor/base/ui.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
