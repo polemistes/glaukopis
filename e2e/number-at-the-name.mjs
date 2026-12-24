@@ -16,7 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -51,7 +51,7 @@ const chapters = async () => {
 };
 const hows = async () => (await chapters()).map((one) => one.how).join(' ');
 const takeName = async (word) => {
-  await click(app, await wordAt(app, word));
+  await clickInto(app, await wordAt(app, word));
   await until('the name to be taken', () => takenNow(app));
   await sleep(400);
 };
@@ -98,7 +98,7 @@ try {
     app.exec(`const h = document.querySelector('.pages-view [data-number-off]'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`),
   );
   await letGo(app);
-  await click(app, shown);
+  await clickInto(app, shown);
   await until('the number to be taken', async () => (await takenNow(app))?.path.endsWith('Number'), 5000).catch(() => {});
   const ofNumber = await takenNow(app);
   check('a click on the number takes the number, with its font, size and colour', ofNumber?.path.endsWith('Number') && ofNumber.facts.some((f) => f.startsWith('Size')) && ofNumber.facts.some((f) => f.startsWith('Font')), ofNumber && `${ofNumber.path}: ${ofNumber.facts.join(', ')}`);

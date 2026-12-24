@@ -25,7 +25,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, maps, pointer, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -311,6 +311,9 @@ const asDocument = async (name) => {
 };
 const letGo = async () => {
   await app.press('Escape');
+  // Of a text it goes first to the box that it stands in.
+  await sleep(200);
+  if (await takenNow(app)) await app.press('Escape');
   await until('nothing to be taken', async () => !(await takenNow(app))).catch(() => {});
   await sleep(200);
 };
@@ -512,7 +515,7 @@ try {
     check('Back to the name sets them together again', !(await numberBox()) && (await choicesOf(chapter, 'together'))?.now !== 'Separately', (await choicesOf(chapter, 'together'))?.now);
   }
   // Dragged off the name on the pages.
-  await click(app, await wordAt(app, 'tides'));
+  await clickInto(app, await wordAt(app, 'tides'));
   await until('the name to be taken', () => takenNow(app));
   const handle = await until('the number to be dragged off', () =>
     app.exec(`const h = document.querySelector('.pages-view [data-number-off]'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`),
@@ -606,8 +609,6 @@ try {
 
   // ==== 33: everything in a box made smaller to fit ====
   await click(app, await wordAt(app, 'Tide1'));
-  await until('what is there to be taken', () => takenNow(app));
-  await app.panel.step('box');
   await until('the box to be taken', async () => (await takenNow(app))?.is === 'box');
   const shrinks = await app.exists(app.panel.setting('shrink'));
   check('a box has Shrink to fit', shrinks, says(await takenNow(app)));
@@ -628,7 +629,7 @@ try {
   const formula = formulas.find((thing) => thing.y >= 0 && thing.y + thing.height <= sizes[thing.page - 1][1]);
   check('a formula stands on its page', !!formula, JSON.stringify(formulas.map(({ page, box, y, height }) => ({ page, box, y, height }))));
   if (formula) {
-    await click(app, await onScreen(formula.page, formula.x + formula.width / 2, formula.y + formula.height / 2));
+    await clickInto(app, await onScreen(formula.page, formula.x + formula.width / 2, formula.y + formula.height / 2));
     await until('the formula to be taken', () => app.exists(app.panel.setting('fits')), 8000).catch(() => {});
     const fits = await app.exists(app.panel.setting('fits'));
     check('a formula has Make smaller to fit', fits, `${says(await takenNow(app))}; the formula ${JSON.stringify({ page: formula.page, box: formula.box, x: formula.x, y: formula.y, width: formula.width, height: formula.height })}`);

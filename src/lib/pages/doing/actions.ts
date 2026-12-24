@@ -48,7 +48,7 @@ import type { Selecting } from '../selecting/selecting.svelte';
 import type { Taking } from '../taking.svelte';
 import { isWhole, tiesAt, wordOf, type Tie } from '../ties/ties';
 import type { Tying } from '../ties/tying.svelte';
-import { same, stepOf } from '../ways';
+import { same } from '../ways';
 import type { On, Thing } from './things';
 
 /** What a view of pages lends to what is done on them. */
@@ -96,9 +96,8 @@ const lays = (what: 'after' | 'before' | 'copy'): Pick<Action, 'can' | 'run'> =>
   can: (lent, on) => !!laidOf(lent, on),
   run: (lent, on) => lent.lay(pageOf(lent, on), laying(what)),
 });
-/** A page goes only where it has a place of its own, and not by its margin. */
-const canGo = (lent: Lent, on: On) =>
-  !!on.way && stepOf(on.way) === 'page' && !!laidOf(lent, on)?.once;
+/** A page goes only where it has a place of its own. */
+const canGo = (lent: Lent, on: On) => !!on.way && !!laidOf(lent, on)?.once;
 
 // ---- of a box ----
 

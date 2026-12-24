@@ -30,6 +30,10 @@ vi.mock(
 /** The core, as far as what is done asks it: two pages laid by hand, with what stands on them. */
 const core = {
   boxes: [] as MapBox[],
+  /** Whether the first page has a design of its own. */
+  own: false,
+  /** The first letter of the first page. */
+  from: undefined as PageMap['from'],
   /** What was asked to be done to a page. */
   laid: [] as [page: number, what: Laying][],
 };
@@ -47,6 +51,7 @@ const map = (number: number): PageMap => ({
   design: 'text',
   margins: { inner: 50, outer: 50, top: 50, foot: 50 },
   boxes: number === 1 ? core.boxes : [],
+  ...(number === 1 ? { from: core.from, own: core.own } : {}),
 });
 vi.mock('$lib/api/pages', () => ({
   LACKING: 'lacking',
@@ -92,6 +97,7 @@ const { Tying } = await import('../ties/tying.svelte');
 const { tie } = await import('../ties/ties');
 const { ACTIONS, actionOf, ADDS, HAS } = await import('./actions');
 const { Doing } = await import('./doing.svelte');
+const { putInPile } = await import('./pile');
 const { THINGS } = await import('./things');
 type ActionId = import('./actions').ActionId;
 type Selecting = import('../selecting/selecting.svelte').Selecting;
@@ -156,6 +162,8 @@ async function setUp() {
   });
   Object.assign(core, {
     laid: [],
+    own: false,
+    from: { element: one, steps: [{ block: 0 }], at: 0 },
     boxes: [
       box('text', 50, { carries: 'text', things: [text(one, 50)] }),
       box('side', 200, { carries: 'element', said: two, things: [text(two, 200)] }),
@@ -447,8 +455,51 @@ describe('the table of what can be done', () => {
   }
 });
 
+describe('a box put elsewhere in the pile of its page', () => {
+  it('is said for that page alone, with the letter that it begins with, in one step of undo', async () => {
+    const { doing, project, one, said, settled } = await setUp();
+    // What was said of the box there before stays.
+    project.checkpoint();
+    const from = { steps: [{ block: 0 }], at: 0 };
+    project.adjust(one, { on: 'box', box: 'side', from, said: { away: 4 } });
+    project.checkpoint();
+    const before = JSON.stringify(said());
+    expect(await putInPile(doing.lent, 1, 'side', 'text', true)).toBe(true);
+    await settled();
+    expect(said()).toEqual({
+      design: {},
+      adjusted: [{ on: 'box', said: { away: 4, order: -1 } }],
+    });
+    project.undo();
+    expect(JSON.stringify(said())).toBe(before);
+    expect(await putInPile(doing.lent, 1, 'side', 'text', false)).toBe(false);
+  });
+
+  it('is said in the design of a page that is laid by hand', async () => {
+    const { doing, said, settled } = await setUp();
+    core.own = true;
+    await doing.lent.pages.refresh(true);
+    await settled();
+    await putInPile(doing.lent, 1, 'text', 'number', false);
+    expect(said()).toEqual({ design: { 'pages/text/boxes/text/order': 1 }, adjusted: [] });
+  });
+
+  it('leaves the text as it goes through the boxes', async () => {
+    const { doing, project, one } = await setUp();
+    const [text, side, number] = core.boxes;
+    core.boxes = [number, text, side, { ...side, name: 'then' }];
+    await putInPile(doing.lent, 1, 'side', 'then', false);
+    // The two are drawn the other way about, and the text of the element goes on as it did.
+    const said = project.adjustmentsOf(one).map((of): [string, unknown] => [of.box!, of.said]);
+    expect(Object.fromEntries(said)).toEqual({
+      side: { order: 1, textOrder: 1 },
+      then: { textOrder: 2 },
+    });
+  });
+});
+
 describe('what is done with what', () => {
-  it('is told by what is taken: a line of its paragraph, a margin of its page, and nothing of a kind', async () => {
+  it('is told by what is taken: a line of its paragraph, and nothing of a kind', async () => {
     const { doing, take, ways } = await setUp();
     expect(doing.on.thing).toBe('document');
     const is = async (way: Way) => {
@@ -459,9 +510,7 @@ describe('what is done with what', () => {
     expect(await is(ways.word)).toBe('word');
     expect(await is(ways.box)).toBe('box');
     expect(await is(ways.number)).toBe('number');
-    expect(await is({ page: 1, margin: 'top' })).toBe('page');
-    // A page does not go by its margin.
-    expect(doing.can('delete')).toBe(false);
+    expect(await is(ways.page)).toBe('page');
     expect(
       await is({ over: 'kind', kind: { id: 'quote', family: 'paragraph' }, page: 1 }),
     ).toBeNull();

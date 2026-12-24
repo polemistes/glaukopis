@@ -12,7 +12,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, maps, remade, until, wordAt } from './on-pages.mjs';
+import { broughtIn, clickInto, drawn, maps, remade, until, wordAt, FURTHER } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -48,7 +48,7 @@ const open = (group) => app.panel.group(group);
 const close = (group) => app.panel.fold(group);
 const take = async (start, further = 0) => {
   const at = await wordAt(app, start);
-  for (let i = 0; i <= further; i++) await click(app, at);
+  await clickInto(app, at, FURTHER[further]);
   await sleep(300);
   return panel();
 };
@@ -60,7 +60,7 @@ try {
 
   // ---- a paragraph ----
   const at = await wordAt(app, 'Paragraph0x1');
-  await click(app, at);
+  await clickInto(app, at);
   await sleep(600);
   await drawn(app);
   await app.screenshot('everything-1-paragraph.png');
@@ -234,7 +234,7 @@ try {
     return found;
   });
   await drawn(app);
-  await click(app, picture);
+  await clickInto(app, picture);
   await sleep(500);
   now = await panel();
   const dots = await app.exec(`return document.querySelector('${app.panel.within('[data-fact="dots"]')}')?.textContent ?? ''`);
@@ -307,6 +307,8 @@ try {
   await take('Paragraph0x1');
 
   // ---- nothing taken: the document ----
+  await app.press('Escape');
+  await sleep(250);
   await app.press('Escape');
   await until('the document', async () => (await panel())?.is === 'document');
   now = await panel();

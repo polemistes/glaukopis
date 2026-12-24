@@ -18,6 +18,8 @@ doing-words = Ord
 doing-select = Velg
 # Hva en handling eller en innstilling hører til, der det er flere ting valgt sammen, eller et element.
 doing-several = Flere
+# Navnet på det som er valgt, der det er flere bokser sammen. $count er hvor mange, to eller flere.
+doing-together = { $count } valgt
 doing-element = Element
 
 ## Det som gjøres med sider.

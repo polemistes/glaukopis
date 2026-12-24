@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt, FURTHER } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -89,11 +89,11 @@ const write = (value) => panel.write(value);
 /** Takes the paragraph a word begins, or goes so many steps further in there. */
 const take = async (start, further = 0) => {
   const at = await wordAt(app, start);
-  for (let i = 0; i <= further; i++) await click(app, at);
+  await clickInto(app, at, FURTHER[further]);
   await sleep(150);
   return takenNow(app);
 };
-/** Takes the inner margin of a page, after scrolling to it. */
+/** Takes a page beside its boxes, after scrolling to it, and looks at one of its margins, the inner. */
 const takeMargin = async (n, which = 'inner') => {
   const at = await until(`page ${n}`, async () => {
     const found = await app.execAsync(
@@ -115,6 +115,7 @@ const takeMargin = async (n, which = 'inner') => {
   });
   await drawn(app);
   await click(app, at);
+  await panel.to(which);
   return takenNow(app);
 };
 const inners = async () => (await maps(app)).map((map) => map?.margins?.inner ?? 0);
@@ -187,7 +188,7 @@ try {
   check('done again, it is a step wider', near((await inners())[0] - before[0], MM));
   await undo();
   b = await takenNow(app);
-  check('the margin is still taken', b?.is === 'margin', says(b));
+  check('the page is still taken, and its margin looked at', b?.is === 'page' && b.on === 'inner', says(b));
   await remade(app, () => write('25,5'));
   b = await takenNow(app);
   check('what is written is fixed', b?.fixed && b.row === 'Inner margin 25.5 mm' && near((await inners())[1], 25.5 * MM), says(b));
@@ -227,8 +228,7 @@ try {
   const word = tight.line.words[2];
   const takeLine = async (further) => {
     const at = await onScreen(tight.page, word[0] + word[1] / 2, tight.line.y + tight.line.height / 2);
-    for (let i = 0; i <= further; i++) await click(app, at);
-    return takenNow(app);
+    return clickInto(app, at, FURTHER[further]);
   };
   b = await takeLine(1);
   await app.screenshot('adjusting-line');
@@ -256,8 +256,7 @@ try {
   const line = lines[1];
   const [one, two] = [line.words[2], line.words[3]];
   const between = await onScreen(at, (one[0] + one[1] + two[0]) / 2, line.y + line.height / 2);
-  for (let i = 0; i < 3; i++) await click(app, between);
-  b = await takenNow(app);
+  b = await clickInto(app, between, 'space');
   check('the space between two words is taken', b?.is === 'space' && /^Space [\d.]+ pt$/.test(b.row), says(b));
   check('it holds only here', (await places()).join() === 'Only here');
   await remade(app, () => write('1.9'));
@@ -350,8 +349,7 @@ try {
   const image = await app.execAsync(
     `for (let n = 1; n < 40; n++) { const map = await window.__glaukopisPages.map(n); const t = map?.boxes.flatMap((b) => b.things).find((t) => t.kind === 'picture'); if (t) return { page: n, x: t.x + t.width / 2, y: t.y + t.height / 2, width: t.width }; } return null;`,
   );
-  await click(app, await onScreen(image.page, image.x, image.y));
-  b = await takenNow(app);
+  b = await clickInto(app, await onScreen(image.page, image.x, image.y));
   check('an image is as wide as it is, and that holds here', b?.is === 'thing' && /^Width [\d.]+ mm$/.test(b.row) && b.holds === 'Only here', says(b));
   await remade(app, () => write('60'));
   b = await takenNow(app);

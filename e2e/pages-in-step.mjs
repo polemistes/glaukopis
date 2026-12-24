@@ -188,8 +188,6 @@ try {
   // ---- listed among what was adjusted on the page, and let go ----
   await onView(app, 3, { x: 10, y: 300 });
   await click(app, await onView(app, 3, { x: 12, y: 300 }));
-  await until('a margin or the page taken', async () => ['margin', 'page'].includes((await takenNow(app))?.is));
-  if ((await takenNow(app))?.is !== 'page') await app.panel.step('page');
   await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
   await app.waitFor('[data-told-list="page"]', 5000);
   await sleep(400);

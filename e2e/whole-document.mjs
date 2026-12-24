@@ -15,7 +15,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, until, wordAt, FURTHER } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -58,7 +58,7 @@ const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true
 const undo = () => remade(app, () => app.keys(['Control', 'z']));
 const take = async (start, further = 0) => {
   const at = await wordAt(app, start);
-  for (let i = 0; i <= further; i++) await click(app, at);
+  await clickInto(app, at, FURTHER[further]);
   await sleep(150);
   return takenNow(app);
 };

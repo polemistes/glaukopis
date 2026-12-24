@@ -214,8 +214,8 @@ describe('what can be adjusted', () => {
 
   it('is nothing of what nothing can be said of', () => {
     const bare = page({ paths: undefined, from: undefined });
-    expect(names(onPage({ margin: 'inner' }, bare))).toEqual([]);
-    expect(dials(onPage({ margin: 'inner' }, bare))).toEqual([]);
+    expect(names(onPage({}, bare))).toEqual([]);
+    expect(dials(onPage({}, bare))).toEqual([]);
   });
 
   it('of a heading, and of an element taken by the path, how it is numbered', () => {
@@ -339,23 +339,31 @@ describe('where it can hold', () => {
     expect(names(onPage(word, page(), { ...told, path: 'styles/emphasis' }))).toHaveLength(4);
   });
 
-  it('of a page, its margins and its boxes is among the elements whose pages these are', () => {
+  it('of a page and its boxes is among the elements whose pages these are', () => {
     expect(names(onPage({}))).toEqual([
       'Only this page',
       'In “The tides”',
       'In “Part One”',
       'All pages',
     ]);
-    // A margin is said in what the text of the page begins in, which need not begin a page.
-    const begins = page({ within: [], beginsIn: [tides, part, PROJECT] });
-    expect(names(onPage({ margin: 'top' }, begins))).toEqual([
+    // A margin is said in what the text of the page begins in, which need not begin a page, and all else is not.
+    const begins = page({ within: [part], beginsIn: [tides, part, PROJECT] });
+    const look = {
+      look: { top: 60, width: 400 },
+      paths: { top: 'pages/text/top', width: 'pages/text/width' },
+    } as unknown as LookTold;
+    const taken = onPage({}, begins, look);
+    const places = placesOf(taken, about());
+    expect(places.map(({ name }) => name)).toEqual([
       'Only this page',
       'In “The tides”',
       'In “Part One”',
       'All pages',
     ]);
-    expect(names(onPage({ margin: 'top' }))).toEqual(['Only this page', 'All pages']);
-    expect(names(onPage({}, begins))).toEqual(['Only this page', 'All pages']);
+    const at = (id: string) =>
+      places.filter((place) => namesAt(dialOf(taken, id)!, place).length).map(({ name }) => name);
+    expect(at('top')).toEqual(places.map(({ name }) => name));
+    expect(at('pageWidth')).toEqual(['Only this page', 'In “Part One”', 'All pages']);
     const opening = page({ paths: paths('opening'), within: undefined });
     expect(names(onPage({}, opening))).toEqual(['Only this page', 'Every page like this']);
     // Many of one name stand beside their lines, and none of them alone.
@@ -368,15 +376,13 @@ describe('where it can hold', () => {
     expect(names(onPage({ box: { name: 'side', nth: 0 } }, page({ boxes: [beside] })))[0]).toBe(
       'In “The tides”',
     );
-    expect(names(onPage({ margin: 'top' }, page({ from: undefined, within: [] })))).toEqual([
-      'All pages',
-    ]);
+    expect(names(onPage({}, page({ from: undefined, within: [] })))).toEqual(['All pages']);
   });
 
   it('of a page laid by hand is in its own design, and of every page like it in that which its own is made on', () => {
     const laid = page({ design: 'page-x', own: true, within: [], paths: paths('text') });
     const taken: Taken = {
-      ...onPage({ margin: 'top' }, laid),
+      ...onPage({}, laid),
       page: { ...size, laid: { design: 'page-x', own: true, based: 'two-texts' } },
     };
     const places = placesOf(taken, about());
@@ -413,7 +419,7 @@ describe('where it can hold', () => {
     expect(first(onPage(textOf()), 'In “Part One”')).toBe('In “Part One”');
     expect(first(onPage(inLine))).toBe('Only here');
     expect(first(onPage(inLine), 'Everywhere like this')).toBe('Everywhere like this');
-    expect(first(onPage({ margin: 'top' }))).toBe('All pages');
+    expect(first(onPage({}))).toBe('All pages');
   });
 });
 
@@ -468,7 +474,7 @@ describe('what is said', () => {
     const less = (value: number, of = dial) => canLess({ ...of, value }, here);
     expect([less(1.5), less(1.4)]).toEqual([true, false]);
     const look = { look: { top: 60 }, paths: { top: 'pages/text/top' } } as unknown as LookTold;
-    const margin = dialOf(onPage({ margin: 'top' }, page(), look), 'top')!;
+    const margin = dialOf(onPage({}, page(), look), 'top')!;
     expect([less(3, margin), less(2.8, margin)]).toEqual([true, false]);
   });
 });
@@ -493,7 +499,7 @@ describe('what an adjustment is made at', () => {
       from: { at: 18 },
       to: { at: 23 },
     });
-    expect(targetOf(onPage({ margin: 'inner' }))).toEqual({
+    expect(targetOf(onPage({}))).toEqual({
       on: 'page',
       element: tides,
       from: { steps, at: 12 },
@@ -521,7 +527,7 @@ describe('what an adjustment is made at', () => {
     const space = { ...line, space: { from: 17, to: 18, nth: 0 } };
     expect(dials(onPage(space, map))).toEqual([]);
     // A page that begins with it has no letter that what is said of it alone could go with.
-    expect(names(onPage({ margin: 'top' }, { ...map, beginsIn: map.within }))).toEqual([
+    expect(names(onPage({}, { ...map, beginsIn: map.within }))).toEqual([
       'In “The tides”',
       'In “Part One”',
       'All pages',

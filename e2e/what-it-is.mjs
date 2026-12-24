@@ -18,7 +18,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, remade, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, letGo, remade, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -157,7 +157,7 @@ try {
   await app.view('pages');
   await drawn(app);
   let at = await wordAt(app, 'Winds');
-  await click(app, at);
+  await clickInto(app, at);
   let taken = await takenNow(app);
   check('and it is on its page, where the panel has it as said there', taken?.facts.some((f) => /^Number 1\.1/.test(f)), taken?.facts.join(', '));
   await app.screenshot('what-it-is-plain-number');
@@ -257,7 +257,7 @@ try {
   check('it is gone in the text, and the rest count on', same(await sectionsNow(), without), (await sectionsNow()).join(' | '));
   await toSide('.pages-view');
   at = await wordAt(app, 'Tides');
-  await click(app, at);
+  await clickInto(app, at);
   taken = await takenNow(app);
   const numberOf = (b) => b?.facts.find((f) => f.startsWith('Number')) ?? null;
   check('it is gone on its page', /^Number (None)?$/.test(numberOf(taken) ?? ''), `${numberOf(taken)} | ${taken?.holds}`);

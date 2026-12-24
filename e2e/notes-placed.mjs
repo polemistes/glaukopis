@@ -10,7 +10,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { click, drawn, remade, wordAt } from './on-pages.mjs';
+import { clickInto, drawn, remade, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -45,7 +45,7 @@ async function sayWhere(note, at) {
   const was = await app.viewShown();
   await app.view('pages');
   await drawn(app);
-  await click(app, await wordAt(app, note));
+  await clickInto(app, await wordAt(app, note));
   await sleep(400);
   await remade(app, () => (at ? app.panel.choose('notesAt', at) : app.panel.reset('notesAt')));
   await app.screenshot(`notes-placed-${at ?? 'as-the-type'}-${note.slice(0, 5).toLowerCase()}`);

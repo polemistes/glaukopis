@@ -73,13 +73,9 @@ pages-works-gone = { $count ->
 ## inn til det, «Side 3 > Tekstboks > Avsnitt > Linje», og navnet, og under det hvordan det
 ## er: «Størrelse 10,5 pt». Ett ord hver, eller to.
 
-# De tomme kantene på en side. Den indre er ved ryggen, der to sider står mot hverandre.
-pages-margin-inner = Indre marg
-pages-margin-outer = Ytre marg
+# Margene ved sidene av en side, der ingen sider står mot hverandre; ellers er de den indre og den ytre.
 pages-margin-left = Venstre marg
 pages-margin-right = Høyre marg
-pages-margin-top = Toppmarg
-pages-margin-foot = Bunnmarg
 # Den delen av en side som den løpende teksten står i.
 pages-box-text = Tekstboks
 # En annen del av en side med noe i: sidetallet, notene, et bilde.

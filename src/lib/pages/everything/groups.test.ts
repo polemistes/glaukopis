@@ -242,7 +242,6 @@ describe('everything about one thing', () => {
     expect(kinds(textOf(name))).toBe('heading');
     expect(kinds(textOf(thing({ style: 'contents-chapter' })))).toBe('entry');
     expect(kinds(textOf(thing({ kind: 'note', style: 'note' })))).toBe('note');
-    expect(kinds({ margin: 'top' })).toBe('page');
     const words = page({ boxes: [box([], { name: 'head', carries: 'words', said: '{page}' })] });
     expect(kinds({ box: { name: 'head', nth: 0 } }, words)).toBe('words-box');
     const mark = page({ boxes: [box([], { name: 'mark', carries: 'image' })] });

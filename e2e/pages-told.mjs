@@ -16,7 +16,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, pointer, remade, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, maps, pointer, remade, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -245,12 +245,9 @@ try {
 
   // ==== what was adjusted by hand on a page ====
   const log = (await thingsOn(app)).find((thing) => thing.words.startsWith('Log2'));
-  // A line, as the panel asks it: the paragraph is taken, then its line, and Looser is pressed.
+  // A line, as the panel asks it: it is taken, and Looser is pressed.
   const there = await wordAt(app, 'Log2');
-  await click(app, there);
-  await until('the paragraph to be taken', async () => (await takenNow(app))?.is === 'thing');
-  await click(app, there);
-  await until('the line to be taken', async () => (await takenNow(app))?.is === 'line');
+  await clickInto(app, there, 'line');
   await remade(app, () => app.panel.more('spaces'));
   await app.press('Escape');
   // A space after its first word fixed, and some of its words made larger, as the panel would.
@@ -261,11 +258,9 @@ try {
   const logPage = (await thingsOn(app)).find((thing) => thing.words.startsWith('Log2')).page;
   const ids_ = await telling(`adjusted(${logPage})`);
   check('the core tells the three that act on the page', ids_.length === 3, JSON.stringify(ids_));
-  // The page is taken by the way in, from its margin, and the panel is of it.
+  // The page is taken beside its boxes, and the panel is of it.
   await toPage(logPage);
   await click(app, await at(logPage, 20, 300));
-  await until('the margin to be taken', async () => (await takenNow(app))?.is === 'margin');
-  await app.panel.step('page');
   await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
   await app.waitFor('[data-told-list="page"]', 5000);
   const listed = () =>

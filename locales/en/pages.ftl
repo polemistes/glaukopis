@@ -80,13 +80,9 @@ pages-works-gone = { $count ->
 ## to it, "Page 3 > Text box > Paragraph > Line", and its name, and under that what it
 ## is like: "Size 10.5 pt". One word each, or two.
 
-# The empty edges of a page. The inner one is at the spine, where two pages face each other.
-pages-margin-inner = Inner margin
-pages-margin-outer = Outer margin
+# The margins at the sides of a page, where no two pages face each other; else they are the inner and the outer.
 pages-margin-left = Left margin
 pages-margin-right = Right margin
-pages-margin-top = Top margin
-pages-margin-foot = Bottom margin
 # The part of a page that the running text stands in.
 pages-box-text = Text box
 # Another part of a page with something in it: the number of the page, the notes, a picture.

@@ -57,21 +57,25 @@ const edges = (way: Partial<Way>, map = page(), dials = ALL.map((id) => dial(id,
   edgesOf(taken(way, map), dials).map(({ side, at, by }) => [side, at, by]);
 
 describe('the edges that something is dragged by', () => {
-  it('of a margin is that towards the text, which the page at the left has on its other side', () => {
-    expect(edges({ margin: 'inner' })).toEqual([['right', 50, 1]]);
-    expect(edges({ margin: 'outer' })).toEqual([['left', 330, -1]]);
-    expect(edges({ margin: 'top' })).toEqual([['foot', 60, 1]]);
-    expect(edges({ margin: 'foot' })).toEqual([['top', 510, -1]]);
+  it('of a page are those of its margins, each towards the text; the page at the left has them on its other side', () => {
+    expect(edges({})).toEqual([
+      ['right', 50, 1],
+      ['left', 330, -1],
+      ['foot', 60, 1],
+      ['top', 510, -1],
+    ]);
     const left = page({ left: true });
-    expect(edges({ margin: 'inner' }, left)).toEqual([['left', 350, -1]]);
-    expect(edges({ margin: 'outer' }, left)).toEqual([['right', 70, 1]]);
+    expect(edges({}, left).slice(0, 2)).toEqual([
+      ['left', 350, -1],
+      ['right', 70, 1],
+    ]);
+    expect(edges({}, page({ margins: undefined }))).toEqual([]);
   });
 
   it('of a box are none: it is moved and made larger by its sides, corners and inside', () => {
     const way = { box: { name: 'notes', nth: 0 } };
     const notes = page({ boxes: [box([], { name: 'notes', carries: 'notes' })] });
     expect(edges(way, notes)).toEqual([]);
-    expect(edges({})).toEqual([]);
   });
 
   it('of an image is the side that stands free, and both where it stands in the middle', () => {
@@ -148,7 +152,7 @@ describe('the edges that something is dragged by', () => {
 });
 
 describe('a length that is dragged', () => {
-  const [inner] = edgesOf(taken({ margin: 'inner' }), [dial('inner', 50)]);
+  const [inner] = edgesOf(taken({}), [dial('inner', 50)]);
   const mm = (points: number) => Math.round((points / PT_PER.mm) * 1000) / 1000;
 
   it('goes by half millimetres, and that of a space by tenths of a point', () => {

@@ -2,9 +2,10 @@
  * What is taken of a page, and the way to it from outside in: the page, a box
  * on it, a paragraph or another thing in that, a line of it, a word or the
  * space between two. What stands in a table has the table and the cell before
- * it on its way. The first click takes the thing, the next goes a step further
- * in, and the way in at the head of the panel leads out again. Plain functions over the map
- * of a page (`under.ts`), tested on their own; what is taken now is in
+ * it on its way. The first click takes the box that is in front, whatever it
+ * is, the next goes a step further in (`inwards`), and the way in at the head
+ * of the panel leads out again. Plain functions over the map of a page
+ * (`under.ts`), tested on their own; what is taken now is in
  * `taking.svelte.ts`.
  *
  * What is taken is told by what it is and by where in the writer's text it
@@ -13,7 +14,6 @@
  */
 
 import type {
-  Margin,
   MapBox,
   MapCell,
   MapLine,
@@ -24,7 +24,16 @@ import type {
   LevelLook,
   KindOf,
 } from '$lib/api/pages';
-import { given, numberOf, samePlace, spaceAt, under } from './under';
+import {
+  given,
+  inside,
+  numberOf,
+  pileAt,
+  samePlace,
+  spaceAt,
+  type Near,
+  type Under,
+} from './under';
 
 /** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */
 export interface Letters {
@@ -75,7 +84,6 @@ export interface Way {
   /** Of a level that is taken, which, and what of it. */
   level?: LevelOf;
   page: number;
-  margin?: Margin;
   box?: BoxOf;
   table?: ThingOf;
   /** A cell of the table, by its row and its number there: the same wherever the table has it printed. */
@@ -84,8 +92,6 @@ export interface Way {
   line?: Letters;
   word?: Letters;
   space?: Letters;
-  /** The box holds an image, a table or a formula by itself: a click takes the box first, and the next what is in it. */
-  boxFirst?: boolean;
 }
 
 export type Step =
@@ -94,7 +100,6 @@ export type Step =
   | 'level'
   | 'element'
   | 'page'
-  | 'margin'
   | 'box'
   | 'table'
   | 'cell'
@@ -106,8 +111,8 @@ export type Step =
 /** What of a way is taken: the innermost there is. */
 export function stepOf(way: Way): Step {
   if (way.over) return way.over;
-  const inwards = ['space', 'word', 'line', 'thing', 'cell', 'table', 'box', 'margin'] as const;
-  return inwards.find((step) => way[step]) ?? 'page';
+  const inmost = ['space', 'word', 'line', 'thing', 'cell', 'table', 'box'] as const;
+  return inmost.find((step) => way[step]) ?? 'page';
 }
 
 /** A box whose words print the number of the page: what is said there is the numbers of pages. */
@@ -120,9 +125,8 @@ export const isPictureBox = (box: MapBox | undefined): boolean =>
 
 /** A way and all that it leads through, from the page inwards. */
 function through(way: Way): Way[] {
-  const { page, margin, box, table, cell, thing, line, word, space } = way;
+  const { page, box, table, cell, thing, line, word, space } = way;
   const out: Way[] = [{ page }];
-  if (margin) out.push({ page, margin });
   if (!box) return out;
   let last: Way = { page, box };
   out.push(last);
@@ -182,33 +186,27 @@ export function same(a: Way | null, b: Way | null): boolean {
       sameLetters(a.space, b.space)
     );
   if (a.table && b.table) return sameThing(a.table, b.table) && sameCell(a.cell, b.cell);
-  return (
-    a.page === b.page &&
-    a.margin === b.margin &&
-    a.box?.name === b.box?.name &&
-    a.box?.nth === b.box?.nth
-  );
+  return a.page === b.page && a.box?.name === b.box?.name && a.box?.nth === b.box?.nth;
 }
 
 /**
- * What a click takes: where nothing under the pointer is taken yet, the
- * thing there, or else the box or the margin; where something is, what
- * stands a step further in. So a click on another line of a paragraph of
- * which a line is taken takes that line, and one on another paragraph the
- * paragraph. The innermost stays taken.
+ * What a click takes of the way to what is there: the box, whatever it is and
+ * whatever it holds, or the page where no box is; and where something of that
+ * way is taken already, what stands a step further in. So with a box taken a
+ * click goes on to what is in it, and from one paragraph to another of the same
+ * box at once. The innermost stays taken.
  */
 export function inwards(taken: Way | null, to: Way): Way {
   const ways = through(to);
-  // Pages and boxes are taken by the path, or where there is nothing in them, or where they hold an image by itself.
-  const first = to.boxFirst ? ways.findIndex((way) => way.box) : ways.findIndex((way) => way.thing);
-  const least = first < 0 ? ways.length - 1 : first;
-  let next = 0;
-  if (taken && !taken.over) {
-    const before = through(taken);
-    const shared = ways.findLastIndex((way) => before.some((b) => same(b, way)));
-    next = shared + 1;
-  }
-  return ways[Math.min(ways.length - 1, Math.max(least, next))];
+  const before = taken && !taken.over ? through(taken) : [];
+  const shared = ways.findLastIndex((way) => before.some((one) => same(one, way)));
+  return ways[Math.min(ways.length - 1, Math.max(1, shared + 1))];
+}
+
+/** What is left taken where what is within is let go of: of a text the cell or the box that it stands in; nothing of what is no text. */
+export function holderOf(way: Way): Way | null {
+  if (!way.thing || way.thing.kind === 'picture' || way.thing.kind === 'formula') return null;
+  return through(way).findLast((one) => !one.thing) ?? null;
 }
 
 // ---- from a map ----
@@ -298,60 +296,45 @@ export interface Area {
   turns?: { x: number; y: number; by: number }[];
 }
 
-/** Where a margin is on a page: from its one edge to the other. */
-function marginArea(map: PageMap, page: PageSize, margin: Margin): Area | null {
-  const wide = map.margins?.[margin];
-  if (!wide || wide <= 0) return null;
-  const { width, height } = page;
-  if (margin === 'top') return { x: 0, y: 0, width, height: wide };
-  if (margin === 'foot') return { x: 0, y: height - wide, width, height: wide };
-  const atLeft = (margin === 'inner') !== map.left;
-  return { x: atLeft ? 0 : width - wide, y: 0, width: wide, height };
-}
+/** The way to a box of a page. */
+export const wayOf = (map: PageMap, box: MapBox): Way => ({
+  page: map.number,
+  box: boxOf(map, box),
+});
 
-/** The margin at a point, of the corners that at the side; none within them. */
-function marginAt(map: PageMap, page: PageSize, x: number, y: number): Margin | undefined {
-  return (['inner', 'outer', 'top', 'foot'] as const).find((margin) => {
-    const at = marginArea(map, page, margin);
-    return at && x >= at.x && x <= at.x + at.width && y >= at.y && y <= at.y + at.height;
-  });
-}
-
-/** The whole way to what stands under a point of a page, as far in as there is anything. */
-export function wayAt(map: PageMap, page: PageSize, x: number, y: number): Way {
-  const found = under(map, x, y);
-  if (!found) {
-    const margin = marginAt(map, page, x, y);
-    return { page: map.number, ...(margin ? { margin } : {}) };
-  }
-  const { box, table, cell, thing, line, word } = found;
-  const way: Way = { page: map.number, box: boxOf(map, box) };
-  if (box.carries === 'image' || box.carries === 'figure') way.boxFirst = true;
+/** The way to a box of a page, and to what lies at a point in it, as far in as there is anything. */
+function wayTo(map: PageMap, { box, table, cell, thing, line, word, x = 0, y = 0 }: Under): Way {
+  const way = wayOf(map, box);
   if (table) way.table = thingOf(table);
   if (cell) way.cell = cell.at;
   if (!thing) return way;
   way.thing = thingOf(thing);
   // The number of a name, where it stands with that, is taken by itself.
-  if (word && given(word) && isName(thing.place)) {
-    const number = numberOf(thing);
-    if (
-      number &&
-      x >= number.x &&
-      x <= number.x + number.width &&
-      y >= number.y &&
-      y <= number.y + number.height
-    ) {
-      way.thing = numberThing(thing);
-      return way;
-    }
+  const number = word && given(word) && isName(thing.place) ? numberOf(thing) : null;
+  if (number && inside([x, y], number)) {
+    way.thing = numberThing(thing);
+    return way;
   }
   if (!line || !word) return way;
   way.line = lineOf(thing, line);
-  const after = spaceAt(line, found.x ?? x);
+  const after = spaceAt(line, x);
   if (after === null) way.word = wordOf(line, word);
   else way.space = spaceOf(line, after);
   return way;
 }
+
+/**
+ * The ways to all that lies at a point of a page, from front to back, each as
+ * far in as there is anything, and last that to the page. `near` is how near an
+ * edge is at the point.
+ */
+export const waysAt = (map: PageMap, x: number, y: number, near?: Near): Way[] => [
+  ...pileAt(map, x, y, near).map((lies) => wayTo(map, lies)),
+  { page: map.number },
+];
+
+/** The way to what is in front at a point of a page, as far in as there is anything. */
+export const wayAt = (map: PageMap, x: number, y: number): Way => waysAt(map, x, y)[0];
 
 /** What stands on a page of what a way leads to: the box, the thing, the line and the words, each as the map tells of it. */
 export interface There {
@@ -381,7 +364,7 @@ const plain = ({ x, y, width, height }: Turned) => ({ x, y, width, height });
 export function thereOn(way: Way, map: PageMap, page: PageSize): There[] {
   const own = thereOnOwn(way, map, page);
   const facing = map.facing;
-  if (!facing || way.over || way.margin || !way.box) return own;
+  if (!facing || way.over || !way.box) return own;
   const theirs = { ...map, number: facing.page, boxes: facing.boxes, facing: undefined };
   const moved = (area: Area): Area => ({
     ...area,
@@ -401,10 +384,6 @@ function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
   // A kind and a level stand in no one place: nothing is marked of them.
   if (way.over === 'kind' || way.over === 'level') return [];
   if (way.over) return way.over === 'document' || page.on === way.element ? [{ area: whole }] : [];
-  if (way.margin) {
-    const area = way.page === map.number ? marginArea(map, page, way.margin) : null;
-    return area ? [{ area }] : [];
-  }
   if (!way.box) return way.page === map.number ? [{ area: whole }] : [];
   const held = heldBy(way);
   if (!held) {

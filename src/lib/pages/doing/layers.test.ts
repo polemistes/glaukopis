@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { lineOf } from '../fixtures';
+import { lineOf, tableAt } from '../fixtures';
+import { waysAt } from '../ways';
 import { isOn, layersAt, layersOf } from './layers';
 
 const project = new Project(null);
@@ -11,7 +12,7 @@ const tides = project.addChild(PROJECT, {
   title: 'The tides',
   body: 'Twice a day the sea rises, and twice it falls again.',
 })!;
-const about = { project, called: {} };
+const about = { project, called: {}, at: PROJECT, pages: [], single: false, boxed: {} };
 const size = { width: 400, height: 600 };
 
 const text = (from: number): MapThing => ({
@@ -70,15 +71,33 @@ describe('what lies on a page', () => {
     ]);
   });
 
-  it('is at a point where it stands there, also turned', () => {
+  it('is at a point as a click finds it there, also turned, and last the page', () => {
     // Lying from 50 to 150, and from 50 to 70; turned a quarter it stands from 90 to 110, and from 10 to 110.
     const all = map(box('under'), box('turned', { turn: 90 }));
     const at = (x: number, y: number) =>
-      layersAt(layersOf(all, about), all, size, x, y).map(({ way }) => way.box!.name);
-    expect(at(100, 60)).toEqual(['turned', 'under']);
-    expect(at(60, 60)).toEqual(['under']);
-    expect(at(100, 20)).toEqual(['turned']);
-    expect(at(60, 20)).toEqual([]);
+      layersAt(waysAt(all, x, y), all, size, about).map(({ way }) => way.box?.name);
+    expect(at(100, 60)).toEqual(['turned', 'under', undefined]);
+    expect(at(60, 60)).toEqual(['under', undefined]);
+    expect(at(100, 20)).toEqual(['turned', undefined]);
+    expect(at(60, 20)).toEqual([undefined]);
     expect(isOn({ page: 3 }, all, size, 1, 1)).toBe(true);
+  });
+
+  it('has the cell, the table and the image of a text before its box, and not what a box holds by itself', () => {
+    const picture: MapThing = { ...text(0), kind: 'picture', style: 'figure', lines: undefined };
+    const names = (...boxes: MapBox[]) => {
+      const all = map(...boxes);
+      return layersAt(waysAt(all, 60, 60), all, size, about).map(({ name }) => name);
+    };
+    const running = (things: MapThing[]) => box('text', { carries: 'text', things, height: 90 });
+    expect(names(running([picture]))).toEqual(['Image', 'Text box', 'Page 3']);
+    expect(names(running(tableAt(50)))).toEqual(['Cell', 'Table', 'Text box', 'Page 3']);
+    expect(names(box('owl', { carries: 'figure', things: [picture] }), running([]))).toEqual([
+      'Text box',
+      'Image',
+      'Page 3',
+    ]);
+    const held = box('table', { carries: 'figure', things: tableAt(50) });
+    expect(names(held)).toEqual(['Cell', 'Table', 'Page 3']);
   });
 });

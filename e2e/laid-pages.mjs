@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, letGo, maps, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -76,7 +76,7 @@ try {
   await app.screenshot('laid-first.png');
 
   // ---- taken where it stands ----
-  await click(app, await wordAt(app, 'Between'));
+  await clickInto(app, await wordAt(app, 'Between'));
   let taken = await takenNow(app);
   check('a word in a box is taken with the paragraph it is of', taken?.path.includes('Text box'), says(taken));
   await app.screenshot('laid-taken.png');

@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * What is taken of a page and what a click would take, marked out over
-   * its picture. A line or a word that is taken has its paragraph about it
-   * in dots, and a cell its table, so that one sees what it is of.
+   * its picture: one thing, or several boxes. A line or a word that is taken has
+   * its paragraph about it in dots, and a cell its table, so that one sees what
+   * it is of.
    */
   import type { PageMap } from '$lib/api/pages';
   import { stepOf, thereOn, type Area, type PageSize, type Step, type Way } from './ways';
@@ -12,27 +13,30 @@
     size: PageSize;
     /** So many pixels a point is shown as. */
     scale: number;
-    taken: Way | null;
-    next: Way | null;
+    taken: readonly Way[];
+    next: readonly Way[];
   }
 
   let { map, size, scale, taken, next }: Props = $props();
 
-  const areas = (way: Way | null) =>
-    way ? thereOn(way, map, size).map((there) => there.area) : [];
+  /** Where some ways lead to on this page, each place with its way. */
+  const areas = (ways: readonly Way[]) =>
+    ways.flatMap((way) => thereOn(way, map, size).map(({ area }) => ({ way, area })));
   const within = $derived(
-    taken?.line
-      ? { ...taken, line: undefined, word: undefined, space: undefined }
-      : taken?.cell && !taken.thing
-        ? { ...taken, cell: undefined }
-        : null,
+    taken.flatMap((way): Way[] =>
+      way.line
+        ? [{ ...way, line: undefined, word: undefined, space: undefined }]
+        : way.cell && !way.thing
+          ? [{ ...way, cell: undefined }]
+          : [],
+    ),
   );
 
   /** A little room about words and what else stands free; what is as large as the page, or a cell between its lines, has none. */
   const ROOM: Partial<Record<Step, number>> = { word: 1, space: 1, line: 2, thing: 4, table: 4 };
-  const room = (way: Way | null) => (way && ROOM[stepOf(way)]) ?? 0;
+  const room = (way: Way) => ROOM[stepOf(way)] ?? 0;
 
-  /** What is as large as a page is only outlined: its colours are to be seen while they are chosen. */
+  /** What is as large as a page is only outlined, taken or pointed at: its colours are to be seen while they are chosen, and its words while they are read. */
   const WHOLE: ReadonlySet<Step> = new Set(['page', 'element', 'document', 'box']);
 
   function style(area: Area, about: number): string {
@@ -50,18 +54,23 @@
   }
 </script>
 
-{#each areas(within) as area, i (i)}
+{#each areas(within) as { area }, i (i)}
   <div class="within" style={style(area, 4)}></div>
 {/each}
-{#each areas(next) as area, i (i)}
-  <div class="next" data-next style={style(area, room(next))}></div>
+{#each areas(next) as { way, area }, i (i)}
+  <div
+    class="next"
+    class:whole={WHOLE.has(stepOf(way))}
+    data-next
+    style={style(area, room(way))}
+  ></div>
 {/each}
-{#each areas(taken) as area, i (i)}
+{#each areas(taken) as { way, area }, i (i)}
   <div
     class="taken"
-    class:whole={WHOLE.has(stepOf(taken!))}
+    class:whole={WHOLE.has(stepOf(way))}
     data-taken
-    style={style(area, room(taken))}
+    style={style(area, room(way))}
   ></div>
 {/each}
 
@@ -86,6 +95,9 @@
   .next {
     border: 1px solid color-mix(in srgb, var(--mark) 45%, transparent);
     background: color-mix(in srgb, var(--mark) 5%, transparent);
+  }
+  .next.whole {
+    background: none;
   }
   .within {
     border: 1px dotted color-mix(in srgb, var(--mark) 60%, transparent);

@@ -13,7 +13,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, remade, says, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, letGo, maps, remade, says, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -137,7 +137,7 @@ try {
 
   // A larger text has its quotations with it, whose size is a part of its own. The names of the chapters have theirs in points.
   const before = { quote: (await texts('quote'))[0].size, chapter: named(await texts('heading-chapter'))[0].size };
-  await click(app, await wordAt(app, 'Paragraph1x1'));
+  await clickInto(app, await wordAt(app, 'Paragraph1x1'));
   for (let i = 0; i < 2; i++) await remade(app, () => app.panel.more('size'));
   const larger = await takenNow(app, 'size');
   await letGo(app);
@@ -146,7 +146,7 @@ try {
   await app.screenshot('types-novel-larger');
 
   // The names of the chapters made smaller in one of the parts, which an article has nothing of.
-  await click(app, await wordAt(app, 'tides'));
+  await clickInto(app, await wordAt(app, 'tides'));
   await app.panel.applies('In “The North”');
   await remade(app, () => app.panel.less('size'));
   await letGo(app);

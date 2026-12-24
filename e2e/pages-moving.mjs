@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -200,7 +200,7 @@ try {
   await wordAt(app, 'Harbourwords');
   let picture = await pictureNow();
   check('the picture stands in the running text', picture?.box.carries === 'text', JSON.stringify(picture && { page: picture.page, box: picture.box.name }));
-  b = await takeAt(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2);
+  b = await clickInto(app, await onScreen(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2), 'thing');
   check('it is taken, and can be dragged', b.is === 'thing' && (await app.exists('[data-placing]')), b.path);
   const map = (await maps(app, [picture.page]))[0];
   const page = { height: 841.89 };
@@ -222,7 +222,7 @@ try {
   await letGo(app);
   await wordAt(app, 'Harbourwords');
   picture = await pictureNow();
-  await takeAt(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2);
+  await clickInto(app, await onScreen(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2), 'thing');
   at = await middleOf('[data-placing]');
   await drag(at, [0, Math.round(down * k)]);
   await until('the box of the picture to be taken', async () => (await takenNow(app))?.is === 'box');
@@ -234,7 +234,7 @@ try {
   // ==== how near the text may come to a picture in the text ====
   await wordAt(app, 'Harbourwords');
   picture = await pictureNow();
-  b = await takeAt(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2);
+  b = await clickInto(app, await onScreen(picture.page, picture.thing.x + picture.thing.width / 2, picture.thing.y + picture.thing.height / 2), 'thing');
   around = await aroundNow();
   check('the panel of a picture says how the text goes about it', around?.going === 'none', JSON.stringify(around));
   await choose('shape');

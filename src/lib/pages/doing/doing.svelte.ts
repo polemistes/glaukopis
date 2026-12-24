@@ -25,11 +25,12 @@ export class Doing {
     this.lent = lent;
   }
 
-  /** What something is done with now: the words that are marked, a tie, what is taken, or the document. */
+  /** What something is done with now: the words that are marked, a tie, several boxes, what is taken, or the document. */
   readonly on = $derived.by((): On => {
     const { selecting, tying, taking, adjusting } = this.lent;
     if (selecting.has) return { thing: 'word', way: null, marked: true };
     if (tying.tie) return { thing: 'tie', way: null };
+    if (taking.several.length) return { thing: 'several', way: null };
     const way = taking.taken;
     return { thing: thingOf(way, adjusting.there), way };
   });

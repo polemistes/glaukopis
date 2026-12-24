@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, helpOffered, root, sleep } from './harness.mjs';
-import { click, drawn } from './on-pages.mjs';
+import { click, clickInto, drawn } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -96,7 +96,7 @@ async function takeThing(steps) {
     steps,
   );
   if (!at) return false;
-  await click(app, at);
+  await clickInto(app, at);
   return true;
 }
 

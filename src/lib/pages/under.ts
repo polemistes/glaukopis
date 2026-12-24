@@ -1,7 +1,16 @@
 /**
- * What stands under a point of a page, by the map of the page: the way inwards,
- * from the box to the thing in it, the line and the word. Clicking, outlining
- * and going to the text read this and nothing else.
+ * What lies under a point of a page, by the map of the page: one list, from
+ * front to back, of the boxes there, each with the way into it, to the thing in
+ * it, the line and the word (`pileAt`). Clicking, outlining, the menu of a right
+ * click and going to the text read this and nothing else. What a click takes is
+ * the first of it.
+ *
+ * What is in front is what is seen there. So the list has the boxes as they are
+ * drawn, but for two things:
+ *
+ * - a box that has a text and none of its words there comes after those that
+ *   have something: the text may stop short, or go round one of them;
+ * - words are seen through a box that holds nothing, and come before it.
  */
 
 import type {
@@ -58,8 +67,9 @@ export interface Under {
   thing?: MapThing;
   line?: MapLine;
   word?: MapWord;
-  /** How far across the page the point is, were nothing turned: as what is in the thing is told of. */
+  /** Where the point is on the page, were nothing turned: as what is in the thing is told of. */
   x?: number;
+  y?: number;
 }
 
 interface Turned {
@@ -81,7 +91,7 @@ function straight(p: Point, at: Turned): Point {
   return [mx + dx * Math.cos(a) - dy * Math.sin(a), my + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 
-const inside = ([x, y]: Point, at: Turned) =>
+export const inside = ([x, y]: Point, at: Rect) =>
   x >= at.x && x <= at.x + at.width && y >= at.y && y <= at.y + at.height;
 
 /** How far a number lies outside a stretch; nought within it. */
@@ -176,6 +186,7 @@ function inThing(box: MapBox, thing: MapThing, p: Point): Under {
     ...inTable(box, thing),
     thing,
     x: p[0],
+    y: p[1],
     ...(line ? { line } : {}),
     ...(word ? { word } : {}),
   };
@@ -195,35 +206,52 @@ const reach = (box: MapBox) => {
   };
 };
 
-/** What is under a point in a box; of what is not right under it, the line at its height, where `near`. */
-function inBox(box: MapBox, point: Point, near = true): Under | null {
-  const p = straight(point, box);
-  if (!inside(p, reach(box))) return null;
-  // What is in front is last. A text that goes round a picture has that within what it takes, and
-  // what is said of the picture too: so it is there only where a line of it is, or nothing else.
-  const here = box.things.flatMap((thing) => {
-    const q = straight(p, thing);
-    return inside(q, thing) ? [{ thing, q }] : [];
-  });
-  const isThere = ({ thing, q }: (typeof here)[number]) =>
-    !thing.lines || thing.lines.some((line) => inside(q, line));
-  const found = here.findLast(isThere) ?? here.at(-1);
-  if (found?.thing.kind === 'table') {
-    const { thing: table, q } = found;
-    // A text in it, also beside its words, as anywhere; else the cell; and on the lines of it the table.
-    const text = here.findLast(
-      ({ thing }) => hasWords(thing) && inTable(box, thing)?.table === table,
-    );
-    if (text) return inThing(box, text.thing, text.q);
-    const cell = table.cells?.findLast(
-      ({ x, y, width, height }) =>
-        Math.min(q[0] - x, x + width - q[0], q[1] - y, y + height - q[1]) >= ON_LINE,
-    );
-    return { box, table, ...(cell ? { cell } : {}) };
-  }
-  if (found) return inThing(box, found.thing, found.q);
-  if (!near) return { box };
-  // Beside a text that is narrower than its box, as a quotation that is set in: the line at that height.
+/**
+ * What a box has right under a point: words; something else, which hides all
+ * that is behind it, as an image, a table, or the edge of the box; nothing,
+ * since there is nothing in the box at all; or a gap, as beside its words and
+ * under the last of them.
+ */
+type Has = 'words' | 'thing' | 'nothing' | 'gap';
+
+/** A box that lies at a point, with the way into it there: in a gap, to the nearest that is at that height. */
+export interface Lies extends Under {
+  has: Has;
+}
+
+/** How near the edge of a box a point is at that, in points; not from within the box of a name, whose text is pressed up to its edge. */
+export interface Near {
+  by: number;
+  but?: string;
+}
+
+/** Whether a point is at the edge of a box; of a small one no more of it is that than leaves room for what is in it. */
+function atEdge([x, y]: Point, box: MapBox, { by, but }: Near): boolean {
+  const near = Math.min(by, box.width / 4, box.height / 4);
+  const deep = Math.min(x - box.x, box.x + box.width - x, y - box.y, box.y + box.height - y);
+  return deep >= -near && deep < (box.name === but ? 0 : near);
+}
+
+/** The way into a table at a point: a text in it, also beside its words, as anywhere; else the cell; and on the lines of it the table. */
+function intoTable(box: MapBox, table: MapThing, q: Point, here: readonly At[]): Under {
+  const text = here.findLast(
+    ({ thing }) => hasWords(thing) && inTable(box, thing)?.table === table,
+  );
+  if (text) return inThing(box, text.thing, text.q);
+  const cell = table.cells?.findLast(
+    ({ x, y, width, height }) =>
+      Math.min(q[0] - x, x + width - q[0], q[1] - y, y + height - q[1]) >= ON_LINE,
+  );
+  return { box, table, ...(cell ? { cell } : {}) };
+}
+
+/** So much of its height over a line and under it is of it too, where nothing else is: the room between two lines. */
+const BETWEEN = 0.5;
+const onLine = (q: Point, { x, y, width, height }: MapLine, room: number) =>
+  inside(q, { x, y: y - room * height, width, height: (1 + 2 * room) * height });
+
+/** Beside a text that is narrower than its box, as a quotation that is set in: the line at that height, or the table. */
+function beside(box: MapBox, p: Point): Under | null {
   let nearest: Under | null = null;
   let least = Infinity;
   for (const thing of box.things) {
@@ -237,79 +265,64 @@ function inBox(box: MapBox, point: Point, near = true): Under | null {
     nearest = way;
     least = away;
   }
-  return nearest ?? { box };
+  return nearest;
 }
 
-/**
- * What stands under a point of a page, in points from its top left corner:
- * in the box in front that has a thing there, or is itself a picture; or
- * else in the box in front, the line at that height beside a text that is
- * narrower than it. So an empty box that lies over a text is taken, and not
- * the line beside it; and one that lies in front of a picture, an image or a
- * table, and not what it covers. Nothing, in the margins.
- */
-export function under(map: PageMap, x: number, y: number): Under | null {
-  return rightUnder(map.boxes, [x, y]) ?? frontAt(map.boxes, [x, y]);
-}
+/** A thing of a box at a point, and the point as if the thing were not turned. */
+type At = { thing: MapThing; q: Point };
 
-/**
- * Whether a line of a text, or a thing that is no text, is right under a point in a box: not only the room of a
- * paragraph that goes round another box, which covers that box too.
- */
-function onSomething(box: MapBox, point: Point): boolean {
+/** What a box has at a point; nothing where it is not there. */
+function inBox(box: MapBox, point: Point, near: Near): Lies | null {
   const p = straight(point, box);
-  return box.things.some((thing) => {
+  if (atEdge(p, box, near)) return { box, has: 'thing' };
+  if (!inside(p, reach(box))) return null;
+  // What is in front is last. A text that goes round a picture has that within what it takes, and
+  // what is said of the picture too: so it is there only where a line of it is, or nothing else.
+  const here = box.things.flatMap((thing): At[] => {
     const q = straight(p, thing);
-    return inside(q, thing) && (!thing.lines || thing.lines.some((line) => inside(q, line)));
+    return inside(q, thing) ? [{ thing, q }] : [];
   });
+  const by = (room: number) =>
+    here.findLast(
+      ({ thing, q }) => !thing.lines || thing.lines.some((line) => onLine(q, line, room)),
+    );
+  const right = by(0) ?? by(BETWEEN);
+  const found = right ?? here.at(-1);
+  if (found?.thing.kind === 'table')
+    return { ...intoTable(box, found.thing, found.q, here), has: 'thing' };
+  if (found) {
+    const way = inThing(box, found.thing, found.q);
+    // The words of a table are of that, which hides what is behind it.
+    const has = !right ? 'gap' : found.thing.lines && !way.table ? 'words' : 'thing';
+    return { ...way, has };
+  }
+  if (box.carries === 'image') return { box, has: 'thing' };
+  if (!box.things.length) return { box, has: 'nothing' };
+  return { ...(beside(box, p) ?? { box }), has: 'gap' };
 }
+
+/** All the boxes at a point, from front to back (see the head of this file). */
+function pileOf(boxes: readonly MapBox[], point: Point, near: Near): Lies[] {
+  const all = [...boxes].reverse().flatMap((box) => inBox(box, point, near) ?? []);
+  const there = all.filter(({ has }) => has !== 'gap');
+  const seen = there.findIndex(({ has }) => has !== 'nothing');
+  if (there[seen]?.has === 'words') there.unshift(...there.splice(seen, 1));
+  return [...there, ...all.filter(({ has }) => has === 'gap')];
+}
+
+/** At no edge: all of a box is for what is in it. */
+const NOT_NEAR: Near = { by: 0 };
 
 /**
- * What stands right under a point in the box in front that has a thing there, or is itself a picture: first where
- * a line or a thing is right under it, so that the words of a box that the text goes round are taken in it.
+ * All that lies at a point of a page, in points from its top left corner, from
+ * front to back: the boxes, each with the way into it there. Nothing beside them.
  */
-function rightUnder(boxes: readonly MapBox[], p: Point): Under | null {
-  // Through a box that holds nothing, what is written behind it is reached, and not what else is there: a picture, an
-  // image, a table or a formula behind it is covered by it, which is taken.
-  let covering: Under | null = null;
-  for (let i = boxes.length - 1; i >= 0; i--) {
-    const way = inBox(boxes[i], p, false);
-    if (!way) continue;
-    if (way.box.carries === 'image' || onSomething(boxes[i], p))
-      return covering && !written(way) ? covering : way;
-    if (!covering && !boxes[i].things.length) covering = way;
-  }
-  // A box with nothing there, which a text goes round: the room of a paragraph covers it, and none of its lines comes
-  // into it. That box is taken, and not the paragraph, whether it lies in front of the text or behind it.
-  const empty = boxes.filter((box) => {
-    const way = inBox(box, p, false);
-    return way && !way.thing && !way.table && box.carries !== 'image' && !box.turn;
-  });
-  for (let i = boxes.length - 1; i >= 0; i--) {
-    const way = inBox(boxes[i], p, false);
-    if (!(way?.thing || way?.table || way?.box.carries === 'image')) continue;
-    const lines = way.thing?.lines;
-    const round =
-      lines && !boxes[i].turn
-        ? empty.findLast((box) => !lines.some((line) => overlaps(line, reach(box))))
-        : undefined;
-    return round ? { box: round } : way;
-  }
-  return null;
-}
+export const pileAt = (map: PageMap, x: number, y: number, near = NOT_NEAR): Lies[] =>
+  pileOf(map.boxes, [x, y], near);
 
-/** Whether what is under a point is a text, outside a table. */
-const written = (way: Under) => !!way.thing?.lines && !way.table;
-
-/** Whether two parts of a page lie partly over each other. */
-const overlaps = (a: Rect, b: Rect) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-/** In the box in front at a point, the line at that height beside a text that is narrower than it. */
-function frontAt(boxes: readonly MapBox[], p: Point): Under | null {
-  const front = boxes.findLast((box) => inside(straight(p, box), reach(box)));
-  return front ? inBox(front, p) : null;
-}
+/** What is in front at a point of a page, with the way into it; nothing beside all boxes. */
+export const under = (map: PageMap, x: number, y: number): Under | null =>
+  pileAt(map, x, y)[0] ?? null;
 
 /**
  * Where a point of a page is on the page that faces it, where what stands
@@ -325,12 +338,12 @@ export function facingAt(
   y: number,
 ): { page: number; x: number; y: number } | null {
   const facing = map.facing;
-  if (!facing || rightUnder(map.boxes, [x, y])) return null;
+  if (!facing) return null;
   const there: Point = [x + facing.left, y];
-  const theirs =
-    rightUnder(facing.boxes, there) ??
-    (frontAt(map.boxes, [x, y]) ? null : frontAt(facing.boxes, there));
-  return theirs ? { page: facing.page, x: there[0], y } : null;
+  const [theirs] = pileOf(facing.boxes, there, NOT_NEAR);
+  const [own] = pileAt(map, x, y);
+  if (!theirs || (own && (own.has !== 'gap' || theirs.has === 'gap'))) return null;
+  return { page: facing.page, x: there[0], y };
 }
 
 /**

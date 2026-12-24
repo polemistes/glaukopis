@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, remade, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, maps, remade, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -103,7 +103,7 @@ try {
   const plain = await pagesAre();
 
   // ---- the text: its font, its size and its line spacing, everywhere ----
-  await click(app, await wordAt(app, 'Paragraph0x2'));
+  await clickInto(app, await wordAt(app, 'Paragraph0x2'));
   await sleep(500);
   await hold('Everywhere like this');
   await app.panel.fonts();

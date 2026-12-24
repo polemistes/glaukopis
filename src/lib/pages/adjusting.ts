@@ -336,7 +336,12 @@ export interface Place {
   /** The element that keeps what is said: that which has the place, that which it holds in, or the document that is shown. */
   element: string;
   name: string;
+  /** Of a page: only its margins can be said there, in an element that its text begins in and that begins no page. */
+  margins?: boolean;
 }
+
+/** The margins of a page, as the dials they are. */
+export const MARGINS: ReadonlySet<DialId> = new Set(['inner', 'outer', 'top', 'foot'] as const);
 
 /** A place told from the others. */
 export const keyOf = ({ at, element, of }: Place) => (at === 'within' ? element : (of ?? at));
@@ -354,7 +359,7 @@ export function targetOf({ way, map, there, drawn }: Taken): Target | null {
   }
   if (step === 'element' && way.element)
     return { on: 'paragraph', element: way.element, from: { steps: ['name'], at: 0 } };
-  if (step === 'page' || step === 'margin' || step === 'box') {
+  if (step === 'page' || step === 'box') {
     // Of a box that each line has one of, one alone is not told from the others. And what is said
     // of a page goes with a letter of the writer's.
     if (!map?.from?.element || isMade(map.from.steps)) return null;
@@ -439,7 +444,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   // A kind is said for the whole document, of its style, and nowhere nearer.
   if (step === 'kind') return told?.path === undefined ? [] : [everywhere('pages-everywhere')];
   if (step === 'box' && !there?.box) return [];
-  const ofPage = step === 'page' || step === 'margin' || step === 'box';
+  const ofPage = step === 'page' || step === 'box';
   const out: Place[] = [];
   const target = targetOf(taken);
   const here = (id: string, of?: string) =>
@@ -478,15 +483,18 @@ export function placesOf(taken: Taken, about: About): Place[] {
       : told?.path
     : step === 'box'
       ? there?.box?.path
-      : map?.paths?.[way.margin ?? 'width'];
+      : map?.paths?.width;
   if (path === undefined) return out;
   const { thing } = way;
   // An element is taken for its name.
   const of = heldBy(way)?.place.element ?? way.element;
   let elements: string[] = [];
+  const { within = [], beginsIn = [] } = map ?? {};
   // A margin is said in any element that the text of the page begins in; all else of a page, in one that begins it.
   if (ofPage)
-    elements = ((way.margin ? map?.beginsIn : map?.within) ?? []).filter((id) => id !== about.at);
+    elements = (step === 'page' ? [...new Set([...beginsIn, ...within])] : within).filter(
+      (id) => id !== about.at,
+    );
   else if (of) {
     elements = standsIn(about, of);
     // A heading is the name of its element, and there is one: it begins with the one over that.
@@ -494,7 +502,12 @@ export function placesOf(taken: Taken, about: About): Place[] {
       elements.shift();
   }
   for (const id of elements)
-    out.push({ at: 'within', element: id, name: t('pages-in', { name: elementName(about, id) }) });
+    out.push({
+      at: 'within',
+      element: id,
+      name: t('pages-in', { name: elementName(about, id) }),
+      ...(ofPage && !within.includes(id) ? { margins: true } : {}),
+    });
   if (!ofPage) out.push(everywhere(EVERYWHERE[thingOf(way)] ?? 'pages-everywhere'));
   else {
     // The pages that are made as this one, where not all are; and all, where something is said of those.
@@ -566,6 +579,7 @@ export const isFixed = ({ said }: Saying): boolean =>
 export function namesAt(dial: Dial, place: Place): readonly string[] {
   const { here, own, at, paths } = dial;
   const { of } = place;
+  if (place.margins && !MARGINS.has(dial.id)) return [];
   // Of all boxes of a text it is said of each as of one alone.
   if (place.at === 'through') return at ? [] : here;
   if (place.at === 'here') {

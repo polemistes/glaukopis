@@ -1303,13 +1303,20 @@ text is as small as it may be and the word still has no room.
 
 ### Taking and adjusting
 
-**Click** something on a page to take it. The first click takes the
-paragraph, the heading, the note or the image; click again to go further in, to
-the line, and then to the word, or to the space between two words. A box that
-holds an image, a table or a formula by itself is taken first, and a click again
-takes what it holds. What a click
-would take is outlined under the pointer. In the empty edges of a page the
-margin is taken. **Escape**, or a click beside the pages, lets it go.
+**Click** something on a page to take it. The first click takes the box that is
+there: the box of the text, one you have drawn, an image, a header. Click again to go
+further in, to the paragraph, the image or the table, then to the line, and then to the
+word, or to the space between two words. From one paragraph a click goes on to another in
+the same box at once. Where several things lie over each other, what is in front is taken, and words
+are reached through a box that has nothing in it; at the edge of a box it is that box. What a
+click would take is outlined under the pointer. Beside the boxes the page itself is taken.
+**Escape** lets go of it: of a text first to the box or the cell it stands in. A click beside the
+pages lets go of all.
+
+**Several boxes** are taken together with **Shift** and a click on each, and a click with
+**Shift** on one of them lets go of that. Or draw round them: press where nothing is, on the page or
+beside the pages, and drag. All boxes that the frame touches are taken, but not the text of the
+document with its notes, nor the header and the number of the page.
 
 Beside the pages stands the **panel**, which is of what you have taken, and of the
 whole of what is typeset where nothing is taken. Nothing on the pages moves when you
@@ -1321,8 +1328,8 @@ closed until you open it.
 
 At its top is the way in to what is taken, such as *Page 12 › Text box › Paragraph ›
 Line*: click a step to go out again, and from the page on to the document. In a table
-the cell and the table are on the way, *Table › Cell › Paragraph*; click beside the
-words in a cell to take the cell. Then come its name; what can be done with it (see
+the table and the cell are on the way, *Table › Cell › Paragraph*, and each click goes one of
+them further in. Then come its name; what can be done with it (see
 *What can be done with it*); where what you say of it applies; and its settings, what
 is asked for most first.
 
@@ -1332,8 +1339,8 @@ is asked for most first.
   so much more than it would be without, and follows what it stands in: a
   quotation you asked to be larger stays larger than the text when you change
   the size of the text.
-- **Write** a size in the field and press **Enter**, or **drag** the edge of a
-  margin, an image, a table, a column or a space, and it is **fixed**: it stays so, whatever
+- **Write** a size in the field and press **Enter**, or **drag** the edge of an
+  image, a table, a column or a space, or that of a margin where the page is taken, and it is **fixed**: it stays so, whatever
   else you change. The pin beside the name of what you have said, **Fix**, fixes it as it
   is now. Lengths are written with or without *mm*, *cm*, *pt* or *in*.
 - The arrow back beside the name, **Reset**, takes away what you said there.
@@ -1341,7 +1348,7 @@ is asked for most first.
   each element it stands in, by its own name, such as *In The tides*, and then it
   holds in that and in all under it; or **Everywhere like this**, which is
   **All images**, **All tables** or **All formulas** of those, and for a
-  margin **All pages**. What you have just adjusted goes along when you choose
+  page **All pages**. What you have just adjusted goes along when you choose
   another. What Glaukopis makes, as an entry in the contents, is adjusted in an
   element or everywhere, and not alone.
 
@@ -1376,14 +1383,15 @@ Under the name in the panel stands what can be done with what you have taken: a 
 be added after it, duplicated or deleted, a box deleted, a word tied to another. All
 that such a thing has is there, and what cannot be done now is grey. The same is in the
 menu of a **right click**, in the same order: it takes what is under the pointer, as a
-click does, and under what can be done lists all that lies there, from front to back, and the
-page itself. Choose one to take it, however well hidden it is. **Delete** or
+click does, unless that is taken already, and under what can be done lists all that lies there, from
+front to back, and the page itself. Choose one to take it, however well hidden it is. **Delete** or
 **Backspace** deletes what is taken, and **Ctrl+C** copies the words you have dragged over.
 
 **Layers**, at the foot of the panel, lists all that lies on the page, from front to
 back, each by what it is and its first words. The list is the same whatever you have
 taken, which is marked in it. Point at a line and its box is outlined on the page; press it
-and it is taken. Press **Layers** to fold the list away.
+and it is taken. Drag a line up or down, and its box comes in front of another or behind it, on
+that page. Press **Layers** to fold the list away.
 
 **Find an action or a setting** by writing a word of its name in the field at the top of
 the panel, **Actions and settings**. Other words for it find it too, and those of the
@@ -1426,7 +1434,7 @@ beside its name, and **Fix** where it was asked for.
   it has at its size: for print some three hundred are wanted.
 - **A table, or an image that is too wide**, can be turned on its side on a page of its
   own.
-- **In a table**, take a cell by the way in, and what you say holds for it, or for its
+- **In a table**, take a cell, and what you say holds for it, or for its
   row or its column, as you choose under **Applies to**. It stays with that cell, row or
   column when you put others in before it, and goes when you take it out. Figures in a
   column can be lined up by the point or the comma.
@@ -1475,14 +1483,14 @@ else. On a press, black and greys are printed with black ink alone.
 
 How the elements of a level are numbered is said in **Levels** (see *Levels and
 other parts*): the number as it is to be printed, whether it is shown, and where it
-begins at 1 again. It can also be said at a heading on the page: click it, and
+begins at 1 again. It can also be said at a heading on the page: take it, and
 **Number** in the panel says what number it has. Choose **None**, or another, written
 as it is to be printed: *1.1*, *I*, *Act 1*. It holds where you say, like everything
 else in the panel: here alone, in an element, or everywhere, which is then what
 **Levels** says of every element of that level. How the number stands to the name,
 before it on its line, over it or under it, is **Set together**, there and in
-**Levels**. Click the number itself, and the panel is of the number
-alone: its font, its size and its colour, said for that one, in an element, or for every
+**Levels**. Take the number itself, by a click on it after that on its box, and the panel is of the
+number alone: its font, its size and its colour, said for that one, in an element, or for every
 one of its level, as **Look** › **Number** in **Levels** says it. An element without a
 number is not counted among the others. Where nothing is printed of the name of an element that has pages of its
 own, take the element by the way in, from its page and out.
@@ -1606,8 +1614,8 @@ drawn each time: choose again in **Add** for the next.
 
 The text goes round all of them. What you draw lies in front of everything that is on
 the page already, an image of the document type's or a box drawn before it, so that
-you can take it by a click wherever it is; **In front of others**, under *Place* in the
-panel, puts it further back. **Ctrl+Z** takes back
+you can take it by a click wherever it is. To put it further back, drag its line in **Layers**, or
+write a number at **In front of others**, under *Place* in the panel. **Ctrl+Z** takes back
 what was drawn, and an image with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
@@ -1726,8 +1734,8 @@ no box is, and a box is drawn there for it, as wide as the column under the
 pointer and as high as what is in it, and the text goes round it. The box is
 then taken, so that you can say more of it at once.
 
-An element can also be dragged out of the text it stands in. Click its
-heading on a page to take it, then drag it to where it is to stand: it has a
+An element can also be dragged out of the text it stands in. Take its
+heading on a page, then drag it to where it is to stand: it has a
 box of its own there, and the text it stood in closes up. It is still where it
 was in the document; only its place on the pages is another. Delete the box
 and it stands in the text again. A paragraph alone cannot be dragged out: a box
@@ -2016,7 +2024,7 @@ copied into another document does not take it along.
 
 ### What was adjusted on a page
 
-Take a page, by **Page** at the start of the way in to what is taken. Before its
+Take a page, by a click beside its boxes or by **Page** at the start of the way in. Before its
 settings the panel lists what was
 adjusted on it by hand, each by what it is and the words that stand there,
 and what was said of it: **Line: “likely that he may fall in love…” Looser**,

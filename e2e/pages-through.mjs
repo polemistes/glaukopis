@@ -17,7 +17,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, maps, pointer, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, letGo, maps, pointer, remade, says, scroller, stamps, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -177,7 +177,7 @@ try {
 
   // ---- a text out of the text it stands in ----
   const heading = await wordAt(app, 'long');
-  await click(app, heading);
+  await clickInto(app, heading);
   taken = await takenNow(app);
   check('a heading on the pages is taken', taken?.is === 'thing', says(taken));
   const page = heading.page;

@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The panel beside the pages: what is taken of them and what can be done with it, or, where nothing
-   * is taken, of all that is typeset. First the way in to it and its name; then its actions
+   * is taken, of all that is typeset; or several boxes together, of which it has no settings. First the way in to it and its name; then its actions
    * (`doing/`); where what is said of it applies; its settings in groups (`everything/`), of which
    * those that are asked for most stand open; and at the foot *Layers*, all that lies on the page.
    *
@@ -64,8 +64,12 @@
   /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
   const telling = tellingOf();
 
-  /** What is shown is of words that were marked, or of a tie, which have no way to them; or of what is taken. */
-  const is = $derived(doing.on.marked ? 'words' : doing.on.thing === 'tie' ? 'tie' : 'taken');
+  /** What is shown is of words that were marked, of a tie, or of several boxes, which have no way to them; or of what is taken. */
+  const is = $derived.by(() => {
+    const { marked, thing } = doing.on;
+    if (marked) return 'words';
+    return thing === 'tie' || thing === 'several' ? thing : 'taken';
+  });
   const now = $derived(adjusting.now!);
   const about = $derived(adjusting.about);
   const path = $derived(
@@ -76,7 +80,9 @@
       ? t('doing-words')
       : is === 'tie'
         ? t('pages-tie')
-        : nameOf(now.way, about, now.there),
+        : is === 'several'
+          ? t('doing-together', { count: taking.several.length })
+          : nameOf(now.way, about, now.there),
   );
 
   // ---- its settings ----

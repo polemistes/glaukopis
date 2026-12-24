@@ -2,7 +2,8 @@
  * What is taken of the pages in a view, and what a click would take. What can
  * be taken, and the way to it, is in `ways.ts`; here it is held while the
  * pages are shown, with the maps of those in view, on which it is marked out,
- * and with how it is set.
+ * and with how it is set. It is one thing (`taken`), or several boxes together
+ * (`several`), of which nothing is told: what is said is said of one.
  *
  * What is taken stays taken while the pages are made anew, as long as the
  * text it came from is the same: so that an adjustment can be followed by
@@ -17,13 +18,15 @@ import { followed } from './laid';
 import { followable } from './leading';
 import type { Pages } from './pages.svelte';
 import { cameFrom, facingAt, under } from './under';
-import { heldBy, inwards, renewed, same, stepOf, wayAt, type Way } from './ways';
+import { heldBy, inwards, renewed, same, stepOf, waysAt, type Way } from './ways';
 
 /** A point of a page, in points from its top left corner. */
 export interface Point {
   page: number;
   x: number;
   y: number;
+  /** So near the edge of a box, in points, it is that edge which is pointed at; none where it is not given. */
+  near?: number;
 }
 
 /** The place after the last letter of any text. */
@@ -31,6 +34,8 @@ const LAST = 2 ** 32 - 1;
 
 export class Taking {
   taken = $state.raw<Way | null>(null);
+  /** The boxes that are taken together, where they are more than one: `taken` is then nothing. */
+  several = $state.raw<readonly Way[]>([]);
   /** Rises with everything that is taken, and not where that is found again in pages made anew. */
   takes = $state(0);
   /** The last of those of which all is known: until it is `takes`, what is told is of what was taken before. */
@@ -86,16 +91,32 @@ export class Taking {
   /** The pages that are in view. */
   see(view: readonly number[]) {
     this.#view = view;
-    if (this.taken) void this.#read(this.taken);
+    if (this.all.length) void this.#read(this.all);
+  }
+
+  /** All that is taken: one thing, or several boxes. */
+  get all(): readonly Way[] {
+    return this.taken ? [this.taken] : this.several;
   }
 
   // ---- by the pointer ----
 
-  /** The whole way to what is under a point, where the map of its page is there. */
-  #at({ page, x, y }: Point): Way | null {
+  /**
+   * All that lies at a point, from front to back, each with the whole way to it; nothing where the
+   * map of its page is not there. From within the box that is taken, or that what is taken stands
+   * in, a point is of what is in that up to its edge.
+   */
+  #at({ page, x, y, near = 0 }: Point): Way[] {
     const map = this.#pages.mapNow(page);
-    const size = this.#pages.pages[page - 1];
-    return map && size ? wayAt(map, size, x, y) : null;
+    const { taken } = this;
+    const but = taken?.page === page ? taken.box?.name : undefined;
+    return map ? waysAt(map, x, y, { by: near, but }) : [];
+  }
+
+  /** The same, once the maps have come, and of the page that what is there is of. */
+  async at(point: Point): Promise<Way[]> {
+    const own = await this.#own(point);
+    return own ? this.#at(own) : [];
   }
 
   /**
@@ -109,7 +130,7 @@ export class Taking {
     const there = facingAt(map, point.x, point.y);
     if (!there) return point;
     const theirs = this.#pages.mapNow(there.page) ?? (await this.#pages.map(there.page));
-    return theirs ? there : point;
+    return theirs ? { ...point, ...there } : point;
   }
 
   /** The pointer is over a point of a page. */
@@ -117,10 +138,10 @@ export class Taking {
     const turn = this.#turn;
     const point = await this.#own(over);
     if (!point || turn !== this.#turn) return;
-    const to = this.#at(point);
-    const next = to && inwards(this.taken, to);
+    const [to] = this.#at(point);
+    const next = to ? inwards(this.taken, to) : null;
     if (same(next, this.next) && next?.page === this.next?.page) return;
-    this.next = next && !same(next, this.taken) ? next : null;
+    this.next = this.all.some((one) => same(one, next)) ? null : next;
   }
 
   /** The pointer is over no page. */
@@ -128,15 +149,30 @@ export class Taking {
     this.next = null;
   }
 
-  /** A point of a page was clicked: what is there is taken, or what is a step further in. Over when it is known. */
+  /** A point of a page was clicked: what is in front there is taken, or what is a step further in. Over when it is known. */
   async press(pressed: Point) {
     const turn = ++this.#turn;
     const point = await this.#own(pressed);
     if (!point || turn !== this.#turn) return;
-    const to = this.#at(point);
+    const [to] = this.#at(point);
     if (!to) return;
     this.point = point;
     await this.take(inwards(this.taken, to));
+  }
+
+  /**
+   * A point of a page was clicked with Shift: the box in front there is taken together with those
+   * that are, or is let go of among them. Where no box is, all is as it was.
+   */
+  async pressMore(pressed: Point) {
+    const turn = this.#turn;
+    const [to] = await this.at(pressed);
+    if (!to?.box || turn !== this.#turn) return;
+    const { page, box } = to;
+    const one: Way = { page, box };
+    const boxes = this.all.filter((way) => stepOf(way) === 'box');
+    const others = boxes.filter((way) => !same(way, one));
+    this.takeAll(others.length < boxes.length ? others : [...boxes, one]);
   }
 
   /** The letters of the text that what is under a point came from; nothing where none are. */
@@ -166,10 +202,11 @@ export class Taking {
     const turn = ++this.#turn;
     const pages = this.#pages.pages;
     this.next = null;
+    if (this.several.length) this.several = [];
     if (!heldBy(way) || !same(way, this.taken)) this.look = null;
     const takes = ++this.takes;
     this.#hold(way, pages);
-    const [maps, told] = [this.#read(way), this.#told(way)];
+    const [maps, told] = [this.#read([way]), this.#told(way)];
     void told.then((look) => {
       if (turn === this.#turn) this.look = look;
     });
@@ -178,6 +215,18 @@ export class Taking {
       this.seen = pages;
       this.known = takes;
     });
+  }
+
+  /** Takes some boxes together; one of them alone as any other, and none by letting go of what is taken. */
+  takeAll(boxes: readonly Way[]) {
+    if (boxes.length > 1) {
+      this.letGo();
+      this.known = ++this.takes;
+      this.#were = this.seen = this.#pages.pages;
+      this.several = boxes;
+      void this.#read(boxes);
+    } else if (boxes.length) void this.take(boxes[0]);
+    else this.letGo();
   }
 
   #hold(way: Way, pages: readonly PageOf[]) {
@@ -190,12 +239,13 @@ export class Taking {
   letGo() {
     this.#turn++;
     this.taken = this.next = this.point = this.look = null;
+    if (this.several.length) this.several = [];
     if (this.maps.size) this.maps = new Map();
   }
 
-  /** The maps of the pages in view, and of that on which something stands, as far as they can be had. */
-  async #mapsFor(way: Way): Promise<ReadonlyMap<number, PageMap>> {
-    const wanted = [...new Set([...this.#view, way.page])];
+  /** The maps of the pages in view, and of those on which something stands, as far as they can be had. */
+  async #mapsFor(ways: readonly Way[]): Promise<ReadonlyMap<number, PageMap>> {
+    const wanted = [...new Set([...this.#view, ...ways.map((way) => way.page)])];
     await this.#pages.maps(wanted);
     return new Map(
       wanted.flatMap((n) => {
@@ -205,9 +255,9 @@ export class Taking {
     );
   }
 
-  async #read(way: Way) {
+  async #read(ways: readonly Way[]) {
     const turn = this.#turn;
-    const maps = await this.#mapsFor(way);
+    const maps = await this.#mapsFor(ways);
     if (turn === this.#turn) this.maps = maps;
   }
 
@@ -255,12 +305,14 @@ export class Taking {
     this.next = null;
     const before = this.taken;
     if (this.#whole) void this.whole(true);
-    if (!before || were === now) return;
+    if (were === now) return;
+    if (this.several.length) return this.#renewAll(were, now);
+    if (!before) return;
     const turn = ++this.#turn;
     const found = await this.#again(before, were, now);
     if (turn !== this.#turn) return;
     if (!found) return this.letGo();
-    const [maps, look] = await Promise.all([this.#mapsFor(found), this.#told(found)]);
+    const [maps, look] = await Promise.all([this.#mapsFor([found]), this.#told(found)]);
     if (turn !== this.#turn) return;
     const point = this.point;
     this.#hold(found, now);
@@ -269,6 +321,19 @@ export class Taking {
     this.seen = now;
     this.known = this.takes;
     if (point && point.page !== found.page) this.point = { ...point, page: found.page };
+  }
+
+  /** The same of several boxes: those that are there still stay taken. */
+  async #renewAll(were: readonly PageOf[], now: readonly PageOf[]) {
+    const turn = ++this.#turn;
+    const again = await Promise.all(this.several.map((way) => this.#again(way, were, now)));
+    const found = again.filter((way) => way !== null);
+    const maps = await this.#mapsFor(found);
+    if (turn !== this.#turn) return;
+    if (found.length < 2) return this.takeAll(found);
+    this.several = found;
+    this.maps = maps;
+    this.#were = this.seen = now;
   }
 
   async #again(way: Way, were: readonly PageOf[], now: readonly PageOf[]): Promise<Way | null> {

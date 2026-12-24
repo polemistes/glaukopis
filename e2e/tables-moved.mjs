@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, Key, sleep } from './harness.mjs';
-import { broughtIn, click, drawn, letGo, remade, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
+import { broughtIn, clickInto, drawn, letGo, remade, scroller, takenNow, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -38,8 +38,7 @@ const closed = async () => {
 };
 const take = async (word) => {
   await closed();
-  await click(app, await wordAt(app, word));
-  await app.panel.step('cell');
+  await clickInto(app, await wordAt(app, word), 'cell');
   await sleep(150);
 };
 const hold = (name) => app.panel.applies(name);

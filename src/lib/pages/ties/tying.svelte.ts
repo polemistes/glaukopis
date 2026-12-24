@@ -148,8 +148,8 @@ export class Tying {
 
   /** The word at a point of a page, where one is there that can be tied. */
   async wordAt({ page, x, y }: Point): Promise<Word | null> {
-    const [map, size] = [await this.#pages.map(page), this.#pages.pages[page - 1]];
-    return map && size ? wordOf(wayAt(map, size, x, y)) : null;
+    const map = await this.#pages.map(page);
+    return map ? wordOf(wayAt(map, x, y)) : null;
   }
 
   /**

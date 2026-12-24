@@ -16,7 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, remade, says, scroller, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, remade, says, scroller, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -137,7 +137,7 @@ try {
 
   // --- what is adjusted there is the document's ---
   const word = await wordAt(app, 'Paragraph1x2');
-  await click(app, word);
+  await clickInto(app, word);
   const was = await fieldOf(app);
   await remade(app, () => app.panel.more('size'));
   const more = await fieldOf(app);
@@ -146,7 +146,7 @@ try {
   await app.switchTo(first);
   await app.view('pages');
   await drawn(app);
-  await click(app, await wordAt(app, 'Paragraph1x2'));
+  await clickInto(app, await wordAt(app, 'Paragraph1x2'));
   check('and is so in the first window', (await fieldOf(app)) === more, says(await takenNow(app)));
   check('each has a child of its own', children(app) === 2, String(children(app)));
   await app.view('text');
@@ -283,7 +283,7 @@ try {
   await drawn(app);
   await app.click('[data-pages-window]');
   await toSecond();
-  await click(app, await wordAt(app, 'Paragraph2x5'));
+  await clickInto(app, await wordAt(app, 'Paragraph2x5'));
   const small = await fieldOf(app);
   await remade(app, () => app.panel.more('size'));
   const larger = await fieldOf(app);
@@ -297,7 +297,7 @@ try {
   await app.openProject('The Sea');
   await app.view('pages');
   await drawn(app);
-  await click(app, await wordAt(app, 'Paragraph2x5'));
+  await clickInto(app, await wordAt(app, 'Paragraph2x5'));
   check('what was adjusted in it just before is kept', larger > small && (await fieldOf(app)) === larger, `${small}, ${larger}: ${says(await takenNow(app))}`);
   check('it does not open by itself', (await app.windows()).length === 1);
   await gather('first');

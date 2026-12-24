@@ -1,7 +1,7 @@
 /**
  * The kinds of things on the pages, as far as what can be done with them goes: what is taken
- * (`ways.ts`), told as one of a few. A margin is of its page, a line of its paragraph, and the space
- * between two words of the words. What each has is in `actions.ts`.
+ * (`ways.ts`), told as one of a few. A line is of its paragraph, and the space between two words of the
+ * words. What each has is in `actions.ts`.
  */
 
 import { stepOf, type There, type Way } from '../ways';
@@ -29,7 +29,7 @@ export type Thing = (typeof THINGS)[number];
 export interface On {
   /** Nothing of how something looks wherever it is, as a kind of paragraph or a level: that is no thing on a page. */
   thing: Thing | null;
-  /** Nothing where nothing is taken, or words are marked, or a tie is taken. */
+  /** Nothing where nothing is taken, or words are marked, or a tie or several boxes are taken. */
   way: Way | null;
   /** Words that were marked by dragging, and no word that was taken. */
   marked?: boolean;
@@ -46,7 +46,6 @@ export function thingOf(way: Way | null, there?: There): Thing | null {
     case 'level':
       return null;
     case 'page':
-    case 'margin':
       return 'page';
     case 'box':
       return there?.box?.carries === 'number' ? 'number' : 'box';

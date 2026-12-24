@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, clickInto, drawn, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -221,7 +221,7 @@ try {
   };
   const takeLabel = async (start) => {
     const at = await pictureOver(start);
-    await click(app, at);
+    await clickInto(app, at);
     await until('the image to be taken', async () => (await takenNow(app))?.facts.some((f) => f.startsWith('Label')));
     return takenNow(app, 'label');
   };

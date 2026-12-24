@@ -1,7 +1,7 @@
 /**
  * What is taken of a page, taken hold of by an edge and dragged: which edges
- * there are, and what a dial comes to where an edge is moved. A margin is
- * dragged by its edge, a box as `moving/sizing.ts` has it, an image and a
+ * there are, and what a dial comes to where an edge is moved. The margins of a
+ * page are dragged by their edges, a box as `moving/sizing.ts` has it, an image and a
  * table by the side that stands free, a column of a table by its end, and the
  * space between two words by its end. What is turned is not dragged. In points
  * of the page, as its map is; tested on its own.
@@ -63,39 +63,58 @@ const inItsMeasure = (edge: Edge, { thing }: There): Edge => {
 
 /** The edges that what is taken can be dragged by, where its dials can be turned. */
 export function edgesOf(taken: Taken, dials: readonly Dial[]): Edge[] {
-  const { way, map, there } = taken;
+  const { way, there } = taken;
+  if (stepOf(way) === 'page') return marginEdges(taken, dials);
   return edgesOnPage(taken, dials).map((edge) => ({
     ...inItsMeasure(edge, there!),
-    was: way.margin ? map?.margins?.[way.margin] : asSaid(there!, there!.area.width),
+    was: asSaid(there!, there!.area.width),
   }));
+}
+
+/** Whether a dial can be turned by an edge: it is there, and a length. */
+const turned = (dials: readonly Dial[]) => (id: DialId) =>
+  dials.some((dial) => dial.id === id && dial.of === 'length');
+
+/** The edges of the margins of a page, each that towards the text. */
+function marginEdges({ page, map }: Taken, dials: readonly Dial[]): Edge[] {
+  if (!page || !map?.margins) return [];
+  const { width, height } = page;
+  const { inner, outer, top, foot } = map.margins;
+  const upright = { from: 0, to: height };
+  const lying = { from: 0, to: width };
+  // The inner is at the spine, and so at the right of a page that stands at the left.
+  const across = (dial: 'inner' | 'outer', was: number, beside: number): Edge => {
+    const most = width - beside - LEFT_BETWEEN;
+    return (dial === 'inner') !== map.left
+      ? { dial, side: 'right', at: was, ...upright, by: 1, most, was }
+      : { dial, side: 'left', at: width - was, ...upright, by: -1, most, was };
+  };
+  const down = { ...lying, most: height - LEFT_BETWEEN };
+  const all: Edge[] = [
+    across('inner', inner, outer),
+    across('outer', outer, inner),
+    { dial: 'top', side: 'foot', at: top, ...down, by: 1, most: down.most - foot, was: top },
+    {
+      dial: 'foot',
+      side: 'top',
+      at: height - foot,
+      ...down,
+      by: -1,
+      most: down.most - top,
+      was: foot,
+    },
+  ];
+  const has = turned(dials);
+  return all.filter(({ dial, was }) => has(dial) && was! > 0);
 }
 
 function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): Edge[] {
   if (!page || !map || !there || there.area.turns?.length) return [];
   const { x, y, width, height } = there.area;
-  const has = (id: DialId) => dials.some((dial) => dial.id === id && dial.of === 'length');
+  const has = turned(dials);
   const upright = { from: y, to: y + height };
-  const lying = { from: x, to: x + width };
 
   switch (stepOf(way)) {
-    case 'margin': {
-      const margin = way.margin!;
-      if (!has(margin)) return [];
-      const { inner = 0, outer = 0, top = 0, foot = 0 } = map.margins ?? {};
-      const beside = margin === 'inner' ? outer : margin === 'outer' ? inner : 0;
-      const over = margin === 'top' ? foot : top;
-      if (margin === 'top' || margin === 'foot') {
-        const most = page.height - over - LEFT_BETWEEN;
-        return margin === 'top'
-          ? [{ dial: margin, side: 'foot', at: y + height, ...lying, by: 1, most }]
-          : [{ dial: margin, side: 'top', at: y, ...lying, by: -1, most }];
-      }
-      const most = page.width - beside - LEFT_BETWEEN;
-      // The inner is at the spine, and so at the right of a page that stands at the left.
-      return (margin === 'inner') !== map.left
-        ? [{ dial: margin, side: 'right', at: x + width, ...upright, by: 1, most }]
-        : [{ dial: margin, side: 'left', at: x, ...upright, by: -1, most }];
-    }
     case 'box':
       // A box is moved and made larger by its sides, its corners and its inside (`moving/`).
       return [];

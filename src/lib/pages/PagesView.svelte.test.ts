@@ -5,6 +5,7 @@ import type {
   Found,
   Leads,
   LookAsked,
+  MapBox,
   MapThing,
   PageMap,
   PagesMade,
@@ -45,6 +46,8 @@ const core = {
   designed: false,
   /** What stands on every page, where it is not the paragraph. */
   things: null as MapThing[] | null,
+  /** The boxes that lie in front of the text on every page. */
+  more: [] as MapBox[],
   /** Where the letters that are asked about lead. */
   leads: null as Leads | null,
   /** The addresses that the system was asked to open. */
@@ -98,6 +101,7 @@ const map = (number: number): PageMap => ({
         },
       ],
     },
+    ...core.more,
   ],
 });
 vi.mock('$lib/api/pages', () => ({
@@ -197,6 +201,7 @@ const { shortcuts } = await import('$lib/shell/keys.svelte');
 const { panes } = await import('$lib/sides/panes.svelte');
 const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { lineOf, tableAt } = await import('./fixtures');
+const { HAS } = await import('./doing/actions');
 const { default: PagesView } = await import('./PagesView.svelte');
 
 let done = () => {};
@@ -292,6 +297,7 @@ beforeEach(() => {
     designed: false,
     moves: false,
     things: null,
+    more: [],
     leads: null,
     opened: [],
   });
@@ -571,6 +577,19 @@ const click = (page: HTMLElement, x: number, y: number, detail = 1, ctrlKey = fa
   page.dispatchEvent(
     new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail, ctrlKey }),
   );
+/** Clicks until so many steps in are taken: the box first, then the paragraph, the line and the word. */
+async function into(
+  all: Awaited<ReturnType<typeof setUp>>,
+  x: number,
+  y: number,
+  clicks = 2,
+  n = 1,
+) {
+  for (let i = 0; i < clicks; i++) {
+    click(all.page(n), x, y);
+    await all.settled();
+  }
+}
 const twice = (page: HTMLElement, x: number, y: number) =>
   page.dispatchEvent(new MouseEvent('dblclick', { clientX: x, clientY: y, bubbles: true }));
 const over = (page: HTMLElement, x: number, y: number) =>
@@ -610,10 +629,13 @@ const actions = (target: HTMLElement) =>
   ]);
 
 describe('what is taken of a page', () => {
-  it('is nothing at first, and the panel is of the document; then the paragraph, the line and the word, each with the way in', async () => {
+  it('is nothing at first, and the panel is of the document; then the box, the paragraph, the line and the word, each with the way in', async () => {
     const { target, page, settled } = await setUp();
     expect(read(target)).toMatchObject({ is: 'document', path: ['Wrath'] });
     const at = [60, 70] as const;
+    click(page(2), ...at);
+    await settled();
+    expect(read(target)).toMatchObject({ is: 'box', path: ['Page 2', 'Text box'] });
     click(page(2), ...at);
     await settled();
     expect(read(target)).toEqual({
@@ -644,6 +666,8 @@ describe('what is taken of a page', () => {
     const { target, page, scroller, settled } = await setUp();
     click(page(1), 60, 70);
     await settled();
+    click(page(1), 60, 70);
+    await settled();
     step(target, 'box').click();
     await settled();
     expect(read(target)).toMatchObject({ is: 'box', facts: ['Size 105.8 × 176.4 mm'] });
@@ -668,9 +692,6 @@ describe('what is taken of a page', () => {
     await settled(3000);
     click(page(1), 5, 300);
     await settled();
-    expect(read(target)).toMatchObject({ is: 'margin', path: ['Page 1', 'Inner margin'] });
-    step(target, 'page').click();
-    await settled();
     expect(read(target)!.path).toEqual(['Wrath', 'The tides', 'Page 1']);
     step(target, 'element').click();
     await settled();
@@ -684,8 +705,6 @@ describe('what is taken of a page', () => {
     await settled(3000);
     click(page(1), 5, 300);
     await settled();
-    step(target, 'page').click();
-    await settled();
     expect(read(target)!.path).toEqual(['Wrath', 'Untitled', 'Page 1']);
     core.called = { [core.on]: 'Scene 2' };
     write('and another');
@@ -694,11 +713,12 @@ describe('what is taken of a page', () => {
   });
 
   it('where no page faces another the margins are those at the left and the right', async () => {
-    core.single = true;
+    core.designed = core.single = true;
     const { target, page, settled } = await setUp();
     click(page(1), 395, 300);
     await settled();
-    expect(read(target)!.path).toEqual(['Page 1', 'Right margin']);
+    const names = ['inner', 'outer'].map((id) => row(target, id).querySelector('.name')!);
+    expect(names.map((one) => one.textContent!.trim())).toEqual(['Left margin', 'Right margin']);
   });
 
   it('what a click would take is marked under the pointer, and not what is taken', async () => {
@@ -706,13 +726,13 @@ describe('what is taken of a page', () => {
     over(page(1), 60, 70);
     await settled();
     const next = () => target.querySelector<HTMLElement>('[data-next]');
-    expect(next()!.style.height).toBe('38px');
+    expect(next()!.style.height).toBe('500px');
     click(page(1), 60, 70);
     await settled();
     expect(next()).toBeNull();
     over(page(1), 61, 70);
     await settled();
-    expect(next()!.style.height).toBe('18px');
+    expect(next()!.style.height).toBe('38px');
     page(1).dispatchEvent(new MouseEvent('pointerleave'));
     flushSync();
     expect(next()).toBeNull();
@@ -734,18 +754,18 @@ describe('what is taken of a page', () => {
     await settled();
     panel(target)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     flushSync();
-    expect(read(target)!.is).toBe('thing');
+    expect(read(target)!.is).toBe('box');
     scroller.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     flushSync();
     expect(read(target)!.is).toBe('document');
   });
 
   it('stays while the pages are made anew, and is let go of where its own text was changed', async () => {
-    const { target, project, page, write, settled } = await setUp();
+    const all = await setUp();
+    const { target, project, write, settled } = all;
     core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles' })!;
     await settled(3000);
-    click(page(2), 60, 70);
-    await settled();
+    await into(all, 60, 70, 2, 2);
     expect(read(target)!.is).toBe('thing');
     core.stamps = core.stamps.map((s) => s + 100);
     write('otherwise');
@@ -759,12 +779,118 @@ describe('what is taken of a page', () => {
   });
 });
 
+describe('several boxes', () => {
+  const box = (name: string, x: number, y: number): MapBox => ({
+    ...{ name, carries: 'nothing', drawn: true, things: [] },
+    ...{ x, y, width: 60, height: 40 },
+  });
+  const layers = (target: HTMLElement) =>
+    [...panel(target)!.querySelectorAll<HTMLElement>('[data-layer][aria-current="true"]')].map(
+      (one) => one.dataset.layer,
+    );
+  const marked = (target: HTMLElement) => target.querySelectorAll('[data-taken]').length;
+  const shift = (page: HTMLElement, x: number, y: number) =>
+    page.dispatchEvent(
+      new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail: 1, shiftKey: true }),
+    );
+  beforeEach(
+    () => (core.more = [box('one', 60, 100), box('two', 200, 100), box('three', 60, 300)]),
+  );
+
+  it('are taken together with Shift, and let go of among them; one of them alone by a click', async () => {
+    const { target, page, settled } = await setUp();
+    click(page(1), 90, 120);
+    // What lies on the page is listed once that has been in view for a moment.
+    await settled(200);
+    expect([read(target)!.is, layers(target)]).toEqual(['box', ['one']]);
+    shift(page(1), 230, 120);
+    await settled();
+    expect(read(target)).toEqual({ is: 'several', path: ['2 selected'], facts: [] });
+    expect([marked(target), layers(target)]).toEqual([2, ['two', 'one']]);
+    // Of several no setting is shown, and what can be done with them is all there.
+    expect(panel(target)!.querySelector('[data-setting], [data-holds]')).toBeNull();
+    expect(actions(target).map(([id]) => id)).toEqual([...HAS.several]);
+    // Where no box is, Shift changes nothing.
+    shift(page(1), 10, 590);
+    await settled();
+    expect(marked(target)).toBe(2);
+    shift(page(1), 90, 120);
+    await settled();
+    expect([read(target)!.is, layers(target)]).toEqual(['box', ['two']]);
+    shift(page(1), 90, 320);
+    await settled();
+    click(page(1), 90, 320);
+    await settled();
+    expect([read(target)!.is, layers(target)]).toEqual(['box', ['three']]);
+  });
+
+  it('are taken by drawing round them, over the pages in view, and let go of by Escape', async () => {
+    const { target, page, settled } = await setUp();
+    const pull = (type: string, x: number, y: number, of: EventTarget = window) => {
+      of.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, button: 0 }));
+      flushSync();
+    };
+    // The maps of the pages are had once the pointer is over one.
+    over(page(1), 10, 90);
+    await settled(200);
+    pull('pointerdown', 10, 90, page(1));
+    pull('pointermove', 12, 90);
+    expect(target.querySelector('[data-round]')).toBeNull();
+    pull('pointermove', 300, 150);
+    expect(target.querySelector<HTMLElement>('[data-round]')!.style.width).toBe('290px');
+    expect(target.querySelectorAll('[data-next]')).toHaveLength(2);
+    pull('pointermove', 100, 350);
+    expect(marked(target)).toBe(0);
+    pull('pointerup', 100, 350);
+    // The click that ends it is none.
+    pull('click', 100, 350, page(1));
+    await settled();
+    expect([target.querySelector('[data-round]'), layers(target)]).toEqual([
+      null,
+      ['three', 'one'],
+    ]);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await settled();
+    expect([read(target)!.is, marked(target)]).toEqual(['document', 0]);
+
+    pull('pointerdown', 10, 90, page(1));
+    pull('pointermove', 300, 150);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    pull('pointerup', 300, 150);
+    await settled();
+    expect([target.querySelector('[data-round]'), marked(target)]).toEqual([null, 0]);
+  });
+
+  it('stay taken while the pages are made anew, as many of them as are there', async () => {
+    const { target, page, write, settled } = await setUp();
+    click(page(1), 90, 120);
+    await settled();
+    for (const [x, y] of [
+      [230, 120],
+      [90, 320],
+    ]) {
+      shift(page(1), x, y);
+      await settled();
+    }
+    const anew = async (boxes: MapBox[]) => {
+      core.more = boxes;
+      core.stamps = core.stamps.map((s) => s + 100);
+      write(`and ${boxes.length}`);
+      await settled(3000);
+    };
+    await anew([box('two', 200, 180), box('three', 60, 300)]);
+    expect([read(target)!.path, marked(target)]).toEqual([['2 selected'], 2]);
+    await anew([box('three', 60, 300)]);
+    expect([read(target)!.is, layers(target)]).toEqual(['box', ['three']]);
+  });
+});
+
 describe('a table on a page', () => {
   it('is taken by its cells, and the way in leads out to it', async () => {
     core.things = tableAt(50);
-    const { target, page, settled } = await setUp();
-    click(page(1), 60, 80);
-    await settled();
+    const all = await setUp();
+    const { target, settled } = all;
+    await into(all, 60, 80, 4);
     expect(read(target)!.path).toEqual(['Page 1', 'Text box', 'Table', 'Cell', 'Paragraph']);
     step(target, 'cell').click();
     await settled();
@@ -785,8 +911,7 @@ describe('a table on a page', () => {
       style: 'table',
     });
     // A cell that nothing is written in is taken by a click.
-    click(page(1), 200, 80);
-    await settled();
+    await into(all, 200, 80, 1);
     expect(read(target)!.is).toBe('cell');
   });
 
@@ -822,14 +947,11 @@ describe('what leads somewhere', () => {
   it('has a button in the panel at a word, which goes there, lights it and lets go', async () => {
     core.leads = { spot, at };
     core.labels = (n) => String(n - 2);
-    const { target, view, page, settled } = await setUp();
-    click(page(1), 60, 70);
-    await settled();
+    const all = await setUp();
+    const { target, view, settled } = all;
+    await into(all, 60, 70);
     expect(button(target)).toBeNull();
-    click(page(1), 60, 70);
-    await settled();
-    click(page(1), 60, 70);
-    await settled();
+    await into(all, 60, 70);
     expect(button(target)!.textContent!.trim()).toBe('Go to page 10');
     button(target)!.click();
     await settled();
@@ -842,11 +964,9 @@ describe('what leads somewhere', () => {
 
   it('an address is shown as it is, and opened by the system; one that could run something is not', async () => {
     core.leads = { address: 'https://example.org/sea' };
-    const { target, page, settled } = await setUp();
-    for (let i = 0; i < 3; i++) {
-      click(page(1), 60, 70);
-      await settled();
-    }
+    const all = await setUp();
+    const { target, page, settled } = all;
+    await into(all, 60, 70, 4);
     expect(button(target)!.textContent!.trim()).toBe('https://example.org/sea');
     button(target)!.click();
     await settled();
@@ -862,7 +982,7 @@ describe('what leads somewhere', () => {
     const { target, view, page, settled } = await setUp();
     click(page(1), 60, 70, 1, true);
     await settled();
-    expect([read(target)!.is, view.pageNow()]).toEqual(['thing', 1]);
+    expect([read(target)!.is, view.pageNow()]).toEqual(['box', 1]);
     core.leads = { spot, at };
     click(page(1), 60, 70, 1, true);
     await settled();
@@ -872,9 +992,9 @@ describe('what leads somewhere', () => {
 
   it('what the program made is opened by a double click where it leads, or else at its element', async () => {
     core.things = [entry()];
-    const { target, page, settled } = await setUp();
-    click(page(1), 60, 56);
-    await settled();
+    const all = await setUp();
+    const { target, page, settled } = all;
+    await into(all, 60, 56);
     expect(read(target)!.path).toEqual(['Page 1', 'Text box', 'Entry in the contents']);
     expect(target.querySelector<HTMLElement>('[data-holds]')!.dataset.holds).toBe('everywhere');
     expect(button(target)).toBeNull();
@@ -890,8 +1010,7 @@ describe('what leads somewhere', () => {
       [spot, 4],
     ]);
     // Taken whole it leads as its words do, and looks as it does.
-    click(page(1), 60, 56);
-    await settled();
+    await into(all, 60, 56);
     expect(read(target)!.is).toBe('thing');
     expect(button(target)!.textContent!.trim()).toBe('Go to page 12');
   });
@@ -899,9 +1018,9 @@ describe('what leads somewhere', () => {
   it('a note that stands at the end is opened as one at the foot', async () => {
     const steps = [{ block: 0 }, { note: 9 }];
     core.things = [{ ...entry(), kind: 'note', style: 'endnote', place: { element: 'a', steps } }];
-    const { target, page, settled } = await setUp();
-    click(page(1), 60, 56);
-    await settled();
+    const all = await setUp();
+    const { target, page, settled } = all;
+    await into(all, 60, 56);
     expect(read(target)!.path.at(-1)).toBe('Note');
     twice(page(1), 110, 56);
     await settled();
@@ -929,8 +1048,7 @@ describe('the panel beside the pages', () => {
   /** The paragraph of the first page is taken. */
   async function taken() {
     const all = await setUp();
-    click(all.page(1), 60, 70);
-    await all.settled();
+    await into(all, 60, 70);
     return all;
   }
 
@@ -942,8 +1060,10 @@ describe('the panel beside the pages', () => {
     expect(target.querySelector('.divider')).not.toBeNull();
     const [was, top] = [page(1).getAttribute('style'), scroller.scrollTop];
     // As large as on paper, a point is a third more than a pixel.
-    click(page(1), 80, 93);
-    await settled();
+    for (let i = 0; i < 2; i++) {
+      click(page(1), 80, 93);
+      await settled();
+    }
     expect([page(1).getAttribute('style'), scroller.scrollTop]).toEqual([was, top]);
     press(target.querySelector<HTMLElement>('[data-panel-close]'));
     expect([panel(target), panes.pagesPanel]).toEqual([null, false]);
@@ -992,7 +1112,7 @@ describe('the panel beside the pages', () => {
     const { target, project, page, settled } = await setUp();
     click(page(1), 5, 300);
     await settled();
-    expect(read(target)!.is).toBe('margin');
+    expect(read(target)!.is).toBe('page');
     const at = () => field(target, 'inner');
     write(at(), 'wide');
     key_(at(), 'Enter');
@@ -1006,11 +1126,11 @@ describe('the panel beside the pages', () => {
   });
 
   it('keeps what is being written in a field while the pages are made anew', async () => {
-    const { target, write: writeText, project, page, settled } = await setUp();
+    const all = await setUp();
+    const { target, write: writeText, project, settled } = all;
     core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles' })!;
     await settled(3000);
-    click(page(1), 60, 70);
-    await settled();
+    await into(all, 60, 70);
     const at = field(target, 'size');
     write(at, '14');
     core.stamps = core.stamps.map((s) => s + 100);
@@ -1025,11 +1145,11 @@ describe('the panel beside the pages', () => {
 
   it('a menu says where what is said applies, and there another place is chosen', async () => {
     core.designed = true;
-    const { target, project, page, settled } = await setUp();
+    const all = await setUp();
+    const { target, project, settled } = all;
     core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles' })!;
     await settled(3000);
-    click(page(1), 60, 70);
-    await settled();
+    await into(all, 60, 70);
     press(more(target, 'size'));
     const holds = () => target.querySelector<HTMLElement>('[data-holds]')!;
     expect(holds().textContent!.trim()).toBe('Everywhere like this');
@@ -1070,14 +1190,14 @@ describe('the panel beside the pages', () => {
 
   it('what is taken after something else was is followed too', async () => {
     room.height = 160;
-    const { target, page, scroller, scroll, settled } = await taken();
+    const all = await taken();
+    const { target, scroller, scroll, settled } = all;
     scroll(500);
     await settled();
     scroll(0);
     press(step(target, 'page'));
     await settled();
-    click(page(1), 60, 70);
-    await settled();
+    await into(all, 60, 70);
     await settled();
     core.moves = true;
     core.stamps = core.stamps.map((stamp) => stamp + 100);
@@ -1086,8 +1206,11 @@ describe('the panel beside the pages', () => {
     expect(scroller.scrollTop).toBeGreaterThan(50);
   });
 
-  it('Escape lets go of what is taken first, and closes the panel where it lies over the pages', async () => {
+  it('Escape goes from a text to its box, then lets go of that, and closes the panel where it lies over the pages', async () => {
     const { target, settled } = await taken();
+    escape();
+    await settled();
+    expect(read(target)).toMatchObject({ is: 'box', path: ['Page 1', 'Text box'] });
     escape();
     await settled();
     expect(read(target)).toMatchObject({ is: 'document', path: ['Wrath'] });
@@ -1186,6 +1309,42 @@ describe('the panel beside the pages', () => {
     });
   });
 
+  it('a line of Layers is dragged behind another, which is said of its box on that page', async () => {
+    core.designed = true;
+    const at = { carries: 'nothing' as const, things: [], x: 60, width: 60, height: 40 };
+    core.more = [
+      { ...at, name: 'one', path: 'pages/text/boxes/one', y: 100, order: 1 },
+      { ...at, name: 'two', path: 'pages/text/boxes/two', y: 200, order: 2 },
+    ];
+    const { target, project, settled } = await setUp();
+    core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles\n\nand on' })!;
+    core.stamps = core.stamps.map((s) => s + 100);
+    await settled(3000);
+    const lines = () => [...panel(target)!.querySelectorAll<HTMLElement>('[data-layer]')];
+    expect(lines().map((one) => one.dataset.layer)).toEqual(['two', 'one', 'text']);
+    lines().forEach((one, i) => {
+      one.getBoundingClientRect = () => new DOMRect(0, 500 + i * 30, 200, 30);
+    });
+    const pull = (type: string, y: number, of: EventTarget = window) => {
+      of.dispatchEvent(new MouseEvent(type, { clientX: 20, clientY: y, bubbles: true, button: 0 }));
+      flushSync();
+    };
+    document.elementFromPoint = () => lines()[0];
+    pull('pointerdown', 515, lines()[0]);
+    pull('pointermove', 552);
+    expect(lines().map((one) => [...one.classList].filter((c) => /over|under/.test(c)))).toEqual([
+      [],
+      ['under'],
+      [],
+    ]);
+    pull('pointerup', 552);
+    await settled();
+    expect(lines()[1].classList.contains('under')).toBe(false);
+    const said = project.adjustmentsOf(core.element).map((one) => [one.box, one.said]);
+    expect(Object.fromEntries(said)).toEqual({ two: { order: 1 }, one: { order: 2 } });
+    expect(read(target)!.is).toBe('box');
+  });
+
   describe('what can be done', () => {
     it('is all that a thing has, and what cannot be done now is grey', async () => {
       const { target } = await taken();
@@ -1209,7 +1368,7 @@ describe('the panel beside the pages', () => {
       );
       await settled();
       await settled();
-      expect(read(target)!.is).toBe('thing');
+      expect(read(target)!.is).toBe('box');
       const items = menuState.current!.items as { label?: string; disabled?: boolean }[];
       const names = [...panel(target)!.querySelectorAll('[data-action]')].map((one) =>
         one.textContent!.trim(),
@@ -1221,7 +1380,6 @@ describe('the panel beside the pages', () => {
         'Text box',
         'Page 1',
       ]);
-      expect(items.slice(0, 4).every((item) => item.disabled)).toBe(true);
       (items.at(-1) as { action(): void }).action();
       closeMenu();
       await settled();
@@ -1232,8 +1390,6 @@ describe('the panel beside the pages', () => {
       core.designed = true;
       const { target, project, page, settled } = await setUp();
       click(page(1), 60, 70);
-      await settled();
-      step(target, 'box').click();
       await settled();
       // The box is not one that can be taken away: the key is left to others.
       expect([actions(target).find(([id]) => id === 'delete'), key('Delete')]).toEqual([
@@ -1271,7 +1427,7 @@ describe('the panel beside the pages', () => {
       await settled();
       expect(project.designSaid(PROJECT)).toEqual({ 'pages/text/inner': 106.2992 });
       // Nothing else is taken by it.
-      expect(read(target)!.is).toBe('margin');
+      expect(read(target)!.is).toBe('page');
       expect(field(target, 'inner').value).toBe('37.5 mm');
       expect(target.querySelector('[data-dragged]')).toBeNull();
       project.undo();
@@ -1291,14 +1447,14 @@ describe('the panel beside the pages', () => {
       pull(target, 'right', 'click', 90);
       await settled();
       expect(project.designSaid(PROJECT)).toEqual({});
-      expect([read(target)!.is, field(target, 'inner').value]).toEqual(['margin', '17.6 mm']);
-      // At the paragraph that begins there.
+      expect([read(target)!.is, field(target, 'inner').value]).toEqual(['page', '17.6 mm']);
+      // At the box that begins there.
       for (const type of ['pointerdown', 'pointerup', 'click'])
         target
           .querySelector('[data-edge]')!
           .dispatchEvent(new MouseEvent(type, { clientX: 51, clientY: 60, bubbles: true }));
       await settled();
-      expect(read(target)!.is).toBe('thing');
+      expect(read(target)!.is).toBe('box');
     });
   });
 });

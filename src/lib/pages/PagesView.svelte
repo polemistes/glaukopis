@@ -4,7 +4,8 @@
    * (`window/PagesWindow.svelte`), read and scrolled as a book: one under
    * another, or two that face each other beside each other. What is clicked on
    * them is marked out (`Marked.svelte`; what can be taken, and what a click takes,
-   * is in `ways.ts`), and beside them stands the panel (`panel/Panel.svelte`), with
+   * is in `ways.ts`; several boxes are taken with Shift, or by drawing round them,
+   * `drawn-round.svelte.ts`), and beside them stands the panel (`panel/Panel.svelte`), with
    * what can be done with it (`doing/`) and all that can be said of it
    * (`adjusting.ts`), or of all that is typeset where nothing is taken: so nothing
    * on the pages moves when something is taken. How the pages are shown is chosen
@@ -61,6 +62,7 @@
   import { PanelState } from './panel/state.svelte';
   import { tellTheList } from './boxes/in-the-list.svelte';
   import { drawn } from './drawn';
+  import { DrawnRound, isBare } from './drawn-round.svelte';
   import Edges from './Edges.svelte';
   import { taken, wantedOnPages } from './going.svelte';
   import {
@@ -95,7 +97,7 @@
   import Selected from './selecting/Selected.svelte';
   import { Selecting } from './selecting/selecting.svelte';
   import { elementTaken } from './through/dropping';
-  import { thereOn, type LevelOf } from './ways';
+  import { holderOf, thereOn, type LevelOf } from './ways';
   import Levels from './levels/Levels.svelte';
   import { levelsAsked, levelsTaken } from './levels/asked.svelte';
   import { firstUnder } from './under';
@@ -323,7 +325,7 @@
   let read: typeof taking.seen = [];
   const within = () => {
     const [at, area] = [taking.taken, adjusting.there?.area];
-    if (!at || at.over || !(at.box || at.margin) || !area || !laid.tops[at.page - 1]) return false;
+    if (!at || at.over || !at.box || !area || !laid.tops[at.page - 1]) return false;
     const top = laid.tops[at.page - 1] + area.y * scale;
     return top + area.height * scale > scrolled && top < scrolled + room.height;
   };
@@ -615,6 +617,9 @@
 
   // ---- to the text, and from it ----
 
+  /** So near the edge of a box, in pixels, it is that edge which is pointed at. */
+  const EDGE = 5;
+
   /** Where the pointer is on a page, in points. */
   function pointAt(event: MouseEvent, page: number): Point {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -622,14 +627,15 @@
       page,
       x: (event.clientX - box.left) / scale,
       y: (event.clientY - box.top) / scale,
+      near: EDGE / scale,
     };
   }
 
   function onpointermove(event: PointerEvent, n: number) {
     // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
-    // While words are selected, nothing that a click would take is outlined.
-    if (selecting.dragging) taking.out();
+    // While words are selected, or boxes are drawn round, nothing that a click would take is outlined.
+    if (selecting.dragging || round.frame) taking.out();
     else void taking.over(pointAt(event, n));
   }
 
@@ -649,6 +655,33 @@
     begins: () => taking.letGo(),
   });
   onDestroy(() => selecting.destroy());
+
+  // ---- several boxes taken by drawing round them ----
+
+  const round = new DrawnRound(pages, taking, {
+    pointAt: (clientX, clientY) => {
+      const box = sheet?.getBoundingClientRect();
+      return box && count ? { x: clientX - box.left, y: clientY - box.top } : null;
+    },
+    onPage: (n, { x, y, width, height }) => ({
+      x: (x - laid.lefts[n - 1]) / scale,
+      y: (y - laid.tops[n - 1]) / scale,
+      width: width / scale,
+      height: height / scale,
+    }),
+    view: () => near.view,
+    begins: () => selecting.clear(),
+  });
+  onDestroy(() => round.destroy());
+
+  /** A press beside the pages draws round boxes where it is dragged; one on the bars they are scrolled by does not. */
+  function onpressbeside(event: PointerEvent) {
+    const el = scroller;
+    if (event.button !== 0 || !el || (event.target !== el && event.target !== sheet)) return;
+    const box = el.getBoundingClientRect();
+    if (event.clientX - box.left < el.clientWidth && event.clientY - box.top < el.clientHeight)
+      round.press(event);
+  }
 
   // ---- a box dragged to another page (`moving/across.ts`) ----
 
@@ -673,7 +706,10 @@
     hold: (n) => (holding = n),
   };
 
-  /** A press on a page selects where it is dragged; one at an element that is taken drags that out of its text. */
+  /**
+   * A press on a page selects words where it is dragged, and draws round boxes where nothing is there
+   * that it could be for; one at an element that is taken drags that out of its text.
+   */
   function onpointerdown(event: PointerEvent, n: number) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
@@ -691,13 +727,15 @@
       );
       if (at) return;
     }
-    selecting.press(event, point);
+    if (map && isBare(map, point.x, point.y)) round.press(event);
+    else selecting.press(event, point);
   }
 
   // The click that ends a drag that selected is none, wherever the pointer was let go of.
   onMount(() => {
     const onclick = (event: MouseEvent) => {
-      if (!selecting.swallowed()) return;
+      const [words, boxes] = [selecting.swallowed(), round.swallowed()];
+      if (!words && !boxes) return;
       event.stopPropagation();
       event.preventDefault();
     };
@@ -708,15 +746,16 @@
   function onclick(event: MouseEvent, n: number) {
     // A click lets go of the words selected, and does what it does besides.
     selecting.clear();
+    const point = pointAt(event, n);
+    if (event.shiftKey) return void taking.pressMore(point);
     // The second of two that follow at once is of a double click, which goes to the text.
     if (event.detail >= 2) return;
-    const point = pointAt(event, n);
     if (event.ctrlKey || event.metaKey) void followAt(point);
     else void taking.press(point);
   }
 
   async function ondblclick(event: MouseEvent, n: number) {
-    if (event.ctrlKey || event.metaKey) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     const point = pointAt(event, n);
     const from = await taking.letters(point);
     if (!from || gone) return;
@@ -753,8 +792,8 @@
     selecting.clear();
   }
 
-  // Escape lets go of what is taken: heard by the window, since a step of the path that was
-  // pressed is gone, and the keys with it.
+  // Escape lets go of what is taken, and of a text first to the box or the cell it stands in: heard by
+  // the window, since a step of the path that was pressed is gone, and the keys with it.
   onMount(() => {
     const onkeydown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !here()) return;
@@ -770,9 +809,11 @@
         return;
       }
       // First what is taken, and then the levels, and then the panel where it lies over the pages.
-      if (!taking.taken && !levelsShown && !(over && !roomy)) return;
+      if (!taking.all.length && !levelsShown && !(over && !roomy)) return;
       event.preventDefault();
-      if (taking.taken) taking.letGo();
+      const holder = taking.taken && holderOf(taking.taken);
+      if (holder) void taking.take(holder);
+      else if (taking.all.length) taking.letGo();
       else if (levelsShown) showLevels(false);
       else showPanel(false);
       scroller?.focus({ preventScroll: true });
@@ -1124,6 +1165,7 @@
       style:visibility={allPages.shown || choosing.shown ? 'hidden' : null}
       bind:this={scroller}
       {onscroll}
+      onpointerdown={onpressbeside}
       onclick={outside}
       tabindex="0"
       role="document"
@@ -1178,15 +1220,16 @@
                 {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
                 {#if map}<Selected lit={selecting.litOn(map)} size={pages.pages[i]} />{/if}
               {/if}
-              {#if taking.taken || taking.next}
+              {#if taking.all.length || taking.next || round.boxes.length}
+                {@const next = taking.next ? [taking.next] : round.boxes}
                 {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
                 {#if map}
                   <Marked
                     {map}
                     size={pages.pages[i]}
                     {scale}
-                    taken={taking.taken}
-                    next={taking.next?.page === n ? taking.next : null}
+                    taken={taking.all}
+                    next={next.filter((way) => way.page === n)}
                   />
                   {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
                   {#if taking.taken?.page === n}<Dragged
@@ -1221,6 +1264,14 @@
               {/if}
             </div>
           {/each}
+          {#if round.frame}
+            {@const { x, y, width, height } = round.frame}
+            <div
+              class="round"
+              data-round
+              style="left: {x}px; top: {y}px; width: {width}px; height: {height}px;"
+            ></div>
+          {/if}
           {#if acrossShown && (holding !== null || acrossShown.made === pages.pages)}
             <ShownAcross shown={acrossShown} {laid} {scale} />
           {/if}
@@ -1294,7 +1345,7 @@
       bind:this={panelEl}
     >
       <!-- What is taken is shown over the levels, and they are there again when it is let go of. -->
-      {#if panelOpen && (taking.taken || tying.tie || !levelsShown)}
+      {#if panelOpen && (taking.all.length || tying.tie || !levelsShown)}
         {#if count && adjusting.now}
           <Panel
             {doing}
@@ -1422,6 +1473,15 @@
   .page.right::after {
     left: 0;
     background: linear-gradient(to right, rgba(0, 0, 0, 0.04), transparent);
+  }
+  /* The frame that is drawn round boxes, over the pages and what is marked on them. */
+  .round {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    pointer-events: none;
   }
   canvas {
     position: absolute;

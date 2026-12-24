@@ -19,6 +19,8 @@ doing-words = Words
 doing-select = Select
 # What an action or a setting is of, where that is several things taken together, or an element of the document.
 doing-several = Several
+# The name of what is taken where that is several boxes together, over what can be done with them. $count is how many, two or more.
+doing-together = { $count } selected
 doing-element = Element
 
 ## What is done with pages.

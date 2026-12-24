@@ -19,7 +19,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, maps, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, maps, remade, says, scroller, thingsOn, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -42,14 +42,10 @@ const ties = (call, ...args) => app.execAsync(`return await window.__glaukopisTi
 const tiesNow = () => ties('ties()');
 /** Whether the page is said to end at the line that is taken: the action is then on. */
 const endsOn = async () => (await app.attr(app.panel.action('pageEnds'), 'aria-pressed')) === 'true';
-/** Takes a word on the pages by three clicks: the paragraph, the line, the word. */
+/** Takes a word on the pages: the box, the paragraph, the line, the word. */
 async function takeWord(word) {
   const at = await wordAt(app, word);
-  for (let i = 0; i < 3; i++) {
-    await click(app, at);
-    if ((await takenNow(app))?.is === 'word') break;
-  }
-  return { at, taken: await takenNow(app) };
+  return { at, taken: await clickInto(app, at, 'word') };
 }
 
 try {
@@ -156,8 +152,7 @@ try {
 
   // ---- where a page ends ----
   const at = await wordAt(app, 'stranger');
-  for (let i = 0; i < 3 && (await takenNow(app))?.is !== 'line'; i++) await click(app, at);
-  const line = await takenNow(app);
+  const line = await clickInto(app, at, 'line');
   check('a line of the speech is taken', line?.is === 'line', says(line));
   check('the page can be said to end there', (await app.panel.can('pageEnds')) === true && !(await endsOn()));
   await app.panel.do('pageEnds');
@@ -175,7 +170,7 @@ try {
   check('it is listed as any adjustment of a line', endsListed?.startsWith('Line'), String(endsListed));
   await app.press('Escape');
   await until('nothing to be taken', async () => !(await takenNow(app)), 4000).catch(() => null);
-  for (let i = 0; i < 3 && (await takenNow(app))?.is !== 'line'; i++) await click(app, at);
+  await clickInto(app, at, 'line');
   await app.panel.do('pageEnds');
   await until('it to be let go', async () => (await ties('pageEnds()')).length === 0, 6000).catch(() => null);
   check('pressed again, it is let go', (await ties('pageEnds()')).length === 0);

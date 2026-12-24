@@ -76,13 +76,37 @@ export const click = async (app, { x, y }) => {
   await sleep(250);
 };
 
+/** So many clicks take such a step of the way in where nothing is taken yet; what stands in a table takes two more. */
+const CLICKS = { box: 1, thing: 2, table: 2, line: 3, cell: 3, word: 4, space: 4 };
+/**
+ * Clicks at a point until such a step of the way in is taken: `box` by the first click, and by the next
+ * `thing`, a paragraph, a heading or an image, in a table after `table` and `cell`; then `line`, and
+ * `word` or `space`. Gives what is then taken, as `takenNow` tells it. Where the panel is closed it is
+ * looked at only at last: it may come to lie over the point.
+ */
+export const clickInto = async (app, at, is = 'thing') => {
+  if (!(await app.panel.shown())) {
+    for (let i = 0; i < CLICKS[is]; i++) await click(app, at);
+    return takenNow(app);
+  }
+  let now = null;
+  for (let i = 0; i < 7 && now?.is !== is; i++) {
+    await click(app, at);
+    now = await takenNow(app);
+  }
+  return now;
+};
+/** The step that so many further in than a paragraph is. */
+export const FURTHER = ['thing', 'line', 'word'];
+
 /** What is taken, as the panel beside the pages tells it (`Panel.read` in `harness.mjs`); nothing where nothing is. */
 export const takenNow = (app, setting) => app.panel.read(setting);
 export const says = (b) => (b ? `${b.path}: ${b.facts.join(', ')}${b.holds ? ` | ${b.holds}` : ''}` : 'nothing');
 
 export const letGo = async (app) => {
-  // What is open over the pages, as the colours, is closed by the first.
-  for (let i = 0; i < 3 && !(await app.panel.nothing()); i++) {
+  // What is open over the pages, as the colours, is closed by the first; and of a text Escape goes first to the box or
+  // the cell that it stands in.
+  for (let i = 0; i < 4 && !(await app.panel.nothing()); i++) {
     await app.press('Escape');
     await sleep(200);
   }

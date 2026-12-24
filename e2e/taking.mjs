@@ -14,7 +14,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, click, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
+import { takenNow, broughtIn, click, clickInto, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -50,13 +50,17 @@ try {
   await app.screenshot('taking-over');
   await click(app, word);
   let b = await takenNow(app);
+  await app.screenshot('taking-box');
+  check('the first click takes the box', b?.is === 'box' && /^Page .+ > Text box$/.test(b.path), says(b));
+  await click(app, word);
+  b = await takenNow(app);
   await app.screenshot('taking-paragraph');
-  check('the first click takes the paragraph', b?.is === 'thing' && /^Page .+ > Text box > Paragraph$/.test(b.path), says(b));
+  check('the next takes the paragraph', b?.is === 'thing' && /^Page .+ > Text box > Paragraph$/.test(b.path), says(b));
   check('the panel says how it is set', ['Font', 'Size', 'Line spacing'].every((name, i) => b?.facts[i]?.startsWith(name)) && /^Size .*pt$/.test(b.facts[1]), b?.facts.join(', '));
   await click(app, word);
   b = await takenNow(app);
   await app.screenshot('taking-line');
-  check('the next takes the line', b?.is === 'line' && /^Spaces /.test(b.row), says(b));
+  check('then comes the line', b?.is === 'line' && /^Spaces /.test(b.row), says(b));
   await click(app, word);
   b = await takenNow(app);
   await app.screenshot('taking-word');
@@ -92,13 +96,13 @@ try {
     ['Notewords0', /> Note$/],
     ['Harbourwords', /> Caption$/],
   ]) {
-    await click(app, await wordAt(app, start));
+    await clickInto(app, await wordAt(app, start));
     b = await takenNow(app);
     check(`“${start}” is a ${String(name).replace(/[^A-Za-z]/g, '')}`, !!b && name.test(b.path), says(b));
     if (start === 'Harbourwords') {
       const caption = await app.exec(`const r = document.querySelector('[data-taken]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top - 30) };`);
       await letGo(app);
-      await click(app, caption);
+      await clickInto(app, caption);
       b = await takenNow(app);
       await app.screenshot('taking-picture');
       check('the image over it is one', !!b && /> Image$/.test(b.path) && /mm$/.test(b.row), says(b));
@@ -111,8 +115,8 @@ try {
       return { x: Math.round(p.b.left + 12), y: Math.round(s.top + s.height / 2), n: p.n };`);
   await click(app, await edge());
   b = await takenNow(app);
-  await app.screenshot('taking-margin');
-  check('a margin is taken at the edge of a page', b?.is === 'margin' && /margin$/.test(b.path) && /margin [\d.]+ mm$/.test(b.row), says(b));
+  await app.screenshot('taking-page-beside');
+  check('the page is taken beside its boxes, with its margins', b?.is === 'page' && /Page [^>]+$/.test(b.path) && b.facts.some((f) => /^Inner margin [\d.]+ mm$/.test(f)), says(b));
   const beside = await app.exec(`const s = ${scroller}.getBoundingClientRect(); return { x: Math.round(s.left + 6), y: Math.round(s.top + s.height / 2) };`);
   await click(app, beside);
   check('a click beside the pages lets go', !(await takenNow(app)));
@@ -136,7 +140,7 @@ try {
   await until('the pages in the design', async () => (await stamps()) !== were, 20000);
   await drawn(app);
   await sleep(500);
-  await click(app, await wordAt(app, 'Notewords1'));
+  await clickInto(app, await wordAt(app, 'Notewords1'));
   b = await takenNow(app);
   await app.screenshot('taking-note-in-margin');
   check('a note in the margin is a note in a box', !!b && /^Page .+ > Box > Note$/.test(b.path), says(b));
@@ -188,7 +192,7 @@ try {
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('.text-view .ProseMirror')`), 10000);
   await sleep(600);
   check('a double click goes to the text and leaves nothing taken', !(await takenNow(app)));
-  await click(app, await wordAt(app, 'Paragraph2x1'));
+  await clickInto(app, await wordAt(app, 'Paragraph2x1'));
   b = await takenNow(app);
   await app.screenshot('taking-narrow');
   check('in a narrower side the panel is of what is taken there', b?.is === 'thing', says(b));

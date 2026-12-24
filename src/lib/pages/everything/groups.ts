@@ -259,9 +259,8 @@ export function kindOf({ way, there }: Taken): Kind {
   const step = stepOf(way);
   if (step === 'kind') return way.kind?.family === 'words' ? 'word' : 'paragraph';
   if (step === 'level') return LEVEL_KINDS[way.level?.look ?? 'name'];
-  const kinds: Partial<Record<Step, Kind>> = { margin: 'page' };
   if (step === 'box') return boxKind(there?.box);
-  if (step !== 'thing') return kinds[step] ?? (step as Kind);
+  if (step !== 'thing') return step;
   const { kind, style, place } = way.thing!;
   if (kind === 'picture') return isPictureBox(there?.box) ? 'boxed-picture' : 'picture';
   if (kind === 'formula' || kind === 'note') return kind;
@@ -504,7 +503,14 @@ function special(
     case 'top':
     case 'foot': {
       const value = taken.map?.margins?.[id];
-      return value === undefined ? {} : { value };
+      // Where no page faces another there is no spine, and the inner margin is that at the left.
+      const name =
+        about.single && id === 'inner'
+          ? t('pages-margin-left')
+          : about.single && id === 'outer'
+            ? t('pages-margin-right')
+            : undefined;
+      return { ...(name ? { name } : {}), ...(value === undefined ? {} : { value }) };
     }
     case 'paper': {
       const { width, height } = look as Record<string, number>;
@@ -631,7 +637,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   const { id, names: _names, choices, bySize, none, zero, only, ...rest } = setting;
   const { way, told, whole } = taken;
   const step = stepOf(way);
-  const ofPage = step === 'page' || step === 'margin';
+  const ofPage = step === 'page';
   // What a page has of its columns is said of the box of its text, and whether it faces another of the whole.
   const ofWhole = ofPage && OF_WHOLE.includes(id);
   const from = ofWhole ? whole : told;

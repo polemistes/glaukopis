@@ -2,33 +2,28 @@
  * The menu of a right click on a page: what can be done with what is under the pointer, as beside
  * the pages and in the same order, and under that all that lies there, to be taken from the menu
  * however well hidden it is. What is there is taken first, as a click takes it, unless it is
- * already what is taken, or words that are marked.
+ * already taken, alone or with others, or words that are marked.
  */
 
 import { t } from '$lib/i18n';
 import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import type { Point } from '../taking.svelte';
-import { nameOf } from '../told';
 import { same, stepOf, type Way } from '../ways';
 import type { Doing } from './doing.svelte';
-import { isOn, layersAt, layersOf } from './layers';
+import { isOn, layersAt } from './layers';
 
 /** All that lies at a point of a page, from front to back, and last the page itself. */
-async function under(doing: Doing, { page, x, y }: Point): Promise<MenuItem[]> {
+async function under(doing: Doing, point: Point): Promise<MenuItem[]> {
   const { pages, taking, adjusting } = doing.lent;
-  const { about } = adjusting;
+  const ways = await taking.at(point);
+  const page = ways[0]?.page ?? point.page;
   const [map, size] = [await pages.map(page), pages.pages[page - 1]];
   if (!map || !size) return [];
-  const item = (way: Way, name: string, aside?: string | null): MenuItem => ({
-    label: aside ? t('pages-told-of', { what: name, words: aside }) : name,
-    checked: same(way, taking.taken),
+  return layersAt(ways, map, size, adjusting.about).map(({ way, name, words }) => ({
+    label: words ? t('pages-told-of', { what: name, words }) : name,
+    checked: taking.all.some((one) => same(one, way)),
     action: () => void taking.take(way),
-  });
-  const there = layersAt(layersOf(map, about), map, size, x, y);
-  return [
-    ...there.map(({ way, name, words }) => item(way, name, words)),
-    item({ page }, nameOf({ page }, about)),
-  ];
+  }));
 }
 
 /** Whether a point is on the words that are marked. */
@@ -49,9 +44,9 @@ export async function rightClick(doing: Doing, event: MouseEvent, point: Point) 
   if (!map || !size) return;
   if (!onMarked(doing, point)) {
     selecting.clear();
-    const taken = taking.taken;
-    const keeps =
-      taken && stepOf(taken) !== 'page' && !taken.over && isOn(taken, map, size, point.x, point.y);
+    const { x, y } = point;
+    const isThing = (way: Way) => stepOf(way) !== 'page' && !way.over;
+    const keeps = taking.all.some((way) => isThing(way) && isOn(way, map, size, x, y));
     if (!keeps) await taking.press(point);
   }
   const lies = await under(doing, point);

@@ -667,7 +667,7 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   tests. What does not hold yet stands in a list in the test, which can only grow shorter, and is empty after piece 10.
 - The scripts of `e2e/` that find things by the bar are changed here, once.
 
-### 6. Selecting
+### 6. Selecting (done 2026-12-24)
 
 - **What lies under the pointer is one list**, from front to back, made from the map; and one rule says which of them a click
   takes: the one in front, whatever it is. The special rules in `under.ts` and `ways.ts` are taken out whole. What
@@ -873,6 +873,15 @@ Each in a sentence or two, in plain words: what was not settled, what was chosen
 - **A margin counts as its page**, but *Delete* does not delete the page by it.
 - ***Text wrap* of an image** has *Above and below* where it had *None*, which is what it does.
 - **A name in a box that the writer has taken off the pages** is not printed, and nothing waits for it.
+- **An image or a table in a text is taken by the second click**, as in the sketch: the first takes the box of the text.
+- **Two things in the order of what lies under the pointer**: a box with a text that has none of its words there comes after
+  the boxes that have something there; and words are reached through an empty box in front of them, as a border drawn
+  round the text.
+- **A margin is no longer taken by itself.** A click there takes the page, whose margins are moved by their edges.
+- **A box is taken by its edge too**, from both sides of it.
+- **Drawing round boxes** begins where nothing is, and leaves out the main text, the notes, the header and the page number.
+- **A line of *Layers* that is dragged** puts its box in front of another or behind it on that page alone, and the text goes
+  through its boxes as before.
 
 ## To tell the owner
 
@@ -885,3 +894,4 @@ When all is finished: what could be lost of the owner's own files, and what was 
 - **A project with a field in it cannot be opened by an earlier version of the program**, nor be shared with one. It says so, and
   leaves the project as it is.
 - **On the phone** a paragraph with nothing in it but a citation or a field now counts as text.
+- **Not built**: *Ctrl+A* takes all boxes of a page in the sketch. The plan says nothing of it.

@@ -6,15 +6,17 @@
    * it. A line takes its thing, however well hidden that is, and shows where it is while it is
    * pointed at.
    *
-   * A line is to be dragged up or down, to bring its thing further to the front or the back: that
-   * comes with *Bring to front* and *Send to back*, and what holds the lines is a list for it.
+   * A line is dragged up or down to bring its thing in front of another or behind it, on that page
+   * alone (`doing/pile.ts`).
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { t } from '$lib/i18n';
+  import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import { layersOf, type Layer } from '../doing/layers';
   import type { Lent } from '../doing/actions';
+  import { putInPile } from '../doing/pile';
   import { nameOf } from '../told';
-  import { same } from '../ways';
+  import { same, type Way } from '../ways';
   import type { PanelState } from './state.svelte';
 
   interface Props {
@@ -26,7 +28,7 @@
   let { lent, state: panel, onkeys }: Props = $props();
 
   const { pages, taking, adjusting } = $derived(lent);
-  const page = $derived(taking.taken?.page ?? lent.pageNow());
+  const page = $derived(taking.all[0]?.page ?? lent.pageNow());
 
   /** So long a page is in view before it is asked what lies on it, in milliseconds. */
   const REST = 100;
@@ -53,11 +55,11 @@
     };
   });
 
-  /** The box that is taken, or that what is taken stands in. */
-  const at = $derived.by(() => {
-    const way = taking.taken;
-    return way && !way.over && way.box ? { page: way.page, box: way.box } : null;
-  });
+  /** The boxes that are taken, or that which what is taken stands in. */
+  const at = $derived(
+    taking.all.flatMap(({ over, page, box }): Way[] => (!over && box ? [{ page, box }] : [])),
+  );
+  const isAt = (layer: Layer) => at.some((way) => same(way, layer.way));
 
   let list = $state<HTMLElement>();
   $effect(() => {
@@ -66,12 +68,44 @@
   });
 
   function point(layer: Layer | null) {
-    if (layer && !same(layer.way, taking.taken)) taking.next = layer.way;
+    if (drag.payload) return;
+    if (layer && !taking.all.some((way) => same(way, layer.way))) taking.next = layer.way;
     else taking.out();
   }
   function take(layer: Layer) {
     void taking.take(layer.way);
     onkeys();
+  }
+
+  // ---- a line dragged ----
+
+  /** What a line is dragged as: only the list that it is of takes it. */
+  const LINE = 'layer';
+  /** Beside which line what is dragged would come, and whether under it, which is behind. */
+  let beside = $state<{ name: string; behind: boolean } | null>(null);
+
+  const dragged = (event: PointerEvent, layer: Layer) =>
+    startDrag(event, () => ({ kind: LINE, data: { layer, list }, label: layer.name }));
+
+  /** The line whose middle is nearest to the pointer. */
+  function nearest({ y }: DropEvent) {
+    let [found, least]: [typeof beside, number] = [null, Infinity];
+    for (const line of list?.querySelectorAll<HTMLElement>('[data-layer]') ?? []) {
+      const { top, height } = line.getBoundingClientRect();
+      const under = y - (top + height / 2);
+      if (Math.abs(under) >= least) continue;
+      [found, least] = [{ name: line.dataset.layer!, behind: under > 0 }, Math.abs(under)];
+    }
+    return found;
+  }
+  function drop(event: DropEvent) {
+    const to = nearest(event);
+    const { layer } = event.payload.data as { layer: Layer };
+    const { page, box } = layer.way;
+    beside = null;
+    if (!to || !box) return;
+    take(layer);
+    void putInPile(lent, page, box.name, to.name, to.behind);
   }
 </script>
 
@@ -88,14 +122,25 @@
     <span class="page">{nameOf({ page }, adjusting.about)}</span>
   </button>
   {#if !panel.folded}
-    <div class="list" bind:this={list}>
+    <div
+      class="list"
+      bind:this={list}
+      use:dropTarget={{
+        accepts: ({ kind, data }) => kind === LINE && (data as { list: unknown }).list === list,
+        onover: (event) => (beside = event && nearest(event)),
+        ondrop: drop,
+      }}
+    >
       {#each layers as layer (`${layer.way.box!.name} ${layer.way.box!.nth}`)}
         <button
           type="button"
           class="layer"
-          aria-current={same(layer.way, at)}
+          class:over={beside?.name === layer.way.box!.name && !beside.behind}
+          class:under={beside?.name === layer.way.box!.name && beside.behind}
+          aria-current={isAt(layer)}
           data-layer={layer.way.box!.name}
           onmousedown={(event) => event.preventDefault()}
+          onpointerdown={(event) => dragged(event, layer)}
           onpointerenter={() => point(layer)}
           onpointerleave={() => point(null)}
           onclick={() => take(layer)}
@@ -167,6 +212,13 @@
   }
   .layer:hover {
     background: var(--paper-hover);
+  }
+  /* Where what is dragged would come. */
+  .layer.over {
+    box-shadow: 0 -2px 0 var(--accent);
+  }
+  .layer.under {
+    box-shadow: 0 2px 0 var(--accent);
   }
   .layer[aria-current='true'] {
     background: var(--accent-soft);

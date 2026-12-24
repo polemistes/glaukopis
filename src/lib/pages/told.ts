@@ -7,7 +7,7 @@
  */
 
 import { languages, t } from '$lib/i18n';
-import type { MapBox, Margin, PageOf, TextLook } from '$lib/api/pages';
+import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
 import { kindName, specOf } from '$lib/editor/base/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { stepOf, type There, type Way } from './ways';
@@ -94,17 +94,17 @@ export function calledOnPages(style: string): string | null {
   return null;
 }
 
-/** What a margin is called. */
-export function marginName(margin: Margin, single = false): string {
-  // Where no page faces another there is no spine, and the inner is at the left.
-  if (margin === 'inner') return t(single ? 'pages-margin-left' : 'pages-margin-inner');
-  if (margin === 'outer') return t(single ? 'pages-margin-right' : 'pages-margin-outer');
-  return t(margin === 'top' ? 'pages-margin-top' : 'pages-margin-foot');
+/** What an image, a table or a formula is called that stands in a box by itself. */
+function figureName({ things }: MapBox): string {
+  const kind = things[0]?.kind;
+  if (kind === 'table') return t('pages-thing-table');
+  return t(kind === 'formula' ? 'pages-thing-formula' : 'pages-thing-picture');
 }
 
-/** What a box is called: any with a text in it is a text box, whoever that text is of. */
+/** What a box is called: any with a text in it is a text box, whoever that text is of, and one that holds an image or a table by itself is that. */
 export const boxName = (box: MapBox | undefined): string => {
   if (box?.carries === 'image') return t('pages-thing-picture');
+  if (box?.carries === 'figure') return figureName(box);
   if (box?.carries === 'number') return t('pages-number');
   const text = ['text', 'element', 'part', 'name', 'words'].includes(box?.carries ?? '');
   return t(text ? 'pages-box-text' : 'pages-box');
@@ -112,7 +112,7 @@ export const boxName = (box: MapBox | undefined): string => {
 
 /** What a step of the path is called. */
 export function nameOf(way: Way, about: About, there?: There): string {
-  const { project, at, pages, single } = about;
+  const { project, at, pages } = about;
   switch (stepOf(way)) {
     case 'document':
       return elementName(about, at);
@@ -127,8 +127,6 @@ export function nameOf(way: Way, about: About, there?: There): string {
     }
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });
-    case 'margin':
-      return marginName(way.margin!, single);
     case 'box':
       return boxName(there?.box);
     case 'table':
@@ -185,11 +183,8 @@ export function carried(box: MapBox, about: About): string {
       return box.said ? (about.part?.(box.said) ?? box.said) : '';
     case 'element':
       return elementName(about, box.said ?? '');
-    case 'figure': {
-      const kind = box.things[0]?.kind;
-      if (kind === 'table') return t('pages-thing-table');
-      return t(kind === 'formula' ? 'pages-thing-formula' : 'pages-thing-picture');
-    }
+    case 'figure':
+      return figureName(box);
     case 'words':
       // Words that are the number of the page are that, whatever stands about it.
       return box.said?.includes('{page}') ? t('pages-carries-number') : t('pages-carries-words');
@@ -256,12 +251,6 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     case 'page': {
       const page = pages[way.page - 1];
       return page ? [size(page.width, page.height)] : [];
-    }
-    case 'margin': {
-      const area = there?.area;
-      if (!area) return [];
-      const upright = way.margin === 'top' || way.margin === 'foot';
-      return [fact('width', t('pages-width'), mm(upright ? area.height : area.width))];
     }
     case 'box':
       return there?.box

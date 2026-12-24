@@ -352,13 +352,12 @@ describe('asking, fixing and letting go', () => {
 
   it('a margin of one page goes with its first letter, beside what else is said of the page', async () => {
     const { adjusting, take, to, settled, all, row } = await setUp();
-    await take({ margin: 'inner' });
+    await take({});
     row.turn('inner');
     to('Only this page');
     row.ask(1);
     await settled();
     expect(row.dial?.value).toBeCloseTo(50 + PT_PER.mm);
-    await take({});
     row.turn('pageWidth');
     // Its margin was said for this page alone, and so this is where it is shown.
     expect([row.dial?.value, adjusting.place?.name]).toEqual([400, 'Only this page']);
@@ -369,7 +368,7 @@ describe('asking, fixing and letting go', () => {
       here: [{ on: 'page', from: at(0), said: { inner: { by }, width: 420 } }],
     });
     // It is said here, and so this is where it is shown next.
-    await take({ margin: 'inner' });
+    await take({});
     row.turn('inner');
     expect([adjusting.place?.name, row.said]).toEqual(['Only this page', true]);
     row.letGo();

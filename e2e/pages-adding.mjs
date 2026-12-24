@@ -120,7 +120,7 @@ async function draw(item, n, from, to, shot) {
   const made = await until('what was drawn', async () => (await drawnNow()).find((one) => !were.has(one.box)));
   const taken = await until('it to be taken', async () => {
     const b = await takenNow(app);
-    return b?.path.includes('Box') ? b : null;
+    return b?.is === 'box' ? b : null;
   }, 10000).catch(() => null);
   const page = await until('its page', async () => {
     for (const m of [n, n + 1, n - 1]) {
@@ -229,7 +229,7 @@ try {
   check('it stands on the page where it was drawn', boxed[figure]?.[0] === n, JSON.stringify(boxed[figure]));
   const pictureBox = (await mapOf(n)).boxes.find((box) => box.name === made.box);
   check('where it was drawn, with the picture in it', pictureBox && near(pictureBox.x, text.x + 30, 2) && near(pictureBox.y, text.y + 160, 2) && pictureBox.things.some((thing) => thing.kind === 'picture'), JSON.stringify(pictureBox && { x: pictureBox.x, y: pictureBox.y, things: pictureBox.things.map((t) => t.kind) }));
-  const takenPicture = await until('it to be taken', async () => ((await takenNow(app))?.path.includes('Box') ? takenNow(app) : null), 10000).catch(() => null);
+  const takenPicture = await until('it to be taken', async () => ((await takenNow(app))?.is === 'box' ? takenNow(app) : null), 10000).catch(() => null);
   check('it is taken', !!takenPicture, says(takenPicture));
   await app.screenshot('adding-picture.png');
   await undo();

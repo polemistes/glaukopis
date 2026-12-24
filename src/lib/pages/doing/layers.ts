@@ -1,7 +1,9 @@
 /**
  * All that lies on a page, in the one pile that it lies in, from front to back: each box of its map,
  * with what it is called by what it contains, and the first words of that, so that several of one
- * kind are told apart. Plain functions over the map of a page, tested on their own.
+ * kind are told apart. *Layers* has all of the page, and the menu of a right click what of it lies at
+ * a point, as a click finds it there (`waysAt` in `ways.ts`). Plain functions over the map of a page,
+ * tested on their own.
  */
 
 import type { MapBox, MapThing, PageMap } from '$lib/api/pages';
@@ -9,8 +11,8 @@ import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { lettersAt, shortened } from '../told/said';
-import { boxName, elementName, type About } from '../told';
-import { isNumberBox, thereOn, type PageSize, type Way } from '../ways';
+import { boxName, elementName, nameOf, type About } from '../told';
+import { isNumberBox, thereOn, wayOf, type PageSize, type Way } from '../ways';
 
 export interface Layer {
   /** The way to it, by which it is taken. */
@@ -20,15 +22,10 @@ export interface Layer {
   words: string | null;
 }
 
-/** What a thing that lies on a page is called: an image and a table that have a box by themselves are what they are. */
+/** What a box is called where all are listed: notes and the number of the page are told from the others. */
 function layerName(box: MapBox): string {
-  if (box.carries === 'image') return t('pages-thing-picture');
   if (box.carries === 'notes') return t('pages-carries-notes');
-  if (isNumberBox(box)) return t('pages-carries-number');
-  if (box.carries !== 'figure') return boxName(box);
-  const kind = box.things[0]?.kind;
-  if (kind === 'table') return t('pages-thing-table');
-  return t(kind === 'formula' ? 'pages-thing-formula' : 'pages-thing-picture');
+  return isNumberBox(box) ? t('pages-carries-number') : boxName(box);
 }
 
 /** The first words of a text as they stand on the page: of the line that it begins with there. */
@@ -50,24 +47,48 @@ function wordsOf(box: MapBox, about: Pick<About, 'project' | 'called'>): string 
   return null;
 }
 
+/** A box as it is listed. */
+function layerOf(map: PageMap, box: MapBox, about: Pick<About, 'project' | 'called'>): Layer {
+  const words = wordsOf(box, about);
+  return { way: wayOf(map, box), name: layerName(box), words: words && shortened(words) };
+}
+
 /** All that lies on a page, what is in front first. Of boxes that each line has one of, the first of a name is there for all. */
 export function layersOf(map: PageMap, about: Pick<About, 'project' | 'called'>): Layer[] {
-  const seen = new Map<string, number>();
-  const all = map.boxes.flatMap((box): Layer[] => {
-    const nth = seen.get(box.name) ?? 0;
-    seen.set(box.name, nth + 1);
-    if (box.byLine && nth) return [];
-    const words = wordsOf(box, about);
-    return [
-      {
-        way: { page: map.number, box: { name: box.name, nth } },
-        name: layerName(box),
-        words: words && shortened(words),
-      },
-    ];
-  });
+  const all = map.boxes.map((box) => ({ box, layer: layerOf(map, box, about) }));
+  const listed = all.filter(({ box, layer }) => !box.byLine || !layer.way.box!.nth);
   // A map has what is in front last.
-  return all.reverse();
+  return listed.map(({ layer }) => layer).reverse();
+}
+
+/**
+ * What lies at a point of a page, by the ways to it: in the box in front the cell, the table or the
+ * image there, by which that is taken; then each box, from front to back; and last the page.
+ */
+export function layersAt(
+  ways: readonly Way[],
+  map: PageMap,
+  size: PageSize,
+  about: About,
+): Layer[] {
+  const inner = (way: Way): Layer[] => {
+    const there = thereOn(way, map, size)[0];
+    return [{ way, name: nameOf(way, about, there), words: null }];
+  };
+  const out: Layer[] = [];
+  const { page, box, table, cell, thing } = ways[0] ?? {};
+  // What a box holds by itself is what that is.
+  const itself = !!box && map.boxes.find((one) => one.name === box.name)?.carries === 'figure';
+  if (page && table && cell) out.push(...inner({ page, box, table, cell }));
+  if (page && table && !itself) out.push(...inner({ page, box, table }));
+  if (page && !itself && (thing?.kind === 'picture' || thing?.kind === 'formula'))
+    out.push(...inner({ page, box, thing }));
+  for (const { page, box } of ways) {
+    const there = box ? thereOn({ page, box }, map, size)[0]?.box : undefined;
+    if (there) out.push(layerOf(map, there, about));
+    else if (!box) out.push(...inner({ page }));
+  }
+  return out;
 }
 
 /** Whether a point of a page is on what a way leads to; of what is turned, as it stands turned. */
@@ -90,12 +111,3 @@ export function isOn(way: Way, map: PageMap, page: PageSize, x: number, y: numbe
     );
   });
 }
-
-/** Of all that lies on a page, what lies at a point of it. */
-export const layersAt = (
-  layers: readonly Layer[],
-  map: PageMap,
-  page: PageSize,
-  x: number,
-  y: number,
-): Layer[] => layers.filter(({ way }) => isOn(way, map, page, x, y));

@@ -11,7 +11,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, outputDir, root, sleep } from './harness.mjs';
-import { broughtIn, click, letGo, maps, remade, wordAt } from './on-pages.mjs';
+import { broughtIn, clickInto, letGo, maps, remade, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -75,7 +75,7 @@ try {
   // ---- adjusted by hand ----
   const before = (await maps(app)).length;
   await remade(app, () => app.exec(`window.__glaukopisPages.design(arguments[0])`, { 'pages/text/inner': { by: 14 } }));
-  await click(app, await wordAt(app, 'Paragraph1x2'));
+  await clickInto(app, await wordAt(app, 'Paragraph1x2'));
   await app.panel.applies('Only here');
   for (let i = 0; i < 4; i++) await remade(app, () => app.panel.more('size'));
   await app.screenshot('as-shown-adjusted');
