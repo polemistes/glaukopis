@@ -530,6 +530,15 @@ fn printed(book: &Book, name: &str) -> Vec<[Option<String>; 2]> {
     (0..book.pages.len()).map(on).collect()
 }
 
+/// The lines that boxes print themselves stand under the text or over it.
+fn no_line_on_the_text(book: &Book) {
+    for of in book.pages.iter().flat_map(|page| &page.boxes).filter(|of| !of.onward.is_empty()) {
+        let foot = of.holds.pieces().iter().map(|piece| piece.foot()).fold(0.0, f64::max);
+        let top = of.holds.pieces().iter().map(|piece| piece.corner().1).fold(f64::INFINITY, f64::min);
+        assert!(of.onward.iter().all(|line| line.room.y > foot - 0.5 || line.room.foot() < top + 0.5), "{:?}", of.room);
+    }
+}
+
 #[test]
 fn a_box_says_on_which_page_its_text_goes_on_and_from_which_it_comes() {
     let lines = json!({"top": 0, "height": 100, "continuedOn": true, "continuedFrom": true});
@@ -555,13 +564,18 @@ fn a_box_says_on_which_page_its_text_goes_on_and_from_which_it_comes() {
     assert_eq!(printed(&book(&article(150), &d(&own)), "one")[0], said([Some("Turn to 4"), None]));
     // Nothing of it is lost, and no line stands on the text.
     super::page_tests::nothing_is_lost(&long.flow, &long.pages);
-    for page in &long.pages {
-        for of in page.boxes.iter().filter(|of| !of.onward.is_empty()) {
-            let foot = of.holds.pieces().iter().map(|piece| piece.foot()).fold(0.0, f64::max);
-            let top = of.holds.pieces().iter().map(|piece| piece.corner().1).fold(f64::INFINITY, f64::min);
-            assert!(of.onward.iter().all(|line| line.room.y > foot - 0.5 || line.room.foot() < top + 0.5));
-        }
-    }
+    no_line_on_the_text(&long);
+    // In a box that is too low for both, the text comes first.
+    let low = |height: i32| json!({"top": 0, "height": height, "continuedOn": true, "continuedFrom": true});
+    let has_line = (12..=60).step_by(4).map(|height| {
+        let element = book(&article(150), &d(&low(height)));
+        no_line_on_the_text(&element);
+        let main = design(json!({"pages": {"text": {"boxes": {"text": low(height)}}}}));
+        no_line_on_the_text(&book(&article(60), &main));
+        printed(&element, "one")[0][0].is_some()
+    });
+    let has_line: Vec<bool> = has_line.collect();
+    assert!(!has_line[0] && has_line[12] && has_line.is_sorted(), "{has_line:?}");
     // Where it ends in the box there is no line, and its room is the text's.
     let short = book(&article(20), &d(&lines));
     assert_eq!(printed(&short, "one")[0], said([None, None]));

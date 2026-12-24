@@ -1366,14 +1366,15 @@ impl Maker<'_> {
         here: bool,
     ) -> (PageBox, Vec<Rest>) {
         let [foot, top] = &there.onward;
+        let whole = there.of.place(&sheet.page, sheet.left, None).less(&there.of.pad());
         let comes = loads.first().is_some_and(|rest| !how.pass && self.flow.goes_on_from(&rest.at));
-        let top = top.as_ref().filter(|_| comes);
+        let top = top.as_ref().filter(|top| comes && self.has_line_beside(&whole, [Some(top), None]));
         let usual = match top {
             Some(_) => self.carried(sheet, &self.less_room(sheet, there, [top, None]), loads, how, away),
             None => self.carried(sheet, there, loads, how, away),
         };
         let goes_on = usual.1.first().is_some_and(|rest| (!here || rest.page) && self.flow.goes_on_from(&rest.at));
-        let foot = foot.as_ref().filter(|_| goes_on);
+        let foot = foot.as_ref().filter(|foot| goes_on && self.has_line_beside(&whole, [top, Some(foot)]));
         let (mut of, rest) = match foot {
             Some(_) => self.carried(sheet, &self.less_room(sheet, there, [top, foot]), loads, how, away),
             None => usual,
@@ -1382,6 +1383,12 @@ impl Maker<'_> {
         of.onward.extend(foot.map(|words| words.at(&room, true)));
         of.onward.extend(top.map(|words| words.at(&room, false)));
         (of, rest)
+    }
+
+    /// A line of the text has room beside such lines in a box. Where it has not they are not printed: the text comes first.
+    fn has_line_beside(&self, room: &Rect, lines: [Option<&onward::Words>; 2]) -> bool {
+        let taken = lines.into_iter().flatten().map(|words| words.takes(room.width));
+        room.height - taken.map(|(high, apart)| high + apart).sum::<f64>() >= self.text.first + self.text.deep
     }
 
     /// A box whose text has so much less room as such lines take at its top and its foot.
@@ -1536,7 +1543,8 @@ impl Maker<'_> {
             let whole = with.room.less(&of.pad());
             // The line that it prints where the text comes from another page.
             let [onward, back] = &there.onward;
-            let back = back.as_ref().filter(|_| first && self.flow.goes_on_from(&state.at));
+            let comes = first && self.flow.goes_on_from(&state.at);
+            let back = back.as_ref().filter(|back| comes && self.has_line_beside(&whole, [Some(back), None]));
             let back = back.map(|words| (words.at(&whole, false), words.takes(whole.width)));
             let over = back.as_ref().map_or(0.0, |(_, (high, apart))| high + apart);
             let room = Rect { y: whole.y + over, height: whole.height - over, ..whole };
@@ -1563,7 +1571,8 @@ impl Maker<'_> {
             let mut poured = self.poured(sheet, &into, state, even);
             // And that where it goes on on another, for which the text has the less room.
             let goes = turn + 1 == turns.len() && self.flow.goes_on_from(&poured.next.at);
-            let onward = onward.as_ref().filter(|_| goes).map(|words| words.at(&whole, true));
+            let onward = onward.as_ref().filter(|onward| goes && self.has_line_beside(&room, [Some(onward), None]));
+            let onward = onward.map(|words| words.at(&whole, true));
             let (mut into, mut room) = (into, room);
             if let Some(line) = &onward {
                 let apart = line.words.takes(whole.width).1;
