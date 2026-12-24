@@ -231,11 +231,6 @@ export interface ManyChoice {
   pictures: Readonly<Record<string, readonly string[]>>;
 }
 
-/** The kinds ticked from the start among those the files hold: only what cannot be seen; no picture. */
-export function firstKinds(summed: readonly Summed[]): PdfKind[] {
-  return summed.filter((s) => s.ticked && s.kind !== 'repeated').map((s) => s.kind);
-}
-
 /** What is chosen of one file, as its own window would have it. */
 function choiceOf(hash: string, choice: ManyChoice): Choice {
   return { kinds: choice.kinds, pictures: [...(choice.pictures[hash] ?? [])] };

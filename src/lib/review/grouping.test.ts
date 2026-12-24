@@ -9,7 +9,7 @@ import type {
   Place,
   Run,
 } from '$lib/history/types';
-import { group, likeness, type Change } from './grouping';
+import { group, type Change } from './grouping';
 import { growth } from '$lib/util/growth';
 
 // ---- passages made by hand ----
@@ -527,14 +527,6 @@ describe('the order of the text', () => {
       { sequence: ['a', 'b'] },
     );
     expect(found.map(shown)).toEqual(['A one [y].', 'B title [w]', 'B one [z].', 'B two [x].']);
-  });
-});
-
-describe('likeness', () => {
-  it('is one for the same words, and less for fewer in common', () => {
-    expect(likeness('The wrath of Achilles', 'the WRATH of achilles!')).toBe(1);
-    expect(likeness('a b c d', 'a b c e')).toBe(0.75);
-    expect(likeness('', 'a')).toBe(0);
   });
 });
 

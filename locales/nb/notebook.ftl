@@ -29,7 +29,6 @@ notebook-from-file-not-added = Kunne ikke legges i innboksen
 
 ## Kilder
 
-notebook-source-none = Ingen kilde
 notebook-source-north = { $degrees }° N
 notebook-source-south = { $degrees }° S
 notebook-source-east = { $degrees }° Ø
@@ -45,7 +44,6 @@ notebook-source-file-changed = Sist endret
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = Tatt
 notebook-source-file-where = Hvor
-notebook-source-element-line = { $name }, i { $project }
 notebook-source-element-project = Dokument
 notebook-source-element = Element
 notebook-source-copied = Kopiert

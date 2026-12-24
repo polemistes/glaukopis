@@ -20,7 +20,6 @@ notebook-files-not-taken = Einige Dateien konnten nicht übernommen werden
 
 ## Sources
 
-notebook-source-none = Keine Herkunft
 # Where a photograph was taken, in degrees.
 notebook-source-north = { $degrees }° N
 notebook-source-south = { $degrees }° S
@@ -37,8 +36,6 @@ notebook-source-file-changed = Zuletzt geändert
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = Aufgenommen
 notebook-source-file-where = Wo
-# A source that is an element of another project, which this was copied from (record 0142).
-notebook-source-element-line = { $name }, in { $project }
 notebook-source-element-project = Projekt
 notebook-source-element = Element
 notebook-source-copied = Kopiert

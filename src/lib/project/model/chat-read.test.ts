@@ -11,7 +11,6 @@ import {
   readersOf,
   readMark,
   sameMark,
-  toTell,
   unread,
   within,
   TOGETHER,
@@ -62,22 +61,6 @@ describe('what is unread', () => {
     expect(readMark({ id: 7 })).toBeNull();
     expect(readMark('a')).toBeNull();
     expect(sameMark(readMark({ id: 'a', created: 'x' }), { id: 'a', created: 'x' })).toBe(true);
-  });
-});
-
-describe('what is told as it arrives', () => {
-  it('the unread ones of others, each once', () => {
-    const told = new Set<string>();
-    const first = [said('a', andromache, 0), said('b', hector, 1)];
-    expect(toTell(first, null, 'hector', told).map((m) => m.id)).toEqual(['a']);
-    expect(toTell(first, null, 'hector', told)).toEqual([]);
-    const more = [...first, said('c', andromache, 2), said('d', andromache, 3)];
-    expect(toTell(more, null, 'hector', told).map((m) => m.id)).toEqual(['c', 'd']);
-  });
-
-  it('nothing of what was read', () => {
-    const messages = [said('a', andromache, 0), said('b', andromache, 1)];
-    expect(toTell(messages, markOf(messages), 'hector', new Set())).toEqual([]);
   });
 });
 

@@ -9,7 +9,7 @@
  * what is said of that page alone is said there, by its path
  * `pages/<its design>/…`, and not as an adjustment that goes with a letter,
  * since such a page may hold nothing but boxes, whose letters move where
- * those do (`saidAlone`). That is so too of one that follows the text
+ * those do. That is so too of one that follows the text
  * (`PageLaid.follows`): what goes with a letter is where it stands, and no more.
  */
 
@@ -123,9 +123,4 @@ export async function layPage(
   });
   project.checkpoint();
   return laid.page;
-}
-
-/** Where something said of a page alone is said where that page is laid by hand: in its own design, by this path, or nowhere. */
-export function saidAlone(laid: PageLaid | undefined, rest: string): string | null {
-  return laid?.own ? `${designPath(laid.design)}/${rest}` : null;
 }

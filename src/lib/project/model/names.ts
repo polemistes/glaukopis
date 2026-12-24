@@ -7,9 +7,6 @@
  * names stand in the order of their times and `… 10` after `… 9`.
  */
 
-/** How names are sorted, wherever they are: numbers in them as numbers. */
-export const nameOrder = new Intl.Collator(undefined, { numeric: true });
-
 const two = (n: number) => String(n).padStart(2, '0');
 
 /**

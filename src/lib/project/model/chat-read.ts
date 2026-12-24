@@ -385,18 +385,3 @@ export function firstWords(text: string, most = 60): string {
   const space = cut.lastIndexOf(' ');
   return `${(space > most / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
-
-/**
- * Of the messages, those to be told as they arrive: the unread ones of
- * others that have not been told yet. Those returned are counted as told.
- */
-export function toTell(
-  messages: readonly ChatMessage[],
-  read: ReadMark | null,
-  me: string | null | undefined,
-  told: Set<string>,
-): ChatMessage[] {
-  const out = unread(messages, read, me).filter((m) => !told.has(m.id));
-  for (const m of out) told.add(m.id);
-  return out;
-}

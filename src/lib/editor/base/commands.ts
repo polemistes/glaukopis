@@ -190,27 +190,6 @@ export function toggleDoneAt(pos: number, own: readonly BasedKind[] = []): Comma
 }
 
 /**
- * Indents the paragraphs the selection touches a step more or less, from
- * no indent up to eight, whatever their kind: what an indent means, the
- * layout says. Lines of verse are indented line by line by Tab instead
- * (`keys.ts`).
- */
-export function indentParagraph(by: 1 | -1): Command {
-  return (state, dispatch) => {
-    const paragraphs = paragraphsIn(state);
-    if (!paragraphs.length) return false;
-    const tr = state.tr;
-    for (const { node, pos } of paragraphs) {
-      const indent = Math.max(0, Math.min(8, (Number(node.attrs.indent) || 0) + by));
-      if (indent !== node.attrs.indent) tr.setNodeMarkup(pos, undefined, { ...node.attrs, indent });
-    }
-    if (!tr.docChanged) return false;
-    if (dispatch) dispatch(tr.scrollIntoView());
-    return true;
-  };
-}
-
-/**
  * A break of the page or of the column, where the cursor is: in place of
  * the paragraph when that is empty, and after it otherwise. The writing
  * goes on in the paragraph after it.

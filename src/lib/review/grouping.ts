@@ -416,11 +416,6 @@ function words(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-/** How nearly two texts have the same words: from nought to one. */
-export function likeness(a: string, b: string): number {
-  return alike(bagOf(a), bagOf(b));
-}
-
 /** The words of a text, each with how often it stands in it. */
 interface Bag {
   text: string;

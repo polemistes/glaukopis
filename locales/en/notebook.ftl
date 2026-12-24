@@ -32,7 +32,6 @@ notebook-from-file-not-added = Could not be added to the Inbox
 
 ## Sources
 
-notebook-source-none = No source
 # Where a photograph was taken, in degrees.
 notebook-source-north = { $degrees }° N
 notebook-source-south = { $degrees }° S
@@ -49,8 +48,6 @@ notebook-source-file-changed = Last changed
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = Taken
 notebook-source-file-where = Where
-# A source that is an element of another document, which this was copied from (record 0142).
-notebook-source-element-line = { $name }, in { $project }
 notebook-source-element-project = Document
 notebook-source-element = Element
 notebook-source-copied = Copied

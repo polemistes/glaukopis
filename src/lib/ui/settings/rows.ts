@@ -160,11 +160,6 @@ export function fromCm(cm: number): string {
   return `${shownCm(cm)}cm`;
 }
 
-/** Whether a length is written with a unit Typst and LaTeX both know. */
-export function lengthOk(value: string): boolean {
-  return /^\s*-?\d+([.,]\d+)?\s*(pt|mm|cm|in)\s*$/i.test(value);
-}
-
 function read(target: unknown, path: string): unknown {
   let at = target as Record<string, unknown> | undefined;
   for (const key of path.split('.')) at = at?.[key] as Record<string, unknown> | undefined;

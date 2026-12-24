@@ -14,7 +14,6 @@
 
 import type { PartGroup, PartPlace } from '$lib/api/templates';
 import { t } from '$lib/i18n';
-import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Project } from './project.svelte';
 
 export interface PartSpec {
@@ -62,11 +61,6 @@ export const PARTS: readonly PartSpec[] = [
 ];
 
 const byId = new Map(PARTS.map((p) => [p.id, p]));
-
-/** Whether an id names a part of the catalogue. */
-export function isCatalogueKind(id: string | null | undefined): boolean {
-  return !!id && byId.has(id);
-}
 
 /** A part of the catalogue by its id. */
 export function partSpec(id: string | null | undefined): PartSpec | undefined {
@@ -118,23 +112,6 @@ export function partsOffered(suggested: readonly string[]): {
     if (part && !first.includes(part)) first.push(part);
   }
   return { suggested: first, others: PARTS.filter((p) => !first.includes(p)) };
-}
-
-/**
- * The entries of a menu that offers every part: the type's first, a
- * separator, the others. What an entry does is the caller's; that is what
- * gives Add a part and the kinds of an element's menu one order.
- */
-export function partsMenu(
-  suggested: readonly string[],
-  entry: (part: PartSpec) => MenuItem,
-): MenuItem[] {
-  const { suggested: first, others } = partsOffered(suggested);
-  return [
-    ...first.map(entry),
-    ...(first.length && others.length ? [{ kind: 'separator' } as MenuItem] : []),
-    ...others.map(entry),
-  ];
 }
 
 /** The label of the writer's own an element has, in its colour: nothing where it has none that is known. */

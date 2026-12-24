@@ -20,7 +20,6 @@ notebook-files-not-taken = 取り込めなかったファイルがあります
 
 ## Sources
 
-notebook-source-none = 出典なし
 # Where a photograph was taken, in degrees.
 notebook-source-north = 北緯{ $degrees }°
 notebook-source-south = 南緯{ $degrees }°
@@ -37,8 +36,6 @@ notebook-source-file-changed = 最終変更日
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = 撮影日
 notebook-source-file-where = 撮影場所
-# A source that is an element of another project, which this was copied from (record 0142).
-notebook-source-element-line = { $project }内の{ $name }
 notebook-source-element-project = プロジェクト
 notebook-source-element = 要素
 notebook-source-copied = コピーした日

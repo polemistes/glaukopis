@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromCm, lengthOk, rowsOf, setValue, shownCm, toCm, valueOf, type Setting } from './rows';
+import { fromCm, rowsOf, setValue, shownCm, toCm, valueOf, type Setting } from './rows';
 
 interface Format {
   page: { size: string; margin: string };
@@ -59,10 +59,5 @@ describe('the rows of a form of settings', () => {
     expect(fromCm(2.5)).toBe('2.5cm');
     expect(fromCm(1.2700001)).toBe('1.27cm');
     expect(fromCm(0)).toBe('0cm');
-  });
-
-  it('know a length when they see one', () => {
-    for (const ok of ['2.5cm', '12pt', ' 1in ', '0,5 mm', '-3pt']) expect(lengthOk(ok)).toBe(true);
-    for (const bad of ['', '2.5', 'cm', '2.5 px', '1..2cm']) expect(lengthOk(bad)).toBe(false);
   });
 });

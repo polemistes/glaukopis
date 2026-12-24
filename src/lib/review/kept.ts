@@ -89,21 +89,6 @@ export function readReview(doc: Y.Doc, person: string): Review | null {
   };
 }
 
-/** Who have reviewed the project, each with the moment they review from. */
-export function reviewers(doc: Y.Doc): { person: string; time: number; accepted: number }[] {
-  const out: { person: string; time: number; accepted: number }[] = [];
-  for (const [person, kept] of reviews(doc)) {
-    if (!(kept instanceof Y.Map)) continue;
-    const accepted = kept.get('accepted');
-    out.push({
-      person,
-      time: Number(kept.get('time')) || 0,
-      accepted: accepted instanceof Y.Array ? accepted.length : 0,
-    });
-  }
-  return out;
-}
-
 /** What a person compares with: the moment they review from, and what they accepted since. */
 export function referenceOf(review: Review): Reference {
   return { moment: review.moment, accepted: review.accepted };

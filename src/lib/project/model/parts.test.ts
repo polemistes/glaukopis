@@ -3,16 +3,7 @@ import * as contract from '$lib/api/contract.generated';
 import type { PartKindEntry } from '$lib/api/templates';
 import { Project } from './project.svelte';
 import { PROJECT } from './types';
-import {
-  PARTS,
-  isCatalogueKind,
-  kindLabel,
-  partOf,
-  partsMenu,
-  partsOffered,
-  placeOf,
-} from './parts';
-import type { MenuItem } from '$lib/ui/menu.svelte';
+import { PARTS, kindLabel, partOf, partsOffered, placeOf } from './parts';
 
 function project(): Project {
   const p = new Project(null);
@@ -44,9 +35,6 @@ describe('the catalogue of the kinds that make a document', () => {
       expect(groups, kind.id).toContain(kind.group);
       expect(kind.label(), kind.id).not.toMatch(/^parts-/);
     }
-    expect(isCatalogueKind('abstract')).toBe(true);
-    expect(isCatalogueKind('project')).toBe(false);
-    expect(isCatalogueKind(null)).toBe(false);
   });
 
   it('offers every part, those a type suggests first in the type’s order, then the others in the catalogue’s', () => {
@@ -60,26 +48,6 @@ describe('the catalogue of the kinds that make a document', () => {
     // A type that suggests none leaves the whole catalogue, in its order.
     expect(partsOffered([]).suggested).toEqual([]);
     expect(partsOffered([]).others).toEqual([...PARTS]);
-  });
-
-  it('makes one menu of them, a separator only between the two lists', () => {
-    const entry = (p: { id: string }): MenuItem => ({ label: p.id, action: () => {} });
-    const labels = (items: MenuItem[]) =>
-      items.map((i) => ('label' in i ? i.label : i.kind === 'separator' ? '---' : '?'));
-    const some = labels(partsMenu(['contents', 'title-page'], entry));
-    expect(some.slice(0, 3)).toEqual(['contents', 'title-page', '---']);
-    expect(some).toHaveLength(PARTS.length + 1);
-    // Nothing suggested: no separator to open the menu with.
-    const none = labels(partsMenu([], entry));
-    expect(none).toEqual(PARTS.map((p) => p.id));
-    // Everything suggested: none at its end.
-    const all = labels(
-      partsMenu(
-        PARTS.map((p) => p.id),
-        entry,
-      ),
-    );
-    expect(all).toEqual(PARTS.map((p) => p.id));
   });
 
   it('says which part of the catalogue an element is set as, whatever its label', () => {

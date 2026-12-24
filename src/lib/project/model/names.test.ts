@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameFor, nameOrder, Names } from './names';
+import { nameFor, Names } from './names';
 
 describe('the names of snippets', () => {
   it('is the time to the second in the time of this device, after what names begin with', () => {
@@ -33,24 +33,5 @@ describe('the names of snippets', () => {
     expect(names.has('Owl')).toBe(true);
     names.clear();
     expect(names.has('Owl')).toBe(false);
-  });
-
-  it('sorts the numbers in names as numbers', () => {
-    const list = [
-      '2026-11-24 14:32:07 10',
-      '2026-11-24 14:32:07 2',
-      '2026-11-24 14:32:07',
-      '2026-11-24 09:00:00',
-      'Page 9',
-      'Page 10',
-    ];
-    expect([...list].sort(nameOrder.compare)).toEqual([
-      '2026-11-24 09:00:00',
-      '2026-11-24 14:32:07',
-      '2026-11-24 14:32:07 2',
-      '2026-11-24 14:32:07 10',
-      'Page 9',
-      'Page 10',
-    ]);
   });
 });

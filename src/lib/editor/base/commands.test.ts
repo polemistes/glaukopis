@@ -2,7 +2,6 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  indentParagraph,
   insertBreak,
   kindMarkOf,
   kindOf,
@@ -137,15 +136,6 @@ describe('the kind of a paragraph', () => {
     expect(indent()).toBe(2);
     setKind('quote', own)(v.state, v.dispatch, v);
     expect(indent()).toBe(0);
-  });
-
-  it('is indented by indentParagraph whatever its kind, from none to eight', () => {
-    const v = at(['quote: Sing|']);
-    expect(indentParagraph(-1)(v.state)).toBe(false);
-    for (let i = 0; i < 12; i++) indentParagraph(1)(v.state, v.dispatch);
-    expect(v.state.doc.firstChild!.attrs.indent).toBe(8);
-    for (let i = 0; i < 12; i++) indentParagraph(-1)(v.state, v.dispatch);
-    expect(v.state.doc.firstChild!.attrs.indent).toBe(0);
   });
 
   it('is drawn as a paragraph with its kind and its settings, and read back', () => {

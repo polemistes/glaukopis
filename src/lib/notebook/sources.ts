@@ -1,31 +1,14 @@
 /**
- * The sources of the notebook as they are said: in a line, and in the line
- * under it; what reference of the library a source is made; and what the
+ * The sources of the notebook as they are said, a line to each thing that is
+ * known; what reference of the library a source is made; and what the
  * library's record of a file says of where it came from.
  */
 
 import type { Draft } from '$lib/api/library';
-import { itemLabel, locatorWord } from '$lib/editor/base/references.svelte';
+import { itemLabel } from '$lib/editor/base/references.svelte';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import type { Place } from '$lib/api/notebook';
 import type { Source } from './model/types';
-
-/** How many signs of a source in words are said in its line. */
-const WORDS = 80;
-
-function cut(words: string, at = WORDS): string {
-  const line = words.replace(/\s+/g, ' ').trim();
-  return line.length <= at ? line : `${line.slice(0, at - 1).trimEnd()}…`;
-}
-
-/** The host of an address, without `www.`; the address itself where it has none. */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '') || url;
-  } catch {
-    return url;
-  }
-}
 
 /** A reference in short, as a citation shows it, with its place where it has one. */
 function referenceLabel(reference: string, locator?: string, label?: string): string {
@@ -33,26 +16,6 @@ function referenceLabel(reference: string, locator?: string, label?: string): st
     { id: reference, ...(locator ? { locator } : {}), ...(label ? { label } : {}) },
     { language: newTextLanguage() },
   );
-}
-
-/** A source in a line: a page by its title, a reference in short, a file by its name, words as they are. */
-export function sourceLabel(source: Source | null): string {
-  if (!source) return t('notebook-source-none');
-  switch (source.sort) {
-    case 'web':
-      return source.title.trim() || hostOf(source.url);
-    case 'reference':
-      return referenceLabel(source.reference, source.locator, source.label);
-    case 'file':
-      return source.name;
-    case 'words':
-      return cut(source.words);
-    case 'element':
-      return t('notebook-source-element-line', {
-        name: source.name.trim() || t('project-untitled'),
-        project: source.projectName.trim() || t('project-untitled'),
-      });
-  }
 }
 
 /** A day, in the language of the interface; nothing where it cannot be read. */
@@ -78,31 +41,6 @@ export function placeWords(place: Place): string {
     degrees: degrees(place.lon),
   });
   return `${lat}, ${lon}`;
-}
-
-/** The line under a source: a page's address and the day it was read; of a file the page taken from, the day it was taken, and where. */
-export function sourceDetail(source: Source | null): string {
-  if (!source) return '';
-  const parts: string[] = [];
-  switch (source.sort) {
-    case 'web':
-      parts.push(source.url, day(source.read));
-      break;
-    case 'file':
-      // The page first, as a citation says it: "p. 12".
-      if (source.locator?.trim())
-        parts.push(`${locatorWord('page', newTextLanguage())} ${source.locator.trim()}`);
-      parts.push(day(source.taken ?? source.time));
-      if (source.place) parts.push(placeWords(source.place));
-      break;
-    case 'element':
-      parts.push(day(source.copied));
-      break;
-    case 'reference':
-    case 'words':
-      break;
-  }
-  return parts.filter(Boolean).join(' · ');
 }
 
 /** A thing said of a source: its name and its value. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { designPath, laying, ownDesignIn, saidAlone, writeFollowing, writeLaid } from './laying';
+import { designPath, laying, ownDesignIn, writeFollowing, writeLaid } from './laying';
 
 describe('pages laid by hand', () => {
   it('are written as the core says, all that was said of a design that is let go first', () => {
@@ -75,9 +75,7 @@ describe('pages laid by hand', () => {
     expect(said().length).toBe(1);
   });
 
-  it('say what is of one page alone in its own design, as a path is escaped', () => {
-    expect(saidAlone({ design: 'page-a', own: true }, 'boxes/b1')).toBe('pages/page-a/boxes/b1');
-    expect(saidAlone({ design: 'text' }, 'top')).toBeNull();
+  it('have designs whose names are escaped in a path', () => {
     expect(designPath('a/b~c')).toBe('pages/a~1b~0c');
   });
 });

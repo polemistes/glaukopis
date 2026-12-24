@@ -4,7 +4,6 @@ import {
   answered,
   chosenOfFile,
   copiesComeTo,
-  firstKinds,
   gainsLittle,
   madeOf,
   pdfsOf,
@@ -193,12 +192,8 @@ describe('copies of many PDFs without what is chosen', () => {
     ]);
   });
 
-  it('ticks from the start only what cannot be seen', () => {
-    expect(firstKinds(summedKinds(files))).toEqual(['scripts', 'programs']);
-  });
-
   it('copies only the files that hold something chosen, each without what it holds of it', () => {
-    const choice = { kinds: firstKinds(summedKinds(files)), pictures: {} };
+    const choice = { kinds: ['scripts' as const, 'programs' as const], pictures: {} };
     expect(toCopy(files, choice)).toEqual([
       { hash: hash('a'), chosen: { kinds: ['scripts'], pictures: [] } },
       { hash: hash('c'), chosen: { kinds: ['programs'], pictures: [] } },
