@@ -131,7 +131,8 @@ function isTheSame(project: Project, at: string, box: MapBox): boolean {
 /**
  * The letter in the middle of the text of a page, of what is `outside` what a
  * box names: of the running text where there is some, else of all that stands
- * on the page and not on others too. A box that goes with it stands on the page
+ * on the page and not on others too; but not of what is there only since a box
+ * was drawn for it, which is on this page whatever becomes of its text. A box that goes with it stands on the page
  * that has the greater part of that text, whatever comes before it. Nothing
  * where no word is there.
  */
@@ -148,7 +149,9 @@ function letterOf(
         (thing.lines ?? []).flatMap((line) => line.words.map((word) => ({ thing, word }))),
       );
   const running = words(map.boxes.filter((box) => box.carries === 'text'));
-  const all = running.length ? running : words(map.boxes.filter((box) => !isSame(box)));
+  const all = running.length
+    ? running
+    : words(map.boxes.filter((box) => !isSame(box) && !box.drawn));
   const middle = all[Math.floor(all.length / 2)];
   if (!middle?.thing.place.element) return null;
   const { element, steps } = middle.thing.place;
@@ -193,12 +196,17 @@ export function letterBeside(
   const isSame = (box: MapBox) => isTheSame(project, at, box);
   const middle = letterOf(map, outside, isSame);
   if (middle) return { element: middle.element, from: { steps: middle.steps, at: middle.at } };
+  const ofPage = things({
+    ...map,
+    boxes: map.boxes.filter((box) => !isSame(box) && !box.drawn),
+  });
   const { from } = map;
-  if (from?.element && outside(from.element))
+  const isDrawn =
+    things(map).some((thing) => thing.place.element === from?.element) &&
+    !ofPage.some((thing) => thing.place.element === from?.element);
+  if (from?.element && outside(from.element) && !isDrawn)
     return { element: from.element, from: { steps: from.steps, at: from.at } };
-  const other = things({ ...map, boxes: map.boxes.filter((box) => !isSame(box)) }).find(
-    (thing) => thing.place.element && outside(thing.place.element),
-  );
+  const other = ofPage.find((thing) => thing.place.element && outside(thing.place.element));
   if (other?.place.element)
     return {
       element: other.place.element,

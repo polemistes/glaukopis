@@ -159,6 +159,21 @@ describe('what a box that is drawn is kept by', () => {
     expect(keptBy(project, PROJECT, boxes(own, beside), naming).element).toBe(a);
   });
 
+  it('is no letter of a text that is there only in a box that was drawn, which is gone where that has no room', () => {
+    const { project, a, b } = document();
+    const map = page([text(a, 0, 60)]);
+    const [box] = map.boxes;
+    const drawn = {
+      ...map,
+      boxes: [{ ...box, carries: 'element' as const, said: a, drawn: true }],
+    };
+    expect(keptBy(project, PROJECT, drawn, 'nothing')).toEqual({ element: PROJECT });
+    // One that a design has beside it is not of that page alone.
+    const beside = { ...box, name: 'side', carries: 'element' as const, things: [text(b, 0, 90)] };
+    const both = { ...drawn, boxes: [...drawn.boxes, beside] };
+    expect(keptBy(project, PROJECT, both, 'nothing')).toMatchObject({ element: b });
+  });
+
   it('is where a picture stands that it names, and the document on a page with nothing on it', () => {
     const { project, a, c } = document();
     const map = page([text(a, 4, 60)]);

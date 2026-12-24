@@ -816,6 +816,8 @@ export class Adjusting {
     }
     const carried = aloneOf(this.#project, this.#at, map, box);
     if (!carried) return null;
+    // One that was drawn where there is no text to follow is on the page that has no other.
+    if (drawn && !drawn.from && drawn.element === this.#at) return { is: false, can: false };
     return drawn
       ? { is: true, can: !!page?.laid }
       : { is: false, can: canFollow(this.#project, this.#at, map, carried) };
