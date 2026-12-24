@@ -33,12 +33,12 @@ model's suggestions.
 ## What must not change
 
 - The pages, the PDF and what a document says of its design. The page engine is
-  changed in step 3 alone, and only in what is listed there. Where something more is wanted that
-  it cannot give, the owner is asked first. (Nobody has set a page with Glaukopis yet, the owner
+  changed in step 3, and only in what is listed there; in step 4 what is no longer used is taken out
+  of it, where that is said. Where something more is wanted that it cannot give, the owner is asked first. (Nobody has set a page with Glaukopis yet, the owner
   says, so nothing is converted: documents that are there need not look as they did.)
 - What can be said of a thing (*All settings*), and what levels, page numbers, ties, texts
-  in step, document types and *Keep page breaks* do. Where they are found may be another,
-  if the sketch shows that it should.
+  in step, document types and *Keep page breaks* do, but for what is said below. Where they are found may
+  be another, if the sketch shows that it should.
 - **A commit either moves code or changes what the program does, never both.**
 
 ## One kind of page and one kind of box
@@ -111,8 +111,7 @@ tree. The sketch and what is built follow this.
 
 ### Images, tables and equations
 
-- **One that belongs to a text stays in it.** It is numbered with the others there, and is in every
-  kind of file.
+- **One that belongs to a text stays in it**, and is in every kind of file.
 - **It can stand anywhere on the page where the text before or after it is** (the owner,
   2026-12-23), and is in its text wherever it stands: in line, where it is written, at the top of the
   page, at the foot, or where it is dragged. Its size, and whether the text flows around it, are
@@ -503,6 +502,9 @@ and not explained.
   *Move later* let them change sides. A page that is made to repeat takes what was said of it alone along to
   those that come of it. *Cut* is an action beside *Copy*.
 
+Captions, counting and the document types of the writer's own were settled after that, the same day, and stand among the
+rules above. The sketch has them, but for equations, *Begins with*, and the keys of the kinds.
+
 Nothing on the list of what was to be settled is left. What can be done with what is the table in
 `the-rest-of-the-program.md`.
 
@@ -565,7 +567,7 @@ besides. `Figure` stays as the way in which an image of a text has a place of it
    pages of a document, or of an element (`pages_of` in `sheet.rs`), and one that is put after it is passed by when the
    text becomes longer.
 9. **A fixed page that the text no longer reaches** stands right after the last page of the run. Today empty pages are made
-    up to it (`kept` in `carried.rs`). A page that the text had made, and that has something of its own, stays likewise.
+   up to it (`kept` in `carried.rs`). A page that the text had made, and that has something of its own, stays likewise.
 10. **A page that is added can follow the text**, or stand after the last page of a run.
 11. **A box that comes on many pages can begin at a place in the text, end at one, and be left out on a single page**, or
     contain something else there. The place follows the text as that of an adjustment does. Where a text ends in such a box
@@ -620,9 +622,11 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
   table have no text of their own (`figure` and `table_caption` in the schema), nor an equation a number, nor any of them a
   label (`src/lib/project/model/schema.ts`, `labelOf`). The switch *Caption* at an image, a table or an equation puts in a
   paragraph of the kind, with what the document says that it begins with.
-- What the captions begin with stands in the document types that have such (`resources/templates/`), in English and
-  Norwegian, and is changed under *Captions*, where the levels are. A type of the writer's own takes it along.
-- *Add captions*, in the panel and where a document type is chosen (`src/lib/pages/choosing/`), each one step of undo.
+- What the captions begin with stands in the document types that have such (`resources/templates/`), with *@figure* for
+  the word in the language of the document, and is changed under *Captions*, where the levels are. A type of the writer's
+  own takes it along.
+- *Add captions*, where a document type is chosen (`src/lib/pages/choosing/`), and as an action, which gets its place in the
+  panel with piece 5. Each is one step of undo.
 - The menus for labels go, and what is said of labels in a design. The text view shows what *Count* says, without waiting
   for the pages.
 - All that knows of captions follows: some 75 files in 25 folders of the window and 35 in the core (counted 2026-12-24).
@@ -647,7 +651,8 @@ all settings, levels, page numbers, texts in step, *Keep page breaks*, the marks
 - **An image box shows an element with an image.** The images that a design holds itself go, with what follows them through a
   project (`src/lib/project/model/changing/design-pictures.ts`), a book cover's among them.
 - Then `Words`, `Part` and `Image(OwnPicture)` go from the engine and from the contract.
-- *Tried* by every type making the same pages as before, by the tests in `crates/pages/src/types_*tests.rs`.
+- *Tried* by every type making the same pages as before, but for its captions, by the tests in
+  `crates/pages/src/types_*tests.rs`.
 
 ### 5. The table, and the panel beside the pages
 
