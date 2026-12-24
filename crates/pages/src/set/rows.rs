@@ -11,8 +11,10 @@ use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
+use crate::read::adjusting::Goes;
 use crate::read::carried::Pages;
 use crate::read::reading::{Cargo, Item, Lane, Read, What};
+use crate::read::sheet::Carries;
 
 /// What is before a thing and after it in its own text.
 #[derive(Debug, Clone, Copy)]
@@ -62,6 +64,9 @@ pub struct Rows {
     /// The first of the stretches is none of the row: the pages of the
     /// document that are laid for what they carry, or by hand, before all that has others.
     laid: bool,
+    /// The page of the document that is there though nothing is written yet: the first of the row that was not laid by
+    /// hand, where it has a box for the text, or something was drawn on it, or it is made otherwise than those after it.
+    sheet: Option<usize>,
     /// The element whose pages each stretch stands on, and whether anything of the text is in it that has some.
     on: Vec<Option<usize>>,
     solid: Vec<bool>,
@@ -99,7 +104,23 @@ impl Rows {
             }
         }
         let names = |nth: usize| out.given.iter().any(|&of| stops_on(&read.pages, nth, &read.carried[of].cargo));
-        let is_laid = |nth: usize| names(nth) || read.pages.unit(nth).always;
+        // What stands in boxes alone is none of the text; where that was put into them, there is none left to be written.
+        let is_apart = |item: &Item| matches!(item.lane, Lane::Box(of) if read.carried[of].apart);
+        if read.items.iter().all(is_apart) {
+            let pages = &read.pages;
+            // Those laid by hand are there in any case, and what is drawn on one is said in the design of that.
+            let is_own = |nth: usize| pages.unit(nth).always && !pages.unit(nth).again;
+            let is_drawn = read.pins.iter().any(|pin| matches!(pin.goes, Goes::Place | Goes::Named(_)));
+            // Of those that come as the text does it is there to be written on, or for what was drawn on it.
+            let is_there = |&nth: &usize| {
+                let has_text = || pages.has_on(nth, |of| of.carries == Carries::Text);
+                pages.design(nth) != pages.design(pages.home) || is_drawn || has_text()
+            };
+            out.sheet = (0..pages.row.len()).find(|&nth| !is_own(nth)).filter(is_there);
+        }
+        // The first page is made in any case.
+        let is_sheet = |nth: usize| nth > 0 && out.sheet == Some(nth);
+        let is_laid = |nth: usize| names(nth) || read.pages.unit(nth).always || is_sheet(nth);
         out.laid = match read.items.iter().find(|item| item.lane == Lane::Text) {
             Some(item) => on_pages_of(item).is_some() && (0..read.pages.home).any(is_laid),
             None => !out.given.is_empty() || (0..read.pages.row.len()).any(is_laid),
@@ -250,6 +271,12 @@ impl Rows {
     /// Pages of the document that are laid for what they carry, or by hand, stand before the first of the text.
     pub fn begins_laid(&self) -> bool {
         self.laid
+    }
+
+    /// The page of the document that is there though nothing is written yet, by its place in the row; none where
+    /// something is, or there is no such page.
+    pub fn sheet(&self) -> Option<usize> {
+        self.sheet
     }
 
     /// Which of some pages, those of a stretch, may be made for it.

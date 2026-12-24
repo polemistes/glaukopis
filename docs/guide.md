@@ -1982,8 +1982,9 @@ aurora”**. The first keeps its place among the pages; the other comes after al
 pages that the text fills, however many they become.
 
 A page that you add is laid by hand. It has what the document type puts on all pages, as the header and
-the number, and no box for the text, which goes on after it.
-It stays where you put it among the pages, whatever is written before it, and it
+the number, and no box for the text, which goes on after it. The page of a new project
+stays too, though nothing is written on it yet.
+A page that you added stays where you put it among the pages, whatever is written before it, and it
 is there even when nothing stands on it yet. What you draw on such a page, and
 what you say there of **This page**, belongs to that page alone. It stays
 with the page and not with the text on it, so a page that holds nothing but boxes

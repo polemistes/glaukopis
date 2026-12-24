@@ -344,9 +344,13 @@ impl Maker<'_> {
     /// from a state: that which has its letter; of a box that goes with what
     /// it names, that on which that begins, which is where the text comes to
     /// where it was written unless another box has had it begin before; and of
-    /// one that goes with a place, that on which the text comes there.
+    /// one that goes with a place, that on which the text comes there, or is to be written where there is none yet.
     fn stands(&self, pin: &Pin, from: &State, page: &Page) -> bool {
         let comes = || {
+            // What was drawn where nothing is written yet stays on that page, whatever is put before it.
+            if let Some(sheet) = self.flow.rows.sheet() {
+                return page.on.is_none() && page.from.nth == sheet;
+            }
             // All has come with the last of the text, but on the first page of what stands in boxes alone.
             if page.number > 1 && self.flow.is_done(&from.at) {
                 return false;
@@ -891,8 +895,9 @@ impl Maker<'_> {
     }
 
     /// Which page of a stretch comes after one of its pages (`from`), or first of the pages that stand after all text,
-    /// where the text of that has ended: one that was laid by hand, or that has a box for something that waits. Those
-    /// that are only there for more of the text are passed by.
+    /// where the text of that has ended: one that was laid by hand, or that has a box for something that waits, or that
+    /// is there though nothing is written yet ([`Rows::sheet`]). Those that are only there for more of the text are
+    /// passed by.
     fn coming(&self, next: &State, pages: &Pages, run: usize, from: Option<usize>) -> Option<usize> {
         let rows = &self.flow.rows;
         let named: Vec<usize> = next.waits.iter().filter_map(|rest| self.named(rest)).collect();
@@ -907,6 +912,8 @@ impl Maker<'_> {
         let is_past = self.is_past(rows.on_run(run), &next.at);
         let without_text = self.flow.is_done(&next.at) || !(rows.begins_laid() && run == 0);
         let always = |unit: &Unit| unit.always && is_past && (without_text || !unit.all().contains(&pages.home));
+        let is_sheet =
+            |unit: &Unit| rows.on_run(run).is_none() && rows.sheet().is_some_and(|nth| unit.all().contains(&nth));
         let there = rows.pages_in(run, pages);
         let mut nth = there.start;
         if let Some(from) = from {
@@ -921,7 +928,7 @@ impl Maker<'_> {
         }
         while nth < there.end {
             let unit = pages.unit(nth);
-            if always(&unit) || asked(&unit) {
+            if always(&unit) || asked(&unit) || is_sheet(&unit) {
                 return Some(unit.first);
             }
             nth = unit.last + 1;

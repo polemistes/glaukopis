@@ -14,7 +14,7 @@
 //!
 //! - **A page added**, after or before another, is empty: its design is based
 //!   on that of the pages that come after all those laid, without what carries
-//!   the running text, which goes on after it.
+//!   the running text, which goes on after it. One put before another has no box for what begins on that either.
 //! - **A page whose boxes are copied** has its boxes, and waits to be told what
 //!   each of those that named an element or a picture carries.
 //! - **A page taken away** takes its boxes with it, and never a text: what they
@@ -42,6 +42,7 @@
 //! The pages of a design that holds within one element are not laid by hand.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -54,7 +55,7 @@ use crate::read::settings::Said;
 use crate::read::sheet::{ALL, BASED, BOXES, CHANGED, Carries, InRow, LEFT, NAME, OWN, Repeats, Use};
 use crate::set::book::Book;
 use crate::set::flow::{Of, Stands};
-use crate::set::paging::Page;
+use crate::set::paging::{Page, PageBox};
 use crate::set::source::Spot;
 
 /// Where a box stands on a page, by any of which it has a place of its own.
@@ -470,7 +471,12 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
                 };
             }
             list.splice(place..place, those);
-            page(&name, if matches!(laying, Laying::Copy { .. }) { copy_of(book, n, run.name()) } else { empty });
+            let said = match laying {
+                Laying::Copy { .. } => copy_of(book, n, run.name()),
+                Laying::Before { .. } => without_what_begins(book, n, empty),
+                _ => empty,
+            };
+            page(&name, said);
             out.page = on;
         }
         Laying::AfterRun { id } => {
@@ -1180,6 +1186,18 @@ fn empty_page(design: &Design, rest: &str) -> Value {
         }
     }
     json!({OWN: true, BASED: rest, BOXES: boxes})
+}
+
+/// An empty page that is put before another, without the boxes for what begins on that, which stays there.
+fn without_what_begins(book: &Book, n: usize, mut said: Value) -> Value {
+    let stands = |of: &&PageBox| of.named.is_some() && !of.holds.pieces().is_empty();
+    let has_begun = |named: &Option<Arc<str>>| {
+        book.pages[..n].iter().flat_map(|page| &page.boxes).filter(stands).any(|of| of.named == *named)
+    };
+    for of in book.pages[n].boxes.iter().filter(stands).filter(|of| !has_begun(&of.named)) {
+        said[BOXES][&*of.name] = Value::Null;
+    }
+    said
 }
 
 /// A page's boxes on a page of their own, each that named something waiting to be told what it carries.

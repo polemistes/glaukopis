@@ -6,7 +6,8 @@
 // columns), stands where it was drawn on that page alone, and is taken,
 // the panel being of it; Escape gives a drawing up, and nothing is drawn of it. A picture
 // is put into the text nearest to where it is drawn, and placed in a box
-// that names it, on that page. Each is undone, one step for each.
+// that names it, on that page. Each is undone, one step for each. And in a new
+// project, where nothing is written yet, a page is put before the one there is.
 // Screenshots in e2e/output/adding-<what>.png.
 //
 //     node e2e/pages-adding.mjs
@@ -15,7 +16,7 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
-import { takenNow, broughtIn, drawn, maps, pointer, remade, says, scroller, until } from './on-pages.mjs';
+import { takenNow, broughtIn, click, drawn, letGo as takenLetGo, maps, pointer, remade, says, scroller, thingsOn, until } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -259,6 +260,53 @@ try {
   await undo();
   await undo();
   check('undone, both are gone', (await drawnNow()).length === 0);
+
+  // ---- a new project, where nothing is written yet ----
+
+  await app.home();
+  await app.beginProject();
+  await app.type('dialog input', 'The winter');
+  await app.clickText('dialog footer button', 'Create');
+  await app.waitFor('.text-view .section', 8000);
+  await app.view('pages');
+  await sleep(500);
+  await drawn(app);
+  const onPages = async () => (await maps(app)).map((map) => map.boxes.map((box) => box.name));
+  b = await draw('Shape', 1, { x: 150, y: 300 }, { x: 300, y: 400 });
+  const shape = b.made.box;
+  check(
+    'what is drawn on its page is there, though nothing is written',
+    (await onPages())[0].includes(shape),
+  );
+  const inMargin = async (n) => {
+    await takenLetGo(app);
+    await toPage(n);
+    await click(app, await at(n, 20, 60));
+    await until('the page to be taken', async () => (await takenNow(app))?.is === 'page');
+  };
+  await inMargin(1);
+  await remade(app, () => app.panel.do('addBefore'));
+  let now = await onPages();
+  check(
+    'a page put before it is there with it, and what was drawn stays on it',
+    now.length === 2 && !now[0].length && now[1].includes(shape),
+    JSON.stringify(now),
+  );
+  await toPage(2);
+  await click(app, await at(2, 200, 200));
+  await click(app, await at(2, 200, 200));
+  await until('the cursor', () =>
+    app.execAsync(`return !!(await window.__glaukopisPages.cursor())`),
+  );
+  await remade(app, () => app.keys('Snow fell.'));
+  await sleep(400);
+  const written = (await thingsOn(app)).filter((thing) => thing.words);
+  check(
+    'it can be written on',
+    written.length === 1 && written[0].page === 2 && written[0].words === 'Snow fell.',
+    JSON.stringify(written.map((one) => [one.page, one.words])),
+  );
+  await app.screenshot('adding-empty.png');
 
   const errors = await app.pageErrors();
   check('no errors in the page', !errors.length, errors.join(' | ').slice(0, 400));

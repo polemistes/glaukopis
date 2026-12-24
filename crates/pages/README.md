@@ -415,6 +415,10 @@ its `Unit` (`carried.rs`):
   was not laid by hand comes as the text does, and is passed by where the text has ended: so a page laid by hand
   that the text does not reach stands right after it (`Maker::coming`). Of the document's
   own row what is said to come again is there once too.
+- while nothing is written, and nothing that was written stands in boxes, the first page of the document's own row
+  that was not laid by hand is there all the same (`Rows::sheet`), whatever is put before it: where it has a box for
+  the text, which is to be written on it, or something was drawn on it, or it is made otherwise than those that the
+  text goes on on, as a cover. What was drawn there without a letter stays on it.
 - the running text goes on on one of them, the row's *home*. Elements with pages of
   their own stand in the stead of that, and what comes after it in the row stands after all of
   them: a stretch of its own (`Rows::pages_in`), with nothing of the row of things in it.
