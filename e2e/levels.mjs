@@ -97,8 +97,8 @@ const hook = (call, ...args) => app.execAsync(`return await window.__glaukopisPa
 const P = app.panel.at;
 const L = '[data-levels-panel]';
 
-/** Does something, and waits for the pages to follow where they change; where nothing seen changes they are drawn as they are. */
-const follows = async (does, ms = 20000) => {
+/** Does something, and waits for the pages to follow where they change. Much that is said of a level changes none, as its name, so it is not waited for long. */
+const follows = async (does, ms = 5000) => {
   const were = await stamps(app);
   await does();
   await until('the pages to follow', async () => (await stamps(app)) !== were, ms).catch(() => {});
